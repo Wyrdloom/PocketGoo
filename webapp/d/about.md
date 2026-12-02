@@ -1,5 +1,3 @@
-<webui-data data-page-title="About {APP_NAME}" data-page-subtitle="" data-page-description="About {APP_NAME}, a site about top handheld and pocket sized gadgets, and Stoic Dreams, the company that builds it. More details are still to come."></webui-data>
+<webui-data data-page-title="About {APP_NAME}" data-page-subtitle="" data-page-description="About {APP_NAME}, where you will make and play small games in your browser, built by Wyrdloom Studios. More details are still to come."></webui-data>
 
 > More information coming soon.
-
-<webui-content cache src="https://cdn.myfi.ws/d/about-stoic-dreams.md"></webui-content>

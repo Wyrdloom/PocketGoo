@@ -1,7 +1,8 @@
 {
     "appName": "Pocket Goo",
-    "appCompanyPossessive": "Stoic Dreams'",
-    "appCompanySingular": "Stoic Dreams",
+    "appCompanyPossessive": "Wyrdloom Studios'",
+    "appCompanySingular": "Wyrdloom Studios",
+    "appSupportEmail": "support@wyrdloom.com",
     "appApi": "https://api.myfi.ws",
     "rolesApi": "user/roles",
     "dynNavRoutes": [

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 // SVG images, so the share image has to be a PNG. Only the tagline and file name differ between sites.
 // Run it with PowerShell/screenshots.ps1, or npm run screenshots, after changing the logo, name, palette, or tagline.
 
-const TAGLINE = "Top handheld and pocket-sized gadgets";
+const TAGLINE = "Make and play small games";
 const FILE = "pocket-goo-share.png";
 
 test('share image for links', async ({ page }) => {

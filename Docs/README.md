@@ -1,15 +1,10 @@
 # Pocket Goo
 
-[Version: 0.1.33](https://github.com/StoicDreams/PocketGoo)
+[Version: 0.1.34](https://github.com/Wyrdloom/PocketGoo)
 
 [WebUI](https://github.com/StoicDreams/WebUI)
 
-Need to flesh out concept for this website.
-
-## Ideas
-
-* Review website for pocket sized gadgets.
-* Review website for mobile games and apps.
+A place to make and play small games in the browser, built for phones and tablets first, by [Wyrdloom Studios](https://www.wyrdloom.com). Coming soon.
 
 ## Development
 
@@ -22,15 +17,20 @@ Before running this project, follow the [Web CLI Setup](https://webui.stoicdream
 To run the project locally, you can use the following command:
 
 ```terminal:Run the project from the root directory
-./PowerShell/RunLocal.ps1 -port 3210
+./PowerShell/RunLocal.ps1
 ```
 
 ## Author
 
-**[Erik Gassler](https://www.erikgassler.com) - [Stoic Dreams](https://www.stoicdreams.com)** - Forging solutions for tomorrow's software development.
+**[Erik Gassler](https://www.erikgassler.com) - [Wyrdloom Studios](https://www.wyrdloom.com)**
 
-**Support** - Visit [Stoic Dreams' GitHub Sponsor page](https://github.com/sponsors/StoicDreams) if you would like to provide support to Stoic Dreams.
+**Support** - Visit [Wyrdloom's GitHub Sponsor page](https://github.com/sponsors/Wyrdloom) if you would like to provide support to Wyrdloom Studios.
 
 ## License
 
-[MIT](LICENSE)
+Licensed under either of, at your option:
+
+- the MIT License ([LICENSE-MIT](LICENSE-MIT))
+- the Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+
+Unless you say otherwise, any contribution you submit for inclusion in this work, as defined in the Apache-2.0 license, is dual licensed as above, without any additional terms or conditions.
