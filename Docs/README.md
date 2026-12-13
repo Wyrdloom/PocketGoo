@@ -1,6 +1,6 @@
 # Pocket Goo
 
-[Version: 0.1.43](https://github.com/Wyrdloom/PocketGoo)
+[Version: 0.1.44](https://github.com/Wyrdloom/PocketGoo)
 
 [WebUI](https://github.com/StoicDreams/WebUI)
 
@@ -25,6 +25,10 @@ To run the project locally, you can use the following command:
 **[Erik Gassler](https://www.erikgassler.com) - [Wyrdloom Studios](https://www.wyrdloom.com)**
 
 **Support** - Visit [Wyrdloom's GitHub Sponsor page](https://github.com/sponsors/Wyrdloom) if you would like to provide support to Wyrdloom Studios.
+
+## Documentation
+
+This repository's documentation is a set of [Task Proxy](https://www.taskproxy.com) pages in `.taskproxy/pages`, Markdown files you can read here too. Open the repository in Task Proxy to read them with their scripts ready to run.
 
 ## License
 
