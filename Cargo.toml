@@ -1,6 +1,7 @@
 [workspace]
 
 members = [
+	"engine",
 	"webapp",
 ]
 resolver = "3"

@@ -1,0 +1,8 @@
+{
+    "name": "Loners",
+    "style": "cartoon",
+    "background": "#fdf6e6",
+    "solved": "Solved! Every loner has its space.",
+    "maker": "areas",
+    "grid": { "size": 7 }
+}

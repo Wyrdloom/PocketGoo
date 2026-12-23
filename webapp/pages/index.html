@@ -53,7 +53,7 @@
 	<meta name="theme-color" content="#FF2E46" />
 
 	<meta name="author" content="Erik Gassler">
-	<meta name="description" content="Pocket Goo will feature top handheld and pocket sized gadgets. The site is under construction, with more to come.">
+	<meta name="description" content="Free small games to play in your browser on a phone, tablet, or desktop, starting with daily logic puzzles. From Wyrdloom Studios.">
 
 	<meta property="og:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
 	<meta property="og:image:width" content="1200">
@@ -61,11 +61,11 @@
 	<meta property="og:image:alt" content="Pocket Goo: make and play small games">
 	<meta property="og:title" content="Pocket Goo">
 	<meta property="og:url" content="https://www.pocketgoo.com/">
-	<meta property="og:description" content="Pocket Goo will feature top handheld and pocket sized gadgets. The site is under construction, with more to come.">
+	<meta property="og:description" content="Free small games to play in your browser on a phone, tablet, or desktop, starting with daily logic puzzles. From Wyrdloom Studios.">
 
 	<meta name="twitter:title" content="Pocket Goo">
 	<meta name="twitter:url" content="https://www.pocketgoo.com/">
-	<meta name="twitter:description" content="Pocket Goo will feature top handheld and pocket sized gadgets. The site is under construction, with more to come.">
+	<meta name="twitter:description" content="Free small games to play in your browser on a phone, tablet, or desktop, starting with daily logic puzzles. From Wyrdloom Studios.">
 	<meta name="twitter:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
@@ -73,6 +73,8 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/card.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/cards.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
@@ -84,18 +86,37 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-segment.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/stoic-dreams-logo.min.js" crossorigin="anonymous" />
-	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/under-construction.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="e531bef38d">
+	<meta name="webui-prerender" content="e7bfb1ebfb">
 </head>
 
 <body>
 	<webui-app-config src="appConfig.json"></webui-app-config>
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
+<p>Pocket Goo is a home for small games you can pick up in a spare minute. They run in your browser, so there's nothing to install, and they're free to play without an account.</p>
+<p>Every game is made for a phone first, to play with one thumb. On a desktop, use a mouse or the keyboard instead.</p>
 
+<h2>Play Now</h2>
+
+
+<p>Place one loner in every row, column, and color, with no two touching. There's a new puzzle every day, and as many extra ones as you like.</p>
+<p><a href="/games/loners">Play Loners</a></p>
+
+
+<h2>On the Way</h2>
+
+
+<p>More puzzles come next, including Sudoku. Other kinds of games will follow.</p>
+
+
+<p>We're building the tools to make small games right here in the browser, and to share them with other players. You won't need to install anything, or start from nothing.</p>
+
+
+<p>Pocket Goo is made by <a href="https://www.wyrdloom.com">Wyrdloom Studios</a>. Tell us which games you'd like to see with the feedback button at the top of the page.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">
@@ -110,7 +131,7 @@
 				<webui-icon icon="hamburger"></webui-icon>
 			</button>
 			<h1 data-subscribe="page-title:innerHTML">Pocket Goo</h1>
-			<h2 data-subscribe="page-subtitle:innerHTML"></h2>
+			<h2 data-subscribe="page-subtitle:innerHTML">Small games for short breaks</h2>
 			<webui-flex grow></webui-flex>
 			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
 				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>

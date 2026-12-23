@@ -28,5 +28,11 @@
     "icon": "grid|theme:warning|shade:tri|fill",
     "url": "/20268609-f625-4579-97cf-793c13aa0043",
     "children": null
+  },
+  {
+    "name": "Game List",
+    "icon": "gamepad",
+    "url": "/7c4e91d2-5b0a-4f63-9a8e-2d61f3b7c054",
+    "children": null
   }
 ]

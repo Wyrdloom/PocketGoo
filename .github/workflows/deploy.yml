@@ -51,6 +51,21 @@ jobs:
           npm ci
           # No --with-deps: it runs apt, which fails when Ubuntu's mirrors are down. The runner image already has the libraries Chromium needs.
           npx playwright install chromium
+      - name: Set Target
+        run: |
+          rustup update
+          rustup target add wasm32-unknown-unknown
+      - name: Cache Rust Dependencies
+        uses: Swatinem/rust-cache@v2
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+      # Games run on the Rust code in webapp/pkg, which is not committed, so build it before the browser tests.
+      - name: Build Worker
+        run: |
+          cd webapp
+          wasm-pack build --target web --out-dir pkg
       # The pages load the minified files and the live CDN, the same as the deployed site.
       - name: Run Browser Tests
         run: npm run test:browser

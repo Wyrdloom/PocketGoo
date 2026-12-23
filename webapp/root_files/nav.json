@@ -3,5 +3,16 @@
         "name": "Home",
         "icon": "circle_home|theme:title|backing|inverted",
         "url": "/"
+    },
+    {
+        "name": "Puzzle Games",
+        "icon": "circle_puzzle-piece|theme:primary|backing|inverted",
+        "children": [
+            {
+                "name": "Loners",
+                "icon": "grid",
+                "url": "/games/loners"
+            }
+        ]
     }
 ]
