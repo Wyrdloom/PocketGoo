@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Match" data-page-subtitle="" data-page-description="Play Goo Match free in your browser. Swap goos to line up three or more, set off rockets and bombs, and meet each level's goals before your moves run out."></webui-data>
+<webui-data data-page-title="Goo Match" data-page-subtitle="" data-page-description="Play Goo Match free in your browser. Swap goos to line up three or more, set off rockets and bombs, and meet each level's goals before your moves run out." data-page-image="/img/games/goo-match/share.jpg" data-page-image-alt="Goo Match, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-match"></app-game>
 

@@ -68,7 +68,7 @@ Stack wobbly jelly blocks as high as they'll go. Place every color without letti
 <app-game-tile icon="sword" image="/img/games/goo-knight/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-knight">Goo Knight</a>
 
-Climb each tower by beating weaker goos first. Every win adds their number to yours, until you can face the king.
+Three friends are locked in the King of Gloom's towers. Climb each one by beating weaker goos first, until you can face its guard.
 
 </app-game-tile>
 <app-game-tile icon="key" image="/img/games/pull-the-goo/preview.webp" theme="primary">

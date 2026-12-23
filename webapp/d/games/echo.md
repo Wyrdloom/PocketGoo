@@ -1,4 +1,4 @@
-<webui-data data-page-title="Echo" data-page-subtitle="" data-page-description="Play Echo free in your browser. Watch and listen, then repeat the pattern. It grows by one every round."></webui-data>
+<webui-data data-page-title="Echo" data-page-subtitle="" data-page-description="Play Echo free in your browser. Watch and listen, then repeat the pattern. It grows by one every round." data-page-image="/img/games/echo/share.jpg" data-page-image-alt="Echo, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/echo"></app-game>
 

@@ -1,4 +1,4 @@
-<webui-data data-page-title="Odd One Out" data-page-subtitle="" data-page-description="Play Odd One Out free in your browser. One blob isn't like the others. Find it before the time runs out, again and again."></webui-data>
+<webui-data data-page-title="Odd One Out" data-page-subtitle="" data-page-description="Play Odd One Out free in your browser. One blob isn't like the others. Find it before the time runs out, again and again." data-page-image="/img/games/odd-one-out/share.jpg" data-page-image-alt="Odd One Out, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/odd-one-out"></app-game>
 

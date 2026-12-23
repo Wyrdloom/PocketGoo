@@ -475,3 +475,24 @@ test('an address with no page shows app-lost, with ways back to the games', asyn
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('app-game-tile').first()).toBeVisible();
 });
+
+test('sharing sends the game, then how it went, and saves a picture with neither the board nor its answer', async ({ page }) => {
+    await openGame(page);
+    const share = page.locator('app-game .share');
+    await expect(share).toHaveAttribute('text', 'Play Loners free in your browser');
+    await expect(share).toHaveAttribute('url', '/games/loners');
+    const result = page.locator('app-game .tell webui-share');
+    await expect(result).toBeHidden();
+    const solution = await solutionToday(page);
+    const canvas = board(page);
+    const { width } = await canvas.boundingBox();
+    for (const [row, col] of solution.entries()) for (let i = 0; i < 2; i++) await canvas.click({ position: { x: (col + 0.5) * width / 7, y: (row + 0.5) * width / 7 } });
+    await expect(result).toHaveAttribute('text', /^I finished today's Loners in \d+:\d\d\. Can you beat it\?$/);
+    await expect(result).toBeVisible();
+    const picture = await result.evaluate(async el => {
+        const file = await el.getPicture();
+        const { width, height } = await createImageBitmap(file);
+        return { name: file.name, type: file.type, width, height };
+    });
+    expect(picture).toEqual({ name: 'pocket-goo-loners.jpg', type: 'image/jpeg', width: 1080, height: 1080 });
+});

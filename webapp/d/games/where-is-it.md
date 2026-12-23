@@ -1,4 +1,4 @@
-<webui-data data-page-title="Where Is It?" data-page-subtitle="" data-page-description="Play Where Is It? free in your browser. Drop a pin on the map where you think each city is, and see how close you got."></webui-data>
+<webui-data data-page-title="Where Is It?" data-page-subtitle="" data-page-description="Play Where Is It? free in your browser. Drop a pin on the map where you think each city is, and see how close you got." data-page-image="/img/games/where-is-it/share.jpg" data-page-image-alt="Where Is It?, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/where-is-it"></app-game>
 

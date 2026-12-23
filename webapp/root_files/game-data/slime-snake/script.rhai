@@ -113,6 +113,8 @@ fn draw() {
             }
         }
     }
+    // The shadows of clouds, drifting over the field
+    for c in [[0.24, 0.2, 0.42], [0.62, 0.62, 0.5]] { plain_sign("cloud", c[0] + 0.12 * wave(0.11, c[0] * 9.0) - c[2] / 2, c[1] + 0.04 * wave(0.07, c[1] * 5.0) - c[2] * 0.25, c[2], c[2] * 0.5, "#24501a1c"); }
     let bob = wave(2.2, 0.0) * 0.05;
     picture("berry", (this.food[1] + 0.02 - bob / 2.0) * cell, (this.food[0] - 0.03 - bob) * cell, cell * (0.96 + bob), cell * (1.0 + bob));
     let count = this.body.len();

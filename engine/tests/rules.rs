@@ -1796,14 +1796,24 @@ fn goo_survivor_gives_time_at_the_start_and_waits_while_choosing() {
     assert_eq!((&state["hearts"], &state["most"], &state["powers"]["heart"], &state["choice"]), (&json!(4), &json!(6), &json!(1), &json!([])));
 }
 
-/// What a room of Goo Knight makes of a number, or nothing when the room wins.
-fn after_room(count: i64, room: &Value) -> Option<i64> {
+/// What a room makes of a number once `cleared` others are done, or none when it can't be won.
+fn after_room(count: i64, room: &Value, cleared: usize) -> Option<i64> {
     let n = room["n"].as_i64().unwrap();
     match room["kind"].as_str().unwrap() {
-        "double" => Some(count * 2),
+        "double" => Some(count * n.max(2)),
         "poison" => Some((count + 1) / 2),
-        _ => (count > n).then_some(count + n),
+        "sword" => Some(count + n),
+        "key" => Some(count),
+        _ => {
+            let n = n + room["grow"].as_i64().unwrap_or(0) * cleared as i64;
+            (count > n).then_some(count + n)
+        }
     }
+}
+
+/// Whether a room can be gone into, which a barred one can't before its key is taken.
+fn unbarred(rooms: &[Value], i: usize, done: &[usize]) -> bool {
+    rooms[i]["locked"] != true || done.iter().any(|&d| rooms[d]["kind"] == "key")
 }
 
 /// The order that leaves a tower with the most, and what that is.
@@ -1811,31 +1821,41 @@ fn best_order(count: i64, rooms: &[Value], done: &[usize]) -> Option<(i64, Vec<u
     if done.len() == rooms.len() {
         return Some((count, done.to_vec()));
     }
-    (0..rooms.len()).filter(|i| !done.contains(i)).filter_map(|i| best_order(after_room(count, &rooms[i])?, rooms, &[done, &[i]].concat())).max()
+    (0..rooms.len()).filter(|i| !done.contains(i) && unbarred(rooms, *i, done)).filter_map(|i| best_order(after_room(count, &rooms[i], done.len())?, rooms, &[done, &[i]].concat())).max()
 }
 
-/// Plays stages of Goo Knight until one is lost, and gives how many were won.
-fn knight_stages(most: i64, seed: u64, clever: bool) -> i64 {
-    let mut game = open("goo-knight", 0, seed).unwrap();
+/// Goes past whatever is being said.
+fn knight_listens(game: &mut Player) {
+    if !game.state()["talk"].as_array().unwrap().is_empty() {
+        game.act(&json!(["spot", "skip"])).unwrap();
+    }
+}
+
+/// Opens a stage as if the one before was just won.
+fn knight_at(game: &mut Player, stage: i64) {
+    game.act(&json!(["set", { "stage": stage - 1, "phase": "won", "talk": [] }])).unwrap();
+    game.act(&json!(["spot", "go"])).unwrap();
+    knight_listens(game);
+}
+
+/// Plays the stage that's open, in the best order or from the ground up. True when it's won.
+fn knight_wins(game: &mut Player, clever: bool) -> bool {
     loop {
         let state = game.state();
-        let stage = state["stage"].as_i64().unwrap();
         match state["phase"].as_str().unwrap() {
-            "lost" => return stage - 1,
-            "won" if stage == most => return stage,
-            "won" => {
-                game.act(&json!(["spot", "go"])).unwrap();
-                continue;
-            }
+            "lost" => return false,
+            "won" => return true,
             _ => {}
         }
         let rooms = state["towers"][state["now"].as_u64().unwrap() as usize].as_array().unwrap().clone();
         let hero = state["hero"].as_i64().unwrap();
+        let done: Vec<usize> = (0..rooms.len()).filter(|&i| rooms[i]["done"] == true).collect();
         let order = if clever {
-            best_order(hero, &rooms, &[]).unwrap_or_else(|| panic!("stage {stage} can't be won")).1
+            best_order(hero, &rooms, &[]).unwrap_or_else(|| panic!("stage {} can't be won", state["stage"])).1
         } else {
             // (Whichever room can be cleared first, from the ground up)
-            vec![(0..rooms.len()).find(|&i| rooms[i]["done"] == false && after_room(hero, &rooms[i]).is_some()).or((0..rooms.len()).find(|&i| rooms[i]["done"] == false)).unwrap()]
+            let left: Vec<usize> = (0..rooms.len()).filter(|i| !done.contains(i) && unbarred(&rooms, *i, &done)).collect();
+            vec![*left.iter().find(|&&i| after_room(hero, &rooms[i], done.len()).is_some()).unwrap_or(&left[0])]
         };
         for i in order {
             game.act(&json!(["spot", format!("room{i}")])).unwrap();
@@ -1843,12 +1863,107 @@ fn knight_stages(most: i64, seed: u64, clever: bool) -> i64 {
     }
 }
 
+/// Every stage made by hand, and some of the endless ones after them, can be won with three stars. Only the first ones are won
+/// without thinking, and each new thing has to be used well where it's taught.
 #[test]
 fn goo_knight_always_has_an_order_that_wins_and_later_stages_need_it() {
     for seed in 1..6 {
-        assert_eq!(knight_stages(25, seed, true), 25, "seed {seed}");
-        let careless = knight_stages(25, seed, false);
-        assert!(careless < 12, "seed {seed}: going from the ground up wins {careless} stages");
+        let mut game = open("goo-knight", 0, seed).unwrap();
+        knight_listens(&mut game);
+        let last = if seed == 1 { 45 } else { 0 };
+        for stage in 1..=last {
+            assert_eq!(game.state()["stage"], stage);
+            assert!(knight_wins(&mut game, true), "stage {stage}");
+            assert_eq!(game.state()["won"], 3, "stage {stage}");
+            knight_listens(&mut game);
+            game.act(&json!(["spot", "go"])).unwrap();
+            knight_listens(&mut game);
+        }
+        let mut careless = |stages: std::ops::RangeInclusive<i64>| {
+            stages.filter(|&stage| { knight_at(&mut game, stage); knight_wins(&mut game, false) }).collect::<Vec<_>>()
+        };
+        let made = careless(1..=30);
+        assert!(made.len() < 12, "seed {seed}: going from the ground up wins {made:?}");
+        assert!(!made.iter().any(|stage| [5, 7, 10, 20, 21, 30].contains(stage)), "{made:?}");
+        assert!(careless(31..=50).len() < 8, "seed {seed}");
+    }
+}
+
+/// A key opens the barred rooms, a sword adds, and an angry goo grows with every room cleared before it.
+#[test]
+fn goo_knight_has_keys_swords_and_goos_that_grow() {
+    let mut game = open("goo-knight", 0, 1).unwrap();
+    let rooms = json!([[{ "kind": "sword", "n": 5, "done": false, "locked": true, "look": 1 }, { "kind": "key", "n": 0, "done": false, "look": 1 }, { "kind": "foe", "n": 8, "grow": 4, "done": false, "look": 1 }], [{ "kind": "king", "n": 90, "done": false }]]);
+    game.act(&json!(["set", { "talk": [], "hero": 10, "now": 0, "at": -1, "towers": rooms }])).unwrap();
+    assert!(!game.spots().iter().any(|spot| spot.id == "room0"), "it's barred");
+    game.act(&json!(["spot", "room1"])).unwrap();
+    assert_eq!(game.state()["hero"], 10);
+    game.act(&json!(["spot", "room2"])).unwrap();
+    assert_eq!(game.state()["phase"], "lost", "8 has grown to 12");
+    assert!(game.undo().unwrap());
+    game.act(&json!(["spot", "room0"])).unwrap();
+    assert_eq!(game.state()["hero"], 15);
+    game.act(&json!(["spot", "room2"])).unwrap();
+    assert_eq!((&game.state()["phase"], &game.state()["hero"]), (&json!("lost"), &json!(15)), "8 has grown to 16");
+}
+
+/// The map opens any stage that's been reached, keeps the best stars, and Undo never goes back out of a stage.
+#[test]
+fn goo_knight_keeps_its_stars_on_the_map() {
+    let mut game = open("goo-knight", 0, 1).unwrap();
+    knight_listens(&mut game);
+    for _ in 1..=3 {
+        assert!(knight_wins(&mut game, true));
+        game.act(&json!(["spot", "go"])).unwrap();
+        knight_listens(&mut game);
+    }
+    assert!(!game.undo().unwrap(), "a new stage has nothing to take back");
+    game.act(&json!(["spot", "map"])).unwrap();
+    let open_now: Vec<_> = game.spots().iter().filter(|spot| spot.id.starts_with("stop")).map(|spot| spot.id.clone()).collect();
+    assert_eq!(open_now, ["stop1", "stop2", "stop3", "stop4"]);
+    game.act(&json!(["spot", "on"])).unwrap();
+    assert!(!game.spots().iter().any(|spot| spot.id.starts_with("stop")));
+    game.act(&json!(["spot", "back"])).unwrap();
+    game.act(&json!(["spot", "stop1"])).unwrap();
+    assert_eq!((&game.state()["stage"], &game.state()["phase"]), (&json!(1), &json!("play")));
+    game.act(&json!(["set", { "best": 1000 }])).unwrap();
+    assert!(knight_wins(&mut game, true));
+    assert_eq!((&game.state()["won"], &game.state()["stars"], &game.state()["reached"]), (&json!(1), &json!([3, 3, 3]), &json!(4)));
+}
+
+/// The end of each land frees a friend, and nobody says anything twice.
+#[test]
+fn goo_knight_frees_a_friend_in_each_land() {
+    let mut game = open("goo-knight", 0, 1).unwrap();
+    for (stage, friend) in [(10, "fern"), (20, "cobble"), (30, "wisp")] {
+        knight_at(&mut game, stage);
+        assert!(knight_wins(&mut game, true));
+        let talk = game.state()["talk"].clone();
+        assert!(talk.as_array().unwrap().iter().any(|line| line[0] == friend), "{talk}");
+        for _ in 0..talk.as_array().unwrap().len() {
+            game.act(&json!(["spot", "next"])).unwrap();
+        }
+        assert_eq!(game.state()["talk"], json!([]));
+        assert!(game.undo().unwrap());
+        knight_wins(&mut game, true);
+        knight_at(&mut game, stage);
+        assert_eq!(game.state()["phase"], "play");
+    }
+}
+
+/// A game kept from before the lands goes on at its stage, with every stage before it open.
+#[test]
+fn goo_knight_opens_a_save_from_before_its_lands() {
+    for stage in [7, 40] {
+        let mut game = open("goo-knight", 0, 3).unwrap();
+        set_up(&mut game, |state| {
+            for new in ["stars", "reached", "best", "won", "page", "before", "talk", "said", "told"] { state.as_object_mut().unwrap().remove(new); }
+            state["stage"] = json!(stage);
+        });
+        game.items(false).unwrap();
+        knight_listens(&mut game);
+        assert_eq!((&game.state()["stage"], &game.state()["reached"], game.state()["stars"].as_array().unwrap().len()), (&json!(stage), &json!(stage), (stage as usize - 1).min(30)));
+        assert!(knight_wins(&mut game, true));
     }
 }
 
@@ -1856,7 +1971,7 @@ fn goo_knight_always_has_an_order_that_wins_and_later_stages_need_it() {
 fn goo_knight_adds_doubles_halves_and_takes_back_a_loss() {
     let mut game = open("goo-knight", 0, 1).unwrap();
     let room = |kind: &str, n: i64| json!({ "kind": kind, "n": n, "done": false, "look": 1 });
-    game.act(&json!(["set", { "hero": 15, "now": 0, "at": -1, "towers": [[room("foe", 15), room("double", 0), room("foe", 7), room("poison", 0)], [room("king", 40)]] }])).unwrap();
+    game.act(&json!(["set", { "talk": [], "hero": 15, "now": 0, "at": -1, "towers": [[room("foe", 15), room("double", 0), room("foe", 7), room("poison", 0)], [room("king", 40)]] }])).unwrap();
     let hero = |game: &Player| game.state()["hero"].as_i64().unwrap();
     game.act(&json!(["spot", "room0"])).unwrap();
     assert_eq!(game.state()["phase"], "lost");

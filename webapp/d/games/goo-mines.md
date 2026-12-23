@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Mines" data-page-subtitle="" data-page-description="Play Goo Mines free in your browser. Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess."></webui-data>
+<webui-data data-page-title="Goo Mines" data-page-subtitle="" data-page-description="Play Goo Mines free in your browser. Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess." data-page-image="/img/games/goo-mines/share.jpg" data-page-image-alt="Goo Mines, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-mines"></app-game>
 

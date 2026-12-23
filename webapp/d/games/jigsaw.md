@@ -1,4 +1,4 @@
-<webui-data data-page-title="Jigsaw" data-page-subtitle="" data-page-description="Play Jigsaw free in your browser. Put a picture back together, with 16, 36, or 64 pieces."></webui-data>
+<webui-data data-page-title="Jigsaw" data-page-subtitle="" data-page-description="Play Jigsaw free in your browser. Put a picture back together, with 16, 36, or 64 pieces." data-page-image="/img/games/jigsaw/share.jpg" data-page-image-alt="Jigsaw, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/jigsaw"></app-game>
 

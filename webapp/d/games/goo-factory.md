@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Factory" data-page-subtitle="" data-page-description="Play Goo Factory free. Lay conveyor belts from the crystal chutes to the goo machines to the packing crates, without letting any two belts cross."></webui-data>
+<webui-data data-page-title="Goo Factory" data-page-subtitle="" data-page-description="Play Goo Factory free. Lay conveyor belts from the crystal chutes to the goo machines to the packing crates, without letting any two belts cross." data-page-image="/img/games/goo-factory/share.jpg" data-page-image-alt="Goo Factory, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-factory"></app-game>
 

@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Merge" data-page-subtitle="" data-page-description="Play Goo Merge free in your browser. Merge matching goos into stronger ones, line them up, and send them into battle. How far can your team go?"></webui-data>
+<webui-data data-page-title="Goo Merge" data-page-subtitle="" data-page-description="Play Goo Merge free in your browser. Merge matching goos into stronger ones, line them up, and send them into battle. How far can your team go?" data-page-image="/img/games/goo-merge/share.jpg" data-page-image-alt="Goo Merge, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-merge"></app-game>
 

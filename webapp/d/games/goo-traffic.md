@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Traffic" data-page-subtitle="" data-page-description="Play Goo Traffic free in your browser. The parking lot is packed. Slide cars and trucks out of the way until the blue goo can drive out."></webui-data>
+<webui-data data-page-title="Goo Traffic" data-page-subtitle="" data-page-description="Play Goo Traffic free in your browser. The parking lot is packed. Slide cars and trucks out of the way until the blue goo can drive out." data-page-image="/img/games/goo-traffic/share.jpg" data-page-image-alt="Goo Traffic, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-traffic"></app-game>
 

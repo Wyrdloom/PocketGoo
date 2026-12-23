@@ -1,4 +1,4 @@
-<webui-data data-page-title="Flip" data-page-subtitle="" data-page-description="Play Flip free in your browser. Trap the other side's pieces to flip them to yours. Most pieces at the end wins."></webui-data>
+<webui-data data-page-title="Flip" data-page-subtitle="" data-page-description="Play Flip free in your browser. Trap the other side's pieces to flip them to yours. Most pieces at the end wins." data-page-image="/img/games/flip/share.jpg" data-page-image-alt="Flip, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/flip"></app-game>
 
@@ -16,7 +16,7 @@ Place a piece so that it traps a line of the other side's pieces between two of 
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/flip/2.webp" ratio="1">
 
-The dots show where you can play.
+The see-through goos show where you can play.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/flip/3.webp" ratio="1">

@@ -1,4 +1,4 @@
-<webui-data data-page-title="Timeline" data-page-subtitle="" data-page-description="Play Timeline free in your browser. Put moments from history in order, one card at a time."></webui-data>
+<webui-data data-page-title="Timeline" data-page-subtitle="" data-page-description="Play Timeline free in your browser. Put moments from history in order, one card at a time." data-page-image="/img/games/timeline/share.jpg" data-page-image-alt="Timeline, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/timeline"></app-game>
 

@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Spread" data-page-subtitle="" data-page-description="Play Goo Spread free in your browser. Spread your goo across the board and turn the other side's to yours."></webui-data>
+<webui-data data-page-title="Goo Spread" data-page-subtitle="" data-page-description="Play Goo Spread free in your browser. Spread your goo across the board and turn the other side's to yours." data-page-image="/img/games/goo-spread/share.jpg" data-page-image-alt="Goo Spread, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-spread"></app-game>
 

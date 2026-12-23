@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Excavator" data-page-subtitle="" data-page-description="Play Goo Excavator free in your browser. Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure."></webui-data>
+<webui-data data-page-title="Goo Excavator" data-page-subtitle="" data-page-description="Play Goo Excavator free in your browser. Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure." data-page-image="/img/games/goo-excavator/share.jpg" data-page-image-alt="Goo Excavator, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-excavator"></app-game>
 

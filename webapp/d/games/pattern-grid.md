@@ -1,4 +1,4 @@
-<webui-data data-page-title="Pattern Grid" data-page-subtitle="" data-page-description="Play Pattern Grid free in your browser. Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there."></webui-data>
+<webui-data data-page-title="Pattern Grid" data-page-subtitle="" data-page-description="Play Pattern Grid free in your browser. Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there." data-page-image="/img/games/pattern-grid/share.jpg" data-page-image-alt="Pattern Grid, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/pattern-grid"></app-game>
 

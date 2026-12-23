@@ -170,6 +170,37 @@ fn one() { 0.1 }
 fn from() { limit(this.shown, 1.2, max(this.ground.len() - 7.0, 1.2)) }
 fn seen(x, y) { [(x + 0.5) * one(), 0.72 + (y - this.from()) * one()] }
 
+// Every stretch of squares that hold `least` or more, along and down, as [x, y, w, h], so ground is drawn in a few smooth pieces
+fn stretches(rows, least) {
+    let list = [];
+    let high = rows.len();
+    let across = rows[0].len();
+    let open = [];
+    open.pad(across, -1);
+    for y in 0..high {
+        let row = rows[y];
+        let from = -1;
+        for x in 0..across {
+            if row[x] >= least {
+                if from < 0 { from = x; }
+                if open[x] < 0 { open[x] = y; }
+            } else {
+                if from >= 0 { list.push([from, y, x - from, 1]); from = -1; }
+                if open[x] >= 0 { if y - open[x] > 1 { list.push([x, open[x], 1, y - open[x]]); } open[x] = -1; }
+            }
+        }
+        if from >= 0 { list.push([from, y, across - from, 1]); }
+    }
+    for x in 0..across { if open[x] >= 0 && high - open[x] > 1 { list.push([x, open[x], 1, high - open[x]]); } }
+    list
+}
+
+// Draws stretches `more` squares larger all round than they are, with round ends. The first column is off the left side.
+fn lay(list, from, more, lower, color) {
+    let u = one();
+    for s in list { plain_rect((s[0] - 1 - more) * u, from + (s[1] - more + lower) * u, (s[2] + more * 2) * u, (s[3] + more * 2) * u, 0.4 * u, color); }
+}
+
 fn draw() {
     let u = one();
     let top = 0.72 - (this.from() + 0.5) * u;
@@ -178,26 +209,51 @@ fn draw() {
     plain_rect(-0.05, max(top, -0.05), 1.1, 1.8, "cave");
     let first = max(((-top / u).floor()).to_int() - 1, 0);
     let last = min(first + 18, high);
-    // The ground in its layers, as round squares that run together, with a dark edge where it's been dug
-    for pass in 0..2 {
-        for r in first..last {
-            let row = this.ground[r];
-            let y = top + r * u;
-            for c in -1..wide() + 1 {
-                let kind = if c < 0 || c >= wide() { limit(r * 4 / high + 1, 1, 4) } else { row[c] };
-                if kind == 0 { continue; }
-                if kind == 5 { kind = limit(r * 4 / high + 1, 1, 4); }
-                if pass == 0 { plain_rect(c * u - 0.011, y - 0.011, u + 0.022, u + 0.022, "edge"); }
-                else {
-                    plain_rect(c * u - 0.002, y - 0.002, u + 0.004, u + 0.004, "dirt" + kind);
-                    let n = (r * r * 7 + c * c * 13 + r * c * 5) % 9;
-                    if n < 4 { let s = 0.018 + n * 0.006; plain_oval(c * u + 0.015 + n * 0.013, y + 0.02 + (n * 7 % 5) * 0.012, s * 1.5, s, mix("dirt" + kind, "edge", 0.22)); }
-                    if n > 6 { plain_oval(c * u + 0.045, y + 0.055, 0.03, 0.02, mix("dirt" + kind, "light", 0.18)); }
-                }
+    // The ground, in layers that run into each other: each harder kind lies over the one before, with light on its upper edge
+    let kinds = [];
+    let holes = [];
+    for r in first..last {
+        let deep = limit(r * 4 / high + 1, 1, 4);
+        let line = [deep];
+        let open = [0];
+        let kind = 0;
+        for k in this.ground[r] {
+            if k != 0 && k != 5 { kind = k; } else { kind = deep; }
+            line.push(kind);
+            open.push(if k == 0 { 1 } else { 0 });
+        }
+        line.push(deep);
+        open.push(0);
+        kinds.push(line);
+        holes.push(open);
+    }
+    let down = top + first * u;
+    if kinds.len() > 0 {
+        plain_rect(-0.05, max(down, top), 1.1, kinds.len() * u, "dirt1");
+        for k in 2..5 {
+            let list = stretches(kinds, k);
+            lay(list, down, 0.05, -0.05, mix("dirt" + k, "light", 0.16));
+            lay(list, down, 0.05, 0.03, "dirt" + k);
+        }
+        for r in 0..kinds.len() {
+            let at = r + first;
+            let y = down + r * u;
+            for c in 0..wide() + 2 {
+                let n = (at * 5 + c * 3 + (at * c) % 4) % 9;
+                if n > 6 || n == 2 || holes[r][c] == 1 { continue; }
+                let fill = "dirt" + kinds[r][c];
+                let x = (c - 1) * u;
+                if n < 4 { let s = 0.018 + n * 0.006; plain_oval(x + 0.015 + n * 0.013, y + 0.02 + (n * 7 % 5) * 0.012, s * 1.5, s, mix(fill, "edge", 0.22)); }
+                else if n == 4 { oval(x + 0.03, y + 0.04, 0.034, 0.026, mix(fill, "light", 0.12)); }
+                else { plain_oval(x + 0.045, y + 0.055, 0.03, 0.02, mix(fill, "light", 0.18)); }
             }
         }
+        // What's been dug out, with a dark edge and round ends
+        let dug = stretches(holes, 1);
+        lay(dug, down, 0.1, 0.0, "edge");
+        lay(dug, down, 0.0, 0.05, "cave");
     }
-    if top > -0.1 { plain_rect(-0.05, top - 0.012, 1.1, 0.03, "grass"); for i in 0..27 { plain_oval(i * 0.042 - 0.04, top - 0.008, 0.05, 0.045 + (i % 3) * 0.008, "grass"); } line(-0.05, top - 0.012, 1.05, top - 0.012, 0.008, "grass2"); for c in 0..wide() { if this.ground[0][c] == 0 { plain_rect(c * u + 0.004, top - 0.02, u - 0.008, 0.07, "cave"); } } }
+    if top > -0.1 { plain_rect(-0.05, top - 0.012, 1.1, 0.03, "grass"); for i in 0..27 { plain_oval(i * 0.042 - 0.04, top - 0.008, 0.05, 0.045 + (i % 3) * 0.008, "grass"); } for i in 0..32 { let x = i * 0.033; line(x, top - 0.008, x + sin(this.time * 1.5 + i * 0.7) * 0.008, top - 0.034 - (i % 4) * 0.005, 0.006, if i % 2 == 0 { "grass" } else { "grass2" }); } line(-0.05, top - 0.012, 1.05, top - 0.012, 0.008, "grass2"); for c in 0..wide() { if this.ground[0][c] == 0 { plain_rect(c * u + 0.004, top - 0.02, u - 0.008, 0.07, "cave"); } } }
     for r in first..last {
         for c in 0..wide() {
             let x = c * u;
@@ -205,7 +261,7 @@ fn draw() {
             if this.ground[r][c] == 5 { oval(x + 0.004, y + 0.006, u - 0.008, u - 0.012, "boulder"); oval(x + 0.022, y + 0.018, u * 0.36, u * 0.3, mix("boulder", "light", 0.3)); continue; }
             let n = this.ore[r][c];
             if n == 9 { this.draw_chest(x + 0.05, y + 0.052, 0.094); }
-            else if n > 0 { let s = 0.062 + n * 0.004; glow(x + 0.02, y + 0.02, 0.06, 0.06, 0.03, fade("g" + n, 0.35)); if n == 1 { sign("drop", x + 0.05 - s / 2, y + 0.05 - s / 2, s, s, "g1"); } else if n == 2 { rect(x + 0.05 - s / 2, y + 0.05 - s * 0.33, s, s * 0.66, 0.012, "g2"); } else { sign(if n == 3 { "diamond" } else { "gem" }, x + 0.05 - s / 2, y + 0.05 - s / 2, s, s, "g" + n); } }
+            else if n > 0 { let s = 0.062 + n * 0.004; glow(x + 0.02, y + 0.02, 0.06, 0.06, 0.03, fade("g" + n, 0.35)); if n == 1 { sign("drop", x + 0.05 - s / 2, y + 0.05 - s / 2, s, s, "g1"); } else if n == 2 { rect(x + 0.05 - s / 2, y + 0.05 - s * 0.33, s, s * 0.66, 0.012, "g2"); } else { sign(if n == 3 { "diamond" } else { "gem" }, x + 0.05 - s / 2, y + 0.05 - s / 2, s, s, "g" + n); } let shine = wave(1.1, r * 1.7 + c * 2.9); if n > 1 && shine > 0.8 { let g = (shine - 0.8) * 0.17; sign("star", x + 0.068 - g / 2, y + 0.034 - g / 2, g, g, "light"); } }
         }
     }
     if high < first + 18 { plain_rect(-0.05, top + high * u, 1.1, 0.9, "edge"); }

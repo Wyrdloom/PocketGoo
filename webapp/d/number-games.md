@@ -30,7 +30,7 @@ Use the counts beside each row and column to fill in cells and uncover a hidden 
 <app-game-tile icon="sword" image="/img/games/goo-knight/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-knight">Goo Knight</a>
 
-Climb each tower by beating weaker goos first. Every win adds their number to yours, until you can face the king.
+Three friends are locked in the King of Gloom's towers. Climb each one by beating weaker goos first, until you can face its guard.
 
 </app-game-tile>
 <app-game-tile icon="list-ol" image="/img/games/what-comes-next/preview.webp" theme="primary">

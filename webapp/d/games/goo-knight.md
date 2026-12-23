@@ -1,10 +1,10 @@
-<webui-data data-page-title="Goo Knight" data-page-subtitle="" data-page-description="Play Goo Knight free in your browser. Climb each tower by beating weaker goos first. Every win adds their number to yours, until you can face the king."></webui-data>
+<webui-data data-page-title="Goo Knight" data-page-subtitle="" data-page-description="Play Goo Knight free. Three friends are locked in the King of Gloom's towers. Climb each one by beating weaker goos first, until you can face its guard." data-page-image="/img/games/goo-knight/share.jpg" data-page-image-alt="Goo Knight, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-knight"></app-game>
 
-Climb each tower by beating weaker goos first. Every win adds their number to yours, until you can face the king.
+Three friends are locked in the King of Gloom's towers. Climb each one by beating weaker goos first, until you can face its guard.
 
-*Puzzle game: tower, numbers, math, knight, hero, king, order, strategy*
+*Puzzle game: tower, numbers, math, knight, hero, king, order, strategy, story, friends, levels, map*
 
 ## How to Play
 
@@ -31,7 +31,12 @@ Purple poison halves your number. Every room has to be cleared, so get it over w
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-knight/5.webp" ratio="0.667">
 
-Clear every tower, then beat the king. You need a larger number than his.
+Clear every tower, then beat the guard in the last one. You need a larger number than theirs.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-knight/6.webp" ratio="0.667">
+
+Later on, a key opens the barred rooms, a sword adds to your number, and angry goos grow with every room you clear.
 
 </app-guide-step>
 </app-guide>
@@ -45,7 +50,8 @@ Press **New Game** whenever you'd like a fresh start.
 ## Tips
 
 - Undo takes back your last room, even one you lost in.
-- Look at the king's number from the start. Late potions are how you reach it.
+- Look at the guard's number from the start. Late potions are how you reach it.
+- Finish with the largest number you can for three stars. The map button takes you back to any stage.
 - There's always at least one order that wins.
 
 Want to change how it looks or plays? [Open Goo Knight in Fabric Creator Web](/create?game=goo-knight) and make it your own.

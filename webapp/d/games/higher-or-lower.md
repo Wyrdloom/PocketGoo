@@ -1,4 +1,4 @@
-<webui-data data-page-title="Higher or Lower" data-page-subtitle="" data-page-description="Play Higher or Lower free in your browser. Which is taller, wider, or larger? Ten quick questions."></webui-data>
+<webui-data data-page-title="Higher or Lower" data-page-subtitle="" data-page-description="Play Higher or Lower free in your browser. Which is taller, wider, or larger? Ten quick questions." data-page-image="/img/games/higher-or-lower/share.jpg" data-page-image-alt="Higher or Lower, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/higher-or-lower"></app-game>
 

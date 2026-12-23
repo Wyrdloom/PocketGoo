@@ -1,4 +1,4 @@
-<webui-data data-page-title="Tile Pairs" data-page-subtitle="" data-page-description="Play Tile Pairs free in your browser. Match pairs of tiles from a stack until none are left."></webui-data>
+<webui-data data-page-title="Tile Pairs" data-page-subtitle="" data-page-description="Play Tile Pairs free in your browser. Match pairs of tiles from a stack until none are left." data-page-image="/img/games/tile-pairs/share.jpg" data-page-image-alt="Tile Pairs, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/tile-pairs"></app-game>
 

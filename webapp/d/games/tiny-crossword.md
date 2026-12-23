@@ -1,4 +1,4 @@
-<webui-data data-page-title="Tiny Crossword" data-page-subtitle="" data-page-description="Play Tiny Crossword free in your browser. A five by five crossword to finish over a cup of tea. Every row and column is a word."></webui-data>
+<webui-data data-page-title="Tiny Crossword" data-page-subtitle="" data-page-description="Play Tiny Crossword free in your browser. A five by five crossword to finish over a cup of tea. Every row and column is a word." data-page-image="/img/games/tiny-crossword/share.jpg" data-page-image-alt="Tiny Crossword, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/tiny-crossword"></app-game>
 

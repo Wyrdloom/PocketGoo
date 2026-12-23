@@ -1,4 +1,4 @@
-<webui-data data-page-title="Picture Grid" data-page-subtitle="" data-page-description="Play Picture Grid free in your browser. Use the counts beside each row and column to fill in cells and uncover a hidden picture."></webui-data>
+<webui-data data-page-title="Picture Grid" data-page-subtitle="" data-page-description="Play Picture Grid free in your browser. Use the counts beside each row and column to fill in cells and uncover a hidden picture." data-page-image="/img/games/picture-grid/share.jpg" data-page-image-alt="Picture Grid, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/picture-grid"></app-game>
 

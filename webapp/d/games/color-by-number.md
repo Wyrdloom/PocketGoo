@@ -1,4 +1,4 @@
-<webui-data data-page-title="Color by Number" data-page-subtitle="" data-page-description="Play Color by Number free in your browser. Fill in a picture one numbered color at a time."></webui-data>
+<webui-data data-page-title="Color by Number" data-page-subtitle="" data-page-description="Play Color by Number free in your browser. Fill in a picture one numbered color at a time." data-page-image="/img/games/color-by-number/share.jpg" data-page-image-alt="Color by Number, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/color-by-number"></app-game>
 

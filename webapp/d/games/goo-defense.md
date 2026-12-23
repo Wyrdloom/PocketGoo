@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Defense" data-page-subtitle="" data-page-description="Play Goo Defense free in your browser. Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom."></webui-data>
+<webui-data data-page-title="Goo Defense" data-page-subtitle="" data-page-description="Play Goo Defense free in your browser. Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom." data-page-image="/img/games/goo-defense/share.jpg" data-page-image-alt="Goo Defense, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-defense"></app-game>
 

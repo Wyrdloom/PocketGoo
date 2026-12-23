@@ -43,7 +43,7 @@ fn hush() {
 
 fn shows(id) { !this.talking() }
 
-fn spots() { if this.color != () && this.talking() { [#{ id: "skip", x: 0.75, y: 1.45, w: 0.21, h: 0.09, label: "Skip this part of the story" }] } else { [] } }
+fn spots() { if this.color == () { this.begin_tale(); } if this.talking() { [#{ id: "skip", x: 0.75, y: 1.45, w: 0.21, h: 0.09, label: "Skip this part of the story" }] } else { [] } }
 fn on_spot(id) { this.hush(); sound("page"); true }
 
 fn boss(f) { f.kind == "B" || f.kind == "M" }
@@ -253,7 +253,7 @@ fn hurt_foe(i, much, dx, dz) {
     if f.kind == "B" && !this.half && f.hp * 2 < f.most && f.hp > 0 { this.half = true; this.tell("half"); }
     if f.hp > 0 { return false; }
     this.foes.remove(i);
-    let color = switch f.kind { "G" => "gloom", "s" => "spitter", "M" => ["thorn", "spout", "bog"][this.area], _ => "king" };
+    let color = switch f.kind { "G" => "gloom", "s" => "spitter", "M" => ["thorn", "spout", "bog"][min(this.area, 2)], _ => "king" };
     this.splash(f.x, f.z, color, if boss(f) { 50 } else { 14 });
     sound("pop");
     if f.kind == "B" {
@@ -597,7 +597,6 @@ fn move_balls(seconds) {
 fn finished() { if this.won { #{ won: true, text: "The color is back in the Goo Lands, and everybody is going home." } } else { false } }
 
 fn status() {
-    if this.color != () && this.talking() { let l = this.talk[this.said]; return content("people")[l[0]].who + ": " + l[1]; }
     this.area().name + ". Hearts: " + this.hearts + " of " + this.most + ". Level " + this.level + (if this.has_key { ". You have the key" } else { "" })
 }
 
@@ -614,7 +613,7 @@ fn hues() {
 }
 
 fn draw_guard(f, turn) {
-    let color = if f.hurt > 0.12 { "light" } else { ["thorn", "spout", "bog"][this.area] };
+    let color = if f.hurt > 0.12 { "light" } else { ["thorn", "spout", "bog"][min(this.area, 2)] };
     let ready = f.seen && !this.talking();
     if this.area == 0 {
         if f.plan != 2 || !f.seen { turn = if f.dx == 0.0 && f.dz == 0.0 { turn } else { atan(f.dx, f.dz) * 57.29578 }; }
@@ -873,7 +872,7 @@ fn draw() {
         if left > 0 {
             text(a.boss, 0.5, 0.21, 0.05, "light");
             rect(0.15, 0.24, 0.7, 0.04, 0.02, "shade");
-            rect(0.157, 0.247, max(0.686 * left / whole, 0.026), 0.026, 0.012, if this.area == 3 { "king" } else { ["thorn", "spout", "bog"][this.area] });
+            rect(0.157, 0.247, max(0.686 * left / whole, 0.026), 0.026, 0.012, if this.area == 3 { "king" } else { ["thorn", "spout", "bog"][min(this.area, 2)] });
         }
     }
     if this.note_time > 0.0 { rect(0.12, 0.34, 0.76, 0.095, 0.045, "shade"); text(this.note, 0.5, 0.389, 0.05, "light"); }

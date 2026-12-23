@@ -1,4 +1,4 @@
-<webui-data data-page-title="Pairs" data-page-subtitle="" data-page-description="Play Pairs free in your browser. Turn over cards two at a time and find every pair."></webui-data>
+<webui-data data-page-title="Pairs" data-page-subtitle="" data-page-description="Play Pairs free in your browser. Turn over cards two at a time and find every pair." data-page-image="/img/games/pairs/share.jpg" data-page-image-alt="Pairs, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/pairs"></app-game>
 

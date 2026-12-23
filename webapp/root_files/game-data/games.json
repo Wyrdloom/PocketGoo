@@ -66,7 +66,7 @@
         "id": "goo-knight",
         "name": "Goo Knight",
         "category": "Puzzle",
-        "description": "Climb each tower by beating weaker goos first. Every win adds their number to yours, until you can face the king.",
+        "description": "Three friends are locked in the King of Gloom's towers. Climb each one by beating weaker goos first, until you can face its guard.",
         "icon": "sword"
     },
     {
@@ -227,7 +227,7 @@
         "id": "goo-realms",
         "name": "Goo Realms",
         "category": "Arcade",
-        "description": "A 3D adventure. Explore four realms, find keys and treasure, and face the King of Gloom with sword, shield, and magic.",
+        "description": "A 3D adventure. The King of Gloom is taking the color out of the Goo Lands. Save three friends, beat his guards, and bring the color back.",
         "icon": "shield"
     },
     {

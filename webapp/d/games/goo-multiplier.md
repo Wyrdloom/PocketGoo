@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Multiplier" data-page-subtitle="" data-page-description="Play Goo Multiplier free in your browser. Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D."></webui-data>
+<webui-data data-page-title="Goo Multiplier" data-page-subtitle="" data-page-description="Play Goo Multiplier free in your browser. Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D." data-page-image="/img/games/goo-multiplier/share.jpg" data-page-image-alt="Goo Multiplier, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-multiplier"></app-game>
 

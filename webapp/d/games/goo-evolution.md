@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Evolution" data-page-subtitle="" data-page-description="Play Goo Evolution free in your browser. Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king."></webui-data>
+<webui-data data-page-title="Goo Evolution" data-page-subtitle="" data-page-description="Play Goo Evolution free in your browser. Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king." data-page-image="/img/games/goo-evolution/share.jpg" data-page-image-alt="Goo Evolution, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-evolution"></app-game>
 

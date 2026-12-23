@@ -1,4 +1,4 @@
-<webui-data data-page-title="Sudoku" data-page-subtitle="" data-page-description="Play Sudoku free in your browser. Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert."></webui-data>
+<webui-data data-page-title="Sudoku" data-page-subtitle="" data-page-description="Play Sudoku free in your browser. Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert." data-page-image="/img/games/sudoku/share.jpg" data-page-image-alt="Sudoku, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/sudoku"></app-game>
 

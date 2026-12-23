@@ -1,4 +1,4 @@
-<webui-data data-page-title="Turned Around" data-page-subtitle="" data-page-description="Play Turned Around free in your browser. One of four block figures is the same as the one at the top, only turned another way. Can you tell which?"></webui-data>
+<webui-data data-page-title="Turned Around" data-page-subtitle="" data-page-description="Play Turned Around free in your browser. One of four block figures is the same as the one at the top, only turned another way. Can you tell which?" data-page-image="/img/games/turned-around/share.jpg" data-page-image-alt="Turned Around, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/turned-around"></app-game>
 

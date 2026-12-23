@@ -1,4 +1,4 @@
-<webui-data data-page-title="Word Ladder" data-page-subtitle="" data-page-description="Play Word Ladder free in your browser. Turn one word into another, changing one letter at a time and making a word at every step."></webui-data>
+<webui-data data-page-title="Word Ladder" data-page-subtitle="" data-page-description="Play Word Ladder free in your browser. Turn one word into another, changing one letter at a time and making a word at every step." data-page-image="/img/games/word-ladder/share.jpg" data-page-image-alt="Word Ladder, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/word-ladder"></app-game>
 

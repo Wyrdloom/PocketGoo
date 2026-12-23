@@ -68,8 +68,46 @@ fn rect_light(x, y, w, h) {
     frame(x + w * 0.13, y + 0.045 + h * 0.72, w * 0.07, h * 0.06, w * 0.035, 0, "#ffffff80");
 }
 
+// A face on a jarful of goo, that blinks and looks about
+fn face(x, y, w, i) {
+    let shut = max(0.08, min(1.0, (1.0 - abs(wave(0.8, i * 1.9))) * 22.0));
+    let look = wave(0.45, i * 2.3) * w * 0.035;
+    for side in [-1, 1] {
+        let at = x + side * w * 0.2;
+        let tall = w * 0.3 * shut;
+        plain_oval(at - w * 0.135, y - tall / 2, w * 0.27, tall, "#ffffff");
+        if shut > 0.4 {
+            plain_oval(at - w * 0.075 + look, y - w * 0.075, w * 0.15, w * 0.15 * shut, "ink");
+            plain_oval(at - w * 0.045 + look, y - w * 0.06, w * 0.05, w * 0.05, "#ffffff");
+        } else { line(at - w * 0.12, y, at + w * 0.12, y, w * 0.03, "ink"); }
+        plain_oval(x + side * w * 0.33 - w * 0.07, y + w * 0.17, w * 0.14, w * 0.09, "#ff8fa366");
+    }
+    // Its smile
+    let from = ();
+    for k in 0..7 {
+        let a = (k - 3) / 3.0;
+        let to = [x + a * w * 0.15, y + w * 0.31 - a * a * w * 0.09];
+        if from != () { line(from[0], from[1], to[0], to[1], w * 0.035, "ink"); }
+        from = to;
+    }
+}
+
 fn draw() {
     let held = drag();
+    // The shelves the jars stand on
+    let count = this.jars.len();
+    for i in 0..count {
+        let b = this.box(i);
+        if i > 0 && this.box(i - 1).y == b.y { continue; }
+        let y = b.y + b.h + 0.004;
+        for x in [0.13, 0.82] { rect(x, y + 0.02, 0.05, 0.075, 0.015, "bracket"); }
+        rect(0.015, y, 0.97, 0.042, 0.014, "shelf");
+        plain_rect(0.03, y + 0.007, 0.94, 0.006, 0.003, "#ffffff40");
+    }
+    for i in 0..count {
+        let b = this.box(i);
+        if held == () || held.id != "" + i { plain_oval(b.x - b.w * 0.06, b.y + b.h - 0.002, b.w * 1.12, 0.022, "#3a2d3f38"); }
+    }
     for i in 0..this.jars.len() {
         let b = this.box(i);
         let x = b.x;
@@ -87,14 +125,33 @@ fn draw() {
             if runs.len() > 0 && runs[runs.len() - 1].color == color { runs[runs.len() - 1].high += g; } else { runs.push(#{ color: color, from: up, high: g }); }
             up += g;
         }
+        // The top of the goo never quite settles, and slops about as you lift the jar
+        if runs.len() > 0 { runs[runs.len() - 1].high += h * (0.03 * wave(1.5, i * 1.3) + 0.12 * changed("lift" + i, this.picked == i) * wave(9.0, i)); }
         for n in 0..runs.len() {
             let run = runs[n];
             let under = if n == 0 { 0.0 } else { h * 0.16 };
             if run.high > 0.01 { pool(x + 0.004, y + b.h - 0.004 - run.from - run.high, b.w - 0.008, run.high + under, b.w * (if n == 0 { 0.26 } else { 0.12 }), "goo" + (run.color + 1)); }
         }
+        // A bubble or two wandering up and down in it
+        for n in 0..runs.len() {
+            let run = runs[n];
+            let s = b.w * 0.09;
+            let k = 0.5 + 0.36 * wave(0.7, i * 1.7 + n * 2.3);
+            if run.high > s * 2.0 { ring(x + b.w * (0.76 + 0.04 * wave(1.9, i + n)), y + b.h - run.from - run.high * k - s / 2, s, s, s * 0.16, "#ffffffb0"); }
+        }
+        // A sorted jar's goo wakes up, happy, under a cork
+        let done = this.is_done(i);
+        if done {
+            let pop = min(grow("cork" + i), 1.0);
+            face(x + b.w / 2, y + b.h * 0.36, b.w * pop, i);
+            rect(x + b.w * 0.2, y - 0.03 - (1.0 - pop) * 0.09, b.w * 0.6, 0.046, 0.012, "cork");
+            plain_rect(x + b.w * 0.27, y - 0.02 - (1.0 - pop) * 0.09, b.w * 0.46, 0.005, 0.002, "#ffffff50");
+        }
         for n in 0..filled {
             let color = this.jars[i][n];
             let g = min(grow("" + i + "-" + n + "-" + color), 1.0);
+            // (A sorted jar's goo has a face, so it wears one letter)
+            if done && n > 1 { continue; }
             // A letter, for telling colors apart without seeing them
             text(color_name(color).sub_string(0, 1), x + b.w / 2, y + b.h - (n + g * 0.5) * h, min(h * 0.5, b.w * 0.6) * g, "#00000099");
         }

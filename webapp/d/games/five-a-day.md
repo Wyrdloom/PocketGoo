@@ -1,4 +1,4 @@
-<webui-data data-page-title="Five a Day" data-page-subtitle="" data-page-description="Play Five a Day free in your browser. Five quick questions, new every day."></webui-data>
+<webui-data data-page-title="Five a Day" data-page-subtitle="" data-page-description="Play Five a Day free in your browser. Five quick questions, new every day." data-page-image="/img/games/five-a-day/share.jpg" data-page-image-alt="Five a Day, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/five-a-day"></app-game>
 

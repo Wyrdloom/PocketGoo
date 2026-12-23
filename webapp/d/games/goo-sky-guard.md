@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Sky Guard" data-page-subtitle="" data-page-description="Play Goo Sky Guard free in your browser. Spiky blobs are falling on the goo village. Tap the sky to launch splats that burst and catch them before they land."></webui-data>
+<webui-data data-page-title="Goo Sky Guard" data-page-subtitle="" data-page-description="Play Goo Sky Guard free in your browser. Spiky blobs are falling on the goo village. Tap the sky to launch splats that burst and catch them before they land." data-page-image="/img/games/goo-sky-guard/share.jpg" data-page-image-alt="Goo Sky Guard, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-sky-guard"></app-game>
 

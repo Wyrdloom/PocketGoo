@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Rescue" data-page-subtitle="" data-page-description="Play Goo Rescue free in your browser. Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe."></webui-data>
+<webui-data data-page-title="Goo Rescue" data-page-subtitle="" data-page-description="Play Goo Rescue free in your browser. Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe." data-page-image="/img/games/goo-rescue/share.jpg" data-page-image-alt="Goo Rescue, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-rescue"></app-game>
 

@@ -1,4 +1,4 @@
-<webui-data data-page-title="Color Sort" data-page-subtitle="" data-page-description="Play Color Sort free in your browser. Pour goo from jar to jar until every jar holds one color."></webui-data>
+<webui-data data-page-title="Color Sort" data-page-subtitle="" data-page-description="Play Color Sort free in your browser. Pour goo from jar to jar until every jar holds one color." data-page-image="/img/games/color-sort/share.jpg" data-page-image-alt="Color Sort, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/color-sort"></app-game>
 

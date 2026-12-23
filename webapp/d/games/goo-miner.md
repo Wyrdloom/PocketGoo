@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Miner" data-page-subtitle="" data-page-description="Play Goo Miner free in your browser. Dig down to the great crystal with only so many swings of your pick. Choose your way, grab gems, and buy a better pick."></webui-data>
+<webui-data data-page-title="Goo Miner" data-page-subtitle="" data-page-description="Play Goo Miner free in your browser. Dig down to the great crystal with only so many swings of your pick. Choose your way, grab gems, and buy a better pick." data-page-image="/img/games/goo-miner/share.jpg" data-page-image-alt="Goo Miner, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-miner"></app-game>
 

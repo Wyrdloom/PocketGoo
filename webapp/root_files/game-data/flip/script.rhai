@@ -64,6 +64,23 @@ fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => name_of
 fn draw() {
     let won = if this.over { this.count(1) - this.count(2) } else { 0 };
     if won != 0 { won = if won > 0 { 1 } else { 2 }; }
+    // A lily pad for each cell, over water with rings that spread and fade
+    let first = cell(0, 0);
+    let last = cell(7, 7);
+    plain_rect(first.x, first.y, last.x + last.w - first.x, last.y + last.h - first.y, 0.01, "board");
+    for i in 0..9 { let w = 0.16 + 0.03 * (i % 3); plain_oval(first.x + 0.02 + (i * 0.37) % 0.74 + 0.02 * wave(0.4, i), first.y + 0.02 + i * 0.1, w, 0.05, "board2"); }
+    for row in 0..8 {
+        for col in 0..8 {
+            let c = cell(row, col);
+            let sway = wave(0.8, row * 0.9 + col * 0.5);
+            let x = c.x + c.w * (0.5 + 0.012 * sway);
+            let y = c.y + c.h * (0.5 + 0.012 * wave(0.7, col * 0.8 - row * 0.4));
+            if (row * 5 + col * 3) % 7 == 0 { let far = (sway + 1.0) / 2.0; let w = c.w * (0.94 + 0.12 * far); ring(x - w / 2, y - w / 2, w, w, 0.004, fade("ripple", 0.7 * (1.0 - far))); }
+            let s = c.w * 0.92;
+            plain_oval(x - s / 2, y - s * 0.46, s, s, "padedge");
+            picture("pad", x - s / 2, y - s / 2, s, s, if (row + col) % 2 == 0 { "pad" } else { "pad2" }, ((row * 3 + col) % 5) * 73.0);
+        }
+    }
     for row in 0..8 {
         for col in 0..8 {
             let piece = this.board[row][col];

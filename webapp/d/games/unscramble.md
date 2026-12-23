@@ -1,4 +1,4 @@
-<webui-data data-page-title="Unscramble" data-page-subtitle="" data-page-description="Play Unscramble free in your browser. See how many words you can make from a handful of letters."></webui-data>
+<webui-data data-page-title="Unscramble" data-page-subtitle="" data-page-description="Play Unscramble free in your browser. See how many words you can make from a handful of letters." data-page-image="/img/games/unscramble/share.jpg" data-page-image-alt="Unscramble, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/unscramble"></app-game>
 

@@ -1,4 +1,4 @@
-<webui-data data-page-title="Sinking Stones" data-page-subtitle="" data-page-description="Play Sinking Stones free in your browser. Hop across a pond of stones that sink behind you, until only one is left."></webui-data>
+<webui-data data-page-title="Sinking Stones" data-page-subtitle="" data-page-description="Play Sinking Stones free in your browser. Hop across a pond of stones that sink behind you, until only one is left." data-page-image="/img/games/sinking-stones/share.jpg" data-page-image-alt="Sinking Stones, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/sinking-stones"></app-game>
 

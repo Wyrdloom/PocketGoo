@@ -1,4 +1,4 @@
-<webui-data data-page-title="Puddles" data-page-subtitle="" data-page-description="Play Puddles free in your browser. Spread each goo into a puddle of its own size until goo fills the board."></webui-data>
+<webui-data data-page-title="Puddles" data-page-subtitle="" data-page-description="Play Puddles free in your browser. Spread each goo into a puddle of its own size until goo fills the board." data-page-image="/img/games/puddles/share.jpg" data-page-image-alt="Puddles, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/puddles"></app-game>
 

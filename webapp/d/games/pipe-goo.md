@@ -1,4 +1,4 @@
-<webui-data data-page-title="Pipe Goo" data-page-subtitle="" data-page-description="Play Pipe Goo free in your browser. Turn the pipes until the goo flows from the tank to every last one."></webui-data>
+<webui-data data-page-title="Pipe Goo" data-page-subtitle="" data-page-description="Play Pipe Goo free in your browser. Turn the pipes until the goo flows from the tank to every last one." data-page-image="/img/games/pipe-goo/share.jpg" data-page-image-alt="Pipe Goo, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/pipe-goo"></app-game>
 

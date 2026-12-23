@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Harvest" data-page-subtitle="" data-page-description="Play Goo Harvest free. Walk through the fields to cut wheat, corn, and pumpkins, sell them at the barn, and grow a small patch into a large farm."></webui-data>
+<webui-data data-page-title="Goo Harvest" data-page-subtitle="" data-page-description="Play Goo Harvest free. Walk through the fields to cut wheat, corn, and pumpkins, sell them at the barn, and grow a small patch into a large farm." data-page-image="/img/games/goo-harvest/share.jpg" data-page-image-alt="Goo Harvest, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-harvest"></app-game>
 

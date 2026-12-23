@@ -55,7 +55,8 @@ pub struct Player {
 enum Answer {
     /// `true`: a step the player can undo.
     Changed,
-    /// `"keep"`: remember it, but it's no step of its own, such as choosing a number to place.
+    /// `"keep"`: remember it, but it's no step of its own, such as choosing a number to place. `"fresh"` is the same, and
+    /// nothing before it can be undone, such as when a new stage begins.
     Keep,
     /// Anything else: as if it never happened.
     Nothing,
@@ -640,7 +641,13 @@ impl Player {
                 }
                 Ok(Answer::Changed)
             }
-            Ok(answer) if answer.is_string() => Ok(Answer::Keep),
+            Ok(answer) if answer.is_string() => {
+                // (A new stage: Undo must not go back into the one before, and take what was won there with it)
+                if answer.to_string() == "fresh" {
+                    self.undo.clear();
+                }
+                Ok(Answer::Keep)
+            }
             Ok(_) => {
                 self.state = before;
                 Ok(Answer::Nothing)

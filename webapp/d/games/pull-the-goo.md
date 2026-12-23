@@ -1,4 +1,4 @@
-<webui-data data-page-title="Pull the Goo" data-page-subtitle="" data-page-description="Play Pull the Goo free in your browser. Pull the pins in the right order to send the gems to your goo, and keep the lava and the spiky ones away."></webui-data>
+<webui-data data-page-title="Pull the Goo" data-page-subtitle="" data-page-description="Play Pull the Goo free in your browser. Pull the pins in the right order to send the gems to your goo, and keep the lava and the spiky ones away." data-page-image="/img/games/pull-the-goo/share.jpg" data-page-image-alt="Pull the Goo, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/pull-the-goo"></app-game>
 

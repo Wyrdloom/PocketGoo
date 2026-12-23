@@ -1,4 +1,4 @@
-<webui-data data-page-title="Checkers" data-page-subtitle="" data-page-description="Play Checkers free in your browser. Jump your way across the board. Play the computer at three levels, or a friend."></webui-data>
+<webui-data data-page-title="Checkers" data-page-subtitle="" data-page-description="Play Checkers free in your browser. Jump your way across the board. Play the computer at three levels, or a friend." data-page-image="/img/games/checkers/share.jpg" data-page-image-alt="Checkers, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/checkers"></app-game>
 

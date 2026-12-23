@@ -7,7 +7,7 @@
     "keywords": "reversi, two players, computer",
     "how": [
         "Place a piece so that it traps a line of the other side's pieces between two of yours. They all flip to your color.",
-        "The dots show where you can play.",
+        "The see-through goos show where you can play.",
         "A side with no move is passed over. When neither can move, the most pieces wins.",
         "Corners can never be flipped back."
     ],
@@ -34,12 +34,21 @@
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "board": "#7fb069",
-        "board2": "#8fbd78",
-        "line": "#4f7a3c",
-        "ghost1": "#e2574c80", "ghost2": "#4a90d980", "dot": "#2f4a2466"
+        "board": "#4bb3b8",
+        "board2": "#57bdc1",
+        "line": "#46aab0",
+        "ghost1": "#ee4a40b8", "ghost2": "#2f7ce0b0", "dot": "#2f4a2466",
+        "pad": "#8ccf62", "pad2": "#7cc254", "padedge": "#4f9440", "vein": "#b4e58c", "ripple": "#d8f7f4"
     },
-    "pictures": {},
+    "pictures": {
+        "pad": [
+            { "kind": "oval", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint", "plain": true },
+            { "kind": "rect", "x": 0.14, "y": 0.496, "w": 0.72, "h": 0.012, "color": "vein", "plain": true },
+            { "kind": "rect", "x": 0.14, "y": 0.496, "w": 0.72, "h": 0.012, "color": "vein", "plain": true, "angle": 60 },
+            { "kind": "rect", "x": 0.14, "y": 0.496, "w": 0.72, "h": 0.012, "color": "vein", "plain": true, "angle": 120 },
+            { "kind": "polygon", "color": "board", "points": [[0.6, 0.5], [1.02, 0.37], [1.02, 0.63]] }
+        ]
+    },
     "sounds": {
         "place": { "wave": "triangle", "from": 320, "to": 240, "time": 0.1, "volume": 0.35 },
         "take": { "wave": "sine", "from": 300, "to": 520, "time": 0.12, "volume": 0.35 },

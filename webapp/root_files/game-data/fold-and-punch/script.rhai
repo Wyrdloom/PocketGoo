@@ -227,9 +227,10 @@ fn draw() {
             let ax = if side { x + f.at * u } else { x + (e[1] + e[3]) * u / 2.0 };
             let ay = if side { y + (e[0] + e[2]) * u / 2.0 } else { y + f.at * u };
             let d = switch f.way { "right" => [1, 0], "left" => [-1, 0], "down" => [0, 1], _ => [0, -1] };
-            let h = u * 0.62;
-            line(ax - d[0] * h, ay - d[1] * h, ax + d[0] * h, ay + d[1] * h, 0.014, "fold");
-            for t in [-1, 1] { line(ax + d[0] * h, ay + d[1] * h, ax + d[0] * h * 0.4 + d[1] * t * h * 0.5, ay + d[1] * h * 0.4 + d[0] * t * h * 0.5, 0.014, "fold"); }
+            // (It slides the way the paper goes)
+            let slide = u * 0.1 * wave(2.4, i * 0.8);
+            let big = u * 1.5;
+            sign("arrow", ax - big / 2.0 + d[0] * slide, ay - big / 2.0 + d[1] * slide, big, big, "fold", switch f.way { "right" => 0, "left" => 180, "down" => 90, _ => 270 });
         } else { for p in q.spots { hole(x + (p[1] + 0.5) * u, y + (p[0] + 0.5) * u, u); } }
     }
     this.cards();

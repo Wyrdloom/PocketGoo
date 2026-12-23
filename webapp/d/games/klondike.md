@@ -1,4 +1,4 @@
-<webui-data data-page-title="Klondike" data-page-subtitle="" data-page-description="Play Klondike free in your browser. The classic solitaire. Build every suit up from ace to king, drawing one card or three."></webui-data>
+<webui-data data-page-title="Klondike" data-page-subtitle="" data-page-description="Play Klondike free in your browser. The classic solitaire. Build every suit up from ace to king, drawing one card or three." data-page-image="/img/games/klondike/share.jpg" data-page-image-alt="Klondike, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/klondike"></app-game>
 

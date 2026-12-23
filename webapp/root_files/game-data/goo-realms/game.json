@@ -243,28 +243,36 @@
                 "wears": [
                     "straw_hat",
                     "glasses"
-                ]
+                ],
+                "hat": "flower",
+                "hat_color": "bush"
             },
             "sprig": {
                 "who": "Sprig",
                 "color": "sprig",
                 "wears": [
                     "sprout"
-                ]
+                ],
+                "hat": "leaf",
+                "hat_color": "leaves"
             },
             "pebble": {
                 "who": "Pebble",
                 "color": "pebble",
                 "wears": [
                     "beanie"
-                ]
+                ],
+                "hat": "diamond",
+                "hat_color": "hero"
             },
             "glim": {
                 "who": "Glim",
                 "color": "glim",
                 "wears": [
                     "wizard_hat"
-                ]
+                ],
+                "hat": "star",
+                "hat_color": "gloom"
             },
             "thorn": {
                 "who": "Thorn",
@@ -272,18 +280,24 @@
                 "wears": [
                     "horns"
                 ],
-                "mood": "angry"
+                "mood": "angry",
+                "hat": "bolt",
+                "hat_color": "heart"
             },
             "spout": {
                 "who": "Old Spout",
                 "color": "spout",
                 "mood": "angry",
-                "eyes": "one"
+                "eyes": "one",
+                "hat": "drop",
+                "hat_color": "light"
             },
             "bog": {
                 "who": "Bog",
                 "color": "bog",
-                "mood": "angry"
+                "mood": "angry",
+                "hat": "flower",
+                "hat_color": "berry"
             },
             "king": {
                 "who": "King of Gloom",
@@ -292,7 +306,9 @@
                     "crown",
                     "cape"
                 ],
-                "mood": "angry"
+                "mood": "angry",
+                "hat": "crown",
+                "hat_color": "gold"
             },
             "gray": {
                 "who": "The King",
@@ -300,7 +316,9 @@
                 "wears": [
                     "crown"
                 ],
-                "mood": "sad"
+                "mood": "sad",
+                "hat": "crown",
+                "hat_color": "gold"
             },
             "glad": {
                 "who": "The King",
@@ -308,7 +326,9 @@
                 "wears": [
                     "crown"
                 ],
-                "mood": "happy"
+                "mood": "happy",
+                "hat": "crown",
+                "hat_color": "gold"
             }
         },
         "tale": {

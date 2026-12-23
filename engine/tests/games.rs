@@ -185,7 +185,7 @@ fn later(id: &str, stage: i64) -> Option<(serde_json::Value, &'static str)> {
     use serde_json::json;
     let won = |key: &str, n: i64| json!({ key: n, "phase": "won", "wait": 0.0 });
     Some(match id {
-        "goo-knight" => (json!({ "stage": stage - 1, "phase": "won" }), "go"),
+        "goo-knight" => (json!({ "stage": stage - 1, "phase": "won", "talk": [] }), "go"),
         "goo-tower" | "goo-multiplier" => (json!({ "stage": stage - 1, "phase": "won" }), "Enter"),
         "goo-match" => (json!({ "stage": stage - 1, "phase": "won", "gift": "hammer" }), "a cell"),
         "pull-the-goo" => (json!({ "room": stage - 2, "phase": "won" }), "next"),

@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Escape" data-page-subtitle="" data-page-description="Play Goo Escape free in your browser. Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars."></webui-data>
+<webui-data data-page-title="Goo Escape" data-page-subtitle="" data-page-description="Play Goo Escape free in your browser. Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars." data-page-image="/img/games/goo-escape/share.jpg" data-page-image-alt="Goo Escape, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-escape"></app-game>
 

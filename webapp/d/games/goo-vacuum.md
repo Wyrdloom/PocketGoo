@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Vacuum" data-page-subtitle="" data-page-description="Play Goo Vacuum free in your browser. Start small and absorb everything smaller than you. Grow until bushes, trees, and whole houses fit, before time runs out."></webui-data>
+<webui-data data-page-title="Goo Vacuum" data-page-subtitle="" data-page-description="Play Goo Vacuum free in your browser. Start small and absorb everything smaller than you. Grow until bushes, trees, and whole houses fit, before time runs out." data-page-image="/img/games/goo-vacuum/share.jpg" data-page-image-alt="Goo Vacuum, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-vacuum"></app-game>
 

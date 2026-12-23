@@ -2,18 +2,20 @@
     "name": "Goo Knight",
     "order": 13,
     "icon": "sword",
-    "description": "Climb each tower by beating weaker goos first. Every win adds their number to yours, until you can face the king.",
-    "keywords": "tower, numbers, math, knight, hero, king, order, strategy",
+    "description": "Three friends are locked in the King of Gloom's towers. Climb each one by beating weaker goos first, until you can face its guard.",
+    "keywords": "tower, numbers, math, knight, hero, king, order, strategy, story, friends, levels, map",
     "how": [
         "Tap a room to send your knight in. A goo with a smaller number than yours is beaten, and its number is added to yours.",
         "A goo with the same number or a larger one beats you, so find the right order.",
         "A blue potion doubles your number, so it's worth the most when you're strongest.",
         "Purple poison halves your number. Every room has to be cleared, so get it over with while you're small.",
-        "Clear every tower, then beat the king. You need a larger number than his."
+        "Clear every tower, then beat the guard in the last one. You need a larger number than theirs.",
+        "Later on, a key opens the barred rooms, a sword adds to your number, and angry goos grow with every room you clear."
     ],
     "tips": [
         "Undo takes back your last room, even one you lost in.",
-        "Look at the king's number from the start. Late potions are how you reach it.",
+        "Look at the guard's number from the start. Late potions are how you reach it.",
+        "Finish with the largest number you can for three stars. The map button takes you back to any stage.",
         "There's always at least one order that wins."
     ],
     "keys": "Choose a room with the arrow keys, and press Enter to go in.",
@@ -24,21 +26,546 @@
     "daily": false,
     "timer": false,
     "keep": true,
-    "start_over": "Go back to the first stage?",
-    "settings": { "begin": 10 },
+    "start_over": "Go back to the first stage? You'll lose your stars and friends.",
+    "settings": {
+        "begin": 10
+    },
     "colors": {
-        "sky": "#bfe4ff", "hero": "#2f8bff", "grass": "#6fbf3f", "dirt": "#a37a5c", "stone": "#b3a7bd", "back": "#6d6286", "beam": "#a8693c", "roof": "#d9484f", "kingroof": "#8a3fd0",
-        "foe1": "#e8434b", "foe2": "#3fae5a", "foe3": "#f08a2e", "foe4": "#d64fa0", "king": "#8a3fd0", "tag": "#2f6fb3", "foetag": "#b3303a", "good": "#1f7fe0", "bad": "#7a2fb0",
-        "double": "#38b6ff", "poison": "#8f3fd6", "cork": "#9a6a3c", "trunk": "#85532f", "leaves": "#4f9a3f", "ink": "#3a2d3f", "panel": "#fffffff0", "shade": "#2b2140b0", "light": "#ffffff", "gold": "#ffc928", "lamp": "#b86a1c", "button": "#2f6fb3"
+        "sky": "#bfe4ff",
+        "hero": "#2f8bff",
+        "grass": "#6fbf3f",
+        "dirt": "#a37a5c",
+        "stone": "#b3a7bd",
+        "back": "#6d6286",
+        "beam": "#a8693c",
+        "roof": "#d9484f",
+        "kingroof": "#8a3fd0",
+        "foe1": "#e8434b",
+        "foe2": "#3fae5a",
+        "foe3": "#f08a2e",
+        "foe4": "#d64fa0",
+        "king": "#8a3fd0",
+        "tag": "#2f6fb3",
+        "foetag": "#b3303a",
+        "good": "#1f7fe0",
+        "bad": "#7a2fb0",
+        "double": "#38b6ff",
+        "poison": "#8f3fd6",
+        "cork": "#9a6a3c",
+        "trunk": "#85532f",
+        "leaves": "#4f9a3f",
+        "ink": "#3a2d3f",
+        "panel": "#fffffff0",
+        "shade": "#2b2140b0",
+        "light": "#ffffff",
+        "gold": "#ffc928",
+        "lamp": "#b86a1c",
+        "button": "#2f6fb3",
+        "dune": "#e9c27a",
+        "duneroof": "#d9762f",
+        "dunestone": "#d8b48a",
+        "duneback": "#8a6a52",
+        "cactus": "#4f9a5a",
+        "peak": "#7f8fc4",
+        "peakroof": "#4a5ac0",
+        "peakstone": "#8d93b8",
+        "peakback": "#3f4470",
+        "pine": "#3d6f8f",
+        "dusk": "#ffd9a0",
+        "dawn": "#ffb27a",
+        "night": "#2b2f6b",
+        "mist": "#7a7fc0",
+        "dirt2": "#a8794a",
+        "dirt3": "#4d5486",
+        "pip": "#ffb52e",
+        "fern": "#5fce5a",
+        "cobble": "#ff9a4a",
+        "wisp": "#b98cff",
+        "guard": "#7d6f9a",
+        "grumble": "#5a8f3a",
+        "baron": "#c9702a",
+        "steel": "#c9d3e2",
+        "path": "#f1dfb4",
+        "closed": "#8b8799",
+        "mapland": "#8ccf62",
+        "mapdune": "#e3b768",
+        "mappeak": "#5d68a8",
+        "cloud": "#c9b8ff"
     },
     "sounds": {
-        "win": { "wave": "triangle", "from": 440, "to": 1320, "time": 0.5, "volume": 0.35 },
-        "beat": { "wave": "triangle", "from": 420, "to": 900, "time": 0.16, "volume": 0.3 },
-        "drink": { "wave": "sine", "from": 500, "to": 1100, "time": 0.25, "volume": 0.3 },
-        "poison": { "wave": "sine", "from": 500, "to": 180, "time": 0.3, "volume": 0.3 },
-        "lose": { "wave": "sawtooth", "from": 260, "to": 45, "time": 0.6, "volume": 0.3 },
-        "tap": { "wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.25 }
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.5,
+            "volume": 0.35
+        },
+        "beat": {
+            "wave": "triangle",
+            "from": 420,
+            "to": 900,
+            "time": 0.16,
+            "volume": 0.3
+        },
+        "drink": {
+            "wave": "sine",
+            "from": 500,
+            "to": 1100,
+            "time": 0.25,
+            "volume": 0.3
+        },
+        "poison": {
+            "wave": "sine",
+            "from": 500,
+            "to": 180,
+            "time": 0.3,
+            "volume": 0.3
+        },
+        "lose": {
+            "wave": "sawtooth",
+            "from": 260,
+            "to": 45,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "sword": {
+            "wave": "triangle",
+            "from": 900,
+            "to": 1500,
+            "time": 0.18,
+            "volume": 0.25
+        },
+        "key": {
+            "wave": "sine",
+            "from": 700,
+            "to": 1400,
+            "time": 0.3,
+            "volume": 0.3
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
     },
     "pieces": [],
-    "category": "Puzzle"
+    "category": "Puzzle",
+    "solved": "Your friends are free!",
+    "content": {
+        "lands": [
+            {
+                "name": "Meadow Keep",
+                "grass": "grass",
+                "dirt": "dirt",
+                "stone": "stone",
+                "back": "back",
+                "roof": "roof",
+                "leaves": "leaves",
+                "map": "mapland",
+                "boss": "Sir Grumble",
+                "boss_color": "grumble",
+                "friend": "fern"
+            },
+            {
+                "name": "Amber Dunes",
+                "sky": [
+                    "dusk",
+                    "dawn"
+                ],
+                "grass": "dune",
+                "dirt": "dirt2",
+                "stone": "dunestone",
+                "back": "duneback",
+                "roof": "duneroof",
+                "leaves": "cactus",
+                "map": "mapdune",
+                "boss": "Baron Dune",
+                "boss_color": "baron",
+                "friend": "cobble"
+            },
+            {
+                "name": "Moonlit Peaks",
+                "sky": [
+                    "night",
+                    "mist"
+                ],
+                "grass": "peak",
+                "dirt": "dirt3",
+                "stone": "peakstone",
+                "back": "peakback",
+                "roof": "peakroof",
+                "leaves": "pine",
+                "map": "mappeak",
+                "boss": "King of Gloom",
+                "boss_color": "king",
+                "friend": "wisp"
+            },
+            {
+                "name": "Past the Clouds",
+                "sky": [
+                    "mist",
+                    "cloud"
+                ],
+                "grass": "light",
+                "dirt": "cloud",
+                "stone": "peakstone",
+                "back": "peakback",
+                "roof": "kingroof",
+                "leaves": "cloud",
+                "map": "mappeak",
+                "boss": "Guard",
+                "boss_color": "guard",
+                "friend": ""
+            }
+        ],
+        "stages": [
+            {
+                "towers": [
+                    "12 4"
+                ],
+                "king": 20
+            },
+            {
+                "towers": [
+                    "9 17 5"
+                ],
+                "king": 30
+            },
+            {
+                "towers": [
+                    "11 4",
+                    "30 20 13"
+                ],
+                "king": 60
+            },
+            {
+                "towers": [
+                    "x2 6"
+                ],
+                "king": 28
+            },
+            {
+                "towers": [
+                    "x2 12 8"
+                ],
+                "king": 50
+            },
+            {
+                "towers": [
+                    "8 17",
+                    "x2 29 34"
+                ],
+                "king": 164
+            },
+            {
+                "towers": [
+                    "/2 9 6"
+                ],
+                "king": 14
+            },
+            {
+                "towers": [
+                    "/2 9 8 11"
+                ],
+                "king": 21
+            },
+            {
+                "towers": [
+                    "20 7 12",
+                    "x2 44 26 /2"
+                ],
+                "king": 90
+            },
+            {
+                "towers": [
+                    "x2 18 16",
+                    "16 17 16 /2",
+                    "242 70 x2 54"
+                ],
+                "king": 413
+            },
+            {
+                "towers": [
+                    "6 +15@ key"
+                ],
+                "king": 21
+            },
+            {
+                "towers": [
+                    "key 5 +9@ 14@"
+                ],
+                "king": 26
+            },
+            {
+                "towers": [
+                    "8 14",
+                    "30 50 key +17@"
+                ],
+                "king": 109
+            },
+            {
+                "towers": [
+                    "23 x2@ 6 key"
+                ],
+                "king": 41
+            },
+            {
+                "towers": [
+                    "+7 20 16",
+                    "21@ key x2@ 51"
+                ],
+                "king": 214
+            },
+            {
+                "towers": [
+                    "+10 x2 9"
+                ],
+                "king": 53
+            },
+            {
+                "towers": [
+                    "/2 key x2@ 3 13"
+                ],
+                "king": 19
+            },
+            {
+                "towers": [
+                    "x2 9 25",
+                    "51@ 43 /2 +62@ key"
+                ],
+                "king": 164
+            },
+            {
+                "towers": [
+                    "17 +9 9",
+                    "x2 37 key 69@",
+                    "200 x2 /2 299"
+                ],
+                "king": 767
+            },
+            {
+                "towers": [
+                    "17 key +4@ 8",
+                    "/2 23 x2 73",
+                    "50@ 36 38 key x2@"
+                ],
+                "king": 416
+            },
+            {
+                "towers": [
+                    "8^4 5"
+                ],
+                "king": 25
+            },
+            {
+                "towers": [
+                    "9^3 4 12"
+                ],
+                "king": 39
+            },
+            {
+                "towers": [
+                    "7 23 11^3",
+                    "x2 27^23 19"
+                ],
+                "king": 190
+            },
+            {
+                "towers": [
+                    "/2 7 10 8^2"
+                ],
+                "king": 22
+            },
+            {
+                "towers": [
+                    "3^3 25 key x2@"
+                ],
+                "king": 52
+            },
+            {
+                "towers": [
+                    "x2 7 2^1",
+                    "66 17^11 92 39^4"
+                ],
+                "king": 252
+            },
+            {
+                "towers": [
+                    "12 17 x3 12^4",
+                    "+44@ 69^30 key 49"
+                ],
+                "king": 290
+            },
+            {
+                "towers": [
+                    "5^2 x2 10 21 /2",
+                    "58@ key 73 33^7"
+                ],
+                "king": 168
+            },
+            {
+                "towers": [
+                    "x2 5 17 11^1",
+                    "key /2 87 x2@ 64^15",
+                    "183^134 +136 314 142"
+                ],
+                "king": 816
+            },
+            {
+                "towers": [
+                    "15 2^3 x2 13",
+                    "17^9 key x3@ /2 65",
+                    "181^51 x2 676 93 721"
+                ],
+                "king": 1762
+            }
+        ],
+        "people": {
+            "pip": {
+                "who": "Pip",
+                "color": "pip",
+                "mood": "happy",
+                "hat": "shield",
+                "hat_color": "steel"
+            },
+            "fern": {
+                "who": "Fern",
+                "color": "fern",
+                "mood": "joy",
+                "hat": "leaf",
+                "hat_color": "leaves"
+            },
+            "cobble": {
+                "who": "Cobble",
+                "color": "cobble",
+                "mood": "joy",
+                "hat": "sun",
+                "hat_color": "gold"
+            },
+            "wisp": {
+                "who": "Wisp",
+                "color": "wisp",
+                "mood": "joy",
+                "hat": "moon",
+                "hat_color": "gold"
+            },
+            "grumble": {
+                "who": "Sir Grumble",
+                "color": "grumble",
+                "mood": "angry",
+                "hat": "shield",
+                "hat_color": "steel"
+            },
+            "baron": {
+                "who": "Baron Dune",
+                "color": "baron",
+                "mood": "angry",
+                "hat": "sun",
+                "hat_color": "gold"
+            },
+            "king": {
+                "who": "King of Gloom",
+                "color": "king",
+                "mood": "angry",
+                "hat": "crown",
+                "hat_color": "gold"
+            }
+        },
+        "tale": {
+            "stage1": [
+                [
+                    "pip",
+                    "There you are! The King of Gloom has locked our friends in his towers."
+                ],
+                [
+                    "pip",
+                    "Start with whoever is smaller than you. Each one you beat makes you stronger!"
+                ]
+            ],
+            "stage4": [
+                [
+                    "pip",
+                    "A blue potion! It doubles your number, so drink it when you're at your strongest."
+                ]
+            ],
+            "stage7": [
+                [
+                    "pip",
+                    "Careful! Purple poison halves your number. What you win after it is all yours."
+                ]
+            ],
+            "stage10": [
+                [
+                    "grumble",
+                    "I'm Sir Grumble, and nobody takes Fern out of MY tower!"
+                ]
+            ],
+            "free1": [
+                [
+                    "fern",
+                    "Thank you! I saw the King's cart from up here. He took Cobble to the Amber Dunes."
+                ],
+                [
+                    "pip",
+                    "Then that's where we're going."
+                ]
+            ],
+            "stage11": [
+                [
+                    "pip",
+                    "Some rooms are barred here. Take the key, and they'll open."
+                ],
+                [
+                    "pip",
+                    "And a sword! It adds to your number, and it never fights back."
+                ]
+            ],
+            "stage16": [
+                [
+                    "pip",
+                    "Sword first, or potion first? Try it both ways. You can always take a step back."
+                ]
+            ],
+            "stage20": [
+                [
+                    "baron",
+                    "The key is mine, the sword is mine, and Cobble is mine too!"
+                ]
+            ],
+            "free2": [
+                [
+                    "cobble",
+                    "I knew you'd come! Wisp is in the Moonlit Peaks, in the King's own tower."
+                ]
+            ],
+            "stage21": [
+                [
+                    "pip",
+                    "Those goos are getting angrier! They grow with every room you clear, so don't keep them waiting."
+                ]
+            ],
+            "stage30": [
+                [
+                    "king",
+                    "A knight, all the way up HERE? Nobody climbs this high!"
+                ]
+            ],
+            "free3": [
+                [
+                    "king",
+                    "Fine, keep your friends! I still have the color, and you'll never find my castle!"
+                ],
+                [
+                    "wisp",
+                    "We'll find it. But first, let's all go home."
+                ],
+                [
+                    "pip",
+                    "There are more towers past the clouds, if you'd like to keep climbing."
+                ]
+            ]
+        }
+    }
 }

@@ -88,6 +88,30 @@ fn nums<const N: usize>(values: [Dynamic; N]) -> Made<[f32; N]> {
     Ok(out)
 }
 
+fn along(points: Array) -> Made<Vec<[f32; 2]>> {
+    points
+        .into_iter()
+        .map(|point| match point.into_array().ok().and_then(|p| <[Dynamic; 2]>::try_from(p).ok()) {
+            Some(at) => nums(at),
+            None => Err("Each point is [x, y]".into()),
+        })
+        .collect()
+}
+
+/// Places for `count` stops along a path that winds up through a box from its bottom left, three to a row.
+fn winding(count: usize, [x, y, w, h]: [f32; 4]) -> Vec<[f32; 2]> {
+    let rows = count.div_ceil(3).max(2);
+    (0..count)
+        .map(|i| {
+            let (row, n) = (i / 3, i % 3);
+            let across = if row % 2 == 0 { n } else { 2 - n } as f32 / 2.0;
+            // (Each row climbs a little on its way, so the path never looks like a grid)
+            let climb = n as f32 * 0.13;
+            [x + w * across, y + h * (1.0 - (row as f32 + climb) / (rows - 1) as f32).clamp(0.0, 1.0)]
+        })
+        .collect()
+}
+
 impl World {
     fn new(data: &GameData, words: &str) -> Self {
         let colors: BTreeMap<_, _> = data.colors.iter().filter_map(|(name, value)| Some((name.clone(), color(value)?))).collect();
@@ -414,7 +438,7 @@ impl World {
     }
 
     /// Someone talking, for a story: a goo looking over a box with its name and what it says, wrapped to fit. The map has
-    /// the goo's own options, and `who`, `says`, `y` (the top of the box), `h`, `size`, `right`, `more` (whether a mark
+    /// the goo's own options, and `who`, `says`, `hat` (a sign's name) and `hat_color`, `y` (the top of the box), `h`, `size`, `right`, `more` (whether a mark
     /// asks for a tap), `box` and `ink` (colors).
     fn speech(&self, map: &Map) -> Made<()> {
         let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
@@ -431,6 +455,12 @@ impl World {
         }
         look.entry("name".into()).or_insert_with(|| Dynamic::from(words("who", "")));
         self.goo(&look)?;
+        // (Something on its head tells it from the others, as a flat goo wears nothing)
+        let hat = words("hat", "");
+        if !hat.is_empty() {
+            let x = if right { 0.95 - goo } else { 0.05 };
+            self.sign(&hat, false, [x + goo * 0.32, y - goo * 1.02, goo * 0.36, goo * 0.32, 0.0], &words("hat_color", "#ffc928"))?;
+        }
         let round = |[x, y, w, h]: [f32; 4], round: f32, color: &str| -> Made<()> { self.add(Item::Shape(Shape { kind: Kind::Rect, x, y, w, h, round, color: self.color(color)?, ..Shape::default() })) };
         round([0.03, y, 0.94, h], 0.05, &own)?;
         round([0.042, y + 0.012, 0.916, h - 0.024], 0.04, &paper)?;
@@ -446,6 +476,51 @@ impl World {
         if is("more", true) {
             let bob = self.effects.borrow_mut().wave(4.0, 0.0) * 0.006;
             self.add(Item::Shape(Shape { kind: Kind::Oval, x: 0.885, y: y + h - 0.062 + bob, w: 0.036, h: 0.036, color: self.color(&own)?, ..Shape::default() }))?;
+        }
+        Ok(())
+    }
+
+    /// Levels as stops along a path. The map has their `places` (see `map_places`), `first` (the number of the first), `stars`
+    /// (0 to 3 for each), `open` (how many can be played), `now` (which one the player is at, from 0), `size`, and colors:
+    /// `path`, `paint`, `closed`, `star`, and `ink`.
+    fn level_map(&self, map: &Map) -> Made<()> {
+        let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
+        let words = |name: &str, or: &str| map.get(name).map_or_else(|| or.to_string(), Dynamic::to_string);
+        let places = along(map.get("places").cloned().unwrap_or_default().into_array().map_err(|_| Failure::from("level_map needs `places`, which map_places gives".to_string()))?)?;
+        let stars: Array = map.get("stars").cloned().and_then(|v| v.into_array().ok()).unwrap_or_default();
+        let (first, open, now, size) = (one("first", 1.0)? as usize, one("open", 1.0)? as usize, one("now", -1.0)?, one("size", 0.13)?);
+        let (path, paint, closed, ink) = (words("path", "#e8d3a4"), words("paint", "#3d8fe0"), words("closed", "#8b8799"), words("ink", "#ffffff"));
+        let star = words("star", "#ffc928");
+        for pair in places.windows(2).rev() {
+            self.tube(pair, size * 0.3, [self.color(&path)?; 2], 0.0)?;
+        }
+        for (i, [x, y]) in places.iter().copied().enumerate() {
+            let is_open = i < open;
+            let here = now >= 0.0 && now as usize == i;
+            let round = |size: f32, color: &str| self.add(Item::Shape(Shape { kind: Kind::Oval, x: x - size / 2.0, y: y - size / 2.0, w: size, h: size, color: self.color(color)?, ..Shape::default() }));
+            if here {
+                round(size * (1.3 + self.effects.borrow_mut().wave(3.0, 0.0) * 0.05), &star)?;
+            }
+            round(size, if is_open { &paint } else { &closed })?;
+            if is_open {
+                self.text(&(first + i).to_string(), [x, y, size * 0.5], Align::Center, [0.0; 2], &ink)?;
+                let won = stars.get(i).map_or(Ok(0.0), num)?;
+                if won > 0.0 {
+                    for n in 0..3u8 {
+                        let big = size * if n == 1 { 0.36 } else { 0.3 };
+                        let at = [x + (f32::from(n) - 1.0) * size * 0.34 - big / 2.0, y + size * if n == 1 { 0.36 } else { 0.3 }, big, big, 0.0];
+                        self.sign("star", false, at, if f32::from(n) < won { &star } else { &closed })?;
+                    }
+                }
+            } else {
+                // A padlock, so it isn't told by its color alone
+                let bit = |kind: Kind, [dx, dy, w, h]: [f32; 4], round: f32, outer: u8| self.add(Item::Shape(Shape { kind, x: x + dx * size, y: y + dy * size, w: w * size, h: h * size, round: round * size, outer, plain: true, color: self.color(&ink)?, ..Shape::default() }));
+                bit(Kind::Rect, [-0.2, -0.04, 0.4, 0.3], 0.06, 0)?;
+                for side in [-0.15, 0.08] {
+                    bit(Kind::Rect, [side, -0.2, 0.07, 0.22], 0.0, 0)?;
+                }
+                bit(Kind::Rect, [-0.15, -0.26, 0.3, 0.09], 0.04, 0)?;
+            }
         }
         Ok(())
     }
@@ -638,15 +713,6 @@ impl Script {
             // (With room around it for its tabs)
             w1.add(Item::Shape(Shape { kind: Kind::Piece, x: x - w / 4.0, y: y - h / 4.0, w: w * 1.5, h: h * 1.5, round: sides, color: nums(part)?, ..Shape::default() }))
         });
-        let along = |points: Array| -> Made<Vec<[f32; 2]>> {
-            points
-                .into_iter()
-                .map(|point| match point.into_array().ok().and_then(|p| <[D; 2]>::try_from(p).ok()) {
-                    Some(at) => nums(at),
-                    None => Err("Each point of a tube is [x, y]".into()),
-                })
-                .collect()
-        };
         let w1 = world.clone();
         engine.register_fn("tube", move |points: Array, wide: D, fill: &str| {
             let (wide, fill) = (num(&wide)?, w1.color(fill)?);
@@ -698,6 +764,12 @@ impl Script {
         engine.register_fn("goo", move |map: Map| w1.goo(&map));
         let w1 = world.clone();
         engine.register_fn("speech", move |map: Map| w1.speech(&map));
+        let w1 = world.clone();
+        engine.register_fn("level_map", move |map: Map| w1.level_map(&map));
+        engine.register_fn("map_places", |count: INT, x: D, y: D, w: D, h: D| {
+            let [x, y, w, h] = nums([x, y, w, h])?;
+            Made::Ok(winding(count.clamp(0, 200) as usize, [x, y, w, h]).into_iter().map(|p| Dynamic::from_array(p.map(|v| Dynamic::from_float(v.into())).to_vec())).collect::<Array>())
+        });
         let w1 = world.clone();
         engine.register_fn("playing_card", move |card: INT, x: D, y: D, w: D, h: D| cards::face(&w1, card, nums([x, y, w, h])?));
         let w1 = world.clone();

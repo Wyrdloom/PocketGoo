@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Garden" data-page-subtitle="" data-page-description="Play Goo Garden free in your browser. Mix two colors of goo to grow a plant, and collect all 21."></webui-data>
+<webui-data data-page-title="Goo Garden" data-page-subtitle="" data-page-description="Play Goo Garden free in your browser. Mix two colors of goo to grow a plant, and collect all 21." data-page-image="/img/games/goo-garden/share.jpg" data-page-image-alt="Goo Garden, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-garden"></app-game>
 

@@ -15,7 +15,7 @@ test('every game has a guide with a step for each line of how to play it, and al
         if (!existsSync(new URL(`${id}/guide.json`, DATA))) { wrong.push(`${id} has no guide.json`); continue; }
         const { steps, topics = {} } = read(id, 'guide.json');
         if (steps.length !== how.length) wrong.push(`${id} has ${how.length} lines and ${steps.length} steps`);
-        const wanted = ['preview.webp', ...how.map((_, i) => `${i + 1}.webp`), ...Object.keys(topics).map(name => `${name}.webp`)].sort();
+        const wanted = ['preview.webp', 'share.jpg', ...how.map((_, i) => `${i + 1}.webp`), ...Object.keys(topics).map(name => `${name}.webp`)].sort();
         const there = existsSync(new URL(id, PICTURES)) ? readdirSync(new URL(id, PICTURES)).sort() : [];
         if (`${there}` !== `${wanted}`) wrong.push(`${id} has the pictures ${there}, and needs ${wanted}`);
     }

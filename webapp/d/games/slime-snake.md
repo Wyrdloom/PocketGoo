@@ -1,4 +1,4 @@
-<webui-data data-page-title="Slime Snake" data-page-subtitle="" data-page-description="Play Slime Snake free in your browser. Eat berries and grow without running into the walls or yourself."></webui-data>
+<webui-data data-page-title="Slime Snake" data-page-subtitle="" data-page-description="Play Slime Snake free in your browser. Eat berries and grow without running into the walls or yourself." data-page-image="/img/games/slime-snake/share.jpg" data-page-image-alt="Slime Snake, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/slime-snake"></app-game>
 

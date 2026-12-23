@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Bridge" data-page-subtitle="" data-page-description="Play Goo Bridge free in your browser. Gather planks in your color, build bridges from island to island, and get to the flag before the other goos."></webui-data>
+<webui-data data-page-title="Goo Bridge" data-page-subtitle="" data-page-description="Play Goo Bridge free in your browser. Gather planks in your color, build bridges from island to island, and get to the flag before the other goos." data-page-image="/img/games/goo-bridge/share.jpg" data-page-image-alt="Goo Bridge, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-bridge"></app-game>
 

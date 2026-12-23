@@ -218,6 +218,38 @@ fn status() { "Level " + (this.level + 1) + ". " + switch this.phase { "draw" =>
 
 /* ---- Pictures ---- */
 
+// Every stretch of squares holding `what`, along and down, as [x, y, w, h], so ground is drawn in a few smooth pieces
+fn stretches(rows, what) {
+    let list = [];
+    let high = rows.len();
+    let wide = rows[0].len();
+    let open = [];
+    open.pad(wide, -1);
+    for y in 0..high {
+        let row = rows[y];
+        let from = -1;
+        for x in 0..wide {
+            if row[x] == what {
+                if from < 0 { from = x; }
+                if open[x] < 0 { open[x] = y; }
+            } else {
+                if from >= 0 { list.push([from, y, x - from, 1]); from = -1; }
+                if open[x] >= 0 { if y - open[x] > 1 { list.push([x, open[x], 1, y - open[x]]); } open[x] = -1; }
+            }
+        }
+        if from >= 0 { list.push([from, y, wide - from, 1]); }
+    }
+    for x in 0..wide { if open[x] >= 0 && high - open[x] > 1 { list.push([x, open[x], 1, high - open[x]]); } }
+    list
+}
+
+// Draws stretches `more` squares larger all round than they are, with round ends
+fn lay(list, more, down, color) {
+    let u = one();
+    let t = top();
+    for s in list { plain_rect((s[0] - more) * u, t + (s[1] - more + down) * u, (s[2] + more * 2) * u, (s[3] + more * 2) * u, (0.5 + more) * u, color); }
+}
+
 fn draw() {
     let u = one();
     let t = top();
@@ -233,24 +265,28 @@ fn draw() {
             x += 1;
         }
     }
-    // Stone, as round pieces that run together: a dark edge, a body, and a lit top where it's open above
-    for pass in 0..3 {
-        for y in 0..high {
-            let row = this.ground[y];
-            for x in 0..20 {
-                if row[x] == 0 { continue; }
-                let soft = this.look[y].sub_string(x, 1) == "c";
-                let n = (x * x * 7 + y * y * 13 + x * y * 5) % 7;
-                if pass == 2 {
-                    if soft { line((x + 0.3) * u, t + (y + 0.15) * u, (x + 0.55 + n * 0.04) * u, t + (y + 0.8) * u, 0.006, "crumble2"); }
-                    else if y > 0 && this.ground[y - 1][x] == 0 && y > 1 && this.look[y - 1].sub_string(x, 1) != "~" { plain_rect((x - 0.2) * u, t + (y - 0.24) * u, u * 1.4, u * 0.36, "grass"); plain_oval((x + 0.1) * u, t + (y - 0.14) * u, u * 0.8, u * 0.62, "grass"); line((x - 0.1) * u, t + (y - 0.16) * u, (x + 1.1) * u, t + (y - 0.16) * u, 0.006, "grass2"); }
-                    else if n == 0 { let s = u * (0.8 + (x + y) % 3 * 0.22); oval((x + 0.5) * u - s / 2, t + (y + 0.5) * u - s / 2, s, s * 0.8, "stone2"); }
-                    continue;
-                }
-                let s = u * (if pass == 0 { 1.62 } else { 1.4 }) + n * 0.0015;
-                if soft { s *= 0.86; }
-                plain_oval((x + 0.5) * u - s / 2, t + (y + 0.5) * u - s / 2, s, s, if pass == 0 { "edge" } else if soft { "crumble" } else { "stone" });
-            }
+    // Stone: a dark edge, a body, pebbles, and grass where it's open above. 1 is stone, and 2 is floor that crumbles.
+    let kinds = [];
+    for y in 0..high {
+        let row = this.ground[y];
+        let x = 0;
+        for c in this.look[y] { if row[x] != 0 { row[x] = if c == 'c' { 2 } else { 1 }; } x += 1; }
+        kinds.push(row);
+    }
+    let stone = stretches(kinds, 1);
+    let soft = stretches(kinds, 2);
+    lay(stone, 0.31, 0.0, "edge");
+    lay(soft, 0.2, 0.0, "edge");
+    lay(stone, 0.19, 0.0, "stone");
+    lay(soft, 0.1, 0.0, "crumble");
+    for y in 0..high {
+        let row = kinds[y];
+        for x in 0..20 {
+            if row[x] == 0 { continue; }
+            let n = (x * 5 + y * 3 + (x * y) % 4) % 9;
+            if row[x] == 2 { line((x + 0.3) * u, t + (y + 0.15) * u, (x + 0.55 + n * 0.03) * u, t + (y + 0.8) * u, 0.006, "crumble2"); }
+            else if y > 0 && this.ground[y - 1][x] == 0 && y > 1 && this.look[y - 1].sub_string(x, 1) != "~" { plain_rect((x - 0.2) * u, t + (y - 0.24) * u, u * 1.4, u * 0.36, "grass"); plain_oval((x + 0.1) * u, t + (y - 0.14) * u, u * 0.8, u * 0.62, "grass"); let bend = sin(this.time * 1.6 + x * 0.9) * 0.16; for b in 0..2 { line((x + 0.25 + b * 0.5) * u, t + (y - 0.1) * u, (x + 0.2 + b * 0.55 + bend) * u, t + (y - 0.55) * u, 0.007, "grass"); } line((x - 0.1) * u, t + (y - 0.16) * u, (x + 1.1) * u, t + (y - 0.16) * u, 0.006, "grass2"); }
+            else if n == 0 { let s = u * (0.8 + (x + y) % 3 * 0.22); oval((x + 0.5) * u - s / 2, t + (y + 0.5) * u - s / 2, s, s * 0.8, "stone2"); }
         }
     }
     for d in this.drips { let x = d[0] * u; let y = t + d[1] * u; let s = 0.05 + 0.008 * sin(this.time * 5.0 + x * 9.0); plain_oval(x - 0.045, y - 0.06, 0.09, 0.06, "edge"); plain_oval(x - s / 2, y - 0.04, s, s * 1.3, "lava"); plain_oval(x - s * 0.25, y - 0.02, s * 0.5, s * 0.6, "lava2"); }

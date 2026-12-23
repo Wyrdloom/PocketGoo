@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Survivor" data-page-subtitle="" data-page-description="Play Goo Survivor free. Goos come from every side. Keep moving while your goo fires by itself, choose upgrades, and last until the King of Dusk comes."></webui-data>
+<webui-data data-page-title="Goo Survivor" data-page-subtitle="" data-page-description="Play Goo Survivor free. Goos come from every side. Keep moving while your goo fires by itself, choose upgrades, and last until the King of Dusk comes." data-page-image="/img/games/goo-survivor/share.jpg" data-page-image-alt="Goo Survivor, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-survivor"></app-game>
 

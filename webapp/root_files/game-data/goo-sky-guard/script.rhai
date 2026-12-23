@@ -192,7 +192,7 @@ fn status() { "Wave " + this.wave + ". " + this.score + " points, " + this.stand
 
 fn draw() {
     // The sky, in bands from night to dusk
-    for i in 0..20 { let t = i / 19.0; plain_rect(-0.6, i * 0.068 - 0.1, 2.2, 0.07, if t < 0.6 { mix("night", "night2", t / 0.6) } else { mix("night2", "dusk", (t - 0.6) / 0.4 * 0.75) }); }
+    for i in 0..68 { let t = i / 67.0; plain_rect(-0.6, i * 0.02 - 0.1, 2.2, 0.021, if t < 0.6 { mix("night", "night2", t / 0.6) } else { mix("night2", "dusk", (t - 0.6) / 0.4 * 0.75) }); }
     for i in 0..46 { let x = (i * 0.7548777) % 1.0 * 1.3 - 0.15; let y = (i * 0.5698403) % 1.0 * 0.95; let s = 0.004 + (i % 4) * 0.0016; plain_oval(x, y, s, s, fade("light", 0.45 + wave(1.0 + i % 3, i) * 0.35)); }
     glow(0.76, 0.17, 0.13, 0.13, 0.1, fade("moon", 0.5));
     oval(0.76, 0.17, 0.13, 0.13, "moon");
@@ -203,7 +203,9 @@ fn draw() {
     plain_rect(-0.6, floor_y(), 2.2, 0.5, "soil");
     rect(-0.6, floor_y() - 0.012, 2.2, 0.05, 0.02, "ground");
     line(-0.6, floor_y() - 0.01, 1.6, floor_y() - 0.01, 0.008, "ground2");
-    for i in 0..10 { plain_oval((i * 0.37) % 1.1 - 0.05, floor_y() + 0.075 + (i % 3) * 0.05, 0.04 + (i % 2) * 0.02, 0.022, mix("soil", "ink", 0.3)); }
+    for i in 0..9 { plain_oval(i * 0.28 - 0.6, floor_y() + 0.13 + (i % 3) * 0.02, 0.42, 0.4, mix("soil", "ink", 0.28)); }
+    for i in 0..14 { let x = (i * 0.37) % 1.3 - 0.15; let y = floor_y() + 0.11 + (i * 0.23) % 0.14; let s = 0.02 + (i % 3) * 0.009; if i % 3 == 0 { oval(x, y, s * 1.4, s, "rubble"); } else { plain_oval(x, y, s * 1.6, s, mix("soil", "ink", 0.45)); } }
+    for i in 0..60 { let x = i * 0.037 - 0.6; line(x, floor_y() - 0.004, x + wave(1.4, i * 0.6) * 0.007, floor_y() - 0.022 - (i % 4) * 0.004, 0.006, if i % 2 == 0 { "ground" } else { "ground2" }); }
     for i in 0..6 { this.house(i); }
     for i in 0..3 { this.sling(i); }
     // Trails first, so everything else is over them

@@ -1,4 +1,4 @@
-<webui-data data-page-title="Quick Tap" data-page-subtitle="" data-page-description="Play Quick Tap free in your browser. Tap the numbers in order as fast as you can."></webui-data>
+<webui-data data-page-title="Quick Tap" data-page-subtitle="" data-page-description="Play Quick Tap free in your browser. Tap the numbers in order as fast as you can." data-page-image="/img/games/quick-tap/share.jpg" data-page-image-alt="Quick Tap, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/quick-tap"></app-game>
 

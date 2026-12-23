@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Valley" data-page-subtitle="" data-page-description="Play Goo Valley free in your browser. Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neighbors' orders at your own pace."></webui-data>
+<webui-data data-page-title="Goo Valley" data-page-subtitle="" data-page-description="Play Goo Valley free in your browser. Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neighbors' orders at your own pace." data-page-image="/img/games/goo-valley/share.jpg" data-page-image-alt="Goo Valley, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-valley"></app-game>
 

@@ -1,4 +1,4 @@
-<webui-data data-page-title="Block Count" data-page-subtitle="" data-page-description="Play Block Count free in your browser. How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason."></webui-data>
+<webui-data data-page-title="Block Count" data-page-subtitle="" data-page-description="Play Block Count free in your browser. How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason." data-page-image="/img/games/block-count/share.jpg" data-page-image-alt="Block Count, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/block-count"></app-game>
 

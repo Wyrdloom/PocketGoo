@@ -1,4 +1,4 @@
-<webui-data data-page-title="Codebreaker" data-page-subtitle="" data-page-description="Play Codebreaker free in your browser. Crack a famous line where every letter has been swapped for another."></webui-data>
+<webui-data data-page-title="Codebreaker" data-page-subtitle="" data-page-description="Play Codebreaker free in your browser. Crack a famous line where every letter has been swapped for another." data-page-image="/img/games/codebreaker/share.jpg" data-page-image-alt="Codebreaker, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/codebreaker"></app-game>
 

@@ -1,4 +1,4 @@
-<webui-data data-page-title="FreeCell" data-page-subtitle="" data-page-description="Play FreeCell free in your browser. A solitaire with nothing hidden. Almost every deal can be won with a good plan."></webui-data>
+<webui-data data-page-title="FreeCell" data-page-subtitle="" data-page-description="Play FreeCell free in your browser. A solitaire with nothing hidden. Almost every deal can be won with a good plan." data-page-image="/img/games/freecell/share.jpg" data-page-image-alt="FreeCell, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/freecell"></app-game>
 

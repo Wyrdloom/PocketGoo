@@ -1,4 +1,4 @@
-<webui-data data-page-title="Gloop" data-page-subtitle="" data-page-description="Play Gloop free in your browser. Merge matching number blobs, two at a time, until only one is left."></webui-data>
+<webui-data data-page-title="Gloop" data-page-subtitle="" data-page-description="Play Gloop free in your browser. Merge matching number blobs, two at a time, until only one is left." data-page-image="/img/games/gloop/share.jpg" data-page-image-alt="Gloop, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/gloop"></app-game>
 

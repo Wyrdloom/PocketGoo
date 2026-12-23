@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Outpost" data-page-subtitle="" data-page-description="Play Goo Outpost free in your browser. Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night."></webui-data>
+<webui-data data-page-title="Goo Outpost" data-page-subtitle="" data-page-description="Play Goo Outpost free in your browser. Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night." data-page-image="/img/games/goo-outpost/share.jpg" data-page-image-alt="Goo Outpost, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-outpost"></app-game>
 

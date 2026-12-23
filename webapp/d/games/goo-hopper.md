@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Hopper" data-page-subtitle="" data-page-description="Play Goo Hopper free in your browser. Hop from ledge to ledge as the ground speeds up. How far can you get?"></webui-data>
+<webui-data data-page-title="Goo Hopper" data-page-subtitle="" data-page-description="Play Goo Hopper free in your browser. Hop from ledge to ledge as the ground speeds up. How far can you get?" data-page-image="/img/games/goo-hopper/share.jpg" data-page-image-alt="Goo Hopper, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-hopper"></app-game>
 

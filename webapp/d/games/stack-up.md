@@ -1,4 +1,4 @@
-<webui-data data-page-title="Stack Up" data-page-subtitle="" data-page-description="Play Stack Up free in your browser. Drop each sliding block onto the tower. Whatever hangs over is cut off."></webui-data>
+<webui-data data-page-title="Stack Up" data-page-subtitle="" data-page-description="Play Stack Up free in your browser. Drop each sliding block onto the tower. Whatever hangs over is cut off." data-page-image="/img/games/stack-up/share.jpg" data-page-image-alt="Stack Up, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/stack-up"></app-game>
 

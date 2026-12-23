@@ -1,4 +1,4 @@
-<webui-data data-page-title="What Comes Next" data-page-subtitle="" data-page-description="Play What Comes Next free in your browser. Six goos stand in line, each with a number. Find the rule, and choose the number that comes next."></webui-data>
+<webui-data data-page-title="What Comes Next" data-page-subtitle="" data-page-description="Play What Comes Next free in your browser. Six goos stand in line, each with a number. Find the rule, and choose the number that comes next." data-page-image="/img/games/what-comes-next/share.jpg" data-page-image-alt="What Comes Next, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/what-comes-next"></app-game>
 

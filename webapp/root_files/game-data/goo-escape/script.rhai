@@ -185,6 +185,38 @@ fn status() { "Level " + (this.level + 1) + ". " + min(this.saved, this.need()) 
 
 /* ---- Drawing ---- */
 
+// Every stretch of squares holding `what`, along and down, as [x, y, w, h], so ground is drawn in a few smooth pieces
+fn stretches(rows, what) {
+    let list = [];
+    let high = rows.len();
+    let wide = rows[0].len();
+    let open = [];
+    open.pad(wide, -1);
+    for y in 0..high {
+        let row = rows[y];
+        let from = -1;
+        for x in 0..wide {
+            if row[x] == what {
+                if from < 0 { from = x; }
+                if open[x] < 0 { open[x] = y; }
+            } else {
+                if from >= 0 { list.push([from, y, x - from, 1]); from = -1; }
+                if open[x] >= 0 { if y - open[x] > 1 { list.push([x, open[x], 1, y - open[x]]); } open[x] = -1; }
+            }
+        }
+        if from >= 0 { list.push([from, y, wide - from, 1]); }
+    }
+    for x in 0..wide { if open[x] >= 0 && high - open[x] > 1 { list.push([x, open[x], 1, high - open[x]]); } }
+    list
+}
+
+// Draws stretches `more` squares larger all round than they are, with round ends
+fn lay(list, more, down, color) {
+    let u = one();
+    let t = top();
+    for s in list { plain_rect((s[0] - more) * u, t + (s[1] - more + down) * u, (s[2] + more * 2) * u, (s[3] + more * 2) * u, (0.5 + more) * u, color); }
+}
+
 fn draw() {
     let u = one();
     let t = top();
@@ -195,47 +227,47 @@ fn draw() {
         let x = (i * 37 % 100) / 100.0;
         let y = t + 0.05 + (i * 61 % 127) / 100.0;
         let s = 0.02 + (i % 5) * 0.012;
-        plain_oval(x, y, s * 1.5, s, if i % 3 == 0 { "dirt3" } else { "dirt2" });
+        if i % 4 == 0 { oval(x, y, s * 1.1, s * 0.8, "dirt3"); } else { plain_oval(x, y, s * 1.5, s, if i % 3 == 0 { "dirt3" } else { "dirt2" }); }
     }
-    // Every open square is a circle a little larger than itself, so tunnels come out round: first their edges, then inside
-    for pass in 0..2 {
-        let size = if pass == 0 { u * 1.62 } else { u * 1.34 };
-        let color = if pass == 0 { "rim" } else { "cave" };
-        for y in 0..high {
-            let row = this.ground[y];
-            for x in 0..20 { if row[x] == 0 { plain_oval((x + 0.5) * u - size / 2, t + (y + 0.5) * u - size / 2, size, size, color); } }
-        }
-    }
+    // Tunnels, with round ends: their edges, then inside, a little lower so the roof is in shadow
+    let caves = stretches(this.ground, 0);
+    lay(caves, 0.31, 0.0, "rim");
+    lay(caves, 0.17, 0.08, "cave");
     for l in this.lava {
         let hot = 0.35 + 0.3 * sin(this.time * 3.0 + l[0] * 1.3 + l[1]);
         plain_oval((l[0] - 0.2) * u, t + (l[1] - 0.12) * u, u * 1.4, u * 1.4, mix("lava", "lava2", hot));
     }
     if this.lava.len() > 0 { for l in this.lava { if (l[0] + l[1] * 2) % 3 == 0 { let b = (this.time * 0.7 + l[0] * 0.37) % 1.0; plain_oval((l[0] + 0.5) * u - 0.012 * b, t + (l[1] + 0.6 - b * 0.7) * u - 0.012 * b, 0.024 * b, 0.024 * b, "lava2"); } } }
     this.draw_home(u, t);
-    // Rock is boulders that run together: a dark edge, a body, and light on some of them
-    for pass in 0..3 {
-        for y in 0..high {
-            for x in 0..20 {
-                if this.ground[y][x] != 2 { continue; }
-                let n = (x * 7 + y * 3) % 5;
-                if pass == 2 { if n < 2 { let s = u * (0.9 + n * 0.25); oval((x + 0.5) * u - s / 2, t + (y + 0.45) * u - s / 2, s, s * 0.8, if n == 0 { "rock2" } else { "rock" }); } continue; }
-                let s = u * (if pass == 0 { 1.7 } else { 1.46 }) + n * 0.0015;
-                plain_oval((x + 0.5) * u - s / 2, t + (y + 0.5) * u - s / 2, s, s, if pass == 0 { "rockedge" } else { "rock" });
-            }
+    // Rock: a dark edge, a body, a lit top, and boulders in it
+    let rocks = stretches(this.ground, 2);
+    lay(rocks, 0.35, 0.0, "rockedge");
+    lay(rocks, 0.23, 0.0, "rock");
+    for y in 0..high {
+        let row = this.ground[y];
+        for x in 0..20 {
+            let n = (x * 7 + y * 3) % 5;
+            if n < 2 && row[x] == 2 { let s = u * (0.9 + n * 0.25); oval((x + 0.5) * u - s / 2, t + (y + 0.45) * u - s / 2, s, s * 0.8, if n == 0 { "rock2" } else { "rock" }); }
         }
     }
-    for i in 0..26 { let x = i * 0.042 - 0.03; oval(x, t - 0.03 + (i % 3) * 0.006, 0.06, 0.055, if i % 2 == 0 { "grass" } else { "grass2" }); }
+    // Turf over it all, hanging down in tufts, with blades that sway
+    for i in 0..21 { let s = 0.05 + (i * 7 % 4) * 0.008; plain_oval(i * 0.052 - s / 2 - 0.02, t - 0.012, s * 1.25, s, "grass2"); }
+    plain_rect(-0.05, t - 0.032, 1.1, 0.046, 0.012, "grass");
+    plain_rect(-0.05, t - 0.03, 1.1, 0.008, 0.004, "#ffffff40");
+    for i in 0..34 { let x = i * 0.031 - 0.01; let bend = sin(this.time * 1.5 + i * 0.7) * 0.008; line(x, t - 0.025, x + bend + (i % 3 - 1) * 0.006, t - 0.052 - (i % 4) * 0.006, 0.007, if i % 2 == 0 { "grass" } else { "grass2" }); }
     for g in 0..3 {
         let s = 0.085 * (1.0 + 0.06 * sin(this.time * 4.0 + g * 2.0));
         if !this.found[g] { let x = this.gems[g][0] * u; let y = t + this.gems[g][1] * u; glow(x - 0.05, y - 0.05, 0.1, 0.1, 0.05, fade("star", 0.5)); picture("star", x - s / 2, y - s / 2, s, s, "star"); }
     }
-    // Goo runs together: a dark edge around it all, then its color, then light on each drop
+    // Goo runs together: a dark edge around it all, its color, then a shine on some drops
     for pass in 0..3 {
-        let size = [1.62, 1.36, 0.34][pass] * u;
-        for i in 0..this.drops.len() {
-            let d = this.drops[i];
-            if pass == 2 { if i % 4 == 1 { plain_oval(d.x * u - u * 0.3, t + d.y * u - u * 0.36, size, size * 0.8, "shine"); } }
-            else { plain_oval(d.x * u - size / 2, t + d.y * u - size / 2, size, size, ["goo1", "goo2"][pass]); }
+        let size = [1.66, 1.45, 0.34][pass] * u;
+        let color = ["goo1", "goo2", "shine"][pass];
+        let n = 0;
+        for d in this.drops {
+            if pass < 2 { plain_oval(d.x * u - size / 2, t + d.y * u - size / 2, size, size, color); }
+            else if n % 4 == 1 { plain_oval(d.x * u - u * 0.3, t + d.y * u - u * 0.42, size, size * 0.8, color); }
+            n += 1;
         }
     }
     for i in 0..this.drops.len() { if i % 11 == 5 { let d = this.drops[i]; goo(#{ name: "d" + i, x: d.x * u - 0.052, y: t + d.y * u - 0.056, size: 0.104, color: "goo2", mood: if abs(d.vy) > 3.0 { "surprised" } else { "happy" }, foot: 0 }); } }

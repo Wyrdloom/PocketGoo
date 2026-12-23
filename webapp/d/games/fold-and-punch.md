@@ -1,4 +1,4 @@
-<webui-data data-page-title="Fold and Punch" data-page-subtitle="" data-page-description="Play Fold and Punch free in your browser. A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?"></webui-data>
+<webui-data data-page-title="Fold and Punch" data-page-subtitle="" data-page-description="Play Fold and Punch free in your browser. A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?" data-page-image="/img/games/fold-and-punch/share.jpg" data-page-image-alt="Fold and Punch, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/fold-and-punch"></app-game>
 

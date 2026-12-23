@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Popper" data-page-subtitle="" data-page-description="Play Goo Popper free in your browser. Aim and shoot goo to pop groups of three or more of the same color."></webui-data>
+<webui-data data-page-title="Goo Popper" data-page-subtitle="" data-page-description="Play Goo Popper free in your browser. Aim and shoot goo to pop groups of three or more of the same color." data-page-image="/img/games/goo-popper/share.jpg" data-page-image-alt="Goo Popper, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-popper"></app-game>
 

@@ -37,7 +37,7 @@
             ['fn draw() { }', 'Draws the game. The view is 1 wide, from the top left.'],
             ['fn art() { }', 'Paints a picture once, in a square 1 wide, for art_piece to show parts of, such as a jigsaw\'s.'],
             ['fn finished() { false }', 'True when it\'s won, words when it\'s lost, or #{ won: true, text: "..." }.'],
-            ['fn on_tap(row, col) { true }', 'A grid cell was pressed. Answer true when it changed something to undo, "keep" to remember a change that isn\'t a step, or false.'],
+            ['fn on_tap(row, col) { true }', 'A grid cell was pressed. Answer true when it changed something to undo, "keep" to remember a change that isn\'t a step, "fresh" to also forget every step before it, as for a new level, or false.'],
             ['fn on_focus(row, col) { "keep" }', 'The arrow keys or a controller moved to a cell.'],
             ['fn on_long(row, col) { true }', 'A cell was held, or pressed with the right mouse button or F.'],
             ['fn on_drag(row, col, first) { true }', 'A press moved onto a cell. `first` is true for the one it began on.'],
@@ -89,6 +89,9 @@
             ['shake(0.5);', 'Shakes the view, from 0 to 1.'],
         ]],
         ['Goo characters', [
+            ['let places = map_places(10, 0.18, 0.4, 0.64, 0.9);', 'Places for that many levels on a path winding up through a box. Use them for spots too.'],
+            ['level_map(#{ places: places, first: 1, stars: [3, 2], open: 3, now: 2 });', 'A map of levels: the path, a stop for each with its number and stars, and a padlock on those not open yet. Also size, path, paint, closed, star, and ink (colors).'],
+            ['speech(#{ who: "Sprig", says: "Hello!", y: 1.1, h: 0.3, color: "good" });', 'Someone talking, for a story: a goo looking over a box with its name and words. Also mood, eyes, hat (a sign\'s name, such as "crown"), hat_color, right (which side it\'s on), size, more (the mark that asks for a tap), box, and ink. Go to the next line in on_press and on_key.'],
             ['goo(#{ name: "hero", x: 0.4, y: 0.4, size: 0.2, color: "ink", mood: "happy" });', 'A goo with a face, in a box as a picture is (w and h in place of size). With a name, which each needs of its own, it blinks, and it stretches, leans, and wobbles with however you move it.'],
             ['solid_goo(#{ name: "hero", x: 0, y: 0, z: 0, size: 1, color: "ink", mood: "happy" });', 'The same for 2.5D and 3D, standing with its foot at y. turn is which way it faces, in degrees.'],
             ['mood: "joy"', 'happy, joy, sad, worried, surprised, angry, sleepy, dizzy, or none for no face. Without a mood it\'s happy, and full of joy when the game is won.'],

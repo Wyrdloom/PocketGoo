@@ -1,4 +1,4 @@
-<webui-data data-page-title="Slime Trail" data-page-subtitle="" data-page-description="Play Slime Trail free in your browser. Draw one trail through every cell, passing the numbered stops in order."></webui-data>
+<webui-data data-page-title="Slime Trail" data-page-subtitle="" data-page-description="Play Slime Trail free in your browser. Draw one trail through every cell, passing the numbered stops in order." data-page-image="/img/games/slime-trail/share.jpg" data-page-image-alt="Slime Trail, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/slime-trail"></app-game>
 

@@ -1,4 +1,4 @@
-<webui-data data-page-title="Pyramid" data-page-subtitle="" data-page-description="Play Pyramid free in your browser. Clear a pyramid of cards by pairing up ones that add to 13."></webui-data>
+<webui-data data-page-title="Pyramid" data-page-subtitle="" data-page-description="Play Pyramid free in your browser. Clear a pyramid of cards by pairing up ones that add to 13." data-page-image="/img/games/pyramid/share.jpg" data-page-image-alt="Pyramid, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/pyramid"></app-game>
 

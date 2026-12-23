@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Siege" data-page-subtitle="" data-page-description="Play Goo Siege free in your browser. Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone."></webui-data>
+<webui-data data-page-title="Goo Siege" data-page-subtitle="" data-page-description="Play Goo Siege free in your browser. Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone." data-page-image="/img/games/goo-siege/share.jpg" data-page-image-alt="Goo Siege, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-siege"></app-game>
 

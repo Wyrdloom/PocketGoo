@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Studio" data-page-subtitle="" data-page-description="Play Goo Studio free in your browser. Dress up your own goo in 3D. Mix hats, glasses, wings, and colors, then save your favorite looks."></webui-data>
+<webui-data data-page-title="Goo Studio" data-page-subtitle="" data-page-description="Play Goo Studio free in your browser. Dress up your own goo in 3D. Mix hats, glasses, wings, and colors, then save your favorite looks." data-page-image="/img/games/goo-studio/share.jpg" data-page-image-alt="Goo Studio, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-studio"></app-game>
 

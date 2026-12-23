@@ -1,4 +1,4 @@
-<webui-data data-page-title="Four in a Line" data-page-subtitle="" data-page-description="Play Four in a Line free in your browser. Drop your pieces and be first to get four in a line. Play the computer or a friend."></webui-data>
+<webui-data data-page-title="Four in a Line" data-page-subtitle="" data-page-description="Play Four in a Line free in your browser. Drop your pieces and be first to get four in a line. Play the computer or a friend." data-page-image="/img/games/four-in-a-line/share.jpg" data-page-image-alt="Four in a Line, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/four-in-a-line"></app-game>
 

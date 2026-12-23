@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Riders" data-page-subtitle="" data-page-description="Play Goo Riders free in your browser. Race along a bridge high above the goo falls in 3D. Dodge, jump, duck, and grab every star."></webui-data>
+<webui-data data-page-title="Goo Riders" data-page-subtitle="" data-page-description="Play Goo Riders free in your browser. Race along a bridge high above the goo falls in 3D. Dodge, jump, duck, and grab every star." data-page-image="/img/games/goo-riders/share.jpg" data-page-image-alt="Goo Riders, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-riders"></app-game>
 

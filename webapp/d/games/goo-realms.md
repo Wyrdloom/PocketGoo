@@ -1,10 +1,10 @@
-<webui-data data-page-title="Goo Realms" data-page-subtitle="" data-page-description="Play Goo Realms free in your browser. A 3D adventure. Explore four realms, find keys and treasure, and face the King of Gloom with sword, shield, and magic."></webui-data>
+<webui-data data-page-title="Goo Realms" data-page-subtitle="" data-page-description="Play Goo Realms free. A 3D adventure. The King of Gloom is taking the color out of the Goo Lands. Save three friends, beat his guards, and bring the color back." data-page-image="/img/games/goo-realms/share.jpg" data-page-image-alt="Goo Realms, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-realms"></app-game>
 
-A 3D adventure. Explore four realms, find keys and treasure, and face the King of Gloom with sword, shield, and magic.
+A 3D adventure. The King of Gloom is taking the color out of the Goo Lands. Save three friends, beat his guards, and bring the color back.
 
-*Arcade game: adventure, action, rpg, sword, boss, dungeon, quest, 3d*
+*Arcade game: adventure, action, rpg, sword, boss, dungeon, quest, 3d, story, friends, puzzles*
 
 ## How to Play
 
@@ -31,7 +31,7 @@ The star shoots magic and fills up again by itself. The potion gives back three 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-realms/5.webp" ratio="0.625">
 
-Find the key, open the door, and step into the light to reach the next realm. The King of Gloom waits in the last one.
+Find the way through: a key, a lever that moves water, or lanterns to light with your magic. Then beat the guard, and walk up to the cage to free your friend.
 
 </app-guide-step>
 </app-guide>
@@ -46,6 +46,8 @@ Press **New Game** whenever you'd like a fresh start.
 
 - Open every chest. They hold potions, more hearts, and better swords.
 - Beating goos raises your level, which makes your sword stronger.
+- Thorn can't stop once he's running. Step aside, and he'll be dizzy when he hits something.
+- Pull the lever in the ruins again after you have the key.
 - Raise your shield when the King lands. His splash runs along the ground in a ring.
 
 Want to change how it looks or plays? [Open Goo Realms in Fabric Creator Web](/create?game=goo-realms) and make it your own.

@@ -1,4 +1,4 @@
-<webui-data data-page-title="Letter Trail" data-page-subtitle="" data-page-description="Play Letter Trail free in your browser. Find the theme's words as they wind through the letters. Every letter is part of one."></webui-data>
+<webui-data data-page-title="Letter Trail" data-page-subtitle="" data-page-description="Play Letter Trail free in your browser. Find the theme's words as they wind through the letters. Every letter is part of one." data-page-image="/img/games/letter-trail/share.jpg" data-page-image-alt="Letter Trail, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/letter-trail"></app-game>
 

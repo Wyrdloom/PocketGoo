@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Screw" data-page-subtitle="" data-page-description="Play Goo Screw free in your browser. Take out the screws in the right order, sort them into their boxes, and let every plate fall."></webui-data>
+<webui-data data-page-title="Goo Screw" data-page-subtitle="" data-page-description="Play Goo Screw free in your browser. Take out the screws in the right order, sort them into their boxes, and let every plate fall." data-page-image="/img/games/goo-screw/share.jpg" data-page-image-alt="Goo Screw, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-screw"></app-game>
 

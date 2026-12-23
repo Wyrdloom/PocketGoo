@@ -1,4 +1,4 @@
-<webui-data data-page-title="Brick Splat" data-page-subtitle="" data-page-description="Play Brick Splat free in your browser. Bounce a ball of goo off your paddle to break every brick."></webui-data>
+<webui-data data-page-title="Brick Splat" data-page-subtitle="" data-page-description="Play Brick Splat free in your browser. Bounce a ball of goo off your paddle to break every brick." data-page-image="/img/games/brick-splat/share.jpg" data-page-image-alt="Brick Splat, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/brick-splat"></app-game>
 

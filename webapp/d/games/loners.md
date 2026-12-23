@@ -1,4 +1,4 @@
-<webui-data data-page-title="Loners" data-page-subtitle="" data-page-description="Play Loners free in your browser. Place one loner in every row, column, and color, with no two touching."></webui-data>
+<webui-data data-page-title="Loners" data-page-subtitle="" data-page-description="Play Loners free in your browser. Place one loner in every row, column, and color, with no two touching." data-page-image="/img/games/loners/share.jpg" data-page-image-alt="Loners, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/loners"></app-game>
 <app-leaderboard game="loners"></app-leaderboard>

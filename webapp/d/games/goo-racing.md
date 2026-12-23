@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Racing" data-page-subtitle="" data-page-description="Play Goo Racing free in your browser. Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals."></webui-data>
+<webui-data data-page-title="Goo Racing" data-page-subtitle="" data-page-description="Play Goo Racing free in your browser. Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals." data-page-image="/img/games/goo-racing/share.jpg" data-page-image-alt="Goo Racing, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-racing"></app-game>
 

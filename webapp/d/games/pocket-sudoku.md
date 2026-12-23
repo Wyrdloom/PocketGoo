@@ -1,4 +1,4 @@
-<webui-data data-page-title="Pocket Sudoku" data-page-subtitle="" data-page-description="Play Pocket Sudoku free in your browser. A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes."></webui-data>
+<webui-data data-page-title="Pocket Sudoku" data-page-subtitle="" data-page-description="Play Pocket Sudoku free in your browser. A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes." data-page-image="/img/games/pocket-sudoku/share.jpg" data-page-image-alt="Pocket Sudoku, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/pocket-sudoku"></app-game>
 

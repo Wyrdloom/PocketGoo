@@ -21,6 +21,50 @@
     };
     const randomSeed = () => 100000000 + Math.floor(Math.random() * 2 ** 48);
 
+    /* A square picture to post, for apps that take pictures and not links, such as Instagram. It shows the game's own preview
+       and not the board, since that would give a daily puzzle away. */
+    const sharePicture = async (id, name, words) => {
+        const wide = 1080;
+        const canvas = webui.create('canvas', { width: wide, height: wide });
+        const pen = canvas.getContext('2d');
+        const load = async src => { const image = new Image(); image.src = src; await image.decode(); return image; };
+        const [shot, logo] = await Promise.all([load(`/img/games/${id}/preview.webp`), load('/Logo.svg')]);
+        const cover = Math.max(wide / shot.width, wide / shot.height);
+        // (A tiny copy drawn large is as good as a blur, which Safari's canvas doesn't have)
+        const small = webui.create('canvas', { width: 12, height: 12 });
+        small.getContext('2d').drawImage(shot, (12 - shot.width * cover * 12 / wide) / 2, (12 - shot.height * cover * 12 / wide) / 2, shot.width * cover * 12 / wide, shot.height * cover * 12 / wide);
+        pen.imageSmoothingQuality = 'high';
+        pen.drawImage(small, 0, 0, wide, wide);
+        pen.fillStyle = 'rgb(20 14 28 / 45%)';
+        pen.fillRect(0, 0, wide, wide);
+        const high = Math.min(690, 900 * shot.height / shot.width);
+        const across = high * shot.width / shot.height;
+        const [left, top] = [(wide - across) / 2, 170 + (690 - high) / 2];
+        pen.fillStyle = '#fff';
+        pen.beginPath();
+        pen.roundRect(left - 10, top - 10, across + 20, high + 20, 34);
+        pen.fill();
+        pen.save();
+        pen.beginPath();
+        pen.roundRect(left, top, across, high, 26);
+        pen.clip();
+        pen.drawImage(shot, left, top, across, high);
+        pen.restore();
+        const font = getComputedStyle(document.body).fontFamily;
+        const write = (text, y, size) => {
+            pen.font = `800 ${size}px ${font}`;
+            pen.fillText(text, wide / 2, y, wide - 100);
+        };
+        pen.fillStyle = '#fff';
+        pen.textAlign = 'center';
+        write(name, 116, 84);
+        write(words, 946, 50);
+        write('pocketgoo.com', 1022, 42);
+        pen.drawImage(logo, 40, 940, 100, 100);
+        const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.9));
+        return new File([blob], `pocket-goo-${id}.jpg`, { type: 'image/jpeg' });
+    };
+
     const kindOf = game => ['Puzzle', 'Word'].includes(game.category) ? 'puzzle' : 'game';
 
     const timeText = ms => {
@@ -99,6 +143,7 @@
             t._levels = find('[name="level"]');
             t._sound = find('.sound');
             t._full = find('.full');
+            t._shares = [...t.template.querySelectorAll('webui-share')];
             t._onEscape = ev => { if (ev.key === 'Escape' && !ev.defaultPrevented && !document.querySelector('dialog[open]')) t.setFull(false); };
             t._pads = new Map();
             t._onPad = () => t.watchPad();
@@ -399,6 +444,7 @@
                 if (load !== t._load) return;
                 t._id = t._given ? '' : src.split('/').pop();
                 t.setUp(game);
+                t.offerShare(`Play ${game.name} free in your browser`);
                 const level = Math.max(t._levels.selectedIndex, 0);
                 t._daily = game.daily !== false && daily;
                 // The daily puzzle keeps its board and time across visits, so opening the page again is no fresh start.
@@ -512,6 +558,10 @@
                 webui.setData(t._bestAs || 'app-best', score);
                 if (best) result += ' That\'s your best yet!';
             }
+            const what = t._daily ? `today's ${game.name}` : game.name;
+            t.offerShare(score !== null ? `I scored ${score} in ${what}. Can you beat it?`
+                : status.won && timed ? `I finished ${what} in ${timeText(t._played)}. Can you beat it?`
+                    : status.won ? `I finished ${what}. Can you?` : `${game.name} beat me this time. Can you do better?`);
             t._pause.disabled = true;
             // A game with no daily puzzle offers another go right on its board.
             if (game.daily === false || !status.won) {
@@ -521,6 +571,16 @@
             }
             t.say(result);
             t.tell('finish', { won: status.won, played: Math.round(t._played), score, timed });
+        },
+        /* What the Share buttons send: the game, or how it went. A game being made in the Creator has no page to share. */
+        offerShare(words) {
+            const t = this;
+            for (const share of t._shares) {
+                share.hidden = !t._id;
+                if (!t._id) continue;
+                for (const [name, value] of [['url', `/games/${t._id}`], ['heading', t._game.name], ['text', words]]) share.setAttribute(name, value);
+                share.getPicture = () => sharePicture(t._id, t._game.name, words);
+            }
         },
         /* Shows the game and starts the timer. A daily puzzle already solved keeps its first time. */
         begin() {
@@ -683,6 +743,7 @@
 <div class="bar choices">
 <label hidden><span>Level</span><select name="level"></select></label>
 <webui-toggle-icon class="sound" hidden icon-on="volume" icon-off="volume-xmark" title-on="Turn sound off" title-off="Turn sound on"></webui-toggle-icon>
+<webui-share class="share" compact hidden></webui-share>
 <webui-toggle-icon class="full" icon-on="compress" icon-off="expand" title-on="Leave full screen" title-off="Play in full screen"></webui-toggle-icon>
 </div>
 </div>
@@ -710,6 +771,7 @@
 </div>
 </div>
 <p role="status"></p>
+<p class="tell"><webui-share label="Share Your Result" hidden></webui-share></p>
 <style type="text/css">
 :host { display:block; width:100%; max-width:680px; margin:0 auto; }
 /* (The board fits the window's height, and the buttons over it have the whole width, so they keep to one line) */
@@ -719,7 +781,11 @@
 .choices select { flex:1; min-width:0; text-overflow:ellipsis; }
 .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
 .bars { display:flex; flex-wrap:wrap; gap:0 8px; justify-content:space-between; }
-.choices { flex-wrap:nowrap; justify-content:flex-end; flex:1 1 190px; }
+/* (Level gives way before anything moves to a line of its own, and never stretches across one) */
+.choices { flex-wrap:nowrap; gap:2px; justify-content:flex-end; flex:1 1 260px; min-width:0; }
+.choices label { margin-right:6px; }
+.choices select { max-width:300px; }
+.choices > :not(label) { flex:none; }
 .choices:has(label[hidden]) { flex-basis:auto; }
 .bar webui-icon { display:none; }
 button, select { font:inherit; min-height:44px; padding:0 14px; border:0; border-radius:var(--corners, 8px); background:var(--color-button, #0b78ce); color:var(--color-button-offset, #fff); cursor:pointer; }
@@ -732,6 +798,11 @@ button:active:not(:disabled) { transform:translateY(3px); box-shadow:inset 0 1px
 @media (hover:hover) { button:hover:not(:disabled) { filter:brightness(1.12); } }
 button:disabled { opacity:0.5; cursor:default; }
 webui-toggle-icon { font-size:1.4em; }
+.tell webui-share::part(button) { border-radius:14px; }
+/* (As quiet as the buttons on either side of it) */
+.share::part(button) { font-size:1.4em; color:inherit; background:none; }
+.tell { display:none; }
+:host([finished]) .tell { display:block; }
 .board { position:relative; display:grid; place-items:center; aspect-ratio:var(--ratio, 1); border-radius:var(--corners, 8px); background:var(--color-shade, rgba(125, 125, 125, 0.2)); }
 .board > * { grid-area:1 / 1; }
 /* Room beside a board that's dragged on, so a thumb always has somewhere to scroll the page from. */
@@ -748,8 +819,9 @@ button:focus-visible, select:focus-visible, canvas:focus-visible { outline:var(-
 p { min-height:1.5em; margin:8px 0; text-align:center; }
 p.score:empty, .which:has(span:empty):has([hidden]) { display:none; }
 /* Full screen: one bar for every button, then the board as large as fits. */
+:host([full]) .tell { margin:0; }
 :host([full]) { position:fixed; inset:0; z-index:99999; box-sizing:border-box; width:100%; max-width:none; height:100%; max-height:none; margin:0; border:0; overflow:hidden;
-display:grid; grid-template:auto auto minmax(0, 1fr) auto / minmax(0, 1fr); gap:4px;
+display:grid; grid-template:auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap:4px;
 padding:max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
 color:var(--color-background-offset, #fff); background:var(--color-background, #333); }
 :host([full])::backdrop { background:var(--color-background, #333); }
@@ -768,7 +840,7 @@ color:var(--color-background-offset, #fff); background:var(--color-background, #
 :host([full]) canvas { touch-action:none; }
 /* On a phone on its side, the bar goes beside the board. */
 @media (orientation:landscape) and (max-height:560px) {
-:host([full]) { grid-template:auto auto minmax(0, 1fr) / 116px minmax(0, 1fr); }
+:host([full]) { grid-template:auto auto minmax(0, 1fr) auto / 116px minmax(0, 1fr); }
 :host([full]) .bar { flex-wrap:wrap; }
 :host([full]) .info { flex-direction:column; align-items:center; }
 :host([full]) .place { grid-area:1 / 2 / -1 / 3; }

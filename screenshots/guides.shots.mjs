@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, readdirSync, existsSync, rmSync, writeFileSync
 import { fileURLToPath } from 'node:url';
 import { expect, test, openPage } from '../tests/support/site.mjs';
 
-// Takes the picture behind each game's Start button (preview.webp) and those of its How to Play steps (1.webp, 2.webp...),
+// Takes the picture behind each game's Start button (preview.webp), the one its link shows on social media (share.jpg), and those of its How to Play steps (1.webp, 2.webp...),
 // and of its `topics`, for the longer guides in webapp/d/guides,
 // by playing the moves in the game's guide.json with the real engine. Its moves are listed in engine/src/guide.rs.
 // To try only some games: GAMES="gloop flip" npx playwright test --config playwright.screenshots.config.mjs guides
@@ -104,10 +104,68 @@ async function takePictures({ data, script, words, guide, wide }) {
         for (const byte of bytes) text += String.fromCharCode(byte);
         return btoa(text);
     };
+    /* What a link to the game shows on social media: the game's own colors, its picture, and its name. */
+    const shareCard = async () => {
+        const { name } = JSON.parse(data);
+        const [w, h] = [1200, 630];
+        const paper = new OffscreenCanvas(w, h);
+        const pen = paper.getContext('2d');
+        const cover = Math.max(w / canvas.width, h / canvas.height) * 1.1;
+        pen.filter = 'blur(26px) brightness(0.62) saturate(1.25)';
+        pen.drawImage(canvas, (w - canvas.width * cover) / 2, (h - canvas.height * cover) / 2, canvas.width * cover, canvas.height * cover);
+        pen.filter = 'none';
+        const high = Math.min(550, 520 * canvas.height / canvas.width);
+        const across = high * canvas.width / canvas.height;
+        const [left, top] = [w - across - 40, (h - high) / 2];
+        pen.save();
+        pen.shadowColor = 'rgb(0 0 0 / 55%)';
+        pen.shadowBlur = 34;
+        pen.shadowOffsetY = 10;
+        pen.fillStyle = '#ffffff';
+        pen.beginPath();
+        pen.roundRect(left - 8, top - 8, across + 16, high + 16, 30);
+        pen.fill();
+        pen.restore();
+        pen.save();
+        pen.beginPath();
+        pen.roundRect(left, top, across, high, 24);
+        pen.clip();
+        pen.drawImage(canvas, left, top, across, high);
+        pen.restore();
+        const logo = new Image();
+        logo.src = '/Logo.svg';
+        await logo.decode();
+        pen.drawImage(logo, 50, 60, 150, 150);
+        pen.fillStyle = '#ffffff';
+        pen.shadowColor = 'rgb(0 0 0 / 60%)';
+        pen.shadowBlur = 12;
+        const room = left - 90;
+        const lines = size => {
+            pen.font = `800 ${size}px Nunito`;
+            const made = [''];
+            for (const word of name.split(' ')) {
+                const longer = `${made.at(-1)} ${word}`.trim();
+                if (!made.at(-1) || pen.measureText(longer).width <= room) made[made.length - 1] = longer;
+                else made.push(word);
+            }
+            return made;
+        };
+        let size = 104;
+        while (size > 50 && (lines(size).length > 2 || lines(size).some(line => pen.measureText(line).width > room))) size -= 4;
+        const made = lines(size);
+        for (const [i, line] of made.entries()) pen.fillText(line, 50, 300 + size * 0.5 + i * size * 1.05);
+        pen.font = '800 38px Nunito';
+        pen.fillText('Play free at pocketgoo.com', 50, 570, room);
+        const bytes = new Uint8Array(await (await paper.convertToBlob({ type: 'image/jpeg', quality: 0.86 })).arrayBuffer());
+        let text = '';
+        for (const byte of bytes) text += String.fromCharCode(byte);
+        return btoa(text);
+    };
     const pictures = {};
     open();
     for (const action of guide.preview) act(action);
     pictures.preview = await picture([]);
+    pictures.share = await shareCard();
     open();
     for (const [i, { fresh, do: before = [], show = [] }] of guide.steps.entries()) {
         if (fresh) open();
@@ -127,18 +185,20 @@ async function takePictures({ data, script, words, guide, wide }) {
 
 test.describe.configure({ mode: 'parallel' });
 
-const AT_ONCE = 4;
-for (let part = 0; part < AT_ONCE; part++) test(`pictures of games, part ${part + 1} of ${AT_ONCE}`, async ({ page }) => {
+// (A few games to a test, so one slow game or a busy computer never runs all of them out of time)
+const AT_ONCE = 6;
+const groups = Array.from({ length: Math.ceil(chosen.length / AT_ONCE) }, (_, i) => chosen.slice(i * AT_ONCE, (i + 1) * AT_ONCE));
+for (const group of groups) test(`pictures of ${group.join(', ')}`, async ({ page }) => {
     await openPage(page, '/about');
     const words = readFileSync(`${DATA}words.txt`, 'utf8');
-    for (const id of chosen.filter((_, i) => i % AT_ONCE === part)) {
+    for (const id of group) {
         const read = name => readFileSync(`${DATA}${id}/${name}`, 'utf8');
         const [data, script, guide] = [read('game.json'), read('script.rhai'), JSON.parse(read('guide.json'))];
         const pictures = await test.step(id, () => page.evaluate(takePictures, { data, script, words: JSON.parse(data).words ? words : '', guide, wide: 640 }));
         const folder = `${PICTURES}${id}/`;
         mkdirSync(folder, { recursive: true });
-        for (const old of readdirSync(folder)) if (!(old.replace('.webp', '') in pictures)) rmSync(folder + old);
-        for (const [name, bytes] of Object.entries(pictures)) writeFileSync(`${folder}${name}.webp`, Buffer.from(bytes, 'base64'));
-        expect(Object.keys(pictures)).toHaveLength(guide.steps.length + 1 + Object.keys(guide.topics ?? {}).length);
+        for (const old of readdirSync(folder)) if (!(old.replace(/\.\w+$/, '') in pictures)) rmSync(folder + old);
+        for (const [name, bytes] of Object.entries(pictures)) writeFileSync(`${folder}${name}.${name === 'share' ? 'jpg' : 'webp'}`, Buffer.from(bytes, 'base64'));
+        expect(Object.keys(pictures)).toHaveLength(guide.steps.length + 2 + Object.keys(guide.topics ?? {}).length);
     }
 });

@@ -91,7 +91,7 @@ export function gamePage(game) {
     const { page } = CATEGORIES.find(({ name }) => name === game.category);
     const sorts = Object.entries(SORTS).filter(([, [, wanted]]) => wanted(game)).map(([page, [, , name]]) => `[${name}](/${page}), `).join('');
     const credit = game.credit ? `\n${game.credit}\n` : '';
-    return `<webui-data data-page-title="${game.name}" data-page-subtitle="" data-page-description="${summary(game)}"></webui-data>
+    return `<webui-data data-page-title="${game.name}" data-page-subtitle="" data-page-description="${summary(game)}" data-page-image="/img/games/${game.id}/share.jpg" data-page-image-alt="${game.name}, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/${game.id}"></app-game>
 ${game.leaderboard ? `<app-leaderboard game="${game.id}"></app-leaderboard>\n` : ''}

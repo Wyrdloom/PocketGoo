@@ -90,9 +90,10 @@ fn draw() {
         let tall = step * 0.34;
         for i in 0..count + 1 {
             let y = top + step * (i + 0.02);
-            rect(0.3, y, 0.42, tall, tall / 2.0, "gap");
-            text("Here", 0.54, y + tall / 2.0, tall * 0.72, "#ffffff");
-            sign("arrow", 0.36 + 0.008 * wave(2.6, i * 0.6), y + tall * 0.2, tall * 0.6, tall * 0.6, "#ffffff", 180);
+            plain_rect(0.3, y, 0.42, tall, tall / 2.0, "slot");
+            frame(0.3, y, 0.42, tall, tall / 2.0, 0.005, "gap");
+            text("Here", 0.54, y + tall / 2.0, tall * 0.72, "gap");
+            sign("arrow", 0.36 + 0.008 * wave(2.6, i * 0.6), y + tall * 0.2, tall * 0.6, tall * 0.6, "gap", 180);
         }
     }
 }

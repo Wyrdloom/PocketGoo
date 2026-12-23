@@ -1,4 +1,4 @@
-<webui-data data-page-title="Goo Tower" data-page-subtitle="" data-page-description="Play Goo Tower free in your browser. Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall."></webui-data>
+<webui-data data-page-title="Goo Tower" data-page-subtitle="" data-page-description="Play Goo Tower free in your browser. Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall." data-page-image="/img/games/goo-tower/share.jpg" data-page-image-alt="Goo Tower, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-tower"></app-game>
 
