@@ -1,54 +1,125 @@
 use crate::{
-    grid::{CellEvent, Grid, PointerPhase},
-    script::Script,
-    shape::{Shape, Style, color},
+    PointerPhase, Random,
+    data::{ButtonPiece, GameData, GridPiece, Piece},
+    input::{Board, Event, Focus, Input, Spot},
+    kit,
+    script::{Script, from_json, to_json},
+    shape::{Align, Item, Kind, Style},
 };
 use rhai::{Dynamic, INT, Map};
-use serde::Deserialize;
-
-/// A game's own data, apart from its script and puzzle.
-#[derive(Clone, Debug, Deserialize)]
-pub struct GameData {
-    pub name: String,
-    pub style: String,
-    pub background: String,
-    pub grid: Grid,
-}
+use serde::Serialize;
+use serde_json::{Value, json};
 
 /// The most steps Undo goes back.
 const MOST_UNDO: usize = 500;
 
-/// A game being played. The script holds the rules; this holds everything every game shares: input, undo, reset, and
-/// knowing when to draw again.
+/// What the page shows around the game.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Status {
+    pub undo: bool,
+    pub finished: bool,
+    pub won: bool,
+    /// What the script says about how it ended, or nothing to use the game's own words.
+    pub result: String,
+    pub status: String,
+    pub score: Option<i64>,
+    /// Frames are wanted, since something moves.
+    pub moving: bool,
+    pub sounds: Vec<String>,
+    /// Where a touch belongs to the game, as `[x, y, w, h]`. The page can be scrolled from anywhere else on the board.
+    pub grabs: Vec<[f32; 4]>,
+}
+
+/// A game being played. The script holds the rules; this holds everything every game shares: input, undo, reset, saving,
+/// and knowing when to draw again.
 pub struct Player {
     data: GameData,
     script: Script,
+    puzzle: Value,
+    seed: u64,
     start: Dynamic,
     state: Dynamic,
     undo: Vec<Dynamic>,
     /// The state when the current drag began, until the drag changes something.
     before_drag: Option<Dynamic>,
+    input: Input,
+    spots: Vec<Spot>,
     finished: bool,
+    won: bool,
+    result: String,
+    moving: bool,
+}
+
+/// What a script's handler says it did.
+enum Answer {
+    /// `true`: a step the player can undo.
+    Changed,
+    /// `"keep"`: remember it, but it's no step of its own, such as choosing a number to place.
+    Keep,
+    /// Anything else: as if it never happened.
+    Nothing,
 }
 
 impl Player {
-    /// `data` and `puzzle` are JSON. The script's `start(puzzle)` gives the first state.
-    pub fn new(data: &str, script: &str, puzzle: &str) -> Result<Self, String> {
-        let data: GameData = serde_json::from_str(data).map_err(|e| e.to_string())?;
-        if !(1..=32).contains(&data.grid.size) {
-            return Err(String::from("A grid has from 1 to 32 cells a side"));
-        }
-        Style::named(&data.style).ok_or_else(|| format!("There is no art style named {}", data.style))?;
-        color(&data.background).ok_or_else(|| format!("{} isn't a color", data.background))?;
-        let script = Script::new(script)?;
-        for needed in ["start", "draw", "on_tap", "finished"] {
+    /// Opens a game at one of its levels. The seed picks the puzzle, so the same one always gives the same game.
+    pub fn new(data: &str, script: &str, level: usize, seed: u64, words: &str) -> Result<Self, String> {
+        let data = GameData::read(data)?;
+        let level = data.levels.get(level).cloned().map_or_else(|| json!({}), Value::Object);
+        let puzzle = if data.maker.is_empty() {
+            json!({ "seed": seed & 0xFFFF_FFFF_FFFF })
+        } else {
+            kit::make(&data.maker, &level, &Value::Object(data.content.clone()), words, seed)?
+        };
+        let script = Script::new(script, &data, &level, words)?;
+        for needed in ["start", "draw", "finished"] {
             if !script.has(needed) {
                 return Err(format!("The script needs a function named {needed}"));
             }
         }
-        let puzzle = script.parse(puzzle)?;
-        let start = script.call("start", &mut Dynamic::from(()), (puzzle,))?;
-        Ok(Self { data, script, state: start.clone(), start, undo: Vec::new(), before_drag: None, finished: false })
+        // A puzzle maker can choose the board's size, then the level, then the grid piece.
+        let size = |name: &str, own: usize| {
+            [&puzzle, &level].iter().find_map(|from| from.get(name)?.as_u64()).map_or(own, |v| (v as usize).clamp(1, 40))
+        };
+        let board = data.grid().map(|g| Board { x: g.x, y: g.y, w: g.w, h: g.h, rows: size("rows", g.rows), cols: size("cols", g.cols) });
+        if let Some(b) = board {
+            script.world.grid.set(([b.x, b.y, b.w, b.h], b.rows, b.cols));
+        }
+        *script.world.random.borrow_mut() = Some(Random::new(seed ^ 0x5CA1_AB1E));
+        let mut this = Dynamic::from(Map::new());
+        let start = script.call("start", &mut this, vec![from_json(&puzzle)])?;
+        let mut player = Self {
+            data,
+            script,
+            puzzle,
+            seed,
+            state: start.clone(),
+            start,
+            undo: Vec::new(),
+            before_drag: None,
+            input: Input::new(board),
+            spots: Vec::new(),
+            finished: false,
+            won: false,
+            result: String::new(),
+            moving: false,
+        };
+        player.moving = player.script.has("on_frame");
+        player.look()?;
+        Ok(player)
+    }
+
+    /// The puzzle being played, with its solution when its maker gives one.
+    pub fn puzzle(&self) -> &Value {
+        &self.puzzle
+    }
+
+    pub fn data(&self) -> &GameData {
+        &self.data
+    }
+
+    /// The script's state as JSON, for tests and saving.
+    pub fn state(&self) -> Value {
+        to_json(&self.state)
     }
 
     pub fn style(&self) -> Style {
@@ -56,120 +127,454 @@ impl Player {
     }
 
     pub fn background(&self) -> [f32; 4] {
-        color(&self.data.background).unwrap_or([1.0; 4])
+        self.script.world.color(&self.data.background).unwrap_or([1.0; 4])
+    }
+
+    pub fn height(&self) -> f32 {
+        self.data.height
     }
 
     pub fn is_finished(&self) -> bool {
         self.finished
     }
 
+    pub fn has_won(&self) -> bool {
+        self.won
+    }
+
     pub fn can_undo(&self) -> bool {
         !self.undo.is_empty()
     }
 
-    /// What to draw now. `focused` shows the cell the keyboard is on.
-    pub fn shapes(&mut self, focused: bool) -> Result<Vec<Shape>, String> {
-        let focus = if focused { self.cursor_map() } else { Dynamic::UNIT };
-        self.script.draw(&mut self.state, focus)
+    pub fn is_moving(&self) -> bool {
+        self.moving
     }
 
-    /// The cell the keyboard is on, in words, for screen readers.
-    pub fn describe(&mut self) -> Result<String, String> {
-        let (row, col) = self.data.grid.cursor;
-        let place = format!("Row {}, column {}", row + 1, col + 1);
-        if !self.script.has("describe") {
-            return Ok(place);
+    pub fn spots(&self) -> &[Spot] {
+        &self.spots
+    }
+
+    pub fn board(&self) -> Option<Board> {
+        self.input.board
+    }
+
+    /// What the page shows now. Takes the sounds made since it was last asked.
+    pub fn status(&mut self) -> Result<Status, String> {
+        let status = if self.script.has("status") { self.script.call("status", &mut self.state, vec![])?.to_string() } else { String::new() };
+        let score = if self.script.has("score") { self.script.call("score", &mut self.state, vec![])?.as_int().ok() } else { None };
+        Ok(Status {
+            undo: self.can_undo(),
+            finished: self.finished,
+            won: self.won,
+            result: self.result.clone(),
+            status,
+            score,
+            moving: self.moving,
+            sounds: self.script.world.sounds.take(),
+            grabs: self.grabs(),
+        })
+    }
+
+    /// Where a touch is the game's: all of a board things move freely on, a grid that's dragged over, and what can be
+    /// picked up.
+    fn grabs(&self) -> Vec<[f32; 4]> {
+        if self.finished {
+            return Vec::new();
         }
-        let says = self.script.call("describe", &mut self.state, (row as INT, col as INT))?;
-        Ok(format!("{place}. {says}"))
+        if ["on_press", "on_move", "on_release"].iter().any(|f| self.script.has(f)) {
+            return vec![[0.0, 0.0, 1.0, self.height()]];
+        }
+        let grid = self.input.board.filter(|_| self.script.has("on_drag")).map(|b| [b.x, b.y, b.w, b.h]);
+        grid.into_iter().chain(self.spots.iter().filter(|s| s.drag).map(|s| [s.x, s.y, s.w, s.h])).collect()
     }
 
-    /// Passes a touch or mouse press in, with its place from 0 to 1 across the view. True when the game changed.
+    /// Everything needed to carry on later from here.
+    pub fn save(&self) -> String {
+        let random = self.script.world.random.borrow().as_ref().map_or(0, |r| r.0);
+        json!({ "state": to_json(&self.state), "random": random.to_string(), "seed": self.seed.to_string() }).to_string()
+    }
+
+    /// Carries on from `save`. False when it was saved from another puzzle.
+    pub fn restore(&mut self, saved: &str) -> Result<bool, String> {
+        let saved: Value = serde_json::from_str(saved).map_err(|e| e.to_string())?;
+        if saved["seed"].as_str() != Some(self.seed.to_string().as_str()) {
+            return Ok(false);
+        }
+        let before = std::mem::replace(&mut self.state, from_json(&saved["state"]));
+        if let Some(random) = saved["random"].as_str().and_then(|v| v.parse().ok()) {
+            *self.script.world.random.borrow_mut() = Some(Random(random));
+        }
+        self.undo.clear();
+        // (A game changed since then may not understand what it saved)
+        if self.look().and_then(|()| self.items(false)).is_err() {
+            self.state = before;
+            self.look()?;
+            return Ok(false);
+        }
+        Ok(true)
+    }
+
+    /// What to draw now, in order. `focused` shows where the keyboard is.
+    pub fn items(&mut self, focused: bool) -> Result<Vec<Item>, String> {
+        let world = self.script.world.clone();
+        world.items.borrow_mut().clear();
+        *world.drag.borrow_mut() = self.drag_map();
+        self.draw_grid()?;
+        for piece in &self.data.pieces {
+            if let Piece::Picture(p) = piece {
+                world.picture(&p.picture, [p.x, p.y, p.w, p.h], "#000000", 0.0).map_err(|e| e.to_string())?;
+            }
+        }
+        drop(self.script.call("draw", &mut self.state, vec![])?);
+        self.draw_controls()?;
+        if focused && self.input.by_keys {
+            let place = match &self.input.focus {
+                Some(Focus::Cell(row, col)) => self.input.board.map(|b| {
+                    let (w, h) = (b.w / b.cols as f32, b.h / b.rows as f32);
+                    [b.x + *col as f32 * w, b.y + *row as f32 * h, w, h]
+                }),
+                Some(Focus::Spot(id)) => self.spots.iter().find(|spot| spot.id == *id).map(|s| [s.x, s.y, s.w, s.h]),
+                None => None,
+            };
+            if let Some([x, y, w, h]) = place {
+                // (Two colors, so it shows on any other)
+                for (out, line, color) in [(0.0, 0.012, "#ffffff"), (0.0, 0.008, "#1546c0")] {
+                    world.shape(Kind::Rect, true, [x - out, y - out, w + out * 2.0, h + out * 2.0, 0.008], line, color).map_err(|e| e.to_string())?;
+                }
+            }
+        }
+        Ok(world.items.take())
+    }
+
+    fn draw_grid(&self) -> Result<(), String> {
+        let (Some(grid), Some(board)) = (self.data.grid(), self.input.board) else { return Ok(()) };
+        self.grid_shapes(grid, board).map_err(|e| e.to_string())
+    }
+
+    fn grid_shapes(&self, grid: &GridPiece, b: Board) -> Result<(), Box<rhai::EvalAltResult>> {
+        let world = &self.script.world;
+        let (w, h) = (b.w / b.cols as f32, b.h / b.rows as f32);
+        if !grid.fill.is_empty() {
+            for row in 0..b.rows {
+                for col in 0..b.cols {
+                    let fill = if (row + col) % 2 == 1 && !grid.fill2.is_empty() { &grid.fill2 } else { &grid.fill };
+                    world.shape(Kind::Rect, false, [b.x + col as f32 * w, b.y + row as f32 * h, w, h, 0.0], 0.0, fill)?;
+                }
+            }
+        }
+        world.grid_lines()
+    }
+
+    fn draw_controls(&mut self) -> Result<(), String> {
+        let world = self.script.world.clone();
+        for piece in &self.data.pieces {
+            match piece {
+                Piece::Button(b) => {
+                    if !shown(&self.script, &mut self.state, b)? {
+                        continue;
+                    }
+                    let lit = self.script.has("lit") && self.script.call("lit", &mut self.state, vec![b.id.clone().into()])?.as_bool() == Ok(true);
+                    let pressing = self.input.is_pressing(&b.id);
+                    let fill = if b.fill.is_empty() { "#0b78ce" } else { &b.fill };
+                    let ink = if b.color.is_empty() { "#ffffff" } else { &b.color };
+                    let (fill, ink) = if lit { (ink, fill) } else { (fill, ink) };
+                    let small = if pressing { 0.94 } else { 1.0 };
+                    let (w, h) = (b.w * small, b.h * small);
+                    let (x, y) = (b.x + (b.w - w) / 2.0, b.y + (b.h - h) / 2.0);
+                    let draw = || {
+                        world.shape(Kind::Rect, false, [x, y, w, h, h.min(w) * 0.2], 0.0, fill)?;
+                        if lit {
+                            world.shape(Kind::Rect, true, [x, y, w, h, h.min(w) * 0.2], 0.008, ink)?;
+                        }
+                        if !b.picture.is_empty() {
+                            let side = h.min(w) * 0.7;
+                            world.picture(&b.picture, [x + (w - side) / 2.0, y + (h - side) / 2.0, side, side], ink, 0.0)?;
+                        }
+                        if !b.text.is_empty() {
+                            world.text(&fill_in(&b.text, &self.state), [x + w / 2.0, y + h / 2.0, h * 0.5], Align::Center, [w * 0.9, h], ink)?;
+                        }
+                        Ok::<_, Box<rhai::EvalAltResult>>(())
+                    };
+                    draw().map_err(|e| e.to_string())?;
+                }
+                Piece::Text(t) => {
+                    let align = match t.align.as_str() {
+                        "left" => Align::Left,
+                        "right" => Align::Right,
+                        _ => Align::Center,
+                    };
+                    let color = if t.color.is_empty() { "#000000" } else { &t.color };
+                    world.text(&fill_in(&t.text, &self.state), [t.x, t.y, t.size], align, [0.0; 2], color).map_err(|e| e.to_string())?;
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// Where the keyboard is, in words, for screen readers.
+    pub fn describe(&mut self) -> Result<String, String> {
+        match self.input.focus.clone() {
+            Some(Focus::Cell(row, col)) => {
+                let place = format!("Row {}, column {}", row + 1, col + 1);
+                if !self.script.has("describe") {
+                    return Ok(place);
+                }
+                let says = self.script.call("describe", &mut self.state, vec![(row as INT).into(), (col as INT).into()])?;
+                Ok(format!("{place}. {says}"))
+            }
+            Some(Focus::Spot(id)) => Ok(self.spots.iter().find(|spot| spot.id == id).map(|spot| spot.label.clone()).unwrap_or_default()),
+            None => Ok(String::new()),
+        }
+    }
+
+    /// Passes a touch or mouse press in, with its place in the view. True when there's something new to draw.
     pub fn pointer(&mut self, phase: PointerPhase, x: f32, y: f32) -> Result<bool, String> {
+        if self.finished && phase != PointerPhase::Cancel {
+            return Ok(false);
+        }
+        let was = (self.input.dragged().is_some(), self.input.focus.clone());
+        let events = self.input.pointer(phase, x, y, &self.spots);
+        let changed = self.run(events)?;
+        Ok(changed || was.0 || self.input.dragged().is_some() || was.1 != self.input.focus || matches!(phase, PointerPhase::Down | PointerPhase::Up))
+    }
+
+    /// Passes a key in, named as the browser names it. False when the game has no use for it.
+    pub fn key(&mut self, key: &str) -> Result<bool, String> {
         if self.finished {
             return Ok(false);
         }
-        let events = self.data.grid.pointer(phase, x, y);
-        self.run(events)
+        let fresh = self.script.world.held.borrow_mut().insert(key.to_string());
+        if self.script.has("on_key") {
+            let answer = self.step("on_key", vec![key.to_string().into()])?;
+            if !matches!(answer, Answer::Nothing) {
+                self.after(&answer)?;
+                return Ok(true);
+            }
+        }
+        match self.input.key(key, &self.spots) {
+            Some(events) => {
+                self.run(events)?;
+                Ok(true)
+            }
+            // A game that asks which keys are held uses the ones that move things.
+            None => Ok(self.script.has("on_frame") && (key.starts_with("Arrow") || key == " ") && (fresh || !key.is_empty())),
+        }
     }
 
-    /// Passes a key in, named as the browser names it. `None` when the game has no use for it.
-    pub fn key(&mut self, key: &str) -> Result<Option<bool>, String> {
-        if self.finished {
-            return Ok(None);
-        }
-        match self.data.grid.key(key) {
-            Some(events) => self.run(events).map(Some),
-            None => Ok(None),
-        }
+    pub fn key_up(&mut self, key: &str) {
+        self.script.world.held.borrow_mut().remove(key);
     }
 
-    pub fn undo(&mut self) -> bool {
-        let Some(state) = self.undo.pop() else { return false };
+    /// Lets go of every key, such as when the game is paused.
+    pub fn let_go(&mut self) {
+        self.script.world.held.borrow_mut().clear();
+    }
+
+    /// Moves the game on by some seconds. True when there's something new to draw.
+    pub fn frame(&mut self, seconds: f32) -> Result<bool, String> {
+        if !self.moving {
+            return Ok(false);
+        }
+        // (A long gap, such as after the page was hidden, would carry things through walls)
+        let step = f64::from(seconds.clamp(0.0, 0.05));
+        let more = self.script.call("on_frame", &mut self.state, vec![step.into()])?;
+        self.moving = more.as_bool() == Ok(true);
+        self.look()?;
+        if !self.finished {
+            self.check()?;
+        }
+        Ok(true)
+    }
+
+    pub fn undo(&mut self) -> Result<bool, String> {
+        let Some(state) = self.undo.pop() else { return Ok(false) };
         self.state = state;
-        self.finished = false;
-        self.before_drag = None;
-        true
+        self.set_back()?;
+        Ok(true)
     }
 
-    pub fn reset(&mut self) {
+    pub fn reset(&mut self) -> Result<(), String> {
         self.state = self.start.clone();
         self.undo.clear();
-        self.finished = false;
-        self.before_drag = None;
+        self.set_back()
     }
 
-    fn cursor_map(&self) -> Dynamic {
-        let (row, col) = self.data.grid.cursor;
+    fn set_back(&mut self) -> Result<(), String> {
+        self.finished = false;
+        self.won = false;
+        self.result.clear();
+        self.before_drag = None;
+        self.moving = self.script.has("on_frame");
+        self.look()
+    }
+
+    fn drag_map(&self) -> Dynamic {
+        let Some((id, dx, dy)) = self.input.dragged() else { return Dynamic::UNIT };
         let mut map = Map::new();
-        map.insert("row".into(), (row as INT).into());
-        map.insert("col".into(), (col as INT).into());
+        map.insert("id".into(), id.to_string().into());
+        map.insert("dx".into(), f64::from(dx).into());
+        map.insert("dy".into(), f64::from(dy).into());
         map.into()
     }
 
-    /// Runs the script for each event. A script's handler says whether it changed the game, and a whole drag is one
-    /// step to undo.
-    fn run(&mut self, events: Vec<CellEvent>) -> Result<bool, String> {
-        let mut changed = false;
-        for event in events {
-            let before = self.state.clone();
-            let (function, row, col, first) = match event {
-                CellEvent::Tap(row, col) => ("on_tap", row, col, None),
-                CellEvent::Drag { row, col, first } => ("on_drag", row, col, Some(first)),
-            };
-            if !self.script.has(function) {
-                continue;
-            }
-            if first == Some(true) {
-                self.before_drag = Some(before.clone());
-            }
-            let (row, col) = (row as INT, col as INT);
-            let result = match first {
-                None => self.script.call(function, &mut self.state, (row, col)),
-                Some(first) => self.script.call(function, &mut self.state, (row, col, first)),
-            };
-            match result {
-                Ok(answer) if answer.as_bool() == Ok(true) => {
-                    let step = if first.is_some() { self.before_drag.take() } else { Some(before) };
-                    if let Some(step) = step {
-                        if self.undo.len() == MOST_UNDO {
-                            drop(self.undo.remove(0));
-                        }
-                        self.undo.push(step);
-                    }
-                    changed = true;
-                }
-                Ok(_) => self.state = before,
-                Err(error) => {
-                    // A handler that failed part way leaves nothing half done.
-                    self.state = before;
-                    return Err(error);
-                }
+    /// Finds what can be pressed now.
+    fn look(&mut self) -> Result<(), String> {
+        let mut spots = Vec::new();
+        if self.script.has("spots") {
+            let list = self.script.call("spots", &mut self.state, vec![])?;
+            for item in list.into_array().map_err(|_| String::from("spots gives a list"))? {
+                let Some(map) = item.try_cast::<Map>() else { return Err(String::from("Each of spots is a map with id, x, y, w, and h")) };
+                let text = |name: &str| map.get(name).map(Dynamic::to_string).unwrap_or_default();
+                let number = |name: &str| map.get(name).and_then(|v| v.as_float().ok().or_else(|| v.as_int().ok().map(|v| v as f64))).unwrap_or(0.0) as f32;
+                spots.push(Spot {
+                    id: text("id"),
+                    x: number("x"),
+                    y: number("y"),
+                    w: number("w"),
+                    h: number("h"),
+                    label: text("label"),
+                    drag: map.get("drag").is_some_and(|v| v.as_bool() == Ok(true)),
+                    button: false,
+                    key: String::new(),
+                });
             }
         }
-        if changed {
-            self.finished = self.script.call("finished", &mut self.state, ())?.as_bool() == Ok(true);
+        for piece in &self.data.pieces {
+            if let Piece::Button(b) = piece
+                && shown(&self.script, &mut self.state, b)?
+            {
+                let label = if b.label.is_empty() { fill_in(&b.text, &self.state) } else { b.label.clone() };
+                spots.push(Spot { id: b.id.clone(), x: b.x, y: b.y, w: b.w, h: b.h, label, drag: false, button: true, key: b.key.clone() });
+            }
+        }
+        self.spots = spots;
+        self.input.settle(&self.spots);
+        Ok(())
+    }
+
+    /// Runs one handler. Its changes stay only when it says it made some.
+    fn step(&mut self, function: &str, args: Vec<Dynamic>) -> Result<Answer, String> {
+        if !self.script.has(function) {
+            return Ok(Answer::Nothing);
+        }
+        if !self.data.undo {
+            let answer = self.script.call(function, &mut self.state, args)?;
+            return Ok(if answer.as_bool() == Ok(false) || answer.is_unit() { Answer::Nothing } else { Answer::Keep });
+        }
+        let before = self.state.clone();
+        match self.script.call(function, &mut self.state, args) {
+            Ok(answer) if answer.as_bool() == Ok(true) => {
+                let step = if function == "on_drag" || function == "on_drag_end" { self.before_drag.take() } else { Some(before) };
+                if let Some(step) = step {
+                    if self.undo.len() == MOST_UNDO {
+                        drop(self.undo.remove(0));
+                    }
+                    self.undo.push(step);
+                }
+                Ok(Answer::Changed)
+            }
+            Ok(answer) if answer.is_string() => Ok(Answer::Keep),
+            Ok(_) => {
+                self.state = before;
+                Ok(Answer::Nothing)
+            }
+            Err(error) => {
+                // A handler that failed part way leaves nothing half done.
+                self.state = before;
+                Err(error)
+            }
+        }
+    }
+
+    /// Runs the script for each event. A whole drag is one step to undo.
+    fn run(&mut self, events: Vec<Event>) -> Result<bool, String> {
+        let mut changed = false;
+        for event in events {
+            if self.finished {
+                break;
+            }
+            let float = |v: f32| Dynamic::from_float(f64::from(v));
+            let int = |v: usize| Dynamic::from_int(v as INT);
+            let (function, args) = match event {
+                Event::Tap(row, col) => ("on_tap", vec![int(row), int(col)]),
+                Event::Long(row, col) => (if self.script.has("on_long") { "on_long" } else { "on_tap" }, vec![int(row), int(col)]),
+                Event::Drag { row, col, first } => {
+                    if first && self.data.undo {
+                        self.before_drag = Some(self.state.clone());
+                    }
+                    ("on_drag", vec![int(row), int(col), first.into()])
+                }
+                Event::DragEnd => ("on_drag_end", vec![]),
+                Event::Button(id) => ("on_button", vec![id.into()]),
+                Event::Spot(id) => ("on_spot", vec![id.into()]),
+                Event::Drop { id, over } => ("on_drop", vec![id.into(), over.into()]),
+                Event::Press(x, y) => ("on_press", vec![float(x), float(y)]),
+                Event::Move(x, y) => ("on_move", vec![float(x), float(y)]),
+                Event::Release(x, y) => ("on_release", vec![float(x), float(y)]),
+            };
+            let answer = self.step(function, args)?;
+            changed |= !matches!(answer, Answer::Nothing);
+            self.after(&answer)?;
         }
         Ok(changed)
     }
+
+    fn after(&mut self, answer: &Answer) -> Result<(), String> {
+        if matches!(answer, Answer::Nothing) {
+            return Ok(());
+        }
+        self.moving = self.script.has("on_frame");
+        self.look()?;
+        self.check()
+    }
+
+    /// Asks the script whether the game is over: `true` when won, or words about how it ended, or a map with `won` and
+    /// `text`.
+    fn check(&mut self) -> Result<(), String> {
+        let answer = self.script.call("finished", &mut self.state, vec![])?;
+        if let Ok(done) = answer.as_bool() {
+            self.finished = done;
+            self.won = done;
+            self.result.clear();
+        } else if let Some(map) = answer.read_lock::<Map>() {
+            self.finished = true;
+            self.won = map.get("won").is_some_and(|v| v.as_bool() == Ok(true));
+            self.result = map.get("text").map(Dynamic::to_string).unwrap_or_default();
+        } else if answer.is_string() {
+            self.finished = true;
+            self.won = false;
+            self.result = answer.to_string();
+        }
+        Ok(())
+    }
+}
+
+/// Whether a button is there now. A script can hide some with `shows(id)`.
+fn shown(script: &Script, state: &mut Dynamic, button: &ButtonPiece) -> Result<bool, String> {
+    if !script.has("shows") {
+        return Ok(true);
+    }
+    Ok(script.call("shows", state, vec![button.id.clone().into()])?.as_bool() != Ok(false))
+}
+
+/// `Score {score}` with that part of the state in its place.
+fn fill_in(text: &str, state: &Dynamic) -> String {
+    let Some(map) = state.read_lock::<Map>() else { return text.to_string() };
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some((before, after)) = rest.split_once('{') {
+        out.push_str(before);
+        let Some((name, after)) = after.split_once('}') else {
+            out.push('{');
+            rest = after;
+            continue;
+        };
+        match map.get(name) {
+            Some(value) => out.push_str(&value.to_string()),
+            None => out.push_str(&format!("{{{name}}}")),
+        }
+        rest = after;
+    }
+    out + rest
 }

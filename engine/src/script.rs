@@ -1,64 +1,434 @@
-use crate::shape::{Kind, Shape, color};
-use rhai::{AST, CallFnOptions, Dynamic, Engine, EvalAltResult, FuncArgs, Scope};
-use std::{cell::RefCell, rc::Rc};
+use crate::{
+    cards,
+    Random,
+    data::GameData,
+    kit::boards,
+    shape::{Align, Item, Kind, Shape, Text, color, hex, triangles},
+};
+use rhai::{AST, Array, CallFnOptions, Dynamic, Engine, EvalAltResult, FLOAT, INT, ImmutableString, Map, Scope};
+use serde_json::Value;
+use std::{
+    cell::{Cell, RefCell},
+    collections::{BTreeMap, HashSet},
+    rc::Rc,
+};
 
-type Shapes = Rc<RefCell<Vec<Shape>>>;
 type Failure = Box<EvalAltResult>;
+pub type Made<T> = Result<T, Failure>;
+
+/// The most things one drawing may hold.
+const MOST_ITEMS: usize = 8000;
+
+/// What scripts can read and add to while they run.
+#[derive(Default)]
+pub struct World {
+    pub items: RefCell<Vec<Item>>,
+    pub sounds: RefCell<Vec<String>>,
+    pub held: RefCell<HashSet<String>>,
+    pub drag: RefCell<Dynamic>,
+    /// The grid's box, then its rows and columns.
+    pub grid: Cell<([f32; 4], usize, usize)>,
+    pub random: RefCell<Option<Random>>,
+    colors: BTreeMap<String, [f32; 4]>,
+    pictures: BTreeMap<String, Vec<Drawn>>,
+    words: HashSet<String>,
+    /// The grid's line color, and after how many rows and columns there's a thick one.
+    lines: (String, usize, usize),
+}
+
+/// A picture's shape, ready to draw.
+struct Drawn {
+    shape: Shape,
+    /// Taken from the script when it draws the picture.
+    tint: bool,
+}
 
 /// A game's script. It can only draw and change its own state: it has no files, network, or page access, and limits on
 /// its steps and memory stop one that never ends.
 pub struct Script {
     engine: Engine,
     ast: AST,
-    shapes: Shapes,
+    pub world: Rc<World>,
 }
 
-/// The most shapes one drawing may hold.
-const MOST_SHAPES: usize = 4000;
-
-fn add(shapes: &Shapes, kind: Kind, plain: bool, place: [f64; 5], fill: &str) -> Result<(), Failure> {
-    let color = color(fill).ok_or_else(|| Failure::from(format!("{fill} isn't a color such as #ff8800")))?;
-    let mut shapes = shapes.borrow_mut();
-    if shapes.len() == MOST_SHAPES {
-        return Err(format!("A game can draw {MOST_SHAPES} shapes at most").into());
+/// Whole numbers and ones with a point are the same to every function here.
+fn num(value: &Dynamic) -> Made<f32> {
+    if let Ok(v) = value.as_float() {
+        return if v.is_finite() { Ok(v as f32) } else { Err("A place or size isn't a number".into()) };
     }
-    let [x, y, w, h, round] = place.map(|v| v as f32);
-    shapes.push(Shape { kind, x, y, w, h, round, color, plain });
-    Ok(())
+    value.as_int().map(|v| v as f32).map_err(|kind| format!("A number was expected, not {kind}").into())
+}
+
+fn nums<const N: usize>(values: [Dynamic; N]) -> Made<[f32; N]> {
+    let mut out = [0.0; N];
+    for (to, from) in out.iter_mut().zip(&values) {
+        *to = num(from)?;
+    }
+    Ok(out)
+}
+
+impl World {
+    fn new(data: &GameData, words: &str) -> Self {
+        let colors: BTreeMap<_, _> = data.colors.iter().filter_map(|(name, value)| Some((name.clone(), color(value)?))).collect();
+        let named = |name: &str| colors.get(name).copied().or_else(|| color(name)).unwrap_or([0.0, 0.0, 0.0, 1.0]);
+        let pictures = data
+            .pictures
+            .iter()
+            .map(|(name, parts)| {
+                let mut drawn = Vec::new();
+                for part in parts {
+                    let shape = Shape {
+                        kind: match part.kind.as_str() {
+                            "oval" => Kind::Oval,
+                            "triangle" => Kind::Triangle,
+                            _ => Kind::Rect,
+                        },
+                        x: part.x,
+                        y: part.y,
+                        w: part.w,
+                        h: part.h,
+                        round: part.round,
+                        angle: part.angle.to_radians(),
+                        line: part.line,
+                        color: named(&part.color),
+                        plain: part.plain,
+                        ..Shape::default()
+                    };
+                    let tint = part.color == "tint";
+                    if part.kind == "polygon" {
+                        for [a, b, c] in triangles(&part.points) {
+                            drawn.push(Drawn { tint, shape: Shape { kind: Kind::Corners, x: a[0], y: a[1], w: b[0], h: b[1], third: c, plain: true, ..shape } });
+                        }
+                    } else {
+                        drawn.push(Drawn { tint, shape });
+                    }
+                }
+                (name.clone(), drawn)
+            })
+            .collect();
+        let words = words.lines().map(|w| w.trim().to_lowercase()).filter(|w| !w.is_empty()).collect();
+        let lines = data.grid().map(|g| (g.line.clone(), g.thick_rows, g.thick_cols)).unwrap_or_default();
+        Self { colors, pictures, words, lines, ..Self::default() }
+    }
+
+    pub fn color(&self, name: &str) -> Made<[f32; 4]> {
+        self.colors.get(name).copied().or_else(|| color(name)).ok_or_else(|| format!("{name} isn't one of the game's colors, or a color such as #ff8800").into())
+    }
+
+    pub fn add(&self, item: Item) -> Made<()> {
+        let mut items = self.items.borrow_mut();
+        if items.len() >= MOST_ITEMS {
+            return Err(format!("A game can draw {MOST_ITEMS} things at most").into());
+        }
+        items.push(item);
+        Ok(())
+    }
+
+    pub fn shape(&self, kind: Kind, plain: bool, place: [f32; 5], line: f32, fill: &str) -> Made<()> {
+        let [x, y, w, h, round] = place;
+        self.add(Item::Shape(Shape { kind, x, y, w, h, round, line, plain, color: self.color(fill)?, ..Shape::default() }))
+    }
+
+    pub fn text(&self, text: &str, at: [f32; 3], align: Align, limit: [f32; 2], fill: &str) -> Made<()> {
+        let [x, y, size] = at;
+        let color = self.color(fill)?;
+        self.add(Item::Text(Text { text: text.to_string(), x, y, size, align, color, max_w: limit[0], max_h: limit[1] }))
+    }
+
+    pub fn picture(&self, name: &str, place: [f32; 4], tint: &str, degrees: f32) -> Made<()> {
+        let parts = self.pictures.get(name).ok_or_else(|| Failure::from(format!("There is no picture named {name}")))?;
+        let tint = self.color(tint)?;
+        let [x, y, w, h] = place;
+        let turn = degrees.to_radians();
+        let (sin, cos) = turn.sin_cos();
+        // A point of the picture's box, turned about its middle.
+        let spin = |px: f32, py: f32| {
+            let (dx, dy) = ((px - 0.5) * w, (py - 0.5) * h);
+            [x + w / 2.0 + dx * cos - dy * sin, y + h / 2.0 + dx * sin + dy * cos]
+        };
+        for part in parts {
+            let mut shape = part.shape;
+            if part.tint {
+                shape.color = [tint[0], tint[1], tint[2], tint[3]];
+            }
+            if shape.kind == Kind::Corners {
+                [shape.x, shape.y] = spin(part.shape.x, part.shape.y);
+                [shape.w, shape.h] = spin(part.shape.w, part.shape.h);
+                shape.third = spin(part.shape.third[0], part.shape.third[1]);
+            } else {
+                let middle = spin(shape.x + shape.w / 2.0, shape.y + shape.h / 2.0);
+                shape.w *= w;
+                shape.h *= h;
+                shape.x = middle[0] - shape.w / 2.0;
+                shape.y = middle[1] - shape.h / 2.0;
+                shape.round *= w.min(h);
+                shape.line *= w.min(h);
+                shape.angle += turn;
+            }
+            self.add(Item::Shape(shape))?;
+        }
+        Ok(())
+    }
+
+    /// The grid piece's lines, thin ones first.
+    pub fn grid_lines(&self) -> Made<()> {
+        let ([x, y, w, h], rows, cols) = self.grid.get();
+        let (cw, ch) = (w / cols.max(1) as f32, h / rows.max(1) as f32);
+        let (color, thick_rows, thick_cols) = &self.lines;
+        if color.is_empty() {
+            return Ok(());
+        }
+        for thick in [false, true] {
+            let wide = if thick { 0.009 } else { 0.003 };
+            for row in 0..=rows {
+                if (row == 0 || row == rows || (*thick_rows > 0 && row % thick_rows == 0)) == thick {
+                    self.shape(Kind::Rect, true, [x - wide / 2.0, y + row as f32 * ch - wide / 2.0, w + wide, wide, 0.0], 0.0, color)?;
+                }
+            }
+            for col in 0..=cols {
+                if (col == 0 || col == cols || (*thick_cols > 0 && col % thick_cols == 0)) == thick {
+                    self.shape(Kind::Rect, true, [x + col as f32 * cw - wide / 2.0, y - wide / 2.0, wide, h + wide, 0.0], 0.0, color)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn cell(&self, row: f32, col: f32) -> [f32; 4] {
+        let ([x, y, w, h], rows, cols) = self.grid.get();
+        let (cw, ch) = (w / cols.max(1) as f32, h / rows.max(1) as f32);
+        [x + col * cw, y + row * ch, cw, ch]
+    }
+}
+
+pub fn place_map(place: [f32; 4]) -> Map {
+    ["x", "y", "w", "h"].into_iter().zip(place).map(|(name, v)| (name.into(), Dynamic::from_float(FLOAT::from(v)))).collect()
+}
+
+/// JSON as a script's value.
+pub fn from_json(value: &Value) -> Dynamic {
+    match value {
+        Value::Null => Dynamic::UNIT,
+        Value::Bool(v) => (*v).into(),
+        Value::Number(v) => v.as_i64().map_or_else(|| Dynamic::from_float(v.as_f64().unwrap_or(0.0)), Dynamic::from_int),
+        Value::String(v) => v.clone().into(),
+        Value::Array(v) => v.iter().map(from_json).collect::<Array>().into(),
+        Value::Object(v) => v.iter().map(|(k, v)| (k.as_str().into(), from_json(v))).collect::<Map>().into(),
+    }
+}
+
+/// A script's value as JSON. Things JSON has no way to say, such as functions, are left as null.
+pub fn to_json(value: &Dynamic) -> Value {
+    if let Ok(v) = value.as_bool() {
+        v.into()
+    } else if let Ok(v) = value.as_int() {
+        v.into()
+    } else if let Ok(v) = value.as_float() {
+        serde_json::Number::from_f64(v).map_or(Value::Null, Value::Number)
+    } else if let Ok(v) = value.as_char() {
+        v.to_string().into()
+    } else if let Some(v) = value.read_lock::<ImmutableString>() {
+        v.as_str().into()
+    } else if let Some(v) = value.read_lock::<Array>() {
+        v.iter().map(to_json).collect()
+    } else if let Some(v) = value.read_lock::<Map>() {
+        Value::Object(v.iter().map(|(k, v)| (k.to_string(), to_json(v))).collect())
+    } else {
+        Value::Null
+    }
 }
 
 impl Script {
-    pub fn new(source: &str) -> Result<Self, String> {
+    /// `level` is what `level()` gives scripts, and `words` has a word on each line for `is_word`.
+    pub fn new(source: &str, data: &GameData, level: &Value, words: &str) -> Result<Self, String> {
         let mut engine = Engine::new();
         engine
-            .set_max_operations(2_000_000)
-            .set_max_call_levels(32)
-            .set_max_expr_depths(64, 32)
-            .set_max_string_size(10_000)
-            .set_max_array_size(10_000)
+            .set_max_operations(5_000_000)
+            .set_max_call_levels(48)
+            .set_max_expr_depths(64, 64)
+            .set_max_string_size(20_000)
+            .set_max_array_size(20_000)
             .set_max_map_size(10_000);
         engine.disable_symbol("eval");
         engine.on_print(|_| {});
         engine.on_debug(|_, _, _| {});
-        let shapes = Shapes::default();
-        let out = shapes.clone();
-        engine.register_fn("rect", move |x: f64, y: f64, w: f64, h: f64, round: f64, fill: &str| {
-            add(&out, Kind::Rect, false, [x, y, w, h, round], fill)
+        let world = Rc::new(World::new(data, words));
+        Self::drawing(&mut engine, &world);
+        Self::helpers(&mut engine, &world);
+        let level = from_json(level);
+        engine.register_fn("level", move || level.clone());
+        let settings = from_json(&Value::Object(data.settings.clone())).cast::<Map>();
+        engine.register_fn("setting", move |name: &str| {
+            settings.get(name).cloned().ok_or_else(|| Failure::from(format!("There is no setting named {name}")))
         });
-        let out = shapes.clone();
-        engine.register_fn("oval", move |x: f64, y: f64, w: f64, h: f64, fill: &str| {
-            add(&out, Kind::Oval, false, [x, y, w, h, 0.0], fill)
+        let content = from_json(&Value::Object(data.content.clone())).cast::<Map>();
+        engine.register_fn("content", move |name: &str| {
+            content.get(name).cloned().ok_or_else(|| Failure::from(format!("There is no content named {name}")))
         });
-        let out = shapes.clone();
-        engine.register_fn("plain_rect", move |x: f64, y: f64, w: f64, h: f64, fill: &str| {
-            add(&out, Kind::Rect, true, [x, y, w, h, 0.0], fill)
+        let ast = engine.compile(source).map_err(|e| format!("The script has a mistake: {e}"))?;
+        Ok(Self { engine, ast, world })
+    }
+
+    fn drawing(engine: &mut Engine, world: &Rc<World>) {
+        type D = Dynamic;
+        for (name, kind, plain) in
+            [("rect", Kind::Rect, false), ("plain_rect", Kind::Rect, true)]
+        {
+            let w1 = world.clone();
+            engine.register_fn(name, move |x: D, y: D, w: D, h: D, round: D, fill: &str| w1.shape(kind, plain, nums([x, y, w, h, round])?, 0.0, fill));
+            let w1 = world.clone();
+            engine.register_fn(name, move |x: D, y: D, w: D, h: D, fill: &str| w1.shape(kind, plain, nums([x, y, w, h, D::from_int(0)])?, 0.0, fill));
+        }
+        for (name, kind, plain) in [
+            ("oval", Kind::Oval, false),
+            ("plain_oval", Kind::Oval, true),
+            ("triangle", Kind::Triangle, false),
+            ("plain_triangle", Kind::Triangle, true),
+        ] {
+            let w1 = world.clone();
+            engine.register_fn(name, move |x: D, y: D, w: D, h: D, fill: &str| w1.shape(kind, plain, nums([x, y, w, h, D::from_int(0)])?, 0.0, fill));
+        }
+        let w1 = world.clone();
+        engine.register_fn("frame", move |x: D, y: D, w: D, h: D, round: D, line: D, fill: &str| w1.shape(Kind::Rect, true, nums([x, y, w, h, round])?, num(&line)?, fill));
+        let w1 = world.clone();
+        engine.register_fn("ring", move |x: D, y: D, w: D, h: D, line: D, fill: &str| w1.shape(Kind::Oval, true, nums([x, y, w, h, D::from_int(0)])?, num(&line)?, fill));
+        let w1 = world.clone();
+        engine.register_fn("line", move |x1: D, y1: D, x2: D, y2: D, wide: D, fill: &str| {
+            let [x1, y1, x2, y2, wide] = nums([x1, y1, x2, y2, wide])?;
+            let (dx, dy) = (x2 - x1, y2 - y1);
+            let w = dx.hypot(dy) + wide;
+            let color = w1.color(fill)?;
+            w1.add(Item::Shape(Shape {
+                x: f32::midpoint(x1, x2) - w / 2.0,
+                y: f32::midpoint(y1, y2) - wide / 2.0,
+                w,
+                h: wide,
+                round: wide / 2.0,
+                angle: dy.atan2(dx),
+                color,
+                plain: true,
+                ..Shape::default()
+            }))
         });
-        let out = shapes.clone();
-        engine.register_fn("plain_oval", move |x: f64, y: f64, w: f64, h: f64, fill: &str| {
-            add(&out, Kind::Oval, true, [x, y, w, h, 0.0], fill)
+        for (name, align) in [("text", Align::Center), ("text_left", Align::Left), ("text_right", Align::Right)] {
+            let w1 = world.clone();
+            engine.register_fn(name, move |text: D, x: D, y: D, size: D, fill: &str| w1.text(&text.to_string(), nums([x, y, size])?, align, [0.0; 2], fill));
+        }
+        let w1 = world.clone();
+        engine.register_fn("text_box", move |text: D, x: D, y: D, w: D, h: D, size: D, fill: &str| {
+            let [x, y, w, h, size] = nums([x, y, w, h, size])?;
+            w1.text(&text.to_string(), [x + w / 2.0, y + h / 2.0, size], Align::Center, [w, h], fill)
         });
-        let ast = engine.compile(source).map_err(|e| e.to_string())?;
-        Ok(Self { engine, ast, shapes })
+        let w1 = world.clone();
+        engine.register_fn("picture", move |name: &str, x: D, y: D, w: D, h: D| w1.picture(name, nums([x, y, w, h])?, "#000000", 0.0));
+        let w1 = world.clone();
+        engine.register_fn("picture", move |name: &str, x: D, y: D, w: D, h: D, tint: &str| w1.picture(name, nums([x, y, w, h])?, tint, 0.0));
+        let w1 = world.clone();
+        engine.register_fn("picture", move |name: &str, x: D, y: D, w: D, h: D, tint: &str, angle: D| w1.picture(name, nums([x, y, w, h])?, tint, num(&angle)?));
+        let w1 = world.clone();
+        engine.register_fn("playing_card", move |card: INT, x: D, y: D, w: D, h: D| cards::face(&w1, card, nums([x, y, w, h])?));
+        let w1 = world.clone();
+        engine.register_fn("card_back", move |x: D, y: D, w: D, h: D| cards::back(&w1, nums([x, y, w, h])?));
+        engine.register_fn("card_name", cards::name);
+        let w1 = world.clone();
+        engine.register_fn("mix", move |a: &str, b: &str, part: D| {
+            let (a, b, t) = (w1.color(a)?, w1.color(b)?, num(&part)?.clamp(0.0, 1.0));
+            Made::Ok(hex(std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t)))
+        });
+        let w1 = world.clone();
+        engine.register_fn("fade", move |name: &str, part: D| {
+            let [r, g, b, a] = w1.color(name)?;
+            Made::Ok(hex([r, g, b, a * num(&part)?]))
+        });
+    }
+
+    fn helpers(engine: &mut Engine, world: &Rc<World>) {
+        type D = Dynamic;
+        let w1 = world.clone();
+        engine.register_fn("sound", move |name: &str| {
+            let mut sounds = w1.sounds.borrow_mut();
+            if sounds.len() < 8 {
+                sounds.push(name.to_string());
+            }
+        });
+        let w1 = world.clone();
+        engine.register_fn("held", move |key: &str| w1.held.borrow().contains(key));
+        let w1 = world.clone();
+        engine.register_fn("drag", move || w1.drag.borrow().clone());
+        let w1 = world.clone();
+        engine.register_fn("cell", move |row: D, col: D| Made::Ok(place_map(w1.cell(num(&row)?, num(&col)?))));
+        let w1 = world.clone();
+        engine.register_fn("random", move |below: INT| {
+            if below < 1 {
+                return Err(Failure::from("random needs a number above 0"));
+            }
+            Ok(w1.random.borrow_mut().as_mut().map_or(0, |r| r.below(below as usize) as INT))
+        });
+        let w1 = world.clone();
+        engine.register_fn("random", move || w1.random.borrow_mut().as_mut().map_or(0.0, Random::part));
+        let w1 = world.clone();
+        engine.register_fn("shuffled", move |mut items: Array| {
+            if let Some(random) = w1.random.borrow_mut().as_mut() {
+                random.shuffle(&mut items);
+            }
+            items
+        });
+        let w1 = world.clone();
+        engine.register_fn("deck", move || {
+            let mut cards: Array = (0..52).map(D::from_int).collect();
+            if let Some(random) = w1.random.borrow_mut().as_mut() {
+                random.shuffle(&mut cards);
+            }
+            cards
+        });
+        let w1 = world.clone();
+        engine.register_fn("is_word", move |word: &str| w1.words.contains(&word.to_lowercase()));
+        engine.register_fn("table", |rows: INT, cols: INT, value: D| {
+            if !(0..=100).contains(&rows) || !(0..=100).contains(&cols) {
+                return Err(Failure::from("A table has 100 rows and columns at most"));
+            }
+            Ok((0..rows).map(|_| D::from(vec![value.clone(); cols as usize])).collect::<Array>())
+        });
+        let w1 = world.clone();
+        engine.register_fn("grid_lines", move || w1.grid_lines());
+        engine.register_fn("distance", |x1: D, y1: D, x2: D, y2: D| {
+            let [x1, y1, x2, y2] = nums([x1, y1, x2, y2])?;
+            Made::Ok(FLOAT::from((x2 - x1).hypot(y2 - y1)))
+        });
+        // Whether two boxes touch. Each is anything with x, y, w, and h.
+        engine.register_fn("overlap", |a: Map, b: Map| {
+            let side = |m: &Map, name: &str| m.get(name).map_or_else(|| Err(Failure::from(format!("A box needs {name}"))), num);
+            let (ax, ay, aw, ah) = (side(&a, "x")?, side(&a, "y")?, side(&a, "w")?, side(&a, "h")?);
+            let (bx, by, bw, bh) = (side(&b, "x")?, side(&b, "y")?, side(&b, "w")?, side(&b, "h")?);
+            Made::Ok(ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah)
+        });
+        engine.register_fn("limit", |v: D, low: D, high: D| -> Made<D> {
+            if let (Ok(v), Ok(low), Ok(high)) = (v.as_int(), low.as_int(), high.as_int()) {
+                return Ok(v.max(low).min(high).into());
+            }
+            let float = |v: &D| v.as_float().or_else(|_| v.as_int().map(|v| v as FLOAT)).map_err(|k| Failure::from(format!("A number was expected, not {k}")));
+            Ok(float(&v)?.max(float(&low)?).min(float(&high)?).into())
+        });
+        // Rules for board games, and a computer player that looks ahead.
+        engine.register_fn("moves", |rules: &str, board: Array, player: INT| {
+            Made::Ok(boards::moves(rules, &boards::read(&board)?, player as i8)?.iter().map(boards::Move::to_map).collect::<Array>())
+        });
+        engine.register_fn("play_move", |rules: &str, board: Array, step: Map, player: INT| {
+            let mut board = boards::read(&board)?;
+            boards::play(rules, &mut board, &boards::Move::read(&step)?, player as i8)?;
+            Made::Ok(boards::write(&board))
+        });
+        let w1 = world.clone();
+        engine.register_fn("best_move", move |rules: &str, board: Array, player: INT, ahead: INT| {
+            let mut random = w1.random.borrow_mut();
+            let random = random.get_or_insert_with(|| Random::new(1));
+            let best = boards::best(rules, &boards::read(&board)?, player as i8, ahead.clamp(1, 8) as u32, random)?;
+            Made::Ok(best.map_or(D::UNIT, |step| step.to_map()))
+        });
+        engine.register_fn("winning_line", |board: Array, count: INT| {
+            let line = boards::winning_line(&boards::read(&board)?, count.clamp(2, 10) as usize);
+            Made::Ok(line.map_or_else(Array::new, |cells| cells.into_iter().map(|(r, c)| boards::at_map(r, c)).collect()))
+        });
     }
 
     pub fn has(&self, function: &str) -> bool {
@@ -66,21 +436,10 @@ impl Script {
     }
 
     /// Calls one of the script's functions, whose `this` is the game's state.
-    pub fn call(&self, function: &str, state: &mut Dynamic, args: impl FuncArgs) -> Result<Dynamic, String> {
+    pub fn call(&self, function: &str, state: &mut Dynamic, args: Vec<Dynamic>) -> Result<Dynamic, String> {
         let options = CallFnOptions::new().eval_ast(false).bind_this_ptr(state);
         self.engine
             .call_fn_with_options(options, &mut Scope::new(), &self.ast, function, args)
-            .map_err(|e| e.to_string())
-    }
-
-    /// The shapes the script's `draw` makes.
-    pub fn draw(&self, state: &mut Dynamic, focus: Dynamic) -> Result<Vec<Shape>, String> {
-        self.shapes.borrow_mut().clear();
-        drop(self.call("draw", state, (focus,))?);
-        Ok(self.shapes.take())
-    }
-
-    pub fn parse(&self, json: &str) -> Result<Dynamic, String> {
-        self.engine.parse_json(json, true).map(Dynamic::from).map_err(|e| e.to_string())
+            .map_err(|e| format!("The script stopped in {function}: {e}"))
     }
 }

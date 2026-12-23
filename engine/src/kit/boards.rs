@@ -1,0 +1,384 @@
+//! Rules for board games, by name, and a computer player for them. A board is rows of numbers: 0 for empty, 1 and 2 for
+//! the players' pieces, and 3 and 4 for their kings.
+
+use crate::Random;
+use rhai::{Array, Dynamic, EvalAltResult, INT, Map};
+
+type Failure = Box<EvalAltResult>;
+pub type Board = Vec<Vec<i8>>;
+type At = (usize, usize);
+
+/// One turn. `path` is every cell a piece lands on, for rules where pieces move.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Move {
+    pub to: At,
+    pub from: Option<At>,
+    pub path: Vec<At>,
+}
+
+pub fn at_map(row: usize, col: usize) -> Dynamic {
+    let mut map = Map::new();
+    map.insert("row".into(), (row as INT).into());
+    map.insert("col".into(), (col as INT).into());
+    map.into()
+}
+
+fn read_at(value: &Dynamic) -> Result<At, Failure> {
+    let map = value.read_lock::<Map>().ok_or("A place needs a row and a col")?;
+    let side = |name: &str| map.get(name).and_then(|v| v.as_int().ok()).and_then(|v| usize::try_from(v).ok()).ok_or_else(|| Failure::from(format!("A place needs a {name}")));
+    Ok((side("row")?, side("col")?))
+}
+
+impl Move {
+    pub fn to_map(&self) -> Dynamic {
+        let mut map = at_map(self.to.0, self.to.1).cast::<Map>();
+        map.insert("from".into(), self.from.map_or(Dynamic::UNIT, |(r, c)| at_map(r, c)));
+        map.insert("path".into(), self.path.iter().map(|&(r, c)| at_map(r, c)).collect::<Array>().into());
+        map.into()
+    }
+
+    pub fn read(map: &Map) -> Result<Self, Failure> {
+        let from = match map.get("from") {
+            Some(from) if !from.is_unit() => Some(read_at(from)?),
+            _ => None,
+        };
+        let path = match map.get("path").and_then(|p| p.read_lock::<Array>()) {
+            Some(path) => path.iter().map(read_at).collect::<Result<_, _>>()?,
+            None => Vec::new(),
+        };
+        Ok(Self { to: read_at(&map.clone().into())?, from, path })
+    }
+}
+
+pub fn read(board: &Array) -> Result<Board, Failure> {
+    let rows: Board = board
+        .iter()
+        .map(|row| {
+            let row = row.read_lock::<Array>().ok_or("A board is a table of numbers")?;
+            row.iter().map(|v| v.as_int().map(|v| v as i8).map_err(|_| Failure::from("A board is a table of numbers"))).collect()
+        })
+        .collect::<Result<_, Failure>>()?;
+    let cols = rows.first().map_or(0, Vec::len);
+    if cols == 0 || cols > 20 || rows.len() > 20 || rows.iter().any(|row| row.len() != cols) {
+        return Err("A board has from 1 to 20 rows and columns, all the same".into());
+    }
+    Ok(rows)
+}
+
+pub fn write(board: &Board) -> Array {
+    board.iter().map(|row| Dynamic::from(row.iter().map(|&v| Dynamic::from_int(v.into())).collect::<Array>())).collect()
+}
+
+const SIDES: [(i32, i32); 8] = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)];
+
+fn owner(piece: i8) -> i8 {
+    if piece == 0 { 0 } else { 2 - piece % 2 }
+}
+
+fn step(board: &Board, at: At, side: (i32, i32), count: i32) -> Option<At> {
+    let (r, c) = (at.0 as i32 + side.0 * count, at.1 as i32 + side.1 * count);
+    (r >= 0 && c >= 0 && (r as usize) < board.len() && (c as usize) < board[0].len()).then_some((r as usize, c as usize))
+}
+
+fn flips(board: &Board, at: At, player: i8) -> Vec<At> {
+    let mut out = Vec::new();
+    for side in SIDES {
+        let mut run = Vec::new();
+        let mut far = 1;
+        while let Some(next) = step(board, at, side, far) {
+            let piece = board[next.0][next.1];
+            if piece == player {
+                out.append(&mut run);
+                break;
+            }
+            if piece == 0 {
+                break;
+            }
+            run.push(next);
+            far += 1;
+        }
+    }
+    out
+}
+
+/// Every jump a piece can make, each carried on as far as it goes.
+fn jumps(board: &Board, start: At, player: i8) -> Vec<Vec<At>> {
+    fn go(board: &Board, at: At, piece: i8, player: i8, path: &mut Vec<At>, out: &mut Vec<Vec<At>>) {
+        let mut more = false;
+        for side in ways(piece) {
+            let (Some(over), Some(to)) = (step(board, at, side, 1), step(board, at, side, 2)) else { continue };
+            if owner(board[over.0][over.1]) == 3 - player && board[to.0][to.1] == 0 {
+                more = true;
+                let mut next = board.clone();
+                next[over.0][over.1] = 0;
+                path.push(to);
+                // A piece that becomes a king stops there.
+                if piece < 3 && crowns(board, to, player) { out.push(path.clone()) } else { go(&next, to, piece, player, path, out) }
+                path.pop();
+            }
+        }
+        if !more && !path.is_empty() {
+            out.push(path.clone());
+        }
+    }
+    let piece = board[start.0][start.1];
+    let mut board = board.clone();
+    board[start.0][start.1] = 0;
+    let mut out = Vec::new();
+    go(&board, start, piece, player, &mut Vec::new(), &mut out);
+    out
+}
+
+fn ways(piece: i8) -> Vec<(i32, i32)> {
+    match piece {
+        1 => vec![(-1, -1), (-1, 1)],
+        2 => vec![(1, -1), (1, 1)],
+        _ => vec![(-1, -1), (-1, 1), (1, -1), (1, 1)],
+    }
+}
+
+fn crowns(board: &Board, at: At, player: i8) -> bool {
+    at.0 == if player == 1 { 0 } else { board.len() - 1 }
+}
+
+/// The cells a piece can spread to: beside it, or two away.
+fn reach(board: &Board, from: At, far: usize) -> impl Iterator<Item = At> + '_ {
+    let side = move |at: usize, most: usize| at.saturating_sub(far)..=(at + far).min(most - 1);
+    side(from.0, board.len())
+        .flat_map(move |r| side(from.1, board[0].len()).map(move |c| (r, c)))
+        .filter(move |&(r, c)| r.abs_diff(from.0).max(c.abs_diff(from.1)) == far && board[r][c] == 0)
+}
+
+/// `line` drops pieces into columns, `flip` traps the other side's, `checkers` jumps them, and `spread` takes the ones
+/// it lands beside. Player 1 moves up.
+pub fn moves(rules: &str, board: &Board, player: i8) -> Result<Vec<Move>, Failure> {
+    let cells = || (0..board.len()).flat_map(|r| (0..board[0].len()).map(move |c| (r, c)));
+    Ok(match rules {
+        "line" => {
+            if winning_line(board, 4).is_some() {
+                return Ok(Vec::new());
+            }
+            (0..board[0].len()).filter_map(|c| Some(Move { to: ((0..board.len()).rev().find(|&r| board[r][c] == 0)?, c), ..Move::default() })).collect()
+        }
+        "flip" => cells().filter(|&(r, c)| board[r][c] == 0 && !flips(board, (r, c), player).is_empty()).map(|to| Move { to, ..Move::default() }).collect(),
+        "checkers" => {
+            let mine: Vec<At> = cells().filter(|&(r, c)| owner(board[r][c]) == player).collect();
+            let mut out = Vec::new();
+            for &from in &mine {
+                out.extend(jumps(board, from, player).into_iter().map(|path| Move { to: path[path.len() - 1], from: Some(from), path }));
+            }
+            if out.is_empty() {
+                for &from in &mine {
+                    for side in ways(board[from.0][from.1]) {
+                        if let Some(to) = step(board, from, side, 1)
+                            && board[to.0][to.1] == 0
+                        {
+                            out.push(Move { to, from: Some(from), path: vec![to] });
+                        }
+                    }
+                }
+            }
+            out
+        }
+        "spread" => {
+            let mine: Vec<At> = cells().filter(|&(r, c)| board[r][c] == player).collect();
+            let turn = |from: At, to: At| Move { to, from: Some(from), path: vec![to] };
+            mine.iter().flat_map(|&from| reach(board, from, 1).chain(reach(board, from, 2)).map(move |to| turn(from, to))).collect()
+        }
+        _ => return Err(format!("There are no board rules named {rules}").into()),
+    })
+}
+
+pub fn play(rules: &str, board: &mut Board, turn: &Move, player: i8) -> Result<(), Failure> {
+    let inside = |(r, c): At| r < board.len() && c < board[0].len();
+    if !inside(turn.to) || !turn.from.is_none_or(inside) || !turn.path.iter().copied().all(inside) {
+        return Err("That move is off the board".into());
+    }
+    match rules {
+        "line" => board[turn.to.0][turn.to.1] = player,
+        "flip" => {
+            for (r, c) in flips(board, turn.to, player) {
+                board[r][c] = player;
+            }
+            board[turn.to.0][turn.to.1] = player;
+        }
+        "checkers" => {
+            let mut at = turn.from.ok_or("A checkers move needs from")?;
+            let mut piece = std::mem::take(&mut board[at.0][at.1]);
+            for &to in &turn.path {
+                if at.0.abs_diff(to.0) == 2 {
+                    board[usize::midpoint(at.0, to.0)][usize::midpoint(at.1, to.1)] = 0;
+                }
+                at = to;
+            }
+            if piece < 3 && crowns(board, at, player) {
+                piece += 2;
+            }
+            board[at.0][at.1] = piece;
+        }
+        "spread" => {
+            let from = turn.from.ok_or("A spread move needs from")?;
+            if from.0.abs_diff(turn.to.0).max(from.1.abs_diff(turn.to.1)) > 1 {
+                board[from.0][from.1] = 0;
+            }
+            board[turn.to.0][turn.to.1] = player;
+            for side in SIDES {
+                if let Some((r, c)) = step(board, turn.to, side, 1)
+                    && board[r][c] == 3 - player
+                {
+                    board[r][c] = player;
+                }
+            }
+        }
+        _ => return Err(format!("There are no board rules named {rules}").into()),
+    }
+    Ok(())
+}
+
+/// The first `count` in a line of one player's pieces.
+pub fn winning_line(board: &Board, count: usize) -> Option<Vec<At>> {
+    for r in 0..board.len() {
+        for c in 0..board[0].len() {
+            if board[r][c] == 0 {
+                continue;
+            }
+            for side in [(0, 1), (1, 0), (1, 1), (1, -1)] {
+                let line: Vec<At> = (0..count as i32).map_while(|i| step(board, (r, c), side, i)).filter(|&(y, x)| board[y][x] == board[r][c]).collect();
+                if line.len() == count {
+                    return Some(line);
+                }
+            }
+        }
+    }
+    None
+}
+
+/// How good a board is for a player.
+fn worth(rules: &str, board: &Board, player: i8) -> i32 {
+    let (rows, cols) = (board.len(), board[0].len());
+    let mut sum = 0;
+    match rules {
+        "line" => {
+            for r in 0..rows {
+                for c in 0..cols {
+                    for side in [(0, 1), (1, 0), (1, 1), (1, -1)] {
+                        let mut count = [0; 3];
+                        for i in 0..4 {
+                            match step(board, (r, c), side, i) {
+                                Some((y, x)) => count[board[y][x] as usize] += 1,
+                                None => count = [9; 3],
+                            }
+                        }
+                        let [_, one, two] = count;
+                        let value = |n: i32| [0, 1, 6, 30, 100_000].get(n as usize).copied().unwrap_or(0);
+                        if two == 0 {
+                            sum += value(one);
+                        } else if one == 0 {
+                            sum -= value(two);
+                        }
+                    }
+                    if c == cols / 2 {
+                        sum += [0, 3, -3][board[r][c] as usize];
+                    }
+                }
+            }
+        }
+        "flip" => {
+            for (r, row) in board.iter().enumerate() {
+                for (c, &piece) in row.iter().enumerate() {
+                    let edge = |v: usize, n: usize| v.min(n - 1 - v);
+                    let value = match (edge(r, rows), edge(c, cols)) {
+                        (0, 0) => 100,
+                        (0, 1) | (1, 0) => -20,
+                        (1, 1) => -40,
+                        (0, _) | (_, 0) => 8,
+                        _ => 1,
+                    };
+                    sum += [0, value, -value][piece as usize];
+                }
+            }
+            let can = |p| moves(rules, board, p).map_or(0, |m| m.len() as i32);
+            sum += (can(1) - can(2)) * 6;
+        }
+        "spread" => sum = board.iter().flatten().map(|&piece| [0, 10, -10][piece as usize]).sum(),
+        _ => {
+            for (r, row) in board.iter().enumerate() {
+                for (c, &piece) in row.iter().enumerate() {
+                    let middle = i32::from((2..cols - 2).contains(&c)) * 2;
+                    sum += match piece {
+                        1 => 100 + (rows - 1 - r) as i32 * 2 + middle,
+                        2 => -100 - r as i32 * 2 - middle,
+                        3 => 180 + middle,
+                        4 => -180 - middle,
+                        _ => 0,
+                    };
+                }
+            }
+        }
+    }
+    if player == 1 { sum } else { -sum }
+}
+
+/// Which neighbor a piece spreads from makes no difference, so only one of those turns is worth looking at.
+fn thin(rules: &str, turns: &mut Vec<Move>) {
+    if rules == "spread" {
+        let mut seen = std::collections::HashSet::new();
+        turns.retain(|turn| turn.from.is_some_and(|from| from.0.abs_diff(turn.to.0).max(from.1.abs_diff(turn.to.1)) > 1) || seen.insert(turn.to));
+    }
+}
+
+const WIN: i32 = 1_000_000;
+
+fn look(rules: &str, board: &Board, player: i8, ahead: u32, mut low: i32, high: i32, passed: bool) -> i32 {
+    if rules == "line" && winning_line(board, 4).is_some() {
+        return -WIN - ahead as i32;
+    }
+    if ahead == 0 {
+        return worth(rules, board, player);
+    }
+    let mut turns = moves(rules, board, player).unwrap_or_default();
+    thin(rules, &mut turns);
+    if turns.is_empty() {
+        return match rules {
+            "checkers" => -WIN - ahead as i32,
+            "flip" | "spread" if !passed => -look(rules, board, 3 - player, ahead, -high, -low, true),
+            "flip" | "spread" => {
+                let count = |p| board.iter().flatten().filter(|&&v| v == p).count() as i32;
+                (count(player) - count(3 - player)) * 10_000
+            }
+            _ => 0,
+        };
+    }
+    if rules == "line" {
+        turns.sort_by_key(|turn| turn.to.1.abs_diff(board[0].len() / 2));
+    }
+    for turn in turns {
+        let mut next = board.clone();
+        if play(rules, &mut next, &turn, player).is_err() {
+            continue;
+        }
+        low = low.max(-look(rules, &next, 3 - player, ahead - 1, -high, -low, false));
+        if low >= high {
+            break;
+        }
+    }
+    low
+}
+
+/// The best move looking so many turns ahead, any of them when several are as good, or `None` when there's no move.
+pub fn best(rules: &str, board: &Board, player: i8, ahead: u32, random: &mut Random) -> Result<Option<Move>, Failure> {
+    let mut turns = moves(rules, board, player)?;
+    thin(rules, &mut turns);
+    random.shuffle(&mut turns);
+    let mut best: Option<(i32, Move)> = None;
+    for turn in turns {
+        let mut next = board.clone();
+        play(rules, &mut next, &turn, player)?;
+        let low = best.as_ref().map_or(-WIN * 10, |(v, _)| *v);
+        let value = -look(rules, &next, 3 - player, ahead - 1, -WIN * 10, -low, false);
+        if value > low || best.is_none() {
+            best = Some((value, turn));
+        }
+    }
+    Ok(best.map(|(_, turn)| turn))
+}

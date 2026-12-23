@@ -1,0 +1,51 @@
+{
+    "name": "Gloop",
+    "order": 3,
+    "category": "Puzzle",
+    "icon": "droplet",
+    "description": "Merge matching number blobs, two at a time, until only one is left.",
+    "keywords": "suns and moons, binary, logic",
+    "how": [
+        "Drag a blob onto a neighbor with the same number. They become one blob worth double.",
+        "The cell a blob leaves dries up, so nothing can move there again.",
+        "You can also tap a blob, then the neighbor to merge it into.",
+        "Keep going until one blob is left. Every puzzle can be done."
+    ],
+    "keys": "Move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into.",
+    "background": "paper",
+    "solved": "One big blob. Well done!",
+    "maker": "merge",
+    "levels": [
+        { "name": "Regular", "rows": 4, "cols": 4, "blobs": 11 },
+        { "name": "Small", "rows": 3, "cols": 3, "blobs": 7 },
+        { "name": "Large", "rows": 5, "cols": 5, "blobs": 18 },
+        { "name": "Huge", "rows": 6, "cols": 6, "blobs": 28 }
+    ],
+    "colors": {
+        "paper": "#fdf6e6",
+        "ink": "#3a2d3f",
+        "cell": "#f1e4c8",
+        "dry": "#d9cdb4",
+        "goo1": "#a8dba0",
+        "goo2": "#ffd97a",
+        "goo3": "#ffb38a",
+        "goo4": "#ff9eb1",
+        "goo5": "#d3b0f2",
+        "goo6": "#9fc7f5",
+        "goo7": "#8fe0d0",
+        "goo8": "#e3e38a"
+    },
+    "pictures": {
+        "blob": [
+            { "kind": "oval", "x": 0, "y": 0.08, "w": 1, "h": 0.9, "color": "tint" },
+            { "kind": "oval", "x": 0.18, "y": 0.16, "w": 0.2, "h": 0.12, "color": "#ffffff88", "plain": true }
+        ]
+    },
+    "sounds": {
+        "pick": { "wave": "sine", "from": 500, "to": 560, "time": 0.05, "volume": 0.2 },
+        "merge": { "wave": "sine", "from": 220, "to": 520, "time": 0.18, "volume": 0.5 }
+    },
+    "pieces": [{"type": "grid", "x": 0.02, "y": 0.02, "w": 0.96, "h": 0.96, "rows": 4, "cols": 4}],
+    "settings": {},
+    "style": "cartoon"
+}

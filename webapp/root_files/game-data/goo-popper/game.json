@@ -1,0 +1,71 @@
+{
+    "name": "Goo Popper",
+    "order": 4,
+    "icon": "crosshairs",
+    "description": "Aim and shoot goo to pop groups of three or more of the same color.",
+    "keywords": "bubble shooter, marbles, match three",
+    "how": [
+        "Drag to aim and let go to shoot, or tap where you want to shoot.",
+        "Three or more of a color touching will pop, and anything left hanging falls with them.",
+        "Shots bounce off the sides.",
+        "**Swap** trades your goo for the next one. After five shots that pop nothing, more goo comes down.",
+        "Clear all the goo before it reaches the line."
+    ],
+    "keys": "Aim with the left and right arrow keys, press Space to shoot, and S to swap.",
+    "background": "paper",
+    "height": 1.36,
+    "solved": "All popped!",
+    "settings": { "misses": 5, "deepest": 13 },
+    "levels": [{"name": "Easy", "colors": 3}, {"name": "Medium", "colors": 4}, {"name": "Hard", "colors": 5}],
+    "colors": {
+        "paper": "#fdf6e6",
+        "ink": "#3a2d3f",
+        "key": "#5b4f63",
+        "keytext": "#ffffff",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff",
+        "edge": "#d9304c",
+        "goo1": "#e2574c",
+        "goo2": "#4a90d9",
+        "goo3": "#e8c23a",
+        "goo4": "#58b04a",
+        "goo5": "#a06cd5"
+    },
+    "pictures": {
+        "goo1": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
+            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
+        ],
+        "goo2": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "rect", "x": 0.44, "y": 0.2, "w": 0.12, "h": 0.62, "color": "#ffffff", "plain": true, "round": 0.05 }
+        ],
+        "goo3": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "oval", "x": 0.32, "y": 0.34, "w": 0.36, "h": 0.36, "color": "#ffffff", "plain": true }
+        ],
+        "goo4": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "polygon", "points": [[0.5, 0.2], [0.78, 0.72], [0.22, 0.72]], "color": "#ffffff" }
+        ],
+        "goo5": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "rect", "x": 0.3, "y": 0.33, "w": 0.4, "h": 0.4, "color": "#ffffff", "plain": true }
+        ]
+    },
+    "sounds": {
+        "shoot": { "wave": "sine", "from": 300, "to": 500, "time": 0.08, "volume": 0.25 },
+        "pop": { "wave": "sine", "from": 500, "to": 1000, "time": 0.16, "volume": 0.4 },
+        "stick": { "wave": "triangle", "from": 240, "to": 200, "time": 0.08, "volume": 0.25 },
+        "miss": { "wave": "sawtooth", "from": 200, "to": 60, "time": 0.4, "volume": 0.3 }
+    },
+    "pieces": [{"type": "button", "id": "swap", "text": "Swap", "x": 0.72, "y": 1.23, "w": 0.24, "h": 0.09, "key": "s", "fill": "tool", "color": "tooltext"}],
+    "category": "Arcade",
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "style": "cartoon"
+}

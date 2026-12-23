@@ -9,10 +9,248 @@
         "icon": "circle_puzzle-piece|theme:primary|backing|inverted",
         "children": [
             {
+                "name": "Gloop",
+                "icon": "droplet",
+                "url": "/games/gloop"
+            },
+            {
+                "name": "Puddles",
+                "icon": "rain",
+                "url": "/games/puddles"
+            },
+            {
+                "name": "Slime Trail",
+                "icon": "location",
+                "url": "/games/slime-trail"
+            },
+            {
+                "name": "Goo Mines",
+                "icon": "flag",
+                "url": "/games/goo-mines"
+            },
+            {
+                "name": "Picture Grid",
+                "icon": "image",
+                "url": "/games/picture-grid"
+            },
+            {
+                "name": "Pipe Goo",
+                "icon": "gear",
+                "url": "/games/pipe-goo"
+            },
+            {
                 "name": "Loners",
                 "icon": "grid",
                 "url": "/games/loners"
+            },
+            {
+                "name": "Pocket Sudoku",
+                "icon": "hashtag",
+                "url": "/games/pocket-sudoku"
+            },
+            {
+                "name": "Sudoku",
+                "icon": "hashtag",
+                "url": "/games/sudoku"
             }
         ]
+    },
+    {
+        "name": "Word Games",
+        "icon": "circle_letter-case|theme:info|backing|inverted",
+        "children": [
+            {
+                "name": "Letter Trail",
+                "icon": "letter-case",
+                "url": "/games/letter-trail"
+            },
+            {
+                "name": "Word Ladder",
+                "icon": "level-up",
+                "url": "/games/word-ladder"
+            },
+            {
+                "name": "Tiny Crossword",
+                "icon": "table",
+                "url": "/games/tiny-crossword"
+            },
+            {
+                "name": "Unscramble",
+                "icon": "shuffle",
+                "url": "/games/unscramble"
+            },
+            {
+                "name": "Codebreaker",
+                "icon": "key",
+                "url": "/games/codebreaker"
+            }
+        ]
+    },
+    {
+        "name": "Arcade Games",
+        "icon": "circle_joystick|theme:warning|backing|inverted",
+        "children": [
+            {
+                "name": "Goo Hopper",
+                "icon": "arrow",
+                "url": "/games/goo-hopper"
+            },
+            {
+                "name": "Stack Up",
+                "icon": "layers",
+                "url": "/games/stack-up"
+            },
+            {
+                "name": "Slime Snake",
+                "icon": "spool",
+                "url": "/games/slime-snake"
+            },
+            {
+                "name": "Goo Popper",
+                "icon": "crosshairs",
+                "url": "/games/goo-popper"
+            },
+            {
+                "name": "Brick Splat",
+                "icon": "table",
+                "url": "/games/brick-splat"
+            }
+        ]
+    },
+    {
+        "name": "Card Games",
+        "icon": "circle_cards|theme:danger|backing|inverted",
+        "children": [
+            {
+                "name": "Klondike",
+                "icon": "cards",
+                "url": "/games/klondike"
+            },
+            {
+                "name": "FreeCell",
+                "icon": "layers",
+                "url": "/games/freecell"
+            },
+            {
+                "name": "Pyramid",
+                "icon": "triangle",
+                "url": "/games/pyramid"
+            },
+            {
+                "name": "Tile Pairs",
+                "icon": "stacked-squares",
+                "url": "/games/tile-pairs"
+            }
+        ]
+    },
+    {
+        "name": "Strategy Games",
+        "icon": "circle_chess-pawn|theme:secondary|backing|inverted",
+        "children": [
+            {
+                "name": "Four in a Line",
+                "icon": "circle",
+                "url": "/games/four-in-a-line"
+            },
+            {
+                "name": "Flip",
+                "icon": "contrast",
+                "url": "/games/flip"
+            },
+            {
+                "name": "Checkers",
+                "icon": "crown",
+                "url": "/games/checkers"
+            },
+            {
+                "name": "Goo Spread",
+                "icon": "virus",
+                "url": "/games/goo-spread"
+            }
+        ]
+    },
+    {
+        "name": "Memory Games",
+        "icon": "circle_lightbulb|theme:success|backing|inverted",
+        "children": [
+            {
+                "name": "Pairs",
+                "icon": "cards",
+                "url": "/games/pairs"
+            },
+            {
+                "name": "Echo",
+                "icon": "broadcast",
+                "url": "/games/echo"
+            },
+            {
+                "name": "Odd One Out",
+                "icon": "magnifying-glass",
+                "url": "/games/odd-one-out"
+            },
+            {
+                "name": "Quick Tap",
+                "icon": "stopwatch",
+                "url": "/games/quick-tap"
+            }
+        ]
+    },
+    {
+        "name": "Trivia Games",
+        "icon": "circle_messages-question|theme:tertiary|backing|inverted",
+        "children": [
+            {
+                "name": "Timeline",
+                "icon": "calendar",
+                "url": "/games/timeline"
+            },
+            {
+                "name": "Higher or Lower",
+                "icon": "scale-balanced",
+                "url": "/games/higher-or-lower"
+            },
+            {
+                "name": "Where Is It?",
+                "icon": "globe",
+                "url": "/games/where-is-it"
+            },
+            {
+                "name": "Five a Day",
+                "icon": "lightbulb",
+                "url": "/games/five-a-day"
+            }
+        ]
+    },
+    {
+        "name": "Relax Games",
+        "icon": "circle_leaf|theme:success|backing|inverted",
+        "children": [
+            {
+                "name": "Color Sort",
+                "icon": "potion",
+                "url": "/games/color-sort"
+            },
+            {
+                "name": "Jigsaw",
+                "icon": "puzzle-piece",
+                "url": "/games/jigsaw"
+            },
+            {
+                "name": "Goo Garden",
+                "icon": "seedling",
+                "url": "/games/goo-garden"
+            },
+            {
+                "name": "Color by Number",
+                "icon": "paintbrush",
+                "url": "/games/color-by-number"
+            }
+        ]
+    },
+    {
+        "name": "Fabric Creator Web",
+        "icon": "circle_pen|theme:tertiary|backing|inverted",
+        "url": "/create",
+        "role": 1
     }
 ]

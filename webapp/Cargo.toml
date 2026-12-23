@@ -1,6 +1,6 @@
 [package]
 name = "webapp"
-version = "0.1.51"
+version = "0.1.52"
 edition = "2024"
 
 [lib]
@@ -10,17 +10,22 @@ crate-type = ["cdylib"] # Critical for wasm libraries
 webui = { git = "https://github.com/StoicDreams/WebUI", branch = "main", features = [] }
 fabric_engine_web = { path = "../engine" }
 js-sys = "0.3"
+serde_json = "1"
 wasm-bindgen = "0.2"
 
 [dependencies.web-sys]
 version="0.3"
 features = [
-	"HtmlCanvasElement",
+	"ImageData",
+	"OffscreenCanvas",
+	"OffscreenCanvasRenderingContext2d",
+	"TextMetrics",
 	"WebGl2RenderingContext",
 	"WebGlBuffer",
 	"WebGlContextAttributes",
 	"WebGlProgram",
 	"WebGlShader",
+	"WebGlTexture",
 	"WebGlUniformLocation",
 	"WebGlVertexArrayObject",
 ]

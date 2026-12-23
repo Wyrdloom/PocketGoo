@@ -1,0 +1,41 @@
+{
+    "name": "Pipe Goo",
+    "order": 8,
+    "category": "Puzzle",
+    "icon": "gear",
+    "description": "Turn the pipes until the goo flows from the tank to every last one.",
+    "keywords": "pipes, plumbing, rotate, connect",
+    "how": [
+        "Tap a pipe to turn it. Hold it to turn it the other way.",
+        "Goo flows from the tank through every pipe joined to it.",
+        "Join every pipe on the board to win."
+    ],
+    "keys": "Move with the arrow keys, press Enter to turn a pipe, and F to turn it the other way.",
+    "background": "paper",
+    "solved": "It flows! Every pipe is full of goo.",
+    "maker": "pipes",
+    "levels": [
+        { "name": "6 by 6", "rows": 6, "cols": 6 },
+        { "name": "5 by 5", "rows": 5, "cols": 5 },
+        { "name": "7 by 7", "rows": 7, "cols": 7 },
+        { "name": "9 by 9", "rows": 9, "cols": 9 }
+    ],
+    "colors": { "paper": "#fdf6e6", "ink": "#3a2d3f", "cell": "#fffaf0", "line": "#e2d6b8", "goo": "#7cc142", "dry": "#c9c3cf" },
+    "pictures": {
+        "tank": [
+            { "kind": "rect", "x": 0, "y": 0, "w": 1, "h": 1, "color": "ink", "round": 0.25 },
+            { "kind": "rect", "x": 0.1, "y": 0.1, "w": 0.8, "h": 0.8, "color": "tint", "round": 0.18 },
+            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
+            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
+        ]
+    },
+    "sounds": {
+        "turn": { "wave": "triangle", "from": 240, "to": 280, "time": 0.06, "volume": 0.25 },
+        "flow": { "wave": "sine", "from": 300, "to": 520, "time": 0.14, "volume": 0.35 }
+    },
+    "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6, "fill": "cell", "line": "line"}],
+    "settings": {},
+    "style": "cartoon"
+}

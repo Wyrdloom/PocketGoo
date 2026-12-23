@@ -1,0 +1,231 @@
+{
+    "name": "Tiny Crossword",
+    "order": 3,
+    "category": "Word",
+    "icon": "table",
+    "description": "A five by five crossword to finish over a cup of tea. Every row and column is a word.",
+    "keywords": "mini crossword, clues",
+    "how": [
+        "Tap a cell to see its clue, then type the word.",
+        "Tap the same cell again to switch between across and down.",
+        "**Next** jumps to the next word with a gap, and **Check** marks any wrong letters."
+    ],
+    "keys": "Type the letters. Move with the arrow keys, and press Enter to switch between across and down.",
+    "background": "paper",
+    "height": 1.42,
+    "undo": false,
+    "solved": "Solved! Every word fits.",
+    "levels": [],
+    "colors": {
+        "paper": "#fdf6e6",
+        "ink": "#3a2d3f",
+        "key": "#5b4f63",
+        "keytext": "#ffffff",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff",
+        "cell": "#fffdf7",
+        "line": "#5b4f63",
+        "near": "#f3e6c0",
+        "chosen": "#ffd97a",
+        "wrong": "#c4202c"
+    },
+    "sounds": { "type": {"wave": "sine", "from": 420, "to": 460, "time": 0.04, "volume": 0.2} },
+    "pieces": [
+        { "type": "grid", "x": 0.15, "y": 0.01, "w": 0.7, "h": 0.7, "rows": 5, "cols": 5, "line": "line" },
+        {
+            "type": "button",
+            "id": "check",
+            "text": "Check",
+            "x": 0.008,
+            "y": 0.3,
+            "w": 0.13,
+            "h": 0.11,
+            "key": "",
+            "fill": "tool",
+            "color": "tooltext"
+        },
+        {
+            "type": "button",
+            "id": "next",
+            "text": "Next",
+            "x": 0.862,
+            "y": 0.3,
+            "w": 0.13,
+            "h": 0.11,
+            "key": "Tab",
+            "fill": "tool",
+            "color": "tooltext"
+        },
+        { "type": "button", "id": "q", "text": "Q", "x": 0.008, "y": 0.88, "w": 0.0885, "h": 0.122, "key": "q", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "w", "text": "W", "x": 0.1065, "y": 0.88, "w": 0.0885, "h": 0.122, "key": "w", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "e", "text": "E", "x": 0.205, "y": 0.88, "w": 0.0885, "h": 0.122, "key": "e", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "r", "text": "R", "x": 0.3035, "y": 0.88, "w": 0.0885, "h": 0.122, "key": "r", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "t", "text": "T", "x": 0.402, "y": 0.88, "w": 0.0885, "h": 0.122, "key": "t", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "y", "text": "Y", "x": 0.5005, "y": 0.88, "w": 0.0885, "h": 0.122, "key": "y", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "u", "text": "U", "x": 0.599, "y": 0.88, "w": 0.0885, "h": 0.122, "key": "u", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "i", "text": "I", "x": 0.6975, "y": 0.88, "w": 0.0885, "h": 0.122, "key": "i", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "o", "text": "O", "x": 0.796, "y": 0.88, "w": 0.0885, "h": 0.122, "key": "o", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "p", "text": "P", "x": 0.8945, "y": 0.88, "w": 0.0885, "h": 0.122, "key": "p", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "a", "text": "A", "x": 0.057, "y": 1.015, "w": 0.0885, "h": 0.122, "key": "a", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "s", "text": "S", "x": 0.1555, "y": 1.015, "w": 0.0885, "h": 0.122, "key": "s", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "d", "text": "D", "x": 0.254, "y": 1.015, "w": 0.0885, "h": 0.122, "key": "d", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "f", "text": "F", "x": 0.3525, "y": 1.015, "w": 0.0885, "h": 0.122, "key": "f", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "g", "text": "G", "x": 0.451, "y": 1.015, "w": 0.0885, "h": 0.122, "key": "g", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "h", "text": "H", "x": 0.5495, "y": 1.015, "w": 0.0885, "h": 0.122, "key": "h", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "j", "text": "J", "x": 0.648, "y": 1.015, "w": 0.0885, "h": 0.122, "key": "j", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "k", "text": "K", "x": 0.7465, "y": 1.015, "w": 0.0885, "h": 0.122, "key": "k", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "l", "text": "L", "x": 0.845, "y": 1.015, "w": 0.0885, "h": 0.122, "key": "l", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "z", "text": "Z", "x": 0.057, "y": 1.15, "w": 0.0885, "h": 0.122, "key": "z", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "x", "text": "X", "x": 0.1555, "y": 1.15, "w": 0.0885, "h": 0.122, "key": "x", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "c", "text": "C", "x": 0.254, "y": 1.15, "w": 0.0885, "h": 0.122, "key": "c", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "v", "text": "V", "x": 0.3525, "y": 1.15, "w": 0.0885, "h": 0.122, "key": "v", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "b", "text": "B", "x": 0.451, "y": 1.15, "w": 0.0885, "h": 0.122, "key": "b", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "n", "text": "N", "x": 0.5495, "y": 1.15, "w": 0.0885, "h": 0.122, "key": "n", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "m", "text": "M", "x": 0.648, "y": 1.15, "w": 0.0885, "h": 0.122, "key": "m", "fill": "key", "color": "keytext" },
+        {
+            "type": "button",
+            "id": "back",
+            "text": "Del",
+            "x": 0.7475,
+            "y": 1.15,
+            "w": 0.245,
+            "h": 0.122,
+            "key": "Backspace",
+            "fill": "tool",
+            "color": "tooltext",
+            "label": "Delete"
+        }
+    ],
+    "content": {
+        "crosswords": [
+            {
+                "name": "TULIP",
+                "rows": ["##VAT", "#TAXI", "TULIP", "IRIS#", "END##"],
+                "across": ["Very large tub", "Cab", "Spring flower from a bulb", "Colored part of the eye", "Finish"],
+                "down": [
+                    "Neckwear for a suit",
+                    "Go around a corner",
+                    "Not expired, as a ticket",
+                    "Line a planet spins around",
+                    "A little extra for a waiter"
+                ]
+            },
+            {
+                "name": "SLATE",
+                "rows": ["##FOE", "#PLAY", "SLATE", "PUSH#", "ASH##"],
+                "across": ["Enemy", "Have fun with a game", "Dark gray roofing stone", "Opposite of pull", "What a fire leaves behind"],
+                "down": ["Place for a massage", "Sign for adding", "Burst of light from a camera", "Solemn promise", "Needle's hole"]
+            },
+            {
+                "name": "ELECT",
+                "rows": ["##PIN", "#FINE", "ELECT", "RICH#", "APE##"],
+                "across": ["Bowling target", "Penalty for a late library book", "Choose by voting", "Having lots of money", "Gorilla or chimpanzee"],
+                "down": [
+                    "Long stretch of history",
+                    "Turn over, as a pancake",
+                    "Slice of cake, or part of a jigsaw",
+                    "One twelfth of a foot",
+                    "It hangs across a tennis court"
+                ]
+            },
+            {
+                "name": "TRAIN",
+                "rows": ["##CUT", "#TONE", "TRAIN", "RUST#", "YET##"],
+                "across": ["Use scissors", "Musical sound", "It runs on rails", "Reddish coating on old iron", "Up to now"],
+                "down": ["Give it a go", "Not false", "Where the land meets the sea", "Meter or gram, for example", "Number of toes, for most people"]
+            },
+            {
+                "name": "ALIVE",
+                "rows": ["##OWE", "#PLAY", "ALIVE", "GAVE#", "ONE##"],
+                "across": ["Be in debt", "Have fun with a game", "Living", "Handed over", "First number"],
+                "down": ["In the past", "Work out ahead of time", "Small fruit pressed for oil", "Say hello with a hand", "Needle's hole"]
+            },
+            {
+                "name": "GRAIN",
+                "rows": ["##GET", "#TIME", "GRAIN", "AUNT#", "SET##"],
+                "across": ["Receive", "What a clock tells", "Wheat or rice", "A parent's sister", "Group of matching things"],
+                "down": [
+                    "Neither solid nor liquid",
+                    "Not false",
+                    "Very tall person in a fairy tale",
+                    "Give off, as light",
+                    "Number of toes, for most people"
+                ]
+            },
+            {
+                "name": "SEVEN",
+                "rows": ["##MOP", "#LOVE", "SEVEN", "PAIR#", "APE##"],
+                "across": ["Tool for a wet floor", "Strong affection", "Days in a week", "Two of a kind", "Gorilla or chimpanzee"],
+                "down": ["Place for a massage", "Big jump", "Film", "Finished, or above", "It writes in ink"]
+            },
+            {
+                "name": "GIANT",
+                "rows": ["##DAY", "#TRUE", "GIANT", "EMIT#", "TEN##"],
+                "across": ["Twenty-four hours", "Not false", "Very tall person in a fairy tale", "Give off, as light", "Number of toes, for most people"],
+                "down": ["Receive", "What a clock tells", "Hole in a sink", "A parent's sister", "Up to now"]
+            },
+            {
+                "name": "BLOOM",
+                "rows": ["ELF##", "BILL#", "BLOOM", "#YOGA", "##DOT"],
+                "across": ["One of Santa's helpers", "Request to pay", "Open, as a flower", "Exercise with stretches and poses", "It goes on top of an i"],
+                "down": [
+                    "Flow back, like the tide",
+                    "Flower that floats on a pond",
+                    "Too much water on the land",
+                    "Company's symbol",
+                    "Wipe your feet on it"
+                ]
+            },
+            {
+                "name": "MAGIC",
+                "rows": ["EBB##", "LEAP#", "MAGIC", "#MENU", "##LET"],
+                "across": ["Flow back, like the tide", "Big jump", "What a wizard does", "List of dishes in a restaurant", "Allow"],
+                "down": ["Tall shade tree", "Ray of light", "Ring-shaped bread roll", "Tree with cones and needles", "Use scissors"]
+            },
+            {
+                "name": "METAL",
+                "rows": ["MOP##", "OVAL#", "METAL", "#NINE", "##ODD"],
+                "across": ["Tool for a wet floor", "Shape of an egg", "Iron or copper, for example", "Players on a baseball team", "Like 1, 3, and 5"],
+                "down": ["Parent, for short", "Where bread is baked", "Paved place to sit outside", "Come down, as a plane", "Was out in front"]
+            },
+            {
+                "name": "BONUS",
+                "rows": ["END##", "BOOT#", "BONUS", "#NONE", "##RAT"],
+                "across": ["Finish", "Footwear for hiking", "Something extra", "Not any", "Rodent larger than a mouse"],
+                "down": ["Flow back, like the tide", "Middle of the day", "Person who gives", "Large fish often sold in cans", "Group of matching things"]
+            },
+            {
+                "name": "EXTRA",
+                "rows": ["ATE##", "RENT#", "EXTRA", "#TEAL", "##RYE"],
+                "across": ["Had dinner", "Monthly payment to a landlord", "More than needed", "Bluish green", "Grain for dark bread"],
+                "down": ["\"We ___ here\"", "Message on a phone", "Go in", "It carries drinks to a table", "Kind of beer"]
+            },
+            {
+                "name": "DONOR",
+                "rows": ["ORB##", "LION#", "DONOR", "#TUNA", "##SET"],
+                "across": ["Ball or globe", "Animal with a mane", "Person who gives", "Large fish often sold in cans", "Group of matching things"],
+                "down": ["Not young", "Noisy, wild crowd", "Something extra", "Not any", "Rodent larger than a mouse"]
+            },
+            {
+                "name": "BASIN",
+                "rows": ["#LOUD", "#LANE", "BASIN", "EMIT#", "EASE#"],
+                "across": ["Noisy", "Narrow road", "Bowl for washing in", "Give off, as light", "Opposite of difficulty"],
+                "down": ["Honey maker", "Woolly animal from the Andes", "Green spot in a desert", "Join together", "Fox's home"]
+            },
+            {
+                "name": "HOTEL",
+                "rows": ["#SODA", "#CURL", "HOTEL", "AREA#", "TERM#"],
+                "across": ["Fizzy drink", "Lock of hair that isn't straight", "Place to stay on a trip", "Length times width", "School year's part"],
+                "down": ["It goes on your head", "Points in a game", "Farthest from the center", "Story in your sleep", "Every one"]
+            },
+            {
+                "name": "EASEL",
+                "rows": ["IRIS#", "COST#", "EASEL", "#SURE", "#TENT"],
+                "across": ["Colored part of the eye", "How much you pay", "Painter's stand", "Without a doubt", "Camper's shelter"],
+                "down": ["Frozen water", "Cook in an oven", "One copy of a magazine", "Back of a ship", "Allow"]
+            }
+        ]
+    },
+    "settings": {},
+    "style": "cartoon"
+}

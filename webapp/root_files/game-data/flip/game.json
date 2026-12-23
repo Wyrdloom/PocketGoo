@@ -1,0 +1,59 @@
+{
+    "name": "Flip",
+    "order": 2,
+    "category": "Strategy",
+    "icon": "contrast",
+    "description": "Trap the other side's pieces to flip them to yours. Most pieces at the end wins.",
+    "keywords": "reversi, two players, computer",
+    "how": [
+        "Place a piece so that it traps a line of the other side's pieces between two of yours. They all flip to your color.",
+        "The dots show where you can play.",
+        "A side with no move is passed over. When neither can move, the most pieces wins.",
+        "Corners can never be flipped back."
+    ],
+    "keys": "Move with the arrow keys and press Enter to place a piece.",
+    "background": "paper",
+    "daily": false,
+    "timer": false,
+    "solved": "You win!",
+    "levels": [{"name": "Easy", "ahead": 1}, {"name": "Medium", "ahead": 3}, {"name": "Hard", "ahead": 5}, {"name": "Two players", "ahead": 0}],
+    "colors": {
+        "paper": "#fdf6e6",
+        "ink": "#3a2d3f",
+        "me": "#e2574c",
+        "you": "#4a90d9",
+        "glow": "#ffd97a",
+        "crown": "#ffd97a",
+        "key": "#5b4f63",
+        "keytext": "#ffffff",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff",
+        "board": "#7fb069",
+        "board2": "#8fbd78",
+        "line": "#4f7a3c",
+        "dot": "#2f4a2466"
+    },
+    "pictures": {
+        "me": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
+            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
+        ],
+        "you": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "rect", "x": 0.18, "y": 0.42, "w": 0.26, "h": 0.07, "color": "#201825", "plain": true, "round": 0.03, "angle": 12 },
+            { "kind": "rect", "x": 0.56, "y": 0.42, "w": 0.26, "h": 0.07, "color": "#201825", "plain": true, "round": 0.03, "angle": -12 },
+            { "kind": "oval", "x": 0.38, "y": 0.62, "w": 0.24, "h": 0.1, "color": "#201825", "plain": true }
+        ]
+    },
+    "sounds": {
+        "place": { "wave": "triangle", "from": 320, "to": 240, "time": 0.1, "volume": 0.35 },
+        "take": { "wave": "sine", "from": 300, "to": 520, "time": 0.12, "volume": 0.35 },
+        "win": { "wave": "triangle", "from": 440, "to": 880, "time": 0.3, "volume": 0.4 }
+    },
+    "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 8, "cols": 8, "fill": "board", "fill2": "board2", "line": "line"}],
+    "settings": {},
+    "style": "cartoon"
+}

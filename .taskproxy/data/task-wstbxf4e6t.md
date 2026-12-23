@@ -3,7 +3,7 @@ id: "wstbxf4e6t"
 type: "task"
 name: "Leaderboard: component on every daily puzzle"
 tags:
-  - "status:planned"
+  - "status:in-review"
   - "solution:a-leaderboard-for-each-daily-puzzle"
   - "site"
 order: "0zzY"
@@ -18,3 +18,5 @@ Once the API is live: the fastest times and the player's own rank under the boar
 ## Notes
 
 Needs the API first.
+
+On Loners only, since it's the only game on the API's list. Tested with made-up answers: please try it with a real account on the live site.

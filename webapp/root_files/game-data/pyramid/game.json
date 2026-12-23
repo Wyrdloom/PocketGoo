@@ -1,0 +1,39 @@
+{
+    "name": "Pyramid",
+    "order": 3,
+    "category": "Cards",
+    "icon": "triangle",
+    "description": "Clear a pyramid of cards by pairing up ones that add to 13.",
+    "keywords": "solitaire, patience, thirteen, playing cards",
+    "how": [
+        "Tap two open cards that add up to 13 to take them away. A king is 13 by itself.",
+        "An ace is 1, a jack is 11, and a queen is 12.",
+        "A card is open once no card covers it.",
+        "Tap the pile to turn over a card you can use. You can go through the pile three times.",
+        "Clear the pyramid to win. Not every deal can be won."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose a card or turn over the pile.",
+    "background": "felt",
+    "height": 1.0,
+    "solved": "The pyramid is gone!",
+    "settings": { "passes": 3 },
+    "levels": [],
+    "colors": {
+        "felt": "#2f7a55",
+        "slot": "#276847",
+        "ink": "#ffffff",
+        "glow": "#ffd97a",
+        "key": "#5b4f63",
+        "keytext": "#ffffff",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff",
+        "shade": "#1f2b2566"
+    },
+    "sounds": {
+        "move": { "wave": "triangle", "from": 300, "to": 360, "time": 0.06, "volume": 0.3 },
+        "home": { "wave": "sine", "from": 520, "to": 780, "time": 0.14, "volume": 0.35 },
+        "deal": { "wave": "sine", "from": 260, "to": 220, "time": 0.05, "volume": 0.25 }
+    },
+    "pieces": [],
+    "style": "cartoon"
+}

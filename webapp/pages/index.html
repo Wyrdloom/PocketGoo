@@ -31,8 +31,8 @@
 	<link rel="preconnect" href="https://cdn.myfi.ws">
 	<link rel="preconnect" href="https://api.myfi.ws">
 
-	<link href="Logo.svg?v=b9ddde5837" rel="icon" type="image/svg+xml" sizes="any" />
-	<link rel="manifest" href="app.webmanifest?v=1b45969a2b">
+	<link href="Logo.svg?v=c231b21e82" rel="icon" type="image/svg+xml" sizes="any" />
+	<link rel="manifest" href="app.webmanifest?v=e6147efdba">
 
 	<script>
 		// Web UI loads from the local MyFiCDN server (MyFiCDN/PowerShell/RunLocal.ps1) when the site runs locally (through /webui-cdn/ on
@@ -47,13 +47,13 @@
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
 
 	<!--Web Worker-->
-	<script type="module" src="main.js?v=771f1a64e6"></script>
+	<script type="module" src="main.js?v=4a8842ce09"></script>
 	<!--End Web Worker-->
 
 	<meta name="theme-color" content="#FF2E46" />
 
 	<meta name="author" content="Erik Gassler">
-	<meta name="description" content="Free small games to play in your browser on a phone, tablet, or desktop, starting with daily logic puzzles. From Wyrdloom Studios.">
+	<meta name="description" content="Free small games to play in your browser on a phone, tablet, or desktop, from daily puzzles to cards and arcade games. From Wyrdloom Studios.">
 
 	<meta property="og:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
 	<meta property="og:image:width" content="1200">
@@ -61,11 +61,11 @@
 	<meta property="og:image:alt" content="Pocket Goo: make and play small games">
 	<meta property="og:title" content="Pocket Goo">
 	<meta property="og:url" content="https://www.pocketgoo.com/">
-	<meta property="og:description" content="Free small games to play in your browser on a phone, tablet, or desktop, starting with daily logic puzzles. From Wyrdloom Studios.">
+	<meta property="og:description" content="Free small games to play in your browser on a phone, tablet, or desktop, from daily puzzles to cards and arcade games. From Wyrdloom Studios.">
 
 	<meta name="twitter:title" content="Pocket Goo">
 	<meta name="twitter:url" content="https://www.pocketgoo.com/">
-	<meta name="twitter:description" content="Free small games to play in your browser on a phone, tablet, or desktop, starting with daily logic puzzles. From Wyrdloom Studios.">
+	<meta name="twitter:description" content="Free small games to play in your browser on a phone, tablet, or desktop, from daily puzzles to cards and arcade games. From Wyrdloom Studios.">
 	<meta name="twitter:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
@@ -89,8 +89,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-segment.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/stoic-dreams-logo.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="e7bfb1ebfb">
+	<meta name="webui-prerender" content="ec07e79f1c">
 </head>
 
 <body>
@@ -100,27 +99,160 @@
 <p>Pocket Goo is a home for small games you can pick up in a spare minute. They run in your browser, so there's nothing to install, and they're free to play without an account.</p>
 <p>Every game is made for a phone first, to play with one thumb. On a desktop, use a mouse or the keyboard instead.</p>
 
-<h2>Play Now</h2>
+<!-- games: written by tools/games.mjs -->
+<h2>Puzzle Games</h2>
 
 
-<p>Place one loner in every row, column, and color, with no two touching. There's a new puzzle every day, and as many extra ones as you like.</p>
-<p><a href="/games/loners">Play Loners</a></p>
+<p>Merge matching number blobs, two at a time, until only one is left.</p>
 
 
-<h2>On the Way</h2>
+<p>Spread each drop into a rectangle of its own size until the puddles fill the board.</p>
 
 
-<p>More puzzles come next, including Sudoku. Other kinds of games will follow.</p>
+<p>Draw one trail through every cell, passing the numbered stops in order.</p>
 
 
-<p>We're building the tools to make small games right here in the browser, and to share them with other players. You won't need to install anything, or start from nothing.</p>
+<p>Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.</p>
+
+
+<p>Use the counts beside each row and column to fill in cells and uncover a hidden picture.</p>
+
+
+<p>Turn the pipes until the goo flows from the tank to every last one.</p>
+
+
+<p>Place one loner in every row, column, and color, with no two touching.</p>
+
+
+<p>A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes.</p>
+
+
+<p>Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert.</p>
+
+
+<h2>Word Games</h2>
+
+
+<p>Find the theme's words as they wind through the letters. Every letter is part of one.</p>
+
+
+<p>Turn one word into another, changing one letter at a time and making a word at every step.</p>
+
+
+<p>A five by five crossword to finish over a cup of tea. Every row and column is a word.</p>
+
+
+<p>See how many words you can make from a handful of letters.</p>
+
+
+<p>Crack a famous line where every letter has been swapped for another.</p>
+
+
+<h2>Arcade Games</h2>
+
+
+<p>Hop from ledge to ledge as the ground speeds up. How far can you get?</p>
+
+
+<p>Drop each swinging block onto the tower. Whatever hangs over is cut off.</p>
+
+
+<p>Eat berries and grow without running into the walls or yourself.</p>
+
+
+<p>Aim and shoot goo to pop groups of three or more of the same color.</p>
+
+
+<p>Bounce a ball of goo off your paddle to break every brick.</p>
+
+
+<h2>Card Games</h2>
+
+
+<p>The classic solitaire. Build every suit up from ace to king, drawing one card or three.</p>
+
+
+<p>A solitaire with nothing hidden. Almost every deal can be won with a good plan.</p>
+
+
+<p>Clear a pyramid of cards by pairing up ones that add to 13.</p>
+
+
+<p>Match pairs of tiles from a stack until none are left.</p>
+
+
+<h2>Strategy Games</h2>
+
+
+<p>Drop your pieces and be first to get four in a line. Play the computer or a friend.</p>
+
+
+<p>Trap the other side's pieces to flip them to yours. Most pieces at the end wins.</p>
+
+
+<p>Jump your way across the board. Play the computer at three levels, or a friend.</p>
+
+
+<p>Spread your goo across the board and turn the other side's to yours.</p>
+
+
+<h2>Memory Games</h2>
+
+
+<p>Turn over cards two at a time and find every pair.</p>
+
+
+<p>Watch and listen, then repeat the pattern. It grows by one every round.</p>
+
+
+<p>One blob isn't like the others. Find it before the time runs out, again and again.</p>
+
+
+<p>Tap the numbers in order as fast as you can.</p>
+
+
+<h2>Trivia Games</h2>
+
+
+<p>Put moments from history in order, one card at a time.</p>
+
+
+<p>Which is taller, wider, or larger? Ten quick questions.</p>
+
+
+<p>Drop a pin on the map where you think each city is, and see how close you got.</p>
+
+
+<p>Five quick questions, new every day.</p>
+
+
+<h2>Relax Games</h2>
+
+
+<p>Pour goo from jar to jar until every jar holds one color.</p>
+
+
+<p>Put a picture back together, with 16, 36, or 64 pieces.</p>
+
+
+<p>Mix two colors of goo to grow a plant, and collect all 21.</p>
+
+
+<p>Fill in a picture one numbered color at a time.</p>
+
+
+<!-- /games -->
+<h2>Make Your Own</h2>
+
+
+<p>Every game here is made with Fabric Creator Web, right in the browser. Sign in to open any of them and change it, or start one of your own. Your games are kept in your browser. Sharing them with other players is still to come.</p>
 
 
 <p>Pocket Goo is made by <a href="https://www.wyrdloom.com">Wyrdloom Studios</a>. Tell us which games you'd like to see with the feedback button at the top of the page.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">
-				<webui-stoic-dreams-logo title="Pocket Goo Logo" text="Pocket" text2="Goo"></webui-stoic-dreams-logo>
+				<img src="/Logo_Name.svg" alt="Pocket Goo" width="170" height="143" />
 			</webui-flex>
 			<webui-nav routes="/nav.json" data-subscribe="app-nav-routes:setNavRoutes"></webui-nav>
 		</webui-drawer>
@@ -142,7 +274,7 @@
 					<webui-alert show variant="info">Example Account Panel</webui-alert>
 				</template>
 			</webui-myfi-info>
-			<webui-site-search></webui-site-search>
+			<webui-site-search placeholder="Search for a game"></webui-site-search>
 		</header>
 		<noscript>Javascript is required to view this site</noscript>
 		<webui-page-footer copyright="2026" company="Wyrdloom Studios">

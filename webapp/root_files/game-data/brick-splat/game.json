@@ -1,0 +1,57 @@
+{
+    "name": "Brick Splat",
+    "order": 5,
+    "icon": "table",
+    "description": "Bounce a ball of goo off your paddle to break every brick.",
+    "keywords": "brick breaker, paddle, ball",
+    "how": [
+        "Drag to move the paddle, and let go to serve the ball.",
+        "The nearer the paddle's edge it lands, the more the ball turns.",
+        "Gray bricks take two hits.",
+        "Break every brick before you run out of balls."
+    ],
+    "keys": "Move with the left and right arrow keys, and press Space to serve.",
+    "background": "paper",
+    "height": 1.3,
+    "solved": "Every brick is broken!",
+    "settings": { "lives": 3 },
+    "levels": [
+        { "name": "Easy", "rows": 4, "tough": 0, "paddle": 0.26, "speed": 0.8 },
+        { "name": "Medium", "rows": 5, "tough": 1, "paddle": 0.22, "speed": 0.95 },
+        { "name": "Hard", "rows": 6, "tough": 2, "paddle": 0.18, "speed": 1.1 }
+    ],
+    "colors": {
+        "paper": "#fdf6e6",
+        "ink": "#3a2d3f",
+        "tough": "#9a93a3",
+        "paddle": "#5b4f63",
+        "ball": "#7cc142",
+        "goo1": "#e2574c",
+        "goo2": "#f0a63c",
+        "goo3": "#e8cf4a",
+        "goo4": "#7cc142",
+        "goo5": "#4a90d9",
+        "goo6": "#a06cd5"
+    },
+    "pictures": {
+        "ball": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
+            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
+        ]
+    },
+    "sounds": {
+        "wall": { "wave": "sine", "from": 300, "to": 320, "time": 0.04, "volume": 0.2 },
+        "paddle": { "wave": "triangle", "from": 240, "to": 360, "time": 0.08, "volume": 0.35 },
+        "brick": { "wave": "sine", "from": 520, "to": 760, "time": 0.08, "volume": 0.35 },
+        "miss": { "wave": "sawtooth", "from": 200, "to": 60, "time": 0.35, "volume": 0.3 }
+    },
+    "pieces": [],
+    "category": "Arcade",
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "style": "cartoon"
+}

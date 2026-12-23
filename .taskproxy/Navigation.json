@@ -34,5 +34,11 @@
     "icon": "gamepad",
     "url": "/7c4e91d2-5b0a-4f63-9a8e-2d61f3b7c054",
     "children": null
+  },
+  {
+    "name": "Add or Change a Game",
+    "icon": "pen",
+    "url": "/b0f6d9e4-3c57-4a21-8e6b-91d2c45a7f38",
+    "children": null
   }
 ]

@@ -1,5 +1,6 @@
 /// Seeded random numbers (SplitMix64): the same seed gives the same puzzle on every device.
-pub struct Random(u64);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Random(pub u64);
 
 impl Random {
     pub fn new(seed: u64) -> Self {
@@ -19,9 +20,18 @@ impl Random {
         ((u128::from(self.next()) * end as u128) >> 64) as usize
     }
 
+    /// From 0 up to, not including, 1.
+    pub fn part(&mut self) -> f64 {
+        (self.next() >> 11) as f64 / (1u64 << 53) as f64
+    }
+
     pub fn shuffle<T>(&mut self, items: &mut [T]) {
         for i in (1..items.len()).rev() {
             items.swap(i, self.below(i + 1));
         }
+    }
+
+    pub fn pick<'a, T>(&mut self, items: &'a [T]) -> Option<&'a T> {
+        if items.is_empty() { None } else { Some(&items[self.below(items.len())]) }
     }
 }

@@ -56,6 +56,7 @@
 	<script type="module" src="main.js"></script>
 	<link data-trunk href="src-js/main.js" rel="copy-file" data-target-path="/" />
 	<link data-trunk href="src-js/worker.js" rel="copy-file" data-target-path="/" />
+	<link data-trunk href="src-js/game-worker.js" rel="copy-file" data-target-path="/" />
 	<!--End Web Worker-->
 
 	<meta name="theme-color" content="#FF2E46" />
@@ -83,7 +84,7 @@
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">
-				<webui-stoic-dreams-logo title="Pocket Goo Logo" text="Pocket" text2="Goo"></webui-stoic-dreams-logo>
+				<img src="/Logo_Name.svg" alt="Pocket Goo" width="170" height="143" />
 			</webui-flex>
 			<webui-nav routes="/nav.json" data-subscribe="app-nav-routes:setNavRoutes"></webui-nav>
 		</webui-drawer>
@@ -105,7 +106,7 @@
 					<webui-alert show variant="info">Example Account Panel</webui-alert>
 				</template>
 			</webui-myfi-info>
-			<webui-site-search></webui-site-search>
+			<webui-site-search placeholder="Search for a game"></webui-site-search>
 		</header>
 		<noscript>Javascript is required to view this site</noscript>
 		<webui-page-footer copyright="2026" company="Wyrdloom Studios">

@@ -1,9 +1,9 @@
+use super::beside;
 use crate::Random;
-use serde::Serialize;
 
 /// A square board split into as many areas as it has rows. Exactly one placement puts one piece in every row, column,
 /// and area with no two touching, even at a corner.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Areas {
     pub size: usize,
     /// The area of each cell, by row and then column.
@@ -13,15 +13,14 @@ pub struct Areas {
 }
 
 impl Areas {
-    pub fn make(size: usize, seed: u64) -> Result<Self, String> {
+    pub fn make(size: usize, random: &mut Random) -> Result<Self, String> {
         if !(5..=10).contains(&size) {
             return Err(String::from("An areas puzzle has from 5 to 10 cells a side"));
         }
-        let mut random = Random::new(seed);
         for _ in 0..2000 {
-            let solution = place(size, &mut random);
-            let areas = grow(&solution, &mut random);
-            if let Some(areas) = settle(areas, &solution, &mut random) {
+            let solution = place(size, random);
+            let areas = grow(&solution, random);
+            if let Some(areas) = settle(areas, &solution, random) {
                 return Ok(Self { size, areas, solution });
             }
         }
@@ -40,12 +39,6 @@ fn place(size: usize, random: &mut Random) -> Vec<usize> {
     }
 }
 
-fn neighbors(size: usize, row: usize, col: usize) -> impl Iterator<Item = (usize, usize)> {
-    [(row.wrapping_sub(1), col), (row + 1, col), (row, col.wrapping_sub(1)), (row, col + 1)]
-        .into_iter()
-        .filter(move |&(r, c)| r < size && c < size)
-}
-
 /// Grows an area around each piece until the board is full.
 fn grow(solution: &[usize], random: &mut Random) -> Vec<Vec<usize>> {
     let size = solution.len();
@@ -58,7 +51,7 @@ fn grow(solution: &[usize], random: &mut Random) -> Vec<Vec<usize>> {
     while !edge.is_empty() {
         let pick = random.below(edge.len());
         let (row, col) = edge[pick];
-        let open: Vec<_> = neighbors(size, row, col).filter(|&(r, c)| areas[r][c] == usize::MAX).collect();
+        let open: Vec<_> = beside(size, size, row, col).filter(|&(r, c)| areas[r][c] == usize::MAX).collect();
         if open.is_empty() {
             edge.swap_remove(pick);
             continue;
@@ -84,7 +77,7 @@ fn settle(mut areas: Vec<Vec<usize>>, solution: &[usize], random: &mut Random) -
             if solution[row] == col {
                 continue;
             }
-            for (r, c) in neighbors(size, row, col) {
+            for (r, c) in beside(size, size, row, col) {
                 if areas[r][c] != areas[row][col] && stays_whole(&areas, row, col) {
                     moves.push((row, col, areas[r][c]));
                 }
@@ -106,7 +99,7 @@ fn stays_whole(areas: &[Vec<usize>], row: usize, col: usize) -> bool {
     let mut seen = vec![vec![false; size]; size];
     seen[row][col] = true;
     let total = areas.iter().flatten().filter(|&&a| a == area).count() - 1;
-    let Some(first) = neighbors(size, row, col).find(|&(r, c)| areas[r][c] == area) else {
+    let Some(first) = beside(size, size, row, col).find(|&(r, c)| areas[r][c] == area) else {
         return false;
     };
     seen[first.0][first.1] = true;
@@ -114,7 +107,7 @@ fn stays_whole(areas: &[Vec<usize>], row: usize, col: usize) -> bool {
     let mut count = 0;
     while let Some((r, c)) = next.pop() {
         count += 1;
-        for (r, c) in neighbors(size, r, c) {
+        for (r, c) in beside(size, size, r, c) {
             if areas[r][c] == area && !seen[r][c] {
                 seen[r][c] = true;
                 next.push((r, c));

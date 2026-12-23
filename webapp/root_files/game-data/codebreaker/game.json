@@ -1,0 +1,117 @@
+{
+    "name": "Codebreaker",
+    "order": 5,
+    "category": "Word",
+    "icon": "key",
+    "description": "Crack a famous line where every letter has been swapped for another.",
+    "keywords": "cryptogram, cipher, secret code, quotes",
+    "how": [
+        "Each small letter stands for another letter, the same one everywhere.",
+        "Tap a letter in the line, then the letter you think it is.",
+        "Start with short words and letters that show up often.",
+        "Letters on a green background are given. The first level gives you more."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose a letter, then type your guess.",
+    "background": "paper",
+    "height": 1.4,
+    "solved": "Cracked it!",
+    "maker": "cipher",
+    "levels": [{"name": "Easy", "given": 5}, {"name": "Medium", "given": 3}, {"name": "Hard", "given": 1}],
+    "colors": {
+        "paper": "#fdf6e6",
+        "ink": "#3a2d3f",
+        "key": "#5b4f63",
+        "keytext": "#ffffff",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff",
+        "cell": "#fffdf7",
+        "chosen": "#ffd97a",
+        "given": "#cfe8c8",
+        "own": "#1551b5",
+        "code": "#6a5f70"
+    },
+    "sounds": { "type": {"wave": "sine", "from": 420, "to": 460, "time": 0.04, "volume": 0.2} },
+    "pieces": [
+        { "type": "button", "id": "q", "text": "Q", "x": 0.008, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "q", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "w", "text": "W", "x": 0.1065, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "w", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "e", "text": "E", "x": 0.205, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "e", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "r", "text": "R", "x": 0.3035, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "r", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "t", "text": "T", "x": 0.402, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "t", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "y", "text": "Y", "x": 0.5005, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "y", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "u", "text": "U", "x": 0.599, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "u", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "i", "text": "I", "x": 0.6975, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "i", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "o", "text": "O", "x": 0.796, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "o", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "p", "text": "P", "x": 0.8945, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "p", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "a", "text": "A", "x": 0.057, "y": 1.105, "w": 0.0885, "h": 0.122, "key": "a", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "s", "text": "S", "x": 0.1555, "y": 1.105, "w": 0.0885, "h": 0.122, "key": "s", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "d", "text": "D", "x": 0.254, "y": 1.105, "w": 0.0885, "h": 0.122, "key": "d", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "f", "text": "F", "x": 0.3525, "y": 1.105, "w": 0.0885, "h": 0.122, "key": "f", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "g", "text": "G", "x": 0.451, "y": 1.105, "w": 0.0885, "h": 0.122, "key": "g", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "h", "text": "H", "x": 0.5495, "y": 1.105, "w": 0.0885, "h": 0.122, "key": "h", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "j", "text": "J", "x": 0.648, "y": 1.105, "w": 0.0885, "h": 0.122, "key": "j", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "k", "text": "K", "x": 0.7465, "y": 1.105, "w": 0.0885, "h": 0.122, "key": "k", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "l", "text": "L", "x": 0.845, "y": 1.105, "w": 0.0885, "h": 0.122, "key": "l", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "z", "text": "Z", "x": 0.057, "y": 1.24, "w": 0.0885, "h": 0.122, "key": "z", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "x", "text": "X", "x": 0.1555, "y": 1.24, "w": 0.0885, "h": 0.122, "key": "x", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "c", "text": "C", "x": 0.254, "y": 1.24, "w": 0.0885, "h": 0.122, "key": "c", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "v", "text": "V", "x": 0.3525, "y": 1.24, "w": 0.0885, "h": 0.122, "key": "v", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "b", "text": "B", "x": 0.451, "y": 1.24, "w": 0.0885, "h": 0.122, "key": "b", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "n", "text": "N", "x": 0.5495, "y": 1.24, "w": 0.0885, "h": 0.122, "key": "n", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "m", "text": "M", "x": 0.648, "y": 1.24, "w": 0.0885, "h": 0.122, "key": "m", "fill": "key", "color": "keytext" },
+        {
+            "type": "button",
+            "id": "back",
+            "text": "Del",
+            "x": 0.7475,
+            "y": 1.24,
+            "w": 0.245,
+            "h": 0.122,
+            "key": "Backspace",
+            "fill": "tool",
+            "color": "tooltext",
+            "label": "Delete"
+        }
+    ],
+    "content": {
+        "quotes": [
+            {
+                "name": "All the world's a stage,",
+                "text": "All the world's a stage, and all the men and women merely players.",
+                "by": "William Shakespeare"
+            },
+            { "name": "It was the best of times", "text": "It was the best of times, it was the worst of times.", "by": "Charles Dickens" },
+            { "name": "Brevity is the soul of w", "text": "Brevity is the soul of wit.", "by": "William Shakespeare" },
+            { "name": "Hope is the thing with f", "text": "Hope is the thing with feathers that perches in the soul.", "by": "Emily Dickinson" },
+            { "name": "Well done is better than", "text": "Well done is better than well said.", "by": "Benjamin Franklin" },
+            {
+                "name": "Beware the Jabberwock, m",
+                "text": "Beware the Jabberwock, my son! The jaws that bite, the claws that catch!",
+                "by": "Lewis Carroll"
+            },
+            {
+                "name": "I wandered lonely as a c",
+                "text": "I wandered lonely as a cloud that floats on high o'er vales and hills.",
+                "by": "William Wordsworth"
+            },
+            { "name": "The mass of men lead liv", "text": "The mass of men lead lives of quiet desperation.", "by": "Henry David Thoreau" },
+            { "name": "To be, or not to be, tha", "text": "To be, or not to be, that is the question.", "by": "William Shakespeare" },
+            { "name": "A thing of beauty is a j", "text": "A thing of beauty is a joy for ever.", "by": "John Keats" },
+            { "name": "Hitch your wagon to a st", "text": "Hitch your wagon to a star.", "by": "Ralph Waldo Emerson" },
+            {
+                "name": "Early to bed and early t",
+                "text": "Early to bed and early to rise, makes a man healthy, wealthy, and wise.",
+                "by": "Benjamin Franklin"
+            },
+            { "name": "There is no frigate like", "text": "There is no frigate like a book to take us lands away.", "by": "Emily Dickinson" },
+            { "name": "If music be the food of ", "text": "If music be the food of love, play on.", "by": "William Shakespeare" },
+            { "name": "You see, but you do not ", "text": "You see, but you do not observe.", "by": "Arthur Conan Doyle" },
+            { "name": "The only way to have a f", "text": "The only way to have a friend is to be one.", "by": "Ralph Waldo Emerson" },
+            { "name": "The better part of valou", "text": "The better part of valour is discretion.", "by": "William Shakespeare" },
+            { "name": "I celebrate myself, and ", "text": "I celebrate myself, and sing myself.", "by": "Walt Whitman" },
+            { "name": "Three may keep a secret,", "text": "Three may keep a secret, if two of them are dead.", "by": "Benjamin Franklin" },
+            { "name": "We are such stuff as dre", "text": "We are such stuff as dreams are made on.", "by": "William Shakespeare" }
+        ]
+    },
+    "settings": {},
+    "style": "cartoon"
+}

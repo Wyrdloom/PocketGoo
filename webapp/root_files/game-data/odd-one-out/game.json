@@ -1,0 +1,55 @@
+{
+    "name": "Odd One Out",
+    "order": 3,
+    "icon": "magnifying-glass",
+    "description": "One blob isn't like the others. Find it before the time runs out, again and again.",
+    "keywords": "spot the difference, find, quick eyes",
+    "how": [
+        "One blob is paler, smaller, tilted, or missing an eye. Tap it.",
+        "Each one you find gives you a little more time.",
+        "A wrong tap costs two seconds.",
+        "The groups get bigger and the differences smaller."
+    ],
+    "keys": "Move with the arrow keys and press Enter on the blob that's different.",
+    "background": "paper",
+    "height": 1.06,
+    "levels": [],
+    "colors": {
+        "paper": "#fdf6e6",
+        "ink": "#3a2d3f",
+        "track": "#e8dcc2",
+        "time": "#58b04a",
+        "low": "#d9304c",
+        "goo1": "#d9483c",
+        "goo2": "#3a7fc8",
+        "goo3": "#c9930f",
+        "goo4": "#4a9a3c",
+        "goo5": "#8f58c9"
+    },
+    "pictures": {
+        "goo": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
+            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
+        ],
+        "one_eye": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
+        ]
+    },
+    "sounds": {
+        "right": { "wave": "sine", "from": 520, "to": 880, "time": 0.12, "volume": 0.4 },
+        "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.15, "volume": 0.15 },
+        "end": { "wave": "sawtooth", "from": 220, "to": 70, "time": 0.4, "volume": 0.3 }
+    },
+    "pieces": [],
+    "daily": false,
+    "timer": false,
+    "category": "Memory",
+    "undo": false,
+    "settings": {},
+    "style": "cartoon"
+}

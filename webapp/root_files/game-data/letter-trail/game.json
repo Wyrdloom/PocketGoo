@@ -1,0 +1,360 @@
+{
+    "name": "Letter Trail",
+    "order": 1,
+    "category": "Word",
+    "icon": "letter-case",
+    "description": "Find the theme's words as they wind through the letters. Every letter is part of one.",
+    "keywords": "word search, find words, letters, spelling",
+    "how": [
+        "Drag from letter to letter, up, down, left, or right, to spell a word on the theme.",
+        "A word can turn as often as it likes, and no two words share a letter.",
+        "Find every word and the whole board is used.",
+        "You can tap the letters one at a time instead. Tap the last one again to let go.",
+        "**Hint** circles where a word begins. Press it again to circle the rest."
+    ],
+    "keys": "Move with the arrow keys and press Enter on each letter in turn. Press H for a hint.",
+    "background": "paper",
+    "height": 1.14,
+    "undo": false,
+    "solved": "You found them all!",
+    "maker": "trail",
+    "levels": [{"name": "6 by 6", "rows": 6, "cols": 6}, {"name": "5 by 5", "rows": 5, "cols": 5}, {"name": "7 by 7", "rows": 7, "cols": 7}],
+    "colors": {
+        "paper": "#fdf6e6",
+        "ink": "#3a2d3f",
+        "key": "#5b4f63",
+        "keytext": "#ffffff",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff",
+        "trail": "#b9d3f2",
+        "hint": "#c4202c",
+        "goo1": "#a8dba0",
+        "goo2": "#ffd97a",
+        "goo3": "#ffb38a",
+        "goo4": "#d3b0f2",
+        "goo5": "#8fe0d0",
+        "goo6": "#f5b0d6"
+    },
+    "sounds": {
+        "step": { "wave": "sine", "from": 380, "to": 420, "time": 0.04, "volume": 0.2 },
+        "word": { "wave": "triangle", "from": 440, "to": 880, "time": 0.25, "volume": 0.4 }
+    },
+    "pieces": [
+        { "type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6 },
+        { "type": "button", "id": "hint", "text": "Hint", "x": 0.33, "y": 1.01, "w": 0.34, "h": 0.11, "key": "h", "fill": "tool", "color": "tooltext" }
+    ],
+    "content": {
+        "themes": [
+            {
+                "name": "Space",
+                "words": [
+                    "sun",
+                    "moon",
+                    "star",
+                    "comet",
+                    "planet",
+                    "orbit",
+                    "rocket",
+                    "galaxy",
+                    "saturn",
+                    "mars",
+                    "venus",
+                    "earth",
+                    "meteor",
+                    "nebula",
+                    "eclipse",
+                    "lunar",
+                    "pluto",
+                    "crater"
+                ]
+            },
+            {
+                "name": "Kitchen",
+                "words": [
+                    "pan",
+                    "pot",
+                    "whisk",
+                    "oven",
+                    "spoon",
+                    "fork",
+                    "knife",
+                    "plate",
+                    "bowl",
+                    "ladle",
+                    "toaster",
+                    "kettle",
+                    "grater",
+                    "sink",
+                    "stove",
+                    "tongs",
+                    "apron",
+                    "mixer"
+                ]
+            },
+            {
+                "name": "Weather",
+                "words": [
+                    "rain",
+                    "snow",
+                    "hail",
+                    "storm",
+                    "cloud",
+                    "wind",
+                    "sunny",
+                    "thunder",
+                    "fog",
+                    "frost",
+                    "breeze",
+                    "drizzle",
+                    "rainbow",
+                    "ice",
+                    "sleet",
+                    "tornado",
+                    "mist"
+                ]
+            },
+            {
+                "name": "On the Farm",
+                "words": [
+                    "cow",
+                    "pig",
+                    "hen",
+                    "barn",
+                    "tractor",
+                    "horse",
+                    "sheep",
+                    "goat",
+                    "hay",
+                    "fence",
+                    "field",
+                    "crops",
+                    "duck",
+                    "plow",
+                    "rooster",
+                    "donkey",
+                    "silo"
+                ]
+            },
+            {
+                "name": "Music",
+                "words": [
+                    "drum",
+                    "flute",
+                    "piano",
+                    "violin",
+                    "harp",
+                    "tuba",
+                    "guitar",
+                    "banjo",
+                    "cello",
+                    "trumpet",
+                    "song",
+                    "choir",
+                    "tempo",
+                    "note",
+                    "jazz",
+                    "opera",
+                    "bass"
+                ]
+            },
+            {
+                "name": "Under the Sea",
+                "words": [
+                    "fish",
+                    "crab",
+                    "whale",
+                    "shark",
+                    "coral",
+                    "squid",
+                    "octopus",
+                    "eel",
+                    "kelp",
+                    "seal",
+                    "lobster",
+                    "shrimp",
+                    "starfish",
+                    "clam",
+                    "dolphin",
+                    "ray",
+                    "reef"
+                ]
+            },
+            {
+                "name": "In the Garden",
+                "words": [
+                    "rose",
+                    "tulip",
+                    "seed",
+                    "soil",
+                    "spade",
+                    "weed",
+                    "daisy",
+                    "hose",
+                    "fern",
+                    "lily",
+                    "bee",
+                    "petal",
+                    "pot",
+                    "rake",
+                    "shovel",
+                    "ivy",
+                    "blossom"
+                ]
+            },
+            {
+                "name": "Breakfast",
+                "words": [
+                    "egg",
+                    "toast",
+                    "bacon",
+                    "cereal",
+                    "milk",
+                    "jam",
+                    "pancake",
+                    "waffle",
+                    "tea",
+                    "juice",
+                    "bagel",
+                    "muffin",
+                    "honey",
+                    "butter",
+                    "coffee",
+                    "oats"
+                ]
+            },
+            {
+                "name": "Things That Fly",
+                "words": [
+                    "kite",
+                    "jet",
+                    "bird",
+                    "bat",
+                    "plane",
+                    "eagle",
+                    "bee",
+                    "owl",
+                    "moth",
+                    "balloon",
+                    "rocket",
+                    "glider",
+                    "wasp",
+                    "drone",
+                    "falcon",
+                    "arrow",
+                    "crow"
+                ]
+            },
+            {
+                "name": "Clothes",
+                "words": [
+                    "hat",
+                    "coat",
+                    "sock",
+                    "shirt",
+                    "scarf",
+                    "glove",
+                    "boot",
+                    "belt",
+                    "dress",
+                    "jeans",
+                    "jacket",
+                    "tie",
+                    "sweater",
+                    "shoe",
+                    "vest",
+                    "skirt",
+                    "cap"
+                ]
+            },
+            {
+                "name": "Sports",
+                "words": [
+                    "golf",
+                    "tennis",
+                    "rugby",
+                    "soccer",
+                    "skiing",
+                    "hockey",
+                    "rowing",
+                    "polo",
+                    "judo",
+                    "cricket",
+                    "diving",
+                    "surfing",
+                    "running",
+                    "boxing",
+                    "darts",
+                    "sumo"
+                ]
+            },
+            {
+                "name": "Fruit",
+                "words": [
+                    "apple",
+                    "pear",
+                    "plum",
+                    "grape",
+                    "mango",
+                    "lemon",
+                    "lime",
+                    "cherry",
+                    "fig",
+                    "peach",
+                    "banana",
+                    "melon",
+                    "kiwi",
+                    "orange",
+                    "papaya",
+                    "date",
+                    "berry"
+                ]
+            },
+            {
+                "name": "At the Beach",
+                "words": [
+                    "sand",
+                    "wave",
+                    "shell",
+                    "towel",
+                    "crab",
+                    "bucket",
+                    "surf",
+                    "pier",
+                    "tide",
+                    "sunhat",
+                    "gull",
+                    "seaweed",
+                    "spade",
+                    "boat",
+                    "dune",
+                    "swim",
+                    "sea"
+                ]
+            },
+            {
+                "name": "Colors",
+                "words": [
+                    "red",
+                    "blue",
+                    "green",
+                    "pink",
+                    "gold",
+                    "black",
+                    "white",
+                    "purple",
+                    "gray",
+                    "teal",
+                    "orange",
+                    "violet",
+                    "brown",
+                    "silver",
+                    "tan",
+                    "indigo",
+                    "navy"
+                ]
+            }
+        ]
+    },
+    "settings": {},
+    "style": "cartoon"
+}

@@ -1,0 +1,52 @@
+{
+    "name": "Klondike",
+    "order": 1,
+    "category": "Cards",
+    "icon": "cards",
+    "description": "The classic solitaire. Build every suit up from ace to king, drawing one card or three.",
+    "keywords": "solitaire, patience, playing cards",
+    "how": [
+        "Build the four suits at the top right, each from ace to king.",
+        "In the columns, cards go down in alternating colors. Only a king can fill an empty column.",
+        "Drag cards, or tap one to send it wherever it fits.",
+        "Tap the pile to turn over more cards. Tap it again when it's empty to go through it once more.",
+        "Not every deal can be won. Undo as much as you like."
+    ],
+    "keys": "Move with the arrow keys and press Enter to send a card where it fits, or to turn over the pile.",
+    "background": "felt",
+    "height": 1.36,
+    "solved": "All home! Well played.",
+    "levels": [{"name": "Draw one", "draw": 1}, {"name": "Draw three", "draw": 3}],
+    "colors": {
+        "felt": "#2f7a55",
+        "slot": "#276847",
+        "ink": "#ffffff",
+        "glow": "#ffd97a",
+        "key": "#5b4f63",
+        "keytext": "#ffffff",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff"
+    },
+    "sounds": {
+        "move": { "wave": "triangle", "from": 300, "to": 360, "time": 0.06, "volume": 0.3 },
+        "home": { "wave": "sine", "from": 520, "to": 780, "time": 0.14, "volume": 0.35 },
+        "deal": { "wave": "sine", "from": 260, "to": 220, "time": 0.05, "volume": 0.25 }
+    },
+    "pieces": [
+        {
+            "type": "button",
+            "id": "finish",
+            "text": "Finish",
+            "x": 0.3,
+            "y": 1.23,
+            "w": 0.4,
+            "h": 0.11,
+            "key": "e",
+            "fill": "tool",
+            "color": "tooltext",
+            "label": "Send every card home"
+        }
+    ],
+    "settings": {},
+    "style": "cartoon"
+}

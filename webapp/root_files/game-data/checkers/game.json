@@ -1,0 +1,59 @@
+{
+    "name": "Checkers",
+    "order": 3,
+    "category": "Strategy",
+    "icon": "crown",
+    "description": "Jump your way across the board. Play the computer at three levels, or a friend.",
+    "keywords": "draughts, board game, two players, computer",
+    "how": [
+        "Tap one of your pieces, then a dot to move there. Pieces move forward on the diagonals.",
+        "Jump over a piece to take it. When you can jump, you have to, and one move can make several jumps.",
+        "A piece that reaches the far side becomes a king, which can move both ways.",
+        "Take or block every piece to win."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose a piece, then Enter again where it should go.",
+    "background": "paper",
+    "daily": false,
+    "timer": false,
+    "solved": "You win!",
+    "levels": [{"name": "Easy", "ahead": 1}, {"name": "Medium", "ahead": 4}, {"name": "Hard", "ahead": 7}, {"name": "Two players", "ahead": 0}],
+    "colors": {
+        "paper": "#fdf6e6",
+        "ink": "#3a2d3f",
+        "me": "#e2574c",
+        "you": "#4a90d9",
+        "glow": "#ffd97a",
+        "crown": "#ffd97a",
+        "key": "#5b4f63",
+        "keytext": "#ffffff",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff",
+        "light": "#f3e3bf",
+        "dark": "#8a5a3c",
+        "can": "#ffd97aaa"
+    },
+    "pictures": {
+        "me": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
+            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
+        ],
+        "you": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "rect", "x": 0.18, "y": 0.42, "w": 0.26, "h": 0.07, "color": "#201825", "plain": true, "round": 0.03, "angle": 12 },
+            { "kind": "rect", "x": 0.56, "y": 0.42, "w": 0.26, "h": 0.07, "color": "#201825", "plain": true, "round": 0.03, "angle": -12 },
+            { "kind": "oval", "x": 0.38, "y": 0.62, "w": 0.24, "h": 0.1, "color": "#201825", "plain": true }
+        ],
+        "crown": [{"kind": "polygon", "points": [[0, 0.1], [0.25, 0.5], [0.5, 0], [0.75, 0.5], [1, 0.1], [0.9, 1], [0.1, 1]], "color": "crown"}]
+    },
+    "sounds": {
+        "place": { "wave": "triangle", "from": 320, "to": 240, "time": 0.1, "volume": 0.35 },
+        "take": { "wave": "sine", "from": 300, "to": 520, "time": 0.12, "volume": 0.35 },
+        "win": { "wave": "triangle", "from": 440, "to": 880, "time": 0.3, "volume": 0.4 }
+    },
+    "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 8, "cols": 8, "fill": "light", "fill2": "dark"}],
+    "settings": {},
+    "style": "cartoon"
+}

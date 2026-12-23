@@ -1,0 +1,150 @@
+use crate::renderer::Renderer;
+use fabric_engine_web::{GameData, Player, PointerPhase, Style, kit};
+use serde_json::json;
+use wasm_bindgen::prelude::*;
+use web_sys::OffscreenCanvas;
+
+/// Runs and draws one game. It lives in the game's own worker (src-js/game-worker.js), so a game's script never holds up
+/// the page.
+#[wasm_bindgen]
+pub struct Stage {
+    canvas: OffscreenCanvas,
+    renderer: Renderer,
+    player: Option<Player>,
+    style: Style,
+}
+
+const NO_GAME: &str = "No game is open";
+
+#[wasm_bindgen]
+impl Stage {
+    #[wasm_bindgen(constructor)]
+    pub fn new(canvas: OffscreenCanvas) -> Result<Stage, JsValue> {
+        Ok(Self { renderer: Renderer::new(canvas.clone())?, canvas, player: None, style: Style::Flat })
+    }
+
+    /// Opens a game's puzzle, and carries on from `saved` when that was the same puzzle. Gives its status.
+    pub fn open(&mut self, data: &str, script: &str, level: usize, seed: f64, words: &str, saved: &str) -> Result<String, JsValue> {
+        self.player = None;
+        let mut player = Player::new(data, script, level, seed as u64, words)?;
+        if !saved.is_empty() {
+            player.restore(saved)?;
+        }
+        self.style = player.style();
+        self.player = Some(player);
+        self.status()
+    }
+
+    fn player(&mut self) -> Result<&mut Player, JsValue> {
+        self.player.as_mut().ok_or_else(|| NO_GAME.into())
+    }
+
+    pub fn status(&mut self) -> Result<String, JsValue> {
+        let status = self.player()?.status()?;
+        serde_json::to_string(&status).map_err(|e| e.to_string().into())
+    }
+
+    /// The puzzle, with its solution when its maker gives one, as JSON.
+    pub fn puzzle(&mut self) -> Result<String, JsValue> {
+        Ok(self.player()?.puzzle().to_string())
+    }
+
+    pub fn draw(&mut self, focused: bool) -> Result<(), JsValue> {
+        let player = self.player.as_mut().ok_or(NO_GAME)?;
+        let items = player.items(focused)?;
+        self.renderer.draw(&items, self.style, player.background(), player.height())
+    }
+
+    pub fn resize(&self, width: u32, height: u32) {
+        self.renderer.resize(width, height);
+    }
+
+    /// Set up drawing again after the browser took the graphics away and gave them back.
+    pub fn restore_graphics(&mut self) -> Result<(), JsValue> {
+        self.renderer = Renderer::new(self.canvas.clone())?;
+        Ok(())
+    }
+
+    /// Another art style by name. False when there is none of that name.
+    pub fn set_style(&mut self, name: &str) -> bool {
+        let style = Style::named(name);
+        self.style = style.unwrap_or(self.style);
+        style.is_some()
+    }
+
+    /// `phase` is down, move, up, long, or cancel; `x` and `y` go from 0 to 1 across and down the canvas. True when
+    /// there's something new to draw.
+    pub fn pointer(&mut self, phase: &str, x: f32, y: f32) -> Result<bool, JsValue> {
+        let phase = match phase {
+            "down" => PointerPhase::Down,
+            "move" => PointerPhase::Move,
+            "up" => PointerPhase::Up,
+            "long" => PointerPhase::Long,
+            _ => PointerPhase::Cancel,
+        };
+        let player = self.player()?;
+        let y = y * player.height();
+        Ok(player.pointer(phase, x, y)?)
+    }
+
+    /// True when the game used the key.
+    pub fn key(&mut self, key: &str) -> Result<bool, JsValue> {
+        Ok(self.player()?.key(key)?)
+    }
+
+    pub fn key_up(&mut self, key: &str) -> Result<(), JsValue> {
+        self.player()?.key_up(key);
+        Ok(())
+    }
+
+    pub fn let_go(&mut self) -> Result<(), JsValue> {
+        self.player()?.let_go();
+        Ok(())
+    }
+
+    pub fn frame(&mut self, seconds: f32) -> Result<bool, JsValue> {
+        Ok(self.player()?.frame(seconds)?)
+    }
+
+    pub fn undo(&mut self) -> Result<bool, JsValue> {
+        Ok(self.player()?.undo()?)
+    }
+
+    pub fn reset(&mut self) -> Result<(), JsValue> {
+        Ok(self.player()?.reset()?)
+    }
+
+    pub fn describe(&mut self) -> Result<String, JsValue> {
+        Ok(self.player()?.describe()?)
+    }
+
+    pub fn save(&mut self) -> Result<String, JsValue> {
+        Ok(self.player()?.save())
+    }
+}
+
+/// What's wrong with a game, or nothing when it can be played at every level. For Fabric Creator Web.
+/// example
+/// ```javascript,ignore
+/// let problem = await webui.worker.check_game(data, script, words);
+/// ```
+#[wasm_bindgen]
+pub fn check_game(data: &str, script: &str, words: &str) -> String {
+    let levels = match GameData::read(data) {
+        Ok(data) => data.levels.len().max(1),
+        Err(problem) => return problem,
+    };
+    for level in 0..levels {
+        let tried = Player::new(data, script, level, 1, words).and_then(|mut player| player.items(true).and_then(|_| player.status()));
+        if let Err(problem) = tried {
+            return if levels > 1 { format!("Level {}: {problem}", level + 1) } else { problem };
+        }
+    }
+    String::new()
+}
+
+/// The puzzle makers there are, as JSON, for Fabric Creator Web to list.
+#[wasm_bindgen]
+pub fn puzzle_makers() -> String {
+    json!(kit::MAKERS.map(|(name, about)| json!({ "name": name, "about": about }))).to_string()
+}

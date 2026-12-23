@@ -1,0 +1,87 @@
+// Slime Trail: one trail from the first stop to the last, through every cell, passing the stops in order.
+// `trail` is the cells so far as [row, col].
+
+fn start(puzzle) {
+    #{ rows: puzzle.rows, cols: puzzle.cols, stops: puzzle.stops, walls: puzzle.walls, trail: [puzzle.stops[0]] }
+}
+
+// The number of the stop at a cell, or 0.
+fn stop_at(row, col) { this.stops.index_of([row, col]) + 1 }
+
+fn last() { this.trail[this.trail.len() - 1] }
+
+fn blocked(a, b) { this.walls.contains(a + b) || this.walls.contains(b + a) }
+
+fn reached() {
+    let count = 0;
+    for at in this.trail { if this.stop_at(at[0], at[1]) > 0 { count += 1; } }
+    count
+}
+
+// Takes the trail to a cell, or back to one it's been through.
+fn go_to(row, col) {
+    if row < 0 || col < 0 || row >= this.rows || col >= this.cols { return false; }
+    let at = this.trail.index_of([row, col]);
+    if at >= 0 {
+        if at == this.trail.len() - 1 { return false; }
+        this.trail.truncate(at + 1);
+        sound("back");
+        return true;
+    }
+    let from = this.last();
+    if abs(from[0] - row) + abs(from[1] - col) != 1 || this.blocked(from, [row, col]) { return false; }
+    let stop = this.stop_at(row, col);
+    if stop > 0 && stop != this.reached() + 1 { sound("no"); return false; }
+    // The last stop comes last of all.
+    if stop == this.stops.len() && this.trail.len() + 1 < this.rows * this.cols { sound("no"); return false; }
+    this.trail.push([row, col]);
+    sound(if stop > 0 { "stop" } else { "step" });
+    true
+}
+
+fn on_tap(row, col) { this.go_to(row, col) }
+
+fn on_drag(row, col, first) { this.go_to(row, col) }
+
+fn on_key(key) {
+    let way = switch key { "ArrowUp" => [-1, 0], "ArrowDown" => [1, 0], "ArrowLeft" => [0, -1], "ArrowRight" => [0, 1], _ => () };
+    if way == () { return false; }
+    let from = this.last();
+    if this.go_to(from[0] + way[0], from[1] + way[1]) { true } else { "keep" }
+}
+
+fn finished() { this.trail.len() == this.rows * this.cols }
+
+fn status() { "Cells: " + this.trail.len() + " of " + this.rows * this.cols }
+
+fn describe(row, col) {
+    let stop = this.stop_at(row, col);
+    (if stop > 0 { "Stop " + stop + ". " } else { "" }) + (if this.trail.contains([row, col]) { "On the trail" } else { "Not covered" })
+}
+
+fn draw() {
+    let size = cell(0, 0).w;
+    for i in 0..this.trail.len() {
+        let at = this.trail[i];
+        let c = cell(at[0], at[1]);
+        plain_rect(c.x, c.y, c.w, c.h, "covered");
+    }
+    grid_lines();
+    for i in 1..this.trail.len() {
+        let a = cell(this.trail[i - 1][0], this.trail[i - 1][1]);
+        let b = cell(this.trail[i][0], this.trail[i][1]);
+        line(a.x + size / 2, a.y + size / 2, b.x + size / 2, b.y + size / 2, size * 0.5, mix("slime", "slime2", i.to_float() / (this.rows * this.cols)));
+    }
+    for wall in this.walls {
+        let b = cell(wall[2], wall[3]);
+        if wall[0] == wall[2] { line(b.x, b.y, b.x, b.y + b.h, 0.018, "ink"); } else { line(b.x, b.y, b.x + b.w, b.y, 0.018, "ink"); }
+    }
+    let head = this.last();
+    let h = cell(head[0], head[1]);
+    if this.stop_at(head[0], head[1]) == 0 { picture("snail", h.x + size * 0.18, h.y + size * 0.18, size * 0.64, size * 0.64, "slime2"); }
+    for i in 0..this.stops.len() {
+        let c = cell(this.stops[i][0], this.stops[i][1]);
+        oval(c.x + size * 0.18, c.y + size * 0.18, size * 0.64, size * 0.64, "ink");
+        text(i + 1, c.x + size / 2, c.y + size * 0.52, size * 0.38, "#ffffff");
+    }
+}

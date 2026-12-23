@@ -1,0 +1,40 @@
+{
+    "name": "Stack Up",
+    "order": 2,
+    "icon": "layers",
+    "description": "Drop each swinging block onto the tower. Whatever hangs over is cut off.",
+    "keywords": "tower, blocks, timing",
+    "how": [
+        "Tap to drop the swinging block.",
+        "Any part that hangs over the block below is lost, so the tower gets thinner.",
+        "Line one up just right to lose nothing. Three of those in a row make it wider again.",
+        "Miss the tower and the game is over."
+    ],
+    "keys": "Press Space or Enter to drop a block.",
+    "background": "sky",
+    "height": 1.36,
+    "settings": { "close": 0.015 },
+    "levels": [],
+    "colors": {
+        "sky": "#dcecf6",
+        "ground": "#8bbf6a",
+        "ink": "#3a2d3f",
+        "goo1": "#e2574c",
+        "goo2": "#f0a63c",
+        "goo3": "#e8cf4a",
+        "goo4": "#7cc142",
+        "goo5": "#4a90d9",
+        "goo6": "#a06cd5"
+    },
+    "sounds": {
+        "drop": { "wave": "triangle", "from": 260, "to": 180, "time": 0.1, "volume": 0.4 },
+        "perfect": { "wave": "sine", "from": 520, "to": 1040, "time": 0.2, "volume": 0.4 },
+        "miss": { "wave": "sawtooth", "from": 220, "to": 60, "time": 0.4, "volume": 0.3 }
+    },
+    "pieces": [],
+    "category": "Arcade",
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "style": "cartoon"
+}

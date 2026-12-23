@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-132 0 776 652">
+<title>Pocket Goo</title>
+<defs>
+<radialGradient id="goo" gradientUnits="userSpaceOnUse" cx="200" cy="96" r="300"><stop offset="0" stop-color="#ff7468"/><stop offset="0.45" stop-color="#e8302f"/><stop offset="1" stop-color="#c01424"/></radialGradient>
+<linearGradient id="pocket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fe0"/><stop offset="1" stop-color="#0b5aa6"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M62 262H450V356C450 430 366 470 256 494C146 470 62 430 62 356Z" fill="url(#pocket)" stroke="#2a1a26" stroke-width="16"/>
+<path d="M88 330V356C88 410 158 442 256 465C354 442 424 410 424 356V330" fill="none" stroke="#bfe0ff" stroke-width="7" stroke-dasharray="20 15"/>
+<path d="M54 256H458V286Q458 298 446 298H66Q54 298 54 286Z" fill="#53a9f0" stroke="#2a1a26" stroke-width="16"/>
+<path d="M102 262C88 140 152 34 262 34S426 140 410 262C408 290 402 306 396 324C390 346 360 346 355 322C351 304 338 300 332 316C326 336 328 356 322 378C316 402 284 402 279 378C275 356 278 334 270 318C262 304 250 306 245 320C239 338 212 336 208 318C204 302 192 300 186 314C181 330 180 338 175 350C168 368 138 366 132 344C124 318 106 300 102 262Z" fill="url(#goo)" stroke="#2a1a26" stroke-width="16"/>
+<path d="M160 118C178 88 204 72 232 68" fill="none" stroke="#ffd2cc" stroke-width="18"/>
+<circle cx="140" cy="154" r="9" fill="#ffd2cc"/>
+<path d="M300 362V338M154 334V316M374 314V302" fill="none" stroke="#ff9d94" stroke-width="10"/>
+<g stroke="#2a1a26" stroke-width="12" fill="#fff"><ellipse cx="204" cy="164" rx="42" ry="48"/><ellipse cx="310" cy="164" rx="42" ry="48"/></g>
+<g fill="#2a1a26"><ellipse cx="214" cy="172" rx="21" ry="25"/><ellipse cx="300" cy="172" rx="21" ry="25"/></g>
+<g fill="#fff"><circle cx="222" cy="162" r="8"/><circle cx="308" cy="162" r="8"/></g>
+<path d="M218 236Q256 274 296 236" fill="none" stroke="#2a1a26" stroke-width="13"/>
+</g>
+<g transform="translate(-110 624)" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#2a1a26" stroke-width="38"><path d="M0 0V-84H24A25 25 0 0 1 24 -34H0" transform="translate(0 0)"/><path d="M29 -56A28 28 0 1 1 28.9 -56Z" transform="translate(83 0)"/><path d="M48 -46A28 28 0 1 0 48 -10" transform="translate(168 0)"/><path d="M0 0V-84M42 -54L2 -22M16 -32L44 0" transform="translate(243 0)"/><path d="M2 -29H56A27 28 0 1 0 47 -8" transform="translate(316 0)"/><path d="M14 -78V-20Q14 0 36 -1M-2 -54H34" transform="translate(400 0)"/><path d="M70 -68A41 42 0 1 0 76 -36H48" transform="translate(486 0)"/><path d="M29 -56A28 28 0 1 1 28.9 -56Z" transform="translate(589 0)"/><path d="M29 -56A28 28 0 1 1 28.9 -56Z" transform="translate(674 0)"/></g><g stroke="#fff" stroke-width="19"><path d="M0 0V-84H24A25 25 0 0 1 24 -34H0" transform="translate(0 0)"/><path d="M29 -56A28 28 0 1 1 28.9 -56Z" transform="translate(83 0)"/><path d="M48 -46A28 28 0 1 0 48 -10" transform="translate(168 0)"/><path d="M0 0V-84M42 -54L2 -22M16 -32L44 0" transform="translate(243 0)"/><path d="M2 -29H56A27 28 0 1 0 47 -8" transform="translate(316 0)"/><path d="M14 -78V-20Q14 0 36 -1M-2 -54H34" transform="translate(400 0)"/></g><g stroke="#ff5a50" stroke-width="19"><path d="M70 -68A41 42 0 1 0 76 -36H48" transform="translate(486 0)"/><path d="M29 -56A28 28 0 1 1 28.9 -56Z" transform="translate(589 0)"/><path d="M29 -56A28 28 0 1 1 28.9 -56Z" transform="translate(674 0)"/></g></g>
+</svg>

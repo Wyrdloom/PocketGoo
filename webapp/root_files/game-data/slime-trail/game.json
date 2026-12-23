@@ -1,0 +1,42 @@
+{
+    "name": "Slime Trail",
+    "order": 5,
+    "category": "Puzzle",
+    "icon": "location",
+    "description": "Draw one trail through every cell, passing the numbered stops in order.",
+    "keywords": "path, line, maze, connect, logic",
+    "how": [
+        "Drag from stop 1 to draw a trail, one cell at a time.",
+        "Pass the stops in order, end at the last one, and cover every cell once.",
+        "The trail can't cross itself or go through a wall.",
+        "Drag back along the trail, or tap a cell on it, to shorten it."
+    ],
+    "keys": "Draw the trail with the arrow keys. Going back the way you came shortens it.",
+    "background": "paper",
+    "solved": "Solved! There's slime everywhere.",
+    "maker": "path",
+    "levels": [
+        { "name": "6 by 6", "rows": 6, "cols": 6, "stops": 8 },
+        { "name": "5 by 5", "rows": 5, "cols": 5, "stops": 6 },
+        { "name": "7 by 7", "rows": 7, "cols": 7, "stops": 9 }
+    ],
+    "colors": { "paper": "#fdf6e6", "ink": "#3a2d3f", "cell": "#fffaf0", "line": "#cdbf9f", "covered": "#dff2c4", "slime": "#7cc142", "slime2": "#2f9e8f" },
+    "pictures": {
+        "snail": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
+            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
+        ]
+    },
+    "sounds": {
+        "step": { "wave": "sine", "from": 300, "to": 340, "time": 0.05, "volume": 0.25 },
+        "stop": { "wave": "triangle", "from": 440, "to": 880, "time": 0.15, "volume": 0.4 },
+        "back": { "wave": "sine", "from": 260, "to": 220, "time": 0.05, "volume": 0.2 },
+        "no": { "wave": "square", "from": 130, "to": 110, "time": 0.1, "volume": 0.12 }
+    },
+    "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6, "fill": "cell", "line": "line"}],
+    "settings": {},
+    "style": "cartoon"
+}

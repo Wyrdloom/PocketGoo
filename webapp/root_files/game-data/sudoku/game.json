@@ -1,0 +1,245 @@
+{
+    "name": "Sudoku",
+    "category": "Puzzle",
+    "icon": "hashtag",
+    "description": "Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert.",
+    "keywords": "numbers, logic, 9 by 9",
+    "how": [
+        "Fill the board so every row, every column, and every 3 by 3 box has each digit from 1 to 9 once.",
+        "Tap a cell, then tap a digit. Tap the same digit again to take it out.",
+        "Turn on **Notes** to pencil in the digits a cell might be.",
+        "**Hint** fills in the chosen cell for you. A digit that breaks a rule turns red."
+    ],
+    "keys": "Move with the arrow keys and type a digit. Press N for notes, H for a hint, and Backspace to clear a cell.",
+    "style": "flat",
+    "background": "paper",
+    "height": 1.32,
+    "solved": "Solved! Every digit is in its place.",
+    "maker": "sudoku",
+    "levels": [
+        {
+            "name": "Easy",
+            "rows": 9,
+            "cols": 9,
+            "clues": 40
+        },
+        {
+            "name": "Medium",
+            "rows": 9,
+            "cols": 9,
+            "clues": 33
+        },
+        {
+            "name": "Hard",
+            "rows": 9,
+            "cols": 9,
+            "clues": 29,
+            "hard": true
+        },
+        {
+            "name": "Expert",
+            "rows": 9,
+            "cols": 9,
+            "clues": 25,
+            "hard": true
+        }
+    ],
+    "colors": {
+        "paper": "#fdf6e6",
+        "cell": "#fffdf7",
+        "ink": "#2b2433",
+        "line": "#5b4f63",
+        "own": "#1551b5",
+        "wrong": "#d11f2f",
+        "note": "#5a5266",
+        "chosen": "#ffd97a",
+        "near": "#f3ead2",
+        "same": "#bfe3c0",
+        "key": "#2f6fb3",
+        "keytext": "#ffffff",
+        "tool": "#5b4f63",
+        "tooltext": "#ffffff"
+    },
+    "settings": {
+        "box_rows": 3,
+        "box_cols": 3,
+        "show_mistakes": true
+    },
+    "sounds": {
+        "place": {
+            "wave": "triangle",
+            "from": 420,
+            "to": 520,
+            "time": 0.08,
+            "volume": 0.3
+        },
+        "note": {
+            "wave": "sine",
+            "from": 700,
+            "to": 700,
+            "time": 0.03,
+            "volume": 0.15
+        }
+    },
+    "pieces": [
+        {
+            "type": "grid",
+            "x": 0.01,
+            "y": 0.01,
+            "w": 0.98,
+            "h": 0.98,
+            "rows": 9,
+            "cols": 9,
+            "line": "line",
+            "thick_rows": 3,
+            "thick_cols": 3
+        },
+        {
+            "type": "button",
+            "id": "1",
+            "text": "1",
+            "key": "1",
+            "x": 0.02,
+            "y": 1.02,
+            "w": 0.0889,
+            "h": 0.15,
+            "fill": "key",
+            "color": "keytext"
+        },
+        {
+            "type": "button",
+            "id": "2",
+            "text": "2",
+            "key": "2",
+            "x": 0.1289,
+            "y": 1.02,
+            "w": 0.0889,
+            "h": 0.15,
+            "fill": "key",
+            "color": "keytext"
+        },
+        {
+            "type": "button",
+            "id": "3",
+            "text": "3",
+            "key": "3",
+            "x": 0.2378,
+            "y": 1.02,
+            "w": 0.0889,
+            "h": 0.15,
+            "fill": "key",
+            "color": "keytext"
+        },
+        {
+            "type": "button",
+            "id": "4",
+            "text": "4",
+            "key": "4",
+            "x": 0.3467,
+            "y": 1.02,
+            "w": 0.0889,
+            "h": 0.15,
+            "fill": "key",
+            "color": "keytext"
+        },
+        {
+            "type": "button",
+            "id": "5",
+            "text": "5",
+            "key": "5",
+            "x": 0.4556,
+            "y": 1.02,
+            "w": 0.0889,
+            "h": 0.15,
+            "fill": "key",
+            "color": "keytext"
+        },
+        {
+            "type": "button",
+            "id": "6",
+            "text": "6",
+            "key": "6",
+            "x": 0.5644,
+            "y": 1.02,
+            "w": 0.0889,
+            "h": 0.15,
+            "fill": "key",
+            "color": "keytext"
+        },
+        {
+            "type": "button",
+            "id": "7",
+            "text": "7",
+            "key": "7",
+            "x": 0.6733,
+            "y": 1.02,
+            "w": 0.0889,
+            "h": 0.15,
+            "fill": "key",
+            "color": "keytext"
+        },
+        {
+            "type": "button",
+            "id": "8",
+            "text": "8",
+            "key": "8",
+            "x": 0.7822,
+            "y": 1.02,
+            "w": 0.0889,
+            "h": 0.15,
+            "fill": "key",
+            "color": "keytext"
+        },
+        {
+            "type": "button",
+            "id": "9",
+            "text": "9",
+            "key": "9",
+            "x": 0.8911,
+            "y": 1.02,
+            "w": 0.0889,
+            "h": 0.15,
+            "fill": "key",
+            "color": "keytext"
+        },
+        {
+            "type": "button",
+            "id": "notes",
+            "text": "Notes",
+            "key": "n",
+            "label": "",
+            "x": 0.02,
+            "y": 1.19,
+            "w": 0.3067,
+            "h": 0.1,
+            "fill": "tool",
+            "color": "tooltext"
+        },
+        {
+            "type": "button",
+            "id": "clear",
+            "text": "Clear",
+            "key": "Backspace",
+            "label": "",
+            "x": 0.3467,
+            "y": 1.19,
+            "w": 0.3067,
+            "h": 0.1,
+            "fill": "tool",
+            "color": "tooltext"
+        },
+        {
+            "type": "button",
+            "id": "hint",
+            "text": "Hint",
+            "key": "h",
+            "label": "Hint: fill in this cell",
+            "x": 0.6733,
+            "y": 1.19,
+            "w": 0.3067,
+            "h": 0.1,
+            "fill": "tool",
+            "color": "tooltext"
+        }
+    ]
+}

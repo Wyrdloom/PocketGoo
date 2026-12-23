@@ -1,16 +1,19 @@
-//! Fabric Engine Web: runs a game made of data (its pieces, colors, and a script) and says what to draw.
+//! Fabric Engine Web: runs a game made of data (its pieces, colors, pictures, levels, and a script) and says what to draw.
 //!
-//! Nothing here touches the browser, so all of it is tested with `cargo test`. The site draws [`Shape`]s with WebGL2
+//! Nothing here touches the browser, so all of it is tested with `cargo test`. The site draws [`Item`]s with WebGL2
 //! (`webapp/src/renderer.rs`) and passes touch, mouse, and keyboard input in.
 
+mod cards;
+pub mod data;
 mod game;
-mod grid;
+mod input;
 pub mod kit;
 mod random;
 mod script;
 mod shape;
 
-pub use game::{GameData, Player};
-pub use grid::PointerPhase;
+pub use data::GameData;
+pub use game::{Player, Status};
+pub use input::{Board, PointerPhase, Spot};
 pub use random::Random;
-pub use shape::{Kind, Shape, Style};
+pub use shape::{Align, Item, Kind, Shape, Style, Text, triangles};

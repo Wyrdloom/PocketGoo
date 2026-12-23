@@ -1,0 +1,275 @@
+[
+    {
+        "id": "gloop",
+        "name": "Gloop",
+        "category": "Puzzle",
+        "description": "Merge matching number blobs, two at a time, until only one is left.",
+        "icon": "droplet"
+    },
+    {
+        "id": "puddles",
+        "name": "Puddles",
+        "category": "Puzzle",
+        "description": "Spread each drop into a rectangle of its own size until the puddles fill the board.",
+        "icon": "rain"
+    },
+    {
+        "id": "slime-trail",
+        "name": "Slime Trail",
+        "category": "Puzzle",
+        "description": "Draw one trail through every cell, passing the numbered stops in order.",
+        "icon": "location"
+    },
+    {
+        "id": "goo-mines",
+        "name": "Goo Mines",
+        "category": "Puzzle",
+        "description": "Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.",
+        "icon": "flag"
+    },
+    {
+        "id": "picture-grid",
+        "name": "Picture Grid",
+        "category": "Puzzle",
+        "description": "Use the counts beside each row and column to fill in cells and uncover a hidden picture.",
+        "icon": "image"
+    },
+    {
+        "id": "pipe-goo",
+        "name": "Pipe Goo",
+        "category": "Puzzle",
+        "description": "Turn the pipes until the goo flows from the tank to every last one.",
+        "icon": "gear"
+    },
+    {
+        "id": "loners",
+        "name": "Loners",
+        "category": "Puzzle",
+        "description": "Place one loner in every row, column, and color, with no two touching.",
+        "icon": "grid"
+    },
+    {
+        "id": "pocket-sudoku",
+        "name": "Pocket Sudoku",
+        "category": "Puzzle",
+        "description": "A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes.",
+        "icon": "hashtag"
+    },
+    {
+        "id": "sudoku",
+        "name": "Sudoku",
+        "category": "Puzzle",
+        "description": "Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert.",
+        "icon": "hashtag"
+    },
+    {
+        "id": "letter-trail",
+        "name": "Letter Trail",
+        "category": "Word",
+        "description": "Find the theme's words as they wind through the letters. Every letter is part of one.",
+        "icon": "letter-case"
+    },
+    {
+        "id": "word-ladder",
+        "name": "Word Ladder",
+        "category": "Word",
+        "description": "Turn one word into another, changing one letter at a time and making a word at every step.",
+        "icon": "level-up"
+    },
+    {
+        "id": "tiny-crossword",
+        "name": "Tiny Crossword",
+        "category": "Word",
+        "description": "A five by five crossword to finish over a cup of tea. Every row and column is a word.",
+        "icon": "table"
+    },
+    {
+        "id": "unscramble",
+        "name": "Unscramble",
+        "category": "Word",
+        "description": "See how many words you can make from a handful of letters.",
+        "icon": "shuffle"
+    },
+    {
+        "id": "codebreaker",
+        "name": "Codebreaker",
+        "category": "Word",
+        "description": "Crack a famous line where every letter has been swapped for another.",
+        "icon": "key"
+    },
+    {
+        "id": "goo-hopper",
+        "name": "Goo Hopper",
+        "category": "Arcade",
+        "description": "Hop from ledge to ledge as the ground speeds up. How far can you get?",
+        "icon": "arrow"
+    },
+    {
+        "id": "stack-up",
+        "name": "Stack Up",
+        "category": "Arcade",
+        "description": "Drop each swinging block onto the tower. Whatever hangs over is cut off.",
+        "icon": "layers"
+    },
+    {
+        "id": "slime-snake",
+        "name": "Slime Snake",
+        "category": "Arcade",
+        "description": "Eat berries and grow without running into the walls or yourself.",
+        "icon": "spool"
+    },
+    {
+        "id": "goo-popper",
+        "name": "Goo Popper",
+        "category": "Arcade",
+        "description": "Aim and shoot goo to pop groups of three or more of the same color.",
+        "icon": "crosshairs"
+    },
+    {
+        "id": "brick-splat",
+        "name": "Brick Splat",
+        "category": "Arcade",
+        "description": "Bounce a ball of goo off your paddle to break every brick.",
+        "icon": "table"
+    },
+    {
+        "id": "klondike",
+        "name": "Klondike",
+        "category": "Cards",
+        "description": "The classic solitaire. Build every suit up from ace to king, drawing one card or three.",
+        "icon": "cards"
+    },
+    {
+        "id": "freecell",
+        "name": "FreeCell",
+        "category": "Cards",
+        "description": "A solitaire with nothing hidden. Almost every deal can be won with a good plan.",
+        "icon": "layers"
+    },
+    {
+        "id": "pyramid",
+        "name": "Pyramid",
+        "category": "Cards",
+        "description": "Clear a pyramid of cards by pairing up ones that add to 13.",
+        "icon": "triangle"
+    },
+    {
+        "id": "tile-pairs",
+        "name": "Tile Pairs",
+        "category": "Cards",
+        "description": "Match pairs of tiles from a stack until none are left.",
+        "icon": "stacked-squares"
+    },
+    {
+        "id": "four-in-a-line",
+        "name": "Four in a Line",
+        "category": "Strategy",
+        "description": "Drop your pieces and be first to get four in a line. Play the computer or a friend.",
+        "icon": "circle"
+    },
+    {
+        "id": "flip",
+        "name": "Flip",
+        "category": "Strategy",
+        "description": "Trap the other side's pieces to flip them to yours. Most pieces at the end wins.",
+        "icon": "contrast"
+    },
+    {
+        "id": "checkers",
+        "name": "Checkers",
+        "category": "Strategy",
+        "description": "Jump your way across the board. Play the computer at three levels, or a friend.",
+        "icon": "crown"
+    },
+    {
+        "id": "goo-spread",
+        "name": "Goo Spread",
+        "category": "Strategy",
+        "description": "Spread your goo across the board and turn the other side's to yours.",
+        "icon": "virus"
+    },
+    {
+        "id": "pairs",
+        "name": "Pairs",
+        "category": "Memory",
+        "description": "Turn over cards two at a time and find every pair.",
+        "icon": "cards"
+    },
+    {
+        "id": "echo",
+        "name": "Echo",
+        "category": "Memory",
+        "description": "Watch and listen, then repeat the pattern. It grows by one every round.",
+        "icon": "broadcast"
+    },
+    {
+        "id": "odd-one-out",
+        "name": "Odd One Out",
+        "category": "Memory",
+        "description": "One blob isn't like the others. Find it before the time runs out, again and again.",
+        "icon": "magnifying-glass"
+    },
+    {
+        "id": "quick-tap",
+        "name": "Quick Tap",
+        "category": "Memory",
+        "description": "Tap the numbers in order as fast as you can.",
+        "icon": "stopwatch"
+    },
+    {
+        "id": "timeline",
+        "name": "Timeline",
+        "category": "Trivia",
+        "description": "Put moments from history in order, one card at a time.",
+        "icon": "calendar"
+    },
+    {
+        "id": "higher-or-lower",
+        "name": "Higher or Lower",
+        "category": "Trivia",
+        "description": "Which is taller, wider, or larger? Ten quick questions.",
+        "icon": "scale-balanced"
+    },
+    {
+        "id": "where-is-it",
+        "name": "Where Is It?",
+        "category": "Trivia",
+        "description": "Drop a pin on the map where you think each city is, and see how close you got.",
+        "icon": "globe"
+    },
+    {
+        "id": "five-a-day",
+        "name": "Five a Day",
+        "category": "Trivia",
+        "description": "Five quick questions, new every day.",
+        "icon": "lightbulb"
+    },
+    {
+        "id": "color-sort",
+        "name": "Color Sort",
+        "category": "Relax",
+        "description": "Pour goo from jar to jar until every jar holds one color.",
+        "icon": "potion"
+    },
+    {
+        "id": "jigsaw",
+        "name": "Jigsaw",
+        "category": "Relax",
+        "description": "Put a picture back together, with 16, 36, or 64 pieces.",
+        "icon": "puzzle-piece"
+    },
+    {
+        "id": "goo-garden",
+        "name": "Goo Garden",
+        "category": "Relax",
+        "description": "Mix two colors of goo to grow a plant, and collect all 21.",
+        "icon": "seedling"
+    },
+    {
+        "id": "color-by-number",
+        "name": "Color by Number",
+        "category": "Relax",
+        "description": "Fill in a picture one numbered color at a time.",
+        "icon": "paintbrush"
+    }
+]

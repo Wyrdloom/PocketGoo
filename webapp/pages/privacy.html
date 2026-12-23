@@ -31,8 +31,8 @@
 	<link rel="preconnect" href="https://cdn.myfi.ws">
 	<link rel="preconnect" href="https://api.myfi.ws">
 
-	<link href="Logo.svg?v=b9ddde5837" rel="icon" type="image/svg+xml" sizes="any" />
-	<link rel="manifest" href="app.webmanifest?v=1b45969a2b">
+	<link href="Logo.svg?v=c231b21e82" rel="icon" type="image/svg+xml" sizes="any" />
+	<link rel="manifest" href="app.webmanifest?v=e6147efdba">
 
 	<script>
 		// Web UI loads from the local MyFiCDN server (MyFiCDN/PowerShell/RunLocal.ps1) when the site runs locally (through /webui-cdn/ on
@@ -47,7 +47,7 @@
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
 
 	<!--Web Worker-->
-	<script type="module" src="main.js?v=771f1a64e6"></script>
+	<script type="module" src="main.js?v=4a8842ce09"></script>
 	<!--End Web Worker-->
 
 	<meta name="theme-color" content="#FF2E46" />
@@ -88,8 +88,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/stoic-dreams-logo.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="f237fa75f2">
+	<meta name="webui-prerender" content="eb8dd2fed7">
 </head>
 
 <body>
@@ -100,7 +99,7 @@
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">
-				<webui-stoic-dreams-logo title="Pocket Goo Logo" text="Pocket" text2="Goo"></webui-stoic-dreams-logo>
+				<img src="/Logo_Name.svg" alt="Pocket Goo" width="170" height="143" />
 			</webui-flex>
 			<webui-nav routes="/nav.json" data-subscribe="app-nav-routes:setNavRoutes"></webui-nav>
 		</webui-drawer>
@@ -122,7 +121,7 @@
 					<webui-alert show variant="info">Example Account Panel</webui-alert>
 				</template>
 			</webui-myfi-info>
-			<webui-site-search></webui-site-search>
+			<webui-site-search placeholder="Search for a game"></webui-site-search>
 		</header>
 		<noscript>Javascript is required to view this site</noscript>
 		<webui-page-footer copyright="2026" company="Wyrdloom Studios">

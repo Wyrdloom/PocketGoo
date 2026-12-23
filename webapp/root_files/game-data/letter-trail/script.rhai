@@ -1,0 +1,113 @@
+// Letter Trail: words on one theme wind through the board, and every letter belongs to one.
+// `trail` is the cells picked so far, and `found` the words found, by their place in the solution.
+
+fn start(puzzle) {
+    #{ rows: puzzle.rows, cols: puzzle.cols, theme: puzzle.theme, letters: puzzle.letters, words: puzzle.solution, found: [], trail: [], hinted: [], hints: 0, says: "" }
+}
+
+fn found_at(row, col) {
+    for i in this.found { if this.words[i].cells.contains([row, col]) { return i; } }
+    -1
+}
+
+fn spelled() {
+    let word = "";
+    for at in this.trail { word += this.letters[at[0]][at[1]]; }
+    word
+}
+
+// Adds a cell to the trail, or goes back a step. True when the trail changed.
+fn reach(row, col) {
+    let at = [row, col];
+    if this.found_at(row, col) >= 0 { return false; }
+    let count = this.trail.len();
+    if count > 1 && this.trail[count - 2] == at { this.trail.pop(); return true; }
+    if this.trail.contains(at) { return false; }
+    if count > 0 {
+        let last = this.trail[count - 1];
+        if abs(last[0] - row) + abs(last[1] - col) != 1 { return false; }
+    }
+    this.trail.push(at);
+    sound("step");
+    this.says = "";
+    for i in 0..this.words.len() {
+        if this.words[i].cells == this.trail {
+            this.found.push(i);
+            this.says = this.words[i].word + "!";
+            this.trail = [];
+            this.hinted = [];
+            sound("word");
+        }
+    }
+    true
+}
+
+fn on_tap(row, col) {
+    if this.trail.len() > 0 && this.trail[this.trail.len() - 1] == [row, col] { this.trail = []; return true; }
+    if this.reach(row, col) { return true; }
+    // Anywhere else begins a new trail.
+    this.trail = [];
+    this.reach(row, col)
+}
+
+fn on_drag(row, col, first) {
+    if first { this.trail = []; }
+    this.reach(row, col)
+}
+
+fn on_drag_end() {
+    if this.trail.len() > 2 { this.says = this.spelled() + " isn't one of them, or not that way."; }
+    this.trail = [];
+    true
+}
+
+fn on_button(id) {
+    for i in 0..this.words.len() {
+        if this.found.contains(i) { continue; }
+        // The first hint shows where a word begins, and the next its length.
+        let cells = this.words[i].cells;
+        if this.hinted.len() == 0 { this.hinted = [cells[0]]; } else if this.hinted.len() == 1 { this.hinted = cells; } else { return false; }
+        this.hints += 1;
+        return true;
+    }
+    false
+}
+
+fn finished() { this.found.len() == this.words.len() }
+
+fn status() {
+    let word = this.spelled();
+    let says = "Theme: " + this.theme + ". Found " + this.found.len() + " of " + this.words.len();
+    if word != "" { says + ". " + word } else if this.says != "" { says + ". " + this.says } else { says }
+}
+
+fn describe(row, col) { this.letters[row][col] + (if this.found_at(row, col) >= 0 { ", found" } else if this.trail.contains([row, col]) { ", on the trail" } else { "" }) }
+
+fn path(cells, color) {
+    let size = cell(0, 0).w;
+    for i in 0..cells.len() {
+        let c = cell(cells[i][0], cells[i][1]);
+        plain_oval(c.x + size * 0.1, c.y + size * 0.1, size * 0.8, size * 0.8, color);
+        if i > 0 {
+            let b = cell(cells[i - 1][0], cells[i - 1][1]);
+            line(b.x + size / 2, b.y + size / 2, c.x + size / 2, c.y + size / 2, size * 0.3, color);
+        }
+    }
+}
+
+fn draw() {
+    let colors = ["goo1", "goo2", "goo3", "goo4", "goo5", "goo6"];
+    for i in this.found { path(this.words[i].cells, colors[i % 6]); }
+    path(this.trail, "trail");
+    let size = cell(0, 0).w;
+    for at in this.hinted {
+        let c = cell(at[0], at[1]);
+        ring(c.x + size * 0.08, c.y + size * 0.08, size * 0.84, size * 0.84, 0.01, "hint");
+    }
+    for row in 0..this.rows {
+        for col in 0..this.cols {
+            let c = cell(row, col);
+            text(this.letters[row][col], c.x + size / 2, c.y + size * 0.52, size * 0.5, "ink");
+        }
+    }
+}

@@ -1,0 +1,108 @@
+{
+    "name": "Tile Pairs",
+    "order": 4,
+    "category": "Cards",
+    "icon": "stacked-squares",
+    "description": "Match pairs of tiles from a stack until none are left.",
+    "keywords": "mahjong solitaire, matching tiles",
+    "how": [
+        "Tap two free tiles with the same picture or number to take them away.",
+        "A tile is free when nothing is on top of it and its left or right side is open. The others are shaded.",
+        "**Hint** lights up a pair. **Mix** gives the tiles left new places when you're stuck.",
+        "Every stack can be cleared."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose a tile. Press H for a hint and M to mix.",
+    "background": "felt",
+    "height": 1.12,
+    "solved": "Every tile is matched!",
+    "settings": { "pictures": "goo drop star moon heart leaf sun cloud mushroom fish bolt", "faces": "Goo Drop Star Moon Heart Leaf Sun Cloud Mushroom Fish Bolt" },
+    "levels": [],
+    "colors": {
+        "felt": "#2f7a55",
+        "slot": "#276847",
+        "ink": "#ffffff",
+        "glow": "#ffd97a",
+        "key": "#5b4f63",
+        "keytext": "#ffffff",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff",
+        "face": "#fdf6e6",
+        "edge": "#8a7650",
+        "shade": "#4a3f2a59",
+        "blue": "#1f6fb8",
+        "red": "#c4202c",
+        "green": "#3f8a2e",
+        "violet": "#7a45b5",
+        "brown": "#8a4a14",
+        "gold": "#e09a10"
+    },
+    "pictures": {
+        "goo": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
+            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
+        ],
+        "drop": [
+            { "kind": "oval", "x": 0.1, "y": 0.35, "w": 0.8, "h": 0.65, "color": "blue", "plain": true },
+            { "kind": "polygon", "points": [[0.5, 0], [0.86, 0.55], [0.14, 0.55]], "color": "blue" }
+        ],
+        "star": [
+            {
+                "kind": "polygon",
+                "points": [[0.5, 0], [0.65, 0.35], [1, 0.38], [0.73, 0.62], [0.82, 1], [0.5, 0.78], [0.18, 1], [0.27, 0.62], [0, 0.38], [0.35, 0.35]],
+                "color": "gold"
+            }
+        ],
+        "moon": [
+            { "kind": "oval", "x": 0.05, "y": 0.05, "w": 0.9, "h": 0.9, "color": "violet", "plain": true },
+            { "kind": "oval", "x": 0.32, "y": 0, "w": 0.75, "h": 0.75, "color": "face", "plain": true }
+        ],
+        "heart": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 0.54, "h": 0.54, "color": "red", "plain": true },
+            { "kind": "oval", "x": 0.46, "y": 0.05, "w": 0.54, "h": 0.54, "color": "red", "plain": true },
+            { "kind": "polygon", "points": [[0.05, 0.47], [0.95, 0.47], [0.5, 1]], "color": "red" }
+        ],
+        "leaf": [
+            { "kind": "polygon", "points": [[0.5, 0], [0.95, 0.45], [0.5, 1], [0.05, 0.45]], "color": "green" },
+            { "kind": "rect", "x": 0.47, "y": 0.2, "w": 0.06, "h": 0.8, "color": "face", "plain": true }
+        ],
+        "sun": [
+            { "kind": "oval", "x": 0.22, "y": 0.22, "w": 0.56, "h": 0.56, "color": "gold", "plain": true },
+            { "kind": "rect", "x": 0.46, "y": 0, "w": 0.08, "h": 1, "color": "gold", "plain": true, "angle": 0 },
+            { "kind": "rect", "x": 0.46, "y": 0, "w": 0.08, "h": 1, "color": "gold", "plain": true, "angle": 45 },
+            { "kind": "rect", "x": 0.46, "y": 0, "w": 0.08, "h": 1, "color": "gold", "plain": true, "angle": 90 },
+            { "kind": "rect", "x": 0.46, "y": 0, "w": 0.08, "h": 1, "color": "gold", "plain": true, "angle": 135 }
+        ],
+        "cloud": [
+            { "kind": "oval", "x": 0, "y": 0.4, "w": 0.45, "h": 0.45, "color": "blue", "plain": true },
+            { "kind": "oval", "x": 0.25, "y": 0.15, "w": 0.5, "h": 0.6, "color": "blue", "plain": true },
+            { "kind": "oval", "x": 0.55, "y": 0.35, "w": 0.45, "h": 0.5, "color": "blue", "plain": true },
+            { "kind": "rect", "x": 0.2, "y": 0.6, "w": 0.6, "h": 0.25, "color": "blue", "plain": true }
+        ],
+        "mushroom": [
+            { "kind": "rect", "x": 0.36, "y": 0.45, "w": 0.28, "h": 0.5, "color": "brown", "plain": true, "round": 0.1 },
+            { "kind": "oval", "x": 0.05, "y": 0.05, "w": 0.9, "h": 0.8, "color": "red", "plain": true },
+            { "kind": "rect", "x": 0.05, "y": 0.5, "w": 0.9, "h": 0.36, "color": "face", "plain": true },
+            { "kind": "rect", "x": 0.36, "y": 0.45, "w": 0.28, "h": 0.5, "color": "brown", "plain": true, "round": 0.1 },
+            { "kind": "oval", "x": 0.25, "y": 0.15, "w": 0.16, "h": 0.16, "color": "face", "plain": true },
+            { "kind": "oval", "x": 0.58, "y": 0.2, "w": 0.18, "h": 0.18, "color": "face", "plain": true }
+        ],
+        "fish": [
+            { "kind": "oval", "x": 0.2, "y": 0.22, "w": 0.8, "h": 0.56, "color": "violet", "plain": true },
+            { "kind": "polygon", "points": [[0.35, 0.5], [0, 0.15], [0, 0.85]], "color": "violet" },
+            { "kind": "oval", "x": 0.74, "y": 0.38, "w": 0.1, "h": 0.1, "color": "face", "plain": true }
+        ],
+        "bolt": [{"kind": "polygon", "points": [[0.6, 0], [0.15, 0.58], [0.45, 0.58], [0.35, 1], [0.85, 0.4], [0.55, 0.4]], "color": "gold"}]
+    },
+    "sounds": {
+        "pick": { "wave": "triangle", "from": 420, "to": 480, "time": 0.05, "volume": 0.25 },
+        "pair": { "wave": "sine", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 }
+    },
+    "pieces": [
+        { "type": "button", "id": "hint", "text": "Hint", "x": 0.1, "y": 0.99, "w": 0.38, "h": 0.11, "key": "h", "fill": "tool", "color": "tooltext" },
+        { "type": "button", "id": "mix", "text": "Mix", "x": 0.52, "y": 0.99, "w": 0.38, "h": 0.11, "key": "m", "fill": "tool", "color": "tooltext" }
+    ],
+    "style": "cartoon"
+}

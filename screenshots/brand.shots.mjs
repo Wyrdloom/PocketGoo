@@ -3,11 +3,25 @@ import { join } from 'node:path';
 
 // Renders the 1200x630 image shared links show (og:image) from webapp/root_files/Logo.svg, the site name in
 // appConfig.json, and the theme colors in webapp/css/app.css, so it always matches them. Social sites don't preview
-// SVG images, so the share image has to be a PNG. Only the tagline and file name differ between sites.
+// SVG images, so the share image has to be a PNG. The app icons are drawn from it too, on the same background.
 // Run it with PowerShell/screenshots.ps1, or npm run screenshots, after changing the logo, name, palette, or tagline.
 
 const TAGLINE = "Make and play small games";
 const FILE = "pocket-goo-share.png";
+
+for (const [file, size] of [['apple-icon.png', 192], ['ms-icon-512x512.png', 512]]) {
+    test(`app icon ${file}`, async ({ page }) => {
+        await page.setViewportSize({ width: size, height: size });
+        await page.goto('/');
+        const background = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-background').trim());
+        // Phones cut the 512 icon to a shape of their own (maskable), so the logo stays inside the middle of it.
+        const logo = Math.round(size * 0.7);
+        await page.setContent(`<!doctype html><html><body style="margin:0;background:${background};display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px">
+<img src="/Logo.svg" alt="" style="display:block;width:${logo}px;height:${logo}px"></body></html>`);
+        await page.locator('img').evaluate(img => img.decode());
+        await page.screenshot({ path: join(ROOT_FILES, file) });
+    });
+}
 
 test('share image for links', async ({ page }) => {
     const { appName } = readJson(join(ROOT_FILES, 'appConfig.json'));

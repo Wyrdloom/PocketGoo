@@ -1,33 +1,23 @@
 // Loners: one in every row, column, and color, and none touching.
-// `this` is the game's state. Each cell of `marks` is 0 (empty), 1 (crossed out), or 2 (a loner).
-
-const EMPTY = 0;
-const CROSS = 1;
-const LONER = 2;
+// Each cell of `marks` is 0 (empty), 1 (crossed out), or 2 (a loner).
 
 fn start(puzzle) {
-    let marks = [];
-    for row in 0..puzzle.size {
-        let line = [];
-        line.pad(puzzle.size, 0);
-        marks.push(line);
-    }
-    #{ size: puzzle.size, areas: puzzle.areas, marks: marks, erasing: false }
+    #{ size: puzzle.rows, areas: puzzle.areas, marks: table(puzzle.rows, puzzle.rows, 0), erasing: false }
 }
 
 fn on_tap(row, col) {
     this.marks[row][col] = (this.marks[row][col] + 1) % 3;
+    if this.marks[row][col] == 2 { sound("place"); } else { sound("cross"); }
     true
 }
 
 // Dragging crosses cells out, or clears crosses when it starts on one. Loners stay where they are.
 fn on_drag(row, col, first) {
     let mark = this.marks[row][col];
-    let was = this.erasing;
     if first { this.erasing = mark == 1; }
     let wanted = if this.erasing { 0 } else { 1 };
-    // (Only a true answer keeps the change to erasing, so say the first cell changed when it did)
-    if mark == 2 || mark == wanted { return first && was != this.erasing; }
+    // ("keep" remembers what the drag is doing, though this cell didn't change)
+    if mark == 2 || mark == wanted { return "keep"; }
     this.marks[row][col] = wanted;
     true
 }
@@ -72,58 +62,41 @@ fn describe(row, col) {
     says
 }
 
-fn draw(focus) {
-    let colors = ["#ffb3a7", "#ffd97a", "#a8dba0", "#9fd3f0", "#c9b2ee", "#f5b0d6", "#d8c3a0", "#9fe0d3", "#c5ccd6", "#dfe58a"];
+fn draw() {
     let size = this.size;
-    let cell = 1.0 / size;
     for row in 0..size {
         for col in 0..size {
-            rect(col * cell, row * cell, cell, cell, 0.0, colors[this.areas[row][col]]);
+            let c = cell(row, col);
+            rect(c.x, c.y, c.w, c.h, "area" + (this.areas[row][col] + 1));
         }
     }
     // Thin lines between cells and thick ones between areas, so areas never depend on color alone.
     for row in 0..size {
         for col in 0..size {
+            let c = cell(row, col);
             if col > 0 {
-                let line = if this.areas[row][col] == this.areas[row][col - 1] { 0.002 } else { 0.009 };
-                plain_rect(col * cell - line / 2.0, row * cell - line / 2.0, line, cell + line, if line > 0.005 { "#3a2d3f" } else { "#3a2d3f66" });
+                let same = this.areas[row][col] == this.areas[row][col - 1];
+                let wide = if same { 0.002 } else { 0.009 };
+                plain_rect(c.x - wide / 2, c.y - wide / 2, wide, c.h + wide, if same { "faint" } else { "ink" });
             }
             if row > 0 {
-                let line = if this.areas[row][col] == this.areas[row - 1][col] { 0.002 } else { 0.009 };
-                plain_rect(col * cell - line / 2.0, row * cell - line / 2.0, cell + line, line, if line > 0.005 { "#3a2d3f" } else { "#3a2d3f66" });
+                let same = this.areas[row][col] == this.areas[row - 1][col];
+                let wide = if same { 0.002 } else { 0.009 };
+                plain_rect(c.x - wide / 2, c.y - wide / 2, c.w + wide, wide, if same { "faint" } else { "ink" });
             }
         }
     }
     let found = this.loners();
     for row in 0..size {
         for col in 0..size {
-            let x = (col + 0.5) * cell;
-            let y = (row + 0.5) * cell;
+            let c = cell(row, col);
             let mark = this.marks[row][col];
             if mark == 1 {
-                let dot = cell * 0.16;
-                plain_oval(x - dot / 2.0, y - dot / 2.0, dot, dot, "#3a2d3faa");
+                plain_oval(c.x + c.w * 0.42, c.y + c.h * 0.42, c.w * 0.16, c.h * 0.16, "cross");
             } else if mark == 2 {
                 let wrong = is_wrong(found, row, col);
-                let w = cell * 0.66;
-                oval(x - w / 2.0, y - w * 0.42, w, w * 0.9, if wrong { "#e0353f" } else { "#4d8f3c" });
-                for side in [-1.0, 1.0] {
-                    let eye = w * 0.24;
-                    plain_oval(x + side * w * 0.18 - eye / 2.0, y - w * 0.16, eye, eye, "#ffffff");
-                    plain_oval(x + side * w * 0.18 - eye * 0.25, y - w * 0.1, eye * 0.5, eye * 0.5, "#201825");
-                }
-                // The mouth: a small smile, or open wide when something is wrong.
-                let mouth = if wrong { 0.2 } else { 0.07 };
-                plain_oval(x - w * 0.12, y + w * 0.16, w * 0.24, w * mouth, "#201825");
+                picture(if wrong { "upset" } else { "loner" }, c.x + c.w * 0.17, c.y + c.h * 0.17, c.w * 0.66, c.h * 0.66, if wrong { "wrong" } else { "loner" });
             }
-        }
-    }
-    if focus != () {
-        let x = focus.col * cell;
-        let y = focus.row * cell;
-        let line = 0.012;
-        for edge in [[0.0, 0.0, cell, line], [0.0, cell - line, cell, line], [0.0, 0.0, line, cell], [cell - line, 0.0, line, cell]] {
-            plain_rect(x + edge[0], y + edge[1], edge[2], edge[3], "#1546c0");
         }
     }
 }

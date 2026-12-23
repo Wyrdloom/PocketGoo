@@ -1,0 +1,146 @@
+// Tile Pairs: take away matching tiles that are free to slide out. `tiles` has each one's row, column, layer, and face,
+// which is -1 once it's gone.
+
+fn layers() { [[6, 8, 0, 0], [4, 6, 1, 1], [2, 4, 2, 2]] }
+
+fn start(puzzle) {
+    let game = #{ tiles: [], picked: -1, hint: [], mixes: 0 };
+    for z in 0..3 {
+        let l = layers()[z];
+        for r in 0..l[0] { for c in 0..l[1] { game.tiles.push(#{ row: r + l[2], col: c + l[3], z: z, face: 0 }); } }
+    }
+    let faces = [];
+    for i in 0..game.tiles.len() / 2 { faces.push(i % 20); }
+    game.lay(shuffled(faces));
+    game
+}
+
+// Where tiles still are, by layer, row, and column.
+fn standing() {
+    let there = [table(8, 10, -1), table(8, 10, -1), table(8, 10, -1)];
+    for i in 0..this.tiles.len() {
+        let t = this.tiles[i];
+        if t.face >= 0 { there[t.z][t.row][t.col] = i; }
+    }
+    there
+}
+
+fn free(there, t) {
+    if t.z < 2 && there[t.z + 1][t.row][t.col] >= 0 { return false; }
+    let row = there[t.z][t.row];
+    t.col == 0 || row[t.col - 1] < 0 || row[t.col + 1] < 0
+}
+
+// Gives the tiles left their faces two at a time, in an order they can be taken away, so there's always a way through.
+fn lay(faces) {
+    for attempt in 0..30 {
+        let there = this.standing();
+        let left = [];
+        for i in 0..this.tiles.len() { if this.tiles[i].face >= 0 { left.push(i); } }
+        let given = [];
+        while left.len() > 0 {
+            let open = [];
+            for i in left { if free(there, this.tiles[i]) { open.push(i); } }
+            if open.len() < 2 { break; }
+            open = shuffled(open);
+            for n in 0..2 {
+                let t = this.tiles[open[n]];
+                there[t.z][t.row][t.col] = -1;
+                left.remove(left.index_of(open[n]));
+                given.push([open[n], faces[given.len() / 2]]);
+            }
+        }
+        if left.len() == 0 {
+            for pair in given { this.tiles[pair[0]].face = pair[1]; }
+            return true;
+        }
+    }
+    false
+}
+
+fn box(t) { #{ x: 0.02 + t.col * 0.119 - t.z * 0.008, y: 0.05 + t.row * 0.15 - t.z * 0.012, w: 0.119, h: 0.15 } }
+
+fn face_name(face) { if face < 11 { setting("faces").split(" ")[face] } else { "" + (face - 10) } }
+
+fn spots() {
+    let there = this.standing();
+    let list = [];
+    for i in 0..this.tiles.len() {
+        let t = this.tiles[i];
+        if t.face >= 0 && free(there, t) {
+            let b = box(t);
+            list.push(#{ id: "" + i, x: b.x, y: b.y, w: b.w, h: b.h, label: face_name(t.face) + (if this.picked == i { ", chosen" } else { "" }) });
+        }
+    }
+    list
+}
+
+fn on_spot(id) {
+    let i = parse_int(id);
+    this.hint = [];
+    if this.picked == i { this.picked = -1; return "keep"; }
+    if this.picked < 0 || this.tiles[this.picked].face != this.tiles[i].face {
+        this.picked = i;
+        sound("pick");
+        return "keep";
+    }
+    this.tiles[i].face = -1;
+    this.tiles[this.picked].face = -1;
+    this.picked = -1;
+    sound("pair");
+    true
+}
+
+// Two free tiles that match, or an empty list.
+fn pair() {
+    let seen = #{};
+    for spot in this.spots() {
+        let i = parse_int(spot.id);
+        let face = "" + this.tiles[i].face;
+        if face in seen { return [seen[face], i]; }
+        seen[face] = i;
+    }
+    []
+}
+
+fn on_button(id) {
+    this.picked = -1;
+    this.hint = [];
+    if id == "hint" { this.hint = this.pair(); return "keep"; }
+    let faces = [];
+    let seen = [];
+    for t in this.tiles {
+        if t.face < 0 { continue; }
+        // One of each pair
+        let at = seen.index_of(t.face);
+        if at >= 0 { seen.remove(at); faces.push(t.face); } else { seen.push(t.face); }
+    }
+    if !this.lay(shuffled(faces)) { return false; }
+    this.mixes += 1;
+    sound("pick");
+    true
+}
+
+fn left() { let count = 0; for t in this.tiles { if t.face >= 0 { count += 1; } } count }
+
+fn finished() { this.left() == 0 }
+
+fn status() { if this.pair().len() == 0 { "No free tiles match. Press Mix, or undo." } else { "Tiles left: " + this.left() } }
+
+fn draw() {
+    let there = this.standing();
+    let inks = ["blue", "red", "green", "violet", "brown"];
+    let names = setting("pictures").split(" ");
+    for i in 0..this.tiles.len() {
+        let t = this.tiles[i];
+        if t.face < 0 { continue; }
+        let b = box(t);
+        let open = free(there, t);
+        plain_rect(b.x + 0.004, b.y + 0.008, b.w, b.h, 0.014, "edge");
+        rect(b.x + 0.002, b.y + 0.002, b.w - 0.004, b.h - 0.004, 0.014, if this.picked == i || this.hint.contains(i) { "glow" } else { "face" });
+        if t.face < 11 { picture(names[t.face], b.x + 0.021, b.y + 0.034, 0.077, 0.08, "green"); } else {
+            text(t.face - 10, b.x + b.w / 2, b.y + b.h * 0.52, 0.095, inks[(t.face - 11) % 5]);
+        }
+        if !open { plain_rect(b.x + 0.002, b.y + 0.002, b.w - 0.004, b.h - 0.004, 0.014, "shade"); }
+    }
+}

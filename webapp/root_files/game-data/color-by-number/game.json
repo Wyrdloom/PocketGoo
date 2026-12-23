@@ -1,0 +1,162 @@
+{
+    "name": "Color by Number",
+    "order": 4,
+    "icon": "paintbrush",
+    "description": "Fill in a picture one numbered color at a time.",
+    "keywords": "colour, painting, pixel art, coloring",
+    "how": [
+        "Choose a color, then tap or drag over the cells with its number.",
+        "Cells with the color you've chosen are shaded.",
+        "Tapping a cell with another number switches to that color.",
+        "There are five pictures, and each one waits where you left it."
+    ],
+    "keys": "Press a number to choose its color, move with the arrow keys, and press Enter to fill a cell.",
+    "style": "flat",
+    "background": "paper",
+    "height": 1.3,
+    "solved": "What a picture!",
+    "levels": [
+        { "name": "Sunset", "rows": 16, "cols": 16, "picture": 0 },
+        { "name": "Goo", "rows": 16, "cols": 16, "picture": 1 },
+        { "name": "Balloon", "rows": 16, "cols": 16, "picture": 2 },
+        { "name": "Mountain", "rows": 16, "cols": 16, "picture": 3 },
+        { "name": "Fish", "rows": 16, "cols": 16, "picture": 4 }
+    ],
+    "colors": { "paper": "#fdf6e6", "ink": "#3a2d3f", "line": "#cbbd9c", "near": "#e3d3f0", "faint": "#7a6f80", "good": "#2f7a24", "chosen": "#1546c0" },
+    "sounds": {
+        "fill": { "wave": "sine", "from": 420, "to": 500, "time": 0.04, "volume": 0.2 },
+        "done": { "wave": "triangle", "from": 440, "to": 880, "time": 0.25, "volume": 0.4 }
+    },
+    "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 16, "cols": 16, "line": "line"}],
+    "content": {
+        "drawings": [
+            {
+                "name": "Sunset",
+                "colors": { "r": "#d9483c", "o": "#f09a3c", "y": "#f2cf4e", "g": "#4a9a3c", "b": "#8cc8ee", "n": "#3f6db0", "p": "#8f6cc0" },
+                "rows": [
+                    "pppppppppppppppp",
+                    "pppppppppppppppp",
+                    "pppppppppppppppp",
+                    "rrrrrrrrrrrrrrrr",
+                    "rrrrrrrrrrrrrrrr",
+                    "rrrrrrrrrrrrrrrr",
+                    "oooooooyyooooooo",
+                    "ogooooyyyyoooggg",
+                    "ggggoyyyyyyogggg",
+                    "ggggoyyyyyyogggg",
+                    "bbbbbbbbbbbbbbbb",
+                    "bbbbbbbbbbbbbbbb",
+                    "bbbbbbyyyybbbbbb",
+                    "nnnnnnyyyynnnnnn",
+                    "nnnnnnnnnnnnnnnn",
+                    "nnnnnnnnnnnnnnnn"
+                ]
+            },
+            {
+                "name": "Goo",
+                "colors": { "o": "#f09a3c", "g": "#4a9a3c", "l": "#8fd16a", "b": "#8cc8ee", "w": "#fdfaf0", "k": "#2b2433" },
+                "rows": [
+                    "bbbbbbbbbbbbbbbb",
+                    "bbbbbbbbbbbbbbbb",
+                    "bbbbbbbbbbbbbbbb",
+                    "bbbbbggllllbbbbb",
+                    "bbbbggggllllbbbb",
+                    "bbbggwwggwwllbbb",
+                    "bbggwkwggwkwllbb",
+                    "bbggwkkggkkwllbb",
+                    "bbgggwwggwwgllbb",
+                    "bbggggggggggglbb",
+                    "bbggggggggggggbb",
+                    "bbbgggkkkkgggbbb",
+                    "bbbggggggggggbbb",
+                    "bbbbggggggggbbbb",
+                    "ooooooggggoooooo",
+                    "oooooooooooooooo"
+                ]
+            },
+            {
+                "name": "Balloon",
+                "colors": { "r": "#d9483c", "o": "#f09a3c", "y": "#f2cf4e", "b": "#8cc8ee", "n": "#3f6db0", "w": "#fdfaf0" },
+                "rows": [
+                    "bbbbbbbbbbbbbbbb",
+                    "bbbbbbbrrbbbbbbb",
+                    "bbbbbyorryobbwww",
+                    "bbbbryorryorbwww",
+                    "bbbbryorryorbbbb",
+                    "bbbrryorryorrbbb",
+                    "bbbrryorryorrbbb",
+                    "bbbbryorryorbbbb",
+                    "bbbbryorryorbbbb",
+                    "bbbbbyorryobbbbb",
+                    "bbbbbborrybbbbbb",
+                    "wwwwbbnbbnbbbbbb",
+                    "wwwwbbnnnnbwwwww",
+                    "bbbbbbnnnnbbwwwb",
+                    "bbbbbbbbbbbbbbbb",
+                    "bbbbbbbbbbbbbbbb"
+                ]
+            },
+            {
+                "name": "Mountain",
+                "colors": { "y": "#f2cf4e", "g": "#4a9a3c", "l": "#8fd16a", "b": "#8cc8ee", "n": "#3f6db0", "p": "#8f6cc0", "w": "#fdfaf0" },
+                "rows": [
+                    "bbbbbbbbbbbbbbbb",
+                    "bbbbbbbbbbbbyybb",
+                    "bbbbbbbbbbbyyybb",
+                    "bbbbbbwbbbbyyybb",
+                    "bbbbbwwbbbbbbbbb",
+                    "bbbbwwwwbbbbbbbb",
+                    "bbbppppppbbbbbbb",
+                    "bbppppppppbbnnbb",
+                    "bbpppppppppnnnbb",
+                    "bgpppppppppnnnnb",
+                    "pgppppppppppnnnn",
+                    "pggppppppppppnnn",
+                    "gggpppppppppppnn",
+                    "glglgggglglglggg",
+                    "ggglglglgggglglg",
+                    "lglgggglglgggglg"
+                ]
+            },
+            {
+                "name": "Fish",
+                "colors": { "r": "#d9483c", "o": "#f09a3c", "y": "#f2cf4e", "g": "#4a9a3c", "b": "#8cc8ee", "n": "#3f6db0", "w": "#fdfaf0" },
+                "rows": [
+                    "bbbbbbbbbbbbbbbb",
+                    "bbbbbbbbbbbbbbbb",
+                    "bbbbbbbbbbbbbbbb",
+                    "rbbbbbbbbbbbbbwb",
+                    "rrbbbbbbbbbbbbwb",
+                    "rrrbbbooyyoobbbb",
+                    "rrrryyooyywwybbb",
+                    "rrrryyooyywwyybb",
+                    "rrrryyooyyooyynn",
+                    "rrrryyooyyooynnn",
+                    "rrrnnnooyyoonnnn",
+                    "rrgnnnnnnnnnnggn",
+                    "rggnnnnnnnnnngnn",
+                    "ngnnnnnnnnnnnggn",
+                    "yyyyyyyyyyyyyyyy",
+                    "yyyyyyyyyyyyyyyy"
+                ]
+            }
+        ],
+        "color_names": {
+            "r": "Red",
+            "o": "Orange",
+            "y": "Yellow",
+            "g": "Green",
+            "l": "Lime",
+            "b": "Sky blue",
+            "n": "Blue",
+            "p": "Purple",
+            "w": "White",
+            "k": "Black"
+        }
+    },
+    "category": "Relax",
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "settings": {}
+}

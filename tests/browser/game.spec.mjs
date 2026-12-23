@@ -1,6 +1,7 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect, openPage } from '../support/site.mjs';
 
-// app-game, on the Loners page. It runs the engine's WebAssembly and WebGL2, so webapp/pkg must exist (run
+// app-game, mostly on the Loners page. It runs the engine's WebAssembly and WebGL2 in a worker, so webapp/pkg must exist (run
 // PowerShell/RunLocal.ps1 or `wasm-pack build --target web --out-dir pkg` in webapp first). The rules themselves are
 // tested in engine/tests.
 
@@ -10,8 +11,7 @@ async function openGame(page, { start = true } = {}) {
     await page.clock.setFixedTime(new Date(TODAY));
     await openPage(page, '/games/loners');
     await expect(undo(page)).toBeDisabled();
-    await expect(page.locator('app-game canvas')).toHaveAttribute('aria-label', /^Loners board/);
-    await expect(status(page)).toHaveText('');
+    await expect(button(page, 'Start')).toBeEnabled();
     if (start) await begin(page);
 }
 const board = page => page.locator('app-game canvas');
@@ -23,7 +23,7 @@ const button = (page, name) => page.locator('app-game').getByRole('button', { na
 const timer = page => page.locator('app-game').getByRole('timer');
 const undo = page => button(page, 'Undo');
 const status = page => page.locator('app-game [role="status"]');
-const solutionToday = page => page.evaluate(async () => JSON.parse(await webui.worker.make_puzzle('areas', 7, 20261222)).solution);
+const solutionToday = page => page.locator('app-game').evaluate(async el => (await el.puzzle()).solution);
 
 test('the puzzle of the day is solved with the keyboard alone', async ({ page }) => {
     await openGame(page);
@@ -118,7 +118,7 @@ test('the first puzzle is the daily one, and New Puzzle gives an extra one with 
 async function openWithClock(page, { start = true } = {}) {
     await page.clock.install({ time: new Date(TODAY) });
     await openPage(page, '/games/loners');
-    await expect(page.locator('app-game canvas')).toHaveAttribute('aria-label', /^Loners board/);
+    await expect(button(page, 'Start')).toBeEnabled();
     await expect(page.locator('app-game').getByText('Daily puzzle for December 22')).toBeVisible();
     if (start) await begin(page);
 }
@@ -182,17 +182,66 @@ test('the timer waits while the page is hidden', async ({ page }) => {
 test('every art style draws the board in its own way', async ({ page }) => {
     await openGame(page);
     const drawn = new Set();
-    const picture = () => page.locator('app-game').evaluate(el => new Promise(resolve => {
-        el._view.draw(false);
-        resolve(el._canvas.toDataURL());
-    }));
     for (const style of ['cartoon', 'watercolor', 'pencil', 'flat']) {
-        await page.locator('app-game select').selectOption(style);
-        const image = await picture();
-        expect(image.length).toBeGreaterThan(2000);
-        drawn.add(image);
+        await page.locator('app-game [name="style"]').selectOption(style);
+        await expect.poll(async () => {
+            const image = (await board(page).screenshot()).toString('base64');
+            return image.length > 2000 && !drawn.has(image) && drawn.add(image) && true;
+        }).toBe(true);
     }
-    expect(drawn.size).toBe(4);
+});
+
+test('another size is another daily puzzle, and it is remembered', async ({ page }) => {
+    await openGame(page);
+    await page.locator('app-game [name="level"]').selectOption({ label: '6 by 6' });
+    await expect(button(page, 'Start')).toBeEnabled();
+    await expect(board(page)).toBeHidden();
+    await expect.poll(async () => (await solutionToday(page)).length).toBe(6);
+    await page.reload();
+    await expect(button(page, 'Start')).toBeEnabled();
+    await expect.poll(async () => (await solutionToday(page)).length).toBe(6);
+});
+
+test('a browser that can\'t draw the game is told so', async ({ page }) => {
+    await page.route('**/game-worker.js', async route => {
+        const script = await readFile(new URL('../../webapp/src-js/game-worker.js', import.meta.url), 'utf8');
+        await route.fulfill({ contentType: 'text/javascript', body: `OffscreenCanvas.prototype.getContext = () => null;\n${script}` });
+    });
+    await openPage(page, '/games/loners');
+    await expect(status(page)).toContainText('it has no WebGL2');
+    await expect(button(page, 'Start')).toBeDisabled();
+});
+
+test.describe('on a touch screen', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 700 } });
+
+    // Swipes up over the middle of the board, the way a finger does.
+    async function swipe(page) {
+        const { x, y, width, height } = await board(page).boundingBox();
+        const touch = await page.context().newCDPSession(page);
+        const at = { x: x + width / 2, y: y + height / 2 };
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+        for (let step = 1; step <= 10; step++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x, y: at.y - step * 15 }] });
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    const boardTop = async page => (await board(page).boundingBox()).y;
+
+    test('a swipe over a board that is only tapped scrolls the page', async ({ page }) => {
+        await openPage(page, '/games/sudoku');
+        await begin(page);
+        const before = await boardTop(page);
+        await swipe(page);
+        await expect.poll(() => boardTop(page)).toBeLessThan(before);
+    });
+
+    test('a swipe over a board that is dragged on plays the game, and leaves the page where it is', async ({ page }) => {
+        await openPage(page, '/games/loners');
+        await begin(page);
+        const before = await boardTop(page);
+        await swipe(page);
+        await expect(undo(page)).toBeEnabled();
+        expect(await boardTop(page)).toBe(before);
+    });
 });
 
 test('a game whose files are missing says it can\'t be played', async ({ page }) => {

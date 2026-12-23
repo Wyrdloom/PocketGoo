@@ -1,9 +1,10 @@
 use crate::prelude::*;
 
-mod play;
+mod letters;
 mod prelude;
 mod renderer;
 mod shaders;
+mod stage;
 
 /* Define web-worker processes here */
 

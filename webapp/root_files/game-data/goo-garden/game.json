@@ -1,0 +1,88 @@
+{
+    "name": "Goo Garden",
+    "order": 3,
+    "icon": "seedling",
+    "description": "Mix two colors of goo to grow a plant, and collect all 21.",
+    "keywords": "flowers, plants, collect, mixing",
+    "how": [
+        "Tap two colors of goo to mix them and grow a plant. You can mix a color with itself.",
+        "Every mix grows a different plant, and each new one goes on your shelf.",
+        "Find enough plants and new colors of goo turn up.",
+        "Tap a plant on the shelf to see it again and what grew it. Your garden waits for you between visits."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose a color.",
+    "background": "paper",
+    "height": 1.52,
+    "undo": false,
+    "solved": "Your garden has every plant there is!",
+    "levels": [],
+    "colors": {
+        "paper": "#fdf6e6",
+        "ink": "#3a2d3f",
+        "sky": "#d6edf7",
+        "hill": "#a9d487",
+        "pot": "#c4703f",
+        "stem": "#4a9a3c",
+        "slot": "#f1e4c8",
+        "faint": "#8a7f92",
+        "goo1": "#e2574c",
+        "goo2": "#f2c93e",
+        "goo3": "#4a90d9",
+        "goo4": "#6cc05a",
+        "goo5": "#a06cd5",
+        "goo6": "#ffffff"
+    },
+    "pictures": {
+        "goo": [
+            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
+            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
+            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
+            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
+        ],
+        "petal": [{"kind": "oval", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint"}],
+        "bud": [
+            { "kind": "oval", "x": 0.1, "y": 0.25, "w": 0.8, "h": 0.75, "color": "tint" },
+            { "kind": "polygon", "points": [[0.5, 0], [0.88, 0.5], [0.12, 0.5]], "color": "tint" }
+        ],
+        "ray": [{"kind": "rect", "x": 0.2, "y": 0, "w": 0.6, "h": 1, "color": "tint", "round": 0.3}],
+        "leaf": [{"kind": "oval", "x": 0, "y": 0.1, "w": 1, "h": 0.8, "color": "tint"}]
+    },
+    "sounds": {
+        "pick": { "wave": "sine", "from": 420, "to": 520, "time": 0.08, "volume": 0.3 },
+        "grow": { "wave": "sine", "from": 260, "to": 520, "time": 0.4, "volume": 0.35 },
+        "new": { "wave": "triangle", "from": 440, "to": 1040, "time": 0.45, "volume": 0.4 }
+    },
+    "pieces": [],
+    "content": {
+        "plants": [
+            "Ruby Rose",
+            "Ember Lily",
+            "Sunset Daisy",
+            "Lavender Puff",
+            "Forest Poppy",
+            "Cherry Bell",
+            "Honey Cup",
+            "Lemon Star",
+            "Lime Sprout",
+            "Cloud Buttercup",
+            "Marigold Moon",
+            "Sky Bell",
+            "Lagoon Lotus",
+            "Midnight Iris",
+            "Frost Violet",
+            "Clover Queen",
+            "Mossy Mum",
+            "Meadow Star",
+            "Plum Pansy",
+            "Twilight Tulip",
+            "Snow Orchid"
+        ]
+    },
+    "category": "Relax",
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "settings": {},
+    "style": "cartoon"
+}

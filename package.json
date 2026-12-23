@@ -10,6 +10,7 @@
     "test:local-cdn": "vitest run --mode local-cdn && playwright test --project=local-cdn",
     "test:ui": "playwright test --project=live-cdn --ui",
     "test:report": "playwright show-report",
+    "games": "node tools/games.mjs",
     "screenshots": "playwright test --config playwright.screenshots.config.mjs"
   },
   "devDependencies": {

@@ -1,0 +1,51 @@
+{
+    "name": "FreeCell",
+    "order": 2,
+    "category": "Cards",
+    "icon": "layers",
+    "description": "A solitaire with nothing hidden. Almost every deal can be won with a good plan.",
+    "keywords": "solitaire, patience, playing cards",
+    "how": [
+        "Build the four suits at the top right, each from ace to king.",
+        "In the columns, cards go down in alternating colors. Any card can fill an empty column.",
+        "Each free cell at the top left holds one card.",
+        "Drag cards, or tap one to send it wherever it fits. The more free cells and empty columns, the more cards can move together."
+    ],
+    "keys": "Move with the arrow keys and press Enter to send a card where it fits.",
+    "background": "felt",
+    "height": 1.32,
+    "solved": "All home! Well played.",
+    "levels": [],
+    "colors": {
+        "felt": "#2f7a55",
+        "slot": "#276847",
+        "ink": "#ffffff",
+        "glow": "#ffd97a",
+        "key": "#5b4f63",
+        "keytext": "#ffffff",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff"
+    },
+    "sounds": {
+        "move": { "wave": "triangle", "from": 300, "to": 360, "time": 0.06, "volume": 0.3 },
+        "home": { "wave": "sine", "from": 520, "to": 780, "time": 0.14, "volume": 0.35 },
+        "deal": { "wave": "sine", "from": 260, "to": 220, "time": 0.05, "volume": 0.25 }
+    },
+    "pieces": [
+        {
+            "type": "button",
+            "id": "finish",
+            "text": "Finish",
+            "x": 0.3,
+            "y": 1.2,
+            "w": 0.4,
+            "h": 0.1,
+            "key": "e",
+            "fill": "tool",
+            "color": "tooltext",
+            "label": "Send every card home"
+        }
+    ],
+    "settings": {},
+    "style": "cartoon"
+}

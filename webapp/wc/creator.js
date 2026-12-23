@@ -1,0 +1,1048 @@
+"use strict"
+{
+    const STYLES = ['cartoon', 'watercolor', 'pencil', 'flat'];
+    const CATEGORIES = ['Puzzle', 'Word', 'Arcade', 'Cards', 'Strategy', 'Memory', 'Trivia', 'Relax'];
+    const TABS = ['Game', 'Pieces', 'Colors', 'Pictures', 'Levels', 'Settings', 'Content', 'Sounds', 'Script'];
+    const FILE_KIND = 'fabric-engine-web-game';
+    const MOST_STEPS = 100;
+
+    /* What scripts can use, shown beside the script. Clicking one puts it in. */
+    const GUIDE = [
+        ['Your functions', [
+            ['fn start(puzzle) { #{ } }', 'Gives the game\'s first state, which is `this` everywhere else. `puzzle` comes from the puzzle maker.'],
+            ['fn draw() { }', 'Draws the game. The view is 1 wide, from the top left.'],
+            ['fn finished() { false }', 'True when it\'s won, words when it\'s lost, or #{ won: true, text: "..." }.'],
+            ['fn on_tap(row, col) { true }', 'A grid cell was pressed. Answer true when it changed something to undo, "keep" to remember a change that isn\'t a step, or false.'],
+            ['fn on_long(row, col) { true }', 'A cell was held, or pressed with the right mouse button or F.'],
+            ['fn on_drag(row, col, first) { true }', 'A press moved onto a cell. `first` is true for the one it began on.'],
+            ['fn on_drag_end() { true }', 'A drag over cells ended.'],
+            ['fn on_button(id) { true }', 'A button piece was pressed.'],
+            ['fn spots() { [] }', 'Other things to press: a list of #{ id, x, y, w, h, label, drag }.'],
+            ['fn on_spot(id) { true }', 'A spot was pressed.'],
+            ['fn on_drop(id, over) { true }', 'A spot with drag was dropped on another, or on "".'],
+            ['fn on_frame(seconds) { true }', 'Moves things along. Answer false when nothing moves any more.'],
+            ['fn on_press(x, y) { true }', 'A press that hit nothing else. Also on_move and on_release.'],
+            ['fn on_key(key) { false }', 'A key was pressed. Answer true when it was used.'],
+            ['fn status() { "" }', 'Words shown above the board.'],
+            ['fn score() { 0 }', 'A score shown above the board. The best is kept.'],
+            ['fn describe(row, col) { "" }', 'A cell in words, for people who can\'t see it.'],
+            ['fn lit(id) { false }', 'Whether a button is shown as on.'],
+            ['fn shows(id) { true }', 'Whether a button is there.'],
+        ]],
+        ['Drawing', [
+            ['rect(x, y, w, h, round, "ink");', 'A box, drawn in the art style.'],
+            ['oval(x, y, w, h, "ink");', 'An oval filling a box.'],
+            ['triangle(x, y, w, h, "ink");', 'A triangle with its point up.'],
+            ['plain_rect(x, y, w, h, "ink");', 'A box without the art style, for lines and detail. Also plain_oval and plain_triangle.'],
+            ['frame(x, y, w, h, round, wide, "ink");', 'A box\'s outline.'],
+            ['ring(x, y, w, h, wide, "ink");', 'An oval\'s outline.'],
+            ['line(x1, y1, x2, y2, wide, "ink");', 'A line with round ends.'],
+            ['text("Hello", x, y, size, "ink");', 'Words around a point. Also text_left and text_right.'],
+            ['text_box("Hello", x, y, w, h, size, "ink");', 'Words that wrap and shrink to fit a box.'],
+            ['picture("name", x, y, w, h, "ink", degrees);', 'One of the game\'s pictures. The color is its tint.'],
+            ['grid_lines();', 'The grid\'s lines again, over what\'s drawn.'],
+            ['mix("ink", "#ffffff", 0.5)', 'A color between two.'],
+            ['fade("ink", 0.5)', 'A see-through color.'],
+        ]],
+        ['Helpers', [
+            ['cell(row, col)', 'A grid cell\'s box, with x, y, w, and h.'],
+            ['table(rows, cols, 0)', 'Rows of the same value.'],
+            ['random(6)', 'A whole number from 0 to 5. random() gives one from 0 to 1.'],
+            ['shuffled(list)', 'A list in a random order.'],
+            ['limit(value, low, high)', 'A number kept between two others.'],
+            ['distance(x1, y1, x2, y2)', 'How far apart two points are.'],
+            ['overlap(a, b)', 'Whether two boxes touch.'],
+            ['held("ArrowLeft")', 'Whether a key is down.'],
+            ['drag()', 'What\'s being dragged: #{ id, dx, dy }, or ().'],
+            ['sound("name");', 'Plays one of the game\'s sounds.'],
+            ['level()', 'The level being played.'],
+            ['setting("name")', 'One of the game\'s settings.'],
+            ['content("name")', 'One of the game\'s lists.'],
+            ['is_word("word")', 'Whether it\'s in the word list. Turn the word list on under Game.'],
+        ]],
+        ['Cards', [
+            ['deck()', 'All 52 cards, shuffled. Each is a number: 13 spades, hearts, clubs, then diamonds, ace to king.'],
+            ['playing_card(card, x, y, w, h);', 'A card\'s face.'],
+            ['card_back(x, y, w, h);', 'A card face down.'],
+            ['card_name(card)', 'A card in words, such as "Queen of hearts".'],
+        ]],
+        ['Board games', [
+            ['moves("line", board, player)', 'Every move there is. The rules are line, flip, checkers, or spread.'],
+            ['play_move("line", board, move, player)', 'The board after a move.'],
+            ['best_move("line", board, player, ahead)', 'The computer\'s move, looking 1 to 8 turns ahead.'],
+            ['winning_line(board, 4)', 'The cells of the first line of four, or an empty list.'],
+        ]],
+    ];
+
+    const TEMPLATES = {
+        board: {
+            name: 'A board to tap', about: 'A grid of cells that change color when they\'re pressed.',
+            data: {
+                name: 'My Board Game', category: 'Puzzle', description: '', how: ['Turn every cell on.'], style: 'cartoon', background: 'paper', height: 1, solved: 'All lit!', daily: false,
+                colors: { paper: '#fdf6e6', ink: '#3a2d3f', off: '#c5ccd6', on: '#ffd97a' },
+                levels: [{ name: 'Small', rows: 3, cols: 3 }, { name: 'Large', rows: 5, cols: 5 }],
+                settings: {}, content: {}, pictures: {}, sounds: { tap: { wave: 'triangle', from: 400, to: 600, time: 0.1, volume: 0.3 } },
+                pieces: [{ type: 'grid', x: 0.02, y: 0.02, w: 0.96, h: 0.96, rows: 3, cols: 3, line: 'ink' }],
+            },
+            script: `// Pressing a cell changes it and the ones beside it.
+
+fn start(puzzle) {
+    let size = level().rows;
+    #{ size: size, cells: table(size, size, false), presses: 0 }
+}
+
+fn flip(row, col) {
+    if row >= 0 && col >= 0 && row < this.size && col < this.size {
+        this.cells[row][col] = !this.cells[row][col];
+    }
+}
+
+fn on_tap(row, col) {
+    sound("tap");
+    this.presses += 1;
+    this.flip(row, col);
+    this.flip(row - 1, col);
+    this.flip(row + 1, col);
+    this.flip(row, col - 1);
+    this.flip(row, col + 1);
+    true
+}
+
+fn finished() {
+    for row in this.cells {
+        for on in row {
+            if !on { return false; }
+        }
+    }
+    true
+}
+
+fn status() { "Presses: " + this.presses }
+
+fn describe(row, col) { if this.cells[row][col] { "On" } else { "Off" } }
+
+fn draw() {
+    for row in 0..this.size {
+        for col in 0..this.size {
+            let c = cell(row, col);
+            rect(c.x, c.y, c.w, c.h, if this.cells[row][col] { "on" } else { "off" });
+        }
+    }
+    grid_lines();
+}
+`,
+        },
+        moving: {
+            name: 'Something that moves', about: 'A ball that falls and bounces when it\'s tapped.',
+            data: {
+                name: 'My Bouncing Game', category: 'Arcade', description: '', how: ['Tap to bounce. Don\'t let the ball touch the ground.'], style: 'cartoon', background: 'sky', height: 1.3, undo: false, daily: false, timer: false,
+                colors: { sky: '#cfeaf7', ink: '#3a2d3f', ground: '#8bbf6a', ball: '#e2574c' },
+                levels: [], settings: { gravity: 1.6, bounce: 0.75 }, content: {}, pictures: {}, sounds: { bounce: { wave: 'sine', from: 300, to: 600, time: 0.12, volume: 0.3 } },
+                pieces: [{ type: 'text', text: '{score}', x: 0.5, y: 0.12, size: 0.12, color: 'ink' }],
+            },
+            script: `// Tap to push the ball up.
+
+fn start(puzzle) {
+    #{ y: 0.4, speed: 0.0, score: 0, down: false }
+}
+
+fn on_press(x, y) {
+    this.speed = -setting("bounce");
+    this.score += 1;
+    sound("bounce");
+    true
+}
+
+fn on_key(key) {
+    if key != " " && key != "ArrowUp" { return false; }
+    this.on_press(0.5, 0.5)
+}
+
+fn on_frame(seconds) {
+    this.speed += setting("gravity") * seconds;
+    this.y = max(this.y + this.speed * seconds, 0.06);
+    if this.y > 1.1 { this.down = true; }
+    !this.down
+}
+
+fn finished() { if this.down { "It touched the ground." } else { false } }
+
+fn score() { this.score }
+
+fn draw() {
+    rect(-0.02, 1.16, 1.04, 0.2, "ground");
+    oval(0.44, this.y - 0.06, 0.12, 0.12, "ball");
+}
+`,
+        },
+    };
+
+    /* Games being made are kept in this browser. */
+    const store = {
+        open() {
+            return this.db ??= new Promise((done, failed) => {
+                const request = indexedDB.open('pocketgoo-creator', 1);
+                request.onupgradeneeded = () => request.result.createObjectStore('games', { keyPath: 'id' });
+                request.onsuccess = () => done(request.result);
+                request.onerror = () => failed(request.error);
+            });
+        },
+        async run(mode, action) {
+            const db = await this.open();
+            return new Promise((done, failed) => {
+                const change = db.transaction('games', mode);
+                const request = action(change.objectStore('games'));
+                change.oncomplete = () => done(request.result);
+                change.onerror = () => failed(change.error);
+                change.onabort = () => failed(change.error);
+            });
+        },
+        all() { return this.run('readonly', games => games.getAll()); },
+        get(id) { return this.run('readonly', games => games.get(id)); },
+        put(game) { return this.run('readwrite', games => games.put(game)); },
+        remove(id) { return this.run('readwrite', games => games.delete(id)); },
+    };
+
+    const el = (tag, options = {}, ...children) => {
+        const made = webui.create(tag, options);
+        made.append(...children.filter(child => child !== null && child !== undefined));
+        return made;
+    };
+    const title = name => name.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase());
+    const freeName = (object, name) => {
+        let free = name;
+        for (let i = 2; free in object; i++) free = `${name}${i}`;
+        return free;
+    };
+
+    webui.define("app-creator", {
+        preload: 'toggle-icon split-panes',
+        constructor() {
+            const t = this;
+            const find = selector => t.template.querySelector(selector);
+            t._panel = find('.panel');
+            t._tabs = find('[role="tablist"]');
+            t._name = find('.name');
+            t._saved = find('.saved');
+            t._problem = find('.problem');
+            t._home = find('.home');
+            t._editor = find('.editor');
+            t._preview = find('app-game');
+            t._panes = find('webui-split-panes');
+            t._undo = find('[name="undo"]');
+            t._redo = find('[name="redo"]');
+            t._file = find('input[type="file"]');
+            t._on = name => find(`[name="${name}"]`);
+            t._tab = 'Game';
+            t._chosen = {};
+        },
+        connected() {
+            const t = this;
+            t._tabs.append(...TABS.map(name => {
+                const button = el('button', { type: 'button', role: 'tab', text: name, 'aria-selected': `${name === t._tab}`, id: `tab-${name}`, 'aria-controls': 'panel' });
+                button.addEventListener('click', () => t.showTab(name));
+                return button;
+            }));
+            const press = (name, action) => t.shadowRoot.querySelector(`[name="${name}"]`).addEventListener('click', action);
+            press('home', () => t.showHome());
+            press('undo', () => t.goBack(t._past, t._future));
+            press('redo', () => t.goBack(t._future, t._past));
+            press('play', () => { t.play(); t._panes.show = 'end'; t._panes.setAttribute('show', 'end'); });
+            press('download', () => t.download());
+            press('copy', () => t.copy());
+            press('delete', () => t.remove());
+            press('import', () => t._file.click());
+            t._file.addEventListener('change', async () => {
+                const [file] = t._file.files;
+                t._file.value = '';
+                if (file) t.read(await file.text());
+            });
+            t._preview.addEventListener('problem', ev => t.showProblem(ev.detail));
+            t.addEventListener('keydown', ev => {
+                if (!(ev.ctrlKey || ev.metaKey) || ev.key.toLowerCase() !== 's' || !t._game) return;
+                ev.preventDefault();
+                t.save();
+                t.play();
+            });
+            const wanted = new URLSearchParams(location.search).get('game');
+            if (wanted && /^[a-z0-9-]+$/.test(wanted)) t.openOurs(wanted);
+            else t.showHome();
+        },
+        disconnected() {
+            const t = this;
+            clearTimeout(t._playSoon);
+            if (t._unsaved) t.save();
+        },
+
+        /* ---- The list of games to open ---- */
+        async showHome() {
+            const t = this;
+            if (t._unsaved) await t.save();
+            t._game = null;
+            t._home.hidden = false;
+            t._editor.hidden = true;
+            t._preview.stop?.();
+            const card = (name, about, action) => {
+                const button = el('button', { type: 'button', class: 'card' }, el('b', { text: name }), el('span', { text: about }));
+                button.addEventListener('click', action);
+                return button;
+            };
+            const list = (heading, cards) => [el('h3', { text: heading }), el('div', { class: 'cards' }, ...cards)];
+            const [mine, ours] = await Promise.all([
+                store.all().catch(() => []),
+                fetch('/game-data/games.json').then(response => response.ok ? response.json() : []).catch(() => []),
+            ]);
+            mine.sort((a, b) => b.updated - a.updated);
+            const parts = [];
+            if (mine.length) parts.push(...list('Your Games', mine.map(game => card(game.data.name || 'No name yet', `Changed ${new Date(game.updated).toLocaleString()}`, () => t.openGame(game)))));
+            parts.push(...list('Start Fresh', Object.values(TEMPLATES).map(({ name, about, data, script }) => card(name, about, () => t.openNew(data, script)))));
+            parts.push(...list('Open One of Ours', ours.map(game => card(game.name, game.description, () => t.openOurs(game.id)))));
+            t.shadowRoot.querySelector('.lists').replaceChildren(...parts);
+        },
+        async openOurs(id) {
+            const t = this;
+            try {
+                const [data, script] = await Promise.all(['game.json', 'script.rhai'].map(async name => {
+                    const response = await fetch(`/game-data/${id}/${name}`);
+                    if (!response.ok) throw new Error(`There is no game named ${id}`);
+                    return response.text();
+                }));
+                // Opened again, one of ours goes on from the copy already begun.
+                const begun = (await store.all().catch(() => [])).filter(game => game.from === id).sort((a, b) => b.updated - a.updated)[0];
+                t.openGame(begun || { id: webui.uuid(), from: id, data: JSON.parse(data), script });
+            } catch (error) {
+                await t.showHome();
+                webui.alert(webui.escapeHtml(error.message), 'warning');
+            }
+        },
+        openNew(data, script, from = '') { this.openGame({ id: webui.uuid(), from, data: structuredClone(data), script }, true); },
+        openGame(game, unsaved) {
+            const t = this;
+            t._game = { id: game.id, from: game.from, data: structuredClone(game.data), script: game.script };
+            t._home.hidden = true;
+            t._editor.hidden = false;
+            t._past = [];
+            t._future = [];
+            t._last = t.snapshot();
+            t._chosen = {};
+            t._saved.innerText = unsaved ? 'Not saved yet' : '';
+            t._unsaved = false;
+            t.showTab(t._tab);
+            t.showSteps();
+            t.play();
+        },
+
+        /* ---- Changing, undoing, and saving ---- */
+        snapshot() { return JSON.stringify([this._game.data, this._game.script]); },
+        /* Called after anything changes the game. Typing makes one step to undo, not one for each letter. */
+        changed(rebuild) {
+            const t = this;
+            t._unsaved = true;
+            t._saved.innerText = 'Saving...';
+            t._name.innerText = t._game.data.name || 'No name yet';
+            clearTimeout(t._playSoon);
+            t._playSoon = setTimeout(() => {
+                t.keepStep();
+                t.save();
+                t.play();
+            }, 700);
+            if (rebuild) t.showTab(t._tab);
+        },
+        keepStep() {
+            const t = this;
+            const now = t.snapshot();
+            if (now === t._last) return;
+            t._past.push(t._last);
+            if (t._past.length > MOST_STEPS) t._past.shift();
+            t._future.length = 0;
+            t._last = now;
+            t.showSteps();
+        },
+        goBack(from, to) {
+            const t = this;
+            t.keepStep();
+            if (!from.length) return;
+            to.push(t._last);
+            t._last = from.pop();
+            [t._game.data, t._game.script] = JSON.parse(t._last);
+            t.showSteps();
+            t.showTab(t._tab);
+            t._name.innerText = t._game.data.name;
+            t.save();
+            t.play();
+        },
+        showSteps() {
+            this._undo.disabled = !this._past.length;
+            this._redo.disabled = !this._future.length;
+        },
+        async save() {
+            const t = this;
+            if (!t._game) return;
+            t._unsaved = false;
+            try {
+                await store.put({ ...structuredClone(t._game), updated: Date.now() });
+                t._saved.innerText = 'Saved in this browser';
+            } catch (error) {
+                t._saved.innerText = `Not saved: ${error?.message || 'this browser won\'t keep it'}`;
+            }
+        },
+        async copy() {
+            const t = this;
+            t.keepStep();
+            await t.save();
+            const { data, script, from } = t._game;
+            t.openGame({ id: webui.uuid(), from, data: { ...data, name: `${data.name} Copy` }, script });
+            await t.save();
+        },
+        async remove() {
+            const t = this;
+            if (!window.confirm(`Delete ${t._game.data.name || 'this game'} from this browser? This can't be undone.`)) return;
+            clearTimeout(t._playSoon);
+            t._unsaved = false;
+            await store.remove(t._game.id);
+            t.showHome();
+        },
+        download() {
+            const t = this;
+            const { data, script, from } = t._game;
+            const file = new Blob([JSON.stringify({ kind: FILE_KIND, version: 1, from, data, script }, null, 4)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(file);
+            link.download = `${(data.name || 'game').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.game.json`;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+        },
+        read(text) {
+            const t = this;
+            try {
+                const game = JSON.parse(text);
+                if (game.kind !== FILE_KIND || typeof game.script !== 'string' || typeof game.data !== 'object') throw new Error();
+                t.openNew(game.data, game.script, game.from || '');
+                t.save();
+            } catch {
+                webui.alert('That file isn\'t a game saved from Fabric Creator Web.', 'warning');
+            }
+        },
+
+        /* ---- Playing it ---- */
+        async play() {
+            const t = this;
+            if (!t._game) return;
+            const [data, script] = [JSON.stringify(t._game.data), t._game.script];
+            const turn = t._turn = (t._turn || 0) + 1;
+            let problem = '';
+            try {
+                const words = t._game.data.words ? await fetch('/game-data/words.txt').then(response => response.text()) : '';
+                problem = await webui.worker.check_game(data, script, words);
+            } catch (error) {
+                problem = `${error?.message || error}`;
+            }
+            if (turn !== t._turn || !t._game) return;
+            t.showProblem(problem);
+            if (problem) return;
+            await customElements.whenDefined('app-game');
+            t._preview.playGame({ data, script });
+        },
+        showProblem(text) {
+            const t = this;
+            t._problem.hidden = !text;
+            t._problem.innerText = text;
+            const line = Number(/line (\d+)/.exec(text || '')?.[1]) || 0;
+            t._wrongLine = line;
+            t.markLine();
+        },
+
+        /* ---- Panels ---- */
+        showTab(name) {
+            const t = this;
+            t._tab = name;
+            t._name.innerText = t._game.data.name || 'No name yet';
+            for (const button of t._tabs.children) {
+                const on = button.innerText === name;
+                button.setAttribute('aria-selected', `${on}`);
+                if (on) t._panel.setAttribute('aria-labelledby', button.id);
+            }
+            const scroll = t._panel.scrollTop;
+            t._panel.replaceChildren(...t[`show${name}`](t._game.data).filter(part => part));
+            t._panel.scrollTop = scroll;
+        },
+        field(label, input, help) {
+            return el('label', { class: 'field' }, el('span', { text: label }), input, help ? el('small', { text: help }) : null);
+        },
+        /* An input for one value of an object. */
+        input(object, name, { type = 'text', options, min, max, step, placeholder, rebuild, empty = '' } = {}) {
+            const t = this;
+            const now = object[name] ?? empty;
+            let input;
+            if (options) {
+                input = el('select', {}, ...options.map(option => {
+                    const [value, text] = Array.isArray(option) ? option : [option, option || 'None'];
+                    return el('option', { value, text });
+                }));
+                input.value = now;
+            } else if (type === 'lines') {
+                input = el('textarea', { rows: Math.min(Math.max((now || []).length + 1, 3), 14) });
+                input.value = (now || []).join('\n');
+            } else if (type === 'long') {
+                input = el('textarea', { rows: 3 });
+                input.value = now;
+            } else {
+                input = el('input', { type, ...(min !== undefined && { min }), ...(max !== undefined && { max }), ...(step && { step }), ...(placeholder && { placeholder }) });
+                input.value = now;
+            }
+            input.addEventListener(options ? 'change' : 'input', () => {
+                if (type === 'number') {
+                    if (input.value === '' || Number.isNaN(Number(input.value))) return;
+                    object[name] = Number(input.value);
+                } else if (type === 'lines') object[name] = input.value.split('\n').filter(line => line.trim());
+                else object[name] = input.value;
+                t.changed(rebuild);
+            });
+            return input;
+        },
+        toggle(object, name, label, or) {
+            const t = this;
+            const toggle = el('webui-toggle-icon', { label, 'icon-on': 'toggle-on|fill', 'icon-off': 'toggle-off', title: label });
+            if (object[name] ?? or) toggle.setAttribute('enabled', 'true');
+            // (It also reports the value it starts with)
+            let was = !!(object[name] ?? or);
+            toggle.addEventListener('change', () => {
+                if (toggle.value === was) return;
+                was = toggle.value;
+                object[name] = was;
+                t.changed();
+            });
+            return toggle;
+        },
+        button(text, action, about) {
+            const button = el('button', { type: 'button', text, ...(about && { 'aria-label': about, title: about }) });
+            button.addEventListener('click', action);
+            return button;
+        },
+        colorOptions(more = []) { return [...more, ...Object.keys(this._game.data.colors || {})]; },
+        /* A color picked from the game's own, or any kept from before that isn't one of them. */
+        colorInput(object, name, more = ['']) {
+            const options = this.colorOptions(more);
+            if (object[name] && !options.includes(object[name])) options.push(object[name]);
+            return this.input(object, name, { options });
+        },
+        /* The rename, copy, and delete row every named list has. */
+        namedList(object, { what, make, body, order }) {
+            const t = this;
+            const names = Object.keys(object);
+            const add = t.button(`Add ${what}`, () => {
+                const name = freeName(object, what.replace(/^an? /, '').replaceAll(' ', '_'));
+                object[name] = make();
+                t._chosen[t._tab] = name;
+                t.changed(true);
+            });
+            const rows = names.map(name => {
+                const input = el('input', { type: 'text', 'aria-label': `Name of ${name}` });
+                input.value = name;
+                input.addEventListener('change', () => {
+                    const to = input.value.trim();
+                    if (!to || (to !== name && to in object)) { input.value = name; return; }
+                    // (Rebuilt, so it keeps its place in the list)
+                    const entries = Object.entries(object).map(([key, value]) => [key === name ? to : key, value]);
+                    for (const key of Object.keys(object)) delete object[key];
+                    Object.assign(object, Object.fromEntries(entries));
+                    t.changed(true);
+                });
+                return el('div', { class: 'row' }, input, ...body(name, object[name]), t.button('✕', () => { delete object[name]; t.changed(true); }, `Delete ${name}`));
+            });
+            return [order, ...rows, add];
+        },
+
+        showGame(data) {
+            const t = this;
+            const makers = el('select', {}, el('option', { value: '', text: 'None: the script sets it up' }));
+            const about = el('small');
+            webui.worker?.puzzle_makers().then(list => {
+                const all = JSON.parse(list);
+                makers.append(...all.map(({ name }) => el('option', { value: name, text: name })));
+                makers.value = data.maker || '';
+                const tell = () => { about.innerText = all.find(({ name }) => name === makers.value)?.about || ''; };
+                tell();
+                makers.addEventListener('change', () => { data.maker = makers.value; tell(); t.changed(); });
+            }).catch(() => { });
+            return [
+                t.field('Name', t.input(data, 'name')),
+                t.field('What it is, in a sentence', t.input(data, 'description', { type: 'long' })),
+                t.field('Words to find it by', t.input(data, 'keywords', { placeholder: 'solitaire, playing cards' }), 'What people might search for, with commas between.'),
+                t.field('How to play, one point on each line', t.input(data, 'how', { type: 'lines' })),
+                t.field('Playing with a keyboard', t.input(data, 'keys', { type: 'long' })),
+                el('div', { class: 'pair' },
+                    t.field('Category', t.input(data, 'category', { options: CATEGORIES })),
+                    t.field('Icon', t.input(data, 'icon'))),
+                el('div', { class: 'pair' },
+                    t.field('Art style', t.input(data, 'style', { options: STYLES })),
+                    t.field('Background', t.colorInput(data, 'background', []))),
+                el('div', { class: 'pair' },
+                    t.field('Height, for a width of 1', t.input(data, 'height', { type: 'number', min: 0.25, max: 3, step: 0.01, empty: 1 })),
+                    t.field('Said when it\'s won', t.input(data, 'solved'))),
+                el('label', { class: 'field' }, el('span', { text: 'Puzzle maker' }), makers, about),
+                el('div', { class: 'toggles' },
+                    t.toggle(data, 'daily', 'Daily puzzle', true),
+                    t.toggle(data, 'timer', 'Timer', true),
+                    t.toggle(data, 'undo', 'Undo and Reset', true),
+                    t.toggle(data, 'keep', 'Go on where it was left', false),
+                    t.toggle(data, 'words', 'Word list', false)),
+            ];
+        },
+
+        showPieces(data) {
+            const t = this;
+            data.pieces ??= [];
+            const color = name => data.colors?.[name] || name || '#0b78ce';
+            const look = piece => {
+                if (piece.type === 'grid') return { text: `${piece.rows} × ${piece.cols}`, style: { background: 'repeating-conic-gradient(#0002 0 25%, #fff6 0 50%) 0 0 / 24px 24px', color: '#000' } };
+                if (piece.type === 'button') return { text: piece.text || piece.picture, style: { background: color(piece.fill), color: color(piece.color || '#ffffff'), borderRadius: '6px' } };
+                return { text: piece.text || piece.picture, style: { color: color(piece.color || '#000000'), background: '#fff4' } };
+            };
+            const label = piece => piece.type === 'grid' ? 'Grid' : `${title(piece.type)} ${piece.text || piece.id || piece.picture || ''}`;
+            const board = el('app-creator-arrange');
+            // Words have a middle and a size rather than a box, so they're moved through one made for them.
+            const boxes = data.pieces.map(piece => {
+                if (piece.type !== 'text') return piece;
+                const wide = Math.max(piece.size * 0.55 * piece.text.length, 0.08);
+                const left = { left: 0, right: 1 }[piece.align] ?? 0.5;
+                return {
+                    get x() { return piece.x - wide * left; }, set x(v) { piece.x = Math.round((v + wide * left) * 1000) / 1000; },
+                    get y() { return piece.y - piece.size / 2; }, set y(v) { piece.y = Math.round((v + piece.size / 2) * 1000) / 1000; },
+                    get w() { return wide; }, set w(_) { },
+                    get h() { return piece.size; }, set h(v) { piece.size = v; },
+                };
+            });
+            const form = el('div', { class: 'form' });
+            const choose = index => {
+                t._chosen.Pieces = index;
+                const piece = data.pieces[index];
+                form.replaceChildren(...(piece ? t.pieceForm(piece, label(piece), index) : [el('p', { text: 'Choose a piece to change it. Drag it to move it, and drag its corner to resize it.' })]));
+            };
+            customElements.whenDefined('app-creator-arrange').then(() => {
+                const chosen = Math.min(t._chosen.Pieces ?? -1, data.pieces.length - 1);
+                board.show(data.pieces.map((piece, i) => ({ item: boxes[i], name: label(piece), look: look(piece) })), { height: data.height || 1, background: color(data.background), chosen });
+                choose(chosen);
+                board.addEventListener('choose', ev => choose(ev.detail));
+                board.addEventListener('change', () => { choose(t._chosen.Pieces); t.changed(); });
+            });
+            const add = (type, piece) => t.button(`Add ${type}`, () => {
+                data.pieces.push({ type: type.split(' ').pop(), ...piece });
+                t._chosen.Pieces = data.pieces.length - 1;
+                t.changed(true);
+            });
+            const pictures = Object.keys(data.pictures || {});
+            return [
+                el('div', { class: 'actions' },
+                    data.pieces.some(piece => piece.type === 'grid') ? null : add('grid', { x: 0.02, y: 0.02, w: 0.96, h: 0.96, rows: 5, cols: 5, line: t.colorOptions()[0] || '#000000' }),
+                    add('button', { id: `button${data.pieces.length + 1}`, text: 'Button', x: 0.35, y: 0.4, w: 0.3, h: 0.12 }),
+                    add('text', { text: 'Text', x: 0.5, y: 0.5, size: 0.08 }),
+                    pictures.length ? add('picture', { picture: pictures[0], x: 0.4, y: 0.4, w: 0.2, h: 0.2 }) : null),
+                board, form,
+            ];
+        },
+        pieceForm(piece, label, index) {
+            const t = this;
+            const { data } = t._game;
+            const number = (name, step = 0.01) => t.field({ x: 'Left', y: 'Top', w: 'Width', h: 'Height' }[name] || title(name), t.input(piece, name, { type: 'number', step }));
+            const pictures = ['', ...Object.keys(data.pictures || {})];
+            const own = {
+                grid: () => [
+                    el('div', { class: 'pair' }, number('rows', 1), number('cols', 1)),
+                    el('div', { class: 'pair' }, t.field('Cells', t.colorInput(piece, 'fill')), t.field('Every other cell', t.colorInput(piece, 'fill2')), t.field('Lines', t.colorInput(piece, 'line'))),
+                    el('div', { class: 'pair' }, t.field('Thick line after rows', t.input(piece, 'thick_rows', { type: 'number', min: 0, empty: 0 })), t.field('Thick line after columns', t.input(piece, 'thick_cols', { type: 'number', min: 0, empty: 0 }))),
+                    el('small', { text: 'A level\'s rows and cols, or the puzzle maker\'s, are used in place of these.' }),
+                ],
+                button: () => [
+                    el('div', { class: 'pair' }, t.field('Id, for the script', t.input(piece, 'id')), t.field('Text', t.input(piece, 'text')), t.field('Picture', t.input(piece, 'picture', { options: pictures }))),
+                    el('div', { class: 'pair' }, t.field('Color', t.colorInput(piece, 'fill')), t.field('Text color', t.colorInput(piece, 'color')), t.field('Key', t.input(piece, 'key'))),
+                    t.field('Said by screen readers, if not its text', t.input(piece, 'label')),
+                ],
+                text: () => [
+                    t.field('Text', t.input(piece, 'text'), 'Put a part of the game\'s state in braces to show it, such as {score}.'),
+                    el('div', { class: 'pair' }, t.field('Color', t.colorInput(piece, 'color')), t.field('Side', t.input(piece, 'align', { options: [['', 'Center'], 'left', 'right'] })), number('size')),
+                ],
+                picture: () => [t.field('Picture', t.input(piece, 'picture', { options: pictures }))],
+            }[piece.type]();
+            const move = by => {
+                const to = index + by;
+                if (to < 0 || to >= data.pieces.length) return;
+                data.pieces.splice(to, 0, ...data.pieces.splice(index, 1));
+                t._chosen.Pieces = to;
+                t.changed(true);
+            };
+            return [
+                el('h4', { text: label }),
+                el('div', { class: 'pair' }, number('x'), number('y'), ...(piece.type === 'text' ? [] : [number('w'), number('h')])),
+                ...own,
+                el('div', { class: 'actions' },
+                    t.button('Move back', () => move(-1)), t.button('Move forward', () => move(1)),
+                    piece.type === 'grid' ? null : t.button('Copy', () => { data.pieces.push({ ...piece, x: piece.x + 0.03, y: piece.y + 0.03 }); t._chosen.Pieces = data.pieces.length - 1; t.changed(true); }),
+                    t.button('Delete', () => { data.pieces.splice(index, 1); t._chosen.Pieces = -1; t.changed(true); })),
+            ];
+        },
+
+        showColors(data) {
+            const t = this;
+            data.colors ??= {};
+            return [
+                el('p', { text: 'The game\'s colors, by the names its pieces, pictures, and script use.' }),
+                ...t.namedList(data.colors, {
+                    what: 'a color', make: () => '#dc1c1c',
+                    body: (name, value) => {
+                        const pick = el('input', { type: 'color', 'aria-label': `Color of ${name}` });
+                        pick.value = value.slice(0, 7);
+                        const solid = el('input', { type: 'range', min: 0, max: 255, 'aria-label': `How solid ${name} is`, title: 'How solid it is' });
+                        solid.value = value.length > 7 ? parseInt(value.slice(7), 16) : 255;
+                        const set = () => {
+                            const alpha = Number(solid.value);
+                            data.colors[name] = pick.value + (alpha < 255 ? alpha.toString(16).padStart(2, '0') : '');
+                            t.changed();
+                        };
+                        pick.addEventListener('input', set);
+                        solid.addEventListener('input', set);
+                        return [pick, solid];
+                    },
+                }),
+            ];
+        },
+
+        showPictures(data) {
+            const t = this;
+            data.pictures ??= {};
+            const names = Object.keys(data.pictures);
+            const name = names.includes(t._chosen.Pictures) ? t._chosen.Pictures : names[0];
+            const list = t.namedList(data.pictures, {
+                what: 'a picture', make: () => [{ kind: 'oval', x: 0.1, y: 0.1, w: 0.8, h: 0.8, color: 'tint' }],
+                body: other => [t.button(other === name ? 'Open' : 'Edit', () => { t._chosen.Pictures = other; t._chosen.part = -1; t.showTab('Pictures'); }, `Edit ${other}`)],
+            });
+            if (!name) return [el('p', { text: 'Pictures are drawn from shapes, so they stay sharp at any size and follow the art style.' }), ...list];
+            const parts = data.pictures[name];
+            const color = value => value === 'tint' ? '#d9534f' : data.colors?.[value] || value;
+            const look = part => {
+                const style = { background: color(part.color), transform: `rotate(${part.angle || 0}deg)` };
+                if (part.kind === 'oval') style.borderRadius = '50%';
+                if (part.kind === 'rect') style.borderRadius = `${(part.round || 0) * 100}cqw`;
+                if (part.kind === 'triangle') style.clipPath = 'polygon(50% 0, 100% 100%, 0 100%)';
+                if (part.line) Object.assign(style, { background: 'none', border: `${part.line * 100}cqw solid ${color(part.color)}`, boxSizing: 'border-box' });
+                if (part.kind === 'polygon') style.clipPath = `polygon(${part.points.map(([x, y]) => `${x * 100}% ${y * 100}%`).join(',')})`;
+                return { style };
+            };
+            const board = el('app-creator-arrange');
+            const form = el('div', { class: 'form' });
+            const choose = index => {
+                t._chosen.part = index;
+                const part = parts[index];
+                form.replaceChildren(...(part ? t.partForm(parts, part, index) : [el('p', { text: 'Choose a shape to change it.' })]));
+            };
+            // A polygon's corners are its place, so its box is the whole picture.
+            const whole = { get x() { return 0; }, set x(_) { }, get y() { return 0; }, set y(_) { }, get w() { return 1; }, set w(_) { }, get h() { return 1; }, set h(_) { } };
+            customElements.whenDefined('app-creator-arrange').then(() => {
+                const chosen = Math.min(t._chosen.part ?? -1, parts.length - 1);
+                board.show(parts.map(part => ({ item: part.kind === 'polygon' ? whole : part, name: title(part.kind), look: look(part) })), { background: color(data.background), chosen });
+                choose(chosen);
+                board.addEventListener('choose', ev => choose(ev.detail));
+                board.addEventListener('change', () => { choose(t._chosen.part); t.changed(); });
+            });
+            const add = (kind, more = {}) => t.button(`Add ${kind}`, () => {
+                parts.push({ kind, x: 0.3, y: 0.3, w: 0.4, h: 0.4, color: 'tint', ...more });
+                t._chosen.part = parts.length - 1;
+                t.changed(true);
+            });
+            return [...list, el('h4', { text: name }), el('div', { class: 'actions' }, add('rect'), add('oval'), add('triangle'), add('polygon', { points: [[0.5, 0.1], [0.9, 0.9], [0.1, 0.9]] })), el('div', { class: 'small' }, board), form];
+        },
+        partForm(parts, part, index) {
+            const t = this;
+            const number = (name, label, step = 0.01) => t.field(label, t.input(part, name, { type: 'number', step, empty: 0, rebuild: false }));
+            const move = by => {
+                const to = index + by;
+                if (to < 0 || to >= parts.length) return;
+                parts.splice(to, 0, ...parts.splice(index, 1));
+                t._chosen.part = to;
+                t.changed(true);
+            };
+            const points = el('textarea', { rows: 5 });
+            points.value = (part.points || []).map(point => point.join(', ')).join('\n');
+            points.addEventListener('change', () => {
+                const read = points.value.split('\n').map(line => line.split(',').map(Number)).filter(point => point.length === 2 && point.every(v => !Number.isNaN(v)));
+                if (read.length > 2) { part.points = read; t.changed(true); }
+            });
+            return [
+                part.kind === 'polygon' ? t.field('Corners, one on each line as across, down', points)
+                    : el('div', { class: 'pair' }, number('x', 'Left'), number('y', 'Top'), number('w', 'Width'), number('h', 'Height')),
+                el('div', { class: 'pair' },
+                    t.field('Color', t.input(part, 'color', { options: [...new Set(['tint', ...t.colorOptions(), part.color])], rebuild: true })),
+                    part.kind === 'polygon' ? null : number('angle', 'Turned, in degrees', 1),
+                    part.kind === 'rect' ? number('round', 'Round corners') : null,
+                    part.kind === 'polygon' ? null : number('line', 'Outline width, or 0 to fill')),
+                el('div', { class: 'toggles' }, t.toggle(part, 'plain', 'Without the art style', false)),
+                el('div', { class: 'actions' }, t.button('Move back', () => move(-1)), t.button('Move forward', () => move(1)),
+                    t.button('Copy', () => { parts.push(structuredClone(part)); t._chosen.part = parts.length - 1; t.changed(true); }),
+                    t.button('Delete', () => { parts.splice(index, 1); t._chosen.part = -1; t.changed(true); })),
+            ];
+        },
+
+        /* Values by name, each a number, words, or a switch. */
+        values(object, fixed = []) {
+            const t = this;
+            const rows = Object.entries(object).filter(([name]) => !fixed.includes(name)).map(([name, value]) => {
+                const input = typeof value === 'boolean' ? t.toggle(object, name, title(name)) : t.input(object, name, { type: typeof value === 'number' ? 'number' : 'text', step: 'any' });
+                return el('div', { class: 'row' }, typeof value === 'boolean' ? input : t.field(title(name), input), t.button('✕', () => { delete object[name]; t.changed(true); }, `Delete ${name}`));
+            });
+            const name = el('input', { type: 'text', placeholder: 'name', 'aria-label': 'Name of the new value' });
+            const kind = el('select', { 'aria-label': 'Kind of value' }, ...['Number', 'Words', 'Switch'].map(text => el('option', { value: text, text })));
+            const add = t.button('Add', () => {
+                const key = name.value.trim().replaceAll(' ', '_');
+                if (!key || key in object) return;
+                object[key] = { Number: 1, Words: '', Switch: true }[kind.value];
+                t.changed(true);
+            });
+            return [...rows, el('div', { class: 'row' }, name, kind, add)];
+        },
+        showSettings(data) {
+            data.settings ??= {};
+            return [el('p', { text: 'Numbers, words, and switches the script reads with setting("name"), so they can be changed here without touching it.' }), ...this.values(data.settings)];
+        },
+        showLevels(data) {
+            const t = this;
+            data.levels ??= [];
+            const parts = data.levels.map((level, i) => {
+                const move = by => {
+                    const to = i + by;
+                    if (to < 0 || to >= data.levels.length) return;
+                    data.levels.splice(to, 0, ...data.levels.splice(i, 1));
+                    t.changed(true);
+                };
+                return el('fieldset', {}, el('legend', { text: level.name || `Level ${i + 1}` }),
+                    t.field('Name', t.input(level, 'name')), ...t.values(level, ['name']),
+                    el('div', { class: 'actions' }, t.button('Move up', () => move(-1)), t.button('Move down', () => move(1)),
+                        t.button('Copy', () => { data.levels.splice(i + 1, 0, { ...level, name: `${level.name} copy` }); t.changed(true); }),
+                        t.button('Delete', () => { data.levels.splice(i, 1); t.changed(true); })));
+            });
+            return [el('p', { text: 'What each level gives the puzzle maker and the script, which reads it with level(). rows and cols set the size of the grid.' }), ...parts,
+                t.button('Add a level', () => { data.levels.push({ name: `Level ${data.levels.length + 1}` }); t.changed(true); })];
+        },
+
+        showContent(data) {
+            const t = this;
+            data.content ??= {};
+            const names = Object.keys(data.content);
+            const name = names.includes(t._chosen.Content) ? t._chosen.Content : names[0];
+            const pick = el('select', { 'aria-label': 'List' }, ...names.map(value => el('option', { value, text: title(value) })));
+            pick.value = name || '';
+            pick.addEventListener('change', () => { t._chosen.Content = pick.value; t._chosen.item = 0; t.showTab('Content'); });
+            const fresh = el('input', { type: 'text', placeholder: 'name of a new list', 'aria-label': 'Name of a new list' });
+            const add = (text, items) => t.button(text, () => {
+                const key = fresh.value.trim().replaceAll(' ', '_');
+                if (!key || key in data.content) return;
+                data.content[key] = items;
+                t._chosen.Content = key;
+                t.changed(true);
+            });
+            const parts = [
+                el('p', { text: 'Lists the puzzle maker and script use, such as words, questions, and drawings. The script reads one with content("name").' }),
+                names.length ? el('div', { class: 'row' }, pick, t.button('Delete list', () => { delete data.content[name]; t.changed(true); })) : null,
+                ...(name ? t.contentList(data.content, name) : []),
+                el('div', { class: 'row' }, fresh, add('Add words', ['word']), add('Add items', [{ name: 'Item' }]), add('Add drawings', [{ name: 'Drawing', color: '#3a2d3f', rows: ['.....', '.....', '.....', '.....', '.....'] }])),
+            ];
+            return parts;
+        },
+        contentList(content, name) {
+            const t = this;
+            const list = content[name];
+            if (!Array.isArray(list)) return [t.jsonField(content, name)];
+            if (list.every(item => typeof item === 'string')) return [t.field(`${title(name)}, one on each line`, t.input(content, name, { type: 'lines' }))];
+            const at = Math.min(t._chosen.item || 0, list.length - 1);
+            const item = list[at];
+            const called = (entry, i) => `${i + 1}. ${entry?.name || entry?.text || entry?.question || ''}`.slice(0, 60);
+            const pick = el('select', { 'aria-label': 'Item' }, ...list.map((entry, i) => el('option', { value: `${i}`, text: called(entry, i) })));
+            pick.value = `${at}`;
+            pick.addEventListener('change', () => { t._chosen.item = Number(pick.value); t.showTab('Content'); });
+            const parts = Object.entries(item || {}).map(([key, value]) => {
+                if (key === 'rows' && Array.isArray(value) && value.every(row => typeof row === 'string')) return t.drawing(item);
+                if (Array.isArray(value) && value.every(entry => typeof entry === 'string')) return t.field(`${title(key)}, one on each line`, t.input(item, key, { type: 'lines' }));
+                if (typeof value === 'object') return t.jsonField(item, key);
+                if (key === 'color') return t.field('Color', t.input(item, key, { type: 'color', rebuild: false }));
+                return t.field(title(key), t.input(item, key, { type: typeof value === 'number' ? 'number' : value.length > 40 ? 'long' : 'text', step: 'any' }));
+            });
+            return [
+                el('div', { class: 'row' }, pick,
+                    t.button('Add', () => { list.splice(at + 1, 0, structuredClone(item || { name: 'Item' })); t._chosen.item = at + 1; t.changed(true); }, 'Add an item like this one'),
+                    list.length > 1 ? t.button('Delete', () => { list.splice(at, 1); t._chosen.item = Math.max(at - 1, 0); t.changed(true); }, 'Delete this item') : null),
+                ...parts,
+            ];
+        },
+        /* Anything with no better way to change it. */
+        jsonField(object, key) {
+            const t = this;
+            const input = el('textarea', { rows: 8, class: 'code', spellcheck: 'false' });
+            input.value = JSON.stringify(object[key], null, 1);
+            input.addEventListener('change', () => {
+                try {
+                    object[key] = JSON.parse(input.value);
+                    input.setCustomValidity('');
+                    t.changed();
+                } catch (error) {
+                    input.setCustomValidity(error.message);
+                    input.reportValidity();
+                }
+            });
+            return t.field(title(key), input);
+        },
+        drawing(item) {
+            const t = this;
+            const board = el('app-creator-pixels');
+            const colors = { ...(item.colors || { '#': item.color || '#3a2d3f' }) };
+            customElements.whenDefined('app-creator-pixels').then(() => {
+                board.show(item.rows, colors);
+                board.addEventListener('change', ev => { if (Array.isArray(ev.detail)) { item.rows = ev.detail; t.changed(); } });
+            });
+            return el('div', { class: 'field' }, el('span', { text: 'Drawing' }), board);
+        },
+
+        showSounds(data) {
+            const t = this;
+            data.sounds ??= {};
+            const number = (sound, name, label, more) => t.field(label, t.input(sound, name, { type: 'number', ...more }));
+            return [
+                el('p', { text: 'Short tones the script plays with sound("name").' }),
+                ...t.namedList(data.sounds, {
+                    what: 'a sound', make: () => ({ wave: 'sine', from: 440, to: 660, time: 0.12, volume: 0.3 }),
+                    body: (_, sound) => [
+                        t.field('Tone', t.input(sound, 'wave', { options: ['sine', 'triangle', 'square', 'sawtooth'] })),
+                        number(sound, 'from', 'From', { min: 20, max: 8000 }), number(sound, 'to', 'To', { min: 20, max: 8000 }),
+                        number(sound, 'time', 'Seconds', { min: 0.02, max: 2, step: 0.01 }), number(sound, 'volume', 'Volume', { min: 0, max: 1, step: 0.05 }),
+                        t.button('Play', () => t._preview.playSound(sound)),
+                    ],
+                }),
+            ];
+        },
+
+        showScript() {
+            const t = this;
+            const lines = el('div', { class: 'lines', 'aria-hidden': 'true' });
+            const script = el('textarea', { class: 'code', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', wrap: 'off', 'aria-label': 'Script' });
+            script.value = t._game.script;
+            t._script = script;
+            t._lines = lines;
+            const number = () => {
+                const count = script.value.split('\n').length;
+                if (lines.childElementCount === count) return;
+                lines.replaceChildren(...Array.from({ length: count }, (_, i) => el('i', { text: `${i + 1}` })));
+                t.markLine();
+            };
+            number();
+            script.addEventListener('input', () => { t._game.script = script.value; number(); t.changed(); });
+            script.addEventListener('scroll', () => { lines.scrollTop = script.scrollTop; });
+            script.addEventListener('keydown', ev => {
+                // Escape, then Tab, leaves the script for people who move around with the keyboard.
+                if (ev.key === 'Escape') { t._leave = true; return; }
+                if (ev.key === 'Tab' && !ev.shiftKey && !t._leave) { ev.preventDefault(); t.insert('    '); }
+                if (ev.key === 'Enter') {
+                    const before = script.value.slice(0, script.selectionStart);
+                    const line = before.slice(before.lastIndexOf('\n') + 1);
+                    ev.preventDefault();
+                    t.insert(`\n${/^\s*/.exec(line)[0]}${/\{\s*$/.test(line) ? '    ' : ''}`);
+                }
+                t._leave = false;
+            });
+            const guide = GUIDE.map(([name, entries]) => el('details', {}, el('summary', { text: name }), ...entries.map(([code, about]) => {
+                const button = el('button', { type: 'button', class: 'use' }, el('code', { text: code }), el('span', { text: about }));
+                button.addEventListener('click', () => t.insert(code));
+                return button;
+            })));
+            return [
+                el('p', {}, 'Scripts are written in ', el('a', { href: 'https://rhai.rs/book/', target: '_blank', rel: 'noopener', text: 'Rhai' }), ', a small language much like JavaScript. Press Escape and then Tab to leave the box.'),
+                el('div', { class: 'script' }, lines, script), ...guide,
+            ];
+        },
+        insert(text) {
+            const { _script: script } = this;
+            script.focus();
+            script.setRangeText(text, script.selectionStart, script.selectionEnd, 'end');
+            script.dispatchEvent(new Event('input'));
+        },
+        markLine() {
+            const t = this;
+            if (t._tab !== 'Script' || !t._lines) return;
+            [...t._lines.children].forEach((line, i) => { line.classList.toggle('wrong', i + 1 === t._wrongLine); });
+        },
+        shadowTemplate: `
+<section class="home" hidden>
+<div class="actions"><button name="import" type="button">Open a file</button><input type="file" accept=".json,application/json" hidden></div>
+<div class="lists"></div>
+</section>
+<section class="editor" hidden>
+<div class="top">
+<button name="home" type="button">All Games</button>
+<b class="name"></b> <span class="saved" role="status"></span>
+<span class="actions">
+<button name="undo" type="button" disabled>Undo</button>
+<button name="redo" type="button" disabled>Redo</button>
+<button name="copy" type="button">Copy</button>
+<button name="download" type="button">Download</button>
+<button name="delete" type="button">Delete</button>
+<button name="play" type="button">Play</button>
+</span>
+</div>
+<p class="problem" role="alert" hidden></p>
+<webui-split-panes ratio="0.55" min="340" show="start" start-label="Edit" end-label="Play">
+<div slot="start" class="side">
+<div role="tablist" aria-label="Parts of the game"></div>
+<div class="panel" role="tabpanel" id="panel"></div>
+</div>
+<div slot="end" class="side"><app-game></app-game></div>
+</webui-split-panes>
+</section>
+<style type="text/css">
+:host { display:block; }
+[hidden] { display:none !important; }
+webui-split-panes { height:max(480px, calc(100vh - 230px)); }
+.side { padding:8px; box-sizing:border-box; }
+.top, .actions, .row, .toggles, [role="tablist"] { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.top { margin-bottom:8px; }
+.top .actions { margin-left:auto; }
+.name { font-size:1.3em; }
+.saved { opacity:0.8; }
+.problem { background:var(--color-danger, #b70505); color:var(--color-danger-offset, #fff); padding:8px 12px; margin:0 0 8px; border-radius:var(--corners, 8px); }
+button { font:inherit; min-height:40px; padding:0 12px; border:0; border-radius:var(--corners, 8px); background:var(--color-button, #0b78ce); color:var(--color-button-offset, #fff); cursor:pointer; }
+button:disabled { opacity:0.5; cursor:default; }
+[role="tab"] { background:none; color:inherit; border-radius:0; border-bottom:3px solid transparent; }
+[role="tab"][aria-selected="true"] { border-bottom-color:currentColor; font-weight:bold; }
+.panel { display:flex; flex-direction:column; gap:12px; padding:12px 0; }
+.panel p { margin:0; }
+.form { display:flex; flex-direction:column; gap:12px; }
+.small { max-width:320px; }
+.field { display:flex; flex-direction:column; gap:4px; flex:1 1 90px; min-width:0; }
+.field small { opacity:0.85; }
+.pair { display:flex; flex-wrap:wrap; gap:8px; }
+.row { align-items:end; border-bottom:1px solid #8884; padding-bottom:8px; }
+.row > input[type="text"] { flex:1 1 90px; min-width:0; }
+input, select, textarea { font:inherit; box-sizing:border-box; width:100%; min-height:40px; padding:6px 10px; border:1px solid #8888; border-radius:6px; background:#fff; color:#111; }
+.row > select { width:auto; flex:1 1 120px; }
+input[type="color"] { width:56px; padding:2px; }
+input[type="range"] { width:90px; padding:0; }
+select { appearance:none; -webkit-appearance:none; cursor:pointer; background-image:linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position:right calc(0.6em + 5px) center, right 0.6em center; background-size:5px 5px; background-repeat:no-repeat; padding-right:calc(1.2em + 10px); }
+select option { color:#000; background-color:#fff; }
+textarea { resize:vertical; }
+fieldset { display:flex; flex-direction:column; gap:8px; border:1px solid #8888; border-radius:6px; min-width:0; }
+.code { font-family:var(--font-family-mono, monospace); font-size:14px; line-height:20px; }
+.script { display:flex; height:420px; border:1px solid #8888; border-radius:6px; overflow:hidden; background:#fff; }
+.script textarea { border:0; border-radius:0; resize:none; height:100%; padding:6px; white-space:pre; overflow:auto; }
+.lines { width:46px; flex:none; overflow:hidden; padding:6px 0; box-sizing:border-box; background:#e8e8ee; color:#333; font:14px/20px var(--font-family-mono, monospace); text-align:right; }
+.lines i { display:block; font-style:normal; padding-right:6px; }
+.lines .wrong { background:#b70505; color:#fff; }
+.use { display:flex; flex-direction:column; align-items:start; gap:2px; width:100%; padding:6px 8px; background:none; color:inherit; text-align:left; }
+.use code { font-family:var(--font-family-mono, monospace); overflow-wrap:anywhere; font-weight:bold; }
+summary { cursor:pointer; font-weight:bold; min-height:32px; }
+h3 { margin:20px 0 8px; }
+h4 { margin:0; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
+.card { display:flex; flex-direction:column; justify-content:start; gap:4px; padding:12px; text-align:left; background:var(--color-shade, #8883); color:inherit; }
+.card b { font-size:1.1em; }
+a { color:inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible { outline:var(--focus-outline, 3px solid currentColor); outline-offset:var(--focus-offset, 2px); }
+</style>
+`
+    });
+}

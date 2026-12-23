@@ -1,0 +1,85 @@
+// Flip: trap the other side's pieces between yours to turn them over. Player 1 is you.
+
+fn start(puzzle) {
+    let board = table(8, 8, 0);
+    board[3][3] = 2; board[4][4] = 2; board[3][4] = 1; board[4][3] = 1;
+    #{ board: board, turn: 1, wait: 0.0, last: (), turned: [], spin: 0.0, says: "", over: false }
+}
+
+// Whether the computer plays the side whose turn it is.
+fn computers() { level().ahead > 0 && this.turn == 2 }
+
+fn name_of(player) { if level().ahead > 0 { if player == 1 { "You" } else { "The computer" } } else if player == 1 { "Red" } else { "Blue" } }
+
+fn whose() { if this.computers() { "The computer is thinking" } else if level().ahead > 0 { "Your turn" } else { name_of(this.turn) + "'s turn" } }
+
+fn play(step) {
+    let was = this.board;
+    this.board = play_move("flip", this.board, step, this.turn);
+    this.last = #{ row: step.row, col: step.col };
+    this.turned = [];
+    for row in 0..8 { for col in 0..8 { if was[row][col] != 0 && was[row][col] != this.board[row][col] { this.turned.push([row, col]); } } }
+    this.spin = 1.0;
+    sound("take");
+    this.says = "";
+    this.wait = 0.6;
+    this.turn = 3 - this.turn;
+    if moves("flip", this.board, this.turn).len() == 0 {
+        // A side that can't move is passed over, and the game ends when neither can.
+        if moves("flip", this.board, 3 - this.turn).len() == 0 { this.over = true; return; }
+        this.says = name_of(this.turn) + " had no move. ";
+        this.turn = 3 - this.turn;
+    }
+}
+
+fn on_tap(row, col) {
+    if this.computers() || this.over { return false; }
+    for step in moves("flip", this.board, this.turn) { if step.row == row && step.col == col { this.play(step); return true; } }
+    false
+}
+
+fn on_frame(seconds) {
+    if this.spin > 0.0 { this.spin = max(this.spin - seconds * 3.5, 0.0); if this.spin > 0.0 || !this.computers() { return true; } }
+    if this.over || !this.computers() { return false; }
+    this.wait -= seconds;
+    if this.wait <= 0.0 { this.play(best_move("flip", this.board, 2, level().ahead)); }
+    true
+}
+
+fn count(player) { let sum = 0; for row in this.board { for piece in row { if piece == player { sum += 1; } } } sum }
+
+fn finished() {
+    if !this.over { return false; }
+    let a = this.count(1);
+    let b = this.count(2);
+    if a == b { return "A draw, " + a + " all."; }
+    let says = name_of(if a > b { 1 } else { 2 }) + (if a > b && level().ahead > 0 { " win, " } else { " wins, " }) + max(a, b) + " to " + min(a, b) + ".";
+    #{ won: a > b || level().ahead == 0, text: says }
+}
+
+fn status() { this.says + (if this.over { "" } else { this.whose() }) + ". " + name_of(1) + " " + this.count(1) + ", " + name_of(2).to_lower() + " " + this.count(2) }
+
+fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => name_of(1), _ => name_of(2) } }
+
+fn draw() {
+    for row in 0..8 {
+        for col in 0..8 {
+            let piece = this.board[row][col];
+            if piece == 0 { continue; }
+            let c = cell(row, col);
+            let wide = 0.8;
+            let shown = piece;
+            if this.turned.contains([row, col]) {
+                // Halfway round, it shows its other side.
+                if this.spin > 0.5 { shown = 3 - piece; }
+                wide *= abs(1.0 - 2.0 * this.spin);
+                wide = max(wide, 0.05);
+            }
+            picture(if shown == 1 { "me" } else { "you" }, c.x + c.w * (1.0 - wide) / 2, c.y + c.h * 0.1, c.w * wide, c.h * 0.8, if shown == 1 { "me" } else { "you" });
+        }
+    }
+    if this.last != () { let c = cell(this.last.row, this.last.col); frame(c.x, c.y, c.w, c.h, 0.01, 0.007, "glow"); }
+    if !this.over && !this.computers() {
+        for step in moves("flip", this.board, this.turn) { let c = cell(step.row, step.col); plain_oval(c.x + c.w * 0.38, c.y + c.h * 0.38, c.w * 0.24, c.h * 0.24, "dot"); }
+    }
+}
