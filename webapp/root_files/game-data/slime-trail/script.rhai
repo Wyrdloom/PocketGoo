@@ -35,6 +35,7 @@ fn go_to(row, col) {
     // The last stop comes last of all.
     if stop == this.stops.len() && this.trail.len() + 1 < this.rows * this.cols { sound("no"); return false; }
     this.trail.push([row, col]);
+    if stop > 0 { let c = cell(row, col); burst(c.x + c.w / 2, c.y + c.h / 2, "slime2", 14); }
     sound(if stop > 0 { "stop" } else { "step" });
     true
 }
@@ -78,7 +79,7 @@ fn draw() {
     }
     let head = this.last();
     let h = cell(head[0], head[1]);
-    if this.stop_at(head[0], head[1]) == 0 { picture("snail", h.x + size * 0.18, h.y + size * 0.18, size * 0.64, size * 0.64, "slime2"); }
+    if this.stop_at(head[0], head[1]) == 0 { picture("snail", glide("x", h.x) + size * 0.18, glide("y", h.y) + size * 0.18, size * 0.64, size * 0.64, "slime2"); }
     for i in 0..this.stops.len() {
         let c = cell(this.stops[i][0], this.stops[i][1]);
         oval(c.x + size * 0.18, c.y + size * 0.18, size * 0.64, size * 0.64, "ink");

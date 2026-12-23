@@ -35,5 +35,5 @@
         "deal": { "wave": "sine", "from": 260, "to": 220, "time": 0.05, "volume": 0.25 }
     },
     "pieces": [],
-    "style": "cartoon"
+    "style": "glossy"
 }

@@ -24,6 +24,7 @@ fn on_spot(id) {
         this.over = true;
         this.lit = this.pattern[this.at];
         this.light = 1.0;
+        shake(0.8);
         sound("wrong");
         return true;
     }
@@ -68,8 +69,9 @@ fn draw() {
     for i in 0..4 {
         let p = pads()[i];
         let on = this.lit == i;
+        if on { glow(p[0] - 0.01, p[1] - 0.01, 0.49, 0.49, 0.05, colors[i]); }
         rect(p[0], p[1], 0.47, 0.47, 0.05, if on { mix(colors[i], "#ffffff", 0.55) } else { colors[i] });
-        let size = if on { 0.26 } else { 0.2 };
+        let size = glide("pad" + i, if on { 0.27 } else { 0.2 });
         picture(shapes[i], p[0] + 0.235 - size / 2, p[1] + 0.235 - size / 2, size, size, if on { "ink" } else { "#ffffffcc" });
     }
 }

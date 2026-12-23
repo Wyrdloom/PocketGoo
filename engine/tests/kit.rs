@@ -136,3 +136,23 @@ fn a_cipher_reads_back_as_the_quote() {
     assert_eq!(read, "TO BE, OR NOT TO BE");
     assert!(hidden.chars().zip(read.chars()).all(|(a, b)| !a.is_alphabetic() || a != b));
 }
+
+#[test]
+fn stones_can_all_be_sunk_by_the_way_given() {
+    for level in [json!({ "rows": 4, "cols": 4, "hops": 14, "high": 2 }), json!({ "rows": 5, "cols": 5, "hops": 24, "high": 3 }), json!({ "rows": 6, "cols": 6, "hops": 44, "high": 4 })] {
+        for seed in 0..12 {
+            let puzzle = made("stones", &level, seed);
+            let mut heights = numbers(&puzzle["heights"]);
+            let way: Vec<(usize, usize)> = serde_json::from_value(puzzle["solution"].clone()).unwrap();
+            assert_eq!(json!(way[0]), puzzle["start"]);
+            assert_eq!(way.len() as u64, level["hops"].as_u64().unwrap() + 1);
+            for hop in way.windows(2) {
+                let ((r, c), (to_r, to_c)) = (hop[0], hop[1]);
+                assert_eq!(r.abs_diff(to_r) + c.abs_diff(to_c), 1);
+                assert!((1..=heights[r][c] + 1).contains(&heights[to_r][to_c]), "{level} {seed}: a hop from {} to {}", heights[r][c], heights[to_r][to_c]);
+                heights[r][c] -= 1;
+            }
+            assert_eq!(heights.iter().flatten().map(|&h| u32::from(h)).sum::<u32>(), 1);
+        }
+    }
+}

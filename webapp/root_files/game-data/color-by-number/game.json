@@ -11,7 +11,7 @@
         "There are five pictures, and each one waits where you left it."
     ],
     "keys": "Press a number to choose its color, move with the arrow keys, and press Enter to fill a cell.",
-    "style": "flat",
+    "style": "glossy",
     "background": "paper",
     "height": 1.3,
     "solved": "What a picture!",

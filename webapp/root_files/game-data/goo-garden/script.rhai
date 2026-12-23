@@ -50,6 +50,7 @@ fn on_spot(id) {
     let open = this.colors_open();
     if this.fresh { this.found.push(plant); }
     this.says = (if this.fresh { "New! " } else { "" }) + content("plants")[plant] + (if this.colors_open() > open { ". You found " + names()[open].to_lower() + " goo too!" } else { "" });
+    if this.fresh { for i in 0..6 { burst(0.5, 0.35, "goo" + (i + 1), 7); } }
     sound(if this.fresh { "new" } else { "grow" });
     true
 }
@@ -104,7 +105,7 @@ fn draw() {
     }
     for i in 0..21 {
         let b = shelf(i);
-        rect(b.x, b.y, b.w, b.h, 0.015, "slot");
-        if this.found.contains(i) { flower(i, b.x + b.w / 2, b.y + b.h / 2, 0.13); } else { text("?", b.x + b.w / 2, b.y + b.h / 2, 0.06, "faint"); }
+        dent(b.x, b.y, b.w, b.h, 0.015, "slot");
+        if this.found.contains(i) { flower(i, b.x + b.w / 2, b.y + b.h / 2, 0.13 * grow("plant" + i)); } else { text("?", b.x + b.w / 2, b.y + b.h / 2, 0.06, "faint"); }
     }
 }

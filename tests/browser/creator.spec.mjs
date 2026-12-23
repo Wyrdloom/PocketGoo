@@ -44,6 +44,18 @@ test('a script with a mistake is explained, and Undo brings back the one that wo
     await expect(creator(page).getByRole('alert')).toBeHidden();
 });
 
+test('a 3D board to start from works, and its ball rolls to where the keys send it', async ({ page }) => {
+    await openCreator(page, '/create');
+    await creator(page).getByRole('button', { name: /A 3D board/ }).click();
+    await expect(creator(page).getByRole('alert')).toBeHidden();
+    const game = creator(page).locator('app-game');
+    await game.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(game).toContainText('5 berries left');
+    await game.locator('canvas').focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect.poll(async () => JSON.parse(await game.evaluate(el => el.ask('save'))).state.x).toBe(-1);
+});
+
 test('a downloaded game opens again from its file', async ({ page }) => {
     await openCreator(page);
     const [download] = await Promise.all([page.waitForEvent('download'), button(page, 'Download').click()]);

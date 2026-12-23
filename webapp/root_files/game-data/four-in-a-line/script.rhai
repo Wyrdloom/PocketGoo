@@ -32,7 +32,11 @@ fn on_frame(seconds) {
     if this.fall != () {
         this.fall.speed += seconds * 60.0;
         this.fall.y += this.fall.speed * seconds;
-        if this.fall.y >= this.fall.row { this.fall = (); }
+        if this.fall.y >= this.fall.row {
+            // It bounces once or twice before it settles.
+            this.fall.y = this.fall.row;
+            if this.fall.speed > 5.0 { this.fall.speed *= -0.28; } else { this.fall = (); }
+        }
         return true;
     }
     if this.over || !this.computers() { return false; }
@@ -60,7 +64,7 @@ fn draw() {
     for row in 0..6 {
         for col in 0..7 {
             let c = cell(row, col);
-            plain_oval(c.x + size * 0.08, c.y + size * 0.08, size * 0.84, size * 0.84, "hole");
+            dent_oval(c.x + size * 0.08, c.y + size * 0.08, size * 0.84, size * 0.84, 0, "hole");
         }
     }
     for row in 0..6 {
@@ -73,5 +77,5 @@ fn draw() {
             picture(if piece == 1 { "me" } else { "you" }, c.x + size * 0.1, y + size * 0.1, size * 0.8, size * 0.8, if piece == 1 { "me" } else { "you" });
         }
     }
-    if this.fall == () { for at in this.line { let c = cell(at.row, at.col); ring(c.x + size * 0.04, c.y + size * 0.04, size * 0.92, size * 0.92, 0.014, "glow"); } }
+    if this.fall == () { for at in this.line { let c = cell(at.row, at.col); let g = grow("line"); ring(c.x + size * (0.5 - 0.46 * g), c.y + size * (0.5 - 0.46 * g), size * 0.92 * g, size * 0.92 * g, 0.014, "glow"); } }
 }

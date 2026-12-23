@@ -33,9 +33,11 @@ fn enter() {
     this.picked = [];
     if word.len() < 3 { this.says = "Words need at least 3 letters."; return; }
     if this.found.contains(word) { this.says = "You've already found " + word + "."; return; }
-    if !this.words.contains(word.to_lower()) { this.says = word + " isn't in the word list."; sound("no"); return; }
+    if !this.words.contains(word.to_lower()) { this.says = word + " isn't in the word list."; shake(0.4); sound("no"); return; }
     this.found.push(word);
     this.says = if word.len() == this.letters.len() { "All the letters! " + word + "." } else { word + "!" };
+    burst(0.5, 0.3, "tile", 16);
+    rise(word, 0.5, 0.62, 0.09, "ink");
     sound("word");
 }
 
@@ -79,14 +81,14 @@ fn draw() {
     let size = 0.96 / count;
     for i in 0..count {
         let x = 0.02 + i * size;
-        rect(x + 0.006, 0.68, size - 0.012, size - 0.012, 0.02, "blank");
-        if i < this.picked.len() {
-            rect(x + 0.006, 0.68, size - 0.012, size - 0.012, 0.02, "tile");
-            text(this.letters[this.picked[i]], x + size / 2, 0.68 + size * 0.48, size * 0.6, "ink");
-        }
-        if !this.picked.contains(i) {
-            rect(x + 0.006, 0.86, size - 0.012, size - 0.012, 0.02, "tile");
-            text(this.letters[i], x + size / 2, 0.86 + size * 0.48, size * 0.6, "ink");
-        }
+        dent(x + 0.006, 0.68, size - 0.012, size - 0.012, 0.02, "blank");
+    }
+    // Each letter slides between its own place and its place in the word.
+    for i in 0..count {
+        let at = this.picked.index_of(i);
+        let x = glide("x" + i, 0.02 + (if at >= 0 { at } else { i }) * size);
+        let y = glide("y" + i, if at >= 0 { 0.68 } else { 0.86 });
+        rect(x + 0.006, y, size - 0.012, size - 0.012, 0.02, "tile");
+        text(this.letters[i], x + size / 2, y + size * 0.48, size * 0.6, "ink");
     }
 }

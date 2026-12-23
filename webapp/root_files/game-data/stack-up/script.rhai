@@ -1,48 +1,67 @@
-// Stack Up: drop each swinging block on the one below. What hangs over is cut off.
-// `blocks` is the tower from the bottom, each with its left side and width. `falling` is the piece cut off last.
+// Stack Up: drop each sliding block on the one below. What hangs over is cut off.
+// `blocks` is the tower from the bottom, each with its left and back edges (x and z) and its width and depth (w and d).
+// `block` is the one sliding in, and `falling` is the piece cut off last.
 
 fn start(puzzle) {
-    #{ blocks: [#{ x: 0.25, w: 0.5 }], x: 0.0, w: 0.5, way: 1.0, view: 0.0, falling: (), perfect: 0, over: false }
+    let first = #{ x: 0.25, z: 0.25, w: 0.5, d: 0.5 };
+    #{ blocks: [first], block: #{ x: -0.6, z: 0.25, w: 0.5, d: 0.5 }, way: 1.0, view: 0.0, falling: (), perfect: 0, over: false }
 }
 
-fn tall() { 0.075 }
+fn tall() { 0.1 }
 
-fn speed() { min(0.45 + this.blocks.len() * 0.018, 1.15) }
+fn speed() { min(0.65 + this.blocks.len() * 0.02, 1.4) }
+
+// Blocks slide along x and z in turn: the names of the edge and size on the one it's sliding along.
+fn along() { if this.blocks.len() % 2 == 1 { ["x", "w"] } else { ["z", "d"] } }
 
 fn drop() {
     if this.over { return false; }
+    let edge = this.along()[0];
+    let size = this.along()[1];
     let on = this.blocks[this.blocks.len() - 1];
-    let left = max(this.x, on.x);
-    let right = min(this.x + this.w, on.x + on.w);
+    let block = this.block;
+    let left = max(block[edge], on[edge]);
+    let right = min(block[edge] + block[size], on[edge] + on[size]);
     let y = this.blocks.len();
     if right - left <= 0.005 {
-        this.falling = #{ x: this.x, w: this.w, y: y, down: 0.0, speed: 0.0, n: y };
+        this.falling = block;
+        this.falling += #{ y: y, down: 0.0, speed: 0.0 };
         this.over = true;
+        shake(0.6);
         sound("miss");
         return true;
     }
     // Close enough is a perfect drop, which loses nothing, and three in a row grow the block back a little.
-    if abs(this.x - on.x) < setting("close") {
+    if abs(block[edge] - on[edge]) < setting("close") {
         this.perfect += 1;
-        this.x = on.x;
-        this.w = on.w;
+        block = on;
         if this.perfect % 3 == 0 {
-            this.w = min(this.w + 0.04, 0.5);
-            this.x = limit(this.x - 0.02, 0.0, 1.0 - this.w);
+            block[size] = min(on[size] + 0.05, 0.5);
+            block[edge] -= (block[size] - on[size]) / 2.0;
         }
         sound("perfect");
     } else {
         this.perfect = 0;
-        let cut = if this.x < on.x { #{ x: this.x, w: on.x - this.x } } else { #{ x: right, w: this.x + this.w - right } };
-        this.falling = #{ x: cut.x, w: cut.w, y: y, down: 0.0, speed: 0.0, n: y };
-        this.x = left;
-        this.w = right - left;
+        let cut = block;
+        if block[edge] < on[edge] { cut[size] = on[edge] - block[edge]; } else { cut[size] = block[edge] + block[size] - right; cut[edge] = right; }
+        this.falling = cut;
+        this.falling += #{ y: y, down: 0.0, speed: 0.0 };
+        block[edge] = left;
+        block[size] = right - left;
         sound("drop");
     }
-    this.blocks.push(#{ x: this.x, w: this.w });
-    // The next one comes from the other side.
-    this.way = -this.way;
-    this.x = if this.way > 0.0 { -this.w * 0.5 } else { 1.0 - this.w * 0.5 };
+    this.blocks.push(block);
+    if this.perfect > 0 {
+        this.look();
+        let at = on_screen(block.x + block.w / 2 - 0.5, y * tall(), block.z + block.d / 2 - 0.5);
+        for i in 0..3 { burst(at.x + (i - 1) * block.w * 0.35, at.y, "goo" + (y % 6 + 1), 8); }
+        rise(if this.perfect > 1 { "Perfect x" + this.perfect } else { "Perfect" }, at.x, at.y - 0.12, 0.09, "ink");
+    }
+    // The next one slides in from far off, along the other way.
+    let next = block;
+    next[this.along()[0]] -= 0.95;
+    this.block = next;
+    this.way = 1.0;
     true
 }
 
@@ -52,16 +71,18 @@ fn on_key(key) { if key == " " || key == "Enter" || key == "ArrowDown" { this.dr
 
 fn on_frame(seconds) {
     if this.falling != () {
-        this.falling.speed += seconds * 4.0;
+        this.falling.speed += seconds * 5.0;
         this.falling.down += this.falling.speed * seconds;
-        if this.falling.down > 1.4 { this.falling = (); }
+        if this.falling.down > 2.0 { this.falling = (); }
     }
-    let want = max((this.blocks.len() - 7) * tall(), 0.0);
+    let want = max((this.blocks.len() - 4) * tall(), 0.0);
     this.view += (want - this.view) * min(seconds * 6.0, 1.0);
     if this.over { return this.falling != (); }
-    this.x += this.speed() * this.way * seconds;
-    if this.x + this.w * 0.5 > 1.0 && this.way > 0.0 { this.way = -1.0; }
-    if this.x + this.w * 0.5 < 0.0 && this.way < 0.0 { this.way = 1.0; }
+    let edge = this.along()[0];
+    let middle = this.blocks[this.blocks.len() - 1][edge];
+    this.block[edge] += this.speed() * this.way * seconds;
+    if this.block[edge] > middle + 0.95 { this.way = -1.0; }
+    if this.block[edge] < middle - 0.95 { this.way = 1.0; }
     true
 }
 
@@ -71,16 +92,21 @@ fn finished() { if this.over { "Down it comes. You stacked " + this.score() + ".
 
 fn status() { if this.perfect > 1 { "Perfect, " + this.perfect + " in a row!" } else if this.perfect == 1 { "Perfect!" } else { "" } }
 
-fn block(x, w, y, n) {
-    let colors = ["goo1", "goo2", "goo3", "goo4", "goo5", "goo6"];
-    rect(x, y, w, tall(), min(0.015, w / 2), colors[n % 6]);
+// From above one corner, so both ways to slide show, moving up with the tower.
+fn look() { camera_flat(2.0, 2.0 + this.view, 2.0, 0.0, 0.1 + this.view, 0.0, 1.75); }
+
+fn block(b, y, n) {
+    solid_block(#{ x: b.x + b.w / 2 - 0.5, y: y, z: b.z + b.d / 2 - 0.5, w: b.w, h: tall() * 0.98, d: b.d, round: 0.012, color: "goo" + (n % 6 + 1) });
 }
 
 fn draw() {
-    let ground = 1.18 + this.view;
-    rect(-0.02, ground + tall(), 1.04, 0.3, "ground");
-    let from = max((this.view / tall()).to_int() - 2, 0);
-    for n in from..this.blocks.len() { block(this.blocks[n].x, this.blocks[n].w, ground - n * tall(), n); }
-    if this.falling != () { block(this.falling.x, this.falling.w, ground - this.falling.y * tall() + this.falling.down, this.falling.n); }
-    if !this.over { block(this.x, this.w, ground - this.blocks.len() * tall(), this.blocks.len()); }
+    this.look();
+    solid_can(#{ y: -1.05, w: 1.5, h: 2.0, round: 0.06, color: "ground" });
+    let from = max((this.view / tall()).to_int() - 9, 0);
+    let last = this.blocks.len() - 1;
+    // The newest one lands with a little squash.
+    let land = changed("land", last) * 0.02;
+    for n in from..last + 1 { block(this.blocks[n], n * tall() - (if n == last { land } else { 0.0 }), n); }
+    if this.falling != () { block(this.falling, this.falling.y * tall() - this.falling.down, this.falling.y); }
+    if !this.over { block(this.block, (last + 1) * tall() + 0.03, last + 1); }
 }

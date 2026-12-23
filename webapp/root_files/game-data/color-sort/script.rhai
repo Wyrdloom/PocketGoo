@@ -39,6 +39,7 @@ fn pour(from, to) {
     this.jars[to] = b;
     this.pours += 1;
     this.picked = -1;
+    if this.is_done(to) { let box = this.box(to); burst(box.x + box.w / 2, box.y + 0.04, "goo" + (color + 1), 18); }
     sound(if this.is_done(to) { "done" } else { "pour" });
     true
 }
@@ -67,16 +68,17 @@ fn draw() {
     for i in 0..this.jars.len() {
         let b = this.box(i);
         let x = b.x;
-        let y = b.y - (if this.picked == i { 0.035 } else { 0.0 });
+        let y = b.y - glide("jar" + i, if this.picked == i { 0.035 } else { 0.0 });
         if held != () && held.id == "" + i { x += held.dx; y += held.dy; }
         rect(x - 0.008, y, b.w + 0.016, b.h + 0.008, b.w * 0.3, "glass");
         for n in 0..this.jars[i].len() {
             let color = this.jars[i][n];
             let h = (b.h - 0.05) / 4;
-            let top = y + b.h - (n + 1) * h;
-            rect(x, top, b.w, h * 1.02, if n == 0 { b.w * 0.24 } else { 0.008 }, "goo" + (color + 1));
+            let g = min(grow("" + i + "-" + n + "-" + color), 1.0);
+            let top = y + b.h - (n + g) * h;
+            rect(x, top, b.w, h * 1.02 * g, if n == 0 { b.w * 0.24 } else { 0.008 }, "goo" + (color + 1));
             // A letter, for telling colors apart without seeing them
-            text(color_name(color).sub_string(0, 1), x + b.w / 2, top + h * 0.52, min(h * 0.5, b.w * 0.6), "#00000088");
+            text(color_name(color).sub_string(0, 1), x + b.w / 2, top + h * 0.52, min(h * 0.5, b.w * 0.6) * g, "#00000088");
         }
         frame(x - 0.008, y, b.w + 0.016, b.h + 0.008, b.w * 0.3, 0.008, if this.is_done(i) { "good" } else if this.picked == i { "pickd" } else { "ink" });
     }

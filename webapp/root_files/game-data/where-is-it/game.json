@@ -11,7 +11,7 @@
         "Within 250 km scores 1,000 points. There are five places in a game."
     ],
     "keys": "Move the pin with the arrow keys, press C to check, and N for the next place.",
-    "style": "flat",
+    "style": "glossy",
     "background": "paper",
     "height": 0.78,
     "undo": false,

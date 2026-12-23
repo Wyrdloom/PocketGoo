@@ -28,7 +28,7 @@ fn spots() {
 
 fn on_spot(id) {
     this.picked = parse_int(id);
-    if this.picked == this.right() { this.right += 1; sound("right"); } else { sound("wrong"); }
+    if this.picked == this.right() { this.right += 1; burst(0.5, 0.38 + this.picked * 0.36, "good", 26); sound("right"); } else { shake(0.4); sound("wrong"); }
     true
 }
 
@@ -52,6 +52,6 @@ fn draw() {
         let done = this.picked >= 0;
         rect(0.05, y, 0.9, 0.32, 0.04, if !done { "card" } else if i == this.right() { "good" } else if i == this.picked { "missed" } else { "card" });
         text_box(this.pair[i].name, 0.1, y + 0.03, 0.8, if done { 0.15 } else { 0.26 }, 0.085, "ink");
-        if done { text("" + this.pair[i].value + " " + this.set.unit, 0.5, y + 0.24, 0.07, "ink"); }
+        if done { text("" + this.pair[i].value + " " + this.set.unit, 0.5, y + 0.24, 0.07 * grow("v" + i + this.pair[i].name), "ink"); }
     }
 }

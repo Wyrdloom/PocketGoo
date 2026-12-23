@@ -42,6 +42,13 @@
         "icon": "gear"
     },
     {
+        "id": "sinking-stones",
+        "name": "Sinking Stones",
+        "category": "Puzzle",
+        "description": "Hop across a pond of stones that sink behind you, until only one is left.",
+        "icon": "layers"
+    },
+    {
         "id": "loners",
         "name": "Loners",
         "category": "Puzzle",
@@ -108,7 +115,7 @@
         "id": "stack-up",
         "name": "Stack Up",
         "category": "Arcade",
-        "description": "Drop each swinging block onto the tower. Whatever hangs over is cut off.",
+        "description": "Drop each sliding block onto the tower. Whatever hangs over is cut off.",
         "icon": "layers"
     },
     {

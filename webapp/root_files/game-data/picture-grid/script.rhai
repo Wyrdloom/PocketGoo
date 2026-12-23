@@ -98,7 +98,7 @@ fn draw() {
         for col in 0..this.cols {
             let c = cell(row, col);
             let value = this.cells[row][col];
-            if value == 1 { rect(c.x, c.y, c.w, c.h, this.tint); }
+            if value == 1 { let g = min(grow("c" + (row * 40 + col)), 1.0); rect(c.x + c.w * (1.0 - g) / 2, c.y + c.h * (1.0 - g) / 2, c.w * g, c.h * g, this.tint); }
             if value == 2 {
                 line(c.x + c.w * 0.3, c.y + c.h * 0.3, c.x + c.w * 0.7, c.y + c.h * 0.7, 0.007, "cross");
                 line(c.x + c.w * 0.7, c.y + c.h * 0.3, c.x + c.w * 0.3, c.y + c.h * 0.7, 0.007, "cross");

@@ -24,6 +24,7 @@ fn on_tap(row, col) {
         if this.cards[this.open[0]] == this.cards[this.open[1]] {
             this.matched += this.open;
             this.open = [];
+            for n in [this.matched[this.matched.len() - 1], this.matched[this.matched.len() - 2]] { let c = cell(n / level().cols, n % level().cols); burst(c.x + c.w / 2, c.y + c.h / 2, "gold", 12); }
             sound("pair");
         } else { this.wait = 1.1; }
     }

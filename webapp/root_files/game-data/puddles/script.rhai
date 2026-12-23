@@ -26,6 +26,7 @@ fn add(p) {
     this.puddles.push(p);
     this.from = ();
     this.to = ();
+    if this.is_right(p) { let a = cell(p.row, p.col); burst(a.x + a.w * p.w / 2, a.y + a.h * p.h / 2, "goo" + ((p.row * 2 + p.col * 3) % 6 + 1), 14); }
     sound(if this.is_right(p) { "right" } else { "spread" });
 }
 
@@ -80,7 +81,8 @@ fn describe(row, col) {
 
 fn puddle(p, fill, line) {
     let a = cell(p.row, p.col);
-    let gap = a.w * 0.07;
+    // It springs in from its middle when it's let go.
+    let gap = a.w * (0.07 + (if fill == "draft" { 0.0 } else { (1.0 - grow("p" + p.row + "-" + p.col + "-" + p.h + "-" + p.w)) * 0.3 }));
     rect(a.x + gap, a.y + gap, a.w * p.w - gap * 2, a.h * p.h - gap * 2, a.w * 0.28, fill);
     frame(a.x + gap, a.y + gap, a.w * p.w - gap * 2, a.h * p.h - gap * 2, a.w * 0.28, 0.008, line);
 }

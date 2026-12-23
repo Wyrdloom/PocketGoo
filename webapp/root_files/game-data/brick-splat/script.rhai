@@ -66,6 +66,7 @@ fn step(seconds) {
             if abs(dx) > abs(dy) { if dx * ball.dx < 0.0 { ball.dx = -ball.dx; } } else if dy * ball.dy < 0.0 || dy == 0.0 { ball.dy = -ball.dy; }
             this.bricks[y][x] -= 1;
             if this.bricks[y][x] == 0 { this.broken += 1; }
+            if this.bricks[y][x] == 0 { burst(left + 0.06, top + 0.03, ["goo1", "goo2", "goo3", "goo4", "goo5", "goo6"][y % 6], 9); } else { shake(0.25); }
             sound("brick");
             this.ball = ball;
             return;
@@ -76,6 +77,7 @@ fn step(seconds) {
         this.held = true;
         ball.dx = 0.0;
         ball.dy = 0.0;
+        shake(0.7);
         sound("miss");
     }
     this.ball = ball;

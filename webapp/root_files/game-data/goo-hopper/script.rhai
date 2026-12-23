@@ -26,6 +26,7 @@ fn hop() {
     this.up = -setting("hop");
     this.hops += 1;
     this.squash = 1.0;
+    burst(0.25, this.y + 0.05, if this.hops == 1 { "grass" } else { "#ffffff" }, 6);
     sound(if this.hops == 1 { "hop" } else { "again" });
     true
 }
@@ -53,7 +54,7 @@ fn on_frame(seconds) {
     }
     // Walking off a ledge uses up the first hop.
     if this.hops == 0 && this.up > 0.12 { this.hops = 1; }
-    if this.y > 1.35 { this.over = true; sound("splat"); }
+    if this.y > 1.35 { this.over = true; shake(0.8); sound("splat"); }
     this.build();
     true
 }

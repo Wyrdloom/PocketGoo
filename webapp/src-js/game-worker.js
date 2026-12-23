@@ -9,6 +9,10 @@ let broken = null;
 let playing = false;
 let focused = false;
 let moving = false;
+// Something is moving only for show, such as a piece gliding to its new place.
+let animating = false;
+// The board has been opened and not seen yet.
+let unseen = false;
 let dirty = false;
 let asked = false;
 let last = 0;
@@ -27,7 +31,7 @@ function show() {
 }
 
 function wake() {
-    if (asked || !playing || !(dirty || moving)) return;
+    if (asked || !playing || !(dirty || moving || animating)) return;
     asked = true;
     nextFrame(frame);
 }
@@ -42,12 +46,18 @@ function frame(now) {
             dirty = true;
             tell(stage.status());
         }
+        if (animating) {
+            stage.animate(seconds);
+            dirty = true;
+        }
         if (dirty) {
             dirty = false;
             stage.draw(focused);
+            // (Drawing is what sets pieces gliding)
+            animating = stage.is_animating();
         }
     });
-    if (!moving) last = 0;
+    if (!moving && !animating) last = 0;
     wake();
 }
 
@@ -61,6 +71,19 @@ function attempt(action) {
 }
 
 const actions = {
+    // The site's own round letters. Until they come, or if they never do, games use the device's.
+    async font({ css }) {
+        if (!self.FontFace || !self.fonts) return;
+        try {
+            const faces = (await (await fetch(css)).text()).split('@font-face');
+            const face = faces.find(text => /U\+0000-/i.test(text) && /font-weight:\s*800/.test(text) && !/italic/.test(text));
+            const file = new URL(face.match(/url\(["']?([^"')]+)/)[1], css);
+            self.fonts.add(await new FontFace('Nunito', `url(${file}) format('woff2')`, { weight: '800' }).load());
+        } catch { return; }
+        if (!stage) return;
+        stage.forget_letters();
+        show();
+    },
     canvas({ canvas }) {
         try {
             stage = new Stage(canvas);
@@ -77,14 +100,21 @@ const actions = {
         const status = stage.open(data, script, level, seed, words || '', saved || '');
         if (style) stage.set_style(style);
         tell(status);
+        stage.prepare();
         dirty = true;
+        unseen = true;
         return true;
     },
     // Playing is when the board can be seen: after Start, and not paused.
-    play({ on }) {
+    play({ on, calm }) {
         playing = on;
         last = 0;
         if (!on) stage.let_go();
+        else if (unseen) {
+            unseen = false;
+            stage.enter(!!calm);
+            animating = true;
+        }
         show();
     },
     size({ width, height }) {

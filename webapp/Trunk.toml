@@ -15,3 +15,5 @@ ignore = ['pkg', 'pkg/**']
 
 [serve]
 open = false
+# A browser asks whether each file has changed, rather than going on with an old one after a change.
+headers = { "Cache-Control" = "no-cache" }

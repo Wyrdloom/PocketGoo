@@ -120,5 +120,5 @@
     "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 1.22, "rows": 4, "cols": 4}],
     "category": "Memory",
     "undo": false,
-    "style": "cartoon"
+    "style": "glossy"
 }

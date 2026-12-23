@@ -4,6 +4,7 @@ mod letters;
 mod prelude;
 mod renderer;
 mod shaders;
+mod solids;
 mod stage;
 
 /* Define web-worker processes here */

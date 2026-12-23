@@ -18,6 +18,8 @@ pub enum Style {
     Cartoon = 1,
     Watercolor = 2,
     Pencil = 3,
+    /// Soft light, shine, and shadows.
+    Glossy = 4,
 }
 
 impl Style {
@@ -27,6 +29,7 @@ impl Style {
             "cartoon" => Self::Cartoon,
             "watercolor" => Self::Watercolor,
             "pencil" => Self::Pencil,
+            "glossy" => Self::Glossy,
             _ => return None,
         })
     }
@@ -47,15 +50,43 @@ pub struct Shape {
     /// The width of an outline, or 0 to fill the shape.
     pub line: f32,
     pub third: [f32; 2],
+    /// Which of three corners' sides are the outline's: 1 for the side across from the first corner, 2 the second, 4 the third.
+    pub outer: u8,
     /// Red, green, blue, and opacity, each 0 to 1.
     pub color: [f32; 4],
     /// Fine detail, such as eyes and lines, which art styles leave plain.
     pub plain: bool,
+    /// A hollow in the board, rather than something on it.
+    pub sunk: bool,
+    /// How far the edge fades out, for shadows and glows.
+    pub soft: f32,
+    /// How far above the board it is, which gives it a shadow in the styles that have them.
+    pub lift: f32,
+}
+
+impl Shape {
+    /// The shadow it casts, if it has one in this style.
+    pub fn shadow(&self, style: Style) -> Option<Self> {
+        if !matches!(style, Style::Glossy | Style::Cartoon) || self.kind == Kind::Corners || self.sunk || self.soft > 0.0 || self.line > 0.0 || self.color[3] < 0.95 {
+            return None;
+        }
+        // (Square corners are a board's cells, which lie flat side by side)
+        let stands = !self.plain && (self.round > 0.0 || self.kind != Kind::Rect);
+        let lift = if self.lift > 0.0 {
+            self.lift
+        } else if stands {
+            (self.w.min(self.h) * 0.07).min(0.012)
+        } else {
+            return None;
+        };
+        let soft = lift * 0.9 + 0.002;
+        Some(Self { y: self.y + lift * 0.8, soft, lift: 0.0, plain: true, sunk: false, color: [0.1, 0.06, 0.14, 0.3], ..*self })
+    }
 }
 
 impl Default for Shape {
     fn default() -> Self {
-        Self { kind: Kind::Rect, x: 0.0, y: 0.0, w: 0.0, h: 0.0, round: 0.0, angle: 0.0, line: 0.0, third: [0.0; 2], color: [0.0, 0.0, 0.0, 1.0], plain: false }
+        Self { kind: Kind::Rect, x: 0.0, y: 0.0, w: 0.0, h: 0.0, round: 0.0, angle: 0.0, line: 0.0, third: [0.0; 2], outer: 7, color: [0.0, 0.0, 0.0, 1.0], plain: false, sunk: false, soft: 0.0, lift: 0.0 }
     }
 }
 
@@ -103,6 +134,15 @@ pub fn color(text: &str) -> Option<[f32; 4]> {
 pub fn hex(color: [f32; 4]) -> String {
     let [r, g, b, a] = color.map(|v| (v.clamp(0.0, 1.0) * 255.0).round() as u8);
     format!("#{r:02x}{g:02x}{b:02x}{a:02x}")
+}
+
+/// Which sides of a triangle are an outline's, as `Shape::outer`.
+pub fn outer_sides(points: &[[f32; 2]], [a, b, c]: [[f32; 2]; 3]) -> u8 {
+    let side = |p: [f32; 2], q: [f32; 2]| (0..points.len()).any(|i| {
+        let (m, n) = (points[i], points[(i + 1) % points.len()]);
+        (m == p && n == q) || (m == q && n == p)
+    });
+    u8::from(side(b, c)) | u8::from(side(a, c)) << 1 | u8::from(side(a, b)) << 2
 }
 
 /// Cuts a polygon, given by its corners in order, into triangles.

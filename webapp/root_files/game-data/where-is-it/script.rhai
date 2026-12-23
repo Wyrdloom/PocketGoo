@@ -63,6 +63,9 @@ fn on_button(id) {
         this.points += points;
         this.checked = true;
         this.says = "" + far + " km away. " + points + " points.";
+        let at = spot_of(this.place());
+        rise("+" + points, at.x, at.y, 0.09, "ink");
+        if points > 500 { burst(at.x, at.y, "good", 24); }
         sound(if points > 500 { "right" } else { "wrong" });
     } else {
         this.round += 1;
@@ -95,5 +98,5 @@ fn draw() {
         plain_oval(at.x - 0.016, at.y - 0.016, 0.032, 0.032, "ink");
         plain_oval(at.x - 0.011, at.y - 0.011, 0.022, 0.022, "good");
     }
-    if this.pin != () { picture("pin", this.pin.x - 0.03, this.pin.y - 0.078, 0.06, 0.08, "pin"); }
+    if this.pin != () { picture("pin", this.pin.x - 0.03, this.pin.y - 0.078 - 0.05 * changed("pin", "" + this.pin.x + this.pin.y), 0.06, 0.08, "pin"); }
 }

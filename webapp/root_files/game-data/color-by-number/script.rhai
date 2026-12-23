@@ -13,8 +13,10 @@ fn paint(n) { content("drawings")[level().picture].colors[this.letters[n]] }
 
 fn color_name(n) { content("color_names")[this.letters[n]] }
 
-fn swatch(n) {
-    let across = max((this.letters.len() + 1) / 2, 4);
+fn swatch(n) { swatch_at(n, this.letters.len()) }
+
+fn swatch_at(n, count) {
+    let across = max((count + 1) / 2, 4);
     let w = 0.98 / across;
     #{ x: 0.01 + (n % across) * w, y: 1.01 + (n / across) * 0.14, w: w, h: 0.135 }
 }
@@ -42,6 +44,8 @@ fn fill(row, col) {
     sound("fill");
     // On to the next color when this one is done.
     if this.waiting(this.color) == 0 {
+        let b = swatch_at(this.color, this.letters.len());
+        burst(b.x + b.w / 2, b.y + b.h / 2, this.paint(this.color), 18);
         sound("done");
         for turn in 1..this.letters.len() {
             let n = (this.color + turn) % this.letters.len();
@@ -73,7 +77,7 @@ fn draw() {
         for c in 0..16 {
             let b = cell(r, c);
             let n = this.numbers[r][c];
-            if this.filled[r][c] { plain_rect(b.x, b.y, b.w + 0.0006, b.h + 0.0006, this.paint(n)); } else {
+            if this.filled[r][c] { let g = min(grow("f" + (r * 16 + c)), 1.0); plain_rect(b.x + b.w * (1.0 - g) / 2, b.y + b.h * (1.0 - g) / 2, b.w * g + 0.0006, b.h * g + 0.0006, this.paint(n)); } else {
                 if n == this.color { plain_rect(b.x, b.y, b.w, b.h, "near"); }
                 text(n + 1, b.x + b.w / 2, b.y + b.h * 0.52, 0.034, if n == this.color { "ink" } else { "faint" });
             }

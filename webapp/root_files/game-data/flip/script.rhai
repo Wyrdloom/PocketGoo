@@ -69,13 +69,15 @@ fn draw() {
             let c = cell(row, col);
             let wide = 0.8;
             let shown = piece;
+            let high = 0.8;
+            if this.last != () && this.last.row == row && this.last.col == col { wide *= grow("p" + (row * 8 + col)); high = wide; }
             if this.turned.contains([row, col]) {
                 // Halfway round, it shows its other side.
                 if this.spin > 0.5 { shown = 3 - piece; }
                 wide *= abs(1.0 - 2.0 * this.spin);
                 wide = max(wide, 0.05);
             }
-            picture(if shown == 1 { "me" } else { "you" }, c.x + c.w * (1.0 - wide) / 2, c.y + c.h * 0.1, c.w * wide, c.h * 0.8, if shown == 1 { "me" } else { "you" });
+            picture(if shown == 1 { "me" } else { "you" }, c.x + c.w * (1.0 - wide) / 2, c.y + c.h * (1.0 - high) / 2, c.w * wide, c.h * high, if shown == 1 { "me" } else { "you" });
         }
     }
     if this.last != () { let c = cell(this.last.row, this.last.col); frame(c.x, c.y, c.w, c.h, 0.01, 0.007, "glow"); }

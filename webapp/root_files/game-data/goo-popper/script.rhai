@@ -79,6 +79,7 @@ fn group(starts, color) {
 fn pop_all(cells) {
     for at in cells {
         this.pops.push(#{ x: this.x_of(at[0], at[1]), y: y_of(at[0]), color: this.rows[at[0]][at[1]], age: 0.0 });
+        burst(this.x_of(at[0], at[1]), y_of(at[0]), "goo" + (this.rows[at[0]][at[1]] + 1), 6);
         this.rows[at[0]][at[1]] = -1;
         this.popped += 1;
     }
@@ -121,12 +122,13 @@ fn land() {
         }
     }
     while this.rows.len() > 0 && this.rows[this.rows.len() - 1].all(|color| color < 0) { this.rows.pop(); }
-    if this.rows.len() == 0 { this.won = true; this.over = true; }
-    if this.rows.len() > setting("deepest") { this.over = true; sound("miss"); }
+    if this.rows.len() == 0 { this.won = true; this.over = true; shake(0.3); }
+    if this.rows.len() > setting("deepest") { this.over = true; shake(0.8); sound("miss"); }
 }
 
 fn on_frame(seconds) {
-    for pop in this.pops { pop.age += seconds * 4.0; }
+    // (`for pop in this.pops` would change a copy of each)
+    for i in 0..this.pops.len() { this.pops[i].age += seconds * 4.0; }
     this.pops.retain(|pop| pop.age < 1.0);
     if this.shot != () {
         for part in 0..4 {

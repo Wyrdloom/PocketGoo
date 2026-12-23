@@ -25,10 +25,12 @@ fn on_spot(id) {
     if right {
         this.right += 1;
         this.says = "Right! It was " + card.year + ".";
+        burst(0.5, 0.36 + i * 0.145, "next", 22);
         sound("right");
     } else {
         this.wrong += 1;
         this.says = "Not quite. It was " + card.year + ".";
+        shake(0.4);
         sound("wrong");
         i = 0;
         while i < this.placed.len() && this.placed[i].year < card.year { i += 1; }
@@ -55,7 +57,7 @@ fn draw() {
     }
     for i in 0..this.placed.len() {
         let card = this.placed[i];
-        let y = 0.325 + i * 0.145;
+        let y = glide("y" + card.name, 0.325 + i * 0.145);
         rect(0.06, y, 0.88, 0.085, 0.02, if card.right { "card" } else { "missed" });
         text(card.year, 0.15, y + 0.044, 0.05, "year");
         text_box(card.name, 0.25, y + 0.004, 0.67, 0.077, 0.042, "ink");

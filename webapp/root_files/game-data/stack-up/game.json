@@ -2,10 +2,10 @@
     "name": "Stack Up",
     "order": 2,
     "icon": "layers",
-    "description": "Drop each swinging block onto the tower. Whatever hangs over is cut off.",
+    "description": "Drop each sliding block onto the tower. Whatever hangs over is cut off.",
     "keywords": "tower, blocks, timing",
     "how": [
-        "Tap to drop the swinging block.",
+        "Blocks slide in from two sides in turn. Tap to drop one.",
         "Any part that hangs over the block below is lost, so the tower gets thinner.",
         "Line one up just right to lose nothing. Three of those in a row make it wider again.",
         "Miss the tower and the game is over."
@@ -13,7 +13,7 @@
     "keys": "Press Space or Enter to drop a block.",
     "background": "sky",
     "height": 1.36,
-    "settings": { "close": 0.015 },
+    "settings": { "close": 0.02 },
     "levels": [],
     "colors": {
         "sky": "#dcecf6",
@@ -36,5 +36,5 @@
     "undo": false,
     "daily": false,
     "timer": false,
-    "style": "cartoon"
+    "style": "glossy"
 }

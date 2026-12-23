@@ -89,7 +89,7 @@ fn draw() {
         let given = this.given.contains(place.code);
         plain_rect(s.x + 0.003, s.y, s.w - 0.006, 0.08, if place.code == this.at { "chosen" } else if given { "given" } else { "cell" });
         plain_rect(s.x + 0.003, s.y + 0.08, s.w - 0.006, 0.005, "ink");
-        if place.code in this.guess { text(this.guess[place.code], x, s.y + 0.043, 0.062, if given { "ink" } else { "own" }); }
+        if place.code in this.guess { text(this.guess[place.code], x, s.y + 0.043, 0.062 * grow("" + place.code + this.guess[place.code]), if given { "ink" } else { "own" }); }
         text(place.code, x, s.y + 0.108, 0.036, "code");
     }
 }

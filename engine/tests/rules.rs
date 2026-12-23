@@ -583,13 +583,15 @@ fn goo_hopper_falls_unless_it_hops() {
 fn stack_up_cuts_what_hangs_over() {
     let mut game = open("stack-up", 0, 5).unwrap();
     let place = |game: &mut Player, x: f32| {
-        set_up(game, |state| state["x"] = json!(x));
+        let side = if game.state()["blocks"].as_array().unwrap().len() % 2 == 1 { "x" } else { "z" };
+        set_up(game, |state| state["block"][side] = json!(x));
         tap_at(game, 0.5, 0.5);
     };
     place(&mut game, 0.35);
     let top = game.state()["blocks"][1].clone();
-    assert!((top["w"].as_f64().unwrap() - 0.4).abs() < 0.001 && (top["x"].as_f64().unwrap() - 0.35).abs() < 0.001);
-    place(&mut game, 0.352);
+    let near = |v: &Value, want: f64| (v.as_f64().unwrap() - want).abs() < 0.001;
+    assert!(near(&top["w"], 0.4) && near(&top["x"], 0.35) && near(&top["d"], 0.5), "{top}");
+    place(&mut game, 0.252);
     assert_eq!(game.state()["blocks"][2], top, "close enough loses nothing");
     place(&mut game, 0.9);
     assert!(game.is_finished() && !game.has_won());
@@ -630,6 +632,11 @@ fn goo_popper_pops_three_and_what_hangs_from_them() {
     assert_eq!(state["popped"], 4, "{state}");
     assert_eq!(state["rows"].as_array().unwrap().len(), 1);
     assert_eq!(state["rows"][0][6], 1);
+    // The rings where they popped go away, and then nothing moves.
+    assert_eq!(state["pops"].as_array().unwrap().len(), 4);
+    run_for(&mut game, 0.5);
+    assert_eq!(game.state()["pops"], json!([]));
+    assert!(!game.status().unwrap().moving);
     // Five misses bring another row down.
     let mut game = open("goo-popper", 2, 5).unwrap();
     set_up(&mut game, |state| {
@@ -821,4 +828,32 @@ fn only_what_is_dragged_takes_a_touch_from_the_page() {
     assert_eq!(grabs("brick-splat"), [[0.0, 0.0, 1.0, 1.3]]);
     // Klondike's seven columns, with a card to pick up in each.
     assert_eq!(grabs("klondike").len(), 7);
+}
+
+#[test]
+fn sinking_stones_is_won_by_its_way_and_a_stone_too_high_stops_it() {
+    for level in 0..3 {
+        let mut game = open("sinking-stones", level, 6).unwrap();
+        let way: Vec<_> = game.puzzle()["solution"].as_array().unwrap().iter().map(cell).collect();
+        for &(row, col) in &way[1..] {
+            assert!(!game.is_finished());
+            press_spot(&mut game, &format!("{row},{col}"));
+            assert_eq!((&game.state()["row"], &game.state()["col"]), (&json!(row), &json!(col)), "level {level}");
+        }
+        assert!(game.has_won(), "level {level}");
+        assert!(game.undo().unwrap());
+        assert!(!game.is_finished());
+    }
+    let mut game = open("sinking-stones", 0, 6).unwrap();
+    set_up(&mut game, |state| {
+        state["heights"] = json!([[1, 3, 0, 0], [2, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+        (state["row"], state["col"]) = (json!(0), json!(0));
+    });
+    // Two steps up is too far, and one is not.
+    game.key("ArrowRight").unwrap();
+    assert_eq!(game.state()["col"], 0);
+    game.key("ArrowDown").unwrap();
+    assert_eq!((&game.state()["row"], &game.state()["heights"][0][0]), (&json!(1), &json!(0)));
+    assert!(game.status().unwrap().status.contains("Stuck"));
+    assert!(!game.is_finished());
 }

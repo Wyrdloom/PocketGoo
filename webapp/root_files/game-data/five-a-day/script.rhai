@@ -20,7 +20,7 @@ fn spots() {
 
 fn on_spot(id) {
     this.picked = id;
-    if id == this.now().right { this.right += 1; sound("right"); } else { sound("wrong"); }
+    if id == this.now().right { this.right += 1; burst(0.5, 0.39 + this.now().answers.index_of(id) * 0.165, "good", 24); sound("right"); } else { shake(0.4); sound("wrong"); }
     true
 }
 
@@ -49,7 +49,8 @@ fn draw() {
         let y = 0.32 + i * 0.165;
         let answer = now.answers[i];
         let fill = if this.picked == "" { "card" } else if answer == now.right { "good" } else if answer == this.picked { "missed" } else { "card" };
-        rect(0.05, y, 0.9, 0.145, 0.03, fill);
+        let x = glide("a" + i, if this.picked == "" || answer == now.right || answer == this.picked { 0.0 } else { 0.03 });
+        rect(0.05 + x, y, 0.9 - x * 2, 0.145, 0.03, fill);
         text_box(answer, 0.08, y + 0.01, 0.84, 0.125, 0.065, "ink");
     }
 }

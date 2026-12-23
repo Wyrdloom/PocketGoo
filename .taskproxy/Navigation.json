@@ -40,5 +40,11 @@
     "icon": "pen",
     "url": "/b0f6d9e4-3c57-4a21-8e6b-91d2c45a7f38",
     "children": null
+  },
+  {
+    "name": "2.5D and 3D",
+    "icon": "cube",
+    "url": "/5d0e7c1a-84b2-4f39-a6d5-3c9b10e2f748",
+    "children": null
   }
 ]

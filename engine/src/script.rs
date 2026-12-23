@@ -2,8 +2,10 @@ use crate::{
     cards,
     Random,
     data::GameData,
+    effects::Effects,
     kit::boards,
-    shape::{Align, Item, Kind, Shape, Text, color, hex, triangles},
+    scene::{Camera, Form, Scene, Solid},
+    shape::{Align, Item, Kind, Shape, Text, color, hex, outer_sides, triangles},
 };
 use rhai::{AST, Array, CallFnOptions, Dynamic, Engine, EvalAltResult, FLOAT, INT, ImmutableString, Map, Scope};
 use serde_json::Value;
@@ -18,6 +20,8 @@ pub type Made<T> = Result<T, Failure>;
 
 /// The most things one drawing may hold.
 const MOST_ITEMS: usize = 8000;
+/// The most solid things one drawing may hold.
+const MOST_SOLIDS: usize = 3000;
 
 /// What scripts can read and add to while they run.
 #[derive(Default)]
@@ -29,6 +33,15 @@ pub struct World {
     /// The grid's box, then its rows and columns.
     pub grid: Cell<([f32; 4], usize, usize)>,
     pub random: RefCell<Option<Random>>,
+    pub effects: RefCell<Effects>,
+    pub solids: RefCell<Vec<Solid>>,
+    pub camera: Cell<Option<Camera>>,
+    /// How tall the view is.
+    pub height: f32,
+    /// How far above the board what's drawn next is.
+    pub lift: Cell<f32>,
+    /// Cards on their way somewhere, drawn over the rest.
+    pub flying: RefCell<Vec<(INT, [f32; 4])>>,
     colors: BTreeMap<String, [f32; 4]>,
     pictures: BTreeMap<String, Vec<Drawn>>,
     words: HashSet<String>,
@@ -97,7 +110,7 @@ impl World {
                     let tint = part.color == "tint";
                     if part.kind == "polygon" {
                         for [a, b, c] in triangles(&part.points) {
-                            drawn.push(Drawn { tint, shape: Shape { kind: Kind::Corners, x: a[0], y: a[1], w: b[0], h: b[1], third: c, plain: true, ..shape } });
+                            drawn.push(Drawn { tint, shape: Shape { kind: Kind::Corners, x: a[0], y: a[1], w: b[0], h: b[1], third: c, outer: outer_sides(&part.points, [a, b, c]), plain: true, ..shape } });
                         }
                     } else {
                         drawn.push(Drawn { tint, shape });
@@ -108,14 +121,19 @@ impl World {
             .collect();
         let words = words.lines().map(|w| w.trim().to_lowercase()).filter(|w| !w.is_empty()).collect();
         let lines = data.grid().map(|g| (g.line.clone(), g.thick_rows, g.thick_cols)).unwrap_or_default();
-        Self { colors, pictures, words, lines, ..Self::default() }
+        Self { colors, pictures, words, lines, height: data.height, ..Self::default() }
     }
 
     pub fn color(&self, name: &str) -> Made<[f32; 4]> {
         self.colors.get(name).copied().or_else(|| color(name)).ok_or_else(|| format!("{name} isn't one of the game's colors, or a color such as #ff8800").into())
     }
 
-    pub fn add(&self, item: Item) -> Made<()> {
+    pub fn add(&self, mut item: Item) -> Made<()> {
+        if let Item::Shape(shape) = &mut item {
+            if !shape.plain && !shape.sunk {
+                shape.lift = shape.lift.max(self.lift.get());
+            }
+        }
         let mut items = self.items.borrow_mut();
         if items.len() >= MOST_ITEMS {
             return Err(format!("A game can draw {MOST_ITEMS} things at most").into());
@@ -194,6 +212,43 @@ impl World {
         Ok(())
     }
 
+    /// The game's own colors that aren't near white, black, or gray, for a win.
+    pub fn bright(&self) -> Vec<[f32; 4]> {
+        let strong = |c: &[f32; 4]| c[0].max(c[1]).max(c[2]) - c[0].min(c[1]).min(c[2]) > 0.35 && c[3] > 0.9;
+        self.colors.values().copied().filter(strong).collect()
+    }
+
+    fn solid(&self, form: Form, map: &Map) -> Made<()> {
+        let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
+        let size = one("size", 1.0)?;
+        let mut solids = self.solids.borrow_mut();
+        if solids.len() >= MOST_SOLIDS {
+            return Err(format!("A game can draw {MOST_SOLIDS} solid things at most").into());
+        }
+        solids.push(Solid {
+            form,
+            at: [one("x", 0.0)?, one("y", 0.0)?, one("z", 0.0)?],
+            size: [one("w", size)?, one("h", size)?, one("d", one("w", size)?)?].map(|v| v.max(0.0)),
+            round: one("round", 0.0)?.max(0.0),
+            top: one("top", 1.0)?.clamp(0.0, 4.0),
+            turn: one("turn", 0.0)?.to_radians(),
+            tilt: one("tilt", 0.0)?.to_radians(),
+            roll: one("roll", 0.0)?.to_radians(),
+            color: self.color(&map.get("color").map_or_else(|| "#cccccc".to_string(), Dynamic::to_string))?,
+        });
+        Ok(())
+    }
+
+    fn seen_by(&self) -> Made<Camera> {
+        self.camera.get().ok_or_else(|| "Set the camera first".into())
+    }
+
+    /// The solid things drawn, if there are any.
+    pub fn scene(&self) -> Option<Scene> {
+        let solids = self.solids.take();
+        self.camera.get().filter(|_| !solids.is_empty()).map(|camera| Scene { camera, solids })
+    }
+
     fn cell(&self, row: f32, col: f32) -> [f32; 4] {
         let ([x, y, w, h], rows, cols) = self.grid.get();
         let (cw, ch) = (w / cols.max(1) as f32, h / rows.max(1) as f32);
@@ -255,6 +310,8 @@ impl Script {
         let world = Rc::new(World::new(data, words));
         Self::drawing(&mut engine, &world);
         Self::helpers(&mut engine, &world);
+        Self::effects(&mut engine, &world);
+        Self::solids(&mut engine, &world);
         let level = from_json(level);
         engine.register_fn("level", move || level.clone());
         let settings = from_json(&Value::Object(data.settings.clone())).cast::<Map>();
@@ -329,6 +386,22 @@ impl Script {
         engine.register_fn("playing_card", move |card: INT, x: D, y: D, w: D, h: D| cards::face(&w1, card, nums([x, y, w, h])?));
         let w1 = world.clone();
         engine.register_fn("card_back", move |x: D, y: D, w: D, h: D| cards::back(&w1, nums([x, y, w, h])?));
+        let w1 = world.clone();
+        engine.register_fn("move_card", move |card: INT, x: D, y: D, w: D, h: D| {
+            let [x, y, w, h] = nums([x, y, w, h])?;
+            cards::go(&w1, card, [x, y, w, h], [x, y])
+        });
+        let w1 = world.clone();
+        engine.register_fn("move_card", move |card: INT, x: D, y: D, w: D, h: D, from_x: D, from_y: D| cards::go(&w1, card, nums([x, y, w, h])?, nums([from_x, from_y])?));
+        let w1 = world.clone();
+        engine.register_fn("hold_card", move |card: INT, x: D, y: D, w: D, h: D| cards::hold(&w1, card, nums([x, y, w, h])?));
+        for (name, kind) in [("dent", Kind::Rect), ("dent_oval", Kind::Oval)] {
+            let w1 = world.clone();
+            engine.register_fn(name, move |x: D, y: D, w: D, h: D, round: D, fill: &str| {
+                let [x, y, w, h, round] = nums([x, y, w, h, round])?;
+                w1.add(Item::Shape(Shape { kind, x, y, w, h, round, sunk: true, color: w1.color(fill)?, ..Shape::default() }))
+            });
+        }
         engine.register_fn("card_name", cards::name);
         let w1 = world.clone();
         engine.register_fn("mix", move |a: &str, b: &str, part: D| {
@@ -339,6 +412,77 @@ impl Script {
         engine.register_fn("fade", move |name: &str, part: D| {
             let [r, g, b, a] = w1.color(name)?;
             Made::Ok(hex([r, g, b, a * num(&part)?]))
+        });
+    }
+
+    fn effects(engine: &mut Engine, world: &Rc<World>) {
+        type D = Dynamic;
+        let w1 = world.clone();
+        engine.register_fn("glide", move |key: D, to: D| Made::Ok(FLOAT::from(w1.effects.borrow_mut().glide(&key.to_string(), num(&to)?))));
+        let w1 = world.clone();
+        engine.register_fn("glide_from", move |key: D, at: D| Made::Ok(FLOAT::from(w1.effects.borrow_mut().place(&key.to_string(), num(&at)?))));
+        let w1 = world.clone();
+        engine.register_fn("changed", move |key: D, value: D| FLOAT::from(w1.effects.borrow_mut().changed(&key.to_string(), value.to_string())));
+        let w1 = world.clone();
+        engine.register_fn("grow", move |key: D| FLOAT::from(w1.effects.borrow_mut().grow(&key.to_string())));
+        let w1 = world.clone();
+        engine.register_fn("burst", move |x: D, y: D, fill: &str, count: INT| {
+            let ([x, y], color) = (nums([x, y])?, w1.color(fill)?);
+            w1.effects.borrow_mut().burst(x, y, color, count.clamp(0, 60) as usize);
+            Made::Ok(())
+        });
+        let w1 = world.clone();
+        engine.register_fn("rise", move |text: D, x: D, y: D, size: D, fill: &str| {
+            let ([x, y, size], color) = (nums([x, y, size])?, w1.color(fill)?);
+            w1.effects.borrow_mut().rise(Text { text: text.to_string(), x, y, size, align: Align::Center, color, max_w: 0.0, max_h: 0.0 });
+            Made::Ok(())
+        });
+        let w1 = world.clone();
+        engine.register_fn("shake", move |much: D| {
+            w1.effects.borrow_mut().shake(num(&much)?);
+            Made::Ok(())
+        });
+        let w1 = world.clone();
+        engine.register_fn("lift", move |far: D| {
+            w1.lift.set(num(&far)?.clamp(0.0, 0.1));
+            Made::Ok(())
+        });
+        let w1 = world.clone();
+        engine.register_fn("glow", move |x: D, y: D, w: D, h: D, soft: D, fill: &str| {
+            let [x, y, w, h, soft] = nums([x, y, w, h, soft])?;
+            w1.add(Item::Shape(Shape { x, y, w, h, round: w.min(h) / 2.0, soft: soft.clamp(0.0, 0.3), plain: true, color: w1.color(fill)?, ..Shape::default() }))
+        });
+    }
+
+    fn solids(engine: &mut Engine, world: &Rc<World>) {
+        type D = Dynamic;
+        for (name, form) in [("block", Form::Block), ("ball", Form::Ball), ("can", Form::Can)] {
+            let w1 = world.clone();
+            // (Long names, since games have functions named block and ball)
+            engine.register_fn(format!("solid_{name}"), move |map: Map| w1.solid(form, &map));
+        }
+        for (name, flat) in [("camera", false), ("camera_flat", true)] {
+            let w1 = world.clone();
+            engine.register_fn(name, move |x: D, y: D, z: D, to_x: D, to_y: D, to_z: D, much: D| {
+                let [x, y, z, a, b, c, much] = nums([x, y, z, to_x, to_y, to_z, much])?;
+                if much <= 0.0 || (x, y, z) == (a, b, c) || (!flat && much > 150.0) {
+                    return Err(Failure::from("The camera needs a place, another to look at, and how much it sees"));
+                }
+                let (angle, wide) = if flat { (0.0, much) } else { (much, 0.0) };
+                w1.camera.set(Some(Camera { from: [x, y, z], to: [a, b, c], angle, wide }));
+                Ok(())
+            });
+        }
+        let w1 = world.clone();
+        engine.register_fn("on_screen", move |x: D, y: D, z: D| {
+            let Some([x, y, far]) = w1.seen_by()?.place(nums([x, y, z])?, w1.height) else { return Made::Ok(D::UNIT) };
+            Ok([("x", x), ("y", y), ("far", far)].into_iter().map(|(name, v)| (name.into(), D::from_float(v.into()))).collect::<Map>().into())
+        });
+        let w1 = world.clone();
+        engine.register_fn("on_ground", move |x: D, y: D, level: D| {
+            let [x, y, level] = nums([x, y, level])?;
+            let Some([x, _, z]) = w1.seen_by()?.ground(x, y, w1.height, level) else { return Made::Ok(D::UNIT) };
+            Ok([("x", x), ("z", z)].into_iter().map(|(name, v)| (name.into(), D::from_float(v.into()))).collect::<Map>().into())
         });
     }
 

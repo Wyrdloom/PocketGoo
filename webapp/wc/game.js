@@ -1,10 +1,11 @@
 "use strict"
 {
     const texts = new Map();
-    // Each file is asked for once. A failure isn't kept, so trying again can work.
+    // Each file is asked for once. A failure isn't kept, so trying again can work. The browser checks that a copy it saved
+    // is still the newest, so a changed game is never played with its old script.
     const fetchText = url => {
         if (!texts.has(url)) {
-            texts.set(url, fetch(url).then(response => {
+            texts.set(url, fetch(url, { cache: 'no-cache' }).then(response => {
                 if (!response.ok) throw new Error(`${url} answered ${response.status}`);
                 return response.text();
             }).catch(error => {
@@ -154,6 +155,7 @@
             worker.onerror = () => { if (t._worker === worker) { t.stop(); t.fail('The game engine didn\'t load.'); } };
             const offscreen = canvas.transferControlToOffscreen();
             worker.postMessage({ act: 'canvas', canvas: offscreen }, [offscreen]);
+            t.send('font', { css: `${webui.cdnRoot}fonts/nunito.min.css` });
             t.resize(true);
         },
         listen(canvas) {
@@ -378,7 +380,7 @@
             t.setAttribute('started', '');
             t._paused = false;
             t._ready = true;
-            t.send('play', { on: true });
+            t.send('play', { on: true, calm: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
             t.say('');
             t.show(t._last);
             t.runTimer();
@@ -505,6 +507,7 @@
 <div class="bar choices">
 <label hidden><span>Level</span><select name="level"></select></label>
 <label><span>Style</span><select name="style">
+<option value="glossy">Glossy</option>
 <option value="cartoon">Cartoon</option>
 <option value="watercolor">Watercolor</option>
 <option value="pencil">Colored pencil</option>

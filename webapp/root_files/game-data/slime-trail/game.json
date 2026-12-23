@@ -38,5 +38,5 @@
     },
     "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6, "fill": "cell", "line": "line"}],
     "settings": {},
-    "style": "cartoon"
+    "style": "glossy"
 }

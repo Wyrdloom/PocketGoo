@@ -39,6 +39,11 @@
                 "url": "/games/pipe-goo"
             },
             {
+                "name": "Sinking Stones",
+                "icon": "layers",
+                "url": "/games/sinking-stones"
+            },
+            {
                 "name": "Loners",
                 "icon": "grid",
                 "url": "/games/loners"

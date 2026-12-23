@@ -59,6 +59,7 @@ fn on_tap(row, col) {
     } else {
         this.uncover(row, col);
     }
+    if this.stepped != () { let c = cell(this.stepped[0], this.stepped[1]); burst(c.x + c.w / 2, c.y + c.h / 2, "goo", 40); shake(1.0); }
     sound(if this.stepped == () { "open" } else { "splat" });
     true
 }
@@ -111,10 +112,10 @@ fn draw() {
             if seen == 1 {
                 plain_rect(c.x, c.y, c.w, c.h, if this.goo[row][col] { "hit" } else { "open" });
                 let near = this.near[row][col];
-                if near > 0 && !this.goo[row][col] { text(near, c.x + c.w / 2, c.y + c.h * 0.52, c.h * 0.66, inks[near]); }
+                if near > 0 && !this.goo[row][col] { text(near, c.x + c.w / 2, c.y + c.h * 0.52, c.h * 0.66 * grow("n" + (row * 40 + col)), inks[near]); }
             } else {
                 rect(c.x + c.w * 0.03, c.y + c.h * 0.03, c.w * 0.94, c.h * 0.94, c.w * 0.16, "cover");
-                if seen == 2 { picture("flag", c.x + c.w * 0.18, c.y + c.h * 0.14, c.w * 0.68, c.h * 0.7); }
+                if seen == 2 { let g = grow("f" + (row * 40 + col)); picture("flag", c.x + c.w * 0.18, c.y + c.h * (0.84 - 0.7 * g), c.w * 0.68, c.h * 0.7 * g); }
             }
             if this.stepped != () && this.goo[row][col] && seen != 2 { picture("goo", c.x + c.w * 0.12, c.y + c.h * 0.12, c.w * 0.76, c.h * 0.76, "goo"); }
             if this.stepped != () && !this.goo[row][col] && seen == 2 { line(c.x + c.w * 0.15, c.y + c.h * 0.15, c.x + c.w * 0.85, c.y + c.h * 0.85, c.w * 0.1, "near3"); }

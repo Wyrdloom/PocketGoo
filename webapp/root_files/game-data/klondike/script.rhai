@@ -88,6 +88,7 @@ fn go_home(id) {
     if id.starts_with("h") || cards.len() != 1 || !this.fits_home(cards[0]) { return false; }
     this.take(id, 1);
     this.home[cards[0] / 13] += 1;
+    burst(left(3 + cards[0] / 13) + wide() / 2, 0.015 + high() / 2, "glow", 10);
     sound("home");
     true
 }
@@ -102,6 +103,7 @@ fn go_column(id, i) {
 }
 
 fn on_spot(id) {
+    this.dealt = id == "s";
     if id == "s" {
         if this.stock.len() == 0 {
             if this.waste.len() == 0 { return false; }
@@ -123,6 +125,7 @@ fn on_spot(id) {
 }
 
 fn on_drop(id, over) {
+    this.dealt = false;
     if over.starts_with("h") { return this.go_home(id); }
     let to = this.column_of(over);
     to >= 0 && this.go_column(id, to)
@@ -156,40 +159,42 @@ fn draw() {
     let w = wide();
     let h = high();
     if this.stock.len() > 0 { card_back(left(0), 0.015, w, h); } else {
-        rect(left(0), 0.015, w, h, 0.014, "slot");
+        dent(left(0), 0.015, w, h, 0.014, "slot");
         ring(left(0) + w * 0.25, 0.015 + h * 0.32, w * 0.5, w * 0.5, 0.01, "ink");
     }
     let held = drag();
     let moving = if held == () { "" } else { held.id };
     let count = this.waste.len() - (if moving == "w" { 1 } else { 0 });
     let shown = min(this.waste.len(), level().draw);
+    // The one under what shows is there too, for when the top one leaves.
+    if this.waste.len() > shown { playing_card(this.waste[this.waste.len() - shown - 1], left(1), 0.015, w, h); }
     for n in 0..shown {
         let at = this.waste.len() - shown + n;
-        if at < count { playing_card(this.waste[at], left(1) + n * 0.045, 0.015, w, h); }
+        if at < count { move_card(this.waste[at], left(1) + n * 0.045, 0.015, w, h, if this.dealt == true { left(0) } else { left(1) + n * 0.045 }, 0.015); }
     }
-    if moving == "w" && level().draw == 1 && this.waste.len() > 1 { playing_card(this.waste[this.waste.len() - 2], left(1), 0.015, w, h); }
     for suit in 0..4 {
         let x = left(3 + suit);
         let have = this.home[suit] - (if moving == "h" + suit { 1 } else { 0 });
-        if have > 0 { playing_card(suit * 13 + have - 1, x, 0.015, w, h); } else {
-            rect(x, 0.015, w, h, 0.014, "slot");
+        if have > 0 { if have > 1 { playing_card(suit * 13 + have - 2, x, 0.015, w, h); }
+            move_card(suit * 13 + have - 1, x, 0.015, w, h); } else {
+            dent(x, 0.015, w, h, 0.014, "slot");
             text(["S", "H", "C", "D"][suit], x + w / 2, 0.015 + h / 2, 0.07, "ink");
         }
     }
     let from = this.column_of(moving);
     for i in 0..7 {
         let x = left(i);
-        if this.down[i].len() + this.up[i].len() == 0 { rect(x, 0.225, w, h, 0.014, "slot"); }
+        if this.down[i].len() + this.up[i].len() == 0 { dent(x, 0.225, w, h, 0.014, "slot"); }
         for n in 0..this.down[i].len() { card_back(x, 0.225 + n * 0.026, w, h); }
         let open = if i == from { parse_int(moving.sub_string(3)) } else { this.up[i].len() };
-        for n in 0..open { playing_card(this.up[i][n], x, this.top(i, n), w, h); }
+        for n in 0..open { move_card(this.up[i][n], x, this.top(i, n), w, h); }
     }
     if moving != "" {
         let x = if moving == "w" { this.waste_place() } else if from >= 0 { left(from) } else { left(3 + parse_int(moving.sub_string(1))) };
         let y = if from >= 0 { this.top(from, parse_int(moving.sub_string(3))) } else { 0.015 };
         let n = 0;
         for card in this.cards_at(moving) {
-            playing_card(card, x + held.dx, y + held.dy + n * 0.06, w, h);
+            hold_card(card, x + held.dx, y + held.dy + n * 0.06, w, h);
             n += 1;
         }
     }

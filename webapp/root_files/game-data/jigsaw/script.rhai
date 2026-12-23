@@ -59,13 +59,15 @@ fn looks(i) {
 // Two pieces can look just the same, and either will do.
 fn put(i, place) {
     if i != place {
-        if this.pieces[i] != this.pieces[place] { this.says = "It doesn't go there."; sound("no"); this.picked = -1; return "keep"; }
+        if this.pieces[i] != this.pieces[place] { this.says = "It doesn't go there."; shake(0.3); sound("no"); this.picked = -1; return "keep"; }
         this.tray[this.tray.index_of(place)] = i;
         this.tray[this.tray.index_of(i)] = -1;
     } else { this.tray[this.tray.index_of(i)] = -1; }
     this.placed.push(place);
     this.picked = -1;
     this.says = "";
+    let b = board_box(place);
+    burst(b.x + b.w / 2, b.y + b.h / 2, "chosen", 12);
     sound("place");
     true
 }
@@ -111,6 +113,7 @@ fn draw() {
         // (Its full size, held by its middle)
         let x = b.x + b.w / 2 + held.dx - w / 2;
         let y = b.y + b.h / 2 + held.dy - w / 2;
+        glow(x, y + 0.02, w, w, 0.03, "#00000066");
         this.piece(i, x, y, w);
         frame(x, y, w, w, 0.006, 0.006, "ink");
     }

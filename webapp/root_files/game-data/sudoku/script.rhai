@@ -58,6 +58,7 @@ fn on_key(key) {
 }
 
 fn place(row, col, digit) {
+    if setting("show_mistakes") && digit != 0 && digit != this.solution[row][col] { shake(0.3); }
     sound("place");
     this.digits[row][col] = digit;
     this.notes[row][col] = [];
@@ -128,7 +129,7 @@ fn draw() {
             plain_rect(c.x, c.y, c.w, c.h, fill);
             if digit != 0 {
                 let color = if setting("show_mistakes") && this.is_wrong(row, col) { "wrong" } else if this.givens[row][col] != 0 { "ink" } else { "own" };
-                text(digit, c.x + c.w / 2, c.y + c.h * 0.53, c.h * 0.66, color);
+                text(digit, c.x + c.w / 2, c.y + c.h * 0.53, c.h * 0.66 * grow("" + row + "-" + col + "-" + digit), color);
             } else {
                 for note in this.notes[row][col] {
                     let i = note - 1;

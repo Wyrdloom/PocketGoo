@@ -1,6 +1,6 @@
 [package]
 name = "webapp"
-version = "0.1.52"
+version = "0.1.53"
 edition = "2024"
 
 [lib]
@@ -23,7 +23,9 @@ features = [
 	"WebGl2RenderingContext",
 	"WebGlBuffer",
 	"WebGlContextAttributes",
+	"WebGlFramebuffer",
 	"WebGlProgram",
+	"WebGlRenderbuffer",
 	"WebGlShader",
 	"WebGlTexture",
 	"WebGlUniformLocation",

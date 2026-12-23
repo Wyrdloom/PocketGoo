@@ -5,10 +5,12 @@
 
 mod cards;
 pub mod data;
+mod effects;
 mod game;
 mod input;
 pub mod kit;
 mod random;
+mod scene;
 mod script;
 mod shape;
 
@@ -16,4 +18,5 @@ pub use data::GameData;
 pub use game::{Player, Status};
 pub use input::{Board, PointerPhase, Spot};
 pub use random::Random;
-pub use shape::{Align, Item, Kind, Shape, Style, Text, triangles};
+pub use scene::{Camera, Form, Scene, Solid};
+pub use shape::{Align, Item, Kind, Shape, Style, Text, outer_sides, triangles};

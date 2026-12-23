@@ -73,12 +73,14 @@ fn on_frame(seconds) {
     if !ate { this.body.pop(); }
     if head[0] < 0 || head[1] < 0 || head[0] >= size() || head[1] >= size() || this.body.contains(head) {
         this.over = true;
+        shake(0.8);
         sound("splat");
         return true;
     }
     this.body.insert(0, head);
     if ate {
         this.grown += 1;
+        burst((head[1] + 0.5) / size(), (head[0] + 0.5) / size(), "berry", 14);
         sound("eat");
         this.feed();
     }
@@ -89,17 +91,20 @@ fn score() { this.grown }
 
 fn finished() { if this.over { "Ouch! You ate " + this.grown + "." } else { false } }
 
+// Each part slides from square to square.
+fn place_of(i, at) { [glide("r" + i, at[0]), glide("c" + i, at[1])] }
+
 fn draw() {
     let cell = 1.0 / size();
     for row in 0..size() { for col in 0..size() { if (row + col) % 2 == 0 { plain_rect(col * cell, row * cell, cell, cell, "check"); } } }
     picture("berry", this.food[1] * cell + cell * 0.05, this.food[0] * cell, cell * 0.9, cell * 0.95);
     let count = this.body.len();
     for i in 1..count {
-        let a = this.body[i - 1];
-        let b = this.body[i];
+        let a = place_of(i - 1, this.body[i - 1]);
+        let b = place_of(i, this.body[i]);
         line((a[1] + 0.5) * cell, (a[0] + 0.5) * cell, (b[1] + 0.5) * cell, (b[0] + 0.5) * cell, cell * 0.8, mix("slime", "slime2", i.to_float() / count));
     }
-    let head = this.body[0];
+    let head = place_of(0, this.body[0]);
     let angle = if this.way == [0, 1] { 90 } else if this.way == [1, 0] { 180 } else if this.way == [0, -1] { 270 } else { 0 };
     picture("head", head[1] * cell - cell * 0.1, head[0] * cell - cell * 0.1, cell * 1.2, cell * 1.2, "slime", angle);
 }

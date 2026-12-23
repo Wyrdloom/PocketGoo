@@ -17,10 +17,11 @@ fn enter() {
     let word = this.typed;
     this.typed = "";
     if word.len() < this.from.len() { this.typed = word; this.says = "That needs " + this.from.len() + " letters."; return; }
-    if differ(word, this.last()) != 1 { this.says = word + " isn't one letter away from " + this.last() + "."; sound("no"); return; }
-    if this.steps.contains(word) { this.says = "You've already used " + word + "."; sound("no"); return; }
-    if !is_word(word.to_lower()) { this.says = word + " isn't in the word list."; sound("no"); return; }
+    if differ(word, this.last()) != 1 { this.says = word + " isn't one letter away from " + this.last() + "."; shake(0.4); sound("no"); return; }
+    if this.steps.contains(word) { this.says = "You've already used " + word + "."; shake(0.4); sound("no"); return; }
+    if !is_word(word.to_lower()) { this.says = word + " isn't in the word list."; shake(0.4); sound("no"); return; }
     this.steps.push(word);
+    burst(0.5, 0.08 + min(this.steps.len() - 1, 4) * 0.125, "changed", 14);
     sound("step");
 }
 
@@ -56,7 +57,7 @@ fn tiles(word, y, size, fill, before) {
         let letter = if i < word.len() { word.sub_string(i, 1) } else { "" };
         let changed = before != "" && letter != "" && before.sub_string(i, 1) != letter;
         rect(x + size * 0.05, y + size * 0.05, size * 0.9, size * 0.9, size * 0.14, if changed { "changed" } else { fill });
-        if letter != "" { text(letter, x + size / 2, y + size * 0.53, size * 0.56, "ink"); }
+        if letter != "" { text(letter, x + size / 2, y + size * 0.53, size * 0.56 * grow("" + i + letter + before + fill), "ink"); }
     }
 }
 
@@ -66,7 +67,7 @@ fn draw() {
     let from = max(this.steps.len() - 5, 0);
     let y = 0.02;
     for i in from..this.steps.len() {
-        this.tiles(this.steps[i], y, size, if i == 0 { "end" } else { "tile" }, if i > 0 { this.steps[i - 1] } else { "" });
+        this.tiles(this.steps[i], glide("s" + i, y), size, if i == 0 { "end" } else { "tile" }, if i > 0 { this.steps[i - 1] } else { "" });
         y += size;
     }
     if this.last() != this.to {

@@ -11,7 +11,7 @@
         "**Hint** fills in the chosen cell for you. A digit that breaks a rule turns red."
     ],
     "keys": "Move with the arrow keys and type a digit. Press N for notes, H for a hint, and Backspace to clear a cell.",
-    "style": "flat",
+    "style": "glossy",
     "background": "paper",
     "height": 1.32,
     "solved": "Solved! Every digit is in its place.",

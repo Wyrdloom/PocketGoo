@@ -11,7 +11,7 @@
         "Drag across cells to cross out several at once."
     ],
     "keys": "Move with the arrow keys and press Enter or Space to mark a cell.",
-    "style": "cartoon",
+    "style": "glossy",
     "background": "paper",
     "solved": "Solved! Every loner has its space.",
     "maker": "areas",

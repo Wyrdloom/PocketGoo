@@ -84,6 +84,7 @@ fn on_spot(id) {
         sound("pick");
         return "keep";
     }
+    for n in [i, this.picked] { let b = box(this.tiles[n]); burst(b.x + b.w / 2, b.y + b.h / 2, "gold", 12); }
     this.tiles[i].face = -1;
     this.tiles[this.picked].face = -1;
     this.picked = -1;
@@ -136,6 +137,9 @@ fn draw() {
         if t.face < 0 { continue; }
         let b = box(t);
         let open = free(there, t);
+        let up = glide("t" + i, if this.picked == i { 0.014 } else { 0.0 });
+        b.y -= up;
+        lift(0.004 + up);
         plain_rect(b.x + 0.004, b.y + 0.008, b.w, b.h, 0.014, "edge");
         rect(b.x + 0.002, b.y + 0.002, b.w - 0.004, b.h - 0.004, 0.014, if this.picked == i || this.hint.contains(i) { "glow" } else { "face" });
         if t.face < 11 { picture(names[t.face], b.x + 0.021, b.y + 0.034, 0.077, 0.08, "green"); } else {

@@ -1,0 +1,36 @@
+{
+    "name": "Sinking Stones",
+    "order": 9,
+    "category": "Puzzle",
+    "icon": "layers",
+    "description": "Hop across a pond of stones that sink behind you, until only one is left.",
+    "keywords": "2.5D, path, hop, pond, steps, logic",
+    "how": [
+        "Tap a stone beside the goo to hop to it.",
+        "The stone it leaves sinks one step. A stone one step high goes under for good.",
+        "The goo can climb one step at a time, and drop down any number.",
+        "Sink every stone but the last to win. If you get stuck, Undo as far back as you like."
+    ],
+    "keys": "Hop with the arrow keys.",
+    "background": "sky",
+    "height": 1.0,
+    "solved": "Solved! Only one stone left.",
+    "maker": "stones",
+    "levels": [
+        { "name": "Easy", "rows": 4, "cols": 4, "hops": 14, "high": 2 },
+        { "name": "Medium", "rows": 5, "cols": 5, "hops": 28, "high": 3 },
+        { "name": "Hard", "rows": 6, "cols": 6, "hops": 46, "high": 4 }
+    ],
+    "colors": {
+        "sky": "#dcecf6", "ink": "#3a2d3f", "goo": "#e2574c", "white": "#ffffff", "water": "#4a9fd0", "rim": "#8d9aa6", "mark": "#fff6c9",
+        "step1": "#e9c46a", "step2": "#9ccb62", "step3": "#4fa58a", "step4": "#8a6fc4"
+    },
+    "sounds": {
+        "hop": { "wave": "sine", "from": 300, "to": 460, "time": 0.09, "volume": 0.3 },
+        "sink": { "wave": "sine", "from": 260, "to": 120, "time": 0.18, "volume": 0.3 },
+        "no": { "wave": "square", "from": 130, "to": 110, "time": 0.1, "volume": 0.12 }
+    },
+    "pieces": [],
+    "settings": {},
+    "style": "glossy"
+}

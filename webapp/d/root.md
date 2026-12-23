@@ -43,6 +43,11 @@ Use the counts beside each row and column to fill in cells and uncover a hidden 
 Turn the pipes until the goo flows from the tank to every last one.
 
 </webui-card>
+<webui-card name="Sinking Stones" avatar="layers" link="/games/sinking-stones" theme="primary">
+
+Hop across a pond of stones that sink behind you, until only one is left.
+
+</webui-card>
 <webui-card name="Loners" avatar="grid" link="/games/loners" theme="primary">
 
 Place one loner in every row, column, and color, with no two touching.
@@ -100,7 +105,7 @@ Hop from ledge to ledge as the ground speeds up. How far can you get?
 </webui-card>
 <webui-card name="Stack Up" avatar="layers" link="/games/stack-up" theme="warning">
 
-Drop each swinging block onto the tower. Whatever hangs over is cut off.
+Drop each sliding block onto the tower. Whatever hangs over is cut off.
 
 </webui-card>
 <webui-card name="Slime Snake" avatar="spool" link="/games/slime-snake" theme="warning">

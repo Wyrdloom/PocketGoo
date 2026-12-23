@@ -102,7 +102,7 @@ fn draw() {
             let letter = this.mine[row][col];
             if letter != "" {
                 let wrong = this.checked && letter != this.answer[row].sub_string(col, 1);
-                text(letter, c.x + c.w / 2, c.y + c.h * 0.54, c.h * 0.6, if wrong { "wrong" } else { "ink" });
+                text(letter, c.x + c.w / 2, c.y + c.h * 0.54, c.h * 0.6 * grow("" + row + "-" + col + letter), if wrong { "wrong" } else { "ink" });
                 if wrong { line(c.x + c.w * 0.15, c.y + c.h * 0.85, c.x + c.w * 0.85, c.y + c.h * 0.15, 0.008, "wrong"); }
             }
         }

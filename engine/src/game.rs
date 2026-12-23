@@ -1,8 +1,9 @@
 use crate::{
-    PointerPhase, Random,
+    PointerPhase, Random, cards,
     data::{ButtonPiece, GameData, GridPiece, Piece},
     input::{Board, Event, Focus, Input, Spot},
     kit,
+    scene::Scene,
     script::{Script, from_json, to_json},
     shape::{Align, Item, Kind, Style},
 };
@@ -214,10 +215,44 @@ impl Player {
         Ok(true)
     }
 
+    /// Whether something is moving only for show, such as a piece on its way to its new place.
+    pub fn is_animating(&self) -> bool {
+        self.script.world.effects.borrow().is_moving()
+    }
+
+    /// Moves what's only for show on by some seconds.
+    pub fn animate(&mut self, seconds: f32) {
+        self.script.world.effects.borrow_mut().step(seconds);
+    }
+
+    /// Brings the board in, once the player can see it.
+    pub fn enter(&mut self) {
+        self.script.world.effects.borrow_mut().enter();
+    }
+
+    /// Skips movement that's only for show, for players who asked their device for less.
+    pub fn set_calm(&mut self, calm: bool) {
+        self.script.world.effects.borrow_mut().calm = calm;
+    }
+
+    /// How far in the board is, from 0 to 1, and how far to move the whole view.
+    pub fn view(&self) -> (f32, [f32; 2]) {
+        let effects = self.script.world.effects.borrow();
+        (effects.entered(), effects.shift())
+    }
+
+    /// The solid things in what `items` last drew, which go behind the rest.
+    pub fn scene(&mut self) -> Option<Scene> {
+        self.script.world.scene()
+    }
+
     /// What to draw now, in order. `focused` shows where the keyboard is.
     pub fn items(&mut self, focused: bool) -> Result<Vec<Item>, String> {
         let world = self.script.world.clone();
         world.items.borrow_mut().clear();
+        world.solids.borrow_mut().clear();
+        world.flying.borrow_mut().clear();
+        world.lift.set(0.0);
         *world.drag.borrow_mut() = self.drag_map();
         self.draw_grid()?;
         for piece in &self.data.pieces {
@@ -226,6 +261,7 @@ impl Player {
             }
         }
         drop(self.script.call("draw", &mut self.state, vec![])?);
+        cards::fly(&world).map_err(|e| e.to_string())?;
         self.draw_controls()?;
         if focused && self.input.by_keys {
             let place = match &self.input.focus {
@@ -243,7 +279,11 @@ impl Player {
                 }
             }
         }
-        Ok(world.items.take())
+        let mut items = world.items.take();
+        let mut effects = world.effects.borrow_mut();
+        effects.settle();
+        effects.items(&mut items);
+        Ok(items)
     }
 
     fn draw_grid(&self) -> Result<(), String> {
@@ -278,7 +318,7 @@ impl Player {
                     let fill = if b.fill.is_empty() { "#0b78ce" } else { &b.fill };
                     let ink = if b.color.is_empty() { "#ffffff" } else { &b.color };
                     let (fill, ink) = if lit { (ink, fill) } else { (fill, ink) };
-                    let small = if pressing { 0.94 } else { 1.0 };
+                    let small = world.effects.borrow_mut().glide(&format!("button {}", b.id), if pressing { 0.9 } else { 1.0 });
                     let (w, h) = (b.w * small, b.h * small);
                     let (x, y) = (b.x + (b.w - w) / 2.0, b.y + (b.h - h) / 2.0);
                     let draw = || {
@@ -532,6 +572,15 @@ impl Player {
     /// Asks the script whether the game is over: `true` when won, or words about how it ended, or a map with `won` and
     /// `text`.
     fn check(&mut self) -> Result<(), String> {
+        self.ask_finished()?;
+        if self.won {
+            let world = &self.script.world;
+            world.effects.borrow_mut().confetti(&world.bright());
+        }
+        Ok(())
+    }
+
+    fn ask_finished(&mut self) -> Result<(), String> {
         let answer = self.script.call("finished", &mut self.state, vec![])?;
         if let Ok(done) = answer.as_bool() {
             self.finished = done;

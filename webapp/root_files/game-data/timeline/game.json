@@ -11,7 +11,7 @@
         "Place all seven to finish."
     ],
     "keys": "Move with the arrow keys and press Enter to place the event.",
-    "style": "flat",
+    "style": "glossy",
     "background": "paper",
     "height": 1.5,
     "undo": false,

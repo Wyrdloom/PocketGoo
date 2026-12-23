@@ -104,5 +104,5 @@
         { "type": "button", "id": "hint", "text": "Hint", "x": 0.1, "y": 0.99, "w": 0.38, "h": 0.11, "key": "h", "fill": "tool", "color": "tooltext" },
         { "type": "button", "id": "mix", "text": "Mix", "x": 0.52, "y": 0.99, "w": 0.38, "h": 0.11, "key": "m", "fill": "tool", "color": "tooltext" }
     ],
-    "style": "cartoon"
+    "style": "glossy"
 }

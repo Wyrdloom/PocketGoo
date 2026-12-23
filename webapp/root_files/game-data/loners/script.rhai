@@ -92,10 +92,12 @@ fn draw() {
             let c = cell(row, col);
             let mark = this.marks[row][col];
             if mark == 1 {
-                plain_oval(c.x + c.w * 0.42, c.y + c.h * 0.42, c.w * 0.16, c.h * 0.16, "cross");
+                let g = 0.16 * grow("x" + (row * 20 + col));
+                plain_oval(c.x + c.w * (1.0 - g) / 2, c.y + c.h * (1.0 - g) / 2, c.w * g, c.h * g, "cross");
             } else if mark == 2 {
                 let wrong = is_wrong(found, row, col);
-                picture(if wrong { "upset" } else { "loner" }, c.x + c.w * 0.17, c.y + c.h * 0.17, c.w * 0.66, c.h * 0.66, if wrong { "wrong" } else { "loner" });
+                let g = 0.66 * grow("l" + (row * 20 + col));
+                picture(if wrong { "upset" } else { "loner" }, c.x + c.w * (1.0 - g) / 2, c.y + c.h * (1.0 - g) / 2, c.w * g, c.h * g, if wrong { "wrong" } else { "loner" });
             }
         }
     }

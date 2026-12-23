@@ -10,6 +10,8 @@ fn on_tap(row, col) {
     let i = row * level().cols + col;
     if this.numbers[i] == this.next {
         this.next += 1;
+        let c = cell(row, col);
+        burst(c.x + c.w / 2, c.y + c.h / 2, "goo" + ((this.numbers[i] * 7) % 5 + 1), 9);
         sound("tap");
         return true;
     }
@@ -17,6 +19,7 @@ fn on_tap(row, col) {
     this.wrong += 1;
     this.miss = i;
     this.flash = 0.35;
+    shake(0.4);
     sound("wrong");
     true
 }

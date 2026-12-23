@@ -10,7 +10,7 @@
         "A piece only stays where it belongs. Take all the time you like."
     ],
     "keys": "Move with the arrow keys, press Enter to choose a piece, then Enter again on its place.",
-    "style": "flat",
+    "style": "glossy",
     "background": "paper",
     "height": 1.62,
     "solved": "There it is!",

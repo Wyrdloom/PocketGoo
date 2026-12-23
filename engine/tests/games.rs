@@ -70,7 +70,7 @@ fn every_game_opens_and_draws_at_every_level() {
     each_game(|id, level| {
         for seed in [20261222, 20261223, 20270101, 7, 123_456_789] {
             let mut player = open(id, level, seed)?;
-            if player.items(false)?.is_empty() {
+            if player.items(false)?.is_empty() && player.scene().is_none() {
                 return Err(String::from("It draws nothing"));
             }
             if player.is_finished() {

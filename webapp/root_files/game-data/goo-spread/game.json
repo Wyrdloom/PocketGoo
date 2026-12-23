@@ -55,5 +55,5 @@
     },
     "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 7, "cols": 7, "fill": "board", "fill2": "board2", "line": "line"}],
     "settings": {},
-    "style": "cartoon"
+    "style": "glossy"
 }

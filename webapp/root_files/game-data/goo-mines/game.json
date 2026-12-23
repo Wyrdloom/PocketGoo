@@ -64,5 +64,5 @@
         { "type": "button", "id": "flag", "text": "Flag", "x": 0.3, "y": 1.02, "w": 0.4, "h": 0.11, "key": "g", "fill": "tool", "color": "tooltext" }
     ],
     "settings": {},
-    "style": "cartoon"
+    "style": "glossy"
 }

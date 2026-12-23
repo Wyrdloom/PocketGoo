@@ -182,7 +182,7 @@ test('the timer waits while the page is hidden', async ({ page }) => {
 test('every art style draws the board in its own way', async ({ page }) => {
     await openGame(page);
     const drawn = new Set();
-    for (const style of ['cartoon', 'watercolor', 'pencil', 'flat']) {
+    for (const style of ['glossy', 'cartoon', 'watercolor', 'pencil', 'flat']) {
         await page.locator('app-game [name="style"]').selectOption(style);
         await expect.poll(async () => {
             const image = (await board(page).screenshot()).toString('base64');
@@ -248,4 +248,18 @@ test('a game whose files are missing says it can\'t be played', async ({ page })
     await page.route('**/game-data/loners/script.rhai', route => route.fulfill({ status: 404 }));
     await openPage(page, '/games/loners');
     await expect(status(page)).toContainText('can\'t be played right now');
+});
+
+test('a game asks whether its saved files are still the newest', async ({ page }) => {
+    await page.addInitScript(() => {
+        window.asked = {};
+        const real = window.fetch;
+        window.fetch = (url, options) => {
+            window.asked[`${url?.url || url}`.split('/').pop()] = options?.cache;
+            return real(url, options);
+        };
+    });
+    await openPage(page, '/games/goo-popper');
+    await expect(button(page, 'Start')).toBeEnabled();
+    expect(await page.evaluate(() => [window.asked['game.json'], window.asked['script.rhai']])).toEqual(['no-cache', 'no-cache']);
 });

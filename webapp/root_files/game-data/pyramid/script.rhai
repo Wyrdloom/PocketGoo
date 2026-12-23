@@ -40,10 +40,13 @@ fn spots() {
 fn worth(id) { (if id == "w" { this.waste[this.waste.len() - 1] } else { this.pyramid[parse_int(id.sub_string(1))] }) % 13 + 1 }
 
 fn take(id) {
+    let b = if id == "w" { #{ x: 0.526, y: 0.79, w: 0.134, h: 0.187 } } else { box(parse_int(id.sub_string(1))) };
+    burst(b.x + b.w / 2, b.y + b.h / 2, "glow", 12);
     if id == "w" { this.waste.pop(); } else { this.pyramid[parse_int(id.sub_string(1))] = -1; this.taken += 1; }
 }
 
 fn on_spot(id) {
+    this.dealt = id == "s";
     if id == "s" {
         this.picked = "";
         if this.stock.len() > 0 { this.waste.push(this.stock.pop()); } else {
@@ -94,16 +97,18 @@ fn draw() {
     for place in 0..28 {
         if this.pyramid[place] < 0 { continue; }
         let b = box(place);
+        lift(0.0);
         playing_card(this.pyramid[place], b.x, b.y, b.w, b.h);
         if !this.is_open(place) { plain_rect(b.x, b.y, b.w, b.h, 0.013, "shade"); }
         if this.picked == "p" + place { frame(b.x, b.y, b.w, b.h, 0.013, 0.014, "glow"); }
     }
     if this.stock.len() > 0 { card_back(0.34, 0.79, 0.134, 0.187); } else {
-        rect(0.34, 0.79, 0.134, 0.187, 0.014, "slot");
+        dent(0.34, 0.79, 0.134, 0.187, 0.014, "slot");
         if this.passes > 1 { ring(0.373, 0.85, 0.067, 0.067, 0.01, "ink"); }
     }
     if this.waste.len() > 0 {
-        playing_card(this.waste[this.waste.len() - 1], 0.526, 0.79, 0.134, 0.187);
+        if this.waste.len() > 1 { playing_card(this.waste[this.waste.len() - 2], 0.526, 0.79, 0.134, 0.187); }
+        move_card(this.waste[this.waste.len() - 1], 0.526, 0.79, 0.134, 0.187, if this.dealt == true { 0.34 } else { 0.526 }, 0.79);
         if this.picked == "w" { frame(0.526, 0.79, 0.134, 0.187, 0.013, 0.014, "glow"); }
-    } else { rect(0.526, 0.79, 0.134, 0.187, 0.014, "slot"); }
+    } else { dent(0.526, 0.79, 0.134, 0.187, 0.014, "slot"); }
 }

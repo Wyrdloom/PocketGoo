@@ -36,7 +36,7 @@ impl Letters {
     pub fn new(gl: &Gl) -> Result<Self, JsValue> {
         let canvas = OffscreenCanvas::new(CELL as u32, CELL as u32)?;
         let context: OffscreenCanvasRenderingContext2d = canvas.get_context("2d")?.ok_or("This browser can't draw letters")?.dyn_into()?;
-        context.set_font(&format!("700 {SIZE}px system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"));
+        context.set_font(&format!("800 {SIZE}px Nunito, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"));
         context.set_text_baseline("middle");
         let texture = gl.create_texture().ok_or("WebGL2 has no texture to give")?;
         gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
@@ -60,6 +60,11 @@ impl Letters {
         if std::mem::take(&mut self.grown) {
             gl.generate_mipmap(Gl::TEXTURE_2D);
         }
+    }
+
+    /// Draws every letter afresh, such as when the font has come.
+    pub fn forget(&mut self) {
+        self.known.clear();
     }
 
     pub fn get(&mut self, gl: &Gl, ch: char) -> Result<Letter, JsValue> {

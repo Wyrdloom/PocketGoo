@@ -1,4 +1,4 @@
-use crate::renderer::Renderer;
+use crate::renderer::{Look, Renderer};
 use fabric_engine_web::{GameData, Player, PointerPhase, Style, kit};
 use serde_json::json;
 use wasm_bindgen::prelude::*;
@@ -50,9 +50,20 @@ impl Stage {
     }
 
     pub fn draw(&mut self, focused: bool) -> Result<(), JsValue> {
+        self.paint(focused, true)
+    }
+
+    /// Draws once with the board still out of sight, so the slow first drawing is over before the player starts.
+    pub fn prepare(&mut self) -> Result<(), JsValue> {
+        self.paint(false, false)
+    }
+
+    fn paint(&mut self, focused: bool, shown: bool) -> Result<(), JsValue> {
         let player = self.player.as_mut().ok_or(NO_GAME)?;
         let items = player.items(focused)?;
-        self.renderer.draw(&items, self.style, player.background(), player.height())
+        let scene = player.scene();
+        let look = Look { style: self.style, background: player.background(), height: player.height(), view: if shown { player.view() } else { (0.0, [0.0; 2]) } };
+        self.renderer.draw(&items, scene.as_ref(), &look)
     }
 
     pub fn resize(&self, width: u32, height: u32) {
@@ -104,6 +115,29 @@ impl Stage {
 
     pub fn frame(&mut self, seconds: f32) -> Result<bool, JsValue> {
         Ok(self.player()?.frame(seconds)?)
+    }
+
+    /// Moves what's only for show on, such as a piece gliding to its new place.
+    pub fn animate(&mut self, seconds: f32) -> Result<(), JsValue> {
+        self.player()?.animate(seconds);
+        Ok(())
+    }
+
+    pub fn is_animating(&mut self) -> Result<bool, JsValue> {
+        Ok(self.player()?.is_animating())
+    }
+
+    /// Brings the board in, when the player first sees it. `calm` is for players who asked for less motion.
+    pub fn enter(&mut self, calm: bool) -> Result<(), JsValue> {
+        let player = self.player()?;
+        player.set_calm(calm);
+        player.enter();
+        Ok(())
+    }
+
+    /// Letters were drawn before their font had come, so draw them again with it.
+    pub fn forget_letters(&mut self) {
+        self.renderer.forget_letters();
     }
 
     pub fn undo(&mut self) -> Result<bool, JsValue> {

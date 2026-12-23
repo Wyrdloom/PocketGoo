@@ -80,7 +80,7 @@ fn draw() {
             let x = c.x + c.w / 2;
             let y = c.y + c.h / 2;
             let swing = if this.turning == [row, col] { this.angle * 1.5708 } else { 0.0 };
-            let color = if this.wet[row][col] { "goo" } else { "dry" };
+            let color = mix("dry", "goo", glide("w" + row + "-" + col, if this.wet[row][col] { 1.0 } else { 0.0 }));
             let ends = 0;
             for side in 0..4 {
                 if (pipe & (1 << side)) == 0 { continue; }

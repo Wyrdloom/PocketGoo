@@ -1,6 +1,6 @@
 "use strict"
 {
-    const STYLES = ['cartoon', 'watercolor', 'pencil', 'flat'];
+    const STYLES = ['glossy', 'cartoon', 'watercolor', 'pencil', 'flat'];
     const CATEGORIES = ['Puzzle', 'Word', 'Arcade', 'Cards', 'Strategy', 'Memory', 'Trivia', 'Relax'];
     const TABS = ['Game', 'Pieces', 'Colors', 'Pictures', 'Levels', 'Settings', 'Content', 'Sounds', 'Script'];
     const FILE_KIND = 'fabric-engine-web-game';
@@ -43,6 +43,27 @@
             ['grid_lines();', 'The grid\'s lines again, over what\'s drawn.'],
             ['mix("ink", "#ffffff", 0.5)', 'A color between two.'],
             ['fade("ink", 0.5)', 'A see-through color.'],
+            ['dent(x, y, w, h, round, "ink");', 'A hollow in the board, such as an empty slot. dent_oval takes the same.'],
+            ['glow(x, y, w, h, soft, "ink");', 'A soft patch of light or shadow. A larger soft fades out further.'],
+            ['lift(0.02);', 'Everything drawn after this stands that far above the board, with a longer shadow. lift(0) puts it back.'],
+        ]],
+        ['Movement for show', [
+            ['glide("name", x)', 'A number on its way to x: use it as a place, and the piece slides there whenever x changes. Each thing needs its own name.'],
+            ['glide_from("name", x)', 'Puts that number at x at once, such as while it\'s dragged, so it slides on from there.'],
+            ['grow("name")', 'From 0 to 1, a little past it and back, from when the name is first drawn. Multiply a size by it to make a piece pop in.'],
+            ['changed("name", value)', '1 when the value has just changed, falling to 0.'],
+            ['burst(x, y, "ink", 12);', 'Drops that fly out from a point.'],
+            ['rise("+10", x, y, size, "ink");', 'Words that float up and fade.'],
+            ['shake(0.5);', 'Shakes the view, from 0 to 1.'],
+        ]],
+        ['2.5D and 3D', [
+            ['camera(x, y, z, to_x, to_y, to_z, 45);', 'Where the player looks from, what at, and how wide in degrees. X goes right, Y up, and Z towards the player. Set it before anything solid.'],
+            ['camera_flat(x, y, z, to_x, to_y, to_z, 6);', 'The same for 2.5D, where far things look as big as near ones. The last number is how much fits across.'],
+            ['solid_block(#{ x: 0, y: 0, z: 0, w: 1, h: 1, d: 1, round: 0.1, color: "ink" });', 'A box around a point. All solid things also take turn, tilt, and roll, in degrees.'],
+            ['solid_ball(#{ x: 0, y: 0, z: 0, size: 1, color: "ink" });', 'A ball, or an egg with w, h, and d.'],
+            ['solid_can(#{ x: 0, y: 0, z: 0, w: 1, h: 1, top: 1, round: 0.1, color: "ink" });', 'A coin or a post. top is how wide its top is beside its bottom, so 0 makes a cone.'],
+            ['on_screen(x, y, z)', 'Where a point of the scene is seen: #{ x, y, far }, for words and spots.'],
+            ['on_ground(x, y, 0)', 'The point of the scene at a press, that high up: #{ x, z }, or () for the sky.'],
         ]],
         ['Helpers', [
             ['cell(row, col)', 'A grid cell\'s box, with x, y, w, and h.'],
@@ -64,6 +85,8 @@
             ['deck()', 'All 52 cards, shuffled. Each is a number: 13 spades, hearts, clubs, then diamonds, ace to king.'],
             ['playing_card(card, x, y, w, h);', 'A card\'s face.'],
             ['card_back(x, y, w, h);', 'A card face down.'],
+            ['move_card(card, x, y, w, h);', 'A card\'s face that glides to its place when that changes. Two more numbers say where a new card comes from.'],
+            ['hold_card(card, x, y, w, h);', 'A card being dragged, over the rest.'],
             ['card_name(card)', 'A card in words, such as "Queen of hearts".'],
         ]],
         ['Board games', [
@@ -78,7 +101,7 @@
         board: {
             name: 'A board to tap', about: 'A grid of cells that change color when they\'re pressed.',
             data: {
-                name: 'My Board Game', category: 'Puzzle', description: '', how: ['Turn every cell on.'], style: 'cartoon', background: 'paper', height: 1, solved: 'All lit!', daily: false,
+                name: 'My Board Game', category: 'Puzzle', description: '', how: ['Turn every cell on.'], style: 'glossy', background: 'paper', height: 1, solved: 'All lit!', daily: false,
                 colors: { paper: '#fdf6e6', ink: '#3a2d3f', off: '#c5ccd6', on: '#ffd97a' },
                 levels: [{ name: 'Small', rows: 3, cols: 3 }, { name: 'Large', rows: 5, cols: 5 }],
                 settings: {}, content: {}, pictures: {}, sounds: { tap: { wave: 'triangle', from: 400, to: 600, time: 0.1, volume: 0.3 } },
@@ -135,7 +158,7 @@ fn draw() {
         moving: {
             name: 'Something that moves', about: 'A ball that falls and bounces when it\'s tapped.',
             data: {
-                name: 'My Bouncing Game', category: 'Arcade', description: '', how: ['Tap to bounce. Don\'t let the ball touch the ground.'], style: 'cartoon', background: 'sky', height: 1.3, undo: false, daily: false, timer: false,
+                name: 'My Bouncing Game', category: 'Arcade', description: '', how: ['Tap to bounce. Don\'t let the ball touch the ground.'], style: 'glossy', background: 'sky', height: 1.3, undo: false, daily: false, timer: false,
                 colors: { sky: '#cfeaf7', ink: '#3a2d3f', ground: '#8bbf6a', ball: '#e2574c' },
                 levels: [], settings: { gravity: 1.6, bounce: 0.75 }, content: {}, pictures: {}, sounds: { bounce: { wave: 'sine', from: 300, to: 600, time: 0.12, volume: 0.3 } },
                 pieces: [{ type: 'text', text: '{score}', x: 0.5, y: 0.12, size: 0.12, color: 'ink' }],
@@ -172,6 +195,89 @@ fn score() { this.score }
 fn draw() {
     rect(-0.02, 1.16, 1.04, 0.2, "ground");
     oval(0.44, this.y - 0.06, 0.12, 0.12, "ball");
+}
+`,
+        },
+        solid: {
+            name: 'A 3D board', about: 'A ball of goo that rolls to the tile you press.',
+            data: {
+                name: 'My 3D Game', category: 'Arcade', description: '', how: ['Press a tile to roll there. Collect all the berries.'], style: 'glossy', background: 'sky', height: 1.2, undo: false, daily: false, solved: 'All collected!',
+                colors: { sky: '#cfeaf7', ink: '#3a2d3f', light: '#f1e4c8', dark: '#c9b48a', goo: '#e2574c', berry: '#7a4fc9' },
+                levels: [{ name: 'Small', size: 5 }, { name: 'Large', size: 7 }], settings: { speed: 4 }, content: {}, pictures: {}, sounds: { eat: { wave: 'sine', from: 400, to: 800, time: 0.12, volume: 0.3 } },
+                pieces: [],
+            },
+            script: `// Press a tile, and the ball rolls there. X goes right, Y up, and Z towards you.
+
+fn start(puzzle) {
+    let berries = [];
+    for i in shuffled([0, 1, 3, 4, 5, 9, 15, 19, 20, 21, 23, 24]).extract(0, 5) { berries.push([i / 5, i % 5]); }
+    #{ x: 0.0, z: 0.0, to_x: 0.0, to_z: 0.0, rolled: 0.0, turn: 0.0, berries: berries }
+}
+
+fn half() { (level().size - 1) / 2 }
+
+fn look() { let far = level().size * 1.0; camera(0, far * 1.15, far * 1.05, 0, 0, 0.2, 45); }
+
+fn on_press(x, y) {
+    look();
+    let at = on_ground(x, y, 0);
+    if at == () { return false; }
+    this.to_x = limit(at.x, -half(), half()).round();
+    this.to_z = limit(at.z, -half(), half()).round();
+    true
+}
+
+fn on_key(key) {
+    let way = switch key { "ArrowLeft" => [-1, 0], "ArrowRight" => [1, 0], "ArrowUp" => [0, -1], "ArrowDown" => [0, 1], _ => return false };
+    this.to_x = limit(this.to_x + way[0], -half(), half());
+    this.to_z = limit(this.to_z + way[1], -half(), half());
+    true
+}
+
+fn on_frame(seconds) {
+    let far = distance(this.x, this.z, this.to_x, this.to_z);
+    if far == 0.0 { return false; }
+    let step = min(setting("speed") * seconds, far);
+    let dx = (this.to_x - this.x) / far;
+    let dz = (this.to_z - this.z) / far;
+    this.x += dx * step;
+    this.z += dz * step;
+    // It rolls as far as it goes.
+    this.turn = atan(dx, dz) * 57.3;
+    this.rolled += step / 0.38 * 57.3;
+    for i in 0..this.berries.len() {
+        let b = this.berries[i];
+        if distance(this.x, this.z, b[1] - 2, b[0] - 2) < 0.5 {
+            this.berries.remove(i);
+            look();
+            let at = on_screen(b[1] - 2, 0.4, b[0] - 2);
+            burst(at.x, at.y, "berry", 14);
+            sound("eat");
+            break;
+        }
+    }
+    true
+}
+
+fn status() { if this.berries.len() == 1 { "1 berry left" } else { "" + this.berries.len() + " berries left" } }
+
+fn finished() { this.berries.len() == 0 }
+
+fn draw() {
+    look();
+    let size = level().size;
+    for row in 0..size {
+        for col in 0..size {
+            solid_block(#{ x: col - half(), y: -0.15, z: row - half(), w: 0.96, h: 0.3, d: 0.96, round: 0.06, color: if (row + col) % 2 == 0 { "light" } else { "dark" } });
+        }
+    }
+    for b in this.berries { solid_ball(#{ x: b[1] - 2, y: 0.22, z: b[0] - 2, size: 0.4, color: "berry" }); }
+    solid_ball(#{ x: this.x, y: 0.38, z: this.z, size: 0.76, color: "goo", turn: this.turn, tilt: this.rolled });
+    // Its eyes stay facing you.
+    for side in [-1, 1] {
+        solid_ball(#{ x: this.x + side * 0.14, y: 0.52, z: this.z + 0.28, size: 0.2, color: "#ffffff" });
+        solid_ball(#{ x: this.x + side * 0.14, y: 0.54, z: this.z + 0.36, size: 0.1, color: "ink" });
+    }
 }
 `,
         },
@@ -290,7 +396,7 @@ fn draw() {
             const list = (heading, cards) => [el('h3', { text: heading }), el('div', { class: 'cards' }, ...cards)];
             const [mine, ours] = await Promise.all([
                 store.all().catch(() => []),
-                fetch('/game-data/games.json').then(response => response.ok ? response.json() : []).catch(() => []),
+                fetch('/game-data/games.json', { cache: 'no-cache' }).then(response => response.ok ? response.json() : []).catch(() => []),
             ]);
             mine.sort((a, b) => b.updated - a.updated);
             const parts = [];
@@ -303,7 +409,7 @@ fn draw() {
             const t = this;
             try {
                 const [data, script] = await Promise.all(['game.json', 'script.rhai'].map(async name => {
-                    const response = await fetch(`/game-data/${id}/${name}`);
+                    const response = await fetch(`/game-data/${id}/${name}`, { cache: 'no-cache' });
                     if (!response.ok) throw new Error(`There is no game named ${id}`);
                     return response.text();
                 }));
@@ -432,7 +538,7 @@ fn draw() {
             const turn = t._turn = (t._turn || 0) + 1;
             let problem = '';
             try {
-                const words = t._game.data.words ? await fetch('/game-data/words.txt').then(response => response.text()) : '';
+                const words = t._game.data.words ? await fetch('/game-data/words.txt', { cache: 'no-cache' }).then(response => response.text()) : '';
                 problem = await webui.worker.check_game(data, script, words);
             } catch (error) {
                 problem = `${error?.message || error}`;

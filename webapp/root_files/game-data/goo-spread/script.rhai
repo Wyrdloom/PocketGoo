@@ -79,7 +79,8 @@ fn draw() {
                 x += (a.x - x) * this.slide;
                 y += (a.y - y) * this.slide;
             }
-            picture(if piece == 1 { "me" } else { "you" }, x + c.w * 0.08, y + c.h * 0.08, c.w * 0.84, c.h * 0.84, if piece == 1 { "me" } else { "you" });
+            let g = 0.84 * grow("" + row + "-" + col + "-" + piece);
+            picture(if piece == 1 { "me" } else { "you" }, x + c.w * (1.0 - g) / 2, y + c.h * (1.0 - g) / 2, c.w * g, c.h * g, if piece == 1 { "me" } else { "you" });
         }
     }
     if this.from != () {

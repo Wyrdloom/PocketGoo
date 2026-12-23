@@ -17,9 +17,11 @@ fn deal() {
     this.left = min(this.left + 1.5, max(10.0 - this.round * 0.25, 4.0));
 }
 
-fn box(i) {
-    let size = 0.94 / this.across;
-    #{ x: 0.03 + (i % this.across) * size, y: 0.09 + (i / this.across) * size, w: size, h: size }
+fn box(i) { spot_box(i, this.across) }
+
+fn spot_box(i, across) {
+    let size = 0.94 / across;
+    #{ x: 0.03 + (i % across) * size, y: 0.09 + (i / across) * size, w: size, h: size }
 }
 
 fn spots() {
@@ -34,9 +36,10 @@ fn spots() {
 fn on_spot(id) {
     if this.over { return false; }
     let i = parse_int(id);
-    if i == this.odd { sound("right"); this.deal(); } else {
+    if i == this.odd { let b = spot_box(i, this.across); burst(b.x + b.w / 2, b.y + b.h / 2, "goo" + (this.color + 1), 24); sound("right"); this.deal(); } else {
         this.wrong = i;
         this.left = max(this.left - 2.0, 0.0);
+        shake(0.5);
         sound("wrong");
     }
     true
@@ -63,6 +66,7 @@ fn draw() {
         // The differences shrink as the rounds go by.
         let much = max(1.0 - this.round * 0.03, 0.4);
         let size = b.w * (if odd && this.kind == 1 { 0.84 - 0.2 * much } else { 0.84 });
+        size *= grow("r" + this.round + "-" + i);
         let color = colors[this.color];
         if odd && this.kind == 0 { color = mix(color, "#ffffff", 0.18 + 0.3 * much); }
         picture(if odd && this.kind == 3 { "one_eye" } else { "goo" }, b.x + (b.w - size) / 2, b.y + (b.h - size) / 2, size, size, color, if odd && this.kind == 2 { 14 + 22 * much } else { 0 });

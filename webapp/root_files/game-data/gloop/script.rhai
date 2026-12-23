@@ -17,6 +17,12 @@ fn merge(row, col) {
     this.picked = ();
     this.pop = #{ row: row, col: col };
     this.size = 1.0;
+    let c = cell(row, col);
+    let step = 0;
+    let v = worth * 2;
+    while v > 1 { v /= 2; step += 1; }
+    burst(c.x + c.w / 2, c.y + c.h / 2, "goo" + (step % 8 + 1), 12);
+    rise("+" + worth * 2, c.x + c.w / 2, c.y, 0.07, "ink");
     sound("merge");
     true
 }
@@ -84,7 +90,7 @@ fn draw() {
         for col in 0..this.cols {
             let c = cell(row, col);
             let worth = this.blobs[row][col];
-            rect(c.x + c.w * 0.05, c.y + c.h * 0.05, c.w * 0.9, c.h * 0.9, c.w * 0.2, if worth == 0 { "dry" } else { "cell" });
+            dent(c.x + c.w * 0.05, c.y + c.h * 0.05, c.w * 0.9, c.h * 0.9, c.w * 0.2, if worth == 0 { "dry" } else { "cell" });
             if worth == 0 { continue; }
             let step = 0;
             let v = worth;
@@ -93,7 +99,7 @@ fn draw() {
             if this.pop != () && this.pop.row == row && this.pop.col == col { big += this.size * 0.16; }
             let chosen = this.picked != () && this.picked.row == row && this.picked.col == col;
             if chosen { big = 0.86; }
-            let side = c.w * big;
+            let side = c.w * glide("b" + row + "-" + col, big);
             picture("blob", c.x + (c.w - side) / 2, c.y + (c.h - side) / 2, side, side, colors[step % 8]);
             if chosen { ring(c.x + (c.w - side) / 2, c.y + (c.h - side) / 2, side, side, 0.01, "ink"); }
             text(worth, c.x + c.w / 2, c.y + c.h * 0.52, c.h * (if worth > 99 { 0.3 } else { 0.42 }), "ink");

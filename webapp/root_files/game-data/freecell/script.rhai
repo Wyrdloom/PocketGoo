@@ -70,6 +70,7 @@ fn go_home(id) {
     if cards.len() != 1 || this.home[cards[0] / 13] != cards[0] % 13 { return false; }
     this.take(id, 1);
     this.home[cards[0] / 13] += 1;
+    burst(left(4 + cards[0] / 13) + wide() / 2, 0.015 + high() / 2, "glow", 10);
     sound("home");
     true
 }
@@ -146,28 +147,29 @@ fn draw() {
     let held = drag();
     let moving = if held == () { "" } else { held.id };
     for i in 0..4 {
-        if this.cells[i] >= 0 && moving != "f" + i { playing_card(this.cells[i], left(i), 0.015, w, h); } else { rect(left(i), 0.015, w, h, 0.012, "slot"); }
+        if this.cells[i] >= 0 && moving != "f" + i { move_card(this.cells[i], left(i), 0.015, w, h); } else { dent(left(i), 0.015, w, h, 0.012, "slot"); }
     }
     for suit in 0..4 {
         let x = left(4 + suit);
-        if this.home[suit] > 0 { playing_card(suit * 13 + this.home[suit] - 1, x, 0.015, w, h); } else {
-            rect(x, 0.015, w, h, 0.012, "slot");
+        if this.home[suit] > 0 { if this.home[suit] > 1 { playing_card(suit * 13 + this.home[suit] - 2, x, 0.015, w, h); }
+            move_card(suit * 13 + this.home[suit] - 1, x, 0.015, w, h); } else {
+            dent(x, 0.015, w, h, 0.012, "slot");
             text(["S", "H", "C", "D"][suit], x + w / 2, 0.015 + h / 2, 0.06, "ink");
         }
     }
     let from = this.column_of(moving);
     for i in 0..8 {
         let count = if i == from { parse_int(moving.sub_string(3)) } else { this.columns[i].len() };
-        if count == 0 { rect(left(i), 0.205, w, h, 0.012, "slot"); }
+        if count == 0 { dent(left(i), 0.205, w, h, 0.012, "slot"); }
         let gap = this.gap(i);
-        for n in 0..count { playing_card(this.columns[i][n], left(i), 0.205 + n * gap, w, h); }
+        for n in 0..count { move_card(this.columns[i][n], left(i), 0.205 + n * gap, w, h); }
     }
     if moving != "" {
         let x = if from >= 0 { left(from) } else { left(parse_int(moving.sub_string(1))) };
         let y = if from >= 0 { 0.205 + parse_int(moving.sub_string(3)) * this.gap(from) } else { 0.015 };
         let n = 0;
         for card in this.cards_at(moving) {
-            playing_card(card, x + held.dx, y + held.dy + n * 0.07, w, h);
+            hold_card(card, x + held.dx, y + held.dy + n * 0.07, w, h);
             n += 1;
         }
     }

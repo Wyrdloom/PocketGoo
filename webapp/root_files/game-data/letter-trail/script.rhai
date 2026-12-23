@@ -34,6 +34,7 @@ fn reach(row, col) {
         if this.words[i].cells == this.trail {
             this.found.push(i);
             this.says = this.words[i].word + "!";
+            for at in this.trail { let c = cell(at[0], at[1]); burst(c.x + c.w / 2, c.y + c.h / 2, "goo" + (i % 6 + 1), 5); }
             this.trail = [];
             this.hinted = [];
             sound("word");
@@ -87,7 +88,8 @@ fn path(cells, color) {
     let size = cell(0, 0).w;
     for i in 0..cells.len() {
         let c = cell(cells[i][0], cells[i][1]);
-        plain_oval(c.x + size * 0.1, c.y + size * 0.1, size * 0.8, size * 0.8, color);
+        let g = grow(color + cells[i][0] + "-" + cells[i][1]) * size * 0.8;
+        plain_oval(c.x + (size - g) / 2, c.y + (size - g) / 2, g, g, color);
         if i > 0 {
             let b = cell(cells[i - 1][0], cells[i - 1][1]);
             line(b.x + size / 2, b.y + size / 2, c.x + size / 2, c.y + size / 2, size * 0.3, color);

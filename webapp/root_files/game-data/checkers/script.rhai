@@ -37,6 +37,12 @@ fn on_frame(seconds) {
 fn play(step) {
     this.board = play_move("checkers", this.board, step, this.turn);
     sound(if abs(step.from.row - step.path[0].row) > 1 { "take" } else { "place" });
+    // What was jumped over bursts.
+    let at = step.from;
+    for to in step.path {
+        if abs(to.row - at.row) > 1 { let c = cell((at.row + to.row) / 2, (at.col + to.col) / 2); burst(c.x + c.w / 2, c.y + c.h / 2, if this.turn == 1 { "you" } else { "me" }, 14); }
+        at = to;
+    }
     this.last = step;
     this.slide = 1.0;
     this.from = ();
@@ -76,8 +82,11 @@ fn draw() {
                 y += (a.y - y) * this.slide;
             }
             let mine = piece % 2 == 1;
+            let up = glide("up" + row + "-" + col, if this.from != () && this.from.row == row && this.from.col == col { 1.0 } else { 0.0 });
+            y -= c.h * 0.1 * up;
+            lift(0.006 + 0.018 * max(up, if this.last != () && this.last.row == row && this.last.col == col { this.slide } else { 0.0 }));
             picture(if mine { "me" } else { "you" }, x + c.w * 0.1, y + c.h * 0.1, c.w * 0.8, c.h * 0.8, if mine { "me" } else { "you" });
-            if piece > 2 { picture("crown", x + c.w * 0.25, y - c.h * 0.04, c.w * 0.5, c.h * 0.34); }
+            if piece > 2 { let g = grow("crown" + row + "-" + col); picture("crown", x + c.w * (0.5 - 0.25 * g), y - c.h * 0.04, c.w * 0.5 * g, c.h * 0.34 * g); }
         }
     }
     if this.from != () {
