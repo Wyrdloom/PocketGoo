@@ -4,12 +4,17 @@
     "category": "Puzzle",
     "icon": "droplet",
     "description": "Merge matching number blobs, two at a time, until only one is left.",
-    "keywords": "suns and moons, binary, logic",
+    "keywords": "merge, numbers, doubling, logic",
     "how": [
         "Drag a blob onto a neighbor with the same number. They become one blob worth double.",
         "The cell a blob leaves dries up, so nothing can move there again.",
         "You can also tap a blob, then the neighbor to merge it into.",
         "Keep going until one blob is left. Every puzzle can be done."
+    ],
+    "tips": [
+        "Look for the blobs with only one neighbor they can merge with, and plan around them.",
+        "Every merge dries up a cell, so work from the edges in and don't cut the board in two.",
+        "The last blob is the sum of them all. Two halves of it have to meet at the end."
     ],
     "keys": "Move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into.",
     "background": "paper",
@@ -35,12 +40,7 @@
         "goo7": "#8fe0d0",
         "goo8": "#e3e38a"
     },
-    "pictures": {
-        "blob": [
-            { "kind": "oval", "x": 0, "y": 0.08, "w": 1, "h": 0.9, "color": "tint" },
-            { "kind": "oval", "x": 0.18, "y": 0.16, "w": 0.2, "h": 0.12, "color": "#ffffff88", "plain": true }
-        ]
-    },
+    "pictures": {},
     "sounds": {
         "pick": { "wave": "sine", "from": 500, "to": 560, "time": 0.05, "volume": 0.2 },
         "merge": { "wave": "sine", "from": 220, "to": 520, "time": 0.18, "volume": 0.5 }

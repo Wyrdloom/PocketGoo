@@ -4,21 +4,7 @@
 fn start(puzzle) {
     let list = shuffled(content("places"));
     list.truncate(setting("rounds"));
-    // Each row of the map's drawing, as stretches of land.
-    let land = [];
-    let rows = content("land")[0].rows;
-    for row in 0..rows.len() {
-        let from = -1;
-        let col = 0;
-        for ch in rows[row].split("") {
-            if ch == "" { continue; }
-            if ch == "#" && from < 0 { from = col; }
-            if ch != "#" && from >= 0 { land.push([row, from, col - from]); from = -1; }
-            col += 1;
-        }
-        if from >= 0 { land.push([row, from, col - from]); }
-    }
-    #{ places: list, land: land, across: rows[0].len(), round: 0, pin: (), checked: false, points: 0, says: "" }
+    #{ places: list, round: 0, pin: (), checked: false, points: 0, says: "" }
 }
 
 fn top() { 0.2 }
@@ -90,8 +76,8 @@ fn status() { if this.says != "" { this.says } else { "Place " + (this.round + 1
 fn draw() {
     text_box(this.place().name, 0.03, 0.03, 0.94, 0.14, 0.075, "ink");
     plain_rect(0.0, top(), 1.0, 0.4, "sea");
-    let size = 1.0 / this.across;
-    for part in this.land { plain_rect(part[1] * size, top() + part[0] * size, part[2] * size, size * 1.05, "land"); }
+    picture("world", 0.0, top(), 1.0, 0.4, "land");
+    picture("lakes", 0.0, top(), 1.0, 0.4, "sea");
     if this.checked {
         let at = spot_of(this.place());
         line(this.pin.x, this.pin.y, at.x, at.y, 0.004, "ink");

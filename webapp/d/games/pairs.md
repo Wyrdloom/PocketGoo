@@ -8,11 +8,34 @@ Turn over cards two at a time and find every pair.
 
 ## How to Play
 
-- Tap a card to turn it over, then tap another.
-- If they match, they stay. If they don't, remember them, because they turn back.
-- Find every pair in as few turns as you can.
-- On a keyboard: move with the arrow keys and press Enter to turn a card over.
+<app-guide>
+<app-guide-step number="1" image="/img/games/pairs/1.webp" ratio="0.806">
+
+Tap a card to turn it over, then tap another.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/pairs/2.webp" ratio="0.806">
+
+If they match, they stay. If they don't, remember them, because they turn back.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/pairs/3.webp" ratio="0.806">
+
+Find every pair in as few turns as you can.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to turn a card over.
 
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
+## Tips
+
+- Turn over a card you haven't seen first. If you know its match, you've got a pair.
+- Work across the board in order, so you remember places as well as pictures.
+- Say each picture and where it is. Words help it stick.
+
 Want to change how it looks or plays? [Open Pairs in Fabric Creator Web](/create?game=pairs) and make it your own.
+
+More to play: [memory games](/memory-games), [daily puzzles](/daily-puzzles), or [every game](/).

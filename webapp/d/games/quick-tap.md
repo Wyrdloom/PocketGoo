@@ -8,10 +8,28 @@ Tap the numbers in order as fast as you can.
 
 ## How to Play
 
-- Find 1 and tap it, then 2, then 3, all the way to the end.
-- The clock is running. Try looking at the middle of the board and using the corners of your eyes.
-- On a keyboard: move with the arrow keys and press Enter to tap a number.
+<app-guide>
+<app-guide-step number="1" image="/img/games/quick-tap/1.webp" ratio="1">
+
+Find 1 and tap it, then 2, then 3, all the way to the end.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/quick-tap/2.webp" ratio="1">
+
+The clock is running. Try looking at the middle of the board and using the corners of your eyes.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to tap a number.
 
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
+## Tips
+
+- Keep your eyes near the middle and let the next number come to you.
+- While you tap one number, start looking for the one after it.
+
 Want to change how it looks or plays? [Open Quick Tap in Fabric Creator Web](/create?game=quick-tap) and make it your own.
+
+More to play: [memory games](/memory-games), [daily puzzles](/daily-puzzles), or [every game](/).

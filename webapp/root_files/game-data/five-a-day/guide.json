@@ -1,0 +1,9 @@
+{
+    "seed": 7,
+    "steps": [
+        {"show": [["spot", "Pacific"]]},
+        {},
+        {"do": [["spot", "next"], ["spot", "African elephant"], ["spot", "next"], ["spot", "Mercury"], ["spot", "next"], ["spot", "Jane Austen"], ["spot", "next"]], "show": [["spot", "88"]]}
+    ],
+    "preview": [["spot", "Pacific"]]
+}

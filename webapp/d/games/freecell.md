@@ -8,12 +8,41 @@ A solitaire with nothing hidden. Almost every deal can be won with a good plan.
 
 ## How to Play
 
-- Build the four suits at the top right, each from ace to king.
-- In the columns, cards go down in alternating colors. Any card can fill an empty column.
-- Each free cell at the top left holds one card.
-- Drag cards, or tap one to send it wherever it fits. The more free cells and empty columns, the more cards can move together.
-- On a keyboard: move with the arrow keys and press Enter to send a card where it fits.
+<app-guide>
+<app-guide-step number="1" image="/img/games/freecell/1.webp" ratio="0.758">
+
+Build the four suits at the top right, each from ace to king.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/freecell/2.webp" ratio="0.758">
+
+In the columns, cards go down in alternating colors. Any card can fill an empty column.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/freecell/3.webp" ratio="0.758">
+
+Each free cell at the top left holds one card.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/freecell/4.webp" ratio="0.758">
+
+Drag cards, or tap one to send it wherever it fits. The more free cells and empty columns, the more cards can move together.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to send a card where it fits.
 
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
+## Tips
+
+- Free the aces and twos first. Look for how deep they are before your first move.
+- Keep free cells empty for as long as you can. Each one you fill lets fewer cards move together.
+- An empty column is worth more than a free cell, so don't fill it with just any card.
+
+Read more: [Which solitaire should you play?](/guides/solitaire)
+
 Want to change how it looks or plays? [Open FreeCell in Fabric Creator Web](/create?game=freecell) and make it your own.
+
+More to play: [card games](/card-games), [daily puzzles](/daily-puzzles), or [every game](/).

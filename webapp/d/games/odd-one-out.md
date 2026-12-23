@@ -8,12 +8,39 @@ One blob isn't like the others. Find it before the time runs out, again and agai
 
 ## How to Play
 
-- One blob is paler, smaller, tilted, or missing an eye. Tap it.
-- Each one you find gives you a little more time.
-- A wrong tap costs two seconds.
-- The groups get bigger and the differences smaller.
-- On a keyboard: move with the arrow keys and press Enter on the blob that's different.
+<app-guide>
+<app-guide-step number="1" image="/img/games/odd-one-out/1.webp" ratio="0.943">
+
+One blob is paler, smaller, tilted, or missing an eye. Tap it.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/odd-one-out/2.webp" ratio="0.943">
+
+Each one you find gives you a little more time.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/odd-one-out/3.webp" ratio="0.943">
+
+A wrong tap costs two seconds.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/odd-one-out/4.webp" ratio="0.943">
+
+The groups get bigger and the differences smaller.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter on the blob that's different.
 
 Press **New Game** whenever you'd like a fresh start.
 
+## Tips
+
+- Look at the whole group before you check blobs one by one. The odd one often stands out.
+- Check one thing at a time: color, then size, then tilt, then eyes.
+- Don't guess. A wrong tap costs two seconds.
+
 Want to change how it looks or plays? [Open Odd One Out in Fabric Creator Web](/create?game=odd-one-out) and make it your own.
+
+More to play: [memory games](/memory-games), [daily puzzles](/daily-puzzles), or [every game](/).

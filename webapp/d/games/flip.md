@@ -8,12 +8,39 @@ Trap the other side's pieces to flip them to yours. Most pieces at the end wins.
 
 ## How to Play
 
-- Place a piece so that it traps a line of the other side's pieces between two of yours. They all flip to your color.
-- The dots show where you can play.
-- A side with no move is passed over. When neither can move, the most pieces wins.
-- Corners can never be flipped back.
-- On a keyboard: move with the arrow keys and press Enter to place a piece.
+<app-guide>
+<app-guide-step number="1" image="/img/games/flip/1.webp" ratio="1">
+
+Place a piece so that it traps a line of the other side's pieces between two of yours. They all flip to your color.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/flip/2.webp" ratio="1">
+
+The dots show where you can play.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/flip/3.webp" ratio="1">
+
+A side with no move is passed over. When neither can move, the most pieces wins.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/flip/4.webp" ratio="1">
+
+Corners can never be flipped back.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to place a piece.
 
 Press **New Game** whenever you'd like a fresh start.
 
+## Tips
+
+- Take a corner whenever you can. It can't be flipped back, and it protects the pieces beside it.
+- Be careful of the cells next to an empty corner, since they can hand it to the other side.
+- Having many pieces early doesn't mean you're ahead. Having more places to move does.
+
 Want to change how it looks or plays? [Open Flip in Fabric Creator Web](/create?game=flip) and make it your own.
+
+More to play: [strategy games](/strategy-games), [daily puzzles](/daily-puzzles), or [every game](/).

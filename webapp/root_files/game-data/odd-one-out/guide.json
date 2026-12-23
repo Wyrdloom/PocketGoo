@@ -1,0 +1,10 @@
+{
+    "seed": 2,
+    "steps": [
+        {"show": [["spot", "2"]]},
+        {"show": [["spot", "1"]]},
+        {"show": [["spot", "1"]]},
+        {"do": [["set", {"round": 10, "wrong": -1, "left": 8.0}], ["spot", "8"]], "show": [["spot", "1"]]}
+    ],
+    "preview": [["set", {"round": 5}], ["spot", "2"]]
+}

@@ -12,6 +12,11 @@
         "You can tap the letters one at a time instead. Tap the last one again to let go.",
         "**Hint** circles where a word begins. Press it again to circle the rest."
     ],
+    "tips": [
+        "Read the theme and think of a few words before you look for them.",
+        "Start in the corners, where a word has the fewest ways to go.",
+        "Every letter is used, so a letter left on its own means a word nearby goes another way."
+    ],
     "keys": "Move with the arrow keys and press Enter on each letter in turn. Press H for a hint.",
     "background": "paper",
     "height": 1.14,

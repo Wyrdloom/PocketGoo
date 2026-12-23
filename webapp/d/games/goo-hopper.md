@@ -8,11 +8,33 @@ Hop from ledge to ledge as the ground speeds up. How far can you get?
 
 ## How to Play
 
-- Tap anywhere to hop.
-- Tap again while you're in the air for a second hop.
-- Land on the ledges. A fall ends the run, and it gets faster as you go.
-- On a keyboard: press Space or the up arrow to hop.
+<app-guide>
+<app-guide-step number="1" image="/img/games/goo-hopper/1.webp" ratio="0.769">
+
+Tap anywhere to hop.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/goo-hopper/2.webp" ratio="0.769">
+
+Tap again while you're in the air for a second hop.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/goo-hopper/3.webp" ratio="0.769">
+
+Land on the ledges. A fall ends the run, and it gets faster as you go.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: press Space or the up arrow to hop.
 
 Press **New Game** whenever you'd like a fresh start.
 
+## Tips
+
+- Save the second hop. It's your rescue when the first one falls short.
+- Look ahead to the next ledge and not at your goo, more so as it speeds up.
+
 Want to change how it looks or plays? [Open Goo Hopper in Fabric Creator Web](/create?game=goo-hopper) and make it your own.
+
+More to play: [arcade games](/arcade-games), [daily puzzles](/daily-puzzles), or [every game](/).

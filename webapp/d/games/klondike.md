@@ -8,13 +8,46 @@ The classic solitaire. Build every suit up from ace to king, drawing one card or
 
 ## How to Play
 
-- Build the four suits at the top right, each from ace to king.
-- In the columns, cards go down in alternating colors. Only a king can fill an empty column.
-- Drag cards, or tap one to send it wherever it fits.
-- Tap the pile to turn over more cards. Tap it again when it's empty to go through it once more.
-- Not every deal can be won. Undo as much as you like.
-- On a keyboard: move with the arrow keys and press Enter to send a card where it fits, or to turn over the pile.
+<app-guide>
+<app-guide-step number="1" image="/img/games/klondike/1.webp" ratio="0.735">
+
+Build the four suits at the top right, each from ace to king.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/klondike/2.webp" ratio="0.735">
+
+In the columns, cards go down in alternating colors. Only a king can fill an empty column.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/klondike/3.webp" ratio="0.735">
+
+Drag cards, or tap one to send it wherever it fits.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/klondike/4.webp" ratio="0.735">
+
+Tap the pile to turn over more cards. Tap it again when it's empty to go through it once more.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/klondike/5.webp" ratio="0.735">
+
+Not every deal can be won. Undo as much as you like.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to send a card where it fits, or to turn over the pile.
 
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
+## Tips
+
+- Turn over the face-down cards first. Moves that uncover one beat moves that don't.
+- Don't empty a column until you have a king to put there.
+- Don't rush cards up to the suits. A low card may still be needed to hold another in the columns.
+
+Read more: [Which solitaire should you play?](/guides/solitaire)
+
 Want to change how it looks or plays? [Open Klondike in Fabric Creator Web](/create?game=klondike) and make it your own.
+
+More to play: [card games](/card-games), [daily puzzles](/daily-puzzles), or [every game](/).

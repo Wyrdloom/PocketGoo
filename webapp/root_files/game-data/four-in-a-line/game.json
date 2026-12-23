@@ -10,6 +10,11 @@
         "Four in a line wins, across, down, or corner to corner.",
         "Pick a level to play the computer, or **Two players** to share the screen."
     ],
+    "tips": [
+        "The middle column is part of more lines than any other, so start there.",
+        "Before you drop a piece, look at the cell right above it. Your move is what lets the other side play there.",
+        "Aim for two threats at once. Only one of them can be blocked."
+    ],
     "keys": "Move with the arrow keys and press Enter to drop a piece, or press 1 to 7 for a column.",
     "background": "paper",
     "height": 0.87,
@@ -31,21 +36,7 @@
         "frame": "#e8c36a",
         "hole": "#fdf6e6"
     },
-    "pictures": {
-        "me": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
-            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
-        ],
-        "you": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "rect", "x": 0.18, "y": 0.42, "w": 0.26, "h": 0.07, "color": "#201825", "plain": true, "round": 0.03, "angle": 12 },
-            { "kind": "rect", "x": 0.56, "y": 0.42, "w": 0.26, "h": 0.07, "color": "#201825", "plain": true, "round": 0.03, "angle": -12 },
-            { "kind": "oval", "x": 0.38, "y": 0.62, "w": 0.24, "h": 0.1, "color": "#201825", "plain": true }
-        ]
-    },
+    "pictures": {},
     "sounds": {
         "place": { "wave": "triangle", "from": 320, "to": 240, "time": 0.1, "volume": 0.35 },
         "take": { "wave": "sine", "from": 300, "to": 520, "time": 0.12, "volume": 0.35 },

@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/goo-mines" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="cac53e4afb">
+	<meta name="webui-prerender" content="178c3916dd">
 </head>
 
 <body>
@@ -99,15 +101,31 @@
 <p>Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.</p>
 <p><em>Puzzle game: mines, minefield, flags, sweeper, logic</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Tap a cell to uncover it. A number is how many of the 8 cells around it hide goo.</li>
-<li>Hold a cell to flag it, or turn on <strong>Flag</strong> and tap.</li>
-<li>Tap a number that has all its flags to uncover the rest around it.</li>
-<li>Uncover every cell without goo to win. Every field can be cleared without guessing.</li>
-<li>On a keyboard: move with the arrow keys, press Enter to uncover a cell, and F to flag it.</li>
-</ul>
+
+
+<p>Tap a cell to uncover it. A number is how many of the 8 cells around it hide goo.</p>
+
+
+<p>Hold a cell to flag it, or turn on <strong>Flag</strong> and tap.</p>
+
+
+<p>Tap a number that has all its flags to uncover the rest around it.</p>
+
+
+<p>Uncover every cell without goo to win. Every field can be cleared without guessing.</p>
+
+
+<p>On a keyboard: move with the arrow keys, press Enter to uncover a cell, and F to flag it.</p>
 <p>Everyone gets the same daily puzzle, and a new one starts at midnight. Press <strong>New Puzzle</strong> for as many extra ones as you like.</p>
+<h2>Tips</h2>
+<ul>
+<li>When a number has as many covered neighbors as it says, all of them hide goo.</li>
+<li>When a number already has all its flags, everything else around it is safe.</li>
+<li>Compare two numbers side by side. What one of them sees and the other doesn't often settles a cell.</li>
+</ul>
+<p>Read more: <a href="/guides/goo-mines">How to clear a minefield without guessing</a></p>
 <p>Want to change how it looks or plays? <a href="/create?game=goo-mines">Open Goo Mines in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

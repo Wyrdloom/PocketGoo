@@ -25,6 +25,11 @@ pub fn games() -> Vec<(String, usize)> {
     all
 }
 
+/// A file of a game's, as text.
+pub fn read(id: &str, name: &str) -> String {
+    fs::read_to_string(folder().join(id).join(name)).unwrap_or_else(|e| panic!("{id} {name}: {e}"))
+}
+
 pub fn open(id: &str, level: usize, seed: u64) -> Result<Player, String> {
     let read = |name: &str| fs::read_to_string(folder().join(id).join(name)).map_err(|e| format!("{name}: {e}"));
     let words = fs::read_to_string(folder().join("words.txt")).unwrap_or_default();

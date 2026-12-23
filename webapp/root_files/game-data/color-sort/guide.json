@@ -1,0 +1,9 @@
+{
+    "seed": 7,
+    "steps": [
+        {"show": [["spot", "0"], ["spot", "6"]]},
+        {"do": [["spot", "0"], ["spot", "7"], ["spot", "2"], ["spot", "0"]], "show": [["spot", "2"], ["spot", "7"]]},
+        {"do": [["spot", "4"], ["spot", "7"], ["spot", "1"], ["spot", "4"], ["spot", "1"], ["spot", "6"], ["spot", "3"], ["spot", "1"], ["spot", "4"], ["spot", "3"], ["spot", "5"], ["spot", "0"], ["spot", "1"], ["spot", "5"], ["spot", "3"], ["spot", "4"], ["spot", "5"], ["spot", "1"], ["spot", "2"], ["spot", "5"], ["spot", "0"], ["spot", "2"], ["spot", "0"], ["spot", "6"], ["spot", "1"], ["spot", "0"], ["spot", "4"], ["spot", "3"], ["spot", "5"], ["spot", "1"], ["spot", "3"], ["spot", "4"], ["spot", "5"], ["spot", "6"], ["spot", "3"], ["spot", "5"], ["spot", "0"], ["spot", "3"], ["spot", "3"], ["spot", "0"], ["spot", "3"], ["spot", "7"], ["spot", "4"], ["spot", "3"], ["spot", "2"], ["spot", "4"], ["spot", "3"], ["spot", "5"], ["spot", "4"], ["spot", "2"]], "show": [["spot", "4"], ["spot", "5"]]}
+    ],
+    "preview": [["spot", "0"], ["spot", "6"], ["spot", "0"], ["spot", "7"], ["spot", "2"], ["spot", "0"], ["spot", "2"], ["spot", "7"], ["spot", "4"], ["spot", "7"], ["spot", "1"], ["spot", "4"], ["spot", "1"], ["spot", "6"], ["spot", "3"], ["spot", "1"], ["spot", "4"], ["spot", "3"]]
+}

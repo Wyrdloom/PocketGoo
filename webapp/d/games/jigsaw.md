@@ -8,11 +8,33 @@ Put a picture back together, with 16, 36, or 64 pieces.
 
 ## How to Play
 
-- Drag each piece from the tray to where it goes in the picture.
-- You can tap a piece and then its place instead.
-- A piece only stays where it belongs. Take all the time you like.
-- On a keyboard: move with the arrow keys, press Enter to choose a piece, then Enter again on its place.
+<app-guide>
+<app-guide-step number="1" image="/img/games/jigsaw/1.webp" ratio="0.617">
+
+Drag each piece from the tray to where it goes in the picture.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/jigsaw/2.webp" ratio="0.617">
+
+You can tap a piece and then its place instead.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/jigsaw/3.webp" ratio="0.617">
+
+A piece only stays where it belongs. Take all the time you like.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys, press Enter to choose a piece, then Enter again on its place.
 
 Press **New Game** whenever you'd like a fresh start.
 
+## Tips
+
+- Start with the corners and edges, which have the fewest places to go.
+- Then work by color. Pieces from one part of the picture go together.
+
 Want to change how it looks or plays? [Open Jigsaw in Fabric Creator Web](/create?game=jigsaw) and make it your own.
+
+More to play: [relax games](/relaxing-games), [daily puzzles](/daily-puzzles), or [every game](/).

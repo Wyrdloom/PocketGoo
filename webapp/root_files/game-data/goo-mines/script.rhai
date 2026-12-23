@@ -117,7 +117,7 @@ fn draw() {
                 rect(c.x + c.w * 0.03, c.y + c.h * 0.03, c.w * 0.94, c.h * 0.94, c.w * 0.16, "cover");
                 if seen == 2 { let g = grow("f" + (row * 40 + col)); picture("flag", c.x + c.w * 0.18, c.y + c.h * (0.84 - 0.7 * g), c.w * 0.68, c.h * 0.7 * g); }
             }
-            if this.stepped != () && this.goo[row][col] && seen != 2 { picture("goo", c.x + c.w * 0.12, c.y + c.h * 0.12, c.w * 0.76, c.h * 0.76, "goo"); }
+            if this.stepped != () && this.goo[row][col] && seen != 2 { goo(#{ name: "g" + row + "-" + col, x: c.x + c.w * 0.08, y: c.y + c.h * 0.08, size: c.w * 0.84 * grow("g" + row + "-" + col), color: "goo", mood: if this.stepped == [row, col] { "surprised" } else { "joy" } }); }
             if this.stepped != () && !this.goo[row][col] && seen == 2 { line(c.x + c.w * 0.15, c.y + c.h * 0.15, c.x + c.w * 0.85, c.y + c.h * 0.85, c.w * 0.1, "near3"); }
         }
     }

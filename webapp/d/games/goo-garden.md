@@ -8,12 +8,38 @@ Mix two colors of goo to grow a plant, and collect all 21.
 
 ## How to Play
 
-- Tap two colors of goo to mix them and grow a plant. You can mix a color with itself.
-- Every mix grows a different plant, and each new one goes on your shelf.
-- Find enough plants and new colors of goo turn up.
-- Tap a plant on the shelf to see it again and what grew it. Your garden waits for you between visits.
-- On a keyboard: move with the arrow keys and press Enter to choose a color.
+<app-guide>
+<app-guide-step number="1" image="/img/games/goo-garden/1.webp" ratio="0.658">
+
+Tap two colors of goo to mix them and grow a plant. You can mix a color with itself.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/goo-garden/2.webp" ratio="0.658">
+
+Every mix grows a different plant, and each new one goes on your shelf.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/goo-garden/3.webp" ratio="0.658">
+
+Find enough plants and new colors of goo turn up.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/goo-garden/4.webp" ratio="0.658">
+
+Tap a plant on the shelf to see it again and what grew it. Your garden waits for you between visits.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to choose a color.
 
 Press **New Game** whenever you'd like a fresh start.
 
+## Tips
+
+- Try each new color with itself as well as with the others.
+- Look at the shelf for gaps before mixing at random.
+
 Want to change how it looks or plays? [Open Goo Garden in Fabric Creator Web](/create?game=goo-garden) and make it your own.
+
+More to play: [relax games](/relaxing-games), [daily puzzles](/daily-puzzles), or [every game](/).

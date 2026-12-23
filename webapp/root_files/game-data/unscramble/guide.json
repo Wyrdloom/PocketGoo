@@ -1,0 +1,10 @@
+{
+    "seed": 7,
+    "steps": [
+        {"show": [["spot", "6"], ["spot", "3"], ["spot", "4"], ["spot", "enter"]]},
+        {"do": [["spot", "6"], ["spot", "3"], ["spot", "4"], ["spot", "0"], ["spot", "1"]]},
+        {"do": [["spot", "enter"], ["spot", "2"], ["spot", "3"], ["spot", "4"], ["spot", "0"], ["spot", "1"], ["spot", "enter"], ["spot", "1"], ["spot", "3"], ["spot", "4"], ["spot", "2"], ["spot", "6"], ["spot", "enter"], ["spot", "0"], ["spot", "1"], ["spot", "4"], ["spot", "6"], ["spot", "enter"], ["spot", "0"], ["spot", "1"], ["spot", "3"], ["spot", "5"], ["spot", "2"], ["spot", "enter"]]},
+        {"show": [["spot", "mix"]]}
+    ],
+    "preview": [["spot", "6"], ["spot", "3"], ["spot", "4"], ["spot", "enter"], ["spot", "6"], ["spot", "3"], ["spot", "4"], ["spot", "0"], ["spot", "1"], ["spot", "enter"], ["spot", "1"], ["spot", "3"], ["spot", "4"], ["spot", "2"], ["spot", "6"], ["spot", "enter"], ["spot", "0"], ["spot", "1"], ["spot", "3"], ["spot", "5"]]
+}

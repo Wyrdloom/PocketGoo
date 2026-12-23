@@ -225,6 +225,16 @@ impl Player {
         self.script.world.effects.borrow_mut().step(seconds);
     }
 
+    /// The seconds until a goo does something by itself, when there is one.
+    pub fn rest(&self) -> Option<f32> {
+        self.script.world.effects.borrow().rest()
+    }
+
+    /// Has some goo do something by itself, such as blink.
+    pub fn stir(&mut self) {
+        self.script.world.effects.borrow_mut().stir();
+    }
+
     /// Brings the board in, once the player can see it.
     pub fn enter(&mut self) {
         self.script.world.effects.borrow_mut().enter();
@@ -427,6 +437,21 @@ impl Player {
         Ok(true)
     }
 
+    /// Puts parts of the state as they should be, for a guide's pictures.
+    pub(crate) fn put(&mut self, parts: &Value) -> Result<(), String> {
+        let mut state = self.state();
+        for (name, value) in parts.as_object().ok_or("There's nothing to set")? {
+            if state.get(name).is_none() {
+                return Err(format!("The game has no {name} to set"));
+            }
+            state[name] = value.clone();
+        }
+        self.state = from_json(&state);
+        self.moving = self.script.has("on_frame");
+        self.look()?;
+        self.check()
+    }
+
     pub fn undo(&mut self) -> Result<bool, String> {
         let Some(state) = self.undo.pop() else { return Ok(false) };
         self.state = state;
@@ -443,6 +468,7 @@ impl Player {
     fn set_back(&mut self) -> Result<(), String> {
         self.finished = false;
         self.won = false;
+        self.script.world.effects.borrow_mut().won = false;
         self.result.clear();
         self.before_drag = None;
         self.moving = self.script.has("on_frame");
@@ -595,6 +621,7 @@ impl Player {
             self.won = false;
             self.result = answer.to_string();
         }
+        self.script.world.effects.borrow_mut().won = self.won;
         Ok(())
     }
 }

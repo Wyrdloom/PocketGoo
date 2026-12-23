@@ -66,6 +66,8 @@ fn status() { this.says + (if this.over { "" } else { this.whose() }) + ". " + n
 fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => name_of(1), _ => name_of(2) } }
 
 fn draw() {
+    let won = if this.over { this.count(1) - this.count(2) } else { 0 };
+    if won != 0 { won = if won > 0 { 1 } else { 2 }; }
     if this.from != () { let c = cell(this.from.row, this.from.col); plain_rect(c.x, c.y, c.w, c.h, "glow"); }
     for row in 0..7 {
         for col in 0..7 {
@@ -80,7 +82,8 @@ fn draw() {
                 y += (a.y - y) * this.slide;
             }
             let g = 0.84 * grow("" + row + "-" + col + "-" + piece);
-            picture(if piece == 1 { "me" } else { "you" }, x + c.w * (1.0 - g) / 2, y + c.h * (1.0 - g) / 2, c.w * g, c.h * g, if piece == 1 { "me" } else { "you" });
+            let mood = if won > 0 { if won == piece { "joy" } else { "sad" } } else if this.from != () && this.from.row == row && this.from.col == col { "surprised" } else { "" };
+            goo(#{ name: "p" + row + "-" + col, x: x + c.w * (1.0 - g) / 2, y: y + c.h * (1.0 - g) / 2, w: c.w * g, h: c.h * g, color: if piece == 1 { "me" } else { "you" }, eyes: if piece == 1 { "round" } else { "slits" }, mood: mood });
         }
     }
     if this.from != () {

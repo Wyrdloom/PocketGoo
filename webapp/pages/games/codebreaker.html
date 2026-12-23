@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/codebreaker" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="c5967a1e2d">
+	<meta name="webui-prerender" content="e90a1f88d1">
 </head>
 
 <body>
@@ -99,15 +101,30 @@
 <p>Crack a famous line where every letter has been swapped for another.</p>
 <p><em>Word game: cryptogram, cipher, secret code, quotes</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Each small letter stands for another letter, the same one everywhere.</li>
-<li>Tap a letter in the line, then the letter you think it is.</li>
-<li>Start with short words and letters that show up often.</li>
-<li>Letters on a green background are given. The first level gives you more.</li>
-<li>On a keyboard: move with the arrow keys and press Enter to choose a letter, then type your guess.</li>
-</ul>
+
+
+<p>Each small letter stands for another letter, the same one everywhere.</p>
+
+
+<p>Tap a letter in the line, then the letter you think it is.</p>
+
+
+<p>Start with short words and letters that show up often.</p>
+
+
+<p>Letters on a green background are given. The first level gives you more.</p>
+
+
+<p>On a keyboard: move with the arrow keys and press Enter to choose a letter, then type your guess.</p>
 <p>Everyone gets the same daily puzzle, and a new one starts at midnight. Press <strong>New Puzzle</strong> for as many extra ones as you like.</p>
+<h2>Tips</h2>
+<ul>
+<li>A one-letter word is nearly always A or I.</li>
+<li>The most common three-letter word in English is THE, so look for a pattern that turns up more than once.</li>
+<li>Look at double letters and word endings. S, E, D, and T end a lot of words.</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=codebreaker">Open Codebreaker in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/word-games">word games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

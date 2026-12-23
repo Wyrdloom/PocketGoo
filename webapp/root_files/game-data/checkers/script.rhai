@@ -65,6 +65,9 @@ fn status() {
 
 fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => name_of(1), 2 => name_of(2), 3 => name_of(1) + ", king", _ => name_of(2) + ", king" } }
 
+// How a side feels: glad when it won, sad when it lost.
+fn mood_of(side) { if !this.over { "" } else { let won = 3 - this.turn; if won == 0 { "" } else if won == side { "joy" } else { "sad" } } }
+
 fn draw() {
     let options = if this.computers() || this.over { [] } else { moves("checkers", this.board, this.turn) };
     for step in options { let c = cell(step.from.row, step.from.col); frame(c.x, c.y, c.w, c.h, 0.01, 0.007, "can"); }
@@ -85,7 +88,8 @@ fn draw() {
             let up = glide("up" + row + "-" + col, if this.from != () && this.from.row == row && this.from.col == col { 1.0 } else { 0.0 });
             y -= c.h * 0.1 * up;
             lift(0.006 + 0.018 * max(up, if this.last != () && this.last.row == row && this.last.col == col { this.slide } else { 0.0 }));
-            picture(if mine { "me" } else { "you" }, x + c.w * 0.1, y + c.h * 0.1, c.w * 0.8, c.h * 0.8, if mine { "me" } else { "you" });
+            let mood = if up > 0.5 { "surprised" } else { this.mood_of(if mine { 1 } else { 2 }) };
+            goo(#{ name: "p" + row + "-" + col, x: x + c.w * 0.07, y: y + c.h * 0.08, w: c.w * 0.86, h: c.h * 0.82, color: if mine { "me" } else { "you" }, eyes: if mine { "round" } else { "slits" }, mood: mood });
             if piece > 2 { let g = grow("crown" + row + "-" + col); picture("crown", x + c.w * (0.5 - 0.25 * g), y - c.h * 0.04, c.w * 0.5 * g, c.h * 0.34 * g); }
         }
     }

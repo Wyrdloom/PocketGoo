@@ -2,7 +2,7 @@
 // `blobs` has each cell's number, 0 for a dry one. `picked` is the blob chosen, or ().
 
 fn start(puzzle) {
-    #{ rows: puzzle.rows, cols: puzzle.cols, blobs: puzzle.blobs, picked: (), pop: (), size: 0.0 }
+    #{ rows: puzzle.rows, cols: puzzle.cols, blobs: puzzle.blobs, picked: (), pop: () }
 }
 
 fn beside(a, row, col) { abs(a.row - row) + abs(a.col - col) == 1 }
@@ -15,8 +15,7 @@ fn merge(row, col) {
     this.blobs[row][col] = worth * 2;
     this.blobs[from.row][from.col] = 0;
     this.picked = ();
-    this.pop = #{ row: row, col: col };
-    this.size = 1.0;
+    this.pop = #{ row: row, col: col, from: from };
     let c = cell(row, col);
     let step = 0;
     let v = worth * 2;
@@ -44,13 +43,6 @@ fn on_drag(row, col, first) {
         return "keep";
     }
     this.merge(row, col)
-}
-
-// A merged blob swells for a moment.
-fn on_frame(seconds) {
-    if this.size <= 0.0 { return false; }
-    this.size = max(this.size - seconds * 5.0, 0.0);
-    true
 }
 
 fn left() {
@@ -86,23 +78,35 @@ fn describe(row, col) {
 
 fn draw() {
     let colors = ["goo1", "goo2", "goo3", "goo4", "goo5", "goo6", "goo7", "goo8"];
+    let stuck = this.left() > 1 && !this.can_merge();
     for row in 0..this.rows {
         for col in 0..this.cols {
             let c = cell(row, col);
             let worth = this.blobs[row][col];
+            // A blob that merged comes sliding in from where it was.
+            let slide = changed("w" + row + "-" + col, worth);
             dent(c.x + c.w * 0.05, c.y + c.h * 0.05, c.w * 0.9, c.h * 0.9, c.w * 0.2, if worth == 0 { "dry" } else { "cell" });
             if worth == 0 { continue; }
             let step = 0;
             let v = worth;
             while v > 1 { v /= 2; step += 1; }
-            let big = 0.76;
-            if this.pop != () && this.pop.row == row && this.pop.col == col { big += this.size * 0.16; }
+            let big = min(0.8 + step * 0.012, 0.86);
             let chosen = this.picked != () && this.picked.row == row && this.picked.col == col;
-            if chosen { big = 0.86; }
+            let x = c.x + c.w / 2;
+            let y = c.y + c.h * 0.92;
+            let mood = if chosen { "surprised" } else if stuck { "sad" } else { "" };
+            if slide > 0.0 && this.pop != () && this.pop.from != () && this.pop.row == row && this.pop.col == col {
+                let from = cell(this.pop.from.row, this.pop.from.col);
+                let back = slide * slide * slide;
+                x += (from.x - c.x) * back;
+                y += (from.y - c.y) * back;
+                big += slide * (1.0 - slide) * 0.4;
+                mood = "joy";
+            }
+            if chosen { big = 0.9; frame(c.x + c.w * 0.03, c.y + c.h * 0.03, c.w * 0.94, c.h * 0.94, c.w * 0.21, 0.01, "ink"); }
             let side = c.w * glide("b" + row + "-" + col, big);
-            picture("blob", c.x + (c.w - side) / 2, c.y + (c.h - side) / 2, side, side, colors[step % 8]);
-            if chosen { ring(c.x + (c.w - side) / 2, c.y + (c.h - side) / 2, side, side, 0.01, "ink"); }
-            text(worth, c.x + c.w / 2, c.y + c.h * 0.52, c.h * (if worth > 99 { 0.3 } else { 0.42 }), "ink");
+            goo(#{ name: "g" + row + "-" + col, x: x - side * 0.52, y: y - side, w: side * 1.04, h: side, color: colors[step % 8], mood: mood, face: 0.62, loose: 0.6 });
+            text(worth, x, y - side * 0.31, side * (if worth > 99 { 0.32 } else { 0.42 }), "ink");
         }
     }
 }

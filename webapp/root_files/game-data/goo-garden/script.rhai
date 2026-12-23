@@ -101,7 +101,7 @@ fn draw() {
     let colors = ["goo1", "goo2", "goo3", "goo4", "goo5", "goo6"];
     for i in 0..6 {
         let x = 0.02 + i * 0.16;
-        if i < this.colors_open() { picture("goo", x + 0.012, 0.835, 0.13, 0.135, colors[i]); if this.first == i { ring(x + 0.002, 0.825, 0.15, 0.155, 0.01, "ink"); } } else { ring(x + 0.03, 0.855, 0.095, 0.095, 0.006, "faint"); text("?", x + 0.077, 0.904, 0.06, "faint"); }
+        if i < this.colors_open() { goo(#{ name: "c" + i, x: x + 0.008, y: 0.835 - 0.012 * glide("up" + i, if this.first == i { 1.0 } else { 0.0 }), w: 0.138, h: 0.135, color: colors[i], mood: if this.first == i || this.fresh { "joy" } else { "" } }); if this.first == i { ring(x + 0.002, 0.825, 0.15, 0.155, 0.01, "ink"); } } else { ring(x + 0.03, 0.855, 0.095, 0.095, 0.006, "faint"); text("?", x + 0.077, 0.904, 0.06, "faint"); }
     }
     for i in 0..21 {
         let b = shelf(i);

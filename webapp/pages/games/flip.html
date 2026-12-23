@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/flip" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="a687881d87">
+	<meta name="webui-prerender" content="fdaae3e946">
 </head>
 
 <body>
@@ -99,15 +101,30 @@
 <p>Trap the other side's pieces to flip them to yours. Most pieces at the end wins.</p>
 <p><em>Strategy game: reversi, two players, computer</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Place a piece so that it traps a line of the other side's pieces between two of yours. They all flip to your color.</li>
-<li>The dots show where you can play.</li>
-<li>A side with no move is passed over. When neither can move, the most pieces wins.</li>
-<li>Corners can never be flipped back.</li>
-<li>On a keyboard: move with the arrow keys and press Enter to place a piece.</li>
-</ul>
+
+
+<p>Place a piece so that it traps a line of the other side's pieces between two of yours. They all flip to your color.</p>
+
+
+<p>The dots show where you can play.</p>
+
+
+<p>A side with no move is passed over. When neither can move, the most pieces wins.</p>
+
+
+<p>Corners can never be flipped back.</p>
+
+
+<p>On a keyboard: move with the arrow keys and press Enter to place a piece.</p>
 <p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+<h2>Tips</h2>
+<ul>
+<li>Take a corner whenever you can. It can't be flipped back, and it protects the pieces beside it.</li>
+<li>Be careful of the cells next to an empty corner, since they can hand it to the other side.</li>
+<li>Having many pieces early doesn't mean you're ahead. Having more places to move does.</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=flip">Open Flip in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/strategy-games">strategy games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

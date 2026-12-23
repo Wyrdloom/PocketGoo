@@ -80,6 +80,21 @@ test('the board is hidden and no time counts until Start is pressed', async ({ p
     await expect(timer(page)).toHaveText('0:00');
 });
 
+test('a preview of the game shows behind Start, and goes once it begins', async ({ page }) => {
+    await openGame(page, { start: false });
+    const preview = page.locator('app-game img');
+    await expect(preview).toBeVisible();
+    await expect(preview).toHaveAttribute('src', '/img/games/loners/preview.webp');
+    await expect.poll(() => preview.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await begin(page);
+    await expect(preview).toBeHidden();
+    // It stands in for the hidden board again while paused, marked as not the player's own.
+    await expect(page.locator('app-game')).not.toHaveAttribute('resume');
+    await button(page, 'Pause').click();
+    await expect(preview).toBeVisible();
+    await expect(page.locator('app-game')).toHaveAttribute('resume');
+});
+
 test('Pause hides the board and stops the timer, and Continue brings both back as they were', async ({ page }) => {
     await openWithClock(page, { start: false });
     await expect(button(page, 'Pause')).toBeDisabled();
@@ -262,4 +277,24 @@ test('a game asks whether its saved files are still the newest', async ({ page }
     await openPage(page, '/games/goo-popper');
     await expect(button(page, 'Start')).toBeEnabled();
     expect(await page.evaluate(() => [window.asked['game.json'], window.asked['script.rhai']])).toEqual(['no-cache', 'no-cache']);
+});
+
+test('a detailed picture has no holes where its thin pieces meet', async ({ page }) => {
+    await openPage(page, '/about');
+    const read = name => readFile(new URL(`../../webapp/root_files/game-data/where-is-it/${name}`, import.meta.url), 'utf8');
+    const game = [await read('game.json'), await read('script.rhai')];
+    // (What's drawn is the engine's output here, not a look: this part of Russia is all land.)
+    const colors = await page.evaluate(async ([data, script]) => {
+        const { default: init, Stage } = await import('/webapp.js');
+        await init();
+        const canvas = new OffscreenCanvas(1200, 936);
+        const stage = new Stage(canvas);
+        stage.open(data, script, 0, 7, '', '');
+        stage.enter(true);
+        stage.draw(false);
+        const paper = new OffscreenCanvas(1200, 936).getContext('2d');
+        paper.drawImage(canvas, 0, 0);
+        return [...new Set(new Uint32Array(paper.getImageData(735, 308, 90, 23).data.buffer))].length;
+    }, game);
+    expect(colors).toBe(1);
 });

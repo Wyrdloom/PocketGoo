@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/goo-spread" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="6224c638ca">
+	<meta name="webui-prerender" content="f269dedff4">
 </head>
 
 <body>
@@ -99,15 +101,30 @@
 <p>Spread your goo across the board and turn the other side's to yours.</p>
 <p><em>Strategy game: infection, territory, two players, computer</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Tap one of your blobs, then a cell to spread to.</li>
-<li>A filled dot is right beside it: the blob stays and grows a new one. A ring is two cells away: the blob leaps there and leaves its cell.</li>
-<li>Any of the other side's blobs beside where you land become yours.</li>
-<li>When the board is full, the most blobs wins.</li>
-<li>On a keyboard: move with the arrow keys and press Enter to choose a blob, then Enter again where it should go.</li>
-</ul>
+
+
+<p>Tap one of your blobs, then a cell to spread to.</p>
+
+
+<p>A filled dot is right beside it: the blob stays and grows a new one. A ring is two cells away: the blob leaps there and leaves its cell.</p>
+
+
+<p>Any of the other side's blobs beside where you land become yours.</p>
+
+
+<p>When the board is full, the most blobs wins.</p>
+
+
+<p>On a keyboard: move with the arrow keys and press Enter to choose a blob, then Enter again where it should go.</p>
 <p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+<h2>Tips</h2>
+<ul>
+<li>Growing beside a blob adds one. Leaping only moves one, so leap when it takes several of the other side's.</li>
+<li>Fill the holes inside your own goo, since they're where the other side can do the most harm.</li>
+<li>Near the end, count what each move gains. The last few cells often decide it.</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=goo-spread">Open Goo Spread in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/strategy-games">strategy games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

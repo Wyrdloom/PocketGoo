@@ -4,16 +4,43 @@
 
 Merge matching number blobs, two at a time, until only one is left.
 
-*Puzzle game: suns and moons, binary, logic*
+*Puzzle game: merge, numbers, doubling, logic*
 
 ## How to Play
 
-- Drag a blob onto a neighbor with the same number. They become one blob worth double.
-- The cell a blob leaves dries up, so nothing can move there again.
-- You can also tap a blob, then the neighbor to merge it into.
-- Keep going until one blob is left. Every puzzle can be done.
-- On a keyboard: move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into.
+<app-guide>
+<app-guide-step number="1" image="/img/games/gloop/1.webp" ratio="1">
+
+Drag a blob onto a neighbor with the same number. They become one blob worth double.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/gloop/2.webp" ratio="1">
+
+The cell a blob leaves dries up, so nothing can move there again.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/gloop/3.webp" ratio="1">
+
+You can also tap a blob, then the neighbor to merge it into.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/gloop/4.webp" ratio="1">
+
+Keep going until one blob is left. Every puzzle can be done.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into.
 
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
+## Tips
+
+- Look for the blobs with only one neighbor they can merge with, and plan around them.
+- Every merge dries up a cell, so work from the edges in and don't cut the board in two.
+- The last blob is the sum of them all. Two halves of it have to meet at the end.
+
 Want to change how it looks or plays? [Open Gloop in Fabric Creator Web](/create?game=gloop) and make it your own.
+
+More to play: [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

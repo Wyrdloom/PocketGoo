@@ -8,12 +8,38 @@ Fill in a picture one numbered color at a time.
 
 ## How to Play
 
-- Choose a color, then tap or drag over the cells with its number.
-- Cells with the color you've chosen are shaded.
-- Tapping a cell with another number switches to that color.
-- There are five pictures, and each one waits where you left it.
-- On a keyboard: press a number to choose its color, move with the arrow keys, and press Enter to fill a cell.
+<app-guide>
+<app-guide-step number="1" image="/img/games/color-by-number/1.webp" ratio="0.769">
+
+Choose a color, then tap or drag over the cells with its number.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/color-by-number/2.webp" ratio="0.769">
+
+Cells with the color you've chosen are shaded.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/color-by-number/3.webp" ratio="0.769">
+
+Tapping a cell with another number switches to that color.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/color-by-number/4.webp" ratio="0.769">
+
+There are five pictures, and each one waits where you left it.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: press a number to choose its color, move with the arrow keys, and press Enter to fill a cell.
 
 Press **New Game** whenever you'd like a fresh start.
 
+## Tips
+
+- Do the largest areas first by dragging, and the picture starts to show early.
+- Finish one color before the next, so no single cells are left behind to hunt for.
+
 Want to change how it looks or plays? [Open Color by Number in Fabric Creator Web](/create?game=color-by-number) and make it your own.
+
+More to play: [relax games](/relaxing-games), [daily puzzles](/daily-puzzles), or [every game](/).

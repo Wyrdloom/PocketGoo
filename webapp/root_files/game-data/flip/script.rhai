@@ -62,14 +62,16 @@ fn status() { this.says + (if this.over { "" } else { this.whose() }) + ". " + n
 fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => name_of(1), _ => name_of(2) } }
 
 fn draw() {
+    let won = if this.over { this.count(1) - this.count(2) } else { 0 };
+    if won != 0 { won = if won > 0 { 1 } else { 2 }; }
     for row in 0..8 {
         for col in 0..8 {
             let piece = this.board[row][col];
             if piece == 0 { continue; }
             let c = cell(row, col);
-            let wide = 0.8;
+            let wide = 0.86;
             let shown = piece;
-            let high = 0.8;
+            let high = 0.84;
             if this.last != () && this.last.row == row && this.last.col == col { wide *= grow("p" + (row * 8 + col)); high = wide; }
             if this.turned.contains([row, col]) {
                 // Halfway round, it shows its other side.
@@ -77,7 +79,8 @@ fn draw() {
                 wide *= abs(1.0 - 2.0 * this.spin);
                 wide = max(wide, 0.05);
             }
-            picture(if shown == 1 { "me" } else { "you" }, c.x + c.w * (1.0 - wide) / 2, c.y + c.h * (1.0 - high) / 2, c.w * wide, c.h * high, if shown == 1 { "me" } else { "you" });
+            let mood = if this.spin > 0.0 && this.turned.contains([row, col]) { "surprised" } else if won == 0 { "" } else if won == shown { "joy" } else { "sad" };
+            goo(#{ name: "p" + row + "-" + col, x: c.x + c.w * (1.0 - wide) / 2, y: c.y + c.h * (1.0 - high) / 2, w: c.w * wide, h: c.h * high, color: if shown == 1 { "me" } else { "you" }, eyes: if shown == 1 { "round" } else { "slits" }, mood: mood, loose: 0.6 });
         }
     }
     if this.last != () { let c = cell(this.last.row, this.last.col); frame(c.x, c.y, c.w, c.h, 0.01, 0.007, "glow"); }

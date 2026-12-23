@@ -105,6 +105,7 @@ fn draw() {
         line((a[1] + 0.5) * cell, (a[0] + 0.5) * cell, (b[1] + 0.5) * cell, (b[0] + 0.5) * cell, cell * 0.8, mix("slime", "slime2", i.to_float() / count));
     }
     let head = place_of(0, this.body[0]);
-    let angle = if this.way == [0, 1] { 90 } else if this.way == [1, 0] { 180 } else if this.way == [0, -1] { 270 } else { 0 };
-    picture("head", head[1] * cell - cell * 0.1, head[0] * cell - cell * 0.1, cell * 1.2, cell * 1.2, "slime", angle);
+    let near = distance(this.body[0][1], this.body[0][0], this.food[1], this.food[0]) < 2.5;
+    let mood = if this.over { "dizzy" } else if changed("ate", this.grown) > 0.0 { "joy" } else if near { "surprised" } else { "" };
+    goo(#{ name: "head", x: head[1] * cell - cell * 0.2, y: head[0] * cell - cell * 0.2, size: cell * 1.4, color: "slime", mood: mood, look_x: this.way[1], look_y: this.way[0], foot: 0, loose: 0.3 });
 }

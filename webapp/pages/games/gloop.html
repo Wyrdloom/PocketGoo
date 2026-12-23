@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/gloop" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="1669e3e65b">
+	<meta name="webui-prerender" content="6bf05ac321">
 </head>
 
 <body>
@@ -97,17 +99,32 @@
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
 <p>Merge matching number blobs, two at a time, until only one is left.</p>
-<p><em>Puzzle game: suns and moons, binary, logic</em></p>
+<p><em>Puzzle game: merge, numbers, doubling, logic</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Drag a blob onto a neighbor with the same number. They become one blob worth double.</li>
-<li>The cell a blob leaves dries up, so nothing can move there again.</li>
-<li>You can also tap a blob, then the neighbor to merge it into.</li>
-<li>Keep going until one blob is left. Every puzzle can be done.</li>
-<li>On a keyboard: move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into.</li>
-</ul>
+
+
+<p>Drag a blob onto a neighbor with the same number. They become one blob worth double.</p>
+
+
+<p>The cell a blob leaves dries up, so nothing can move there again.</p>
+
+
+<p>You can also tap a blob, then the neighbor to merge it into.</p>
+
+
+<p>Keep going until one blob is left. Every puzzle can be done.</p>
+
+
+<p>On a keyboard: move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into.</p>
 <p>Everyone gets the same daily puzzle, and a new one starts at midnight. Press <strong>New Puzzle</strong> for as many extra ones as you like.</p>
+<h2>Tips</h2>
+<ul>
+<li>Look for the blobs with only one neighbor they can merge with, and plan around them.</li>
+<li>Every merge dries up a cell, so work from the edges in and don't cut the board in two.</li>
+<li>The last blob is the sum of them all. Two halves of it have to meet at the end.</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=gloop">Open Gloop in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

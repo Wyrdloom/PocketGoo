@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/puddles" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="383fd5aa1b">
+	<meta name="webui-prerender" content="0b28d644dc">
 </head>
 
 <body>
@@ -99,15 +101,30 @@
 <p>Spread each drop into a rectangle of its own size until the puddles fill the board.</p>
 <p><em>Puzzle game: rectangles, shapes, area, logic</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Drag across cells to spread a puddle over them. It has to be a rectangle.</li>
-<li>Each puddle covers exactly one drop, and as many cells as the drop's number.</li>
-<li>Fill the whole board with no puddles overlapping. A puddle that can't be right has a red edge.</li>
-<li>Tap a puddle to dry it up.</li>
-<li>On a keyboard: move with the arrow keys, press Enter at one corner of a puddle, then Enter again at the opposite corner.</li>
-</ul>
+
+
+<p>Drag across cells to spread a puddle over them. It has to be a rectangle.</p>
+
+
+<p>Each puddle covers exactly one drop, and as many cells as the drop's number.</p>
+
+
+<p>Fill the whole board with no puddles overlapping. A puddle that can't be right has a red edge.</p>
+
+
+<p>Tap a puddle to dry it up.</p>
+
+
+<p>On a keyboard: move with the arrow keys, press Enter at one corner of a puddle, then Enter again at the opposite corner.</p>
 <p>Everyone gets the same daily puzzle, and a new one starts at midnight. Press <strong>New Puzzle</strong> for as many extra ones as you like.</p>
+<h2>Tips</h2>
+<ul>
+<li>Start with the largest drops and the ones in corners, which fit the fewest ways.</li>
+<li>A drop with a prime number, such as 5 or 7, can only be one long strip.</li>
+<li>Find a cell that only one drop can reach. It has to belong to that drop.</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=puddles">Open Puddles in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

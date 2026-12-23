@@ -56,6 +56,16 @@
             ['rise("+10", x, y, size, "ink");', 'Words that float up and fade.'],
             ['shake(0.5);', 'Shakes the view, from 0 to 1.'],
         ]],
+        ['Goo characters', [
+            ['goo(#{ name: "hero", x: 0.4, y: 0.4, size: 0.2, color: "ink", mood: "happy" });', 'A goo with a face, in a box as a picture is (w and h in place of size). With a name, which each needs of its own, it blinks, and it stretches, leans, and wobbles with however you move it.'],
+            ['solid_goo(#{ name: "hero", x: 0, y: 0, z: 0, size: 1, color: "ink", mood: "happy" });', 'The same for 2.5D and 3D, standing with its foot at y. turn is which way it faces, in degrees.'],
+            ['mood: "joy"', 'happy, joy, sad, worried, surprised, angry, sleepy, dizzy, or none for no face. Without a mood it\'s happy, and full of joy when the game is won.'],
+            ['look_x: 1, look_y: 0', 'Where it looks, from -1 to 1. Without these it looks where it\'s going.'],
+            ['eyes: "one"', 'round, one, or slits, so two sides differ by more than color.'],
+            ['foot: 0', 'A round goo, such as one that flies or hangs. 1 is one that stands.'],
+            ['face: 0.6', 'A smaller face at the top, which leaves room below it for a number.'],
+            ['loose: 0.5', 'How much its body moves: 0 for not at all, up to 2.'],
+        ]],
         ['2.5D and 3D', [
             ['camera(x, y, z, to_x, to_y, to_z, 45);', 'Where the player looks from, what at, and how wide in degrees. X goes right, Y up, and Z towards the player. Set it before anything solid.'],
             ['camera_flat(x, y, z, to_x, to_y, to_z, 6);', 'The same for 2.5D, where far things look as big as near ones. The last number is how much fits across.'],
@@ -194,24 +204,24 @@ fn score() { this.score }
 
 fn draw() {
     rect(-0.02, 1.16, 1.04, 0.2, "ground");
-    oval(0.44, this.y - 0.06, 0.12, 0.12, "ball");
+    goo(#{ name: "ball", x: 0.42, y: this.y - 0.1, size: 0.16, color: "ball", mood: if this.down { "dizzy" } else if this.speed > 0.7 { "worried" } else { "" } });
 }
 `,
         },
         solid: {
-            name: 'A 3D board', about: 'A ball of goo that rolls to the tile you press.',
+            name: 'A 3D board', about: 'A goo that slides to the tile you press.',
             data: {
-                name: 'My 3D Game', category: 'Arcade', description: '', how: ['Press a tile to roll there. Collect all the berries.'], style: 'glossy', background: 'sky', height: 1.2, undo: false, daily: false, solved: 'All collected!',
+                name: 'My 3D Game', category: 'Arcade', description: '', how: ['Press a tile to slide there. Collect all the berries.'], style: 'glossy', background: 'sky', height: 1.2, undo: false, daily: false, solved: 'All collected!',
                 colors: { sky: '#cfeaf7', ink: '#3a2d3f', light: '#f1e4c8', dark: '#c9b48a', goo: '#e2574c', berry: '#7a4fc9' },
                 levels: [{ name: 'Small', size: 5 }, { name: 'Large', size: 7 }], settings: { speed: 4 }, content: {}, pictures: {}, sounds: { eat: { wave: 'sine', from: 400, to: 800, time: 0.12, volume: 0.3 } },
                 pieces: [],
             },
-            script: `// Press a tile, and the ball rolls there. X goes right, Y up, and Z towards you.
+            script: `// Press a tile, and the goo slides there. X goes right, Y up, and Z towards you.
 
 fn start(puzzle) {
     let berries = [];
     for i in shuffled([0, 1, 3, 4, 5, 9, 15, 19, 20, 21, 23, 24]).extract(0, 5) { berries.push([i / 5, i % 5]); }
-    #{ x: 0.0, z: 0.0, to_x: 0.0, to_z: 0.0, rolled: 0.0, turn: 0.0, berries: berries }
+    #{ x: 0.0, z: 0.0, to_x: 0.0, to_z: 0.0, berries: berries }
 }
 
 fn half() { (level().size - 1) / 2 }
@@ -242,9 +252,6 @@ fn on_frame(seconds) {
     let dz = (this.to_z - this.z) / far;
     this.x += dx * step;
     this.z += dz * step;
-    // It rolls as far as it goes.
-    this.turn = atan(dx, dz) * 57.3;
-    this.rolled += step / 0.38 * 57.3;
     for i in 0..this.berries.len() {
         let b = this.berries[i];
         if distance(this.x, this.z, b[1] - 2, b[0] - 2) < 0.5 {
@@ -272,12 +279,8 @@ fn draw() {
         }
     }
     for b in this.berries { solid_ball(#{ x: b[1] - 2, y: 0.22, z: b[0] - 2, size: 0.4, color: "berry" }); }
-    solid_ball(#{ x: this.x, y: 0.38, z: this.z, size: 0.76, color: "goo", turn: this.turn, tilt: this.rolled });
-    // Its eyes stay facing you.
-    for side in [-1, 1] {
-        solid_ball(#{ x: this.x + side * 0.14, y: 0.52, z: this.z + 0.28, size: 0.2, color: "#ffffff" });
-        solid_ball(#{ x: this.x + side * 0.14, y: 0.54, z: this.z + 0.36, size: 0.1, color: "ink" });
-    }
+    // Its body leans and wobbles by itself as it goes.
+    solid_goo(#{ name: "goo", x: this.x, y: 0, z: this.z, size: 0.76, color: "goo" });
 }
 `,
         },
@@ -676,6 +679,7 @@ fn draw() {
                 t.field('What it is, in a sentence', t.input(data, 'description', { type: 'long' })),
                 t.field('Words to find it by', t.input(data, 'keywords', { placeholder: 'solitaire, playing cards' }), 'What people might search for, with commas between.'),
                 t.field('How to play, one point on each line', t.input(data, 'how', { type: 'lines' })),
+                t.field('Tips for playing well, one on each line', t.input(data, 'tips', { type: 'lines' })),
                 t.field('Playing with a keyboard', t.input(data, 'keys', { type: 'long' })),
                 el('div', { class: 'pair' },
                     t.field('Category', t.input(data, 'category', { options: CATEGORIES })),
@@ -1075,6 +1079,7 @@ fn draw() {
         },
         shadowTemplate: `
 <section class="home" hidden>
+<p>This is where Pocket Goo's games are made, and where you can make your own. Start fresh below, or open one of our games and change your copy of it. New here? Press <b>Help</b> for a guide to your first game.</p>
 <div class="actions"><button name="import" type="button">Open a file</button><input type="file" accept=".json,application/json" hidden></div>
 <div class="lists"></div>
 </section>

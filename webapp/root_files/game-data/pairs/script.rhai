@@ -74,6 +74,11 @@ fn draw() {
         rect(x, c.y + c.h * 0.04, c.w * wide, c.h * 0.92, round, if !up { "back" } else if this.matched.contains(i) { "done" } else { "card" });
         let side = min(c.w, c.h) * 0.62;
         let w = side * wide / 0.92;
-        picture(if up { this.cards[i] } else { "goo" }, c.x + (c.w - w) / 2, c.y + (c.h - side) / 2, w, side, if up { "green" } else { "front" });
+        let x = c.x + (c.w - w) / 2;
+        let y = c.y + (c.h - side) / 2;
+        // Every card has a goo on its back, and one of the pairs is goo too.
+        if !up || this.cards[i] == "goo" {
+            goo(#{ name: "goo" + i, x: x, y: y, w: w, h: side, color: if up { "green" } else { "front" }, mood: if this.matched.contains(i) { "joy" } else { "" }, loose: 0.5 });
+        } else { picture(this.cards[i], x, y, w, side); }
     }
 }

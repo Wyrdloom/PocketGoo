@@ -11,6 +11,11 @@
         "Each free cell at the top left holds one card.",
         "Drag cards, or tap one to send it wherever it fits. The more free cells and empty columns, the more cards can move together."
     ],
+    "tips": [
+        "Free the aces and twos first. Look for how deep they are before your first move.",
+        "Keep free cells empty for as long as you can. Each one you fill lets fewer cards move together.",
+        "An empty column is worth more than a free cell, so don't fill it with just any card."
+    ],
     "keys": "Move with the arrow keys and press Enter to send a card where it fits.",
     "background": "felt",
     "height": 1.32,

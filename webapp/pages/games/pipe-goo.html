@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/pipe-goo" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="412d7cee8d">
+	<meta name="webui-prerender" content="94a3007707">
 </head>
 
 <body>
@@ -99,14 +101,27 @@
 <p>Turn the pipes until the goo flows from the tank to every last one.</p>
 <p><em>Puzzle game: pipes, plumbing, rotate, connect</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Tap a pipe to turn it. Hold it to turn it the other way.</li>
-<li>Goo flows from the tank through every pipe joined to it.</li>
-<li>Join every pipe on the board to win.</li>
-<li>On a keyboard: move with the arrow keys, press Enter to turn a pipe, and F to turn it the other way.</li>
-</ul>
+
+
+<p>Tap a pipe to turn it. Hold it to turn it the other way.</p>
+
+
+<p>Goo flows from the tank through every pipe joined to it.</p>
+
+
+<p>Join every pipe on the board to win.</p>
+
+
+<p>On a keyboard: move with the arrow keys, press Enter to turn a pipe, and F to turn it the other way.</p>
 <p>Everyone gets the same daily puzzle, and a new one starts at midnight. Press <strong>New Puzzle</strong> for as many extra ones as you like.</p>
+<h2>Tips</h2>
+<ul>
+<li>Begin at the edges. A pipe there can't point off the board, which often leaves one way to turn it.</li>
+<li>A straight pipe along an edge has to run along it.</li>
+<li>Two dead ends never point at each other, because that would cut them off from everything else.</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=pipe-goo">Open Pipe Goo in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

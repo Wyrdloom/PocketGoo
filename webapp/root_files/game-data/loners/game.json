@@ -10,6 +10,11 @@
         "Tap a cell once to cross it out, again to place a loner, and once more to clear it.",
         "Drag across cells to cross out several at once."
     ],
+    "tips": [
+        "Start with the smallest colored areas. They have the fewest places for a loner.",
+        "When every open cell of an area is in one row, no other area can use that row, so cross out the rest of it.",
+        "After you place a loner, cross out its row, its column, its area, and the cells touching it."
+    ],
     "keys": "Move with the arrow keys and press Enter or Space to mark a cell.",
     "style": "glossy",
     "background": "paper",
@@ -26,24 +31,7 @@
         "paper": "#fdf6e6", "ink": "#3a2d3f", "faint": "#3a2d3f66", "cross": "#3a2d3faa", "loner": "#4d8f3c", "wrong": "#e0353f",
         "area1": "#ffb3a7", "area2": "#ffd97a", "area3": "#a8dba0", "area4": "#9fd3f0", "area5": "#c9b2ee", "area6": "#f5b0d6", "area7": "#d8c3a0", "area8": "#9fe0d3", "area9": "#c5ccd6"
     },
-    "pictures": {
-        "loner": [
-            { "kind": "oval", "x": 0, "y": 0.07, "w": 1, "h": 0.9, "color": "tint" },
-            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.26, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
-            { "kind": "oval", "x": 0.62, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
-            { "kind": "oval", "x": 0.38, "y": 0.66, "w": 0.24, "h": 0.07, "color": "#201825", "plain": true }
-        ],
-        "upset": [
-            { "kind": "oval", "x": 0, "y": 0.07, "w": 1, "h": 0.9, "color": "tint" },
-            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.26, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
-            { "kind": "oval", "x": 0.62, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
-            { "kind": "oval", "x": 0.38, "y": 0.64, "w": 0.24, "h": 0.2, "color": "#201825", "plain": true }
-        ]
-    },
+    "pictures": {},
     "sounds": {
         "cross": { "wave": "sine", "from": 300, "to": 240, "time": 0.05, "volume": 0.2 },
         "place": { "wave": "triangle", "from": 330, "to": 660, "time": 0.12, "volume": 0.4 }

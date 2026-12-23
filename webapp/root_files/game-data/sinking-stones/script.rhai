@@ -106,19 +106,10 @@ fn draw() {
 }
 
 fn draw_goo() {
-    // It leaps up as it goes, and lands with a squash.
+    // It leaps up as it goes. Its body does the rest: it stretches, lands with a squash, and wobbles.
     let hop = changed("hop", this.hops);
-    let up = hop * (1.0 - hop) * 1.8;
-    let squash = if hop > 0.0 && hop < 0.35 { hop * (0.35 - hop) * 5.0 } else { 0.0 };
-    let x = glide("x", x_of(this.col));
-    let z = glide("z", z_of(this.row));
-    let tall = 0.6 * (1.0 - squash);
-    let y = glide("y", this.heights[this.row][this.col] * high()) + up + tall / 2.0;
-    solid_ball(#{ x: x, y: y, z: z, w: 0.64 * (1.0 + squash * 0.5), h: tall, d: 0.64 * (1.0 + squash * 0.5), color: "goo" });
-    let face = glide("face", this.face) + 15.0;
-    for side in [-22.0, 22.0] {
-        let turn = (face + side) / 57.2958;
-        solid_ball(#{ x: x + sin(turn) * 0.25, y: y + tall * 0.2, z: z + cos(turn) * 0.25, size: 0.17, color: "white" });
-        solid_ball(#{ x: x + sin(turn) * 0.32, y: y + tall * 0.23, z: z + cos(turn) * 0.32, size: 0.085, color: "ink" });
-    }
+    solid_goo(#{
+        name: "goo", x: glide("x", x_of(this.col)), y: glide("y", this.heights[this.row][this.col] * high()) + hop * (1.0 - hop) * 1.8, z: glide("z", z_of(this.row)),
+        w: 0.68, h: 0.68, color: "goo", turn: glide("face", this.face) + 15.0, mood: if this.is_stuck() { "worried" } else { "" }
+    });
 }

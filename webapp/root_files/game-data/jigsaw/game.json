@@ -9,6 +9,10 @@
         "You can tap a piece and then its place instead.",
         "A piece only stays where it belongs. Take all the time you like."
     ],
+    "tips": [
+        "Start with the corners and edges, which have the fewest places to go.",
+        "Then work by color. Pieces from one part of the picture go together."
+    ],
     "keys": "Move with the arrow keys, press Enter to choose a piece, then Enter again on its place.",
     "style": "glossy",
     "background": "paper",

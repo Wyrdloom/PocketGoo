@@ -19,6 +19,55 @@ test('a guest is asked to sign in', async ({ page }) => {
     await openPage(page, '/create');
     await expect(page.getByText('Sign in at the top of the page to begin.')).toBeVisible();
     await expect(creator(page)).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'What Is Fabric Creator Web?' })).toBeVisible();
+    await expect(page.locator('webui-page-help[heading="Creator Help"]')).toHaveCount(0);
+});
+
+test('Help opens the guide beside the Creator, and its first game can be made by following it', async ({ page }) => {
+    await openCreator(page, '/create');
+    const help = page.locator('webui-page-help[heading="Creator Help"]');
+    await help.getByRole('button', { name: 'Help' }).first().click();
+    await expect(help.getByRole('heading', { name: 'The Tabs' })).toBeVisible();
+    await help.getByText('Your First Game', { exact: true }).click();
+    await expect(help.getByText('This takes about ten minutes.')).toBeVisible();
+    await help.evaluate(el => el.close());
+
+    await creator(page).getByRole('button', { name: /A board to tap/ }).click();
+    await tab(page, 'Levels').click();
+    for (const [level, most] of [['Small', '9'], ['Large', '25']]) {
+        const part = creator(page).getByRole('group', { name: level, exact: true });
+        await part.getByLabel('Name of the new value').fill('most');
+        await part.getByLabel('Kind of value').selectOption('Number');
+        await part.getByRole('button', { name: 'Add', exact: true }).click();
+        await part.getByLabel('Most', { exact: true }).fill(most);
+        await part.getByLabel('Most', { exact: true }).press('Tab');
+    }
+    // Each block of code in the guide takes the place of the function it names, as its steps say.
+    const guide = await readFile(new URL('../../webapp/d/content/creator/first-game.md', import.meta.url), 'utf8');
+    const blocks = [...guide.matchAll(/```rhai\r?\n([\s\S]*?)```/g)].map(match => match[1].replaceAll('\r\n', '\n').trim());
+    expect(blocks).toHaveLength(3);
+    await tab(page, 'Script').click();
+    const script = creator(page).locator('textarea.code');
+    let text = await script.inputValue();
+    for (const block of blocks) {
+        const name = /^fn \w+\(\)/.exec(block)[0];
+        const old = new RegExp(`^${name.replace(/[()]/g, '\\$&')} \\{(?:.*\\}$|[\\s\\S]*?^\\})`, 'm');
+        expect(text).toMatch(old);
+        text = text.replace(old, () => block);
+    }
+    await script.fill(text);
+    const game = creator(page).locator('app-game');
+    await expect(saved(page)).toHaveText('Saved in this browser');
+    await expect(creator(page).getByRole('alert')).toBeHidden();
+    await game.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(game).toContainText('Presses left: 9');
+    await game.locator('canvas').focus();
+    for (let left = 8; left > 0; left--) {
+        await page.keyboard.press('Enter');
+        await expect(game).toContainText(`Presses left: ${left}`);
+    }
+    await page.keyboard.press('Enter');
+    await expect(game).toContainText('Out of presses. Try again!');
 });
 
 test('a game of the site opens, is changed, and is still there after a reload', async ({ page }) => {
@@ -38,13 +87,14 @@ test('a script with a mistake is explained, and Undo brings back the one that wo
     await tab(page, 'Script').click();
     const script = creator(page).locator('textarea.code');
     await script.fill('fn start(puzzle) { #{ } }\nfn draw() { nonsense }\nfn finished() { false }');
-    await script.press('Tab');
+    // (No Tab after it: in this box that's typed, so on a slow machine it would be a second step to undo)
     await expect(creator(page).getByRole('alert')).toContainText('nonsense');
     await button(page, 'Undo').click();
+    await expect(script).not.toHaveValue(/nonsense/);
     await expect(creator(page).getByRole('alert')).toBeHidden();
 });
 
-test('a 3D board to start from works, and its ball rolls to where the keys send it', async ({ page }) => {
+test('a 3D board to start from works, and its goo slides to where the keys send it', async ({ page }) => {
     await openCreator(page, '/create');
     await creator(page).getByRole('button', { name: /A 3D board/ }).click();
     await expect(creator(page).getByRole('alert')).toBeHidden();

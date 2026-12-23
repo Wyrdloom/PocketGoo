@@ -3,6 +3,7 @@
 
 use crate::{
     Random,
+    goo::{Face, Goo, Pose},
     shape::{Align, Item, Kind, Shape, Text},
 };
 use std::collections::HashMap;
@@ -57,6 +58,11 @@ pub struct Effects {
     grown: HashMap<String, Since>,
     bits: Vec<Bit>,
     words: Vec<Words>,
+    goos: HashMap<String, Goo>,
+    /// How long until a goo does something by itself.
+    rest: f32,
+    /// The game was won, so goo with no other mood is full of joy.
+    pub won: bool,
     shake: f32,
     enter: f32,
     /// Something has been drawn, so what's new from now on really is new.
@@ -73,6 +79,9 @@ impl Default for Effects {
             grown: HashMap::new(),
             bits: Vec::new(),
             words: Vec::new(),
+            goos: HashMap::new(),
+            rest: 1.5,
+            won: false,
             shake: 0.0,
             enter: ENTER,
             drawn: false,
@@ -174,6 +183,31 @@ impl Effects {
         }
     }
 
+    /// How a goo named `key` is now. `at` is where it stands.
+    pub fn goo(&mut self, key: &str, at: [f32; 3], size: f32, mood: Option<Face>, look: Option<[f32; 2]>) -> Pose {
+        let calm = self.calm;
+        self.goos.entry(key.to_string()).or_insert_with(|| Goo::new(at, size, mood)).set(at, size, mood, look, calm)
+    }
+
+    /// The seconds until a goo next does something by itself, so nothing has to be drawn until then.
+    pub fn rest(&self) -> Option<f32> {
+        (!self.calm && !self.goos.is_empty()).then_some(self.rest.max(0.05))
+    }
+
+    /// A few of the goos blink, glance about, or wobble.
+    pub fn stir(&mut self) {
+        self.rest = 1.6 + self.part() * 2.4;
+        let mut names: Vec<&String> = self.goos.keys().collect();
+        names.sort();
+        self.random.shuffle(&mut names);
+        let some: Vec<String> = names.iter().take(1 + names.len() / 7).map(|n| (*n).clone()).collect();
+        for name in some {
+            if let Some(goo) = self.goos.get_mut(&name) {
+                goo.stir(&mut self.random);
+            }
+        }
+    }
+
     /// The board comes in, a piece at a time.
     pub fn enter(&mut self) {
         self.enter = if self.calm { ENTER } else { 0.0 };
@@ -195,6 +229,7 @@ impl Effects {
             || self.shake > 0.0
             || !self.bits.is_empty()
             || !self.words.is_empty()
+            || self.goos.values().any(Goo::is_moving)
             || self.glides.values().any(|g| g.at != g.to)
             || self.since.values().chain(self.grown.values()).any(|s| s.age < CHANGE)
     }
@@ -214,6 +249,13 @@ impl Effects {
                 glide.at = glide.to;
                 glide.speed = 0.0;
             }
+        }
+        for goo in self.goos.values_mut() {
+            goo.step(seconds);
+        }
+        self.rest -= seconds;
+        if self.rest <= 0.0 && !self.calm {
+            self.stir();
         }
         for since in self.since.values_mut().chain(self.grown.values_mut()) {
             since.age = (since.age + seconds).min(CHANGE);
@@ -239,6 +281,7 @@ impl Effects {
         self.glides.retain(|_, g| std::mem::take(&mut g.used));
         self.since.retain(|_, s| std::mem::take(&mut s.used));
         self.grown.retain(|_, s| std::mem::take(&mut s.used));
+        self.goos.retain(|_, g| std::mem::take(&mut g.used));
         self.drawn = true;
     }
 

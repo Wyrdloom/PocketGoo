@@ -8,6 +8,10 @@
         "Find 1 and tap it, then 2, then 3, all the way to the end.",
         "The clock is running. Try looking at the middle of the board and using the corners of your eyes."
     ],
+    "tips": [
+        "Keep your eyes near the middle and let the next number come to you.",
+        "While you tap one number, start looking for the one after it."
+    ],
     "keys": "Move with the arrow keys and press Enter to tap a number.",
     "background": "paper",
     "height": 1.0,

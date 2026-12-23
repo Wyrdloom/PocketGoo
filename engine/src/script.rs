@@ -3,6 +3,7 @@ use crate::{
     Random,
     data::GameData,
     effects::Effects,
+    goo::{Eyes, Face, MOODS, Pose},
     kit::boards,
     scene::{Camera, Form, Scene, Solid},
     shape::{Align, Item, Kind, Shape, Text, color, hex, outer_sides, triangles},
@@ -235,7 +236,90 @@ impl World {
             tilt: one("tilt", 0.0)?.to_radians(),
             roll: one("roll", 0.0)?.to_radians(),
             color: self.color(&map.get("color").map_or_else(|| "#cccccc".to_string(), Dynamic::to_string))?,
+            lean: [0.0; 2],
+            face: None,
         });
+        Ok(())
+    }
+
+    /// How a goo is now, from its map: its name, mood, and where it looks. `at` is where it stands and `size` how big it is.
+    fn pose(&self, map: &Map, at: [f32; 3], size: f32) -> Made<Pose> {
+        let mut effects = self.effects.borrow_mut();
+        let said = map.get("mood").map_or_else(String::new, Dynamic::to_string);
+        let mood = if !said.is_empty() { said.as_str() } else if effects.won { "joy" } else { "happy" };
+        if !MOODS.contains(&mood) {
+            return Err(format!("There is no mood named {mood}. The moods are {}", MOODS.join(", ")).into());
+        }
+        let mut face = Face::of(mood);
+        if let Some(face) = &mut face
+            && face.eyes == Eyes::Round
+        {
+            match map.get("eyes").map_or_else(String::new, Dynamic::to_string).as_str() {
+                "" | "round" => {}
+                "one" => face.eyes = Eyes::One,
+                "slits" => face.eyes = Eyes::Slits,
+                other => return Err(format!("There are no eyes named {other}. They can be round, one, or slits").into()),
+            }
+        }
+        let look = match (map.get("look_x"), map.get("look_y")) {
+            (None, None) => None,
+            (x, y) => Some([x.map_or(Ok(0.0), num)?, y.map_or(Ok(0.0), num)?].map(|v| v.clamp(-1.0, 1.0))),
+        };
+        let size = size.max(0.0001);
+        let loose = map.get("loose").map_or(Ok(1.0), num)?.clamp(0.0, 2.0);
+        Ok(match map.get("name") {
+            Some(name) => {
+                let pose = effects.goo(&name.to_string(), at, size, face, look);
+                Pose { stretch: (pose.stretch * loose).clamp(-0.6, 0.8), lean: pose.lean.map(|v| v * loose), ..pose }
+            }
+            None => Pose { stretch: 0.0, lean: [0.0; 2], face: face.map(|f| Face { look: look.unwrap_or_default(), ..f }) },
+        })
+    }
+
+    /// A flat goo in a box, as a picture is.
+    fn goo(&self, map: &Map) -> Made<()> {
+        let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
+        let size = one("size", 0.1)?;
+        let (x, y, w, h) = (one("x", 0.0)?, one("y", 0.0)?, one("w", size)?, one("h", size)?);
+        let turn = one("turn", 0.0)?.to_radians();
+        let pose = self.pose(map, [x + w / 2.0, -(y + h), 0.0], h)?;
+        // It gives way sideways as much as it stretches, and its foot stays where it is.
+        let (wide, tall) = (w * (1.0 - pose.stretch * 0.7), h * (1.0 + pose.stretch));
+        let color = self.color(&map.get("color").map_or_else(|| "#e2574c".to_string(), Dynamic::to_string))?;
+        // (Turned, a stretched goo keeps its middle instead, as it has no foot to stand on)
+        let top = if turn == 0.0 { y + h - tall } else { y + (h - tall) / 2.0 };
+        let body = Shape { kind: Kind::Goo, x: x + (w - wide) / 2.0, y: top, w: wide, h: tall, angle: turn, round: pose.lean[0], third: [one("foot", 1.0)?.clamp(0.0, 1.0), seed(map)], color, ..Shape::default() };
+        self.add(Item::Shape(body))?;
+        if let Some(face) = pose.face {
+            // A smaller face goes at the top, and leaves the belly for a number or a mark.
+            let part = one("face", 1.0)?.clamp(0.3, 1.0);
+            let (w, h) = (body.w * part, body.h * part);
+            let up = if part < 1.0 { body.h * 0.48 - h / 2.0 } else { 0.0 };
+            let (x, y) = (body.x + body.w / 2.0 + turn.sin() * up, body.y + body.h / 2.0 - turn.cos() * up);
+            self.add(Item::Face(Shape { x: x - w / 2.0, y: y - h / 2.0, w, h, round: body.round / part, ..body }, face))?;
+        }
+        Ok(())
+    }
+
+    /// A solid goo, whose `y` is where its foot is.
+    fn solid_goo(&self, map: &Map) -> Made<()> {
+        let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
+        let size = one("size", 1.0)?;
+        let (x, y, z, w, h) = (one("x", 0.0)?, one("y", 0.0)?, one("z", 0.0)?, one("w", size)?, one("h", size)?);
+        let turn = one("turn", 0.0)?;
+        let pose = self.pose(map, [x, y, z], h)?;
+        let (wide, tall) = (w * (1.0 - pose.stretch * 0.5), h * (1.0 + pose.stretch));
+        // (It leans the way the scene goes, however it's turned)
+        let (sin, cos) = turn.to_radians().sin_cos();
+        let lean = [pose.lean[0] * cos - pose.lean[1] * sin, pose.lean[0] * sin + pose.lean[1] * cos];
+        let mut map = map.clone();
+        for (name, value) in [("w", wide), ("d", wide), ("h", tall), ("y", y + tall / 2.0)] {
+            map.insert(name.into(), Dynamic::from_float(value.into()));
+        }
+        self.solid(Form::Goo, &map)?;
+        if let Some(solid) = self.solids.borrow_mut().last_mut() {
+            (solid.lean, solid.face, solid.top) = (lean, pose.face, seed(&map));
+        }
         Ok(())
     }
 
@@ -254,6 +338,11 @@ impl World {
         let (cw, ch) = (w / cols.max(1) as f32, h / rows.max(1) as f32);
         [x + col * cw, y + row * ch, cw, ch]
     }
+}
+
+/// What makes one goo's edges a little unlike another's.
+fn seed(map: &Map) -> f32 {
+    map.get("name").map_or(0, |name| name.to_string().bytes().fold(0u32, |sum, b| (sum * 31 + u32::from(b)) % 97)) as f32
 }
 
 pub fn place_map(place: [f32; 4]) -> Map {
@@ -383,6 +472,8 @@ impl Script {
         let w1 = world.clone();
         engine.register_fn("picture", move |name: &str, x: D, y: D, w: D, h: D, tint: &str, angle: D| w1.picture(name, nums([x, y, w, h])?, tint, num(&angle)?));
         let w1 = world.clone();
+        engine.register_fn("goo", move |map: Map| w1.goo(&map));
+        let w1 = world.clone();
         engine.register_fn("playing_card", move |card: INT, x: D, y: D, w: D, h: D| cards::face(&w1, card, nums([x, y, w, h])?));
         let w1 = world.clone();
         engine.register_fn("card_back", move |x: D, y: D, w: D, h: D| cards::back(&w1, nums([x, y, w, h])?));
@@ -461,6 +552,8 @@ impl Script {
             // (Long names, since games have functions named block and ball)
             engine.register_fn(format!("solid_{name}"), move |map: Map| w1.solid(form, &map));
         }
+        let w1 = world.clone();
+        engine.register_fn("solid_goo", move |map: Map| w1.solid_goo(&map));
         for (name, flat) in [("camera", false), ("camera_flat", true)] {
             let w1 = world.clone();
             engine.register_fn(name, move |x: D, y: D, z: D, to_x: D, to_y: D, to_z: D, much: D| {

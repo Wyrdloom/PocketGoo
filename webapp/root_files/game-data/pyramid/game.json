@@ -12,6 +12,11 @@
         "Tap the pile to turn over a card you can use. You can go through the pile three times.",
         "Clear the pyramid to win. Not every deal can be won."
     ],
+    "tips": [
+        "Look for pairs that uncover two cards at once.",
+        "Take the kings away as soon as they're open. They need no partner.",
+        "Before you use a card from the pile, check whether the same pair can be made inside the pyramid."
+    ],
     "keys": "Move with the arrow keys and press Enter to choose a card or turn over the pile.",
     "background": "felt",
     "height": 1.0,

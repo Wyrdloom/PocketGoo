@@ -11,6 +11,11 @@
         "The trail can't cross itself or go through a wall.",
         "Drag back along the trail, or tap a cell on it, to shorten it."
     ],
+    "tips": [
+        "Look at the corners first. The trail has to go in one side and out the other.",
+        "Don't leave a single empty cell behind you, since there would be no way back to it.",
+        "Walls help. A cell with walls around it may have only one way through."
+    ],
     "keys": "Draw the trail with the arrow keys. Going back the way you came shortens it.",
     "background": "paper",
     "solved": "Solved! There's slime everywhere.",
@@ -21,15 +26,7 @@
         { "name": "7 by 7", "rows": 7, "cols": 7, "stops": 9 }
     ],
     "colors": { "paper": "#fdf6e6", "ink": "#3a2d3f", "cell": "#fffaf0", "line": "#cdbf9f", "covered": "#dff2c4", "slime": "#7cc142", "slime2": "#2f9e8f" },
-    "pictures": {
-        "snail": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
-            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
-        ]
-    },
+    "pictures": {},
     "sounds": {
         "step": { "wave": "sine", "from": 300, "to": 340, "time": 0.05, "volume": 0.25 },
         "stop": { "wave": "triangle", "from": 440, "to": 880, "time": 0.15, "volume": 0.4 },

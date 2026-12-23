@@ -1,7 +1,7 @@
 // Goo Hopper: hop from ledge to ledge. Everything is in the view's units, and `far` is how far the blob has come.
 
 fn start(puzzle) {
-    let game = #{ far: 0.0, y: 0.7, up: 0.0, hops: 0, ledges: [#{ x: -0.3, w: 1.5, y: 0.8 }], over: false, squash: 0.0 };
+    let game = #{ far: 0.0, y: 0.7, up: 0.0, hops: 0, ledges: [#{ x: -0.3, w: 1.5, y: 0.8 }], over: false };
     game.build();
     game
 }
@@ -25,7 +25,6 @@ fn hop() {
     if this.over || this.hops > 1 { return false; }
     this.up = -setting("hop");
     this.hops += 1;
-    this.squash = 1.0;
     burst(0.25, this.y + 0.05, if this.hops == 1 { "grass" } else { "#ffffff" }, 6);
     sound(if this.hops == 1 { "hop" } else { "again" });
     true
@@ -41,12 +40,10 @@ fn on_frame(seconds) {
     let was = this.y;
     this.up += setting("gravity") * seconds;
     this.y += this.up * seconds;
-    this.squash = max(this.squash - seconds * 5.0, 0.0);
     // The blob is always this far across, and its middle has to be over a ledge to land.
     let at = this.far + 0.25;
     for ledge in this.ledges {
         if at > ledge.x - 0.03 && at < ledge.x + ledge.w + 0.03 && was <= ledge.y + 0.015 && this.y >= ledge.y && this.up > 0.0 {
-            if this.up > 0.4 { this.squash = 0.6; }
             this.y = ledge.y;
             this.up = 0.0;
             this.hops = 0;
@@ -76,7 +73,7 @@ fn draw() {
         rect(x, ledge.y + 0.055, ledge.w, 1.4 - ledge.y, 0.03, "dirt");
         rect(x - 0.01, ledge.y + 0.05, ledge.w + 0.02, 0.055, 0.025, "grass");
     }
-    let wide = 0.12 * (1.0 + (if this.hops == 0 { this.squash * 0.25 } else { -this.squash * 0.15 }));
-    let high = 0.0144 / wide;
-    picture("goo", 0.25 - wide / 2, this.y + 0.055 - high, wide, high, "goo", limit(this.up * 12.0, -20.0, 20.0));
+    // (It leans and stretches by itself as it goes, and runs with its eyes on the way ahead)
+    let mood = if this.over { "dizzy" } else if this.up > 0.9 { "worried" } else if this.up < -0.2 { "joy" } else { "" };
+    goo(#{ name: "goo", x: 0.18, y: this.y + 0.055 - 0.13, w: 0.14, h: 0.13, color: "goo", mood: mood, look_x: 0.8, look_y: limit(this.up, -0.8, 0.8) });
 }

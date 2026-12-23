@@ -1,5 +1,6 @@
 // Writes what the site shows about each game from its own data, so a new game needs no page written by hand:
-// its page in webapp/d/games/, the menu, the home page's cards, and the list Fabric Creator Web opens games from.
+// its page in webapp/d/games/, the menu, the cards on the home page and the lists of games, and the list Fabric Creator
+// Web opens games from. It also puts the Creator's help together as a page of its own.
 // Run it after adding or changing a game.json: `npm run games`, then PowerShell/BuildSiteMap.ps1.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,15 +12,33 @@ const PAGES = join(ROOT, 'd/games');
 
 /** In the order the menu shows them, with their icons and colors. */
 export const CATEGORIES = [
-    { name: 'Puzzle', icon: 'puzzle-piece', theme: 'primary' },
-    { name: 'Word', icon: 'letter-case', theme: 'info' },
-    { name: 'Arcade', icon: 'joystick', theme: 'warning' },
-    { name: 'Cards', icon: 'cards', theme: 'danger' },
-    { name: 'Strategy', icon: 'chess-pawn', theme: 'secondary' },
-    { name: 'Memory', icon: 'lightbulb', theme: 'success' },
-    { name: 'Trivia', icon: 'messages-question', theme: 'tertiary' },
-    { name: 'Relax', icon: 'leaf', theme: 'success' },
+    { name: 'Puzzle', page: 'puzzle-games', icon: 'puzzle-piece', theme: 'primary' },
+    { name: 'Word', page: 'word-games', icon: 'letter-case', theme: 'info' },
+    { name: 'Arcade', page: 'arcade-games', icon: 'joystick', theme: 'warning' },
+    { name: 'Cards', page: 'card-games', icon: 'cards', theme: 'danger' },
+    { name: 'Strategy', page: 'strategy-games', icon: 'chess-pawn', theme: 'secondary' },
+    { name: 'Memory', page: 'memory-games', icon: 'lightbulb', theme: 'success' },
+    { name: 'Trivia', page: 'trivia-games', icon: 'messages-question', theme: 'tertiary' },
+    { name: 'Relax', page: 'relaxing-games', icon: 'leaf', theme: 'success' },
 ];
+
+/** Pages that list some of the games, between their own words. Every category has one too. */
+const LISTS = {
+    'daily-puzzles': ['daily', game => game.daily !== false],
+    'two-player-games': ['two-player', game => (game.levels || []).some(level => level.name === 'Two players')],
+    ...Object.fromEntries(CATEGORIES.map(({ name, page }) => [page, [name, game => game.category === name]])),
+};
+
+/** Longer guides, by the games they're about. */
+const GUIDES = {
+    '/guides/sudoku': ['How to solve Sudoku', ['sudoku', 'pocket-sudoku']],
+    '/guides/picture-grid': ['How to solve nonograms', ['picture-grid']],
+    '/guides/goo-mines': ['How to clear a minefield without guessing', ['goo-mines']],
+    '/guides/solitaire': ['Which solitaire should you play?', ['klondike', 'freecell', 'pyramid']],
+};
+
+/** The parts of the Creator's help, which its Help bubble shows as tabs. */
+const HELP = { start: 'Finding Your Way', 'first-game': 'Your First Game', script: 'How a Script Works', help: 'Fixing Problems' };
 
 /* `Card Games`, for the Cards category. */
 const groupName = category => `${category.replace(/^Cards$/, 'Card')} Games`;
@@ -43,12 +62,17 @@ function summary(game) {
 }
 
 export function gamePage(game) {
-    const how = game.how.map(line => `- ${line}`);
-    if (game.keys) how.push(`- On a keyboard: ${game.keys[0].toLowerCase()}${game.keys.slice(1)}`);
+    // A picture for each line, which screenshots/guides.shots.mjs takes by playing the moves in the game's guide.json.
+    const steps = game.how.map((line, i) => `<app-guide-step number="${i + 1}" image="/img/games/${game.id}/${i + 1}.webp" ratio="${Number((1 / (game.height || 1)).toFixed(3))}">\n\n${line}\n\n</app-guide-step>`);
+    const keys = game.keys ? `\nOn a keyboard: ${game.keys[0].toLowerCase()}${game.keys.slice(1)}\n` : '';
     const kind = ['Puzzle', 'Word'].includes(game.category) ? 'puzzle' : 'game';
     const daily = game.daily === false
         ? `Press **New Game** whenever you'd like a fresh start.`
         : `Everyone gets the same daily ${kind}, and a new one starts at midnight. Press **New ${kind[0].toUpperCase()}${kind.slice(1)}** for as many extra ones as you like.`;
+    const tips = game.tips?.length ? `\n## Tips\n\n${game.tips.map(tip => `- ${tip}`).join('\n')}\n` : '';
+    const guide = Object.entries(GUIDES).find(([, [, ids]]) => ids.includes(game.id));
+    const more = guide ? `\nRead more: [${guide[1][0]}](${guide[0]})\n` : '';
+    const { page } = CATEGORIES.find(({ name }) => name === game.category);
     const credit = game.credit ? `\n${game.credit}\n` : '';
     return `<webui-data data-page-title="${game.name}" data-page-subtitle="" data-page-description="${summary(game)}"></webui-data>
 
@@ -60,23 +84,37 @@ ${game.description}
 
 ## How to Play
 
-${how.join('\n')}
-
+<app-guide>
+${steps.join('\n')}
+</app-guide>
+${keys}
 ${daily}
-${credit}
+${tips}${more}${credit}
 Want to change how it looks or plays? [Open ${game.name} in Fabric Creator Web](/create?game=${game.id}) and make it your own.
+
+More to play: [${groupName(game.category).toLowerCase()}](/${page}), [daily puzzles](/daily-puzzles), or [every game](/).
 `;
 }
 
 export function menu(games, now) {
-    const kept = now.filter(item => !item.name.endsWith(' Games'));
-    const groups = CATEGORIES.map(({ name, icon, theme }) => ({
+    const names = CATEGORIES.map(({ name }) => groupName(name));
+    const kept = now.filter(item => !names.includes(item.name));
+    // (The groups go before the first item that isn't about playing)
+    const at = Math.max(kept.findIndex(item => item.name === 'Game Guides'), 1);
+    const groups = CATEGORIES.map(({ name, page, icon, theme }) => ({
         name: groupName(name),
         icon: `circle_${icon}|theme:${theme}|backing|inverted`,
-        children: games.filter(game => game.category === name).map(game => ({ name: game.name, icon: game.icon || icon, url: `/games/${game.id}` })),
-    })).filter(group => group.children.length);
-    return [...kept.slice(0, 1), ...groups, ...kept.slice(1)];
+        children: [{ name: `All ${groupName(name)}`, icon: 'grid', url: `/${page}` },
+            ...games.filter(game => game.category === name).map(game => ({ name: game.name, icon: game.icon || icon, url: `/games/${game.id}` }))],
+    }));
+    return [...kept.slice(0, at), ...groups, ...kept.slice(at)];
 }
+
+const card = game => {
+    const { icon, theme } = CATEGORIES.find(({ name }) => name === game.category);
+    return `<webui-card name="${game.name}" avatar="${game.icon || icon}" link="/games/${game.id}" image="/img/games/${game.id}/preview.webp" theme="${theme}">\n\n${game.description}\n\n</webui-card>`;
+};
+const cards = games => `<webui-cards card-width="300">\n${games.map(card).join('\n')}\n</webui-cards>\n`;
 
 const [START, END] = ['<!-- games: written by tools/games.mjs -->', '<!-- /games -->'];
 
@@ -84,13 +122,29 @@ export function homePage(games, now) {
     const [before, rest] = now.split(START);
     const after = rest?.split(END)[1];
     if (after === undefined) throw new Error('root.md needs the comments that mark where the games go');
-    const parts = CATEGORIES.map(({ name, icon, theme }) => {
-        const cards = games.filter(game => game.category === name).map(game =>
-            `<webui-card name="${game.name}" avatar="${game.icon || icon}" link="/games/${game.id}" theme="${theme}">\n\n${game.description}\n\n</webui-card>`);
-        return cards.length ? `## ${groupName(name)}\n\n<webui-cards card-width="300">\n${cards.join('\n')}\n</webui-cards>\n` : '';
+    const parts = CATEGORIES.map(({ name, page }) => {
+        const list = games.filter(game => game.category === name);
+        return list.length ? `## [${groupName(name)}](/${page})\n\n${cards(list)}` : '';
     }).filter(part => part);
     return `${before}${START}\n\n${parts.join('\n')}\n${END}${after}`;
 }
+
+/** A page's words with its games put in where its comment says. */
+export function listPage(games, page, now) {
+    const [name, wanted] = LISTS[page];
+    const start = `<!-- games: ${name} -->`;
+    const [before, rest] = now.split(start);
+    const after = rest?.split(END)[1];
+    if (after === undefined) throw new Error(`${page}.md needs the comments that mark where the games go`);
+    return `${before}${start}\n\n${cards(games.filter(wanted))}\n${END}${after}`;
+}
+
+/* The Creator's help, on one page that search engines and people who aren't signed in can read. */
+export const creatorGuide = read => `<webui-data data-page-title="Creator Guide" data-page-subtitle="" data-page-description="How to make a game in your browser with Fabric Creator Web: finding your way around, a first game step by step, scripts, and fixing problems."></webui-data>
+
+This guide is for [Fabric Creator Web](/create), the game editor on Pocket Goo. The same help opens from the **Help** bubble while you work there.
+
+${Object.entries(HELP).map(([file, heading]) => `## ${heading}\n\n${read(`d/content/creator/${file}.md`)}`).join('\n')}`;
 
 export const gameList = games => games.map(({ id, name, category, description, icon }) => ({ id, name, category, description, icon }));
 
@@ -103,6 +157,8 @@ export function files() {
         ...Object.fromEntries(games.map(game => [`d/games/${game.id}.md`, gamePage(game)])),
         'root_files/nav.json': json(menu(games, JSON.parse(read('root_files/nav.json')))),
         'root_files/game-data/games.json': json(gameList(games)),
+        ...Object.fromEntries(Object.keys(LISTS).map(page => [`d/${page}.md`, listPage(games, page, read(`d/${page}.md`))])),
+        'd/creator-guide.md': creatorGuide(read),
         'd/root.md': homePage(games, read('d/root.md')),
     };
 }
@@ -112,5 +168,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     mkdirSync(PAGES, { recursive: true });
     for (const file of readdirSync(PAGES)) if (!all[`d/games/${file}`]) rmSync(join(PAGES, file));
     for (const [path, text] of Object.entries(all)) writeFileSync(join(ROOT, path), text);
-    console.log(`Wrote the pages of ${Object.keys(all).length - 3} games.`);
+    console.log(`Wrote the pages of ${readGames().length} games.`);
 }

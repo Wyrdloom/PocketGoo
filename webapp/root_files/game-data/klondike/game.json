@@ -12,6 +12,11 @@
         "Tap the pile to turn over more cards. Tap it again when it's empty to go through it once more.",
         "Not every deal can be won. Undo as much as you like."
     ],
+    "tips": [
+        "Turn over the face-down cards first. Moves that uncover one beat moves that don't.",
+        "Don't empty a column until you have a king to put there.",
+        "Don't rush cards up to the suits. A low card may still be needed to hold another in the columns."
+    ],
     "keys": "Move with the arrow keys and press Enter to send a card where it fits, or to turn over the pile.",
     "background": "felt",
     "height": 1.36,

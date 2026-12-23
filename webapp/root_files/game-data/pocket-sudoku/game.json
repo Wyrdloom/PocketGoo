@@ -10,6 +10,11 @@
         "Turn on **Notes** to pencil in the digits a cell might be.",
         "**Hint** fills in the chosen cell for you. A digit that breaks a rule turns red."
     ],
+    "tips": [
+        "Look for a row, column, or box with only one or two gaps.",
+        "Take one digit at a time and see where it can still go in each box.",
+        "With six digits instead of nine, notes are rarely needed on the easy level."
+    ],
     "keys": "Move with the arrow keys and type a digit. Press N for notes, H for a hint, and Backspace to clear a cell.",
     "style": "glossy",
     "background": "paper",

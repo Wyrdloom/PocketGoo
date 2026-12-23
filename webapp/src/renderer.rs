@@ -12,6 +12,8 @@ const EACH: usize = 16;
 const LETTER: f32 = 4.0;
 /// The paper, felt, or sky behind everything.
 const BACKDROP: f32 = 5.0;
+/// A goo's face, with its eyes' kind added.
+const FACE: f32 = 8.0;
 
 /// How the whole view is drawn.
 pub struct Look {
@@ -64,7 +66,7 @@ impl Renderer {
             .get_context_with_context_options("webgl2", &options)?
             .ok_or("This browser can't draw games: it has no WebGL2")?
             .dyn_into()?;
-        let program = program(&gl, VERTEX, FRAGMENT)?;
+        let program = program(&gl, VERTEX, &FRAGMENT.concat())?;
         let layout = gl.create_vertex_array().ok_or("WebGL2 has no vertex array to give")?;
         let buffer = gl.create_buffer().ok_or("WebGL2 has no buffer to give")?;
         gl.bind_vertex_array(Some(&layout));
@@ -96,6 +98,10 @@ impl Renderer {
         self.data.extend([s.x, s.y, s.w, s.h]);
         self.data.extend(s.color);
         let round = if s.kind == Kind::Corners { f32::from(s.outer) } else { s.round };
+        if s.kind == Kind::Goo {
+            self.data.extend([s.round, Kind::Goo as u32 as f32, s.third[0], s.third[1], s.angle, 0.0, s.soft, 0.0]);
+            return;
+        }
         self.data.extend([round, s.kind as u32 as f32, if s.sunk { 2.0 } else { f32::from(u8::from(s.plain)) }, (seed % 97) as f32]);
         let more = if s.soft > 0.0 { [s.soft, 0.0] } else { s.third };
         self.data.extend([s.angle, s.line, more[0], more[1]]);
@@ -115,6 +121,12 @@ impl Renderer {
                         self.shape(&shadow, i);
                     }
                     self.shape(s, i);
+                }
+                Item::Face(s, face) => {
+                    // It goes along with the top it's on
+                    self.data.extend([s.x + s.round * s.w * 0.27, s.y, s.w, s.h]);
+                    self.data.extend(s.color);
+                    self.data.extend([face.curve, FACE + face.eyes as u32 as f32, face.mouth, face.brow, s.angle, face.lids, face.look[0], face.look[1]]);
                 }
                 Item::Text(text) => self.write(text)?,
             }

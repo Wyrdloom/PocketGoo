@@ -7,6 +7,8 @@ mod cards;
 pub mod data;
 mod effects;
 mod game;
+mod goo;
+mod guide;
 mod input;
 pub mod kit;
 mod random;
@@ -16,6 +18,7 @@ mod shape;
 
 pub use data::GameData;
 pub use game::{Player, Status};
+pub use goo::{Eyes, Face, MOODS};
 pub use input::{Board, PointerPhase, Spot};
 pub use random::Random;
 pub use scene::{Camera, Form, Scene, Solid};

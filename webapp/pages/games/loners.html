@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/loners" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/leaderboard.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
@@ -91,7 +93,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="1022616459">
+	<meta name="webui-prerender" content="fca35b1c66">
 </head>
 
 <body>
@@ -101,15 +103,30 @@
 <p>Place one loner in every row, column, and color, with no two touching.</p>
 <p><em>Puzzle game: logic, one per row, stars, queens</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Place one loner in every row, every column, and every colored area.</li>
-<li>Loners like their space: no two can touch, not even at a corner.</li>
-<li>Tap a cell once to cross it out, again to place a loner, and once more to clear it.</li>
-<li>Drag across cells to cross out several at once.</li>
-<li>On a keyboard: move with the arrow keys and press Enter or Space to mark a cell.</li>
-</ul>
+
+
+<p>Place one loner in every row, every column, and every colored area.</p>
+
+
+<p>Loners like their space: no two can touch, not even at a corner.</p>
+
+
+<p>Tap a cell once to cross it out, again to place a loner, and once more to clear it.</p>
+
+
+<p>Drag across cells to cross out several at once.</p>
+
+
+<p>On a keyboard: move with the arrow keys and press Enter or Space to mark a cell.</p>
 <p>Everyone gets the same daily puzzle, and a new one starts at midnight. Press <strong>New Puzzle</strong> for as many extra ones as you like.</p>
+<h2>Tips</h2>
+<ul>
+<li>Start with the smallest colored areas. They have the fewest places for a loner.</li>
+<li>When every open cell of an area is in one row, no other area can use that row, so cross out the rest of it.</li>
+<li>After you place a loner, cross out its row, its column, its area, and the cells touching it.</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=loners">Open Loners in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

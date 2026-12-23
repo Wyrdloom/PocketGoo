@@ -11,6 +11,11 @@
         "**Hint** lights up a pair. **Mix** gives the tiles left new places when you're stuck.",
         "Every stack can be cleared."
     ],
+    "tips": [
+        "Take tiles from the top and the long rows first, because they hold back the most.",
+        "When three matching tiles are free, take the two that open up more.",
+        "Look one step ahead: what will be free once this pair is gone?"
+    ],
     "keys": "Move with the arrow keys and press Enter to choose a tile. Press H for a hint and M to mix.",
     "background": "felt",
     "height": 1.12,
@@ -37,13 +42,6 @@
         "gold": "#e09a10"
     },
     "pictures": {
-        "goo": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
-            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
-        ],
         "drop": [
             { "kind": "oval", "x": 0.1, "y": 0.35, "w": 0.8, "h": 0.65, "color": "blue", "plain": true },
             { "kind": "polygon", "points": [[0.5, 0], [0.86, 0.55], [0.14, 0.55]], "color": "blue" }

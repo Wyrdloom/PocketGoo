@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/checkers" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="83d31b4b5d">
+	<meta name="webui-prerender" content="b03bb89c41">
 </head>
 
 <body>
@@ -99,15 +101,30 @@
 <p>Jump your way across the board. Play the computer at three levels, or a friend.</p>
 <p><em>Strategy game: draughts, board game, two players, computer</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Tap one of your pieces, then a dot to move there. Pieces move forward on the diagonals.</li>
-<li>Jump over a piece to take it. When you can jump, you have to, and one move can make several jumps.</li>
-<li>A piece that reaches the far side becomes a king, which can move both ways.</li>
-<li>Take or block every piece to win.</li>
-<li>On a keyboard: move with the arrow keys and press Enter to choose a piece, then Enter again where it should go.</li>
-</ul>
+
+
+<p>Tap one of your pieces, then a dot to move there. Pieces move forward on the diagonals.</p>
+
+
+<p>Jump over a piece to take it. When you can jump, you have to, and one move can make several jumps.</p>
+
+
+<p>A piece that reaches the far side becomes a king, which can move both ways.</p>
+
+
+<p>Take or block every piece to win.</p>
+
+
+<p>On a keyboard: move with the arrow keys and press Enter to choose a piece, then Enter again where it should go.</p>
 <p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+<h2>Tips</h2>
+<ul>
+<li>Keep your back row at home for as long as you can. The other side can't make a king while it's guarded.</li>
+<li>Move in pairs. A piece with another right behind it can't be jumped from the front.</li>
+<li>Jumps are forced, so you can give up one piece to pull the other side into a place where you take two.</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=checkers">Open Checkers in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/strategy-games">strategy games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

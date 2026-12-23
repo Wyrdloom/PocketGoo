@@ -1,10 +1,12 @@
-use crate::renderer::program;
+use crate::{renderer::program, shaders::FACE};
 use fabric_engine_web::{Form, Scene, Style};
 use wasm_bindgen::JsValue;
 use web_sys::{WebGl2RenderingContext as Gl, WebGlBuffer, WebGlFramebuffer, WebGlProgram, WebGlRenderbuffer, WebGlTexture, WebGlVertexArrayObject};
 
-/// Numbers sent for each solid: its place, size, color, turns, and shape.
-const EACH: usize = 16;
+/// Numbers sent for each solid: its place, size, color, turns, shape, and face.
+const EACH: usize = 24;
+/// How many fours of them there are.
+const PARTS: u32 = EACH as u32 / 4;
 /// How finely curves are cut, for each quarter turn.
 const CUTS: usize = 7;
 const SHADOW: i32 = 1024;
@@ -16,23 +18,50 @@ layout(location = 2) in vec4 a_at;
 layout(location = 3) in vec4 a_size;
 layout(location = 4) in vec4 a_color;
 layout(location = 5) in vec4 a_turn;
+layout(location = 6) in vec4 a_goo; // lean, eyes (or -1 for no face), brow
+layout(location = 7) in vec4 a_face; // lids and mouth together, look, curve
 uniform mat4 u_seen;
 uniform mat4 u_lit;
 out vec3 v_way;
 out vec3 v_place;
 out vec4 v_shade;
 flat out vec4 v_color;
+out vec3 v_from; // the way from a goo's middle, in its own turn
+flat out vec4 v_goo;
+flat out vec4 v_face;
 mat3 turned(vec3 a) {
     vec3 s = sin(a), c = cos(a);
     return mat3(c.x, 0, -s.x, 0, 1, 0, s.x, 0, c.x) * mat3(1, 0, 0, 0, c.y, s.y, 0, -s.y, c.y) * mat3(c.z, -s.z, 0, s.z, c.z, 0, 0, 0, 1);
 }
+// A goo's surface: a dome that runs down into a wide, uneven foot.
+vec3 goo(vec3 way) {
+    float foot = smoothstep(0.25, -0.75, way.y);
+    float around = atan(way.z, way.x);
+    vec3 at = way;
+    at.xz *= mix(0.84, 1.24 + 0.09 * sin(around * 5.0 + a_turn.w) + 0.04 * sin(around * 3.0 - a_turn.w), foot);
+    float y = way.y < 0.0 ? -0.9 * tanh(-way.y * 2.0) : way.y;
+    at.y = (y + 0.868) / 1.868 * 2.0 - 1.0;
+    float up = at.y * 0.5 + 0.5;
+    at.xz += a_goo.xy * up * up * 1.6;
+    return at;
+}
 void main() {
+    v_from = a_way;
+    v_goo = a_at.w > 2.5 ? a_goo : vec4(0.0, 0.0, -2.0, 0.0);
+    v_face = a_face;
     vec3 half_size = max(a_size.xyz * 0.5, 0.00001);
     float edge = min(a_size.w, min(half_size.x, min(half_size.y, half_size.z)));
     vec3 at, way = a_way;
     if (a_at.w > 0.5 && a_at.w < 1.5) { // a ball
         at = a_way * half_size;
         way = a_way / half_size;
+    } else if (a_at.w > 2.5) {
+        at = goo(a_way) * half_size;
+        // (Its shape has no simple slope, so look a little to each side)
+        vec3 side = normalize(cross(a_way, abs(a_way.y) > 0.9 ? vec3(1, 0, 0) : vec3(0, 1, 0)));
+        vec3 other = cross(a_way, side);
+        way = cross(goo(normalize(a_way + side * 0.04)) * half_size - at, goo(normalize(a_way + other * 0.04)) * half_size - at);
+        if (dot(way, a_way) < 0.0) way = -way;
     } else {
         at = a_corner * (half_size - edge) + a_way * edge;
         if (a_at.w > 1.5) { // a can, narrower or wider at the top
@@ -49,13 +78,16 @@ void main() {
     gl_Position = u_seen * vec4(v_place, 1.0);
 }";
 
-const FRAGMENT: &str = r"#version 300 es
+const FRAGMENT: [&str; 3] = [r"#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
 in vec3 v_way;
 in vec3 v_place;
 in vec4 v_shade;
 flat in vec4 v_color;
+in vec3 v_from;
+flat in vec4 v_goo;
+flat in vec4 v_face;
 uniform sampler2DShadow u_shadow;
 uniform vec3 u_sun;
 uniform vec4 u_eye; // the camera, or the way to it when w is 0
@@ -74,7 +106,12 @@ float lit_by_sun() {
     for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) sum += texture(u_shadow, vec3(at.xy + vec2(x, y) * 1.3 / 1024.0, at.z - 0.0025));
     return sum / 9.0;
 }
+",
+FACE,
+r"
 void main() {
+    bool goo = v_goo.z > -1.5;
+    float fine = fwidth(v_from.y);
     vec3 way = normalize(v_way);
     vec3 eye = normalize(u_eye.w > 0.5 ? u_eye.xyz - v_place : u_eye.xyz);
     float facing = max(dot(way, u_sun), 0.0);
@@ -94,10 +131,30 @@ void main() {
         vec3 around = mix(vec3(0.50, 0.45, 0.47), vec3(0.70, 0.74, 0.82), way.y * 0.5 + 0.5);
         float shine = pow(max(dot(way, normalize(u_sun + eye)), 0.0), 48.0) * min(sun * 2.0, 1.0);
         float rim = pow(1.0 - max(dot(way, eye), 0.0), 3.0);
-        color = color * (around + vec3(0.52, 0.48, 0.42) * sun) + 0.28 * shine + color * rim * 0.22;
+        if (goo) {
+            // Light goes some way into goo, so its shaded side glows, most of all near its foot, and its skin is wet.
+            float through = pow(max(dot(-eye, normalize(u_sun * -0.6 + way * 0.8)) * 0.5 + 0.5, 0.0), 2.0);
+            float low = smoothstep(0.35, -0.9, v_from.y);
+            vec3 deep = color * mix(vec3(1.0), color, 0.35);
+            color = deep * (around * 1.05 + vec3(0.42, 0.38, 0.34) * sun) + v_color.rgb * (0.16 * through + 0.2 * low);
+            float wet = pow(max(dot(way, normalize(u_sun + eye)), 0.0), 140.0);
+            color += (1.0 - color) * (0.85 * smoothstep(0.25, 0.7, wet) + 0.12 * shine) + (v_color.rgb * 0.5 + 0.25) * rim * 0.55;
+        } else {
+            color = color * (around + vec3(0.52, 0.48, 0.42) * sun) + 0.28 * shine + color * rim * 0.22;
+        }
+    }
+    if (v_goo.z > -0.5) {
+        // Its face is a little above its middle, so it looks up at a camera that looks down.
+        vec3 from = normalize(v_from);
+        vec3 at = vec3(from.x, from.y * 0.93 - from.z * 0.37, from.z * 0.93 + from.y * 0.37);
+        if (at.z > 0.0) {
+            vec2 place = vec2(at.x, -at.y) * 1.12;
+            vec4 seen = face(place, v_face.w, v_goo.z, fract(v_face.x) * 1.25, v_goo.w, floor(v_face.x) / 64.0, v_face.yz, clamp(fine * 0.9, 0.004, 0.1));
+            color = mix(color, seen.rgb * (0.78 + 0.22 * sun), seen.a);
+        }
     }
     o_color = vec4(min(color, 1.0) * v_color.a, v_color.a);
-}";
+}"];
 
 const DARK: &str = r"#version 300 es
 precision mediump float;
@@ -161,7 +218,7 @@ impl Solids {
             gl.vertex_attrib_pointer_with_i32(part, 3, Gl::FLOAT, false, 24, part as i32 * 12);
         }
         gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&each));
-        for part in 0..4 {
+        for part in 0..PARTS {
             gl.enable_vertex_attrib_array(part + 2);
             gl.vertex_attrib_divisor(part + 2, 1);
         }
@@ -182,7 +239,7 @@ impl Solids {
         gl.framebuffer_texture_2d(Gl::FRAMEBUFFER, Gl::DEPTH_ATTACHMENT, Gl::TEXTURE_2D, Some(&texture), 0);
         gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
         Ok(Self {
-            program: program(gl, VERTEX, FRAGMENT)?,
+            program: program(gl, VERTEX, &FRAGMENT.concat())?,
             dark: program(gl, VERTEX, DARK)?,
             copy: program(gl, COPY_VERTEX, COPY)?,
             layout,
@@ -240,6 +297,11 @@ impl Solids {
             groups[group].extend([s.size[0], s.size[1], s.size[2], s.round]);
             groups[group].extend(s.color);
             groups[group].extend([s.turn, s.tilt, s.roll, s.top]);
+            // (Lids and mouth share a number: whole 64ths of the lids, with the mouth after the point)
+            groups[group].extend(match s.face {
+                Some(f) => [s.lean[0], s.lean[1], f.eyes as u32 as f32, f.brow, (f.lids.max(0.0) * 64.0).floor() + (f.mouth / 1.25).clamp(0.0, 0.99), f.look[0], f.look[1], f.curve],
+                None => [s.lean[0], s.lean[1], -1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            });
         }
         let numbers: Vec<f32> = groups.concat();
         gl.bind_vertex_array(Some(&self.layout));
@@ -250,7 +312,7 @@ impl Solids {
             let mut first = groups[..groups_drawn.start].iter().map(Vec::len).sum::<usize>();
             for i in groups_drawn {
                 let (start, count) = self.forms[i % 2];
-                for part in 0..4 {
+                for part in 0..PARTS {
                     gl.vertex_attrib_pointer_with_i32(part + 2, 4, Gl::FLOAT, false, EACH as i32 * 4, (first * 4) as i32 + part as i32 * 16);
                 }
                 gl.draw_arrays_instanced(Gl::TRIANGLES, start, count, (groups[i].len() / EACH) as i32);

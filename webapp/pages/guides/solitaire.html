@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-MX8W9VYZ4J"></script>
+	<script>
+		// Pages opened on this machine or another device on the home network load Web UI from the local MyFiCDN server and skip analytics.
+		window.webuiLocal = /^(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[\w-]+\.local)$/.test(location.hostname);
+		if (!webuiLocal) {
+			window.dataLayer = window.dataLayer || [];
+			function gtag() { dataLayer.push(arguments); }
+			gtag('js', new Date());
+			gtag('config', 'G-MX8W9VYZ4J');
+		}
+	</script>
+	<title>Which Solitaire Should You Play?</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="index, follow">
+	<base href="/" />
+	<script type="text/javascript">
+		navigator.serviceWorker?.register('service-worker.min.js');
+	</script>
+
+	<link rel="dns-prefetch" href="https://cdn.myfi.ws" />
+	<link rel="dns-prefetch" href="https://api.myfi.ws" />
+	<link rel="preconnect" href="https://cdn.myfi.ws">
+	<link rel="preconnect" href="https://api.myfi.ws">
+
+	<link href="Logo.svg?v=c231b21e82" rel="icon" type="image/svg+xml" sizes="any" />
+	<link rel="manifest" href="app.webmanifest?v=e6147efdba">
+
+	<script>
+		// Web UI loads from the local MyFiCDN server (MyFiCDN/PowerShell/RunLocal.ps1) when the site runs locally (through /webui-cdn/ on
+		// another device, which RunLocal.ps1 -Network passes on to it),
+		// so framework changes show before they are published, and from cdn.myfi.ws everywhere else.
+		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
+		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
+	</script>
+	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
+
+	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
+
+	<!--Web Worker-->
+	<script type="module" src="main.js?v=4a8842ce09"></script>
+	<!--End Web Worker-->
+
+	<meta name="theme-color" content="#FF2E46" />
+
+	<meta name="author" content="Erik Gassler">
+	<meta name="description" content="Klondike, FreeCell, or Pyramid? How each solitaire works, how much is luck, how long it takes, and tips to win more, with free games to play.">
+
+	<meta property="og:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Pocket Goo: make and play small games">
+	<meta property="og:title" content="Which Solitaire Should You Play?">
+	<meta property="og:url" content="https://www.pocketgoo.com/guides/solitaire">
+	<meta property="og:description" content="Klondike, FreeCell, or Pyramid? How each solitaire works, how much is luck, how long it takes, and tips to win more, with free games to play.">
+
+	<meta name="twitter:title" content="Which Solitaire Should You Play?">
+	<meta name="twitter:url" content="https://www.pocketgoo.com/guides/solitaire">
+	<meta name="twitter:description" content="Klondike, FreeCell, or Pyramid? How each solitaire works, how much is luck, how long it takes, and tips to win more, with free games to play.">
+	<meta name="twitter:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
+	<meta name="twitter:card" content="summary_large_image">
+	<link rel="canonical" href="https://www.pocketgoo.com/guides/solitaire" />
+	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/flex.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/icon.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/link.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/myfi-info.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/nav.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<meta name="webui-prerender" content="97ab4b66bc">
+</head>
+
+<body>
+	<webui-app-config src="appConfig.json"></webui-app-config>
+	<webui-app data-removeclass=".nav|open;.shared|open">
+		<div data-prerendered>
+<p>Solitaire is a family of card games for one. These three are the best known, and they feel quite different to play.</p>
+<table><thead><tr><th style="text-align: left"></th><th style="text-align: left"><a href="/games/klondike">Klondike</a></th><th style="text-align: left"><a href="/games/freecell">FreeCell</a></th><th style="text-align: left"><a href="/games/pyramid">Pyramid</a></th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>The goal</strong></td><td style="text-align: left">Build four suits from ace to king</td><td style="text-align: left">Build four suits from ace to king</td><td style="text-align: left">Clear the pyramid with pairs that add to 13</td></tr>
+<tr><td style="text-align: left"><strong>Hidden cards</strong></td><td style="text-align: left">Many</td><td style="text-align: left">None</td><td style="text-align: left">Only the pile</td></tr>
+<tr><td style="text-align: left"><strong>Can every deal be won?</strong></td><td style="text-align: left">No</td><td style="text-align: left">Almost every one</td><td style="text-align: left">No</td></tr>
+<tr><td style="text-align: left"><strong>Mostly about</strong></td><td style="text-align: left">Luck and judgment</td><td style="text-align: left">Planning</td><td style="text-align: left">Quick choices</td></tr>
+</tbody></table>
+<h2>Klondike</h2>
+<p>This is the game most people mean by solitaire. Cards go down in the columns in alternating colors, and up in the four suits from the ace.</p>
+<ul>
+<li>Choose moves that turn over a face-down card.</li>
+<li>Only a king can fill an empty column, so don't clear one until you have a king ready.</li>
+<li>Drawing one card is easier than drawing three. In ours, you can go through the pile twice.</li>
+</ul>
+<h2>FreeCell</h2>
+<p>Every card is face up, so there's no luck after the deal. Four free cells each hold one card while you move others.</p>
+<ul>
+<li>Before your first move, find the aces and see what's on top of them.</li>
+<li>Free cells are for a moment, not for keeping. With all four full, you can only move one card at a time.</li>
+<li>An empty column is the best thing you can have.</li>
+</ul>
+<h2>Pyramid</h2>
+<p>Take away pairs of open cards that add up to 13. An ace is 1, a jack 11, and a queen 12, and a king goes by itself.</p>
+<ul>
+<li>Pairs inside the pyramid are better than pairs that use the pile.</li>
+<li>When you have a choice, take the pair that uncovers more cards.</li>
+<li>You can go through the pile three times.</li>
+</ul>
+<h2>So, Which One?</h2>
+<ul>
+<li><strong>To unwind,</strong> play <a href="/games/klondike">Klondike</a>.</li>
+<li><strong>To think,</strong> play <a href="/games/freecell">FreeCell</a>. When you lose, you can usually see why.</li>
+<li><strong>For a short break,</strong> play <a href="/games/pyramid">Pyramid</a>.</li>
+</ul>
+<p>For matching without playing cards, <a href="/games/tile-pairs">Tile Pairs</a> has stacks that can always be cleared. All of them have a new <a href="/daily-puzzles">daily deal</a>.</p>
+		</div>
+		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
+			<webui-flex justify="center" slot="header">
+				<img src="/Logo_Name.svg" alt="Pocket Goo" width="170" height="143" />
+			</webui-flex>
+			<webui-nav routes="/nav.json" data-subscribe="app-nav-routes:setNavRoutes"></webui-nav>
+		</webui-drawer>
+		<webui-drawer slot="right" class="shared elevation-20" data-stopclick data-moveable data-state="slot">
+		</webui-drawer>
+		<header slot="header">
+			<button aria-label="open navigation menu" type="button" data-toggleclass=".nav|open" class="elevation-10 pa-1 mx-1">
+				<webui-icon icon="hamburger"></webui-icon>
+			</button>
+			<h1 data-subscribe="page-title:innerHTML">Which Solitaire Should You Play?</h1>
+			<h2 data-subscribe="page-subtitle:innerHTML"></h2>
+			<webui-flex grow></webui-flex>
+			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
+				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
+			</webui-feedback>
+			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
+			<webui-myfi-info sign-in-label="Sign In">
+				<template slot="panel-content">
+					<webui-alert show variant="info">Example Account Panel</webui-alert>
+				</template>
+			</webui-myfi-info>
+			<webui-site-search placeholder="Search for a game"></webui-site-search>
+		</header>
+		<noscript>Javascript is required to view this site</noscript>
+		<webui-page-footer copyright="2026" company="Wyrdloom Studios">
+			<webui-next-page theme="tertiary" data-subscribe="page-next-page"></webui-next-page>
+			<webui-newsletter key="6f2954c2-620b-4769-af14-8de42724e02e"></webui-newsletter>
+			<webui-flex class="my-3" justify="center" wrap>
+				<webui-link href="/about" icon="circle_exclamation|backing|bordered">About Pocket Goo</webui-link>
+				<webui-link href="/contact" icon="messages|fill|shade:tri">Contact Wyrdloom Studios</webui-link>
+				<webui-link href="/privacy" icon="shield_exclamation|backing|bordered">Privacy</webui-link>
+				<webui-link href="/terms" icon="handshake|fill|shade:tri">Terms & Conditions</webui-link>
+			</webui-flex>
+			<app-social-links class="mb-2"></app-social-links>
+		</webui-page-footer>
+	</webui-app>
+</body>
+
+</html>

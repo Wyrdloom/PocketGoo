@@ -1,0 +1,48 @@
+//! Every game's guide.json, which the pictures on its page are taken from, plays as it's written: no move in it does
+//! nothing, and there's a step for each line of how to play.
+
+mod common;
+use common::{games, open, read};
+use fabric_engine_web::Player;
+use serde_json::Value;
+
+fn play(player: &mut Player, moves: &Value) -> Result<(), String> {
+    for action in moves.as_array().into_iter().flatten() {
+        // (Asked for first, as the picture is taken before the move)
+        player.mark(action)?;
+        player.act(action)?;
+        player.items(false)?;
+    }
+    Ok(())
+}
+
+fn check(id: &str) -> Result<(), String> {
+    let guide: Value = serde_json::from_str(&read(id, "guide.json")).map_err(|error| error.to_string())?;
+    let data: Value = serde_json::from_str(&read(id, "game.json")).map_err(|error| error.to_string())?;
+    let steps = guide["steps"].as_array().ok_or("it has no steps")?;
+    let lines = data["how"].as_array().map_or(0, Vec::len);
+    if steps.len() != lines {
+        return Err(format!("it has {} steps for {lines} lines of how to play", steps.len()));
+    }
+    let new = || open(id, guide["level"].as_u64().unwrap_or(0) as usize, guide["seed"].as_u64().unwrap_or(1)).unwrap();
+    let mut player = new();
+    for (i, step) in steps.iter().enumerate() {
+        for part in ["do", "show"] {
+            play(&mut player, &step[part]).map_err(|error| format!("step {}: {error}", i + 1))?;
+        }
+    }
+    play(&mut new(), &guide["preview"]).map_err(|error| format!("preview: {error}"))
+}
+
+#[test]
+fn every_games_guide_can_be_played() {
+    let wrong: Vec<String> = games().into_iter().filter_map(|(id, _)| check(&id).err().map(|error| format!("{id}, {error}"))).collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn a_move_that_does_nothing_is_a_mistake() {
+    let mut player = open("gloop", 0, 7).unwrap();
+    let error = player.act(&serde_json::json!(["spot", "nothing like it"])).unwrap_err();
+    assert!(!error.is_empty());
+}

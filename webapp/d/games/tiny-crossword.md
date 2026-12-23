@@ -8,11 +8,33 @@ A five by five crossword to finish over a cup of tea. Every row and column is a 
 
 ## How to Play
 
-- Tap a cell to see its clue, then type the word.
-- Tap the same cell again to switch between across and down.
-- **Next** jumps to the next word with a gap, and **Check** marks any wrong letters.
-- On a keyboard: type the letters. Move with the arrow keys, and press Enter to switch between across and down.
+<app-guide>
+<app-guide-step number="1" image="/img/games/tiny-crossword/1.webp" ratio="0.704">
+
+Tap a cell to see its clue, then type the word.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/tiny-crossword/2.webp" ratio="0.704">
+
+Tap the same cell again to switch between across and down.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/tiny-crossword/3.webp" ratio="0.704">
+
+**Next** jumps to the next word with a gap, and **Check** marks any wrong letters.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: type the letters. Move with the arrow keys, and press Enter to switch between across and down.
 
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
+## Tips
+
+- Answer the clues you're sure of first. Every letter helps a word going the other way.
+- Each letter is in two words, so if both make sense it's most likely right.
+
 Want to change how it looks or plays? [Open Tiny Crossword in Fabric Creator Web](/create?game=tiny-crossword) and make it your own.
+
+More to play: [word games](/word-games), [daily puzzles](/daily-puzzles), or [every game](/).

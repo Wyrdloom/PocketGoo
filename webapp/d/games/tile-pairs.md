@@ -8,12 +8,39 @@ Match pairs of tiles from a stack until none are left.
 
 ## How to Play
 
-- Tap two free tiles with the same picture or number to take them away.
-- A tile is free when nothing is on top of it and its left or right side is open. The others are shaded.
-- **Hint** lights up a pair. **Mix** gives the tiles left new places when you're stuck.
-- Every stack can be cleared.
-- On a keyboard: move with the arrow keys and press Enter to choose a tile. Press H for a hint and M to mix.
+<app-guide>
+<app-guide-step number="1" image="/img/games/tile-pairs/1.webp" ratio="0.893">
+
+Tap two free tiles with the same picture or number to take them away.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/tile-pairs/2.webp" ratio="0.893">
+
+A tile is free when nothing is on top of it and its left or right side is open. The others are shaded.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/tile-pairs/3.webp" ratio="0.893">
+
+**Hint** lights up a pair. **Mix** gives the tiles left new places when you're stuck.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/tile-pairs/4.webp" ratio="0.893">
+
+Every stack can be cleared.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to choose a tile. Press H for a hint and M to mix.
 
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
+## Tips
+
+- Take tiles from the top and the long rows first, because they hold back the most.
+- When three matching tiles are free, take the two that open up more.
+- Look one step ahead: what will be free once this pair is gone?
+
 Want to change how it looks or plays? [Open Tile Pairs in Fabric Creator Web](/create?game=tile-pairs) and make it your own.
+
+More to play: [card games](/card-games), [daily puzzles](/daily-puzzles), or [every game](/).

@@ -10,6 +10,10 @@
         "Its year is shown once it's placed. A wrong guess goes where it should have gone.",
         "Place all seven to finish."
     ],
+    "tips": [
+        "Place an event by what must have come first. A phone needs electricity, for example.",
+        "The more cards are down, the smaller the gaps, so use the years already shown."
+    ],
     "keys": "Move with the arrow keys and press Enter to place the event.",
     "style": "glossy",
     "background": "paper",

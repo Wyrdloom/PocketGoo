@@ -74,7 +74,9 @@ fn draw() {
             let c = cell(row, col);
             let y = c.y;
             if this.fall != () && this.fall.row == row && this.fall.col == col { y = cell(0, 0).y + this.fall.y * size; }
-            picture(if piece == 1 { "me" } else { "you" }, c.x + size * 0.1, y + size * 0.1, size * 0.8, size * 0.8, if piece == 1 { "me" } else { "you" });
+            let falls = this.fall != () && this.fall.row == row && this.fall.col == col;
+            let mood = if falls { "surprised" } else if this.fall == () && this.line.len() > 0 { if piece == this.turn { "joy" } else { "sad" } } else { "" };
+            goo(#{ name: "p" + row + "-" + col, x: c.x + size * 0.1, y: y + size * 0.1, size: size * 0.8, color: if piece == 1 { "me" } else { "you" }, eyes: if piece == 1 { "round" } else { "slits" }, mood: mood, foot: 0 });
         }
     }
     if this.fall == () { for at in this.line { let c = cell(at.row, at.col); let g = grow("line"); ring(c.x + size * (0.5 - 0.46 * g), c.y + size * (0.5 - 0.46 * g), size * 0.92 * g, size * 0.92 * g, 0.014, "glow"); } }

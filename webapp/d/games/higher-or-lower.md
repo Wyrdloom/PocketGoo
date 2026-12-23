@@ -8,11 +8,33 @@ Which is taller, wider, or larger? Ten quick questions.
 
 ## How to Play
 
-- Read the question, then tap your answer.
-- Both numbers are shown once you've answered.
-- There are ten questions. How many can you get right?
-- On a keyboard: move with the arrow keys, press Enter to answer, and N for the next question.
+<app-guide>
+<app-guide-step number="1" image="/img/games/higher-or-lower/1.webp" ratio="0.893">
+
+Read the question, then tap your answer.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/higher-or-lower/2.webp" ratio="0.893">
+
+Both numbers are shown once you've answered.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/higher-or-lower/3.webp" ratio="0.893">
+
+There are ten questions. How many can you get right?
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys, press Enter to answer, and N for the next question.
 
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
+## Tips
+
+- Picture the two things side by side before you answer.
+- Maps can mislead you. Many flat maps make countries far from the equator look larger than they are.
+
 Want to change how it looks or plays? [Open Higher or Lower in Fabric Creator Web](/create?game=higher-or-lower) and make it your own.
+
+More to play: [trivia games](/trivia-games), [daily puzzles](/daily-puzzles), or [every game](/).

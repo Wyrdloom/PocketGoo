@@ -8,12 +8,39 @@ Jump your way across the board. Play the computer at three levels, or a friend.
 
 ## How to Play
 
-- Tap one of your pieces, then a dot to move there. Pieces move forward on the diagonals.
-- Jump over a piece to take it. When you can jump, you have to, and one move can make several jumps.
-- A piece that reaches the far side becomes a king, which can move both ways.
-- Take or block every piece to win.
-- On a keyboard: move with the arrow keys and press Enter to choose a piece, then Enter again where it should go.
+<app-guide>
+<app-guide-step number="1" image="/img/games/checkers/1.webp" ratio="1">
+
+Tap one of your pieces, then a dot to move there. Pieces move forward on the diagonals.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/checkers/2.webp" ratio="1">
+
+Jump over a piece to take it. When you can jump, you have to, and one move can make several jumps.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/checkers/3.webp" ratio="1">
+
+A piece that reaches the far side becomes a king, which can move both ways.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/checkers/4.webp" ratio="1">
+
+Take or block every piece to win.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to choose a piece, then Enter again where it should go.
 
 Press **New Game** whenever you'd like a fresh start.
 
+## Tips
+
+- Keep your back row at home for as long as you can. The other side can't make a king while it's guarded.
+- Move in pairs. A piece with another right behind it can't be jumped from the front.
+- Jumps are forced, so you can give up one piece to pull the other side into a place where you take two.
+
 Want to change how it looks or plays? [Open Checkers in Fabric Creator Web](/create?game=checkers) and make it your own.
+
+More to play: [strategy games](/strategy-games), [daily puzzles](/daily-puzzles), or [every game](/).

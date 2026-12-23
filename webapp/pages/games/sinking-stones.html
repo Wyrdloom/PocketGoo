@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/sinking-stones" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="e50d319d44">
+	<meta name="webui-prerender" content="96106e0183">
 </head>
 
 <body>
@@ -99,15 +101,30 @@
 <p>Hop across a pond of stones that sink behind you, until only one is left.</p>
 <p><em>Puzzle game: 2.5D, path, hop, pond, steps, logic</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Tap a stone beside the goo to hop to it.</li>
-<li>The stone it leaves sinks one step. A stone one step high goes under for good.</li>
-<li>The goo can climb one step at a time, and drop down any number.</li>
-<li>Sink every stone but the last to win. If you get stuck, Undo as far back as you like.</li>
-<li>On a keyboard: hop with the arrow keys.</li>
-</ul>
+
+
+<p>Tap a stone beside the goo to hop to it.</p>
+
+
+<p>The stone it leaves sinks one step. A stone one step high goes under for good.</p>
+
+
+<p>The goo can climb one step at a time, and drop down any number.</p>
+
+
+<p>Sink every stone but the last to win. If you get stuck, Undo as far back as you like.</p>
+
+
+<p>On a keyboard: hop with the arrow keys.</p>
 <p>Everyone gets the same daily puzzle, and a new one starts at midnight. Press <strong>New Puzzle</strong> for as many extra ones as you like.</p>
+<h2>Tips</h2>
+<ul>
+<li>Tall stones need several visits, so plan to pass over them more than once.</li>
+<li>The goo can only climb one step. Reach high stones from ones nearly as high, before those sink.</li>
+<li>Think about where to finish. The last stone has to be one you can still get to.</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=sinking-stones">Open Sinking Stones in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

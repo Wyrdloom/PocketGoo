@@ -8,12 +8,39 @@ Hop across a pond of stones that sink behind you, until only one is left.
 
 ## How to Play
 
-- Tap a stone beside the goo to hop to it.
-- The stone it leaves sinks one step. A stone one step high goes under for good.
-- The goo can climb one step at a time, and drop down any number.
-- Sink every stone but the last to win. If you get stuck, Undo as far back as you like.
-- On a keyboard: hop with the arrow keys.
+<app-guide>
+<app-guide-step number="1" image="/img/games/sinking-stones/1.webp" ratio="1">
+
+Tap a stone beside the goo to hop to it.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/sinking-stones/2.webp" ratio="1">
+
+The stone it leaves sinks one step. A stone one step high goes under for good.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/sinking-stones/3.webp" ratio="1">
+
+The goo can climb one step at a time, and drop down any number.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/sinking-stones/4.webp" ratio="1">
+
+Sink every stone but the last to win. If you get stuck, Undo as far back as you like.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: hop with the arrow keys.
 
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
+## Tips
+
+- Tall stones need several visits, so plan to pass over them more than once.
+- The goo can only climb one step. Reach high stones from ones nearly as high, before those sink.
+- Think about where to finish. The last stone has to be one you can still get to.
+
 Want to change how it looks or plays? [Open Sinking Stones in Fabric Creator Web](/create?game=sinking-stones) and make it your own.
+
+More to play: [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

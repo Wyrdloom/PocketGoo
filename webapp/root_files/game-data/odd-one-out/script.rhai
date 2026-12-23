@@ -10,7 +10,7 @@ fn deal() {
     this.round += 1;
     this.across = min(2 + this.round / 3, 6);
     this.odd = random(this.across * this.across);
-    this.kind = random(4);
+    this.kind = random(5);
     this.color = random(5);
     this.wrong = -1;
     // Less time as it goes, though never less than anyone needs.
@@ -28,7 +28,7 @@ fn spots() {
     let list = [];
     for i in 0..this.across * this.across {
         let b = this.box(i);
-        list.push(#{ id: "" + i, x: b.x, y: b.y, w: b.w, h: b.h, label: if i == this.odd { ["Paler blob", "Smaller blob", "Tilted blob", "Blob with one eye"][this.kind] } else { "Blob" } });
+        list.push(#{ id: "" + i, x: b.x, y: b.y, w: b.w, h: b.h, label: if i == this.odd { ["Paler blob", "Smaller blob", "Tilted blob", "Blob with one eye", "Sad blob"][this.kind] } else { "Blob" } });
     }
     list
 }
@@ -69,7 +69,8 @@ fn draw() {
         size *= grow("r" + this.round + "-" + i);
         let color = colors[this.color];
         if odd && this.kind == 0 { color = mix(color, "#ffffff", 0.18 + 0.3 * much); }
-        picture(if odd && this.kind == 3 { "one_eye" } else { "goo" }, b.x + (b.w - size) / 2, b.y + (b.h - size) / 2, size, size, color, if odd && this.kind == 2 { 14 + 22 * much } else { 0 });
+        // (None has a name, so none blinks or sways, which would look like the odd one)
+        goo(#{ x: b.x + (b.w - size) / 2, y: b.y + (b.h - size) / 2, size: size, color: color, turn: if odd && this.kind == 2 { 14 + 22 * much } else { 0 }, eyes: if odd && this.kind == 3 { "one" } else { "round" }, mood: if odd && this.kind == 4 { "sad" } else { "" } });
         if this.wrong == i { line(b.x + b.w * 0.15, b.y + b.h * 0.15, b.x + b.w * 0.85, b.y + b.h * 0.85, 0.014, "ink"); }
         if this.over && odd { ring(b.x, b.y, b.w, b.h, 0.014, "ink"); }
     }

@@ -69,6 +69,7 @@
             t._new = find('[name="new"]');
             t._today = find('[name="today"]');
             t._start = find('[name="start"]');
+            t._preview = find('.board img');
             t._pause = find('[name="pause"]');
             t._which = find('.which span');
             t._score = find('.score');
@@ -89,6 +90,7 @@
         connected() {
             const t = this;
             t._connected = true;
+            t._preview.addEventListener('error', () => { t._preview.hidden = true; });
             t._start.addEventListener('click', () => t._again ? t.open(false, true) : t.begin());
             t._pause.addEventListener('click', () => t.pause());
             t._undo.addEventListener('click', () => t.send('undo'));
@@ -257,6 +259,7 @@
             if (!src && !t._given) return;
             const load = ++t._load;
             t.keep();
+            t.showPreview(t._given ? '' : src.split('/').pop());
             t._ready = false;
             t.runTimer();
             t._paused = t._again = false;
@@ -293,7 +296,7 @@
                 t._seed = seed;
                 t._played = kept?.played || 0;
                 t._solvedBefore = !!kept?.solved;
-                t._start.innerText = t._solvedBefore ? 'Play Again' : t._played ? 'Continue' : 'Start';
+                t.offer(t._solvedBefore ? 'Play Again' : t._played ? 'Continue' : 'Start');
                 t._start.disabled = false;
                 t.removeAttribute('aria-busy');
                 t.say(!t._solvedBefore ? '' : game.timer === false ? 'You\'ve already finished this one. You can play it again.' : `You solved this one in ${timeText(t._played)}. It won't be timed again.`);
@@ -305,6 +308,20 @@
                 t.removeAttribute('aria-busy');
                 t.fail(error);
             }
+        },
+        /* What the game looks like in play, behind its Start button. screenshots/guides.shots.mjs takes these pictures. */
+        showPreview(id) {
+            const t = this;
+            const picture = id ? `/img/games/${id}/preview.webp` : '';
+            if (t._preview.getAttribute('src') === picture) return;
+            t._preview.hidden = !picture;
+            t._preview.setAttribute('src', picture);
+        },
+        /* Names the button over the hidden board. The preview is blurred behind Continue, or it would look like the board
+           the player left. */
+        offer(name) {
+            this._start.innerText = name;
+            this.toggleAttribute('resume', name === 'Continue');
         },
         /* What's around the board follows from the game's own data. */
         setUp(game) {
@@ -367,7 +384,7 @@
             // A game with no daily puzzle offers another go right on its board.
             if (game.daily === false || !status.won) {
                 t._again = true;
-                t._start.innerText = 'Play Again';
+                t.offer('Play Again');
                 t.setAttribute('over', '');
             }
             t.say(result);
@@ -404,7 +421,7 @@
             t.runTimer();
             t.removeAttribute('started');
             t.send('play', { on: false });
-            t._start.innerText = 'Continue';
+            t.offer('Continue');
             t.show(t._last);
             t.say('Paused');
             t._start.focus({ preventScroll: true });
@@ -518,6 +535,7 @@
 <p class="which"><span></span> <b role="timer" aria-label="Time played">0:00</b></p>
 <p class="score"></p>
 <div class="board">
+<img alt="" hidden>
 <button name="start" type="button" disabled>Start</button>
 </div>
 <p role="status"></p>
@@ -538,7 +556,9 @@ webui-toggle-icon { font-size:1.4em; }
 /* Room beside a board that's dragged on, so a thumb always has somewhere to scroll the page from. */
 @media (pointer:coarse) { :host([drags]) .board { margin-inline:28px; } }
 [name="start"] { z-index:1; min-width:160px; min-height:60px; font-size:1.4em; box-shadow:0 2px 12px rgba(0, 0, 0, 0.4); }
-:host([started]:not([over])) [name="start"], :host(:not([started])) canvas { visibility:hidden; }
+.board img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; clip-path:inset(0 round var(--corners, 8px)); }
+:host([resume]) .board img { filter:blur(10px); }
+:host([started]) .board img, :host([started]:not([over])) [name="start"], :host(:not([started])) canvas { visibility:hidden; }
 canvas { position:absolute; inset:0; display:block; width:100%; height:100%; border-radius:var(--corners, 8px); touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 button:focus-visible, select:focus-visible, canvas:focus-visible { outline:var(--focus-outline, 3px solid currentColor); outline-offset:var(--focus-offset, 2px); }
 p { min-height:1.5em; margin:8px 0; text-align:center; }

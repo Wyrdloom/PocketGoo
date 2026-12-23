@@ -1,3 +1,5 @@
+use crate::goo::Face;
+
 /// What a shape's outline is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -8,6 +10,8 @@ pub enum Kind {
     Triangle = 2,
     /// Any three corners: `x` and `y`, `w` and `h`, and `third`.
     Corners = 3,
+    /// A goo's body, filling the shape's box. `round` is how far its top leans, and `third` how much of a foot it has.
+    Goo = 7,
 }
 
 /// How the whole game is drawn. A game picks one, and never writes shaders.
@@ -116,6 +120,8 @@ pub struct Text {
 pub enum Item {
     Shape(Shape),
     Text(Text),
+    /// A goo's face, over a body in the same box and color.
+    Face(Shape, Face),
 }
 
 /// `#rrggbb` or `#rrggbbaa` as a color.

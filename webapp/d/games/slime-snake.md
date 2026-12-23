@@ -8,11 +8,34 @@ Eat berries and grow without running into the walls or yourself.
 
 ## How to Play
 
-- Swipe to turn. You can also tap on the side you want to turn toward.
-- Eat the berries to grow. Each one makes you a little faster.
-- Don't hit a wall, or yourself.
-- On a keyboard: turn with the arrow keys, or W, A, S, and D.
+<app-guide>
+<app-guide-step number="1" image="/img/games/slime-snake/1.webp" ratio="1">
+
+Swipe to turn. You can also tap on the side you want to turn toward.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/slime-snake/2.webp" ratio="1">
+
+Eat the berries to grow. Each one makes you a little faster.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/slime-snake/3.webp" ratio="1">
+
+Don't hit a wall, or yourself.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: turn with the arrow keys, or W, A, S, and D.
 
 Press **New Game** whenever you'd like a fresh start.
 
+## Tips
+
+- Keep to the edges while you're short, and leave the middle open for when you're long.
+- Turn back and forth in neat rows once you're long, so you never shut yourself in.
+- Take a longer way to a berry if the short one leaves no way out.
+
 Want to change how it looks or plays? [Open Slime Snake in Fabric Creator Web](/create?game=slime-snake) and make it your own.
+
+More to play: [arcade games](/arcade-games), [daily puzzles](/daily-puzzles), or [every game](/).

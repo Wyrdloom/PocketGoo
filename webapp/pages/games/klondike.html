@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/klondike" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="73769a0aa6">
+	<meta name="webui-prerender" content="8a52ac30aa">
 </head>
 
 <body>
@@ -99,16 +101,34 @@
 <p>The classic solitaire. Build every suit up from ace to king, drawing one card or three.</p>
 <p><em>Card game: solitaire, patience, playing cards</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Build the four suits at the top right, each from ace to king.</li>
-<li>In the columns, cards go down in alternating colors. Only a king can fill an empty column.</li>
-<li>Drag cards, or tap one to send it wherever it fits.</li>
-<li>Tap the pile to turn over more cards. Tap it again when it's empty to go through it once more.</li>
-<li>Not every deal can be won. Undo as much as you like.</li>
-<li>On a keyboard: move with the arrow keys and press Enter to send a card where it fits, or to turn over the pile.</li>
-</ul>
+
+
+<p>Build the four suits at the top right, each from ace to king.</p>
+
+
+<p>In the columns, cards go down in alternating colors. Only a king can fill an empty column.</p>
+
+
+<p>Drag cards, or tap one to send it wherever it fits.</p>
+
+
+<p>Tap the pile to turn over more cards. Tap it again when it's empty to go through it once more.</p>
+
+
+<p>Not every deal can be won. Undo as much as you like.</p>
+
+
+<p>On a keyboard: move with the arrow keys and press Enter to send a card where it fits, or to turn over the pile.</p>
 <p>Everyone gets the same daily game, and a new one starts at midnight. Press <strong>New Game</strong> for as many extra ones as you like.</p>
+<h2>Tips</h2>
+<ul>
+<li>Turn over the face-down cards first. Moves that uncover one beat moves that don't.</li>
+<li>Don't empty a column until you have a king to put there.</li>
+<li>Don't rush cards up to the suits. A low card may still be needed to hold another in the columns.</li>
+</ul>
+<p>Read more: <a href="/guides/solitaire">Which solitaire should you play?</a></p>
 <p>Want to change how it looks or plays? <a href="/create?game=klondike">Open Klondike in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/card-games">card games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

@@ -79,10 +79,10 @@ fn draw() {
     }
     let head = this.last();
     let h = cell(head[0], head[1]);
-    if this.stop_at(head[0], head[1]) == 0 { picture("snail", glide("x", h.x) + size * 0.18, glide("y", h.y) + size * 0.18, size * 0.64, size * 0.64, "slime2"); }
+    if this.stop_at(head[0], head[1]) == 0 { goo(#{ name: "snail", x: glide("x", h.x) + size * 0.1, y: glide("y", h.y) + size * 0.1, size: size * 0.8, color: "slime2" }); }
     for i in 0..this.stops.len() {
         let c = cell(this.stops[i][0], this.stops[i][1]);
-        oval(c.x + size * 0.18, c.y + size * 0.18, size * 0.64, size * 0.64, "ink");
+        goo(#{ name: "stop" + i, x: c.x + size * 0.15, y: c.y + size * 0.15, size: size * 0.7, color: "ink", mood: "none", foot: 0 });
         text(i + 1, c.x + size / 2, c.y + size * 0.52, size * 0.38, "#ffffff");
     }
 }

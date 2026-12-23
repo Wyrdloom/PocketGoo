@@ -101,5 +101,6 @@ fn draw() {
         }
     }
     rect(this.paddle - this.half(), 1.14, this.half() * 2, 0.045, 0.02, "paddle");
-    picture("ball", this.ball.x - size() * 1.3, this.ball.y - size() * 1.3, size() * 2.6, size() * 2.6, "ball");
+    let mood = if this.lives == 0 { "dizzy" } else if this.ball.dy > 0 && this.ball.y > 0.95 && abs(this.ball.x - this.paddle) > this.half() { "worried" } else { "" };
+    goo(#{ name: "ball", x: this.ball.x - size() * 1.3, y: this.ball.y - size() * 1.3, size: size() * 2.6, color: "ball", mood: mood, foot: 0, loose: 0.4 });
 }

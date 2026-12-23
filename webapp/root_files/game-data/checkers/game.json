@@ -11,6 +11,11 @@
         "A piece that reaches the far side becomes a king, which can move both ways.",
         "Take or block every piece to win."
     ],
+    "tips": [
+        "Keep your back row at home for as long as you can. The other side can't make a king while it's guarded.",
+        "Move in pairs. A piece with another right behind it can't be jumped from the front.",
+        "Jumps are forced, so you can give up one piece to pull the other side into a place where you take two."
+    ],
     "keys": "Move with the arrow keys and press Enter to choose a piece, then Enter again where it should go.",
     "background": "paper",
     "daily": false,
@@ -33,19 +38,6 @@
         "can": "#ffd97aaa"
     },
     "pictures": {
-        "me": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
-            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
-        ],
-        "you": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "rect", "x": 0.18, "y": 0.42, "w": 0.26, "h": 0.07, "color": "#201825", "plain": true, "round": 0.03, "angle": 12 },
-            { "kind": "rect", "x": 0.56, "y": 0.42, "w": 0.26, "h": 0.07, "color": "#201825", "plain": true, "round": 0.03, "angle": -12 },
-            { "kind": "oval", "x": 0.38, "y": 0.62, "w": 0.24, "h": 0.1, "color": "#201825", "plain": true }
-        ],
         "crown": [{"kind": "polygon", "points": [[0, 0.1], [0.25, 0.5], [0.5, 0], [0.75, 0.5], [1, 0.1], [0.9, 1], [0.1, 1]], "color": "crown"}]
     },
     "sounds": {

@@ -10,6 +10,10 @@
         "Tapping a cell with another number switches to that color.",
         "There are five pictures, and each one waits where you left it."
     ],
+    "tips": [
+        "Do the largest areas first by dragging, and the picture starts to show early.",
+        "Finish one color before the next, so no single cells are left behind to hunt for."
+    ],
     "keys": "Press a number to choose its color, move with the arrow keys, and press Enter to fill a cell.",
     "style": "glossy",
     "background": "paper",

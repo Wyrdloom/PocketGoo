@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/tile-pairs" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="9337520b52">
+	<meta name="webui-prerender" content="7f77062c54">
 </head>
 
 <body>
@@ -99,15 +101,30 @@
 <p>Match pairs of tiles from a stack until none are left.</p>
 <p><em>Card game: mahjong solitaire, matching tiles</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Tap two free tiles with the same picture or number to take them away.</li>
-<li>A tile is free when nothing is on top of it and its left or right side is open. The others are shaded.</li>
-<li><strong>Hint</strong> lights up a pair. <strong>Mix</strong> gives the tiles left new places when you're stuck.</li>
-<li>Every stack can be cleared.</li>
-<li>On a keyboard: move with the arrow keys and press Enter to choose a tile. Press H for a hint and M to mix.</li>
-</ul>
+
+
+<p>Tap two free tiles with the same picture or number to take them away.</p>
+
+
+<p>A tile is free when nothing is on top of it and its left or right side is open. The others are shaded.</p>
+
+
+<p><strong>Hint</strong> lights up a pair. <strong>Mix</strong> gives the tiles left new places when you're stuck.</p>
+
+
+<p>Every stack can be cleared.</p>
+
+
+<p>On a keyboard: move with the arrow keys and press Enter to choose a tile. Press H for a hint and M to mix.</p>
 <p>Everyone gets the same daily game, and a new one starts at midnight. Press <strong>New Game</strong> for as many extra ones as you like.</p>
+<h2>Tips</h2>
+<ul>
+<li>Take tiles from the top and the long rows first, because they hold back the most.</li>
+<li>When three matching tiles are free, take the two that open up more.</li>
+<li>Look one step ahead: what will be free once this pair is gone?</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=tile-pairs">Open Tile Pairs in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/card-games">card games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

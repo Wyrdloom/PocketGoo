@@ -1,0 +1,9 @@
+{
+    "seed": 7,
+    "steps": [
+        {"show": [["spot", "0"]]},
+        {},
+        {"show": [["spot", "next"]]}
+    ],
+    "preview": [["spot", "0"]]
+}

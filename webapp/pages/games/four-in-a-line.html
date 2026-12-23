@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/four-in-a-line" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="5f3b6952e9">
+	<meta name="webui-prerender" content="e843c21ff4">
 </head>
 
 <body>
@@ -99,14 +101,27 @@
 <p>Drop your pieces and be first to get four in a line. Play the computer or a friend.</p>
 <p><em>Strategy game: four in a row, connect, two players, computer</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Tap a column to drop a piece into it.</li>
-<li>Four in a line wins, across, down, or corner to corner.</li>
-<li>Pick a level to play the computer, or <strong>Two players</strong> to share the screen.</li>
-<li>On a keyboard: move with the arrow keys and press Enter to drop a piece, or press 1 to 7 for a column.</li>
-</ul>
+
+
+<p>Tap a column to drop a piece into it.</p>
+
+
+<p>Four in a line wins, across, down, or corner to corner.</p>
+
+
+<p>Pick a level to play the computer, or <strong>Two players</strong> to share the screen.</p>
+
+
+<p>On a keyboard: move with the arrow keys and press Enter to drop a piece, or press 1 to 7 for a column.</p>
 <p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+<h2>Tips</h2>
+<ul>
+<li>The middle column is part of more lines than any other, so start there.</li>
+<li>Before you drop a piece, look at the cell right above it. Your move is what lets the other side play there.</li>
+<li>Aim for two threats at once. Only one of them can be blocked.</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=four-in-a-line">Open Four in a Line in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/strategy-games">strategy games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

@@ -11,6 +11,11 @@
         "Start with short words and letters that show up often.",
         "Letters on a green background are given. The first level gives you more."
     ],
+    "tips": [
+        "A one-letter word is nearly always A or I.",
+        "The most common three-letter word in English is THE, so look for a pattern that turns up more than once.",
+        "Look at double letters and word endings. S, E, D, and T end a lot of words."
+    ],
     "keys": "Move with the arrow keys and press Enter to choose a letter, then type your guess.",
     "background": "paper",
     "height": 1.4,

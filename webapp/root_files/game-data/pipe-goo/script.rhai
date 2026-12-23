@@ -97,10 +97,12 @@ fn draw() {
             }
             let source = row == this.source.row && col == this.source.col;
             if source {
-                picture("tank", x - c.w * 0.36, y - c.h * 0.36, c.w * 0.72, c.h * 0.72, "goo");
+                rect(x - c.w * 0.4, y - c.h * 0.4, c.w * 0.8, c.h * 0.8, c.w * 0.2, "ink");
+                goo(#{ name: "tank", x: x - c.w * 0.34, y: y - c.h * 0.34, size: c.w * 0.68, color: "goo", foot: 0 });
             } else if ends == 1 {
-                oval(x - c.w * 0.27, y - c.h * 0.27, c.w * 0.54, c.h * 0.54, color);
-                ring(x - c.w * 0.27, y - c.h * 0.27, c.w * 0.54, c.h * 0.54, c.w * 0.06, "ink");
+                // At each end a dry goo sleeps until the goo gets to it.
+                plain_oval(x - c.w * 0.34, y - c.h * 0.34, c.w * 0.68, c.h * 0.68, "ink");
+                goo(#{ name: "end" + row + "-" + col, x: x - c.w * 0.3, y: y - c.h * 0.3, size: c.w * 0.6, color: color, mood: if this.wet[row][col] { "joy" } else { "sleepy" }, foot: 0 });
             }
         }
     }

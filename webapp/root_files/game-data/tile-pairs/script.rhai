@@ -142,7 +142,7 @@ fn draw() {
         lift(0.004 + up);
         plain_rect(b.x + 0.004, b.y + 0.008, b.w, b.h, 0.014, "edge");
         rect(b.x + 0.002, b.y + 0.002, b.w - 0.004, b.h - 0.004, 0.014, if this.picked == i || this.hint.contains(i) { "glow" } else { "face" });
-        if t.face < 11 { picture(names[t.face], b.x + 0.021, b.y + 0.034, 0.077, 0.08, "green"); } else {
+        if t.face < 11 && names[t.face] == "goo" { goo(#{ x: b.x + 0.017, y: b.y + 0.032, w: 0.085, h: 0.084, color: "green" }); } else if t.face < 11 { picture(names[t.face], b.x + 0.021, b.y + 0.034, 0.077, 0.08, "green"); } else {
             text(t.face - 10, b.x + b.w / 2, b.y + b.h * 0.52, 0.095, inks[(t.face - 11) % 5]);
         }
         if !open { plain_rect(b.x + 0.002, b.y + 0.002, b.w - 0.004, b.h - 0.004, 0.014, "shade"); }

@@ -1,0 +1,10 @@
+{
+    "seed": 7,
+    "steps": [
+        {"show": [["spot", "c"], ["spot", "o"], ["spot", "s"], ["spot", "t"]]},
+        {},
+        {"do": [["spot", "c"], ["spot", "a"], ["spot", "s"], ["spot", "t"]]},
+        {"do": [["spot", "c"], ["spot", "a"]], "show": [["spot", "back"]]}
+    ],
+    "preview": [["spot", "c"], ["spot", "o"], ["spot", "s"], ["spot", "t"], ["spot", "c"], ["spot", "a"]]
+}

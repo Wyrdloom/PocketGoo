@@ -8,11 +8,34 @@ Drop your pieces and be first to get four in a line. Play the computer or a frie
 
 ## How to Play
 
-- Tap a column to drop a piece into it.
-- Four in a line wins, across, down, or corner to corner.
-- Pick a level to play the computer, or **Two players** to share the screen.
-- On a keyboard: move with the arrow keys and press Enter to drop a piece, or press 1 to 7 for a column.
+<app-guide>
+<app-guide-step number="1" image="/img/games/four-in-a-line/1.webp" ratio="1.149">
+
+Tap a column to drop a piece into it.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/four-in-a-line/2.webp" ratio="1.149">
+
+Four in a line wins, across, down, or corner to corner.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/four-in-a-line/3.webp" ratio="1.149">
+
+Pick a level to play the computer, or **Two players** to share the screen.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to drop a piece, or press 1 to 7 for a column.
 
 Press **New Game** whenever you'd like a fresh start.
 
+## Tips
+
+- The middle column is part of more lines than any other, so start there.
+- Before you drop a piece, look at the cell right above it. Your move is what lets the other side play there.
+- Aim for two threats at once. Only one of them can be blocked.
+
 Want to change how it looks or plays? [Open Four in a Line in Fabric Creator Web](/create?game=four-in-a-line) and make it your own.
+
+More to play: [strategy games](/strategy-games), [daily puzzles](/daily-puzzles), or [every game](/).

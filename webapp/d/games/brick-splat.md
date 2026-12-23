@@ -8,12 +8,39 @@ Bounce a ball of goo off your paddle to break every brick.
 
 ## How to Play
 
-- Drag to move the paddle, and let go to serve the ball.
-- The nearer the paddle's edge it lands, the more the ball turns.
-- Gray bricks take two hits.
-- Break every brick before you run out of balls.
-- On a keyboard: move with the left and right arrow keys, and press Space to serve.
+<app-guide>
+<app-guide-step number="1" image="/img/games/brick-splat/1.webp" ratio="0.769">
+
+Drag to move the paddle, and let go to serve the ball.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/brick-splat/2.webp" ratio="0.769">
+
+The nearer the paddle's edge it lands, the more the ball turns.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/brick-splat/3.webp" ratio="0.769">
+
+Gray bricks take two hits.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/brick-splat/4.webp" ratio="0.769">
+
+Break every brick before you run out of balls.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the left and right arrow keys, and press Space to serve.
 
 Press **New Game** whenever you'd like a fresh start.
 
+## Tips
+
+- Serve from the middle and stay near it, so you can reach either side in time.
+- Catch the ball near the edge of the paddle when you need a sharper angle to reach the last few bricks.
+- Open a gap at one side early. A ball that gets above the bricks breaks several before it comes back down.
+
 Want to change how it looks or plays? [Open Brick Splat in Fabric Creator Web](/create?game=brick-splat) and make it your own.
+
+More to play: [arcade games](/arcade-games), [daily puzzles](/daily-puzzles), or [every game](/).

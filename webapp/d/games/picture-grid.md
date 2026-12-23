@@ -8,12 +8,41 @@ Use the counts beside each row and column to fill in cells and uncover a hidden 
 
 ## How to Play
 
-- The numbers beside a row or column are the lengths of its runs of filled cells, in order, with at least one empty cell between runs.
-- Tap or drag to fill cells. Tap again to clear one.
-- Turn on **Cross**, or hold a cell, to mark cells you know are empty.
-- A row or column's numbers turn green when its runs match.
-- On a keyboard: move with the arrow keys, press Enter to fill a cell, and F to cross it out.
+<app-guide>
+<app-guide-step number="1" image="/img/games/picture-grid/1.webp" ratio="0.862">
+
+The numbers beside a row or column are the lengths of its runs of filled cells, in order, with at least one empty cell between runs.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/picture-grid/2.webp" ratio="0.862">
+
+Tap or drag to fill cells. Tap again to clear one.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/picture-grid/3.webp" ratio="0.862">
+
+Turn on **Cross**, or hold a cell, to mark cells you know are empty.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/picture-grid/4.webp" ratio="0.862">
+
+A row or column's numbers turn green when its runs match.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys, press Enter to fill a cell, and F to cross it out.
 
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
+## Tips
+
+- Start with the biggest numbers. A run longer than half its row always covers the middle.
+- Cross out cells you know are empty. They tell you as much as the filled ones do.
+- Go back and forth between rows and columns. Each cell you fill helps the line that crosses it.
+
+Read more: [How to solve nonograms](/guides/picture-grid)
+
 Want to change how it looks or plays? [Open Picture Grid in Fabric Creator Web](/create?game=picture-grid) and make it your own.
+
+More to play: [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

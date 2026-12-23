@@ -5,6 +5,11 @@
     "description": "Watch and listen, then repeat the pattern. It grows by one every round.",
     "keywords": "repeat the pattern, sounds, sequence",
     "how": ["Watch the pads light up, then tap them in the same order.", "Every round adds one more to the end.", "One wrong pad ends the game."],
+    "tips": [
+        "Say the colors or places under your breath as they light up.",
+        "Group a long pattern into threes, the way you would a phone number.",
+        "Listen as well as watch. The sounds are a second way to remember."
+    ],
     "keys": "Press 1 to 4, or move with the arrow keys and press Enter.",
     "background": "paper",
     "height": 1.0,

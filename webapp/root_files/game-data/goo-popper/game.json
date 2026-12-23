@@ -11,6 +11,11 @@
         "**Swap** trades your goo for the next one. After five shots that pop nothing, more goo comes down.",
         "Clear all the goo before it reaches the line."
     ],
+    "tips": [
+        "Aim for the goo that others hang from. What's left hanging falls too, however much there is.",
+        "Use the sides to bounce a shot in behind the front row.",
+        "Press Swap before you waste a shot. Five that pop nothing bring more goo down."
+    ],
     "keys": "Aim with the left and right arrow keys, press Space to shoot, and S to swap.",
     "background": "paper",
     "height": 1.36,
@@ -31,31 +36,7 @@
         "goo4": "#58b04a",
         "goo5": "#a06cd5"
     },
-    "pictures": {
-        "goo1": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
-            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
-        ],
-        "goo2": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "rect", "x": 0.44, "y": 0.2, "w": 0.12, "h": 0.62, "color": "#ffffff", "plain": true, "round": 0.05 }
-        ],
-        "goo3": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "oval", "x": 0.32, "y": 0.34, "w": 0.36, "h": 0.36, "color": "#ffffff", "plain": true }
-        ],
-        "goo4": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "polygon", "points": [[0.5, 0.2], [0.78, 0.72], [0.22, 0.72]], "color": "#ffffff" }
-        ],
-        "goo5": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "rect", "x": 0.3, "y": 0.33, "w": 0.4, "h": 0.4, "color": "#ffffff", "plain": true }
-        ]
-    },
+    "pictures": {},
     "sounds": {
         "shoot": { "wave": "sine", "from": 300, "to": 500, "time": 0.08, "volume": 0.25 },
         "pop": { "wave": "sine", "from": 500, "to": 1000, "time": 0.16, "volume": 0.4 },

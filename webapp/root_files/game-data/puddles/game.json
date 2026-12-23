@@ -11,6 +11,11 @@
         "Fill the whole board with no puddles overlapping. A puddle that can't be right has a red edge.",
         "Tap a puddle to dry it up."
     ],
+    "tips": [
+        "Start with the largest drops and the ones in corners, which fit the fewest ways.",
+        "A drop with a prime number, such as 5 or 7, can only be one long strip.",
+        "Find a cell that only one drop can reach. It has to belong to that drop."
+    ],
     "keys": "Move with the arrow keys, press Enter at one corner of a puddle, then Enter again at the opposite corner.",
     "background": "paper",
     "solved": "Solved! Every drop has its puddle.",

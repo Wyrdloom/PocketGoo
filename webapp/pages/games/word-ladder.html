@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/word-ladder" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="3eabc5a655">
+	<meta name="webui-prerender" content="e7896c1955">
 </head>
 
 <body>
@@ -99,15 +101,30 @@
 <p>Turn one word into another, changing one letter at a time and making a word at every step.</p>
 <p><em>Word game: change one letter, word chain, doublets</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Type a word that's one letter different from the last one.</li>
-<li>Every step has to be a word. Changed letters are shown in yellow.</li>
-<li>Reach the word at the bottom to win, in as few steps as you can.</li>
-<li><strong>Del</strong> takes back a letter, or the last word when nothing is typed.</li>
-<li>On a keyboard: type each word, and press Backspace to take one back.</li>
-</ul>
+
+
+<p>Type a word that's one letter different from the last one.</p>
+
+
+<p>Every step has to be a word. Changed letters are shown in yellow.</p>
+
+
+<p>Reach the word at the bottom to win, in as few steps as you can.</p>
+
+
+<p><strong>Del</strong> takes back a letter, or the last word when nothing is typed.</p>
+
+
+<p>On a keyboard: type each word, and press Backspace to take one back.</p>
 <p>Everyone gets the same daily puzzle, and a new one starts at midnight. Press <strong>New Puzzle</strong> for as many extra ones as you like.</p>
+<h2>Tips</h2>
+<ul>
+<li>Compare the two words. Letters that already match may not need to change.</li>
+<li>Work backward from the last word when you get stuck.</li>
+<li>Swapping a vowel opens up the most new words.</li>
+</ul>
 <p>Want to change how it looks or plays? <a href="/create?game=word-ladder">Open Word Ladder in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/word-games">word games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-MX8W9VYZ4J"></script>
+	<script>
+		// Pages opened on this machine or another device on the home network load Web UI from the local MyFiCDN server and skip analytics.
+		window.webuiLocal = /^(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[\w-]+\.local)$/.test(location.hostname);
+		if (!webuiLocal) {
+			window.dataLayer = window.dataLayer || [];
+			function gtag() { dataLayer.push(arguments); }
+			gtag('js', new Date());
+			gtag('config', 'G-MX8W9VYZ4J');
+		}
+	</script>
+	<title>Creator Guide</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="index, follow">
+	<base href="/" />
+	<script type="text/javascript">
+		navigator.serviceWorker?.register('service-worker.min.js');
+	</script>
+
+	<link rel="dns-prefetch" href="https://cdn.myfi.ws" />
+	<link rel="dns-prefetch" href="https://api.myfi.ws" />
+	<link rel="preconnect" href="https://cdn.myfi.ws">
+	<link rel="preconnect" href="https://api.myfi.ws">
+
+	<link href="Logo.svg?v=c231b21e82" rel="icon" type="image/svg+xml" sizes="any" />
+	<link rel="manifest" href="app.webmanifest?v=e6147efdba">
+
+	<script>
+		// Web UI loads from the local MyFiCDN server (MyFiCDN/PowerShell/RunLocal.ps1) when the site runs locally (through /webui-cdn/ on
+		// another device, which RunLocal.ps1 -Network passes on to it),
+		// so framework changes show before they are published, and from cdn.myfi.ws everywhere else.
+		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
+		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
+	</script>
+	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
+
+	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
+
+	<!--Web Worker-->
+	<script type="module" src="main.js?v=4a8842ce09"></script>
+	<!--End Web Worker-->
+
+	<meta name="theme-color" content="#FF2E46" />
+
+	<meta name="author" content="Erik Gassler">
+	<meta name="description" content="How to make a game in your browser with Fabric Creator Web: finding your way around, a first game step by step, scripts, and fixing problems.">
+
+	<meta property="og:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Pocket Goo: make and play small games">
+	<meta property="og:title" content="Creator Guide">
+	<meta property="og:url" content="https://www.pocketgoo.com/creator-guide">
+	<meta property="og:description" content="How to make a game in your browser with Fabric Creator Web: finding your way around, a first game step by step, scripts, and fixing problems.">
+
+	<meta name="twitter:title" content="Creator Guide">
+	<meta name="twitter:url" content="https://www.pocketgoo.com/creator-guide">
+	<meta name="twitter:description" content="How to make a game in your browser with Fabric Creator Web: finding your way around, a first game step by step, scripts, and fixing problems.">
+	<meta name="twitter:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
+	<meta name="twitter:card" content="summary_large_image">
+	<link rel="canonical" href="https://www.pocketgoo.com/creator-guide" />
+	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/flex.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/icon.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/link.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/myfi-info.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/nav.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<meta name="webui-prerender" content="eed58fd239">
+</head>
+
+<body>
+	<webui-app-config src="appConfig.json"></webui-app-config>
+	<webui-app data-removeclass=".nav|open;.shared|open">
+		<div data-prerendered>
+<p>This guide is for <a href="/create">Fabric Creator Web</a>, the game editor on Pocket Goo. The same help opens from the <strong>Help</strong> bubble while you work there.</p>
+<h2>Finding Your Way</h2>
+<p>Everything in Fabric Creator Web happens in your browser. The first screen lists <strong>Your Games</strong>, three simple games to <strong>Start Fresh</strong> with, and all of ours under <strong>Open One of Ours</strong>. Opening one of ours makes a copy for you, so you can't break the one on the site.</p>
+<p>Once a game is open, you change it on the left and play it on the right. On a narrow screen, <strong>Edit</strong> and <strong>Play</strong> switch between the two. The game is updated a moment after each change.</p>
+<h3>The Tabs</h3>
+<ul>
+<li><strong>Game:</strong> its name, what it is, how to play, the art style, the shape of the screen, and which puzzle maker it uses.</li>
+<li><strong>Pieces:</strong> what's on the screen: a grid, buttons, words, and pictures. Drag one to move it, or drag its corner to resize it.</li>
+<li><strong>Colors:</strong> the game's colors, each with a name. Change one here and everything that uses it changes.</li>
+<li><strong>Pictures:</strong> drawings made of simple shapes, which stay sharp at any size.</li>
+<li><strong>Levels:</strong> the choices a player gets, such as Easy and Hard, or Small and Large.</li>
+<li><strong>Settings:</strong> numbers, words, and switches the script reads, such as a speed or how many lives there are.</li>
+<li><strong>Content:</strong> lists the game draws from, such as words, questions, or pixel drawings.</li>
+<li><strong>Sounds:</strong> short tones the game can play.</li>
+<li><strong>Script:</strong> the rules, in code.</li>
+</ul>
+<p>You can get a long way without touching the script. Try opening one of our games and changing its colors, words, levels, and settings first.</p>
+<h3>Keeping Your Games</h3>
+<p>Your games are saved in this browser as you work, and only there. They aren't in your account yet, so they won't show up on another device, and clearing your browser's data for this site deletes them. Press <strong>Download</strong> to keep a copy, and <strong>Open a file</strong> on the first screen to bring it back or move it to another device.</p>
+<p><strong>Undo</strong> goes back up to 100 changes, until you leave the game.</p>
+<h2>Your First Game</h2>
+<p>This takes about ten minutes. You'll turn a plain board into a small puzzle with goo that pops up when you light a cell.</p>
+<ol>
+<li>On the first screen, choose <strong>A board to tap</strong>, then press <strong>Start</strong> beside it and play a little. Pressing a cell changes it and the cells beside it.</li>
+<li>On the <strong>Game</strong> tab, give it a name and say what it is.</li>
+<li>On the <strong>Colors</strong> tab, change <strong>on</strong> to a color you like.</li>
+<li>On the <strong>Levels</strong> tab, add a number named <strong>most</strong> to both levels: type the name, choose <strong>Number</strong>, and press <strong>Add</strong>. Set it to <strong>9</strong> for Small and <strong>25</strong> for Large. This will be how many presses the player gets.</li>
+<li>On the <strong>Script</strong> tab, find <code>fn draw()</code> near the bottom. Replace that whole function, from <code>fn draw()</code> to its last <code>}</code>, with this:</li>
+</ol>
+<pre><code class="language-rhai">fn draw() {
+    for row in 0..this.size {
+        for col in 0..this.size {
+            let c = cell(row, col);
+            rect(c.x, c.y, c.w, c.h, "off");
+            if this.cells[row][col] {
+                let name = "goo" + row + "-" + col;
+                let size = c.w * 0.8 * grow(name);
+                goo(#{ name: name, x: c.x + (c.w - size) / 2, y: c.y + (c.h - size) / 2, size: size, color: "on" });
+            }
+        }
+    }
+    grid_lines();
+}
+</code></pre>
+<p>Each lit cell now has a goo in it. <code>grow</code> makes it pop in, and because each goo has a name, it blinks and wobbles without any more help.</p>
+<ol start="6">
+<li>Now make it possible to lose. Replace <code>fn finished()</code> with this:</li>
+</ol>
+<pre><code class="language-rhai">fn finished() {
+    let dark = 0;
+    for row in this.cells {
+        for on in row {
+            if !on { dark += 1; }
+        }
+    }
+    if dark == 0 { return true; }
+    if this.presses &gt;= level().most { return "Out of presses. Try again!"; }
+    false
+}
+</code></pre>
+<p>Answering <code>true</code> means the player won, words mean they lost, and <code>false</code> means the game goes on.</p>
+<ol start="7">
+<li>Last, show how many presses are left. Replace <code>fn status()</code> with this:</li>
+</ol>
+<pre><code class="language-rhai">fn status() { "Presses left: " + (level().most - this.presses) }
+</code></pre>
+<ol start="8">
+<li>Press <strong>Start</strong> and play it. Then press <strong>Download</strong> to keep a copy.</li>
+</ol>
+<h3>Where to Go Next</h3>
+<ul>
+<li>Change which cells flip, in <code>fn on_tap</code>.</li>
+<li>Add a level with 4 rows and columns. Pick its own <strong>most</strong> by playing it.</li>
+<li>Open <strong>Something that moves</strong> to see a game that runs by itself, or <strong>A 3D board</strong> for one with depth.</li>
+<li>Open one of ours that's close to what you want to make, and read its script.</li>
+</ul>
+<h2>How a Script Works</h2>
+<p>A script is a set of functions the game calls when something happens. It's written in <a href="https://rhai.rs/book/">Rhai</a>, a small language much like JavaScript.</p>
+<h3>The Three Every Game Needs</h3>
+<ul>
+<li><strong><code>start(puzzle)</code></strong> gives the game's first state: everything it has to remember, such as the board and the score. In every other function that state is called <code>this</code>.</li>
+<li><strong><code>draw()</code></strong> draws the whole game from its state. It's called whenever something changes, so never change the state in it.</li>
+<li><strong><code>finished()</code></strong> says whether it's over: <code>true</code> for a win, words for a loss, or <code>false</code> to go on.</li>
+</ul>
+<h3>When the Player Does Something</h3>
+<ul>
+<li><strong><code>on_tap(row, col)</code></strong> is for a press on the grid.</li>
+<li><strong><code>on_button(id)</code></strong> is for a button from the Pieces tab.</li>
+<li><strong><code>on_press(x, y)</code></strong> is for a press anywhere else.</li>
+<li><strong><code>on_key(key)</code></strong> is for the keyboard.</li>
+<li><strong><code>on_frame(seconds)</code></strong> runs over and over, for games that move by themselves.</li>
+</ul>
+<p>What these answer matters. <code>true</code> means something changed, and makes a step the player can undo. <code>"keep"</code> keeps the change without a step. <code>false</code> means nothing happened, and any change is thrown away.</p>
+<h3>Places and Sizes</h3>
+<p>The screen is 1 wide. Its height is set on the Game tab. <code>0, 0</code> is the top left, so <code>0.5</code> across is the middle at any screen size. <code>cell(row, col)</code> gives a grid cell's <code>x</code>, <code>y</code>, <code>w</code>, and <code>h</code>.</p>
+<h3>Letting Others Do the Work</h3>
+<ul>
+<li><strong>Puzzle makers</strong>, on the Game tab, make puzzles for you, such as Sudoku boards, minefields, and word ladders. <code>start</code> is given the puzzle.</li>
+<li><strong><code>goo(...)</code></strong> draws a character with a face. Give it a name and it moves by itself, and a mood such as <code>"joy"</code> or <code>"worried"</code>.</li>
+<li><strong><code>glide</code>, <code>grow</code>, <code>burst</code>, <code>rise</code>, and <code>shake</code></strong> add movement without any timers.</li>
+<li><strong><code>best_move</code></strong> plays the other side in board games.</li>
+</ul>
+<p>Everything a script can use is listed under the script box, in groups. Press a line to put it in your script.</p>
+<h2>Fixing Problems</h2>
+<h3>A Red Message Shows at the Top</h3>
+<p>The script has a mistake. The message says what's wrong, and the line's number is marked. The usual causes are a missing <code>;</code> at the end of a line, a <code>{</code> without its <code>}</code>, or a name spelled two ways. If you can't find it, press <strong>Undo</strong> until the message goes.</p>
+<h3>Nothing Happens When I Press</h3>
+<ul>
+<li>Check that the function answers <code>true</code>. With <code>false</code>, or nothing, the change is thrown away.</li>
+<li><code>on_tap</code> needs a grid on the Pieces tab. <code>on_press</code> only gets presses that hit nothing else.</li>
+<li>A button's <strong>Id</strong> on the Pieces tab has to match the one the script looks for.</li>
+</ul>
+<h3>My Changes to a List Don't Stick</h3>
+<p><code>for item in this.items</code> gives you copies. To change the real ones, go by number: <code>for i in 0..this.items.len() { this.items[i].x += 1; }</code>.</p>
+<h3>A Function Can't Find a Value</h3>
+<p>Functions only see their own values and <code>this</code>. Keep what you need in the state, or put it on the Settings tab and read it with <code>setting("name")</code>.</p>
+<h3>Something Isn't Drawn</h3>
+<ul>
+<li>Later things cover earlier ones, so draw the background first.</li>
+<li>Check that its color is on the Colors tab, spelled the same.</li>
+<li>Places go from 0 to 1 across. At <code>x: 50</code> it's far off the screen.</li>
+</ul>
+<h3>My Game Is Gone</h3>
+<p>Games are kept in the browser you made them in. Look there first, then for a file you downloaded, and open it with <strong>Open a file</strong>.</p>
+<h3>Still Stuck?</h3>
+<p>Use the feedback button at the top of the page to ask us, or suggest what the Creator should do next on the <a href="/feature-requests">Feature Requests</a> page.</p>
+		</div>
+		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
+			<webui-flex justify="center" slot="header">
+				<img src="/Logo_Name.svg" alt="Pocket Goo" width="170" height="143" />
+			</webui-flex>
+			<webui-nav routes="/nav.json" data-subscribe="app-nav-routes:setNavRoutes"></webui-nav>
+		</webui-drawer>
+		<webui-drawer slot="right" class="shared elevation-20" data-stopclick data-moveable data-state="slot">
+		</webui-drawer>
+		<header slot="header">
+			<button aria-label="open navigation menu" type="button" data-toggleclass=".nav|open" class="elevation-10 pa-1 mx-1">
+				<webui-icon icon="hamburger"></webui-icon>
+			</button>
+			<h1 data-subscribe="page-title:innerHTML">Creator Guide</h1>
+			<h2 data-subscribe="page-subtitle:innerHTML"></h2>
+			<webui-flex grow></webui-flex>
+			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
+				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
+			</webui-feedback>
+			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
+			<webui-myfi-info sign-in-label="Sign In">
+				<template slot="panel-content">
+					<webui-alert show variant="info">Example Account Panel</webui-alert>
+				</template>
+			</webui-myfi-info>
+			<webui-site-search placeholder="Search for a game"></webui-site-search>
+		</header>
+		<noscript>Javascript is required to view this site</noscript>
+		<webui-page-footer copyright="2026" company="Wyrdloom Studios">
+			<webui-next-page theme="tertiary" data-subscribe="page-next-page"></webui-next-page>
+			<webui-newsletter key="6f2954c2-620b-4769-af14-8de42724e02e"></webui-newsletter>
+			<webui-flex class="my-3" justify="center" wrap>
+				<webui-link href="/about" icon="circle_exclamation|backing|bordered">About Pocket Goo</webui-link>
+				<webui-link href="/contact" icon="messages|fill|shade:tri">Contact Wyrdloom Studios</webui-link>
+				<webui-link href="/privacy" icon="shield_exclamation|backing|bordered">Privacy</webui-link>
+				<webui-link href="/terms" icon="handshake|fill|shade:tri">Terms & Conditions</webui-link>
+			</webui-flex>
+			<app-social-links class="mb-2"></app-social-links>
+		</webui-page-footer>
+	</webui-app>
+</body>
+
+</html>

@@ -1,0 +1,9 @@
+{
+    "seed": 7,
+    "steps": [
+        {"do": [["spot", "f"], ["spot", "o"], ["spot", "e"]], "show": [["cell", 1, 2]]},
+        {"show": [["cell", 1, 2]]},
+        {"do": [["cell", 2, 0], ["cell", 2, 0], ["spot", "s"], ["spot", "l"], ["spot", "a"], ["spot", "t"], ["spot", "e"]], "show": [["spot", "check"]]}
+    ],
+    "preview": [["spot", "f"], ["spot", "o"], ["spot", "e"], ["cell", 2, 0], ["spot", "s"], ["spot", "l"], ["spot", "a"], ["spot", "t"], ["spot", "e"]]
+}

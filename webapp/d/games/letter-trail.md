@@ -8,13 +8,44 @@ Find the theme's words as they wind through the letters. Every letter is part of
 
 ## How to Play
 
-- Drag from letter to letter, up, down, left, or right, to spell a word on the theme.
-- A word can turn as often as it likes, and no two words share a letter.
-- Find every word and the whole board is used.
-- You can tap the letters one at a time instead. Tap the last one again to let go.
-- **Hint** circles where a word begins. Press it again to circle the rest.
-- On a keyboard: move with the arrow keys and press Enter on each letter in turn. Press H for a hint.
+<app-guide>
+<app-guide-step number="1" image="/img/games/letter-trail/1.webp" ratio="0.877">
+
+Drag from letter to letter, up, down, left, or right, to spell a word on the theme.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/letter-trail/2.webp" ratio="0.877">
+
+A word can turn as often as it likes, and no two words share a letter.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/letter-trail/3.webp" ratio="0.877">
+
+Find every word and the whole board is used.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/letter-trail/4.webp" ratio="0.877">
+
+You can tap the letters one at a time instead. Tap the last one again to let go.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/letter-trail/5.webp" ratio="0.877">
+
+**Hint** circles where a word begins. Press it again to circle the rest.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter on each letter in turn. Press H for a hint.
 
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
+## Tips
+
+- Read the theme and think of a few words before you look for them.
+- Start in the corners, where a word has the fewest ways to go.
+- Every letter is used, so a letter left on its own means a word nearby goes another way.
+
 Want to change how it looks or plays? [Open Letter Trail in Fabric Creator Web](/create?game=letter-trail) and make it your own.
+
+More to play: [word games](/word-games), [daily puzzles](/daily-puzzles), or [every game](/).

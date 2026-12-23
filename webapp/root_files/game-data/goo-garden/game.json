@@ -10,6 +10,10 @@
         "Find enough plants and new colors of goo turn up.",
         "Tap a plant on the shelf to see it again and what grew it. Your garden waits for you between visits."
     ],
+    "tips": [
+        "Try each new color with itself as well as with the others.",
+        "Look at the shelf for gaps before mixing at random."
+    ],
     "keys": "Move with the arrow keys and press Enter to choose a color.",
     "background": "paper",
     "height": 1.52,
@@ -33,13 +37,6 @@
         "goo6": "#ffffff"
     },
     "pictures": {
-        "goo": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
-            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
-        ],
         "petal": [{"kind": "oval", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint"}],
         "bud": [
             { "kind": "oval", "x": 0.1, "y": 0.25, "w": 0.8, "h": 0.75, "color": "tint" },

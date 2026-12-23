@@ -10,6 +10,11 @@
         "A wrong tap costs two seconds.",
         "The groups get bigger and the differences smaller."
     ],
+    "tips": [
+        "Look at the whole group before you check blobs one by one. The odd one often stands out.",
+        "Check one thing at a time: color, then size, then tilt, then eyes.",
+        "Don't guess. A wrong tap costs two seconds."
+    ],
     "keys": "Move with the arrow keys and press Enter on the blob that's different.",
     "background": "paper",
     "height": 1.06,
@@ -26,20 +31,7 @@
         "goo4": "#4a9a3c",
         "goo5": "#8f58c9"
     },
-    "pictures": {
-        "goo": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.56, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true },
-            { "kind": "oval", "x": 0.63, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
-        ],
-        "one_eye": [
-            { "kind": "oval", "x": 0, "y": 0.05, "w": 1, "h": 0.93, "color": "tint" },
-            { "kind": "oval", "x": 0.2, "y": 0.34, "w": 0.24, "h": 0.24, "color": "#ffffff", "plain": true },
-            { "kind": "oval", "x": 0.27, "y": 0.4, "w": 0.12, "h": 0.12, "color": "#201825", "plain": true }
-        ]
-    },
+    "pictures": {},
     "sounds": {
         "right": { "wave": "sine", "from": 520, "to": 880, "time": 0.12, "volume": 0.4 },
         "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.15, "volume": 0.15 },

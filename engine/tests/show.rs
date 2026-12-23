@@ -1,6 +1,6 @@
 //! Movement that's only for show, and solid things.
 
-use fabric_engine_web::{Camera, Item, Kind, Player, PointerPhase, Shape, Style, outer_sides, triangles};
+use fabric_engine_web::{Camera, Face, Item, Kind, MOODS, Player, PointerPhase, Shape, Style, outer_sides, triangles};
 use serde_json::json;
 
 fn game(script: &str) -> Player {
@@ -122,4 +122,105 @@ fn a_picture_smooths_its_outline_and_not_the_cuts_inside_it() {
     let square = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
     let sides: Vec<u32> = triangles(&square).into_iter().map(|part| outer_sides(&square, part).count_ones()).collect();
     assert_eq!(sides, [2, 2]);
+}
+
+const GOO: &str = r#"
+fn start(puzzle) { #{ x: 0.0, won: false } }
+fn on_tap(row, col) { this.x = col * 0.5; this.won = row == 1; true }
+fn draw() { goo(#{ name: "goo", x: glide("x", this.x), y: 0.1, size: 0.3, color: "goo" }); }
+fn finished() { this.won }
+"#;
+
+fn faces(game: &mut Player) -> Vec<Face> {
+    game.items(false).unwrap().into_iter().filter_map(|item| if let Item::Face(_, face) = item { Some(face) } else { None }).collect()
+}
+
+/// Draws and steps until nothing moves, and says whether it did stop.
+fn comes_to_rest(game: &mut Player) -> bool {
+    for _ in 0..200 {
+        shapes(game);
+        if !game.is_animating() {
+            return true;
+        }
+        game.animate(0.05);
+    }
+    false
+}
+
+#[test]
+fn a_goo_wobbles_as_it_moves_and_then_rests() {
+    let mut game = game(GOO);
+    assert!(comes_to_rest(&mut game));
+    let still = shapes(&mut game).into_iter().find(|s| s.kind == Kind::Goo).unwrap();
+    tap(&mut game, 0.75, 0.25);
+    let mut changed = false;
+    for _ in 0..6 {
+        let now = shapes(&mut game).into_iter().find(|s| s.kind == Kind::Goo).unwrap();
+        changed |= now.w != still.w || now.round != still.round;
+        game.animate(0.05);
+    }
+    assert!(changed, "its body moves, not only its place");
+    assert!(comes_to_rest(&mut game), "nothing is drawn once it's still");
+}
+
+#[test]
+fn only_a_game_with_goo_wakes_to_blink() {
+    let mut plain = game(MOVES);
+    shapes(&mut plain);
+    assert!(plain.rest().is_none());
+    let mut goo = game(GOO);
+    assert!(comes_to_rest(&mut goo));
+    assert!(goo.rest().is_some_and(|seconds| seconds > 0.0));
+    goo.set_calm(true);
+    shapes(&mut goo);
+    assert!(goo.rest().is_none(), "a calm goo doesn't move by itself");
+}
+
+#[test]
+fn a_calm_goo_changes_its_face_but_not_its_body() {
+    let mut game = game(GOO);
+    game.set_calm(true);
+    let before = shapes(&mut game).into_iter().find(|s| s.kind == Kind::Goo).unwrap();
+    let happy = faces(&mut game)[0].eyes;
+    tap(&mut game, 0.75, 0.75);
+    let after = shapes(&mut game).into_iter().find(|s| s.kind == Kind::Goo).unwrap();
+    assert_eq!((before.w, before.h), (after.w, after.h));
+    assert!(faces(&mut game)[0].eyes != happy, "it's glad of the win");
+    assert!(!game.is_animating());
+}
+
+#[test]
+fn a_mood_there_is_none_of_is_refused_with_the_ones_there_are() {
+    let data = r##"{ "name": "Test", "style": "glossy", "background": "paper", "height": 1.0, "colors": { "paper": "#ffffff" }, "pieces": [] }"##;
+    let script = r##"fn start(p) { #{} } fn finished() { false } fn draw() { goo(#{ x: 0, y: 0, size: 0.3, color: "paper", mood: "hungry" }); }"##;
+    let said = match Player::new(data, script, 0, 1, "") {
+        Err(said) => said,
+        Ok(mut game) => game.items(false).unwrap_err(),
+    };
+    for mood in MOODS {
+        assert!(said.contains(mood), "{said}");
+    }
+}
+
+#[test]
+fn a_goo_left_alone_always_opens_its_eyes_again() {
+    let mut game = game(GOO);
+    assert!(comes_to_rest(&mut game));
+    let open = faces(&mut game)[0].lids;
+    let (mut blinks, mut looks) = (0, 0);
+    for _ in 0..60 {
+        game.stir();
+        // (However long a slow device takes between two drawings)
+        let mut half = 0;
+        while game.is_animating() {
+            game.animate(0.05);
+            let lids = faces(&mut game)[0].lids;
+            blinks += usize::from(lids < open * 0.4);
+            half += usize::from((lids - 0.5).abs() < 0.05);
+            assert!(half < 200, "its eyes stay half closed");
+        }
+        looks += usize::from(half > 10);
+        assert_eq!(faces(&mut game)[0].lids, open);
+    }
+    assert!(blinks > 0 && looks > 0, "{blinks} blinks and {looks} half-closed looks");
 }

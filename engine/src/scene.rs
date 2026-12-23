@@ -1,5 +1,7 @@
 //! Solid things and the camera that looks at them, for 2.5D and 3D games. X goes right, Y up, and Z towards the player.
 
+use crate::goo::Face;
+
 pub type Point = [f32; 3];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -10,6 +12,8 @@ pub enum Form {
     Ball = 1,
     /// Round from above, such as a coin, a post, or (with a narrow top) a cone.
     Can = 2,
+    /// A goo's body, from its foot to its top.
+    Goo = 3,
 }
 
 /// One solid thing, around its middle.
@@ -27,6 +31,9 @@ pub struct Solid {
     pub tilt: f32,
     pub roll: f32,
     pub color: [f32; 4],
+    /// How far a goo's top leans to its right and front, and its face.
+    pub lean: [f32; 2],
+    pub face: Option<Face>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

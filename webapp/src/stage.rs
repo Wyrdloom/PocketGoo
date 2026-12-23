@@ -127,6 +127,17 @@ impl Stage {
         Ok(self.player()?.is_animating())
     }
 
+    /// The seconds until something should be done with `stir`, or -1 for never.
+    pub fn rest(&mut self) -> Result<f32, JsValue> {
+        Ok(self.player()?.rest().unwrap_or(-1.0))
+    }
+
+    /// Has a goo do something by itself, such as blink, when nothing has happened for a while.
+    pub fn stir(&mut self) -> Result<(), JsValue> {
+        self.player()?.stir();
+        Ok(())
+    }
+
     /// Brings the board in, when the player first sees it. `calm` is for players who asked for less motion.
     pub fn enter(&mut self, calm: bool) -> Result<(), JsValue> {
         let player = self.player()?;
@@ -150,6 +161,18 @@ impl Stage {
 
     pub fn describe(&mut self) -> Result<String, JsValue> {
         Ok(self.player()?.describe()?)
+    }
+
+    /// Plays one move of a guide, such as `["cell", 0, 1]`. The engine's guide.rs lists them.
+    pub fn act(&mut self, action: &str) -> Result<(), JsValue> {
+        let action = serde_json::from_str(action).map_err(|e| e.to_string())?;
+        Ok(self.player()?.act(&action)?)
+    }
+
+    /// Where a guide's move is made, as JSON, with places as `x` and `y` in board widths.
+    pub fn mark(&mut self, action: &str) -> Result<String, JsValue> {
+        let action = serde_json::from_str(action).map_err(|e| e.to_string())?;
+        Ok(self.player()?.mark(&action)?.to_string())
     }
 
     pub fn save(&mut self) -> Result<String, JsValue> {

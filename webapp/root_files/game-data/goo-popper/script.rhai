@@ -155,14 +155,14 @@ fn finished() { if !this.over { false } else { #{ won: this.won, text: if this.w
 
 fn status() { "Misses until more goo comes: " + (setting("misses") - this.misses) }
 
-fn blob(color, x, y, size) {
-    let inks = ["goo1", "goo2", "goo3", "goo4", "goo5"];
-    picture("goo" + (color + 1), x - size / 2, y - size / 2, size, size, inks[color]);
+// Each color has a face of its own, so they never differ by color alone.
+fn blob(name, color, x, y, size, loose) {
+    goo(#{ name: name, x: x - size / 2, y: y - size / 2, size: size, color: "goo" + (color + 1), mood: ["happy", "happy", "happy", "sleepy", "joy"][color], eyes: ["round", "one", "slits", "round", "round"][color], foot: 0, loose: loose });
 }
 
 fn draw() {
     plain_rect(0.0, y_of(setting("deepest")) - 0.01, 1.0, 0.006, "edge");
-    for r in 0..this.rows.len() { for c in 0..count() { if this.rows[r][c] >= 0 { blob(this.rows[r][c], this.x_of(r, c), y_of(r), wide() * 0.96); } } }
+    for r in 0..this.rows.len() { for c in 0..count() { if this.rows[r][c] >= 0 { blob("b" + r + "-" + c, this.rows[r][c], this.x_of(r, c), y_of(r), wide() * 1.02, 1.0); } } }
     for pop in this.pops { ring(pop.x - 0.05 * pop.age - 0.03, pop.y - 0.05 * pop.age - 0.03, 0.06 + 0.1 * pop.age, 0.06 + 0.1 * pop.age, 0.012, ["goo1", "goo2", "goo3", "goo4", "goo5"][pop.color]); }
     if this.shot == () && !this.over {
         let x = 0.5;
@@ -175,6 +175,6 @@ fn draw() {
             if i > 0 { plain_oval(x - 0.007, y - 0.007, 0.014, 0.014, "ink"); }
         }
     }
-    if !this.over { blob(this.now, 0.5, 1.26, 0.1); blob(this.next, 0.25, 1.28, 0.06); text("Next", 0.15, 1.28, 0.04, "ink"); }
-    if this.shot != () { blob(this.shot.color, this.shot.x, this.shot.y, wide() * 0.96); }
+    if !this.over { blob("now", this.now, 0.5, 1.26, 0.1, 1.0); blob("next", this.next, 0.25, 1.28, 0.06, 1.0); text("Next", 0.15, 1.28, 0.04, "ink"); }
+    if this.shot != () { blob("shot", this.shot.color, this.shot.x, this.shot.y, wide() * 1.02, 0.5); }
 }

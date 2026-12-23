@@ -10,6 +10,11 @@
         "Line one up just right to lose nothing. Three of those in a row make it wider again.",
         "Miss the tower and the game is over."
     ],
+    "tips": [
+        "Watch the edge of the tower and not the moving block.",
+        "Tap to a steady beat. The speed only rises a little with each block.",
+        "Three perfect drops in a row widen the tower, so take care when it gets thin."
+    ],
     "keys": "Press Space or Enter to drop a block.",
     "background": "sky",
     "height": 1.36,

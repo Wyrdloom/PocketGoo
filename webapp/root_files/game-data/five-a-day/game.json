@@ -10,6 +10,10 @@
         "The right one turns green once you've picked.",
         "There are five questions a day, and New Game gives you five more."
     ],
+    "tips": [
+        "Rule out the answers you know are wrong first. Two left is much better than four.",
+        "Take note of the ones you miss: the right answer is shown each time."
+    ],
     "keys": "Press 1 to 4 to answer, and N for the next question.",
     "background": "paper",
     "height": 1.16,

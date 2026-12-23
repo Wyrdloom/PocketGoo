@@ -71,6 +71,8 @@
 	<link rel="canonical" href="https://www.pocketgoo.com/games/freecell" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -89,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="c73ae8973f">
+	<meta name="webui-prerender" content="c6069f651e">
 </head>
 
 <body>
@@ -99,15 +101,31 @@
 <p>A solitaire with nothing hidden. Almost every deal can be won with a good plan.</p>
 <p><em>Card game: solitaire, patience, playing cards</em></p>
 <h2>How to Play</h2>
-<ul>
-<li>Build the four suits at the top right, each from ace to king.</li>
-<li>In the columns, cards go down in alternating colors. Any card can fill an empty column.</li>
-<li>Each free cell at the top left holds one card.</li>
-<li>Drag cards, or tap one to send it wherever it fits. The more free cells and empty columns, the more cards can move together.</li>
-<li>On a keyboard: move with the arrow keys and press Enter to send a card where it fits.</li>
-</ul>
+
+
+<p>Build the four suits at the top right, each from ace to king.</p>
+
+
+<p>In the columns, cards go down in alternating colors. Any card can fill an empty column.</p>
+
+
+<p>Each free cell at the top left holds one card.</p>
+
+
+<p>Drag cards, or tap one to send it wherever it fits. The more free cells and empty columns, the more cards can move together.</p>
+
+
+<p>On a keyboard: move with the arrow keys and press Enter to send a card where it fits.</p>
 <p>Everyone gets the same daily game, and a new one starts at midnight. Press <strong>New Game</strong> for as many extra ones as you like.</p>
+<h2>Tips</h2>
+<ul>
+<li>Free the aces and twos first. Look for how deep they are before your first move.</li>
+<li>Keep free cells empty for as long as you can. Each one you fill lets fewer cards move together.</li>
+<li>An empty column is worth more than a free cell, so don't fill it with just any card.</li>
+</ul>
+<p>Read more: <a href="/guides/solitaire">Which solitaire should you play?</a></p>
 <p>Want to change how it looks or plays? <a href="/create?game=freecell">Open FreeCell in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/card-games">card games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

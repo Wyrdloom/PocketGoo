@@ -11,6 +11,11 @@
         "Find the number of words shown to win. One word uses every letter.",
         "**Mix** moves the letters around, which often helps."
     ],
+    "tips": [
+        "Try common endings, such as S, ED, ER, and ING, when you have the letters.",
+        "Swap the first letter of a word you've found. CAT gives BAT, HAT, and MAT.",
+        "Press Mix when you're stuck. The same letters in a new order show new words."
+    ],
     "keys": "Type a word and press Enter. Press Backspace to take back a letter.",
     "background": "paper",
     "height": 1.2,

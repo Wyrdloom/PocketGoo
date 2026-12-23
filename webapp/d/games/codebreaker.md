@@ -8,12 +8,39 @@ Crack a famous line where every letter has been swapped for another.
 
 ## How to Play
 
-- Each small letter stands for another letter, the same one everywhere.
-- Tap a letter in the line, then the letter you think it is.
-- Start with short words and letters that show up often.
-- Letters on a green background are given. The first level gives you more.
-- On a keyboard: move with the arrow keys and press Enter to choose a letter, then type your guess.
+<app-guide>
+<app-guide-step number="1" image="/img/games/codebreaker/1.webp" ratio="0.714">
+
+Each small letter stands for another letter, the same one everywhere.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/codebreaker/2.webp" ratio="0.714">
+
+Tap a letter in the line, then the letter you think it is.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/codebreaker/3.webp" ratio="0.714">
+
+Start with short words and letters that show up often.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/codebreaker/4.webp" ratio="0.714">
+
+Letters on a green background are given. The first level gives you more.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to choose a letter, then type your guess.
 
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
+## Tips
+
+- A one-letter word is nearly always A or I.
+- The most common three-letter word in English is THE, so look for a pattern that turns up more than once.
+- Look at double letters and word endings. S, E, D, and T end a lot of words.
+
 Want to change how it looks or plays? [Open Codebreaker in Fabric Creator Web](/create?game=codebreaker) and make it your own.
+
+More to play: [word games](/word-games), [daily puzzles](/daily-puzzles), or [every game](/).

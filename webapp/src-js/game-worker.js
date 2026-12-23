@@ -14,8 +14,13 @@ let animating = false;
 // The board has been opened and not seen yet.
 let unseen = false;
 let dirty = false;
+// The last drawing has to be drawn once more: WebKit (Safari and Task Proxy) shows a worker's canvas one drawing behind,
+// so a game that had stopped moving looked as if the last press did nothing until the next one.
+let again = false;
 let asked = false;
 let last = 0;
+// The wait until a goo does something by itself, such as blink. Nothing is drawn while it waits.
+let resting = 0;
 
 const nextFrame = self.requestAnimationFrame ? call => self.requestAnimationFrame(call) : call => setTimeout(() => call(performance.now()), 16);
 
@@ -31,7 +36,7 @@ function show() {
 }
 
 function wake() {
-    if (asked || !playing || !(dirty || moving || animating)) return;
+    if (asked || !playing || !(dirty || again || moving || animating)) return;
     asked = true;
     nextFrame(frame);
 }
@@ -50,15 +55,31 @@ function frame(now) {
             stage.animate(seconds);
             dirty = true;
         }
-        if (dirty) {
+        if (dirty || again) {
+            again = dirty;
             dirty = false;
             stage.draw(focused);
             // (Drawing is what sets pieces gliding)
             animating = stage.is_animating();
         }
     });
-    if (!moving && !animating) last = 0;
+    if (!moving && !animating && !again) {
+        last = 0;
+        rest();
+    }
     wake();
+}
+
+function rest() {
+    clearTimeout(resting);
+    const wait = playing && stage ? attempt(() => stage.rest()) : -1;
+    if (!(wait >= 0)) return;
+    resting = setTimeout(() => {
+        if (!playing || moving || animating) return;
+        attempt(() => stage.stir());
+        animating = true;
+        show();
+    }, wait * 1000);
 }
 
 function attempt(action) {
@@ -109,6 +130,7 @@ const actions = {
     play({ on, calm }) {
         playing = on;
         last = 0;
+        clearTimeout(resting);
         if (!on) stage.let_go();
         else if (unseen) {
             unseen = false;

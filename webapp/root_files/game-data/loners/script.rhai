@@ -96,8 +96,8 @@ fn draw() {
                 plain_oval(c.x + c.w * (1.0 - g) / 2, c.y + c.h * (1.0 - g) / 2, c.w * g, c.h * g, "cross");
             } else if mark == 2 {
                 let wrong = is_wrong(found, row, col);
-                let g = 0.66 * grow("l" + (row * 20 + col));
-                picture(if wrong { "upset" } else { "loner" }, c.x + c.w * (1.0 - g) / 2, c.y + c.h * (1.0 - g) / 2, c.w * g, c.h * g, if wrong { "wrong" } else { "loner" });
+                let g = 0.74 * grow("l" + (row * 20 + col));
+                goo(#{ name: "l" + row + "-" + col, x: c.x + c.w * (1.0 - g) / 2, y: c.y + c.h * (1.0 - g) / 2, size: c.w * g, color: if wrong { "wrong" } else { "loner" }, mood: if wrong { "angry" } else { "" } });
             }
         }
     }
