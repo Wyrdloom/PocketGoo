@@ -114,8 +114,8 @@ fn draw() {
                 let near = this.near[row][col];
                 if near > 0 && !this.goo[row][col] { text(near, c.x + c.w / 2, c.y + c.h * 0.52, c.h * 0.66 * grow("n" + (row * 40 + col)), inks[near]); }
             } else {
-                rect(c.x + c.w * 0.03, c.y + c.h * 0.03, c.w * 0.94, c.h * 0.94, c.w * 0.16, "cover");
-                if seen == 2 { let g = grow("f" + (row * 40 + col)); picture("flag", c.x + c.w * 0.18, c.y + c.h * (0.84 - 0.7 * g), c.w * 0.68, c.h * 0.7 * g); }
+                rect(c.x + c.w * 0.03, c.y + c.h * 0.03, c.w * 0.94, c.h * 0.94, c.w * 0.16, mix("cover", "#ffffff", max(0.0, wave(0.9, 0.0 - (row + col) * 0.3) - 0.72) * 1.5));
+                if seen == 2 { let g = grow("f" + (row * 40 + col)); picture("flag", c.x + c.w * 0.18, c.y + c.h * (0.84 - 0.7 * g), c.w * 0.68, c.h * 0.7 * g, "near3", wave(1.5, row + col * 0.7) * 4.0); }
             }
             if this.stepped != () && this.goo[row][col] && seen != 2 { goo(#{ name: "g" + row + "-" + col, x: c.x + c.w * 0.08, y: c.y + c.h * 0.08, size: c.w * 0.84 * grow("g" + row + "-" + col), color: "goo", mood: if this.stepped == [row, col] { "surprised" } else { "joy" } }); }
             if this.stepped != () && !this.goo[row][col] && seen == 2 { line(c.x + c.w * 0.15, c.y + c.h * 0.15, c.x + c.w * 0.85, c.y + c.h * 0.85, c.w * 0.1, "near3"); }

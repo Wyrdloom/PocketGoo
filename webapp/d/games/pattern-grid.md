@@ -1,0 +1,48 @@
+<webui-data data-page-title="Pattern Grid" data-page-subtitle="" data-page-description="Play Pattern Grid free in your browser. Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there."></webui-data>
+
+<app-game src="/game-data/pattern-grid"></app-game>
+
+Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there.
+
+*Puzzle game: matrix, matrices, pattern, logic, reasoning, visual, iq, brain teaser, shapes*
+
+## How to Play
+
+<app-guide>
+<app-guide-step number="1" image="/img/games/pattern-grid/1.webp" ratio="0.667">
+
+Look at the three rows. The last square is missing.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/pattern-grid/2.webp" ratio="0.667">
+
+Something changes along each row, or from row to row: the shape, how many there are, the size, or how dark they are.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/pattern-grid/3.webp" ratio="0.667">
+
+There can be more than one rule at once. Work out each by itself.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/pattern-grid/4.webp" ratio="0.667">
+
+Tap the picture that fits all of them. After a wrong answer you can see the rules.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.
+
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to answer. Y goes on after a wrong answer. Start pauses.
+
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+## Tips
+
+- Look at one thing at a time: first only the shapes, then only how many, and so on.
+- If nothing seems to change along a row, compare the columns.
+- Rule out answers as you find each rule.
+
+Want to change how it looks or plays? [Open Pattern Grid in Fabric Creator Web](/create?game=pattern-grid) and make it your own.
+
+More to play: [IQ-style puzzles](/iq-test-games), [brain games](/brain-games), [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

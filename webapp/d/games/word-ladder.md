@@ -33,6 +33,8 @@ Reach the word at the bottom to win, in as few steps as you can.
 
 On a keyboard: type each word, and press Backspace to take one back.
 
+With a controller, on a phone or a computer: move over the letters with the stick or D-pad and press A to type one. B takes one back. Start pauses.
+
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
 ## Tips

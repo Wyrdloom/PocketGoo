@@ -15,15 +15,15 @@
         "The more cards are down, the smaller the gaps, so use the years already shown."
     ],
     "keys": "Move with the arrow keys and press Enter to place the event.",
-    "style": "glossy",
-    "background": "paper",
+    "background": "backdrop",
+    "backdrop": "table",
     "height": 1.5,
     "undo": false,
     "timer": false,
     "solved": "All in order!",
     "settings": { "cards": 8 },
     "levels": [],
-    "colors": { "paper": "#fdf6e6", "ink": "#3a2d3f", "next": "#ffd97a", "card": "#fffaf0", "missed": "#f7d2cc", "year": "#1551b5", "gap": "#2f6fb3" },
+    "colors": { "backdrop": "#e8bd88", "paper": "#fdf6e6", "ink": "#3a2d3f", "next": "#ffd97a", "keeper": "#7cc142", "card": "#fffaf0", "wrong": "#d9304c", "missed": "#f7d2cc", "year": "#1551b5", "gap": "#2f6fb3" },
     "sounds": {
         "right": { "wave": "triangle", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 },
         "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 }

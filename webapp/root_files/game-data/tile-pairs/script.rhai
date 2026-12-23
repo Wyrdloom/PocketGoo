@@ -142,7 +142,15 @@ fn draw() {
         lift(0.004 + up);
         plain_rect(b.x + 0.004, b.y + 0.008, b.w, b.h, 0.014, "edge");
         rect(b.x + 0.002, b.y + 0.002, b.w - 0.004, b.h - 0.004, 0.014, if this.picked == i || this.hint.contains(i) { "glow" } else { "face" });
-        if t.face < 11 && names[t.face] == "goo" { goo(#{ x: b.x + 0.017, y: b.y + 0.032, w: 0.085, h: 0.084, color: "green" }); } else if t.face < 11 { picture(names[t.face], b.x + 0.021, b.y + 0.034, 0.077, 0.08, "green"); } else {
+        if t.face < 11 && names[t.face] == "goo" { goo(#{ name: "tile" + i, x: b.x + 0.017, y: b.y + 0.032, w: 0.085, h: 0.084, color: "green" }); } else if t.face < 11 { 
+            // The ones you can take stir: the sun turns, the heart beats, and the fish swims
+            let what = names[t.face];
+            let w = if open { wave(1.6, i * 0.8) } else { 0.0 };
+            let turn = switch what { "sun" => w * 14.0, "leaf" | "moon" | "mushroom" | "star" => w * 6.0, "fish" => w * 4.0, "bolt" => w * 3.0, _ => 0.0 };
+            let big = switch what { "heart" => 1.0 + w * 0.06, "drop" => 1.0 + w * 0.04, _ => 1.0 };
+            let side = switch what { "fish" | "cloud" => w * 0.004, _ => 0.0 };
+            picture(what, b.x + 0.0595 - 0.0385 * big + side, b.y + 0.074 - 0.04 * big, 0.077 * big, 0.08 * big, "green", turn);
+        } else {
             text(t.face - 10, b.x + b.w / 2, b.y + b.h * 0.52, 0.095, inks[(t.face - 11) % 5]);
         }
         if !open { plain_rect(b.x + 0.002, b.y + 0.002, b.w - 0.004, b.h - 0.004, 0.014, "shade"); }

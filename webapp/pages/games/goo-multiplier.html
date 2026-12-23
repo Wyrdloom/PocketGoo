@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-MX8W9VYZ4J"></script>
+	<script>
+		// Pages opened on this machine or another device on the home network load Web UI from the local MyFiCDN server and skip analytics.
+		window.webuiLocal = /^(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[\w-]+\.local)$/.test(location.hostname);
+		if (!webuiLocal) {
+			window.dataLayer = window.dataLayer || [];
+			function gtag() { dataLayer.push(arguments); }
+			gtag('js', new Date());
+			gtag('config', 'G-MX8W9VYZ4J');
+		}
+	</script>
+	<title>Goo Multiplier</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="index, follow">
+	<base href="/" />
+	<script type="text/javascript">
+		navigator.serviceWorker?.register('service-worker.min.js');
+	</script>
+
+	<link rel="dns-prefetch" href="https://cdn.myfi.ws" />
+	<link rel="dns-prefetch" href="https://api.myfi.ws" />
+	<link rel="preconnect" href="https://cdn.myfi.ws">
+	<link rel="preconnect" href="https://api.myfi.ws">
+
+	<link href="Logo.svg?v=c231b21e82" rel="icon" type="image/svg+xml" sizes="any" />
+	<link rel="manifest" href="app.webmanifest?v=e6147efdba">
+
+	<script>
+		// Web UI loads from the local MyFiCDN server (MyFiCDN/PowerShell/RunLocal.ps1) when the site runs locally (through /webui-cdn/ on
+		// another device, which RunLocal.ps1 -Network passes on to it),
+		// so framework changes show before they are published, and from cdn.myfi.ws everywhere else.
+		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
+		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
+	</script>
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
+
+	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
+
+	<!--Web Worker-->
+	<script type="module" src="main.js?v=4a8842ce09"></script>
+	<!--End Web Worker-->
+
+	<meta name="theme-color" content="#FF2E46" />
+
+	<meta name="author" content="Erik Gassler">
+	<meta name="description" content="Play Goo Multiplier free in your browser. Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.">
+
+	<meta property="og:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Pocket Goo: make and play small games">
+	<meta property="og:title" content="Goo Multiplier">
+	<meta property="og:url" content="https://www.pocketgoo.com/games/goo-multiplier">
+	<meta property="og:description" content="Play Goo Multiplier free in your browser. Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.">
+
+	<meta name="twitter:title" content="Goo Multiplier">
+	<meta name="twitter:url" content="https://www.pocketgoo.com/games/goo-multiplier">
+	<meta name="twitter:description" content="Play Goo Multiplier free in your browser. Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.">
+	<meta name="twitter:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
+	<meta name="twitter:card" content="summary_large_image">
+	<link rel="canonical" href="https://www.pocketgoo.com/games/goo-multiplier" />
+	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/flex.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/icon.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/link.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/myfi-info.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/nav.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
+	<meta name="webui-prerender" content="df25614b14">
+</head>
+
+<body>
+	<webui-app-config src="appConfig.json"></webui-app-config>
+	<webui-app data-removeclass=".nav|open;.shared|open">
+		<div data-prerendered>
+<p>Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.</p>
+<p><em>Arcade game: gates, crowd, army, multiply, runner, 3d, math</em></p>
+<h2>How to Play</h2>
+
+
+<p>Slide your finger to steer your army left and right.</p>
+
+
+<p>Go through the better of two gates. Blue ones make your army larger, and red ones make it smaller.</p>
+
+
+<p>Each red goo in your way takes one of yours with it.</p>
+
+
+<p>Steer around the spinning blades. They take only the goos they touch.</p>
+
+
+<p>At the end of the road, you need more goos than the king has.</p>
+
+
+<p>On a keyboard: steer with the left and right arrow keys, or A and D. Press Space to go on.</p>
+<p>With a controller, on a phone or a computer: steer with the stick or D-pad, and press A to go on. Start pauses.</p>
+<p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+<h2>Tips</h2>
+<ul>
+<li>Do the math before the gate. With 12 goos, ×3 beats +20. With 8, it doesn't.</li>
+<li>Adding is best while your army is small, and multiplying once it's large.</li>
+<li>You can always win a stage by taking the better gate each time.</li>
+</ul>
+<p>Want to change how it looks or plays? <a href="/create?game=goo-multiplier">Open Goo Multiplier in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/number-games">number games</a>, <a href="/3d-games">3D games</a>, <a href="/arcade-games">arcade games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
+		</div>
+		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
+			<webui-flex justify="center" slot="header">
+				<img src="/Logo_Name.svg" alt="Pocket Goo" width="170" height="143" />
+			</webui-flex>
+			<webui-nav routes="/nav.json" data-subscribe="app-nav-routes:setNavRoutes"></webui-nav>
+		</webui-drawer>
+		<webui-drawer slot="right" class="shared elevation-20" data-stopclick data-moveable data-state="slot">
+		</webui-drawer>
+		<header slot="header">
+			<button aria-label="open navigation menu" type="button" data-toggleclass=".nav|open" class="elevation-10 pa-1 mx-1">
+				<webui-icon icon="hamburger"></webui-icon>
+			</button>
+			<h1 data-subscribe="page-title:innerHTML">Goo Multiplier</h1>
+			<h2 data-subscribe="page-subtitle:innerHTML"></h2>
+			<webui-flex grow></webui-flex>
+			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
+				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
+			</webui-feedback>
+			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
+			<webui-myfi-info sign-in-label="Sign In">
+				<template slot="panel-content">
+					<webui-alert show variant="info">Example Account Panel</webui-alert>
+				</template>
+			</webui-myfi-info>
+			<webui-site-search placeholder="Search for a game"></webui-site-search>
+		</header>
+		<noscript>Javascript is required to view this site</noscript>
+		<webui-page-footer copyright="2026" company="Wyrdloom Studios">
+			<webui-next-page theme="tertiary" data-subscribe="page-next-page"></webui-next-page>
+			<webui-newsletter key="6f2954c2-620b-4769-af14-8de42724e02e"></webui-newsletter>
+			<webui-flex class="my-3" justify="center" wrap>
+				<webui-link href="/about" icon="circle_exclamation|backing|bordered">About Pocket Goo</webui-link>
+				<webui-link href="/contact" icon="messages|fill|shade:tri">Contact Wyrdloom Studios</webui-link>
+				<webui-link href="/privacy" icon="shield_exclamation|backing|bordered">Privacy</webui-link>
+				<webui-link href="/terms" icon="handshake|fill|shade:tri">Terms & Conditions</webui-link>
+			</webui-flex>
+			<app-social-links class="mb-2"></app-social-links>
+		</webui-page-footer>
+	</webui-app>
+</body>
+
+</html>

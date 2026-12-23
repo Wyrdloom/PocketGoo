@@ -1,0 +1,211 @@
+{
+    "name": "Goo Survivor",
+    "order": 15,
+    "icon": "crosshairs",
+    "description": "Goos come from every side. Keep moving while your goo fires by itself, choose upgrades, and last until the King of Dusk comes.",
+    "keywords": "survival, survivor, arena, swarm, upgrades, auto shooter, action, 3d",
+    "how": [
+        "Put your finger on the ground and slide it to walk. Your goo fires at the closest one by itself.",
+        "Beaten goos leave blue crystals. Walk over them to fill the bar at the top.",
+        "Each time the bar fills, everything stops while you choose one of three upgrades.",
+        "A goo that touches you takes a heart. You blink for a moment, and nothing can hurt you until you stop.",
+        "After two and a half minutes the King of Dusk comes. He stops and shakes before he charges, so step aside. Beat him to win the night."
+    ],
+    "tips": [
+        "Walk in wide circles, so they gather behind you.",
+        "Crystals stay where they are, so come back for them when it's calmer.",
+        "Upgrades you take again get stronger.",
+        "Extra hearts can wait until you've lost some, since that upgrade heals you too."
+    ],
+    "keys": "Walk with the arrow keys or W, A, S, D. Choose an upgrade with 1, 2, or 3.",
+    "pad_how": "Walk with the stick or D-pad. Choose an upgrade with X, A, or B, from the top down.",
+    "pad": {
+        "x": "1",
+        "a": "2",
+        "b": "3",
+        "rb": ""
+    },
+    "background": "low",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first night?",
+    "settings": {
+        "hearts": 5,
+        "pace": 3.3,
+        "night": 150
+    },
+    "levels": [],
+    "colors": {
+        "sky": "#3b2a78",
+        "low": "#8f6fc4",
+        "grass": "#4c8a4a",
+        "trunk": "#6b4630",
+        "leaves": "#3c7a55",
+        "leaves2": "#5a6fae",
+        "rock": "#8b84a6",
+        "petal": "#ffd0f0",
+        "cap": "#e05fd0",
+        "hero": "#2f8bff",
+        "walker": "#e8434b",
+        "quick": "#f08a2e",
+        "big": "#3fae5a",
+        "king": "#8a3fd0",
+        "shot": "#7fe3ff",
+        "star": "#ffd84a",
+        "crystal": "#38c6ff",
+        "gold": "#ffc928",
+        "heart": "#ef4d63",
+        "faint": "#8d86a5",
+        "panel": "#fffffff2",
+        "shade": "#1d1538c0",
+        "light": "#ffffff",
+        "ink": "#33264d",
+        "soft": "#6d6286",
+        "button": "#2f6fb3",
+        "card": "#e9e4f7",
+        "stick": "#ffffff50",
+        "warn": "#ff5a5a",
+        "good": "#4fc25a"
+    },
+    "pictures": {
+        "heart": [
+            {
+                "kind": "heart",
+                "x": 0,
+                "y": 0.04,
+                "w": 1,
+                "h": 0.94,
+                "color": "tint"
+            }
+        ]
+    },
+    "sounds": {
+        "shot": {
+            "wave": "triangle",
+            "from": 900,
+            "to": 500,
+            "time": 0.05,
+            "volume": 0.07
+        },
+        "hit": {
+            "wave": "sine",
+            "from": 380,
+            "to": 160,
+            "time": 0.07,
+            "volume": 0.12
+        },
+        "pop": {
+            "wave": "sine",
+            "from": 420,
+            "to": 860,
+            "time": 0.1,
+            "volume": 0.2
+        },
+        "ouch": {
+            "wave": "sawtooth",
+            "from": 300,
+            "to": 110,
+            "time": 0.22,
+            "volume": 0.28
+        },
+        "find": {
+            "wave": "triangle",
+            "from": 760,
+            "to": 1200,
+            "time": 0.06,
+            "volume": 0.12
+        },
+        "level": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.4,
+            "volume": 0.3
+        },
+        "boom": {
+            "wave": "sine",
+            "from": 130,
+            "to": 50,
+            "time": 0.4,
+            "volume": 0.45
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.6,
+            "volume": 0.35
+        },
+        "lose": {
+            "wave": "sine",
+            "from": 400,
+            "to": 140,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "content": {
+        "powers": [
+            {
+                "id": "rate",
+                "name": "Quick fire",
+                "says": "Fires 40% faster",
+                "color": "quick"
+            },
+            {
+                "id": "many",
+                "name": "One more shot",
+                "says": "Fires another drop each time",
+                "color": "hero"
+            },
+            {
+                "id": "power",
+                "name": "Strong goo",
+                "says": "Each drop hits harder",
+                "color": "walker"
+            },
+            {
+                "id": "pierce",
+                "name": "Slippery drops",
+                "says": "Go through one more goo",
+                "color": "crystal"
+            },
+            {
+                "id": "orbit",
+                "name": "Circling star",
+                "says": "A star guards you all around",
+                "color": "star"
+            },
+            {
+                "id": "swift",
+                "name": "Swift feet",
+                "says": "Walk 12% faster",
+                "color": "good"
+            },
+            {
+                "id": "reach",
+                "name": "Long reach",
+                "says": "Crystals come from further away",
+                "color": "king"
+            },
+            {
+                "id": "heart",
+                "name": "Big heart",
+                "says": "One more, and heals three",
+                "color": "heart"
+            }
+        ]
+    },
+    "pieces": [],
+    "category": "Arcade"
+}

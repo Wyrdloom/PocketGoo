@@ -96,12 +96,28 @@ fn status() { if this.perfect > 1 { "Perfect, " + this.perfect + " in a row!" } 
 fn look() { camera_flat(2.0, 2.0 + this.view, 2.0, 0.0, 0.1 + this.view, 0.0, 1.75); }
 
 fn block(b, y, n) {
-    solid_block(#{ x: b.x + b.w / 2 - 0.5, y: y, z: b.z + b.d / 2 - 0.5, w: b.w, h: tall() * 0.98, d: b.d, round: 0.012, color: "goo" + (n % 6 + 1) });
+    solid_block(#{ x: b.x + b.w / 2 - 0.5, y: y, z: b.z + b.d / 2 - 0.5, w: b.w, h: tall() * 0.98, d: b.d, round: 0.035, color: fade("goo" + (n % 6 + 1), 0.86), look: "jelly" });
 }
 
 fn draw() {
     this.look();
-    solid_can(#{ y: -1.05, w: 1.5, h: 2.0, round: 0.06, color: "ground" });
+    // A grassy hilltop with a stone plate on it, flowers, and a goo watching from the edge
+    solid_can(#{ y: -1.16, w: 1.62, h: 2.0, round: 0.04, color: "rock", look: "stone" });
+    solid_can(#{ y: -0.14, w: 1.7, h: 0.12, round: 0.06, color: "ground", look: "grass" });
+    solid_can(#{ y: -0.075, w: 0.98, h: 0.05, round: 0.02, color: "plate" });
+    if this.view < 1.6 {
+        for i in 0..9 {
+            let a = i * 0.7 + 0.35;
+            let far = 0.62 + (i * 5 % 3) * 0.05;
+            let bend = wave(1.2, i * 0.9) * 8.0;
+            let x = sin(a) * far;
+            let z = cos(a) * far;
+            if i % 3 == 2 { for b in -1..2 { solid_can(#{ x: x + b * 0.022, y: -0.045, z: z, w: 0.02, h: 0.08, top: 0.1, roll: bend - b * 16.0, color: "leaf" }); } }
+            else { solid_can(#{ x: x, y: -0.045, z: z, w: 0.012, h: 0.08, roll: bend, color: "leaf" }); solid_ball(#{ x: x - bend * 0.0007, y: 0.005, z: z, w: 0.06, h: 0.045, d: 0.06, color: "goo" + (i % 6 + 1) }); }
+        }
+        let watch = if this.over { "sad" } else if this.perfect > 1 { "joy" } else { "happy" };
+        solid_goo(#{ name: "fan", x: 0.66, y: -0.08, z: -0.24, w: 0.2, h: 0.19, turn: 45, color: "goo5", mood: watch });
+    }
     let from = max((this.view / tall()).to_int() - 9, 0);
     let last = this.blocks.len() - 1;
     // The newest one lands with a little squash.

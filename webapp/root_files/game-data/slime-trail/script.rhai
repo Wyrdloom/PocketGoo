@@ -68,14 +68,13 @@ fn draw() {
         plain_rect(c.x, c.y, c.w, c.h, "covered");
     }
     grid_lines();
-    for i in 1..this.trail.len() {
-        let a = cell(this.trail[i - 1][0], this.trail[i - 1][1]);
-        let b = cell(this.trail[i][0], this.trail[i][1]);
-        line(a.x + size / 2, a.y + size / 2, b.x + size / 2, b.y + size / 2, size * 0.5, mix("slime", "slime2", i.to_float() / (this.rows * this.cols)));
-    }
+    let along = [];
+    for at in this.trail { let c = cell(at[0], at[1]); along.push([c.x + size / 2, c.y + size / 2]); }
+    if along.len() > 1 { let c = cell(this.last()[0], this.last()[1]); along.pop(); along.push([glide("x", c.x) + size / 2, glide("y", c.y) + size / 2]); }
+    tube(along, size * 0.56, "slime", "slime2");
     for wall in this.walls {
         let b = cell(wall[2], wall[3]);
-        if wall[0] == wall[2] { line(b.x, b.y, b.x, b.y + b.h, 0.018, "ink"); } else { line(b.x, b.y, b.x + b.w, b.y, 0.018, "ink"); }
+        if wall[0] == wall[2] { tube([[b.x, b.y], [b.x, b.y + b.h]], 0.03, "wall"); } else { tube([[b.x, b.y], [b.x + b.w, b.y]], 0.03, "wall"); }
     }
     let head = this.last();
     let h = cell(head[0], head[1]);

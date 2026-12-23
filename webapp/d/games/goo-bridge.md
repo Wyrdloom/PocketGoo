@@ -1,0 +1,59 @@
+<webui-data data-page-title="Goo Bridge" data-page-subtitle="" data-page-description="Play Goo Bridge free in your browser. Gather planks in your color, build bridges from island to island, and get to the flag before the other goos."></webui-data>
+
+<app-game src="/game-data/goo-bridge"></app-game>
+
+Gather planks in your color, build bridges from island to island, and get to the flag before the other goos.
+
+*Arcade game: bridge, race, planks, build, run, islands, rivals, 3d*
+
+## How to Play
+
+<app-guide>
+<app-guide-step number="1" image="/img/games/goo-bridge/1.webp" ratio="0.645">
+
+Put your finger down and slide it to walk. Your goo picks up the blue planks it walks over.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/goo-bridge/2.webp" ratio="0.645">
+
+Walk out over the water, and your planks are laid in front of you one at a time.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/goo-bridge/3.webp" ratio="0.645">
+
+Out of planks? Go back for more. New ones appear where you took the last.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/goo-bridge/4.webp" ratio="0.645">
+
+You can only cross on planks of your own color. Laying yours over somebody else's uses one up.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/goo-bridge/5.webp" ratio="0.645">
+
+Bump into a goo that carries fewer planks than you, and it drops them all. Watch out for those with more than you.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-bridge/6.webp" ratio="0.645">
+
+Be the first to reach the flag to win the race.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: walk with the arrow keys or W, A, S, D.
+
+With a controller, on a phone or a computer: walk with the stick or D-pad. Start pauses.
+
+Press **New Game** whenever you'd like a fresh start.
+
+## Tips
+
+- Take enough planks to finish a bridge in one or two trips.
+- Pick a bridge nobody else is building.
+- A goo that just dropped its planks can't be bumped again for a moment.
+- Early on, stay away from goos with tall stacks.
+
+Want to change how it looks or plays? [Open Goo Bridge in Fabric Creator Web](/create?game=goo-bridge) and make it your own.
+
+More to play: [3D games](/3d-games), [arcade games](/arcade-games), [daily puzzles](/daily-puzzles), or [every game](/).

@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -70,12 +70,12 @@
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/puzzle-games" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/game-tile.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/games.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
-	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/card.min.js" crossorigin="anonymous" />
-	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/cards.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
@@ -90,45 +90,112 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-segment.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="d18b80bf25">
+	<meta name="webui-prerender" content="003cb7d946">
 </head>
 
 <body>
 	<webui-app-config src="appConfig.json"></webui-app-config>
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
-<p>Logic puzzles you can finish in a few minutes, each with a new daily puzzle and as many extra ones as you like. They have a timer, several sizes or levels, and Undo wherever a wrong move could get you stuck.</p>
+<p>Puzzles you can finish in a few minutes. The logic puzzles have a new daily puzzle and as many extra ones as you like, a timer, several sizes or levels, and Undo wherever a wrong move could get you stuck. Others, such as <strong>Goo Match</strong>, <strong>Goo Tower</strong>, and <strong>Goo Factory</strong>, have levels to work through instead, and keep your place.</p>
+<p>Like the puzzles in reasoning tests? <strong>Pattern Grid</strong>, <strong>What Comes Next</strong>, <strong>Turned Around</strong>, <strong>Block Count</strong>, and <strong>Fold and Punch</strong> ask ten questions each, with the reason shown when you miss one. They're only for fun, and don't measure your IQ. See <a href="/iq-test-games">how to solve each kind</a>.</p>
 
 <!-- games: Puzzle -->
 
 
+<p><a slot="name" href="/games/gloop">Gloop</a></p>
 <p>Merge matching number blobs, two at a time, until only one is left.</p>
 
 
-<p>Spread each drop into a rectangle of its own size until the puddles fill the board.</p>
+<p><a slot="name" href="/games/puddles">Puddles</a></p>
+<p>Spread each goo into a puddle of its own size until goo fills the board.</p>
 
 
+<p><a slot="name" href="/games/slime-trail">Slime Trail</a></p>
 <p>Draw one trail through every cell, passing the numbered stops in order.</p>
 
 
+<p><a slot="name" href="/games/goo-mines">Goo Mines</a></p>
 <p>Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.</p>
 
 
+<p><a slot="name" href="/games/picture-grid">Picture Grid</a></p>
 <p>Use the counts beside each row and column to fill in cells and uncover a hidden picture.</p>
 
 
+<p><a slot="name" href="/games/pipe-goo">Pipe Goo</a></p>
 <p>Turn the pipes until the goo flows from the tank to every last one.</p>
 
 
+<p><a slot="name" href="/games/sinking-stones">Sinking Stones</a></p>
 <p>Hop across a pond of stones that sink behind you, until only one is left.</p>
 
 
+<p><a slot="name" href="/games/goo-match">Goo Match</a></p>
+<p>Swap goos to line up three or more, set off rockets and bombs, and meet each level's goals before your moves run out.</p>
+
+
+<p><a slot="name" href="/games/goo-tower">Goo Tower</a></p>
+<p>Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall.</p>
+
+
+<p><a slot="name" href="/games/goo-knight">Goo Knight</a></p>
+<p>Climb each tower by beating weaker goos first. Every win adds their number to yours, until you can face the king.</p>
+
+
+<p><a slot="name" href="/games/pull-the-goo">Pull the Goo</a></p>
+<p>Pull the pins in the right order to send the gems to your goo, and keep the lava and the spiky ones away.</p>
+
+
+<p><a slot="name" href="/games/goo-escape">Goo Escape</a></p>
+<p>Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars.</p>
+
+
+<p><a slot="name" href="/games/goo-traffic">Goo Traffic</a></p>
+<p>The parking lot is packed. Slide cars and trucks out of the way until the blue goo can drive out.</p>
+
+
+<p><a slot="name" href="/games/goo-rescue">Goo Rescue</a></p>
+<p>Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe.</p>
+
+
+<p><a slot="name" href="/games/goo-screw">Goo Screw</a></p>
+<p>Take out the screws in the right order, sort them into their boxes, and let every plate fall.</p>
+
+
+<p><a slot="name" href="/games/goo-factory">Goo Factory</a></p>
+<p>Lay conveyor belts from the crystal chutes to the goo machines to the packing crates, without letting any two belts cross.</p>
+
+
+<p><a slot="name" href="/games/pattern-grid">Pattern Grid</a></p>
+<p>Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there.</p>
+
+
+<p><a slot="name" href="/games/what-comes-next">What Comes Next</a></p>
+<p>Six goos stand in line, each with a number. Find the rule, and choose the number that comes next.</p>
+
+
+<p><a slot="name" href="/games/turned-around">Turned Around</a></p>
+<p>One of four block figures is the same as the one at the top, only turned another way. Can you tell which?</p>
+
+
+<p><a slot="name" href="/games/block-count">Block Count</a></p>
+<p>How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason.</p>
+
+
+<p><a slot="name" href="/games/fold-and-punch">Fold and Punch</a></p>
+<p>A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?</p>
+
+
+<p><a slot="name" href="/games/loners">Loners</a></p>
 <p>Place one loner in every row, column, and color, with no two touching.</p>
 
 
+<p><a slot="name" href="/games/pocket-sudoku">Pocket Sudoku</a></p>
 <p>A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes.</p>
 
 
+<p><a slot="name" href="/games/sudoku">Sudoku</a></p>
 <p>Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert.</p>
 
 
@@ -139,6 +206,7 @@
 <li><strong>Like working things out step by step?</strong> Try <a href="/games/loners">Loners</a>, <a href="/games/goo-mines">Goo Mines</a>, or <a href="/games/picture-grid">Picture Grid</a>. None of them asks you to guess.</li>
 <li><strong>Prefer planning ahead?</strong> In <a href="/games/gloop">Gloop</a> and <a href="/games/sinking-stones">Sinking Stones</a> every move takes something away, so the order matters.</li>
 <li><strong>Want something visual?</strong> <a href="/games/puddles">Puddles</a> and <a href="/games/slime-trail">Slime Trail</a> are solved by drawing on the board.</li>
+<li><strong>Rather work through levels?</strong> Line up goos in <a href="/games/goo-match">Goo Match</a>, or stack jelly blocks in <a href="/games/goo-tower">Goo Tower</a>.</li>
 </ul>
 <p>Our guides explain <a href="/guides/sudoku">how to solve Sudoku</a>, <a href="/guides/picture-grid">how to solve nonograms</a>, and <a href="/guides/goo-mines">how to clear a minefield without guessing</a>.</p>
 <p>See also the <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game on Pocket Goo</a>.</p>

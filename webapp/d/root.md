@@ -2,11 +2,9 @@
 
 <webui-page-segment elevation="10">
 
-Pocket Goo is a home for small games you can pick up in a spare minute. They run in your browser, so there's nothing to install, and they're free to play without an account.
+**Small, gooey games for a spare minute.** They're free, they run in your browser, and there's nothing to install.
 
-Every game is made for a phone first, to play with one thumb. On a desktop, use a mouse or the keyboard instead.
-
-Not sure where to start? Try one of today's [daily puzzles](/daily-puzzles), or find a [game for two players](/two-player-games).
+Not sure where to start? Try one of today's [daily puzzles](/daily-puzzles), or find a [game for two players](/two-player-games). You can also pick by kind: [IQ-style puzzles](/iq-test-games), [logic puzzles](/logic-puzzles), [brain games](/brain-games), [number games](/number-games), or [3D games](/3d-games).
 
 </webui-page-segment>
 
@@ -14,243 +12,475 @@ Not sure where to start? Try one of today's [daily puzzles](/daily-puzzles), or 
 
 ## [Puzzle Games](/puzzle-games)
 
-<webui-cards card-width="300">
-<webui-card name="Gloop" avatar="droplet" link="/games/gloop" image="/img/games/gloop/preview.webp" theme="primary">
+<app-games>
+<app-game-tile icon="droplet" image="/img/games/gloop/preview.webp" theme="primary">
+<a slot="name" href="/games/gloop">Gloop</a>
 
 Merge matching number blobs, two at a time, until only one is left.
 
-</webui-card>
-<webui-card name="Puddles" avatar="rain" link="/games/puddles" image="/img/games/puddles/preview.webp" theme="primary">
+</app-game-tile>
+<app-game-tile icon="rain" image="/img/games/puddles/preview.webp" theme="primary">
+<a slot="name" href="/games/puddles">Puddles</a>
 
-Spread each drop into a rectangle of its own size until the puddles fill the board.
+Spread each goo into a puddle of its own size until goo fills the board.
 
-</webui-card>
-<webui-card name="Slime Trail" avatar="location" link="/games/slime-trail" image="/img/games/slime-trail/preview.webp" theme="primary">
+</app-game-tile>
+<app-game-tile icon="location" image="/img/games/slime-trail/preview.webp" theme="primary">
+<a slot="name" href="/games/slime-trail">Slime Trail</a>
 
 Draw one trail through every cell, passing the numbered stops in order.
 
-</webui-card>
-<webui-card name="Goo Mines" avatar="flag" link="/games/goo-mines" image="/img/games/goo-mines/preview.webp" theme="primary">
+</app-game-tile>
+<app-game-tile icon="flag" image="/img/games/goo-mines/preview.webp" theme="primary">
+<a slot="name" href="/games/goo-mines">Goo Mines</a>
 
 Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.
 
-</webui-card>
-<webui-card name="Picture Grid" avatar="image" link="/games/picture-grid" image="/img/games/picture-grid/preview.webp" theme="primary">
+</app-game-tile>
+<app-game-tile icon="image" image="/img/games/picture-grid/preview.webp" theme="primary">
+<a slot="name" href="/games/picture-grid">Picture Grid</a>
 
 Use the counts beside each row and column to fill in cells and uncover a hidden picture.
 
-</webui-card>
-<webui-card name="Pipe Goo" avatar="gear" link="/games/pipe-goo" image="/img/games/pipe-goo/preview.webp" theme="primary">
+</app-game-tile>
+<app-game-tile icon="gear" image="/img/games/pipe-goo/preview.webp" theme="primary">
+<a slot="name" href="/games/pipe-goo">Pipe Goo</a>
 
 Turn the pipes until the goo flows from the tank to every last one.
 
-</webui-card>
-<webui-card name="Sinking Stones" avatar="layers" link="/games/sinking-stones" image="/img/games/sinking-stones/preview.webp" theme="primary">
+</app-game-tile>
+<app-game-tile icon="layers" image="/img/games/sinking-stones/preview.webp" theme="primary">
+<a slot="name" href="/games/sinking-stones">Sinking Stones</a>
 
 Hop across a pond of stones that sink behind you, until only one is left.
 
-</webui-card>
-<webui-card name="Loners" avatar="grid" link="/games/loners" image="/img/games/loners/preview.webp" theme="primary">
+</app-game-tile>
+<app-game-tile icon="stacked-squares" image="/img/games/goo-match/preview.webp" theme="primary">
+<a slot="name" href="/games/goo-match">Goo Match</a>
+
+Swap goos to line up three or more, set off rockets and bombs, and meet each level's goals before your moves run out.
+
+</app-game-tile>
+<app-game-tile icon="layers" image="/img/games/goo-tower/preview.webp" theme="primary">
+<a slot="name" href="/games/goo-tower">Goo Tower</a>
+
+Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall.
+
+</app-game-tile>
+<app-game-tile icon="sword" image="/img/games/goo-knight/preview.webp" theme="primary">
+<a slot="name" href="/games/goo-knight">Goo Knight</a>
+
+Climb each tower by beating weaker goos first. Every win adds their number to yours, until you can face the king.
+
+</app-game-tile>
+<app-game-tile icon="key" image="/img/games/pull-the-goo/preview.webp" theme="primary">
+<a slot="name" href="/games/pull-the-goo">Pull the Goo</a>
+
+Pull the pins in the right order to send the gems to your goo, and keep the lava and the spiky ones away.
+
+</app-game-tile>
+<app-game-tile icon="hourglass" image="/img/games/goo-escape/preview.webp" theme="primary">
+<a slot="name" href="/games/goo-escape">Goo Escape</a>
+
+Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars.
+
+</app-game-tile>
+<app-game-tile icon="car" image="/img/games/goo-traffic/preview.webp" theme="primary">
+<a slot="name" href="/games/goo-traffic">Goo Traffic</a>
+
+The parking lot is packed. Slide cars and trucks out of the way until the blue goo can drive out.
+
+</app-game-tile>
+<app-game-tile icon="pencil" image="/img/games/goo-rescue/preview.webp" theme="primary">
+<a slot="name" href="/games/goo-rescue">Goo Rescue</a>
+
+Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe.
+
+</app-game-tile>
+<app-game-tile icon="wrench" image="/img/games/goo-screw/preview.webp" theme="primary">
+<a slot="name" href="/games/goo-screw">Goo Screw</a>
+
+Take out the screws in the right order, sort them into their boxes, and let every plate fall.
+
+</app-game-tile>
+<app-game-tile icon="gear" image="/img/games/goo-factory/preview.webp" theme="primary">
+<a slot="name" href="/games/goo-factory">Goo Factory</a>
+
+Lay conveyor belts from the crystal chutes to the goo machines to the packing crates, without letting any two belts cross.
+
+</app-game-tile>
+<app-game-tile icon="grid" image="/img/games/pattern-grid/preview.webp" theme="primary">
+<a slot="name" href="/games/pattern-grid">Pattern Grid</a>
+
+Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there.
+
+</app-game-tile>
+<app-game-tile icon="list-ol" image="/img/games/what-comes-next/preview.webp" theme="primary">
+<a slot="name" href="/games/what-comes-next">What Comes Next</a>
+
+Six goos stand in line, each with a number. Find the rule, and choose the number that comes next.
+
+</app-game-tile>
+<app-game-tile icon="refresh" image="/img/games/turned-around/preview.webp" theme="primary">
+<a slot="name" href="/games/turned-around">Turned Around</a>
+
+One of four block figures is the same as the one at the top, only turned another way. Can you tell which?
+
+</app-game-tile>
+<app-game-tile icon="cube" image="/img/games/block-count/preview.webp" theme="primary">
+<a slot="name" href="/games/block-count">Block Count</a>
+
+How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason.
+
+</app-game-tile>
+<app-game-tile icon="file" image="/img/games/fold-and-punch/preview.webp" theme="primary">
+<a slot="name" href="/games/fold-and-punch">Fold and Punch</a>
+
+A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?
+
+</app-game-tile>
+<app-game-tile icon="grid" image="/img/games/loners/preview.webp" theme="primary">
+<a slot="name" href="/games/loners">Loners</a>
 
 Place one loner in every row, column, and color, with no two touching.
 
-</webui-card>
-<webui-card name="Pocket Sudoku" avatar="hashtag" link="/games/pocket-sudoku" image="/img/games/pocket-sudoku/preview.webp" theme="primary">
+</app-game-tile>
+<app-game-tile icon="hashtag" image="/img/games/pocket-sudoku/preview.webp" theme="primary">
+<a slot="name" href="/games/pocket-sudoku">Pocket Sudoku</a>
 
 A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes.
 
-</webui-card>
-<webui-card name="Sudoku" avatar="hashtag" link="/games/sudoku" image="/img/games/sudoku/preview.webp" theme="primary">
+</app-game-tile>
+<app-game-tile icon="hashtag" image="/img/games/sudoku/preview.webp" theme="primary">
+<a slot="name" href="/games/sudoku">Sudoku</a>
 
 Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+</app-games>
 
 ## [Word Games](/word-games)
 
-<webui-cards card-width="300">
-<webui-card name="Letter Trail" avatar="letter-case" link="/games/letter-trail" image="/img/games/letter-trail/preview.webp" theme="info">
+<app-games>
+<app-game-tile icon="letter-case" image="/img/games/letter-trail/preview.webp" theme="info">
+<a slot="name" href="/games/letter-trail">Letter Trail</a>
 
 Find the theme's words as they wind through the letters. Every letter is part of one.
 
-</webui-card>
-<webui-card name="Word Ladder" avatar="level-up" link="/games/word-ladder" image="/img/games/word-ladder/preview.webp" theme="info">
+</app-game-tile>
+<app-game-tile icon="level-up" image="/img/games/word-ladder/preview.webp" theme="info">
+<a slot="name" href="/games/word-ladder">Word Ladder</a>
 
 Turn one word into another, changing one letter at a time and making a word at every step.
 
-</webui-card>
-<webui-card name="Tiny Crossword" avatar="table" link="/games/tiny-crossword" image="/img/games/tiny-crossword/preview.webp" theme="info">
+</app-game-tile>
+<app-game-tile icon="table" image="/img/games/tiny-crossword/preview.webp" theme="info">
+<a slot="name" href="/games/tiny-crossword">Tiny Crossword</a>
 
 A five by five crossword to finish over a cup of tea. Every row and column is a word.
 
-</webui-card>
-<webui-card name="Unscramble" avatar="shuffle" link="/games/unscramble" image="/img/games/unscramble/preview.webp" theme="info">
+</app-game-tile>
+<app-game-tile icon="shuffle" image="/img/games/unscramble/preview.webp" theme="info">
+<a slot="name" href="/games/unscramble">Unscramble</a>
 
 See how many words you can make from a handful of letters.
 
-</webui-card>
-<webui-card name="Codebreaker" avatar="key" link="/games/codebreaker" image="/img/games/codebreaker/preview.webp" theme="info">
+</app-game-tile>
+<app-game-tile icon="key" image="/img/games/codebreaker/preview.webp" theme="info">
+<a slot="name" href="/games/codebreaker">Codebreaker</a>
 
 Crack a famous line where every letter has been swapped for another.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+</app-games>
 
 ## [Arcade Games](/arcade-games)
 
-<webui-cards card-width="300">
-<webui-card name="Goo Hopper" avatar="arrow" link="/games/goo-hopper" image="/img/games/goo-hopper/preview.webp" theme="warning">
+<app-games>
+<app-game-tile icon="flag" image="/img/games/goo-racing/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-racing">Goo Racing</a>
+
+Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.
+
+</app-game-tile>
+<app-game-tile icon="star" image="/img/games/goo-riders/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-riders">Goo Riders</a>
+
+Race along a bridge high above the goo falls in 3D. Dodge, jump, duck, and grab every star.
+
+</app-game-tile>
+<app-game-tile icon="arrow" image="/img/games/goo-hopper/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-hopper">Goo Hopper</a>
 
 Hop from ledge to ledge as the ground speeds up. How far can you get?
 
-</webui-card>
-<webui-card name="Stack Up" avatar="layers" link="/games/stack-up" image="/img/games/stack-up/preview.webp" theme="warning">
+</app-game-tile>
+<app-game-tile icon="shield" image="/img/games/goo-realms/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-realms">Goo Realms</a>
+
+A 3D adventure. Explore four realms, find keys and treasure, and face the King of Gloom with sword, shield, and magic.
+
+</app-game-tile>
+<app-game-tile icon="layers" image="/img/games/stack-up/preview.webp" theme="warning">
+<a slot="name" href="/games/stack-up">Stack Up</a>
 
 Drop each sliding block onto the tower. Whatever hangs over is cut off.
 
-</webui-card>
-<webui-card name="Slime Snake" avatar="spool" link="/games/slime-snake" image="/img/games/slime-snake/preview.webp" theme="warning">
+</app-game-tile>
+<app-game-tile icon="close" image="/img/games/goo-multiplier/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-multiplier">Goo Multiplier</a>
+
+Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.
+
+</app-game-tile>
+<app-game-tile icon="spool" image="/img/games/slime-snake/preview.webp" theme="warning">
+<a slot="name" href="/games/slime-snake">Slime Snake</a>
 
 Eat berries and grow without running into the walls or yourself.
 
-</webui-card>
-<webui-card name="Goo Popper" avatar="crosshairs" link="/games/goo-popper" image="/img/games/goo-popper/preview.webp" theme="warning">
+</app-game-tile>
+<app-game-tile icon="crosshairs" image="/img/games/goo-popper/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-popper">Goo Popper</a>
 
 Aim and shoot goo to pop groups of three or more of the same color.
 
-</webui-card>
-<webui-card name="Brick Splat" avatar="table" link="/games/brick-splat" image="/img/games/brick-splat/preview.webp" theme="warning">
+</app-game-tile>
+<app-game-tile icon="table" image="/img/games/brick-splat/preview.webp" theme="warning">
+<a slot="name" href="/games/brick-splat">Brick Splat</a>
 
 Bounce a ball of goo off your paddle to break every brick.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+<app-game-tile icon="spinner" image="/img/games/goo-vacuum/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-vacuum">Goo Vacuum</a>
+
+Start small and absorb everything smaller than you. Grow until bushes, trees, and whole houses fit, before time runs out.
+
+</app-game-tile>
+<app-game-tile icon="rocket" image="/img/games/goo-sky-guard/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-sky-guard">Goo Sky Guard</a>
+
+Spiky blobs are falling on the goo village. Tap the sky to launch splats that burst and catch them before they land.
+
+</app-game-tile>
+<app-game-tile icon="gear" image="/img/games/goo-excavator/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-excavator">Goo Excavator</a>
+
+Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.
+
+</app-game-tile>
+<app-game-tile icon="crosshairs" image="/img/games/goo-survivor/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-survivor">Goo Survivor</a>
+
+Goos come from every side. Keep moving while your goo fires by itself, choose upgrades, and last until the King of Dusk comes.
+
+</app-game-tile>
+<app-game-tile icon="flag" image="/img/games/goo-bridge/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-bridge">Goo Bridge</a>
+
+Gather planks in your color, build bridges from island to island, and get to the flag before the other goos.
+
+</app-game-tile>
+<app-game-tile icon="seedling" image="/img/games/goo-evolution/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-evolution">Goo Evolution</a>
+
+Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.
+
+</app-game-tile>
+</app-games>
 
 ## [Card Games](/card-games)
 
-<webui-cards card-width="300">
-<webui-card name="Klondike" avatar="cards" link="/games/klondike" image="/img/games/klondike/preview.webp" theme="danger">
+<app-games>
+<app-game-tile icon="cards" image="/img/games/klondike/preview.webp" theme="danger">
+<a slot="name" href="/games/klondike">Klondike</a>
 
 The classic solitaire. Build every suit up from ace to king, drawing one card or three.
 
-</webui-card>
-<webui-card name="FreeCell" avatar="layers" link="/games/freecell" image="/img/games/freecell/preview.webp" theme="danger">
+</app-game-tile>
+<app-game-tile icon="layers" image="/img/games/freecell/preview.webp" theme="danger">
+<a slot="name" href="/games/freecell">FreeCell</a>
 
 A solitaire with nothing hidden. Almost every deal can be won with a good plan.
 
-</webui-card>
-<webui-card name="Pyramid" avatar="triangle" link="/games/pyramid" image="/img/games/pyramid/preview.webp" theme="danger">
+</app-game-tile>
+<app-game-tile icon="triangle" image="/img/games/pyramid/preview.webp" theme="danger">
+<a slot="name" href="/games/pyramid">Pyramid</a>
 
 Clear a pyramid of cards by pairing up ones that add to 13.
 
-</webui-card>
-<webui-card name="Tile Pairs" avatar="stacked-squares" link="/games/tile-pairs" image="/img/games/tile-pairs/preview.webp" theme="danger">
+</app-game-tile>
+<app-game-tile icon="stacked-squares" image="/img/games/tile-pairs/preview.webp" theme="danger">
+<a slot="name" href="/games/tile-pairs">Tile Pairs</a>
 
 Match pairs of tiles from a stack until none are left.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+</app-games>
 
 ## [Strategy Games](/strategy-games)
 
-<webui-cards card-width="300">
-<webui-card name="Four in a Line" avatar="circle" link="/games/four-in-a-line" image="/img/games/four-in-a-line/preview.webp" theme="secondary">
+<app-games>
+<app-game-tile icon="crosshairs" image="/img/games/goo-defense/preview.webp" theme="secondary">
+<a slot="name" href="/games/goo-defense">Goo Defense</a>
+
+Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.
+
+</app-game-tile>
+<app-game-tile icon="circle" image="/img/games/four-in-a-line/preview.webp" theme="secondary">
+<a slot="name" href="/games/four-in-a-line">Four in a Line</a>
 
 Drop your pieces and be first to get four in a line. Play the computer or a friend.
 
-</webui-card>
-<webui-card name="Flip" avatar="contrast" link="/games/flip" image="/img/games/flip/preview.webp" theme="secondary">
+</app-game-tile>
+<app-game-tile icon="contrast" image="/img/games/flip/preview.webp" theme="secondary">
+<a slot="name" href="/games/flip">Flip</a>
 
 Trap the other side's pieces to flip them to yours. Most pieces at the end wins.
 
-</webui-card>
-<webui-card name="Checkers" avatar="crown" link="/games/checkers" image="/img/games/checkers/preview.webp" theme="secondary">
+</app-game-tile>
+<app-game-tile icon="crown" image="/img/games/checkers/preview.webp" theme="secondary">
+<a slot="name" href="/games/checkers">Checkers</a>
 
 Jump your way across the board. Play the computer at three levels, or a friend.
 
-</webui-card>
-<webui-card name="Goo Spread" avatar="virus" link="/games/goo-spread" image="/img/games/goo-spread/preview.webp" theme="secondary">
+</app-game-tile>
+<app-game-tile icon="virus" image="/img/games/goo-spread/preview.webp" theme="secondary">
+<a slot="name" href="/games/goo-spread">Goo Spread</a>
 
 Spread your goo across the board and turn the other side's to yours.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+<app-game-tile icon="swords" image="/img/games/goo-merge/preview.webp" theme="secondary">
+<a slot="name" href="/games/goo-merge">Goo Merge</a>
+
+Merge matching goos into stronger ones, line them up, and send them into battle. How far can your team go?
+
+</app-game-tile>
+<app-game-tile icon="castle" image="/img/games/goo-siege/preview.webp" theme="secondary">
+<a slot="name" href="/games/goo-siege">Goo Siege</a>
+
+Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone.
+
+</app-game-tile>
+<app-game-tile icon="house" image="/img/games/goo-outpost/preview.webp" theme="secondary">
+<a slot="name" href="/games/goo-outpost">Goo Outpost</a>
+
+Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night.
+
+</app-game-tile>
+<app-game-tile icon="hammer" image="/img/games/goo-miner/preview.webp" theme="secondary">
+<a slot="name" href="/games/goo-miner">Goo Miner</a>
+
+Dig down to the great crystal with only so many swings of your pick. Choose your way, grab gems, and buy a better pick.
+
+</app-game-tile>
+</app-games>
 
 ## [Memory Games](/memory-games)
 
-<webui-cards card-width="300">
-<webui-card name="Pairs" avatar="cards" link="/games/pairs" image="/img/games/pairs/preview.webp" theme="success">
+<app-games>
+<app-game-tile icon="cards" image="/img/games/pairs/preview.webp" theme="success">
+<a slot="name" href="/games/pairs">Pairs</a>
 
 Turn over cards two at a time and find every pair.
 
-</webui-card>
-<webui-card name="Echo" avatar="broadcast" link="/games/echo" image="/img/games/echo/preview.webp" theme="success">
+</app-game-tile>
+<app-game-tile icon="broadcast" image="/img/games/echo/preview.webp" theme="success">
+<a slot="name" href="/games/echo">Echo</a>
 
 Watch and listen, then repeat the pattern. It grows by one every round.
 
-</webui-card>
-<webui-card name="Odd One Out" avatar="magnifying-glass" link="/games/odd-one-out" image="/img/games/odd-one-out/preview.webp" theme="success">
+</app-game-tile>
+<app-game-tile icon="magnifying-glass" image="/img/games/odd-one-out/preview.webp" theme="success">
+<a slot="name" href="/games/odd-one-out">Odd One Out</a>
 
 One blob isn't like the others. Find it before the time runs out, again and again.
 
-</webui-card>
-<webui-card name="Quick Tap" avatar="stopwatch" link="/games/quick-tap" image="/img/games/quick-tap/preview.webp" theme="success">
+</app-game-tile>
+<app-game-tile icon="stopwatch" image="/img/games/quick-tap/preview.webp" theme="success">
+<a slot="name" href="/games/quick-tap">Quick Tap</a>
 
 Tap the numbers in order as fast as you can.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+</app-games>
 
 ## [Trivia Games](/trivia-games)
 
-<webui-cards card-width="300">
-<webui-card name="Timeline" avatar="calendar" link="/games/timeline" image="/img/games/timeline/preview.webp" theme="tertiary">
+<app-games>
+<app-game-tile icon="calendar" image="/img/games/timeline/preview.webp" theme="tertiary">
+<a slot="name" href="/games/timeline">Timeline</a>
 
 Put moments from history in order, one card at a time.
 
-</webui-card>
-<webui-card name="Higher or Lower" avatar="scale-balanced" link="/games/higher-or-lower" image="/img/games/higher-or-lower/preview.webp" theme="tertiary">
+</app-game-tile>
+<app-game-tile icon="scale-balanced" image="/img/games/higher-or-lower/preview.webp" theme="tertiary">
+<a slot="name" href="/games/higher-or-lower">Higher or Lower</a>
 
 Which is taller, wider, or larger? Ten quick questions.
 
-</webui-card>
-<webui-card name="Where Is It?" avatar="globe" link="/games/where-is-it" image="/img/games/where-is-it/preview.webp" theme="tertiary">
+</app-game-tile>
+<app-game-tile icon="globe" image="/img/games/where-is-it/preview.webp" theme="tertiary">
+<a slot="name" href="/games/where-is-it">Where Is It?</a>
 
 Drop a pin on the map where you think each city is, and see how close you got.
 
-</webui-card>
-<webui-card name="Five a Day" avatar="lightbulb" link="/games/five-a-day" image="/img/games/five-a-day/preview.webp" theme="tertiary">
+</app-game-tile>
+<app-game-tile icon="lightbulb" image="/img/games/five-a-day/preview.webp" theme="tertiary">
+<a slot="name" href="/games/five-a-day">Five a Day</a>
 
 Five quick questions, new every day.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+</app-games>
 
 ## [Relax Games](/relaxing-games)
 
-<webui-cards card-width="300">
-<webui-card name="Color Sort" avatar="potion" link="/games/color-sort" image="/img/games/color-sort/preview.webp" theme="success">
+<app-games>
+<app-game-tile icon="potion" image="/img/games/color-sort/preview.webp" theme="success">
+<a slot="name" href="/games/color-sort">Color Sort</a>
 
 Pour goo from jar to jar until every jar holds one color.
 
-</webui-card>
-<webui-card name="Jigsaw" avatar="puzzle-piece" link="/games/jigsaw" image="/img/games/jigsaw/preview.webp" theme="success">
+</app-game-tile>
+<app-game-tile icon="paintbrush" image="/img/games/goo-studio/preview.webp" theme="success">
+<a slot="name" href="/games/goo-studio">Goo Studio</a>
+
+Dress up your own goo in 3D. Mix hats, glasses, wings, and colors, then save your favorite looks.
+
+</app-game-tile>
+<app-game-tile icon="house" image="/img/games/goo-valley/preview.webp" theme="success">
+<a slot="name" href="/games/goo-valley">Goo Valley</a>
+
+Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neighbors' orders at your own pace.
+
+</app-game-tile>
+<app-game-tile icon="puzzle-piece" image="/img/games/jigsaw/preview.webp" theme="success">
+<a slot="name" href="/games/jigsaw">Jigsaw</a>
 
 Put a picture back together, with 16, 36, or 64 pieces.
 
-</webui-card>
-<webui-card name="Goo Garden" avatar="seedling" link="/games/goo-garden" image="/img/games/goo-garden/preview.webp" theme="success">
+</app-game-tile>
+<app-game-tile icon="seedling" image="/img/games/goo-garden/preview.webp" theme="success">
+<a slot="name" href="/games/goo-garden">Goo Garden</a>
 
 Mix two colors of goo to grow a plant, and collect all 21.
 
-</webui-card>
-<webui-card name="Color by Number" avatar="paintbrush" link="/games/color-by-number" image="/img/games/color-by-number/preview.webp" theme="success">
+</app-game-tile>
+<app-game-tile icon="paintbrush" image="/img/games/color-by-number/preview.webp" theme="success">
+<a slot="name" href="/games/color-by-number">Color by Number</a>
 
 Fill in a picture one numbered color at a time.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+<app-game-tile icon="leaf" image="/img/games/goo-harvest/preview.webp" theme="success">
+<a slot="name" href="/games/goo-harvest">Goo Harvest</a>
+
+Walk through the fields to cut wheat, corn, and pumpkins, sell them at the barn, and grow a small patch into a large farm.
+
+</app-game-tile>
+</app-games>
 
 <!-- /games -->
 

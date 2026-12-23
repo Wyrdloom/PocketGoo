@@ -46,5 +46,11 @@
     "icon": "cube",
     "url": "/5d0e7c1a-84b2-4f39-a6d5-3c9b10e2f748",
     "children": null
+  },
+  {
+    "name": "Stories and Levels",
+    "icon": "book",
+    "url": "/a4c81e6f-27d9-4b35-9f08-6e1d5b92c7a3",
+    "children": null
   }
 ]

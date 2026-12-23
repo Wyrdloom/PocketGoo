@@ -13,14 +13,15 @@
         "While you tap one number, start looking for the one after it."
     ],
     "keys": "Move with the arrow keys and press Enter to tap a number.",
-    "background": "paper",
+    "background": "backdrop",
+    "backdrop": "glow",
     "height": 1.0,
     "solved": "Done!",
     "levels": [{"name": "25 numbers", "rows": 5, "cols": 5}, {"name": "16 numbers", "rows": 4, "cols": 4}, {"name": "36 numbers", "rows": 6, "cols": 6}],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#a9d8ff", "frame": "#4a63c8", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
-        "done": "#e8dcc2",
+        "done": "#d5e3f2", "slot": "#7fb2e6",
         "faint": "#7a6f80",
         "wrong": "#f5b5ab",
         "goo1": "#a8dba0",
@@ -33,9 +34,8 @@
         "tap": { "wave": "sine", "from": 440, "to": 560, "time": 0.05, "volume": 0.3 },
         "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.12, "volume": 0.12 }
     },
-    "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 5, "cols": 5}],
+    "pieces": [{"type": "grid", "frame": "frame", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 5, "cols": 5}],
     "category": "Memory",
     "undo": false,
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

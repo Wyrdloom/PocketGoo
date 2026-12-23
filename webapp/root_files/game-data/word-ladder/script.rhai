@@ -66,6 +66,12 @@ fn draw() {
     // The newest five steps fit.
     let from = max(this.steps.len() - 5, 0);
     let y = 0.02;
+    // The ladder the words are the rungs of, and who's climbing down it
+    let half = this.to.len() * size / 2 + 0.035;
+    for side in [-1, 1] { rect(0.5 + side * half - 0.016, 0.0, 0.032, 0.945, 0.016, "rail"); }
+    for i in 0..7 { plain_rect(0.5 - half, 0.08 + i * size, half * 2, 0.02, 0.008, "rung"); }
+    let at = if this.last() == this.to { 0.02 + (min(this.steps.len(), 5) - 1) * size } else { 0.02 + (min(this.steps.len(), 5)) * size };
+    goo(#{ name: "climber", x: 0.5 - half - 0.155, y: glide("climber", at), size: 0.125, color: "climber" });
     for i in from..this.steps.len() {
         this.tiles(this.steps[i], glide("s" + i, y), size, if i == 0 { "end" } else { "tile" }, if i > 0 { this.steps[i - 1] } else { "" });
         y += size;

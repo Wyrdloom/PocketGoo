@@ -16,8 +16,10 @@
         "Drag the pin to make small changes before you press Check."
     ],
     "keys": "Move the pin with the arrow keys, press C to check, and N for the next place.",
-    "style": "glossy",
-    "background": "paper",
+    "pad_how": "Move the pin with the stick or D-pad, press A to check, and Y for the next place.",
+    "pad": { "a": "c", "y": "n", "rb": "" },
+    "background": "backdrop",
+    "backdrop": "glow",
     "height": 0.78,
     "undo": false,
     "timer": false,
@@ -26,16 +28,16 @@
     "settings": { "rounds": 5 },
     "levels": [],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#b5ecdf", "rim": "#9a5b34", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
         "sea": "#bfe0f0",
-        "land": "#8bbf6a",
+        "land": "#8bbf6a", "cliff": "#55803f",
         "pin": "#dc1c1c",
-        "good": "#ffd97a"
+        "host": "#f58a4a", "hat": "#e9d3a0", "grid": "#ffffff66", "wave": "#6fb0d6", "shade": "#2b2438d0", "done": "#3fa94a", "todo": "#d8cdbb", "good": "#ffd97a"
     },
     "pictures": {
         "world": [
@@ -460,9 +462,8 @@
             { "kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint", "points": [[0.8096,0.145],[0.8113,0.1437],[0.8116,0.1475],[0.8089,0.1458]] }
         ],
         "pin": [
-            { "kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint", "points": [[0.06, 0.42], [0.94, 0.42], [0.5, 1]] },
-            { "kind": "oval", "x": 0, "y": 0, "w": 1, "h": 0.75, "color": "tint" },
-            { "kind": "oval", "x": 0.32, "y": 0.22, "w": 0.36, "h": 0.28, "color": "#ffffff", "plain": true }
+            { "kind": "drop", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint", "angle": 180 },
+            { "kind": "oval", "x": 0.31, "y": 0.2, "w": 0.38, "h": 0.3, "color": "#ffffff" }
         ]
     },
     "sounds": {
@@ -470,8 +471,8 @@
         "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 }
     },
     "pieces": [
-        { "type": "button", "id": "check", "text": "Check", "x": 0.3, "y": 0.64, "w": 0.4, "h": 0.12, "key": "c", "fill": "tool", "color": "tooltext" },
-        { "type": "button", "id": "next", "text": "Next", "x": 0.3, "y": 0.64, "w": 0.4, "h": 0.12, "key": "n", "fill": "tool", "color": "tooltext" }
+        { "type": "button", "id": "check", "picture": "check", "text": "Check", "x": 0.3, "y": 0.64, "w": 0.4, "h": 0.12, "key": "c", "fill": "tool", "color": "tooltext" },
+        { "type": "button", "id": "next", "picture": "arrow", "text": "Next", "x": 0.3, "y": 0.64, "w": 0.4, "h": 0.12, "key": "n", "fill": "tool", "color": "tooltext" }
     ],
     "content": {
         "places": [

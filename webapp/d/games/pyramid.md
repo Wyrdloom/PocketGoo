@@ -38,6 +38,8 @@ Clear the pyramid to win. Not every deal can be won.
 
 On a keyboard: move with the arrow keys and press Enter to choose a card or turn over the pile.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
+
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
 ## Tips
@@ -50,4 +52,4 @@ Read more: [Which solitaire should you play?](/guides/solitaire)
 
 Want to change how it looks or plays? [Open Pyramid in Fabric Creator Web](/create?game=pyramid) and make it your own.
 
-More to play: [card games](/card-games), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: [number games](/number-games), [card games](/card-games), [daily puzzles](/daily-puzzles), or [every game](/).

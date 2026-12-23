@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -53,7 +53,7 @@
 	<meta name="theme-color" content="#FF2E46" />
 
 	<meta name="author" content="Erik Gassler">
-	<meta name="description" content="Free arcade games to play in your browser with one thumb: hop, stack, pop, and break bricks, or steer a hungry snake. Nothing to install.">
+	<meta name="description" content="Free arcade games to play in your browser: race karts, explore a 3D adventure, hop, stack, pop goo, and break bricks. Nothing to install.">
 
 	<meta property="og:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
 	<meta property="og:image:width" content="1200">
@@ -61,21 +61,21 @@
 	<meta property="og:image:alt" content="Pocket Goo: make and play small games">
 	<meta property="og:title" content="Arcade Games">
 	<meta property="og:url" content="https://www.pocketgoo.com/arcade-games">
-	<meta property="og:description" content="Free arcade games to play in your browser with one thumb: hop, stack, pop, and break bricks, or steer a hungry snake. Nothing to install.">
+	<meta property="og:description" content="Free arcade games to play in your browser: race karts, explore a 3D adventure, hop, stack, pop goo, and break bricks. Nothing to install.">
 
 	<meta name="twitter:title" content="Arcade Games">
 	<meta name="twitter:url" content="https://www.pocketgoo.com/arcade-games">
-	<meta name="twitter:description" content="Free arcade games to play in your browser with one thumb: hop, stack, pop, and break bricks, or steer a hungry snake. Nothing to install.">
+	<meta name="twitter:description" content="Free arcade games to play in your browser: race karts, explore a 3D adventure, hop, stack, pop goo, and break bricks. Nothing to install.">
 	<meta name="twitter:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/arcade-games" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/game-tile.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/games.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
-	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/card.min.js" crossorigin="anonymous" />
-	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/cards.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
@@ -90,7 +90,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-segment.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="40ee42b4af">
+	<meta name="webui-prerender" content="ab8fcb4917">
 </head>
 
 <body>
@@ -102,25 +102,73 @@
 <!-- games: Arcade -->
 
 
+<p><a slot="name" href="/games/goo-racing">Goo Racing</a></p>
+<p>Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.</p>
+
+
+<p><a slot="name" href="/games/goo-riders">Goo Riders</a></p>
+<p>Race along a bridge high above the goo falls in 3D. Dodge, jump, duck, and grab every star.</p>
+
+
+<p><a slot="name" href="/games/goo-hopper">Goo Hopper</a></p>
 <p>Hop from ledge to ledge as the ground speeds up. How far can you get?</p>
 
 
+<p><a slot="name" href="/games/goo-realms">Goo Realms</a></p>
+<p>A 3D adventure. Explore four realms, find keys and treasure, and face the King of Gloom with sword, shield, and magic.</p>
+
+
+<p><a slot="name" href="/games/stack-up">Stack Up</a></p>
 <p>Drop each sliding block onto the tower. Whatever hangs over is cut off.</p>
 
 
+<p><a slot="name" href="/games/goo-multiplier">Goo Multiplier</a></p>
+<p>Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.</p>
+
+
+<p><a slot="name" href="/games/slime-snake">Slime Snake</a></p>
 <p>Eat berries and grow without running into the walls or yourself.</p>
 
 
+<p><a slot="name" href="/games/goo-popper">Goo Popper</a></p>
 <p>Aim and shoot goo to pop groups of three or more of the same color.</p>
 
 
+<p><a slot="name" href="/games/brick-splat">Brick Splat</a></p>
 <p>Bounce a ball of goo off your paddle to break every brick.</p>
+
+
+<p><a slot="name" href="/games/goo-vacuum">Goo Vacuum</a></p>
+<p>Start small and absorb everything smaller than you. Grow until bushes, trees, and whole houses fit, before time runs out.</p>
+
+
+<p><a slot="name" href="/games/goo-sky-guard">Goo Sky Guard</a></p>
+<p>Spiky blobs are falling on the goo village. Tap the sky to launch splats that burst and catch them before they land.</p>
+
+
+<p><a slot="name" href="/games/goo-excavator">Goo Excavator</a></p>
+<p>Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.</p>
+
+
+<p><a slot="name" href="/games/goo-survivor">Goo Survivor</a></p>
+<p>Goos come from every side. Keep moving while your goo fires by itself, choose upgrades, and last until the King of Dusk comes.</p>
+
+
+<p><a slot="name" href="/games/goo-bridge">Goo Bridge</a></p>
+<p>Gather planks in your color, build bridges from island to island, and get to the flag before the other goos.</p>
+
+
+<p><a slot="name" href="/games/goo-evolution">Goo Evolution</a></p>
+<p>Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.</p>
 
 
 <!-- /games -->
 <h2>Which One to Try</h2>
 <ul>
 <li><strong>One tap is all it takes:</strong> <a href="/games/goo-hopper">Goo Hopper</a> and <a href="/games/stack-up">Stack Up</a>.</li>
+<li><strong>Think fast:</strong> <a href="/games/goo-riders">Goo Riders</a> is a 3D ride where you change lanes, jump, and duck.</li>
+<li><strong>Race:</strong> <a href="/games/goo-racing">Goo Racing</a> has three tracks and five rivals.</li>
+<li><strong>Take your time:</strong> <a href="/games/goo-realms">Goo Realms</a> is an adventure that keeps your place between visits.</li>
 <li><strong>Aim and shoot:</strong> <a href="/games/goo-popper">Goo Popper</a> and <a href="/games/brick-splat">Brick Splat</a>.</li>
 <li><strong>Keep moving:</strong> <a href="/games/slime-snake">Slime Snake</a> gets a little faster with every berry.</li>
 </ul>

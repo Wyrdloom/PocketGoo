@@ -19,8 +19,12 @@ let dirty = false;
 let again = false;
 let asked = false;
 let last = 0;
-// The wait until a goo does something by itself, such as blink. Nothing is drawn while it waits.
-let resting = 0;
+// The wait until what never stops, such as wind, water, and a goo's breath, is drawn again. It's drawn less often than what
+// the player does, and less often still on a device that's slow to draw, to go easy on its battery.
+let living = 0;
+const LIFE = 1000 / 30;
+let lived = 0;
+let slow = 0;
 
 const nextFrame = self.requestAnimationFrame ? call => self.requestAnimationFrame(call) : call => setTimeout(() => call(performance.now()), 16);
 
@@ -65,21 +69,31 @@ function frame(now) {
     });
     if (!moving && !animating && !again) {
         last = 0;
-        rest();
+        live();
     }
     wake();
 }
 
-function rest() {
-    clearTimeout(resting);
-    const wait = playing && stage ? attempt(() => stage.rest()) : -1;
-    if (!(wait >= 0)) return;
-    resting = setTimeout(() => {
-        if (!playing || moving || animating) return;
-        attempt(() => stage.stir());
-        animating = true;
-        show();
-    }, wait * 1000);
+function live() {
+    clearTimeout(living);
+    if (!playing || !stage || !attempt(() => stage.lives())) return;
+    living = setTimeout(() => nextFrame(now => {
+        if (!playing || moving || animating || asked) return;
+        const began = performance.now();
+        attempt(() => {
+            stage.live(lived ? Math.min((now - lived) / 1000, 0.1) : LIFE / 1000, focused);
+            // (A goo that starts to hop is drawn as often as anything else)
+            animating = stage.is_animating();
+        });
+        lived = now;
+        slow = Math.max(performance.now() - began, slow * 0.8);
+        if (animating) {
+            lived = 0;
+            wake();
+        } else {
+            live();
+        }
+    }), Math.max(LIFE - 8, slow * 3));
 }
 
 function attempt(action) {
@@ -116,10 +130,9 @@ const actions = {
         canvas.addEventListener('webglcontextlost', ev => ev.preventDefault());
         canvas.addEventListener('webglcontextrestored', () => attempt(() => { stage.restore_graphics(); show(); }));
     },
-    open({ data, script, level, seed, words, saved, style }) {
+    open({ data, script, level, seed, words, saved }) {
         playing = false;
         const status = stage.open(data, script, level, seed, words || '', saved || '');
-        if (style) stage.set_style(style);
         tell(status);
         stage.prepare();
         dirty = true;
@@ -130,7 +143,8 @@ const actions = {
     play({ on, calm }) {
         playing = on;
         last = 0;
-        clearTimeout(resting);
+        clearTimeout(living);
+        lived = 0;
         if (!on) stage.let_go();
         else if (unseen) {
             unseen = false;
@@ -143,19 +157,16 @@ const actions = {
         stage.resize(width, height);
         show();
     },
-    style({ name }) {
-        stage.set_style(name);
-        show();
-    },
     focus({ on }) {
         focused = on;
-        if (!on) stage.let_go();
+        // (Not of a finger or the mouse: the press that gives the board its focus comes before this does)
+        if (!on) stage.let_go_keys();
         show();
     },
-    pointer({ phase, x, y }) {
+    pointer({ finger, phase, x, y }) {
         if (!playing) return;
         focused = false;
-        if (stage.pointer(phase, x, y)) show();
+        if (stage.pointer(finger || 0, phase, x, y)) show();
         tell(stage.status());
     },
     key({ key }) {

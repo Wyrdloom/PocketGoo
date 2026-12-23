@@ -25,3 +25,19 @@
 	--color-button: var(--color-info);
 	--color-button-offset: var(--color-info-offset);
 }
+
+/* On a phone the page's title gets a row of its own under the buttons, so neither Search nor Sign In covers it. */
+@media (max-width: 600px) {
+	header[slot="header"] h1 {
+		order: 1;
+		flex: 1 0 100%;
+		margin: 0;
+		text-align: center;
+	}
+	header[slot="header"] h1:has(~h2:not(:empty)):after {
+		content: none;
+	}
+	header[slot="header"] h2 {
+		display: none;
+	}
+}

@@ -1,5 +1,5 @@
 // Writes what the site shows about each game from its own data, so a new game needs no page written by hand:
-// its page in webapp/d/games/, the menu, the cards on the home page and the lists of games, and the list Fabric Creator
+// its page in webapp/d/games/, the menu, the tiles on the home page and the lists of games, and the list Fabric Creator
 // Web opens games from. It also puts the Creator's help together as a page of its own.
 // Run it after adding or changing a game.json: `npm run games`, then PowerShell/BuildSiteMap.ps1.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -22,11 +22,24 @@ export const CATEGORIES = [
     { name: 'Relax', page: 'relaxing-games', icon: 'leaf', theme: 'success' },
 ];
 
+const some = (...ids) => game => ids.includes(game.id);
+const REASONING = ['pattern-grid', 'what-comes-next', 'turned-around', 'block-count', 'fold-and-punch'];
+
+/** Pages about one sort of game, whatever its category, for people who look for just that. Its games link back to it. */
+const SORTS = {
+    'iq-test-games': ['reasoning', some(...REASONING), 'IQ-style puzzles'],
+    'logic-puzzles': ['logic', some('sudoku', 'pocket-sudoku', 'picture-grid', 'loners', 'goo-mines', 'puddles', 'slime-trail', 'pipe-goo', 'sinking-stones', 'gloop', 'goo-traffic', 'codebreaker'), 'logic puzzles'],
+    'brain-games': ['brain', some('pairs', 'echo', 'odd-one-out', 'quick-tap', 'unscramble', 'codebreaker', ...REASONING), 'brain games'],
+    'number-games': ['numbers', some('gloop', 'sudoku', 'pocket-sudoku', 'what-comes-next', 'block-count', 'quick-tap', 'goo-mines', 'picture-grid', 'pyramid', 'goo-multiplier', 'goo-knight'), 'number games'],
+    '3d-games': ['3d', game => /\b3d\b/i.test(game.keywords || '') && !REASONING.includes(game.id), '3D games'],
+};
+
 /** Pages that list some of the games, between their own words. Every category has one too. */
 const LISTS = {
     'daily-puzzles': ['daily', game => game.daily !== false],
     'two-player-games': ['two-player', game => (game.levels || []).some(level => level.name === 'Two players')],
     ...Object.fromEntries(CATEGORIES.map(({ name, page }) => [page, [name, game => game.category === name]])),
+    ...SORTS,
 };
 
 /** Longer guides, by the games they're about. */
@@ -61,10 +74,13 @@ function summary(game) {
     return (long.length <= 160 ? long : `Play ${game.name} free. ${game.description}`).replaceAll('"', '&quot;');
 }
 
+const lower = text => `${text[0].toLowerCase()}${text.slice(1)}`;
+
 export function gamePage(game) {
     // A picture for each line, which screenshots/guides.shots.mjs takes by playing the moves in the game's guide.json.
     const steps = game.how.map((line, i) => `<app-guide-step number="${i + 1}" image="/img/games/${game.id}/${i + 1}.webp" ratio="${Number((1 / (game.height || 1)).toFixed(3))}">\n\n${line}\n\n</app-guide-step>`);
-    const keys = game.keys ? `\nOn a keyboard: ${game.keys[0].toLowerCase()}${game.keys.slice(1)}\n` : '';
+    const keys = game.keys ? `\nOn a keyboard: ${lower(game.keys)}\n` : '';
+    const pad = `\nWith a controller, on a phone or a computer: ${lower(game.pad_how || 'Move with the stick or D-pad and press A to choose.')} Start pauses${game.undo === false ? '' : ', and LB takes back a step'}.\n`;
     const kind = ['Puzzle', 'Word'].includes(game.category) ? 'puzzle' : 'game';
     const daily = game.daily === false
         ? `Press **New Game** whenever you'd like a fresh start.`
@@ -73,6 +89,7 @@ export function gamePage(game) {
     const guide = Object.entries(GUIDES).find(([, [, ids]]) => ids.includes(game.id));
     const more = guide ? `\nRead more: [${guide[1][0]}](${guide[0]})\n` : '';
     const { page } = CATEGORIES.find(({ name }) => name === game.category);
+    const sorts = Object.entries(SORTS).filter(([, [, wanted]]) => wanted(game)).map(([page, [, , name]]) => `[${name}](/${page}), `).join('');
     const credit = game.credit ? `\n${game.credit}\n` : '';
     return `<webui-data data-page-title="${game.name}" data-page-subtitle="" data-page-description="${summary(game)}"></webui-data>
 
@@ -87,12 +104,12 @@ ${game.description}
 <app-guide>
 ${steps.join('\n')}
 </app-guide>
-${keys}
+${keys}${pad}
 ${daily}
 ${tips}${more}${credit}
 Want to change how it looks or plays? [Open ${game.name} in Fabric Creator Web](/create?game=${game.id}) and make it your own.
 
-More to play: [${groupName(game.category).toLowerCase()}](/${page}), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: ${sorts}[${groupName(game.category).toLowerCase()}](/${page}), [daily puzzles](/daily-puzzles), or [every game](/).
 `;
 }
 
@@ -110,11 +127,11 @@ export function menu(games, now) {
     return [...kept.slice(0, at), ...groups, ...kept.slice(at)];
 }
 
-const card = game => {
+const tile = game => {
     const { icon, theme } = CATEGORIES.find(({ name }) => name === game.category);
-    return `<webui-card name="${game.name}" avatar="${game.icon || icon}" link="/games/${game.id}" image="/img/games/${game.id}/preview.webp" theme="${theme}">\n\n${game.description}\n\n</webui-card>`;
+    return `<app-game-tile icon="${game.icon || icon}" image="/img/games/${game.id}/preview.webp" theme="${theme}">\n<a slot="name" href="/games/${game.id}">${game.name}</a>\n\n${game.description}\n\n</app-game-tile>`;
 };
-const cards = games => `<webui-cards card-width="300">\n${games.map(card).join('\n')}\n</webui-cards>\n`;
+const cards = games => `<app-games>\n${games.map(tile).join('\n')}\n</app-games>\n`;
 
 const [START, END] = ['<!-- games: written by tools/games.mjs -->', '<!-- /games -->'];
 

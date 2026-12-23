@@ -1,0 +1,48 @@
+<webui-data data-page-title="Turned Around" data-page-subtitle="" data-page-description="Play Turned Around free in your browser. One of four block figures is the same as the one at the top, only turned another way. Can you tell which?"></webui-data>
+
+<app-game src="/game-data/turned-around"></app-game>
+
+One of four block figures is the same as the one at the top, only turned another way. Can you tell which?
+
+*Puzzle game: mental rotation, rotate, 3d, blocks, spatial, reasoning, iq, brain teaser, cubes*
+
+## How to Play
+
+<app-guide>
+<app-guide-step number="1" image="/img/games/turned-around/1.webp" ratio="0.667">
+
+Look at the figure at the top. It's made of blocks that are joined together.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/turned-around/2.webp" ratio="0.667">
+
+One of the four below is the very same figure, turned around. The others only look like it.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/turned-around/3.webp" ratio="0.667">
+
+Some of the wrong ones are mirror images, like your left and right hands. No turning makes those the same.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/turned-around/4.webp" ratio="0.667">
+
+Tap the one that's the same.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.
+
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to answer. Y goes on after a wrong answer. Start pauses.
+
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+## Tips
+
+- Find an end of the figure, and follow the blocks from there: two along, then up, then left.
+- Compare the longest straight piece first.
+- For a mirror image, everything fits until the last bend, which goes the wrong way.
+
+Want to change how it looks or plays? [Open Turned Around in Fabric Creator Web](/create?game=turned-around) and make it your own.
+
+More to play: [IQ-style puzzles](/iq-test-games), [brain games](/brain-games), [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

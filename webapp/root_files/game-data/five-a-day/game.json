@@ -15,7 +15,10 @@
         "Take note of the ones you miss: the right answer is shown each time."
     ],
     "keys": "Press 1 to 4 to answer, and N for the next question.",
-    "background": "paper",
+    "pad_how": "Move with the stick or D-pad and press A to answer, and Y for the next question.",
+    "pad": { "y": "n" },
+    "background": "backdrop",
+    "backdrop": "glow",
     "height": 1.16,
     "undo": false,
     "timer": false,
@@ -23,13 +26,13 @@
     "settings": { "rounds": 5 },
     "levels": [],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#bfe0ff", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "card": "#ffd97a",
+        "card": "#fffaf0", "host": "#7cc142", "goo1": "#e2574c", "goo2": "#2f6fb3", "goo3": "#a4650c", "goo4": "#7a45b5",
         "good": "#a8dba0",
         "missed": "#f5b5ab"
     },
@@ -37,7 +40,7 @@
         "right": { "wave": "triangle", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 },
         "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 }
     },
-    "pieces": [{"type": "button", "id": "next", "text": "Next", "x": 0.3, "y": 1.0, "w": 0.4, "h": 0.13, "key": "n", "fill": "tool", "color": "tooltext"}],
+    "pieces": [{"type": "button", "id": "next", "picture": "arrow", "text": "Next", "x": 0.3, "y": 1.0, "w": 0.4, "h": 0.13, "key": "n", "fill": "tool", "color": "tooltext"}],
     "content": {
         "questions": [
             { "name": "What is the largest planet in the solar system?", "answers": ["Jupiter", "Saturn", "Neptune", "Earth"] },
@@ -91,6 +94,5 @@
             { "name": "Which chess piece can only move diagonally?", "answers": ["Bishop", "Rook", "Knight", "King"] },
             { "name": "What is the largest desert that is hot all year?", "answers": ["Sahara", "Gobi", "Kalahari", "Mojave"] }
         ]
-    },
-    "style": "glossy"
+    }
 }

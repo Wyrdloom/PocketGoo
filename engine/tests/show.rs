@@ -1,11 +1,11 @@
 //! Movement that's only for show, and solid things.
 
-use fabric_engine_web::{Camera, Face, Item, Kind, MOODS, Player, PointerPhase, Shape, Style, outer_sides, triangles};
+use fabric_engine_web::{Air, Camera, Face, Item, Kind, Look, MOODS, Player, PointerPhase, Shape, outer_sides, triangles};
 use serde_json::json;
 
 fn game(script: &str) -> Player {
     let data = json!({
-        "name": "Test", "style": "glossy", "background": "paper", "height": 1.0, "undo": true,
+        "name": "Test", "background": "paper", "height": 1.0, "undo": true,
         "colors": { "paper": "#ffffff", "goo": "#e2574c" }, "pieces": [{ "type": "grid", "x": 0, "y": 0, "w": 1, "h": 1, "rows": 2, "cols": 2 }]
     });
     Player::new(&data.to_string(), script, 0, 1, "").unwrap()
@@ -110,11 +110,10 @@ fn solid_things_need_a_camera_and_go_with_the_drawing() {
 #[test]
 fn only_what_stands_on_the_board_casts_a_shadow() {
     let piece = Shape { kind: Kind::Oval, w: 0.1, h: 0.1, ..Shape::default() };
-    assert!(piece.shadow(Style::Glossy).is_some());
-    assert!(piece.shadow(Style::Flat).is_none());
-    assert!(Shape { plain: true, ..piece }.shadow(Style::Glossy).is_none());
-    assert!(Shape { sunk: true, ..piece }.shadow(Style::Glossy).is_none());
-    assert!(Shape { kind: Kind::Rect, ..piece }.shadow(Style::Glossy).is_none(), "a board's square cells lie flat");
+    assert!(piece.shadow().is_some());
+    assert!(Shape { plain: true, ..piece }.shadow().is_none());
+    assert!(Shape { sunk: true, ..piece }.shadow().is_none());
+    assert!(Shape { kind: Kind::Rect, ..piece }.shadow().is_none(), "a board's square cells lie flat");
 }
 
 #[test]
@@ -191,7 +190,7 @@ fn a_calm_goo_changes_its_face_but_not_its_body() {
 
 #[test]
 fn a_mood_there_is_none_of_is_refused_with_the_ones_there_are() {
-    let data = r##"{ "name": "Test", "style": "glossy", "background": "paper", "height": 1.0, "colors": { "paper": "#ffffff" }, "pieces": [] }"##;
+    let data = r##"{ "name": "Test", "background": "paper", "height": 1.0, "colors": { "paper": "#ffffff" }, "pieces": [] }"##;
     let script = r##"fn start(p) { #{} } fn finished() { false } fn draw() { goo(#{ x: 0, y: 0, size: 0.3, color: "paper", mood: "hungry" }); }"##;
     let said = match Player::new(data, script, 0, 1, "") {
         Err(said) => said,
@@ -223,4 +222,167 @@ fn a_goo_left_alone_always_opens_its_eyes_again() {
         assert_eq!(faces(&mut game)[0].lids, open);
     }
     assert!(blinks > 0 && looks > 0, "{blinks} blinks and {looks} half-closed looks");
+}
+
+#[test]
+fn a_scene_has_materials_haze_sky_and_a_bend() {
+    let script = |draw: &str| format!("fn start(p) {{ #{{ }} }} fn draw() {{ camera(0, 2, 4, 0, 0, 0, 40); {draw} }} fn finished() {{ false }}");
+    let mut scene = game(&script(r#"sky("goo", "goo"); haze("goo", 5, 20); bend(0.1, 0); solid_block(#{ look: "wood", color: "goo" }); solid_star(#{ look: "water", flow: 2, color: "goo" });"#));
+    scene.items(false).unwrap();
+    let drawn = scene.scene().unwrap();
+    assert_eq!((drawn.solids[0].look, drawn.solids[1].flow), (Look::Wood, 2.0));
+    assert!(drawn.air.sky.is_some() && drawn.air.haze.unwrap().2 == 20.0);
+    let ahead = |camera: &Camera, air: &Air| camera.place(air.bent(camera, [0.0, 0.0, -6.0]), 1.0).unwrap()[0];
+    assert!((ahead(&drawn.camera, &Air::default()) - 0.5).abs() < 0.001 && ahead(&drawn.camera, &drawn.air) > 0.6, "far things move to the right");
+    for (draw, wanted) in [(r#"haze("goo", 20, 5);"#, "larger"), (r#"solid_ball(#{ look: "cheese", color: "goo" });"#, "stone")] {
+        assert!(game(&script(draw)).items(false).unwrap_err().contains(wanted), "{draw}");
+    }
+}
+
+#[test]
+fn a_backdrop_shows_past_the_view_unless_there_are_solid_things() {
+    let open = |backdrop: &str, draw: &str| {
+        let data = json!({ "name": "Test", "background": "paper", "backdrop": backdrop, "colors": { "paper": "#ffffff" } });
+        Player::new(&data.to_string(), &format!("fn start(puzzle) {{ #{{}} }} fn draw() {{ {draw} }} fn finished() {{ false }}"), 0, 1, "")
+    };
+    let margin = |backdrop: &str, draw: &str| {
+        let mut game = open(backdrop, draw).unwrap();
+        game.items(false).unwrap();
+        game.margin()
+    };
+    assert_eq!(margin("", ""), 0.0);
+    assert!(margin("meadow", "") > 0.0);
+    // (A camera's view fills the picture, so nothing it shows would be where the script says)
+    assert_eq!(margin("meadow", "camera_flat(1, 2, 2, 0, 0, 0, 3); solid_ball(#{ color: \"paper\" });"), 0.0);
+    let problem = open("ocean", "").err().unwrap();
+    assert!(problem.contains("no backdrop named ocean") && problem.contains("meadow"), "{problem}");
+}
+
+#[test]
+fn a_framed_board_has_its_frame_over_the_cells_and_under_the_pieces() {
+    let data = json!({
+        "name": "Test", "background": "paper", "colors": { "paper": "#ffffff", "wood": "#9a5b34", "goo": "#e2574c" },
+        "pieces": [{ "type": "grid", "x": 0, "y": 0, "w": 1, "h": 1, "rows": 2, "cols": 2, "fill": "paper", "frame": "wood" }]
+    });
+    let mut game = Player::new(&data.to_string(), "fn start(puzzle) { #{} } fn draw() { oval(0.1, 0.1, 0.2, 0.2, \"goo\"); } fn finished() { false }", 0, 1, "").unwrap();
+    let seen = shapes(&mut game);
+    let frame = seen.iter().position(|s| s.kind == Kind::Frame).unwrap();
+    let last_cell = seen.iter().rposition(|s| s.kind == Kind::Rect).unwrap();
+    let piece = seen.iter().position(|s| s.kind == Kind::Oval).unwrap();
+    assert!(last_cell < frame && frame < piece);
+}
+
+#[test]
+fn a_sign_there_is_none_of_is_refused_with_the_ones_there_are() {
+    let script = |name: &str| format!("fn start(puzzle) {{ #{{}} }}\nfn draw() {{ sign(\"{name}\", 0, 0, 0.1, 0.1, \"goo\", 90); }}\nfn finished() {{ false }}");
+    let mut whale = game(&script("whale"));
+    let said = whale.items(false).unwrap_err();
+    assert!(said.contains("whale") && said.contains("heart"), "{said}");
+    let heart = shapes(&mut game(&script("heart"))).into_iter().find(|s| s.kind == Kind::Sign).unwrap();
+    assert!((heart.angle - std::f32::consts::FRAC_PI_2).abs() < 0.001);
+}
+
+#[test]
+fn a_tube_turns_at_square_corners_and_changes_color_along_the_way() {
+    let mut game = game(r##"
+fn start(puzzle) { #{} }
+fn draw() {
+    tube([[0.1, 0.1], [0.5, 0.1], [0.5, 0.5]], 0.1, "#ff0000", "#0000ff");
+    // One point, or the same one twice, is nowhere to go.
+    tube([[0.8, 0.8]], 0.1, "goo");
+    tube([[0.8, 0.8], [0.8, 0.8]], 0.1, "goo");
+}
+fn finished() { false }"##);
+    // (Without the shadows)
+    let drawn: Vec<_> = shapes(&mut game).into_iter().filter(|s| s.soft == 0.0 && matches!(s.kind, Kind::Tube | Kind::Bend)).collect();
+    assert_eq!(drawn.iter().filter(|s| s.kind == Kind::Bend).count(), 1);
+    let straight: Vec<_> = drawn.iter().filter(|s| s.kind == Kind::Tube).collect();
+    assert_eq!(straight.len(), 2);
+    assert!(straight[0].color[0] > straight[1].color[0] && straight[0].color[2] < straight[1].color[2]);
+    assert!(drawn.iter().all(|s| s.x < 0.7));
+}
+
+#[test]
+fn a_wave_swings_by_itself_and_stays_still_for_less_motion() {
+    const WAVES: &str = "fn start(puzzle) { #{} }\nfn draw() { rect(0.5 + wave(2, 1) * 0.1, 0, 0.1, 0.1, \"goo\"); }\nfn finished() { false }";
+    let places = |calm: bool| {
+        let mut game = game(WAVES);
+        game.set_calm(calm);
+        let places: Vec<f32> = (0..20).map(|_| { game.animate(0.2); shapes(&mut game).last().unwrap().x }).collect();
+        (places, game.is_alive())
+    };
+    let (moving, alive) = places(false);
+    assert!(alive && moving.iter().any(|x| *x > 0.55) && moving.iter().any(|x| *x < 0.45), "{moving:?}");
+    assert!(moving.iter().all(|x| (0.4..=0.6).contains(x)));
+    let (still, alive) = places(true);
+    assert!(!alive && still.iter().all(|x| *x == 0.5), "{still:?}");
+}
+
+#[test]
+fn an_idle_goo_breathes_and_acts_but_not_for_less_motion() {
+    let bodies = |calm: bool| {
+        let mut game = game(GOO);
+        game.set_calm(calm);
+        (0..400).map(|_| { game.animate(0.05); shapes(&mut game).into_iter().find(|s| s.kind == Kind::Goo).map(|s| [s.w, s.h, s.y]).unwrap() }).collect::<Vec<_>>()
+    };
+    let lively = bodies(false);
+    assert!(lively.iter().any(|b| *b != lively[0]));
+    assert!(lively.iter().all(|b| (0.15..0.6).contains(&b[1]) && b[2] > -0.3), "it stays near its own size and place");
+    let calm = bodies(true);
+    assert!(calm.iter().all(|b| *b == calm[0]));
+}
+
+#[test]
+fn the_painting_is_drawn_apart_from_the_game_and_its_pieces_show_parts_of_it() {
+    let mut game = game(r#"
+fn start(puzzle) { #{ size: 0.4 } }
+fn art() { plain_oval(0, 0, this.size, this.size, "goo"); }
+fn draw() { art_piece(0.2, 0.2, 0.4, 0.4, [0, 0.5, 0.5, 0.5], [0, 1, -1, 0]); }
+fn finished() { false }"#);
+    let art = game.art().unwrap();
+    assert!(matches!(art.as_slice(), [Item::Shape(oval)] if oval.kind == Kind::Oval && oval.w == 0.4));
+    let drawn = shapes(&mut game);
+    assert!(drawn.iter().all(|s| s.kind != Kind::Oval));
+    let piece = drawn.iter().find(|s| s.kind == Kind::Piece).unwrap();
+    assert_eq!(piece.color, [0.0, 0.5, 0.5, 0.5]);
+    assert_eq!(piece.round, 3.0 + 9.0 * 2.0, "a tab on the right and a hollow below");
+    assert!(piece.shadow().is_some(), "whichever part it shows");
+}
+
+#[test]
+fn a_widened_camera_sees_more_around_the_same_view() {
+    let point = [0.4, 0.3, -1.0];
+    for angle in [0.0, 40.0] {
+        let camera = fabric_engine_web::Camera { from: [0.0, 1.0, 6.0], to: [0.0; 3], angle, wide: 4.0 };
+        let (before, after) = (camera.place(point, 1.0).unwrap(), camera.widened(2.0).place(point, 1.0).unwrap());
+        for i in 0..2 {
+            assert!(((after[i] - 0.5) * 2.0 - (before[i] - 0.5)).abs() < 0.0001, "half as far from the middle, at {angle} degrees");
+        }
+    }
+}
+
+#[test]
+fn a_button_shows_a_sign_before_its_text_and_names_no_picture_there_is_not() {
+    let open = |button: serde_json::Value| {
+        let data = json!({ "name": "Test", "background": "#ffffff", "height": 1.0, "pieces": [button] });
+        Player::new(&data.to_string(), "fn start(puzzle) { #{ } } fn draw() {} fn finished() { false }", 0, 1, "")
+    };
+    let mut both = open(json!({ "type": "button", "id": "go", "text": "Go", "picture": "check", "x": 0.2, "y": 0.4, "w": 0.6, "h": 0.2 })).unwrap();
+    let items = both.items(false).unwrap();
+    let sign = items.iter().find_map(|item| if let Item::Shape(s) = item && s.kind == Kind::Sign { Some(*s) } else { None }).unwrap();
+    let text = items.iter().find_map(|item| if let Item::Text(t) = item { Some(t.clone()) } else { None }).unwrap();
+    assert!(sign.x > 0.2 && sign.x + sign.w < text.x, "the sign is in the button, before the text");
+    assert!(text.x < 0.8);
+    assert!(open(json!({ "type": "button", "id": "go", "picture": "nothing", "x": 0.2, "y": 0.4, "w": 0.6, "h": 0.2 })).is_err());
+}
+
+#[test]
+fn a_goo_with_no_body_is_only_a_face() {
+    let mut game = game(r#"
+fn start(puzzle) { #{ } }
+fn draw() { goo(#{ x: 0.2, y: 0.2, size: 0.4, body: false }); }
+fn finished() { false }"#);
+    let items = game.items(false).unwrap();
+    assert_eq!(items.iter().filter(|item| matches!(item, Item::Face(..))).count(), 1);
+    assert!(!items.iter().any(|item| matches!(item, Item::Shape(s) if s.kind == Kind::Goo)));
 }

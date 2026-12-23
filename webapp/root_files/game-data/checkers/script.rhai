@@ -94,6 +94,6 @@ fn draw() {
         }
     }
     if this.from != () {
-        for step in options { if step.from == this.from { let c = cell(step.row, step.col); plain_oval(c.x + c.w * 0.32, c.y + c.h * 0.32, c.w * 0.36, c.h * 0.36, "glow"); } }
+        for step in options { if step.from == this.from { let c = cell(step.row, step.col); let g = 1.0 + 0.06 * wave(2.4, (step.row + step.col) * 0.5); ring(c.x + c.w * 0.08, c.y + c.h * 0.08, c.w * 0.84, c.h * 0.84, 0.008, "glow"); goo(#{ x: c.x + c.w * (0.5 - 0.29 * g), y: c.y + c.h * (0.8 - 0.6 * g), w: c.w * 0.58 * g, h: c.h * 0.6 * g, color: "ghost" + this.turn, eyes: if this.turn == 1 { "round" } else { "slits" }, loose: 0 }); } }
     }
 }

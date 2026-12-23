@@ -1,0 +1,66 @@
+{
+    "name": "Goo Match",
+    "order": 11,
+    "icon": "stacked-squares",
+    "description": "Swap goos to line up three or more, set off rockets and bombs, and meet each level's goals before your moves run out.",
+    "keywords": "match three, match 3, swap, jewels, candy, levels",
+    "how": [
+        "Drag a piece onto the one beside it to swap them. Three or more alike in a line clear.",
+        "Collect what's shown at the top before you run out of moves.",
+        "Four in a line make a rocket, an L or a T makes a bomb, and five in a line make a rainbow. Match a rocket or bomb to set it off, and swap a rainbow with any color to clear all of it.",
+        "Some levels have goo under the pieces. Clear a piece to wash off the goo below it.",
+        "Stuck? The hammer clears one piece, the swirl mixes the board, and the rainbow brush turns a piece into a rainbow. You win more by finishing levels."
+    ],
+    "tips": [
+        "Matches near the bottom move the most pieces, so they often set off more by themselves.",
+        "Swap two rockets, bombs, or rainbows with each other for a much larger blast.",
+        "Save the hammer for the last piece you need."
+    ],
+    "keys": "Move with the arrow keys. Press Enter on a piece and then on the one beside it to swap them.",
+    "background": "haze",
+    "height": 1.62,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Start again from level 1? You'll lose the levels and boosters you have.",
+    "settings": {},
+    "levels": [],
+    "colors": {
+        "sky": "#66b5f2", "haze": "#e2f3ff", "grass": "#7cc24a", "leaves": "#5aa844", "wood": "#b9773f", "dark_wood": "#8a5530", "plank": "#d79a5b",
+        "slot": "#5e3a22", "slot2": "#6b4429", "slime": "#6fdc4f", "drip": "#ff6fae",
+        "k0": "#ff5f9e", "k1": "#41a9f5", "k2": "#ffc928", "k3": "#5fcf52", "k4": "#a56bf0", "k5": "#ff8a35",
+        "ink": "#4a3020", "light": "#ffffff", "panel": "#fff6e6", "done": "#3fa94a", "shade": "#2a1a10b0", "button": "#ffb52e", "faint": "#b79c86", "steel": "#8f9bb0"
+    },
+    "pictures": {
+        "star": [ { "kind": "star", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
+        "flower": [
+            { "kind": "flower", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" },
+            { "kind": "oval", "x": 0.33, "y": 0.33, "w": 0.34, "h": 0.34, "color": "#ffe27a" }
+        ],
+        "arrow": [{ "kind": "triangle", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" }],
+        "hammer": [{"kind": "rect", "x": 0.45, "y": 0.36, "w": 0.14, "h": 0.62, "color": "#a8673a", "round": 0.06, "angle": 0}, {"kind": "rect", "x": 0.43, "y": 0.74, "w": 0.18, "h": 0.24, "color": "#d9304c", "round": 0.06}, {"kind": "rect", "x": 0.22, "y": 0.1, "w": 0.6, "h": 0.32, "color": "steel", "round": 0.06}, {"kind": "rect", "x": 0.06, "y": 0.04, "w": 0.22, "h": 0.44, "color": "#e8c23a", "round": 0.08}, {"kind": "rect", "x": 0.76, "y": 0.04, "w": 0.22, "h": 0.44, "color": "#e8c23a", "round": 0.08}],
+        "swirl": [{ "kind": "oval", "x": 0.06, "y": 0.06, "w": 0.88, "h": 0.88, "color": "k1", "line": 0.13 }, { "kind": "oval", "x": 0.26, "y": 0.26, "w": 0.48, "h": 0.48, "color": "k0", "line": 0.13 }, { "kind": "oval", "x": 0.42, "y": 0.42, "w": 0.16, "h": 0.16, "color": "k2" }],
+        "brush": [{ "kind": "rect", "x": 0.42, "y": 0.5, "w": 0.16, "h": 0.48, "color": "#8a5530", "round": 0.05 }, { "kind": "oval", "x": 0.22, "y": 0.04, "w": 0.2, "h": 0.52, "color": "k0" }, { "kind": "oval", "x": 0.34, "y": 0.0, "w": 0.2, "h": 0.56, "color": "k2" }, { "kind": "oval", "x": 0.47, "y": 0.0, "w": 0.2, "h": 0.56, "color": "k3" }, { "kind": "oval", "x": 0.6, "y": 0.04, "w": 0.2, "h": 0.52, "color": "k1" }],
+        "tick": [ { "kind": "check", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ]
+    },
+    "sounds": {
+        "swap": { "wave": "sine", "from": 340, "to": 460, "time": 0.08, "volume": 0.2 },
+        "no": { "wave": "sine", "from": 260, "to": 180, "time": 0.14, "volume": 0.25 },
+        "pop": { "wave": "sine", "from": 420, "to": 760, "time": 0.11, "volume": 0.3 },
+        "blast": { "wave": "sawtooth", "from": 320, "to": 70, "time": 0.3, "volume": 0.28 },
+        "make": { "wave": "triangle", "from": 500, "to": 1000, "time": 0.2, "volume": 0.3 },
+        "win": { "wave": "triangle", "from": 520, "to": 1300, "time": 0.6, "volume": 0.35 },
+        "lose": { "wave": "sine", "from": 400, "to": 140, "time": 0.6, "volume": 0.3 }
+    },
+    "pieces": [
+        { "type": "grid", "x": 0.05, "y": 0.35, "w": 0.9, "h": 1.0286, "rows": 8, "cols": 7 },
+        { "type": "button", "id": "hammer", "picture": "hammer", "text": "", "x": 0.1, "y": 1.435, "w": 0.22, "h": 0.15, "fill": "panel", "color": "button", "label": "Hammer: clears one piece" },
+        { "type": "button", "id": "swirl", "picture": "swirl", "x": 0.39, "y": 1.435, "w": 0.22, "h": 0.15, "fill": "panel", "color": "button", "label": "Swirl: mixes the board" },
+        { "type": "button", "id": "brush", "picture": "brush", "x": 0.68, "y": 1.435, "w": 0.22, "h": 0.15, "fill": "panel", "color": "button", "label": "Brush: makes a rainbow" },
+        { "type": "text", "text": "{n_hammer}", "x": 0.295, "y": 1.56, "size": 0.05, "color": "ink" },
+        { "type": "text", "text": "{n_swirl}", "x": 0.585, "y": 1.56, "size": 0.05, "color": "ink" },
+        { "type": "text", "text": "{n_brush}", "x": 0.875, "y": 1.56, "size": 0.05, "color": "ink" }
+    ],
+    "category": "Puzzle"
+}

@@ -8,28 +8,32 @@ Small quizzes with something new every day. Each one shows you the right answer 
 
 <!-- games: Trivia -->
 
-<webui-cards card-width="300">
-<webui-card name="Timeline" avatar="calendar" link="/games/timeline" image="/img/games/timeline/preview.webp" theme="tertiary">
+<app-games>
+<app-game-tile icon="calendar" image="/img/games/timeline/preview.webp" theme="tertiary">
+<a slot="name" href="/games/timeline">Timeline</a>
 
 Put moments from history in order, one card at a time.
 
-</webui-card>
-<webui-card name="Higher or Lower" avatar="scale-balanced" link="/games/higher-or-lower" image="/img/games/higher-or-lower/preview.webp" theme="tertiary">
+</app-game-tile>
+<app-game-tile icon="scale-balanced" image="/img/games/higher-or-lower/preview.webp" theme="tertiary">
+<a slot="name" href="/games/higher-or-lower">Higher or Lower</a>
 
 Which is taller, wider, or larger? Ten quick questions.
 
-</webui-card>
-<webui-card name="Where Is It?" avatar="globe" link="/games/where-is-it" image="/img/games/where-is-it/preview.webp" theme="tertiary">
+</app-game-tile>
+<app-game-tile icon="globe" image="/img/games/where-is-it/preview.webp" theme="tertiary">
+<a slot="name" href="/games/where-is-it">Where Is It?</a>
 
 Drop a pin on the map where you think each city is, and see how close you got.
 
-</webui-card>
-<webui-card name="Five a Day" avatar="lightbulb" link="/games/five-a-day" image="/img/games/five-a-day/preview.webp" theme="tertiary">
+</app-game-tile>
+<app-game-tile icon="lightbulb" image="/img/games/five-a-day/preview.webp" theme="tertiary">
+<a slot="name" href="/games/five-a-day">Five a Day</a>
 
 Five quick questions, new every day.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+</app-games>
 
 <!-- /games -->
 

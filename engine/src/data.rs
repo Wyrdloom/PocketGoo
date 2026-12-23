@@ -1,4 +1,4 @@
-use crate::shape::{Style, color};
+use crate::shape::{SIGNS, color};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
@@ -10,13 +10,19 @@ fn one() -> f32 {
     1.0
 }
 
+/// The backdrops there are. The renderer paints them, by their places here.
+pub const BACKDROPS: [&str; 5] = ["", "meadow", "table", "felt", "glow"];
+
 /// Everything about a game apart from its script, as saved in game.json and edited in Fabric Creator Web.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct GameData {
     pub name: String,
-    pub style: String,
     /// A color, or the name of one of `colors`.
     pub background: String,
+    /// What's painted behind the game, in the background's color: one of `BACKDROPS`, or nothing for a plain color. It shows a
+    /// little way past the view's edges too, unless there are solid things.
+    #[serde(default)]
+    pub backdrop: String,
     /// The view is 1 wide and this high.
     #[serde(default = "one")]
     pub height: f32,
@@ -75,6 +81,12 @@ pub struct GridPiece {
     /// The color of every other cell, as on a checkers board.
     #[serde(default)]
     pub fill2: String,
+    /// The color under see-through cells, or none for the game's background. Only seen with a frame.
+    #[serde(default)]
+    pub floor: String,
+    /// The color of a raised frame around the board, or none.
+    #[serde(default)]
+    pub frame: String,
     /// The color of the lines between cells.
     #[serde(default)]
     pub line: String,
@@ -90,6 +102,7 @@ pub struct ButtonPiece {
     pub id: String,
     #[serde(default)]
     pub text: String,
+    /// One of the game's pictures, or a sign. It goes before the text, or alone in the middle.
     #[serde(default)]
     pub picture: String,
     pub x: f32,
@@ -133,7 +146,7 @@ pub struct PicturePiece {
 /// One shape of a picture.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Part {
-    /// rect, oval, triangle, or polygon.
+    /// rect, oval, triangle, polygon, or one of `SIGNS`.
     pub kind: String,
     #[serde(default)]
     pub x: f32,
@@ -153,7 +166,7 @@ pub struct Part {
     pub line: f32,
     /// A color, the name of one, or `tint` for the color the script draws the picture with.
     pub color: String,
-    /// Fine detail that art styles leave plain.
+    /// Fine detail, drawn without light or shade.
     #[serde(default)]
     pub plain: bool,
     /// A polygon's corners.
@@ -165,7 +178,6 @@ impl GameData {
     /// Reads a game's data, and says what's wrong with it in words its maker can act on.
     pub fn read(json: &str) -> Result<Self, String> {
         let data: Self = serde_json::from_str(json).map_err(|e| format!("The game's data can't be read: {e}"))?;
-        Style::named(&data.style).ok_or_else(|| format!("There is no art style named {}", data.style))?;
         if !(0.25..=3.0).contains(&data.height) {
             return Err(String::from("The view's height is from 0.25 to 3"));
         }
@@ -173,6 +185,9 @@ impl GameData {
             color(value).ok_or_else(|| format!("The color {name} is {value}, which isn't a color such as #ff8800"))?;
         }
         data.color(&data.background, "background")?;
+        if !BACKDROPS.contains(&data.backdrop.as_str()) {
+            return Err(format!("There's no backdrop named {}. There are: {}", data.backdrop, BACKDROPS[1..].join(", ")));
+        }
         for level in &data.levels {
             for side in ["rows", "cols"] {
                 if let Some(count) = level.get(side) {
@@ -190,14 +205,16 @@ impl GameData {
                     if !(1..=40).contains(&grid.rows) || !(1..=40).contains(&grid.cols) {
                         return Err(String::from("A grid has from 1 to 40 rows and columns"));
                     }
-                    for name in [&grid.fill, &grid.fill2, &grid.line] {
+                    for name in [&grid.fill, &grid.fill2, &grid.line, &grid.frame, &grid.floor] {
                         data.color(name, "grid")?;
                     }
                 }
                 Piece::Button(button) => {
                     data.color(&button.fill, "button")?;
                     data.color(&button.color, "button")?;
-                    data.has_picture(&button.picture)?;
+                    if !SIGNS.contains(&button.picture.as_str()) {
+                        data.has_picture(&button.picture)?;
+                    }
                 }
                 Piece::Text(text) => data.color(&text.color, "text").map(drop)?,
                 Piece::Picture(picture) => data.has_picture(&picture.picture)?,
@@ -208,7 +225,7 @@ impl GameData {
         }
         for (name, parts) in &data.pictures {
             for part in parts {
-                if !["rect", "oval", "triangle", "polygon"].contains(&part.kind.as_str()) {
+                if !["rect", "oval", "triangle", "polygon"].contains(&part.kind.as_str()) && !SIGNS.contains(&part.kind.as_str()) {
                     return Err(format!("The picture {name} has a shape of kind {}, which there isn't", part.kind));
                 }
                 if part.color != "tint" {

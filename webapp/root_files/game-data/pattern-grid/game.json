@@ -1,0 +1,89 @@
+{
+    "name": "Pattern Grid",
+    "order": 22,
+    "icon": "grid",
+    "description": "Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there.",
+    "keywords": "matrix, matrices, pattern, logic, reasoning, visual, iq, brain teaser, shapes",
+    "how": [
+        "Look at the three rows. The last square is missing.",
+        "Something changes along each row, or from row to row: the shape, how many there are, the size, or how dark they are.",
+        "There can be more than one rule at once. Work out each by itself.",
+        "Tap the picture that fits all of them. After a wrong answer you can see the rules."
+    ],
+    "tips": [
+        "Look at one thing at a time: first only the shapes, then only how many, and so on.",
+        "If nothing seems to change along a row, compare the columns.",
+        "Rule out answers as you find each rule."
+    ],
+    "keys": "Move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.",
+    "pad_how": "Move with the stick or D-pad and press A to answer. Y goes on after a wrong answer.",
+    "pad": {
+        "y": "n"
+    },
+    "background": "backdrop",
+    "backdrop": "glow",
+    "height": 1.5,
+    "undo": false,
+    "daily": true,
+    "timer": false,
+    "solved": "Finished!",
+    "settings": {},
+    "colors": {
+        "backdrop": "#6f7fd0",
+        "shade": "#241d55d0",
+        "light": "#ffffff",
+        "ink": "#33304d",
+        "soft": "#6d6286",
+        "panel": "#f7f5ff",
+        "panel2": "#e4e0f7",
+        "edge": "#8f86c9",
+        "right": "#2f9a4f",
+        "wrong": "#d63c4a",
+        "button": "#2f6fb3",
+        "todo": "#ffffff50",
+        "pale": "#9fd0ff",
+        "mid": "#3f8fe8",
+        "deep": "#1c3f96",
+        "star": "#ffc928"
+    },
+    "sounds": {
+        "right": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1040,
+            "time": 0.22,
+            "volume": 0.26
+        },
+        "wrong": {
+            "wave": "square",
+            "from": 190,
+            "to": 120,
+            "time": 0.22,
+            "volume": 0.14
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pictures": {},
+    "levels": [
+        {
+            "name": "Easy",
+            "hard": 0
+        },
+        {
+            "name": "Medium",
+            "hard": 1
+        },
+        {
+            "name": "Hard",
+            "hard": 2
+        }
+    ],
+    "pieces": [],
+    "category": "Puzzle"
+}

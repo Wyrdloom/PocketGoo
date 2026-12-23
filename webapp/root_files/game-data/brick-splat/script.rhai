@@ -93,14 +93,28 @@ fn finished() {
 fn status() { "Balls: " + this.lives + (if this.held { ". Tap to serve" } else { "" }) }
 
 fn draw() {
+    // (The sides and top that it bounces off, which a wide screen would hide)
+    tube([[-0.016, 4], [-0.016, -0.016], [1.016, -0.016], [1.016, 4]], 0.024, fade("#b9c4ff", 0.6));
+    // Goo bubbles hanging in the air, faint enough that the ball always stands out
+    let far = [[0.14, 0.62, 0.15], [0.83, 0.5, 0.11], [0.62, 0.78, 0.19], [0.3, 0.9, 0.09], [0.9, 0.95, 0.13]];
+    for i in 0..far.len() {
+        let b = far[i];
+        oval(b[0] - b[2] / 2 + 0.012 * wave(0.4, i * 1.7), b[1] - b[2] / 2 + 0.02 * wave(0.55, i * 2.3), b[2], b[2], fade("#b9c4ff", 0.13));
+    }
     let colors = ["goo1", "goo2", "goo3", "goo4", "goo5", "goo6"];
     for y in 0..this.bricks.len() {
         for x in 0..8 {
             if this.bricks[y][x] == 0 { continue; }
-            rect(0.02 + x * 0.12 + 0.004, 0.1 + y * 0.06 + 0.004, 0.112, 0.052, 0.012, if this.bricks[y][x] > 1 { "tough" } else { colors[y % 6] });
+            // Tough ones are stone until the first hit, and goo inside.
+            if this.bricks[y][x] > 1 { rect(0.024 + x * 0.12, 0.104 + y * 0.06, 0.112, 0.052, 0.012, "tough"); } else { pool(0.023 + x * 0.12, 0.103 + y * 0.06, 0.114, 0.054, 0.02, colors[y % 6]); }
         }
     }
-    rect(this.paddle - this.half(), 1.14, this.half() * 2, 0.045, 0.02, "paddle");
+    tube([[this.paddle - this.half() + 0.0225, 1.1625], [this.paddle + this.half() - 0.0225, 1.1625]], 0.045, "paddle");
+    // The balls still to come wait in the goo that swallows a missed one
+    for i in 0..this.lives - 1 {
+        goo(#{ name: "wait" + i, x: 0.05 + i * 0.1, y: 1.195 + 0.006 * wave(1.1, i * 1.9), size: 0.08, color: "ball" });
+    }
+    pool(-0.02, 1.245 + 0.004 * wave(0.7, 0.0), 1.04, 3.0, 0.03, fade("#b06cf0", 0.72));
     let mood = if this.lives == 0 { "dizzy" } else if this.ball.dy > 0 && this.ball.y > 0.95 && abs(this.ball.x - this.paddle) > this.half() { "worried" } else { "" };
     goo(#{ name: "ball", x: this.ball.x - size() * 1.3, y: this.ball.y - size() * 1.3, size: size() * 2.6, color: "ball", mood: mood, foot: 0, loose: 0.4 });
 }

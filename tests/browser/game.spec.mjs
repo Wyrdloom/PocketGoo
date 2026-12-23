@@ -23,6 +23,7 @@ const button = (page, name) => page.locator('app-game').getByRole('button', { na
 const timer = page => page.locator('app-game').getByRole('timer');
 const undo = page => button(page, 'Undo');
 const status = page => page.locator('app-game [role="status"]');
+const told = page => page.locator('app-game .score');
 const solutionToday = page => page.locator('app-game').evaluate(async el => (await el.puzzle()).solution);
 
 test('the puzzle of the day is solved with the keyboard alone', async ({ page }) => {
@@ -193,19 +194,6 @@ test('the timer waits while the page is hidden', async ({ page }) => {
     await expect(timer(page)).toHaveText(/^0:\d\d$/);
 });
 
-// The drawing is the engine's output, so this checks that each style draws, and draws differently.
-test('every art style draws the board in its own way', async ({ page }) => {
-    await openGame(page);
-    const drawn = new Set();
-    for (const style of ['glossy', 'cartoon', 'watercolor', 'pencil', 'flat']) {
-        await page.locator('app-game [name="style"]').selectOption(style);
-        await expect.poll(async () => {
-            const image = (await board(page).screenshot()).toString('base64');
-            return image.length > 2000 && !drawn.has(image) && drawn.add(image) && true;
-        }).toBe(true);
-    }
-});
-
 test('another size is another daily puzzle, and it is remembered', async ({ page }) => {
     await openGame(page);
     await page.locator('app-game [name="level"]').selectOption({ label: '6 by 6' });
@@ -294,7 +282,196 @@ test('a detailed picture has no holes where its thin pieces meet', async ({ page
         stage.draw(false);
         const paper = new OffscreenCanvas(1200, 936).getContext('2d');
         paper.drawImage(canvas, 0, 0);
-        return [...new Set(new Uint32Array(paper.getImageData(735, 308, 90, 23).data.buffer))].length;
+        return [...new Set(new Uint32Array(paper.getImageData(727, 321, 81, 19).data.buffer))].length;
     }, game);
     expect(colors).toBe(1);
+});
+
+test('starting a kept game over asks first, and only then lets go of what was built up', async ({ page }) => {
+    await openPage(page, '/games/goo-studio');
+    await begin(page);
+    await expect(told(page)).toHaveText('Pink goo wearing sprout');
+    const { width } = await board(page).boundingBox();
+    await board(page).click({ position: { x: width * 0.36, y: width * 1.315 } });
+    await expect(told(page)).toHaveText('Pink goo wearing crown');
+    const question = page.getByText('Start again with a plain goo?');
+    await button(page, 'New Game').click();
+    await expect(question).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(question).toBeHidden();
+    await begin(page, 'Continue');
+    await expect(told(page)).toHaveText('Pink goo wearing crown');
+    await button(page, 'New Game').click();
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    await begin(page);
+    await expect(told(page)).toHaveText('Pink goo wearing sprout');
+});
+
+test('full screen shows only the game and one bar of its buttons, and Escape leaves it', async ({ page }) => {
+    await openGame(page);
+    const isFull = () => page.locator('app-game').evaluate(el => el.matches(':fullscreen'));
+    await button(page, 'Play in full screen').click();
+    await expect.poll(isFull).toBe(true);
+    for (const name of ['Pause', 'Undo', 'Reset', 'New Puzzle', 'Leave full screen']) await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+    await expect(board(page)).toBeInViewport({ ratio: 1 });
+    await button(page, 'Pause').click();
+    await expect(board(page)).toBeHidden();
+    await begin(page, 'Continue');
+    await button(page, 'Leave full screen').click();
+    await expect.poll(isFull).toBe(false);
+    await expect(button(page, 'Play in full screen')).toBeVisible();
+});
+
+test('in full screen the board is in the middle of a wide canvas, and presses land on its cells', async ({ page }) => {
+    await openGame(page);
+    const solution = await solutionToday(page);
+    await button(page, 'Play in full screen').click();
+    await expect.poll(() => page.locator('app-game').evaluate(el => el.matches(':fullscreen'))).toBe(true);
+    const { width, height } = await board(page).boundingBox();
+    expect(width).toBeGreaterThan(height * 1.2);
+    // (A little of the backdrop shows around the board, which is as tall as fits)
+    const side = height / 1.08;
+    const press = (row, col) => board(page).click({ position: { x: width / 2 + ((col + 0.5) / 7 - 0.5) * side, y: height / 2 + ((row + 0.5) / 7 - 0.5) * side } });
+    for (const [row, col] of solution.entries()) {
+        await press(row, col);
+        await press(row, col);
+    }
+    await expect(status(page)).toHaveText(/^Solved!/);
+});
+
+test('where the browser has no full screen, the game fills the window, and New Game can still ask first', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => false }));
+    await openPage(page, '/games/goo-studio');
+    await begin(page);
+    await button(page, 'Play in full screen').click();
+    await expect(page.locator('app-game')).toHaveAttribute('full', '');
+    await expect(board(page)).toBeInViewport({ ratio: 1 });
+    // What's at the page's corners is the game now, not the menu or the header.
+    const covered = () => page.evaluate(() => [[2, 2], [innerWidth - 3, 2], [2, innerHeight - 3]].every(([x, y]) => document.elementFromPoint(x, y)?.localName === 'app-game'));
+    await expect.poll(covered).toBe(true);
+    await button(page, 'New Game').click();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByText('Start again with a plain goo?')).toBeHidden();
+    await expect(page.locator('app-game')).toHaveAttribute('full', '');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('app-game')).not.toHaveAttribute('full');
+    await expect.poll(covered).toBe(false);
+});
+
+test('a button held with the mouse stays held when the press is what gives the board its focus', async ({ page }) => {
+    await openPage(page, '/games/goo-studio');
+    const data = JSON.stringify({ name: 'Hold', background: '#ffffff', colors: {}, daily: false, pieces: [{ type: 'button', id: 'shield', text: 'Shield', x: 0.4, y: 0.4, w: 0.2, h: 0.2 }] });
+    const script = `
+        fn start(puzzle) { #{ up: false, moments: 0 } }
+        fn on_frame(seconds) { let now = pressing("shield"); if now == this.up && this.moments > 3 { return false; } this.moments = if now == this.up { this.moments + 1 } else { 0 }; this.up = now; true }
+        fn on_button(id) { true }
+        fn draw() { rect(0.1, 0.1, 0.2, 0.2, 0.02, "#ff0000"); }
+        fn finished() { false }
+        fn status() { (if this.up { "Up" } else { "Down" }) + (if this.moments > 3 { " and staying" } else { "" }) }`;
+    await page.locator('app-game').evaluate((el, game) => { el.playGame(game); }, { data, script });
+    await expect(button(page, 'Start')).toBeEnabled();
+    await begin(page);
+    await expect(told(page)).toHaveText('Down and staying');
+    await button(page, 'Undo').evaluate(() => document.activeElement?.shadowRoot?.activeElement?.blur());
+    const { x, y, width } = await board(page).boundingBox();
+    await page.mouse.move(x + width / 2, y + width / 2);
+    await page.mouse.down();
+    await expect(told(page)).toHaveText('Up and staying');
+    await page.mouse.up();
+    await expect(told(page)).toHaveText('Down and staying');
+});
+
+test('a controller starts, plays, takes back, pauses, and fills the screen', async ({ page }) => {
+    await page.addInitScript(() => {
+        const pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+        window.pad = pad;
+        window.pads = [];
+        // A flick of the stick lasts until the game has seen it once. Held any longer, it moves on again and again.
+        navigator.getGamepads = () => {
+            if (window.flicked && document.querySelector('app-game')?._pads?.size) {
+                window.flicked = false;
+                pad.axes = [0, 0, 0, 0];
+            }
+            return window.pads;
+        };
+        window.press = (i, on) => { pad.buttons[i] = { pressed: on, value: on ? 1 : 0 }; };
+    });
+    await openGame(page, { start: false });
+    const press = i => page.evaluate(n => window.press(n, true), i);
+    const letGo = i => page.evaluate(n => window.press(n, false), i);
+    // Each press is held until what it does shows, and let go for as long as the game takes to see that.
+    const settled = () => page.waitForFunction(() => !document.querySelector('app-game')._pads.size);
+    const tap = async (i, check) => { await press(i); await check(); await letGo(i); await settled(); };
+    await press(0);
+    await page.evaluate(() => { window.pads = [window.pad]; window.dispatchEvent(new Event('gamepadconnected')); });
+    await expect(board(page)).toBeVisible();
+    await letGo(0);
+    await settled();
+    await page.evaluate(() => { window.pad.axes = [0.9, 0.2, 0, 0]; window.flicked = true; });
+    await expect(status(page)).toContainText('Row 1, column 2');
+    await settled();
+    await tap(0, () => expect(status(page)).toContainText('crossed out'));
+    await expect(undo(page)).toBeEnabled();
+    await tap(4, () => expect(undo(page)).toBeDisabled());
+    await tap(9, () => expect(button(page, 'Continue')).toBeVisible());
+    await tap(9, () => expect(board(page)).toBeVisible());
+    await tap(8, () => expect(page.locator('app-game')).toHaveAttribute('full', ''));
+    await tap(8, () => expect(page.locator('app-game')).not.toHaveAttribute('full'));
+});
+
+test.describe('with two fingers', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 700 } });
+
+    test('one steers while the other presses a button', async ({ page }) => {
+        await openPage(page, '/games/goo-studio');
+        const data = JSON.stringify({ name: 'Two', background: '#ffffff', colors: {}, daily: false, pieces: [{ type: 'button', id: 'jump', text: 'Jump', x: 0.7, y: 0.7, w: 0.2, h: 0.2 }] });
+        const script = `
+            fn start(puzzle) { #{ at: "nowhere", jumps: 0 } }
+            fn on_press(x, y) { this.at = if x < 0.4 { "left" } else { "right" }; true }
+            fn on_move(x, y) { this.on_press(x, y) }
+            fn on_release(x, y) { this.at = "nowhere"; true }
+            fn on_button(id) { this.jumps += 1; true }
+            fn draw() { rect(0.1, 0.1, 0.2, 0.2, 0.02, "#ff0000"); }
+            fn finished() { false }
+            fn status() { "Steers " + this.at + ", jumped " + this.jumps }`;
+        await page.locator('app-game').evaluate((el, game) => { el.playGame(game); }, { data, script });
+        await expect(button(page, 'Start')).toBeEnabled();
+        await begin(page);
+        await expect(told(page)).toHaveText('Steers nowhere, jumped 0');
+        const { x, y, width } = await board(page).boundingBox();
+        const touch = await page.context().newCDPSession(page);
+        const at = (px, py, id) => ({ x: x + width * px, y: y + width * py, id });
+        const send = (type, ...touchPoints) => touch.send('Input.dispatchTouchEvent', { type, touchPoints });
+        await send('touchStart', at(0.2, 0.5, 1));
+        await expect(told(page)).toHaveText('Steers left, jumped 0');
+        await send('touchStart', at(0.2, 0.5, 1), at(0.8, 0.8, 2));
+        // (Lifts only the finger it names)
+        await send('touchEnd', at(0.8, 0.8, 2));
+        await expect(told(page)).toHaveText('Steers left, jumped 1');
+        await send('touchMove', at(0.5, 0.5, 1));
+        await expect(told(page)).toHaveText('Steers right, jumped 1');
+        await send('touchEnd');
+        await expect(told(page)).toHaveText('Steers nowhere, jumped 1');
+    });
+});
+
+test('a game tile in app-games opens its game from anywhere on it, and the keyboard reaches it by name', async ({ page }) => {
+    await openPage(page, '/puzzle-games');
+    const tile = page.locator('app-games > app-game-tile').filter({ hasText: 'Loners' });
+    await expect(tile).toHaveRole('listitem');
+    await tile.getByRole('link', { name: 'Loners', exact: true }).focus();
+    await expect(tile.getByRole('link')).toBeFocused();
+    // (On its picture, well away from the link's own words)
+    await tile.click({ position: { x: 40, y: 40 } });
+    await expect(page).toHaveURL(/\/games\/loners$/);
+    await expect(page.locator('app-game')).toBeVisible();
+});
+
+test('an address with no page shows app-lost, with ways back to the games', async ({ page }) => {
+    await openPage(page, '/nothing-is-here');
+    const lost = page.locator('app-lost');
+    await expect(lost.getByRole('heading', { name: 'This page slipped out of our pocket' })).toBeVisible();
+    await lost.getByText('All the Games').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('app-game-tile').first()).toBeVisible();
 });

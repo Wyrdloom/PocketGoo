@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -53,7 +53,7 @@
 	<meta name="theme-color" content="#FF2E46" />
 
 	<meta name="author" content="Erik Gassler">
-	<meta name="description" content="Play Puddles free in your browser. Spread each drop into a rectangle of its own size until the puddles fill the board.">
+	<meta name="description" content="Play Puddles free in your browser. Spread each goo into a puddle of its own size until goo fills the board.">
 
 	<meta property="og:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
 	<meta property="og:image:width" content="1200">
@@ -61,11 +61,11 @@
 	<meta property="og:image:alt" content="Pocket Goo: make and play small games">
 	<meta property="og:title" content="Puddles">
 	<meta property="og:url" content="https://www.pocketgoo.com/games/puddles">
-	<meta property="og:description" content="Play Puddles free in your browser. Spread each drop into a rectangle of its own size until the puddles fill the board.">
+	<meta property="og:description" content="Play Puddles free in your browser. Spread each goo into a puddle of its own size until goo fills the board.">
 
 	<meta name="twitter:title" content="Puddles">
 	<meta name="twitter:url" content="https://www.pocketgoo.com/games/puddles">
-	<meta name="twitter:description" content="Play Puddles free in your browser. Spread each drop into a rectangle of its own size until the puddles fill the board.">
+	<meta name="twitter:description" content="Play Puddles free in your browser. Spread each goo into a puddle of its own size until goo fills the board.">
 	<meta name="twitter:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/games/puddles" />
@@ -91,40 +91,41 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="0b28d644dc">
+	<meta name="webui-prerender" content="dc1769443a">
 </head>
 
 <body>
 	<webui-app-config src="appConfig.json"></webui-app-config>
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
-<p>Spread each drop into a rectangle of its own size until the puddles fill the board.</p>
+<p>Spread each goo into a puddle of its own size until goo fills the board.</p>
 <p><em>Puzzle game: rectangles, shapes, area, logic</em></p>
 <h2>How to Play</h2>
 
 
-<p>Drag across cells to spread a puddle over them. It has to be a rectangle.</p>
+<p>Drag across cells to spread a puddle of goo over them. It has to be a rectangle.</p>
 
 
-<p>Each puddle covers exactly one drop, and as many cells as the drop's number.</p>
+<p>Each puddle covers exactly one goo, and as many cells as the goo's number.</p>
 
 
 <p>Fill the whole board with no puddles overlapping. A puddle that can't be right has a red edge.</p>
 
 
-<p>Tap a puddle to dry it up.</p>
+<p>Tap a puddle to mop it up.</p>
 
 
 <p>On a keyboard: move with the arrow keys, press Enter at one corner of a puddle, then Enter again at the opposite corner.</p>
+<p>With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.</p>
 <p>Everyone gets the same daily puzzle, and a new one starts at midnight. Press <strong>New Puzzle</strong> for as many extra ones as you like.</p>
 <h2>Tips</h2>
 <ul>
-<li>Start with the largest drops and the ones in corners, which fit the fewest ways.</li>
-<li>A drop with a prime number, such as 5 or 7, can only be one long strip.</li>
-<li>Find a cell that only one drop can reach. It has to belong to that drop.</li>
+<li>Start with the largest goos and the ones in corners, which fit the fewest ways.</li>
+<li>A goo with a prime number, such as 5 or 7, can only be one long strip.</li>
+<li>Find a cell that only one goo can reach. It has to belong to that goo.</li>
 </ul>
 <p>Want to change how it looks or plays? <a href="/create?game=puddles">Open Puddles in Fabric Creator Web</a> and make it your own.</p>
-<p>More to play: <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
+<p>More to play: <a href="/logic-puzzles">logic puzzles</a>, <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

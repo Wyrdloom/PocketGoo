@@ -17,7 +17,8 @@
         "The last blob is the sum of them all. Two halves of it have to meet at the end."
     ],
     "keys": "Move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into.",
-    "background": "paper",
+    "background": "backdrop",
+    "backdrop": "meadow",
     "solved": "One big blob. Well done!",
     "maker": "merge",
     "levels": [
@@ -27,7 +28,7 @@
         { "name": "Huge", "rows": 6, "cols": 6, "blobs": 28 }
     ],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#bfe4ff", "frame": "#a8673a", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "cell": "#f1e4c8",
         "dry": "#d9cdb4",
@@ -45,7 +46,6 @@
         "pick": { "wave": "sine", "from": 500, "to": 560, "time": 0.05, "volume": 0.2 },
         "merge": { "wave": "sine", "from": 220, "to": 520, "time": 0.18, "volume": 0.5 }
     },
-    "pieces": [{"type": "grid", "x": 0.02, "y": 0.02, "w": 0.96, "h": 0.96, "rows": 4, "cols": 4}],
-    "settings": {},
-    "style": "glossy"
+    "pieces": [{"type": "grid", "frame": "frame", "x": 0.02, "y": 0.02, "w": 0.96, "h": 0.96, "rows": 4, "cols": 4}],
+    "settings": {}
 }

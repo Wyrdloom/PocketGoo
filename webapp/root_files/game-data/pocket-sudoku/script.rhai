@@ -44,18 +44,7 @@ fn on_button(id) {
 }
 
 // The keyboard's place is the chosen cell.
-fn on_key(key) {
-    let to = [this.row, this.col];
-    if key == "ArrowUp" { to[0] -= 1; }
-    else if key == "ArrowDown" { to[0] += 1; }
-    else if key == "ArrowLeft" { to[1] -= 1; }
-    else if key == "ArrowRight" { to[1] += 1; }
-    else { return false; }
-    this.row = limit(to[0], 0, this.size - 1);
-    this.col = limit(to[1], 0, this.size - 1);
-    // (Not claimed, so the engine moves its own place along too)
-    false
-}
+fn on_focus(row, col) { this.on_tap(row, col) }
 
 fn place(row, col, digit) {
     if setting("show_mistakes") && digit != 0 && digit != this.solution[row][col] { shake(0.3); }

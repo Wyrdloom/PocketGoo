@@ -1,8 +1,32 @@
 "use strict"
 {
-    const STYLES = ['glossy', 'cartoon', 'watercolor', 'pencil', 'flat'];
+    // A controller's buttons a game can choose keys for, with the keys app-game uses when it doesn't.
+    const PAD = { a: 'Enter', b: 'Backspace', x: '', y: '', rb: 'Jump', lt: '', rt: '' };
+    const BACKDROPS = [['', 'None'], ['meadow', 'Meadow'], ['table', 'Wooden table'], ['felt', 'Felt'], ['glow', 'Soft lights']];
     const CATEGORIES = ['Puzzle', 'Word', 'Arcade', 'Cards', 'Strategy', 'Memory', 'Trivia', 'Relax'];
     const TABS = ['Game', 'Pieces', 'Colors', 'Pictures', 'Levels', 'Settings', 'Content', 'Sounds', 'Script'];
+    // The outlines of the engine's signs, for showing where they are in a picture. The game draws the real ones.
+    const SIGNS = {
+        drop: 'M50 1C57 26 86 42 86 64A36 35 0 0 1 14 64C14 42 43 26 50 1z',
+        heart: 'M50 97C20 70 2 52 2 31A25 25 0 0 1 50 20A25 25 0 0 1 98 31C98 52 80 70 50 97z',
+        star: 'M50 7 64 35 95 39 72 61 78 92 50 77 22 92 28 61 5 39 36 35z',
+        spade: 'M50 2C62 24 96 40 96 62A23 23 0 0 1 58 72L70 97H30L42 72A23 23 0 0 1 4 62C4 40 38 24 50 2z',
+        club: 'M27 25a23 23 0 1 0 46 0a23 23 0 1 0 -46 0zM2 60a23 23 0 1 0 46 0a23 23 0 1 0 -46 0zM52 60a23 23 0 1 0 46 0a23 23 0 1 0 -46 0zM42 40H58L70 97H30z',
+        diamond: 'M50 2L88 50L50 98L12 50z',
+        moon: 'M60 5A46 46 0 1 0 96 64A38 38 0 0 1 60 5z',
+        leaf: 'M50 1C88 26 88 74 50 99C12 74 12 26 50 1z',
+        bolt: 'M60 2L15 58H44L36 98L85 36H56z',
+        crown: 'M4 28L28 54L50 12L72 54L96 28L86 88H14z',
+        gem: 'M23 11H77L97 40L50 97L3 40z',
+        cloud: 'M20 78A18 18 0 0 1 18 44A27 27 0 0 1 66 32A22 22 0 0 1 82 78z',
+        flower: 'M32 50a18 18 0 1 0 36 0a18 18 0 1 0 -36 0zM30 21a20 20 0 1 0 40 0a20 20 0 1 0 -40 0zM58 41a20 20 0 1 0 40 0a20 20 0 1 0 -40 0zM47 73a20 20 0 1 0 40 0a20 20 0 1 0 -40 0zM13 73a20 20 0 1 0 40 0a20 20 0 1 0 -40 0zM2 41a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z',
+        shield: 'M50 4L91 14C93 55 80 82 50 98C20 82 7 55 9 14z',
+        check: 'M5 54L17 42L38 62L80 14L95 26L40 90z',
+        cross: 'M18 6L50 38L82 6L94 18L62 50L94 82L82 94L50 62L18 94L6 82L38 50L6 18z',
+        arrow: 'M18 6L96 50L18 94z',
+        petal: 'M50 98C40 70 20 52 20 32A30 30 0 0 1 80 32C80 52 60 70 50 98z',
+        sun: 'M23 50a27 27 0 1 0 54 0a27 27 0 1 0 -54 0zM50 1 57 18 43 18zM85 15 78 32 68 22zM99 50 82 57 82 43zM85 85 68 78 78 68zM50 99 43 82 57 82zM15 85 22 68 32 78zM1 50 18 43 18 57zM15 15 32 22 22 32z',
+    };
     const FILE_KIND = 'fabric-engine-web-game';
     const MOST_STEPS = 100;
 
@@ -11,8 +35,10 @@
         ['Your functions', [
             ['fn start(puzzle) { #{ } }', 'Gives the game\'s first state, which is `this` everywhere else. `puzzle` comes from the puzzle maker.'],
             ['fn draw() { }', 'Draws the game. The view is 1 wide, from the top left.'],
+            ['fn art() { }', 'Paints a picture once, in a square 1 wide, for art_piece to show parts of, such as a jigsaw\'s.'],
             ['fn finished() { false }', 'True when it\'s won, words when it\'s lost, or #{ won: true, text: "..." }.'],
             ['fn on_tap(row, col) { true }', 'A grid cell was pressed. Answer true when it changed something to undo, "keep" to remember a change that isn\'t a step, or false.'],
+            ['fn on_focus(row, col) { "keep" }', 'The arrow keys or a controller moved to a cell.'],
             ['fn on_long(row, col) { true }', 'A cell was held, or pressed with the right mouse button or F.'],
             ['fn on_drag(row, col, first) { true }', 'A press moved onto a cell. `first` is true for the one it began on.'],
             ['fn on_drag_end() { true }', 'A drag over cells ended.'],
@@ -30,10 +56,14 @@
             ['fn shows(id) { true }', 'Whether a button is there.'],
         ]],
         ['Drawing', [
-            ['rect(x, y, w, h, round, "ink");', 'A box, drawn in the art style.'],
+            ['rect(x, y, w, h, round, "ink");', 'A box, with light and shade. Degrees at the end turn it.'],
+            ['sign("star", x, y, w, h, "ink");', 'A smooth, glossy shape in a box: drop, heart, star, spade, club, diamond, moon, leaf, bolt, crown, gem, cloud, flower, shield, check, cross, arrow, petal, or sun. Degrees at the end turn it, and plain_sign leaves out the light and shade.'],
+            ['art_piece(x, y, w, h, [0, 0, 0.25, 0.25], [0, 1, -1, 0]);', 'A piece of what fn art() painted. First its box, then the part of the painting it shows (left, top, width, and height), then its sides from the top clockwise: 0 is straight, 1 has a tab, and -1 has a hollow for one. Four straight sides and the whole painting show it all.'],
+            ['tube([[x1, y1], [x2, y2], [x3, y3]], wide, "ink");', 'A round tube of goo through some points, which turns smoothly at square corners. A second color is the one it changes to along the way, and a number after that is how far from each corner its turn begins.'],
+            ['pool(x, y, w, h, round, "ink");', 'A pool of goo, thick at its edge, with bubbles in it.'],
             ['oval(x, y, w, h, "ink");', 'An oval filling a box.'],
             ['triangle(x, y, w, h, "ink");', 'A triangle with its point up.'],
-            ['plain_rect(x, y, w, h, "ink");', 'A box without the art style, for lines and detail. Also plain_oval and plain_triangle.'],
+            ['plain_rect(x, y, w, h, "ink");', 'A box without light or shade, for lines and detail. Also plain_oval and plain_triangle.'],
             ['frame(x, y, w, h, round, wide, "ink");', 'A box\'s outline.'],
             ['ring(x, y, w, h, wide, "ink");', 'An oval\'s outline.'],
             ['line(x1, y1, x2, y2, wide, "ink");', 'A line with round ends.'],
@@ -43,6 +73,7 @@
             ['grid_lines();', 'The grid\'s lines again, over what\'s drawn.'],
             ['mix("ink", "#ffffff", 0.5)', 'A color between two.'],
             ['fade("ink", 0.5)', 'A see-through color.'],
+            ['tray(x, y, w, h, "paper", "wood");', 'A board to put things on, with a raised frame around it: the colors of its floor and its frame. Leave 0.03 around it for the frame.'],
             ['dent(x, y, w, h, round, "ink");', 'A hollow in the board, such as an empty slot. dent_oval takes the same.'],
             ['glow(x, y, w, h, soft, "ink");', 'A soft patch of light or shadow. A larger soft fades out further.'],
             ['lift(0.02);', 'Everything drawn after this stands that far above the board, with a longer shadow. lift(0) puts it back.'],
@@ -52,6 +83,7 @@
             ['glide_from("name", x)', 'Puts that number at x at once, such as while it\'s dragged, so it slides on from there.'],
             ['grow("name")', 'From 0 to 1, a little past it and back, from when the name is first drawn. Multiply a size by it to make a piece pop in.'],
             ['changed("name", value)', '1 when the value has just changed, falling to 0.'],
+            ['wave(1.5, 0)', 'A number that swings between -1 and 1 by itself, for things that sway and bob. The first is its speed, and the second where it starts, so two things don\'t move as one. It stays 0 when the player\'s device asks for less motion.'],
             ['burst(x, y, "ink", 12);', 'Drops that fly out from a point.'],
             ['rise("+10", x, y, size, "ink");', 'Words that float up and fade.'],
             ['shake(0.5);', 'Shakes the view, from 0 to 1.'],
@@ -61,17 +93,28 @@
             ['solid_goo(#{ name: "hero", x: 0, y: 0, z: 0, size: 1, color: "ink", mood: "happy" });', 'The same for 2.5D and 3D, standing with its foot at y. turn is which way it faces, in degrees.'],
             ['mood: "joy"', 'happy, joy, sad, worried, surprised, angry, sleepy, dizzy, or none for no face. Without a mood it\'s happy, and full of joy when the game is won.'],
             ['look_x: 1, look_y: 0', 'Where it looks, from -1 to 1. Without these it looks where it\'s going.'],
+            ['body: false, loose: 0', 'Only its face, to put on something else, such as a block. turn turns it.'],
             ['eyes: "one"', 'round, one, or slits, so two sides differ by more than color.'],
             ['foot: 0', 'A round goo, such as one that flies or hangs. 1 is one that stands.'],
             ['face: 0.6', 'A smaller face at the top, which leaves room below it for a number.'],
+            ['clear: 0.7', 'How see-through its body is: 0 for not at all, up to 1.'],
             ['loose: 0.5', 'How much its body moves: 0 for not at all, up to 2.'],
+            ['wears: ["crown", "cape"]', 'What a solid_goo wears, which moves with it. On its head: party_hat, top_hat, crown, straw_hat, wizard_hat, beanie, chef_hat, bow, flowers, halo, horns, headphones, sprout, or helmet. On its face: glasses, sunglasses, monocle, or moustache. Around its neck: scarf or bow_tie. On its back: wings, bat_wings, cape, or backpack. In its hand: sword, wand, shield, balloon, flower, or pickaxe.'],
+            ['wears: #{ scarf: "ink", bow: "" }', 'The same with a color for each. An empty one keeps its own color.'],
         ]],
         ['2.5D and 3D', [
             ['camera(x, y, z, to_x, to_y, to_z, 45);', 'Where the player looks from, what at, and how wide in degrees. X goes right, Y up, and Z towards the player. Set it before anything solid.'],
             ['camera_flat(x, y, z, to_x, to_y, to_z, 6);', 'The same for 2.5D, where far things look as big as near ones. The last number is how much fits across.'],
             ['solid_block(#{ x: 0, y: 0, z: 0, w: 1, h: 1, d: 1, round: 0.1, color: "ink" });', 'A box around a point. All solid things also take turn, tilt, and roll, in degrees.'],
+            ['fan: 5, rise: 0.2', 'On a solid_block, for pieces of a road or a hill. fan is how many degrees its far end turns to the right of its near end, and rise is how much higher its far end is. Pieces that share these meet with no gap.'],
             ['solid_ball(#{ x: 0, y: 0, z: 0, size: 1, color: "ink" });', 'A ball, or an egg with w, h, and d.'],
             ['solid_can(#{ x: 0, y: 0, z: 0, w: 1, h: 1, top: 1, round: 0.1, color: "ink" });', 'A coin or a post. top is how wide its top is beside its bottom, so 0 makes a cone.'],
+            ['solid_star(#{ x: 0, y: 0, z: 0, w: 1, h: 1, d: 0.4, color: "ink" });', 'A star with five points, facing the player.'],
+            ['look: "wood"', 'What a solid thing is made of: plain, wood, stone, grass, water, jelly, road, or glow. Water runs as its flow goes up, such as flow: this.time.'],
+            ['fade("ink", 0.5)', 'As a color, this makes a solid thing see-through. Its edges and shine stay, as on a bubble.'],
+            ['sky("top", "low");', 'A sky with soft clouds behind the scene, from its color overhead to its color where it meets the ground.'],
+            ['haze("low", 20, 60);', 'Far things fade into a color, from the first distance to the second. Nothing past the second is drawn, which keeps a long scene quick.'],
+            ['bend(0.002, -0.001);', 'Curves far things to the right and up, or left and down with numbers below 0, for a winding road.'],
             ['on_screen(x, y, z)', 'Where a point of the scene is seen: #{ x, y, far }, for words and spots.'],
             ['on_ground(x, y, 0)', 'The point of the scene at a press, that high up: #{ x, z }, or () for the sky.'],
         ]],
@@ -82,8 +125,13 @@
             ['shuffled(list)', 'A list in a random order.'],
             ['limit(value, low, high)', 'A number kept between two others.'],
             ['distance(x1, y1, x2, y2)', 'How far apart two points are.'],
+            ['atan(x, y)', 'The angle toward a point, in radians: 0 is straight down the board. Times 57.3 it\'s degrees, for a goo\'s turn.'],
             ['overlap(a, b)', 'Whether two boxes touch.'],
             ['held("ArrowLeft")', 'Whether a key is down.'],
+            ['pressing("shield")', 'Whether a finger is on a button or a spot now, such as to steer or to hold up a shield. It works for a second finger while the first does something else. Give a spot hold: true so a finger resting on it never scrolls the page.'],
+            ['clock()', 'The time of day as a number of seconds, which goes on while the game is closed. Keep when something began, and take that from now. It\'s 0 in start().'],
+            ['physics(things, 12, seconds)', 'Moves a list of boxes and balls on by a moment: they fall, bump, tip over, and stack. Each is #{ x, y, w, h } from its middle, and can have ball, angle, vx, vy, spin, fixed, bounce, grip, and weight. It gives the list back with touches, the places in the list of what each one touches. The second number is how hard they fall, toward higher y, and there can be 120 things.'],
+            ['physics(things, 12, seconds, rows, 0.05)', 'The same on a map: rows of letters or numbers, with the size of a square. A dot, a space, or 0 is open, and the rest is solid ground, so digging is changing a square to 0.'],
             ['drag()', 'What\'s being dragged: #{ id, dx, dy }, or ().'],
             ['sound("name");', 'Plays one of the game\'s sounds.'],
             ['level()', 'The level being played.'],
@@ -111,7 +159,7 @@
         board: {
             name: 'A board to tap', about: 'A grid of cells that change color when they\'re pressed.',
             data: {
-                name: 'My Board Game', category: 'Puzzle', description: '', how: ['Turn every cell on.'], style: 'glossy', background: 'paper', height: 1, solved: 'All lit!', daily: false,
+                name: 'My Board Game', category: 'Puzzle', description: '', how: ['Turn every cell on.'], background: 'paper', height: 1, solved: 'All lit!', daily: false,
                 colors: { paper: '#fdf6e6', ink: '#3a2d3f', off: '#c5ccd6', on: '#ffd97a' },
                 levels: [{ name: 'Small', rows: 3, cols: 3 }, { name: 'Large', rows: 5, cols: 5 }],
                 settings: {}, content: {}, pictures: {}, sounds: { tap: { wave: 'triangle', from: 400, to: 600, time: 0.1, volume: 0.3 } },
@@ -168,7 +216,7 @@ fn draw() {
         moving: {
             name: 'Something that moves', about: 'A ball that falls and bounces when it\'s tapped.',
             data: {
-                name: 'My Bouncing Game', category: 'Arcade', description: '', how: ['Tap to bounce. Don\'t let the ball touch the ground.'], style: 'glossy', background: 'sky', height: 1.3, undo: false, daily: false, timer: false,
+                name: 'My Bouncing Game', category: 'Arcade', description: '', how: ['Tap to bounce. Don\'t let the ball touch the ground.'], background: 'sky', height: 1.3, undo: false, daily: false, timer: false,
                 colors: { sky: '#cfeaf7', ink: '#3a2d3f', ground: '#8bbf6a', ball: '#e2574c' },
                 levels: [], settings: { gravity: 1.6, bounce: 0.75 }, content: {}, pictures: {}, sounds: { bounce: { wave: 'sine', from: 300, to: 600, time: 0.12, volume: 0.3 } },
                 pieces: [{ type: 'text', text: '{score}', x: 0.5, y: 0.12, size: 0.12, color: 'ink' }],
@@ -211,7 +259,7 @@ fn draw() {
         solid: {
             name: 'A 3D board', about: 'A goo that slides to the tile you press.',
             data: {
-                name: 'My 3D Game', category: 'Arcade', description: '', how: ['Press a tile to slide there. Collect all the berries.'], style: 'glossy', background: 'sky', height: 1.2, undo: false, daily: false, solved: 'All collected!',
+                name: 'My 3D Game', category: 'Arcade', description: '', how: ['Press a tile to slide there. Collect all the berries.'], background: 'sky', height: 1.2, undo: false, daily: false, solved: 'All collected!',
                 colors: { sky: '#cfeaf7', ink: '#3a2d3f', light: '#f1e4c8', dark: '#c9b48a', goo: '#e2574c', berry: '#7a4fc9' },
                 levels: [{ name: 'Small', size: 5 }, { name: 'Large', size: 7 }], settings: { speed: 4 }, content: {}, pictures: {}, sounds: { eat: { wave: 'sine', from: 400, to: 800, time: 0.12, volume: 0.3 } },
                 pieces: [],
@@ -391,8 +439,11 @@ fn draw() {
             t._home.hidden = false;
             t._editor.hidden = true;
             t._preview.stop?.();
-            const card = (name, about, action) => {
-                const button = el('button', { type: 'button', class: 'card' }, el('b', { text: name }), el('span', { text: about }));
+            // (`of` is the game of ours whose picture it shows)
+            const card = (name, about, action, of) => {
+                const picture = of && el('img', { src: `/img/games/${of}/preview.webp`, alt: '', loading: 'lazy' });
+                picture?.addEventListener('error', () => picture.remove());
+                const button = el('button', { type: 'button', class: 'card' }, ...(picture ? [picture] : []), el('b', { text: name }), el('span', { text: about }));
                 button.addEventListener('click', action);
                 return button;
             };
@@ -403,9 +454,9 @@ fn draw() {
             ]);
             mine.sort((a, b) => b.updated - a.updated);
             const parts = [];
-            if (mine.length) parts.push(...list('Your Games', mine.map(game => card(game.data.name || 'No name yet', `Changed ${new Date(game.updated).toLocaleString()}`, () => t.openGame(game)))));
+            if (mine.length) parts.push(...list('Your Games', mine.map(game => card(game.data.name || 'No name yet', `Changed ${new Date(game.updated).toLocaleString()}`, () => t.openGame(game), game.from))));
             parts.push(...list('Start Fresh', Object.values(TEMPLATES).map(({ name, about, data, script }) => card(name, about, () => t.openNew(data, script)))));
-            parts.push(...list('Open One of Ours', ours.map(game => card(game.name, game.description, () => t.openOurs(game.id)))));
+            parts.push(...list('Open One of Ours', ours.map(game => card(game.name, game.description, () => t.openOurs(game.id), game.id))));
             t.shadowRoot.querySelector('.lists').replaceChildren(...parts);
         },
         async openOurs(id) {
@@ -418,15 +469,18 @@ fn draw() {
                 }));
                 // Opened again, one of ours goes on from the copy already begun.
                 const begun = (await store.all().catch(() => [])).filter(game => game.from === id).sort((a, b) => b.updated - a.updated)[0];
-                t.openGame(begun || { id: webui.uuid(), from: id, data: JSON.parse(data), script });
+                if (begun) t.openGame(begun);
+                else t.openGame({ id: webui.uuid(), from: id, data: JSON.parse(data), script }, false, id);
             } catch (error) {
                 await t.showHome();
                 webui.alert(webui.escapeHtml(error.message), 'warning');
             }
         },
         openNew(data, script, from = '') { this.openGame({ id: webui.uuid(), from, data: structuredClone(data), script }, true); },
-        openGame(game, unsaved) {
+        /* `like` is the game of ours it's still the same as, whose picture shows until Start. */
+        openGame(game, unsaved, like = '') {
             const t = this;
+            t._like = like;
             t._game = { id: game.id, from: game.from, data: structuredClone(game.data), script: game.script };
             t._home.hidden = true;
             t._editor.hidden = false;
@@ -488,6 +542,7 @@ fn draw() {
             const t = this;
             if (!t._game) return;
             t._unsaved = false;
+            t._like = '';
             try {
                 await store.put({ ...structuredClone(t._game), updated: Date.now() });
                 t._saved.innerText = 'Saved in this browser';
@@ -550,7 +605,7 @@ fn draw() {
             t.showProblem(problem);
             if (problem) return;
             await customElements.whenDefined('app-game');
-            t._preview.playGame({ data, script });
+            t._preview.playGame({ data, script, like: t._like });
         },
         showProblem(text) {
             const t = this;
@@ -569,7 +624,9 @@ fn draw() {
             for (const button of t._tabs.children) {
                 const on = button.innerText === name;
                 button.setAttribute('aria-selected', `${on}`);
-                if (on) t._panel.setAttribute('aria-labelledby', button.id);
+                if (!on) continue;
+                t._panel.setAttribute('aria-labelledby', button.id);
+                t._tabs.scrollTo?.({ left: button.offsetLeft - t._tabs.offsetLeft - 60 });
             }
             const scroll = t._panel.scrollTop;
             t._panel.replaceChildren(...t[`show${name}`](t._game.data).filter(part => part));
@@ -606,6 +663,23 @@ fn draw() {
                 } else if (type === 'lines') object[name] = input.value.split('\n').filter(line => line.trim());
                 else object[name] = input.value;
                 t.changed(rebuild);
+            });
+            return input;
+        },
+        /* The key a controller's button presses. Left empty, it's the usual one. */
+        padInput(data, button, usual) {
+            const t = this;
+            const names = { ' ': 'Space', '': 'Nothing' };
+            const input = el('input', { type: 'text', placeholder: names[usual] ?? usual });
+            const now = data.pad?.[button];
+            input.value = now === undefined ? '' : names[now] ?? now;
+            input.addEventListener('input', () => {
+                const { [button]: _, ...others } = data.pad || {};
+                const key = input.value.trim();
+                const pad = key ? { ...others, [button]: { space: ' ', nothing: '' }[key.toLowerCase()] ?? key } : others;
+                if (Object.keys(pad).length) data.pad = pad;
+                else delete data.pad;
+                t.changed();
             });
             return input;
         },
@@ -681,12 +755,14 @@ fn draw() {
                 t.field('How to play, one point on each line', t.input(data, 'how', { type: 'lines' })),
                 t.field('Tips for playing well, one on each line', t.input(data, 'tips', { type: 'lines' })),
                 t.field('Playing with a keyboard', t.input(data, 'keys', { type: 'long' })),
+                t.field('Playing with a controller', t.input(data, 'pad_how', { type: 'long', placeholder: 'Move with the stick or D-pad and press A to choose.' })),
+                el('div', { class: 'pair' }, ...Object.entries(PAD).map(([button, usual]) => t.field(`${button.toUpperCase()} presses`, t.padInput(data, button, usual)))),
                 el('div', { class: 'pair' },
                     t.field('Category', t.input(data, 'category', { options: CATEGORIES })),
                     t.field('Icon', t.input(data, 'icon'))),
                 el('div', { class: 'pair' },
-                    t.field('Art style', t.input(data, 'style', { options: STYLES })),
-                    t.field('Background', t.colorInput(data, 'background', []))),
+                    t.field('Background', t.colorInput(data, 'background', [])),
+                    t.field('Painted backdrop, in the background\'s color', t.input(data, 'backdrop', { options: BACKDROPS }))),
                 el('div', { class: 'pair' },
                     t.field('Height, for a width of 1', t.input(data, 'height', { type: 'number', min: 0.25, max: 3, step: 0.01, empty: 1 })),
                     t.field('Said when it\'s won', t.input(data, 'solved'))),
@@ -697,6 +773,7 @@ fn draw() {
                     t.toggle(data, 'undo', 'Undo and Reset', true),
                     t.toggle(data, 'keep', 'Go on where it was left', false),
                     t.toggle(data, 'words', 'Word list', false)),
+                t.field('Asked before a kept game starts over (leave empty not to ask)', t.input(data, 'start_over')),
             ];
         },
 
@@ -760,11 +837,12 @@ fn draw() {
                 grid: () => [
                     el('div', { class: 'pair' }, number('rows', 1), number('cols', 1)),
                     el('div', { class: 'pair' }, t.field('Cells', t.colorInput(piece, 'fill')), t.field('Every other cell', t.colorInput(piece, 'fill2')), t.field('Lines', t.colorInput(piece, 'line'))),
+                    el('div', { class: 'pair' }, t.field('Frame around it', t.colorInput(piece, 'frame')), t.field('Under the cells', t.colorInput(piece, 'floor'))),
                     el('div', { class: 'pair' }, t.field('Thick line after rows', t.input(piece, 'thick_rows', { type: 'number', min: 0, empty: 0 })), t.field('Thick line after columns', t.input(piece, 'thick_cols', { type: 'number', min: 0, empty: 0 }))),
                     el('small', { text: 'A level\'s rows and cols, or the puzzle maker\'s, are used in place of these.' }),
                 ],
                 button: () => [
-                    el('div', { class: 'pair' }, t.field('Id, for the script', t.input(piece, 'id')), t.field('Text', t.input(piece, 'text')), t.field('Picture', t.input(piece, 'picture', { options: pictures }))),
+                    el('div', { class: 'pair' }, t.field('Id, for the script', t.input(piece, 'id')), t.field('Text', t.input(piece, 'text')), t.field('Picture, before the text', t.input(piece, 'picture', { options: [...pictures, ...Object.keys(SIGNS).filter(name => !pictures.includes(name))] }))),
                     el('div', { class: 'pair' }, t.field('Color', t.colorInput(piece, 'fill')), t.field('Text color', t.colorInput(piece, 'color')), t.field('Key', t.input(piece, 'key'))),
                     t.field('Said by screen readers, if not its text', t.input(piece, 'label')),
                 ],
@@ -826,7 +904,7 @@ fn draw() {
                 what: 'a picture', make: () => [{ kind: 'oval', x: 0.1, y: 0.1, w: 0.8, h: 0.8, color: 'tint' }],
                 body: other => [t.button(other === name ? 'Open' : 'Edit', () => { t._chosen.Pictures = other; t._chosen.part = -1; t.showTab('Pictures'); }, `Edit ${other}`)],
             });
-            if (!name) return [el('p', { text: 'Pictures are drawn from shapes, so they stay sharp at any size and follow the art style.' }), ...list];
+            if (!name) return [el('p', { text: 'Pictures are drawn from shapes, so they stay sharp at any size.' }), ...list];
             const parts = data.pictures[name];
             const color = value => value === 'tint' ? '#d9534f' : data.colors?.[value] || value;
             const look = part => {
@@ -834,7 +912,8 @@ fn draw() {
                 if (part.kind === 'oval') style.borderRadius = '50%';
                 if (part.kind === 'rect') style.borderRadius = `${(part.round || 0) * 100}cqw`;
                 if (part.kind === 'triangle') style.clipPath = 'polygon(50% 0, 100% 100%, 0 100%)';
-                if (part.line) Object.assign(style, { background: 'none', border: `${part.line * 100}cqw solid ${color(part.color)}`, boxSizing: 'border-box' });
+                if (SIGNS[part.kind]) style.mask = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${SIGNS[part.kind]}"/></svg>`)}") 0 0 / 100% 100% no-repeat`;
+                else if (part.line) Object.assign(style, { background: 'none', border: `${part.line * 100}cqw solid ${color(part.color)}`, boxSizing: 'border-box' });
                 if (part.kind === 'polygon') style.clipPath = `polygon(${part.points.map(([x, y]) => `${x * 100}% ${y * 100}%`).join(',')})`;
                 return { style };
             };
@@ -859,7 +938,7 @@ fn draw() {
                 t._chosen.part = parts.length - 1;
                 t.changed(true);
             });
-            return [...list, el('h4', { text: name }), el('div', { class: 'actions' }, add('rect'), add('oval'), add('triangle'), add('polygon', { points: [[0.5, 0.1], [0.9, 0.9], [0.1, 0.9]] })), el('div', { class: 'small' }, board), form];
+            return [...list, el('h4', { text: name }), el('div', { class: 'actions' }, add('rect'), add('oval'), add('triangle'), add('polygon', { points: [[0.5, 0.1], [0.9, 0.9], [0.1, 0.9]] }), add('star')), el('div', { class: 'small' }, board), form];
         },
         partForm(parts, part, index) {
             const t = this;
@@ -878,6 +957,7 @@ fn draw() {
                 if (read.length > 2) { part.points = read; t.changed(true); }
             });
             return [
+                ...(SIGNS[part.kind] ? [t.field('Shape', t.input(part, 'kind', { options: Object.keys(SIGNS), rebuild: true }))] : []),
                 part.kind === 'polygon' ? t.field('Corners, one on each line as across, down', points)
                     : el('div', { class: 'pair' }, number('x', 'Left'), number('y', 'Top'), number('w', 'Width'), number('h', 'Height')),
                 el('div', { class: 'pair' },
@@ -885,7 +965,7 @@ fn draw() {
                     part.kind === 'polygon' ? null : number('angle', 'Turned, in degrees', 1),
                     part.kind === 'rect' ? number('round', 'Round corners') : null,
                     part.kind === 'polygon' ? null : number('line', 'Outline width, or 0 to fill')),
-                el('div', { class: 'toggles' }, t.toggle(part, 'plain', 'Without the art style', false)),
+                el('div', { class: 'toggles' }, t.toggle(part, 'plain', 'Without light or shade', false)),
                 el('div', { class: 'actions' }, t.button('Move back', () => move(-1)), t.button('Move forward', () => move(1)),
                     t.button('Copy', () => { parts.push(structuredClone(part)); t._chosen.part = parts.length - 1; t.changed(true); }),
                     t.button('Delete', () => { parts.splice(index, 1); t._chosen.part = -1; t.changed(true); })),
@@ -1120,6 +1200,8 @@ button { font:inherit; min-height:40px; padding:0 12px; border:0; border-radius:
 button:disabled { opacity:0.5; cursor:default; }
 [role="tab"] { background:none; color:inherit; border-radius:0; border-bottom:3px solid transparent; }
 [role="tab"][aria-selected="true"] { border-bottom-color:currentColor; font-weight:bold; }
+[role="tablist"] { gap:0; }
+[role="tab"] { padding:0 9px; }
 .panel { display:flex; flex-direction:column; gap:12px; padding:12px 0; }
 .panel p { margin:0; }
 .form { display:flex; flex-direction:column; gap:12px; }
@@ -1149,9 +1231,20 @@ summary { cursor:pointer; font-weight:bold; min-height:32px; }
 h3 { margin:20px 0 8px; }
 h4 { margin:0; }
 .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
-.card { display:flex; flex-direction:column; justify-content:start; gap:4px; padding:12px; text-align:left; background:var(--color-shade, #8883); color:inherit; }
+.card { display:flex; flex-direction:column; justify-content:start; gap:4px; padding:12px; overflow:hidden; text-align:left; border-radius:14px; background:var(--color-shade, #8883); color:inherit; }
+.card img { display:block; width:calc(100% + 24px); aspect-ratio:3 / 2; object-fit:cover; margin:-12px -12px 6px; transition:transform 0.3s ease-out; }
+@media (hover:hover) { .card:hover { background:var(--color-surface, #4443); } .card:hover img { transform:scale(1.05); } }
+@media (prefers-reduced-motion:reduce) { .card img { transition:none; } .card:hover img { transform:none; } }
 .card b { font-size:1.1em; }
 a { color:inherit; }
+/* On a phone the buttons and the tabs keep to one line each, which scrolls sideways */
+@media (max-width:600px) {
+.cards { grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); }
+.top .actions, [role="tablist"] { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; max-width:100%; }
+.top .actions::-webkit-scrollbar, [role="tablist"]::-webkit-scrollbar { display:none; }
+.top .actions button, [role="tab"] { flex:none; }
+[role="tablist"] { gap:2px; border-bottom:1px solid #8884; -webkit-mask-image:linear-gradient(90deg, #000 88%, transparent); mask-image:linear-gradient(90deg, #000 88%, transparent); padding-right:28px; }
+}
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible { outline:var(--focus-outline, 3px solid currentColor); outline-offset:var(--focus-offset, 2px); }
 </style>
 `

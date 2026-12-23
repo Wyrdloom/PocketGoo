@@ -4,7 +4,7 @@ Once a game is open, you change it on the left and play it on the right. On a na
 
 ### The Tabs
 
-- **Game:** its name, what it is, how to play, the art style, the shape of the screen, and which puzzle maker it uses.
+- **Game:** its name, what it is, how to play, the shape of the screen, and which puzzle maker it uses.
 - **Pieces:** what's on the screen: a grid, buttons, words, and pictures. Drag one to move it, or drag its corner to resize it.
 - **Colors:** the game's colors, each with a name. Change one here and everything that uses it changes.
 - **Pictures:** drawings made of simple shapes, which stay sharp at any size.

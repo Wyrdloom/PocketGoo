@@ -17,14 +17,16 @@
         "Look at double letters and word endings. S, E, D, and T end a lot of words."
     ],
     "keys": "Move with the arrow keys and press Enter to choose a letter, then type your guess.",
-    "background": "paper",
+    "pad_how": "Move with the stick or D-pad and press A to choose a letter. RB goes to the alphabet and back.",
+    "background": "backdrop",
+    "backdrop": "table",
     "height": 1.4,
     "solved": "Cracked it!",
     "maker": "cipher",
     "levels": [{"name": "Easy", "given": 5}, {"name": "Medium", "given": 3}, {"name": "Hard", "given": 1}],
     "colors": {
-        "paper": "#fdf6e6",
-        "ink": "#3a2d3f",
+        "backdrop": "#e8bd88", "paper": "#fdf6e6",
+        "reader": "#7cc45a", "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
@@ -117,6 +119,5 @@
             { "name": "We are such stuff as dre", "text": "We are such stuff as dreams are made on.", "by": "William Shakespeare" }
         ]
     },
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

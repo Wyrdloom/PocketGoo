@@ -28,6 +28,8 @@ Join every pipe on the board to win.
 
 On a keyboard: move with the arrow keys, press Enter to turn a pipe, and F to turn it the other way.
 
+With a controller, on a phone or a computer: move with the stick or D-pad, press A to turn a pipe, and X to turn it the other way. Start pauses, and LB takes back a step.
+
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
 ## Tips
@@ -38,4 +40,4 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 Want to change how it looks or plays? [Open Pipe Goo in Fabric Creator Web](/create?game=pipe-goo) and make it your own.
 
-More to play: [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: [logic puzzles](/logic-puzzles), [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

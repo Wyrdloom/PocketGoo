@@ -1,0 +1,96 @@
+{
+    "name": "Fold and Punch",
+    "order": 26,
+    "icon": "file",
+    "description": "A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?",
+    "keywords": "paper folding, origami, holes, punch, spatial, reasoning, symmetry, iq, brain teaser",
+    "how": [
+        "Follow the pictures at the top from left to right. The paper is folded one or more times, the way the arrow points.",
+        "In the last one, a hole is punched through every layer at that spot.",
+        "Think of the paper being opened again. Each fold gives every hole through it a twin on the other side of the fold.",
+        "Tap the sheet that shows all the holes in the right places."
+    ],
+    "tips": [
+        "Open the folds in your mind one at a time, the last one first.",
+        "Count the layers under the punch: that's how many holes there will be.",
+        "A hole close to the fold has its twin close to the fold too."
+    ],
+    "keys": "Move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.",
+    "pad_how": "Move with the stick or D-pad and press A to answer. Y goes on after a wrong answer.",
+    "pad": {
+        "y": "n"
+    },
+    "background": "backdrop",
+    "backdrop": "glow",
+    "height": 1.5,
+    "undo": false,
+    "daily": true,
+    "timer": false,
+    "solved": "Finished!",
+    "settings": {},
+    "colors": {
+        "backdrop": "#6f7fd0",
+        "shade": "#241d55d0",
+        "light": "#ffffff",
+        "ink": "#33304d",
+        "soft": "#6d6286",
+        "panel": "#f7f5ff",
+        "panel2": "#e4e0f7",
+        "edge": "#8f86c9",
+        "right": "#2f9a4f",
+        "wrong": "#d63c4a",
+        "button": "#2f6fb3",
+        "todo": "#ffffff50",
+        "pale": "#9fd0ff",
+        "mid": "#3f8fe8",
+        "deep": "#1c3f96",
+        "star": "#ffc928",
+        "paper": "#ffe9b8",
+        "crease": "#d9b877",
+        "line": "#a8824a",
+        "fold": "#e0457a",
+        "hole": "#4a3f78",
+        "rim": "#c9a566",
+        "ghost": "#ffffff18"
+    },
+    "sounds": {
+        "right": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1040,
+            "time": 0.22,
+            "volume": 0.26
+        },
+        "wrong": {
+            "wave": "square",
+            "from": 190,
+            "to": 120,
+            "time": 0.22,
+            "volume": 0.14
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pictures": {},
+    "levels": [
+        {
+            "name": "Easy",
+            "hard": 0
+        },
+        {
+            "name": "Medium",
+            "hard": 1
+        },
+        {
+            "name": "Hard",
+            "hard": 2
+        }
+    ],
+    "pieces": [],
+    "category": "Puzzle"
+}

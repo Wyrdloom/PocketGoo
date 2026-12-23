@@ -1,0 +1,59 @@
+<webui-data data-page-title="Goo Sky Guard" data-page-subtitle="" data-page-description="Play Goo Sky Guard free in your browser. Spiky blobs are falling on the goo village. Tap the sky to launch splats that burst and catch them before they land."></webui-data>
+
+<app-game src="/game-data/goo-sky-guard"></app-game>
+
+Spiky blobs are falling on the goo village. Tap the sky to launch splats that burst and catch them before they land.
+
+*Arcade game: missile, command, defend, sky, meteors, launch, splat, arcade, retro, waves, village*
+
+## How to Play
+
+<app-guide>
+<app-guide-step number="1" image="/img/games/goo-sky-guard/1.webp" ratio="0.667">
+
+Tap anywhere in the sky. The closest slingshot launches a splat to that spot, where it bursts.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/goo-sky-guard/2.webp" ratio="0.667">
+
+A burst grows and then fades. Every spiky blob that touches it pops, and makes a small burst of its own.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/goo-sky-guard/3.webp" ratio="0.667">
+
+Splats take a moment to arrive, so tap a little ahead of where a blob is going.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/goo-sky-guard/4.webp" ratio="0.667">
+
+Each slingshot has only so many splats for a wave, shown under it.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/goo-sky-guard/5.webp" ratio="0.667">
+
+Purple blobs split into three on the way down, and dark ones need two bursts. Catch a falling star for a little help.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-sky-guard/6.webp" ratio="0.667">
+
+You get points for every house and splat you have left after a wave. When the last house is gone, the village has fallen.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move the sight with the arrow keys and press Space to launch.
+
+With a controller, on a phone or a computer: move the sight with the stick or D-pad. A launches. Start pauses.
+
+Press **New Game** whenever you'd like a fresh start.
+
+## Tips
+
+- Wait until two or three blobs are close together, and catch them with one burst.
+- Pop the purple ones high up, before they split.
+- A blob that's going to land on an empty lot does no harm. Let it.
+- The outer slingshots are faster at reaching the corners.
+
+Want to change how it looks or plays? [Open Goo Sky Guard in Fabric Creator Web](/create?game=goo-sky-guard) and make it your own.
+
+More to play: [arcade games](/arcade-games), [daily puzzles](/daily-puzzles), or [every game](/).

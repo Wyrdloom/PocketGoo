@@ -6,6 +6,7 @@ mod counts;
 mod jars;
 mod merge;
 mod mines;
+mod parking;
 mod path;
 mod pipes;
 mod rectangles;
@@ -25,13 +26,14 @@ pub use rectangles::solutions as rectangle_solutions;
 pub use sudoku::solutions as sudoku_solutions;
 
 /// Every puzzle maker, and what it makes, for Fabric Creator Web to list.
-pub const MAKERS: [(&str, &str); 14] = [
+pub const MAKERS: [(&str, &str); 15] = [
     ("areas", "A square board in colored areas, with one place in each row, column, and area. Level: rows (5 to 10)."),
     ("sudoku", "A Sudoku with one solution. Level: rows (9 or 6), clues (how many digits are given), hard (true to need more than singles)."),
     ("mines", "A field that can be cleared without guessing. Level: rows, cols, mines."),
     ("rectangles", "A board to split into rectangles, each with its size given. Level: rows, cols, most (the largest rectangle)."),
     ("path", "One path through every cell, with stops and walls. Level: rows, cols, stops."),
     ("stones", "Stones of different heights that sink a step when they're left, with a way over all of them. Level: rows, cols, hops, high (the most steps a stone has)."),
+    ("parking", "A full parking lot, where cars slide back and forth until the first can drive out to the right. Level: rows (5 to 7), cars (4 to 14), moves (the fewest slides it takes)."),
     ("counts", "Row and column counts for a picture from content's `drawings`. Level: group (to pick from drawings with that group)."),
     ("pipes", "Pipes that all connect, each turned at random. Level: rows, cols."),
     ("merge", "Numbers that merge down to one. Level: rows, cols, blobs, base."),
@@ -83,6 +85,7 @@ pub fn make(maker: &str, level: &Value, content: &Value, words: &str, seed: u64)
             let high = number("high", 3, 1, 5);
             stones::make(rows, cols, number("hops", 20, 3, rows * cols * high / 2), high, &mut random)
         }
+        "parking" => parking::make(number("rows", 6, 5, 7), number("cars", 9, 2, 14), number("moves", 8, 1, 30), &mut random),
         "counts" => {
             let group = level.get("group").and_then(Value::as_str).unwrap_or_default();
             let all: Vec<_> = list("drawings")?.iter().filter(|d| group.is_empty() || d["group"].as_str() == Some(group)).collect();

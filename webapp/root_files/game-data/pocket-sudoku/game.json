@@ -16,8 +16,10 @@
         "With six digits instead of nine, notes are rarely needed on the easy level."
     ],
     "keys": "Move with the arrow keys and type a digit. Press N for notes, H for a hint, and Backspace to clear a cell.",
-    "style": "glossy",
-    "background": "paper",
+    "pad_how": "Move with the stick or D-pad. RB goes to the digits and back, and A chooses one. Press X for notes, Y for a hint, and B to clear a cell.",
+    "pad": { "x": "n", "y": "h" },
+    "background": "backdrop",
+    "backdrop": "table",
     "height": 1.32,
     "solved": "Solved! Every digit is in its place.",
     "maker": "sudoku",
@@ -43,7 +45,7 @@
         }
     ],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#e8bd88", "frame": "#9a5b34", "paper": "#fdf6e6",
         "cell": "#fffdf7",
         "ink": "#2b2433",
         "line": "#5b4f63",
@@ -63,6 +65,10 @@
         "box_cols": 3,
         "show_mistakes": true
     },
+    "pictures": {
+        "pencil": [{"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[0.62, 0.16], [0.84, 0.38], [0.32, 0.9], [0.1, 0.68]], "color": "tint"}, {"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[0.67, 0.11], [0.78, 0.0], [1.0, 0.22], [0.89, 0.33]], "color": "tint"}, {"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[0.07, 0.75], [0.25, 0.93], [0.0, 1.0]], "color": "tint"}],
+        "bulb": [{"kind": "oval", "x": 0.16, "y": 0.0, "w": 0.68, "h": 0.68, "color": "tint"}, {"kind": "rect", "x": 0.33, "y": 0.5, "w": 0.34, "h": 0.24, "color": "tint"}, {"kind": "rect", "x": 0.33, "y": 0.79, "w": 0.34, "h": 0.08, "color": "tint"}, {"kind": "rect", "x": 0.41, "y": 0.91, "w": 0.18, "h": 0.07, "color": "tint"}]
+    },
     "sounds": {
         "place": {
             "wave": "triangle",
@@ -81,7 +87,7 @@
     },
     "pieces": [
         {
-            "type": "grid",
+            "type": "grid", "frame": "frame", "floor": "paper",
             "x": 0.01,
             "y": 0.01,
             "w": 0.98,
@@ -167,7 +173,7 @@
         {
             "type": "button",
             "id": "notes",
-            "text": "Notes",
+            "picture": "pencil", "text": "Notes",
             "key": "n",
             "label": "",
             "x": 0.02,
@@ -180,7 +186,7 @@
         {
             "type": "button",
             "id": "clear",
-            "text": "Clear",
+            "picture": "cross", "text": "Clear",
             "key": "Backspace",
             "label": "",
             "x": 0.3467,
@@ -193,7 +199,7 @@
         {
             "type": "button",
             "id": "hint",
-            "text": "Hint",
+            "picture": "bulb", "text": "Hint",
             "key": "h",
             "label": "Hint: fill in this cell",
             "x": 0.6733,

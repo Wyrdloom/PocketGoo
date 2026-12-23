@@ -1,0 +1,294 @@
+// Pull the Goo. A room is rows of text, one letter for each square: # stone, w water, l lava, g gems, R a rock, E a spiky goo,
+// G your goo. Its pins are [x1, y1, x2, y2] along the squares' edges, with the knob past the first end, and `order` is one
+// way to win it, for the tests. Places are in squares, with y down, as physics() has them.
+// `things` starts with the walls, then the pins still in, then what moves: #{ kind, x, y, size or w and h, ... }.
+
+fn start(puzzle) {
+    let game = #{ room: 0, stars: [], pins: [], things: [], left: 0.0, calm: 0.0, time: 0.0, gems: 0, saved: 0, hero: #{ x: 0.0, y: 0.0 }, phase: "play", pulled: 0, ending: 0.0, quiet: 0.0, by: "" };
+    game.build();
+    game
+}
+
+// The room's plan. Once they've all been played, they come again the other way round.
+fn planned() {
+    let rooms = content("rooms");
+    let plan = rooms[this.room % rooms.len()];
+    if (this.room / rooms.len()) % 2 == 1 {
+        let wide = plan.rows[0].len();
+        for y in 0..plan.rows.len() { let row = ""; for x in 0..wide { row += plan.rows[y].sub_string(wide - 1 - x, 1); } plan.rows[y] = row; }
+        for i in 0..plan.pins.len() { plan.pins[i][0] = wide - plan.pins[i][0]; plan.pins[i][2] = wide - plan.pins[i][2]; }
+        for i in 0..plan.slopes.len() { plan.slopes[i][0] = wide - plan.slopes[i][0]; plan.slopes[i][2] = wide - plan.slopes[i][2]; }
+    }
+    plan
+}
+
+fn build() {
+    let plan = this.planned();
+    this.pins = plan.pins;
+    this.things = [];
+    this.gems = 0; this.saved = 0; this.phase = "play"; this.pulled = 0; this.calm = 0.0; this.left = 0.0; this.ending = 0.0; this.quiet = 0.0; this.by = "";
+    let wide = plan.rows[0].len();
+    let high = plan.rows.len();
+    // The stone, in as few boxes as it takes
+    let used = [];
+    for y in 0..high { let row = []; for x in 0..wide { row.push(plan.rows[y].sub_string(x, 1) != "#"); } used.push(row); }
+    for y in 0..high {
+        for x in 0..wide {
+            if used[y][x] { continue; }
+            let w = 1;
+            while x + w < wide && !used[y][x + w] { w += 1; }
+            let h = 1;
+            while y + h < high {
+                let whole = true;
+                for i in x..x + w { if used[y + h][i] { whole = false; break; } }
+                if !whole { break; }
+                h += 1;
+            }
+            for a in y..y + h { for b in x..x + w { used[a][b] = true; } }
+            this.things.push(#{ kind: "wall", x: x + w / 2.0, y: y + h / 2.0, w: w * 1.0, h: h * 1.0, fixed: true, grip: 0.1 });
+        }
+    }
+    for p in plan.slopes {
+        let long = distance(p[0], p[1], p[2], p[3]);
+        let angle = atan((p[3] - p[1]) * 1.0 / (p[2] - p[0])).to_degrees();
+        this.things.push(#{ kind: "slope", x: (p[0] + p[2]) / 2.0, y: (p[1] + p[3]) / 2.0, w: long, h: 0.3, angle: angle, fixed: true, grip: 0.1 });
+    }
+    for i in 0..plan.pins.len() {
+        let p = plan.pins[i];
+        this.things.push(#{ kind: "pin", pin: i, x: (p[0] + p[2]) / 2.0, y: (p[1] + p[3]) / 2.0, w: max(abs(p[2] - p[0]) * 1.0, 0.24), h: max(abs(p[3] - p[1]) * 1.0, 0.24), fixed: true, grip: 0.1 });
+    }
+    for y in 0..high {
+        for x in 0..wide {
+            switch plan.rows[y].sub_string(x, 1) {
+                "w" | "l" | "g" => {
+                    let kind = switch plan.rows[y].sub_string(x, 1) { "w" => "water", "l" => "lava", _ => "gem" };
+                    for i in 0..4 {
+                        // (Each a little off, so they don't stack up like bricks)
+                        this.things.push(#{ kind: kind, ball: true, angle: 0.0, vx: 0.0, vy: 0.0, size: 0.46, x: x + 0.26 + (i % 2) * 0.48 + ((x * 7 + y * 3 + i) % 5 - 2) * 0.006, y: y + 0.26 + (i / 2) * 0.48, grip: if kind == "gem" { 0.1 } else { 0.0 }, bounce: 0.05, weight: if kind == "gem" { 0.35 } else { 0.8 }, look: (x + y * 2 + i) % 3 + 1 });
+                        if kind == "gem" { this.gems += 1; }
+                    }
+                }
+                "R" => this.things.push(#{ kind: "rock", ball: true, angle: 0.0, vx: 0.0, vy: 0.0, size: 0.92, x: x + 0.5, y: y + 0.5, grip: 0.5, weight: 6.0 }),
+                "E" => this.things.push(#{ kind: "spike", ball: true, angle: 0.0, vx: 0.0, vy: 0.0, size: 0.9, x: x + 0.5, y: y + 0.55, grip: 0.0, weight: 2.0 }),
+                "G" => this.hero = #{ x: x + 0.5, y: y + 0.5 },
+                _ => ()
+            }
+        }
+    }
+}
+
+/* ---- Playing ---- */
+
+fn spots() {
+    if this.phase == "lost" { return [#{ id: "again", x: 0.13, y: 0.81, w: 0.74, h: 0.12, label: "Try again" }]; }
+    if this.phase == "won" { return [#{ id: "next", x: 0.52, y: 0.81, w: 0.35, h: 0.12, label: "Next room" }, #{ id: "again", x: 0.13, y: 0.81, w: 0.35, h: 0.12, label: "Play this room again" }]; }
+    let all = [];
+    if this.pulled > 0 { all.push(#{ id: "again", x: 0.33, y: 1.385, w: 0.34, h: 0.095, label: "Start this room again" }); }
+    for t in this.things {
+        if t.kind != "pin" { continue; }
+        let p = this.pins[t.pin];
+        let k = knob(p);
+        let x = min(min(p[0], p[2]) * 1.0, k[0]);
+        let y = min(min(p[1], p[3]) * 1.0, k[1]);
+        let a = seen(x - 0.4, y - 0.4);
+        let b = seen(max(max(p[0], p[2]) * 1.0, k[0]) + 0.4, max(max(p[1], p[3]) * 1.0, k[1]) + 0.4);
+        all.push(#{ id: "pin" + t.pin, x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1], label: "Pin " + (t.pin + 1) });
+    }
+    all
+}
+
+// The knob is past the pin's first end, in the stone.
+fn knob(p) { if p[1] == p[3] { [p[0] + (if p[0] > p[2] { 0.55 } else { -0.55 }), p[1]] } else { [p[0], p[1] + (if p[1] > p[3] { 0.55 } else { -0.55 })] } }
+
+fn on_spot(id) {
+    if id == "again" { sound("tap"); this.build(); return true; }
+    if id == "next" { sound("tap"); this.room += 1; this.build(); return true; }
+    let pin = parse_int(id.sub_string(3));
+    for i in 0..this.things.len() {
+        if this.things[i].kind == "pin" && this.things[i].pin == pin {
+            this.things.remove(i);
+            this.pulled += 1;
+            this.calm = 0.0;
+            this.quiet = 0.0;
+            sound("pull");
+            let k = seen_at(knob(this.pins[pin]));
+            burst(k[0], k[1], "pin", 12);
+            return true;
+        }
+    }
+    false
+}
+
+fn on_frame(seconds) {
+    this.time += seconds;
+    if this.phase == "won" || this.phase == "lost" { return true; }
+    // Always in the same small steps, so a room goes the same way on every device
+    this.left = min(this.left + seconds, 0.1);
+    while this.left >= 0.02 {
+        this.left -= 0.02;
+        this.step();
+        if this.phase == "won" || this.phase == "lost" { break; }
+    }
+    true
+}
+
+fn splash(t, color, many) { let at = seen(t.x, t.y); burst(at[0], at[1], color, many); }
+
+fn step() {
+    let hero = this.hero;
+    for i in 0..this.things.len() {
+        let t = this.things[i];
+        if t.kind != "gem" && t.kind != "spike" && t.kind != "water" { continue; }
+        // Down on the hero's floor, gems and water run to them, and spiky goos walk
+        if t.y > hero.y - 0.9 && t.y < hero.y + 0.6 {
+            let way = if hero.x > t.x { 1.0 } else { -1.0 };
+            let fast = if t.kind == "spike" { 2.2 } else { 3.2 };
+            this.things[i].vx = limit(t.vx + way * 0.5, -fast, fast);
+        }
+    }
+    this.things = physics(this.things, 14.0, 0.02);
+    let gone = [];
+    let fastest = 0.0;
+    for i in 0..this.things.len() {
+        let t = this.things[i];
+        if t.fixed == true { continue; }
+        fastest = max(fastest, abs(t.vx) + abs(t.vy));
+        let near = distance(t.x, t.y, hero.x, hero.y) < t.size / 2 + 0.47;
+        switch t.kind {
+            "gem" => if near { gone.push(i); this.saved += 1; sound("gem"); this.splash(t, "gem" + t.look, 4); },
+            // (A goo drinks what reaches them, so water never keeps the gems away)
+            "water" => if near { gone.push(i); },
+            "lava" => {
+                if near { this.end_badly("lava"); return; }
+                for j in t.touches {
+                    if gone.contains(j) || gone.contains(i) { continue; }
+                    let other = this.things[j];
+                    switch other.kind {
+                        "water" => { gone.push(i); gone.push(j); sound("steam"); this.splash(t, "steam", 5); }
+                        "gem" => { gone.push(j); this.splash(other, "lavaglow", 5); }
+                        "spike" => { gone.push(j); gone.push(i); sound("pop"); this.splash(other, "spike", 24); }
+                        _ => ()
+                    }
+                }
+            }
+            "spike" => if near { this.end_badly("spike"); return; },
+            "rock" => {
+                if near && abs(t.vy) > 2.0 { this.end_badly("rock"); return; }
+                // (A bump may be over before the moment is, so what's close counts too)
+                for j in 0..this.things.len() { if this.things[j].kind == "spike" && distance(t.x, t.y, this.things[j].x, this.things[j].y) < 1.0 && !gone.contains(j) { gone.push(j); gone.push(i); sound("pop"); shake(0.3); this.splash(this.things[j], "spike", 24); this.splash(t, "rock", 14); break; } }
+            }
+            _ => ()
+        }
+    }
+    gone.sort();
+    gone.reverse();
+    let before = -1;
+    for i in gone { if i != before { this.things.remove(i); before = i; } }
+    if gone.len() > 0 { this.calm = 0.0; }
+
+    let gems = 0;
+    let pins = 0;
+    for t in this.things { if t.kind == "gem" { gems += 1; } else if t.kind == "pin" { pins += 1; } }
+    this.calm = if fastest < 0.5 { this.calm + 0.02 } else { max(this.calm - 0.01, 0.0) };
+    // (Gems stuck behind something never lie still, since they keep trying)
+    this.quiet = if gone.len() > 0 { 0.0 } else { this.quiet + 0.02 };
+    if gems == 0 || (pins == 0 && (this.calm > 1.0 || this.quiet > 5.0)) || (this.saved * 4 >= this.gems * 3 && this.quiet > 2.5) { this.ending += 0.02; } else { this.ending = 0.0; }
+    if this.ending > 0.6 { if this.saved * 4 >= this.gems { this.end_well(); } else { this.end_badly("gems"); } }
+}
+
+fn earned() { if this.saved * 6 >= this.gems * 5 { 3 } else if this.saved * 2 >= this.gems { 2 } else { 1 } }
+
+fn end_well() {
+    this.phase = "won";
+    while this.stars.len() <= this.room { this.stars.push(0); }
+    this.stars[this.room] = max(this.stars[this.room], this.earned());
+    sound("win");
+    for k in 0..4 { burst(0.2 + k * 0.2, 0.5, ["gem1", "gem2", "gem3", "hero"][k], 22); }
+}
+
+fn end_badly(by) {
+    this.phase = "lost";
+    this.by = by;
+    sound("lose");
+    shake(0.6);
+    let at = seen(this.hero.x, this.hero.y);
+    if by != "gems" { burst(at[0], at[1], "hero", 26); }
+}
+
+fn on_key(key) { if key != "r" { return false; } this.build(); true }
+
+fn finished() { false }
+
+fn status() { "Room " + (this.room + 1) + ". " + this.saved + " of " + this.gems + " gems" }
+
+/* ---- Drawing ---- */
+
+// A square is a twelfth of the view across. The room starts under the bar at the top.
+fn unit() { 0.0835 }
+fn seen(x, y) { [0.5 + (x - 5.5) * unit(), 0.225 + y * unit()] }
+fn seen_at(p) { seen(p[0], p[1]) }
+
+// The same places in the scene, where up is up
+fn up(y) { 6.3 - y }
+
+fn draw() {
+    // (Straight on, so what's seen is exactly where it's pressed)
+    let across = 1.0 / unit();
+    let middle = up((0.75 - 0.225) / unit());
+    camera_flat(5.5, middle, 20.0, 5.5, middle, 0.0, across);
+    solid_block(#{ x: 5.5, y: up(6.5), z: -1.3, w: 10.9, h: 12.9, d: 0.4, color: "back", look: "stone" });
+    solid_block(#{ x: 5.5, y: up(13.75), z: -0.4, w: 30, h: 1.5, d: 4, color: "grass", look: "grass" });
+    for i in 0..5 { solid_block(#{ x: 0.75 + i * 2.375, y: up(-0.3), z: -0.2, w: 1.3, h: 0.7, d: 1.5, round: 0.08, color: "stone", look: "stone" }); }
+    let drops = 0;
+    for t in this.things {
+        let y = up(t.y);
+        switch t.kind {
+            "wall" => solid_block(#{ x: t.x, y: y, z: -0.3, w: t.w, h: t.h, d: 1.9, round: 0.05, color: "stone", look: "stone" }),
+            "slope" => solid_block(#{ x: t.x, y: y, z: -0.3, w: t.w, h: t.h, d: 1.9, roll: t.angle, color: "stone", look: "stone" }),
+            "pin" => this.pin(t),
+            "water" => solid_ball(#{ x: t.x, y: y, z: 0, w: 0.62, h: 0.62, d: 0.9, color: "water", look: "jelly" }),
+            "lava" => {
+                solid_ball(#{ x: t.x, y: y, z: 0, w: 0.62, h: 0.62, d: 0.9, color: mix("lava", "lavaglow", 0.2 + 0.2 * sin(this.time * 3.0 + t.x * 2.0 + t.y)), look: "glow" });
+            }
+            "gem" => {
+                solid_block(#{ x: t.x, y: y, z: 0.1, w: 0.33, h: 0.33, d: 0.33, round: 0.04, turn: 30, roll: 45 + t.angle, color: "gem" + t.look });
+            }
+            "rock" => solid_ball(#{ x: t.x, y: y, z: 0, size: t.size, roll: t.angle, color: "rock", look: "stone" }),
+            "spike" => solid_goo(#{ name: "spike" + this.room, x: t.x, y: y - t.size / 2, z: 0, w: 0.95, h: 0.9, turn: if this.hero.x < t.x { -20 } else { 20 }, color: "spike", mood: "angry", eyes: "slits", wears: ["horns"] }),
+            _ => ()
+        }
+    }
+    let hero = this.hero;
+    let lost = this.phase == "lost";
+    solid_goo(#{ name: "hero", x: hero.x, y: up(hero.y + 0.5), z: 0.2, w: 1.0, h: 0.95, turn: if hero.x < 4 { 18 } else { -10 }, color: "hero", mood: if lost { "dizzy" } else if this.phase == "won" || changed("saved", this.saved) > 0.0 { "joy" } else { "happy" } });
+
+    rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
+    text("Room " + (this.room + 1), 0.165, 0.073, 0.05, "light");
+    rect(0.64, 0.03, 0.33, 0.085, 0.042, "shade");
+    text(this.saved + "/" + this.gems + " gems", 0.805, 0.073, 0.046, "light");
+    if this.phase == "play" && this.pulled > 0 { rect(0.33, 1.385, 0.34, 0.095, 0.045, "button"); text("Try again", 0.5, 1.433, 0.044, "light"); }
+    if this.phase == "won" || lost {
+        rect(0.07, 0.4, 0.86, 0.57, 0.06, "shade");
+        rect(0.09, 0.42, 0.82, 0.53, 0.05, "panel");
+        let says = if !lost { "Treasure!" } else { switch this.by { "lava" => "The lava got through", "spike" => "It reached your goo", "rock" => "Mind the rock!", _ => "Too few gems left" } };
+        text(says, 0.5, 0.505, 0.068, if lost { "bad" } else { "button" });
+        if lost { goo(#{ name: "cheer", x: 0.4, y: 0.57, size: 0.2, color: "hero", mood: "sad" }); }
+        else { for i in 0..3 { let g = grow("star" + this.room + i); picture("star", 0.5 + (i - 1) * 0.2 - 0.09 * g, 0.66 - 0.09 * g, 0.18 * g, 0.18 * g, if i < this.earned() { "gold" } else { "faint" }); } }
+        if lost { rect(0.13, 0.81, 0.74, 0.12, 0.045, "button"); text("Try again", 0.5, 0.87, 0.052, "light"); }
+        else {
+            rect(0.13, 0.81, 0.35, 0.12, 0.045, "button"); text("Again", 0.305, 0.87, 0.048, "light");
+            rect(0.52, 0.81, 0.35, 0.12, 0.045, "button"); text("Next", 0.695, 0.87, 0.048, "light");
+        }
+    }
+}
+
+fn pin(t) {
+    let p = this.pins[t.pin];
+    let k = knob(p);
+    let flat = p[1] == p[3];
+    let end = [p[2] * 1.0, p[3] * 1.0];
+    let long = distance(k[0], k[1], end[0], end[1]);
+    solid_can(#{ x: (k[0] + end[0]) / 2, y: up((k[1] + end[1]) / 2), z: 0.75, w: 0.24, h: long, round: 0.08, roll: if flat { 90 } else { 0 }, color: "pin" });
+    solid_ball(#{ x: k[0], y: up(k[1]), z: 0.95, size: 0.62, color: "knob" });
+    solid_ball(#{ x: k[0], y: up(k[1]), z: 1.2, size: 0.3, color: "bad" });
+}

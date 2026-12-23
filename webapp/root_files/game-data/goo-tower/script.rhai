@@ -1,0 +1,298 @@
+// Goo Tower. Places are in blocks, with 7.2 across the view: x from the middle, and y down from the top of the stand.
+// `things` are what `physics` moves: the stands first, then the blocks that were dropped.
+
+fn across() { 7.2 }
+
+// Each kind's width and height. Kind 3 is a ball.
+fn shape(k) { [[1.15, 1.15], [2.0, 0.85], [0.85, 1.7], [1.1, 1.1], [1.55, 1.55], [2.7, 0.65]][k] }
+
+fn start(puzzle) {
+    let game = #{ stage: 1, things: [], stands: 1, goals: [], queue: [], held: -1, turned: false, x: 0.0, aim: false, wait: 0.0, still: 0.0, hearts: 3, lift: 0.0, phase: "play" };
+    game.set_stage();
+    game
+}
+
+fn set_stage() {
+    let n = this.stage;
+    let kinds = switch n { 1 => [0, 1], 2 => [1, 2], 3 => [0, 1, 3], 4 => [0, 1, 4], 5 => [2, 5, 0], _ => [[1, 0, 4], [5, 2, 0], [1, 3, 5], [1, 5, 0, 3], [1, 2, 4], [0, 5, 1, 2]][n % 6] };
+    let much = min(5 + n / 2, 12);
+    this.goals = [];
+    for i in 0..kinds.len() {
+        // (Only ever one ball, since hardly anything rests on it)
+        let count = much / kinds.len() + (if i < much % kinds.len() { 1 } else { 0 });
+        this.goals.push(#{ k: kinds[i], want: if kinds[i] == 3 { 1 } else { count } });
+    }
+    let all = [];
+    for g in this.goals { for i in 0..g.want { all.push(g.k); } }
+    // The round goo comes last.
+    this.queue = shuffled(all.filter(|k| k != 3));
+    this.queue += all.filter(|k| k == 3);
+    let wide = max(4.8 - n * 0.09, 3.5);
+    this.things = [];
+    if n % 4 == 0 {
+        // Two stands with a gap between them
+        for side in [-1, 1] { this.things.push(#{ x: side * 1.55, y: 0.3, w: 2.1, h: 0.6, fixed: true, grip: 0.9 }); }
+    } else { this.things.push(#{ x: 0.0, y: 0.3, w: wide, h: 0.6, fixed: true, grip: 0.9 }); }
+    this.stands = this.things.len();
+    this.hearts = 3;
+    this.lift = 0.0;
+    this.x = 0.0;
+    this.phase = "play";
+    this.wait = 0.0;
+    this.still = 0.0;
+    this.held = -1;
+    this.take_next();
+}
+
+fn take_next() {
+    this.turned = false;
+    this.held = if this.queue.len() > 0 { this.queue.remove(0) } else { -1 };
+}
+
+fn count_on(k) {
+    let n = 0;
+    for t in this.things { if t.k == k { n += 1; } }
+    n
+}
+
+fn size_held() {
+    let s = shape(this.held);
+    if this.turned { [s[1], s[0]] } else { s }
+}
+
+// The highest place anything reaches, not counting what's still falling
+fn top() {
+    let top = 0.0;
+    for t in this.things { if t.k != () && t.touches != () && t.touches.len() > 0 { top = min(top, t.y - max(t.w, t.h) / 2.0); } }
+    top
+}
+
+fn held_y() { this.top() - 2.1 }
+
+/* ---- Playing ---- */
+
+fn place(x) {
+    let half = this.size_held()[0] / 2.0;
+    this.x = limit((x - 0.5) * across(), half - 3.5, 3.5 - half);
+}
+
+fn ready() { this.phase == "play" && this.held >= 0 && this.wait <= 0.0 }
+
+fn on_press(x, y) {
+    if this.phase != "play" { this.go_on(); return true; }
+    if !this.ready() { return true; }
+    this.aim = true;
+    this.place(x);
+    true
+}
+fn on_move(x, y) { if this.aim { this.place(x); } true }
+fn on_release(x, y) { if this.aim { this.aim = false; this.place(x); this.drop_it(); } true }
+
+fn on_button(id) { this.turn_it(); true }
+
+fn turn_it() {
+    if !this.ready() || this.held == 3 { return; }
+    this.turned = !this.turned;
+    this.place(this.x / across() + 0.5);
+    sound("turn");
+}
+
+fn on_key(key) {
+    if this.phase != "play" { if key == " " || key == "Enter" { this.go_on(); return true; } return false; }
+    switch key {
+        "ArrowLeft" | "a" => this.place((this.x - 0.22) / across() + 0.5),
+        "ArrowRight" | "d" => this.place((this.x + 0.22) / across() + 0.5),
+        "ArrowUp" | "w" => this.turn_it(),
+        " " | "Enter" | "ArrowDown" | "s" => { if this.ready() { this.drop_it(); } }
+        _ => return false
+    }
+    true
+}
+
+fn drop_it() {
+    let s = this.size_held();
+    this.things.push(#{ k: this.held, x: this.x, y: this.held_y(), w: s[0], h: s[1], ball: this.held == 3, angle: 0.0, vx: 0.0, vy: 0.0, spin: 0.0, bounce: 0.12, grip: if this.held == 3 { 1.0 } else { 0.85 }, side: this.turned, landed: false });
+    this.held = -1;
+    this.wait = 0.75;
+    this.still = 0.0;
+    sound("drop");
+}
+
+fn on_frame(seconds) {
+    seconds = min(seconds, 0.05);
+    if this.phase != "play" { return false; }
+    if this.wait > 0.0 {
+        this.wait -= seconds;
+        if this.wait <= 0.0 { this.take_next(); if this.held >= 0 { this.place(this.x / across() + 0.5); } }
+    }
+    let to = max(-this.top() - 3.1, 0.0);
+    let moving = abs(to - this.lift) > 0.01;
+    this.lift += (to - this.lift) * min(seconds * 4.0, 1.0);
+    // (A tower that has come to rest is left alone until something is dropped)
+    if this.still < 1.0 {
+        moving = true;
+        this.things = physics(this.things, 13.0, seconds);
+        let fastest = 0.0;
+        let i = this.stands;
+        while i < this.things.len() {
+            let t = this.things[i];
+            if !t.landed && t.touches.len() > 0 { this.things[i].landed = true; sound("land"); }
+            if t.y > 2.6 {
+                this.things.remove(i);
+                this.lose_one(t);
+                if this.phase != "play" { return true; }
+                continue;
+            }
+            if t.ball && t.touches.len() > 0 {
+                // Soft goo doesn't roll for long.
+                this.things[i].vx *= 1.0 - 4.0 * seconds;
+                this.things[i].spin *= 1.0 - 4.0 * seconds;
+            }
+            fastest = max(fastest, max(distance(0, 0, t.vx, t.vy), abs(t.spin) / 60.0));
+            i += 1;
+        }
+        this.still = if fastest < 0.09 { this.still + seconds } else { 0.0 };
+    }
+    if this.still >= 1.0 && this.held < 0 && this.queue.len() == 0 && this.wait <= 0.0 {
+        this.phase = "won";
+        sound("win");
+        for i in 0..6 { burst(0.15 + i * 0.14, 0.5 + (i % 2) * 0.2, "k" + i, 16); }
+        return true;
+    }
+    moving || this.wait > 0.0
+}
+
+fn lose_one(t) {
+    this.hearts -= 1;
+    let at = this.queue.index_of(3);
+    if t.k == 3 || at < 0 { this.queue.push(t.k); } else { this.queue.insert(at, t.k); }
+    if this.held < 0 && this.wait <= 0.0 { this.wait = 0.4; }
+    shake(0.4);
+    sound("ouch");
+    burst(limit(0.5 + t.x / across(), 0.05, 0.95), 1.5, "k" + t.k, 14);
+    if this.hearts < 1 { this.phase = "lost"; sound("lose"); }
+}
+
+fn go_on() {
+    if this.phase == "won" { this.stage += 1; }
+    this.set_stage();
+}
+
+fn finished() { false }
+
+fn status() {
+    let left = this.queue.len() + (if this.held >= 0 { 1 } else { 0 });
+    "Level " + this.stage + ". " + left + " blocks left. Hearts: " + this.hearts
+}
+
+/* ---- Drawing. The scene is flat on: its x is the view's x - 0.5, and its y is 0.8 - the view's y. ---- */
+
+fn view_x(x) { 0.5 + x / across() }
+fn view_y(y) { 1.24 + (y + this.lift) / across() }
+
+fn solid_at(kind, x, y, z, w, h, d, round, color, look) {
+    let map = #{ x: x - 0.5, y: 0.8 - y, z: z, w: w, h: h, d: d, round: round, color: color, look: look };
+    if kind == "ball" { solid_ball(map); } else { solid_block(map); }
+}
+
+fn draw_block(name, k, x, y, w, h, angle, scale, mood) {
+    let map = #{ x: x - 0.5, y: 0.8 - y, z: 0, w: w * scale, h: h * scale, d: 0.7 * scale, round: 0.2 * scale, roll: angle, color: fade("k" + k, 0.9), look: "jelly" };
+    if k == 3 { map.d = map.w; solid_ball(map); } else { solid_block(map); }
+    let face = min(min(w, h) * 0.78, 0.85) * scale;
+    face = face * 1.7;
+    goo(#{ name: name, body: false, loose: 0, x: x - face / 2.0, y: y - face * 0.5, size: face, turn: angle, color: "k" + k, mood: mood });
+}
+
+fn draw() {
+    camera_flat(0, 0, 10, 0, 0, 0, 1);
+    sky("sky", "haze");
+    let low = this.lift / across();
+    // Hills further away move less as the tower goes up
+    solid_at("ball", 0.15, 1.62 + low * 0.3, -4, 1.0, 0.9, 0.5, 0, "leaves", "grass");
+    solid_at("ball", 0.9, 1.66 + low * 0.3, -4.5, 1.1, 1.1, 0.5, 0, "grass", "grass");
+    for i in 0..5 {
+        let x = [0.04, 0.17, 0.8, 0.9, 0.99][i];
+        let y = [1.2, 1.17, 1.13, 1.1, 1.16][i] + low * 0.3;
+        solid_at("block", x, y + 0.05, -2.5, 0.018, 0.12, 0.02, 0, "dark_wood", "wood");
+        solid_at("ball", x, y - 0.04, -2.4, 0.12, 0.13, 0.1, 0, "leaves", "grass");
+    }
+    solid_at("ball", 0.5, 1.75 + low, -1.5, 1.6, 0.6, 0.6, 0, "grass", "grass");
+    // (And past the view's sides and bottom, for full screen)
+    for i in 0..6 {
+        let x = [-2.0, -1.2, -0.5, 1.6, 2.3, 3.1][i];
+        solid_at("ball", x, [1.75, 1.66, 1.78, 1.74, 1.62, 1.78][i] + low * 0.3, -4.2 + (i % 2) * 0.3, 1.3, 1.0, 0.5, 0, if i % 2 == 0 { "leaves" } else { "grass" }, "grass");
+        for j in 0..2 {
+            let y = [1.75, 1.66, 1.78, 1.74, 1.62, 1.78][i] - 0.57 + j * 0.015 + low * 0.3;
+            solid_at("block", x - 0.1 + j * 0.25, y + 0.05, -2.5, 0.018, 0.12, 0.02, 0, "dark_wood", "wood");
+            solid_at("ball", x - 0.1 + j * 0.25, y - 0.04, -2.4, 0.12, 0.13, 0.1, 0, "leaves", "grass");
+        }
+    }
+    solid_at("block", 0.5, 3.1 + low * 0.3, -3.5, 7.0, 2.6, 0.2, 0, "grass", "grass");
+
+    for i in 0..this.stands {
+        let t = this.things[i];
+        let x = view_x(t.x);
+        let y = this.view_y(t.y);
+        let w = t.w / across();
+        solid_at("block", x, y + 0.3, -0.3, w * 0.62, 0.6, 0.1, 0.02, "rock", "stone");
+        solid_at("block", x, y, 0, w, t.h / across(), 0.14, 0.02, "wood", "wood");
+        solid_at("block", x, y - 0.034, 0.01, w + 0.004, 0.02, 0.15, 0.008, "grass", "grass");
+    }
+    let scale = 1.0 / across();
+    for i in this.stands..this.things.len() {
+        let t = this.things[i];
+        let fast = distance(0, 0, t.vx, t.vy) > 1.2 || abs(t.spin) > 50.0;
+        draw_block("block" + i, t.k, view_x(t.x), this.view_y(t.y), t.w, t.h, t.angle, scale, if fast { "worried" } else { "happy" });
+    }
+    if this.held >= 0 && this.phase == "play" {
+        let s = this.size_held();
+        let y = this.view_y(this.held_y());
+        let w = s[0] * scale;
+        let under = y + s[1] * scale / 2.0;
+        // The way down, as far as the first thing it would land on
+        let land = 1.215 + low;
+        for t in this.things {
+            if abs(t.x - this.x) < (t.w + s[0]) / 2.0 - 0.02 { let top = this.view_y(t.y) - t.h * scale / 2.0; if top > under - 0.01 { land = min(land, top); } }
+        }
+        let tall = max(land - under, 0.0);
+        plain_rect(view_x(this.x) - w / 2.0, under, w, tall, fade("k" + this.held, 0.16));
+        for side in [-1, 1] { for i in 0..(tall / 0.034).to_int() { plain_oval(view_x(this.x) + side * w / 2.0 - 0.005, under + 0.012 + i * 0.034, 0.01, 0.01, fade("k" + this.held, 0.75)); } }
+        rect(view_x(this.x) - w / 2.0, land - 0.012, w, 0.012, 0.006, "k" + this.held);
+        draw_block("held", this.held, view_x(this.x), y, s[0], s[1], 0.0, scale, "happy");
+    }
+
+    /* Over the scene */
+    rect(0.03, 0.03, 0.72, 0.17, 0.04, "panel");
+    text("Level " + this.stage, 0.39, 0.063, 0.046, "ink");
+    let wide = 0.72 / this.goals.len();
+    for i in 0..this.goals.len() {
+        let g = this.goals[i];
+        let x = 0.03 + wide * (i + 0.5);
+        let s = shape(g.k);
+        let big = 0.062 / max(s[0], s[1]);
+        let r = if g.k == 3 { 0.031 } else { 0.012 };
+        rect(x - 0.034 - s[0] * big / 2.0, 0.14 - s[1] * big / 2.0, s[0] * big, s[1] * big, r, "k" + g.k);
+        let on = this.count_on(g.k);
+        text("" + on + "/" + g.want, x + 0.04, 0.142, 0.042, if on >= g.want { "done" } else { "ink" });
+    }
+    rect(0.79, 0.03, 0.18, 0.39, 0.04, "panel");
+    text("Next", 0.88, 0.06, 0.04, "ink");
+    for i in 0..min(this.queue.len(), 3) {
+        let k = this.queue[i];
+        let s = shape(k);
+        let big = if i == 0 { 0.05 } else { 0.036 };
+        rect(0.88 - s[0] * big / 2.0, 0.145 + i * 0.1 - s[1] * big / 2.0, s[0] * big, s[1] * big, if k == 3 { big / 2.0 } else { 0.012 }, "k" + k);
+    }
+    if this.queue.len() > 3 { text("+" + (this.queue.len() - 3), 0.88, 0.391, 0.034, "ink"); }
+    for i in 0..3 { picture("heart", 0.04 + i * 0.075, 0.215, 0.066, 0.066, if i < this.hearts { "heart" } else { "slot" }, 0); }
+
+    if this.phase != "play" {
+        rect(0.09, 0.5, 0.82, 0.6, 0.06, "shade");
+        rect(0.11, 0.52, 0.78, 0.56, 0.05, "panel");
+        let won = this.phase == "won";
+        text(if won { "Level " + this.stage + " done!" } else { "It fell down" }, 0.5, 0.61, 0.09, if won { "done" } else { "heart" });
+        goo(#{ name: "cheer", x: 0.39, y: 0.67, size: 0.22, color: if won { "k0" } else { "k1" }, mood: if won { "joy" } else { "sad" } });
+        rect(0.24, 0.93, 0.52, 0.12, 0.05, "button");
+        text(if won { "Next level" } else { "Try again" }, 0.5, 0.992, 0.062, "ink");
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "seed": 4,
+    "steps": [
+        {"fresh": true, "do": [["wait", 0.1]], "show": []},
+        {"fresh": true, "do": [["set", {"hard": 1}], ["spot", "3"], ["wait", 1.6]], "show": []},
+        {"fresh": true, "do": [["set", {"hard": 2}], ["spot", "3"], ["wait", 1.6]], "show": []},
+        {"fresh": true, "do": [["wait", 0.1]], "show": [["spot", "3"]]}
+    ],
+    "preview": [["set", {"hard": 1}], ["spot", "3"], ["wait", 1.6]]
+}

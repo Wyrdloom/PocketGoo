@@ -1,0 +1,187 @@
+{
+    "name": "Goo Siege",
+    "order": 8,
+    "icon": "castle",
+    "description": "Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone.",
+    "keywords": "catapult, slingshot, castle, launch, physics, knock down, aim, 3d",
+    "how": [
+        "Press anywhere and pull back, as with a slingshot. The dots show which way it will go.",
+        "Pull further for a stronger shot, and let go to launch.",
+        "Knock down the castle, or hit the red goos. Beat them all to win the stage.",
+        "Choose what to launch at the bottom. A spike ball bursts where it lands, and a boulder smashes stone.",
+        "You have only so many shots. The more you have left, the more stars you earn."
+    ],
+    "tips": [
+        "Pillars hold everything up. Knock one out near the ground, and the rest comes down.",
+        "Wood breaks more easily than stone.",
+        "A high, slow shot can drop onto a roof.",
+        "Save boulders for castles made of stone."
+    ],
+    "keys": "Aim with the up and down arrow keys, set the strength with left and right, and press Space to launch. 1, 2, and 3 choose what to launch.",
+    "pad_how": "Aim up and down with the stick or D-pad, and set the strength with left and right. A launches. X, Y, and B choose what to launch.",
+    "pad": {
+        "a": " ",
+        "x": "1",
+        "y": "2",
+        "b": "3",
+        "rb": ""
+    },
+    "background": "low",
+    "height": 1.5,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first stage? You'll lose your stars.",
+    "settings": {},
+    "colors": {
+        "sky": "#55aef0",
+        "low": "#d3eeff",
+        "grass": "#62ab3c",
+        "hill": "#7fbf57",
+        "far": "#9cc9a4",
+        "trunk": "#85532f",
+        "leaves": "#4f9a3f",
+        "stone": "#b6aec9",
+        "wood": "#c08347",
+        "dark": "#7d4f2a",
+        "band": "#5a2f2a",
+        "hero": "#2f8bff",
+        "spike": "#9159d6",
+        "rock": "#8b84a6",
+        "foe": "#e8434b",
+        "king": "#c22f7f",
+        "flag": "#e8434b",
+        "dot": "#ffffff",
+        "dust": "#e6dcc8",
+        "star": "#ffc928",
+        "ink": "#3a2d3f",
+        "panel": "#fffffff0",
+        "shade": "#2b2140c0",
+        "light": "#ffffff",
+        "faint": "#cfc8d6",
+        "button": "#2f6fb3",
+        "chosen": "#ffc928",
+        "bad": "#b3303a",
+        "fire": "#ff9a2e"
+    },
+    "sounds": {
+        "go": {
+            "wave": "triangle",
+            "from": 200,
+            "to": 620,
+            "time": 0.18,
+            "volume": 0.28
+        },
+        "thud": {
+            "wave": "sine",
+            "from": 150,
+            "to": 60,
+            "time": 0.12,
+            "volume": 0.22
+        },
+        "crack": {
+            "wave": "sawtooth",
+            "from": 260,
+            "to": 80,
+            "time": 0.12,
+            "volume": 0.14
+        },
+        "smash": {
+            "wave": "square",
+            "from": 170,
+            "to": 60,
+            "time": 0.16,
+            "volume": 0.12
+        },
+        "pop": {
+            "wave": "sine",
+            "from": 420,
+            "to": 860,
+            "time": 0.1,
+            "volume": 0.24
+        },
+        "boom": {
+            "wave": "sine",
+            "from": 130,
+            "to": 45,
+            "time": 0.4,
+            "volume": 0.45
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.5,
+            "volume": 0.35
+        },
+        "lose": {
+            "wave": "sawtooth",
+            "from": 260,
+            "to": 45,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "content": {},
+    "pictures": {
+        "star": [
+            {
+                "kind": "polygon",
+                "color": "tint",
+                "points": [
+                    [
+                        0.5,
+                        0.03
+                    ],
+                    [
+                        0.647,
+                        0.328
+                    ],
+                    [
+                        0.976,
+                        0.375
+                    ],
+                    [
+                        0.738,
+                        0.607
+                    ],
+                    [
+                        0.794,
+                        0.935
+                    ],
+                    [
+                        0.5,
+                        0.78
+                    ],
+                    [
+                        0.206,
+                        0.935
+                    ],
+                    [
+                        0.262,
+                        0.607
+                    ],
+                    [
+                        0.024,
+                        0.375
+                    ],
+                    [
+                        0.353,
+                        0.328
+                    ]
+                ]
+            }
+        ]
+    },
+    "levels": [],
+    "pieces": [],
+    "category": "Strategy"
+}

@@ -1,0 +1,45 @@
+{
+    "name": "Goo Multiplier",
+    "order": 3,
+    "icon": "close",
+    "description": "Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.",
+    "keywords": "gates, crowd, army, multiply, runner, 3d, math",
+    "how": [
+        "Slide your finger to steer your army left and right.",
+        "Go through the better of two gates. Blue ones make your army larger, and red ones make it smaller.",
+        "Each red goo in your way takes one of yours with it.",
+        "Steer around the spinning blades. They take only the goos they touch.",
+        "At the end of the road, you need more goos than the king has."
+    ],
+    "tips": [
+        "Do the math before the gate. With 12 goos, ×3 beats +20. With 8, it doesn't.",
+        "Adding is best while your army is small, and multiplying once it's large.",
+        "You can always win a stage by taking the better gate each time."
+    ],
+    "keys": "Steer with the left and right arrow keys, or A and D. Press Space to go on.",
+    "pad_how": "Steer with the stick or D-pad, and press A to go on.",
+    "pad": { "a": " ", "rb": "" },
+    "background": "haze",
+    "height": 1.5,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first stage?",
+    "settings": { "speed": 6.4, "reach": 1.6 },
+    "colors": {
+        "haze": "#c9e6fb", "sky": "#4f9be8", "goo": "#2f8bff", "foe": "#e8434b", "king": "#9b4de0", "road": "#a99cc4", "edge": "#83749f", "sea": "#3fa5e6",
+        "rock": "#a3a0b5", "grass": "#6fbf3f", "leaves": "#4f9a3f", "trunk": "#85532f", "good": "#2f9bff", "bad": "#f0453a", "post": "#5b4f83", "steel": "#dfe5ee",
+        "ink": "#3a2d3f", "panel": "#fffffff0", "shade": "#2b2140b0", "light": "#ffffff", "gold": "#ffc928", "button": "#2f6fb3"
+    },
+    "sounds": {
+        "good": { "wave": "triangle", "from": 520, "to": 1200, "time": 0.22, "volume": 0.3 },
+        "bad": { "wave": "sawtooth", "from": 300, "to": 120, "time": 0.25, "volume": 0.25 },
+        "pop": { "wave": "sine", "from": 500, "to": 240, "time": 0.06, "volume": 0.2 },
+        "win": { "wave": "triangle", "from": 440, "to": 1320, "time": 0.5, "volume": 0.35 },
+        "lose": { "wave": "sawtooth", "from": 260, "to": 45, "time": 0.6, "volume": 0.3 },
+        "tap": { "wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.25 }
+    },
+    "pieces": [],
+    "category": "Arcade"
+}

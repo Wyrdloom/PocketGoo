@@ -15,7 +15,8 @@
         "A jar that's nearly one color is worth finishing first, because it's then out of the way."
     ],
     "keys": "Move with the arrow keys and press Enter to choose a jar, then Enter again on the one to pour into.",
-    "background": "paper",
+    "background": "backdrop",
+    "backdrop": "glow",
     "height": 1.3,
     "solved": "All sorted!",
     "maker": "jars",
@@ -27,9 +28,9 @@
         { "name": "10 colors", "colors": 10, "empty": 2 }
     ],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#a8dcff", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
-        "glass": "#e4eef2",
+        "glass": "#d3ecf8",
         "good": "#3f8a2e",
         "pickd": "#1546c0",
         "goo1": "#e2574c",
@@ -52,6 +53,5 @@
     "category": "Relax",
     "daily": false,
     "timer": false,
-    "keep": true,
-    "style": "glossy"
+    "keep": true
 }

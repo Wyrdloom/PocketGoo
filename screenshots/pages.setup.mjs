@@ -1,5 +1,6 @@
 // Pocket Goo's setup for screenshots/pages.shots.mjs: sample requests for the Feature Requests page, whose board comes
 // from api.myfi.ws.
+import { expect } from '@playwright/test';
 const REQUESTS = [
     ['A fishing game', 'planned', 24, 'Catch goo fish of different sizes, with a new pond every day.'],
     ['Bigger digits in Sudoku', 'in_progress', 15, 'They are hard to read on a small phone.'],
@@ -21,4 +22,9 @@ export async function setup(page, route) {
             : { page: 1, pageCount: 1, perPage: 20, total: REQUESTS.length, items: REQUESTS };
         return route.fulfill({ headers, contentType: 'application/json', body: JSON.stringify(answer) });
     });
+}
+
+// A game is ready once it can be started, which takes a while when several pages are pictured at once.
+export async function prepare(page, route) {
+    if (route.startsWith('/games/')) await expect(page.locator('app-game').getByRole('button', { name: 'Start', exact: true })).toBeEnabled();
 }

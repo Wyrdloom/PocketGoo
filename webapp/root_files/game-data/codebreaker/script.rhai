@@ -82,6 +82,7 @@ fn status() {
 fn lit(id) { id.to_upper() in this.guess.values() }
 
 fn draw() {
+    rect(0.0, 0.0, 1.0, 0.945, 0.035, "paper");
     for place in this.places {
         let s = spot_of(place);
         let x = s.x + s.w / 2;
@@ -92,4 +93,9 @@ fn draw() {
         if place.code in this.guess { text(this.guess[place.code], x, s.y + 0.043, 0.062 * grow("" + place.code + this.guess[place.code]), if given { "ink" } else { "own" }); }
         text(place.code, x, s.y + 0.108, 0.036, "code");
     }
+    // A goo that reads along, where the words leave it room
+    let low = 0.0;
+    for place in this.places { low = max(low, spot_of(place).y + 0.13); }
+    let size = min(0.24, 0.92 - low);
+    if size > 0.1 { goo(#{ name: "reader", x: 0.95 - size, y: 0.925 - size, size: size, color: "reader", mood: if this.at in this.guess { "joy" } else { "" } }); }
 }

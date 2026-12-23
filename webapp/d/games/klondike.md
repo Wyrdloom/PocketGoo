@@ -38,6 +38,8 @@ Not every deal can be won. Undo as much as you like.
 
 On a keyboard: move with the arrow keys and press Enter to send a card where it fits, or to turn over the pile.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to send a card where it fits, or to turn over the pile. Start pauses, and LB takes back a step.
+
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
 ## Tips

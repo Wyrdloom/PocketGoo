@@ -17,7 +17,10 @@
         "Compare two numbers side by side. What one of them sees and the other doesn't often settles a cell."
     ],
     "keys": "Move with the arrow keys, press Enter to uncover a cell, and F to flag it.",
-    "background": "paper",
+    "pad_how": "Move with the stick or D-pad, press A to uncover a cell, and X to flag it.",
+    "pad": { "x": "f" },
+    "background": "backdrop",
+    "backdrop": "meadow",
     "height": 1.15,
     "undo": false,
     "solved": "All clear! Your shoes are spotless.",
@@ -28,7 +31,7 @@
         { "name": "Large", "rows": 14, "cols": 14, "mines": 38 }
     ],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#bfe4ff", "frame": "#a8673a", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "cover": "#8fc7e8",
         "open": "#fffaf0",
@@ -47,9 +50,11 @@
         "near8": "#5a5266"
     },
     "pictures": {
+        "flagpic": [{"kind": "rect", "x": 0.18, "y": 0.0, "w": 0.12, "h": 1.0, "color": "tint"}, {"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[0.3, 0.05], [0.95, 0.3], [0.3, 0.56]], "color": "tint"}],
         "flag": [
-            { "kind": "rect", "x": 0.2, "y": 0.05, "w": 0.1, "h": 0.9, "color": "ink", "plain": true },
-            { "kind": "polygon", "points": [[0.3, 0.05], [0.95, 0.3], [0.3, 0.55]], "color": "near3" }
+            { "kind": "rect", "x": 0.16, "y": 0.02, "w": 0.13, "h": 0.96, "color": "ink", "round": 0.06 },
+            { "kind": "oval", "x": 0.0, "y": 0.84, "w": 0.45, "h": 0.16, "color": "ink" },
+            { "kind": "arrow", "x": 0.26, "y": 0.0, "w": 0.7, "h": 0.6, "color": "near3" }
         ]
     },
     "sounds": {
@@ -58,9 +63,8 @@
         "splat": { "wave": "sawtooth", "from": 220, "to": 60, "time": 0.35, "volume": 0.35 }
     },
     "pieces": [
-        { "type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 9, "cols": 9, "line": "line" },
-        { "type": "button", "id": "flag", "text": "Flag", "x": 0.3, "y": 1.02, "w": 0.4, "h": 0.11, "key": "g", "fill": "tool", "color": "tooltext" }
+        { "type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 9, "cols": 9, "line": "line" },
+        { "type": "button", "id": "flag", "picture": "flagpic", "text": "Flag", "x": 0.3, "y": 1.02, "w": 0.4, "h": 0.11, "key": "g", "fill": "tool", "color": "tooltext" }
     ],
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

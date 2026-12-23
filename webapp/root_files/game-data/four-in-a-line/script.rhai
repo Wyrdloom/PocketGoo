@@ -60,11 +60,27 @@ fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => name_of
 
 fn draw() {
     let size = cell(0, 0).w;
-    rect(0.005, 0.005, 0.99, size * 6 + 0.02, 0.03, "frame");
     for row in 0..6 {
         for col in 0..7 {
             let c = cell(row, col);
             dent_oval(c.x + size * 0.08, c.y + size * 0.08, size * 0.84, size * 0.84, 0, "hole");
+        }
+    }
+    // Clouds that pass behind the board, seen through its holes
+    for row in 0..6 {
+        for col in 0..7 {
+            if this.board[row][col] != 0 { continue; }
+            let c = cell(row, col);
+            let lit = wave(0.35, col * 0.55 - row * 0.9);
+            if lit > 0.0 { sign("cloud", c.x + size * (0.24 + 0.08 * wave(0.35, col * 0.55 - row * 0.9 + 1.5)), c.y + size * 0.34, size * 0.52, size * 0.32, fade("#ffffff", lit * 0.55)); }
+        }
+    }
+    // Where your goo would land in each column
+    if !this.over && this.fall == () && !this.computers() {
+        for step in moves("line", this.board, this.turn) {
+            let c = cell(step.row, step.col);
+            let g = 0.56 + 0.04 * wave(2.4, step.col * 0.6);
+            goo(#{ x: c.x + size * (1.0 - g) / 2, y: c.y + size * (1.0 - g) / 2, size: size * g, color: "ghost" + this.turn, eyes: if this.turn == 1 { "round" } else { "slits" }, foot: 0 });
         }
     }
     for row in 0..6 {

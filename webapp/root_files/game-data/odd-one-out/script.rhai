@@ -70,8 +70,12 @@ fn draw() {
         let color = colors[this.color];
         if odd && this.kind == 0 { color = mix(color, "#ffffff", 0.18 + 0.3 * much); }
         // (None has a name, so none blinks or sways, which would look like the odd one)
-        goo(#{ x: b.x + (b.w - size) / 2, y: b.y + (b.h - size) / 2, size: size, color: color, turn: if odd && this.kind == 2 { 14 + 22 * much } else { 0 }, eyes: if odd && this.kind == 3 { "one" } else { "round" }, mood: if odd && this.kind == 4 { "sad" } else { "" } });
+        goo(#{ x: b.x + (b.w - size) / 2, y: b.y + (b.h - size) / 2, size: size, color: color, turn: if odd && this.kind == 2 { 14 + 22 * much } else { 0 }, eyes: if odd && this.kind == 3 { "one" } else { "round" }, mood: if odd && this.kind == 4 { "sad" } else if !this.over { "" } else if odd { "joy" } else { "sleepy" } });
         if this.wrong == i { line(b.x + b.w * 0.15, b.y + b.h * 0.15, b.x + b.w * 0.85, b.y + b.h * 0.85, 0.014, "ink"); }
-        if this.over && odd { ring(b.x, b.y, b.w, b.h, 0.014, "ink"); }
+        if this.over && odd {
+            let g = b.w * 0.02 * wave(3.0, 0.0);
+            ring(b.x - g, b.y - g, b.w + g * 2.0, b.h + g * 2.0, 0.022, "found");
+            sign("star", b.x + b.w * 0.76, b.y - b.h * 0.02, b.w * 0.24, b.h * 0.24, "found", 14.0 * wave(1.5, 1.0));
+        }
     }
 }

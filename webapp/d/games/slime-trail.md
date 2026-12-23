@@ -33,6 +33,8 @@ Drag back along the trail, or tap a cell on it, to shorten it.
 
 On a keyboard: draw the trail with the arrow keys. Going back the way you came shortens it.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
+
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
 ## Tips
@@ -43,4 +45,4 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 Want to change how it looks or plays? [Open Slime Trail in Fabric Creator Web](/create?game=slime-trail) and make it your own.
 
-More to play: [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: [logic puzzles](/logic-puzzles), [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

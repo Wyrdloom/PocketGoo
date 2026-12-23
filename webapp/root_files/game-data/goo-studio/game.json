@@ -1,0 +1,64 @@
+{
+    "name": "Goo Studio",
+    "order": 1,
+    "icon": "paintbrush",
+    "description": "Dress up your own goo in 3D. Mix hats, glasses, wings, and colors, then save your favorite looks.",
+    "keywords": "dress up, character, creator, hats, fashion, avatar, 3d, relaxing",
+    "how": [
+        "Pick a group at the bottom, then tap something to try it on. Tap it again to take it off.",
+        "Choose colors for the goo and for what it wears from the row of dots.",
+        "Drag across the goo to turn it around and see the back.",
+        "Press the dice for a surprise look.",
+        "Tap a frame at the top to save a look there. Tap a saved look to wear it again."
+    ],
+    "tips": [
+        "A goo can wear one thing in each place, so a hat, glasses, a scarf, wings, and a wand all go together.",
+        "Every mood has its own face. Try a crown with the sleepy one.",
+        "To replace a saved look, clear it with the cross on its corner first."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose. A and D turn the goo, and R gives a surprise look.",
+    "pad_how": "Move with the stick or D-pad and press A to choose. LT and RT turn the goo, and Y gives a surprise look.",
+    "pad": { "y": "r", "lt": "a", "rt": "d" },
+    "background": "haze",
+    "height": 1.6,
+    "undo": true,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Start again with a plain goo? You'll lose your saved looks.",
+    "settings": {},
+    "levels": [],
+    "content": {
+        "groups": [
+            { "id": "body", "name": "Goo" },
+            { "id": "head", "name": "Head", "things": ["party_hat", "top_hat", "crown", "straw_hat", "wizard_hat", "beanie", "chef_hat", "bow", "flowers", "halo", "horns", "headphones", "sprout", "helmet"] },
+            { "id": "face", "name": "Face", "things": ["glasses", "sunglasses", "monocle", "moustache"] },
+            { "id": "neck", "name": "Neck", "things": ["scarf", "bow_tie"] },
+            { "id": "back", "name": "Back", "things": ["wings", "bat_wings", "cape", "backpack"] },
+            { "id": "hand", "name": "Hands", "things": ["sword", "wand", "shield", "balloon", "flower", "pickaxe"] },
+            { "id": "room", "name": "Place" }
+        ],
+        "colors": ["pink", "red", "orange", "yellow", "green", "mint", "blue", "violet", "white", "night"],
+        "moods": ["happy", "joy", "sleepy", "surprised", "angry", "sad", "worried"],
+        "eyes": ["round", "one", "slits"],
+        "rooms": ["Meadow", "Sunset", "Night", "Stage"]
+    },
+    "colors": {
+        "pink": "#ff77ae", "red": "#ef4d4d", "orange": "#ff9142", "yellow": "#ffc928", "green": "#62cf55", "mint": "#4fd6b8", "blue": "#45a8f5", "violet": "#a873f0", "white": "#f4f1fa", "night": "#4a4668",
+        "haze": "#e4f4ff", "sky": "#6cbcf5", "grass": "#7cc24a", "leaves": "#5aa844", "dusk": "#ff8f7a", "dusk_low": "#ffe0b0", "sand": "#efb77c", "dark": "#191c48", "dark_low": "#4b4a92", "moss": "#3f7f78", "curtain": "#d13c5a", "curtain_low": "#f7b8a8", "boards": "#b9773f",
+        "wood": "#8a5530", "stand": "#f6eedd", "stand2": "#ffb52e", "star": "#ffe27a", "rock": "#a3897b",
+        "ink": "#3a2d3f", "light": "#ffffff", "panel": "#ffffffe6", "shelf": "#2a2038c0", "button": "#ffb52e", "faint": "#d9d2df", "bad": "#ef4d63"
+    },
+    "pictures": {
+        "dice": [{ "kind": "rect", "x": 0.08, "y": 0.08, "w": 0.84, "h": 0.84, "round": 0.2, "color": "light" }, { "kind": "oval", "x": 0.24, "y": 0.24, "w": 0.18, "h": 0.18, "color": "ink" }, { "kind": "oval", "x": 0.58, "y": 0.24, "w": 0.18, "h": 0.18, "color": "ink" }, { "kind": "oval", "x": 0.41, "y": 0.41, "w": 0.18, "h": 0.18, "color": "ink" }, { "kind": "oval", "x": 0.24, "y": 0.58, "w": 0.18, "h": 0.18, "color": "ink" }, { "kind": "oval", "x": 0.58, "y": 0.58, "w": 0.18, "h": 0.18, "color": "ink" }],
+        "plus": [{ "kind": "rect", "x": 0.4, "y": 0.1, "w": 0.2, "h": 0.8, "color": "tint" }, { "kind": "rect", "x": 0.1, "y": 0.4, "w": 0.8, "h": 0.2, "color": "tint" }],
+        "cross": [ { "kind": "cross", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ]
+    },
+    "sounds": {
+        "on": { "wave": "sine", "from": 420, "to": 780, "time": 0.12, "volume": 0.28 },
+        "off": { "wave": "sine", "from": 560, "to": 320, "time": 0.1, "volume": 0.22 },
+        "save": { "wave": "triangle", "from": 520, "to": 1200, "time": 0.35, "volume": 0.3 }
+    },
+    "pieces": [],
+    "category": "Relax"
+}

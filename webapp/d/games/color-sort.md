@@ -28,6 +28,8 @@ Sort every color into its own jar. There's no clock, and you can undo as much as
 
 On a keyboard: move with the arrow keys and press Enter to choose a jar, then Enter again on the one to pour into.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
+
 Press **New Game** whenever you'd like a fresh start.
 
 ## Tips

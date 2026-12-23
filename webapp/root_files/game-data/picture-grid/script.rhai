@@ -78,30 +78,29 @@ fn draw() {
         let c = cell(row, 0);
         let counts = this.row_counts[row];
         let done = runs(this.cells[row]) == counts;
-        plain_rect(0.005, c.y + c.h * 0.05, c.x - 0.01, c.h * 0.9, if done { "done" } else { "clue" });
+        rect(0.012, c.y + c.h * 0.06, c.x - 0.03, c.h * 0.88, c.h * 0.2, if done { "done" } else { "clue" });
         for i in 0..counts.len() {
-            text(counts[counts.len() - 1 - i], c.x - 0.032 - i * 0.05, c.y + c.h * 0.52, size, "ink");
+            text(counts[counts.len() - 1 - i], c.x - 0.045 - i * 0.05, c.y + c.h * 0.52, size, "ink");
         }
-        if counts.len() == 0 { text(0, c.x - 0.032, c.y + c.h * 0.52, size, "ink"); }
+        if counts.len() == 0 { text(0, c.x - 0.045, c.y + c.h * 0.52, size, "ink"); }
     }
     for col in 0..this.cols {
         let c = cell(0, col);
         let counts = this.col_counts[col];
         let done = runs(this.column(col)) == counts;
-        plain_rect(c.x + c.w * 0.05, 0.005, c.w * 0.9, c.y - 0.01, if done { "done" } else { "clue" });
+        rect(c.x + c.w * 0.06, 0.012, c.w * 0.88, c.y - 0.03, c.w * 0.2, if done { "done" } else { "clue" });
         for i in 0..counts.len() {
-            text(counts[counts.len() - 1 - i], c.x + c.w / 2, c.y - 0.034 - i * 0.052, size, "ink");
+            text(counts[counts.len() - 1 - i], c.x + c.w / 2, c.y - 0.047 - i * 0.052, size, "ink");
         }
-        if counts.len() == 0 { text(0, c.x + c.w / 2, c.y - 0.034, size, "ink"); }
+        if counts.len() == 0 { text(0, c.x + c.w / 2, c.y - 0.047, size, "ink"); }
     }
     for row in 0..this.rows {
         for col in 0..this.cols {
             let c = cell(row, col);
             let value = this.cells[row][col];
-            if value == 1 { let g = min(grow("c" + (row * 40 + col)), 1.0); rect(c.x + c.w * (1.0 - g) / 2, c.y + c.h * (1.0 - g) / 2, c.w * g, c.h * g, this.tint); }
+            if value == 1 { let g = min(grow("c" + (row * 40 + col)), 1.0); rect(c.x + c.w * (1.0 - g) / 2, c.y + c.h * (1.0 - g) / 2, c.w * g, c.h * g, c.w * 0.14, this.tint); }
             if value == 2 {
-                line(c.x + c.w * 0.3, c.y + c.h * 0.3, c.x + c.w * 0.7, c.y + c.h * 0.7, 0.007, "cross");
-                line(c.x + c.w * 0.7, c.y + c.h * 0.3, c.x + c.w * 0.3, c.y + c.h * 0.7, 0.007, "cross");
+                let g = min(grow("x" + (row * 40 + col)), 1.0); plain_sign("cross", c.x + c.w * (0.5 - 0.24 * g), c.y + c.h * (0.5 - 0.24 * g), c.w * 0.48 * g, c.h * 0.48 * g, "cross");
             }
         }
     }

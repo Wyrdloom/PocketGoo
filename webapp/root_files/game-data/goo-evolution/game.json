@@ -1,0 +1,144 @@
+{
+    "name": "Goo Evolution",
+    "order": 17,
+    "icon": "seedling",
+    "description": "Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.",
+    "keywords": "evolution, evolve, grow, runner, gates, power, numbers, math, king, 3d",
+    "how": [
+        "Your goo slides forward by itself. Move your finger left and right to steer it.",
+        "The number over your goo is its power. Drops of goo add to it.",
+        "Gates come in pairs, and you can only go through one. Work out which one gives you more.",
+        "Run into goos with a smaller number to swallow them. One with a larger number takes half your power.",
+        "Spikes and rolling balls knock a quarter of your power off, so go around them.",
+        "With enough power your goo evolves into a larger form. Have more than the king at the end to win, and choose something new to take along."
+    ],
+    "tips": [
+        "While you're small, adding beats multiplying. Later it's the other way around.",
+        "The bar at the top shows how close you are to the king's power.",
+        "Going a little out of your way for a row of drops is usually worth it.",
+        "The magnet is a good first choice."
+    ],
+    "keys": "Steer with the left and right arrow keys, or A and D. Choose what to take along with 1, 2, or 3.",
+    "pad_how": "Steer with the stick or D-pad. Choose what to take along with X, A, or B, from the top down.",
+    "pad": {
+        "x": "1",
+        "a": "2",
+        "b": "3",
+        "rb": ""
+    },
+    "background": "low",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first road? You'll lose what you've evolved.",
+    "settings": {
+        "pace": 6.2
+    },
+    "colors": {
+        "sky": "#4aa8f0",
+        "low": "#d7ecff",
+        "sea": "#2f9fe0",
+        "road": "#a99cc4",
+        "edge": "#7f6fa6",
+        "rock": "#a8a1bb",
+        "leaves": "#4f9a3f",
+        "trunk": "#85532f",
+        "hero": "#2f8bff",
+        "foe": "#a04be0",
+        "big": "#e8434b",
+        "king": "#c22f7f",
+        "good": "#35b04a",
+        "good2": "#2f8bff",
+        "poor": "#e8434b",
+        "drop": "#4fd0ff",
+        "spike": "#d6dbe8",
+        "ball": "#5a5470",
+        "light": "#ffffff",
+        "ink": "#3a2d3f",
+        "soft": "#6d6286",
+        "panel": "#fffffff2",
+        "shade": "#1d1538c8",
+        "button": "#2f6fb3",
+        "bad": "#b3303a",
+        "star": "#ffc928",
+        "petal": "#ffe0f0"
+    },
+    "sounds": {
+        "drop": {
+            "wave": "sine",
+            "from": 560,
+            "to": 840,
+            "time": 0.06,
+            "volume": 0.12
+        },
+        "gate": {
+            "wave": "triangle",
+            "from": 420,
+            "to": 900,
+            "time": 0.2,
+            "volume": 0.26
+        },
+        "poor": {
+            "wave": "square",
+            "from": 260,
+            "to": 120,
+            "time": 0.2,
+            "volume": 0.14
+        },
+        "eat": {
+            "wave": "sine",
+            "from": 300,
+            "to": 760,
+            "time": 0.13,
+            "volume": 0.24
+        },
+        "hit": {
+            "wave": "square",
+            "from": 190,
+            "to": 70,
+            "time": 0.2,
+            "volume": 0.18
+        },
+        "evolve": {
+            "wave": "triangle",
+            "from": 330,
+            "to": 1320,
+            "time": 0.5,
+            "volume": 0.3
+        },
+        "clash": {
+            "wave": "sine",
+            "from": 120,
+            "to": 60,
+            "time": 0.3,
+            "volume": 0.35
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.5,
+            "volume": 0.35
+        },
+        "lose": {
+            "wave": "sawtooth",
+            "from": 260,
+            "to": 45,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pictures": {},
+    "levels": [],
+    "pieces": [],
+    "category": "Arcade"
+}

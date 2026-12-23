@@ -33,6 +33,8 @@ Miss the tower and the game is over.
 
 On a keyboard: press Space or Enter to drop a block.
 
+With a controller, on a phone or a computer: press A to drop a block. Start pauses.
+
 Press **New Game** whenever you'd like a fresh start.
 
 ## Tips

@@ -3,6 +3,7 @@
     "appCompanyPossessive": "Wyrdloom Studios'",
     "appCompanySingular": "Wyrdloom Studios",
     "appSupportEmail": "support@wyrdloom.com",
+    "appNotFoundHtml": "<app-lost><webui-button href=\"/\" theme=\"title\">All the Games</webui-button><webui-button href=\"/daily-puzzles\" theme=\"info\">Daily Puzzles</webui-button></app-lost>",
     "appApi": "https://api.myfi.ws",
     "rolesApi": "user/roles",
     "dynNavRoutes": [

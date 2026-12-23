@@ -53,6 +53,10 @@ struct Words {
 pub struct Effects {
     /// The player asked their device for less motion: everything is where it's going at once.
     pub calm: bool,
+    /// Seconds that what never stops, such as wind and breath, has gone on for.
+    pub time: f32,
+    /// Something drawn went by `time`, through `wave` or a goo's breath.
+    pub alive: bool,
     glides: HashMap<String, Glide>,
     since: HashMap<String, Since>,
     grown: HashMap<String, Since>,
@@ -74,6 +78,8 @@ impl Default for Effects {
     fn default() -> Self {
         Self {
             calm: false,
+            time: 0.0,
+            alive: false,
             glides: HashMap::new(),
             since: HashMap::new(),
             grown: HashMap::new(),
@@ -185,8 +191,16 @@ impl Effects {
 
     /// How a goo named `key` is now. `at` is where it stands.
     pub fn goo(&mut self, key: &str, at: [f32; 3], size: f32, mood: Option<Face>, look: Option<[f32; 2]>) -> Pose {
-        let calm = self.calm;
-        self.goos.entry(key.to_string()).or_insert_with(|| Goo::new(at, size, mood)).set(at, size, mood, look, calm)
+        let (calm, time) = (self.calm, self.time);
+        self.alive = true;
+        let phase = || key.bytes().fold(0u32, |sum, b| (sum * 31 + u32::from(b)) % 6283) as f32 / 1000.0;
+        self.goos.entry(key.to_string()).or_insert_with(|| Goo::new(at, size, mood, phase())).set(at, size, mood, look, calm, time)
+    }
+
+    /// From -1 to 1 and back, `speed` times in about 6 seconds, for things that sway or bob by themselves. 0 when calm.
+    pub fn wave(&mut self, speed: f32, start: f32) -> f32 {
+        self.alive |= !self.calm;
+        if self.calm { 0.0 } else { (self.time * speed + start).sin() }
     }
 
     /// The seconds until a goo next does something by itself, so nothing has to be drawn until then.
@@ -237,6 +251,10 @@ impl Effects {
     pub fn step(&mut self, seconds: f32) {
         // (A slow frame moves things further, in steps small enough for the springs to hold)
         let seconds = seconds.clamp(0.0, 0.1);
+        if !self.calm {
+            // (Starts over in an hour, before it's too large to be exact)
+            self.time = (self.time + seconds) % 3600.0;
+        }
         let steps = (seconds / 0.01).ceil().max(1.0);
         let small = seconds / steps;
         for glide in self.glides.values_mut() {

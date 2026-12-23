@@ -92,14 +92,79 @@ impl Wobble {
     }
 }
 
+/// Something a goo does with its whole body when nothing else happens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Act {
+    Hop,
+    /// Two quick ones.
+    Hops,
+    Wiggle,
+    /// Up on its toes with a yawn.
+    Yawn,
+    /// Side to side on a beat.
+    Dance,
+    /// Leans over to see what's there, first one way and then the other.
+    Peek,
+    /// Melts into a puddle and pops back up.
+    Melt,
+    Shiver,
+}
+
+impl Act {
+    fn long(self) -> f32 {
+        match self {
+            Self::Hop | Self::Shiver => 0.9,
+            Self::Hops | Self::Wiggle => 1.3,
+            Self::Yawn => 2.2,
+            Self::Dance => 2.8,
+            Self::Peek => 2.6,
+            Self::Melt => 1.9,
+        }
+    }
+    /// How stretched it is `age` seconds in, how far it leans, and how high off the ground it is.
+    fn at(self, age: f32) -> (f32, f32, f32) {
+        use std::f32::consts::{PI, TAU};
+        // From 0 up to 1 and back between two moments
+        let bump = |from: f32, to: f32| if age > from && age < to { ((age - from) / (to - from) * PI).sin() } else { 0.0 };
+        // Eased in and out at both ends of the whole act
+        let whole = (bump(0.0, self.long()) * 2.0).min(1.0);
+        let hop = |from: f32| (-0.24 * bump(from, from + 0.2) + 0.16 * bump(from + 0.16, from + 0.36) - 0.2 * bump(from + 0.52, from + 0.7) + 0.05 * bump(from + 0.7, from + 0.88), 0.3 * bump(from + 0.17, from + 0.55));
+        match self {
+            Self::Hop => (hop(0.0).0, 0.0, hop(0.0).1),
+            Self::Hops => (hop(0.0).0 + hop(0.42).0, 0.0, hop(0.0).1 + hop(0.42).1 * 0.8),
+            Self::Wiggle => (0.05 * whole * (age * TAU * 5.0).sin(), 0.26 * whole * (age * TAU * 2.5).sin(), 0.0),
+            Self::Yawn => (0.24 * bump(0.1, 1.7) - 0.14 * bump(1.6, 2.1), 0.05 * bump(0.1, 1.7), 0.0),
+            Self::Dance => (-0.13 * whole * (age * TAU * 1.43).sin().abs(), 0.22 * whole * (age * TAU * 0.715).sin(), 0.05 * whole * (age * TAU * 1.43).cos().abs()),
+            Self::Peek => (0.08 * whole, 0.34 * (bump(0.0, 1.2) - bump(1.25, 2.5)), 0.0),
+            Self::Melt => (-0.36 * bump(0.0, 1.35) + 0.2 * bump(1.2, 1.6) - 0.08 * bump(1.55, 1.85), 0.0, 0.0),
+            Self::Shiver => (0.02 * whole * (age * 71.0).sin(), 0.05 * whole * (age * 83.0).sin(), 0.0),
+        }
+    }
+}
+
 /// How a goo's body and face are now.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pose {
+    /// How far off the ground it is, beside its size.
+    pub hop: f32,
     /// How much taller it is than at rest. Below 0 it's squashed.
     pub stretch: f32,
     /// How far its top leans to the right, and towards the player, beside its size.
     pub lean: [f32; 2],
     pub face: Option<Face>,
+}
+
+/// How a goo with some mood breathes and sways while it stays where it is: how stretched it is, and how far it leans.
+pub fn breath(mood: Option<&Face>, time: f32, phase: f32) -> (f32, f32) {
+    let (fast, deep, sway) = match mood {
+        Some(m) if m.eyes == Eyes::Crosses => (2.2, 0.03, 0.12),
+        Some(m) if m.eyes == Eyes::Arcs => (6.4, 0.05, 0.05), // it can't keep still
+        Some(m) if m.lids < 0.5 => (1.1, 0.055, 0.015),
+        Some(m) if m.brow < -0.5 => (3.6, 0.035, 0.02),
+        Some(m) if m.brow > 0.5 => (3.0, 0.02, 0.03),
+        _ => (1.9, 0.032, 0.04),
+    };
+    ((time * fast + phase).sin() * deep, (time * fast * 0.47 + phase * 1.7).sin() * sway)
 }
 
 /// Where a goo was last drawn, and what it was told to be.
@@ -118,18 +183,25 @@ pub struct Goo {
     blink: f32,
     /// How much longer it gives a look with its eyes half closed.
     sass: f32,
+    /// What it's doing with its body, and for how long it has been.
+    act: Option<(Act, f32)>,
+    /// How far it has gone, which its steps keep time with, and how much they show.
+    stride: f32,
+    gait: f32,
+    /// Where in its breath it started, so a crowd doesn't breathe as one.
+    phase: f32,
     pub used: bool,
 }
 
 const BLINK: f32 = 0.18;
 
 impl Goo {
-    pub fn new(at: [f32; 3], size: f32, mood: Option<Face>) -> Self {
-        Self { at, size, last: at, stretch: Wobble::default(), lean: Default::default(), face: mood, mood, look: None, glance: ([0.0; 2], 0.0), blink: 0.0, sass: 0.0, used: true }
+    pub fn new(at: [f32; 3], size: f32, mood: Option<Face>, phase: f32) -> Self {
+        Self { at, size, last: at, stretch: Wobble::default(), lean: Default::default(), face: mood, mood, look: None, glance: ([0.0; 2], 0.0), blink: 0.0, sass: 0.0, act: None, stride: 0.0, gait: 0.0, phase, used: true }
     }
 
     /// Tells it where it is and how it feels now.
-    pub fn set(&mut self, at: [f32; 3], size: f32, mood: Option<Face>, look: Option<[f32; 2]>, calm: bool) -> Pose {
+    pub fn set(&mut self, at: [f32; 3], size: f32, mood: Option<Face>, look: Option<[f32; 2]>, calm: bool, time: f32) -> Pose {
         self.used = true;
         (self.at, self.size) = (at, size);
         self.look = look;
@@ -144,7 +216,7 @@ impl Goo {
         }
         if calm {
             self.last = at;
-            return Pose { stretch: 0.0, lean: [0.0; 2], face: self.face };
+            return Pose { hop: 0.0, stretch: 0.0, lean: [0.0; 2], face: self.face };
         }
         let mut face = self.face;
         if let Some(face) = &mut face
@@ -152,7 +224,34 @@ impl Goo {
         {
             face.lids *= (self.blink / BLINK * 2.0 - 1.0).abs();
         }
-        Pose { stretch: self.stretch.at.clamp(-0.42, 0.5), lean: self.lean.map(|l| l.at.clamp(-0.6, 0.6)), face }
+        let mut pose = Pose { hop: 0.0, stretch: self.stretch.at, lean: self.lean.map(|l| l.at), face };
+        let (stretch, lean) = breath(mood.as_ref(), time, self.phase);
+        pose.stretch += stretch;
+        pose.lean[0] += lean;
+        if let Some((act, age)) = self.act {
+            let (stretch, lean, hop) = act.at(age);
+            pose.stretch += stretch;
+            pose.lean[0] += lean;
+            pose.hop += hop;
+            if let (Act::Yawn, Some(face)) = (act, &mut pose.face)
+                && matches!(face.eyes, Eyes::Round | Eyes::One)
+                && age > 0.25
+                && age < 1.7
+            {
+                (face.mouth, face.lids) = (0.95, face.lids * 0.25);
+            }
+            if let (Act::Peek, Some(face), None) = (act, &mut pose.face, self.look) {
+                face.look[0] = (lean * 3.2).clamp(-1.0, 1.0);
+            }
+        }
+        // It goes in little bounds, drawn out as it leaves the ground and squashed as it comes down.
+        let step = self.stride * std::f32::consts::PI;
+        pose.stretch += self.gait * 0.12 * (step * 2.0).sin();
+        pose.lean[0] += self.gait * 0.07 * step.sin();
+        pose.hop += self.gait * 0.1 * step.sin().abs();
+        pose.stretch = pose.stretch.clamp(-0.42, 0.5);
+        pose.lean = pose.lean.map(|l| l.clamp(-0.6, 0.6));
+        pose
     }
 
     /// The face it's on its way to.
@@ -168,6 +267,19 @@ impl Goo {
         self.last = self.at;
         // It's drawn out along the way it's going, and its top trails behind. When it stops, both swing past.
         let along = way[0].hypot(way[2]);
+        // (Anything faster than a run, such as a ride in a kart, isn't on foot)
+        let steps = if along > 0.3 && along < 9.0 && way[1].abs() < along * 0.4 { (along * 0.5).min(1.0) } else { 0.0 };
+        self.gait += (steps - self.gait) * (1.0 - (-seconds * 9.0).exp());
+        self.stride += along.min(4.5) * seconds * 0.8;
+        if self.gait < 0.01 {
+            (self.gait, self.stride) = (0.0, 0.0);
+        }
+        if let Some((act, age)) = &mut self.act {
+            *age += seconds;
+            if *age > act.long() || along > 0.5 || way[1].abs() > 0.5 {
+                self.act = None;
+            }
+        }
         let tall = (way[1].abs() * 0.06).min(0.24) - (along * 0.025).min(0.14);
         let trail = [-way[0], -way[2]].map(|v| (v * 0.05).clamp(-0.34, 0.34));
         let steps = (seconds / 0.01).ceil();
@@ -201,13 +313,25 @@ impl Goo {
 
     pub fn is_moving(&self) -> bool {
         let swings = [self.stretch, self.lean[0], self.lean[1]].iter().any(|w| w.at != 0.0 || w.speed != 0.0);
-        swings || self.at != self.last || self.blink > 0.0 || self.glance.1 > 0.0 || self.sass > 0.0 || self.face != self.aim()
+        swings || self.act.is_some() || self.gait > 0.0 || self.at != self.last || self.blink > 0.0 || self.glance.1 > 0.0 || self.sass > 0.0 || self.face != self.aim()
     }
 
     /// Something small to do while nothing happens.
     pub fn stir(&mut self, random: &mut Random) {
+        let feels = self.mood.map(|m| (m.eyes, m.curve, m.brow, m.lids));
+        let some: &[Act] = match feels {
+            // (Upset, tired, and dizzy goo doesn't dance)
+            Some((_, _, brow, _)) if brow > 0.5 => &[Act::Shiver, Act::Peek],
+            Some((_, _, brow, _)) if brow < -0.5 => &[Act::Hop, Act::Peek, Act::Shiver],
+            Some((_, _, _, lids)) if lids < 0.5 => &[Act::Yawn, Act::Melt],
+            Some((Eyes::Crosses, ..)) => &[Act::Wiggle, Act::Melt],
+            Some(_) => &[Act::Hop, Act::Hops, Act::Wiggle, Act::Yawn, Act::Dance, Act::Peek, Act::Melt],
+            None => &[Act::Wiggle, Act::Melt],
+        };
+        if self.act.is_none() && random.below(5) < 3 {
+            self.act = Some((some[random.below(some.len())], 0.0));
+        }
         match random.below(6) {
-            0 => self.stretch.speed -= 2.0,
             1 | 2 => self.glance = ([random.part() as f32 * 2.0 - 1.0, random.part() as f32 - 0.5], 0.9),
             3 => self.sass = 1.6,
             _ => {}

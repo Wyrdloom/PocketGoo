@@ -18,12 +18,15 @@
         "Don't rush cards up to the suits. A low card may still be needed to hold another in the columns."
     ],
     "keys": "Move with the arrow keys and press Enter to send a card where it fits, or to turn over the pile.",
-    "background": "felt",
+    "pad_how": "Move with the stick or D-pad and press A to send a card where it fits, or to turn over the pile.",
+    "pad": { "y": "e" },
+    "background": "backdrop",
+    "backdrop": "felt",
     "height": 1.36,
     "solved": "All home! Well played.",
     "levels": [{"name": "Draw one", "draw": 1}, {"name": "Draw three", "draw": 3}],
     "colors": {
-        "felt": "#2f7a55",
+        "backdrop": "#2c8a5c", "felt": "#2f7a55",
         "slot": "#276847",
         "ink": "#ffffff",
         "glow": "#ffd97a",
@@ -41,7 +44,7 @@
         {
             "type": "button",
             "id": "finish",
-            "text": "Finish",
+            "picture": "check", "text": "Finish",
             "x": 0.3,
             "y": 1.23,
             "w": 0.4,
@@ -52,6 +55,5 @@
             "label": "Send every card home"
         }
     ],
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

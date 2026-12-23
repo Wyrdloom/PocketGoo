@@ -1,0 +1,54 @@
+<webui-data data-page-title="Goo Screw" data-page-subtitle="" data-page-description="Play Goo Screw free in your browser. Take out the screws in the right order, sort them into their boxes, and let every plate fall."></webui-data>
+
+<app-game src="/game-data/goo-screw"></app-game>
+
+Take out the screws in the right order, sort them into their boxes, and let every plate fall.
+
+*Puzzle game: screws, bolts, plates, unscrew, sort, colors, layers, 3d*
+
+## How to Play
+
+<app-guide>
+<app-guide-step number="1" image="/img/games/goo-screw/1.webp" ratio="0.617">
+
+Tap a screw to take it out. You can only reach screws that aren't under another plate.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/goo-screw/2.webp" ratio="0.617">
+
+A plate falls when all of its screws are out, and uncovers what's behind it.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/goo-screw/3.webp" ratio="0.617">
+
+Screws go into an open box of their own color. A box with three screws leaves, and the next one comes.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/goo-screw/4.webp" ratio="0.617">
+
+A screw with no box open for it waits in a spare hole. Later boards have fewer of those.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/goo-screw/5.webp" ratio="0.617">
+
+Take out every screw to win. If a screw has no hole left to wait in, you're stuck, but Undo takes back as many steps as you like.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: choose a screw with the arrow keys, and press Enter to take it out.
+
+With a controller, on a phone or a computer: choose a screw with the stick or D-pad, and press A to take it out. LB takes a step back. Start pauses, and LB takes back a step.
+
+Press **New Game** whenever you'd like a fresh start.
+
+## Tips
+
+- Look at the colors of both open boxes first, and take those screws.
+- The small boxes show which colors come next.
+- Every color has its own mark too, in case two look alike.
+- There's always an order that works.
+
+Want to change how it looks or plays? [Open Goo Screw in Fabric Creator Web](/create?game=goo-screw) and make it your own.
+
+More to play: [3D games](/3d-games), [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

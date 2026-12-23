@@ -63,6 +63,13 @@ fn finished() { if this.over { "It was " + names()[this.pattern[this.at]].to_low
 
 fn status() { if this.over { "" } else if this.showing { "Watch and listen" } else { "Your turn: " + this.at + " of " + this.pattern.len() } }
 
+// A note in the air, swaying
+fn rise_note(x, y, n) {
+    let sway = wave(n * 2.0, 0.6) * 0.01;
+    tube([[x + 0.022 + sway, y + 0.05], [x + 0.026 + sway, y - 0.01], [x + 0.05 + sway, y + 0.004]], 0.009, "ink");
+    oval(x - 0.006 + sway, y + 0.04, 0.032, 0.026, "ink");
+}
+
 fn draw() {
     let colors = ["pad1", "pad2", "pad3", "pad4"];
     let shapes = ["circle", "star", "heart", "leaf"];
@@ -71,7 +78,12 @@ fn draw() {
         let on = this.lit == i;
         if on { glow(p[0] - 0.01, p[1] - 0.01, 0.49, 0.49, 0.05, colors[i]); }
         rect(p[0], p[1], 0.47, 0.47, 0.05, if on { mix(colors[i], "#ffffff", 0.55) } else { colors[i] });
-        let size = glide("pad" + i, if on { 0.27 } else { 0.2 });
-        picture(shapes[i], p[0] + 0.235 - size / 2, p[1] + 0.235 - size / 2, size, size, if on { "ink" } else { "#ffffffcc" });
+        // A goo that sings its note, with its own sign on it
+        let size = glide("pad" + i, if on { 0.4 } else { 0.33 });
+        let x = p[0] + 0.235 - size / 2;
+        let y = p[1] + 0.425 - size;
+        goo(#{ name: "singer" + i, x: x, y: y, size: size, color: mix(colors[i], "#ffffff", 0.35), mood: if on { "joy" } else { "" }, eyes: ["round", "one", "slits", "round"][i] });
+        picture(shapes[i], x + size * 0.41, y + size * 0.77, size * 0.18, size * 0.18, if on { "ink" } else { "#ffffff" }, 0);
+        if on { for n in 0..2 { rise_note(p[0] + 0.07 + n * 0.29, p[1] + 0.1 + n * 0.03, n); } }
     }
 }

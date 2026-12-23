@@ -34,6 +34,8 @@ Drag across cells to cross out several at once.
 
 On a keyboard: move with the arrow keys and press Enter or Space to mark a cell.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
+
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
 ## Tips
@@ -44,4 +46,4 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 Want to change how it looks or plays? [Open Loners in Fabric Creator Web](/create?game=loners) and make it your own.
 
-More to play: [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: [logic puzzles](/logic-puzzles), [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

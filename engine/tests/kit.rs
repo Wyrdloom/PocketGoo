@@ -156,3 +156,57 @@ fn stones_can_all_be_sunk_by_the_way_given() {
         }
     }
 }
+
+#[test]
+fn a_parking_lot_takes_as_many_slides_as_it_says() {
+    #[derive(serde::Deserialize, Clone, Copy)]
+    struct Car {
+        row: usize,
+        col: usize,
+        len: usize,
+        down: bool,
+    }
+    let fits = |cars: &[(usize, usize)], shape: &[Car], size: usize| {
+        let mut full = vec![false; size * size];
+        shape.iter().zip(cars).all(|(car, &(r, c))| (0..car.len).all(|i| {
+            let (r, c) = if car.down { (r + i, c) } else { (r, c + i) };
+            r < size && c < size && !std::mem::replace(&mut full[r * size + c], true)
+        }))
+    };
+    for (level, seeds) in [(json!({ "rows": 6, "cars": 6, "moves": 3 }), 8), (json!({ "rows": 6, "cars": 10, "moves": 9 }), 3)] {
+        for seed in 0..seeds {
+            let puzzle = made("parking", &level, seed);
+            let shape: Vec<Car> = serde_json::from_value(puzzle["cars"].clone()).unwrap();
+            let least = puzzle["moves"].as_u64().unwrap();
+            assert!(least >= level["moves"].as_u64().unwrap(), "{level} {seed}: only {least} slides");
+            let start: Vec<(usize, usize)> = shape.iter().map(|car| (car.row, car.col)).collect();
+            assert!(fits(&start, &shape, 6), "{level} {seed}: cars overlap");
+            // (Solved again here, the plain way)
+            let mut known = std::collections::HashSet::from([start.clone()]);
+            let mut now = vec![start];
+            let mut slides = 0;
+            while !now.iter().any(|cars| cars[0].1 == 4) {
+                let mut next = Vec::new();
+                for cars in &now {
+                    for i in 0..cars.len() {
+                        for way in [-1_i32, 1] {
+                            let mut moved = cars.clone();
+                            loop {
+                                let at = if shape[i].down { &mut moved[i].0 } else { &mut moved[i].1 };
+                                let to = *at as i32 + way;
+                                if to < 0 { break; }
+                                *at = to as usize;
+                                if !fits(&moved, &shape, 6) { break; }
+                                if known.insert(moved.clone()) { next.push(moved.clone()); }
+                            }
+                        }
+                    }
+                }
+                assert!(!next.is_empty(), "{level} {seed}: there's no way out");
+                now = next;
+                slides += 1;
+            }
+            assert_eq!(slides, least, "{level} {seed}");
+        }
+    }
+}

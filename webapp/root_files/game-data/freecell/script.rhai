@@ -154,7 +154,7 @@ fn draw() {
         if this.home[suit] > 0 { if this.home[suit] > 1 { playing_card(suit * 13 + this.home[suit] - 2, x, 0.015, w, h); }
             move_card(suit * 13 + this.home[suit] - 1, x, 0.015, w, h); } else {
             dent(x, 0.015, w, h, 0.012, "slot");
-            text(["S", "H", "C", "D"][suit], x + w / 2, 0.015 + h / 2, 0.06, "ink");
+            plain_sign(["spade", "heart", "club", "diamond"][suit], x + w * 0.24, 0.015 + h / 2 - w * 0.26, w * 0.52, w * 0.52, fade("#ffffff", 0.3));
         }
     }
     let from = this.column_of(moving);

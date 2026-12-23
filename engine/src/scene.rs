@@ -14,7 +14,28 @@ pub enum Form {
     Can = 2,
     /// A goo's body, from its foot to its top.
     Goo = 3,
+    /// A star with five points, seen from the front.
+    Star = 4,
 }
+
+/// What a solid thing is made of.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Look {
+    #[default]
+    Plain = 0,
+    Wood = 1,
+    Stone = 2,
+    Grass = 3,
+    /// Runs down its sides and towards the player on top, as far as its `flow`.
+    Water = 4,
+    /// Wet and lit from inside, as goo is.
+    Jelly = 5,
+    /// Bright by itself, whatever the light.
+    Glow = 6,
+    /// Rough and even, as a road is.
+    Road = 7,
+}
+pub const LOOKS: [(&str, Look); 8] = [("plain", Look::Plain), ("wood", Look::Wood), ("stone", Look::Stone), ("grass", Look::Grass), ("water", Look::Water), ("jelly", Look::Jelly), ("glow", Look::Glow), ("road", Look::Road)];
 
 /// One solid thing, around its middle.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -31,9 +52,12 @@ pub struct Solid {
     pub tilt: f32,
     pub roll: f32,
     pub color: [f32; 4],
-    /// How far a goo's top leans to its right and front, and its face.
+    /// How far a goo's top leans to its right and front, and its face. For a block, how far each end is turned (as a
+    /// slope) and how much higher the far end is, so pieces of a road meet exactly.
     pub lean: [f32; 2],
     pub face: Option<Face>,
+    pub look: Look,
+    pub flow: f32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -69,6 +93,12 @@ impl Camera {
         [right, cross(right, ahead), ahead]
     }
 
+    /// The same camera, seeing so many times as much across.
+    pub fn widened(self, times: f32) -> Self {
+        let angle = if self.angle > 0.0 { 2.0 * ((self.angle.to_radians() / 2.0).tan() * times).atan().to_degrees() } else { self.angle };
+        Self { angle, wide: self.wide * times, ..self }
+    }
+
     /// How much of the scene is seen across, one away from the camera.
     fn spread(&self) -> f32 {
         if self.angle > 0.0 { 2.0 * (self.angle.to_radians() / 2.0).tan() } else { self.wide }
@@ -100,11 +130,18 @@ impl Camera {
         (far.is_finite() && far > 0.0).then(|| std::array::from_fn(|i| from[i] + way[i] * far))
     }
 
-    /// Turns the scene into what's in view, for the graphics card, column by column.
-    pub fn matrix(&self, height: f32) -> [f32; 16] {
+    /// Half of what's seen from the middle to the right and to the top, one away, and the way ahead.
+    pub fn rays(&self, height: f32) -> [Point; 3] {
+        let [right, up, ahead] = self.axes();
+        let half = self.spread() / 2.0;
+        [right.map(|v| v * half), up.map(|v| v * half * height), ahead]
+    }
+
+    /// Turns the scene into what's in view, for the graphics card, column by column. It sees at least `reach` far.
+    pub fn matrix(&self, height: f32, reach: f32) -> [f32; 16] {
         let [r, u, f] = self.axes();
         let ahead = dot(sub(self.to, self.from), f);
-        let far = ahead * 6.0;
+        let far = (ahead * 6.0).max(reach);
         let near = ahead * 0.02;
         let (sx, sy) = (2.0 / self.spread(), 2.0 / (self.spread() * height));
         let e = self.from;
@@ -120,9 +157,31 @@ impl Camera {
     }
 }
 
+/// What's around a scene.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Air {
+    /// The color far things fade into, how far away that starts, and where nothing else is left.
+    pub haze: Option<([f32; 4], f32, f32)>,
+    /// The sky's color overhead, and where it meets the ground.
+    pub sky: Option<([f32; 4], [f32; 4])>,
+    /// How much the scene curves to the right and up, by the square of how far away it is.
+    pub bend: [f32; 2],
+}
+
+impl Air {
+    /// Where a point is seen once the scene curves.
+    pub fn bent(&self, camera: &Camera, at: Point) -> Point {
+        let [right, _, ahead] = camera.axes();
+        let far = if camera.angle > 0.0 { dot(sub(at, camera.from), ahead).max(0.0) } else { 0.0 };
+        let [x, y] = self.bend.map(|v| v * far * far);
+        [at[0] + right[0] * x, at[1] + right[1] * x + y, at[2] + right[2] * x]
+    }
+}
+
 /// Everything solid in one drawing, and the camera on it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Scene {
     pub camera: Camera,
     pub solids: Vec<Solid>,
+    pub air: Air,
 }

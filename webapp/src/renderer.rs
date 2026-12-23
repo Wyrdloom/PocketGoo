@@ -1,11 +1,11 @@
 use crate::{
     letters::{LINE, Letters},
     shaders::{FRAGMENT, VERTEX},
-    solids::Solids,
+    solids::{Solids, noise},
 };
-use fabric_engine_web::{Align, Item, Kind, Scene, Shape, Style, Text};
+use fabric_engine_web::{Align, Item, Kind, Scene, Shape, Text};
 use wasm_bindgen::{JsCast, JsValue};
-use web_sys::{OffscreenCanvas, WebGl2RenderingContext as Gl, WebGlBuffer, WebGlContextAttributes, WebGlProgram, WebGlVertexArrayObject};
+use web_sys::{OffscreenCanvas, WebGl2RenderingContext as Gl, WebGlBuffer, WebGlContextAttributes, WebGlFramebuffer, WebGlProgram, WebGlTexture, WebGlVertexArrayObject};
 
 /// Numbers sent for each shape or letter: its box, its color, how it's drawn, and more on that.
 const EACH: usize = 16;
@@ -15,14 +15,21 @@ const BACKDROP: f32 = 5.0;
 /// A goo's face, with its eyes' kind added.
 const FACE: f32 = 8.0;
 
+/// How many pixels across the game's own painting is.
+const ART: i32 = 1024;
+
 /// How the whole view is drawn.
 pub struct Look {
-    pub style: Style,
     pub background: [f32; 4],
+    /// Which of the engine's `BACKDROPS`, and how much of it shows past the view's sides, and past its top and bottom, as parts of the view.
+    pub backdrop: usize,
+    pub margin: [f32; 2],
     /// The view's, which is 1 wide.
     pub height: f32,
     /// How far in the board is, and how far to move the whole view.
     pub view: (f32, [f32; 2]),
+    /// How long wind, water, and light have moved for, in seconds.
+    pub time: f32,
 }
 
 pub fn program(gl: &Gl, vertex: &str, fragment: &str) -> Result<WebGlProgram, JsValue> {
@@ -51,8 +58,11 @@ pub struct Renderer {
     layout: WebGlVertexArrayObject,
     buffer: WebGlBuffer,
     letters: Letters,
+    noise: WebGlTexture,
     data: Vec<f32>,
     solids: Option<Solids>,
+    /// The game's own painting, and what it's painted through.
+    art: Option<(WebGlTexture, WebGlFramebuffer)>,
 }
 
 impl Renderer {
@@ -79,7 +89,8 @@ impl Renderer {
         gl.enable(Gl::BLEND);
         gl.blend_func(Gl::ONE, Gl::ONE_MINUS_SRC_ALPHA);
         let letters = Letters::new(&gl)?;
-        Ok(Self { canvas, gl, program, layout, buffer, letters, data: Vec::new(), solids: None })
+        let noise = noise(&gl)?;
+        Ok(Self { canvas, gl, program, layout, buffer, letters, noise, data: Vec::new(), solids: None, art: None })
     }
 
     /// How many pixels the canvas has.
@@ -97,27 +108,35 @@ impl Renderer {
     fn shape(&mut self, s: &Shape, seed: usize) {
         self.data.extend([s.x, s.y, s.w, s.h]);
         self.data.extend(s.color);
-        let round = if s.kind == Kind::Corners { f32::from(s.outer) } else { s.round };
+        let round = if matches!(s.kind, Kind::Corners | Kind::Tube) { f32::from(s.outer) } else { s.round };
+        let kind = s.kind as u32 as f32 + if s.kind == Kind::Sign { f32::from(s.outer) } else { 0.0 };
         if s.kind == Kind::Goo {
-            self.data.extend([s.round, Kind::Goo as u32 as f32, s.third[0], s.third[1], s.angle, 0.0, s.soft, 0.0]);
+            self.data.extend([s.round, Kind::Goo as u32 as f32, s.third[0], s.third[1], s.angle, 0.0, s.soft, f32::from(s.outer) / 100.0]);
             return;
         }
-        self.data.extend([round, s.kind as u32 as f32, if s.sunk { 2.0 } else { f32::from(u8::from(s.plain)) }, (seed % 97) as f32]);
+        self.data.extend([round, kind, if s.sunk { 2.0 } else { f32::from(u8::from(s.plain)) }, (seed % 97) as f32]);
         let more = if s.soft > 0.0 { [s.soft, 0.0] } else { s.third };
         self.data.extend([s.angle, s.line, more[0], more[1]]);
     }
 
     pub fn draw(&mut self, items: &[Item], scene: Option<&Scene>, look: &Look) -> Result<(), JsValue> {
-        let Look { style, background, height, view: (entered, shift) } = *look;
+        self.gather(items, look)?;
+        self.paint(scene, look)
+    }
+
+    /// The numbers for what to draw.
+    fn gather(&mut self, items: &[Item], look: &Look) -> Result<(), JsValue> {
+        let Look { background, backdrop, margin, height, .. } = *look;
         self.data.clear();
         // (A little past the view's edges, for when it shakes)
-        self.data.extend([-0.05, -0.05, 1.1, height + 0.1]);
+        let [x, y] = [0.05 + margin[0], 0.05 + margin[1] * height];
+        self.data.extend([-x, -y, 1.0 + x * 2.0, height + y * 2.0]);
         self.data.extend(background);
-        self.data.extend([0.0, BACKDROP, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+        self.data.extend([backdrop as f32, BACKDROP, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
         for (i, item) in items.iter().enumerate() {
             match item {
                 Item::Shape(s) => {
-                    if let Some(shadow) = s.shadow(style) {
+                    if let Some(shadow) = s.shadow() {
                         self.shape(&shadow, i);
                     }
                     self.shape(s, i);
@@ -131,7 +150,49 @@ impl Renderer {
                 Item::Text(text) => self.write(text)?,
             }
         }
+        Ok(())
+    }
+
+    /// Paints the game's own painting, for its pieces to show from then on.
+    pub fn paint_art(&mut self, items: &[Item]) -> Result<(), JsValue> {
+        let gl = self.gl.clone();
+        if self.art.is_none() {
+            let texture = gl.create_texture().ok_or("WebGL2 has no texture to give")?;
+            gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
+            gl.tex_storage_2d(Gl::TEXTURE_2D, ART.ilog2() as i32 + 1, Gl::RGBA8, ART, ART);
+            for (name, value) in [(Gl::TEXTURE_MIN_FILTER, Gl::LINEAR_MIPMAP_LINEAR), (Gl::TEXTURE_MAG_FILTER, Gl::LINEAR), (Gl::TEXTURE_WRAP_S, Gl::CLAMP_TO_EDGE), (Gl::TEXTURE_WRAP_T, Gl::CLAMP_TO_EDGE)] {
+                gl.tex_parameteri(Gl::TEXTURE_2D, name, value as i32);
+            }
+            let through = gl.create_framebuffer().ok_or("WebGL2 has no framebuffer to give")?;
+            gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&through));
+            gl.framebuffer_texture_2d(Gl::FRAMEBUFFER, Gl::COLOR_ATTACHMENT0, Gl::TEXTURE_2D, Some(&texture), 0);
+            self.art = Some((texture, through));
+        }
+        let Some((texture, through)) = self.art.clone() else { return Ok(()) };
+        let look = Look { background: [1.0; 4], backdrop: 0, margin: [0.0; 2], height: 1.0, view: (1.0, [0.0; 2]), time: 0.0 };
+        self.gather(items, &look)?;
+        // (Nothing may read the texture while it's painted on)
+        gl.active_texture(Gl::TEXTURE2);
+        gl.bind_texture(Gl::TEXTURE_2D, None);
+        gl.active_texture(Gl::TEXTURE0);
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&through));
+        let painted = self.show(None, &look, (ART, ART));
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
+        gl.active_texture(Gl::TEXTURE2);
+        gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
+        gl.generate_mipmap(Gl::TEXTURE_2D);
+        gl.active_texture(Gl::TEXTURE0);
+        painted
+    }
+
+    /// Draws what `draw` was last given. `look` can differ, such as when only the backdrop has moved.
+    pub fn paint(&mut self, scene: Option<&Scene>, look: &Look) -> Result<(), JsValue> {
         let size = (self.canvas.width().max(1) as i32, self.canvas.height().max(1) as i32);
+        self.show(scene, look, size)
+    }
+
+    fn show(&mut self, scene: Option<&Scene>, look: &Look, size: (i32, i32)) -> Result<(), JsValue> {
+        let Look { margin, height, view: (entered, shift), time, .. } = *look;
         let numbers = js_sys::Float32Array::from(self.data.as_slice());
         let count = (self.data.len() / EACH) as i32;
         let gl = &self.gl;
@@ -141,16 +202,20 @@ impl Renderer {
         gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&self.buffer));
         // (from(slice) copies the numbers, so nothing holds a view of memory that may move)
         gl.buffer_data_with_array_buffer_view(Gl::ARRAY_BUFFER, &numbers, Gl::DYNAMIC_DRAW);
-        let [r, g, b, _] = background;
         gl.use_program(Some(&self.program));
         let at = |name: &str| gl.get_uniform_location(&self.program, name);
-        gl.uniform1i(at("u_style").as_ref(), style as i32);
-        gl.uniform1f(at("u_pixel").as_ref(), 1.0 / size.0 as f32);
+        gl.active_texture(Gl::TEXTURE1);
+        gl.bind_texture(Gl::TEXTURE_2D, Some(&self.noise));
+        gl.active_texture(Gl::TEXTURE0);
+        gl.uniform1i(at("u_noise").as_ref(), 1);
+        gl.uniform1i(at("u_art").as_ref(), 2);
+        gl.uniform1f(at("u_pixel").as_ref(), (1.0 + margin[0] * 2.0) / size.0 as f32);
+        gl.uniform2f(at("u_margin").as_ref(), margin[0], margin[1]);
         gl.uniform1f(at("u_height").as_ref(), height);
+        gl.uniform1f(at("u_time").as_ref(), time);
         gl.uniform1f(at("u_square").as_ref(), Letters::SQUARE);
         gl.uniform1f(at("u_enter").as_ref(), entered);
         gl.uniform2f(at("u_shift").as_ref(), shift[0], shift[1]);
-        gl.uniform3f(at("u_paper").as_ref(), r, g, b);
         let Some(scene) = scene else {
             gl.draw_arrays_instanced(Gl::TRIANGLE_STRIP, 0, 4, count);
             return Ok(());
@@ -161,7 +226,8 @@ impl Renderer {
             self.solids = Some(Solids::new(gl)?);
         }
         if let Some(solids) = &mut self.solids {
-            solids.draw(gl, scene, style, background, size, height)?;
+            let [across, down] = margin.map(|v| 1.0 + v * 2.0);
+            solids.draw(gl, scene, scene.camera.widened(across), size, height * down / across, time)?;
         }
         self.letters.bind(gl);
         gl.bind_vertex_array(Some(&self.layout));

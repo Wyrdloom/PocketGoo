@@ -8,28 +8,32 @@ Classic solitaire with large, clear cards that work on a phone. Each game has a 
 
 <!-- games: Cards -->
 
-<webui-cards card-width="300">
-<webui-card name="Klondike" avatar="cards" link="/games/klondike" image="/img/games/klondike/preview.webp" theme="danger">
+<app-games>
+<app-game-tile icon="cards" image="/img/games/klondike/preview.webp" theme="danger">
+<a slot="name" href="/games/klondike">Klondike</a>
 
 The classic solitaire. Build every suit up from ace to king, drawing one card or three.
 
-</webui-card>
-<webui-card name="FreeCell" avatar="layers" link="/games/freecell" image="/img/games/freecell/preview.webp" theme="danger">
+</app-game-tile>
+<app-game-tile icon="layers" image="/img/games/freecell/preview.webp" theme="danger">
+<a slot="name" href="/games/freecell">FreeCell</a>
 
 A solitaire with nothing hidden. Almost every deal can be won with a good plan.
 
-</webui-card>
-<webui-card name="Pyramid" avatar="triangle" link="/games/pyramid" image="/img/games/pyramid/preview.webp" theme="danger">
+</app-game-tile>
+<app-game-tile icon="triangle" image="/img/games/pyramid/preview.webp" theme="danger">
+<a slot="name" href="/games/pyramid">Pyramid</a>
 
 Clear a pyramid of cards by pairing up ones that add to 13.
 
-</webui-card>
-<webui-card name="Tile Pairs" avatar="stacked-squares" link="/games/tile-pairs" image="/img/games/tile-pairs/preview.webp" theme="danger">
+</app-game-tile>
+<app-game-tile icon="stacked-squares" image="/img/games/tile-pairs/preview.webp" theme="danger">
+<a slot="name" href="/games/tile-pairs">Tile Pairs</a>
 
 Match pairs of tiles from a stack until none are left.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+</app-games>
 
 <!-- /games -->
 

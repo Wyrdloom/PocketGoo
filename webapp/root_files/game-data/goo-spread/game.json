@@ -17,13 +17,14 @@
         "Near the end, count what each move gains. The last few cells often decide it."
     ],
     "keys": "Move with the arrow keys and press Enter to choose a blob, then Enter again where it should go.",
-    "background": "paper",
+    "background": "backdrop",
+    "backdrop": "meadow",
     "daily": false,
     "timer": false,
     "solved": "You win!",
     "levels": [{"name": "Easy", "ahead": 1}, {"name": "Medium", "ahead": 2}, {"name": "Hard", "ahead": 3}, {"name": "Two players", "ahead": 0}],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#bfe4ff", "frame": "#a8673a", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "me": "#e2574c",
         "you": "#4a90d9",
@@ -36,7 +37,7 @@
         "board": "#f3e8cc",
         "board2": "#eadcb8",
         "line": "#cdbf9f",
-        "dot": "#c4202c99"
+        "ghost1": "#e2574c80", "ghost2": "#4a90d980", "dot": "#c4202c99"
     },
     "pictures": {},
     "sounds": {
@@ -44,7 +45,6 @@
         "take": { "wave": "sine", "from": 300, "to": 520, "time": 0.12, "volume": 0.35 },
         "win": { "wave": "triangle", "from": 440, "to": 880, "time": 0.3, "volume": 0.4 }
     },
-    "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 7, "cols": 7, "fill": "board", "fill2": "board2", "line": "line"}],
-    "settings": {},
-    "style": "glossy"
+    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 7, "cols": 7, "fill": "board", "fill2": "board2", "line": "line"}],
+    "settings": {}
 }

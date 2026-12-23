@@ -86,14 +86,13 @@ fn describe(row, col) { this.letters[row][col] + (if this.found_at(row, col) >= 
 
 fn path(cells, color) {
     let size = cell(0, 0).w;
-    for i in 0..cells.len() {
-        let c = cell(cells[i][0], cells[i][1]);
-        let g = grow(color + cells[i][0] + "-" + cells[i][1]) * size * 0.8;
-        plain_oval(c.x + (size - g) / 2, c.y + (size - g) / 2, g, g, color);
-        if i > 0 {
-            let b = cell(cells[i - 1][0], cells[i - 1][1]);
-            line(b.x + size / 2, b.y + size / 2, c.x + size / 2, c.y + size / 2, size * 0.3, color);
-        }
+    let along = [];
+    for at in cells { let c = cell(at[0], at[1]); along.push([c.x + size / 2, c.y + size / 2]); }
+    tube(along, size * 0.38, color);
+    for at in cells {
+        let c = cell(at[0], at[1]);
+        let g = grow(color + at[0] + "-" + at[1]) * size * 0.8;
+        oval(c.x + (size - g) / 2, c.y + (size - g) / 2, g, g, color);
     }
 }
 
@@ -109,6 +108,10 @@ fn draw() {
     for row in 0..this.rows {
         for col in 0..this.cols {
             let c = cell(row, col);
+            // Each letter sits in a clear bead, which swells a little when it's on the trail.
+            let on = this.trail.contains([row, col]);
+            let g = 0.8 + 0.1 * glide("on" + row + "-" + col, if on { 1.0 } else { 0.0 }) + 0.012 * wave(1.4, row * 0.7 + col * 0.45);
+            oval(c.x + size * (1.0 - g) / 2, c.y + size * (1.0 - g) / 2, size * g, size * g, if on { "on" } else { "bead" });
             text(this.letters[row][col], c.x + size / 2, c.y + size * 0.52, size * 0.5, "ink");
         }
     }

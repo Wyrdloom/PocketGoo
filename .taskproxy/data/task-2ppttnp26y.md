@@ -13,8 +13,8 @@ updated: "2026-12-23T04:19:25Z"
 
 ## Summary
 
-Letters and digits in any size and in every art style, for Sudoku, Gloop, Puddles, and Goo Mines.
+Letters and digits in any size, for Sudoku, Gloop, Puddles, and Goo Mines.
 
 ## Notes
 
-See the numbers and letters in Sudoku and Tiny Crossword, in each art style.
+See the numbers and letters in Sudoku and Tiny Crossword.

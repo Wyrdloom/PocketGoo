@@ -44,13 +44,20 @@ fn status() { "Question " + (this.round + 1) + " of " + this.asked.len() + (if t
 
 fn draw() {
     let now = this.now();
-    text_box(now.question, 0.05, 0.03, 0.9, 0.26, 0.075, "ink");
+    // Who's asking: it watches the answers, and minds how it goes
+    let said = this.picked != "";
+    goo(#{ name: "host", x: 0.76, y: 0.045, size: 0.21, color: "host", mood: if !said { "" } else if this.picked == now.right { "joy" } else { "sad" } });
+    rect(0.04, 0.03, 0.68, 0.25, 0.05, "paper");
+    sign("arrow", 0.685, 0.13, 0.07, 0.07, "paper");
+    text_box(now.question, 0.065, 0.045, 0.63, 0.22, 0.068, "ink");
     for i in 0..now.answers.len() {
         let y = 0.32 + i * 0.165;
         let answer = now.answers[i];
         let fill = if this.picked == "" { "card" } else if answer == now.right { "good" } else if answer == this.picked { "missed" } else { "card" };
         let x = glide("a" + i, if this.picked == "" || answer == now.right || answer == this.picked { 0.0 } else { 0.03 });
         rect(0.05 + x, y, 0.9 - x * 2, 0.145, 0.03, fill);
-        text_box(answer, 0.08, y + 0.01, 0.84, 0.125, 0.065, "ink");
+        oval(0.07 + x, y + 0.024, 0.094, 0.094, "goo" + (i + 1));
+        if said && answer == now.right { sign("check", 0.088 + x, y + 0.042, 0.058, 0.058, "#ffffff"); } else if said && answer == this.picked { sign("cross", 0.09 + x, y + 0.044, 0.054, 0.054, "#ffffff"); } else { text(["A", "B", "C", "D"][i], 0.117 + x, y + 0.073, 0.06, "#ffffff"); }
+        text_box(answer, 0.185, y + 0.01, 0.73, 0.125, 0.065, "ink");
     }
 }

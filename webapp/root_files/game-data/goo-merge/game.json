@@ -1,0 +1,146 @@
+{
+    "name": "Goo Merge",
+    "order": 5,
+    "icon": "swords",
+    "description": "Merge matching goos into stronger ones, line them up, and send them into battle. How far can your team go?",
+    "keywords": "merge, combine, battle, army, auto battle, strategy, upgrade, 3d",
+    "how": [
+        "Tap a goo button to add one to your side. Coins come from battles, won or lost.",
+        "Drag a goo onto another of the same kind and number to merge them into one that's a level higher.",
+        "Goos with swords fight up close. Goos with wands shoot from far away, but they're easier to beat.",
+        "Drag goos to other squares to line them up. Keep swords in front and wands behind.",
+        "Press Fight and watch. Beat everyone on the other side to reach the next stage."
+    ],
+    "tips": [
+        "A merged goo is a little stronger than the two it was made from, so merge whenever you can.",
+        "Your goos always come back after a battle.",
+        "If you lose, you still get coins. Add a goo or two and try again.",
+        "Every fifth stage has a boss."
+    ],
+    "keys": "Choose with the arrow keys and press Enter. To move or merge, press Enter on a goo, and then on another square. F starts the fight.",
+    "pad_how": "Choose with the stick or D-pad and press A. To move or merge, press A on a goo, and then on another square. X starts the fight.",
+    "pad": {
+        "x": "f"
+    },
+    "background": "low",
+    "height": 1.55,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first stage? You'll lose your team and coins.",
+    "settings": {
+        "coins": 400,
+        "price": 100
+    },
+    "levels": [],
+    "colors": {
+        "sky": "#4aa8f0",
+        "low": "#d9f0ff",
+        "grass": "#4f9a3a",
+        "stone": "#a79fc0",
+        "tile": "#7f78a6",
+        "tile2": "#8f88b6",
+        "redtile": "#a8627c",
+        "redtile2": "#b87290",
+        "trunk": "#85532f",
+        "leaves": "#4f9a3f",
+        "l1": "#2f8bff",
+        "l2": "#19b5c9",
+        "l3": "#35b95a",
+        "l4": "#9bbf2a",
+        "l5": "#ffc021",
+        "l6": "#ff8f2e",
+        "l7": "#ff6fae",
+        "l8": "#4f6bff",
+        "f1": "#c2374a",
+        "f2": "#a8327a",
+        "f3": "#7f35a8",
+        "f4": "#5b3fa0",
+        "mine": "#2f6fb3",
+        "theirs": "#b3303a",
+        "shot": "#8fe6ff",
+        "badshot": "#ff9ad0",
+        "star": "#ffd84a",
+        "gold": "#ffc928",
+        "coin": "#ffb52e",
+        "panel": "#fffffff2",
+        "shade": "#1d1538c0",
+        "light": "#ffffff",
+        "ink": "#33264d",
+        "soft": "#6d6286",
+        "button": "#2f6fb3",
+        "go": "#3fae4a",
+        "off": "#8d86a5",
+        "good": "#4fc25a",
+        "warn": "#ff5a5a",
+        "chosen": "#ffe27a"
+    },
+    "sounds": {
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        },
+        "merge": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.4,
+            "volume": 0.3
+        },
+        "hit": {
+            "wave": "sine",
+            "from": 380,
+            "to": 160,
+            "time": 0.07,
+            "volume": 0.12
+        },
+        "shot": {
+            "wave": "triangle",
+            "from": 900,
+            "to": 500,
+            "time": 0.05,
+            "volume": 0.07
+        },
+        "pop": {
+            "wave": "sine",
+            "from": 420,
+            "to": 860,
+            "time": 0.1,
+            "volume": 0.2
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.6,
+            "volume": 0.35
+        },
+        "lose": {
+            "wave": "sine",
+            "from": 400,
+            "to": 140,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "no": {
+            "wave": "sine",
+            "from": 220,
+            "to": 160,
+            "time": 0.12,
+            "volume": 0.2
+        },
+        "go": {
+            "wave": "sine",
+            "from": 130,
+            "to": 50,
+            "time": 0.4,
+            "volume": 0.45
+        }
+    },
+    "pieces": [],
+    "category": "Strategy"
+}

@@ -16,7 +16,10 @@
         "Open a gap at one side early. A ball that gets above the bricks breaks several before it comes back down."
     ],
     "keys": "Move with the left and right arrow keys, and press Space to serve.",
-    "background": "paper",
+    "pad_how": "Move with the stick or D-pad and press A to serve.",
+    "pad": { "a": " ", "rb": "" },
+    "background": "backdrop",
+    "backdrop": "glow",
     "height": 1.3,
     "solved": "Every brick is broken!",
     "settings": { "lives": 3 },
@@ -26,10 +29,10 @@
         { "name": "Hard", "rows": 6, "tough": 2, "paddle": 0.18, "speed": 1.1 }
     ],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#3d3a94", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "tough": "#9a93a3",
-        "paddle": "#5b4f63",
+        "paddle": "#ffb02e",
         "ball": "#7cc142",
         "goo1": "#e2574c",
         "goo2": "#f0a63c",
@@ -49,6 +52,5 @@
     "category": "Arcade",
     "undo": false,
     "daily": false,
-    "timer": false,
-    "style": "glossy"
+    "timer": false
 }

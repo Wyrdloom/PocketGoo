@@ -10,7 +10,7 @@ Once a game is open, you change it on the left and play it on the right. On a na
 
 ### The Tabs
 
-- **Game:** its name, what it is, how to play, the art style, the shape of the screen, and which puzzle maker it uses.
+- **Game:** its name, what it is, how to play, the shape of the screen, and which puzzle maker it uses.
 - **Pieces:** what's on the screen: a grid, buttons, words, and pictures. Drag one to move it, or drag its corner to resize it.
 - **Colors:** the game's colors, each with a name. Change one here and everything that uses it changes.
 - **Pictures:** drawings made of simple shapes, which stay sharp at any size.
@@ -105,7 +105,7 @@ A script is a set of functions the game calls when something happens. It's writt
 - **`on_tap(row, col)`** is for a press on the grid.
 - **`on_button(id)`** is for a button from the Pieces tab.
 - **`on_press(x, y)`** is for a press anywhere else.
-- **`on_key(key)`** is for the keyboard.
+- **`on_key(key)`** is for the keyboard, and for controllers, whose buttons press keys. Under **Game** you choose which.
 - **`on_frame(seconds)`** runs over and over, for games that move by themselves.
 
 What these answer matters. `true` means something changed, and makes a step the player can undo. `"keep"` keeps the change without a step. `false` means nothing happened, and any change is thrown away.

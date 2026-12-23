@@ -1,0 +1,61 @@
+{
+    "name": "Goo Defense",
+    "order": 0,
+    "icon": "crosshairs",
+    "description": "Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.",
+    "keywords": "tower defense, towers, waves, cannons, 3d, castle",
+    "how": [
+        "Dark goos follow the path to your crystal. Each one that gets there costs you hearts.",
+        "Choose a tower at the bottom, then tap a free square of grass to place it. Towers cost crystals.",
+        "Cannons hit one goo at a time, slimers slow down a whole group, and wizards hit hard from far away.",
+        "Tap a tower to upgrade or sell it. Its circle shows how far it reaches.",
+        "Every goo you stop gives you crystals. Call the next wave early for a few more. Stop all 15 waves to win."
+    ],
+    "tips": [
+        "Towers inside a bend can reach the path twice.",
+        "Put a slimer in front of your cannons, so goos spend longer in their reach.",
+        "Two upgraded towers in a good place beat four in poor ones."
+    ],
+    "keys": "Move between squares with the arrow keys and press Enter to place or choose. 1, 2, and 3 pick a tower, N calls the next wave, and F goes faster.",
+    "pad_how": "Move between squares with the stick or D-pad and press A to place or choose. RB goes to the buttons and back, Y calls the next wave, and X goes faster.",
+    "pad": { "x": "f", "y": "n" },
+    "background": "haze",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "solved": "The crystal is safe!",
+    "settings": { "waves": 15, "hearts": 20, "crystals": 320 },
+    "levels": [
+        { "name": "Meadow", "hard": 1.0, "ground": "grass", "ground2": "grass2", "path": "path", "leaves": "leaves", "way": [[1, -1], [1, 2], [7, 2], [7, 5], [2, 5], [2, 8], [6, 8], [6, 10]] },
+        { "name": "Old Ruins", "hard": 1.2, "ground": "sand", "ground2": "sand2", "path": "slate", "leaves": "leaves", "way": [[4, -1], [4, 1], [1, 1], [1, 6], [4, 6], [4, 4], [7, 4], [7, 9], [3, 9], [3, 10]] },
+        { "name": "Gloom Swamp", "hard": 1.1, "ground": "swamp", "ground2": "swamp2", "path": "mud", "leaves": "violet", "way": [[7, -1], [7, 3], [4, 3], [4, 1], [1, 1], [1, 5], [6, 5], [6, 8], [2, 8], [2, 10]] }
+    ],
+    "colors": {
+        "haze": "#cfe9f7", "grass": "#7cc24a", "grass2": "#68ab3c", "path": "#d9b27c", "leaves": "#4f9a3f",
+        "sand": "#d9cf9c", "sand2": "#c5b981", "slate": "#8d87a3", "swamp": "#4f8a72", "swamp2": "#41765f", "mud": "#6d5a7e", "violet": "#8a5cc9",
+        "rock": "#a3897b", "wood": "#85532f", "crystal": "#4fd8f5", "crystal2": "#b5f3ff",
+        "cannon": "#4a9ff0", "slimer": "#63cf52", "wizard": "#a56bf0", "steel": "#4a4560", "gold": "#ffc928", "shot": "#4a9ff0", "slime": "#8ee85a", "bolt": "#e29bff",
+        "gloom": "#7a63ad", "quick": "#d0487a", "tank": "#54708f", "boss": "#9a35c8",
+        "ink": "#3a2d3f", "light": "#ffffff", "panel": "#ffffffe6", "dark": "#2a2038b8", "heart": "#ef4d63", "bad": "#ef4d63", "good": "#4fc25a", "button": "#ffb52e", "off": "#cfc8d6", "reach": "#ffffff40"
+    },
+    "pictures": {
+        "heart": [ { "kind": "heart", "x": 0, "y": 0.04, "w": 1, "h": 0.94, "color": "tint" } ],
+        "gem": [ { "kind": "gem", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
+        "fast": [{ "kind": "polygon", "color": "tint", "points": [[0.05, 0.14], [0.5, 0.5], [0.05, 0.86]] }, { "kind": "polygon", "color": "tint", "points": [[0.48, 0.14], [0.94, 0.5], [0.48, 0.86]] }],
+        "next": [{ "kind": "polygon", "color": "tint", "points": [[0.2, 0.08], [0.88, 0.5], [0.2, 0.92]] }]
+    },
+    "sounds": {
+        "place": { "wave": "sine", "from": 300, "to": 560, "time": 0.16, "volume": 0.3 },
+        "up": { "wave": "triangle", "from": 500, "to": 1100, "time": 0.25, "volume": 0.3 },
+        "sell": { "wave": "triangle", "from": 700, "to": 380, "time": 0.2, "volume": 0.25 },
+        "no": { "wave": "sine", "from": 260, "to": 180, "time": 0.14, "volume": 0.25 },
+        "shoot": { "wave": "sine", "from": 260, "to": 140, "time": 0.08, "volume": 0.12 },
+        "pop": { "wave": "sine", "from": 420, "to": 780, "time": 0.1, "volume": 0.2 },
+        "wave": { "wave": "triangle", "from": 330, "to": 660, "time": 0.4, "volume": 0.3 },
+        "ouch": { "wave": "sawtooth", "from": 260, "to": 90, "time": 0.3, "volume": 0.3 }
+    },
+    "pieces": [],
+    "category": "Strategy"
+}

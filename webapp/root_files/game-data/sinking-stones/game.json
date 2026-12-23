@@ -7,7 +7,7 @@
     "keywords": "2.5D, path, hop, pond, steps, logic",
     "how": [
         "Tap a stone beside the goo to hop to it.",
-        "The stone it leaves sinks one step. A stone one step high goes under for good.",
+        "The stone it leaves sinks one step. The dots on a stone show how many steps are left, and at none it goes under for good.",
         "The goo can climb one step at a time, and drop down any number.",
         "Sink every stone but the last to win. If you get stuck, Undo as far back as you like."
     ],
@@ -18,6 +18,7 @@
     ],
     "keys": "Hop with the arrow keys.",
     "background": "sky",
+    "backdrop": "glow",
     "height": 1.0,
     "solved": "Solved! Only one stone left.",
     "maker": "stones",
@@ -27,7 +28,7 @@
         { "name": "Hard", "rows": 6, "cols": 6, "hops": 46, "high": 4 }
     ],
     "colors": {
-        "sky": "#dcecf6", "ink": "#3a2d3f", "goo": "#e2574c", "white": "#ffffff", "water": "#4a9fd0", "rim": "#8d9aa6", "mark": "#fff6c9",
+        "sky": "#9fdcec", "ink": "#3a2d3f", "goo": "#e2574c", "white": "#ffffff", "water": "#4a9fd0", "rim": "#8d9aa6", "mark": "#ffffff", "bank": "#6fae52", "moss": "#79bf48", "pad": "#5fae3a", "petal": "#ff9ec4",
         "step1": "#e9c46a", "step2": "#9ccb62", "step3": "#4fa58a", "step4": "#8a6fc4"
     },
     "sounds": {
@@ -36,6 +37,5 @@
         "no": { "wave": "square", "from": 130, "to": 110, "time": 0.1, "volume": 0.12 }
     },
     "pieces": [],
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

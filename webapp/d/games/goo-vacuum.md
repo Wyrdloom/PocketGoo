@@ -1,0 +1,53 @@
+<webui-data data-page-title="Goo Vacuum" data-page-subtitle="" data-page-description="Play Goo Vacuum free in your browser. Start small and absorb everything smaller than you. Grow until bushes, trees, and whole houses fit, before time runs out."></webui-data>
+
+<app-game src="/game-data/goo-vacuum"></app-game>
+
+Start small and absorb everything smaller than you. Grow until bushes, trees, and whole houses fit, before time runs out.
+
+*Arcade game: absorb, grow, eat, hole, swallow, bigger, arcade, 3d*
+
+## How to Play
+
+<app-guide>
+<app-guide-step number="1" image="/img/games/goo-vacuum/1.webp" ratio="0.625">
+
+Put your finger on the ground and slide it to move. Your goo pulls in anything smaller than itself.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/goo-vacuum/2.webp" ratio="0.625">
+
+Everything you absorb makes you grow, so start with flowers and mushrooms.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/goo-vacuum/3.webp" ratio="0.625">
+
+Larger things only bump you. Come back for bushes, trees, and houses when you're big enough.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/goo-vacuum/4.webp" ratio="0.625">
+
+Small goos run from you, but larger ones chase you. If one catches you, you lose some of your size.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/goo-vacuum/5.webp" ratio="0.625">
+
+Fill the bar to the line before time runs out to win the stage.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move with the arrow keys or W, A, S, D.
+
+With a controller, on a phone or a computer: move with the stick or D-pad. Start pauses.
+
+Press **New Game** whenever you'd like a fresh start.
+
+## Tips
+
+- Goos that look scared are small enough to absorb. Angry ones are not.
+- Go where things are close together, such as gardens, for the quickest start.
+- Leave far corners for later, when you're larger and faster.
+
+Want to change how it looks or plays? [Open Goo Vacuum in Fabric Creator Web](/create?game=goo-vacuum) and make it your own.
+
+More to play: [3D games](/3d-games), [arcade games](/arcade-games), [daily puzzles](/daily-puzzles), or [every game](/).

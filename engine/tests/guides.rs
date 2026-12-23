@@ -27,8 +27,21 @@ fn check(id: &str) -> Result<(), String> {
     let new = || open(id, guide["level"].as_u64().unwrap_or(0) as usize, guide["seed"].as_u64().unwrap_or(1)).unwrap();
     let mut player = new();
     for (i, step) in steps.iter().enumerate() {
+        // (Each goes on from the one before, unless it asks for a fresh game)
+        if step["fresh"] == true {
+            player = new();
+        }
         for part in ["do", "show"] {
             play(&mut player, &step[part]).map_err(|error| format!("step {}: {error}", i + 1))?;
+        }
+    }
+    // (Pictures for the longer guides, each from a board of its own)
+    for (name, topic) in guide["topics"].as_object().into_iter().flatten() {
+        let mut player = open(id, topic["level"].as_u64().unwrap_or(0) as usize, topic["seed"].as_u64().unwrap_or(1)).unwrap();
+        play(&mut player, &topic["do"]).map_err(|error| format!("{name}: {error}"))?;
+        // (Only pointed out, not played)
+        for action in topic["show"].as_array().into_iter().flatten() {
+            player.mark(action).map_err(|error| format!("{name}: {error}"))?;
         }
     }
     play(&mut new(), &guide["preview"]).map_err(|error| format!("preview: {error}"))

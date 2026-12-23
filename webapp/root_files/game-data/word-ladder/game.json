@@ -17,7 +17,9 @@
         "Swapping a vowel opens up the most new words."
     ],
     "keys": "Type each word, and press Backspace to take one back.",
-    "background": "paper",
+    "pad_how": "Move over the letters with the stick or D-pad and press A to type one. B takes one back.",
+    "background": "backdrop",
+    "backdrop": "table",
     "height": 1.36,
     "undo": false,
     "solved": "Solved!",
@@ -25,13 +27,13 @@
     "words": true,
     "levels": [{"name": "Easy", "steps": 3}, {"name": "Medium", "steps": 4}, {"name": "Hard", "steps": 6}],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#e8bd88", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "tile": "#fffaf0",
+        "tile": "#fffaf0", "rail": "#b9773f", "rung": "#7a4a20", "climber": "#7cc142",
         "end": "#a8dba0",
         "blank": "#e8dcc2",
         "changed": "#ffd97a"
@@ -813,6 +815,5 @@
             "zoom"
         ]
     },
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

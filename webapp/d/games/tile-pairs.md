@@ -33,6 +33,8 @@ Every stack can be cleared.
 
 On a keyboard: move with the arrow keys and press Enter to choose a tile. Press H for a hint and M to mix.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose a tile. Press Y for a hint and X to mix. Start pauses, and LB takes back a step.
+
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
 ## Tips

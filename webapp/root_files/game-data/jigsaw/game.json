@@ -14,18 +14,22 @@
         "Then work by color. Pieces from one part of the picture go together."
     ],
     "keys": "Move with the arrow keys, press Enter to choose a piece, then Enter again on its place.",
-    "style": "glossy",
-    "background": "paper",
+    "background": "backdrop",
+    "backdrop": "table",
     "height": 1.62,
     "solved": "There it is!",
     "levels": [{"name": "16 pieces", "across": 4}, {"name": "36 pieces", "across": 6}, {"name": "64 pieces", "across": 8}],
-    "colors": { "paper": "#fdf6e6", "ink": "#3a2d3f", "wood": "#a9784c", "board": "#eadfc6", "line": "#cbbd9c", "chosen": "#1546c0" },
+    "colors": { "backdrop": "#e8bd88", "paper": "#fdf6e6", "ink": "#3a2d3f", "wood": "#a9784c", "board": "#eadfc6", "line": "#cbbd9c", "chosen": "#1546c0" },
     "sounds": {
         "pick": { "wave": "sine", "from": 420, "to": 480, "time": 0.05, "volume": 0.2 },
         "place": { "wave": "triangle", "from": 340, "to": 520, "time": 0.1, "volume": 0.4 },
         "no": { "wave": "square", "from": 170, "to": 140, "time": 0.1, "volume": 0.1 }
     },
     "pieces": [],
+    "pictures": {
+        "shade": [ { "kind": "polygon", "points": [[0.5, 0], [1, 1], [0.6, 1], [0.66, 0.7], [0.52, 0.45], [0.56, 0.25]], "color": "tint" } ],
+        "snow": [ { "kind": "polygon", "points": [[0.5, 0], [0.63, 0.26], [0.57, 0.23], [0.54, 0.33], [0.49, 0.25], [0.44, 0.34], [0.42, 0.24], [0.37, 0.26]], "color": "tint" } ]
+    },
     "content": {
         "drawings": [
             {

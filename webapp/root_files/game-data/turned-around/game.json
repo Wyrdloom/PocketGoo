@@ -1,0 +1,92 @@
+{
+    "name": "Turned Around",
+    "order": 24,
+    "icon": "refresh",
+    "description": "One of four block figures is the same as the one at the top, only turned another way. Can you tell which?",
+    "keywords": "mental rotation, rotate, 3d, blocks, spatial, reasoning, iq, brain teaser, cubes",
+    "how": [
+        "Look at the figure at the top. It's made of blocks that are joined together.",
+        "One of the four below is the very same figure, turned around. The others only look like it.",
+        "Some of the wrong ones are mirror images, like your left and right hands. No turning makes those the same.",
+        "Tap the one that's the same."
+    ],
+    "tips": [
+        "Find an end of the figure, and follow the blocks from there: two along, then up, then left.",
+        "Compare the longest straight piece first.",
+        "For a mirror image, everything fits until the last bend, which goes the wrong way."
+    ],
+    "keys": "Move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.",
+    "pad_how": "Move with the stick or D-pad and press A to answer. Y goes on after a wrong answer.",
+    "pad": {
+        "y": "n"
+    },
+    "background": "backdrop",
+    "backdrop": "glow",
+    "height": 1.5,
+    "undo": false,
+    "daily": true,
+    "timer": false,
+    "solved": "Finished!",
+    "settings": {},
+    "colors": {
+        "backdrop": "#6f7fd0",
+        "shade": "#241d55d0",
+        "light": "#ffffff",
+        "ink": "#33304d",
+        "soft": "#6d6286",
+        "panel": "#f7f5ff",
+        "panel2": "#e4e0f7",
+        "edge": "#8f86c9",
+        "right": "#2f9a4f",
+        "wrong": "#d63c4a",
+        "button": "#2f6fb3",
+        "todo": "#ffffff50",
+        "pale": "#9fd0ff",
+        "mid": "#3f8fe8",
+        "deep": "#1c3f96",
+        "star": "#ffc928",
+        "block": "#ffb52e",
+        "block2": "#5aa9ff",
+        "glassy": "#ffffff20"
+    },
+    "sounds": {
+        "right": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1040,
+            "time": 0.22,
+            "volume": 0.26
+        },
+        "wrong": {
+            "wave": "square",
+            "from": 190,
+            "to": 120,
+            "time": 0.22,
+            "volume": 0.14
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pictures": {},
+    "levels": [
+        {
+            "name": "Easy",
+            "hard": 0
+        },
+        {
+            "name": "Medium",
+            "hard": 1
+        },
+        {
+            "name": "Hard",
+            "hard": 2
+        }
+    ],
+    "pieces": [],
+    "category": "Puzzle"
+}

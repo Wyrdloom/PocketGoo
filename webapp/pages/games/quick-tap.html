@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -91,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="01dd6246d4">
+	<meta name="webui-prerender" content="3fa9759246">
 </head>
 
 <body>
@@ -110,6 +110,7 @@
 
 
 <p>On a keyboard: move with the arrow keys and press Enter to tap a number.</p>
+<p>With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses.</p>
 <p>Everyone gets the same daily game, and a new one starts at midnight. Press <strong>New Game</strong> for as many extra ones as you like.</p>
 <h2>Tips</h2>
 <ul>
@@ -117,7 +118,7 @@
 <li>While you tap one number, start looking for the one after it.</li>
 </ul>
 <p>Want to change how it looks or plays? <a href="/create?game=quick-tap">Open Quick Tap in Fabric Creator Web</a> and make it your own.</p>
-<p>More to play: <a href="/memory-games">memory games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
+<p>More to play: <a href="/brain-games">brain games</a>, <a href="/number-games">number games</a>, <a href="/memory-games">memory games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

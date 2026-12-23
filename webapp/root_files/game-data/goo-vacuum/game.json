@@ -1,0 +1,125 @@
+{
+    "name": "Goo Vacuum",
+    "order": 5,
+    "icon": "spinner",
+    "description": "Start small and absorb everything smaller than you. Grow until bushes, trees, and whole houses fit, before time runs out.",
+    "keywords": "absorb, grow, eat, hole, swallow, bigger, arcade, 3d",
+    "how": [
+        "Put your finger on the ground and slide it to move. Your goo pulls in anything smaller than itself.",
+        "Everything you absorb makes you grow, so start with flowers and mushrooms.",
+        "Larger things only bump you. Come back for bushes, trees, and houses when you're big enough.",
+        "Small goos run from you, but larger ones chase you. If one catches you, you lose some of your size.",
+        "Fill the bar to the line before time runs out to win the stage."
+    ],
+    "tips": [
+        "Goos that look scared are small enough to absorb. Angry ones are not.",
+        "Go where things are close together, such as gardens, for the quickest start.",
+        "Leave far corners for later, when you're larger and faster."
+    ],
+    "keys": "Move with the arrow keys or W, A, S, D.",
+    "pad_how": "Move with the stick or D-pad.",
+    "pad": {
+        "rb": ""
+    },
+    "background": "low1",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first stage?",
+    "settings": {
+        "seconds": 80
+    },
+    "levels": [],
+    "colors": {
+        "sky1": "#4aa8f0",
+        "low1": "#d9f0ff",
+        "ground1": "#4f9a3a",
+        "sky2": "#f0a04a",
+        "low2": "#ffe6c4",
+        "ground2": "#c9a45f",
+        "sky3": "#3b2a78",
+        "low3": "#8f6fc4",
+        "ground3": "#46804c",
+        "sky4": "#7fb4e8",
+        "low4": "#f2f8ff",
+        "ground4": "#c4d6e6",
+        "hero": "#2f8bff",
+        "pull": "#8fe6ff",
+        "foe": "#f25aa8",
+        "petal": "#ffd0f0",
+        "yellow": "#ffd84a",
+        "cap": "#e8434b",
+        "stem": "#fff1dc",
+        "gem": "#38c6ff",
+        "rock": "#9a93a8",
+        "bush": "#5bb344",
+        "berry": "#ff5f8f",
+        "trunk": "#85532f",
+        "leaves": "#3f8f3a",
+        "leaves2": "#6aa83a",
+        "wall": "#f3dfc0",
+        "roof": "#d9484f",
+        "door": "#8a5a34",
+        "tower": "#a79fc0",
+        "roof2": "#5a6fe0",
+        "lamp": "#c98a2c",
+        "heart": "#ef4d63",
+        "panel": "#fffffff2",
+        "shade": "#1d1538c0",
+        "light": "#ffffff",
+        "ink": "#33264d",
+        "soft": "#6d6286",
+        "button": "#2f6fb3",
+        "good": "#4fc25a",
+        "warn": "#ff5a5a",
+        "stick": "#ffffff50"
+    },
+    "sounds": {
+        "eat": {
+            "wave": "sine",
+            "from": 380,
+            "to": 760,
+            "time": 0.07,
+            "volume": 0.16
+        },
+        "big": {
+            "wave": "sine",
+            "from": 200,
+            "to": 620,
+            "time": 0.18,
+            "volume": 0.3
+        },
+        "ouch": {
+            "wave": "sawtooth",
+            "from": 300,
+            "to": 110,
+            "time": 0.22,
+            "volume": 0.28
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.6,
+            "volume": 0.35
+        },
+        "lose": {
+            "wave": "sine",
+            "from": 400,
+            "to": 140,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pieces": [],
+    "category": "Arcade"
+}

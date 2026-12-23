@@ -11,27 +11,16 @@
         "Listen as well as watch. The sounds are a second way to remember."
     ],
     "keys": "Press 1 to 4, or move with the arrow keys and press Enter.",
-    "background": "paper",
+    "background": "backdrop",
+    "backdrop": "glow",
     "height": 1.0,
     "levels": [],
-    "colors": { "paper": "#fdf6e6", "ink": "#3a2d3f", "pad1": "#c4402f", "pad2": "#b07a10", "pad3": "#2f6fb3", "pad4": "#3f8a2e" },
+    "colors": { "backdrop": "#c9b6ff", "paper": "#fdf6e6", "ink": "#3a2d3f", "pad1": "#c4402f", "pad2": "#b07a10", "pad3": "#2f6fb3", "pad4": "#3f8a2e" },
     "pictures": {
-        "circle": [{"kind": "oval", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint", "plain": true}],
-        "star": [
-            {
-                "kind": "polygon",
-                "points": [[0.5, 0], [0.65, 0.35], [1, 0.38], [0.73, 0.62], [0.82, 1], [0.5, 0.78], [0.18, 1], [0.27, 0.62], [0, 0.38], [0.35, 0.35]],
-                "color": "tint"
-            }
-        ],
-        "heart": [
-            {
-                "kind": "polygon",
-                "points": [[0.5, 0.25], [0.65, 0.08], [0.85, 0.05], [1, 0.25], [0.95, 0.5], [0.5, 1], [0.05, 0.5], [0, 0.25], [0.15, 0.05], [0.35, 0.08]],
-                "color": "tint"
-            }
-        ],
-        "leaf": [{"kind": "polygon", "points": [[0.5, 0], [0.95, 0.45], [0.5, 1], [0.05, 0.45]], "color": "tint"}]
+        "circle": [ { "kind": "oval", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
+        "star": [ { "kind": "star", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
+        "heart": [ { "kind": "heart", "x": 0, "y": 0.03, "w": 1, "h": 0.95, "color": "tint" } ],
+        "leaf": [ { "kind": "leaf", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ]
     },
     "sounds": {
         "pad1": { "wave": "sine", "from": 262, "to": 262, "time": 0.3, "volume": 0.45 },
@@ -45,6 +34,5 @@
     "timer": false,
     "category": "Memory",
     "undo": false,
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

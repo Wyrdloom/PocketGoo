@@ -43,7 +43,12 @@ fn draw() {
         let c = cell(i / level().cols, i % level().cols);
         let n = this.numbers[i];
         let done = n < this.next;
-        rect(c.x + c.w * 0.04, c.y + c.h * 0.04, c.w * 0.92, c.h * 0.92, c.w * 0.16, if done { "done" } else if this.miss == i { "wrong" } else { colors[(n * 7) % 5] });
+        // A drop of goo for each number, which is squashed flat once it's found.
+        let flat = glide("flat" + n, if done { 1.0 } else { 0.0 });
+        dent(c.x + c.w * 0.05, c.y + c.h * 0.05, c.w * 0.9, c.h * 0.9, c.w * 0.2, "slot");
+        if flat > 0.5 { pool(c.x + c.w * 0.14, c.y + c.h * 0.16, c.w * 0.72, c.h * 0.68, c.w * 0.3, "done"); } else {
+            goo(#{ name: "n" + n, x: c.x + c.w * 0.04, y: c.y + c.h * (0.04 + flat * 0.4), w: c.w * 0.92, h: c.h * (0.92 - flat * 0.8), color: if this.miss == i { "wrong" } else { colors[(n * 7) % 5] }, mood: "none", foot: 0, loose: 0.6, clear: 0.4 });
+        }
         text(n, c.x + c.w / 2, c.y + c.h * 0.52, c.h * 0.46, if done { "faint" } else { "ink" });
     }
 }

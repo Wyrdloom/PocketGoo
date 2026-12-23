@@ -1,0 +1,332 @@
+// Goo Factory. A level has `nodes` (each a chute "in", a machine "make", or a crate "out"), and `links`, the pairs of them that
+// need a belt. `belts` has a list of squares for each link, from its first node to its last, or [] while there's none.
+// `draft` is the belt being laid: #{ from, cells }, with the node it starts at.
+
+fn start(puzzle) {
+    let game = #{ stage: 1, stars: [] };
+    game.build();
+    game
+}
+
+fn build() {
+    let levels = content("levels");
+    let l = levels[(this.stage - 1) % levels.len()];
+    // After the last one, they come back the other way round
+    let flip = ((this.stage - 1) / levels.len()) % 2 == 1;
+    let side = l.cols - 1;
+    this.rows = l.rows; this.cols = l.cols; this.links = l.links; this.best = l.best;
+    this.nodes = []; this.walls = []; this.belts = []; this.answer = [];
+    for n in l.nodes { if flip { n.c = side - n.c; } this.nodes.push(n); }
+    for w in l.walls { this.walls.push([w[0], if flip { side - w[1] } else { w[1] }]); }
+    for p in l.solution { let path = []; for q in p { path.push([q[0], if flip { side - q[1] } else { q[1] }]); } this.answer.push(path); }
+    for k in this.links { this.belts.push([]); }
+    this.draft = (); this.at = [l.rows - 1, 0]; this.keys = false; this.laying = false; this.phase = "play"; this.time = 0.0; this.wait = 0.0; this.packed = 0; this.moved = false;
+}
+
+/* ---- The board ---- */
+
+fn node_at(r, c) { for i in 0..this.nodes.len() { if this.nodes[i].r == r && this.nodes[i].c == c { return i; } } -1 }
+fn wall_at(r, c) { for w in this.walls { if w[0] == r && w[1] == c { return true; } } false }
+// The belt that crosses a square, its ends left out
+fn belt_at(r, c) { for i in 0..this.belts.len() { let b = this.belts[i]; for k in 1..b.len() - 1 { if b[k][0] == r && b[k][1] == c { return i; } } } -1 }
+fn link_of(a, b) { for i in 0..this.links.len() { let l = this.links[i]; if (l[0] == a && l[1] == b) || (l[0] == b && l[1] == a) { return i; } } -1 }
+
+fn used() { let n = 0; for b in this.belts { n += max(b.len() - 2, 0); } n }
+fn joined() { for b in this.belts { if b.len() == 0 { return false; } } true }
+
+// Starts a belt at a node, or goes on with the end of a draft
+fn begin(r, c) {
+    if this.draft != () { let last = this.draft.cells[this.draft.cells.len() - 1]; if last[0] == r && last[1] == c { return true; } }
+    let n = this.node_at(r, c);
+    if n >= 0 { this.draft = #{ from: n, cells: [[r, c]] }; this.moved = false; return true; }
+    false
+}
+
+// Lays the belt on toward a square, one step at a time
+fn trace(r, c) {
+    let changed = false;
+    for tries in 0..20 {
+        if this.draft == () { break; }
+        let cells = this.draft.cells;
+        let last = cells[cells.len() - 1];
+        if last[0] == r && last[1] == c { break; }
+        let dr = r - last[0];
+        let dc = c - last[1];
+        let step = if abs(dr) > abs(dc) { [[sign_of(dr), 0], [0, sign_of(dc)]] } else { [[0, sign_of(dc)], [sign_of(dr), 0]] };
+        let went = false;
+        for s in step { if s[0] == 0 && s[1] == 0 { continue; } if this.lay(last[0] + s[0], last[1] + s[1]) { went = true; changed = true; break; } }
+        if !went { break; }
+    }
+    changed
+}
+
+fn sign_of(n) { if n > 0 { 1 } else if n < 0 { -1 } else { 0 } }
+
+fn lay(r, c) {
+    if r < 0 || c < 0 || r >= this.rows || c >= this.cols || this.wall_at(r, c) { return false; }
+    let cells = this.draft.cells;
+    // Back over itself, it gets shorter
+    for k in 0..cells.len() { if cells[k][0] == r && cells[k][1] == c { while this.draft.cells.len() > k + 1 { this.draft.cells.pop(); } return true; } }
+    let n = this.node_at(r, c);
+    if n >= 0 {
+        let link = this.link_of(this.draft.from, n);
+        if link < 0 { return false; }
+        this.draft.cells.push([r, c]);
+        let path = this.draft.cells;
+        if this.links[link][0] != this.draft.from { path.reverse(); }
+        this.belts[link] = path;
+        this.draft = (); this.moved = true;
+        sound("join");
+        let p = this.seen(r, c);
+        burst(p[0], p[1], this.nodes[n].color, 16);
+        if this.joined() { this.run(); }
+        return true;
+    }
+    let other = this.belt_at(r, c);
+    if other >= 0 { this.belts[other] = []; sound("cut"); }
+    this.draft.cells.push([r, c]);
+    this.moved = true;
+    sound("lay");
+    true
+}
+
+fn run() {
+    this.phase = "run"; this.wait = 4.2; this.packed = 0; sound("run");
+}
+
+fn earned() { let more = this.used() - this.best; if more <= 0 { 3 } else if more <= 3 { 2 } else { 1 } }
+
+/* ---- Touch ---- */
+
+fn cell_at(x, y) {
+    look_at(this.rows, this.cols);
+    let g = on_ground(x, y, 0.1);
+    if g == () { return (); }
+    let r = (g.z + this.rows / 2.0).floor().to_int();
+    let c = (g.x + this.cols / 2.0).floor().to_int();
+    if r < 0 || c < 0 || r >= this.rows || c >= this.cols { () } else { [r, c] }
+}
+
+fn on_press(x, y) {
+    if this.phase != "play" { return false; }
+    let p = this.cell_at(x, y);
+    this.keys = false; this.moved = false; this.laying = false;
+    if p == () { return false; }
+    this.at = p;
+    if this.begin(p[0], p[1]) { this.laying = true; return "keep"; }
+    let b = this.belt_at(p[0], p[1]);
+    if b >= 0 { this.belts[b] = []; sound("cut"); return true; }
+    if this.draft != () { for q in this.draft.cells { if q[0] == p[0] && q[1] == p[1] { this.draft = (); sound("cut"); return true; } } }
+    false
+}
+
+fn on_move(x, y) {
+    if !this.laying || this.draft == () || this.phase != "play" { return false; }
+    let p = this.cell_at(x, y);
+    if p == () { return "keep"; }
+    let first = !this.moved;
+    if this.trace(p[0], p[1]) { this.at = p; if first { true } else { "keep" } } else { "keep" }
+}
+
+fn on_release(x, y) {
+    this.laying = false;
+    if this.draft != () && this.draft.cells.len() < 2 { this.draft = (); }
+    "keep"
+}
+
+fn on_key(key) {
+    if this.phase != "play" { return false; }
+    if key == " " {
+        this.keys = true;
+        if this.begin(this.at[0], this.at[1]) { this.moved = false; return "keep"; }
+        let b = this.belt_at(this.at[0], this.at[1]);
+        if b >= 0 { this.belts[b] = []; sound("cut"); return true; }
+        return false;
+    }
+    let way = switch key { "ArrowUp" => [-1, 0], "ArrowDown" => [1, 0], "ArrowLeft" => [0, -1], "ArrowRight" => [0, 1], _ => () };
+    if way == () { return false; }
+    this.keys = true;
+    let r = limit(this.at[0] + way[0], 0, this.rows - 1);
+    let c = limit(this.at[1] + way[1], 0, this.cols - 1);
+    if r == this.at[0] && c == this.at[1] { return false; }
+    if held(" ") && this.draft != () {
+        let first = !this.moved;
+        if this.trace(r, c) { this.at = [r, c]; return if first { true } else { "keep" }; }
+        return false;
+    }
+    this.at = [r, c];
+    "keep"
+}
+
+fn spots() {
+    if this.phase != "won" || this.wait > 0.0 { return []; }
+    [#{ id: "again", x: 0.13, y: 0.9, w: 0.35, h: 0.12, label: "Do this one again" }, #{ id: "next", x: 0.52, y: 0.9, w: 0.35, h: 0.12, label: "Next factory" }]
+}
+
+fn on_spot(id) { sound("tap"); if id == "next" { this.stage += 1; } this.build(); true }
+
+fn on_frame(seconds) {
+    let was = this.wait;
+    this.wait = max(this.wait - seconds, 0.0);
+    this.time += seconds;
+    if this.phase == "run" {
+        let n = min(((4.2 - this.wait) * 1.6).floor().to_int(), 6);
+        if n > this.packed { this.packed = n; sound("box"); }
+        if this.wait <= 0.0 {
+            this.phase = "won"; this.wait = 0.6; sound("win");
+            while this.stars.len() < this.stage { this.stars.push(0); }
+            this.stars[this.stage - 1] = max(this.stars[this.stage - 1], this.earned());
+            for k in 0..4 { burst(0.2 + k * 0.2, 0.45, ["blue", "yellow", "pink", "green"][k], 20); }
+        }
+    }
+    true
+}
+
+fn finished() { false }
+fn status() { let n = 0; for b in this.belts { if b.len() > 0 { n += 1; } } "Factory " + this.stage + ". " + n + " of " + this.links.len() + " belts laid, " + this.used() + " pieces used" + (if this.keys { ". Row " + (this.at[0] + 1) + ", column " + (this.at[1] + 1) + this.what_at() } else { "" }) }
+fn what_at() { let n = this.node_at(this.at[0], this.at[1]); if n < 0 { return if this.wall_at(this.at[0], this.at[1]) { ", junk" } else if this.belt_at(this.at[0], this.at[1]) >= 0 { ", a belt" } else { "" }; } let n = this.nodes[n]; ", " + n.color + (switch n.kind { "in" => " chute", "make" => " machine", _ => " crate" }) }
+
+/* ---- Drawing ---- */
+
+fn look_at(rows, cols) { camera_flat(0.0, 12.0, 7.0, 0.0, 0.0, -0.1, max(cols + 0.9, rows * 0.86 + 0.6)); }
+fn seen(r, c) { look_at(this.rows, this.cols); let at = on_screen(c - (this.cols - 1) / 2.0, 0.4, r - (this.rows - 1) / 2.0); [at.x, at.y] }
+
+fn draw() {
+    look_at(this.rows, this.cols);
+    sky("sky", "low");
+    solid_block(#{ x: 0, y: -1.1, z: 0, w: 44, h: 1, d: 44, color: "ground", look: "stone" });
+    solid_block(#{ x: 0, y: -0.36, z: 0, w: this.cols + 0.5, h: 0.6, d: this.rows + 0.5, round: 0.12, color: "edge" });
+    let ox = (this.cols - 1) / 2.0;
+    let oz = (this.rows - 1) / 2.0;
+    for r in 0..this.rows { for c in 0..this.cols { solid_block(#{ x: c - ox, y: -0.06, z: r - oz, w: 0.95, h: 0.12, d: 0.95, round: 0.05, color: if (r + c) % 2 == 0 { "floor" } else { "floor2" } }); } }
+    for w in this.walls { let x = w[1] - ox; let z = w[0] - oz; solid_block(#{ x: x, y: 0.27, z: z, w: 0.68, h: 0.54, d: 0.68, turn: (w[0] * 31 + w[1] * 17) % 24 - 12, round: 0.03, color: "junk", look: "wood" }); if (w[0] + w[1]) % 2 == 0 { solid_block(#{ x: x + 0.05, y: 0.68, z: z, w: 0.42, h: 0.3, d: 0.42, turn: 30, round: 0.03, color: "junk", look: "wood" }); } }
+    for i in 0..this.belts.len() { if this.belts[i].len() > 1 { this.draw_belt(this.belts[i], i); } }
+    if this.draft != () { this.draw_belt(this.draft.cells, -1); }
+    for i in 0..this.nodes.len() { this.draw_node(i, this.nodes[i].c - ox, this.nodes[i].r - oz); }
+    if this.keys && this.phase == "play" { let x = this.at[1] - ox; let z = this.at[0] - oz; for s in [[-1, 0], [1, 0], [0, -1], [0, 1]] { solid_block(#{ x: x + s[0] * 0.48, y: 0.1, z: z + s[1] * 0.48, w: if s[0] == 0 { 1.04 } else { 0.08 }, h: 0.1, d: if s[0] == 0 { 0.08 } else { 1.04 }, color: "cursor", look: "glow" }); } }
+    this.over();
+}
+
+// Whether a belt's things move: crystals always do, and goo once its machine gets everything it needs
+fn runs(link) {
+    if link < 0 { return false; }
+    let from = this.links[link][0];
+    if this.nodes[from].kind == "in" { return true; }
+    for i in 0..this.links.len() { if this.links[i][1] == from && this.belts[i].len() == 0 { return false; } }
+    true
+}
+
+fn draw_belt(cells, link) {
+    let ox = (this.cols - 1) / 2.0;
+    let oz = (this.rows - 1) / 2.0;
+    let runs = this.runs(link);
+    let color = this.nodes[if link < 0 { this.draft.from } else { this.links[link][0] }].color;
+    let turn = if runs { (this.time * 0.9) % 1.0 } else { 0.5 };
+    for k in 0..cells.len() - 1 {
+        let a = cells[k];
+        let b = cells[k + 1];
+        let flat = a[0] == b[0];
+        let x = (a[1] + b[1]) / 2.0 - ox;
+        let z = (a[0] + b[0]) / 2.0 - oz;
+        solid_block(#{ x: x, y: 0.09, z: z, w: if flat { 1.62 } else { 0.62 }, h: 0.16, d: if flat { 0.62 } else { 1.62 }, round: 0.04, color: "belt" });
+        // Its rails, in the color of what it carries
+        for s in [-1, 1] { solid_block(#{ x: x + (if flat { 0.0 } else { s * 0.33 }), y: 0.17, z: z + (if flat { s * 0.33 } else { 0.0 }), w: if flat { 0.62 } else { 0.07 }, h: 0.12, d: if flat { 0.07 } else { 0.62 }, color: mix(color, "steel2", 0.25) }); }
+        // An arrow that goes along with it
+        let at = turn;
+        let way = if flat { if b[1] > a[1] { 90 } else { -90 } } else if b[0] > a[0] { 180 } else { 0 };
+        let px = a[1] - ox + (b[1] - a[1]) * at;
+        let pz = a[0] - oz + (b[0] - a[0]) * at;
+        for s in [-1, 1] {
+            let q = way * 0.0174533;
+            solid_block(#{ x: px + s * cos(q) * 0.075, y: 0.18, z: pz + s * sin(q) * 0.075, w: 0.25, h: 0.03, d: 0.07, turn: -way + s * -42, color: "mark" });
+        }
+    }
+    if link < 0 { let last = cells[cells.len() - 1]; solid_ball(#{ x: last[1] - ox, y: 0.3, z: last[0] - oz, size: 0.36 + wave(3.0, 0.0) * 0.03, color: color, look: "glow" }); return; }
+    if !runs { return; }
+    // What it carries, one every one and a half squares
+    let long = cells.len() - 1;
+    let crystal = this.nodes[this.links[link][0]].kind == "in";
+    let at = (this.time * 0.9) % 1.5 + 0.3;
+    while at < long - 0.3 {
+        let k = at.floor().to_int();
+        let part = at - k;
+        let a = cells[k];
+        let b = cells[k + 1];
+        let x = a[1] + (b[1] - a[1]) * part - ox;
+        let z = a[0] + (b[0] - a[0]) * part - oz;
+        if crystal { crystal_at(x, 0.36, z, 0.32, color); }
+        else { solid_goo(#{ x: x, y: 0.17, z: z, w: 0.42, h: 0.38, color: color, eyes: "round" }); }
+        at += 1.5;
+    }
+}
+
+// Every color has its own sign too, so nobody has to tell them apart by color alone
+fn mark(color, x, y, z) {
+    let at = on_screen(x, y, z);
+    let s = on_screen(x + 0.36, y, z).x - at.x;
+    plain_oval(at.x - s / 2, at.y - s / 2, s, s, mix(color, "ink", 0.35));
+    s *= 0.72;
+    sign(switch color { "blue" => "drop", "yellow" => "star", "pink" => "heart", "green" => "leaf", "purple" => "moon", _ => "sun" }, at.x - s / 2, at.y - s / 2, s, s, "light");
+}
+
+fn crystal_at(x, y, z, s, color) {
+    solid_can(#{ x: x, y: y + s * 0.38, z: z, w: s, h: s * 0.8, top: 0, turn: 20, color: color, look: "jelly" });
+    solid_can(#{ x: x, y: y - s * 0.2, z: z, w: s, h: s * 0.36, top: 0, tilt: 180, turn: 20, color: color, look: "jelly" });
+}
+
+fn draw_node(i, x, z) {
+    let n = this.nodes[i];
+    switch n.kind {
+        "in" => {
+            mark(n.color, x, 0.17, z + 0.45);
+            // A chute with a heap of crystals in it
+            solid_block(#{ x: x, y: 0.2, z: z, w: 0.86, h: 0.4, d: 0.86, round: 0.08, color: "steel" });
+            solid_block(#{ x: x, y: 0.42, z: z, w: 0.92, h: 0.12, d: 0.92, round: 0.05, color: n.color });
+            for k in 0..5 { let a = k * 1.2566; let far = if k == 4 { 0.0 } else { 0.22 }; crystal_at(x + sin(a) * far, 0.55 + (if k == 4 { 0.16 } else { 0.0 }), z + cos(a) * far, 0.34, n.color); }
+        }
+        "make" => {
+            let ready = true;
+            for k in 0..this.links.len() { if this.links[k][1] == i && this.belts[k].len() == 0 { ready = false; } }
+            solid_block(#{ x: x, y: 0.22, z: z, w: 0.92, h: 0.44, d: 0.92, round: 0.1, color: "steel" });
+            solid_can(#{ x: x, y: 0.5, z: z, w: 0.86, h: 0.14, color: "steel2" });
+            let full = if ready { 0.36 + wave(4.0, x) * 0.03 } else { 0.14 };
+            solid_can(#{ x: x, y: 0.56 + full / 2, z: z, w: 0.62, h: full, color: n.color, look: "jelly" });
+            solid_can(#{ x: x, y: 0.85, z: z, w: 0.7, h: 0.6, color: fade("glass", 0.28), look: "jelly" });
+            solid_ball(#{ x: x, y: 1.15, z: z, w: 0.72, h: 0.34, color: "steel2" });
+            solid_ball(#{ x: x, y: 1.36, z: z, size: 0.16, color: if ready { "green" } else { "mark" }, look: "glow" });
+            // The colors it takes, on its front
+            let t = n.takes;
+            for k in 0..t.len() { mark(t[k], x + (k - (t.len() - 1) / 2.0) * 0.38, 0.23, z + 0.47); }
+        }
+        _ => {
+            mark(n.color, x, 0.27, z + 0.48);
+            // An open crate that fills with goo
+            solid_block(#{ x: x, y: 0.05, z: z, w: 0.9, h: 0.1, d: 0.9, color: "junk", look: "wood" });
+            for s in [[-1, 0], [1, 0], [0, -1], [0, 1]] { solid_block(#{ x: x + s[0] * 0.42, y: 0.28, z: z + s[1] * 0.42, w: if s[0] == 0 { 0.92 } else { 0.1 }, h: 0.46, d: if s[0] == 0 { 0.1 } else { 0.92 }, color: "junk", look: "wood" }); }
+            for s in [[-1, 0], [1, 0], [0, -1], [0, 1]] { solid_block(#{ x: x + s[0] * 0.42, y: 0.54, z: z + s[1] * 0.42, w: if s[0] == 0 { 0.98 } else { 0.14 }, h: 0.08, d: if s[0] == 0 { 0.14 } else { 0.98 }, color: n.color }); }
+            let some = if this.phase == "play" { 0 } else { this.packed };
+            if some > 0 { solid_goo(#{ name: "crate" + i, x: x, y: 0.1 + min(some, 6) * 0.045, z: z, w: 0.74, h: 0.72, color: n.color, mood: "joy" }); }
+            else { solid_ball(#{ x: x, y: 0.12, z: z, w: 0.62, h: 0.22, color: mix(n.color, "junk", 0.25), look: "jelly" }); }
+        }
+    }
+}
+
+fn over() {
+    rect(0.03, 0.03, 0.31, 0.085, 0.042, "shade");
+    text("Factory " + this.stage, 0.185, 0.073, 0.047, "light");
+    rect(0.38, 0.03, 0.3, 0.085, 0.042, "shade");
+    text("Belts " + this.used() + " / " + this.best, 0.53, 0.073, 0.043, "light");
+    rect(0.71, 0.03, 0.26, 0.085, 0.042, "shade");
+    let now = this.earned();
+    for i in 0..3 { sign("star", 0.73 + i * 0.075, 0.041, 0.066, 0.064, if i < now { "star" } else { "ink" }); }
+    if this.stage == 1 && this.phase == "play" && this.used() == 0 && this.draft == () { rect(0.1, 1.38, 0.8, 0.085, 0.042, "shade"); text("Slide from the crystals to the machine", 0.5, 1.424, 0.039, "light"); }
+    if this.phase == "won" && this.wait <= 0.0 {
+        rect(0.07, 0.42, 0.86, 0.65, 0.06, "shade");
+        rect(0.09, 0.44, 0.82, 0.61, 0.05, "panel");
+        text("The factory runs!", 0.5, 0.53, 0.068, "button");
+        for i in 0..3 { let g = grow("star" + this.stage + i); sign("star", 0.5 + (i - 1) * 0.2 - 0.09 * g, 0.69 - 0.09 * g, 0.18 * g, 0.18 * g, if i < now { "star" } else { "faint" }); }
+        text(if now == 3 { "Not one belt too many" } else { "Try it with " + this.best + " pieces of belt" }, 0.5, 0.835, 0.04, "soft");
+        rect(0.13, 0.9, 0.35, 0.12, 0.045, "button"); text("Again", 0.305, 0.962, 0.048, "light");
+        rect(0.52, 0.9, 0.35, 0.12, 0.045, "button"); text("Next", 0.695, 0.962, 0.048, "light");
+    }
+}

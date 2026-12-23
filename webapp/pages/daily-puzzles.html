@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -70,12 +70,12 @@
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/daily-puzzles" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/game-tile.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/games.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
-	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/card.min.js" crossorigin="anonymous" />
-	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/cards.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
@@ -90,7 +90,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-segment.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="7a6885251a">
+	<meta name="webui-prerender" content="ba77a6cb70">
 </head>
 
 <body>
@@ -103,78 +103,127 @@
 <!-- games: daily -->
 
 
+<p><a slot="name" href="/games/gloop">Gloop</a></p>
 <p>Merge matching number blobs, two at a time, until only one is left.</p>
 
 
-<p>Spread each drop into a rectangle of its own size until the puddles fill the board.</p>
+<p><a slot="name" href="/games/puddles">Puddles</a></p>
+<p>Spread each goo into a puddle of its own size until goo fills the board.</p>
 
 
+<p><a slot="name" href="/games/slime-trail">Slime Trail</a></p>
 <p>Draw one trail through every cell, passing the numbered stops in order.</p>
 
 
+<p><a slot="name" href="/games/goo-mines">Goo Mines</a></p>
 <p>Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.</p>
 
 
+<p><a slot="name" href="/games/picture-grid">Picture Grid</a></p>
 <p>Use the counts beside each row and column to fill in cells and uncover a hidden picture.</p>
 
 
+<p><a slot="name" href="/games/pipe-goo">Pipe Goo</a></p>
 <p>Turn the pipes until the goo flows from the tank to every last one.</p>
 
 
+<p><a slot="name" href="/games/sinking-stones">Sinking Stones</a></p>
 <p>Hop across a pond of stones that sink behind you, until only one is left.</p>
 
 
+<p><a slot="name" href="/games/goo-traffic">Goo Traffic</a></p>
+<p>The parking lot is packed. Slide cars and trucks out of the way until the blue goo can drive out.</p>
+
+
+<p><a slot="name" href="/games/pattern-grid">Pattern Grid</a></p>
+<p>Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there.</p>
+
+
+<p><a slot="name" href="/games/what-comes-next">What Comes Next</a></p>
+<p>Six goos stand in line, each with a number. Find the rule, and choose the number that comes next.</p>
+
+
+<p><a slot="name" href="/games/turned-around">Turned Around</a></p>
+<p>One of four block figures is the same as the one at the top, only turned another way. Can you tell which?</p>
+
+
+<p><a slot="name" href="/games/block-count">Block Count</a></p>
+<p>How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason.</p>
+
+
+<p><a slot="name" href="/games/fold-and-punch">Fold and Punch</a></p>
+<p>A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?</p>
+
+
+<p><a slot="name" href="/games/loners">Loners</a></p>
 <p>Place one loner in every row, column, and color, with no two touching.</p>
 
 
+<p><a slot="name" href="/games/pocket-sudoku">Pocket Sudoku</a></p>
 <p>A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes.</p>
 
 
+<p><a slot="name" href="/games/sudoku">Sudoku</a></p>
 <p>Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert.</p>
 
 
+<p><a slot="name" href="/games/letter-trail">Letter Trail</a></p>
 <p>Find the theme's words as they wind through the letters. Every letter is part of one.</p>
 
 
+<p><a slot="name" href="/games/word-ladder">Word Ladder</a></p>
 <p>Turn one word into another, changing one letter at a time and making a word at every step.</p>
 
 
+<p><a slot="name" href="/games/tiny-crossword">Tiny Crossword</a></p>
 <p>A five by five crossword to finish over a cup of tea. Every row and column is a word.</p>
 
 
+<p><a slot="name" href="/games/unscramble">Unscramble</a></p>
 <p>See how many words you can make from a handful of letters.</p>
 
 
+<p><a slot="name" href="/games/codebreaker">Codebreaker</a></p>
 <p>Crack a famous line where every letter has been swapped for another.</p>
 
 
+<p><a slot="name" href="/games/klondike">Klondike</a></p>
 <p>The classic solitaire. Build every suit up from ace to king, drawing one card or three.</p>
 
 
+<p><a slot="name" href="/games/freecell">FreeCell</a></p>
 <p>A solitaire with nothing hidden. Almost every deal can be won with a good plan.</p>
 
 
+<p><a slot="name" href="/games/pyramid">Pyramid</a></p>
 <p>Clear a pyramid of cards by pairing up ones that add to 13.</p>
 
 
+<p><a slot="name" href="/games/tile-pairs">Tile Pairs</a></p>
 <p>Match pairs of tiles from a stack until none are left.</p>
 
 
+<p><a slot="name" href="/games/pairs">Pairs</a></p>
 <p>Turn over cards two at a time and find every pair.</p>
 
 
+<p><a slot="name" href="/games/quick-tap">Quick Tap</a></p>
 <p>Tap the numbers in order as fast as you can.</p>
 
 
+<p><a slot="name" href="/games/timeline">Timeline</a></p>
 <p>Put moments from history in order, one card at a time.</p>
 
 
+<p><a slot="name" href="/games/higher-or-lower">Higher or Lower</a></p>
 <p>Which is taller, wider, or larger? Ten quick questions.</p>
 
 
+<p><a slot="name" href="/games/where-is-it">Where Is It?</a></p>
 <p>Drop a pin on the map where you think each city is, and see how close you got.</p>
 
 
+<p><a slot="name" href="/games/five-a-day">Five a Day</a></p>
 <p>Five quick questions, new every day.</p>
 
 

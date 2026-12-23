@@ -10,7 +10,7 @@
         "id": "puddles",
         "name": "Puddles",
         "category": "Puzzle",
-        "description": "Spread each drop into a rectangle of its own size until the puddles fill the board.",
+        "description": "Spread each goo into a puddle of its own size until goo fills the board.",
         "icon": "rain"
     },
     {
@@ -47,6 +47,104 @@
         "category": "Puzzle",
         "description": "Hop across a pond of stones that sink behind you, until only one is left.",
         "icon": "layers"
+    },
+    {
+        "id": "goo-match",
+        "name": "Goo Match",
+        "category": "Puzzle",
+        "description": "Swap goos to line up three or more, set off rockets and bombs, and meet each level's goals before your moves run out.",
+        "icon": "stacked-squares"
+    },
+    {
+        "id": "goo-tower",
+        "name": "Goo Tower",
+        "category": "Puzzle",
+        "description": "Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall.",
+        "icon": "layers"
+    },
+    {
+        "id": "goo-knight",
+        "name": "Goo Knight",
+        "category": "Puzzle",
+        "description": "Climb each tower by beating weaker goos first. Every win adds their number to yours, until you can face the king.",
+        "icon": "sword"
+    },
+    {
+        "id": "pull-the-goo",
+        "name": "Pull the Goo",
+        "category": "Puzzle",
+        "description": "Pull the pins in the right order to send the gems to your goo, and keep the lava and the spiky ones away.",
+        "icon": "key"
+    },
+    {
+        "id": "goo-escape",
+        "name": "Goo Escape",
+        "category": "Puzzle",
+        "description": "Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars.",
+        "icon": "hourglass"
+    },
+    {
+        "id": "goo-traffic",
+        "name": "Goo Traffic",
+        "category": "Puzzle",
+        "description": "The parking lot is packed. Slide cars and trucks out of the way until the blue goo can drive out.",
+        "icon": "car"
+    },
+    {
+        "id": "goo-rescue",
+        "name": "Goo Rescue",
+        "category": "Puzzle",
+        "description": "Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe.",
+        "icon": "pencil"
+    },
+    {
+        "id": "goo-screw",
+        "name": "Goo Screw",
+        "category": "Puzzle",
+        "description": "Take out the screws in the right order, sort them into their boxes, and let every plate fall.",
+        "icon": "wrench"
+    },
+    {
+        "id": "goo-factory",
+        "name": "Goo Factory",
+        "category": "Puzzle",
+        "description": "Lay conveyor belts from the crystal chutes to the goo machines to the packing crates, without letting any two belts cross.",
+        "icon": "gear"
+    },
+    {
+        "id": "pattern-grid",
+        "name": "Pattern Grid",
+        "category": "Puzzle",
+        "description": "Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there.",
+        "icon": "grid"
+    },
+    {
+        "id": "what-comes-next",
+        "name": "What Comes Next",
+        "category": "Puzzle",
+        "description": "Six goos stand in line, each with a number. Find the rule, and choose the number that comes next.",
+        "icon": "list-ol"
+    },
+    {
+        "id": "turned-around",
+        "name": "Turned Around",
+        "category": "Puzzle",
+        "description": "One of four block figures is the same as the one at the top, only turned another way. Can you tell which?",
+        "icon": "refresh"
+    },
+    {
+        "id": "block-count",
+        "name": "Block Count",
+        "category": "Puzzle",
+        "description": "How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason.",
+        "icon": "cube"
+    },
+    {
+        "id": "fold-and-punch",
+        "name": "Fold and Punch",
+        "category": "Puzzle",
+        "description": "A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?",
+        "icon": "file"
     },
     {
         "id": "loners",
@@ -105,6 +203,20 @@
         "icon": "key"
     },
     {
+        "id": "goo-racing",
+        "name": "Goo Racing",
+        "category": "Arcade",
+        "description": "Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.",
+        "icon": "flag"
+    },
+    {
+        "id": "goo-riders",
+        "name": "Goo Riders",
+        "category": "Arcade",
+        "description": "Race along a bridge high above the goo falls in 3D. Dodge, jump, duck, and grab every star.",
+        "icon": "star"
+    },
+    {
         "id": "goo-hopper",
         "name": "Goo Hopper",
         "category": "Arcade",
@@ -112,11 +224,25 @@
         "icon": "arrow"
     },
     {
+        "id": "goo-realms",
+        "name": "Goo Realms",
+        "category": "Arcade",
+        "description": "A 3D adventure. Explore four realms, find keys and treasure, and face the King of Gloom with sword, shield, and magic.",
+        "icon": "shield"
+    },
+    {
         "id": "stack-up",
         "name": "Stack Up",
         "category": "Arcade",
         "description": "Drop each sliding block onto the tower. Whatever hangs over is cut off.",
         "icon": "layers"
+    },
+    {
+        "id": "goo-multiplier",
+        "name": "Goo Multiplier",
+        "category": "Arcade",
+        "description": "Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.",
+        "icon": "close"
     },
     {
         "id": "slime-snake",
@@ -138,6 +264,48 @@
         "category": "Arcade",
         "description": "Bounce a ball of goo off your paddle to break every brick.",
         "icon": "table"
+    },
+    {
+        "id": "goo-vacuum",
+        "name": "Goo Vacuum",
+        "category": "Arcade",
+        "description": "Start small and absorb everything smaller than you. Grow until bushes, trees, and whole houses fit, before time runs out.",
+        "icon": "spinner"
+    },
+    {
+        "id": "goo-sky-guard",
+        "name": "Goo Sky Guard",
+        "category": "Arcade",
+        "description": "Spiky blobs are falling on the goo village. Tap the sky to launch splats that burst and catch them before they land.",
+        "icon": "rocket"
+    },
+    {
+        "id": "goo-excavator",
+        "name": "Goo Excavator",
+        "category": "Arcade",
+        "description": "Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.",
+        "icon": "gear"
+    },
+    {
+        "id": "goo-survivor",
+        "name": "Goo Survivor",
+        "category": "Arcade",
+        "description": "Goos come from every side. Keep moving while your goo fires by itself, choose upgrades, and last until the King of Dusk comes.",
+        "icon": "crosshairs"
+    },
+    {
+        "id": "goo-bridge",
+        "name": "Goo Bridge",
+        "category": "Arcade",
+        "description": "Gather planks in your color, build bridges from island to island, and get to the flag before the other goos.",
+        "icon": "flag"
+    },
+    {
+        "id": "goo-evolution",
+        "name": "Goo Evolution",
+        "category": "Arcade",
+        "description": "Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.",
+        "icon": "seedling"
     },
     {
         "id": "klondike",
@@ -168,6 +336,13 @@
         "icon": "stacked-squares"
     },
     {
+        "id": "goo-defense",
+        "name": "Goo Defense",
+        "category": "Strategy",
+        "description": "Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.",
+        "icon": "crosshairs"
+    },
+    {
         "id": "four-in-a-line",
         "name": "Four in a Line",
         "category": "Strategy",
@@ -194,6 +369,34 @@
         "category": "Strategy",
         "description": "Spread your goo across the board and turn the other side's to yours.",
         "icon": "virus"
+    },
+    {
+        "id": "goo-merge",
+        "name": "Goo Merge",
+        "category": "Strategy",
+        "description": "Merge matching goos into stronger ones, line them up, and send them into battle. How far can your team go?",
+        "icon": "swords"
+    },
+    {
+        "id": "goo-siege",
+        "name": "Goo Siege",
+        "category": "Strategy",
+        "description": "Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone.",
+        "icon": "castle"
+    },
+    {
+        "id": "goo-outpost",
+        "name": "Goo Outpost",
+        "category": "Strategy",
+        "description": "Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night.",
+        "icon": "house"
+    },
+    {
+        "id": "goo-miner",
+        "name": "Goo Miner",
+        "category": "Strategy",
+        "description": "Dig down to the great crystal with only so many swings of your pick. Choose your way, grab gems, and buy a better pick.",
+        "icon": "hammer"
     },
     {
         "id": "pairs",
@@ -259,6 +462,20 @@
         "icon": "potion"
     },
     {
+        "id": "goo-studio",
+        "name": "Goo Studio",
+        "category": "Relax",
+        "description": "Dress up your own goo in 3D. Mix hats, glasses, wings, and colors, then save your favorite looks.",
+        "icon": "paintbrush"
+    },
+    {
+        "id": "goo-valley",
+        "name": "Goo Valley",
+        "category": "Relax",
+        "description": "Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neighbors' orders at your own pace.",
+        "icon": "house"
+    },
+    {
         "id": "jigsaw",
         "name": "Jigsaw",
         "category": "Relax",
@@ -278,5 +495,12 @@
         "category": "Relax",
         "description": "Fill in a picture one numbered color at a time.",
         "icon": "paintbrush"
+    },
+    {
+        "id": "goo-harvest",
+        "name": "Goo Harvest",
+        "category": "Relax",
+        "description": "Walk through the fields to cut wheat, corn, and pumpkins, sell them at the barn, and grow a small patch into a large farm.",
+        "icon": "leaf"
     }
 ]

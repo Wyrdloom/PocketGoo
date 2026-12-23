@@ -77,7 +77,7 @@ fn draw() {
         for c in 0..16 {
             let b = cell(r, c);
             let n = this.numbers[r][c];
-            if this.filled[r][c] { let g = min(grow("f" + (r * 16 + c)), 1.0); plain_rect(b.x + b.w * (1.0 - g) / 2, b.y + b.h * (1.0 - g) / 2, b.w * g + 0.0006, b.h * g + 0.0006, this.paint(n)); } else {
+            if this.filled[r][c] { let g = min(grow("f" + (r * 16 + c)), 1.0); rect(b.x + b.w * (1.0 - g) / 2, b.y + b.h * (1.0 - g) / 2, b.w * g, b.h * g, b.w * 0.16, this.paint(n)); } else {
                 if n == this.color { plain_rect(b.x, b.y, b.w, b.h, "near"); }
                 text(n + 1, b.x + b.w / 2, b.y + b.h * 0.52, 0.034, if n == this.color { "ink" } else { "faint" });
             }
@@ -89,7 +89,7 @@ fn draw() {
         rect(b.x + 0.008, b.y + 0.01, b.w - 0.016, b.h - 0.02, 0.02, this.paint(n));
         let done = this.waiting(n) == 0;
         plain_oval(b.x + b.w / 2 - 0.035, b.y + b.h / 2 - 0.035, 0.07, 0.07, "#fffdf7dd");
-        if done { line(b.x + b.w / 2 - 0.02, b.y + b.h / 2, b.x + b.w / 2 - 0.005, b.y + b.h / 2 + 0.016, 0.009, "good"); line(b.x + b.w / 2 - 0.005, b.y + b.h / 2 + 0.016, b.x + b.w / 2 + 0.022, b.y + b.h / 2 - 0.018, 0.009, "good"); } else { text(n + 1, b.x + b.w / 2, b.y + b.h / 2 + 0.002, 0.05, "ink"); }
+        if done { sign("check", b.x + b.w / 2 - 0.027, b.y + b.h / 2 - 0.027, 0.054, 0.054, "good"); } else { text(n + 1, b.x + b.w / 2, b.y + b.h / 2 + 0.002, 0.05, "ink"); }
         if n == this.color { frame(b.x + 0.002, b.y + 0.004, b.w - 0.004, b.h - 0.008, 0.024, 0.01, "chosen"); }
     }
 }

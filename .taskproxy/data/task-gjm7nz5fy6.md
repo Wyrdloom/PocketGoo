@@ -17,4 +17,4 @@ The engine's first game. An engine game: `game.json` and `script.rhai` in `webap
 
 ## Notes
 
-Play `/games/loners` on a phone and a desktop, in each art style. Automatic crossing out is not in yet.
+Play `/games/loners` on a phone and a desktop. Automatic crossing out is not in yet.

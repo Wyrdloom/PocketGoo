@@ -28,6 +28,8 @@ There are ten questions. How many can you get right?
 
 On a keyboard: move with the arrow keys, press Enter to answer, and N for the next question.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to answer, and Y for the next question. Start pauses.
+
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
 ## Tips

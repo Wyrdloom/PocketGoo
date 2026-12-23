@@ -3,6 +3,7 @@
 
 use crate::script::{Made, World};
 use crate::shape::{Align, Item, Kind, Shape};
+use rhai::Map;
 
 const RANKS: [&str; 13] = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 const NAMES: [&str; 13] = ["Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King"];
@@ -20,36 +21,23 @@ fn check(card: i64) -> Made<usize> {
 }
 
 /// A suit's sign, filling a square.
-fn sign(world: &World, suit: usize, x: f32, y: f32, size: f32) -> Made<()> {
-    let ink = if suit % 2 == 1 { RED } else { BLACK };
-    let oval = |px: f32, py: f32, side: f32| world.shape(Kind::Oval, true, [x + px * size, y + py * size, side * size, side * size, 0.0], 0.0, ink);
-    let corners = |points: [[f32; 2]; 3], outer: u8| -> Made<()> {
-        let [a, b, c] = points.map(|[px, py]| [x + px * size, y + py * size]);
-        world.add(Item::Shape(Shape { kind: Kind::Corners, x: a[0], y: a[1], w: b[0], h: b[1], third: c, outer, plain: true, color: world.color(ink)?, ..Shape::default() }))
-    };
-    match suit {
-        0 => {
-            corners([[0.5, 0.0], [0.97, 0.52], [0.03, 0.52]], 7)?;
-            oval(0.0, 0.32, 0.52)?;
-            oval(0.48, 0.32, 0.52)?;
-            corners([[0.5, 0.5], [0.74, 1.0], [0.26, 1.0]], 7)
-        }
-        1 => {
-            oval(0.0, 0.05, 0.54)?;
-            oval(0.46, 0.05, 0.54)?;
-            corners([[0.05, 0.47], [0.95, 0.47], [0.5, 1.0]], 7)
-        }
-        2 => {
-            oval(0.26, 0.0, 0.48)?;
-            oval(0.0, 0.36, 0.48)?;
-            oval(0.52, 0.36, 0.48)?;
-            corners([[0.5, 0.4], [0.74, 1.0], [0.26, 1.0]], 7)
-        }
-        _ => {
-            corners([[0.5, 0.0], [0.9, 0.5], [0.1, 0.5]], 6)?;
-            corners([[0.1, 0.5], [0.9, 0.5], [0.5, 1.0]], 3)
-        }
+fn sign(world: &World, suit: usize, plain: bool, x: f32, y: f32, size: f32) -> Made<()> {
+    let (name, ink) = [("spade", BLACK), ("heart", RED), ("club", BLACK), ("diamond", RED)][suit];
+    world.sign(name, plain, [x, y, size, size, 0.0], ink)
+}
+
+/// A goo in a box. One with a name blinks and glances about by itself, and all of them breathe a little.
+fn goo(world: &World, name: &str, [x, y, w, h]: [f32; 4], color: &str, mood: &str) -> Made<()> {
+    let mut map = Map::new();
+    for (name, value) in [("x", x), ("y", y), ("w", w), ("h", h), ("loose", 0.6), ("clear", 0.5)] {
+        map.insert(name.into(), f64::from(value).into());
     }
+    if !name.is_empty() {
+        map.insert("name".into(), name.into());
+    }
+    map.insert("color".into(), color.into());
+    map.insert("mood".into(), mood.into());
+    world.goo(&map)
 }
 
 /// A card's edge, and the shadow it casts on what's under it.
@@ -67,9 +55,22 @@ pub fn face(world: &World, card: i64, [x, y, w, h]: [f32; 4]) -> Made<()> {
     world.shape(Kind::Rect, true, [x + edge, y + edge, w - edge * 2.0, h - edge * 2.0, w * 0.08], 0.0, "#fffdf7")?;
     let ink = if suit % 2 == 1 { RED } else { BLACK };
     world.text(RANKS[rank], [x + w * 0.29, y + w * 0.24, w * 0.4], Align::Center, [0.0; 2], ink)?;
-    sign(world, suit, x + w * 0.58, y + w * 0.09, w * 0.3)?;
-    let big = (w * 0.56).min((h - w * 0.5) * 0.85);
-    sign(world, suit, x + (w - big) / 2.0, y + w * 0.46 + (h - w * 0.5 - big) / 2.0, big)
+    sign(world, suit, true, x + w * 0.57, y + w * 0.09, w * 0.32)?;
+    let big = (w * 0.6).min((h - w * 0.5) * 0.85);
+    let (left, top) = (x + (w - big) / 2.0, y + w * 0.46 + (h - w * 0.5 - big) / 2.0);
+    if rank < 10 {
+        return sign(world, suit, false, left, top, big);
+    }
+    // The jack, the queen, and the king are goos, told apart by what they wear.
+    goo(world, &format!("card {card}"), [left, top + big * 0.14, big, big * 0.86], if suit % 2 == 1 { "#f0655c" } else { "#7d74a0" }, ["happy", "joy", ""][rank - 10])?;
+    match rank {
+        10 => world.sign("leaf", false, [left + big * 0.46, top - big * 0.16, big * 0.24, big * 0.42, 28.0], "#5cb85c"),
+        11 => {
+            world.sign("flower", false, [left + big * 0.56, top - big * 0.06, big * 0.4, big * 0.4, 0.0], "#ff9ccb")?;
+            world.shape(Kind::Oval, false, [left + big * 0.69, top + big * 0.07, big * 0.14, big * 0.14, 0.0], 0.0, "#ffd45c")
+        }
+        _ => world.sign("crown", false, [left + big * 0.2, top - big * 0.2, big * 0.6, big * 0.44, 0.0], "#f7b916"),
+    }
 }
 
 /// How far above the table a card on its way is.
@@ -111,8 +112,9 @@ pub fn fly(world: &World) -> Made<()> {
 pub fn back(world: &World, [x, y, w, h]: [f32; 4]) -> Made<()> {
     let edge = w * 0.02;
     paper(world, [x, y, w, h])?;
-    for (inset, color) in [(edge, "#fffdf7"), (w * 0.09, "#b3323f"), (w * 0.2, "#d9606c"), (w * 0.3, "#b3323f")] {
+    for (inset, color) in [(edge, "#fffdf7"), (w * 0.08, "#b3323f"), (w * 0.15, "#e58a90"), (w * 0.175, "#c23c49")] {
         world.shape(Kind::Rect, true, [x + inset, y + inset, w - inset * 2.0, h - inset * 2.0, (w * 0.1 - inset * 0.3).max(w * 0.03)], 0.0, color)?;
     }
-    Ok(())
+    let size = w * 0.5;
+    goo(world, "", [x + (w - size) / 2.0, y + (h - size) / 2.0, size, size], "#ee8d90", "sleepy")
 }

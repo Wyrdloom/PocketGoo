@@ -18,13 +18,14 @@
         "Before you use a card from the pile, check whether the same pair can be made inside the pyramid."
     ],
     "keys": "Move with the arrow keys and press Enter to choose a card or turn over the pile.",
-    "background": "felt",
+    "background": "backdrop",
+    "backdrop": "felt",
     "height": 1.0,
     "solved": "The pyramid is gone!",
     "settings": { "passes": 3 },
     "levels": [],
     "colors": {
-        "felt": "#2f7a55",
+        "backdrop": "#2c8a5c", "felt": "#2f7a55",
         "slot": "#276847",
         "ink": "#ffffff",
         "glow": "#ffd97a",
@@ -39,6 +40,5 @@
         "home": { "wave": "sine", "from": 520, "to": 780, "time": 0.14, "volume": 0.35 },
         "deal": { "wave": "sine", "from": 260, "to": 220, "time": 0.05, "volume": 0.25 }
     },
-    "pieces": [],
-    "style": "glossy"
+    "pieces": []
 }

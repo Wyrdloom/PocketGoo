@@ -23,6 +23,8 @@ The clock is running. Try looking at the middle of the board and using the corne
 
 On a keyboard: move with the arrow keys and press Enter to tap a number.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses.
+
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
 ## Tips
@@ -32,4 +34,4 @@ Everyone gets the same daily game, and a new one starts at midnight. Press **New
 
 Want to change how it looks or plays? [Open Quick Tap in Fabric Creator Web](/create?game=quick-tap) and make it your own.
 
-More to play: [memory games](/memory-games), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: [brain games](/brain-games), [number games](/number-games), [memory games](/memory-games), [daily puzzles](/daily-puzzles), or [every game](/).

@@ -28,6 +28,8 @@ Don't hit a wall, or yourself.
 
 On a keyboard: turn with the arrow keys, or W, A, S, and D.
 
+With a controller, on a phone or a computer: turn with the stick or D-pad. Start pauses.
+
 Press **New Game** whenever you'd like a fresh start.
 
 ## Tips

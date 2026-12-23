@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -91,7 +91,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="94a3007707">
+	<meta name="webui-prerender" content="467a7b2d24">
 </head>
 
 <body>
@@ -113,6 +113,7 @@
 
 
 <p>On a keyboard: move with the arrow keys, press Enter to turn a pipe, and F to turn it the other way.</p>
+<p>With a controller, on a phone or a computer: move with the stick or D-pad, press A to turn a pipe, and X to turn it the other way. Start pauses, and LB takes back a step.</p>
 <p>Everyone gets the same daily puzzle, and a new one starts at midnight. Press <strong>New Puzzle</strong> for as many extra ones as you like.</p>
 <h2>Tips</h2>
 <ul>
@@ -121,7 +122,7 @@
 <li>Two dead ends never point at each other, because that would cut them off from everything else.</li>
 </ul>
 <p>Want to change how it looks or plays? <a href="/create?game=pipe-goo">Open Pipe Goo in Fabric Creator Web</a> and make it your own.</p>
-<p>More to play: <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
+<p>More to play: <a href="/logic-puzzles">logic puzzles</a>, <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
 		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
 			<webui-flex justify="center" slot="header">

@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -87,7 +87,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="eed58fd239">
+	<meta name="webui-prerender" content="6171097e0f">
 </head>
 
 <body>
@@ -100,7 +100,7 @@
 <p>Once a game is open, you change it on the left and play it on the right. On a narrow screen, <strong>Edit</strong> and <strong>Play</strong> switch between the two. The game is updated a moment after each change.</p>
 <h3>The Tabs</h3>
 <ul>
-<li><strong>Game:</strong> its name, what it is, how to play, the art style, the shape of the screen, and which puzzle maker it uses.</li>
+<li><strong>Game:</strong> its name, what it is, how to play, the shape of the screen, and which puzzle maker it uses.</li>
 <li><strong>Pieces:</strong> what's on the screen: a grid, buttons, words, and pictures. Drag one to move it, or drag its corner to resize it.</li>
 <li><strong>Colors:</strong> the game's colors, each with a name. Change one here and everything that uses it changes.</li>
 <li><strong>Pictures:</strong> drawings made of simple shapes, which stay sharp at any size.</li>
@@ -183,7 +183,7 @@
 <li><strong><code>on_tap(row, col)</code></strong> is for a press on the grid.</li>
 <li><strong><code>on_button(id)</code></strong> is for a button from the Pieces tab.</li>
 <li><strong><code>on_press(x, y)</code></strong> is for a press anywhere else.</li>
-<li><strong><code>on_key(key)</code></strong> is for the keyboard.</li>
+<li><strong><code>on_key(key)</code></strong> is for the keyboard, and for controllers, whose buttons press keys. Under <strong>Game</strong> you choose which.</li>
 <li><strong><code>on_frame(seconds)</code></strong> runs over and over, for games that move by themselves.</li>
 </ul>
 <p>What these answer matters. <code>true</code> means something changed, and makes a step the player can undo. <code>"keep"</code> keeps the change without a step. <code>false</code> means nothing happened, and any change is thrown away.</p>

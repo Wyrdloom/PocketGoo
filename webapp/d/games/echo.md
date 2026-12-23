@@ -28,6 +28,8 @@ One wrong pad ends the game.
 
 On a keyboard: press 1 to 4, or move with the arrow keys and press Enter.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses.
+
 Press **New Game** whenever you'd like a fresh start.
 
 ## Tips
@@ -38,4 +40,4 @@ Press **New Game** whenever you'd like a fresh start.
 
 Want to change how it looks or plays? [Open Echo in Fabric Creator Web](/create?game=echo) and make it your own.
 
-More to play: [memory games](/memory-games), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: [brain games](/brain-games), [memory games](/memory-games), [daily puzzles](/daily-puzzles), or [every game](/).

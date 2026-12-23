@@ -9,6 +9,8 @@ pub struct Spot {
     pub label: String,
     /// It can be picked up and dropped on another spot.
     pub drag: bool,
+    /// It's held down, such as to steer, so a touch on it never scrolls the page.
+    pub hold: bool,
     pub button: bool,
     pub key: String,
 }
@@ -70,6 +72,8 @@ pub enum Event {
     Spot(String),
     /// A spot was dropped on another, or on nothing.
     Drop { id: String, over: String },
+    /// The keyboard or a controller moved to a cell.
+    Focus(usize, usize),
     /// Presses that hit nothing above, for games with things that move freely.
     Press(f32, f32),
     Move(f32, f32),
@@ -96,8 +100,13 @@ pub struct Input {
     pub focus: Option<Focus>,
     /// The focus was last moved with the keyboard, so it's worth showing.
     pub by_keys: bool,
+    /// `Jump` left the board for its buttons and spots, so arrows and Enter are for those. Has the place to go back to.
+    pub jumped: Option<Focus>,
     held: Option<Held>,
     at: (f32, f32),
+    /// Which finger `held` is for, and what the other fingers hold.
+    finger: u32,
+    others: Vec<(u32, Held, (f32, f32))>,
 }
 
 /// How far a press moves, in game units, before it's a drag.
@@ -108,9 +117,57 @@ impl Input {
         Self { board, ..Self::default() }
     }
 
-    pub fn pointer(&mut self, phase: PointerPhase, x: f32, y: f32, spots: &[Spot]) -> Vec<Event> {
+    /// What one of several fingers does. More fingers can press buttons and spots while another moves something, but only one
+    /// presses freely or drags.
+    pub fn touch(&mut self, finger: u32, phase: PointerPhase, x: f32, y: f32, spots: &[Spot]) -> Vec<Event> {
+        if finger != self.finger {
+            if let Some(held) = self.held.take() {
+                self.others.push((self.finger, held, self.at));
+            }
+            self.finger = finger;
+            if let Some(i) = self.others.iter().position(|other| other.0 == finger) {
+                let (_, held, at) = self.others.remove(i);
+                (self.held, self.at) = (Some(held), at);
+            } else if phase != PointerPhase::Down {
+                self.go_back();
+                return Vec::new();
+            }
+        }
+        let mut events = self.pointer(phase, x, y, spots);
+        if phase == PointerPhase::Down && !self.others.is_empty() {
+            let taken = |held: &Held| matches!(held, Held::Free | Held::Cell { .. } | Held::Spot { drag: true, .. });
+            if self.held.as_ref().is_some_and(taken) && self.others.iter().any(|(_, held, _)| taken(held)) {
+                self.held = None;
+                events.clear();
+            }
+        }
+        if self.held.is_none() {
+            self.go_back();
+        }
+        events
+    }
+
+    /// Goes back to a finger that's still down.
+    fn go_back(&mut self) {
+        if let Some((finger, held, at)) = self.others.pop() {
+            (self.finger, self.held, self.at) = (finger, Some(held), at);
+        }
+    }
+
+    /// The buttons and spots under a finger now.
+    pub fn pressing(&self) -> Vec<String> {
+        self.held.iter().chain(self.others.iter().map(|other| &other.1)).filter_map(|held| if let Held::Spot { id, .. } = held { Some(id.clone()) } else { None }).collect()
+    }
+
+    pub fn let_go(&mut self) {
+        self.others.clear();
+        self.held = None;
+    }
+
+    fn pointer(&mut self, phase: PointerPhase, x: f32, y: f32, spots: &[Spot]) -> Vec<Event> {
         self.at = (x, y);
         self.by_keys = false;
+        self.jumped = None;
         let cell = self.board.and_then(|board| board.cell_at(x, y));
         match phase {
             PointerPhase::Down => {
@@ -198,15 +255,16 @@ impl Input {
 
     /// The spot being dragged, and how far it has moved.
     pub fn dragged(&self) -> Option<(&str, f32, f32)> {
-        match &self.held {
-            Some(Held::Spot { id, from, moved: true, .. }) => Some((id, self.at.0 - from.0, self.at.1 - from.1)),
+        let holds = self.held.iter().map(|held| (held, self.at)).chain(self.others.iter().map(|other| (&other.1, other.2)));
+        holds.into_iter().find_map(|(held, at)| match held {
+            Held::Spot { id, from, moved: true, .. } => Some((id.as_str(), at.0 - from.0, at.1 - from.1)),
             _ => None,
-        }
+        })
     }
 
     /// Whether a button is being pressed now, to draw it so.
     pub fn is_pressing(&self, button: &str) -> bool {
-        matches!(&self.held, Some(Held::Spot { id, button: true, .. }) if id == button)
+        self.held.iter().chain(self.others.iter().map(|other| &other.1)).any(|held| matches!(held, Held::Spot { id, button: true, .. } if id == button))
     }
 
     /// The events a key makes, or `None` when there's no use for it.
@@ -243,8 +301,24 @@ impl Input {
             return None;
         }
         self.by_keys = true;
+        let was = self.focus.clone();
         self.step(step, spots);
-        Some(Vec::new())
+        Some(match self.focus {
+            Some(Focus::Cell(row, col)) if self.focus != was => vec![Event::Focus(row, col)],
+            _ => Vec::new(),
+        })
+    }
+
+    /// Goes from the board to its buttons and spots, or back to where it was. False when there are none.
+    pub fn jump(&mut self, spots: &[Spot]) -> bool {
+        self.by_keys = true;
+        if let Some(back) = self.jumped.take() {
+            self.focus = Some(back);
+            return true;
+        }
+        let Some(first) = spots.iter().find(|spot| spot.button).or(spots.first()) else { return false };
+        self.jumped = self.focus.replace(Focus::Spot(first.id.clone()));
+        true
     }
 
     /// Puts the focus somewhere that exists: scripts can take spots away.
@@ -296,7 +370,7 @@ impl Input {
                 best = Some((d, Focus::Spot(spot.id.clone())));
             }
         }
-        if let (Some(board), Some(Focus::Spot(_))) = (self.board, &here) {
+        if let (Some(board), Some(Focus::Spot(_)), None) = (self.board, &here, &self.jumped) {
             for row in 0..board.rows {
                 for col in 0..board.cols {
                     if let Some(d) = far(board.middle(row, col))

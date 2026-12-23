@@ -1,0 +1,145 @@
+{
+    "name": "Goo Harvest",
+    "order": 9,
+    "icon": "leaf",
+    "description": "Walk through the fields to cut wheat, corn, and pumpkins, sell them at the barn, and grow a small patch into a large farm.",
+    "keywords": "harvest, farm, crops, wheat, corn, barn, upgrades, cozy, 3d",
+    "how": [
+        "Put your finger down and slide it to walk. Your goo cuts whatever is ripe around it.",
+        "Cut crops go into your basket. When it's full, nothing more fits.",
+        "Walk to the barn to sell everything you carry.",
+        "Spend your coins on a wider cut, a larger basket, or faster feet, with the buttons at the bottom.",
+        "Stand by a signpost to pay for a new field. Crops there are worth more.",
+        "What you cut grows back. Open all the fields and fill the order on the barn to finish the farm."
+    ],
+    "tips": [
+        "Buy a larger basket first, and you'll walk to the barn less.",
+        "Go up and down a field, as if you were mowing a lawn.",
+        "Crops grow back while you're selling, so there's always something ripe.",
+        "The order asks for each kind of crop, so don't only cut the best one."
+    ],
+    "keys": "Walk with the arrow keys or W, A, S, D. 1, 2, and 3 buy upgrades.",
+    "pad_how": "Walk with the stick or D-pad. X, A, and B buy upgrades, from left to right.",
+    "pad": {
+        "x": "1",
+        "a": "2",
+        "b": "3",
+        "rb": ""
+    },
+    "background": "low",
+    "height": 1.55,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first farm? You'll lose your coins and upgrades.",
+    "settings": {},
+    "colors": {
+        "sky": "#55aef0",
+        "low": "#dcf1ff",
+        "grass": "#62a83a",
+        "soil": "#8a5a36",
+        "soil2": "#7b4e30",
+        "trunk": "#85532f",
+        "leaves": "#4f9a3f",
+        "leaves2": "#6cb04a",
+        "fence": "#c79257",
+        "barn": "#cf3f3f",
+        "roof": "#6e3440",
+        "trim": "#fff4e2",
+        "door": "#8f2f33",
+        "silo": "#c5cbd8",
+        "wheat": "#f2bf3a",
+        "stalk": "#cfa03a",
+        "corn": "#ffd84a",
+        "husk": "#5fa83c",
+        "pumpkin": "#f0832a",
+        "berry": "#8f4be0",
+        "bush": "#3f8f4a",
+        "sprout": "#8fd05a",
+        "hero": "#2f8bff",
+        "basket": "#b8793f",
+        "gold": "#ffc928",
+        "light": "#ffffff",
+        "ink": "#3a2d3f",
+        "soft": "#6d6286",
+        "panel": "#fffffff2",
+        "shade": "#1d1538c8",
+        "button": "#2f6fb3",
+        "good": "#3f9f4a",
+        "off": "#a9a3b8",
+        "warn": "#e8434b",
+        "stick": "#ffffff60",
+        "petal": "#ffe0f0",
+        "swish": "#ffffff70"
+    },
+    "sounds": {
+        "cut": {
+            "wave": "sawtooth",
+            "from": 700,
+            "to": 300,
+            "time": 0.05,
+            "volume": 0.05
+        },
+        "full": {
+            "wave": "square",
+            "from": 200,
+            "to": 150,
+            "time": 0.12,
+            "volume": 0.12
+        },
+        "sell": {
+            "wave": "triangle",
+            "from": 500,
+            "to": 1200,
+            "time": 0.25,
+            "volume": 0.28
+        },
+        "buy": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1040,
+            "time": 0.18,
+            "volume": 0.28
+        },
+        "no": {
+            "wave": "square",
+            "from": 130,
+            "to": 110,
+            "time": 0.1,
+            "volume": 0.1
+        },
+        "open": {
+            "wave": "triangle",
+            "from": 330,
+            "to": 990,
+            "time": 0.4,
+            "volume": 0.3
+        },
+        "pay": {
+            "wave": "sine",
+            "from": 700,
+            "to": 900,
+            "time": 0.04,
+            "volume": 0.08
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.5,
+            "volume": 0.35
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pictures": {},
+    "levels": [],
+    "pieces": [],
+    "category": "Relax"
+}

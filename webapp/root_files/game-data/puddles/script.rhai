@@ -1,4 +1,4 @@
-// Puddles: every drop spreads into a rectangle that covers as many cells as its number.
+// Puddles: every goo spreads into a rectangle that covers as many cells as its number.
 // `puddles` is a list of #{ row, col, h, w }. `from` is where a new one starts, and `to` where it reaches so far.
 
 fn start(puzzle) {
@@ -13,12 +13,31 @@ fn inside(p, row, col) { row >= p.row && row < p.row + p.h && col >= p.col && co
 
 fn meets(a, b) { a.row < b.row + b.h && b.row < a.row + a.h && a.col < b.col + b.w && b.col < a.col + a.w }
 
-// The drops in a puddle.
-fn drops(p) { this.clues.filter(|c| inside(p, c.row, c.col)) }
+// The goos in a puddle.
+fn goos(p) { this.clues.filter(|c| inside(p, c.row, c.col)) }
 
 fn is_right(p) {
-    let drops = this.drops(p);
-    drops.len() == 1 && drops[0].size == p.h * p.w
+    let goos = this.goos(p);
+    goos.len() == 1 && goos[0].size == p.h * p.w
+}
+
+// The place of a puddle's first goo among them all.
+fn which(p) { for i in 0..this.clues.len() { if inside(p, this.clues[i].row, this.clues[i].col) { return i; } } 0 }
+
+// Each goo's color, by its place among them all: the one whose nearest goo so far is farthest away.
+fn hues() {
+    let hues = [];
+    for a in this.clues {
+        let best = 0;
+        let far = -1;
+        for hue in 0..6 {
+            let near = 99;
+            for i in 0..hues.len() { if hues[i] == hue { let b = this.clues[i]; near = min(near, abs(a.row - b.row) + abs(a.col - b.col)); } }
+            if near > far { far = near; best = hue; }
+        }
+        hues.push(best);
+    }
+    hues
 }
 
 fn add(p) {
@@ -26,7 +45,7 @@ fn add(p) {
     this.puddles.push(p);
     this.from = ();
     this.to = ();
-    if this.is_right(p) { let a = cell(p.row, p.col); burst(a.x + a.w * p.w / 2, a.y + a.h * p.h / 2, "goo" + ((p.row * 2 + p.col * 3) % 6 + 1), 14); }
+    if this.is_right(p) { let a = cell(p.row, p.col); burst(a.x + a.w * p.w / 2, a.y + a.h * p.h / 2, "goo" + (this.hues()[this.which(p)] + 1), 14); }
     sound(if this.is_right(p) { "right" } else { "spread" });
 }
 
@@ -39,7 +58,7 @@ fn on_tap(row, col) {
     let count = this.puddles.len();
     this.puddles.retain(|p| !inside(p, row, col));
     if this.puddles.len() < count { return true; }
-    // A drop of 1 is a puddle by itself.
+    // A goo of 1 is a puddle by itself.
     for clue in this.clues {
         if clue.row == row && clue.col == col && clue.size == 1 {
             this.add(box(here, here));
@@ -74,39 +93,43 @@ fn finished() {
 
 fn describe(row, col) {
     let says = "";
-    for clue in this.clues { if clue.row == row && clue.col == col { says += "Drop of " + clue.size + ". "; } }
+    for clue in this.clues { if clue.row == row && clue.col == col { says += "Goo of " + clue.size + ". "; } }
     for p in this.puddles { if inside(p, row, col) { says += "In a puddle " + p.h + " by " + p.w + (if this.is_right(p) { "" } else { ", not right yet" }); } }
     if says == "" { "Empty" } else { says }
 }
 
-fn puddle(p, fill, line) {
+fn puddle(p, fill, wrong) {
     let a = cell(p.row, p.col);
     // It springs in from its middle when it's let go.
-    let gap = a.w * (0.07 + (if fill == "draft" { 0.0 } else { (1.0 - grow("p" + p.row + "-" + p.col + "-" + p.h + "-" + p.w)) * 0.3 }));
-    rect(a.x + gap, a.y + gap, a.w * p.w - gap * 2, a.h * p.h - gap * 2, a.w * 0.28, fill);
-    frame(a.x + gap, a.y + gap, a.w * p.w - gap * 2, a.h * p.h - gap * 2, a.w * 0.28, 0.008, line);
+    let gap = a.w * (0.035 + (if fill == "draft" { 0.0 } else { (1.0 - grow("p" + p.row + "-" + p.col + "-" + p.h + "-" + p.w)) * 0.3 }));
+    pool(a.x + gap, a.y + gap, a.w * p.w - gap * 2, a.h * p.h - gap * 2, a.w * 0.3, fill);
+    if wrong { frame(a.x + gap, a.y + gap, a.w * p.w - gap * 2, a.h * p.h - gap * 2, a.w * 0.3, 0.009, "wrong"); }
 }
 
 fn draw() {
-    let colors = ["goo1", "goo2", "goo3", "goo4", "goo5", "goo6"];
+    let colors = this.hues().map(|hue| "goo" + (hue + 1));
     for p in this.puddles {
-        if this.is_right(p) { puddle(p, colors[(p.row * 2 + p.col * 3) % 6], "ink"); } else { puddle(p, "unsure", "wrong"); }
+        // (Its goo's color, so that neighbors rarely match)
+        if this.is_right(p) { puddle(p, colors[this.which(p)], false); } else { puddle(p, "unsure", true); }
     }
-    if this.from != () {
-        let p = box(this.from, this.to);
-        puddle(p, "draft", "ink");
-    }
-    for clue in this.clues {
+    if this.from != () { puddle(box(this.from, this.to), "draft", false); }
+    for i in 0..this.clues.len() {
+        let clue = this.clues[i];
         let c = cell(clue.row, clue.col);
-        picture("drop", c.x + c.w * 0.2, c.y + c.h * 0.14, c.w * 0.6, c.h * 0.68, "drop");
-        text(clue.size, c.x + c.w / 2, c.y + c.h * 0.55, c.h * (if clue.size > 9 { 0.3 } else { 0.36 }), "#ffffff");
+        let mood = "";
+        for p in this.puddles { if inside(p, clue.row, clue.col) { mood = if this.is_right(p) { "happy" } else { "worried" }; } }
+        // Its puddle is its own color, so a rim keeps it apart from that.
+        goo(#{ name: "goo" + i, x: c.x + c.w * 0.07, y: c.y + c.h * 0.07, w: c.w * 0.86, h: c.h * 0.86, color: colors[i], mood: mood, face: 0.56, clear: 0.35, loose: 0.6 });
+        text(clue.size, c.x + c.w / 2, c.y + c.h * 0.68, c.h * (if clue.size > 9 { 0.36 } else { 0.42 }), "ink");
     }
     if this.from != () {
         let p = box(this.from, this.to);
         let c = cell(this.to.row, this.to.col);
         let y = if c.y > 0.12 { c.y - 0.02 } else { c.y + c.h + 0.05 };
         let x = limit(c.x + c.w / 2, 0.06, 0.94);
-        rect(x - 0.05, y - 0.045, 0.1, 0.07, 0.02, "ink");
-        text(p.h * p.w, x, y - 0.008, 0.05, "#ffffff");
+        lift(0.012);
+        rect(x - 0.055, y - 0.05, 0.11, 0.08, 0.024, "ink");
+        text(p.h * p.w, x, y - 0.012, 0.055, "#ffffff");
+        lift(0);
     }
 }

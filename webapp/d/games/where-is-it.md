@@ -28,6 +28,8 @@ Within 250 km scores 1,000 points. There are five places in a game.
 
 On a keyboard: move the pin with the arrow keys, press C to check, and N for the next place.
 
+With a controller, on a phone or a computer: move the pin with the stick or D-pad, press A to check, and Y for the next place. Start pauses.
+
 Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
 
 ## Tips

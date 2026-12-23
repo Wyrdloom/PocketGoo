@@ -5,8 +5,10 @@
 //! - `["drag", row, col, row, col, ...]` drags from cell to cell.
 //! - `["spot", "id"]` taps a button or a spot, and `["carry", "id", "other"]` drags one onto another.
 //! - `["press", x, y]` taps a place, `["pull", x, y, x, y, ...]` drags over places, and `["aim", x, y, ...]` does too and
-//!   doesn't let go.
+//!   doesn't let go. `["keep", x, y]` or `["keep", "id"]` puts a finger down and
+//!   leaves it there, such as to steer.
 //! - `["type", "word"]` presses a key for each letter, and `["key", "Enter"]` one key by its name.
+//! - `["area", row, col, rows, cols]` plays nothing, and is drawn around those cells to point them out.
 //! - `["wait", seconds]` lets time pass.
 //! - `["set", { "name": value }]` puts parts of the game's state as they are after more moves than are worth listing.
 
@@ -29,6 +31,7 @@ impl Player {
                 }
                 return Ok(());
             }
+            "area" => return self.points(action).map(|_| ()),
             "set" => return self.put(&action[1]),
             "key" => {
                 let key = action[1].as_str().unwrap_or_default();
@@ -55,9 +58,11 @@ impl Player {
                         self.pointer(PointerPhase::Move, pair[0].0 + (pair[1].0 - pair[0].0) * part, pair[0].1 + (pair[1].1 - pair[0].1) * part)?;
                     }
                 }
-                if name == "aim" {
+                if name == "aim" || name == "keep" {
                     return Ok(());
                 }
+                // (Drawn before it lets go, as on a screen, for games that follow a drag while they draw)
+                self.items(false)?;
                 self.pointer(PointerPhase::Up, last.0, last.1)?;
             }
         }
@@ -69,8 +74,9 @@ impl Player {
     pub fn mark(&self, action: &Value) -> Result<Value, String> {
         let kind = match action[0].as_str().unwrap_or_default() {
             "cell" | "spot" | "press" => "tap",
-            "hold" => "hold",
+            "hold" | "keep" => "hold",
             "drag" | "carry" | "pull" | "aim" => "drag",
+            "area" => "area",
             _ => return Ok(Value::Null),
         };
         let around = match (action[0].as_str(), self.board()) {
@@ -79,7 +85,12 @@ impl Player {
                 let (w, h) = (board.w / board.cols as f32, board.h / board.rows as f32);
                 Some([x - w / 2.0, y - h / 2.0, w, h])
             }
-            (Some("spot"), _) => self.spots().iter().find(|spot| Some(spot.id.as_str()) == action[1].as_str()).map(|s| [s.x, s.y, s.w, s.h]),
+            (Some("area"), Some(board)) => {
+                let number = |i: usize| action[i].as_f64().unwrap_or(1.0) as f32;
+                let (w, h) = (board.w / board.cols as f32, board.h / board.rows as f32);
+                Some([board.x + number(2) * w, board.y + number(1) * h, number(4) * w, number(3) * h])
+            }
+            (Some("spot" | "keep"), _) => self.spots().iter().find(|spot| Some(spot.id.as_str()) == action[1].as_str()).map(|s| [s.x, s.y, s.w, s.h]),
             _ => None,
         };
         Ok(json!({ "kind": kind, "at": self.points(action)?, "box": around }))
@@ -94,8 +105,17 @@ impl Player {
                 let board = self.board().ok_or("This game has no cells")?;
                 numbers.chunks_exact(2).map(|at| board.middle(at[0] as usize, at[1] as usize)).collect()
             }
+            "area" => {
+                let board = self.board().ok_or("This game has no cells")?;
+                let [row, col, rows, cols] = numbers[..] else { return Err(wrong()) };
+                if row + rows > board.rows as f32 || col + cols > board.cols as f32 {
+                    return Err(format!("{action} is past the board's edge"));
+                }
+                vec![board.middle(row as usize, col as usize)]
+            }
             "press" | "pull" | "aim" => numbers.chunks_exact(2).map(|at| (at[0], at[1])).collect(),
-            "spot" | "carry" => {
+            "keep" if !numbers.is_empty() => vec![(numbers[0], numbers.get(1).copied().unwrap_or(0.0))],
+            "spot" | "carry" | "keep" => {
                 let find = |id: &Value| {
                     let spot = self.spots().iter().find(|spot| Some(spot.id.as_str()) == id.as_str());
                     spot.map(|spot| spot.middle()).ok_or_else(|| format!("There's no spot {id}. There are {:?}", self.spots().iter().map(|s| &s.id).collect::<Vec<_>>()))

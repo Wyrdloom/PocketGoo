@@ -80,28 +80,32 @@ fn draw() {
             let x = c.x + c.w / 2;
             let y = c.y + c.h / 2;
             let swing = if this.turning == [row, col] { this.angle * 1.5708 } else { 0.0 };
-            let color = mix("dry", "goo", glide("w" + row + "-" + col, if this.wet[row][col] { 1.0 } else { 0.0 }));
-            let ends = 0;
-            for side in 0..4 {
-                if (pipe & (1 << side)) == 0 { continue; }
-                ends += 1;
-                let a = side * 1.5708 + swing;
-                let far = c.w * 0.5;
-                line(x, y, x + sin(a) * far, y - cos(a) * far, c.w * 0.34, "ink");
+            let wet = glide("w" + row + "-" + col, if this.wet[row][col] { 1.0 } else { 0.0 });
+            let color = mix("dry", "goo", wet);
+            let ends = [];
+            for side in 0..4 { if (pipe & (1 << side)) != 0 { ends.push(side * 1.5708 + swing); } }
+            // Which ends a run of pipe goes between: straight through, round a corner, or into the middle.
+            let runs = if ends.len() == 2 { [[0, 1]] } else if ends.len() == 4 { [[0, 2], [1, 3]] } else if ends.len() == 1 { [[0]] } else if (pipe & 5) == 5 { [[if (pipe & 2) != 0 { 1 } else { 2 }], [0, if (pipe & 2) != 0 { 2 } else { 1 }]] } else { [[if pipe == 11 { 0 } else { 1 }], [if pipe == 11 { 1 } else { 0 }, 2]] };
+            for layer in 0..2 {
+                let wide = c.w * (if layer == 0 { 0.4 } else { 0.25 });
+                let far = c.w * 0.485 - wide / 2;
+                for run in runs {
+                    let a = ends[run[0]];
+                    let along = [[x + sin(a) * far, y - cos(a) * far], [x, y]];
+                    if run.len() > 1 { let b = ends[run[1]]; along.push([x + sin(b) * far, y - cos(b) * far]); }
+                    let fill = if layer == 0 { "glass" } else { mix("empty", "goo", wet) };
+                    tube(along, wide, fill, fill, c.w * 0.26);
+                }
             }
-            for side in 0..4 {
-                if (pipe & (1 << side)) == 0 { continue; }
-                let a = side * 1.5708 + swing;
-                let far = c.w * 0.5;
-                line(x, y, x + sin(a) * far, y - cos(a) * far, c.w * 0.22, color);
-            }
+            // A collar where it meets the next
+            for a in ends { rect(x + sin(a) * c.w * 0.435 - c.w * 0.25, y - cos(a) * c.w * 0.435 - c.w * 0.055, c.w * 0.5, c.w * 0.11, c.w * 0.03, "collar", a * 57.29578); }
             let source = row == this.source.row && col == this.source.col;
             if source {
-                rect(x - c.w * 0.4, y - c.h * 0.4, c.w * 0.8, c.h * 0.8, c.w * 0.2, "ink");
+                rect(x - c.w * 0.42, y - c.h * 0.42, c.w * 0.84, c.h * 0.84, c.w * 0.2, "collar"); dent(x - c.w * 0.35, y - c.h * 0.35, c.w * 0.7, c.h * 0.7, c.w * 0.15, "inside");
                 goo(#{ name: "tank", x: x - c.w * 0.34, y: y - c.h * 0.34, size: c.w * 0.68, color: "goo", foot: 0 });
-            } else if ends == 1 {
+            } else if ends.len() == 1 {
                 // At each end a dry goo sleeps until the goo gets to it.
-                plain_oval(x - c.w * 0.34, y - c.h * 0.34, c.w * 0.68, c.h * 0.68, "ink");
+                oval(x - c.w * 0.39, y - c.h * 0.39, c.w * 0.78, c.h * 0.78, "collar"); dent_oval(x - c.w * 0.32, y - c.h * 0.32, c.w * 0.64, c.h * 0.64, 0, "inside");
                 goo(#{ name: "end" + row + "-" + col, x: x - c.w * 0.3, y: y - c.h * 0.3, size: c.w * 0.6, color: color, mood: if this.wet[row][col] { "joy" } else { "sleepy" }, foot: 0 });
             }
         }

@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -70,6 +70,8 @@
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/guides/goo-mines" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -87,7 +89,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="99b07e73b6">
+	<meta name="webui-prerender" content="2c67ef964d">
 </head>
 
 <body>
@@ -95,14 +97,34 @@
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
 <p>In <a href="/games/goo-mines">Goo Mines</a>, as in other minesweeper-style puzzles, you uncover every cell that doesn't hide something nasty. Each number says how many of the 8 cells around it do. Every field we make can be cleared by reasoning alone, so if it looks like a guess, there's something you haven't spotted yet.</p>
+
+
+<p>A field in Goo Mines, with its first flags.</p>
+
+
 <h2>1. Count the Covered Cells</h2>
 <p>If a number has exactly as many covered cells around it as it says, all of them hide goo. A 1 that touches a single covered cell is the easiest to spot. Flag it.</p>
+
+
+<p>The outlined 1 touches a single covered cell, the one in blue. Goo is hiding there.</p>
+
+
 <h2>2. Use Your Flags</h2>
 <p>Once a number has all the flags it needs, every other cell around it is safe. In Goo Mines, tap the number to uncover the rest at once.</p>
+
+
+<p>A number with all its flags. Tap it, and the other cells around it open.</p>
+
+
 <p>Steps 1 and 2 clear most of a small field. Go around the edge of what's uncovered, and check each number again after every flag.</p>
 <h2>3. Compare Two Numbers</h2>
 <p>When no number settles anything by itself, look at two side by side. Say a 1 and a 2 are next to each other, and the 2 touches the same covered cells as the 1 plus one more. The cells they share hold only one goo, so the second must be in the extra cell.</p>
 <p>It works for safe cells too. If two 1s are side by side, and the second touches everything the first does plus one more cell, that extra cell is safe.</p>
+
+
+<p>The last 1 touches the two covered cells in the corner. The 1 beside it touches those and the blue cell, so the blue cell is safe.</p>
+
+
 <h2>4. Learn Two Patterns</h2>
 <p>These show up along a straight edge, where the covered cells are all on one side of the numbers:</p>
 <ul>
@@ -110,6 +132,11 @@
 <li><strong>1 2 2 1:</strong> the goo is beside the two 2s, and the cells beside the 1s are safe.</li>
 </ul>
 <p>Both come from the comparing in step 3. Take away the flags a number already has first: a 3 beside one flag acts as a 2.</p>
+
+
+<p>1 2 1 along the bottom edge. Goo is beside both 1s, and the cell between them is safe.</p>
+
+
 <h2>5. Count What's Left</h2>
 <p>Near the end, compare how much goo is left with the cells still covered. If the last few cells are settled by the numbers around them, any cell that nothing touches can be worked out from the total.</p>
 <h2>Practice</h2>

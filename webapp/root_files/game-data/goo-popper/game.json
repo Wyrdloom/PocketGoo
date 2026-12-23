@@ -17,36 +17,40 @@
         "Press Swap before you waste a shot. Five that pop nothing bring more goo down."
     ],
     "keys": "Aim with the left and right arrow keys, press Space to shoot, and S to swap.",
-    "background": "paper",
+    "pad_how": "Aim with the stick or D-pad, press A to shoot, and X to swap.",
+    "pad": { "a": " ", "x": "s", "rb": "" },
+    "background": "backdrop",
+    "backdrop": "meadow",
     "height": 1.36,
     "solved": "All popped!",
     "settings": { "misses": 5, "deepest": 13 },
     "levels": [{"name": "Easy", "colors": 3}, {"name": "Medium", "colors": 4}, {"name": "Hard", "colors": 5}],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#bfe4ff", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "edge": "#d9304c",
+        "wood": "#a8673a", "dish": "#d99a5b", "edge": "#d9304c",
         "goo1": "#e2574c",
         "goo2": "#4a90d9",
         "goo3": "#e8c23a",
         "goo4": "#58b04a",
         "goo5": "#a06cd5"
     },
-    "pictures": {},
+    "pictures": {
+        "mix": [{"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[0.0, 0.22], [0.62, 0.22], [0.62, 0.04], [1.0, 0.31], [0.62, 0.58], [0.62, 0.4], [0.0, 0.4]], "color": "tint"}, {"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[1.0, 0.6], [0.38, 0.6], [0.38, 0.42], [0.0, 0.69], [0.38, 0.96], [0.38, 0.78], [1.0, 0.78]], "color": "tint"}]
+    },
     "sounds": {
         "shoot": { "wave": "sine", "from": 300, "to": 500, "time": 0.08, "volume": 0.25 },
         "pop": { "wave": "sine", "from": 500, "to": 1000, "time": 0.16, "volume": 0.4 },
         "stick": { "wave": "triangle", "from": 240, "to": 200, "time": 0.08, "volume": 0.25 },
         "miss": { "wave": "sawtooth", "from": 200, "to": 60, "time": 0.4, "volume": 0.3 }
     },
-    "pieces": [{"type": "button", "id": "swap", "text": "Swap", "x": 0.72, "y": 1.23, "w": 0.24, "h": 0.09, "key": "s", "fill": "tool", "color": "tooltext"}],
+    "pieces": [{"type": "button", "id": "swap", "picture": "mix", "text": "Swap", "x": 0.72, "y": 1.23, "w": 0.24, "h": 0.09, "key": "s", "fill": "tool", "color": "tooltext"}],
     "category": "Arcade",
     "undo": false,
     "daily": false,
-    "timer": false,
-    "style": "glossy"
+    "timer": false
 }

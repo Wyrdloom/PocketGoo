@@ -10,34 +10,27 @@ pub enum Kind {
     Triangle = 2,
     /// Any three corners: `x` and `y`, `w` and `h`, and `third`.
     Corners = 3,
+    /// A raised frame inside the shape's box, `third[0]` wide, that shades what's inside it.
+    Frame = 6,
     /// A goo's body, filling the shape's box. `round` is how far its top leans, and `third` how much of a foot it has.
     Goo = 7,
+    /// A smooth sign, such as a heart, filling the shape's box: the one of `SIGNS` that `outer` says.
+    Sign = 20,
+    /// A straight length of tube across the shape's box. `outer` says which ends are round: 1 the left, 2 the right.
+    Tube = 50,
+    /// A quarter turn of tube, `round` wide, around the box's top left corner.
+    Bend = 51,
+    /// Something wet lying on the board, with round corners.
+    Pool = 52,
+    /// A piece of the game's own painting (what its `art` draws) in the middle two thirds of the shape's box. `color` is the
+    /// part of the painting it shows, as left, top, width, and height, and `round` its four sides in threes, from the top
+    /// clockwise: 0 for straight, 1 for a tab, and 2 for a hollow.
+    Piece = 53,
 }
 
-/// How the whole game is drawn. A game picks one, and never writes shaders.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
-pub enum Style {
-    #[default]
-    Flat = 0,
-    Cartoon = 1,
-    Watercolor = 2,
-    Pencil = 3,
-    /// Soft light, shine, and shadows.
-    Glossy = 4,
-}
-
-impl Style {
-    pub fn named(name: &str) -> Option<Self> {
-        Some(match name {
-            "flat" => Self::Flat,
-            "cartoon" => Self::Cartoon,
-            "watercolor" => Self::Watercolor,
-            "pencil" => Self::Pencil,
-            "glossy" => Self::Glossy,
-            _ => return None,
-        })
-    }
-}
+/// The signs there are. The renderer shapes them, by their places here.
+pub const SIGNS: [&str; 19] =
+    ["drop", "heart", "star", "spade", "club", "diamond", "moon", "leaf", "bolt", "crown", "gem", "cloud", "flower", "shield", "check", "cross", "arrow", "petal", "sun"];
 
 /// One thing to draw, in game units: the view is 1 wide, from the top left.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -55,36 +48,48 @@ pub struct Shape {
     pub line: f32,
     pub third: [f32; 2],
     /// Which of three corners' sides are the outline's: 1 for the side across from the first corner, 2 the second, 4 the third.
+    /// For a sign it's which one, for a goo how see-through in hundredths, and for a tube which ends are round.
     pub outer: u8,
     /// Red, green, blue, and opacity, each 0 to 1.
     pub color: [f32; 4],
-    /// Fine detail, such as eyes and lines, which art styles leave plain.
+    /// Fine detail, such as eyes and lines, drawn without light or shade.
     pub plain: bool,
     /// A hollow in the board, rather than something on it.
     pub sunk: bool,
     /// How far the edge fades out, for shadows and glows.
     pub soft: f32,
-    /// How far above the board it is, which gives it a shadow in the styles that have them.
+    /// How far above the board it is, which gives it a longer shadow.
     pub lift: f32,
 }
 
 impl Shape {
-    /// The shadow it casts, if it has one in this style.
-    pub fn shadow(&self, style: Style) -> Option<Self> {
-        if !matches!(style, Style::Glossy | Style::Cartoon) || self.kind == Kind::Corners || self.sunk || self.soft > 0.0 || self.line > 0.0 || self.color[3] < 0.95 {
+    /// The shadow it casts, if it has one.
+    pub fn shadow(&self) -> Option<Self> {
+        // (A tube's pieces share one, which `World::tube` draws first)
+        if matches!(self.kind, Kind::Corners | Kind::Frame | Kind::Tube | Kind::Bend) || self.sunk || self.soft > 0.0 || self.line > 0.0 || (self.color[3] < 0.95 && self.kind != Kind::Piece) {
             return None;
         }
         // (Square corners are a board's cells, which lie flat side by side)
         let stands = !self.plain && (self.round > 0.0 || self.kind != Kind::Rect);
         let lift = if self.lift > 0.0 {
             self.lift
+        } else if matches!(self.kind, Kind::Pool | Kind::Piece) {
+            0.003
         } else if stands {
-            (self.w.min(self.h) * 0.07).min(0.012)
+            (self.w.min(self.h) * 0.085).min(0.014)
         } else {
             return None;
         };
-        let soft = lift * 0.9 + 0.002;
-        Some(Self { y: self.y + lift * 0.8, soft, lift: 0.0, plain: true, sunk: false, color: [0.1, 0.06, 0.14, 0.3], ..*self })
+        let soft = lift * 1.2 + 0.0025;
+        if self.kind == Kind::Piece {
+            return Some(Self { y: self.y + lift * 0.9, soft, lift: 0.0, ..*self });
+        }
+        if self.kind == Kind::Goo {
+            // Light comes through goo, so its shadow has some of its color.
+            let [r, g, b, _] = self.color;
+            return Some(Self { y: self.y + lift * 0.9, soft: soft * 1.2, lift: 0.0, plain: true, color: [r * 0.42, g * 0.42, b * 0.42, 0.42], ..*self });
+        }
+        Some(Self { y: self.y + lift * 0.9, soft, lift: 0.0, plain: true, sunk: false, color: [0.09, 0.05, 0.14, 0.38], ..*self })
     }
 }
 

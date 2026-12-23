@@ -1,7 +1,7 @@
 ---
 id: "b3z9kwevqp"
 type: "task"
-name: "Art styles: cartoon, watercolor, colored pencil, and flat"
+name: "One polished look for every game"
 tags:
   - "status:in-review"
   - "solution:fabric-engine-web-a-2d-engine-for-games-made-of-data"
@@ -13,8 +13,8 @@ updated: "2026-12-23T04:19:25Z"
 
 ## Summary
 
-A game picks a style; every style is one shader pass over each shape.
+Light, shine, and soft shadows, the same in every game. The other art styles and the Style menu were removed on 2026-12-23.
 
 ## Notes
 
-Compare the four on `/games/loners`, and say which need more work. Watercolor cells show paper between them.
+Look at a few flat games and a few 3D ones, and say what needs more polish.

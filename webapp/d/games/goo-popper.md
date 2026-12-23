@@ -38,6 +38,8 @@ Clear all the goo before it reaches the line.
 
 On a keyboard: aim with the left and right arrow keys, press Space to shoot, and S to swap.
 
+With a controller, on a phone or a computer: aim with the stick or D-pad, press A to shoot, and X to swap. Start pauses.
+
 Press **New Game** whenever you'd like a fresh start.
 
 ## Tips

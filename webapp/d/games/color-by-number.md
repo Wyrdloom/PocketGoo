@@ -33,6 +33,8 @@ There are five pictures, and each one waits where you left it.
 
 On a keyboard: press a number to choose its color, move with the arrow keys, and press Enter to fill a cell.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
+
 Press **New Game** whenever you'd like a fresh start.
 
 ## Tips

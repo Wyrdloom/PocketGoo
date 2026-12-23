@@ -1,0 +1,61 @@
+{
+    "name": "Goo Tower",
+    "order": 12,
+    "icon": "layers",
+    "description": "Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall.",
+    "keywords": "stacking, physics, blocks, balance, build, jelly, levels",
+    "how": [
+        "Slide your finger to place the block, and let go to drop it.",
+        "Press Turn to lay a tall block flat, or stand a flat one up.",
+        "Get every block shown at the top to rest on the tower.",
+        "Each block that falls off costs a heart and comes back later. Lose three and the level starts again.",
+        "Levels get narrower, with more blocks and new shapes. The next blocks are shown on the right."
+    ],
+    "tips": [
+        "Put wide blocks at the bottom, and look at what comes next before you drop one.",
+        "Let the tower stop wobbling before you drop the next block.",
+        "Round goos roll a little. Drop them into a dip between two blocks."
+    ],
+    "keys": "Move the block with the left and right arrow keys, turn it with the up arrow, and drop it with Space or Enter.",
+    "pad_how": "Move the block with the stick or D-pad, turn it with X, and drop it with A.",
+    "pad": { "x": "ArrowUp", "rb": "ArrowUp" },
+    "background": "haze",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Start again from level 1?",
+    "settings": {},
+    "levels": [],
+    "colors": {
+        "sky": "#58aef0", "haze": "#e4f4ff", "grass": "#7cc24a", "leaves": "#5aa844", "rock": "#a3897b", "wood": "#b9773f", "dark_wood": "#8a5530",
+        "k0": "#ff6fa8", "k1": "#45a8f5", "k2": "#ffc42e", "k3": "#62cf55", "k4": "#a873f0", "k5": "#ff9142",
+        "ink": "#3a2d3f", "light": "#ffffff", "panel": "#ffffffe6", "faint": "#d9d2df", "shade": "#2a2038b0", "button": "#ffb52e", "done": "#3fa94a", "heart": "#ef4d63", "guide": "#ffffff55", "slot": "#2a203860"
+    },
+    "pictures": {
+        "heart": [ { "kind": "heart", "x": 0, "y": 0.04, "w": 1, "h": 0.94, "color": "tint" } ],
+        "turn": [{ "kind": "oval", "x": 0.12, "y": 0.12, "w": 0.76, "h": 0.76, "color": "tint", "line": 0.13 }, { "kind": "polygon", "color": "tint", "points": [[0.62, 0.42], [1.0, 0.42], [0.81, 0.74]] }],
+        "tick": [ { "kind": "check", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
+        "happy": [
+            { "kind": "oval", "x": 0.08, "y": 0.1, "w": 0.34, "h": 0.4, "color": "light" }, { "kind": "oval", "x": 0.58, "y": 0.1, "w": 0.34, "h": 0.4, "color": "light" },
+            { "kind": "oval", "x": 0.2, "y": 0.2, "w": 0.18, "h": 0.24, "color": "ink" }, { "kind": "oval", "x": 0.62, "y": 0.2, "w": 0.18, "h": 0.24, "color": "ink" },
+            { "kind": "polygon", "color": "ink", "points": [[0.32, 0.6], [0.42, 0.65], [0.5, 0.665], [0.58, 0.65], [0.68, 0.6], [0.64, 0.73], [0.56, 0.81], [0.5, 0.825], [0.44, 0.81], [0.36, 0.73]] }
+        ],
+        "worried": [
+            { "kind": "oval", "x": 0.04, "y": 0.04, "w": 0.4, "h": 0.5, "color": "light" }, { "kind": "oval", "x": 0.56, "y": 0.04, "w": 0.4, "h": 0.5, "color": "light" },
+            { "kind": "oval", "x": 0.18, "y": 0.2, "w": 0.13, "h": 0.17, "color": "ink" }, { "kind": "oval", "x": 0.69, "y": 0.2, "w": 0.13, "h": 0.17, "color": "ink" },
+            { "kind": "oval", "x": 0.36, "y": 0.62, "w": 0.28, "h": 0.32, "color": "ink" }
+        ]
+    },
+    "sounds": {
+        "drop": { "wave": "sine", "from": 520, "to": 300, "time": 0.12, "volume": 0.2 },
+        "land": { "wave": "sine", "from": 190, "to": 90, "time": 0.12, "volume": 0.35 },
+        "turn": { "wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.2 },
+        "ouch": { "wave": "sawtooth", "from": 300, "to": 90, "time": 0.35, "volume": 0.25 },
+        "win": { "wave": "triangle", "from": 520, "to": 1300, "time": 0.6, "volume": 0.35 },
+        "lose": { "wave": "sine", "from": 400, "to": 140, "time": 0.6, "volume": 0.3 }
+    },
+    "pieces": [{ "type": "button", "id": "turn", "picture": "turn", "x": 0.8, "y": 1.4, "w": 0.16, "h": 0.15, "fill": "button", "color": "ink", "label": "Turn the block" }],
+    "category": "Puzzle"
+}

@@ -8,28 +8,32 @@ Games for two people sharing one phone, tablet, or computer. There's nothing to 
 
 <!-- games: two-player -->
 
-<webui-cards card-width="300">
-<webui-card name="Four in a Line" avatar="circle" link="/games/four-in-a-line" image="/img/games/four-in-a-line/preview.webp" theme="secondary">
+<app-games>
+<app-game-tile icon="circle" image="/img/games/four-in-a-line/preview.webp" theme="secondary">
+<a slot="name" href="/games/four-in-a-line">Four in a Line</a>
 
 Drop your pieces and be first to get four in a line. Play the computer or a friend.
 
-</webui-card>
-<webui-card name="Flip" avatar="contrast" link="/games/flip" image="/img/games/flip/preview.webp" theme="secondary">
+</app-game-tile>
+<app-game-tile icon="contrast" image="/img/games/flip/preview.webp" theme="secondary">
+<a slot="name" href="/games/flip">Flip</a>
 
 Trap the other side's pieces to flip them to yours. Most pieces at the end wins.
 
-</webui-card>
-<webui-card name="Checkers" avatar="crown" link="/games/checkers" image="/img/games/checkers/preview.webp" theme="secondary">
+</app-game-tile>
+<app-game-tile icon="crown" image="/img/games/checkers/preview.webp" theme="secondary">
+<a slot="name" href="/games/checkers">Checkers</a>
 
 Jump your way across the board. Play the computer at three levels, or a friend.
 
-</webui-card>
-<webui-card name="Goo Spread" avatar="virus" link="/games/goo-spread" image="/img/games/goo-spread/preview.webp" theme="secondary">
+</app-game-tile>
+<app-game-tile icon="virus" image="/img/games/goo-spread/preview.webp" theme="secondary">
+<a slot="name" href="/games/goo-spread">Goo Spread</a>
 
 Spread your goo across the board and turn the other side's to yours.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+</app-games>
 
 <!-- /games -->
 

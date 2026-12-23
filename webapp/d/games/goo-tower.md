@@ -1,0 +1,53 @@
+<webui-data data-page-title="Goo Tower" data-page-subtitle="" data-page-description="Play Goo Tower free in your browser. Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall."></webui-data>
+
+<app-game src="/game-data/goo-tower"></app-game>
+
+Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall.
+
+*Puzzle game: stacking, physics, blocks, balance, build, jelly, levels*
+
+## How to Play
+
+<app-guide>
+<app-guide-step number="1" image="/img/games/goo-tower/1.webp" ratio="0.625">
+
+Slide your finger to place the block, and let go to drop it.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/goo-tower/2.webp" ratio="0.625">
+
+Press Turn to lay a tall block flat, or stand a flat one up.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/goo-tower/3.webp" ratio="0.625">
+
+Get every block shown at the top to rest on the tower.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/goo-tower/4.webp" ratio="0.625">
+
+Each block that falls off costs a heart and comes back later. Lose three and the level starts again.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/goo-tower/5.webp" ratio="0.625">
+
+Levels get narrower, with more blocks and new shapes. The next blocks are shown on the right.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: move the block with the left and right arrow keys, turn it with the up arrow, and drop it with Space or Enter.
+
+With a controller, on a phone or a computer: move the block with the stick or D-pad, turn it with X, and drop it with A. Start pauses.
+
+Press **New Game** whenever you'd like a fresh start.
+
+## Tips
+
+- Put wide blocks at the bottom, and look at what comes next before you drop one.
+- Let the tower stop wobbling before you drop the next block.
+- Round goos roll a little. Drop them into a dip between two blocks.
+
+Want to change how it looks or plays? [Open Goo Tower in Fabric Creator Web](/create?game=goo-tower) and make it your own.
+
+More to play: [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

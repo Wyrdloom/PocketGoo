@@ -13,7 +13,7 @@ updated: "2026-12-23T04:19:25Z"
 
 ## Summary
 
-A Rust engine in this repo (`engine/`), drawn with WebGL2. A game is data: pieces, colors, an art style, and a small sandboxed script (Rhai). Our own games are made exactly as users' games will be, and each one proves the next part of the engine. It draws only when something changes, to save battery.
+A Rust engine in this repo (`engine/`), drawn with WebGL2. A game is data: pieces, colors, and a small sandboxed script (Rhai). Our own games are made exactly as users' games will be, and each one proves the next part of the engine. It draws only when something changes, to save battery.
 
 ## Testing
 

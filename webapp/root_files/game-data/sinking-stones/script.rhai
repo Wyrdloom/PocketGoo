@@ -81,8 +81,23 @@ fn draw() {
     look();
     let rows = level().rows;
     let cols = level().cols;
-    solid_block(#{ y: -0.42, w: cols + 0.7, h: 0.8, d: rows + 0.7, round: 0.25, color: "rim" });
-    solid_block(#{ y: -0.4, w: cols + 0.4, h: 0.8, d: rows + 0.4, round: 0.2, color: "water" });
+    solid_block(#{ y: -0.42, w: cols + 0.7, h: 0.8, d: rows + 0.7, round: 0.25, color: "rim", look: "stone" });
+    solid_block(#{ y: -0.4, w: cols + 0.4, h: 0.8, d: rows + 0.4, round: 0.2, color: "water", look: "water" });
+    // The bank it's set in, with grass and flowers that sway
+    solid_block(#{ y: -0.62, w: cols + 40.0, h: 0.8, d: rows + 40.0, color: "bank", look: "grass" });
+    let wide = cols / 2.0 + 0.62;
+    let deep = rows / 2.0 + 0.62;
+    for i in 0..14 {
+        let side = i % 4;
+        let along = ((i * 37) % 100) / 50.0 - 1.0;
+        let x = if side < 2 { along * wide } else if side == 2 { -wide } else { wide };
+        let z = if side == 0 { -deep } else if side == 1 { deep } else { along * deep };
+        let bend = wave(1.2, i * 0.9) * 8.0;
+        if i % 3 == 0 {
+            solid_can(#{ x: x, y: -0.1, z: z, w: 0.05, h: 0.3, roll: bend, color: "pad" });
+            solid_ball(#{ x: x - bend * 0.003, y: 0.08, z: z, w: 0.24, h: 0.16, color: if i % 2 == 0 { "petal" } else { "step1" }, look: "jelly" });
+        } else { for b in -1..2 { solid_can(#{ x: x + b * 0.08, y: -0.05, z: z, w: 0.08, h: 0.4, top: 0.05, roll: bend - b * 16.0, color: "moss" }); } }
+    }
     let playing = this.left() > 1;
     for r in 0..rows {
         for c in 0..cols {
@@ -95,11 +110,26 @@ fn draw() {
                 solid_block(#{ x: x_of(c), y: (slab - 0.5) * high(), z: z_of(r), w: 0.86, h: high() * 0.96, d: 0.86, round: 0.07, color: mix("step" + under, "step" + (under + 1), step - under) });
                 slab -= 1.0;
             }
+            if top > 0.02 {
+                // Foam where it meets the water, and a pip on its near edge for each step it stands
+                solid_block(#{ x: x_of(c), y: 0.005, z: z_of(r), w: 0.95 + wave(1.3, r + c * 0.7) * 0.02, h: 0.02, d: 0.95 + wave(1.3, r + c * 0.7) * 0.02, round: 0.01, color: "#ffffff90" });
+                let many = this.heights[r][c];
+                for i in 0..many { solid_can(#{ x: x_of(c) + (i - (many - 1) / 2.0) * 0.15, y: top * high() - 0.005, z: z_of(r) + 0.32, w: 0.095, h: 0.02, color: "ink" }); }
+            }
+        }
+    }
+    // Lily pads where stones have sunk away or never were, with a flower on some
+    for r in 0..rows {
+        for c in 0..cols {
+            if this.heights[r][c] > 0 || (r * 5 + c * 3) % 4 != 1 { continue; }
+            let bob = wave(1.0, r + c * 0.7) * 0.012;
+            solid_can(#{ x: x_of(c) + 0.1, y: 0.03 + bob, z: z_of(r) - 0.08, w: 0.44, h: 0.03, color: "pad" });
+            solid_ball(#{ x: x_of(c) + 0.14, y: 0.08 + bob, z: z_of(r) - 0.1, w: 0.17, h: 0.12, color: "petal", look: "jelly" });
         }
     }
     if playing {
         for to in this.beside() {
-            if this.can_hop(to[0], to[1]) { solid_can(#{ x: x_of(to[1]), y: this.at(to[0], to[1]) * high() + 0.015, z: z_of(to[0]), w: 0.3, h: 0.03, round: 0.01, color: "mark" }); }
+            if this.can_hop(to[0], to[1]) { solid_can(#{ x: x_of(to[1]), y: this.at(to[0], to[1]) * high() + 0.015, z: z_of(to[0]), w: 0.34 + wave(2.4, 0.0) * 0.05, h: 0.03, round: 0.01, color: fade("mark", 0.85), look: "jelly" }); }
         }
     }
     this.draw_goo();

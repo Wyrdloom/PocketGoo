@@ -11,7 +11,7 @@ A script is a set of functions the game calls when something happens. It's writt
 - **`on_tap(row, col)`** is for a press on the grid.
 - **`on_button(id)`** is for a button from the Pieces tab.
 - **`on_press(x, y)`** is for a press anywhere else.
-- **`on_key(key)`** is for the keyboard.
+- **`on_key(key)`** is for the keyboard, and for controllers, whose buttons press keys. Under **Game** you choose which.
 - **`on_frame(seconds)`** runs over and over, for games that move by themselves.
 
 What these answer matters. `true` means something changed, and makes a step the player can undo. `"keep"` keeps the change without a step. `false` means nothing happened, and any change is thrown away.

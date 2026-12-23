@@ -33,6 +33,8 @@ Uncover every cell without goo to win. Every field can be cleared without guessi
 
 On a keyboard: move with the arrow keys, press Enter to uncover a cell, and F to flag it.
 
+With a controller, on a phone or a computer: move with the stick or D-pad, press A to uncover a cell, and X to flag it. Start pauses.
+
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
 ## Tips
@@ -45,4 +47,4 @@ Read more: [How to clear a minefield without guessing](/guides/goo-mines)
 
 Want to change how it looks or plays? [Open Goo Mines in Fabric Creator Web](/create?game=goo-mines) and make it your own.
 
-More to play: [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: [logic puzzles](/logic-puzzles), [number games](/number-games), [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

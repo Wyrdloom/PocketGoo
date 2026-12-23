@@ -13,7 +13,7 @@ updated: "2026-12-23T04:19:25Z"
 
 ## Summary
 
-An editor for signed-in users in the Admin area: choose pieces, colors, and an art style, write or adjust the script, and play the result beside it. Its panels are Web UI; only the preview is the engine.
+An editor for signed-in users in the Admin area: choose pieces and colors, write or adjust the script, and play the result beside it. Its panels are Web UI; only the preview is the engine.
 
 ## Testing
 

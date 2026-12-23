@@ -28,6 +28,8 @@ Tap the same cell again to switch between across and down.
 
 On a keyboard: type the letters. Move with the arrow keys, and press Enter to switch between across and down.
 
+With a controller, on a phone or a computer: move with the stick or D-pad, and press A to switch between across and down. RB goes to the letters and back. X goes to the next word, and B takes back a letter. Start pauses.
+
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
 ## Tips

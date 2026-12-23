@@ -1,0 +1,94 @@
+{
+    "name": "What Comes Next",
+    "order": 23,
+    "icon": "list-ol",
+    "description": "Six goos stand in line, each with a number. Find the rule, and choose the number that comes next.",
+    "keywords": "number series, sequence, sequences, pattern, logic, math, reasoning, iq, brain teaser",
+    "how": [
+        "Read the numbers from left to right, and then the second row.",
+        "Find the rule that takes each number to the next one. It could add, take away, multiply, or do two things in turn.",
+        "Tap the number that comes after the last one. After a wrong answer you can see the rule."
+    ],
+    "tips": [
+        "Write down, or keep in mind, the difference between each number and the next.",
+        "If the differences grow evenly, that's the rule.",
+        "When the numbers go up and down, look at every second one."
+    ],
+    "keys": "Move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.",
+    "pad_how": "Move with the stick or D-pad and press A to answer. Y goes on after a wrong answer.",
+    "pad": {
+        "y": "n"
+    },
+    "background": "backdrop",
+    "backdrop": "glow",
+    "height": 1.5,
+    "undo": false,
+    "daily": true,
+    "timer": false,
+    "solved": "Finished!",
+    "settings": {},
+    "colors": {
+        "backdrop": "#6f7fd0",
+        "shade": "#241d55d0",
+        "light": "#ffffff",
+        "ink": "#33304d",
+        "soft": "#6d6286",
+        "panel": "#f7f5ff",
+        "panel2": "#e4e0f7",
+        "edge": "#8f86c9",
+        "right": "#2f9a4f",
+        "wrong": "#d63c4a",
+        "button": "#2f6fb3",
+        "todo": "#ffffff50",
+        "pale": "#9fd0ff",
+        "mid": "#3f8fe8",
+        "deep": "#1c3f96",
+        "star": "#ffc928",
+        "goo1": "#2f8bff",
+        "goo2": "#d9479b",
+        "goo3": "#2f9a62",
+        "goo4": "#8a4fe0",
+        "goo5": "#d9692a",
+        "goo6": "#1f8f9e"
+    },
+    "sounds": {
+        "right": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1040,
+            "time": 0.22,
+            "volume": 0.26
+        },
+        "wrong": {
+            "wave": "square",
+            "from": 190,
+            "to": 120,
+            "time": 0.22,
+            "volume": 0.14
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pictures": {},
+    "levels": [
+        {
+            "name": "Easy",
+            "hard": 0
+        },
+        {
+            "name": "Medium",
+            "hard": 1
+        },
+        {
+            "name": "Hard",
+            "hard": 2
+        }
+    ],
+    "pieces": [],
+    "category": "Puzzle"
+}

@@ -15,8 +15,8 @@
         "Finish one color before the next, so no single cells are left behind to hunt for."
     ],
     "keys": "Press a number to choose its color, move with the arrow keys, and press Enter to fill a cell.",
-    "style": "glossy",
-    "background": "paper",
+    "background": "backdrop",
+    "backdrop": "table",
     "height": 1.3,
     "solved": "What a picture!",
     "levels": [
@@ -26,12 +26,12 @@
         { "name": "Mountain", "rows": 16, "cols": 16, "picture": 3 },
         { "name": "Fish", "rows": 16, "cols": 16, "picture": 4 }
     ],
-    "colors": { "paper": "#fdf6e6", "ink": "#3a2d3f", "line": "#cbbd9c", "near": "#e3d3f0", "faint": "#7a6f80", "good": "#2f7a24", "chosen": "#1546c0" },
+    "colors": { "backdrop": "#e8bd88", "frame": "#9a5b34", "paper": "#fdf6e6", "ink": "#3a2d3f", "line": "#cbbd9c", "near": "#e3d3f0", "faint": "#7a6f80", "good": "#2f7a24", "chosen": "#1546c0" },
     "sounds": {
         "fill": { "wave": "sine", "from": 420, "to": 500, "time": 0.04, "volume": 0.2 },
         "done": { "wave": "triangle", "from": 440, "to": 880, "time": 0.25, "volume": 0.4 }
     },
-    "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 16, "cols": 16, "line": "line"}],
+    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 16, "cols": 16, "line": "line"}],
     "content": {
         "drawings": [
             {

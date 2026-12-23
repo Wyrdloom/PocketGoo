@@ -17,7 +17,10 @@
         "Press Mix when you're stuck. The same letters in a new order show new words."
     ],
     "keys": "Type a word and press Enter. Press Backspace to take back a letter.",
-    "background": "paper",
+    "pad_how": "Move with the stick or D-pad and press A to choose a letter. Press Y to enter the word, and B to take back a letter.",
+    "pad": { "a": " ", "y": "Enter" },
+    "background": "backdrop",
+    "backdrop": "table",
     "height": 1.2,
     "undo": false,
     "solved": "Nicely done!",
@@ -29,8 +32,8 @@
         { "name": "Hard", "share": 0.6, "least": 25, "most": 65 }
     ],
     "colors": {
-        "paper": "#fdf6e6",
-        "ink": "#3a2d3f",
+        "backdrop": "#e8bd88", "paper": "#fdf6e6",
+        "goo1": "#8fd98a", "goo2": "#8cc7f2", "goo3": "#ffb98a", "goo4": "#c9a5f0", "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
@@ -39,6 +42,9 @@
         "faint": "#7a6f80",
         "tile": "#ffd97a",
         "blank": "#e8dcc2"
+    },
+    "pictures": {
+        "mix": [{"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[0.0, 0.22], [0.62, 0.22], [0.62, 0.04], [1.0, 0.31], [0.62, 0.58], [0.62, 0.4], [0.0, 0.4]], "color": "tint"}, {"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[1.0, 0.6], [0.38, 0.6], [0.38, 0.42], [0.0, 0.69], [0.38, 0.96], [0.38, 0.78], [1.0, 0.78]], "color": "tint"}]
     },
     "sounds": {
         "pick": { "wave": "sine", "from": 440, "to": 500, "time": 0.05, "volume": 0.2 },
@@ -59,7 +65,7 @@
             "color": "keytext",
             "label": "Delete"
         },
-        { "type": "button", "id": "mix", "text": "Mix", "x": 0.355, "y": 1.04, "w": 0.29, "h": 0.13, "key": "", "fill": "key", "color": "keytext" },
+        { "type": "button", "id": "mix", "picture": "mix", "text": "Mix", "x": 0.355, "y": 1.04, "w": 0.29, "h": 0.13, "key": "", "fill": "key", "color": "keytext" },
         {
             "type": "button",
             "id": "enter",
@@ -131,6 +137,5 @@
             "concert"
         ]
     },
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

@@ -1,0 +1,155 @@
+{
+    "name": "Goo Excavator",
+    "order": 7,
+    "icon": "gear",
+    "description": "Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.",
+    "keywords": "dig, digger, drill, mine, gems, treasure, chest, upgrade, underground",
+    "how": [
+        "Put your finger down and slide it the way you want to go. The machine digs through whatever is in front of it.",
+        "Pick up gems on your way. Deeper ones are worth more, but the ground there takes longer to dig.",
+        "The hold only has room for so many. Drive up to the grass to sell them.",
+        "Watch the battery. It runs down while you're under the ground, and charges at the top. If it runs out, you're towed home without your gems.",
+        "At the top, spend your coins on a stronger drill, a larger hold, a faster engine, or a bigger battery.",
+        "Find the treasure chest at the very bottom and bring it up to finish the site."
+    ],
+    "tips": [
+        "You can drive back through your own tunnels much faster than you can dig.",
+        "Dig straight down first, and side tunnels on later trips.",
+        "Turn back while there's more battery left than you think you need.",
+        "Boulders can't be dug. Go around them."
+    ],
+    "keys": "Drive with the arrow keys or W, A, S, D. At the top, 1 to 4 buy an upgrade.",
+    "pad_how": "Drive with the stick or D-pad. At the top, X, A, B, and Y buy an upgrade, from left to right.",
+    "pad": {
+        "x": "1",
+        "a": "2",
+        "b": "3",
+        "y": "4",
+        "rb": ""
+    },
+    "background": "sky",
+    "height": 1.55,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first site? You'll lose your coins and upgrades.",
+    "settings": {},
+    "colors": {
+        "sky": "#8fd0f7",
+        "cloud": "#ffffff",
+        "sun": "#ffe27a",
+        "hill": "#8cc96a",
+        "grass": "#5fae3a",
+        "grass2": "#a5e06a",
+        "dirt1": "#b57a45",
+        "dirt2": "#96603a",
+        "dirt3": "#7b6480",
+        "dirt4": "#57507a",
+        "edge": "#3b2430",
+        "cave": "#4a2f3a",
+        "boulder": "#8f8aa0",
+        "g1": "#f08a4a",
+        "g2": "#ffc928",
+        "g3": "#ff4f7d",
+        "g4": "#5fe0ff",
+        "body": "#ffb91f",
+        "body2": "#e0900f",
+        "tread": "#3b3946",
+        "wheel": "#8d8a9c",
+        "drill": "#c9d0de",
+        "drill2": "#8b93a8",
+        "glass": "#d8f3ff70",
+        "hero": "#2f8bff",
+        "chest": "#a8622e",
+        "gold": "#ffc928",
+        "barn": "#d9484f",
+        "roof": "#7d3b46",
+        "ink": "#3a2d3f",
+        "soft": "#6d6286",
+        "panel": "#fffffff2",
+        "shade": "#1d1538c8",
+        "light": "#ffffff",
+        "button": "#2f6fb3",
+        "good": "#3f9f4a",
+        "warn": "#e8434b",
+        "off": "#a9a3b8",
+        "stick": "#ffffff60"
+    },
+    "sounds": {
+        "dig": {
+            "wave": "square",
+            "from": 120,
+            "to": 80,
+            "time": 0.06,
+            "volume": 0.07
+        },
+        "gem": {
+            "wave": "triangle",
+            "from": 700,
+            "to": 1300,
+            "time": 0.09,
+            "volume": 0.22
+        },
+        "full": {
+            "wave": "square",
+            "from": 200,
+            "to": 150,
+            "time": 0.12,
+            "volume": 0.12
+        },
+        "sell": {
+            "wave": "triangle",
+            "from": 500,
+            "to": 1200,
+            "time": 0.25,
+            "volume": 0.28
+        },
+        "buy": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1040,
+            "time": 0.18,
+            "volume": 0.28
+        },
+        "no": {
+            "wave": "square",
+            "from": 130,
+            "to": 110,
+            "time": 0.1,
+            "volume": 0.1
+        },
+        "out": {
+            "wave": "sawtooth",
+            "from": 260,
+            "to": 50,
+            "time": 0.6,
+            "volume": 0.25
+        },
+        "chest": {
+            "wave": "triangle",
+            "from": 380,
+            "to": 1140,
+            "time": 0.5,
+            "volume": 0.32
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.5,
+            "volume": 0.35
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pictures": {},
+    "levels": [],
+    "pieces": [],
+    "category": "Arcade"
+}

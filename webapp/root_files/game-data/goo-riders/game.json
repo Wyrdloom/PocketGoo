@@ -1,0 +1,66 @@
+{
+    "name": "Goo Riders",
+    "order": 0,
+    "icon": "star",
+    "description": "Race along a bridge high above the goo falls in 3D. Dodge, jump, duck, and grab every star.",
+    "keywords": "runner, endless, 3d, stars, dodge",
+    "how": [
+        "Swipe left or right to change lanes. You can also tap that side.",
+        "Swipe up, or tap the middle, to jump over crates and gaps.",
+        "Swipe down to squash flat and slide under beams.",
+        "Every hit makes your goo smaller, and a hit at its smallest ends the ride. Goo drops make it grow back.",
+        "A magnet pulls stars to you, and a bubble takes one hit for you."
+    ],
+    "tips": [
+        "Look at the far end of the bridge and not at your goo. It gives you the most time.",
+        "Go back to the middle lane when nothing is coming, so either side is one swipe away.",
+        "Swipe down in the air to land sooner, such as when a beam follows a gap."
+    ],
+    "keys": "Use the arrow keys, or W, A, S, and D. Space jumps too.",
+    "pad_how": "Change lanes with the stick or D-pad, press A to jump, and B to duck.",
+    "pad": { "a": " ", "b": "ArrowDown", "rb": "" },
+    "background": "haze",
+    "height": 1.5,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "settings": { "gravity": 18.0, "jump": 6.9, "duck": 0.65, "magnet": 8.0 },
+    "levels": [
+        { "name": "Ride", "speed": 8.0, "fastest": 16.0 },
+        { "name": "Stroll", "speed": 6.0, "fastest": 10.0 },
+        { "name": "Rush", "speed": 12.0, "fastest": 21.0 }
+    ],
+    "colors": {
+        "haze": "#d9c8f2",
+        "sky": "#5d9be8",
+        "scarf": "#ffc928", "pack": "#3fa7d9", "goo": "#ff5fa2",
+        "falls": "#c08af2",
+        "wood": "#b87a45",
+        "dark_wood": "#85532f",
+        "rock": "#a3897b",
+        "grass": "#6fae3c",
+        "leaves": "#4f9a3f",
+        "blossom": "#e58ac4",
+        "crate": "#d29a55",
+        "star": "#ffc928",
+        "drop": "#ff5fa2",
+        "magnet": "#e23b3b",
+        "steel": "#e8ecf2",
+        "bubble": "#8fe0ff",
+        "ink": "#3a2d3f",
+        "panel": "#ffffffd9",
+        "gone": "#3a2d3f33"
+    },
+    "pictures": { "star": [{ "kind": "polygon", "color": "tint", "points": [[0.5, 0.03], [0.647, 0.328], [0.976, 0.375], [0.738, 0.607], [0.794, 0.935], [0.5, 0.78], [0.206, 0.935], [0.262, 0.607], [0.024, 0.375], [0.353, 0.328]] }] },
+    "sounds": {
+        "lane": { "wave": "sine", "from": 340, "to": 420, "time": 0.07, "volume": 0.2 },
+        "jump": { "wave": "sine", "from": 300, "to": 620, "time": 0.16, "volume": 0.35 },
+        "duck": { "wave": "sine", "from": 420, "to": 200, "time": 0.14, "volume": 0.3 },
+        "star": { "wave": "triangle", "from": 880, "to": 1320, "time": 0.09, "volume": 0.22 },
+        "gift": { "wave": "triangle", "from": 520, "to": 1200, "time": 0.28, "volume": 0.3 },
+        "hit": { "wave": "sawtooth", "from": 240, "to": 80, "time": 0.25, "volume": 0.3 },
+        "splat": { "wave": "sawtooth", "from": 260, "to": 45, "time": 0.6, "volume": 0.35 }
+    },
+    "pieces": [],
+    "category": "Arcade"
+}

@@ -2,6 +2,7 @@
 //! script stopping, can be undone, and carries on from where it was saved.
 
 mod common;
+use std::collections::HashSet;
 use common::{games, open, spot_at};
 use fabric_engine_web::{Player, PointerPhase, Random};
 
@@ -150,4 +151,95 @@ fn how_long_games_take() {
         }
         println!("{id}: opens in {open_time:.1?}, draws in {draw_time:.1?}");
     }
+}
+
+/// Whatever can be pressed can be reached with only a controller's stick, A, and the button that goes between the board
+/// and its buttons.
+#[test]
+fn everything_can_be_reached_without_a_pointer() {
+    for (id, _) in games() {
+        let start = open(&id, 0, 3).unwrap();
+        let wanted: HashSet<String> = start.spots().iter().map(|spot| spot.id.clone()).collect();
+        let mut reached = HashSet::new();
+        for jump in [false, true] {
+            let mut game = open(&id, 0, 3).unwrap();
+            if jump { game.key("Jump").unwrap(); }
+            let mut turn = 7_u32;
+            for _ in 0..3000 {
+                if reached.is_superset(&wanted) { break; }
+                turn = turn.wrapping_mul(1_103_515_245).wrapping_add(12345);
+                let key = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"][(turn >> 16) as usize % 4];
+                game.key(key).unwrap();
+                game.key_up(key);
+                reached.extend(game.focused_spot());
+            }
+        }
+        let missed: Vec<_> = wanted.difference(&reached).collect();
+        assert!(missed.is_empty(), "{id}: {missed:?}");
+    }
+}
+
+/// Games that keep their own stage, with what opens a later one: something set as if the one before was just won, and
+/// the button, key, or place that goes on.
+fn later(id: &str, stage: i64) -> Option<(serde_json::Value, &'static str)> {
+    use serde_json::json;
+    let won = |key: &str, n: i64| json!({ key: n, "phase": "won", "wait": 0.0 });
+    Some(match id {
+        "goo-knight" => (json!({ "stage": stage - 1, "phase": "won" }), "go"),
+        "goo-tower" | "goo-multiplier" => (json!({ "stage": stage - 1, "phase": "won" }), "Enter"),
+        "goo-match" => (json!({ "stage": stage - 1, "phase": "won", "gift": "hammer" }), "a cell"),
+        "pull-the-goo" => (json!({ "room": stage - 2, "phase": "won" }), "next"),
+        "goo-survivor" => (won("night", stage - 1), "go"),
+        "goo-vacuum" | "goo-screw" => (won("stage", stage - 1), "on"),
+        "goo-siege" | "goo-factory" => (won("stage", stage - 1), "next"),
+        "goo-escape" | "goo-rescue" => (json!({ "level": stage - 1, "phase": "lost", "wait": 0.0 }), "again"),
+        "goo-excavator" => (won("site", stage - 1), "on"),
+        "goo-harvest" => (won("farm", stage - 1), "on"),
+        "goo-bridge" => (won("race", stage - 1), "on"),
+        "goo-sky-guard" => (won("wave", stage - 1), "on"),
+        "goo-outpost" => (won("post", stage - 1), "on"),
+        "goo-evolution" => (json!({ "road": stage - 1, "phase": "won", "wait": 0.0, "choice": ["shell"] }), "t0"),
+        "goo-miner" => (json!({ "mine": stage, "pick": 3, "phase": "shop" }), "on"),
+        _ => return None,
+    })
+}
+
+#[test]
+fn later_stages_take_any_input_too() {
+    each_game(|id, level| {
+        if level > 0 || later(id, 2).is_none() {
+            return Ok(());
+        }
+        for stage in [2, 7, 24, 99] {
+            let (set, button) = later(id, stage).unwrap();
+            let mut player = open(id, 0, stage as u64)?;
+            let place = |error: String| format!("stage {stage}: {error}");
+            player.act(&serde_json::json!(["set", set])).map_err(place)?;
+            player.items(false).map_err(place)?;
+            let press = match button { "Enter" => serde_json::json!(["key", "Enter"]), "a cell" => serde_json::json!(["cell", 0, 0]), spot => serde_json::json!(["spot", spot]) };
+            player.act(&press).map_err(place)?;
+            play_wildly(&mut player, &mut Random::new(stage as u64), 150).map_err(place)?;
+        }
+        Ok(())
+    });
+}
+
+/// A place or size that isn't a number draws nothing, or everything, depending on the device.
+#[test]
+fn everything_drawn_has_a_place_and_a_size() {
+    each_game(|id, level| {
+        let mut player = open(id, level, 11)?;
+        let mut random = Random::new(11);
+        for turn in 0..40 {
+            play_wildly(&mut player, &mut random, 5)?;
+            let drawn = format!("{:?} {:?}", player.items(true)?, player.scene());
+            for wrong in ["NaN", "inf"] {
+                if let Some(at) = drawn.find(wrong) {
+                    let from = drawn[..at].rfind("{").unwrap_or(0).saturating_sub(40);
+                    return Err(format!("turn {turn} draws {wrong}: {}", &drawn[from..(at + 40).min(drawn.len())]));
+                }
+            }
+        }
+        Ok(())
+    });
 }

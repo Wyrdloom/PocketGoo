@@ -1,0 +1,167 @@
+{
+    "name": "Goo Sky Guard",
+    "order": 6,
+    "icon": "rocket",
+    "description": "Spiky blobs are falling on the goo village. Tap the sky to launch splats that burst and catch them before they land.",
+    "keywords": "missile, command, defend, sky, meteors, launch, splat, arcade, retro, waves, village",
+    "how": [
+        "Tap anywhere in the sky. The closest slingshot launches a splat to that spot, where it bursts.",
+        "A burst grows and then fades. Every spiky blob that touches it pops, and makes a small burst of its own.",
+        "Splats take a moment to arrive, so tap a little ahead of where a blob is going.",
+        "Each slingshot has only so many splats for a wave, shown under it.",
+        "Purple blobs split into three on the way down, and dark ones need two bursts. Catch a falling star for a little help.",
+        "You get points for every house and splat you have left after a wave. When the last house is gone, the village has fallen."
+    ],
+    "tips": [
+        "Wait until two or three blobs are close together, and catch them with one burst.",
+        "Pop the purple ones high up, before they split.",
+        "A blob that's going to land on an empty lot does no harm. Let it.",
+        "The outer slingshots are faster at reaching the corners."
+    ],
+    "keys": "Move the sight with the arrow keys and press Space to launch.",
+    "pad_how": "Move the sight with the stick or D-pad. A launches.",
+    "pad": {
+        "a": " ",
+        "rb": ""
+    },
+    "background": "night",
+    "height": 1.5,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Start again from the first wave? Your best score is kept.",
+    "settings": {},
+    "colors": {
+        "night": "#1b1a4b",
+        "night2": "#3a2f86",
+        "dusk": "#8a4f9e",
+        "glow": "#f08a6a",
+        "moon": "#fff3cf",
+        "star": "#ffd84a",
+        "hill": "#2c2a63",
+        "hill2": "#23224f",
+        "ground": "#3f7d4e",
+        "ground2": "#5aa35c",
+        "soil": "#5a3d3a",
+        "spike": "#ff5470",
+        "split": "#b05cf5",
+        "tough": "#6d6f8f",
+        "quick": "#ff9a3d",
+        "trail": "#ff9db0",
+        "shot": "#6fe0ff",
+        "burst": "#58d8ff",
+        "burst2": "#eaffff",
+        "pop": "#ffb0c0",
+        "wall": "#ffe2bd",
+        "wall2": "#ffd0d8",
+        "wall3": "#cfe6ff",
+        "roof": "#e8615a",
+        "roof2": "#4f9ae0",
+        "roof3": "#8a62d8",
+        "window": "#ffe27a",
+        "door": "#8a5134",
+        "wood": "#9a6238",
+        "band": "#5a2f2a",
+        "rubble": "#5d4a55",
+        "hero": "#2f8bff",
+        "light": "#ffffff",
+        "ink": "#2b2350",
+        "soft": "#6d6286",
+        "panel": "#fffffff2",
+        "shade": "#120f33c8",
+        "button": "#2f6fb3",
+        "bad": "#b3303a",
+        "sight": "#ffffff"
+    },
+    "sounds": {
+        "go": {
+            "wave": "triangle",
+            "from": 260,
+            "to": 760,
+            "time": 0.14,
+            "volume": 0.16
+        },
+        "burst": {
+            "wave": "sine",
+            "from": 240,
+            "to": 90,
+            "time": 0.25,
+            "volume": 0.2
+        },
+        "pop": {
+            "wave": "sine",
+            "from": 420,
+            "to": 900,
+            "time": 0.1,
+            "volume": 0.2
+        },
+        "split": {
+            "wave": "square",
+            "from": 500,
+            "to": 300,
+            "time": 0.1,
+            "volume": 0.1
+        },
+        "tough": {
+            "wave": "square",
+            "from": 180,
+            "to": 120,
+            "time": 0.08,
+            "volume": 0.12
+        },
+        "land": {
+            "wave": "sawtooth",
+            "from": 160,
+            "to": 40,
+            "time": 0.4,
+            "volume": 0.26
+        },
+        "none": {
+            "wave": "square",
+            "from": 120,
+            "to": 100,
+            "time": 0.08,
+            "volume": 0.1
+        },
+        "gift": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1300,
+            "time": 0.3,
+            "volume": 0.28
+        },
+        "count": {
+            "wave": "sine",
+            "from": 620,
+            "to": 780,
+            "time": 0.05,
+            "volume": 0.12
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.5,
+            "volume": 0.35
+        },
+        "lose": {
+            "wave": "sawtooth",
+            "from": 260,
+            "to": 45,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pictures": {},
+    "levels": [],
+    "pieces": [],
+    "category": "Arcade"
+}

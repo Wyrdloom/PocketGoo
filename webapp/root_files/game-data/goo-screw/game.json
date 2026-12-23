@@ -1,0 +1,115 @@
+{
+    "name": "Goo Screw",
+    "order": 19,
+    "icon": "wrench",
+    "description": "Take out the screws in the right order, sort them into their boxes, and let every plate fall.",
+    "keywords": "screws, bolts, plates, unscrew, sort, colors, layers, 3d",
+    "how": [
+        "Tap a screw to take it out. You can only reach screws that aren't under another plate.",
+        "A plate falls when all of its screws are out, and uncovers what's behind it.",
+        "Screws go into an open box of their own color. A box with three screws leaves, and the next one comes.",
+        "A screw with no box open for it waits in a spare hole. Later boards have fewer of those.",
+        "Take out every screw to win. If a screw has no hole left to wait in, you're stuck, but Undo takes back as many steps as you like."
+    ],
+    "tips": [
+        "Look at the colors of both open boxes first, and take those screws.",
+        "The small boxes show which colors come next.",
+        "Every color has its own mark too, in case two look alike.",
+        "There's always an order that works."
+    ],
+    "keys": "Choose a screw with the arrow keys, and press Enter to take it out.",
+    "pad_how": "Choose a screw with the stick or D-pad, and press A to take it out. LB takes a step back.",
+    "background": "low",
+    "height": 1.62,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first board?",
+    "colors": {
+        "sky": "#3d6fb0",
+        "low": "#7fb0df",
+        "wood": "#b57a45",
+        "wood2": "#94602f",
+        "s1": "#ffc020",
+        "s2": "#e8434b",
+        "s3": "#3f8cff",
+        "s4": "#43b85c",
+        "s5": "#b45cf0",
+        "s6": "#ff8fc4",
+        "mark": "#3a2d3f",
+        "p1": "#c3cad8",
+        "p2": "#9a86d8",
+        "p3": "#7fc4d6",
+        "p4": "#e0a8a0",
+        "p5": "#a9cf8f",
+        "p6": "#e3cb86",
+        "tray": "#6a4fa0",
+        "hole": "#33244f",
+        "ink": "#3a2d3f",
+        "panel": "#fffffff0",
+        "shade": "#2b2140c0",
+        "light": "#ffffff",
+        "button": "#2f6fb3",
+        "hero": "#2f8bff",
+        "good": "#4fc25a",
+        "bad": "#b3303a"
+    },
+    "sounds": {
+        "out": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 980,
+            "time": 0.12,
+            "volume": 0.22
+        },
+        "spare": {
+            "wave": "triangle",
+            "from": 420,
+            "to": 300,
+            "time": 0.12,
+            "volume": 0.22
+        },
+        "full": {
+            "wave": "sine",
+            "from": 600,
+            "to": 1200,
+            "time": 0.25,
+            "volume": 0.3
+        },
+        "fall": {
+            "wave": "sine",
+            "from": 240,
+            "to": 70,
+            "time": 0.4,
+            "volume": 0.25
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.5,
+            "volume": 0.35
+        },
+        "lose": {
+            "wave": "sawtooth",
+            "from": 260,
+            "to": 45,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pictures": {},
+    "settings": {
+        "spares": 5
+    },
+    "levels": [],
+    "pieces": [],
+    "category": "Puzzle"
+}

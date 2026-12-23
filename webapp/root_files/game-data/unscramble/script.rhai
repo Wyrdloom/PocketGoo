@@ -71,11 +71,19 @@ fn status() { if this.says != "" { this.says } else { "Words: " + this.found.len
 
 fn draw() {
     rect(0.02, 0.02, 0.96, 0.6, 0.03, "list");
-    if this.found.len() == 0 { text("Your words go here", 0.5, 0.32, 0.05, "faint"); }
-    let i = 0;
-    for word in this.found {
-        text(word, 0.18 + (i % 3) * 0.32, 0.07 + (i / 3) * 0.062, 0.05, "ink");
-        i += 1;
+    // A place for every word still to find, which fills with goo
+    let across = if this.goal > 16 { 3 } else { 2 };
+    let rows = (max(this.goal, this.found.len()) + across - 1) / across;
+    let w = 0.92 / across;
+    let h = min(0.112, 0.56 / rows);
+    for i in 0..rows * across {
+        let x = 0.04 + (i % across) * w + 0.008;
+        let y = 0.04 + (0.56 - rows * h) / 2 + (i / across) * h + 0.005;
+        if i < this.found.len() {
+            let g = grow("w" + i);
+            pool(x + (w - 0.016) * (1.0 - g) / 2, y, (w - 0.016) * g, h - 0.01, h * 0.3, ["goo1", "goo2", "goo3", "goo4"][i % 4]);
+            text(this.found[i], x + w / 2 - 0.008, y + h * 0.46, min(h * 0.56, 0.055) * g, "ink");
+        } else if i < this.goal { dent(x, y, w - 0.016, h - 0.01, h * 0.3, "blank"); }
     }
     let count = this.letters.len();
     let size = 0.96 / count;

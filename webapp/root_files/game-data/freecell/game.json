@@ -17,12 +17,15 @@
         "An empty column is worth more than a free cell, so don't fill it with just any card."
     ],
     "keys": "Move with the arrow keys and press Enter to send a card where it fits.",
-    "background": "felt",
+    "pad_how": "Move with the stick or D-pad and press A to send a card where it fits.",
+    "pad": { "y": "e" },
+    "background": "backdrop",
+    "backdrop": "felt",
     "height": 1.32,
     "solved": "All home! Well played.",
     "levels": [],
     "colors": {
-        "felt": "#2f7a55",
+        "backdrop": "#2c8a5c", "felt": "#2f7a55",
         "slot": "#276847",
         "ink": "#ffffff",
         "glow": "#ffd97a",
@@ -40,7 +43,7 @@
         {
             "type": "button",
             "id": "finish",
-            "text": "Finish",
+            "picture": "check", "text": "Finish",
             "x": 0.3,
             "y": 1.2,
             "w": 0.4,
@@ -51,6 +54,5 @@
             "label": "Send every card home"
         }
     ],
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

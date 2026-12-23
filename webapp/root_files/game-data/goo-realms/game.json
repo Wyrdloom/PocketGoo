@@ -1,0 +1,822 @@
+{
+    "name": "Goo Realms",
+    "order": 1,
+    "icon": "shield",
+    "description": "A 3D adventure. The King of Gloom is taking the color out of the Goo Lands. Save three friends, beat his guards, and bring the color back.",
+    "keywords": "adventure, action, rpg, sword, boss, dungeon, quest, 3d, story, friends, puzzles",
+    "how": [
+        "Put your finger on the ground and slide it to walk. Keep it there to keep going.",
+        "Press the sword to hit what's in front of you. Bushes can hide hearts.",
+        "Hold the shield to block goo balls and bumps from every side. You walk slowly while you do.",
+        "The star shoots magic and fills up again by itself. The potion gives back three hearts.",
+        "Find the way through: a key, a lever that moves water, or lanterns to light with your magic. Then beat the guard, and walk up to the cage to free your friend."
+    ],
+    "tips": [
+        "Open every chest. They hold potions, more hearts, and better swords.",
+        "Beating goos raises your level, which makes your sword stronger.",
+        "Thorn can't stop once he's running. Step aside, and he'll be dizzy when he hits something.",
+        "Pull the lever in the ruins again after you have the key.",
+        "Raise your shield when the King lands. His splash runs along the ground in a ring."
+    ],
+    "keys": "Walk with the arrow keys or W, A, S, D. Space swings the sword, E shoots magic, R drinks a potion, and holding F raises the shield.",
+    "pad_how": "Walk with the stick or D-pad. A swings the sword, X shoots magic, Y drinks a potion, and holding B or RB raises the shield.",
+    "pad": {
+        "a": " ",
+        "b": "f",
+        "x": "e",
+        "y": "r",
+        "rb": "f"
+    },
+    "background": "haze",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Start a new adventure? You'll lose your level, treasure, and friends.",
+    "solved": "The color is back!",
+    "settings": {
+        "hearts": 5,
+        "pace": 3.7
+    },
+    "levels": [],
+    "content": {
+        "areas": [
+            {
+                "name": "Whispering Woods",
+                "look": "wood",
+                "ground": "grass",
+                "low": "haze",
+                "sky": "sky",
+                "gifts": [
+                    "potion",
+                    "heart"
+                ],
+                "rows": [
+                    "###############",
+                    "#....F.P......#",
+                    "#.............#",
+                    "#.#.........#.#",
+                    "#.............#",
+                    "#......M......#",
+                    "#.............#",
+                    "#.#.........#.#",
+                    "#.............#",
+                    "#######.#######",
+                    "#.....#.#.....#",
+                    "#.C.G.#D#..G..#",
+                    "#.....#.#.....#",
+                    "###.###.###.###",
+                    "#.......G.....#",
+                    "#.oo...o...oo.#",
+                    "#.o..#####..o.#",
+                    "#....#~~~#....#",
+                    "#.G..#~~~#..G.#",
+                    "#....#####....#",
+                    "##.#########.##",
+                    "#....o.o....G.#",
+                    "#.K..G...#.C..#",
+                    "#........#....#",
+                    "######.########",
+                    "#......o....o.#",
+                    "#..o..........#",
+                    "#.....o.......#",
+                    "#......S......#",
+                    "###############"
+                ],
+                "boss": "Thorn",
+                "friend": "sprig",
+                "thanks": "heart"
+            },
+            {
+                "name": "Sunken Ruins",
+                "look": "stone",
+                "ground": "sand",
+                "low": "warm",
+                "sky": "sky",
+                "gifts": [
+                    "sword",
+                    "potion"
+                ],
+                "rows": [
+                    "###############",
+                    "#....F.P......#",
+                    "#.............#",
+                    "#.~~.......~~.#",
+                    "#.~~.......~~.#",
+                    "#......M......#",
+                    "#.............#",
+                    "#.............#",
+                    "#######.#######",
+                    "#C..#.....#..C#",
+                    "#...#.....#...#",
+                    "#.s.#.....#.s.#",
+                    "#...###D###...#",
+                    "#.....vvv.....#",
+                    "##.####.####.##",
+                    "#..#..G.G..#..#",
+                    "#L.#.......#..#",
+                    "#..#.s...s.#..#",
+                    "#..####.####..#",
+                    "#......G......#",
+                    "#.oo.....G.oo.#",
+                    "####.#####.####",
+                    "#....#www#....#",
+                    "#.G..#wKw#..s.#",
+                    "#....#www#....#",
+                    "#.o..##.##..o.#",
+                    "#.............#",
+                    "#...o..S..o...#",
+                    "###############"
+                ],
+                "boss": "Old Spout",
+                "friend": "pebble",
+                "thanks": "sword",
+                "spots": [
+                    [
+                        7.5,
+                        3.0
+                    ],
+                    [
+                        2.9,
+                        6.2
+                    ],
+                    [
+                        12.1,
+                        6.2
+                    ],
+                    [
+                        7.5,
+                        6.2
+                    ]
+                ]
+            },
+            {
+                "name": "Glowing Swamp",
+                "look": "swamp",
+                "ground": "moss",
+                "low": "mist",
+                "sky": "dusk",
+                "gifts": [
+                    "heart",
+                    "potion"
+                ],
+                "rows": [
+                    "###############",
+                    "#....F.P......#",
+                    "#.............#",
+                    "#.............#",
+                    "#~~....M....~~#",
+                    "#.............#",
+                    "#.............#",
+                    "#.............#",
+                    "#.............#",
+                    "###.###########",
+                    "#.....#.....C.#",
+                    "#.....#..G...T#",
+                    "##X####....s..#",
+                    "#.....#~~.~~~~#",
+                    "#.G.s.#~~.~~~~#",
+                    "#.......G.....#",
+                    "#~~~.~~~~~.~~~#",
+                    "#~~~.~~T~~.~~~#",
+                    "#.....G.......#",
+                    "#.s...oo...G..#",
+                    "#.....oo......#",
+                    "#~~.~~~~~~~.~~#",
+                    "#~~.~~~~~~~.~~#",
+                    "#...G..#....s.#",
+                    "#......#..T...#",
+                    "#.o..o.#......#",
+                    "####.#####.####",
+                    "#....o..o.....#",
+                    "#C.....S....o.#",
+                    "###############"
+                ],
+                "boss": "Bog",
+                "friend": "glim",
+                "thanks": "sword"
+            },
+            {
+                "name": "Castle of Gloom",
+                "look": "stone",
+                "ground": "gloomy",
+                "low": "night",
+                "sky": "deep",
+                "gifts": [
+                    "potion",
+                    "sword"
+                ],
+                "rows": [
+                    "###############",
+                    "#.............#",
+                    "#.r.........r.#",
+                    "#.............#",
+                    "#......B......#",
+                    "#.............#",
+                    "#.r.........r.#",
+                    "#.............#",
+                    "#.............#",
+                    "#.r.........r.#",
+                    "#######X#######",
+                    "#T....#.#....T#",
+                    "#.C.........C.#",
+                    "#......S......#",
+                    "###############"
+                ],
+                "boss": "King of Gloom",
+                "friend": "",
+                "thanks": ""
+            }
+        ],
+        "people": {
+            "you": {
+                "who": "You",
+                "color": "hero",
+                "wears": [
+                    "backpack"
+                ]
+            },
+            "moss": {
+                "who": "Old Moss",
+                "color": "moss_goo",
+                "wears": [
+                    "straw_hat",
+                    "glasses"
+                ]
+            },
+            "sprig": {
+                "who": "Sprig",
+                "color": "sprig",
+                "wears": [
+                    "sprout"
+                ]
+            },
+            "pebble": {
+                "who": "Pebble",
+                "color": "pebble",
+                "wears": [
+                    "beanie"
+                ]
+            },
+            "glim": {
+                "who": "Glim",
+                "color": "glim",
+                "wears": [
+                    "wizard_hat"
+                ]
+            },
+            "thorn": {
+                "who": "Thorn",
+                "color": "thorn",
+                "wears": [
+                    "horns"
+                ],
+                "mood": "angry"
+            },
+            "spout": {
+                "who": "Old Spout",
+                "color": "spout",
+                "mood": "angry",
+                "eyes": "one"
+            },
+            "bog": {
+                "who": "Bog",
+                "color": "bog",
+                "mood": "angry"
+            },
+            "king": {
+                "who": "King of Gloom",
+                "color": "king",
+                "wears": [
+                    "crown",
+                    "cape"
+                ],
+                "mood": "angry"
+            },
+            "gray": {
+                "who": "The King",
+                "color": "gray",
+                "wears": [
+                    "crown"
+                ],
+                "mood": "sad"
+            },
+            "glad": {
+                "who": "The King",
+                "color": "king",
+                "wears": [
+                    "crown"
+                ],
+                "mood": "happy"
+            }
+        },
+        "tale": {
+            "start0": [
+                [
+                    "moss",
+                    "Good, you're awake! Look how pale the woods have gone."
+                ],
+                [
+                    "moss",
+                    "The King of Gloom is taking the color out of every land. He locked up three of our friends, too."
+                ],
+                [
+                    "moss",
+                    "Take my old sword. Bring them home, and the color will come back with them."
+                ]
+            ],
+            "boss0": [
+                [
+                    "thorn",
+                    "Nobody gets past Thorn! I'll run you flat!"
+                ],
+                [
+                    "sprig",
+                    "He can't stop once he's running. Get out of the way, and hit him when he's dizzy!"
+                ]
+            ],
+            "free0": [
+                [
+                    "sprig",
+                    "You did it! Look, the color is coming back!"
+                ],
+                [
+                    "sprig",
+                    "The King took Pebble to the Sunken Ruins. Take this extra heart, and hurry!"
+                ]
+            ],
+            "start1": [
+                [
+                    "you",
+                    "The key is under water. Maybe there's a lever for that."
+                ]
+            ],
+            "boss1": [
+                [
+                    "spout",
+                    "This is MY bath! Out!"
+                ],
+                [
+                    "pebble",
+                    "He dives when he's had enough of you. Watch where he comes up!"
+                ]
+            ],
+            "free1": [
+                [
+                    "pebble",
+                    "Dry land at last! I found this sword down there. It's better than yours."
+                ],
+                [
+                    "pebble",
+                    "Glim is in the swamp. It's so dark there that only the lanterns help."
+                ]
+            ],
+            "start2": [
+                [
+                    "you",
+                    "All three lanterns are out. A star from my magic could light them, even across the water."
+                ]
+            ],
+            "boss2": [
+                [
+                    "bog",
+                    "Hit me, and there's only MORE of me!"
+                ],
+                [
+                    "glim",
+                    "Keep moving! Each piece is weaker than the last."
+                ]
+            ],
+            "free2": [
+                [
+                    "glim",
+                    "I can see again! Here, I put some of my light in your sword."
+                ],
+                [
+                    "glim",
+                    "You should know something. The King was as gray as stone once, and nobody ever played with him."
+                ]
+            ],
+            "start3": [
+                [
+                    "you",
+                    "This is it, the King's own castle. Two lanterns, and one gate."
+                ]
+            ],
+            "king": [
+                [
+                    "king",
+                    "So you're the one who keeps putting the color back. I only just got it!"
+                ]
+            ],
+            "half": [
+                [
+                    "king",
+                    "Stop! Without it, I'm only gray again!"
+                ]
+            ],
+            "end": [
+                [
+                    "gray",
+                    "It's gone. I'm gray, and now you'll all leave."
+                ],
+                [
+                    "pebble",
+                    "So that's why you took it. You could have just asked, you know."
+                ],
+                [
+                    "glim",
+                    "Here. Have a bit of my yellow."
+                ],
+                [
+                    "sprig",
+                    "And some green from me."
+                ],
+                [
+                    "glad",
+                    "It's warm! May I come home with you?"
+                ],
+                [
+                    "you",
+                    "There's room in the valley for one more."
+                ]
+            ]
+        }
+    },
+    "colors": {
+        "sky": "#58aef0",
+        "haze": "#dcefff",
+        "warm": "#ffe9c4",
+        "dusk": "#3c3f86",
+        "mist": "#7fa9a8",
+        "deep": "#17123a",
+        "night": "#3b2f66",
+        "grass": "#79bf48",
+        "sand": "#d9cf9c",
+        "moss": "#4f8a68",
+        "floor": "#372f58",
+        "carpet": "#96254a",
+        "gloomy": "#4b4272",
+        "path": "#d9b27c",
+        "leaves": "#4f9a3f",
+        "swamp_leaves": "#3f9c90",
+        "trunk": "#85532f",
+        "rock": "#a3897b",
+        "wall": "#b8a48c",
+        "gloom_wall": "#a493d6",
+        "water": "#3f9fe6",
+        "bush": "#8fce4a",
+        "berry": "#ff5f8f",
+        "hero": "#45a8f5",
+        "gloom": "#8a63c9",
+        "spitter": "#e0567f",
+        "king": "#8b35c9",
+        "spit": "#ff7fae",
+        "magic": "#ffe05c",
+        "wave": "#e08cff",
+        "chest": "#b9773f",
+        "gold": "#ffc928",
+        "light": "#ffffff",
+        "ink": "#3a2d3f",
+        "panel": "#ffffffe6",
+        "shade": "#2a2038b8",
+        "heart": "#ef4d63",
+        "faint": "#cfc8d6",
+        "slot": "#120c1eb0",
+        "steel": "#c9d3e2",
+        "potion": "#ff5fa0",
+        "button": "#ffb52e",
+        "good": "#4fc25a",
+        "stick": "#ffffff50",
+        "drab": "#8f8aa3",
+        "moss_goo": "#6fae5a",
+        "sprig": "#5fce5a",
+        "pebble": "#ff9a4a",
+        "glim": "#ffd23f",
+        "thorn": "#6f9a2f",
+        "spout": "#1fa7b8",
+        "bog": "#5a8f7a",
+        "gray": "#a9a6b4",
+        "bed": "#b79c72"
+    },
+    "pictures": {
+        "heart": [
+            {
+                "kind": "heart",
+                "x": 0,
+                "y": 0.04,
+                "w": 1,
+                "h": 0.94,
+                "color": "tint"
+            }
+        ],
+        "sword": [
+            {
+                "kind": "polygon",
+                "color": "steel",
+                "points": [
+                    [
+                        0.97,
+                        0.03
+                    ],
+                    [
+                        0.93,
+                        0.26
+                    ],
+                    [
+                        0.45,
+                        0.72
+                    ],
+                    [
+                        0.28,
+                        0.55
+                    ],
+                    [
+                        0.74,
+                        0.07
+                    ]
+                ]
+            },
+            {
+                "kind": "polygon",
+                "color": "#ffffffb0",
+                "points": [
+                    [
+                        0.97,
+                        0.03
+                    ],
+                    [
+                        0.74,
+                        0.07
+                    ],
+                    [
+                        0.28,
+                        0.55
+                    ],
+                    [
+                        0.36,
+                        0.63
+                    ]
+                ]
+            },
+            {
+                "kind": "rect",
+                "x": 0.12,
+                "y": 0.55,
+                "w": 0.52,
+                "h": 0.13,
+                "color": "gold",
+                "round": 0.06,
+                "angle": 45
+            },
+            {
+                "kind": "rect",
+                "x": 0.1,
+                "y": 0.74,
+                "w": 0.32,
+                "h": 0.13,
+                "color": "trunk",
+                "round": 0.05,
+                "angle": -45
+            },
+            {
+                "kind": "oval",
+                "x": 0.02,
+                "y": 0.82,
+                "w": 0.17,
+                "h": 0.17,
+                "color": "gold"
+            }
+        ],
+        "shield": [
+            {
+                "kind": "shield",
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1,
+                "color": "steel"
+            },
+            {
+                "kind": "shield",
+                "x": 0.14,
+                "y": 0.13,
+                "w": 0.72,
+                "h": 0.72,
+                "color": "hero"
+            }
+        ],
+        "potion": [
+            {
+                "kind": "rect",
+                "x": 0.38,
+                "y": 0.04,
+                "w": 0.24,
+                "h": 0.16,
+                "round": 0.04,
+                "color": "trunk"
+            },
+            {
+                "kind": "rect",
+                "x": 0.41,
+                "y": 0.16,
+                "w": 0.18,
+                "h": 0.28,
+                "color": "light"
+            },
+            {
+                "kind": "oval",
+                "x": 0.14,
+                "y": 0.32,
+                "w": 0.72,
+                "h": 0.66,
+                "color": "potion"
+            }
+        ],
+        "star": [
+            {
+                "kind": "star",
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1,
+                "color": "tint"
+            }
+        ],
+        "key": [
+            {
+                "kind": "oval",
+                "x": 0.04,
+                "y": 0.26,
+                "w": 0.46,
+                "h": 0.46,
+                "color": "gold",
+                "line": 0.14
+            },
+            {
+                "kind": "rect",
+                "x": 0.46,
+                "y": 0.43,
+                "w": 0.5,
+                "h": 0.13,
+                "color": "gold"
+            },
+            {
+                "kind": "rect",
+                "x": 0.72,
+                "y": 0.5,
+                "w": 0.1,
+                "h": 0.2,
+                "color": "gold"
+            },
+            {
+                "kind": "rect",
+                "x": 0.86,
+                "y": 0.5,
+                "w": 0.1,
+                "h": 0.24,
+                "color": "gold"
+            }
+        ]
+    },
+    "sounds": {
+        "swing": {
+            "wave": "sawtooth",
+            "from": 500,
+            "to": 200,
+            "time": 0.09,
+            "volume": 0.12
+        },
+        "hit": {
+            "wave": "sine",
+            "from": 380,
+            "to": 160,
+            "time": 0.1,
+            "volume": 0.3
+        },
+        "pop": {
+            "wave": "sine",
+            "from": 420,
+            "to": 860,
+            "time": 0.14,
+            "volume": 0.3
+        },
+        "ouch": {
+            "wave": "sawtooth",
+            "from": 300,
+            "to": 110,
+            "time": 0.22,
+            "volume": 0.28
+        },
+        "block": {
+            "wave": "triangle",
+            "from": 900,
+            "to": 700,
+            "time": 0.08,
+            "volume": 0.25
+        },
+        "magic": {
+            "wave": "triangle",
+            "from": 700,
+            "to": 1400,
+            "time": 0.2,
+            "volume": 0.25
+        },
+        "find": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1200,
+            "time": 0.4,
+            "volume": 0.32
+        },
+        "boom": {
+            "wave": "sine",
+            "from": 130,
+            "to": 50,
+            "time": 0.4,
+            "volume": 0.45
+        },
+        "lose": {
+            "wave": "sine",
+            "from": 400,
+            "to": 140,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "page": {
+            "wave": "sine",
+            "from": 520,
+            "to": 640,
+            "time": 0.05,
+            "volume": 0.12
+        }
+    },
+    "pieces": [
+        {
+            "type": "button",
+            "id": "sword",
+            "picture": "sword",
+            "x": 0.75,
+            "y": 1.34,
+            "w": 0.22,
+            "h": 0.22,
+            "fill": "button",
+            "color": "ink",
+            "label": "Sword"
+        },
+        {
+            "type": "button",
+            "id": "shield",
+            "picture": "shield",
+            "x": 0.56,
+            "y": 1.41,
+            "w": 0.16,
+            "h": 0.15,
+            "fill": "panel",
+            "color": "ink",
+            "label": "Shield, while held"
+        },
+        {
+            "type": "button",
+            "id": "magic",
+            "picture": "star",
+            "x": 0.81,
+            "y": 1.16,
+            "w": 0.16,
+            "h": 0.15,
+            "fill": "panel",
+            "color": "gold",
+            "label": "Magic"
+        },
+        {
+            "type": "button",
+            "id": "potion",
+            "picture": "potion",
+            "x": 0.62,
+            "y": 1.23,
+            "w": 0.16,
+            "h": 0.15,
+            "fill": "panel",
+            "color": "ink",
+            "label": "Potion"
+        },
+        {
+            "type": "text",
+            "text": "{n_potion}",
+            "x": 0.755,
+            "y": 1.35,
+            "size": 0.05,
+            "color": "ink"
+        },
+        {
+            "type": "text",
+            "text": "{n_magic}",
+            "x": 0.945,
+            "y": 1.28,
+            "size": 0.05,
+            "color": "ink"
+        }
+    ],
+    "category": "Arcade"
+}

@@ -38,6 +38,8 @@ You can tap the letters one at a time instead. Tap the last one again to let go.
 
 On a keyboard: move with the arrow keys and press Enter on each letter in turn. Press H for a hint.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A on each letter in turn. Press Y for a hint. Start pauses.
+
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
 ## Tips

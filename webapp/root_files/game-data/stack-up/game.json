@@ -16,13 +16,19 @@
         "Three perfect drops in a row widen the tower, so take care when it gets thin."
     ],
     "keys": "Press Space or Enter to drop a block.",
+    "pad_how": "Press A to drop a block.",
+    "pad": { "a": " ", "rb": "" },
     "background": "sky",
+    "backdrop": "glow",
     "height": 1.36,
     "settings": { "close": 0.02 },
     "levels": [],
     "colors": {
-        "sky": "#dcecf6",
-        "ground": "#8bbf6a",
+        "sky": "#8cc4ff",
+        "ground": "#79bf48",
+        "leaf": "#4f9a3f",
+        "rock": "#a3897b",
+        "plate": "#e9dfcb",
         "ink": "#3a2d3f",
         "goo1": "#e2574c",
         "goo2": "#f0a63c",
@@ -40,6 +46,5 @@
     "category": "Arcade",
     "undo": false,
     "daily": false,
-    "timer": false,
-    "style": "glossy"
+    "timer": false
 }

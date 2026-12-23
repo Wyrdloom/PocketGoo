@@ -1,0 +1,11 @@
+{
+    "seed": 1,
+    "steps": [
+        {"fresh": true, "do": [["set", {"mine": 2, "pick": 1, "gems": 60, "phase": "shop"}], ["spot", "on"], ["wait", 0.4]], "show": [["spot", "0,3"]]},
+        {"fresh": true, "do": [["set", {"mine": 2, "pick": 5, "gems": 60, "phase": "shop"}], ["spot", "on"], ["wait", 0.4], ["spot", "0,3"], ["wait", 0.6], ["spot", "0,2"], ["wait", 0.6], ["spot", "0,1"], ["wait", 0.6], ["spot", "1,1"], ["wait", 0.6]], "show": []},
+        {"fresh": true, "do": [["set", {"mine": 2, "pick": 5, "gems": 60, "phase": "shop"}], ["spot", "on"], ["wait", 0.4], ["spot", "0,3"], ["wait", 0.6], ["spot", "0,2"], ["wait", 0.6], ["spot", "0,1"], ["wait", 0.6], ["spot", "1,1"], ["wait", 0.6], ["spot", "2,1"], ["wait", 0.6]], "show": [["spot", "3,1"]]},
+        {"fresh": true, "do": [["set", {"mine": 2, "pick": 5, "gems": 60, "phase": "shop"}], ["spot", "on"], ["wait", 0.4], ["spot", "0,3"], ["wait", 0.6], ["spot", "0,2"], ["wait", 0.6], ["spot", "0,1"], ["wait", 0.6], ["spot", "1,1"], ["wait", 0.6], ["spot", "2,1"], ["wait", 0.6], ["spot", "3,1"], ["wait", 0.6], ["spot", "4,1"], ["wait", 0.6], ["wait", 0.1]], "show": []},
+        {"fresh": true, "do": [["set", {"mine": 3, "gems": 140, "phase": "shop"}], ["wait", 0.3]], "show": [["spot", "pick"]]}
+    ],
+    "preview": [["set", {"mine": 2, "pick": 5, "gems": 60, "phase": "shop"}], ["spot", "on"], ["wait", 0.4], ["spot", "0,3"], ["wait", 0.6], ["spot", "0,2"], ["wait", 0.6], ["spot", "0,1"], ["wait", 0.6], ["spot", "1,1"], ["wait", 0.6], ["spot", "2,1"], ["wait", 0.6], ["spot", "3,1"], ["wait", 0.6]]
+}

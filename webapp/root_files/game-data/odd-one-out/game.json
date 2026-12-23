@@ -16,15 +16,16 @@
         "Don't guess. A wrong tap costs two seconds."
     ],
     "keys": "Move with the arrow keys and press Enter on the blob that's different.",
-    "background": "paper",
+    "background": "backdrop",
+    "backdrop": "glow",
     "height": 1.06,
     "levels": [],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#ffc9da", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "track": "#e8dcc2",
         "time": "#58b04a",
-        "low": "#d9304c",
+        "found": "#ffb52e", "low": "#d9304c",
         "goo1": "#d9483c",
         "goo2": "#3a7fc8",
         "goo3": "#c9930f",
@@ -42,6 +43,5 @@
     "timer": false,
     "category": "Memory",
     "undo": false,
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

@@ -85,6 +85,6 @@ fn draw() {
     }
     if this.last != () { let c = cell(this.last.row, this.last.col); frame(c.x, c.y, c.w, c.h, 0.01, 0.007, "glow"); }
     if !this.over && !this.computers() {
-        for step in moves("flip", this.board, this.turn) { let c = cell(step.row, step.col); plain_oval(c.x + c.w * 0.38, c.y + c.h * 0.38, c.w * 0.24, c.h * 0.24, "dot"); }
+        for step in moves("flip", this.board, this.turn) { let c = cell(step.row, step.col); let g = 1.0 + 0.06 * wave(2.4, (step.row + step.col) * 0.5); goo(#{ x: c.x + c.w * (0.5 - 0.28 * g), y: c.y + c.h * (0.8 - 0.58 * g), w: c.w * 0.56 * g, h: c.h * 0.58 * g, color: "ghost" + this.turn, eyes: if this.turn == 1 { "round" } else { "slits" }, loose: 0 }); }
     }
 }

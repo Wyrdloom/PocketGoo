@@ -1,0 +1,54 @@
+<webui-data data-page-title="Goo Survivor" data-page-subtitle="" data-page-description="Play Goo Survivor free. Goos come from every side. Keep moving while your goo fires by itself, choose upgrades, and last until the King of Dusk comes."></webui-data>
+
+<app-game src="/game-data/goo-survivor"></app-game>
+
+Goos come from every side. Keep moving while your goo fires by itself, choose upgrades, and last until the King of Dusk comes.
+
+*Arcade game: survival, survivor, arena, swarm, upgrades, auto shooter, action, 3d*
+
+## How to Play
+
+<app-guide>
+<app-guide-step number="1" image="/img/games/goo-survivor/1.webp" ratio="0.625">
+
+Put your finger on the ground and slide it to walk. Your goo fires at the closest one by itself.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/goo-survivor/2.webp" ratio="0.625">
+
+Beaten goos leave blue crystals. Walk over them to fill the bar at the top.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/goo-survivor/3.webp" ratio="0.625">
+
+Each time the bar fills, everything stops while you choose one of three upgrades.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/goo-survivor/4.webp" ratio="0.625">
+
+A goo that touches you takes a heart. You blink for a moment, and nothing can hurt you until you stop.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/goo-survivor/5.webp" ratio="0.625">
+
+After two and a half minutes the King of Dusk comes. He stops and shakes before he charges, so step aside. Beat him to win the night.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: walk with the arrow keys or W, A, S, D. Choose an upgrade with 1, 2, or 3.
+
+With a controller, on a phone or a computer: walk with the stick or D-pad. Choose an upgrade with X, A, or B, from the top down. Start pauses.
+
+Press **New Game** whenever you'd like a fresh start.
+
+## Tips
+
+- Walk in wide circles, so they gather behind you.
+- Crystals stay where they are, so come back for them when it's calmer.
+- Upgrades you take again get stronger.
+- Extra hearts can wait until you've lost some, since that upgrade heals you too.
+
+Want to change how it looks or plays? [Open Goo Survivor in Fabric Creator Web](/create?game=goo-survivor) and make it your own.
+
+More to play: [3D games](/3d-games), [arcade games](/arcade-games), [daily puzzles](/daily-puzzles), or [every game](/).

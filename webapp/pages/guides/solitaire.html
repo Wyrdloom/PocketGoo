@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -70,6 +70,8 @@
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/guides/solitaire" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -87,7 +89,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="97ab4b66bc">
+	<meta name="webui-prerender" content="f4ed72a273">
 </head>
 
 <body>
@@ -101,6 +103,17 @@
 <tr><td style="text-align: left"><strong>Can every deal be won?</strong></td><td style="text-align: left">No</td><td style="text-align: left">Almost every one</td><td style="text-align: left">No</td></tr>
 <tr><td style="text-align: left"><strong>Mostly about</strong></td><td style="text-align: left">Luck and judgment</td><td style="text-align: left">Planning</td><td style="text-align: left">Quick choices</td></tr>
 </tbody></table>
+
+
+<p>Klondike</p>
+
+
+<p>FreeCell</p>
+
+
+<p>Pyramid</p>
+
+
 <h2>Klondike</h2>
 <p>This is the game most people mean by solitaire. Cards go down in the columns in alternating colors, and up in the four suits from the ace.</p>
 <ul>
@@ -108,6 +121,11 @@
 <li>Only a king can fill an empty column, so don't clear one until you have a king ready.</li>
 <li>Drawing one card is easier than drawing three. In ours, you can go through the pile twice.</li>
 </ul>
+
+
+<p>Moving this card turns over the one beneath it.</p>
+
+
 <h2>FreeCell</h2>
 <p>Every card is face up, so there's no luck after the deal. Four free cells each hold one card while you move others.</p>
 <ul>
@@ -115,6 +133,11 @@
 <li>Free cells are for a moment, not for keeping. With all four full, you can only move one card at a time.</li>
 <li>An empty column is the best thing you can have.</li>
 </ul>
+
+
+<p>A free cell holds a card that's in the way.</p>
+
+
 <h2>Pyramid</h2>
 <p>Take away pairs of open cards that add up to 13. An ace is 1, a jack 11, and a queen 12, and a king goes by itself.</p>
 <ul>
@@ -122,6 +145,11 @@
 <li>When you have a choice, take the pair that uncovers more cards.</li>
 <li>You can go through the pile three times.</li>
 </ul>
+
+
+<p>Two open cards that add up to 13.</p>
+
+
 <h2>So, Which One?</h2>
 <ul>
 <li><strong>To unwind,</strong> play <a href="/games/klondike">Klondike</a>.</li>

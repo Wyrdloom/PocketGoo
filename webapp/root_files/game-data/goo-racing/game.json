@@ -1,0 +1,65 @@
+{
+    "name": "Goo Racing",
+    "order": 0,
+    "icon": "flag",
+    "description": "Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.",
+    "keywords": "kart, race, racing, cars, driving, 3d, laps",
+    "how": [
+        "Your kart drives by itself. Hold the left or right side to steer.",
+        "Bends push you to the outside, so steer into them and stay off the rails.",
+        "Pick up three stars to earn a boost. Press Boost to use one.",
+        "Drive over the yellow arrows for a free burst of speed, and go around puddles of goo.",
+        "Come first after three laps to win."
+    ],
+    "tips": [
+        "Save a boost for a straight. In a bend it only pushes you wide.",
+        "Bumping a rival slows whoever hits from behind.",
+        "The inside of a bend is shorter, but the stars are often on the outside."
+    ],
+    "keys": "Steer with the left and right arrow keys, or A and D. Space or the up arrow boosts.",
+    "pad_how": "Steer with the stick or D-pad, and press A or RT to boost.",
+    "pad": { "a": " ", "rt": " ", "rb": "" },
+    "background": "haze",
+    "height": 1.5,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "solved": "You won the race!",
+    "settings": { "laps": 3, "top_speed": 25.0, "speed_up": 9.0, "steer": 7.0, "boost_time": 1.7, "rivals": 5 },
+    "levels": [
+        { "name": "Goo Falls", "rivals": 0.93, "sky": "sky", "low": "haze", "ground": "grass", "road": "track", "road2": "track2", "leaves": "leaves",
+          "track": [[24, 0, 0], [16, 0.022, 0], [12, 0, 1.6], [14, -0.028, 0], [14, 0, -1.6], [18, 0.03, 0], [10, 0, 0], [16, -0.02, 1.2], [14, 0.024, -1.2], [16, 0, 0]] },
+        { "name": "Berry Hills", "rivals": 0.96, "sky": "berry_sky", "low": "berry_haze", "ground": "berry_ground", "road": "cream", "road2": "cream2", "leaves": "blossom",
+          "track": [[18, 0, 0], [14, -0.03, 2.4], [12, 0.032, -2.4], [16, 0, 3], [20, 0.026, -1], [12, -0.036, -2], [14, 0, 0], [16, -0.028, 2], [12, 0.036, -2], [10, 0, 0], [14, -0.02, 0]] },
+        { "name": "Moonlight Marsh", "rivals": 0.99, "sky": "night_sky", "low": "night_haze", "ground": "night_ground", "road": "slate", "road2": "slate2", "leaves": "night_leaves",
+          "track": [[16, 0, 0], [14, 0.038, 0], [10, -0.04, 1], [14, 0.03, -1], [16, 0, 0], [18, -0.036, 2], [12, 0.04, -2], [12, -0.03, 0], [14, 0, 0], [14, 0.036, 0], [12, -0.03, 0], [10, 0, 0]] }
+    ],
+    "colors": {
+        "sky": "#4f97ea", "haze": "#d5e6fa", "grass": "#76b843", "track": "#8f63d8", "track2": "#8357cc", "leaves": "#4f9a3f",
+        "berry_sky": "#ff8fb4", "berry_haze": "#ffe3cf", "berry_ground": "#f3a9c4", "cream": "#f7d9a4", "cream2": "#efcd92", "blossom": "#d8528f",
+        "night_sky": "#1c2050", "night_haze": "#4a4f8f", "night_ground": "#2f6a5c", "slate": "#4c5285", "slate2": "#434977", "night_leaves": "#2aa08a",
+        "rail": "#ff5fa2", "rail2": "#fff4fa", "rock": "#a3897b", "wood": "#85532f",
+        "goo": "#4db5f2", "kart": "#ff7a3d", "wheel": "#352f42", "hub": "#ffd45c",
+        "red": "#ef5350", "green": "#5cc45a", "yellow": "#ffc83d", "violet": "#a46be8", "mint": "#3ed0b0",
+        "star": "#ffc928", "pad": "#ffdf3d", "puddle": "#7ed957",
+        "ink": "#3a2d3f", "panel": "#ffffffe0", "light": "#ffffff", "boost": "#ff7a1a", "hint": "#ffffff66"
+    },
+    "pictures": {
+        "star": [ { "kind": "star", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
+        "bolt": [ { "kind": "bolt", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
+        "left": [ { "kind": "arrow", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint", "angle": 180 } ],
+        "right": [ { "kind": "arrow", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ]
+    },
+    "sounds": {
+        "tick": { "wave": "sine", "from": 440, "to": 440, "time": 0.14, "volume": 0.3 },
+        "go": { "wave": "triangle", "from": 660, "to": 990, "time": 0.4, "volume": 0.35 },
+        "star": { "wave": "triangle", "from": 880, "to": 1320, "time": 0.09, "volume": 0.22 },
+        "ready": { "wave": "triangle", "from": 520, "to": 1200, "time": 0.28, "volume": 0.3 },
+        "boost": { "wave": "sawtooth", "from": 160, "to": 620, "time": 0.45, "volume": 0.22 },
+        "bump": { "wave": "sine", "from": 200, "to": 80, "time": 0.16, "volume": 0.35 },
+        "splash": { "wave": "sine", "from": 500, "to": 120, "time": 0.25, "volume": 0.3 },
+        "lap": { "wave": "triangle", "from": 600, "to": 900, "time": 0.3, "volume": 0.3 }
+    },
+    "pieces": [{ "type": "button", "id": "boost", "picture": "bolt", "x": 0.4, "y": 1.29, "w": 0.2, "h": 0.17, "fill": "boost", "color": "light", "label": "Boost" }],
+    "category": "Arcade"
+}

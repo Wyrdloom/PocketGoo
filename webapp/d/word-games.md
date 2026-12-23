@@ -8,33 +8,38 @@ Five ways to play with words, each with a new daily puzzle. Type on your keyboar
 
 <!-- games: Word -->
 
-<webui-cards card-width="300">
-<webui-card name="Letter Trail" avatar="letter-case" link="/games/letter-trail" image="/img/games/letter-trail/preview.webp" theme="info">
+<app-games>
+<app-game-tile icon="letter-case" image="/img/games/letter-trail/preview.webp" theme="info">
+<a slot="name" href="/games/letter-trail">Letter Trail</a>
 
 Find the theme's words as they wind through the letters. Every letter is part of one.
 
-</webui-card>
-<webui-card name="Word Ladder" avatar="level-up" link="/games/word-ladder" image="/img/games/word-ladder/preview.webp" theme="info">
+</app-game-tile>
+<app-game-tile icon="level-up" image="/img/games/word-ladder/preview.webp" theme="info">
+<a slot="name" href="/games/word-ladder">Word Ladder</a>
 
 Turn one word into another, changing one letter at a time and making a word at every step.
 
-</webui-card>
-<webui-card name="Tiny Crossword" avatar="table" link="/games/tiny-crossword" image="/img/games/tiny-crossword/preview.webp" theme="info">
+</app-game-tile>
+<app-game-tile icon="table" image="/img/games/tiny-crossword/preview.webp" theme="info">
+<a slot="name" href="/games/tiny-crossword">Tiny Crossword</a>
 
 A five by five crossword to finish over a cup of tea. Every row and column is a word.
 
-</webui-card>
-<webui-card name="Unscramble" avatar="shuffle" link="/games/unscramble" image="/img/games/unscramble/preview.webp" theme="info">
+</app-game-tile>
+<app-game-tile icon="shuffle" image="/img/games/unscramble/preview.webp" theme="info">
+<a slot="name" href="/games/unscramble">Unscramble</a>
 
 See how many words you can make from a handful of letters.
 
-</webui-card>
-<webui-card name="Codebreaker" avatar="key" link="/games/codebreaker" image="/img/games/codebreaker/preview.webp" theme="info">
+</app-game-tile>
+<app-game-tile icon="key" image="/img/games/codebreaker/preview.webp" theme="info">
+<a slot="name" href="/games/codebreaker">Codebreaker</a>
 
 Crack a famous line where every letter has been swapped for another.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+</app-games>
 
 <!-- /games -->
 

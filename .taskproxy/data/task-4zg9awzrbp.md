@@ -1,7 +1,7 @@
 ---
 id: "4zg9awzrbp"
 type: "task"
-name: "Creator: panels for pieces, colors, and art style"
+name: "Creator: panels for pieces and colors"
 tags:
   - "status:in-review"
   - "solution:fabric-creator-web-make-games-in-the-browser"

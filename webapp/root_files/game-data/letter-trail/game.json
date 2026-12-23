@@ -18,20 +18,23 @@
         "Every letter is used, so a letter left on its own means a word nearby goes another way."
     ],
     "keys": "Move with the arrow keys and press Enter on each letter in turn. Press H for a hint.",
-    "background": "paper",
+    "pad_how": "Move with the stick or D-pad and press A on each letter in turn. Press Y for a hint.",
+    "pad": { "y": "h" },
+    "background": "backdrop",
+    "backdrop": "glow",
     "height": 1.14,
     "undo": false,
     "solved": "You found them all!",
     "maker": "trail",
     "levels": [{"name": "6 by 6", "rows": 6, "cols": 6}, {"name": "5 by 5", "rows": 5, "cols": 5}, {"name": "7 by 7", "rows": 7, "cols": 7}],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#b9efc4", "frame": "#3f8f5e", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "trail": "#b9d3f2",
+        "bead": "#ffffff8c", "on": "#dcebff", "trail": "#b9d3f2",
         "hint": "#c4202c",
         "goo1": "#a8dba0",
         "goo2": "#ffd97a",
@@ -40,13 +43,16 @@
         "goo5": "#8fe0d0",
         "goo6": "#f5b0d6"
     },
+    "pictures": {
+        "bulb": [{"kind": "oval", "x": 0.16, "y": 0.0, "w": 0.68, "h": 0.68, "color": "tint"}, {"kind": "rect", "x": 0.33, "y": 0.5, "w": 0.34, "h": 0.24, "color": "tint"}, {"kind": "rect", "x": 0.33, "y": 0.79, "w": 0.34, "h": 0.08, "color": "tint"}, {"kind": "rect", "x": 0.41, "y": 0.91, "w": 0.18, "h": 0.07, "color": "tint"}]
+    },
     "sounds": {
         "step": { "wave": "sine", "from": 380, "to": 420, "time": 0.04, "volume": 0.2 },
         "word": { "wave": "triangle", "from": 440, "to": 880, "time": 0.25, "volume": 0.4 }
     },
     "pieces": [
-        { "type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6 },
-        { "type": "button", "id": "hint", "text": "Hint", "x": 0.33, "y": 1.01, "w": 0.34, "h": 0.11, "key": "h", "fill": "tool", "color": "tooltext" }
+        { "type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6 },
+        { "type": "button", "id": "hint", "picture": "bulb", "text": "Hint", "x": 0.33, "y": 1.01, "w": 0.34, "h": 0.11, "key": "h", "fill": "tool", "color": "tooltext" }
     ],
     "content": {
         "themes": [
@@ -360,6 +366,5 @@
             }
         ]
     },
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

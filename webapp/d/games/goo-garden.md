@@ -33,6 +33,8 @@ Tap a plant on the shelf to see it again and what grew it. Your garden waits for
 
 On a keyboard: move with the arrow keys and press Enter to choose a color.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses.
+
 Press **New Game** whenever you'd like a fresh start.
 
 ## Tips

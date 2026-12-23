@@ -96,14 +96,31 @@ fn place_of(i, at) { [glide("r" + i, at[0]), glide("c" + i, at[1])] }
 
 fn draw() {
     let cell = 1.0 / size();
+    tray(0.0, 0.0, 1.0, 1.0, "grass", "rim");
     for row in 0..size() { for col in 0..size() { if (row + col) % 2 == 0 { plain_rect(col * cell, row * cell, cell, cell, "check"); } } }
-    picture("berry", this.food[1] * cell + cell * 0.05, this.food[0] * cell, cell * 0.9, cell * 0.95);
-    let count = this.body.len();
-    for i in 1..count {
-        let a = place_of(i - 1, this.body[i - 1]);
-        let b = place_of(i, this.body[i]);
-        line((a[1] + 0.5) * cell, (a[0] + 0.5) * cell, (b[1] + 0.5) * cell, (b[0] + 0.5) * cell, cell * 0.8, mix("slime", "slime2", i.to_float() / count));
+    // Tufts of grass that bend in the wind, and a few small white flowers
+    for row in 0..size() {
+        for col in 0..size() {
+            let kind = (row * 37 + col * 61 + row * col * 7) % 23;
+            let x = (col + 0.5) * cell;
+            let y = (row + 0.5) * cell;
+            if kind < 2 {
+                let bend = wave(1.3, col * 0.6 + row * 0.3) * 7.0;
+                for b in -1..2 { plain_sign("leaf", x + (b * 0.17 - 0.09) * cell + bend * 0.004 * cell, y - (if b == 0 { 0.3 } else { 0.2 }) * cell, cell * 0.18, cell * 0.52, "tuft", b * 24.0 + bend); }
+            } else if kind == 5 {
+                plain_sign("flower", x - cell * 0.2, y - cell * 0.2, cell * 0.4, cell * 0.4, "daisy", wave(0.7, col + row) * 10.0);
+                plain_oval(x - cell * 0.08, y - cell * 0.08, cell * 0.16, cell * 0.16, "sun");
+            }
+        }
     }
+    let bob = wave(2.2, 0.0) * 0.05;
+    picture("berry", (this.food[1] + 0.02 - bob / 2.0) * cell, (this.food[0] - 0.03 - bob) * cell, cell * (0.96 + bob), cell * (1.0 + bob));
+    let count = this.body.len();
+    // Its head and tail slide while the rest keeps to its squares, so its corners stay square.
+    let ends = [place_of(0, this.body[0]), [glide("tail row", this.body[count - 1][0]), glide("tail col", this.body[count - 1][1])]];
+    let along = [];
+    for i in 0..count { let at = if i == 0 { ends[0] } else if i == count - 1 { ends[1] } else { this.body[i] }; along.push([(at[1] + 0.5) * cell, (at[0] + 0.5) * cell]); }
+    tube(along, cell * 0.82, "slime", "slime2");
     let head = place_of(0, this.body[0]);
     let near = distance(this.body[0][1], this.body[0][0], this.food[1], this.food[0]) < 2.5;
     let mood = if this.over { "dizzy" } else if changed("ate", this.grown) > 0.0 { "joy" } else if near { "surprised" } else { "" };

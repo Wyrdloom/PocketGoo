@@ -9,6 +9,24 @@ Solitaire is a family of card games for one. These three are the best known, and
 | **Can every deal be won?** | No | Almost every one | No |
 | **Mostly about** | Luck and judgment | Planning | Quick choices |
 
+<app-guide large>
+<app-guide-step image="/img/games/klondike/preview.webp" ratio="0.735">
+
+Klondike
+
+</app-guide-step>
+<app-guide-step image="/img/games/freecell/preview.webp" ratio="0.758">
+
+FreeCell
+
+</app-guide-step>
+<app-guide-step image="/img/games/pyramid/preview.webp" ratio="1">
+
+Pyramid
+
+</app-guide-step>
+</app-guide>
+
 ## Klondike
 
 This is the game most people mean by solitaire. Cards go down in the columns in alternating colors, and up in the four suits from the ace.
@@ -16,6 +34,14 @@ This is the game most people mean by solitaire. Cards go down in the columns in 
 - Choose moves that turn over a face-down card.
 - Only a king can fill an empty column, so don't clear one until you have a king ready.
 - Drawing one card is easier than drawing three. In ours, you can go through the pile twice.
+
+<app-guide large>
+<app-guide-step image="/img/games/klondike/2.webp" ratio="0.735">
+
+Moving this card turns over the one beneath it.
+
+</app-guide-step>
+</app-guide>
 
 ## FreeCell
 
@@ -25,6 +51,14 @@ Every card is face up, so there's no luck after the deal. Four free cells each h
 - Free cells are for a moment, not for keeping. With all four full, you can only move one card at a time.
 - An empty column is the best thing you can have.
 
+<app-guide large>
+<app-guide-step image="/img/games/freecell/3.webp" ratio="0.758">
+
+A free cell holds a card that's in the way.
+
+</app-guide-step>
+</app-guide>
+
 ## Pyramid
 
 Take away pairs of open cards that add up to 13. An ace is 1, a jack 11, and a queen 12, and a king goes by itself.
@@ -32,6 +66,14 @@ Take away pairs of open cards that add up to 13. An ace is 1, a jack 11, and a q
 - Pairs inside the pyramid are better than pairs that use the pile.
 - When you have a choice, take the pair that uncovers more cards.
 - You can go through the pile three times.
+
+<app-guide large>
+<app-guide-step image="/img/games/pyramid/1.webp" ratio="1">
+
+Two open cards that add up to 13.
+
+</app-guide-step>
+</app-guide>
 
 ## So, Which One?
 

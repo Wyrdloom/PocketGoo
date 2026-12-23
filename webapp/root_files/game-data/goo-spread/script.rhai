@@ -92,7 +92,15 @@ fn draw() {
                 if this.board[row][col] != 0 { continue; }
                 let c = cell(row, col);
                 let near = abs(row - this.from.row) < 2 && abs(col - this.from.col) < 2;
-                if near { plain_oval(c.x + c.w * 0.3, c.y + c.h * 0.3, c.w * 0.4, c.h * 0.4, "dot"); } else { ring(c.x + c.w * 0.3, c.y + c.h * 0.3, c.w * 0.4, c.h * 0.4, 0.008, "dot"); }
+                let own = this.board[this.from.row][this.from.col];
+                let g = 1.0 + 0.05 * wave(2.4, (row + col) * 0.5);
+                // Next to it a new goo grows. Two away, it hops there itself, so an arrow points the way.
+                if near {
+                    goo(#{ x: c.x + c.w * (0.5 - 0.34 * g), y: c.y + c.h * (0.84 - 0.68 * g), w: c.w * 0.68 * g, h: c.h * 0.68 * g, color: "ghost" + own, eyes: if own == 1 { "round" } else { "slits" }, loose: 0 });
+                } else {
+                    let turn = to_degrees(atan((row - this.from.row) * 1.0, (col - this.from.col) * 1.0));
+                    plain_sign("arrow", c.x + c.w * (0.5 - 0.3 * g), c.y + c.h * (0.5 - 0.16 * g), c.w * 0.6 * g, c.h * 0.32 * g, "ghost" + own, turn);
+                }
             }
         }
     }

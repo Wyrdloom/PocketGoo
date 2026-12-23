@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=0efa046bc8" rel="stylesheet" />
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -70,6 +70,8 @@
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/guides/picture-grid" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -87,7 +89,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="d74f5f09ff">
+	<meta name="webui-prerender" content="8398926be6">
 </head>
 
 <body>
@@ -95,16 +97,36 @@
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
 <p>Nonograms go by many names, including picture logic, griddlers, and hanjie. Ours is called <a href="/games/picture-grid">Picture Grid</a>. Numbers beside a grid tell you which cells to fill, and the filled cells make a picture.</p>
+
+
+<p>Picture Grid, partly solved.</p>
+
+
 <h2>What the Numbers Mean</h2>
 <p>Each number is a run of filled cells in that row or column. <strong>3 1</strong> means three filled cells in a row, then at least one empty cell, then one filled cell. The runs are always in the order the numbers are written.</p>
 <h2>1. Fill the Lines That Leave No Choice</h2>
 <p>Add up a line's numbers, plus one empty cell between each two. If that comes to the length of the line, there's only one way to fill it.</p>
 <p>In a row of 6, <strong>3 2</strong> needs 3 + 1 + 2 = 6 cells, so it's three filled, one empty, and two filled.</p>
+
+
+<p>Here <strong>6 1</strong> needs 6 + 1 + 1 = 8 cells, which is the whole row.</p>
+
+
 <h2>2. Find the Overlap</h2>
 <p>A long run covers some cells wherever it goes. Say a row of 8 has a single run of <strong>6</strong>. Pushed all the way left, it fills cells 1 to 6. Pushed all the way right, it fills cells 3 to 8. Cells 3 to 6 are filled both ways, so you can fill those four now.</p>
+
+
+<p>A run of 6 in a row of 8. These four cells are filled wherever it starts.</p>
+
+
 <p>Any run longer than half the space it has gives you an overlap.</p>
 <h2>3. Cross Out Empty Cells</h2>
 <p>When a line's runs are all in place, every other cell in it is empty. Turn on <strong>Cross</strong>, or hold a cell, to mark them. Crosses matter as much as filled cells, because they shrink the space left for the lines going the other way.</p>
+
+
+<p>The row of 8 is full. That settles the first and last columns, which only have a <strong>1</strong>, so all their other cells are crossed out.</p>
+
+
 <h2>4. Work From the Edges</h2>
 <p>If the first cell of a row is filled, its first run starts there, so you know its whole length. Fill it in and cross out the cell after it. The same works from the other end, and beside cells you've crossed out.</p>
 <h2>5. Go Back and Forth</h2>

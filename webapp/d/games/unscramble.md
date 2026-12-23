@@ -33,6 +33,8 @@ Find the number of words shown to win. One word uses every letter.
 
 On a keyboard: type a word and press Enter. Press Backspace to take back a letter.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose a letter. Press Y to enter the word, and B to take back a letter. Start pauses.
+
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
 ## Tips
@@ -43,4 +45,4 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 Want to change how it looks or plays? [Open Unscramble in Fabric Creator Web](/create?game=unscramble) and make it your own.
 
-More to play: [word games](/word-games), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: [brain games](/brain-games), [word games](/word-games), [daily puzzles](/daily-puzzles), or [every game](/).

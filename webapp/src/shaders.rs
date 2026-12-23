@@ -8,6 +8,7 @@ uniform float u_height;
 uniform float u_square;
 uniform float u_enter; // how far in the board is
 uniform vec2 u_shift;
+uniform vec2 u_margin; // how much of the backdrop shows past each side
 out vec2 v_at;
 out vec2 v_from; // the shape's middle, before it's turned
 flat out vec4 v_box;
@@ -33,7 +34,7 @@ void main() {
         at = gl_VertexID == 0 ? a_box.xy : gl_VertexID == 1 ? a_box.zw : a_more.zw;
         v_from = corner;
     } else {
-        v_from = (corner - 0.5) * (a_box.zw * (a_how.y > 6.5 ? 1.0 + abs(a_how.x) * 0.9 : 1.0) + 0.024 + (a_how.y < 7.5 ? a_more.z * 2.0 : 0.0));
+        v_from = (corner - 0.5) * (a_box.zw * (a_how.y > 6.5 && a_how.y < 19.5 ? 1.0 + abs(a_how.x) * 0.9 : 1.0) + 0.024 + (a_how.y < 7.5 || a_how.y > 19.5 ? a_more.z * 2.0 : 0.0));
         float s = sin(a_more.x), c = cos(a_more.x);
         at = a_box.xy + a_box.zw * 0.5 + vec2(v_from.x * c - v_from.y * s, v_from.x * s + v_from.y * c);
     }
@@ -44,11 +45,12 @@ void main() {
         at = middle + (at - middle) * (1.0 + 2.2 * t * t * t + 1.2 * t * t);
     }
     at += u_shift;
+    at = (at + u_margin * vec2(1.0, u_height)) / (1.0 + u_margin * 2.0);
     gl_Position = vec4(at.x * 2.0 - 1.0, 1.0 - at.y / u_height * 2.0, 0.0, 1.0);
 }";
 
-/// Every art style in one pass over each shape, which costs a phone far less than passes over the whole screen.
-pub const FRAGMENT: [&str; 3] = [r"#version 300 es
+/// Light, shine, and hollows in one pass over each shape, which costs a phone far less than passes over the whole screen.
+pub const FRAGMENT: [&str; 5] = [r"#version 300 es
 precision highp float;
 in vec2 v_at;
 in vec2 v_from;
@@ -57,23 +59,18 @@ flat in vec4 v_color;
 flat in vec4 v_how; // roundness, kind, plain, seed
 flat in vec4 v_more; // angle, outline
 uniform sampler2D u_letters;
-uniform int u_style;
 uniform float u_pixel;
-uniform vec3 u_paper;
+uniform float u_height;
+uniform float u_time; // for what never stops, such as wind and water
+uniform sampler2D u_noise;
+uniform vec2 u_margin; // how much shows past the view, as parts of it
+uniform sampler2D u_art; // the game's own painting
 out vec4 o_color;
 
 float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
     p += dot(p, p + 45.32);
     return fract(p.x * p.y);
-}
-float noise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-float cloud(vec2 p) {
-    return noise(p) * 0.55 + noise(p * 2.1 + 7.0) * 0.3 + noise(p * 4.3 + 3.0) * 0.15;
 }
 
 // How far this point is from a side of a triangle.
@@ -101,8 +98,15 @@ float goo_edge(vec2 at, float lean, float foot, float seed) {
 }
 ",
 FACE,
+LIGHT,
+SIGNS,
 r"
 void main() {
+    if (v_how.y > 19.5) {
+        o_color = v_how.y > 52.5 ? piece() : wet_or_sign();
+        if (o_color.a <= 0.003) discard;
+        return;
+    }
     if (v_how.y > 7.5) {
         vec2 at = v_from / (v_box.zw * 0.5);
         float open = v_how.z;
@@ -113,32 +117,55 @@ void main() {
         return;
     }
     bool goo = v_how.y > 6.5;
-    if (!goo && v_how.y > 4.5) {
+    if (v_how.y > 4.5 && v_how.y < 5.5) {
+        if (v_how.x > 0.5) {
+            o_color = vec4(clamp(backdrop(int(v_how.x + 0.5), v_at, v_color.rgb), 0.0, 1.0), 1.0);
+            return;
+        }
         vec3 fill = v_color.rgb;
         float dark = dot(fill, vec3(0.3, 0.6, 0.1)) < 0.6 ? 1.0 : 0.0;
-        if (u_style == 1 || u_style == 4) {
-            // Light from the top, a little darker towards the edges, and felt on dark tables.
-            vec2 off = v_from - vec2(0.5, 0.35);
-            fill *= 1.03 - dot(off, off) * mix(0.16, 0.7, dark);
-            if (dark > 0.5) fill *= 1.0 + 0.07 * (hash(floor(v_at * 420.0)) - 0.5);
-        } else if (u_style == 2) {
-            fill *= 0.965 + 0.05 * noise(v_at * 240.0) + 0.03 * cloud(v_at * 5.0);
-        } else if (u_style == 3) {
-            fill *= 0.96 + 0.06 * noise(v_at * 300.0);
-        }
+        // Light from the top, a little darker towards the edges, and felt on dark tables.
+        vec2 off = v_from - vec2(0.5, 0.35);
+        fill *= 1.03 - dot(off, off) * mix(0.16, 0.7, dark);
+        if (dark > 0.5) fill *= 1.0 + 0.07 * (hash(floor(v_at * 420.0)) - 0.5);
         o_color = vec4(min(fill, 1.0), 1.0);
         return;
     }
-    if (!goo && v_how.y > 3.5) {
+    if (v_how.y > 3.5 && v_how.y < 4.5) {
         float cover = texture(u_letters, v_from).r * v_color.a;
         if (cover <= 0.004) discard;
-        o_color = vec4(v_color.rgb * cover, cover);
+        // Light letters have a shadow, and dark ones a lit lower edge, as if pressed in.
+        bool light = dot(v_color.rgb, vec3(0.3, 0.6, 0.1)) > 0.6;
+        float under = texture(u_letters, v_from - vec2(0.0, light ? 0.0026 : 0.0013)).r * v_color.a * (light ? 0.38 : 0.28) * (1.0 - cover);
+        o_color = vec4(v_color.rgb * cover + (light ? vec3(0.08, 0.04, 0.12) : vec3(1.0)) * under, cover + under);
+        return;
+    }
+    if (!goo && v_how.y > 5.5) {
+        // A frame, which also shades what's just inside it
+        vec2 half_box = v_box.zw * 0.5;
+        float rim = v_more.z, out_far = from_box(v_from, half_box, v_how.x);
+        if (out_far > u_pixel) discard;
+        if (out_far < -rim) {
+            float over = from_box(v_from - vec2(0.004, 0.009), half_box - rim, max(v_how.x - rim, 0.0));
+            float shade = 0.42 * smoothstep(-0.02, 0.004, over) * v_color.a;
+            if (shade <= 0.004) discard;
+            o_color = vec4(vec3(0.09, 0.04, 0.12) * shade, shade);
+            return;
+        }
+        vec2 way = box_way(v_from, half_box, v_how.x);
+        float across = clamp(1.0 + out_far / rim, 0.0, 1.0);
+        float slope = -cos(across * 3.14159) * 0.86;
+        slope *= abs(slope);
+        vec2 along = abs(way.x) > abs(way.y) ? v_from.yx : v_from;
+        float grain = texture(u_noise, vec2(along.x * 0.05, along.y * 1.1) + v_how.w).r * 0.6 + texture(u_noise, vec2(along.x * 0.12, along.y * 2.9)).r * 0.4;
+        vec3 fill = lit(v_color.rgb * (0.8 + 0.36 * grain), vec3(way * slope, sqrt(1.0 - slope * slope)), 0.55);
+        fill *= 1.0 - 0.35 * smoothstep(0.12, 0.0, across);
+        float cover = v_color.a * (1.0 - smoothstep(-u_pixel * 0.5, u_pixel * 0.5, out_far));
+        o_color = vec4(min(fill, 1.0) * cover, cover);
         return;
     }
     if (!goo && v_how.y > 2.5) {
         vec3 fill = v_color.rgb;
-        if (u_style == 2) fill = mix(fill, u_paper, 0.12 + 0.3 * cloud(v_at * 9.0));
-        if (u_style == 3) fill = mix(u_paper, fill, 0.6 + 0.4 * noise(v_at * 300.0));
         // Its outer edges are smoothed, and those it shares with the next triangle aren't, which would leave a seam.
         // (How near the side itself is, not the line it's on, which a thin triangle can follow far past the side's end)
         int outer = int(v_how.x + 0.5);
@@ -157,7 +184,6 @@ void main() {
     bool triangle = v_how.y > 1.5 && !goo;
     bool plain = !goo && v_how.z > 0.5 && v_how.z < 1.5;
     bool sunk = !goo && v_how.z > 1.5;
-    float seed = v_how.w * 17.0;
     float edge; // below 0 inside the shape
     if (goo) {
         edge = goo_edge(p / half_size, v_how.x, v_how.z, v_how.w) * smallest;
@@ -180,90 +206,94 @@ void main() {
         return;
     }
     vec3 color = v_color.rgb;
-    float alpha = v_color.a;
+    vec3 deep = color * mix(vec3(0.55), color, 0.6);
+    float alpha = v_color.a, glowing = 0.0;
 
-    if (u_style == 1 && !plain) {
-        // Cartoon: flat bands of light and a dark outline.
-        if (oval || triangle) {
-            float light = dot(p / half_size, normalize(vec2(-0.5, -0.8)));
-            color *= light > 0.45 ? 1.18 : light < -0.45 ? 0.82 : 1.0;
-            color = mix(color, vec3(0.13, 0.09, 0.15), smoothstep(-0.006 - u_pixel, -0.006, edge));
-        } else if (edge > -0.009) {
-            // A lit edge at the top left, and a shaded one at the bottom right.
-            color *= p.x / half_size.x + p.y / half_size.y < 0.0 ? 1.14 : 0.9;
-        }
-    } else if (u_style == 4 && sunk) {
+    if (sunk) {
         // A hollow: shaded under its top edge, and lit along its bottom one.
         float tall = p.y / half_size.y;
-        color *= 0.97 + 0.05 * tall - 0.2 * smoothstep(-0.014, 0.0, edge) * smoothstep(0.5, -0.9, tall);
-        color += (1.0 - color) * 0.35 * smoothstep(-0.004, -0.001, edge) * smoothstep(0.3, 0.9, tall);
-    } else if (u_style == 4 && !plain) {
+        color = mix(color, deep, 0.22 - 0.14 * tall);
+        float over = oval ? edge + 0.006 * max(-tall, 0.0) : from_box(p - vec2(0.003, 0.007), half_size, v_how.x);
+        color = mix(color, deep * 0.55, 0.62 * smoothstep(-0.02, 0.004, over));
+        color += (1.0 - color) * 0.45 * smoothstep(-0.0045, -0.001, edge) * smoothstep(0.2, 0.9, tall);
+    } else if (!plain) {
         vec2 at = p / half_size;
-        if (oval || triangle) {
-            // A shiny ball: darker and richer towards the edge, light from below, and a soft shine at the top left.
-            float out_far = clamp(1.0 + edge / smallest, 0.0, 1.0);
-            float light = dot(at, vec2(-0.42, -0.72));
-            vec3 deep = color * color * 0.82;
-            color = mix(color, deep, clamp(0.34 * out_far * out_far - 0.42 * light, 0.0, 0.8));
-            color += (1.0 - color) * clamp(light * 0.4, 0.0, 0.34);
-            color += v_color.rgb * 0.26 * smoothstep(0.55, 0.95, out_far) * smoothstep(0.1, 0.9, at.y);
-            color = mix(color, deep * 0.8, smoothstep(-0.0045 - u_pixel, -0.001, edge) * 0.75);
-            if (goo) {
-                // Light comes through goo, so it's brightest low down and across from the light, with bubbles held in it.
-                color = mix(color, v_color.rgb + (1.0 - v_color.rgb) * 0.3, 0.6 * smoothstep(0.1, 0.85, at.y) * smoothstep(-0.02, -0.4, edge / smallest));
-                for (int i = 0; i < 3; i++) {
-                    vec2 home = vec2(sin(v_how.w * 1.7 + float(i) * 2.4) * 0.5, 0.5 - float(i) * 0.12);
-                    float bubble = length(at - home) - 0.075 + float(i) * 0.015;
-                    color += (1.0 - color) * 0.3 * (1.0 - smoothstep(0.0, 0.03, abs(bubble)));
-                }
-                // A wet streak that follows its shoulder, and a dot below it.
-                float around = atan(at.y + 0.05, at.x);
-                float streak = abs(length(at + vec2(0.0, 0.05)) - 0.72) / 0.075 + smoothstep(0.32, 0.5, abs(around + 2.35)) * 2.0;
-                color += (1.0 - color) * 0.8 * smoothstep(1.0, 0.45, streak);
-                color += (1.0 - color) * 0.7 * smoothstep(0.075, 0.035, length(at - vec2(-0.6, 0.02)));
-            } else if (oval) {
-                vec2 spot = (at - vec2(-0.3, -0.56)) / vec2(0.4, 0.2);
-                color += (1.0 - color) * 0.62 * smoothstep(1.0, 0.25, length(spot));
+        if (goo) {
+            // A body of jelly: domed, lit through from behind, wet on top, with bubbles held in it.
+            const float STEP = 0.03;
+            float here = edge / smallest;
+            vec2 way = vec2(goo_edge(at + vec2(STEP, 0.0), v_how.x, v_how.z, v_how.w), goo_edge(at + vec2(0.0, STEP), v_how.x, v_how.z, v_how.w)) - here;
+            way /= max(length(way), 0.0001);
+            float slope = pow(1.0 - clamp(-here / 0.5, 0.0, 1.0), 1.7) * 0.97;
+            vec3 facing = vec3(way * slope, sqrt(1.0 - slope * slope));
+            float down = clamp(at.y * 0.5 + 0.5, 0.0, 1.0);
+            vec3 body = mix(color * 0.94, color + (1.0 - color) * 0.16, down);
+            color = lit(body, facing, 0.75);
+            color = mix(color, v_color.rgb + (1.0 - v_color.rgb) * 0.34, 0.6 * smoothstep(0.15, 0.85, at.y) * smoothstep(-0.03, -0.4, here));
+            for (int i = 0; i < 3; i++) {
+                vec2 home = vec2(sin(v_how.w * 1.7 + float(i) * 2.4) * 0.5, 0.5 - float(i) * 0.12);
+                // (Bubbles rise through it, and are gone at the top)
+                float up = fract(u_time * (0.05 + 0.02 * float(i)) + v_how.w * 0.37 + float(i) * 0.41);
+                home.y = 0.62 - up * 1.0;
+                float held = smoothstep(0.0, 0.12, up) * smoothstep(1.0, 0.75, up);
+                float bubble = length(at - home) - 0.075 + float(i) * 0.015;
+                color += (1.0 - color) * 0.36 * held * (1.0 - smoothstep(0.0, 0.03, abs(bubble)));
+                color += (1.0 - color) * 0.55 * held * smoothstep(0.03, 0.01, length(at - home + 0.025));
             }
+            // It's clearest in the middle, where there's the least of it to see through at a slant
+            float thin = v_more.w * smoothstep(0.0, -0.5, here) * (0.85 - 0.3 * smoothstep(0.2, 0.9, at.y));
+            alpha *= 1.0 - 0.62 * thin;
+            glowing = 0.45 * thin;
+            float shine = 0.0;
+            // A window's light on its shoulder, and light that comes back through its far edge
+            float around = atan(at.y + 0.05, at.x);
+            float streak = abs(length(at + vec2(0.0, 0.05)) - 0.7) / 0.095 + smoothstep(0.34, 0.56, abs(around + 2.3)) * 2.0;
+            shine = max(0.88 * smoothstep(1.0, 0.5, streak), 0.8 * smoothstep(0.08, 0.04, length(at - vec2(-0.62, 0.02))));
+            color += (1.0 - color) * shine;
+            alpha = max(alpha, shine * v_color.a);
+            color += v_color.rgb * 0.5 * smoothstep(-0.2, -0.05, here) * smoothstep(0.0, 0.7, dot(way, vec2(0.6, 0.6)));
+            color = mix(color, deep * 0.72, smoothstep(-0.03 - u_pixel / smallest, -0.005, here) * 0.6);
+        } else if (oval) {
+            float out_far = clamp(length(at), 0.0, 1.0);
+            color = lit(color, vec3(at, sqrt(max(1.0 - out_far * out_far, 0.0))), 1.0);
+            color += v_color.rgb * 0.3 * smoothstep(0.6, 0.95, out_far) * smoothstep(0.0, 0.8, dot(at, vec2(0.5, 0.75)));
+            color = mix(color, deep * 0.7, smoothstep(-0.004 - u_pixel, -0.0005, edge) * 0.6);
+        } else if (triangle) {
+            float light = dot(at, vec2(-0.42, -0.72));
+            color = mix(color, deep, clamp(0.3 - 0.42 * light, 0.0, 0.8));
+            color += (1.0 - color) * clamp(light * 0.4, 0.0, 0.34);
+            color = mix(color, deep * 0.8, smoothstep(-0.0045 - u_pixel, -0.001, edge) * 0.75);
         } else if (v_how.x > 0.0) {
-            // A raised piece: light on its face and top edge, and a darker lip under it.
-            float lip = clamp(smallest * 0.2, 0.003, 0.012);
-            color *= 1.07 - 0.11 * (at.y * 0.5 + 0.5);
-            float face; // the same shape, less the lip at its bottom
-            vec2 q = abs(p + vec2(0.0, lip * 0.5)) - half_size + vec2(0.0, lip * 0.5) + v_how.x;
-            face = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - v_how.x;
-            color = mix(color, v_color.rgb * v_color.rgb * 0.45 + v_color.rgb * 0.32, smoothstep(-u_pixel, u_pixel, face));
-            float shine = smoothstep(-0.0055 - u_pixel, -0.002, face) * smoothstep(0.15, -0.8, at.y);
-            color += (1.0 - color) * 0.5 * shine * (1.0 - smoothstep(-u_pixel, u_pixel, face));
+            // A raised piece: a glossy face with a rolled edge, on a thick base.
+            float lip = clamp(smallest * 0.24, 0.003, 0.014);
+            vec2 inner = half_size - vec2(0.0, lip * 0.5), q = p + vec2(0.0, lip * 0.5);
+            float face = from_box(q, inner, v_how.x);
+            float bevel = clamp(smallest * 0.3, 0.002, 0.012);
+            float slope = 1.0 - clamp(-face / bevel, 0.0, 1.0);
+            slope *= slope * 0.9;
+            vec3 top = color * (1.05 - 0.1 * (at.y * 0.5 + 0.5));
+            top = lit(top, vec3(box_way(q, inner, v_how.x) * slope, sqrt(1.0 - slope * slope)), 0.9);
+            // (A sheen over the top half of anything the size of a button or a tile)
+            float sheen = smoothstep(u_pixel, -u_pixel, q.y + inner.y * (0.06 + 0.16 * at.x * at.x)) * smoothstep(0.0, -bevel * 0.9, face + bevel * 0.35);
+            top += (1.0 - top) * 0.15 * sheen * smoothstep(0.2, 0.1, smallest);
+            vec3 base = deep * mix(0.98, 0.7, smoothstep(half_size.y - lip * 1.3, half_size.y, p.y));
+            color = mix(top, base, smoothstep(-u_pixel, u_pixel, face));
         } else {
-            // A board's cell: barely raised, so cells read apart without shouting.
-            float side = max(abs(p.x) - half_size.x, abs(p.y) - half_size.y);
-            color *= 1.025 - 0.045 * (at.y * 0.5 + 0.5) - 0.07 * smoothstep(-0.0025 - u_pixel, 0.0, side);
+            // A board's cell: a shallow tile with a groove around it, or a plain strip when it's long.
+            float square = smoothstep(1.7, 1.3, max(half_size.x, half_size.y) / smallest);
+            float gap = smallest * 0.035, round = smallest * 0.14;
+            float tile = from_box(p, half_size - gap, round);
+            float slope = 1.0 - clamp(-tile / (smallest * 0.13), 0.0, 1.0);
+            slope *= slope * 0.55 * square;
+            color *= 1.03 - 0.07 * (at.y * 0.5 + 0.5);
+            color = lit(color, vec3(box_way(p, half_size - gap, round) * slope, sqrt(1.0 - slope * slope)), 0.35);
+            color = mix(color, deep * 0.85, 0.75 * square * smoothstep(-u_pixel, u_pixel, tile));
         }
-    } else if (u_style == 2) {
-        // Watercolor: uneven edges, pigment that pools at them, and paper showing through.
-        if (!plain) {
-            edge += (cloud(v_at * 38.0 + seed) - 0.5) * 0.013 + (oval ? 0.0 : 0.004);
-            float pool = smoothstep(-0.016, -0.002, edge);
-            float wash = cloud(v_at * 9.0 + seed);
-            color = mix(color, u_paper, 0.12 + 0.4 * wash);
-            color = mix(color, v_color.rgb * 0.78, pool * 0.6);
-        }
-        color *= 0.95 + 0.08 * noise(v_at * 240.0);
-        if (plain) alpha *= 0.82;
-    } else if (u_style == 3) {
-        // Colored pencil: slanted strokes over paper.
-        edge += (noise(v_at * 60.0 + seed) - 0.5) * (plain ? 0.002 : 0.007);
-        float slant = v_at.x * 0.72 + v_at.y + noise(v_at * 14.0 + seed) * 0.012;
-        float stroke = 0.5 + 0.5 * sin(slant * 520.0);
-        float grain = noise(v_at * 300.0);
-        float cover = plain ? 0.8 + 0.2 * grain : 0.42 + 0.33 * stroke + 0.25 * grain;
-        if (!plain) cover = max(cover, smoothstep(-0.007, -0.002, edge));
-        color = mix(u_paper, color * (plain ? 1.0 : 0.94), cover);
     }
     alpha *= 1.0 - smoothstep(-u_pixel * 0.5, u_pixel * 0.5, edge);
     if (alpha <= 0.0) discard;
-    o_color = vec4(min(color, 1.0) * alpha, alpha);
+    // (Light held in goo adds to what's seen through it, so two colors don't turn to mud)
+    o_color = vec4(min(color, 1.0) * min(alpha + glowing * (1.0 - alpha) * 2.0, 1.0), alpha);
 }"];
 
 /// A goo's face, on a flat body or a solid one. `at` goes from -1 to 1 across the body, and down it. Gives its color, and
@@ -319,3 +349,330 @@ vec4 face(vec2 at, float curve, float eyes, float mouth, float brow, float lids,
     }
     return seen;
 }";
+
+
+/// How light falls on flat shapes as if they stood out of the board, and the painted backdrops.
+pub const LIGHT: &str = r"
+float noise(vec2 p) { return texture(u_noise, p / 64.0).r; }
+float from_box(vec2 p, vec2 half_box, float round) {
+    vec2 q = abs(p) - half_box + round;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - round;
+}
+// The way out of a box from its nearest edge
+vec2 box_way(vec2 p, vec2 half_box, float round) {
+    vec2 q = abs(p) - half_box + round;
+    vec2 way = q.x > 0.0 && q.y > 0.0 ? normalize(q) : q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+    return way * vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+}
+// A color in the light of a lamp at the top left and a wide window above. A surface that faces the player keeps its color.
+vec3 lit(vec3 base, vec3 way, float gloss) {
+    const vec3 LAMP = vec3(-0.41, -0.66, 0.63);
+    float bright = dot(way, LAMP) / LAMP.z;
+    vec3 color = mix(base * mix(vec3(0.42), base, 0.55), base, clamp(bright * 0.85 + 0.15, 0.0, 1.0));
+    color += (1.0 - color) * 0.42 * clamp(bright - 1.0, 0.0, 1.0);
+    vec3 back = vec3(2.0 * way.z * way.xy, 2.0 * way.z * way.z - 1.0);
+    float window = smoothstep(0.3, 0.5, -back.y) * smoothstep(1.0, 0.9, -back.y) * smoothstep(0.7, 0.5, abs(back.x + 0.2));
+    color += (1.0 - color) * gloss * (0.42 * window + 0.6 * pow(max(dot(back, LAMP), 0.0), 50.0) * smoothstep(0.02, 0.2, 1.0 - way.z));
+    color += base * 0.22 * gloss * smoothstep(0.35, 0.95, back.y);
+    return color;
+}
+vec3 backdrop(int kind, vec2 p, vec3 tint) {
+    float down = p.y / u_height;
+    // (Light falls over all that's seen, which is more than the view in full screen)
+    vec2 more = (1.0 + u_margin * 2.0) / 1.08;
+    vec2 seen = 0.5 + (vec2(p.x, down) - 0.5) / more;
+    vec2 off = (seen - 0.5) * vec2(1.0, 0.9);
+    float edge = dot(off, off);
+    if (kind == 1) { // hills under a bright sky
+        vec3 color = mix(tint * vec3(0.72, 0.86, 1.0), mix(tint, vec3(1.0, 0.98, 0.88), 0.65), smoothstep(-0.05, 0.7, down));
+        vec2 over = vec2(p.x * 2.6 - u_time * 0.035, p.y * 6.5);
+        float cloud = noise(over + 3.0) * 0.5 + noise(over * 2.1 - u_time * 0.02) * 0.3 + noise(over * 4.7 - u_time * 0.03) * 0.2;
+        color = mix(color, vec3(1.0), 0.8 * smoothstep(0.5, 0.72, cloud) * smoothstep(0.62, 0.3, down));
+        float sun = length(p - 0.5 - vec2(0.36 * more.x, (0.06 - 0.5 * u_height) * more.y + 0.5 * u_height - 0.5));
+        color += vec3(0.5, 0.42, 0.2) * exp(-sun * 4.0) + vec3(0.4) * exp(-sun * 14.0);
+        for (int i = 0; i < 4; i++) {
+            float n = float(i);
+            // (Wind goes over the hills in gusts, and bends what grows there)
+            float gust = sin(u_time * 0.9 - p.x * 5.0 + n * 1.3) + 0.5 * sin(u_time * 1.7 - p.x * 11.0 + n);
+            float ridge = 0.6 + n * 0.115 + 0.035 * sin(p.x * (3.2 + n * 0.8) + n * 2.3 + 0.6);
+            // (Round treetops along the far ones, and tufts of grass on the nearest)
+            float tops = p.x * (13.0 + n * 2.0) + n * 1.7 + gust * 0.07;
+            float clump = smoothstep(0.0, 0.7, sin(p.x * (5.0 + n) + n * 4.0));
+            ridge -= n < 2.5 ? 0.028 * clump * sqrt(abs(sin(tops * 1.6))) : 0.009 * abs(sin(p.x * 150.0 + 3.0 * sin(p.x * 31.0) + gust * 0.9)) * (0.8 + 0.2 * gust);
+            float under = down - ridge;
+            vec3 green = mix(mix(tint, vec3(0.52, 0.84, 0.62), 0.7), vec3(0.42, 0.76, 0.2), n / 3.0);
+            // (Lit along the top, darker where the next hill hides it, with soft tufts on the nearest)
+            green *= 0.84 + 0.34 * exp(-max(under, 0.0) * 22.0) + 0.1 * noise(p * vec2(9.0, 13.0) + n * 7.0) + 0.07 * n / 3.0 * (noise(vec2(p.x + gust * 0.0035 * max(0.0, 1.0 - under * 5.0), p.y) * vec2(120.0, 60.0)) - 0.5 + gust * 0.12);
+            float blur = 0.004 + 0.006 * (3.0 - n) / 3.0;
+            color = mix(color, green, smoothstep(-blur, blur, under));
+        }
+        return color * (1.0 - 0.3 * edge);
+    }
+    if (kind == 2) { // planks of wood
+        float plank = floor(p.x * 4.2 + 0.35);
+        float part = fract(p.x * 4.2 + 0.35);
+        float bend = noise(vec2(p.x * 5.0, p.y * 2.2 + plank * 11.0));
+        float grain = noise(vec2(p.x * 95.0 + bend * 9.0, p.y * 4.0 + plank * 17.0)) * 0.55 + noise(vec2(p.x * 260.0 + bend * 12.0, p.y * 9.0 + plank * 5.0)) * 0.45;
+        vec3 color = tint * (0.76 + 0.34 * grain) * (0.9 + 0.16 * hash(vec2(plank, 3.0)));
+        color = mix(color, color * tint, 0.35 * smoothstep(0.45, 0.8, bend));
+        color *= 1.0 - 0.5 * smoothstep(0.018, 0.004, min(part, 1.0 - part));
+        color += 0.05 * smoothstep(0.018, 0.03, part) * smoothstep(0.05, 0.03, part);
+        float lamp = length(seen - vec2(0.3, 0.1));
+        // (The shade of leaves outside a window, stirring)
+        vec2 leaf = p * 4.5 + vec2(sin(u_time * 0.5 + p.y * 3.0), cos(u_time * 0.37 + p.x * 2.0)) * 0.22;
+        color *= 1.0 - 0.13 * smoothstep(0.42, 0.62, noise(leaf) * 0.6 + noise(leaf * 2.3 + 4.0 + u_time * 0.04) * 0.4);
+        return color * (1.22 - 0.52 * lamp) * (1.0 - 0.45 * edge);
+    }
+    if (kind == 3) { // felt
+        float fuzz = noise(p * vec2(210.0, 160.0)) * 0.5 + noise(p.yx * vec2(330.0, 270.0)) * 0.5;
+        vec3 color = tint * (0.86 + 0.28 * fuzz) * (0.94 + 0.12 * noise(p * 9.0));
+        float lamp = length((seen - vec2(0.42 + 0.03 * sin(u_time * 0.5), 0.28 + 0.02 * sin(u_time * 0.7))) / vec2(0.9, 1.0));
+        return color * (1.45 - 1.05 * lamp);
+    }
+    // Soft lights out of focus
+    vec3 color = mix(tint * 1.12 + 0.05, tint * mix(vec3(0.62), tint, 0.4), smoothstep(-0.1, 1.15, seen.y * 0.8 + seen.x * 0.25));
+    float turn = atan((seen.x - 0.2) * more.x, seen.y * u_height * more.y + 0.35);
+    color += 0.055 * smoothstep(0.35, 0.75, noise(vec2(turn * 16.0 + sin(u_time * 0.12) * 0.5, 2.0 + u_time * 0.12))) * (1.0 - seen.y) * (0.4 + tint);
+    for (int i = 0; i < 16; i++) {
+        vec2 seed = vec2(float(i) * 3.7 + 1.0, float(i) * 1.9 + 5.0);
+        float place = fract(hash(seed + 9.0) - u_time * (0.004 + 0.008 * hash(seed + 2.0)));
+        vec2 at = vec2(hash(seed) + 0.02 * sin(u_time * 0.3 + float(i)), place * (u_height + 0.3) - 0.15);
+        at = 0.5 * vec2(1.0, u_height) + (at - 0.5 * vec2(1.0, u_height)) * more;
+        float size = (0.03 + 0.12 * hash(seed + 4.0)) * sqrt(more.x * more.y);
+        float far = length(p - at) / size;
+        color += (0.05 + 0.3 * tint) * 0.2 * smoothstep(1.0, 0.9, far) * (0.45 + 0.55 * smoothstep(0.4, 1.0, far));
+    }
+    return color * (1.0 - 0.4 * edge);
+}";
+
+
+/// Signs, tubes, and pools: smooth shapes with rounded faces, and wet ones that hold light. `v_how.y` is 20 and the sign's place in
+/// the engine's `SIGNS`, or the `Kind`.
+pub const SIGNS: &str = r"
+// How far outside a ball is, drawn out to a point: a drop, or one side of a heart.
+float drawn_out(vec2 q, vec2 tip, vec2 ball, float r, float hollow) {
+    vec2 to = ball - tip;
+    float far = length(to);
+    vec2 u = to / far, v = vec2(u.y, -u.x);
+    if (v.x < 0.0) v = -v;
+    float si = r / far, co = sqrt(1.0 - si * si);
+    vec2 along = u * co + v * si, out_way = v * co - u * si;
+    float part = dot(q - tip, along) / (far * co);
+    if (part > 1.0) return length(q - ball) - r;
+    if (part < 0.0) return length(q - tip);
+    return dot(q - tip, out_way) + hollow * sin(part * 3.14159);
+}
+float segment(vec2 q, vec2 a, vec2 b) {
+    vec2 to = b - a;
+    return length(q - a - to * clamp(dot(q - a, to) / dot(to, to), 0.0, 1.0));
+}
+float corners(vec2 q, vec2 a[7], int count) {
+    float far = 9.0, inside = 1.0;
+    for (int i = 0, j = count - 1; i < count; j = i, i++) {
+        far = min(far, segment(q, a[i], a[j]));
+        bvec3 c = bvec3(q.y >= a[i].y, q.y < a[j].y, (a[j].x - a[i].x) * (q.y - a[i].y) > (a[j].y - a[i].y) * (q.x - a[i].x));
+        if (all(c) || all(not(c))) inside = -inside;
+    }
+    return far * inside;
+}
+float blend(float a, float b, float k) {
+    float h = max(k - abs(a - b), 0.0) / k;
+    return min(a, b) - h * h * k * 0.25;
+}
+// Below 0 inside a sign, whose box goes from -1 to 1.
+float sign_edge(int kind, vec2 p) {
+    vec2 q = vec2(abs(p.x), p.y);
+    if (kind == 0) return drawn_out(q, vec2(0.0, -0.94), vec2(0.0, 0.26), 0.68, 0.06) - 0.05;
+    if (kind == 1) return drawn_out(q, vec2(0.0, 0.86), vec2(0.45, -0.38), 0.46, 0.0) - 0.08;
+    if (kind == 2) { // star
+        p.y -= 0.08;
+        float turn = mod(atan(p.x, -p.y) + 0.62832, 1.25664) - 0.62832;
+        vec2 at = length(p) * vec2(sin(abs(turn)), cos(turn));
+        vec2 tip = vec2(0.0, 0.88), dip = 0.44 * vec2(0.58779, 0.80902), side = normalize(vec2(tip.y - dip.y, dip.x));
+        float part = clamp(dot(at - tip, dip - tip) / dot(dip - tip, dip - tip), 0.0, 1.0);
+        return length(at - tip - (dip - tip) * part) * sign(dot(at - tip, side)) - 0.13;
+    }
+    if (kind == 3 || kind == 4) { // spade and club
+        float stem = max(q.x - mix(0.05, 0.4, smoothstep(0.35, 1.0, p.y)), max(p.y - 0.94, 0.1 - p.y)) - 0.03;
+        if (kind == 3) return blend(drawn_out(q, vec2(0.0, -0.95), vec2(0.44, 0.22), 0.44, 0.04) - 0.04, stem, 0.12);
+        float leaves = min(length(p - vec2(0.0, -0.5)), length(q - vec2(0.5, 0.2))) - 0.47;
+        return blend(min(leaves, length(p) - 0.2), stem, 0.12);
+    }
+    if (kind == 5) return dot(vec2(q.x, abs(p.y)) - vec2(0.0, 0.95), normalize(vec2(0.95, 0.76))) + 0.05 * q.x * (1.0 - q.x) * 2.0 - 0.02; // diamond
+    if (kind == 6) { // moon
+        float whole = length(p) - 0.92, bite = 0.74 - length(p - vec2(0.44, -0.26));
+        return max(whole, bite) - 0.04;
+    }
+    if (kind == 7 || kind == 17) { // leaf, and a petal, wider at its far end
+        if (kind == 17) return drawn_out(q, vec2(0.0, 0.94), vec2(0.0, -0.36), 0.56, 0.03) - 0.05;
+        p.x += 0.1 * p.y * p.y - 0.05;
+        q = abs(p);
+        return length(q - vec2(-0.52, 0.0)) - 1.08 + 0.06 * smoothstep(0.6, 1.0, q.y);
+    }
+    if (kind == 8) return corners(p, vec2[7](vec2(0.2, -0.9), vec2(-0.62, 0.12), vec2(-0.1, 0.12), vec2(-0.22, 0.9), vec2(0.62, -0.24), vec2(0.1, -0.24), vec2(0.2, -0.9)), 6) - 0.08;
+    if (kind == 9) { // crown
+        float body = corners(q, vec2[7](vec2(-0.2, 0.68), vec2(0.7, 0.68), vec2(0.86, -0.4), vec2(0.42, 0.1), vec2(0.0, -0.66), vec2(-0.2, -0.3), vec2(-0.2, 0.0)), 7) - 0.06;
+        return min(body, min(length(q - vec2(0.86, -0.46)), length(q - vec2(0.0, -0.76))) - 0.14);
+    }
+    if (kind == 10) return corners(q, vec2[7](vec2(-0.2, 0.84), vec2(0.0, 0.84), vec2(0.88, -0.2), vec2(0.54, -0.7), vec2(-0.2, -0.7), vec2(0.0), vec2(0.0)), 5) - 0.08;
+    if (kind == 11) { // cloud
+        float puffs = blend(length(p - vec2(-0.12, -0.16)) - 0.5, length(p - vec2(0.42, 0.06)) - 0.38, 0.1);
+        puffs = blend(puffs, length(p - vec2(-0.6, 0.2)) - 0.36, 0.1);
+        return max(blend(puffs, from_box(p - vec2(0.0, 0.32), vec2(0.96, 0.24), 0.24), 0.1), p.y - 0.58);
+    }
+    if (kind == 12) { // flower
+        float turn = mod(atan(p.x, -p.y) + 0.62832, 1.25664) - 0.62832;
+        vec2 at = length(p) * vec2(sin(turn), cos(turn));
+        return blend(length((at - vec2(0.0, 0.58)) * vec2(1.05, 1.0)) - 0.39, length(p) - 0.3, 0.1);
+    }
+    if (kind == 13) { // shield
+        float round = length(q - vec2(-0.72, -0.22)) - 1.5, low = max(round, -0.22 - p.y);
+        return max(max(p.y < -0.22 ? q.x - 0.78 : round, -0.82 - p.y - 0.1 * cos(p.x * 4.0)), -9.0) - 0.04;
+    }
+    if (kind == 14) return min(segment(p, vec2(-0.72, 0.08), vec2(-0.22, 0.58)), segment(p, vec2(-0.22, 0.58), vec2(0.72, -0.56))) - 0.2;
+    if (kind == 15) return min(segment(p, vec2(-0.66), vec2(0.66)), segment(p, vec2(-0.66, 0.66), vec2(0.66, -0.66))) - 0.22;
+    if (kind == 16) return corners(p, vec2[7](vec2(-0.5, -0.7), vec2(0.74, 0.0), vec2(-0.5, 0.7), vec2(0.0), vec2(0.0), vec2(0.0), vec2(0.0)), 3) - 0.2;
+    // sun
+    float turn = mod(atan(p.y, p.x) + 0.3927, 0.7854) - 0.3927;
+    vec2 at = length(p) * vec2(cos(turn), sin(turn));
+    return min(length(p) - 0.5, drawn_out(vec2(abs(at.y), at.x), vec2(0.0, 0.93), vec2(0.0, 0.7), 0.1, 0.0) - 0.05);
+}
+// How far outside one side of a jigsaw piece a point is. `out_way` is how far past the side it is, and `along` how far along it from
+// its middle, both in piece widths. A tab and the hollow it fits are the same line.
+float side_edge(float out_way, float along, int kind) {
+    if (kind == 0) return out_way;
+    float turn = kind == 1 ? 1.0 : -1.0;
+    out_way *= turn;
+    float tab = blend(out_way, length(vec2(along, (out_way - 0.128) * 1.06)) - 0.116, 0.1);
+    return tab * turn;
+}
+float piece_edge(vec2 p, int sides) {
+    float edge = side_edge(-p.y - 0.5, p.x, sides % 3);
+    edge = max(edge, side_edge(p.x - 0.5, p.y, sides / 3 % 3));
+    edge = max(edge, side_edge(p.y - 0.5, p.x, sides / 9 % 3));
+    return max(edge, side_edge(-p.x - 0.5, p.y, sides / 27 % 3));
+}
+vec4 piece() {
+    vec2 size = v_box.zw / 1.5, p = v_from / size;
+    int sides = int(v_how.x + 0.5);
+    float edge = piece_edge(p, sides) * size.x;
+    if (v_more.z > 0.0) {
+        float part = clamp(0.5 - edge / (v_more.z * 2.0), 0.0, 1.0);
+        float cover = part * part * (3.0 - 2.0 * part) * 0.42;
+        return vec4(vec3(0.09, 0.05, 0.14) * cover, cover);
+    }
+    float cover = 1.0 - smoothstep(-u_pixel * 0.5, u_pixel * 0.5, edge);
+    if (cover <= 0.0) return vec4(0.0);
+    vec2 at = v_color.xy + (p + 0.5) * v_color.zw;
+    float detail = max(log2(float(textureSize(u_art, 0).x) * v_color.z * u_pixel / size.x), 0.0);
+    vec3 color = textureLod(u_art, vec2(at.x, 1.0 - at.y), detail).rgb;
+    if (v_how.z > 0.5) return vec4(color * cover, cover);
+    // Pressed card: a rounded edge that catches the light, and a dark line where it was cut
+    const float STEP = 0.01;
+    vec2 way = vec2(piece_edge(p + vec2(STEP, 0.0), sides) - piece_edge(p - vec2(STEP, 0.0), sides), piece_edge(p + vec2(0.0, STEP), sides) - piece_edge(p - vec2(0.0, STEP), sides)) / (STEP * 2.0);
+    float rim = smoothstep(-0.045, -0.004, edge / size.x), facing = dot(way, normalize(vec2(-0.55, -0.83)));
+    color += (1.0 - color) * rim * 0.5 * max(facing, 0.0);
+    color *= 1.0 - rim * 0.4 * max(-facing, 0.0);
+    color *= 1.0 - 0.45 * smoothstep(-u_pixel * 1.6, 0.0, edge);
+    return vec4(color * cover, cover);
+}
+vec4 wet_or_sign() {
+    vec2 half_size = v_box.zw * 0.5, p = v_from, way;
+    float smallest = min(half_size.x, half_size.y), edge, slope;
+    float co = cos(v_more.x), si = sin(v_more.x);
+    int kind = int(v_how.y + 0.5) - 20;
+    bool plain = v_how.z > 0.5;
+    vec3 color = v_color.rgb, deep = color * mix(vec3(0.5), color, 0.6);
+    if (kind == 32) { // a pool of goo, whose edge is never quite straight
+        float bump = noise(v_at * 22.0 + v_how.w * 3.1 + u_time * 0.16) - 0.5;
+        edge = from_box(p, half_size - 0.004, v_how.x) + bump * 0.011;
+    } else if (kind >= 30) {
+        if (kind == 30) {
+            int ends = int(v_how.x + 0.5);
+            float over = abs(p.x) - (half_size.x - half_size.y);
+            if ((ends & (p.x < 0.0 ? 1 : 2)) == 0) {
+                if (abs(p.x) > half_size.x) return vec4(0.0);
+                over = 0.0;
+            }
+            way = vec2(sign(p.x) * max(over, 0.0), p.y) / half_size.y;
+            edge = (length(way) - 1.0) * half_size.y;
+        } else {
+            vec2 q = p + half_size;
+            if (q.x < 0.0 || q.y < 0.0) return vec4(0.0);
+            float r = length(q), wide = v_how.x * 0.5, off = r - half_size.x * 2.0 + wide;
+            way = q / max(r, 0.0001) * off / wide;
+            edge = abs(off) - wide;
+        }
+        slope = min(length(way), 1.0);
+        smallest = kind == 30 ? half_size.y : v_how.x * 0.5;
+    } else {
+        edge = sign_edge(kind, p / half_size) * smallest;
+    }
+    if (v_more.y > 0.0) edge = abs(edge + v_more.y * 0.5) - v_more.y * 0.5;
+    if (v_more.z > 0.0) { // a shadow or a glow
+        float part = clamp(0.5 - edge / (v_more.z * 2.0), 0.0, 1.0);
+        float cover = part * part * (3.0 - 2.0 * part) * v_color.a;
+        return vec4(v_color.rgb * cover, cover);
+    }
+    float cover = v_color.a * (1.0 - smoothstep(-u_pixel * 0.5, u_pixel * 0.5, edge));
+    if (cover <= 0.0) return vec4(0.0);
+    if (plain) return vec4(color * cover, cover);
+    if (kind == 32) {
+        // Slime: thick and domed at its edge, with slow lumps in its top, bubbles held in it, and light gathering low
+        float inward = clamp(-edge / 0.026, 0.0, 1.0), deepness = smoothstep(0.0, 1.0, inward);
+        vec2 drift = vec2(v_how.w * 1.7 + u_time * 0.09, u_time * 0.06 - v_how.w);
+        vec2 lie = v_at * 19.0 + drift;
+        lie += 0.9 * vec2(sin(lie.y * 1.3 + u_time * 0.21), sin(lie.x * 1.1 - u_time * 0.17));
+        vec2 slant = 0.3 * vec2(cos(lie.x) * sin(lie.y * 0.8), sin(lie.x * 0.7) * cos(lie.y));
+        slope = pow(1.0 - inward, 1.6) * 0.94;
+        way = box_way(p, half_size, v_how.x) * slope + slant * deepness;
+        vec3 facing = normalize(vec3(way, sqrt(max(1.0 - dot(way, way), 0.05))));
+        vec3 slime = lit(color * 1.02, facing, 0.95);
+        slime += (1.0 - slime) * 0.42 * smoothstep(0.95, 1.0, dot(facing, normalize(vec3(-0.3, -0.36, 0.95)))) * deepness;
+        slime += v_color.rgb * 0.26 * smoothstep(0.35, 0.85, slope) * smoothstep(0.1, 0.8, dot(way, vec2(0.45, 0.8)));
+        for (int i = 0; i < 2; i++) {
+            vec2 cell = v_at * (15.0 + float(i) * 12.0) + vec2(v_how.w + 0.12 * sin(u_time * 0.5 + float(i)), 0.0), home = floor(cell) + 0.5;
+            vec2 to = cell - home - (vec2(hash(home + v_how.w), hash(home + 7.0)) - 0.5) * 0.5;
+            float big = (0.07 + 0.15 * hash(home + 5.0)) * step(0.5, hash(home + 3.0)) * (0.92 + 0.08 * sin(u_time * 1.3 + home.x * 4.0));
+            float ring = length(to) - big, seen = step(0.01, big) * deepness;
+            slime += (1.0 - slime) * seen * (0.16 * smoothstep(0.03, -0.03, ring) + 0.4 * smoothstep(0.045, 0.01, abs(ring)));
+            slime += (1.0 - slime) * seen * 0.85 * smoothstep(0.3, 0.12, length(to / max(big, 0.01) + vec2(0.36, 0.42)));
+        }
+        slime = mix(slime, deep * 0.8, 0.6 * smoothstep(-0.0045, -0.0005, edge));
+        cover *= mix(1.0, 0.86, deepness);
+        return vec4(clamp(slime, 0.0, 1.0) * cover, cover);
+    }
+    if (kind < 30) {
+        const float STEP = 0.05;
+        vec2 at = p / half_size;
+        float here = edge / smallest;
+        way = vec2(sign_edge(kind, at + vec2(STEP, 0.0)) - sign_edge(kind, at - vec2(STEP, 0.0)), sign_edge(kind, at + vec2(0.0, STEP)) - sign_edge(kind, at - vec2(0.0, STEP)));
+        way /= max(length(way), 0.0001);
+        slope = pow(1.0 - clamp(-here / (kind == 0 ? 0.6 : 0.34), 0.0, 1.0), 1.6) * 0.95;
+        way *= slope;
+        color *= 1.06 - 0.14 * at.y;
+        way = vec2(way.x * co - way.y * si, way.x * si + way.y * co);
+        color = lit(color, vec3(way, sqrt(1.0 - slope * slope)), 0.85);
+        if (kind == 0) { // light gathers low in a drop, and a window shows on its shoulder
+            color += (1.0 - color) * v_color.rgb * 0.9 * smoothstep(-0.04, -0.2, here) * smoothstep(0.1, 0.75, dot(at, vec2(0.35, 0.8)));
+            vec2 shoulder = at - vec2(-0.42, 0.16);
+            shoulder = vec2(shoulder.x * 0.9 - shoulder.y * 0.42, shoulder.x * 0.42 + shoulder.y * 0.9);
+            color += (1.0 - color) * 0.8 * smoothstep(1.0, 0.6, length(shoulder / vec2(0.07, 0.24)));
+        }
+        color = mix(color, deep * 0.75, 0.55 * smoothstep(-0.05 - u_pixel / smallest, -0.01, here));
+    } else {
+        way = vec2(way.x * co - way.y * si, way.x * si + way.y * co);
+        vec3 facing = vec3(way, sqrt(max(1.0 - slope * slope, 0.0)));
+        color = lit(color + (1.0 - color) * 0.06, facing, 0.9);
+        color += v_color.rgb * 0.28 * smoothstep(0.55, 0.95, slope) * smoothstep(0.1, 0.8, dot(way, vec2(0.45, 0.8)));
+        // Bubbles drift about in it
+        vec2 cell = v_at * 34.0 + vec2(sin(u_time * 0.4), -u_time * 0.35), home = floor(cell) + 0.5;
+        vec2 to = cell - home - (vec2(hash(home), hash(home + 7.0)) - 0.5) * 0.6;
+        float big = 0.14 * step(0.62, hash(home + 3.0)) * hash(home + 5.0) + 0.02, ring = length(to) - big;
+        color += (1.0 - color) * 0.4 * smoothstep(0.06, 0.02, abs(ring)) * step(0.05, big) * smoothstep(0.9, 0.6, slope);
+        color = mix(color, deep * 0.72, 0.6 * smoothstep(0.86 - u_pixel / smallest, 0.99, slope));
+        cover *= 1.0 - 0.3 * smoothstep(0.9, 0.2, slope);
+    }
+    return vec4(clamp(color, 0.0, 1.0) * cover, cover);
+}
+";

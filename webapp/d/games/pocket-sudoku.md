@@ -33,6 +33,8 @@ Turn on **Notes** to pencil in the digits a cell might be.
 
 On a keyboard: move with the arrow keys and type a digit. Press N for notes, H for a hint, and Backspace to clear a cell.
 
+With a controller, on a phone or a computer: move with the stick or D-pad. RB goes to the digits and back, and A chooses one. Press X for notes, Y for a hint, and B to clear a cell. Start pauses, and LB takes back a step.
+
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
 ## Tips
@@ -45,4 +47,4 @@ Read more: [How to solve Sudoku](/guides/sudoku)
 
 Want to change how it looks or plays? [Open Pocket Sudoku in Fabric Creator Web](/create?game=pocket-sudoku) and make it your own.
 
-More to play: [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: [logic puzzles](/logic-puzzles), [number games](/number-games), [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

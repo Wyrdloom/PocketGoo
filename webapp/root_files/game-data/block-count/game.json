@@ -1,0 +1,92 @@
+{
+    "name": "Block Count",
+    "order": 25,
+    "icon": "cube",
+    "description": "How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason.",
+    "keywords": "count, counting, cubes, blocks, 3d, spatial, reasoning, iq, brain teaser",
+    "how": [
+        "Count all the blocks in the pile, also those you can't see.",
+        "Nothing floats. Under every block that isn't on the ground, there's another one.",
+        "Tap the right number. After a wrong answer, each stack shows how many blocks it has."
+    ],
+    "tips": [
+        "Count stack by stack: how high is each one?",
+        "Or count layer by layer, from the top down. Each layer has at least the blocks of the one above it.",
+        "Every stack's top can be seen, at least partly, so nothing is hidden behind the pile."
+    ],
+    "keys": "Move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.",
+    "pad_how": "Move with the stick or D-pad and press A to answer. Y goes on after a wrong answer.",
+    "pad": {
+        "y": "n"
+    },
+    "background": "backdrop",
+    "backdrop": "glow",
+    "height": 1.5,
+    "undo": false,
+    "daily": true,
+    "timer": false,
+    "solved": "Finished!",
+    "settings": {},
+    "colors": {
+        "backdrop": "#6f7fd0",
+        "shade": "#241d55d0",
+        "light": "#ffffff",
+        "ink": "#33304d",
+        "soft": "#6d6286",
+        "panel": "#f7f5ff",
+        "panel2": "#e4e0f7",
+        "edge": "#8f86c9",
+        "right": "#2f9a4f",
+        "wrong": "#d63c4a",
+        "button": "#2f6fb3",
+        "todo": "#ffffff50",
+        "pale": "#9fd0ff",
+        "mid": "#3f8fe8",
+        "deep": "#1c3f96",
+        "star": "#ffc928",
+        "block": "#4f9df5",
+        "block2": "#ffb52e",
+        "block3": "#ef6d8f",
+        "board": "#a8713c"
+    },
+    "sounds": {
+        "right": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1040,
+            "time": 0.22,
+            "volume": 0.26
+        },
+        "wrong": {
+            "wave": "square",
+            "from": 190,
+            "to": 120,
+            "time": 0.22,
+            "volume": 0.14
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pictures": {},
+    "levels": [
+        {
+            "name": "Easy",
+            "hard": 0
+        },
+        {
+            "name": "Medium",
+            "hard": 1
+        },
+        {
+            "name": "Hard",
+            "hard": 2
+        }
+    ],
+    "pieces": [],
+    "category": "Puzzle"
+}

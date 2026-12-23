@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-MX8W9VYZ4J"></script>
+	<script>
+		// Pages opened on this machine or another device on the home network load Web UI from the local MyFiCDN server and skip analytics.
+		window.webuiLocal = /^(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[\w-]+\.local)$/.test(location.hostname);
+		if (!webuiLocal) {
+			window.dataLayer = window.dataLayer || [];
+			function gtag() { dataLayer.push(arguments); }
+			gtag('js', new Date());
+			gtag('config', 'G-MX8W9VYZ4J');
+		}
+	</script>
+	<title>Number and Math Games</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="index, follow">
+	<base href="/" />
+	<script type="text/javascript">
+		navigator.serviceWorker?.register('service-worker.min.js');
+	</script>
+
+	<link rel="dns-prefetch" href="https://cdn.myfi.ws" />
+	<link rel="dns-prefetch" href="https://api.myfi.ws" />
+	<link rel="preconnect" href="https://cdn.myfi.ws">
+	<link rel="preconnect" href="https://api.myfi.ws">
+
+	<link href="Logo.svg?v=c231b21e82" rel="icon" type="image/svg+xml" sizes="any" />
+	<link rel="manifest" href="app.webmanifest?v=e6147efdba">
+
+	<script>
+		// Web UI loads from the local MyFiCDN server (MyFiCDN/PowerShell/RunLocal.ps1) when the site runs locally (through /webui-cdn/ on
+		// another device, which RunLocal.ps1 -Network passes on to it),
+		// so framework changes show before they are published, and from cdn.myfi.ws everywhere else.
+		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
+		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
+	</script>
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
+
+	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
+
+	<!--Web Worker-->
+	<script type="module" src="main.js?v=4a8842ce09"></script>
+	<!--End Web Worker-->
+
+	<meta name="theme-color" content="#FF2E46" />
+
+	<meta name="author" content="Erik Gassler">
+	<meta name="description" content="Free number games to play in your browser: Sudoku, merging and adding, number series, counting, and quick math on the run. No account needed.">
+
+	<meta property="og:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Pocket Goo: make and play small games">
+	<meta property="og:title" content="Number and Math Games">
+	<meta property="og:url" content="https://www.pocketgoo.com/number-games">
+	<meta property="og:description" content="Free number games to play in your browser: Sudoku, merging and adding, number series, counting, and quick math on the run. No account needed.">
+
+	<meta name="twitter:title" content="Number and Math Games">
+	<meta name="twitter:url" content="https://www.pocketgoo.com/number-games">
+	<meta name="twitter:description" content="Free number games to play in your browser: Sudoku, merging and adding, number series, counting, and quick math on the run. No account needed.">
+	<meta name="twitter:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
+	<meta name="twitter:card" content="summary_large_image">
+	<link rel="canonical" href="https://www.pocketgoo.com/number-games" />
+	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/game-tile.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/games.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/flex.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/icon.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/link.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/myfi-info.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/nav.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-segment.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<meta name="webui-prerender" content="e923d5aefd">
+</head>
+
+<body>
+	<webui-app-config src="appConfig.json"></webui-app-config>
+	<webui-app data-removeclass=".nav|open;.shared|open">
+		<div data-prerendered>
+<p>Games built around numbers. Some need a little adding or multiplying, and others only use digits as clues. None of them feels like homework.</p>
+
+<!-- games: numbers -->
+
+
+<p><a slot="name" href="/games/gloop">Gloop</a></p>
+<p>Merge matching number blobs, two at a time, until only one is left.</p>
+
+
+<p><a slot="name" href="/games/goo-mines">Goo Mines</a></p>
+<p>Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.</p>
+
+
+<p><a slot="name" href="/games/picture-grid">Picture Grid</a></p>
+<p>Use the counts beside each row and column to fill in cells and uncover a hidden picture.</p>
+
+
+<p><a slot="name" href="/games/goo-knight">Goo Knight</a></p>
+<p>Climb each tower by beating weaker goos first. Every win adds their number to yours, until you can face the king.</p>
+
+
+<p><a slot="name" href="/games/what-comes-next">What Comes Next</a></p>
+<p>Six goos stand in line, each with a number. Find the rule, and choose the number that comes next.</p>
+
+
+<p><a slot="name" href="/games/block-count">Block Count</a></p>
+<p>How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason.</p>
+
+
+<p><a slot="name" href="/games/pocket-sudoku">Pocket Sudoku</a></p>
+<p>A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes.</p>
+
+
+<p><a slot="name" href="/games/sudoku">Sudoku</a></p>
+<p>Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert.</p>
+
+
+<p><a slot="name" href="/games/goo-multiplier">Goo Multiplier</a></p>
+<p>Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.</p>
+
+
+<p><a slot="name" href="/games/pyramid">Pyramid</a></p>
+<p>Clear a pyramid of cards by pairing up ones that add to 13.</p>
+
+
+<p><a slot="name" href="/games/quick-tap">Quick Tap</a></p>
+<p>Tap the numbers in order as fast as you can.</p>
+
+
+<!-- /games -->
+<h2>With a Little Math</h2>
+<ul>
+<li><strong><a href="/games/what-comes-next">What Comes Next</a>:</strong> find the rule behind a line of numbers. Easy uses adding, taking away, and doubling. Hard brings in squares and rules that take turns.</li>
+<li><strong><a href="/games/gloop">Gloop</a>:</strong> two equal numbers merge into their double, so 2 and 2 make 4.</li>
+<li><strong><a href="/games/pyramid">Pyramid</a>:</strong> clear the cards by pairing up ones that add to 13.</li>
+<li><strong><a href="/games/goo-multiplier">Goo Multiplier</a>:</strong> run your goos through gates that add and multiply. Is +25 or ×3 better? It depends on how many you have.</li>
+<li><strong><a href="/games/goo-knight">Goo Knight</a>:</strong> beating a goo adds its number to yours, so who you face first matters.</li>
+<li><strong><a href="/games/block-count">Block Count</a>:</strong> add up the stacks, with the blocks you can't see.</li>
+</ul>
+<h2>With No Math at All</h2>
+<p><a href="/games/sudoku">Sudoku</a> and <a href="/games/pocket-sudoku">Pocket Sudoku</a> use digits, but you never add them up. The same goes for <a href="/games/quick-tap">Quick Tap</a>, where you only need to know which number comes next. In <a href="/games/goo-mines">Goo Mines</a> and <a href="/games/picture-grid">Picture Grid</a>, the numbers are clues that tell you how many.</p>
+<h2>A Trick for Quick Sums</h2>
+<p>When a gate or a pair comes up fast, round first. For 7 goos, ×3 is 21 while +25 makes 32, so adding wins. For 20 goos, ×3 is 60 while +25 makes 45, so multiplying does. The more you have, the better multiplying gets.</p>
+<h2>More to Play</h2>
+<p>Learn <a href="/guides/sudoku">how to solve Sudoku</a>, or try the <a href="/iq-test-games">IQ-style puzzles</a>, <a href="/logic-puzzles">logic puzzles</a>, and <a href="/daily-puzzles">daily puzzles</a>.</p>
+		</div>
+		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
+			<webui-flex justify="center" slot="header">
+				<img src="/Logo_Name.svg" alt="Pocket Goo" width="170" height="143" />
+			</webui-flex>
+			<webui-nav routes="/nav.json" data-subscribe="app-nav-routes:setNavRoutes"></webui-nav>
+		</webui-drawer>
+		<webui-drawer slot="right" class="shared elevation-20" data-stopclick data-moveable data-state="slot">
+		</webui-drawer>
+		<header slot="header">
+			<button aria-label="open navigation menu" type="button" data-toggleclass=".nav|open" class="elevation-10 pa-1 mx-1">
+				<webui-icon icon="hamburger"></webui-icon>
+			</button>
+			<h1 data-subscribe="page-title:innerHTML">Number and Math Games</h1>
+			<h2 data-subscribe="page-subtitle:innerHTML"></h2>
+			<webui-flex grow></webui-flex>
+			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
+				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
+			</webui-feedback>
+			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
+			<webui-myfi-info sign-in-label="Sign In">
+				<template slot="panel-content">
+					<webui-alert show variant="info">Example Account Panel</webui-alert>
+				</template>
+			</webui-myfi-info>
+			<webui-site-search placeholder="Search for a game"></webui-site-search>
+		</header>
+		<noscript>Javascript is required to view this site</noscript>
+		<webui-page-footer copyright="2026" company="Wyrdloom Studios">
+			<webui-next-page theme="tertiary" data-subscribe="page-next-page"></webui-next-page>
+			<webui-newsletter key="6f2954c2-620b-4769-af14-8de42724e02e"></webui-newsletter>
+			<webui-flex class="my-3" justify="center" wrap>
+				<webui-link href="/about" icon="circle_exclamation|backing|bordered">About Pocket Goo</webui-link>
+				<webui-link href="/contact" icon="messages|fill|shade:tri">Contact Wyrdloom Studios</webui-link>
+				<webui-link href="/privacy" icon="shield_exclamation|backing|bordered">Privacy</webui-link>
+				<webui-link href="/terms" icon="handshake|fill|shade:tri">Terms & Conditions</webui-link>
+			</webui-flex>
+			<app-social-links class="mb-2"></app-social-links>
+		</webui-page-footer>
+	</webui-app>
+</body>
+
+</html>

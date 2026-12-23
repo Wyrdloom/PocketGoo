@@ -3,10 +3,12 @@ use crate::{
     Random,
     data::GameData,
     effects::Effects,
-    goo::{Eyes, Face, MOODS, Pose},
+    goo::{self, Eyes, Face, MOODS, Pose},
     kit::boards,
-    scene::{Camera, Form, Scene, Solid},
-    shape::{Align, Item, Kind, Shape, Text, color, hex, outer_sides, triangles},
+    physics,
+    scene::{Air, Camera, Form, LOOKS, Scene, Solid},
+    shape::{Align, Item, Kind, SIGNS, Shape, Text, color, hex, outer_sides, triangles},
+    wear::{self, WEARS},
 };
 use rhai::{AST, Array, CallFnOptions, Dynamic, Engine, EvalAltResult, FLOAT, INT, ImmutableString, Map, Scope};
 use serde_json::Value;
@@ -30,6 +32,10 @@ pub struct World {
     pub items: RefCell<Vec<Item>>,
     pub sounds: RefCell<Vec<String>>,
     pub held: RefCell<HashSet<String>>,
+    /// The buttons and spots under a finger.
+    pub pressing: RefCell<Vec<String>>,
+    /// Seconds since the start of 1970 where the player is.
+    pub clock: Cell<INT>,
     pub drag: RefCell<Dynamic>,
     /// The grid's box, then its rows and columns.
     pub grid: Cell<([f32; 4], usize, usize)>,
@@ -37,6 +43,7 @@ pub struct World {
     pub effects: RefCell<Effects>,
     pub solids: RefCell<Vec<Solid>>,
     pub camera: Cell<Option<Camera>>,
+    pub air: Cell<Air>,
     /// How tall the view is.
     pub height: f32,
     /// How far above the board what's drawn next is.
@@ -91,8 +98,11 @@ impl World {
             .map(|(name, parts)| {
                 let mut drawn = Vec::new();
                 for part in parts {
+                    let sign = SIGNS.iter().position(|name| *name == part.kind);
                     let shape = Shape {
+                        outer: sign.unwrap_or(7) as u8,
                         kind: match part.kind.as_str() {
+                            _ if sign.is_some() => Kind::Sign,
                             "oval" => Kind::Oval,
                             "triangle" => Kind::Triangle,
                             _ => Kind::Rect,
@@ -148,6 +158,75 @@ impl World {
         self.add(Item::Shape(Shape { kind, x, y, w, h, round, line, plain, color: self.color(fill)?, ..Shape::default() }))
     }
 
+    /// One of `SIGNS`, filling a box.
+    pub fn sign(&self, name: &str, plain: bool, [x, y, w, h, degrees]: [f32; 5], fill: &str) -> Made<()> {
+        let which = SIGNS.iter().position(|sign| *sign == name).ok_or_else(|| Failure::from(format!("There is no sign named {name}. There's {}", SIGNS.join(", "))))?;
+        self.add(Item::Shape(Shape { kind: Kind::Sign, x, y, w, h, outer: which as u8, angle: degrees.to_radians(), plain, color: self.color(fill)?, ..Shape::default() }))
+    }
+
+    /// A round, wet tube through some points, which turns smoothly at square corners, `bend` before and after each where there's
+    /// room. Its color can change along the way.
+    fn tube(&self, points: &[[f32; 2]], wide: f32, [from, to]: [[f32; 4]; 2], bend: f32) -> Made<()> {
+        let mut at: Vec<[f32; 2]> = Vec::new();
+        for p in points {
+            if at.last().is_none_or(|q| (q[0] - p[0]).hypot(q[1] - p[1]) > 0.0001) {
+                at.push(*p);
+            }
+        }
+        if at.len() < 2 || wide <= 0.0 {
+            return Ok(());
+        }
+        let far = |a: [f32; 2], b: [f32; 2]| (b[0] - a[0]).hypot(b[1] - a[1]);
+        let way = |a: [f32; 2], b: [f32; 2]| [(b[0] - a[0]) / far(a, b), (b[1] - a[1]) / far(a, b)];
+        let last = at.len() - 1;
+        let color = |i: usize| std::array::from_fn(|n| from[n] + (to[n] - from[n]) * i as f32 / last as f32);
+        // How far before and after each corner its turn begins and ends, or none for one that isn't square.
+        let turns: Vec<Option<f32>> = (0..=last)
+            .map(|i| {
+                if i == 0 || i == last {
+                    return None;
+                }
+                let (a, b) = (way(at[i - 1], at[i]), way(at[i], at[i + 1]));
+                let across = a[0] * b[0] + a[1] * b[1];
+                if across > 0.9999 {
+                    return Some(0.0);
+                }
+                // (Two corners share what's between them)
+                let room = (far(at[i - 1], at[i]) / if i == 1 { 1.0 } else { 2.0 }).min(far(at[i], at[i + 1]) / if i + 1 == last { 1.0 } else { 2.0 });
+                (across.abs() < 0.001 && room >= wide * 0.5).then(|| room.min(bend.max(wide * 0.5)))
+            })
+            .collect();
+        let mut pieces = Vec::new();
+        for i in 0..last {
+            let d = way(at[i], at[i + 1]);
+            // (Each piece ends exactly where the next begins, since a see-through one would show twice where they overlap)
+            let end = |turn: Option<f32>| turn.map_or((-wide / 2.0, true), |far| (far - 0.00002, false));
+            let ((start, round), (stop, round2)) = (end(turns[i]), end(turns[i + 1]));
+            let long = far(at[i], at[i + 1]) - start - stop;
+            // (Two turns that meet have nothing between them)
+            if long > 0.0005 {
+                let middle = [0, 1].map(|n| at[i][n] + d[n] * (start + long / 2.0));
+                pieces.push(Shape { kind: Kind::Tube, x: middle[0] - long / 2.0, y: middle[1] - wide / 2.0, w: long, h: wide, angle: d[1].atan2(d[0]), outer: u8::from(round) | u8::from(round2) << 1, color: color(i), ..Shape::default() });
+            }
+            if let Some(turn) = turns[i + 1].filter(|t| *t > 0.0) {
+                let next = way(at[i + 1], at[i + 2]);
+                let side = turn + wide / 2.0;
+                let (a, b) = ([-next[0], -next[1]], d);
+                // (Whichever is a quarter turn before the other is the box's own way across)
+                let first = if a[0] * b[1] - a[1] * b[0] > 0.0 { a } else { b };
+                let middle = [0, 1].map(|n| at[i + 1][n] + (next[n] - d[n]) * turn + (a[n] + b[n]) * side / 2.0);
+                pieces.push(Shape { kind: Kind::Bend, x: middle[0] - side / 2.0, y: middle[1] - side / 2.0, w: side, h: side, round: wide, angle: first[1].atan2(first[0]), color: color(i + 1), ..Shape::default() });
+            }
+        }
+        let lift = self.lift.get().max((wide * 0.085).min(0.01));
+        if from[3] > 0.95 {
+            for piece in &pieces {
+                self.add(Item::Shape(Shape { y: piece.y + lift * 0.9, soft: lift * 1.2 + 0.0025, plain: true, color: [0.09, 0.05, 0.14, 0.34], ..*piece }))?;
+            }
+        }
+        pieces.into_iter().try_for_each(|piece| self.add(Item::Shape(piece)))
+    }
+
     pub fn text(&self, text: &str, at: [f32; 3], align: Align, limit: [f32; 2], fill: &str) -> Made<()> {
         let [x, y, size] = at;
         let color = self.color(fill)?;
@@ -190,6 +269,18 @@ impl World {
     }
 
     /// The grid piece's lines, thin ones first.
+    /// What a framed board's pieces lie on.
+    pub fn floor(&self, [x, y, w, h]: [f32; 4], fill: &str) -> Made<()> {
+        // (It reaches under the frame, and casts the shadow of both)
+        self.add(Item::Shape(Shape { x: x - 0.028, y: y - 0.028, w: w + 0.056, h: h + 0.056, round: 0.032, plain: true, lift: 0.014, color: self.color(fill)?, ..Shape::default() }))
+    }
+
+    /// A raised frame around a board, which shades the board's edges.
+    pub fn rim(&self, [x, y, w, h]: [f32; 4], fill: &str) -> Made<()> {
+        const OUT: f32 = 0.03;
+        self.add(Item::Shape(Shape { kind: Kind::Frame, x: x - OUT, y: y - OUT, w: w + OUT * 2.0, h: h + OUT * 2.0, round: 0.034, third: [OUT - 0.004, 0.0], color: self.color(fill)?, ..Shape::default() }))
+    }
+
     pub fn grid_lines(&self) -> Made<()> {
         let ([x, y, w, h], rows, cols) = self.grid.get();
         let (cw, ch) = (w / cols.max(1) as f32, h / rows.max(1) as f32);
@@ -222,6 +313,10 @@ impl World {
     fn solid(&self, form: Form, map: &Map) -> Made<()> {
         let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
         let size = one("size", 1.0)?;
+        let look = match map.get("look").map(Dynamic::to_string) {
+            None => Default::default(),
+            Some(name) => LOOKS.iter().find(|(known, _)| *known == name).map(|(_, look)| *look).ok_or_else(|| format!("There is no look named {name}. The looks are {}", LOOKS.map(|(known, _)| known).join(", ")))?,
+        };
         let mut solids = self.solids.borrow_mut();
         if solids.len() >= MOST_SOLIDS {
             return Err(format!("A game can draw {MOST_SOLIDS} solid things at most").into());
@@ -236,8 +331,11 @@ impl World {
             tilt: one("tilt", 0.0)?.to_radians(),
             roll: one("roll", 0.0)?.to_radians(),
             color: self.color(&map.get("color").map_or_else(|| "#cccccc".to_string(), Dynamic::to_string))?,
-            lean: [0.0; 2],
+            // (A road piece: how far it turns along the way, and how much it climbs)
+            lean: if form == Form::Block { [(one("fan", 0.0)?.to_radians() / 2.0).tan(), one("rise", 0.0)?] } else { [0.0; 2] },
             face: None,
+            look,
+            flow: one("flow", 0.0)?,
         });
         Ok(())
     }
@@ -270,14 +368,24 @@ impl World {
         Ok(match map.get("name") {
             Some(name) => {
                 let pose = effects.goo(&name.to_string(), at, size, face, look);
-                Pose { stretch: (pose.stretch * loose).clamp(-0.6, 0.8), lean: pose.lean.map(|v| v * loose), ..pose }
+                Pose { stretch: (pose.stretch * loose).clamp(-0.6, 0.8), lean: pose.lean.map(|v| v * loose), hop: pose.hop * loose, ..pose }
             }
-            None => Pose { stretch: 0.0, lean: [0.0; 2], face: face.map(|f| Face { look: look.unwrap_or_default(), ..f }) },
+            None => {
+                // (Ones with no name breathe as one, so none of them stands out)
+                effects.alive = true;
+                let (stretch, lean) = if effects.calm { (0.0, 0.0) } else { goo::breath(face.as_ref(), effects.time, 0.0) };
+                Pose { hop: 0.0, stretch: stretch * loose, lean: [lean * loose, 0.0], face: face.map(|f| Face { look: look.unwrap_or_default(), ..f }) }
+            }
         })
     }
 
+    /// How see-through a goo is, from 0 to 1.
+    fn clear(&self, map: &Map) -> Made<f32> {
+        Ok(map.get("clear").map_or(Ok(0.7), num)?.clamp(0.0, 1.0))
+    }
+
     /// A flat goo in a box, as a picture is.
-    fn goo(&self, map: &Map) -> Made<()> {
+    pub fn goo(&self, map: &Map) -> Made<()> {
         let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
         let size = one("size", 0.1)?;
         let (x, y, w, h) = (one("x", 0.0)?, one("y", 0.0)?, one("w", size)?, one("h", size)?);
@@ -287,9 +395,13 @@ impl World {
         let (wide, tall) = (w * (1.0 - pose.stretch * 0.7), h * (1.0 + pose.stretch));
         let color = self.color(&map.get("color").map_or_else(|| "#e2574c".to_string(), Dynamic::to_string))?;
         // (Turned, a stretched goo keeps its middle instead, as it has no foot to stand on)
-        let top = if turn == 0.0 { y + h - tall } else { y + (h - tall) / 2.0 };
-        let body = Shape { kind: Kind::Goo, x: x + (w - wide) / 2.0, y: top, w: wide, h: tall, angle: turn, round: pose.lean[0], third: [one("foot", 1.0)?.clamp(0.0, 1.0), seed(map)], color, ..Shape::default() };
-        self.add(Item::Shape(body))?;
+        let up = pose.hop * h;
+        let top = if turn == 0.0 { y + h - tall } else { y + (h - tall) / 2.0 } - up;
+        let body = Shape { kind: Kind::Goo, x: x + (w - wide) / 2.0, y: top, w: wide, h: tall, angle: turn, round: pose.lean[0], third: [one("foot", 1.0)?.clamp(0.0, 1.0), seed(map)], color, outer: (self.clear(map)? * 100.0) as u8, lift: if up > 0.001 { up + (wide.min(tall) * 0.085).min(0.014) } else { 0.0 }, ..Shape::default() };
+        // (Without its body, its face goes on something else, such as a block)
+        if map.get("body").is_none_or(|body| body.as_bool() != Ok(false)) {
+            self.add(Item::Shape(body))?;
+        }
         if let Some(face) = pose.face {
             // A smaller face goes at the top, and leaves the belly for a number or a mark.
             let part = one("face", 1.0)?.clamp(0.3, 1.0);
@@ -297,6 +409,43 @@ impl World {
             let up = if part < 1.0 { body.h * 0.48 - h / 2.0 } else { 0.0 };
             let (x, y) = (body.x + body.w / 2.0 + turn.sin() * up, body.y + body.h / 2.0 - turn.cos() * up);
             self.add(Item::Face(Shape { x: x - w / 2.0, y: y - h / 2.0, w, h, round: body.round / part, ..body }, face))?;
+        }
+        Ok(())
+    }
+
+    /// Someone talking, for a story: a goo looking over a box with its name and what it says, wrapped to fit. The map has
+    /// the goo's own options, and `who`, `says`, `y` (the top of the box), `h`, `size`, `right`, `more` (whether a mark
+    /// asks for a tap), `box` and `ink` (colors).
+    fn speech(&self, map: &Map) -> Made<()> {
+        let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
+        let words = |name: &str, or: &str| map.get(name).map_or_else(|| or.to_string(), Dynamic::to_string);
+        let is = |name: &str, or: bool| map.get(name).map_or(or, |v| v.as_bool().unwrap_or(or));
+        let (y, h, size) = (one("y", 1.0)?, one("h", 0.3)?, one("size", 0.052)?);
+        let (paper, ink) = (words("box", "#fffdf6"), words("ink", "#33304d"));
+        let own = words("color", "#e2574c");
+        let right = is("right", false);
+        let goo = 0.27;
+        let mut look = map.clone();
+        for (name, value) in [("x", if right { 0.95 - goo } else { 0.05 }), ("y", y - goo * 0.8), ("w", goo), ("h", goo)] {
+            look.insert(name.into(), Dynamic::from_float(value.into()));
+        }
+        look.entry("name".into()).or_insert_with(|| Dynamic::from(words("who", "")));
+        self.goo(&look)?;
+        let round = |[x, y, w, h]: [f32; 4], round: f32, color: &str| -> Made<()> { self.add(Item::Shape(Shape { kind: Kind::Rect, x, y, w, h, round, color: self.color(color)?, ..Shape::default() })) };
+        round([0.03, y, 0.94, h], 0.05, &own)?;
+        round([0.042, y + 0.012, 0.916, h - 0.024], 0.04, &paper)?;
+        let who = words("who", "");
+        if !who.is_empty() {
+            // (Its name is on a tab at the box's edge, on the side away from the goo)
+            let w = (who.chars().count() as f32 * 0.029 + 0.08).min(0.55);
+            let x = if right { 0.07 } else { 0.93 - w };
+            round([x, y - 0.042, w, 0.076], 0.036, &own)?;
+            self.text(&who, [x + w / 2.0, y - 0.002, 0.044], Align::Center, [0.0; 2], "#ffffff")?;
+        }
+        self.text(&words("says", ""), [0.5, y + h / 2.0 + 0.006, size], Align::Center, [0.82, h - 0.1], &ink)?;
+        if is("more", true) {
+            let bob = self.effects.borrow_mut().wave(4.0, 0.0) * 0.006;
+            self.add(Item::Shape(Shape { kind: Kind::Oval, x: 0.885, y: y + h - 0.062 + bob, w: 0.036, h: 0.036, color: self.color(&own)?, ..Shape::default() }))?;
         }
         Ok(())
     }
@@ -313,12 +462,37 @@ impl World {
         let (sin, cos) = turn.to_radians().sin_cos();
         let lean = [pose.lean[0] * cos - pose.lean[1] * sin, pose.lean[0] * sin + pose.lean[1] * cos];
         let mut map = map.clone();
-        for (name, value) in [("w", wide), ("d", wide), ("h", tall), ("y", y + tall / 2.0)] {
+        for (name, value) in [("w", wide), ("d", wide), ("h", tall), ("y", y + pose.hop * h + tall / 2.0)] {
             map.insert(name.into(), Dynamic::from_float(value.into()));
         }
         self.solid(Form::Goo, &map)?;
         if let Some(solid) = self.solids.borrow_mut().last_mut() {
             (solid.lean, solid.face, solid.top) = (lean, pose.face, seed(&map));
+            // (One whose color is see-through already stays as it is)
+            if solid.color[3] > 0.99 {
+                solid.color[3] = 1.0 - 0.36 * self.clear(&map)?;
+            }
+        }
+        let Some(wears) = map.get("wears") else { return Ok(()) };
+        let list: Vec<(String, String)> = if let Some(list) = wears.read_lock::<Array>() {
+            list.iter().map(|name| (name.to_string(), String::new())).collect()
+        } else if let Some(map) = wears.read_lock::<Map>() {
+            map.iter().map(|(name, color)| (name.to_string(), color.to_string())).collect()
+        } else {
+            return Err("wears is a list of names, or a map of names with a color for each".into());
+        };
+        let angles = [turn, one("tilt", 0.0)?, one("roll", 0.0)?].map(f32::to_radians);
+        for (name, color) in list {
+            let (bits, own) = wear::bits(&name, pose.stretch * 90.0).ok_or_else(|| format!("There is nothing to wear named {name}. There's {}", WEARS.map(|(known, _)| known).join(", ")))?;
+            let own = if color.is_empty() { own } else { self.color(&color)? };
+            let mut solids = self.solids.borrow_mut();
+            for bit in bits {
+                let (at, size, [turn, tilt, roll]) = wear::place(&bit, wear::held_at(&name), [x, y + pose.hop * h + tall / 2.0, z], [wide, tall], angles, lean);
+                solids.push(Solid { form: bit.form, at, size, round: bit.round * wide, top: bit.top, turn, tilt, roll, color: bit.color.unwrap_or(own), lean: [0.0; 2], face: None, look: bit.look, flow: 0.0 });
+            }
+            if solids.len() >= MOST_SOLIDS {
+                return Err(format!("A game can draw {MOST_SOLIDS} solid things at most").into());
+            }
         }
         Ok(())
     }
@@ -330,7 +504,7 @@ impl World {
     /// The solid things drawn, if there are any.
     pub fn scene(&self) -> Option<Scene> {
         let solids = self.solids.take();
-        self.camera.get().filter(|_| !solids.is_empty()).map(|camera| Scene { camera, solids })
+        self.camera.get().filter(|_| !solids.is_empty()).map(|camera| Scene { camera, solids, air: self.air.get() })
     }
 
     fn cell(&self, row: f32, col: f32) -> [f32; 4] {
@@ -424,6 +598,11 @@ impl Script {
             engine.register_fn(name, move |x: D, y: D, w: D, h: D, round: D, fill: &str| w1.shape(kind, plain, nums([x, y, w, h, round])?, 0.0, fill));
             let w1 = world.clone();
             engine.register_fn(name, move |x: D, y: D, w: D, h: D, fill: &str| w1.shape(kind, plain, nums([x, y, w, h, D::from_int(0)])?, 0.0, fill));
+            let w1 = world.clone();
+            engine.register_fn(name, move |x: D, y: D, w: D, h: D, round: D, fill: &str, degrees: D| {
+                let [x, y, w, h, round, degrees] = nums([x, y, w, h, round, degrees])?;
+                w1.add(Item::Shape(Shape { kind, x, y, w, h, round, plain, angle: degrees.to_radians(), color: w1.color(fill)?, ..Shape::default() }))
+            });
         }
         for (name, kind, plain) in [
             ("oval", Kind::Oval, false),
@@ -436,6 +615,50 @@ impl Script {
         }
         let w1 = world.clone();
         engine.register_fn("frame", move |x: D, y: D, w: D, h: D, round: D, line: D, fill: &str| w1.shape(Kind::Rect, true, nums([x, y, w, h, round])?, num(&line)?, fill));
+        let w1 = world.clone();
+        engine.register_fn("tray", move |x: D, y: D, w: D, h: D, floor: &str, rim: &str| {
+            let place = nums([x, y, w, h])?;
+            w1.floor(place, floor)?;
+            w1.rim(place, rim)
+        });
+        for (name, plain) in [("sign", false), ("plain_sign", true)] {
+            let w1 = world.clone();
+            engine.register_fn(name, move |sign: &str, x: D, y: D, w: D, h: D, fill: &str| w1.sign(sign, plain, nums([x, y, w, h, D::from_int(0)])?, fill));
+            let w1 = world.clone();
+            engine.register_fn(name, move |sign: &str, x: D, y: D, w: D, h: D, fill: &str, degrees: D| w1.sign(sign, plain, nums([x, y, w, h, degrees])?, fill));
+        }
+        let w1 = world.clone();
+        engine.register_fn("pool", move |x: D, y: D, w: D, h: D, round: D, fill: &str| w1.shape(Kind::Pool, false, nums([x, y, w, h, round])?, 0.0, fill));
+        let w1 = world.clone();
+        engine.register_fn("art_piece", move |x: D, y: D, w: D, h: D, part: Array, sides: Array| {
+            let [x, y, w, h] = nums([x, y, w, h])?;
+            let part: [D; 4] = part.try_into().map_err(|_| Failure::from("The part of the art is [left, top, width, height]"))?;
+            let sides: [D; 4] = sides.try_into().map_err(|_| Failure::from("The sides are [top, right, bottom, left]"))?;
+            let sides = nums(sides)?.iter().rev().fold(0.0, |sum, side| sum * 3.0 + if *side > 0.5 { 1.0 } else if *side < -0.5 { 2.0 } else { 0.0 });
+            // (With room around it for its tabs)
+            w1.add(Item::Shape(Shape { kind: Kind::Piece, x: x - w / 4.0, y: y - h / 4.0, w: w * 1.5, h: h * 1.5, round: sides, color: nums(part)?, ..Shape::default() }))
+        });
+        let along = |points: Array| -> Made<Vec<[f32; 2]>> {
+            points
+                .into_iter()
+                .map(|point| match point.into_array().ok().and_then(|p| <[D; 2]>::try_from(p).ok()) {
+                    Some(at) => nums(at),
+                    None => Err("Each point of a tube is [x, y]".into()),
+                })
+                .collect()
+        };
+        let w1 = world.clone();
+        engine.register_fn("tube", move |points: Array, wide: D, fill: &str| {
+            let (wide, fill) = (num(&wide)?, w1.color(fill)?);
+            w1.tube(&along(points)?, wide, [fill; 2], wide * 0.8)
+        });
+        let w1 = world.clone();
+        engine.register_fn("tube", move |points: Array, wide: D, fill: &str, to: &str| {
+            let wide = num(&wide)?;
+            w1.tube(&along(points)?, wide, [w1.color(fill)?, w1.color(to)?], wide * 0.8)
+        });
+        let w1 = world.clone();
+        engine.register_fn("tube", move |points: Array, wide: D, fill: &str, to: &str, bend: D| w1.tube(&along(points)?, num(&wide)?, [w1.color(fill)?, w1.color(to)?], num(&bend)?));
         let w1 = world.clone();
         engine.register_fn("ring", move |x: D, y: D, w: D, h: D, line: D, fill: &str| w1.shape(Kind::Oval, true, nums([x, y, w, h, D::from_int(0)])?, num(&line)?, fill));
         let w1 = world.clone();
@@ -473,6 +696,8 @@ impl Script {
         engine.register_fn("picture", move |name: &str, x: D, y: D, w: D, h: D, tint: &str, angle: D| w1.picture(name, nums([x, y, w, h])?, tint, num(&angle)?));
         let w1 = world.clone();
         engine.register_fn("goo", move |map: Map| w1.goo(&map));
+        let w1 = world.clone();
+        engine.register_fn("speech", move |map: Map| w1.speech(&map));
         let w1 = world.clone();
         engine.register_fn("playing_card", move |card: INT, x: D, y: D, w: D, h: D| cards::face(&w1, card, nums([x, y, w, h])?));
         let w1 = world.clone();
@@ -517,6 +742,8 @@ impl Script {
         let w1 = world.clone();
         engine.register_fn("grow", move |key: D| FLOAT::from(w1.effects.borrow_mut().grow(&key.to_string())));
         let w1 = world.clone();
+        engine.register_fn("wave", move |speed: D, start: D| Made::Ok(FLOAT::from(w1.effects.borrow_mut().wave(num(&speed)?, num(&start)?))));
+        let w1 = world.clone();
         engine.register_fn("burst", move |x: D, y: D, fill: &str, count: INT| {
             let ([x, y], color) = (nums([x, y])?, w1.color(fill)?);
             w1.effects.borrow_mut().burst(x, y, color, count.clamp(0, 60) as usize);
@@ -547,7 +774,7 @@ impl Script {
 
     fn solids(engine: &mut Engine, world: &Rc<World>) {
         type D = Dynamic;
-        for (name, form) in [("block", Form::Block), ("ball", Form::Ball), ("can", Form::Can)] {
+        for (name, form) in [("block", Form::Block), ("ball", Form::Ball), ("can", Form::Can), ("star", Form::Star)] {
             let w1 = world.clone();
             // (Long names, since games have functions named block and ball)
             engine.register_fn(format!("solid_{name}"), move |map: Map| w1.solid(form, &map));
@@ -567,8 +794,28 @@ impl Script {
             });
         }
         let w1 = world.clone();
+        engine.register_fn("haze", move |color: &str, near: D, far: D| {
+            let [near, far] = nums([near, far])?;
+            if near < 0.0 || far <= near {
+                return Err(Failure::from("Haze needs how far away it starts, and a larger number for where it hides everything"));
+            }
+            w1.air.set(Air { haze: Some((w1.color(color)?, near, far)), ..w1.air.get() });
+            Ok(())
+        });
+        let w1 = world.clone();
+        engine.register_fn("sky", move |top: &str, low: &str| {
+            w1.air.set(Air { sky: Some((w1.color(top)?, w1.color(low)?)), ..w1.air.get() });
+            Made::Ok(())
+        });
+        let w1 = world.clone();
+        engine.register_fn("bend", move |right: D, up: D| {
+            w1.air.set(Air { bend: nums([right, up])?, ..w1.air.get() });
+            Made::Ok(())
+        });
+        let w1 = world.clone();
         engine.register_fn("on_screen", move |x: D, y: D, z: D| {
-            let Some([x, y, far]) = w1.seen_by()?.place(nums([x, y, z])?, w1.height) else { return Made::Ok(D::UNIT) };
+            let camera = w1.seen_by()?;
+            let Some([x, y, far]) = camera.place(w1.air.get().bent(&camera, nums([x, y, z])?), w1.height) else { return Made::Ok(D::UNIT) };
             Ok([("x", x), ("y", y), ("far", far)].into_iter().map(|(name, v)| (name.into(), D::from_float(v.into()))).collect::<Map>().into())
         });
         let w1 = world.clone();
@@ -590,6 +837,26 @@ impl Script {
         });
         let w1 = world.clone();
         engine.register_fn("held", move |key: &str| w1.held.borrow().contains(key));
+        let w1 = world.clone();
+        engine.register_fn("pressing", move |id: &str| w1.pressing.borrow().iter().any(|p| p == id));
+        let w1 = world.clone();
+        engine.register_fn("clock", move || w1.clock.get());
+        // Whole numbers work wherever others do, since a saved 3.0 can come back as 3.
+        for (name, does) in [("sin", f64::sin as fn(f64) -> f64), ("cos", f64::cos), ("sqrt", f64::sqrt), ("floor", f64::floor), ("ceiling", f64::ceil), ("round", f64::round)] {
+            engine.register_fn(name, move |v: INT| does(v as f64));
+        }
+        engine.register_fn("atan", |x: INT, y: INT| (x as f64).atan2(y as f64));
+        engine.register_fn("atan", |x: INT, y: f64| (x as f64).atan2(y));
+        engine.register_fn("atan", |x: f64, y: INT| x.atan2(y as f64));
+        engine.register_fn("physics", |things: Array, pull: D, seconds: D| physics_on(things, pull, seconds, Vec::new()));
+        // The same on a map, as rows of numbers or letters. A 0, a dot, or a space is open, and the rest is solid.
+        engine.register_fn("physics", |things: Array, pull: D, seconds: D, rows: Array, size: D| -> Made<Array> {
+            let rows: Vec<Vec<bool>> = rows.into_iter().map(|row| match row.try_cast_result::<Array>() {
+                Ok(row) => row.iter().map(|c| !(c.as_int() == Ok(0) || c.as_bool() == Ok(false) || c.is_unit())).collect(),
+                Err(row) => row.to_string().chars().map(|c| c != '.' && c != ' ' && c != '0').collect(),
+            }).collect();
+            physics_on(things, pull, seconds, physics::ground(&rows, f64::from(num(&size)?)))
+        });
         let w1 = world.clone();
         engine.register_fn("drag", move || w1.drag.borrow().clone());
         let w1 = world.clone();
@@ -679,4 +946,45 @@ impl Script {
             .call_fn_with_options(options, &mut Scope::new(), &self.ast, function, args)
             .map_err(|e| format!("The script stopped in {function}: {e}"))
     }
+}
+
+/// Moves a script's things on by a moment, with the ground they're on.
+fn physics_on(things: Array, pull: Dynamic, seconds: Dynamic, ground: Vec<physics::Body>) -> Made<Array> {
+    let [pull, seconds] = nums([pull, seconds])?;
+    if things.len() > physics::MOST {
+        return Err(format!("Physics can move {} things at most", physics::MOST).into());
+    }
+    let mut maps: Vec<Map> = things.into_iter().map(|t| t.try_cast::<Map>().ok_or_else(|| Failure::from("Each thing in physics is a map with x, y, w, and h"))).collect::<Made<_>>()?;
+    let mut bodies = maps.iter().map(|map| {
+        let one = |name: &str, or: f64| map.get(name).map_or(Ok(or), |v| num(v).map(f64::from));
+        let exact = |name: &str| map.get(name).map_or(Ok(0.0), |v| v.as_float().or_else(|_| num(v).map(f64::from)));
+        let size = one("size", 0.1)?;
+        let ball = map.get("ball").is_some_and(|v| v.as_bool() == Ok(true));
+        let (w, h) = (one("w", size)?.max(0.0001), one("h", size)?.max(0.0001));
+        Ok(physics::Body {
+            at: [exact("x")?, exact("y")?],
+            ball,
+            half: [w / 2.0, if ball { w } else { h } / 2.0],
+            angle: exact("angle")?.to_radians(),
+            speed: [exact("vx")?, exact("vy")?],
+            spin: exact("spin")?.to_radians(),
+            fixed: map.get("fixed").is_some_and(|v| v.as_bool() == Ok(true)),
+            bounce: one("bounce", 0.1)?.clamp(0.0, 1.0),
+            grip: one("grip", 0.7)?.max(0.0),
+            weight: one("weight", 1.0)?.max(0.001),
+            touches: Vec::new(),
+        })
+    }).collect::<Made<Vec<_>>>()?;
+    let movers = bodies.len();
+    bodies.extend(ground);
+    physics::step_on(&mut bodies, movers, [0.0, f64::from(pull)], f64::from(seconds.clamp(0.0, 0.1)));
+    for (map, body) in maps.iter_mut().zip(&bodies) {
+        if !body.fixed {
+            for (name, value) in [("x", body.at[0]), ("y", body.at[1]), ("angle", body.angle.to_degrees()), ("vx", body.speed[0]), ("vy", body.speed[1]), ("spin", body.spin.to_degrees())] {
+                map.insert(name.into(), Dynamic::from_float(value));
+            }
+        }
+        map.insert("touches".into(), body.touches.iter().filter(|&&i| i < movers).map(|&i| Dynamic::from_int(i as INT)).collect::<Array>().into());
+    }
+    Ok(maps.into_iter().map(Dynamic::from).collect())
 }

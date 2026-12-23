@@ -8,28 +8,32 @@ Short games that ask you to remember, notice, or react. They're easy to explain 
 
 <!-- games: Memory -->
 
-<webui-cards card-width="300">
-<webui-card name="Pairs" avatar="cards" link="/games/pairs" image="/img/games/pairs/preview.webp" theme="success">
+<app-games>
+<app-game-tile icon="cards" image="/img/games/pairs/preview.webp" theme="success">
+<a slot="name" href="/games/pairs">Pairs</a>
 
 Turn over cards two at a time and find every pair.
 
-</webui-card>
-<webui-card name="Echo" avatar="broadcast" link="/games/echo" image="/img/games/echo/preview.webp" theme="success">
+</app-game-tile>
+<app-game-tile icon="broadcast" image="/img/games/echo/preview.webp" theme="success">
+<a slot="name" href="/games/echo">Echo</a>
 
 Watch and listen, then repeat the pattern. It grows by one every round.
 
-</webui-card>
-<webui-card name="Odd One Out" avatar="magnifying-glass" link="/games/odd-one-out" image="/img/games/odd-one-out/preview.webp" theme="success">
+</app-game-tile>
+<app-game-tile icon="magnifying-glass" image="/img/games/odd-one-out/preview.webp" theme="success">
+<a slot="name" href="/games/odd-one-out">Odd One Out</a>
 
 One blob isn't like the others. Find it before the time runs out, again and again.
 
-</webui-card>
-<webui-card name="Quick Tap" avatar="stopwatch" link="/games/quick-tap" image="/img/games/quick-tap/preview.webp" theme="success">
+</app-game-tile>
+<app-game-tile icon="stopwatch" image="/img/games/quick-tap/preview.webp" theme="success">
+<a slot="name" href="/games/quick-tap">Quick Tap</a>
 
 Tap the numbers in order as fast as you can.
 
-</webui-card>
-</webui-cards>
+</app-game-tile>
+</app-games>
 
 <!-- /games -->
 

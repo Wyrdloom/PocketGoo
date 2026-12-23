@@ -161,7 +161,12 @@ fn blob(name, color, x, y, size, loose) {
 }
 
 fn draw() {
-    plain_rect(0.0, y_of(setting("deepest")) - 0.01, 1.0, 0.006, "edge");
+    // (The sides and top that it bounces off, which a wide screen would hide)
+    tube([[-0.016, 4], [-0.016, -0.016], [1.016, -0.016], [1.016, 4]], 0.024, fade("#ffffff", 0.6));
+    // Where the goo must not reach: beads of slime, which swell as it comes near.
+    let line = y_of(setting("deepest")) - 0.007;
+    let close = glide("close", if this.rows.len() + 3 > setting("deepest") { 1.0 } else { 0.0 });
+    for i in 0..25 { let s = 0.012 + 0.004 * close + 0.003 * wave(1.6 + 1.6 * close, i * 0.5); oval((i + 0.5) / 25.0 - s, line - s * 0.7, s * 2.0, s * 1.4, "edge"); }
     for r in 0..this.rows.len() { for c in 0..count() { if this.rows[r][c] >= 0 { blob("b" + r + "-" + c, this.rows[r][c], this.x_of(r, c), y_of(r), wide() * 1.02, 1.0); } } }
     for pop in this.pops { ring(pop.x - 0.05 * pop.age - 0.03, pop.y - 0.05 * pop.age - 0.03, 0.06 + 0.1 * pop.age, 0.06 + 0.1 * pop.age, 0.012, ["goo1", "goo2", "goo3", "goo4", "goo5"][pop.color]); }
     if this.shot == () && !this.over {
@@ -172,9 +177,14 @@ fn draw() {
             x += dx;
             y -= cos(this.angle) * 0.055;
             if x < 0.04 || x > 0.96 { dx = -dx; x += dx * 2; }
-            if i > 0 { plain_oval(x - 0.007, y - 0.007, 0.014, 0.014, "ink"); }
+            // Drops of the goo about to fly, smaller and fainter the further they are
+            if i > 0 { let s = 0.012 - i * 0.0004 + 0.0015 * wave(3.0, i * -0.6); oval(x - s, y - s, s * 2.0, s * 2.0, fade(["goo1", "goo2", "goo3", "goo4", "goo5"][this.now], 1.0 - i * 0.045)); }
         }
     }
+    // What it's thrown from: a wooden stump with a dish, and a smaller one for the next goo
+    rect(0.44, 1.3, 0.12, 0.09, 0.02, "wood");
+    oval(0.415, 1.285, 0.17, 0.045, "dish");
+    if !this.over { rect(0.215, 1.31, 0.07, 0.07, 0.015, "wood"); oval(0.2, 1.297, 0.1, 0.028, "dish"); }
     if !this.over { blob("now", this.now, 0.5, 1.26, 0.1, 1.0); blob("next", this.next, 0.25, 1.28, 0.06, 1.0); text("Next", 0.15, 1.28, 0.04, "ink"); }
     if this.shot != () { blob("shot", this.shot.color, this.shot.x, this.shot.y, wide() * 1.02, 0.5); }
 }

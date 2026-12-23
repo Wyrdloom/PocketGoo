@@ -7,7 +7,7 @@ fn box(i) {
     let across = if count > 6 { (count + 1) / 2 } else { count };
     let row = i / across;
     let here = if row == 0 { across } else { count - across };
-    let w = min(0.94 / across, 0.17);
+    let w = min(0.96 / across, 0.22);
     #{ x: 0.5 - here * w / 2 + (i % across) * w + w * 0.12, y: (if count > 6 { 0.1 } else { 0.35 }) + row * 0.58, w: w * 0.76, h: 0.46 }
 }
 
@@ -63,6 +63,11 @@ fn finished() {
 
 fn status() { "Pours: " + this.pours }
 
+fn rect_light(x, y, w, h) {
+    frame(x + w * 0.13, y + 0.03, w * 0.07, h * 0.72, w * 0.035, 0, "#ffffff80");
+    frame(x + w * 0.13, y + 0.045 + h * 0.72, w * 0.07, h * 0.06, w * 0.035, 0, "#ffffff80");
+}
+
 fn draw() {
     let held = drag();
     for i in 0..this.jars.len() {
@@ -71,15 +76,30 @@ fn draw() {
         let y = b.y - glide("jar" + i, if this.picked == i { 0.035 } else { 0.0 });
         if held != () && held.id == "" + i { x += held.dx; y += held.dy; }
         rect(x - 0.008, y, b.w + 0.016, b.h + 0.008, b.w * 0.3, "glass");
-        for n in 0..this.jars[i].len() {
+        let h = (b.h - 0.05) / 4;
+        let filled = this.jars[i].len();
+        // Goo of one color runs together. The lowest goes on last, so each lies on the one below.
+        let runs = [];
+        let up = 0.0;
+        for n in 0..filled {
             let color = this.jars[i][n];
-            let h = (b.h - 0.05) / 4;
-            let g = min(grow("" + i + "-" + n + "-" + color), 1.0);
-            let top = y + b.h - (n + g) * h;
-            rect(x, top, b.w, h * 1.02 * g, if n == 0 { b.w * 0.24 } else { 0.008 }, "goo" + (color + 1));
-            // A letter, for telling colors apart without seeing them
-            text(color_name(color).sub_string(0, 1), x + b.w / 2, top + h * 0.52, min(h * 0.5, b.w * 0.6) * g, "#00000088");
+            let g = min(grow("" + i + "-" + n + "-" + color), 1.0) * h;
+            if runs.len() > 0 && runs[runs.len() - 1].color == color { runs[runs.len() - 1].high += g; } else { runs.push(#{ color: color, from: up, high: g }); }
+            up += g;
         }
-        frame(x - 0.008, y, b.w + 0.016, b.h + 0.008, b.w * 0.3, 0.008, if this.is_done(i) { "good" } else if this.picked == i { "pickd" } else { "ink" });
+        for n in 0..runs.len() {
+            let run = runs[n];
+            let under = if n == 0 { 0.0 } else { h * 0.16 };
+            if run.high > 0.01 { pool(x + 0.004, y + b.h - 0.004 - run.from - run.high, b.w - 0.008, run.high + under, b.w * (if n == 0 { 0.26 } else { 0.12 }), "goo" + (run.color + 1)); }
+        }
+        for n in 0..filled {
+            let color = this.jars[i][n];
+            let g = min(grow("" + i + "-" + n + "-" + color), 1.0);
+            // A letter, for telling colors apart without seeing them
+            text(color_name(color).sub_string(0, 1), x + b.w / 2, y + b.h - (n + g * 0.5) * h, min(h * 0.5, b.w * 0.6) * g, "#00000099");
+        }
+        frame(x - 0.008, y, b.w + 0.016, b.h + 0.008, b.w * 0.3, 0.012, if this.is_done(i) { "good" } else if this.picked == i { "pickd" } else { "#ffffffd0" });
+        // Light on the glass
+        rect_light(x, y, b.w, b.h);
     }
 }

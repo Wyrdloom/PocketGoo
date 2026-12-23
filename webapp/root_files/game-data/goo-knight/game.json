@@ -1,0 +1,44 @@
+{
+    "name": "Goo Knight",
+    "order": 13,
+    "icon": "sword",
+    "description": "Climb each tower by beating weaker goos first. Every win adds their number to yours, until you can face the king.",
+    "keywords": "tower, numbers, math, knight, hero, king, order, strategy",
+    "how": [
+        "Tap a room to send your knight in. A goo with a smaller number than yours is beaten, and its number is added to yours.",
+        "A goo with the same number or a larger one beats you, so find the right order.",
+        "A blue potion doubles your number, so it's worth the most when you're strongest.",
+        "Purple poison halves your number. Every room has to be cleared, so get it over with while you're small.",
+        "Clear every tower, then beat the king. You need a larger number than his."
+    ],
+    "tips": [
+        "Undo takes back your last room, even one you lost in.",
+        "Look at the king's number from the start. Late potions are how you reach it.",
+        "There's always at least one order that wins."
+    ],
+    "keys": "Choose a room with the arrow keys, and press Enter to go in.",
+    "pad_how": "Choose a room with the stick or D-pad, and press A to go in. LB takes a step back.",
+    "background": "sky",
+    "backdrop": "meadow",
+    "height": 1.5,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first stage?",
+    "settings": { "begin": 10 },
+    "colors": {
+        "sky": "#bfe4ff", "hero": "#2f8bff", "grass": "#6fbf3f", "dirt": "#a37a5c", "stone": "#b3a7bd", "back": "#6d6286", "beam": "#a8693c", "roof": "#d9484f", "kingroof": "#8a3fd0",
+        "foe1": "#e8434b", "foe2": "#3fae5a", "foe3": "#f08a2e", "foe4": "#d64fa0", "king": "#8a3fd0", "tag": "#2f6fb3", "foetag": "#b3303a", "good": "#1f7fe0", "bad": "#7a2fb0",
+        "double": "#38b6ff", "poison": "#8f3fd6", "cork": "#9a6a3c", "trunk": "#85532f", "leaves": "#4f9a3f", "ink": "#3a2d3f", "panel": "#fffffff0", "shade": "#2b2140b0", "light": "#ffffff", "gold": "#ffc928", "lamp": "#b86a1c", "button": "#2f6fb3"
+    },
+    "sounds": {
+        "win": { "wave": "triangle", "from": 440, "to": 1320, "time": 0.5, "volume": 0.35 },
+        "beat": { "wave": "triangle", "from": 420, "to": 900, "time": 0.16, "volume": 0.3 },
+        "drink": { "wave": "sine", "from": 500, "to": 1100, "time": 0.25, "volume": 0.3 },
+        "poison": { "wave": "sine", "from": 500, "to": 180, "time": 0.3, "volume": 0.3 },
+        "lose": { "wave": "sawtooth", "from": 260, "to": 45, "time": 0.6, "volume": 0.3 },
+        "tap": { "wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.25 }
+    },
+    "pieces": [],
+    "category": "Puzzle"
+}

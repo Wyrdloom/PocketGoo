@@ -33,6 +33,8 @@ A row or column's numbers turn green when its runs match.
 
 On a keyboard: move with the arrow keys, press Enter to fill a cell, and F to cross it out.
 
+With a controller, on a phone or a computer: move with the stick or D-pad, press A to fill a cell, and X to cross it out. Start pauses, and LB takes back a step.
+
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
 ## Tips
@@ -45,4 +47,4 @@ Read more: [How to solve nonograms](/guides/picture-grid)
 
 Want to change how it looks or plays? [Open Picture Grid in Fabric Creator Web](/create?game=picture-grid) and make it your own.
 
-More to play: [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: [logic puzzles](/logic-puzzles), [number games](/number-games), [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

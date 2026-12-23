@@ -1,0 +1,260 @@
+// Goo Miner. A mine is `rows` of 7 blocks, each #{ hp, most, kind, gem, bomb }, where kind is "dirt", "stone", "hard",
+// "deep", or "black", and hp is the swings it still takes, or 0 for open. The goo starts above the middle, and wins by
+// digging out the block with the great crystal, at `goal`.
+
+fn start(puzzle) {
+    let game = #{ mine: 1, gems: 0, pick: 0, arm: 0, lamp: 0 };
+    game.build();
+    game
+}
+
+// (No more than fit in the view, so everything is always in reach)
+fn deep(mine) { min(8 + mine / 3, 10) }
+fn toughness(kind) { switch kind { "dirt" => 1, "stone" => 2, "hard" => 4, "deep" => 6, _ => 99 } }
+
+fn build() {
+    this.phase = "dig"; this.found = 0; this.row = -1; this.col = 3; this.wait = 0.0; this.time = 0.0; this.swung = 0; this.at = [0, 3]; this.best = 0;
+    let high = deep(this.mine);
+    for tries in 0..20 {
+        this.rows = [];
+        for r in 0..high {
+            let row = [];
+            // Deeper down it's tougher, and later mines more so
+            let hard = (r * 1.0 / high) * 0.75 + min(this.mine * 0.035, 0.5);
+            for c in 0..7 {
+                let n = random() * 0.8 + hard * 0.7;
+                let kind = if r > 0 && random() < 0.08 + min(this.mine * 0.006, 0.1) { "black" } else if n < 0.42 { "dirt" } else if n < 0.8 { "stone" } else if n < 1.08 { "hard" } else { "deep" };
+                let most = if kind == "black" { 99 } else { max(toughness(kind) - (if kind == "dirt" || kind == "stone" { this.pick / 3 } else { this.pick }), 1) };
+                let gem = if kind == "black" || random() > 0.17 + this.lamp * 0.03 { 0 } else if n < 0.5 { 1 } else if n < 1.0 { 2 } else { 3 };
+                let bomb = kind != "black" && gem == 0 && r > 1 && random() < 0.05;
+                row.push(#{ hp: most, most: most, kind: kind, gem: gem, bomb: bomb });
+            }
+            this.rows.push(row);
+        }
+        this.goal = [high - 1, random(7)];
+        this.rows[high - 1][this.goal[1]] = #{ hp: 1, most: 1, kind: "stone", gem: 0, bomb: false };
+        this.best = this.cheapest();
+        if this.best < 90 { break; }
+    }
+    this.swings = this.best + setting("spare") + this.arm * 2;
+}
+
+// The fewest swings there are to the crystal, without bombs. Looks at the cheapest places first.
+fn cheapest() {
+    let high = this.rows.len();
+    let far = [];
+    for i in 0..high * 7 { far.push(9999); }
+    let line = [];
+    for c in 3..4 { far[c] = this.rows[0][c].hp; line.push(c); }
+    while line.len() > 0 {
+        let k = 0;
+        for i in 1..line.len() { if far[line[i]] < far[line[k]] { k = i; } }
+        let at = line.remove(k);
+        let r = at / 7;
+        let c = at % 7;
+        if r == this.goal[0] && c == this.goal[1] { return far[at]; }
+        for to in [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]] {
+            if to[0] < 0 || to[0] >= high || to[1] < 0 || to[1] > 6 { continue; }
+            let next = far[at] + this.rows[to[0]][to[1]].hp;
+            let id = to[0] * 7 + to[1];
+            if next < far[id] { if !line.contains(id) { line.push(id); } far[id] = next; }
+        }
+    }
+    9999
+}
+
+/* ---- Digging ---- */
+
+fn is_open(r, c) { if r < 0 { c == 3 } else { r < this.rows.len() && c >= 0 && c < 7 && this.rows[r][c].hp <= 0 } }
+fn beside(r, c) { for to in [[r - 1, c], [r, c - 1], [r, c + 1], [r + 1, c]] { if this.is_open(to[0], to[1]) { return to; } } () }
+
+fn spots() {
+    if this.phase == "shop" {
+        let all = [];
+        for i in 0..3 { let id = ["pick", "arm", "lamp"][i]; all.push(#{ id: id, x: 0.09, y: 0.42 + i * 0.235, w: 0.82, h: 0.21, label: this.named(id) + ", " + this.price(id) + " gems" }); }
+        all.push(#{ id: "on", x: 0.2, y: 1.15, w: 0.6, h: 0.13, label: "Mine " + this.mine });
+        return all;
+    }
+    if this.phase != "dig" { return if this.wait > 0.0 { [] } else { [#{ id: "shop", x: 0.2, y: 0.9, w: 0.6, h: 0.13, label: "Go on" }] }; }
+    look();
+    let all = [];
+    let wide = 0.127;
+    for r in 0..this.rows.len() {
+        for c in 0..7 {
+            if this.rows[r][c].hp <= 0 || this.beside(r, c) == () { continue; }
+            let at = on_screen(c - 3.0, -r, 0.5);
+            let b = this.rows[r][c];
+            all.push(#{ id: r + "," + c, x: at.x - wide / 2, y: at.y - wide / 2, w: wide, h: wide, label: if [r, c] == this.goal { "The great crystal" } else if b.kind == "black" { "Black rock" } else { "Block, " + b.hp + (if b.hp == 1 { " swing" } else { " swings" }) + (if b.gem > 0 { ", with a gem" } else if b.bomb { ", with a bomb" } else { "" }) } });
+        }
+    }
+    all
+}
+
+fn worth(gem) { [0, 5, 10, 25][gem] }
+
+fn on_spot(id) {
+    if this.phase == "shop" {
+        if id == "on" { sound("tap"); this.build(); return true; }
+        let cost = this.price(id);
+        if this.gems < cost || this[id] >= most(id) { sound("no"); return false; }
+        this.gems -= cost;
+        this[id] += 1;
+        sound("buy");
+        burst(0.21, 0.525 + ["pick", "arm", "lamp"].index_of(id) * 0.235, "gold", 14);
+        return true;
+    }
+    if id == "shop" { sound("tap"); this.phase = "shop"; return true; }
+    let to = id.split(",");
+    let r = parse_int(to[0]);
+    let c = parse_int(to[1]);
+    let from = this.beside(r, c);
+    this.row = from[0]; this.col = from[1];
+    this.at = [r, c];
+    if this.rows[r][c].kind == "black" { sound("no"); let p = this.seen(r, c); rise("Too hard", p[0], p[1], 0.05, "light"); return true; }
+    this.swings -= 1; this.swung += 1;
+    this.rows[r][c].hp -= 1;
+    let p = this.seen(r, c);
+    if this.rows[r][c].hp > 0 { sound("hit"); burst(p[0], p[1], this.rows[r][c].kind, 5); } else { this.broke(r, c); this.row = r; this.col = c; }
+    if this.phase == "dig" && this.swings <= 0 {
+        this.phase = "lost"; this.wait = 0.8;
+        this.found /= 2;
+        this.gems += this.found;
+        sound("lose");
+    }
+    true
+}
+
+fn seen(r, c) { look(); let at = on_screen(c - 3.0, -r, 0.5); if at == () { [0.5, 0.8] } else { [at.x, at.y] } }
+
+fn broke(r, c) {
+    let b = this.rows[r][c];
+    this.rows[r][c].hp = 0;
+    let p = this.seen(r, c);
+    burst(p[0], p[1], if b.kind == "black" { "stone" } else { b.kind }, 14);
+    sound("break");
+    if b.gem > 0 { this.found += worth(b.gem); sound("gem"); rise("+" + worth(b.gem), p[0], p[1] - 0.03, 0.065, "gem" + b.gem); }
+    if [r, c] == this.goal {
+        // Swings that are left are worth a gem each
+        this.phase = "won"; this.wait = 1.0; this.found += this.swings + 10 + this.mine * 2; this.gems += this.found; this.mine += 1;
+        sound("win");
+        for k in 0..4 { burst(0.2 + k * 0.2, 0.6, ["crystal", "gem1", "gem2", "gem3"][k], 22); }
+        return;
+    }
+    if b.bomb {
+        this.rows[r][c].bomb = false;
+        sound("boom"); shake(0.6);
+        burst(p[0], p[1], "fuse", 30);
+        for y in max(r - 1, 0)..min(r + 2, this.rows.len()) { for x in max(c - 1, 0)..min(c + 2, 7) { if this.rows[y][x].hp > 0 && this.phase == "dig" { this.broke(y, x); } } }
+    }
+}
+
+/* ---- Upgrades ---- */
+
+fn most(id) { switch id { "pick" => 5, "arm" => 8, _ => 6 } }
+fn price(id) { if this[id] >= most(id) { 0 } else { let first = switch id { "pick" => 60, "arm" => 35, _ => 40 }; first * (this[id] + 1) * (this[id] + 2) / 2 } }
+fn named(id) { switch id { "pick" => "Sharper pick", "arm" => "Stronger arm", _ => "Brighter lamp" } }
+fn says(id) { switch id { "pick" => "One swing less for hard blocks", "arm" => "2 more swings in every mine", _ => "Finds more gems in the rock" } }
+
+fn on_frame(seconds) {
+    this.time += seconds;
+    this.wait = max(this.wait - seconds, 0.0);
+    this.wait > 0.0
+}
+
+fn finished() { false }
+fn status() { "Mine " + this.mine + ". " + (if this.phase == "dig" { this.swings + " swings left, " } else { "" }) + (this.gems + (if this.phase == "dig" { this.found } else { 0 })) + " gems" }
+
+/* ---- Drawing. The rock faces the player: X goes right, Y up, and Z out of it ---- */
+
+fn look() { camera(0.0, -2.1, 13.9, 0.0, -3.6, 0.0, 33); }
+
+fn draw() {
+    look();
+    sky("sky", "low");
+    let high = this.rows.len();
+    solid_block(#{ x: 0, y: -high / 2.0, z: -0.95, w: 9.4, h: high + 6.0, d: 0.6, color: "back", look: "stone" });
+    // The sides of the mine, and the ground above it with a lamp on each side
+    for s in [-1, 1] { solid_block(#{ x: s * 4.35, y: -high / 2.0 + 0.5, z: 0.0, w: 1.6, h: high + 0.4, d: 1.5, color: "black", look: "stone" }); }
+    for s in [-1, 1] {
+        solid_block(#{ x: s * 2.6, y: 0.62, z: 0.0, w: 4.1, h: 0.24, d: 1.4, round: 0.05, color: "dirt", look: "wood" });
+        solid_can(#{ x: s * 2.2, y: 1.35, z: 0.3, w: 0.12, h: 1.3, color: "dirt", look: "wood" });
+        solid_ball(#{ x: s * 2.2, y: 2.1, z: 0.3, size: 0.42, color: "lamp", look: "glow" });
+    }
+    solid_block(#{ x: 0, y: -high + 0.2, z: 0.0, w: 8.0, h: 0.6, d: 1.4, color: "black", look: "stone" });
+    for r in 0..high { for c in 0..7 { if this.rows[r][c].hp > 0 { this.block(r, c); } } }
+    let row = glide("row", this.row);
+    let col = glide("col", this.col);
+    let swing = changed("swing", this.swung);
+    solid_goo(#{ name: "hero", x: col - 3.0 + (this.at[1] - this.col) * swing * 0.25, y: -row - 0.46 - (this.at[0] - this.row) * swing * 0.2, z: 0.1, w: 0.84, h: 0.84, turn: (this.at[1] - this.col) * 40, tilt: 0, color: "hero",
+        mood: switch this.phase { "won" => "joy", "lost" => "sad", _ => if this.swings < 4 { "worried" } else { "happy" } }, wears: #{ helmet: "", pickaxe: ["", "gem1", "gem2", "gem3", "crystal", "good"][this.pick] } });
+    this.over();
+}
+
+fn block(r, c) {
+    let b = this.rows[r][c];
+    let x = c - 3.0;
+    let y = -r;
+    if [r, c] == this.goal {
+        // The great crystal
+        let t = this.time;
+        for k in 0..5 { let a = (k - 2) * 24.0; let tall = 1.05 - abs(k - 2) * 0.22; solid_can(#{ x: x + sin(a.to_radians()) * 0.32, y: y - 0.45 + tall / 2 * cos(a.to_radians()), z: 0.1 + (k % 2) * 0.18, w: 0.34, h: tall, top: 0.12, roll: a, color: mix("crystal", "gem1", (k % 2) * 0.5), look: "jelly" }); }
+        solid_ball(#{ x: x, y: y - 0.1, z: 0.1, size: 0.3, color: "crystal", look: "glow" });
+        return;
+    }
+    let bump = if this.at == [r, c] { changed("bump", this.swung) * 0.07 } else { 0.0 };
+    let shade = ((r * 5 + c * 3) % 4) * 0.05;
+    solid_block(#{ x: x, y: y, z: -bump, w: 0.96, h: 0.96, d: 0.96, round: 0.1, color: mix(b.kind, "ink", shade), look: if b.kind == "dirt" { "road" } else { "stone" } });
+    // Cracks grow as it's struck
+    let worn = if b.kind == "black" { 0.0 } else { 1.0 - b.hp * 1.0 / b.most };
+    if worn > 0.0 { for k in 0..(1 + worn * 5.0).to_int() { let a = k * 2.3 + r; solid_block(#{ x: x + sin(a) * 0.2, y: y + cos(a) * 0.2, z: 0.485 - bump, w: 0.05, h: 0.36, d: 0.02, roll: a * 57.0, color: "ink" }); } }
+    if b.gem > 0 { for k in 0..3 { let a = k * 2.1 + c; solid_can(#{ x: x + sin(a) * 0.2, y: y + 0.06 + cos(a) * 0.17, z: 0.56 - bump, w: 0.24, h: 0.3, top: 0.1, tilt: 25, roll: a * 50.0, color: "gem" + b.gem, look: "jelly" }); } }
+    if b.bomb { solid_ball(#{ x: x, y: y + 0.04, z: 0.5 - bump, size: 0.5, color: "bomb" }); solid_can(#{ x: x + 0.15, y: y + 0.3, z: 0.6 - bump, w: 0.07, h: 0.2, roll: 25, color: "dust" }); solid_ball(#{ x: x + 0.19, y: y + 0.42, z: 0.62 - bump, size: 0.12, color: "fuse", look: "glow" }); }
+    if b.kind == "black" { return; }
+    // A pip for each swing it takes
+    let wide = min(b.hp * 0.18, 0.84);
+    solid_block(#{ x: x, y: y - 0.33, z: 0.475 - bump, w: wide + 0.06, h: 0.2, d: 0.03, round: 0.01, color: "ink" });
+    for k in 0..b.hp { solid_ball(#{ x: x + (k - (b.hp - 1) / 2.0) * (wide / b.hp), y: y - 0.33, z: 0.5 - bump, w: 0.13, h: 0.13, d: 0.06, color: "pip" }); }
+}
+
+fn over() {
+    rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
+    text("Mine " + (if this.phase == "won" || this.phase == "shop" { max(this.mine - (if this.phase == "won" { 1 } else { 0 }), 1) } else { this.mine }), 0.165, 0.073, 0.05, "light");
+    let shown = this.gems + (if this.phase == "dig" { this.found } else { 0 });
+    rect(0.7, 0.03, 0.27, 0.085, 0.042, "shade");
+    sign("gem", 0.72, 0.045, 0.058, 0.055, "gem1");
+    text("" + shown, 0.865, 0.073, 0.05, "light");
+    if this.phase == "dig" {
+        rect(0.34, 0.03, 0.32, 0.085, 0.042, if this.swings < 4 { "bad" } else { "shade" });
+        text(this.swings + (if this.swings == 1 { " swing" } else { " swings" }), 0.5, 0.073, 0.05, "light");
+    }
+    if this.phase == "shop" {
+        rect(0.03, 0.27, 0.94, 1.06, 0.06, "shade");
+        rect(0.05, 0.29, 0.9, 1.02, 0.05, "panel");
+        text("Get ready for mine " + this.mine, 0.5, 0.355, 0.06, "ink");
+        for i in 0..3 {
+            let id = ["pick", "arm", "lamp"][i];
+            let y = 0.42 + i * 0.235;
+            let cost = this.price(id);
+            let full = this[id] >= most(id);
+            rect(0.09, y, 0.82, 0.21, 0.04, "card");
+            oval(0.115, y + 0.045, 0.12, 0.12, ["button", "good", "gold"][i]);
+            switch id { "pick" => { line(0.15, y + 0.135, 0.195, y + 0.085, 0.012, "light"); line(0.165, y + 0.07, 0.21, y + 0.1, 0.014, "light"); } "arm" => sign("bolt", 0.143, y + 0.065, 0.064, 0.08, "light"), _ => sign("sun", 0.14, y + 0.07, 0.07, 0.07, "light") }
+            text_left(this.named(id), 0.26, y + 0.055, 0.05, "ink");
+            text_left(says(id), 0.26, y + 0.105, 0.032, "soft");
+            for k in 0..most(id) { plain_oval(0.26 + k * 0.036, y + 0.145, 0.024, 0.024, if k < this[id] { "button" } else { "off" }); }
+            rect(0.68, y + 0.12, 0.21, 0.07, 0.03, if full { "off" } else if this.gems >= cost { "good" } else { "off" });
+            if full { text("Full", 0.785, y + 0.156, 0.04, "light"); } else { sign("gem", 0.7, y + 0.135, 0.042, 0.04, "gem1"); text("" + cost, 0.81, y + 0.156, 0.042, "light"); }
+        }
+        rect(0.2, 1.15, 0.6, 0.12, 0.05, "button");
+        text("Dig!", 0.5, 1.212, 0.06, "light");
+    } else if this.phase != "dig" && this.wait <= 0.0 {
+        let won = this.phase == "won";
+        rect(0.09, 0.45, 0.82, 0.62, 0.06, "shade");
+        rect(0.11, 0.47, 0.78, 0.58, 0.05, "panel");
+        text(if won { "You found it!" } else { "Out of swings" }, 0.5, 0.56, 0.076, if won { "button" } else { "bad" });
+        goo(#{ name: "cheer", x: 0.41, y: 0.62, size: 0.18, color: "hero", mood: if won { "joy" } else { "sad" } });
+        text("+" + this.found + " gems", 0.5, 0.845, 0.055, "ink");
+        rect(0.2, 0.9, 0.6, 0.12, 0.05, "button");
+        text("Go on", 0.5, 0.962, 0.056, "light");
+    }
+}

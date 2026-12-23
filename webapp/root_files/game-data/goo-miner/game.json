@@ -1,0 +1,132 @@
+{
+    "name": "Goo Miner",
+    "order": 10,
+    "icon": "hammer",
+    "description": "Dig down to the great crystal with only so many swings of your pick. Choose your way, grab gems, and buy a better pick.",
+    "keywords": "mine, dig, pickaxe, blocks, gems, crystal, upgrade, path, planning",
+    "how": [
+        "Tap a block beside anywhere you've dug, and your goo goes there and swings. The number of pips is how many more swings it takes.",
+        "Every swing costs one, so pick your way to the great crystal at the bottom before you run out.",
+        "Blocks with gems in them pay you. Go out of your way for them when you have swings to spare.",
+        "A bomb in a block goes off when you dig it out, and breaks everything around it for free.",
+        "Between mines, spend your gems on a sharper pick, more swings, or a brighter lamp."
+    ],
+    "tips": [
+        "There's always a way down with a few swings to spare.",
+        "Black rock can't be broken, except by a bomb.",
+        "A sharper pick takes one swing off the hardest blocks.",
+        "If you run out of swings, you keep half the gems you found."
+    ],
+    "keys": "Choose a block with the arrow keys, and press Enter to swing.",
+    "pad_how": "Choose a block with the stick or D-pad, and press A to swing.",
+    "background": "low",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first mine? You'll lose your gems and upgrades.",
+    "settings": {
+        "spare": 4
+    },
+    "colors": {
+        "sky": "#2a2140",
+        "low": "#4b3a66",
+        "back": "#4a3b52",
+        "dirt": "#b07a48",
+        "stone": "#9a94ae",
+        "hard": "#6d7391",
+        "deep": "#6a4fa0",
+        "black": "#2b2836",
+        "gem1": "#38b6ff",
+        "gem2": "#ffc021",
+        "gem3": "#ff5fb0",
+        "crystal": "#7be0ff",
+        "bomb": "#3a3648",
+        "fuse": "#ff8a2e",
+        "hero": "#2f8bff",
+        "pip": "#ffffff",
+        "dust": "#d8c3a4",
+        "lamp": "#b86a1c",
+        "gold": "#ffc928",
+        "ink": "#3a2d3f",
+        "soft": "#6d6286",
+        "panel": "#fffffff2",
+        "card": "#ece7f7",
+        "shade": "#1d1538c8",
+        "light": "#ffffff",
+        "button": "#2f6fb3",
+        "good": "#3f9f4a",
+        "bad": "#b3303a",
+        "off": "#a9a3b8"
+    },
+    "sounds": {
+        "hit": {
+            "wave": "square",
+            "from": 190,
+            "to": 120,
+            "time": 0.05,
+            "volume": 0.1
+        },
+        "break": {
+            "wave": "sawtooth",
+            "from": 240,
+            "to": 70,
+            "time": 0.14,
+            "volume": 0.16
+        },
+        "no": {
+            "wave": "square",
+            "from": 130,
+            "to": 110,
+            "time": 0.1,
+            "volume": 0.1
+        },
+        "gem": {
+            "wave": "triangle",
+            "from": 700,
+            "to": 1300,
+            "time": 0.09,
+            "volume": 0.22
+        },
+        "boom": {
+            "wave": "sine",
+            "from": 130,
+            "to": 45,
+            "time": 0.4,
+            "volume": 0.45
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.5,
+            "volume": 0.35
+        },
+        "lose": {
+            "wave": "sawtooth",
+            "from": 260,
+            "to": 45,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        },
+        "buy": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1040,
+            "time": 0.18,
+            "volume": 0.28
+        }
+    },
+    "pictures": {},
+    "levels": [],
+    "pieces": [],
+    "category": "Strategy"
+}

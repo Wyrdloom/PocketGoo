@@ -16,7 +16,7 @@ Tap a stone beside the goo to hop to it.
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/sinking-stones/2.webp" ratio="1">
 
-The stone it leaves sinks one step. A stone one step high goes under for good.
+The stone it leaves sinks one step. The dots on a stone show how many steps are left, and at none it goes under for good.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/sinking-stones/3.webp" ratio="1">
@@ -33,6 +33,8 @@ Sink every stone but the last to win. If you get stuck, Undo as far back as you 
 
 On a keyboard: hop with the arrow keys.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
+
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
 
 ## Tips
@@ -43,4 +45,4 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 Want to change how it looks or plays? [Open Sinking Stones in Fabric Creator Web](/create?game=sinking-stones) and make it your own.
 
-More to play: [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).
+More to play: [logic puzzles](/logic-puzzles), [puzzle games](/puzzle-games), [daily puzzles](/daily-puzzles), or [every game](/).

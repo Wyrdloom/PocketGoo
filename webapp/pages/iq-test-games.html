@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-MX8W9VYZ4J"></script>
+	<script>
+		// Pages opened on this machine or another device on the home network load Web UI from the local MyFiCDN server and skip analytics.
+		window.webuiLocal = /^(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[\w-]+\.local)$/.test(location.hostname);
+		if (!webuiLocal) {
+			window.dataLayer = window.dataLayer || [];
+			function gtag() { dataLayer.push(arguments); }
+			gtag('js', new Date());
+			gtag('config', 'G-MX8W9VYZ4J');
+		}
+	</script>
+	<title>IQ-Style Puzzle Games</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="index, follow">
+	<base href="/" />
+	<script type="text/javascript">
+		navigator.serviceWorker?.register('service-worker.min.js');
+	</script>
+
+	<link rel="dns-prefetch" href="https://cdn.myfi.ws" />
+	<link rel="dns-prefetch" href="https://api.myfi.ws" />
+	<link rel="preconnect" href="https://cdn.myfi.ws">
+	<link rel="preconnect" href="https://api.myfi.ws">
+
+	<link href="Logo.svg?v=c231b21e82" rel="icon" type="image/svg+xml" sizes="any" />
+	<link rel="manifest" href="app.webmanifest?v=e6147efdba">
+
+	<script>
+		// Web UI loads from the local MyFiCDN server (MyFiCDN/PowerShell/RunLocal.ps1) when the site runs locally (through /webui-cdn/ on
+		// another device, which RunLocal.ps1 -Network passes on to it),
+		// so framework changes show before they are published, and from cdn.myfi.ws everywhere else.
+		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
+		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
+	</script>
+	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
+
+	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
+
+	<!--Web Worker-->
+	<script type="module" src="main.js?v=4a8842ce09"></script>
+	<!--End Web Worker-->
+
+	<meta name="theme-color" content="#FF2E46" />
+
+	<meta name="author" content="Erik Gassler">
+	<meta name="description" content="Free puzzle games like the questions in IQ tests: patterns, number series, turned figures, block counting, and paper folding, with answers explained.">
+
+	<meta property="og:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Pocket Goo: make and play small games">
+	<meta property="og:title" content="IQ-Style Puzzle Games">
+	<meta property="og:url" content="https://www.pocketgoo.com/iq-test-games">
+	<meta property="og:description" content="Free puzzle games like the questions in IQ tests: patterns, number series, turned figures, block counting, and paper folding, with answers explained.">
+
+	<meta name="twitter:title" content="IQ-Style Puzzle Games">
+	<meta name="twitter:url" content="https://www.pocketgoo.com/iq-test-games">
+	<meta name="twitter:description" content="Free puzzle games like the questions in IQ tests: patterns, number series, turned figures, block counting, and paper folding, with answers explained.">
+	<meta name="twitter:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
+	<meta name="twitter:card" content="summary_large_image">
+	<link rel="canonical" href="https://www.pocketgoo.com/iq-test-games" />
+	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/game-tile.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/games.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/flex.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/icon.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/link.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/myfi-info.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/nav.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-segment.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<meta name="webui-prerender" content="be2cb81636">
+</head>
+
+<body>
+	<webui-app-config src="appConfig.json"></webui-app-config>
+	<webui-app data-removeclass=".nav|open;.shared|open">
+		<div data-prerendered>
+<p>Do you enjoy the puzzles in IQ tests? These five games each take one kind of question and turn it into a quick round of ten. They have three levels, a new daily round, and as many extra rounds as you like. Miss one, and the game shows you why.</p>
+<p>They're puzzles for fun. <strong>They don't measure your IQ</strong>, and there's nothing to pay or sign up for to see how you did.</p>
+
+<!-- games: reasoning -->
+
+
+<p><a slot="name" href="/games/pattern-grid">Pattern Grid</a></p>
+<p>Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there.</p>
+
+
+<p><a slot="name" href="/games/what-comes-next">What Comes Next</a></p>
+<p>Six goos stand in line, each with a number. Find the rule, and choose the number that comes next.</p>
+
+
+<p><a slot="name" href="/games/turned-around">Turned Around</a></p>
+<p>One of four block figures is the same as the one at the top, only turned another way. Can you tell which?</p>
+
+
+<p><a slot="name" href="/games/block-count">Block Count</a></p>
+<p>How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason.</p>
+
+
+<p><a slot="name" href="/games/fold-and-punch">Fold and Punch</a></p>
+<p>A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?</p>
+
+
+<!-- /games -->
+<h2>The Five Kinds of Question, and How to Solve Them</h2>
+<h3>Finding the Missing Picture</h3>
+<p>Nine squares follow a pattern, and the last one is missing. Questions like this are often called matrix puzzles.</p>
+<p>Look at one thing at a time: the shape, how many there are, the size, and how dark they are. Go along a row first, then down a column. Once you've found a rule, cross out every answer that breaks it, and look for the next rule.</p>
+
+
+<p>The bolts grow from left to right, and they also get lighter. The answer has to do both, so it is the large, light one.</p>
+
+
+<p>Play it: <a href="/games/pattern-grid">Pattern Grid</a></p>
+<h3>Continuing a Number Series</h3>
+<p>Work out the rule behind a line of numbers, then say which comes next.</p>
+<p>Start with the gap between each number and the one after it. If the gaps are all the same, you're done. If they grow, look at how much they grow by. If they jump up and down, there may be two rules taking turns. And if the numbers rise very fast, try multiplying.</p>
+
+
+<p>From 7 to 13 is 6, and so is every other gap. The next number is 37 + 6, which is 43.</p>
+
+
+<p>Play it: <a href="/games/what-comes-next">What Comes Next</a></p>
+<h3>Turning a Figure in Your Mind</h3>
+<p>One of four block figures is the same as the first, only turned. The others have a block out of place, or are its mirror image.</p>
+<p>Follow the figure from one end to the other, as if you were walking along it, and note each turn. Then walk along the others the same way. A mirror image has the same turns with left and right swapped, so it's the one to watch for.</p>
+
+
+<p>Picture 2 is the same figure. Picture 1 is its mirror image, and no amount of turning makes the two match.</p>
+
+
+<p>Play it: <a href="/games/turned-around">Turned Around</a></p>
+<h3>Counting Blocks You Can't See</h3>
+<p>How many blocks are in the pile, with the hidden ones? Nothing floats, so every block that's off the ground has another under it.</p>
+<p>Don't count the blocks you see. Count how high each stack is, and add those up.</p>
+
+
+<p>Three stacks are 3 high and one is 2 high. That makes 3 + 3 + 3 + 2, or 11 blocks.</p>
+
+
+<p>Play it: <a href="/games/block-count">Block Count</a></p>
+<h3>Unfolding Paper</h3>
+<p>A sheet is folded, and a hole is punched through it. What does it look like opened again?</p>
+<p>Go backward. Undo the last fold first, and give each hole that went through it a twin on the other side of the crease, just as far away. Then undo the fold before that.</p>
+
+
+<p>The top half was folded down, so the hole gets a twin straight above it, on the other side of the crease.</p>
+
+
+<p>Play it: <a href="/games/fold-and-punch">Fold and Punch</a></p>
+<h2>Questions People Ask</h2>
+<h3>Can these games tell me my IQ?</h3>
+<p>No. A real IQ test is given under set conditions, usually by a trained professional, and your result is compared with those of a large group of people. A round of ten puzzles in a browser can't do that, on this site or any other. Your score here only says how many of the ten you got.</p>
+<h3>Do I get better with practice?</h3>
+<p>At these puzzles, most people do, because you start to recognize the kinds of rules that come up. That isn't the same as raising your IQ, and we don't claim that it does.</p>
+<h3>Which one should I start with?</h3>
+<p><a href="/games/what-comes-next">What Comes Next</a> on Easy is the gentlest. <a href="/games/turned-around">Turned Around</a> and <a href="/games/fold-and-punch">Fold and Punch</a> on Hard are the ones to come back to.</p>
+<h2>More to Think About</h2>
+<p>Try our <a href="/logic-puzzles">logic puzzles</a>, <a href="/brain-games">brain games</a>, or <a href="/number-games">number games</a>, or see today's <a href="/daily-puzzles">daily puzzles</a>.</p>
+		</div>
+		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
+			<webui-flex justify="center" slot="header">
+				<img src="/Logo_Name.svg" alt="Pocket Goo" width="170" height="143" />
+			</webui-flex>
+			<webui-nav routes="/nav.json" data-subscribe="app-nav-routes:setNavRoutes"></webui-nav>
+		</webui-drawer>
+		<webui-drawer slot="right" class="shared elevation-20" data-stopclick data-moveable data-state="slot">
+		</webui-drawer>
+		<header slot="header">
+			<button aria-label="open navigation menu" type="button" data-toggleclass=".nav|open" class="elevation-10 pa-1 mx-1">
+				<webui-icon icon="hamburger"></webui-icon>
+			</button>
+			<h1 data-subscribe="page-title:innerHTML">IQ-Style Puzzle Games</h1>
+			<h2 data-subscribe="page-subtitle:innerHTML"></h2>
+			<webui-flex grow></webui-flex>
+			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
+				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
+			</webui-feedback>
+			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
+			<webui-myfi-info sign-in-label="Sign In">
+				<template slot="panel-content">
+					<webui-alert show variant="info">Example Account Panel</webui-alert>
+				</template>
+			</webui-myfi-info>
+			<webui-site-search placeholder="Search for a game"></webui-site-search>
+		</header>
+		<noscript>Javascript is required to view this site</noscript>
+		<webui-page-footer copyright="2026" company="Wyrdloom Studios">
+			<webui-next-page theme="tertiary" data-subscribe="page-next-page"></webui-next-page>
+			<webui-newsletter key="6f2954c2-620b-4769-af14-8de42724e02e"></webui-newsletter>
+			<webui-flex class="my-3" justify="center" wrap>
+				<webui-link href="/about" icon="circle_exclamation|backing|bordered">About Pocket Goo</webui-link>
+				<webui-link href="/contact" icon="messages|fill|shade:tri">Contact Wyrdloom Studios</webui-link>
+				<webui-link href="/privacy" icon="shield_exclamation|backing|bordered">Privacy</webui-link>
+				<webui-link href="/terms" icon="handshake|fill|shade:tri">Terms & Conditions</webui-link>
+			</webui-flex>
+			<app-social-links class="mb-2"></app-social-links>
+		</webui-page-footer>
+	</webui-app>
+</body>
+
+</html>

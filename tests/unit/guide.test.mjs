@@ -13,13 +13,24 @@ test('every game has a guide with a step for each line of how to play it, and al
     for (const id of games) {
         const { how } = read(id, 'game.json');
         if (!existsSync(new URL(`${id}/guide.json`, DATA))) { wrong.push(`${id} has no guide.json`); continue; }
-        const { steps } = read(id, 'guide.json');
+        const { steps, topics = {} } = read(id, 'guide.json');
         if (steps.length !== how.length) wrong.push(`${id} has ${how.length} lines and ${steps.length} steps`);
-        const wanted = ['preview.webp', ...how.map((_, i) => `${i + 1}.webp`)].sort();
+        const wanted = ['preview.webp', ...how.map((_, i) => `${i + 1}.webp`), ...Object.keys(topics).map(name => `${name}.webp`)].sort();
         const there = existsSync(new URL(id, PICTURES)) ? readdirSync(new URL(id, PICTURES)).sort() : [];
         if (`${there}` !== `${wanted}`) wrong.push(`${id} has the pictures ${there}, and needs ${wanted}`);
     }
     expect(wrong, 'Write the guide.json, then run `npm run screenshots`').toEqual([]);
+});
+
+test('every longer guide shows pictures of its games, and they are all there', () => {
+    const guides = new URL('../../webapp/d/guides/', import.meta.url);
+    const wrong = [];
+    for (const name of readdirSync(guides)) {
+        const pictures = [...readFileSync(new URL(name, guides), 'utf8').matchAll(/image="\/img\/games\/([^"]+)"/g)].map(([, picture]) => picture);
+        if (pictures.length < 3) wrong.push(`${name} shows ${pictures.length} pictures`);
+        for (const picture of pictures) if (!existsSync(new URL(picture, PICTURES))) wrong.push(`${name} shows ${picture}, which isn't there`);
+    }
+    expect(wrong).toEqual([]);
 });
 
 test('a game\'s page shows a numbered picture with each line of how to play it', async ({ page }) => {

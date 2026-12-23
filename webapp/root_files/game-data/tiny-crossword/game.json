@@ -15,13 +15,16 @@
         "Each letter is in two words, so if both make sense it's most likely right."
     ],
     "keys": "Type the letters. Move with the arrow keys, and press Enter to switch between across and down.",
-    "background": "paper",
+    "pad_how": "Move with the stick or D-pad, and press A to switch between across and down. RB goes to the letters and back. X goes to the next word, and B takes back a letter.",
+    "pad": { "x": "Tab" },
+    "background": "backdrop",
+    "backdrop": "table",
     "height": 1.42,
     "undo": false,
     "solved": "Solved! Every word fits.",
     "levels": [],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#e8bd88", "frame": "#9a5b34", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
@@ -35,15 +38,16 @@
     },
     "sounds": { "type": {"wave": "sine", "from": 420, "to": 460, "time": 0.04, "volume": 0.2} },
     "pieces": [
-        { "type": "grid", "x": 0.15, "y": 0.01, "w": 0.7, "h": 0.7, "rows": 5, "cols": 5, "line": "line" },
+        { "type": "grid", "frame": "frame", "floor": "paper", "x": 0.15, "y": 0.01, "w": 0.7, "h": 0.7, "rows": 5, "cols": 5, "line": "line" },
         {
             "type": "button",
             "id": "check",
+            "picture": "check",
             "text": "Check",
-            "x": 0.008,
-            "y": 0.3,
-            "w": 0.13,
-            "h": 0.11,
+            "x": 0.057,
+            "y": 1.29,
+            "w": 0.435,
+            "h": 0.115,
             "key": "",
             "fill": "tool",
             "color": "tooltext"
@@ -51,11 +55,12 @@
         {
             "type": "button",
             "id": "next",
+            "picture": "arrow",
             "text": "Next",
-            "x": 0.862,
-            "y": 0.3,
-            "w": 0.13,
-            "h": 0.11,
+            "x": 0.51,
+            "y": 1.29,
+            "w": 0.435,
+            "h": 0.115,
             "key": "Tab",
             "fill": "tool",
             "color": "tooltext"
@@ -230,6 +235,5 @@
             }
         ]
     },
-    "settings": {},
-    "style": "glossy"
+    "settings": {}
 }

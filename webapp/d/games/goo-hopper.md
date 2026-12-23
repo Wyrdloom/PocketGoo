@@ -28,6 +28,8 @@ Land on the ledges. A fall ends the run, and it gets faster as you go.
 
 On a keyboard: press Space or the up arrow to hop.
 
+With a controller, on a phone or a computer: press A to hop. Start pauses.
+
 Press **New Game** whenever you'd like a fresh start.
 
 ## Tips

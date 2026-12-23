@@ -67,22 +67,33 @@ fn draw() {
     for row in 0..size {
         for col in 0..size {
             let c = cell(row, col);
-            rect(c.x, c.y, c.w, c.h, "area" + (this.areas[row][col] + 1));
+            let color = "area" + (this.areas[row][col] + 1);
+            plain_rect(c.x, c.y, c.w, c.h, color);
+            rect(c.x + c.w * 0.03, c.y + c.h * 0.03, c.w * 0.94, c.h * 0.94, c.w * 0.16, color);
         }
     }
-    // Thin lines between cells and thick ones between areas, so areas never depend on color alone.
+    // Each area grows its own thing, stirring in the wind
+    let grows = ["heart", "sun", "leaf", "drop", "moon", "flower", "shield", "gem", "cloud"];
+    for row in 0..size {
+        for col in 0..size {
+            if this.marks[row][col] == 2 { continue; }
+            let c = cell(row, col);
+            let area = this.areas[row][col];
+            let s = c.w * (0.5 + 0.03 * wave(1.1, row * 0.8 + col * 0.5));
+            sign(grows[area % 9], c.x + (c.w - s) / 2, c.y + (c.h - s) / 2, s, s, "motif", wave(0.9, col * 0.7 + row * 0.4) * 7.0);
+        }
+    }
+    // Thick lines between areas, so areas never depend on color alone.
     for row in 0..size {
         for col in 0..size {
             let c = cell(row, col);
             if col > 0 {
                 let same = this.areas[row][col] == this.areas[row][col - 1];
-                let wide = if same { 0.002 } else { 0.009 };
-                plain_rect(c.x - wide / 2, c.y - wide / 2, wide, c.h + wide, if same { "faint" } else { "ink" });
+                if !same { rect(c.x - 0.0055, c.y - 0.0055, 0.011, c.h + 0.011, 0.0055, "ink"); }
             }
             if row > 0 {
                 let same = this.areas[row][col] == this.areas[row - 1][col];
-                let wide = if same { 0.002 } else { 0.009 };
-                plain_rect(c.x - wide / 2, c.y - wide / 2, c.w + wide, wide, if same { "faint" } else { "ink" });
+                if !same { rect(c.x - 0.0055, c.y - 0.0055, c.w + 0.011, 0.011, 0.0055, "ink"); }
             }
         }
     }

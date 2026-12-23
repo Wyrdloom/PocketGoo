@@ -1,11 +1,11 @@
 use crate::{
     PointerPhase, Random, cards,
-    data::{ButtonPiece, GameData, GridPiece, Piece},
+    data::{BACKDROPS, ButtonPiece, GameData, GridPiece, Piece},
     input::{Board, Event, Focus, Input, Spot},
     kit,
     scene::Scene,
     script::{Script, from_json, to_json},
-    shape::{Align, Item, Kind, Style},
+    shape::{Align, Item, Kind},
 };
 use rhai::{Dynamic, INT, Map};
 use serde::Serialize;
@@ -123,12 +123,19 @@ impl Player {
         to_json(&self.state)
     }
 
-    pub fn style(&self) -> Style {
-        Style::named(&self.data.style).unwrap_or_default()
-    }
-
     pub fn background(&self) -> [f32; 4] {
         self.script.world.color(&self.data.background).unwrap_or([1.0; 4])
+    }
+
+    /// Which of `BACKDROPS` is behind the game.
+    pub fn backdrop(&self) -> usize {
+        BACKDROPS.iter().position(|name| *name == self.data.backdrop).unwrap_or(0)
+    }
+
+    /// How much of the backdrop shows past each side of the view, as a part of the view.
+    pub fn margin(&self) -> f32 {
+        // (A camera fills the view itself. Once a game has drawn with one, it's there)
+        if self.backdrop() > 0 && self.script.world.camera.get().is_none() { 0.04 } else { 0.0 }
     }
 
     pub fn height(&self) -> f32 {
@@ -149,6 +156,14 @@ impl Player {
 
     pub fn is_moving(&self) -> bool {
         self.moving
+    }
+
+    /// The button or spot the keyboard is at.
+    pub fn focused_spot(&self) -> Option<String> {
+        match &self.input.focus {
+            Some(Focus::Spot(id)) => Some(id.clone()),
+            _ => None,
+        }
     }
 
     pub fn spots(&self) -> &[Spot] {
@@ -186,7 +201,7 @@ impl Player {
             return vec![[0.0, 0.0, 1.0, self.height()]];
         }
         let grid = self.input.board.filter(|_| self.script.has("on_drag")).map(|b| [b.x, b.y, b.w, b.h]);
-        grid.into_iter().chain(self.spots.iter().filter(|s| s.drag).map(|s| [s.x, s.y, s.w, s.h])).collect()
+        grid.into_iter().chain(self.spots.iter().filter(|s| s.drag || s.hold).map(|s| [s.x, s.y, s.w, s.h])).collect()
     }
 
     /// Everything needed to carry on later from here.
@@ -218,6 +233,22 @@ impl Player {
     /// Whether something is moving only for show, such as a piece on its way to its new place.
     pub fn is_animating(&self) -> bool {
         self.script.world.effects.borrow().is_moving()
+    }
+
+    /// Whether something on the board moves by itself all the time, such as a goo's breath. The board has to be drawn again
+    /// for it. When only the backdrop moves, what `items` gave last will do.
+    pub fn is_alive(&self) -> bool {
+        self.script.world.effects.borrow().alive
+    }
+
+    /// The player asked their device for less motion.
+    pub fn is_calm(&self) -> bool {
+        self.script.world.effects.borrow().calm
+    }
+
+    /// How long wind, water, and breath have gone on for, in seconds.
+    pub fn time(&self) -> f32 {
+        self.script.world.effects.borrow().time
     }
 
     /// Moves what's only for show on by some seconds.
@@ -256,6 +287,19 @@ impl Player {
         self.script.world.scene()
     }
 
+    /// The game's own painting, a square 1 wide, when its script has an `art` to draw one. It's painted once, and `art_piece`
+    /// shows parts of it.
+    pub fn art(&mut self) -> Result<Vec<Item>, String> {
+        if !self.script.has("art") {
+            return Ok(Vec::new());
+        }
+        let world = self.script.world.clone();
+        world.items.borrow_mut().clear();
+        world.lift.set(0.0);
+        drop(self.script.call("art", &mut self.state, vec![])?);
+        Ok(world.items.take())
+    }
+
     /// What to draw now, in order. `focused` shows where the keyboard is.
     pub fn items(&mut self, focused: bool) -> Result<Vec<Item>, String> {
         let world = self.script.world.clone();
@@ -263,6 +307,8 @@ impl Player {
         world.solids.borrow_mut().clear();
         world.flying.borrow_mut().clear();
         world.lift.set(0.0);
+        world.effects.borrow_mut().alive = false;
+        world.air.set(Default::default());
         *world.drag.borrow_mut() = self.drag_map();
         self.draw_grid()?;
         for piece in &self.data.pieces {
@@ -304,6 +350,9 @@ impl Player {
     fn grid_shapes(&self, grid: &GridPiece, b: Board) -> Result<(), Box<rhai::EvalAltResult>> {
         let world = &self.script.world;
         let (w, h) = (b.w / b.cols as f32, b.h / b.rows as f32);
+        if !grid.frame.is_empty() {
+            world.floor([b.x, b.y, b.w, b.h], if grid.floor.is_empty() { &self.data.background } else { &grid.floor })?;
+        }
         if !grid.fill.is_empty() {
             for row in 0..b.rows {
                 for col in 0..b.cols {
@@ -312,7 +361,11 @@ impl Player {
                 }
             }
         }
-        world.grid_lines()
+        world.grid_lines()?;
+        if !grid.frame.is_empty() {
+            world.rim([b.x, b.y, b.w, b.h], &grid.frame)?;
+        }
+        Ok(())
     }
 
     fn draw_controls(&mut self) -> Result<(), String> {
@@ -336,12 +389,27 @@ impl Player {
                         if lit {
                             world.shape(Kind::Rect, true, [x, y, w, h, h.min(w) * 0.2], 0.008, ink)?;
                         }
+                        let text = fill_in(&b.text, &self.state);
+                        let mut room = [x + w / 2.0, w * 0.9];
                         if !b.picture.is_empty() {
-                            let side = h.min(w) * 0.7;
-                            world.picture(&b.picture, [x + (w - side) / 2.0, y + (h - side) / 2.0, side, side], ink, 0.0)?;
+                            // Before the text, both in the middle together, or alone and larger
+                            let side = h.min(w) * if text.is_empty() { 0.7 } else { 0.5 };
+                            let mut left = x + (w - side) / 2.0;
+                            if !text.is_empty() {
+                                let gap = side * 0.35;
+                                let wide = (text.chars().count() as f32 * h * 0.31).min(w * 0.9 - side - gap);
+                                left = x + (w - side - gap - wide) / 2.0;
+                                room = [left + side + gap + wide / 2.0, wide];
+                            }
+                            let place = [left, y + (h - side) / 2.0 - h * 0.02, side, side];
+                            if self.data.pictures.contains_key(&b.picture) {
+                                world.picture(&b.picture, place, ink, 0.0)?;
+                            } else {
+                                world.sign(&b.picture, true, [place[0], place[1], side, side, 0.0], ink)?;
+                            }
                         }
-                        if !b.text.is_empty() {
-                            world.text(&fill_in(&b.text, &self.state), [x + w / 2.0, y + h / 2.0, h * 0.5], Align::Center, [w * 0.9, h], ink)?;
+                        if !text.is_empty() {
+                            world.text(&text, [room[0], y + h / 2.0, h * 0.5], Align::Center, [room[1], h], ink)?;
                         }
                         Ok::<_, Box<rhai::EvalAltResult>>(())
                     };
@@ -380,22 +448,41 @@ impl Player {
 
     /// Passes a touch or mouse press in, with its place in the view. True when there's something new to draw.
     pub fn pointer(&mut self, phase: PointerPhase, x: f32, y: f32) -> Result<bool, String> {
+        self.touch(0, phase, x, y)
+    }
+
+    /// The same for one of several fingers, each with its own number.
+    pub fn touch(&mut self, finger: u32, phase: PointerPhase, x: f32, y: f32) -> Result<bool, String> {
         if self.finished && phase != PointerPhase::Cancel {
             return Ok(false);
         }
         let was = (self.input.dragged().is_some(), self.input.focus.clone());
-        let events = self.input.pointer(phase, x, y, &self.spots);
+        let events = self.input.touch(finger, phase, x, y, &self.spots);
+        let pressing = self.input.pressing();
+        // (A game that had come to rest goes on, since it may ask what's pressed)
+        self.moving |= pressing != *self.script.world.pressing.borrow() && self.script.has("on_frame");
+        *self.script.world.pressing.borrow_mut() = pressing;
         let changed = self.run(events)?;
         Ok(changed || was.0 || self.input.dragged().is_some() || was.1 != self.input.focus || matches!(phase, PointerPhase::Down | PointerPhase::Up))
     }
 
-    /// Passes a key in, named as the browser names it. False when the game has no use for it.
+    /// Passes a key in, named as the browser names it, or `Jump`, which goes between the board and its buttons. False when the game has no use for it.
     pub fn key(&mut self, key: &str) -> Result<bool, String> {
         if self.finished {
             return Ok(false);
         }
+        if key == "Jump" {
+            return Ok(self.input.jump(&self.spots));
+        }
         let fresh = self.script.world.held.borrow_mut().insert(key.to_string());
-        if self.script.has("on_key") {
+        let choosing = self.input.jumped.is_some() && (key.starts_with("Arrow") || key == "Enter" || key == " ");
+        if choosing && !key.starts_with("Arrow") && let Some(Focus::Spot(id)) = self.input.focus.clone() {
+            let button = self.spots.iter().find(|spot| spot.id == id).is_some_and(|spot| spot.button);
+            self.input.by_keys = true;
+            self.run(vec![if button { Event::Button(id) } else { Event::Spot(id) }])?;
+            return Ok(true);
+        }
+        if self.script.has("on_key") && !choosing {
             let answer = self.step("on_key", vec![key.to_string().into()])?;
             if !matches!(answer, Answer::Nothing) {
                 self.after(&answer)?;
@@ -416,9 +503,21 @@ impl Player {
         self.script.world.held.borrow_mut().remove(key);
     }
 
-    /// Lets go of every key, such as when the game is paused.
+    /// Lets go of every key, when they'd no longer be heard. Fingers and the mouse are still followed.
+    pub fn let_go_keys(&mut self) {
+        self.script.world.held.borrow_mut().clear();
+    }
+
+    /// Lets go of every key and finger, such as when the game is paused.
     pub fn let_go(&mut self) {
         self.script.world.held.borrow_mut().clear();
+        self.script.world.pressing.borrow_mut().clear();
+        self.input.let_go();
+    }
+
+    /// Tells the game what time it is where the player is, in seconds since the start of 1970.
+    pub fn set_clock(&mut self, seconds: i64) {
+        self.script.world.clock.set(seconds);
     }
 
     /// Moves the game on by some seconds. True when there's something new to draw.
@@ -501,6 +600,7 @@ impl Player {
                     h: number("h"),
                     label: text("label"),
                     drag: map.get("drag").is_some_and(|v| v.as_bool() == Ok(true)),
+                    hold: map.get("hold").is_some_and(|v| v.as_bool() == Ok(true)),
                     button: false,
                     key: String::new(),
                 });
@@ -511,7 +611,7 @@ impl Player {
                 && shown(&self.script, &mut self.state, b)?
             {
                 let label = if b.label.is_empty() { fill_in(&b.text, &self.state) } else { b.label.clone() };
-                spots.push(Spot { id: b.id.clone(), x: b.x, y: b.y, w: b.w, h: b.h, label, drag: false, button: true, key: b.key.clone() });
+                spots.push(Spot { id: b.id.clone(), x: b.x, y: b.y, w: b.w, h: b.h, label, drag: false, hold: false, button: true, key: b.key.clone() });
             }
         }
         self.spots = spots;
@@ -575,6 +675,7 @@ impl Player {
                 Event::Button(id) => ("on_button", vec![id.into()]),
                 Event::Spot(id) => ("on_spot", vec![id.into()]),
                 Event::Drop { id, over } => ("on_drop", vec![id.into(), over.into()]),
+                Event::Focus(row, col) => ("on_focus", vec![int(row), int(col)]),
                 Event::Press(x, y) => ("on_press", vec![float(x), float(y)]),
                 Event::Move(x, y) => ("on_move", vec![float(x), float(y)]),
                 Event::Release(x, y) => ("on_release", vec![float(x), float(y)]),

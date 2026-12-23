@@ -15,7 +15,10 @@
         "Maps can mislead you. Many flat maps make countries far from the equator look larger than they are."
     ],
     "keys": "Move with the arrow keys, press Enter to answer, and N for the next question.",
-    "background": "paper",
+    "pad_how": "Move with the stick or D-pad and press A to answer, and Y for the next question.",
+    "pad": { "y": "n" },
+    "background": "backdrop",
+    "backdrop": "glow",
     "height": 1.12,
     "undo": false,
     "timer": false,
@@ -23,21 +26,21 @@
     "settings": { "rounds": 10 },
     "levels": [],
     "colors": {
-        "paper": "#fdf6e6",
+        "backdrop": "#ffdcae", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "card": "#ffd97a",
-        "good": "#a8dba0",
+        "card": "#fffaf0", "host": "#ff8fb8",
+        "hill": "#7d9a6b", "hill2": "#a3b894", "planet": "#4a90d9", "planet2": "#f09a4b", "band": "#ffffffb0", "star": "#ffc93c", "tower": "#6d7fa8", "tower2": "#93a2c4", "window": "#ffe08a", "dark": "#4d5b80", "orbit": "#8b6fc0b0", "core": "#e2574c", "land": "#7cc45c", "good": "#a8dba0",
         "missed": "#f5b5ab"
     },
     "sounds": {
         "right": { "wave": "triangle", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 },
         "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 }
     },
-    "pieces": [{"type": "button", "id": "next", "text": "Next", "x": 0.3, "y": 0.96, "w": 0.4, "h": 0.13, "key": "n", "fill": "tool", "color": "tooltext"}],
+    "pieces": [{"type": "button", "id": "next", "picture": "arrow", "text": "Next", "x": 0.3, "y": 0.96, "w": 0.4, "h": 0.13, "key": "n", "fill": "tool", "color": "tooltext"}],
     "content": {
         "sets": [
             { "name": "mountains", "question": "Which mountain is higher?", "unit": "m" },
@@ -108,6 +111,5 @@
             { "name": "United Kingdom", "set": "countries", "value": 244 },
             { "name": "Iceland", "set": "countries", "value": 103 }
         ]
-    },
-    "style": "glossy"
+    }
 }

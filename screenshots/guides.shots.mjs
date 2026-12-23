@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, openPage } from '../tests/support/site.mjs';
 
 // Takes the picture behind each game's Start button (preview.webp) and those of its How to Play steps (1.webp, 2.webp...),
+// and of its `topics`, for the longer guides in webapp/d/guides,
 // by playing the moves in the game's guide.json with the real engine. Its moves are listed in engine/src/guide.rs.
 // To try only some games: GAMES="gloop flip" npx playwright test --config playwright.screenshots.config.mjs guides
 const DATA = fileURLToPath(new URL('../webapp/root_files/game-data/', import.meta.url));
@@ -25,8 +26,8 @@ async function takePictures({ data, script, words, guide, wide }) {
     }
     const canvas = new OffscreenCanvas(wide, Math.round(wide * (JSON.parse(data).height || 1)));
     const stage = new Stage(canvas);
-    const open = () => {
-        stage.open(data, script, guide.level ?? 0, guide.seed ?? 1, words, '');
+    const open = ({ level = 0, seed = 1 } = guide) => {
+        stage.open(data, script, level, seed, words, '');
         // Still, so pieces are drawn where they're going and not on the way.
         stage.enter(true);
         stage.draw(false);
@@ -44,8 +45,8 @@ async function takePictures({ data, script, words, guide, wide }) {
         const pen = paper.getContext('2d');
         pen.drawImage(canvas, 0, 0);
         const size = wide * 0.042;
-        const twice = (line, width) => {
-            for (const [color, more] of [['#ffffff', wide * 0.012], ['#1463b0', 0]]) {
+        const twice = (line, width, ink = '#1463b0') => {
+            for (const [color, more] of [['#ffffff', wide * 0.012], [ink, 0]]) {
                 pen.strokeStyle = color;
                 pen.lineWidth = width + more;
                 line();
@@ -63,7 +64,7 @@ async function takePictures({ data, script, words, guide, wide }) {
                 const turn = Math.atan2(end[1] - before[1], end[0] - before[0]);
                 twice(() => {
                     pen.beginPath();
-                    points.forEach(([px, py], i) => i ? pen.lineTo(px, py) : pen.moveTo(px, py));
+                    for (const [i, [px, py]] of points.entries()) { if (i) pen.lineTo(px, py); else pen.moveTo(px, py); }
                     for (const side of [2.5, -2.5]) {
                         pen.moveTo(...end);
                         pen.lineTo(end[0] + Math.cos(turn + side) * size, end[1] + Math.sin(turn + side) * size);
@@ -75,9 +76,9 @@ async function takePictures({ data, script, words, guide, wide }) {
                 pen.beginPath();
                 if (box) {
                     const [left, top, w, h] = box.map(v => v * wide);
-                    pen.roundRect(left - more, top - more, w + more * 2, h + more * 2, Math.min(w, h) * 0.18 + more);
+                    pen.roundRect(left - more, top - more, w + more * 2, h + more * 2, Math.min(w * 0.18, h * 0.18, wide * 0.02) + more);
                 } else pen.arc(x, y, size * (kind === 'drag' ? 0.45 : 0.9) + more, 0, Math.PI * 2);
-            }, wide * 0.009);
+            }, wide * 0.009, kind === 'area' ? '#c2410c' : undefined);
             around(0);
             if (kind === 'hold') around(wide * 0.026);
             if (kind === 'tap' && taps > 1) badges.push(box ? [(box[0] + box[2]) * wide, box[1] * wide] : [x + size * 0.95, y - size * 0.95]);
@@ -108,11 +109,17 @@ async function takePictures({ data, script, words, guide, wide }) {
     for (const action of guide.preview) act(action);
     pictures.preview = await picture([]);
     open();
-    for (const [i, { do: before = [], show = [] }] of guide.steps.entries()) {
+    for (const [i, { fresh, do: before = [], show = [] }] of guide.steps.entries()) {
+        if (fresh) open();
         for (const action of before) act(action);
         const marks = show.map(action => JSON.parse(stage.mark(JSON.stringify(action)))).filter(mark => mark);
         pictures[i + 1] = await picture(marks);
         for (const action of show) act(action);
+    }
+    for (const [name, topic] of Object.entries(guide.topics ?? {})) {
+        open(topic);
+        for (const action of topic.do ?? []) act(action);
+        pictures[name] = await picture((topic.show ?? []).map(action => JSON.parse(stage.mark(JSON.stringify(action)))));
     }
     stage.free();
     return pictures;
@@ -132,6 +139,6 @@ for (let part = 0; part < AT_ONCE; part++) test(`pictures of games, part ${part 
         mkdirSync(folder, { recursive: true });
         for (const old of readdirSync(folder)) if (!(old.replace('.webp', '') in pictures)) rmSync(folder + old);
         for (const [name, bytes] of Object.entries(pictures)) writeFileSync(`${folder}${name}.webp`, Buffer.from(bytes, 'base64'));
-        expect(Object.keys(pictures)).toHaveLength(guide.steps.length + 1);
+        expect(Object.keys(pictures)).toHaveLength(guide.steps.length + 1 + Object.keys(guide.topics ?? {}).length);
     }
 });

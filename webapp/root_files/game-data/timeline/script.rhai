@@ -8,12 +8,16 @@ fn start(puzzle) {
     #{ placed: [#{ name: first.name, year: first.year, right: true }], next: list, right: 0, wrong: 0, says: "" }
 }
 
+// How far apart the cards are, and where the first gap is: roomy with a few, and closer together as they fill the board
+fn step() { min(0.25, 1.13 / this.placed.len()) }
+fn top() { 0.275 + (1.2 - this.step() * (this.placed.len() + 0.4)) * 0.3 }
+
 fn spots() {
     let list = [];
     if this.next.len() == 0 { return list; }
     for i in 0..this.placed.len() + 1 {
         let label = if i == 0 { "Before " + this.placed[0].name } else if i == this.placed.len() { "After " + this.placed[i - 1].name } else { "Between " + this.placed[i - 1].name + " and " + this.placed[i].name };
-        list.push(#{ id: "" + i, x: 0.02, y: 0.27 + i * 0.145, w: 0.96, h: 0.055, label: label });
+        list.push(#{ id: "" + i, x: 0.02, y: this.top() + i * this.step(), w: 0.96, h: this.step() * 0.38, label: label });
     }
     list
 }
@@ -25,7 +29,7 @@ fn on_spot(id) {
     if right {
         this.right += 1;
         this.says = "Right! It was " + card.year + ".";
-        burst(0.5, 0.36 + i * 0.145, "next", 22);
+        burst(0.5, this.top() + (i + 0.7) * this.step(), "next", 22);
         sound("right");
     } else {
         this.wrong += 1;
@@ -52,20 +56,43 @@ fn draw() {
     if this.next.len() > 0 {
         let card = this.next[this.next.len() - 1];
         rect(0.02, 0.02, 0.96, 0.17, 0.03, "next");
-        text_box(card.name, 0.06, 0.03, 0.88, 0.15, 0.062, "ink");
+        goo(#{ name: "keeper", x: 0.045, y: 0.032, size: 0.14, color: "keeper", mood: if this.says == "" { "" } else if this.says.starts_with("Right") { "happy" } else { "worried" } });
+        text_box(card.name, 0.2, 0.03, 0.76, 0.15, 0.062, "ink");
         text("Where does it go? " + this.next.len() + " left", 0.5, 0.23, 0.04, "ink");
+    } else {
+        rect(0.02, 0.05, 0.96, 0.17, 0.03, "next");
+        goo(#{ name: "keeper", x: 0.045, y: 0.062, size: 0.14, color: "keeper", mood: "joy" });
+        text("" + this.right + " of " + (this.right + this.wrong), 0.56, 0.135, 0.085, "ink");
+        for s in [0.31, 0.81] { sign("star", s - 0.04, 0.09, 0.08, 0.08, "keeper", 12 * wave(1.4, s * 5.0)); }
     }
-    for i in 0..this.placed.len() {
+    // Time runs down through every year
+    let count = this.placed.len();
+    // (Faint past its ends, where the years go on)
+    let step = glide("step", this.step());
+    let top = glide("top", this.top());
+    let high = step * 0.56;
+    let end = top + step * (count + 0.38);
+    tube([[0.15, 0.27], [0.15, 1.46]], 0.018, fade("keeper", 0.3));
+    tube([[0.15, top], [0.15, end]], 0.03, "keeper");
+    // Drops of goo that run down it
+    for i in 0..3 { let along = (wave(0.35, i * 2.1) + 1.0) / 2.0; oval(0.135, top + (end - top - 0.03) * along, 0.03, 0.03, fade("#ffffff", 0.55)); }
+    for i in 0..count {
         let card = this.placed[i];
-        let y = glide("y" + card.name, 0.325 + i * 0.145);
-        rect(0.06, y, 0.88, 0.085, 0.02, if card.right { "card" } else { "missed" });
-        text(card.year, 0.15, y + 0.044, 0.05, "year");
-        text_box(card.name, 0.25, y + 0.004, 0.67, 0.077, 0.042, "ink");
+        let y = glide("y" + card.name, top + step * (i + 0.41));
+        rect(0.06, y, 0.9, high, 0.03, if card.right { "card" } else { "missed" });
+        let w = 0.21 + (high - 0.085) * 0.6;
+        rect(0.04, y - 0.006, w, high + 0.012, (high + 0.012) / 2.0, "year");
+        text(card.year, 0.04 + w / 2.0, y + high / 2.0, 0.056 + (high - 0.085) * 0.35, "#ffffff");
+        text_box(card.name, 0.06 + w, y + 0.004, 0.87 - w, high - 0.008, 0.044 + (high - 0.085) * 0.22, "ink");
+        if !card.right { sign("cross", 0.94, y - 0.014, 0.045, 0.045, "wrong"); }
     }
     if this.next.len() > 0 {
-        for s in this.spots() {
-            rect(s.x + 0.38, s.y + 0.004, 0.2, 0.047, 0.02, "gap");
-            text("Here", 0.5, s.y + 0.028, 0.034, "#ffffff");
+        let tall = step * 0.34;
+        for i in 0..count + 1 {
+            let y = top + step * (i + 0.02);
+            rect(0.3, y, 0.42, tall, tall / 2.0, "gap");
+            text("Here", 0.54, y + tall / 2.0, tall * 0.72, "#ffffff");
+            sign("arrow", 0.36 + 0.008 * wave(2.6, i * 0.6), y + tall * 0.2, tall * 0.6, tall * 0.6, "#ffffff", 180);
         }
     }
 }

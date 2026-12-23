@@ -1,0 +1,53 @@
+<webui-data data-page-title="Goo Racing" data-page-subtitle="" data-page-description="Play Goo Racing free in your browser. Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals."></webui-data>
+
+<app-game src="/game-data/goo-racing"></app-game>
+
+Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.
+
+*Arcade game: kart, race, racing, cars, driving, 3d, laps*
+
+## How to Play
+
+<app-guide>
+<app-guide-step number="1" image="/img/games/goo-racing/1.webp" ratio="0.667">
+
+Your kart drives by itself. Hold the left or right side to steer.
+
+</app-guide-step>
+<app-guide-step number="2" image="/img/games/goo-racing/2.webp" ratio="0.667">
+
+Bends push you to the outside, so steer into them and stay off the rails.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/goo-racing/3.webp" ratio="0.667">
+
+Pick up three stars to earn a boost. Press Boost to use one.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/goo-racing/4.webp" ratio="0.667">
+
+Drive over the yellow arrows for a free burst of speed, and go around puddles of goo.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/goo-racing/5.webp" ratio="0.667">
+
+Come first after three laps to win.
+
+</app-guide-step>
+</app-guide>
+
+On a keyboard: steer with the left and right arrow keys, or A and D. Space or the up arrow boosts.
+
+With a controller, on a phone or a computer: steer with the stick or D-pad, and press A or RT to boost. Start pauses.
+
+Press **New Game** whenever you'd like a fresh start.
+
+## Tips
+
+- Save a boost for a straight. In a bend it only pushes you wide.
+- Bumping a rival slows whoever hits from behind.
+- The inside of a bend is shorter, but the stars are often on the outside.
+
+Want to change how it looks or plays? [Open Goo Racing in Fabric Creator Web](/create?game=goo-racing) and make it your own.
+
+More to play: [3D games](/3d-games), [arcade games](/arcade-games), [daily puzzles](/daily-puzzles), or [every game](/).

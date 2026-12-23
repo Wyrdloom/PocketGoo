@@ -1,0 +1,166 @@
+{
+    "name": "Goo Outpost",
+    "order": 9,
+    "icon": "house",
+    "description": "Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night.",
+    "keywords": "base, build, defend, towers, waves, gather, wood, stone, night, survival, 3d",
+    "how": [
+        "Put your finger down and slide it to walk. Stand by trees for wood and by rocks for stone, and your goo gathers it.",
+        "Stand on a sign's ring to build there. It takes the wood and stone it needs from your store.",
+        "Stand there again later to upgrade it. Towers get stronger, and huts bring in more by themselves.",
+        "When the day runs out, red goos come for the keep in the middle. Towers fire at them, and so does your goo when it's close.",
+        "The keep is repaired each morning. If it falls, you try that day again.",
+        "Hold out for ten nights to finish the outpost. Press Defend when you're ready early, and you get a little extra."
+    ],
+    "tips": [
+        "Build a lumber hut early, since it works all day and all night.",
+        "The red arrows by day show which sides they'll come from.",
+        "A few strong towers beat many weak ones against the big goos.",
+        "Don't let them touch you, or you'll be dizzy for a moment."
+    ],
+    "keys": "Walk with the arrow keys or W, A, S, D. Press Space to defend early.",
+    "pad_how": "Walk with the stick or D-pad. Press A to defend early.",
+    "pad": {
+        "a": " ",
+        "rb": ""
+    },
+    "background": "low",
+    "height": 1.55,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first outpost? You'll lose everything you've built.",
+    "settings": {
+        "nights": 10,
+        "day": 32
+    },
+    "colors": {
+        "sky": "#55aef0",
+        "low": "#dcf1ff",
+        "dusk": "#30246b",
+        "dusklow": "#8a6bc2",
+        "grass": "#66ab40",
+        "nightgrass": "#4c7f58",
+        "path": "#dcc28c",
+        "trunk": "#85532f",
+        "leaves": "#4f9a3f",
+        "leaves2": "#6cb04a",
+        "rock": "#9d97b0",
+        "rock2": "#c3bdd3",
+        "wall": "#b9b2cc",
+        "wall2": "#8f87a8",
+        "roof": "#6b4fb0",
+        "wood": "#c08a50",
+        "dark": "#7b4c2c",
+        "hero": "#2f8bff",
+        "foe": "#e8434b",
+        "quick": "#f08a2e",
+        "big": "#a8323f",
+        "king": "#8a2fd0",
+        "shot": "#7fe3ff",
+        "flag": "#8a4fe0",
+        "gold": "#ffc928",
+        "light": "#ffffff",
+        "ink": "#3a2d3f",
+        "soft": "#6d6286",
+        "panel": "#fffffff2",
+        "shade": "#1d1538c8",
+        "button": "#2f6fb3",
+        "good": "#3f9f4a",
+        "bad": "#e8434b",
+        "stick": "#ffffff60",
+        "petal": "#ffe0f0",
+        "ring": "#ffe9a8"
+    },
+    "sounds": {
+        "chop": {
+            "wave": "square",
+            "from": 260,
+            "to": 140,
+            "time": 0.05,
+            "volume": 0.08
+        },
+        "mine": {
+            "wave": "triangle",
+            "from": 900,
+            "to": 600,
+            "time": 0.05,
+            "volume": 0.1
+        },
+        "pay": {
+            "wave": "sine",
+            "from": 700,
+            "to": 900,
+            "time": 0.04,
+            "volume": 0.06
+        },
+        "build": {
+            "wave": "triangle",
+            "from": 330,
+            "to": 990,
+            "time": 0.35,
+            "volume": 0.3
+        },
+        "shoot": {
+            "wave": "sine",
+            "from": 900,
+            "to": 500,
+            "time": 0.06,
+            "volume": 0.05
+        },
+        "pop": {
+            "wave": "sine",
+            "from": 420,
+            "to": 860,
+            "time": 0.1,
+            "volume": 0.16
+        },
+        "hurt": {
+            "wave": "square",
+            "from": 170,
+            "to": 70,
+            "time": 0.2,
+            "volume": 0.18
+        },
+        "night": {
+            "wave": "sawtooth",
+            "from": 110,
+            "to": 80,
+            "time": 0.8,
+            "volume": 0.16
+        },
+        "dawn": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 880,
+            "time": 0.5,
+            "volume": 0.24
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.5,
+            "volume": 0.35
+        },
+        "lose": {
+            "wave": "sawtooth",
+            "from": 260,
+            "to": 45,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.25
+        }
+    },
+    "pictures": {},
+    "levels": [],
+    "pieces": [],
+    "category": "Strategy"
+}

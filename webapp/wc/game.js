@@ -30,6 +30,25 @@
         return h ? `${h}:${two(m)}:${two(seconds % 60)}` : `${m}:${two(seconds % 60)}`;
     };
 
+    /* A controller's buttons by their places in the standard layout, and the keys they press unless a game's `pad` says
+       otherwise. `Jump` goes between a board and its buttons, and `undo` is the Undo button. */
+    const PAD = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'select', 'start', '', '', 'up', 'down', 'left', 'right'];
+    const PAD_KEYS = { a: 'Enter', b: 'Backspace', lb: 'undo', rb: 'Jump', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+    const WAYS = ['up', 'down', 'left', 'right'];
+    const padPressed = () => {
+        const pressed = new Set();
+        for (const pad of navigator.getGamepads?.() ?? []) {
+            if (!pad?.connected) continue;
+            for (const [i, button] of pad.buttons.entries()) if (PAD[i] && (button.pressed || button.value > 0.5)) pressed.add(PAD[i]);
+            const [x = 0, y = 0] = pad.axes;
+            // (Both at once is a slant, so a stick that's only a little off goes straight)
+            if (Math.abs(x) > 0.45 && Math.abs(x) > Math.abs(y) * 0.45) pressed.add(x < 0 ? 'left' : 'right');
+            if (Math.abs(y) > 0.45 && Math.abs(y) > Math.abs(x) * 0.45) pressed.add(y < 0 ? 'up' : 'down');
+        }
+        return pressed;
+    };
+    const padThere = () => [...navigator.getGamepads?.() ?? []].some(pad => pad?.connected);
+
     /* Plays a game's sounds, which are only a few numbers each. */
     let audio;
     const playSound = sound => {
@@ -55,9 +74,10 @@
     const HOLD = 450;
 
     /* Plays a game made for Fabric Engine Web. `src` is the folder with its game.json and script.rhai, or call
-       `playGame({ data, script })`. The game runs in a worker of its own, and this shows what's around it. */
+       `playGame({ data, script, like })`, where `like` is the game of ours whose picture shows until Start.
+       The game runs in a worker of its own, and this shows what's around it. */
     webui.define("app-game", {
-        preload: 'toggle-icon',
+        preload: 'icon toggle-icon',
         attr: ['src'],
         constructor() {
             const t = this;
@@ -70,13 +90,18 @@
             t._today = find('[name="today"]');
             t._start = find('[name="start"]');
             t._preview = find('.board img');
+            t._how = find('.how');
+            t._marks = find('.marks');
             t._pause = find('[name="pause"]');
             t._which = find('.which span');
             t._score = find('.score');
             t._timer = find('[role="timer"]');
             t._levels = find('[name="level"]');
-            t._style = find('[name="style"]');
-            t._sound = find('webui-toggle-icon');
+            t._sound = find('.sound');
+            t._full = find('.full');
+            t._onEscape = ev => { if (ev.key === 'Escape' && !ev.defaultPrevented && !document.querySelector('dialog[open]')) t.setFull(false); };
+            t._pads = new Map();
+            t._onPad = () => t.watchPad();
             t._onVisibility = () => { t.runTimer(); if (document.hidden) t.keep(); };
             // Time played is only counted while the board can be seen: `_played` up to `_since`, when it's running.
             t._played = 0;
@@ -95,9 +120,11 @@
             t._pause.addEventListener('click', () => t.pause());
             t._undo.addEventListener('click', () => t.send('undo'));
             t._reset.addEventListener('click', () => t.send('reset'));
-            t._new.addEventListener('click', () => t.open(false));
+            t._new.addEventListener('click', () => t.startOver());
             t._today.addEventListener('click', () => t.open(true));
-            t._style.addEventListener('change', () => t.send('style', { name: t._style.value }));
+            t._full.addEventListener('change', () => t.setFull(t._full.value));
+            // (The browser can leave full screen by itself, such as with Escape or a phone's Back)
+            t.addEventListener('fullscreenchange', () => { if (!t.matches(':fullscreen')) t.setFull(false); });
             t._levels.addEventListener('change', () => {
                 if (t._id) webui.setData(`session-level-${t._id}`, t._levels.selectedIndex);
                 t.open(t._daily);
@@ -105,14 +132,18 @@
             t._sound.value = !webui.getData('session-game-quiet');
             t._sound.addEventListener('change', () => webui.setData('session-game-quiet', !t._sound.value));
             document.addEventListener('visibilitychange', t._onVisibility);
+            window.addEventListener('gamepadconnected', t._onPad);
+            t.watchPad();
             t._sizes = new ResizeObserver(() => t.resize());
             t._sizes.observe(t._board);
             t.open(true);
         },
         disconnected() {
             const t = this;
+            t.setFull(false);
             t._sizes?.disconnect();
             document.removeEventListener('visibilitychange', t._onVisibility);
+            window.removeEventListener('gamepadconnected', t._onPad);
             t.keep();
             t.runTimer();
             // (Moving the element disconnects it for a moment too, so only stop the game if it stays away)
@@ -123,6 +154,8 @@
             clearTimeout(t._leaving);
             t._sizes?.observe(t._board);
             document.addEventListener('visibilitychange', t._onVisibility);
+            window.addEventListener('gamepadconnected', t._onPad);
+            t.watchPad();
             if (!t._worker && t._game) t.open(t._daily);
             t.runTimer();
         },
@@ -163,20 +196,29 @@
         listen(canvas) {
             const t = this;
             const point = (phase, ev) => {
+                // (Where a press lands goes by the size the game last heard of)
+                t.resize();
                 const box = canvas.getBoundingClientRect();
-                t.send('pointer', { phase, x: (ev.clientX - box.left) / box.width, y: (ev.clientY - box.top) / box.height });
+                t.send('pointer', { phase, finger: ev.isPrimary ? 0 : ev.pointerId, x: (ev.clientX - box.left) / box.width, y: (ev.clientY - box.top) / box.height });
             };
             const letGo = () => clearTimeout(t._holding);
+            t._fingers = new Set();
             // A swipe scrolls the page, except where the game needs it for dragging something.
             canvas.addEventListener('touchstart', ev => {
-                if (!ev.cancelable || ev.touches.length > 1 || !t._ready) return;
+                if (!ev.cancelable || !t._ready) return;
                 const box = canvas.getBoundingClientRect();
-                const [x, y] = [(ev.touches[0].clientX - box.left) / box.width, (ev.touches[0].clientY - box.top) / box.width];
+                const [x, y] = [(ev.changedTouches[0].clientX - box.left) / box.width, (ev.changedTouches[0].clientY - box.top) / box.width];
                 if (t._last?.grabs?.some(([left, top, w, h]) => x >= left && x < left + w && y >= top && y < top + h)) ev.preventDefault();
             }, { passive: false });
             canvas.addEventListener('pointerdown', ev => {
-                if (!ev.isPrimary || ev.button !== 0) return;
+                if (ev.button !== 0) return;
                 canvas.setPointerCapture(ev.pointerId);
+                // More fingers press buttons while the first does something else, such as steer.
+                if (!ev.isPrimary) {
+                    t._fingers.add(ev.pointerId);
+                    point('down', ev);
+                    return;
+                }
                 t._keys = false;
                 t._downAt = [ev.clientX, ev.clientY];
                 point('down', ev);
@@ -184,12 +226,19 @@
                 t._holding = setTimeout(() => point('long', ev), HOLD);
             });
             canvas.addEventListener('pointermove', ev => {
+                if (t._fingers.has(ev.pointerId)) point('move', ev);
                 if (!ev.isPrimary || !ev.buttons || !t._downAt) return;
                 if (Math.hypot(ev.clientX - t._downAt[0], ev.clientY - t._downAt[1]) > 10) letGo();
                 point('move', ev);
             });
-            canvas.addEventListener('pointerup', ev => { letGo(); if (ev.isPrimary && ev.button === 0) point('up', ev); });
-            canvas.addEventListener('pointercancel', ev => { letGo(); if (ev.isPrimary) point('cancel', ev); });
+            const leave = (phase, ev) => {
+                if (t._fingers.delete(ev.pointerId)) point(phase, ev);
+                if (!ev.isPrimary) return;
+                letGo();
+                if (phase === 'cancel' || ev.button === 0) point(phase, ev);
+            };
+            canvas.addEventListener('pointerup', ev => leave('up', ev));
+            canvas.addEventListener('pointercancel', ev => leave('cancel', ev));
             canvas.addEventListener('contextmenu', ev => {
                 ev.preventDefault();
                 // (A held touch opens this too, and has been told of already)
@@ -212,6 +261,73 @@
             canvas.addEventListener('keyup', ev => t.send('keyUp', { key: ev.key }));
             canvas.addEventListener('focus', () => t.send('focus', { on: canvas.matches(':focus-visible') }));
             canvas.addEventListener('blur', () => t.send('focus', { on: false }));
+        },
+        /* Follows controllers for as long as there is one. The browser only tells what's pressed when asked. */
+        watchPad() {
+            const t = this;
+            if (t._watching || !t.isConnected || !padThere()) return;
+            t._watching = true;
+            const look = now => {
+                t._watching = t.isConnected && padThere();
+                t.usePad(t._watching && t._board.clientWidth && !document.querySelector('dialog[open]') ? padPressed() : new Set(), now);
+                if (t._watching) requestAnimationFrame(look);
+                // (A controller that ran out of power leaves nobody steering)
+                else if (t._last?.moving) t.pause();
+            };
+            requestAnimationFrame(look);
+        },
+        /* Presses and lets go of what changed since last time. `_pads` has the key each button is holding, and when it's
+           next repeated. */
+        usePad(pressed, now) {
+            const t = this;
+            for (const [button, { key }] of t._pads) {
+                if (pressed.has(button)) continue;
+                t._pads.delete(button);
+                if (key) t.send('keyUp', { key });
+            }
+            for (const button of pressed) {
+                const held = t._pads.get(button);
+                if (!held) t._pads.set(button, { key: t.pressPad(button), next: now + 400 });
+                else if (held.key && t._ready && WAYS.includes(button) && now >= held.next) {
+                    held.next = now + 90;
+                    t.send('key', { key: held.key });
+                }
+            }
+        },
+        /* What a controller's button does. Gives the key it holds down, if it's one. */
+        pressPad(button) {
+            const t = this;
+            if (button === 'select') {
+                t.setFull(!t.hasAttribute('full'));
+                return '';
+            }
+            if (!t._ready) {
+                const way = { left: -1, right: 1 }[button];
+                if (way && !t._levels.parentElement.hidden && !t.hasAttribute('started')) {
+                    const to = t._levels.selectedIndex + way;
+                    if (to < 0 || to >= t._levels.options.length) return '';
+                    t._levels.selectedIndex = to;
+                    t._levels.dispatchEvent(new Event('change'));
+                } else if (['a', 'start'].includes(button)) {
+                    // (A solved daily puzzle stays in sight, with no button over it)
+                    if (t.hasAttribute('started') && !t._again) t.startOver();
+                    else t._start.click();
+                }
+                return '';
+            }
+            if (button === 'start') {
+                t.pause();
+                return '';
+            }
+            const key = { ...PAD_KEYS, ...t._game?.pad }[button];
+            if (key === 'undo') {
+                if (!t._undo.hidden && !t._undo.disabled) t._undo.click();
+                return '';
+            }
+            if (!key) return '';
+            t._keys = true;
+            t.send('key', { key });
+            return key;
         },
         send(act, more = {}) {
             this._worker?.postMessage({ act, ...more });
@@ -251,6 +367,15 @@
                 t.show(data.status);
             }
         },
+        /* Opens a new game. One that would lose what was built up over many visits asks first. */
+        startOver() {
+            const t = this;
+            const warning = t._game?.start_over;
+            const kept = warning && t._saveAs && (t.hasAttribute('started') || webui.getData(t._saveAs)?.board);
+            if (!kept) return t.open(false);
+            if (t._ready) t.pause();
+            webui.dialog.confirm(webui.escapeHtml(warning), () => { t.open(false); }).catch(() => { });
+        },
         /* Gets a game ready behind its Start button. Nothing of it shows, and no time counts, until Start is pressed.
            `daily` is the one everyone gets today, for games that have one. */
         async open(daily, begin) {
@@ -259,11 +384,11 @@
             if (!src && !t._given) return;
             const load = ++t._load;
             t.keep();
-            t.showPreview(t._given ? '' : src.split('/').pop());
+            t.showPreview(t._given ? t._given.like : src.split('/').pop());
             t._ready = false;
             t.runTimer();
             t._paused = t._again = false;
-            for (const flag of ['started', 'finished', 'over']) t.removeAttribute(flag);
+            for (const flag of ['started', 'finished', 'over', 'won']) t.removeAttribute(flag);
             t._start.disabled = true;
             t.setAttribute('aria-busy', 'true');
             t.say('Getting the game ready...');
@@ -287,7 +412,7 @@
                 const seed = t._daily ? todaysSeed() : goOn ? saved.seed : randomSeed();
                 const kept = saved?.seed === seed ? saved : null;
                 t.wake();
-                await t.ask('open', { data, script, level, seed, words, saved: kept?.solved ? '' : kept?.board, style: t._styled ? t._style.value : '' });
+                await t.ask('open', { data, script, level, seed, words, saved: kept?.solved ? '' : kept?.board });
                 if (load !== t._load) return;
                 t._which.innerText = game.daily === false ? '' : t._daily
                     ? `Daily ${kindOf(game)} for ${new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`
@@ -332,8 +457,8 @@
             t.style.setProperty('--tall', `${game.height || 1}`);
             t._undo.hidden = t._reset.hidden = game.undo === false;
             t._timer.hidden = game.timer === false;
-            t._new.innerText = `New ${kindOf(game) === 'puzzle' ? 'Puzzle' : 'Game'}`;
-            t._today.innerText = `Daily ${kindOf(game) === 'puzzle' ? 'Puzzle' : 'Game'}`;
+            t._new.lastElementChild.innerText = `New ${kindOf(game) === 'puzzle' ? 'Puzzle' : 'Game'}`;
+            t._today.lastElementChild.innerText = `Daily ${kindOf(game) === 'puzzle' ? 'Puzzle' : 'Game'}`;
             t._sound.hidden = !Object.keys(game.sounds || {}).length;
             if (key !== t._setUpFor) {
                 t._setUpFor = key;
@@ -342,10 +467,7 @@
                 t._levels.parentElement.hidden = levels.length < 2;
                 const chosen = t._id ? webui.getData(`session-level-${t._id}`) || 0 : 0;
                 t._levels.selectedIndex = Math.min(chosen, levels.length - 1);
-                t._styled = false;
             }
-            if (!t._styled) t._style.value = game.style;
-            t._styled = true;
         },
         /* Shows how the game stands, after anything that changes it. */
         show(status) {
@@ -375,6 +497,16 @@
             if (status.won) t.saveTime(true);
             else if (t._saveAs) webui.setData(t._saveAs, { seed: t._seed, played: 0, solved: false });
             let result = status.result || (status.won ? game.solved || 'Solved!' : 'Game over.');
+            t._how.innerText = result;
+            const marks = [];
+            if (status.won && timed) marks.push(['Time', timeText(t._played)]);
+            if (score !== null) marks.push(['Score', `${score}`], score > best && best ? ['New best!', '\u2605'] : ['Best', `${Math.max(score, best)}`]);
+            t._marks.replaceChildren(...marks.map(([name, value]) => {
+                const mark = webui.create('div');
+                mark.append(webui.create('b', { text: value }), webui.create('span', { text: name }));
+                return mark;
+            }));
+            t.toggleAttribute('won', status.won);
             if (status.won && timed) result += ` Your time: ${timeText(t._played)}.`;
             if (score !== null && score > best) {
                 webui.setData(t._bestAs || 'app-best', score);
@@ -502,68 +634,174 @@
             this.say(`This game can't be played right now. ${text}`);
             this.dispatchEvent(new CustomEvent('problem', { detail: text }));
         },
+        /* Fills the screen with the game and one bar of its buttons. Where the browser has no full screen for this, as on
+           iPhones, it fills the window instead. */
+        async setFull(on) {
+            const t = this;
+            if (on === t.hasAttribute('full')) return;
+            t.toggleAttribute('full', on);
+            if (t._full.value !== on) t._full.value = on;
+            if (on) {
+                if (document.fullscreenEnabled && t.requestFullscreen) {
+                    try {
+                        await t.requestFullscreen({ navigationUI: 'hide' });
+                        if (!t.hasAttribute('full')) document.exitFullscreen().catch(() => { });
+                        return;
+                    } catch { /* fills the window instead */ }
+                    if (!t.hasAttribute('full')) return;
+                }
+                t.setAttribute('popover', 'manual');
+                t.showPopover?.();
+                document.addEventListener('keydown', t._onEscape);
+                return;
+            }
+            document.removeEventListener('keydown', t._onEscape);
+            if (t.matches(':fullscreen')) document.exitFullscreen().catch(() => { });
+            t.removeAttribute('popover');
+        },
         /* Tells the game how many pixels it has to draw with. */
         resize(always) {
             const t = this;
             const { clientWidth, clientHeight } = t._board;
             // Sharper than two pixels a point can't be seen, and costs a phone its battery.
-            const sharp = Math.min(devicePixelRatio || 1, 2);
+            // Neither can more than about four million pixels in all, on a large screen.
+            const sharp = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4e6 / (clientWidth * clientHeight || 1)));
             const [width, height] = [Math.round(clientWidth * sharp), Math.round(clientHeight * sharp)];
             if (!width || !height || (!always && width === t._width && height === t._height)) return;
             [t._width, t._height] = [width, height];
             t.send('size', { width, height });
         },
         shadowTemplate: `
+<div class="bars">
 <div class="bar">
-<button name="undo" type="button" disabled>Undo</button>
-<button name="reset" type="button" disabled>Reset</button>
-<button name="pause" type="button" disabled>Pause</button>
-<button name="new" type="button">New Puzzle</button>
-<button name="today" type="button" hidden>Daily Puzzle</button>
+<button name="pause" type="button" disabled><webui-icon icon="pause"></webui-icon><span>Pause</span></button>
+<button name="undo" type="button" disabled><webui-icon icon="undo"></webui-icon><span>Undo</span></button>
+<button name="reset" type="button" disabled><webui-icon icon="refresh"></webui-icon><span>Reset</span></button>
+<button name="new" type="button"><webui-icon icon="plus"></webui-icon><span>New Puzzle</span></button>
+<button name="today" type="button" hidden><webui-icon icon="calendar"></webui-icon><span>Daily Puzzle</span></button>
 </div>
 <div class="bar choices">
 <label hidden><span>Level</span><select name="level"></select></label>
-<label><span>Style</span><select name="style">
-<option value="glossy">Glossy</option>
-<option value="cartoon">Cartoon</option>
-<option value="watercolor">Watercolor</option>
-<option value="pencil">Colored pencil</option>
-<option value="flat">Flat</option>
-</select></label>
-<webui-toggle-icon hidden icon-on="volume" icon-off="volume-xmark" title-on="Turn sound off" title-off="Turn sound on"></webui-toggle-icon>
+<webui-toggle-icon class="sound" hidden icon-on="volume" icon-off="volume-xmark" title-on="Turn sound off" title-off="Turn sound on"></webui-toggle-icon>
+<webui-toggle-icon class="full" icon-on="compress" icon-off="expand" title-on="Leave full screen" title-off="Play in full screen"></webui-toggle-icon>
 </div>
+</div>
+<div class="info">
 <p class="which"><span></span> <b role="timer" aria-label="Time played">0:00</b></p>
 <p class="score"></p>
+</div>
+<div class="place">
 <div class="board">
 <img alt="" hidden>
+<div class="sheet">
+<div class="ending" aria-hidden="true">
+<svg viewBox="0 0 100 92" width="92" height="85">
+<defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a70"/><stop offset="1" stop-color="#d3202a"/></linearGradient></defs>
+<path fill="url(#body)" fill-opacity="0.9" d="M50 3C22 3 14 30 13 52c-.6 12-9 18-9 27 0 8 10 10 18 7 7-3 10 4 18 4s9-5 15-5 9 5 16 4 8-6 15-4 11 0 10-8-8-13-9-25C86 28 77 3 50 3z"/>
+<path fill="#fff" fill-opacity="0.65" d="M27 27c3-9 8-13 14-15 3-1 4 3 1 4-5 3-8 6-10 12-2 4-6 3-5-1z"/>
+<g class="glad"><g class="eyes"><circle cx="37" cy="40" r="10" fill="#fff"/><circle cx="63" cy="40" r="10" fill="#fff"/><circle cx="38" cy="41" r="5.6" fill="#241a26"/><circle cx="62" cy="41" r="5.6" fill="#241a26"/><circle cx="36" cy="38.5" r="2" fill="#fff"/><circle cx="60" cy="38.5" r="2" fill="#fff"/></g><path fill="#5a0f1c" d="M36 57h28c0 9-6 15-14 15s-14-6-14-15z"/><path fill="#ff8d92" d="M42 69c4-5 12-5 16 0-4 4-12 4-16 0z"/></g>
+<g class="sorry" fill="none" stroke="#241a26" stroke-width="4" stroke-linecap="round"><path d="M31 35l11 10M42 35L31 45M58 35l11 10M69 35L58 45M39 65c4-6 7 3 11-1s7 4 11-1"/></g>
+</svg>
+<p class="how"></p>
+<div class="marks"></div>
+</div>
 <button name="start" type="button" disabled>Start</button>
+</div>
+</div>
 </div>
 <p role="status"></p>
 <style type="text/css">
-:host { display:block; width:100%; max-width:clamp(260px, calc((100vh - 300px) * var(--ratio, 1)), 600px); margin:0 auto; }
+:host { display:block; width:100%; max-width:680px; margin:0 auto; }
+/* (The board fits the window's height, and the buttons over it have the whole width, so they keep to one line) */
+.place { max-width:clamp(260px, calc((100vh - 300px) * var(--ratio, 1)), 600px); margin:0 auto; }
+@media (min-width:740px) { .place { max-width:clamp(260px, calc((100vh - 250px) * var(--ratio, 1)), 600px); } }
 .choices label { display:flex; align-items:center; gap:6px; flex:1 1 0; min-width:0; }
 .choices select { flex:1; min-width:0; text-overflow:ellipsis; }
 .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
-.choices { flex-wrap:nowrap; }
+.bars { display:flex; flex-wrap:wrap; gap:0 8px; justify-content:space-between; }
+.choices { flex-wrap:nowrap; justify-content:flex-end; flex:1 1 190px; }
+.choices:has(label[hidden]) { flex-basis:auto; }
+.bar webui-icon { display:none; }
 button, select { font:inherit; min-height:44px; padding:0 14px; border:0; border-radius:var(--corners, 8px); background:var(--color-button, #0b78ce); color:var(--color-button-offset, #fff); cursor:pointer; }
 select { appearance:none; -webkit-appearance:none; cursor:pointer; background-image:linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position:right calc(0.6em + 5px) center, right 0.6em center; background-size:5px 5px; background-repeat:no-repeat; padding-right:calc(1.2em + 10px); }
 select option { color:#000; background-color:#fff; }
 [hidden] { display:none !important; }
+button { border-radius:14px; font-weight:bold; text-shadow:0 1px 1px rgb(0 0 0 / 35%); background-image:linear-gradient(rgb(255 255 255 / 24%), rgb(255 255 255 / 6%) 48%, transparent 52%); box-shadow:inset 0 1px 0 rgb(255 255 255 / 35%), 0 3px 0 color-mix(in srgb, var(--color-button, #0b78ce) 62%, #000), 0 5px 8px rgb(0 0 0 / 25%); transition:transform 0.08s, box-shadow 0.08s, filter 0.15s; }
+select { border-radius:14px; }
+button:active:not(:disabled) { transform:translateY(3px); box-shadow:inset 0 1px 0 rgb(255 255 255 / 25%), 0 0 0 color-mix(in srgb, var(--color-button, #0b78ce) 62%, #000), 0 1px 3px rgb(0 0 0 / 25%); }
+@media (hover:hover) { button:hover:not(:disabled) { filter:brightness(1.12); } }
 button:disabled { opacity:0.5; cursor:default; }
 webui-toggle-icon { font-size:1.4em; }
 .board { position:relative; display:grid; place-items:center; aspect-ratio:var(--ratio, 1); border-radius:var(--corners, 8px); background:var(--color-shade, rgba(125, 125, 125, 0.2)); }
 .board > * { grid-area:1 / 1; }
 /* Room beside a board that's dragged on, so a thumb always has somewhere to scroll the page from. */
 @media (pointer:coarse) { :host([drags]) .board { margin-inline:28px; } }
-[name="start"] { z-index:1; min-width:160px; min-height:60px; font-size:1.4em; box-shadow:0 2px 12px rgba(0, 0, 0, 0.4); }
+[name="start"] { pointer-events:auto; min-width:170px; min-height:62px; font-size:1.5em; border-radius:22px; }
+/* (A ring of light goes out from it, and the button itself holds still to be pressed) */
+[name="start"] { position:relative; }
+[name="start"]::after { content:""; position:absolute; inset:0; border:3px solid #fff; border-radius:inherit; opacity:0; pointer-events:none; }
 .board img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; clip-path:inset(0 round var(--corners, 8px)); }
 :host([resume]) .board img { filter:blur(10px); }
 :host([started]) .board img, :host([started]:not([over])) [name="start"], :host(:not([started])) canvas { visibility:hidden; }
 canvas { position:absolute; inset:0; display:block; width:100%; height:100%; border-radius:var(--corners, 8px); touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 button:focus-visible, select:focus-visible, canvas:focus-visible { outline:var(--focus-outline, 3px solid currentColor); outline-offset:var(--focus-offset, 2px); }
 p { min-height:1.5em; margin:8px 0; text-align:center; }
-p.score:empty { display:none; }
-:host([finished]) [role="status"] { font-weight:bold; font-size:1.2em; }
+p.score:empty, .which:has(span:empty):has([hidden]) { display:none; }
+/* Full screen: one bar for every button, then the board as large as fits. */
+:host([full]) { position:fixed; inset:0; z-index:99999; box-sizing:border-box; width:100%; max-width:none; height:100%; max-height:none; margin:0; border:0; overflow:hidden;
+display:grid; grid-template:auto auto minmax(0, 1fr) auto / minmax(0, 1fr); gap:4px;
+padding:max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+color:var(--color-background-offset, #fff); background:var(--color-background, #333); }
+:host([full])::backdrop { background:var(--color-background, #333); }
+:host([full]) .bars { gap:6px; align-items:center; }
+:host([full]) .choices { flex:none; }
+:host([full]) .bar { flex-wrap:nowrap; gap:6px; margin:0; }
+:host([full]) .bar button { display:grid; place-items:center; width:44px; padding:0; font-size:1.2em; }
+:host([full]) .bar button webui-icon { display:inline-block; }
+:host([full]) .bar button span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+:host([full][started]) .choices label { display:none; }
+:host([full]) .info { display:flex; flex-wrap:wrap; gap:0 16px; justify-content:center; }
+:host([full]) p { margin:0; }
+:host([full]) .place { max-width:none; width:100%; margin:0; container-type:size; display:grid; place-items:center; min-height:0; }
+:host([full]) .board { width:100%; height:100%; aspect-ratio:auto; margin-inline:0; }
+:host([full]) .board img { inset:auto; width:min(100cqw, 100cqh * var(--ratio, 1)); height:auto; aspect-ratio:var(--ratio, 1); }
+:host([full]) canvas { touch-action:none; }
+/* On a phone on its side, the bar goes beside the board. */
+@media (orientation:landscape) and (max-height:560px) {
+:host([full]) { grid-template:auto auto minmax(0, 1fr) / 116px minmax(0, 1fr); }
+:host([full]) .bar { flex-wrap:wrap; }
+:host([full]) .info { flex-direction:column; align-items:center; }
+:host([full]) .place { grid-area:1 / 2 / -1 / 3; }
+:host([full]) [role="status"] { grid-area:3 / 1; overflow:auto; }
+}
+/* How it ended. A solved puzzle stays in sight with a banner under it, and any other end gets a card over its board. */
+/* (Presses go through it to the board, except on its button) */
+.sheet { pointer-events:none; z-index:1; display:grid; justify-items:center; gap:12px; box-sizing:border-box; max-width:calc(100% - 24px); }
+.ending { display:none; }
+:host([finished]) [role="status"] { padding:10px 16px; border-radius:var(--corners, 8px); font-weight:bold; font-size:1.2em; color:var(--color-success-offset, #fff); background:linear-gradient(rgb(255 255 255 / 18%), transparent 55%), var(--color-success, #19890d); box-shadow:0 3px 0 rgb(0 0 0 / 35%); animation:pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+:host([over]) [role="status"] { position:absolute; width:1px; height:1px; min-height:0; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+:host([over]) .sheet { width:min(340px, 100% - 24px); padding:16px 18px 20px; border:2px solid rgb(255 255 255 / 45%); border-radius:26px; color:#fff; background:linear-gradient(rgb(255 255 255 / 16%), transparent 40%), rgb(38 30 48 / 88%); box-shadow:0 10px 34px rgb(0 0 0 / 45%), inset 0 -5px 0 rgb(0 0 0 / 25%); animation:pop 0.5s 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+:host([over]) .ending { display:grid; justify-items:center; gap:10px; }
+.ending svg { margin-top:-52px; overflow:visible; filter:drop-shadow(0 5px 5px rgb(0 0 0 / 35%)); transform-origin:50% 100%; }
+.ending .how { min-height:0; margin:0; font-size:1.3em; font-weight:bold; line-height:1.25; text-wrap:balance; }
+.marks { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.marks:empty { display:none; }
+.marks div { display:grid; justify-items:center; min-width:76px; padding:6px 10px; border-radius:14px; background:rgb(255 255 255 / 14%); }
+.marks b { font-size:1.5em; line-height:1.2; }
+.marks span { font-size:0.85em; opacity:0.85; }
+:host([won]) .sorry, :host(:not([won])) .glad { display:none; }
+@keyframes pop { from { visibility:hidden; opacity:0; transform:scale(0.6) translateY(24px); } }
+@keyframes hop { 0%, 40%, 100% { transform:none; } 8% { transform:scale(1.12, 0.86); } 20% { transform:translateY(-12px) scale(0.93, 1.09); } 32% { transform:scale(1.08, 0.92); } }
+@keyframes breathe { from { opacity:0.8; transform:none; } to { opacity:0; transform:scale(1.14, 1.32); } }
+@keyframes droop { from { transform:rotate(-4deg) scale(1.04, 0.95); } to { transform:rotate(4deg) scale(0.99, 1.01); } }
+@keyframes blink { 0%, 94%, 100% { transform:none; } 97% { transform:scaleY(0.08); } }
+@media (prefers-reduced-motion:no-preference) {
+:host([over][won]) .ending svg { animation:hop 1.8s 1.1s infinite; }
+:host([over]:not([won])) .ending svg { animation:droop 1.7s ease-in-out infinite alternate; }
+[name="start"]:enabled::after { animation:breathe 1.8s ease-out infinite; }
+.eyes { transform-origin:50% 40px; animation:blink 3.6s infinite; }
+}
+@media (prefers-reduced-motion:reduce) { :host([over]) .sheet, :host([finished]) [role="status"] { animation:none; } }
 </style>
 `
     });

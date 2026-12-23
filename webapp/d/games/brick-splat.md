@@ -33,6 +33,8 @@ Break every brick before you run out of balls.
 
 On a keyboard: move with the left and right arrow keys, and press Space to serve.
 
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to serve. Start pauses.
+
 Press **New Game** whenever you'd like a fresh start.
 
 ## Tips
