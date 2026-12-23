@@ -1,6 +1,6 @@
 # Pocket Goo
 
-[Version: 0.1.49](https://github.com/Wyrdloom/PocketGoo)
+[Version: 0.1.50](https://github.com/Wyrdloom/PocketGoo)
 
 [WebUI](https://github.com/StoicDreams/WebUI)
 
@@ -34,7 +34,7 @@ This repository's documentation is a set of [Task Proxy](https://www.taskproxy.c
 
 Licensed under either of, at your option:
 
-- the MIT License ([LICENSE-MIT](LICENSE-MIT))
-- the Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+- the MIT License ([LICENSE-MIT](../LICENSE-MIT))
+- the Apache License, Version 2.0 ([LICENSE-APACHE](../LICENSE-APACHE))
 
 Unless you say otherwise, any contribution you submit for inclusion in this work, as defined in the Apache-2.0 license, is dual licensed as above, without any additional terms or conditions.
