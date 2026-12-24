@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -77,6 +77,8 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/button.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/content.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
@@ -88,11 +90,13 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-help.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/share.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/tabs.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="b4a7a4c154">
+	<meta name="webui-prerender" content="84cac34c56">
 </head>
 
 <body>
@@ -101,6 +105,10 @@
 		<div data-prerendered>
 <p>Eat berries and grow without running into the walls or yourself.</p>
 <p><em>Arcade game: snake, eat and grow</em></p>
+
+
+<p>How to Play</p>
+
 <h2>How to Play</h2>
 
 
@@ -113,15 +121,25 @@
 <p>Don't hit a wall, or yourself.</p>
 
 
+<p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+
+<p>Controls</p>
+
+<h2>Controls</h2>
 <p>On a keyboard: turn with the arrow keys, or W, A, S, and D.</p>
 <p>With a controller, on a phone or a computer: turn with the stick or D-pad. Start pauses.</p>
-<p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+
+<p>Tips</p>
+
 <h2>Tips</h2>
 <ul>
 <li>Keep to the edges while you're short, and leave the middle open for when you're long.</li>
 <li>Turn back and forth in neat rows once you're long, so you never shut yourself in.</li>
 <li>Take a longer way to a berry if the short one leaves no way out.</li>
 </ul>
+
+
+
 <p>Want to change how it looks or plays? <a href="/create?game=slime-snake">Open Slime Snake in Fabric Creator Web</a> and make it your own.</p>
 <p>More to play: <a href="/arcade-games">arcade games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
@@ -143,6 +161,7 @@
 			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
 				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
 			</webui-feedback>
+			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
 			<webui-myfi-info sign-in-label="Sign In">
 				<template slot="panel-content">

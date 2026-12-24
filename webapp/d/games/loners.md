@@ -7,6 +7,11 @@ Place one loner in every row, column, and color, with no two touching.
 
 *Puzzle game: logic, one per row, stars, queens*
 
+<webui-page-help heading="How to Play Loners" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -32,17 +37,31 @@ Drag across cells to cross out several at once.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter or Space to mark a cell.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Start with the smallest colored areas. They have the fewest places for a loner.
 - When every open cell of an area is in one row, no other area can use that row, so cross out the rest of it.
 - After you place a loner, cross out its row, its column, its area, and the cells touching it.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Loners in Fabric Creator Web](/create?game=loners) and make it your own.
 

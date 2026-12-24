@@ -34,14 +34,14 @@
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "face": "#fdf6e6",
-        "edge": "#8a7650",
+        "face": "#f3fbff",
+        "edge": "#4f8f9a",
         "shade": "#4a3f2a59",
         "blue": "#1f6fb8",
         "red": "#c4202c",
         "green": "#3f8a2e",
         "violet": "#7a45b5",
-        "stalk": "#e8cfa0", "brown": "#8a4a14",
+        "stalk": "#e8cfa0", "brown": "#8a4a14", "lash": "#2b2433",
         "gold": "#e09a10"
     },
     "pictures": {

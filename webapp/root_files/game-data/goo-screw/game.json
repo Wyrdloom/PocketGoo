@@ -2,7 +2,7 @@
     "name": "Goo Screw",
     "order": 19,
     "icon": "wrench",
-    "description": "Take out the screws in the right order, sort them into their boxes, and let every plate fall.",
+    "description": "A goo sits on every screw. Take the screws out in the right order, sort them into boxes, and let every plate fall.",
     "keywords": "screws, bolts, plates, unscrew, sort, colors, layers, 3d",
     "how": [
         "Tap a screw to take it out. You can only reach screws that aren't under another plate.",
@@ -28,8 +28,8 @@
     "colors": {
         "sky": "#3d6fb0",
         "low": "#7fb0df",
-        "wood": "#b57a45",
-        "wood2": "#94602f",
+        "wood": "#9fd4ff",
+        "wood2": "#7a9cf0",
         "s1": "#ffc020",
         "s2": "#e8434b",
         "s3": "#3f8cff",

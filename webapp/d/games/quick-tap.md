@@ -6,6 +6,11 @@ Tap the numbers in order as fast as you can.
 
 *Memory game: number table, speed, reaction*
 
+<webui-page-help heading="How to Play Quick Tap" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -21,16 +26,30 @@ The clock is running. Try looking at the middle of the board and using the corne
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to tap a number.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses.
 
-Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Keep your eyes near the middle and let the next number come to you.
 - While you tap one number, start looking for the one after it.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Quick Tap in Fabric Creator Web](/create?game=quick-tap) and make it your own.
 

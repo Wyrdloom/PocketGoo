@@ -112,6 +112,12 @@ impl Stage {
         self.renderer.resize(width, height);
     }
 
+    /// Draws grass and leaves with less detail, for a device that's too slow for it, or with more again. True when that changes
+    /// anything.
+    pub fn ease(&mut self, more: bool) -> bool {
+        self.renderer.ease(more)
+    }
+
     /// Set up drawing again after the browser took the graphics away and gave them back.
     pub fn restore_graphics(&mut self) -> Result<(), JsValue> {
         self.renderer = Renderer::new(self.canvas.clone())?;
@@ -292,7 +298,23 @@ pub fn check_game(data: &str, script: &str, words: &str) -> String {
             return if levels > 1 { format!("Level {}: {problem}", level + 1) } else { problem };
         }
     }
-    String::new()
+    // The first level its level maker makes, one halfway, and one of the hardest
+    let Ok(player) = Player::new(data, script, 0, 1, words) else { return String::new() };
+    let Some(recipe) = &player.data().recipe else { return String::new() };
+    let hardest = u64::from(recipe.hardest.max(1));
+    [1, hardest / 2 + 1, hardest].into_iter().find_map(|made| player.made_level(player.levels_by_hand() + made).err()).unwrap_or_default()
+}
+
+/// Some of the levels a game's level maker gives, as JSON: `number`, the `plan` it's made from, and the `problem` when it can't be
+/// made. One made by hand has no plan. For Fabric Creator Web to show what's coming.
+#[wasm_bindgen]
+pub fn made_levels(data: &str, script: &str, words: &str, from: u32, count: u32) -> String {
+    let Ok(player) = Player::new(data, script, 0, 1, words) else { return "[]".into() };
+    let level = |number: u64| match player.level_plan(number) {
+        Some(plan) => json!({ "number": number, "plan": plan, "problem": player.made_level(number).err() }),
+        None => json!({ "number": number }),
+    };
+    json!((u64::from(from)..u64::from(from) + u64::from(count)).map(level).collect::<Vec<_>>()).to_string()
 }
 
 /// The puzzle makers there are, as JSON, for Fabric Creator Web to list.

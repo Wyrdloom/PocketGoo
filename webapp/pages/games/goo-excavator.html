@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -53,7 +53,7 @@
 	<meta name="theme-color" content="#FF2E46" />
 
 	<meta name="author" content="Erik Gassler">
-	<meta name="description" content="Play Goo Excavator free in your browser. Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.">
+	<meta name="description" content="Play Goo Excavator free. Drive a digging machine deep into the ground, dodge falling stones, water, and gas, and bring up the pieces of something very old.">
 
 	<meta property="og:image" content="https://www.pocketgoo.com/img/games/goo-excavator/share.jpg">
 	<meta property="og:image:width" content="1200">
@@ -61,11 +61,11 @@
 	<meta property="og:image:alt" content="Goo Excavator, a game on Pocket Goo">
 	<meta property="og:title" content="Goo Excavator">
 	<meta property="og:url" content="https://www.pocketgoo.com/games/goo-excavator">
-	<meta property="og:description" content="Play Goo Excavator free in your browser. Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.">
+	<meta property="og:description" content="Play Goo Excavator free. Drive a digging machine deep into the ground, dodge falling stones, water, and gas, and bring up the pieces of something very old.">
 
 	<meta name="twitter:title" content="Goo Excavator">
 	<meta name="twitter:url" content="https://www.pocketgoo.com/games/goo-excavator">
-	<meta name="twitter:description" content="Play Goo Excavator free in your browser. Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.">
+	<meta name="twitter:description" content="Play Goo Excavator free. Drive a digging machine deep into the ground, dodge falling stones, water, and gas, and bring up the pieces of something very old.">
 	<meta name="twitter:image" content="https://www.pocketgoo.com/img/games/goo-excavator/share.jpg">
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/games/goo-excavator" />
@@ -77,6 +77,8 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/button.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/content.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
@@ -88,19 +90,25 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-help.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/share.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/tabs.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="202e8aaec0">
+	<meta name="webui-prerender" content="6c9b918af4">
 </head>
 
 <body>
 	<webui-app-config src="appConfig.json"></webui-app-config>
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
-<p>Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.</p>
-<p><em>Arcade game: dig, digger, drill, mine, gems, treasure, chest, upgrade, underground</em></p>
+<p>Drive a digging machine deep into the ground, dodge falling stones, water, and gas, and bring up the pieces of something very old.</p>
+<p><em>Arcade game: dig, digger, drill, mine, gems, treasure, chest, upgrade, underground, story, levels, map, ruins</em></p>
+
+
+<p>How to Play</p>
+
 <h2>How to Play</h2>
 
 
@@ -119,19 +127,33 @@
 <p>At the top, spend your coins on a stronger drill, a larger hold, a faster engine, or a bigger battery.</p>
 
 
-<p>Find the treasure chest at the very bottom and bring it up to finish the site.</p>
+<p>Each site hides a piece of something old at the very bottom. Bring it up to finish the site, and bring up both painted tiles for three stars.</p>
 
 
-<p>On a keyboard: drive with the arrow keys or W, A, S, D. At the top, 1 to 4 buy an upgrade.</p>
-<p>With a controller, on a phone or a computer: drive with the stick or D-pad. At the top, X, A, B, and Y buy an upgrade, from left to right. Start pauses.</p>
+<p>Later sites have dangers of their own: loose stones, water, sliding sand, gas, locked doors, the dark, and hot embers.</p>
+
+
 <p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+
+<p>Controls</p>
+
+<h2>Controls</h2>
+<p>On a keyboard: drive with the arrow keys or W, A, S, D. At the top, 1 to 4 buy an upgrade, and M opens the map.</p>
+<p>With a controller, on a phone or a computer: drive with the stick or D-pad. At the top, X, Y, B, and LB buy an upgrade, from left to right, and RB opens the map. A goes on when somebody talks. Start pauses.</p>
+
+<p>Tips</p>
+
 <h2>Tips</h2>
 <ul>
 <li>You can drive back through your own tunnels much faster than you can dig.</li>
-<li>Dig straight down first, and side tunnels on later trips.</li>
 <li>Turn back while there's more battery left than you think you need.</li>
-<li>Boulders can't be dug. Go around them.</li>
+<li>Gray boulders can't be dug, so go around them. Cracked stones can, slowly, but they fall when there's nothing under them.</li>
+<li>When the drill touches gas, back away two squares. The pop breaks boulders too, so it can open the way to what they hide.</li>
+<li>A painted tile stays found once it's home. The map at the top takes you back for any you missed.</li>
 </ul>
+
+
+
 <p>Want to change how it looks or plays? <a href="/create?game=goo-excavator">Open Goo Excavator in Fabric Creator Web</a> and make it your own.</p>
 <p>More to play: <a href="/arcade-games">arcade games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
@@ -153,6 +175,7 @@
 			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
 				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
 			</webui-feedback>
+			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
 			<webui-myfi-info sign-in-label="Sign In">
 				<template slot="panel-content">

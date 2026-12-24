@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -53,7 +53,7 @@
 	<meta name="theme-color" content="#FF2E46" />
 
 	<meta name="author" content="Erik Gassler">
-	<meta name="description" content="Play Goo Defense free in your browser. Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.">
+	<meta name="description" content="Play Goo Defense free. Guard the last crystals from the King of Gloom in 3D. Place goo towers beside the path and hold eight maps, then new ones without end.">
 
 	<meta property="og:image" content="https://www.pocketgoo.com/img/games/goo-defense/share.jpg">
 	<meta property="og:image:width" content="1200">
@@ -61,11 +61,11 @@
 	<meta property="og:image:alt" content="Goo Defense, a game on Pocket Goo">
 	<meta property="og:title" content="Goo Defense">
 	<meta property="og:url" content="https://www.pocketgoo.com/games/goo-defense">
-	<meta property="og:description" content="Play Goo Defense free in your browser. Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.">
+	<meta property="og:description" content="Play Goo Defense free. Guard the last crystals from the King of Gloom in 3D. Place goo towers beside the path and hold eight maps, then new ones without end.">
 
 	<meta name="twitter:title" content="Goo Defense">
 	<meta name="twitter:url" content="https://www.pocketgoo.com/games/goo-defense">
-	<meta name="twitter:description" content="Play Goo Defense free in your browser. Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.">
+	<meta name="twitter:description" content="Play Goo Defense free. Guard the last crystals from the King of Gloom in 3D. Place goo towers beside the path and hold eight maps, then new ones without end.">
 	<meta name="twitter:image" content="https://www.pocketgoo.com/img/games/goo-defense/share.jpg">
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/games/goo-defense" />
@@ -77,6 +77,8 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/button.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/content.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
@@ -88,46 +90,69 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-help.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/share.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/tabs.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="d2f453b005">
+	<meta name="webui-prerender" content="02743d6fd6">
 </head>
 
 <body>
 	<webui-app-config src="appConfig.json"></webui-app-config>
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
-<p>Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.</p>
-<p><em>Strategy game: tower defense, towers, waves, cannons, 3d, castle</em></p>
+<p>Guard the last crystals from the King of Gloom in 3D. Place goo towers beside the path and hold eight maps, then new ones without end.</p>
+<p><em>Strategy game: tower defense, towers, waves, cannons, 3d, castle, story, maps, stars, king</em></p>
+
+
+<p>How to Play</p>
+
 <h2>How to Play</h2>
 
 
 <p>Dark goos follow the path to your crystal. Each one that gets there costs you hearts.</p>
 
 
-<p>Choose a tower at the bottom, then tap a free square of grass to place it. Towers cost crystals.</p>
+<p>Choose a tower at the bottom, then tap a free square to place it. Towers cost crystals.</p>
 
 
-<p>Cannons hit one goo at a time, slimers slow down a whole group, and wizards hit hard from far away.</p>
+<p>Cannons hit one goo at a time, slimers slow down a whole group, and wizards hit hard from far away. New towers join you as you go.</p>
 
 
 <p>Tap a tower to upgrade or sell it. Its circle shows how far it reaches.</p>
 
 
-<p>Every goo you stop gives you crystals. Call the next wave early for a few more. Stop all 15 waves to win.</p>
+<p>Every goo you stop gives you crystals. Call the next wave early for a few more. Stop the last wave to win, with more stars for more hearts.</p>
 
 
-<p>On a keyboard: move between squares with the arrow keys and press Enter to place or choose. 1, 2, and 3 pick a tower, N calls the next wave, and F goes faster.</p>
-<p>With a controller, on a phone or a computer: move between squares with the stick or D-pad and press A to place or choose. RB goes to the buttons and back, Y calls the next wave, and X goes faster. Start pauses.</p>
+<p>Lamps join in the swamp. They don't shoot, but every tower right beside one shoots faster.</p>
+
+
 <p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+
+<p>Controls</p>
+
+<h2>Controls</h2>
+<p>On a keyboard: move between squares with the arrow keys and press Enter to place or choose. 1 to 4 pick a tower, N calls the next wave, F goes faster, M opens the map, and R skips the story.</p>
+<p>With a controller, on a phone or a computer: move between squares with the stick or D-pad and press A to place or choose. RB goes to the buttons and back, Y calls the next wave, and X goes faster. Start pauses.</p>
+
+<p>Tips</p>
+
 <h2>Tips</h2>
 <ul>
 <li>Towers inside a bend can reach the path twice.</li>
 <li>Put a slimer in front of your cannons, so goos spend longer in their reach.</li>
 <li>Two upgraded towers in a good place beat four in poor ones.</li>
+<li>Goos with shields shrug off small hits. Use wizards, or upgraded cannons.</li>
+<li>A goo with a bow falls into two when it pops, so keep a slimer near.</li>
+<li>The map button takes you back to any of the eight maps, to win more stars.</li>
+<li>After the eighth map, there's always another. They get harder as you go.</li>
 </ul>
+
+
+
 <p>Want to change how it looks or plays? <a href="/create?game=goo-defense">Open Goo Defense in Fabric Creator Web</a> and make it your own.</p>
 <p>More to play: <a href="/3d-games">3D games</a>, <a href="/strategy-games">strategy games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
@@ -149,6 +174,7 @@
 			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
 				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
 			</webui-feedback>
+			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
 			<webui-myfi-info sign-in-label="Sign In">
 				<template slot="panel-content">

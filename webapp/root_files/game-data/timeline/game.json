@@ -16,14 +16,14 @@
     ],
     "keys": "Move with the arrow keys and press Enter to place the event.",
     "background": "backdrop",
-    "backdrop": "table",
+    "backdrop": "goo",
     "height": 1.5,
     "undo": false,
     "timer": false,
     "solved": "All in order!",
     "settings": { "cards": 8 },
     "levels": [],
-    "colors": { "backdrop": "#e8bd88", "paper": "#fdf6e6", "ink": "#3a2d3f", "next": "#ffd97a", "keeper": "#7cc142", "card": "#fffaf0", "wrong": "#d9304c", "missed": "#f7d2cc", "year": "#1551b5", "gap": "#1d4f8c", "slot": "#fffaf0b8" },
+    "colors": { "backdrop": "#a5dba0", "paper": "#fdf6e6", "ink": "#3a2d3f", "next": "#ffd97a", "keeper": "#7cc142", "card": "#ffffffd9", "wrong": "#d9304c", "missed": "#f7d2cc", "year": "#1551b5", "gap": "#1d4f8c", "slot": "#ffffff8c" },
     "sounds": {
         "right": { "wave": "triangle", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 },
         "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 }

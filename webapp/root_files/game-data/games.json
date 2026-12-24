@@ -24,7 +24,7 @@
         "id": "goo-mines",
         "name": "Goo Mines",
         "category": "Puzzle",
-        "description": "Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.",
+        "description": "Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.",
         "icon": "flag"
     },
     {
@@ -73,14 +73,14 @@
         "id": "pull-the-goo",
         "name": "Pull the Goo",
         "category": "Puzzle",
-        "description": "Pull the pins in the right order to send the gems to your goo, and keep the lava and the spiky ones away.",
+        "description": "Pull the pins in the right order to send the gems to your goo, and keep lava and spiky goos away. The rooms never run out.",
         "icon": "key"
     },
     {
         "id": "goo-escape",
         "name": "Goo Escape",
         "category": "Puzzle",
-        "description": "Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars.",
+        "description": "Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars. Levels never run out.",
         "icon": "hourglass"
     },
     {
@@ -94,14 +94,14 @@
         "id": "goo-rescue",
         "name": "Goo Rescue",
         "category": "Puzzle",
-        "description": "Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe.",
+        "description": "Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe, in levels that never run out.",
         "icon": "pencil"
     },
     {
         "id": "goo-screw",
         "name": "Goo Screw",
         "category": "Puzzle",
-        "description": "Take out the screws in the right order, sort them into their boxes, and let every plate fall.",
+        "description": "A goo sits on every screw. Take the screws out in the right order, sort them into boxes, and let every plate fall.",
         "icon": "wrench"
     },
     {
@@ -206,7 +206,7 @@
         "id": "goo-racing",
         "name": "Goo Racing",
         "category": "Arcade",
-        "description": "Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.",
+        "description": "Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals.",
         "icon": "flag"
     },
     {
@@ -283,7 +283,7 @@
         "id": "goo-excavator",
         "name": "Goo Excavator",
         "category": "Arcade",
-        "description": "Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.",
+        "description": "Drive a digging machine deep into the ground, dodge falling stones, water, and gas, and bring up the pieces of something very old.",
         "icon": "gear"
     },
     {
@@ -304,7 +304,7 @@
         "id": "goo-evolution",
         "name": "Goo Evolution",
         "category": "Arcade",
-        "description": "Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.",
+        "description": "The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.",
         "icon": "seedling"
     },
     {
@@ -339,7 +339,7 @@
         "id": "goo-defense",
         "name": "Goo Defense",
         "category": "Strategy",
-        "description": "Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.",
+        "description": "Guard the last crystals from the King of Gloom in 3D. Place goo towers beside the path and hold eight maps, then new ones without end.",
         "icon": "crosshairs"
     },
     {
@@ -388,7 +388,7 @@
         "id": "goo-outpost",
         "name": "Goo Outpost",
         "category": "Strategy",
-        "description": "Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night.",
+        "description": "Hold the last lighthouse for ten nights, until the ship comes. Gather wood and stone by day, build towers, and keep its light burning.",
         "icon": "house"
     },
     {
@@ -479,7 +479,7 @@
         "id": "jigsaw",
         "name": "Jigsaw",
         "category": "Relax",
-        "description": "Put a picture back together, with 16, 36, or 64 pieces.",
+        "description": "Put a picture back together, with 16, 36, or 64 pieces. There is a new goo picture nearly every time.",
         "icon": "puzzle-piece"
     },
     {

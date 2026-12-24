@@ -210,7 +210,7 @@ fn draw() {
 
 fn isle(i, from) {
     let mid = from - long() / 2;
-    solid_block(#{ x: 0, y: -0.9, z: mid, w: 9.8, h: 1.5, d: long() + 0.7, round: 0.5, color: "sand", look: "stone" });
+    solid_block(#{ x: 0, y: -1.06, z: mid, w: 9.8, h: 1.5, d: long() + 0.7, round: 0.5, color: "sand", look: "stone" });
     solid_block(#{ x: 0, y: -0.25, z: mid, w: 9.4, h: 0.5, d: long() + 0.3, round: 0.2, color: "grass", look: "grass" });
     for side in [-1, 1] {
         for k in 0..3 {

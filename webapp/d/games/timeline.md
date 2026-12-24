@@ -6,6 +6,11 @@ Put moments from history in order, one card at a time.
 
 *Trivia game: history, dates, order of events*
 
+<webui-page-help heading="How to Play Timeline" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -26,16 +31,30 @@ Place all seven to finish.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to place the event.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses.
 
-Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Place an event by what must have come first. A phone needs electricity, for example.
 - The more cards are down, the smaller the gaps, so use the years already shown.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Timeline in Fabric Creator Web](/create?game=timeline) and make it your own.
 

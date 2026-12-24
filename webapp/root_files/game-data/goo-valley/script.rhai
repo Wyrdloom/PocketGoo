@@ -395,9 +395,8 @@ fn draw_thing(t, part, time) {
 fn draw_scenery(time) {
     sky("sky", "haze");
     haze("haze", 24.0, 46.0);
-    solid_block(#{ x: 0, y: -0.6, z: -4, w: 70, h: 1.0, d: 60, color: "far", look: "grass" });
-    solid_block(#{ x: 0, y: -0.2, z: 0, w: 7.3, h: 0.36, d: 7.3, round: 0.12, color: "grass", look: "grass" });
-    for r in 0..7 { for c in 0..7 { if (r + c) % 2 == 0 { solid_block(#{ x: c - 3.0, y: -0.015, z: r - 3.0, w: 0.99, h: 0.04, d: 0.99, color: "grass2", look: "grass" }); } } }
+    // (All one meadow: pieces laid side by side show their edges in the grass)
+    solid_block(#{ x: 0, y: -0.52, z: -4, w: 70, h: 1.0, d: 60, color: "grass", look: "grass" });
     // Home, with a roof of goo
     solid_block(#{ x: -1.6, y: 0.5, z: -5.1, w: 2.0, h: 1.3, d: 1.5, round: 0.08, color: "wall" });
     solid_ball(#{ x: -1.6, y: 1.25, z: -5.1, w: 2.7, h: 1.5, d: 2.2, color: "roof", look: "jelly" });

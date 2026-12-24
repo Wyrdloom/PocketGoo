@@ -2,7 +2,7 @@
 {
     // A controller's buttons a game can choose keys for, with the keys app-game uses when it doesn't.
     const PAD = { a: 'Enter', b: 'Backspace', x: '', y: '', rb: 'Jump', lt: '', rt: '' };
-    const BACKDROPS = [['', 'None'], ['meadow', 'Meadow'], ['table', 'Wooden table'], ['felt', 'Felt'], ['glow', 'Soft lights']];
+    const BACKDROPS = [['', 'None'], ['meadow', 'Meadow'], ['table', 'Wooden table'], ['felt', 'Felt'], ['glow', 'Soft lights'], ['goo', 'Drifting goo']];
     const CATEGORIES = ['Puzzle', 'Word', 'Arcade', 'Cards', 'Strategy', 'Memory', 'Trivia', 'Relax'];
     const TABS = ['Game', 'Pieces', 'Colors', 'Pictures', 'Levels', 'Settings', 'Content', 'Sounds', 'Script'];
     // The outlines of the engine's signs, for showing where they are in a picture. The game draws the real ones.
@@ -35,6 +35,7 @@
         ['Your functions', [
             ['fn start(puzzle) { #{ } }', 'Gives the game\'s first state, which is `this` everywhere else. `puzzle` comes from the puzzle maker.'],
             ['fn draw() { }', 'Draws the game. The view is 1 wide, from the top left.'],
+            ['fn make(plan) { #{ rows: plan.rows } }', 'Makes one level for the level maker, from what it plans: `plan` has the numbers, choices, and extras set in the Levels tab, and `hard`, from 0 to 1. Give #{ } with whatever the game needs, or () when it came out badly, to be tried again with other random numbers.'],
             ['fn art() { }', 'Paints a picture once, in a square 1 wide, for art_piece to show parts of, such as a jigsaw\'s.'],
             ['fn finished() { false }', 'True when it\'s won, words when it\'s lost, or #{ won: true, text: "..." }.'],
             ['fn on_tap(row, col) { true }', 'A grid cell was pressed. Answer true when it changed something to undo, "keep" to remember a change that isn\'t a step, "fresh" to also forget every step before it, as for a new level, or false.'],
@@ -73,7 +74,7 @@
             ['grid_lines();', 'The grid\'s lines again, over what\'s drawn.'],
             ['mix("ink", "#ffffff", 0.5)', 'A color between two.'],
             ['fade("ink", 0.5)', 'A see-through color.'],
-            ['tray(x, y, w, h, "paper", "wood");', 'A board to put things on, with a raised frame around it: the colors of its floor and its frame. Leave 0.03 around it for the frame.'],
+            ['tray(x, y, w, h, "floor", "frame");', 'A board to put things on, with a raised frame around it: the colors of its floor and its frame, which are glass when they\'re see-through, such as #6a48b8a6. Leave 0.03 around it for the frame.'],
             ['dent(x, y, w, h, round, "ink");', 'A hollow in the board, such as an empty slot. dent_oval takes the same.'],
             ['glow(x, y, w, h, soft, "ink");', 'A soft patch of light or shadow. A larger soft fades out further.'],
             ['lift(0.02);', 'Everything drawn after this stands that far above the board, with a longer shadow. lift(0) puts it back.'],
@@ -94,7 +95,7 @@
             ['speech(#{ who: "Sprig", says: "Hello!", y: 1.1, h: 0.3, color: "good" });', 'Someone talking, for a story: a goo looking over a box with its name and words. Also mood, eyes, hat (a sign\'s name, such as "crown"), hat_color, right (which side it\'s on), size, more (the mark that asks for a tap), box, and ink. Go to the next line in on_press and on_key.'],
             ['goo(#{ name: "hero", x: 0.4, y: 0.4, size: 0.2, color: "ink", mood: "happy" });', 'A goo with a face, in a box as a picture is (w and h in place of size). With a name, which each needs of its own, it blinks, and it stretches, leans, and wobbles with however you move it.'],
             ['solid_goo(#{ name: "hero", x: 0, y: 0, z: 0, size: 1, color: "ink", mood: "happy" });', 'The same for 2.5D and 3D, standing with its foot at y. turn is which way it faces, in degrees.'],
-            ['mood: "joy"', 'happy, joy, sad, worried, surprised, angry, sleepy, dizzy, or none for no face. Without a mood it\'s happy, and full of joy when the game is won.'],
+            ['mood: "joy"', 'happy, joy, sad, worried, surprised, angry, sleepy, asleep, dizzy, or none for no face. Without a mood it\'s happy, and full of joy when the game is won.'],
             ['look_x: 1, look_y: 0', 'Where it looks, from -1 to 1. Without these it looks where it\'s going.'],
             ['body: false, loose: 0', 'Only its face, to put on something else, such as a block. turn turns it.'],
             ['eyes: "one"', 'round, one, or slits, so two sides differ by more than color.'],
@@ -113,7 +114,7 @@
             ['solid_ball(#{ x: 0, y: 0, z: 0, size: 1, color: "ink" });', 'A ball, or an egg with w, h, and d.'],
             ['solid_can(#{ x: 0, y: 0, z: 0, w: 1, h: 1, top: 1, round: 0.1, color: "ink" });', 'A coin or a post. top is how wide its top is beside its bottom, so 0 makes a cone.'],
             ['solid_star(#{ x: 0, y: 0, z: 0, w: 1, h: 1, d: 0.4, color: "ink" });', 'A star with five points, facing the player.'],
-            ['look: "wood"', 'What a solid thing is made of: plain, wood, stone, grass, water, jelly, road, or glow. Water runs as its flow goes up, such as flow: this.time.'],
+            ['look: "wood"', 'What a solid thing is made of: plain, wood, stone, grass, water, jelly, road, rock, or glow. Water runs as its flow goes up, such as flow: this.time. With a see-through color, such as fade("water", 0.4), a block of water shows what lies in it.'],
             ['fade("ink", 0.5)', 'As a color, this makes a solid thing see-through. Its edges and shine stay, as on a bubble.'],
             ['sky("top", "low");', 'A sky with soft clouds behind the scene, from its color overhead to its color where it meets the ground.'],
             ['haze("low", 20, 60);', 'Far things fade into a color, from the first distance to the second. Nothing past the second is drawn, which keeps a long scene quick.'],
@@ -140,6 +141,10 @@
             ['level()', 'The level being played.'],
             ['setting("name")', 'One of the game\'s settings.'],
             ['content("name")', 'One of the game\'s lists.'],
+            ['make_level(number)', 'That level, counting from 1: one made by hand while there are any, and then what make gives. Always the same one for the same number.'],
+            ['make_level(1, puzzle.seed)', 'One of the many levels there can be, another in each new game.'],
+            ['first_level()', 'The level a new game starts at: 1, or the one being tried in the Creator.'],
+            ['route(rows, [0, 0], [5, 3])', 'The shortest way from one square to another, as a list of [row, column], around what isn\'t 0 or ".". Empty when there\'s none.'],
             ['is_word("word")', 'Whether it\'s in the word list. Turn the word list on under Game.'],
         ]],
         ['Cards', [
@@ -163,7 +168,7 @@
             name: 'A board to tap', about: 'A grid of cells that change color when they\'re pressed.',
             data: {
                 name: 'My Board Game', category: 'Puzzle', description: '', how: ['Turn every cell on.'], background: 'paper', height: 1, solved: 'All lit!', daily: false,
-                colors: { paper: '#fdf6e6', ink: '#3a2d3f', off: '#c5ccd6', on: '#ffd97a' },
+                colors: { paper: '#eaf5ff', ink: '#3a2d3f', off: '#c5ccd6', on: '#ffd97a' },
                 levels: [{ name: 'Small', rows: 3, cols: 3 }, { name: 'Large', rows: 5, cols: 5 }],
                 settings: {}, content: {}, pictures: {}, sounds: { tap: { wave: 'triangle', from: 400, to: 600, time: 0.1, volume: 0.3 } },
                 pieces: [{ type: 'grid', x: 0.02, y: 0.02, w: 0.96, h: 0.96, rows: 3, cols: 3, line: 'ink' }],
@@ -263,7 +268,7 @@ fn draw() {
             name: 'A 3D board', about: 'A goo that slides to the tile you press.',
             data: {
                 name: 'My 3D Game', category: 'Arcade', description: '', how: ['Press a tile to slide there. Collect all the berries.'], background: 'sky', height: 1.2, undo: false, daily: false, solved: 'All collected!',
-                colors: { sky: '#cfeaf7', ink: '#3a2d3f', light: '#f1e4c8', dark: '#c9b48a', goo: '#e2574c', berry: '#7a4fc9' },
+                colors: { sky: '#cfeaf7', ink: '#3a2d3f', light: '#e3f4ff', dark: '#a9d3f0', goo: '#e2574c', berry: '#7a4fc9' },
                 levels: [{ name: 'Small', size: 5 }, { name: 'Large', size: 7 }], settings: { speed: 4 }, content: {}, pictures: {}, sounds: { eat: { wave: 'sine', from: 400, to: 800, time: 0.12, volume: 0.3 } },
                 pieces: [],
             },
@@ -484,6 +489,7 @@ fn draw() {
         openGame(game, unsaved, like = '') {
             const t = this;
             t._like = like;
+            t._from = 0;
             t._game = { id: game.id, from: game.from, data: structuredClone(game.data), script: game.script };
             t._home.hidden = true;
             t._editor.hidden = false;
@@ -608,7 +614,9 @@ fn draw() {
             t.showProblem(problem);
             if (problem) return;
             await customElements.whenDefined('app-game');
-            t._preview.playGame({ data, script, like: t._like });
+            // (Trying a later level changes only this copy)
+            const played = t._from > 1 && t._game.data.recipe ? JSON.stringify({ ...t._game.data, recipe: { ...t._game.data.recipe, start: t._from } }) : data;
+            t._preview.playGame({ data: played, script, like: t._like });
         },
         showProblem(text) {
             const t = this;
@@ -1013,7 +1021,66 @@ fn draw() {
                         t.button('Delete', () => { data.levels.splice(i, 1); t.changed(true); })));
             });
             return [el('p', { text: 'What each level gives the puzzle maker and the script, which reads it with level(). rows and cols set the size of the grid.' }), ...parts,
-                t.button('Add a level', () => { data.levels.push({ name: `Level ${data.levels.length + 1}` }); t.changed(true); })];
+                t.button('Add a level', () => { data.levels.push({ name: `Level ${data.levels.length + 1}` }); t.changed(true); }),
+                ...t.levelMaker(data)];
+        },
+        /* Levels without end: how they grow and what they mix, for the script's make(plan) to build. */
+        levelMaker(data) {
+            const t = this;
+            const about = el('p', { text: 'Makes levels without end. Set here how they grow and what they mix. The script\'s make(plan) builds one, and make_level(number) gives it, the same one for everybody.' });
+            if (!data.recipe) {
+                return [el('h3', { text: 'Level Maker' }), about, t.button('Turn on the level maker', () => {
+                    data.recipe = { hardest: 20, tries: 20, numbers: [{ name: 'size', from: 4, to: 8, vary: 1 }] };
+                    if (!/^fn make\(/m.test(t._game.script)) t._game.script = `${t._game.script.trimEnd()}\n\n// A level from the level maker's plan. Give () to have it try again.\nfn make(plan) {\n    #{ size: plan.size }\n}\n`;
+                    t.changed(true);
+                })];
+            }
+            const recipe = data.recipe;
+            const number = (object, name, label, options, help) => t.field(label, t.input(object, name, { type: 'number', ...options }), help);
+            // Each kind of part: its heading, what it does, a new one, and what can be set for it
+            const kinds = [
+                ['numbers', 'Number', 'Goes from one number at the first made level to another at the hardest, and a little up or down by chance.', { name: 'number', from: 1, to: 5, vary: 0 },
+                    part => [number(part, 'from', 'At first', { step: 'any' }), number(part, 'to', 'At the hardest', { step: 'any' }), number(part, 'vary', 'Up or down by', { step: 'any', min: 0, empty: 0 })]],
+                ['choices', 'Choice', 'One of a few, and never the same one twice in a row.', { name: 'choice', of: ['one', 'two'] },
+                    part => [t.field('One of, one on each line', t.input(part, 'of', { type: 'lines' }))]],
+                ['extras', 'Extra', 'Something new to meet: always in the first level that can have it, and by chance after that.', { name: 'extra', after: 3, chance: 0.4 },
+                    part => [number(part, 'after', 'From made level', { min: 0, step: 1, empty: 0 }), number(part, 'chance', 'Chance after that, from 0 to 1', { min: 0, max: 1, step: 0.05, empty: 0 })]],
+            ];
+            const parts = kinds.flatMap(([key, name, help, fresh, inputs]) => [
+                ...(recipe[key] || []).map((part, i) => el('fieldset', {}, el('legend', { text: `${name}: ${part.name}` }),
+                    t.field('Name', t.input(part, 'name')), el('div', { class: 'pair' }, ...inputs(part)),
+                    el('div', { class: 'actions' }, t.button('Delete', () => { recipe[key].splice(i, 1); t.changed(true); }, `Delete ${part.name}`)))),
+                el('div', { class: 'row' }, t.button(`Add ${name === 'Extra' ? 'an' : 'a'} ${name.toLowerCase()}`, () => { (recipe[key] ??= []).push(structuredClone(fresh)); t.changed(true); }), el('small', { text: help })),
+            ]);
+            const lists = Object.keys(data.content || {}).filter(name => Array.isArray(data.content[name]));
+            const from = el('input', { type: 'number', min: 1, step: 1 });
+            from.value = t._from || (data.content?.[recipe.first]?.length || 0) + 1;
+            const coming = el('div', { class: 'coming', role: 'list', 'aria-label': 'Levels to come' });
+            const show = async () => {
+                const start = Math.max(Math.floor(Number(from.value)) || 1, 1);
+                const words = data.words ? await fetch('/game-data/words.txt').then(response => response.text()) : '';
+                const levels = JSON.parse(await webui.worker.made_levels(JSON.stringify(data), t._game.script, words, start, 8));
+                coming.replaceChildren(...levels.map(({ number, plan, problem }) => {
+                    const has = plan ? kinds.flatMap(([key]) => recipe[key] || []).map(({ name }) => [name, plan[name]]).filter(([, value]) => value !== false) : [];
+                    const says = problem ? problem : plan ? [...has.map(([name, value]) => value === true ? title(name) : `${title(name)} ${value}`), `${Math.round(plan.hard * 100)}% hard`].join(', ') : 'Made by hand';
+                    return el('div', { class: 'row', role: 'listitem' }, t.button(`Play ${number}`, () => { t._from = number; t.play(); }, `Play level ${number}`), el('span', { text: says, ...(problem && { class: 'problem' }) }));
+                }));
+                if (!levels.length) coming.innerText = 'These show once the script works.';
+            };
+            from.addEventListener('change', show);
+            show().catch(() => { });
+            return [el('h3', { text: 'Level Maker' }), about,
+                el('div', { class: 'pair' },
+                    t.field('Levels made by hand, played first', t.input(recipe, 'first', { options: ['', ...lists] }), 'A list from the Content tab.'),
+                    number(recipe, 'hardest', 'Hardest at made level', { min: 1, step: 1, empty: 20 })),
+                el('div', { class: 'pair' },
+                    number(recipe, 'tries', 'Tries for one level', { min: 1, max: 1000, step: 1, empty: 20 }, 'How often make can give () before it\'s a mistake.'),
+                    number(recipe, 'seed', 'Which levels', { min: 0, step: 1, empty: 0 }, 'Another number gives all other levels.')),
+                ...parts,
+                el('h4', { text: 'What\'s Coming' }),
+                t.field('From level', from, 'Play one to try it. Players still start at the first.'),
+                coming,
+                t.button('Turn off the level maker', () => { delete data.recipe; t._from = 0; t.changed(true); })];
         },
 
         showContent(data) {
@@ -1198,6 +1265,10 @@ webui-split-panes { height:max(480px, calc(100vh - 230px)); }
 .top .actions { margin-left:auto; }
 .name { font-size:1.3em; }
 .saved { opacity:0.8; }
+.coming { display:flex; flex-direction:column; gap:6px; margin:8px 0; }
+.coming .row { align-items:center; flex-wrap:nowrap; }
+.coming button { white-space:nowrap; }
+.coming span.problem { margin:0; }
 .problem { background:var(--color-danger, #b70505); color:var(--color-danger-offset, #fff); padding:8px 12px; margin:0 0 8px; border-radius:var(--corners, 8px); }
 button { font:inherit; min-height:40px; padding:0 12px; border:0; border-radius:var(--corners, 8px); background:var(--color-button, #0b78ce); color:var(--color-button-offset, #fff); cursor:pointer; }
 button:disabled { opacity:0.5; cursor:default; }

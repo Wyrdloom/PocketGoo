@@ -157,7 +157,12 @@ fn draw_car(i) {
         solid_block(part.call(0.0, 0.0, 0.34, long, 0.62, 0.8, 0.12, color));
         solid_block(part.call(0.02, 0.0, 0.44, long - 0.2, 0.2, 0.83, 0.02, "glass"));
         solid_block(part.call(long / 2 - 0.03, 0.0, 0.44, 0.08, 0.26, 0.64, 0.02, "glass"));
-        for k in 0..3 { solid_block(part.call(-0.8 + k * 0.7, 0.0, 0.67, 0.42, 0.05, 0.42, 0.02, mix(color, "light", 0.55))); }
+        // (Its riders stand up through the hatches to see what the holdup is)
+        for k in 0..3 {
+            solid_block(part.call(-0.8 + k * 0.7, 0.0, 0.67, 0.46, 0.05, 0.46, 0.02, mix(color, "light", 0.55)));
+            let up = part.call(-0.8 + k * 0.7, 0.0, 0.66, 0.0, 0.0, 0.0, 0, color);
+            solid_goo(#{ name: "rider" + i + "-" + k, x: up.x, y: up.y, z: up.z, w: 0.36, h: 0.3 + 0.05 * wave(0.8, i + k * 2.1), turn: 40, color: ["riderA", "riderB", "riderC"][(i + k) % 3], mood: if held > 0.0 { "surprised" } else { ["happy", "joy", "sleepy"][(i / 2 + k) % 3] } });
+        }
     } else if car.len == 3 {
         // A truck: a cab, and a box behind it
         solid_block(part.call(0.0, 0.0, 0.06, long - 0.06, 0.12, 0.66, 0.03, "wheel"));
@@ -175,8 +180,11 @@ fn draw_car(i) {
             solid_goo(#{ name: "hero", x: x - 0.12, y: y + 0.24, z: z, w: 0.66, h: 0.66, turn: 40, color: mix("hero", "light", 0.25), mood: if this.out > 0 { "joy" } else { "happy" }, wears: ["sunglasses"] });
             solid_block(part.call(0.0, 0.0, 0.165, long + 0.01, 0.05, 0.81, 0.02, "light"));
         } else {
-            solid_block(part.call(-0.12, 0.0, 0.42, long * 0.55, 0.28, 0.66, 0.09, "glass"));
-            solid_block(part.call(-0.12, 0.0, 0.55, long * 0.46, 0.06, 0.6, 0.03, color));
+            // Somebody at every wheel, who minds being pushed about
+            solid_block(part.call(-0.12, 0.0, 0.31, 0.95, 0.06, 0.62, 0.03, "wheel"));
+            solid_block(part.call(0.42, 0.0, 0.4, 0.06, 0.2, 0.64, 0.02, fade("light", 0.55)));
+            let body = 0.5 + (i * 7 % 3) * 0.05;
+            solid_goo(#{ name: "driver" + i, x: x - ax * 0.12, y: y + 0.24, z: z - az * 0.12, w: body, h: body, turn: 40, color: mix(color, "light", 0.35), mood: if held > 0.0 { "surprised" } else { ["happy", "sleepy", "worried", "happy"][i % 4] } });
             if i % 3 == 0 { solid_block(part.call(0.0, 0.0, 0.33, long - 0.1, 0.02, 0.16, 0.005, "light")); }
         }
     }

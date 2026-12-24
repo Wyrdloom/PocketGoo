@@ -1,4 +1,4 @@
-use crate::shape::{SIGNS, color};
+use crate::{recipe::Recipe, shape::{SIGNS, color}};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
@@ -11,7 +11,7 @@ fn one() -> f32 {
 }
 
 /// The backdrops there are. The renderer paints them, by their places here.
-pub const BACKDROPS: [&str; 5] = ["", "meadow", "table", "felt", "glow"];
+pub const BACKDROPS: [&str; 6] = ["", "meadow", "table", "felt", "glow", "goo"];
 
 /// Everything about a game apart from its script, as saved in game.json and edited in Fabric Creator Web.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -41,6 +41,9 @@ pub struct GameData {
     /// Each has a `name`, and whatever the puzzle maker and script want to know. `rows` and `cols` size the grid.
     #[serde(default)]
     pub levels: Vec<Map<String, Value>>,
+    /// How levels without end are made, for scripts that ask for them with `make_level(number)`.
+    #[serde(default)]
+    pub recipe: Option<Recipe>,
     #[serde(default)]
     pub pieces: Vec<Piece>,
     /// Drawings by name, each made of shapes in a box from 0 to 1.
@@ -196,6 +199,9 @@ impl GameData {
                     }
                 }
             }
+        }
+        if let Some(recipe) = &data.recipe {
+            recipe.check(&data.content)?;
         }
         let mut grids = 0;
         for piece in &data.pieces {

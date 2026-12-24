@@ -6,6 +6,11 @@ Gather planks in your color, build bridges from island to island, and get to the
 
 *Arcade game: bridge, race, planks, build, run, islands, rivals, 3d*
 
+<webui-page-help heading="How to Play Goo Bridge" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -41,11 +46,21 @@ Be the first to reach the flag to win the race.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: walk with the arrow keys or W, A, S, D.
 
 With a controller, on a phone or a computer: walk with the stick or D-pad. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -53,6 +68,10 @@ Press **New Game** whenever you'd like a fresh start.
 - Pick a bridge nobody else is building.
 - A goo that just dropped its planks can't be bumped again for a moment.
 - Early on, stay away from goos with tall stacks.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Bridge in Fabric Creator Web](/create?game=goo-bridge) and make it your own.
 

@@ -192,7 +192,8 @@
             t.keep();
             t.runTimer();
             // (Moving the element disconnects it for a moment too, so only stop the game if it stays away)
-            t._leaving = setTimeout(() => t.stop(), 1000);
+            clearTimeout(t._leaving);
+            t._leaving = setTimeout(() => { if (!t.isConnected) t.stop(); }, 1000);
         },
         reconnected() {
             const t = this;
@@ -589,7 +590,7 @@
             t.setAttribute('started', '');
             t._paused = false;
             t._ready = true;
-            t.send('play', { on: true, calm: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
+            t.send('play', { on: true, fine: !!navigator.webdriver, calm: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
             t.say('');
             t.show(t._last);
             t.runTimer();

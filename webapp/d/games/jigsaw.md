@@ -1,10 +1,15 @@
-<webui-data data-page-title="Jigsaw" data-page-subtitle="" data-page-description="Play Jigsaw free in your browser. Put a picture back together, with 16, 36, or 64 pieces." data-page-image="/img/games/jigsaw/share.jpg" data-page-image-alt="Jigsaw, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Jigsaw" data-page-subtitle="" data-page-description="Play Jigsaw free in your browser. Put a picture back together, with 16, 36, or 64 pieces. There is a new goo picture nearly every time." data-page-image="/img/games/jigsaw/share.jpg" data-page-image-alt="Jigsaw, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/jigsaw"></app-game>
 
-Put a picture back together, with 16, 36, or 64 pieces.
+Put a picture back together, with 16, 36, or 64 pieces. There is a new goo picture nearly every time.
 
 *Relax game: picture puzzle, pieces*
+
+<webui-page-help heading="How to Play Jigsaw" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
 
 ## How to Play
 
@@ -26,16 +31,30 @@ A piece only stays where it belongs. Take all the time you like.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys, press Enter to choose a piece, then Enter again on its place.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Start with the corners and edges, which have the fewest places to go.
 - Then work by color. Pieces from one part of the picture go together.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Jigsaw in Fabric Creator Web](/create?game=jigsaw) and make it your own.
 

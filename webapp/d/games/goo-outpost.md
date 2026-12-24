@@ -1,10 +1,15 @@
-<webui-data data-page-title="Goo Outpost" data-page-subtitle="" data-page-description="Play Goo Outpost free in your browser. Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night." data-page-image="/img/games/goo-outpost/share.jpg" data-page-image-alt="Goo Outpost, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Goo Outpost" data-page-subtitle="" data-page-description="Play Goo Outpost free. Hold the last lighthouse for ten nights, until the ship comes. Gather wood and stone by day, build towers, and keep its light burning." data-page-image="/img/games/goo-outpost/share.jpg" data-page-image-alt="Goo Outpost, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-outpost"></app-game>
 
-Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night.
+Hold the last lighthouse for ten nights, until the ship comes. Gather wood and stone by day, build towers, and keep its light burning.
 
-*Strategy game: base, build, defend, towers, waves, gather, wood, stone, night, survival, 3d*
+*Strategy game: base, build, defend, towers, waves, gather, wood, stone, night, survival, 3d, lighthouse, story, levels, map, ship, island*
+
+<webui-page-help heading="How to Play Goo Outpost" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
 
 ## How to Play
 
@@ -26,33 +31,54 @@ Stand there again later to upgrade it. Towers get stronger, and huts bring in mo
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/goo-outpost/4.webp" ratio="0.645">
 
-When the day runs out, red goos come for the keep in the middle. Towers fire at them, and so does your goo when it's close.
+When the day runs out, red goos land and come for the lighthouse. Towers fire at them, and so does your goo when it's close.
 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-outpost/5.webp" ratio="0.645">
 
-The keep is repaired each morning. If it falls, you try that day again.
+Every night has a name and something new, such as fog, thieves, or shields. In fog, a tower sees far only while you stand near it.
 
 </app-guide-step>
 <app-guide-step number="6" image="/img/games/goo-outpost/6.webp" ratio="0.645">
 
-Hold out for ten nights to finish the outpost. Press Defend when you're ready early, and you get a little extra.
+The more of the lighthouse is left in the morning, the more stars you get. If its light goes out, you try that day again.
+
+</app-guide-step>
+<app-guide-step number="7" image="/img/games/goo-outpost/7.webp" ratio="0.645">
+
+The map takes you back to any night you've reached, to try for more stars. Hold out for ten nights, and the ship comes.
 
 </app-guide-step>
 </app-guide>
 
-On a keyboard: walk with the arrow keys or W, A, S, D. Press Space to defend early.
-
-With a controller, on a phone or a computer: walk with the stick or D-pad. Press A to defend early. Start pauses.
-
 Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
+On a keyboard: walk with the arrow keys or W, A, S, D. Press Space to defend early or go on, M for the map, and R to skip the story.
+
+With a controller, on a phone or a computer: walk with the stick or D-pad. Press A to defend early or go on, X for the map, and Y to skip the story. Start pauses.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Build a lumber hut early, since it works all day and all night.
-- The red arrows by day show which sides they'll come from.
-- A few strong towers beat many weak ones against the big goos.
+- The red arrows and the boats on the beach show which sides they'll come from.
+- Press Defend when you're ready early, and you get a little extra.
+- Thieves only want your wood and stone. Pop one with a full sack, and you get it all back.
+- Tower shots hardly scratch a shield. Yours break it, so stay close.
 - Don't let them touch you, or you'll be dizzy for a moment.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Outpost in Fabric Creator Web](/create?game=goo-outpost) and make it your own.
 

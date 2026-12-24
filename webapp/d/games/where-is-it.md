@@ -6,6 +6,11 @@ Drop a pin on the map where you think each city is, and see how close you got.
 
 *Trivia game: geography, map, world, places*
 
+<webui-page-help heading="How to Play Where Is It?" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -26,17 +31,31 @@ Within 250 km scores 1,000 points. There are five places in a game.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move the pin with the arrow keys, press C to check, and N for the next place.
 
 With a controller, on a phone or a computer: move the pin with the stick or D-pad, press A to check, and Y for the next place. Start pauses.
 
-Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Find the country's coast first, then think about whether the city is on it.
 - Use places you already know as markers, and work out from them.
 - Drag the pin to make small changes before you press Check.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Land outlines from Natural Earth (public domain).
 

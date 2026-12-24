@@ -6,6 +6,11 @@ Mix two colors of goo to grow a plant, and collect all 21.
 
 *Relax game: flowers, plants, collect, mixing*
 
+<webui-page-help heading="How to Play Goo Garden" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,16 +36,30 @@ Tap a plant on the shelf to see it again and what grew it. Your garden waits for
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to choose a color.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Try each new color with itself as well as with the others.
 - Look at the shelf for gaps before mixing at random.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Garden in Fabric Creator Web](/create?game=goo-garden) and make it your own.
 

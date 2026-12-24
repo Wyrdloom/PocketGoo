@@ -6,6 +6,11 @@ Match pairs of tiles from a stack until none are left.
 
 *Card game: mahjong solitaire, matching tiles*
 
+<webui-page-help heading="How to Play Tile Pairs" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Every stack can be cleared.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to choose a tile. Press H for a hint and M to mix.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose a tile. Press Y for a hint and X to mix. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Take tiles from the top and the long rows first, because they hold back the most.
 - When three matching tiles are free, take the two that open up more.
 - Look one step ahead: what will be free once this pair is gone?
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Tile Pairs in Fabric Creator Web](/create?game=tile-pairs) and make it your own.
 

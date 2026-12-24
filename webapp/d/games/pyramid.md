@@ -6,6 +6,11 @@ Clear a pyramid of cards by pairing up ones that add to 13.
 
 *Card game: solitaire, patience, thirteen, playing cards*
 
+<webui-page-help heading="How to Play Pyramid" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,11 +41,21 @@ Clear the pyramid to win. Not every deal can be won.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to choose a card or turn over the pile.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -48,7 +63,11 @@ Everyone gets the same daily game, and a new one starts at midnight. Press **New
 - Take the kings away as soon as they're open. They need no partner.
 - Before you use a card from the pile, check whether the same pair can be made inside the pyramid.
 
-Read more: [Which solitaire should you play?](/guides/solitaire)
+</webui-content>
+<webui-button slot="tabs" start-icon="book">Which Solitaire?</webui-button>
+<webui-content slot="content" src="/d/content/guides/solitaire.md?help" nodetach></webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Pyramid in Fabric Creator Web](/create?game=pyramid) and make it your own.
 

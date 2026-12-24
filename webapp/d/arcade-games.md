@@ -12,7 +12,7 @@ Quick games of timing and aim. They're played with a tap, a drag, or a swipe on 
 <app-game-tile icon="flag" image="/img/games/goo-racing/preview.webp" theme="warning">
 <a slot="name" href="/games/goo-racing">Goo Racing</a>
 
-Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.
+Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals.
 
 </app-game-tile>
 <app-game-tile icon="star" image="/img/games/goo-riders/preview.webp" theme="warning">
@@ -78,7 +78,7 @@ Spiky blobs are falling on the goo village. Tap the sky to launch splats that bu
 <app-game-tile icon="gear" image="/img/games/goo-excavator/preview.webp" theme="warning">
 <a slot="name" href="/games/goo-excavator">Goo Excavator</a>
 
-Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.
+Drive a digging machine deep into the ground, dodge falling stones, water, and gas, and bring up the pieces of something very old.
 
 </app-game-tile>
 <app-game-tile icon="crosshairs" image="/img/games/goo-survivor/preview.webp" theme="warning">
@@ -96,7 +96,7 @@ Gather planks in your color, build bridges from island to island, and get to the
 <app-game-tile icon="seedling" image="/img/games/goo-evolution/preview.webp" theme="warning">
 <a slot="name" href="/games/goo-evolution">Goo Evolution</a>
 
-Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.
+The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.
 
 </app-game-tile>
 </app-games>
@@ -107,7 +107,7 @@ Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and
 
 - **One tap is all it takes:** [Goo Hopper](/games/goo-hopper) and [Stack Up](/games/stack-up).
 - **Think fast:** [Goo Riders](/games/goo-riders) is a 3D ride where you change lanes, jump, and duck.
-- **Race:** [Goo Racing](/games/goo-racing) has three tracks and five rivals.
+- **Race:** [Goo Racing](/games/goo-racing) has a new track in every race and five rivals.
 - **Take your time:** [Goo Realms](/games/goo-realms) is an adventure that keeps your place between visits.
 - **Aim and shoot:** [Goo Popper](/games/goo-popper) and [Brick Splat](/games/brick-splat).
 - **Keep moving:** [Slime Snake](/games/slime-snake) gets a little faster with every berry.

@@ -21,7 +21,7 @@
     "backdrop": "meadow",
     "height": 1.0,
     "levels": [{"name": "Easy", "pace": 0.2}, {"name": "Medium", "pace": 0.15}, {"name": "Hard", "pace": 0.11}],
-    "colors": { "backdrop": "#bfe4ff", "rim": "#8a5a34", "grass": "#a9d96a", "check": "#9ccd5c", "tuft": "#7fb545", "daisy": "#f6fbe8", "sun": "#f3c93f", "slime": "#2f8fd6", "slime2": "#7fc6f2", "berry": "#d9304c", "ink": "#3a2d3f" },
+    "colors": { "backdrop": "#bfe4ff", "rim": "#3f9f3ea6", "grass": "#a9d96a", "check": "#9ccd5c", "tuft": "#7fb545", "daisy": "#f6fbe8", "sun": "#f3c93f", "slime": "#2f8fd6", "slime2": "#7fc6f2", "berry": "#d9304c", "ink": "#3a2d3f" },
     "pictures": {
         "berry": [
             { "kind": "heart", "x": 0.03, "y": 0.2, "w": 0.94, "h": 0.8, "color": "berry" },

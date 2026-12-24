@@ -1,6 +1,7 @@
 use crate::prelude::*;
 
 mod letters;
+mod paint;
 mod prelude;
 mod renderer;
 mod shaders;

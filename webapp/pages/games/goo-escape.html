@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -53,7 +53,7 @@
 	<meta name="theme-color" content="#FF2E46" />
 
 	<meta name="author" content="Erik Gassler">
-	<meta name="description" content="Play Goo Escape free in your browser. Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars.">
+	<meta name="description" content="Play Goo Escape free. Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars. Levels never run out.">
 
 	<meta property="og:image" content="https://www.pocketgoo.com/img/games/goo-escape/share.jpg">
 	<meta property="og:image:width" content="1200">
@@ -61,11 +61,11 @@
 	<meta property="og:image:alt" content="Goo Escape, a game on Pocket Goo">
 	<meta property="og:title" content="Goo Escape">
 	<meta property="og:url" content="https://www.pocketgoo.com/games/goo-escape">
-	<meta property="og:description" content="Play Goo Escape free in your browser. Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars.">
+	<meta property="og:description" content="Play Goo Escape free. Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars. Levels never run out.">
 
 	<meta name="twitter:title" content="Goo Escape">
 	<meta name="twitter:url" content="https://www.pocketgoo.com/games/goo-escape">
-	<meta name="twitter:description" content="Play Goo Escape free in your browser. Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars.">
+	<meta name="twitter:description" content="Play Goo Escape free. Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars. Levels never run out.">
 	<meta name="twitter:image" content="https://www.pocketgoo.com/img/games/goo-escape/share.jpg">
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/games/goo-escape" />
@@ -77,6 +77,8 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/button.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/content.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
@@ -88,19 +90,25 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-help.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/share.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/tabs.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="e0e8ce4c80">
+	<meta name="webui-prerender" content="f425b7b8f3">
 </head>
 
 <body>
 	<webui-app-config src="appConfig.json"></webui-app-config>
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
-<p>Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars.</p>
+<p>Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars. Levels never run out.</p>
 <p><em>Puzzle game: dig, tunnel, flow, water, liquid, channel, physics, rescue, sand</em></p>
+
+
+<p>How to Play</p>
+
 <h2>How to Play</h2>
 
 
@@ -119,15 +127,25 @@
 <p>Goo that touches a star picks it up. Try to get all three.</p>
 
 
+<p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+
+<p>Controls</p>
+
+<h2>Controls</h2>
 <p>On a keyboard: move the shovel with the arrow keys, and hold Space to dig. R starts the level again.</p>
 <p>With a controller, on a phone or a computer: move the shovel with the stick or D-pad, and hold A to dig. Y starts the level again. Start pauses.</p>
-<p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+
+<p>Tips</p>
+
 <h2>Tips</h2>
 <ul>
 <li>Plan the whole tunnel first, and open the pool last.</li>
 <li>Tunnels that slope gently keep the goo together.</li>
 <li>You can't fill a tunnel back in, so stay well away from lava.</li>
 </ul>
+
+
+
 <p>Want to change how it looks or plays? <a href="/create?game=goo-escape">Open Goo Escape in Fabric Creator Web</a> and make it your own.</p>
 <p>More to play: <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
@@ -149,6 +167,7 @@
 			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
 				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
 			</webui-feedback>
+			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
 			<webui-myfi-info sign-in-label="Sign In">
 				<template slot="panel-content">

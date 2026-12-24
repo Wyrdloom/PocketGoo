@@ -6,6 +6,11 @@ Hop from ledge to ledge as the ground speeds up. How far can you get?
 
 *Arcade game: runner, jumping, platforms, endless*
 
+<webui-page-help heading="How to Play Goo Hopper" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -26,16 +31,30 @@ Land on the ledges. A fall ends the run, and it gets faster as you go.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: press Space or the up arrow to hop.
 
 With a controller, on a phone or a computer: press A to hop. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Save the second hop. It's your rescue when the first one falls short.
 - Look ahead to the next ledge and not at your goo, more so as it speeds up.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Hopper in Fabric Creator Web](/create?game=goo-hopper) and make it your own.
 

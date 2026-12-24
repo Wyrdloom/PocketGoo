@@ -107,6 +107,7 @@ fn describe(row, col) {
 fn draw() {
     let chosen = this.digits[this.row][this.col];
     let across = setting("box_cols");
+    let won = this.finished() == true;
     for row in 0..this.size {
         for col in 0..this.size {
             let c = cell(row, col);
@@ -116,9 +117,22 @@ fn draw() {
                 else if sees(this.row, this.col, row, col) { "near" }
                 else { "cell" };
             plain_rect(c.x, c.y, c.w, c.h, fill);
+            if won {
+                // Every digit wakes up as a goo, one after another
+                let box = row / (this.size / across) * (this.size / across) + col / across;
+                let g = grow("won" + row + "-" + col);
+                goo(#{ x: c.x + c.w * (0.5 - 0.5 * g), y: c.y + c.h * (1.0 - g) - c.h * 0.06 * max(wave(4.0, 0.0 - (row + col) * 0.5), 0.0), w: c.w * g, h: c.h * 0.98 * g, color: ["goo1", "goo2", "goo3", "goo4", "goo5"][box * 2 % 5], mood: "joy", face: 0.58 });
+                text(digit, c.x + c.w / 2, c.y + c.h * 0.68, c.h * 0.46, "ink");
+                continue;
+            }
+            // A goo sits on the square you're at, and wears its digit
+            let here = row == this.row && col == this.col;
+            if here && (digit != 0 || this.notes[row][col].len() == 0) {
+                goo(#{ name: "here", x: c.x, y: c.y, w: c.w, h: c.h * 0.98, color: "here", mood: if setting("show_mistakes") && digit != 0 && this.is_wrong(row, col) { "worried" } else { "happy" }, face: 0.58, clear: 0.2 });
+            }
             if digit != 0 {
                 let color = if setting("show_mistakes") && this.is_wrong(row, col) { "wrong" } else if this.givens[row][col] != 0 { "ink" } else { "own" };
-                text(digit, c.x + c.w / 2, c.y + c.h * 0.53, c.h * 0.66 * grow("" + row + "-" + col + "-" + digit), color);
+                text(digit, c.x + c.w / 2, c.y + c.h * (if here { 0.68 } else { 0.53 }), c.h * (if here { 0.5 } else { 0.66 }) * grow("" + row + "-" + col + "-" + digit), color);
             } else {
                 for note in this.notes[row][col] {
                     let i = note - 1;

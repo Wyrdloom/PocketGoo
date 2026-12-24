@@ -147,7 +147,7 @@ void main() {
         if (out_far > u_pixel) discard;
         if (out_far < -rim) {
             float over = from_box(v_from - vec2(0.004, 0.009), half_box - rim, max(v_how.x - rim, 0.0));
-            float shade = 0.42 * smoothstep(-0.02, 0.004, over) * v_color.a;
+            float shade = (v_color.a < 0.95 ? 0.14 : 0.42) * smoothstep(-0.02, 0.004, over) * v_color.a;
             if (shade <= 0.004) discard;
             o_color = vec4(vec3(0.09, 0.04, 0.12) * shade, shade);
             return;
@@ -156,6 +156,18 @@ void main() {
         float across = clamp(1.0 + out_far / rim, 0.0, 1.0);
         float slope = -cos(across * 3.14159) * 0.86;
         slope *= abs(slope);
+        if (v_color.a < 0.95) {
+            // Colored glass: clear along its middle, deeper where it curves away, with light caught in both its edges
+            float thick = abs(across * 2.0 - 1.0);
+            vec3 glass = lit(v_color.rgb * mix(1.12, 0.72, thick * thick), vec3(way * slope, sqrt(1.0 - slope * slope)), 1.0);
+            float shine = 0.75 * smoothstep(0.10, 0.0, abs(across - 0.30)) * (0.35 + 0.65 * smoothstep(0.2, -0.8, way.x + way.y));
+            float back = 0.5 * smoothstep(0.16, 0.0, abs(across - 0.84)) * smoothstep(-0.2, 0.9, way.x + way.y);
+            glass += (1.0 - glass) * max(shine, back);
+            float held = max(mix(v_color.a * 0.8, min(v_color.a + 0.3, 1.0), thick * thick), max(shine, back));
+            held *= 1.0 - smoothstep(-u_pixel * 0.5, u_pixel * 0.5, out_far);
+            o_color = vec4(min(glass, 1.0) * held, held);
+            return;
+        }
         vec2 along = abs(way.x) > abs(way.y) ? v_from.yx : v_from;
         float grain = texture(u_noise, vec2(along.x * 0.05, along.y * 1.1) + v_how.w).r * 0.6 + texture(u_noise, vec2(along.x * 0.12, along.y * 2.9)).r * 0.4;
         vec3 fill = lit(v_color.rgb * (0.8 + 0.36 * grain), vec3(way * slope, sqrt(1.0 - slope * slope)), 0.55);
@@ -283,6 +295,17 @@ void main() {
             float square = smoothstep(1.7, 1.3, max(half_size.x, half_size.y) / smallest);
             float gap = smallest * 0.035, round = smallest * 0.14;
             float tile = from_box(p, half_size - gap, round);
+            if (v_color.a < 0.95 && square > 0.5) {
+                // A tile of glass, with light along its edges and across one corner. What's behind shows between them.
+                float rim = clamp(1.0 + tile / (smallest * 0.13), 0.0, 1.0);
+                vec2 out_way = box_way(p, half_size - gap, round);
+                float shine = 0.55 * rim * rim * smoothstep(-0.1, 1.0, dot(out_way, vec2(-0.6, -0.8))) + 0.28 * rim * smoothstep(0.1, 1.0, dot(out_way, vec2(0.6, 0.8)));
+                float slant = at.x + at.y;
+                shine += 0.13 * smoothstep(-0.62, -0.68, slant) * smoothstep(-1.5, -1.44, slant);
+                color *= 1.0 - 0.10 * rim;
+                alpha = (alpha + (1.0 - alpha) * min(shine, 1.0)) * (1.0 - smoothstep(-u_pixel * 0.5, u_pixel * 0.5, tile));
+                color = mix(color, vec3(1.0), clamp(shine, 0.0, 1.0));
+            }
             float slope = 1.0 - clamp(-tile / (smallest * 0.13), 0.0, 1.0);
             slope *= slope * 0.55 * square;
             color *= 1.03 - 0.07 * (at.y * 0.5 + 0.5);
@@ -428,6 +451,39 @@ vec3 backdrop(int kind, vec2 p, vec3 tint) {
         vec3 color = tint * (0.86 + 0.28 * fuzz) * (0.94 + 0.12 * noise(p * 9.0));
         float lamp = length((seen - vec2(0.42 + 0.03 * sin(u_time * 0.5), 0.28 + 0.02 * sin(u_time * 0.7))) / vec2(0.9, 1.0));
         return color * (1.45 - 1.05 * lamp);
+    }
+    if (kind == 5) { // goo that hangs from the top, and drops of it that rise, join, and part
+        vec3 color = mix(tint * 1.1 + 0.06, tint * mix(vec3(0.82), tint, 0.35), smoothstep(-0.1, 1.15, seen.y * 0.85 + seen.x * 0.2));
+        float held = 0.0;
+        vec2 slope = vec2(0.0);
+        for (int i = 0; i < 13; i++) {
+            vec2 seed = vec2(float(i) * 5.3 + 2.0, float(i) * 2.7 + 1.0);
+            float rise = fract(hash(seed) + (i % 3 == 0 ? -1.0 : 1.0) * u_time * (0.004 + 0.006 * hash(seed + 3.0)));
+            vec2 at = vec2((float(i) + 0.5) / 13.0 * 5.0, 0.0);
+            at = vec2(fract(at.x) + 0.10 * sin(u_time * 0.13 + float(i) * 2.0), 1.25 - rise * 1.5);
+            vec2 to = (seen - at) * vec2(1.0, u_height * more.y / more.x) * more.x;
+            float size = (0.035 + 0.055 * hash(seed + 7.0)) * sqrt(more.x * more.y);
+            float near = max(dot(to, to), 0.00001), here = size * size / near;
+            held += here;
+            slope += -2.0 * here * to / near;
+        }
+        // (The goo along the top, in slow drips)
+        float across = p.x * 6.5;
+        float reach = (0.035 + 0.085 * pow(0.5 + 0.5 * sin(across + 1.3 * sin(across * 0.37 + 1.0)), 3.0) * (0.75 + 0.25 * sin(u_time * 0.35 + across * 0.32))) * more.y;
+        float top = seen.y * u_height * more.y - reach;
+        float hang = 1.7 / (1.0 + exp(min(top * 30.0, 40.0)));
+        held += hang;
+        slope += vec2(0.0, -30.0 * hang * (1.0 - hang / 1.7));
+        float edge_of = max(length(slope), 0.001);
+        float inside = smoothstep(-0.0025, 0.0025, (held - 1.0) / edge_of);
+        float deep = clamp(1.0 - 1.0 / max(held, 1.0), 0.0, 1.0);
+        vec2 way = -slope / edge_of;
+        float lean = pow(1.0 - deep, 3.0) * 0.95;
+        vec3 goo = lit(mix(tint, vec3(1.0), 0.10 + 0.14 * deep) * mix(vec3(0.88), vec3(1.06), seen.y), vec3(way * lean, sqrt(1.0 - lean * lean)), 0.8);
+        goo = mix(goo, goo * tint, 0.38 * (1.0 - deep));
+        color *= 1.0 - 0.10 * smoothstep(0.55, 1.0, held) * (1.0 - inside);
+        color = mix(color, goo, 0.8 * inside);
+        return color * (1.0 - 0.24 * edge);
     }
     // Soft lights out of focus
     vec3 color = mix(tint * 1.12 + 0.05, tint * mix(vec3(0.62), tint, 0.4), smoothstep(-0.1, 1.15, seen.y * 0.8 + seen.x * 0.25));

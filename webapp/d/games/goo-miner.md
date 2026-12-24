@@ -6,6 +6,11 @@ Dig down to the great crystal with only so many swings of your pick. Choose your
 
 *Strategy game: mine, dig, pickaxe, blocks, gems, crystal, upgrade, path, planning*
 
+<webui-page-help heading="How to Play Goo Miner" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,11 +41,21 @@ Between mines, spend your gems on a sharper pick, more swings, or a brighter lam
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: choose a block with the arrow keys, and press Enter to swing.
 
 With a controller, on a phone or a computer: choose a block with the stick or D-pad, and press A to swing. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -48,6 +63,10 @@ Press **New Game** whenever you'd like a fresh start.
 - Black rock can't be broken, except by a bomb.
 - A sharper pick takes one swing off the hardest blocks.
 - If you run out of swings, you keep half the gems you found.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Miner in Fabric Creator Web](/create?game=goo-miner) and make it your own.
 

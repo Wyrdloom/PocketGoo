@@ -6,6 +6,11 @@ Race along a bridge high above the goo falls in 3D. Dodge, jump, duck, and grab 
 
 *Arcade game: runner, endless, 3d, stars, dodge*
 
+<webui-page-help heading="How to Play Goo Riders" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,17 +41,31 @@ A magnet pulls stars to you, and a bubble takes one hit for you.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: use the arrow keys, or W, A, S, and D. Space jumps too.
 
 With a controller, on a phone or a computer: change lanes with the stick or D-pad, press A to jump, and B to duck. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Look at the far end of the bridge and not at your goo. It gives you the most time.
 - Go back to the middle lane when nothing is coming, so either side is one swipe away.
 - Swipe down in the air to land sooner, such as when a beam follows a gap.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Riders in Fabric Creator Web](/create?game=goo-riders) and make it your own.
 

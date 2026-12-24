@@ -6,6 +6,11 @@ Find the theme's words as they wind through the letters. Every letter is part of
 
 *Word game: word search, find words, letters, spelling*
 
+<webui-page-help heading="How to Play Letter Trail" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,17 +41,31 @@ You can tap the letters one at a time instead. Tap the last one again to let go.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter on each letter in turn. Press H for a hint.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A on each letter in turn. Press Y for a hint. Start pauses.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Read the theme and think of a few words before you look for them.
 - Start in the corners, where a word has the fewest ways to go.
 - Every letter is used, so a letter left on its own means a word nearby goes another way.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Letter Trail in Fabric Creator Web](/create?game=letter-trail) and make it your own.
 

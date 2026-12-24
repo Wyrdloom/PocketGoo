@@ -6,6 +6,11 @@ The classic solitaire. Build every suit up from ace to king, drawing one card or
 
 *Card game: solitaire, patience, playing cards*
 
+<webui-page-help heading="How to Play Klondike" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,11 +41,21 @@ Not every deal can be won. Undo as much as you like.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to send a card where it fits, or to turn over the pile.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to send a card where it fits, or to turn over the pile. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily game, and a new one starts at midnight. Press **New Game** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -48,7 +63,11 @@ Everyone gets the same daily game, and a new one starts at midnight. Press **New
 - Don't empty a column until you have a king to put there.
 - Don't rush cards up to the suits. A low card may still be needed to hold another in the columns.
 
-Read more: [Which solitaire should you play?](/guides/solitaire)
+</webui-content>
+<webui-button slot="tabs" start-icon="book">Which Solitaire?</webui-button>
+<webui-content slot="content" src="/d/content/guides/solitaire.md?help" nodetach></webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Klondike in Fabric Creator Web](/create?game=klondike) and make it your own.
 

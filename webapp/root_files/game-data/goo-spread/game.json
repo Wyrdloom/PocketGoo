@@ -24,7 +24,7 @@
     "solved": "You win!",
     "levels": [{"name": "Easy", "ahead": 1}, {"name": "Medium", "ahead": 2}, {"name": "Hard", "ahead": 3}, {"name": "Two players", "ahead": 0}],
     "colors": {
-        "backdrop": "#bfe4ff", "frame": "#a8673a", "paper": "#fdf6e6",
+        "backdrop": "#bfe4ff", "frame": "#7a58c8a6", "paper": "#ffffff33",
         "ink": "#3a2d3f",
         "me": "#e2574c",
         "you": "#4a90d9",
@@ -34,9 +34,9 @@
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "board": "#f3e8cc",
-        "board2": "#eadcb8",
-        "line": "#cdbf9f",
+        "board": "#ffffff70",
+        "board2": "#e6dcff70",
+        "line": "#ffffff40",
         "ghost1": "#e2574c80", "ghost2": "#4a90d980", "dot": "#c4202c99"
     },
     "pictures": {},

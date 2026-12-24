@@ -6,6 +6,11 @@ Spiky blobs are falling on the goo village. Tap the sky to launch splats that bu
 
 *Arcade game: missile, command, defend, sky, meteors, launch, splat, arcade, retro, waves, village*
 
+<webui-page-help heading="How to Play Goo Sky Guard" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -41,11 +46,21 @@ You get points for every house and splat you have left after a wave. When the la
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move the sight with the arrow keys and press Space to launch.
 
 With a controller, on a phone or a computer: move the sight with the stick or D-pad. A launches. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -53,6 +68,10 @@ Press **New Game** whenever you'd like a fresh start.
 - Pop the purple ones high up, before they split.
 - A blob that's going to land on an empty lot does no harm. Let it.
 - The outer slingshots are faster at reaching the corners.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Sky Guard in Fabric Creator Web](/create?game=goo-sky-guard) and make it your own.
 

@@ -2,7 +2,7 @@
     "name": "Goo Escape",
     "order": 16,
     "icon": "hourglass",
-    "description": "Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars.",
+    "description": "Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars. Levels never run out.",
     "keywords": "dig, tunnel, flow, water, liquid, channel, physics, rescue, sand",
     "how": [
         "Slide your finger over the ground to dig a tunnel.",
@@ -31,6 +31,23 @@
     "timer": false,
     "keep": true,
     "start_over": "Go back to the first level? You'll lose your stars.",
+    "recipe": {
+        "first": "levels",
+        "hardest": 25,
+        "tries": 60,
+        "numbers": [
+            {"name": "bend", "from": 0.7, "to": 1.0, "vary": 0.1},
+            {"name": "rocks", "from": 2, "to": 6, "vary": 2},
+            {"name": "lava", "from": 1, "to": 4, "vary": 1}
+        ],
+        "choices": [
+            {"name": "pools", "of": ["one", "two", "one again"]}
+        ],
+        "extras": [
+            {"name": "shelf", "after": 2, "chance": 0.5},
+            {"name": "hollow", "after": 3, "chance": 0.4}
+        ]
+    },
     "colors": {
         "sky": "#bfe4ff",
         "dirt": "#c98d4e",

@@ -6,6 +6,11 @@ Drop each sliding block onto the tower. Whatever hangs over is cut off.
 
 *Arcade game: tower, blocks, timing*
 
+<webui-page-help heading="How to Play Stack Up" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Miss the tower and the game is over.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: press Space or Enter to drop a block.
 
 With a controller, on a phone or a computer: press A to drop a block. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Watch the edge of the tower and not the moving block.
 - Tap to a steady beat. The speed only rises a little with each block.
 - Three perfect drops in a row widen the tower, so take care when it gets thin.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Stack Up in Fabric Creator Web](/create?game=stack-up) and make it your own.
 

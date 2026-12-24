@@ -6,6 +6,11 @@ Use the counts beside each row and column to fill in cells and uncover a hidden 
 
 *Puzzle game: nonogram, picture logic, griddler, hanjie*
 
+<webui-page-help heading="How to Play Picture Grid" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,11 +36,21 @@ A row or column's numbers turn green when its runs match.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys, press Enter to fill a cell, and F to cross it out.
 
 With a controller, on a phone or a computer: move with the stick or D-pad, press A to fill a cell, and X to cross it out. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -43,7 +58,11 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 - Cross out cells you know are empty. They tell you as much as the filled ones do.
 - Go back and forth between rows and columns. Each cell you fill helps the line that crosses it.
 
-Read more: [How to solve nonograms](/guides/picture-grid)
+</webui-content>
+<webui-button slot="tabs" start-icon="book">Solving Nonograms</webui-button>
+<webui-content slot="content" src="/d/content/guides/picture-grid.md?help" nodetach></webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Picture Grid in Fabric Creator Web](/create?game=picture-grid) and make it your own.
 

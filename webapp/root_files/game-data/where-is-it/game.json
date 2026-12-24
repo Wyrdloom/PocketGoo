@@ -28,7 +28,7 @@
     "settings": { "rounds": 5 },
     "levels": [],
     "colors": {
-        "backdrop": "#b5ecdf", "rim": "#9a5b34", "paper": "#fdf6e6",
+        "backdrop": "#b5ecdf", "rim": "#1f8f86a6", "paper": "#ffffff",
         "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
@@ -37,7 +37,7 @@
         "sea": "#bfe0f0",
         "land": "#8bbf6a", "cliff": "#55803f",
         "pin": "#dc1c1c",
-        "host": "#f58a4a", "hat": "#e9d3a0", "grid": "#ffffff66", "wave": "#6fb0d6", "shade": "#2b2438d0", "done": "#3fa94a", "todo": "#d8cdbb", "good": "#ffd97a"
+        "host": "#f58a4a", "hat": "#e9d3a0", "grid": "#ffffff66", "wave": "#6fb0d6", "shade": "#2b2438d0", "done": "#3fa94a", "todo": "#b9cfd0", "good": "#ffd97a"
     },
     "pictures": {
         "world": [

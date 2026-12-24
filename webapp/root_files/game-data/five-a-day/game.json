@@ -26,13 +26,13 @@
     "settings": { "rounds": 5 },
     "levels": [],
     "colors": {
-        "backdrop": "#bfe0ff", "paper": "#fdf6e6",
+        "backdrop": "#bfe0ff", "paper": "#ffffff",
         "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "card": "#fffaf0", "host": "#7cc142", "goo1": "#e2574c", "goo2": "#2f6fb3", "goo3": "#a4650c", "goo4": "#7a45b5",
+        "card": "#ffffffd9", "host": "#7cc142", "goo1": "#e2574c", "goo2": "#2f6fb3", "goo3": "#a4650c", "goo4": "#7a45b5",
         "good": "#a8dba0",
         "missed": "#f5b5ab"
     },

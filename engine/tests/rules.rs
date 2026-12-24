@@ -782,7 +782,7 @@ fn jigsaw_pieces_only_stay_where_they_belong() {
 
 #[test]
 fn color_by_number_takes_only_the_chosen_color() {
-    for level in 0..5 {
+    for level in 0..6 {
         let mut game = open("color-by-number", level, 5).unwrap();
         let numbers: Vec<Vec<usize>> = serde_json::from_value(game.state()["numbers"].clone()).unwrap();
         let color = game.state()["color"].as_u64().unwrap() as usize;
@@ -968,8 +968,8 @@ fn goo_riders_picks_up_stars_and_springs_out_of_gaps() {
 }
 
 /// Races with someone steering for the middle of the road, and into bends, who boosts when they can.
-fn race(level: usize, steers: bool) -> Player {
-    let mut game = open("goo-racing", level, 5).unwrap();
+fn race(level: usize, seed: u64, steers: bool) -> Player {
+    let mut game = open("goo-racing", level, seed).unwrap();
     let mut frames = 0;
     while !game.is_finished() {
         let state = game.state().clone();
@@ -980,7 +980,7 @@ fn race(level: usize, steers: bool) -> Player {
             let bend = number(&bends[(segment + 2) % bends.len()]);
             let to = -number(&state["x"]) + bend * 45.0;
             for (key, on) in [("ArrowLeft", to < -0.3), ("ArrowRight", to > 0.3)] {
-                if on { drop(game.key(key).unwrap()) } else { game.key_up(key) }
+                if on { let _ = game.key(key).unwrap(); } else { game.key_up(key) }
             }
             if state["boosts"].as_i64().unwrap() > 0 && bend.abs() < 0.005 {
                 game.key(" ").unwrap();
@@ -996,12 +996,19 @@ fn race(level: usize, steers: bool) -> Player {
 
 #[test]
 fn goo_racing_is_won_by_driving_well_and_not_by_leaving_it_alone() {
-    for level in 0..3 {
-        let good = race(level, true);
-        let state = good.state();
-        assert!(good.has_won(), "level {level}: came {} in {}", state["place"], state["time"]);
-        assert!(!race(level, false).has_won(), "level {level} is won with no steering");
-    }
+    // (Every race has a track of its own)
+    let tracks: std::collections::HashSet<String> = (1..9).map(|seed| open("goo-racing", 0, seed).unwrap().state()["bends"].to_string()).collect();
+    assert_eq!(tracks.len(), 8);
+    std::thread::scope(|all| {
+        for (level, seed) in (0..3).flat_map(|level| (1..7).map(move |seed| (level, seed))) {
+            all.spawn(move || {
+                let good = race(level, seed, true);
+                let state = good.state();
+                assert!(good.has_won(), "level {level}, track {seed}: came {} in {}", state["place"], state["time"]);
+                assert!(!race(level, seed, false).has_won(), "level {level}, track {seed} is won with no steering");
+            });
+        }
+    });
 }
 
 /// The camera follows the track evenly: it once looked at the next segment's start, and jumped at each one.
@@ -1141,28 +1148,54 @@ fn goo_match_levels_can_be_won_and_lost() {
     }
 }
 
-/// Plays Goo Defense by buying towers for the squares that see the most of the path, then upgrading them.
-fn defend(level: usize, builds: bool) -> Player {
-    let mut game = open("goo-defense", level, 3).unwrap();
+/// Goes past whatever is being said in Goo Defense.
+fn defense_listens(game: &mut Player) {
+    if !game.state()["talk"].as_array().unwrap().is_empty() {
+        press_spot(game, "skip");
+    }
+}
+
+/// Opens a map of Goo Defense as if the one before was just won.
+fn defense_at(stage: usize) -> Player {
+    let mut game = open("goo-defense", 0, 3).unwrap();
+    defense_listens(&mut game);
+    if stage > 1 {
+        set_up(&mut game, |state| {
+            state["stage"] = json!(stage - 1);
+            state["phase"] = json!("won");
+        });
+        press_spot(&mut game, "go");
+        defense_listens(&mut game);
+    }
     game.frame(0.05).unwrap();
-    let path: Vec<(f64, f64)> = game.state()["path"].as_array().unwrap().iter().map(|p| (p[0].as_f64().unwrap(), p[1].as_f64().unwrap())).collect();
-    let mut squares: Vec<(usize, usize, usize)> = (0..11).flat_map(|z| (0..9).map(move |x| (x, z)))
-        .filter(|&(x, z)| !path.contains(&(x as f64, z as f64)))
+    assert_eq!((&game.state()["stage"], &game.state()["phase"]), (&json!(stage), &json!("play")));
+    game
+}
+
+/// Plays a map of Goo Defense by buying these towers, by turns, for the squares that see the most of the path. With `upgrades`,
+/// it makes them better once there are eight.
+fn defend(stage: usize, towers: &[usize], upgrades: bool) -> Player {
+    let mut game = defense_at(stage);
+    let state = game.state().clone();
+    let square = |p: &Value| (p[0].as_f64().unwrap(), p[1].as_f64().unwrap());
+    let path: Vec<(f64, f64)> = state["paths"].as_array().unwrap().iter().flat_map(|path| path.as_array().unwrap().iter().map(square)).collect();
+    let mut squares: Vec<(usize, i64, i64)> = game.spots().iter().filter_map(|spot| spot.id.strip_prefix("at ").map(|at| at.split_once(' ').unwrap()))
+        .map(|(x, z)| (x.parse::<i64>().unwrap(), z.parse::<i64>().unwrap()))
         .map(|(x, z)| (path.iter().filter(|p| (p.0 - x as f64).hypot(p.1 - z as f64) < 2.3).count(), x, z)).collect();
     squares.sort_by(|a, b| b.cmp(a));
     game.key("f").unwrap();
     let mut built = 0;
     for _ in 0..60 * 60 * 20 {
         game.frame(0.05).unwrap();
-        if game.is_finished() { return game; }
-        if !builds { continue; }
+        if game.state()["phase"] != "play" { return game; }
+        if towers.is_empty() { continue; }
         let crystals = game.state()["crystals"].as_i64().unwrap();
-        let (key, cost) = [("1", 100), ("2", 150), ("1", 100), ("3", 200)][built % 4];
-        if built < 8 && crystals >= cost {
-            game.key(key).unwrap();
+        let kind = towers[built % towers.len()];
+        if built < 8 && crystals >= [100, 150, 200, 120][kind] {
+            game.key(["1", "2", "3", "4"][kind]).unwrap();
             press_spot(&mut game, &format!("at {} {}", squares[built].1, squares[built].2));
             built += 1;
-        } else if built == 8 && crystals > 330 {
+        } else if upgrades && built == 8 && crystals > 330 {
             let towers = game.state()["towers"].as_array().unwrap().clone();
             if let Some(t) = towers.iter().filter(|t| t["level"].as_i64().unwrap() < 3).min_by_key(|t| t["level"].as_i64().unwrap()) {
                 let at = format!("at {} {}", t["x"], t["z"]);
@@ -1175,32 +1208,188 @@ fn defend(level: usize, builds: bool) -> Player {
     panic!("never ends");
 }
 
+/// Every map can be won with the towers that have joined by then, and is lost without any. On the last two, eight towers that
+/// are never made better don't win.
 #[test]
 fn goo_defense_is_won_by_building_and_lost_without() {
-    for level in 0..3 {
-        let game = defend(level, true);
-        println!("map {level}: {}", serde_json::to_string(&json!([game.state()["wave"], game.state()["hearts"], game.state()["crystals"], game.state()["towers"].as_array().unwrap().len()])).unwrap());
-        assert!(game.has_won(), "map {level} can't be won by building");
-        assert!(!defend(level, false).has_won());
+    let mut told = Vec::new();
+    std::thread::scope(|scope| {
+        let maps: Vec<_> = (1..=8).map(|stage| scope.spawn(move || {
+            let mix: &[usize] = match stage { 1 => &[0], 2 => &[0, 1], _ => &[0, 1, 0, 2] };
+            let best = defend(stage, mix, true);
+            let plain = defend(stage, mix, false);
+            (stage, best.state()["phase"] == "won", best.state()["hearts"].clone(), best.state()["wave"].clone(), plain.state()["phase"] == "won", plain.state()["wave"].clone(), defend(stage, &[], false).state()["phase"] == "won")
+        })).collect();
+        told.extend(maps.into_iter().map(|map| map.join().unwrap()));
+    });
+    for map in &told { println!("{map:?}"); }
+    for (stage, best, _, _, plain, _, none) in told {
+        assert!(best, "map {stage} can't be won by building");
+        assert!(!none, "map {stage} is won with nothing built");
+        assert!(!plain || stage < 7, "map {stage} is won without making a tower better");
+    }
+}
+
+/// The maps after the eight go on without end. Each can be won, and none by building nothing.
+#[test]
+fn goo_defense_goes_on_with_maps_that_can_be_won() {
+    std::thread::scope(|scope| {
+        for stage in [9, 13, 22, 24, 29, 32, 60] {
+            scope.spawn(move || {
+                let best = defend(stage, &[0, 1, 0, 2], true);
+                println!("map {stage}: wave {} with {} hearts", best.state()["wave"], best.state()["hearts"]);
+                assert_eq!(best.state()["phase"], "won", "map {stage} can't be won by building");
+                assert_eq!(defend(stage, &[], false).state()["phase"], "lost", "map {stage} is won with nothing built");
+            });
+        }
+    });
+    let mut game = defense_at(12);
+    set_up(&mut game, |state| {
+        state["stars"] = json!([3, 3, 3, 3, 3, 3, 3, 2]);
+        state["reached"] = json!(12);
+        state["wave"] = json!(99);
+    });
+    game.frame(0.05).unwrap();
+    assert_eq!((&game.state()["phase"], &game.state()["reached"], game.state()["stars"].as_array().unwrap().len()), (&json!("won"), &json!(13), 8));
+    press_spot(&mut game, "map");
+    press_spot(&mut game, "far");
+    assert_eq!((&game.state()["phase"], &game.state()["stage"]), (&json!("play"), &json!(13)));
+
+    // A game that was finished when there were only eight goes on to the ninth
+    set_up(&mut game, |state| state["reached"] = json!(8));
+    press_spot(&mut game, "map");
+    press_spot(&mut game, "far");
+    assert_eq!(game.state()["stage"], 9);
+}
+
+/// Every path of every map goes from the top to the same crystal one square at a time, with room beside it to build.
+#[test]
+fn goo_defense_maps_fit_together() {
+    let mut seen = std::collections::HashSet::new();
+    for stage in 1..=40 {
+        let game = defense_at(stage);
+        let state = game.state();
+        let paths = state["paths"].as_array().unwrap();
+        assert!(seen.insert(state["paths"].to_string()), "map {stage} has the paths of one before");
+        for path in paths {
+            let squares: std::collections::HashSet<_> = path.as_array().unwrap().iter().map(|p| p.to_string()).collect();
+            assert_eq!(squares.len(), path.as_array().unwrap().len(), "map {stage} crosses itself");
+            let path: Vec<(i64, i64)> = path.as_array().unwrap().iter().map(|p| (p[0].as_i64().unwrap(), p[1].as_i64().unwrap())).collect();
+            assert!(path.windows(2).all(|p| (p[0].0 - p[1].0).abs() + (p[0].1 - p[1].1).abs() == 1), "map {stage}");
+            assert!(path.iter().all(|p| (0..9).contains(&p.0)) && (1..8).contains(&path[path.len() - 1].0), "map {stage} leaves the screen");
+            assert_eq!((path[0].1, path[path.len() - 1].1), (-1, 10), "map {stage}");
+            assert_eq!(state["paths"][0].as_array().unwrap().last().unwrap(), &json!([path[path.len() - 1].0, 10]), "map {stage}");
+            for block in state["blocks"].as_array().unwrap() {
+                assert!(!path.contains(&(block[0].as_i64().unwrap(), block[1].as_i64().unwrap())), "map {stage}: {block} is on the path");
+            }
+        }
+        let room = game.spots().iter().filter(|spot| spot.id.starts_with("at ")).count();
+        assert!(room >= 15, "map {stage} has room for only {room} towers");
     }
 }
 
 #[test]
 fn goo_defense_towers_cost_crystals_and_give_some_back() {
-    let mut game = open("goo-defense", 0, 3).unwrap();
-    game.frame(0.05).unwrap();
-    press_spot(&mut game, "at 2 1");
+    let mut game = defense_at(3);
+    set_up(&mut game, |state| state["crystals"] = json!(320));
+    for taken in ["at 2 1", "at 2 2"] {
+        assert!(!game.spots().iter().any(|spot| spot.id == taken), "{taken} is the path or a broken wall");
+    }
+    press_spot(&mut game, "at 5 2");
     assert_eq!((&game.state()["crystals"], game.state()["towers"].as_array().unwrap().len()), (&json!(220), 1));
-    press_spot(&mut game, "at 2 1");
+    press_spot(&mut game, "at 5 2");
     press_spot(&mut game, "upgrade");
     assert_eq!((&game.state()["crystals"], &game.state()["towers"][0]["level"]), (&json!(130), &json!(2)));
     press_spot(&mut game, "sell");
     assert_eq!((&game.state()["crystals"], game.state()["towers"].as_array().unwrap().len()), (&json!(260), 0));
     // Not enough for a second wizard
     press_spot(&mut game, "wizard");
-    press_spot(&mut game, "at 4 0");
     press_spot(&mut game, "at 5 0");
+    press_spot(&mut game, "at 6 0");
     assert_eq!(game.state()["towers"].as_array().unwrap().len(), 1);
+}
+
+/// A lamp makes the tower beside it shoot faster, a shield takes something from every hit, and a goo with a bow falls into two.
+#[test]
+fn goo_defense_has_lamps_shields_and_goos_that_split() {
+    let foe = |kind: &str, hp: f64| json!([{ "id": 90, "kind": kind, "hp": hp, "most": hp, "far": 12.0, "slow": 0.0, "way": 0 }]);
+    let tower = |kind: &str, x: i64, z: i64| json!({ "kind": kind, "x": x, "z": z, "level": 1, "wait": 0.0, "turn": 0.0, "kick": 0.0 });
+    // How much is left of a goo after a few seconds beside some towers
+    let left = |kind: &str, towers: Value| {
+        let mut game = defense_at(5);
+        set_up(&mut game, |state| {
+            state["towers"] = towers.clone();
+            state["foes"] = foe(kind, 1000.0);
+        });
+        for _ in 0..60 { game.frame(0.05).unwrap(); }
+        game.state()["foes"][0]["hp"].as_f64().unwrap()
+    };
+    let alone = left("gloom", json!([tower("cannon", 2, 3)]));
+    assert!(alone < 1000.0);
+    assert!(left("gloom", json!([tower("cannon", 2, 3), tower("lamp", 3, 4)])) < alone);
+    assert_eq!(left("gloom", json!([tower("cannon", 2, 3), tower("lamp", 5, 4)])), alone, "it's too far away");
+    assert!(left("shell", json!([tower("cannon", 2, 3)])) > alone);
+
+    let mut game = defense_at(6);
+    set_up(&mut game, |state| {
+        state["towers"] = json!([tower("cannon", 3, 3)]);
+        state["foes"] = foe("split", 10.0);
+    });
+    wait_for(&mut game, |g| g.state()["foes"][0]["kind"] != "split");
+    let foes = game.state()["foes"].as_array().unwrap().clone();
+    assert_eq!(foes.iter().filter(|f| f["kind"] == "drip").count(), 2, "{foes:?}");
+    assert_ne!(foes[0]["id"], foes[1]["id"]);
+}
+
+/// Nothing moves while somebody talks, each new tower joins on its map, and a win opens the next one and keeps its stars.
+#[test]
+fn goo_defense_tells_its_story_and_keeps_its_stars() {
+    let mut game = open("goo-defense", 0, 3).unwrap();
+    for _ in 0..40 { game.frame(0.05).unwrap(); }
+    assert_eq!(game.state()["rest"].as_f64(), Some(20.0));
+    press_spot(&mut game, "say");
+    for _ in 0..10 { game.frame(0.05).unwrap(); }
+    press_spot(&mut game, "say");
+    assert_eq!(game.state()["talk"], json!([]));
+    let joined = |game: &Player| ["cannon", "slimer", "wizard", "lamp"].iter().filter(|kind| game.spots().iter().any(|spot| spot.id == **kind)).count();
+    assert_eq!([1, 2, 3, 4, 5, 8].map(|stage| joined(&defense_at(stage))), [1, 2, 3, 3, 4, 4]);
+
+    set_up(&mut game, |state| {
+        state["wave"] = json!(6);
+        state["hearts"] = json!(12);
+    });
+    game.frame(0.05).unwrap();
+    assert_eq!((&game.state()["phase"], &game.state()["stars"], &game.state()["reached"]), (&json!("won"), &json!([2]), &json!(2)));
+    press_spot(&mut game, "map");
+    assert!(game.spots().iter().any(|spot| spot.id == "stop2") && !game.spots().iter().any(|spot| spot.id == "stop3"));
+    press_spot(&mut game, "stop1");
+    set_up(&mut game, |state| {
+        state["wave"] = json!(6);
+        state["hearts"] = json!(3);
+    });
+    game.frame(0.05).unwrap();
+    assert_eq!((&game.state()["won"], &game.state()["stars"]), (&json!(1), &json!([2])), "the best is kept");
+}
+
+/// A game kept from before the story goes on where it was, on the same map with the same towers.
+#[test]
+fn goo_defense_opens_a_save_from_before_its_story() {
+    for stage in [2, 3, 5] {
+        let path = defense_at(stage).state()["paths"][0].clone();
+        let mut game = open("goo-defense", 0, 3).unwrap();
+        let old = json!({
+            "path": path, "towers": [{ "kind": "wizard", "x": 5, "z": 1, "level": 2, "wait": 0.2, "turn": 180.0, "kick": 0.0 }], "foes": [{ "id": 4, "kind": "boss", "hp": 50.0, "most": 90.0, "far": 5.0, "slow": 0.0 }],
+            "shots": [], "hearts": 11, "crystals": 77, "wave": 5, "coming": ["gloom"], "gap": 0.0, "rest": 20.0, "picked": "wizard", "chosen": -1, "fast": false, "next_id": 5, "squares": [], "time": 9.0, "lost": false
+        });
+        let mut saved: Value = serde_json::from_str(&game.save()).unwrap();
+        saved["state"] = old;
+        assert!(game.restore(&saved.to_string()).unwrap());
+        game.frame(0.05).unwrap();
+        game.items(false).unwrap();
+        let state = game.state();
+        assert_eq!((&state["stage"], &state["reached"], &state["hearts"], &state["crystals"], &state["wave"], &state["towers"][0]["level"]), (&json!(stage), &json!(stage), &json!(11), &json!(77), &json!(5), &json!(2)));
+        assert_eq!(state["foes"].as_array().unwrap().len(), 2);
+    }
 }
 
 /// Builds a level of Goo Tower by dropping each block where it lies lowest and best held up. Says whether it's done in one go.
@@ -1457,7 +1646,7 @@ fn goo_realms_can_be_finished() {
         if number(&s["hearts"]) < 3.0 && number(&s["potions"]) > 0.0 { game.key("r").unwrap(); }
         let ring = s["rings"].as_array().unwrap().iter().any(|r| ((number(&r["x"]) - x).hypot(number(&r["z"]) - z) - number(&r["far"])).abs() < 0.8);
         let ball = s["balls"].as_array().unwrap().iter().any(|b| b["mine"] == false && (number(&b["x"]) - x).hypot(number(&b["z"]) - z) < 1.2);
-        if ring || ball { drop(game.key("f").unwrap()) } else { game.key_up("f") }
+        if ring || ball { let _ = game.key("f").unwrap(); } else { game.key_up("f") }
         // Where to go: by steps from square to square
         let map: Vec<Vec<char>> = s["map"].as_array().unwrap().iter().map(|r| r.as_array().unwrap().iter().map(|c| c.as_str().unwrap().chars().next().unwrap()).collect()).collect();
         let start = (x as usize, z as usize);
@@ -1491,7 +1680,7 @@ fn goo_realms_can_be_finished() {
             if far < 5.0 && far > 2.0 && number(&s["magic"]) >= 1.0 && guard { game.key("e").unwrap(); game.key_up("e"); }
         } else if bush { game.key(" ").unwrap(); game.key_up(" "); }
         for (key, on) in [("a", dx < -0.12), ("d", dx > 0.12), ("w", dz < -0.12), ("s", dz > 0.12)] {
-            if on { drop(game.key(key).unwrap()) } else { game.key_up(key) }
+            if on { let _ = game.key(key).unwrap(); } else { game.key_up(key) }
         }
         game.frame(1.0 / 30.0).unwrap();
     }
@@ -1690,11 +1879,8 @@ fn pull_the_goo_is_won_by_the_right_order_and_not_by_the_wrong_one() {
         for (room, plan) in rooms.as_array().unwrap().iter().enumerate() {
             all.spawn(move || {
                 let order: Vec<usize> = serde_json::from_value(plan["order"].clone()).unwrap();
-                // (The rooms come again the other way round)
-                for room in [room, room + 10] {
-                    let (ending, saved, gems) = pull_pins(room, &order);
-                    assert!(ending == "won " && saved * 6 >= gems * 5, "room {}: {ending}, {saved} of {gems}", room + 1);
-                }
+                let (ending, saved, gems) = pull_pins(room, &order);
+                assert!(ending == "won " && saved * 6 >= gems * 5, "room {}: {ending}, {saved} of {gems}", room + 1);
                 let wrong: Vec<usize> = (0..plan["pins"].as_array().unwrap().len()).rev().filter(|p| room != 1 || *p == 0).collect();
                 let (ending, saved, gems) = pull_pins(room, &wrong);
                 assert!(room == 0 || ending != "won " || saved * 6 < gems * 5, "room {} is as good in the wrong order", room + 1);

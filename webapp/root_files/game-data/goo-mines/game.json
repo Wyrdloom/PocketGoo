@@ -3,27 +3,27 @@
     "order": 6,
     "category": "Puzzle",
     "icon": "flag",
-    "description": "Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.",
+    "description": "Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.",
     "keywords": "mines, minefield, flags, sweeper, logic",
     "how": [
-        "Tap a cell to uncover it. A number is how many of the 8 cells around it hide goo.",
-        "Hold a cell to flag it, or turn on **Flag** and tap.",
-        "Tap a number that has all its flags to uncover the rest around it.",
-        "Uncover every cell without goo to win. Every field can be cleared without guessing."
+        "Tap a sleeping goo to wake it. A friendly one hops away and leaves a number: how many of the 8 around it are grumpy.",
+        "Think one is grumpy? Hold it to plant a flag, or turn on **Flag** and tap.",
+        "Tap a number that has all its flags to wake the rest around it.",
+        "Wake every friendly goo to win. Every field can be cleared without guessing."
     ],
     "tips": [
-        "When a number has as many covered neighbors as it says, all of them hide goo.",
+        "When a number has as many goos around it as it says, all of them are grumpy.",
         "When a number already has all its flags, everything else around it is safe.",
         "Compare two numbers side by side. What one of them sees and the other doesn't often settles a cell."
     ],
-    "keys": "Move with the arrow keys, press Enter to uncover a cell, and F to flag it.",
-    "pad_how": "Move with the stick or D-pad, press A to uncover a cell, and X to flag it.",
+    "keys": "Move with the arrow keys, press Enter to wake a goo, and F to flag it.",
+    "pad_how": "Move with the stick or D-pad, press A to wake a goo, and X to flag it.",
     "pad": { "x": "f" },
     "background": "backdrop",
     "backdrop": "meadow",
     "height": 1.15,
     "undo": false,
-    "solved": "All clear! Your shoes are spotless.",
+    "solved": "All awake, and not a grump among them!",
     "maker": "mines",
     "levels": [
         { "name": "Small", "rows": 9, "cols": 9, "mines": 10 },
@@ -31,12 +31,11 @@
         { "name": "Large", "rows": 14, "cols": 14, "mines": 38 }
     ],
     "colors": {
-        "backdrop": "#bfe4ff", "frame": "#a8673a", "paper": "#fdf6e6",
+        "backdrop": "#bfe4ff", "frame": "#2f86d6a6", "paper": "#ffffff59",
         "ink": "#3a2d3f",
-        "cover": "#8fc7e8",
-        "open": "#fffaf0",
-        "line": "#cdbf9f",
-        "hit": "#ffc9c0",
+        "cover": "#7cc4ef", "nest": "#a9d67e66", "marked": "#f2b04c", "grumpy": "#d8483c",
+        "line": "#ffffffa6",
+        "hit": "#ff9d8ed9",
         "goo": "#5fae3a",
         "tool": "#5b4f63",
         "tooltext": "#ffffff",

@@ -93,7 +93,7 @@ fn draw() {
             solid_ball(#{ x: at, y: top + 1.0, z: -1.25, w: 1.1, h: 0.95, d: 1.0, color: "leaves", look: "grass" });
             solid_ball(#{ x: at + 0.32, y: top + 0.76, z: -1.1, size: 0.62, color: "leaves", look: "grass" });
         }
-        // Flowers and tufts of grass, bending in the wind
+        // Flowers, bending in the wind, and pebbles
         for f in 0..(w / 0.9).to_int() {
             let seed = abs((ledge.w * 7919.0).to_int() + f * 37);
             let fx = x * 5.0 + 0.3 + f * 0.9 + (seed % 7) * 0.05;
@@ -102,7 +102,7 @@ fn draw() {
             if seed % 3 == 0 {
                 solid_can(#{ x: fx, y: top + 0.12, z: front, w: 0.03, h: 0.26, roll: bend, color: "leaves" });
                 solid_ball(#{ x: fx - bend * 0.004, y: top + 0.28, z: front, w: 0.17, h: 0.12, d: 0.17, color: ["#ffffff", "#ffd34d", "#ff9ec4"][seed / 3 % 3] });
-            } else { for b in -1..2 { solid_can(#{ x: fx + b * 0.05, y: top + 0.08, z: front, w: 0.045, h: 0.2, top: 0.1, roll: bend - b * 16.0, color: "grass" }); } }
+            } else { solid_ball(#{ x: fx, y: top + 0.02, z: front, w: 0.17, h: 0.12, d: 0.14, turn: fx * 50.0, color: "#a39bb5", look: "stone" }); }
         }
         solid_ball(#{ x: x * 5.0 + w * 0.85, y: top + 0.05, z: -1.2, w: 0.5, h: 0.4, d: 0.5, color: "dirt", look: "stone" });
     }

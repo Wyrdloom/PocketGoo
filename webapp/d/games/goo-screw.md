@@ -1,10 +1,15 @@
-<webui-data data-page-title="Goo Screw" data-page-subtitle="" data-page-description="Play Goo Screw free in your browser. Take out the screws in the right order, sort them into their boxes, and let every plate fall." data-page-image="/img/games/goo-screw/share.jpg" data-page-image-alt="Goo Screw, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Goo Screw" data-page-subtitle="" data-page-description="Play Goo Screw free in your browser. A goo sits on every screw. Take the screws out in the right order, sort them into boxes, and let every plate fall." data-page-image="/img/games/goo-screw/share.jpg" data-page-image-alt="Goo Screw, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-screw"></app-game>
 
-Take out the screws in the right order, sort them into their boxes, and let every plate fall.
+A goo sits on every screw. Take the screws out in the right order, sort them into boxes, and let every plate fall.
 
 *Puzzle game: screws, bolts, plates, unscrew, sort, colors, layers, 3d*
+
+<webui-page-help heading="How to Play Goo Screw" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
 
 ## How to Play
 
@@ -36,11 +41,21 @@ Take out every screw to win. If a screw has no hole left to wait in, you're stuc
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: choose a screw with the arrow keys, and press Enter to take it out.
 
 With a controller, on a phone or a computer: choose a screw with the stick or D-pad, and press A to take it out. LB takes a step back. Start pauses, and LB takes back a step.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -48,6 +63,10 @@ Press **New Game** whenever you'd like a fresh start.
 - The small boxes show which colors come next.
 - Every color has its own mark too, in case two look alike.
 - There's always an order that works.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Screw in Fabric Creator Web](/create?game=goo-screw) and make it your own.
 

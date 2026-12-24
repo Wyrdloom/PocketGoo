@@ -18,13 +18,13 @@
     ],
     "keys": "Move with the arrow keys and press Enter to choose a piece, then Enter again where it should go.",
     "background": "backdrop",
-    "backdrop": "table",
+    "backdrop": "goo",
     "daily": false,
     "timer": false,
     "solved": "You win!",
     "levels": [{"name": "Easy", "ahead": 1}, {"name": "Medium", "ahead": 4}, {"name": "Hard", "ahead": 7}, {"name": "Two players", "ahead": 0}],
     "colors": {
-        "backdrop": "#e8bd88", "frame": "#9a5b34", "paper": "#fdf6e6",
+        "backdrop": "#b7a4f2", "frame": "#6a48b8a6", "paper": "#ffffff40",
         "ink": "#3a2d3f",
         "me": "#e2574c",
         "you": "#4a90d9",
@@ -34,8 +34,8 @@
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "light": "#f3e3bf",
-        "dark": "#8a5a3c",
+        "light": "#ffffff8c",
+        "dark": "#4a3594a8",
         "ghost1": "#e2574c80", "ghost2": "#4a90d980", "can": "#ffd97aaa"
     },
     "pictures": {

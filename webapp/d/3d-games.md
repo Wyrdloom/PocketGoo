@@ -18,13 +18,13 @@ The parking lot is packed. Slide cars and trucks out of the way until the blue g
 <app-game-tile icon="wrench" image="/img/games/goo-screw/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-screw">Goo Screw</a>
 
-Take out the screws in the right order, sort them into their boxes, and let every plate fall.
+A goo sits on every screw. Take the screws out in the right order, sort them into boxes, and let every plate fall.
 
 </app-game-tile>
 <app-game-tile icon="flag" image="/img/games/goo-racing/preview.webp" theme="warning">
 <a slot="name" href="/games/goo-racing">Goo Racing</a>
 
-Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.
+Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals.
 
 </app-game-tile>
 <app-game-tile icon="star" image="/img/games/goo-riders/preview.webp" theme="warning">
@@ -66,13 +66,13 @@ Gather planks in your color, build bridges from island to island, and get to the
 <app-game-tile icon="seedling" image="/img/games/goo-evolution/preview.webp" theme="warning">
 <a slot="name" href="/games/goo-evolution">Goo Evolution</a>
 
-Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.
+The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.
 
 </app-game-tile>
 <app-game-tile icon="crosshairs" image="/img/games/goo-defense/preview.webp" theme="secondary">
 <a slot="name" href="/games/goo-defense">Goo Defense</a>
 
-Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.
+Guard the last crystals from the King of Gloom in 3D. Place goo towers beside the path and hold eight maps, then new ones without end.
 
 </app-game-tile>
 <app-game-tile icon="swords" image="/img/games/goo-merge/preview.webp" theme="secondary">
@@ -90,7 +90,7 @@ Fling goos, spike balls, and boulders at grumpy castles until every red goo is g
 <app-game-tile icon="house" image="/img/games/goo-outpost/preview.webp" theme="secondary">
 <a slot="name" href="/games/goo-outpost">Goo Outpost</a>
 
-Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night.
+Hold the last lighthouse for ten nights, until the ship comes. Gather wood and stone by day, build towers, and keep its light burning.
 
 </app-game-tile>
 <app-game-tile icon="paintbrush" image="/img/games/goo-studio/preview.webp" theme="success">

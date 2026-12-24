@@ -21,21 +21,54 @@ fn piece(k) { this.next_id += 1; #{ k: k, s: "", id: this.next_id } }
 
 /* ---- A new board ---- */
 
+// Which colors are wanted, and where goo lies when there's some to wash off. (See Levels in Fabric Creator Web)
+fn make(plan) {
+    let kinds = if plan.number < 3 { 5 } else { 6 };
+    let wet = [];
+    // The same shape can lie at either side, or upside down
+    let side = random(2) == 0;
+    let over = random(2) == 0;
+    for r in 0..rows() {
+        let row = [];
+        for c in 0..cols() {
+            let x = if side { c } else { cols() - 1 - c };
+            let y = if over { r } else { rows() - 1 - r };
+            row.push(switch plan.shape {
+                "floor" => r > 4,
+                "checks" => (r + c) % 2 == 0 && r > 1,
+                "sides" => r > 1 && (c < 2 || c > 4),
+                "diamond" => abs(r - 4) + abs(c - 3) < 4,
+                "ring" => r > 0 && r < 7 && c > 0 && c < 6 && (r < 3 || r > 4 || c < 2 || c > 4) && (r == 1 || r == 6 || c == 1 || c == 5),
+                "cross" => (r > 2 && r < 5) || c == 3,
+                "stripes" => r % 3 == 1,
+                "columns" => c % 2 == 1 && r > 0,
+                "stairs" => y >= x + 1 && y < x + 4,
+                "hill" => y > 2 && x <= y - 2,
+                "heart" => [[1, 2, 4, 5], [0, 1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5], [2, 3, 4], [3], [], [], []][max(r - 1, 0)].contains(c) && r > 0,
+                "eyes" => (r > 0 && r < 4 && (c < 3 || c > 3) && c > 0 && c < 6) || (r == 6 && c > 0 && c < 6),
+                _ => (y / 2 + x / 2) % 2 == 0
+            });
+        }
+        wet.push(row);
+    }
+    #{ first: random(kinds), step: 1 + random(2), wet: wet }
+}
+
 fn set_stage() {
     let n = this.stage;
     let kinds = this.kinds();
     this.goals = [];
-    let first = (luck(n) * kinds).to_int();
+    let level = make_level(n);
+    let first = level.first;
     let count = if n == 1 { 2 } else { 3 };
     let each = 14 + min(n / 2, 8);
-    for i in 0..count { this.goals.push(#{ k: (first + i * 2) % kinds, left: if i == 2 { each - 3 } else { each } }); }
+    for i in 0..count { this.goals.push(#{ k: (first + i * level.step) % kinds, left: if i == 2 { each - 3 } else { each } }); }
     this.slime = table(rows(), cols(), 0);
     if n % 3 == 0 {
         // A level with goo to wash off, in place of its last goal
         let much = 0;
         for r in 0..rows() { for c in 0..cols() {
-            let wet = switch n / 3 % 4 { 1 => r > 4, 2 => (r + c) % 2 == 0 && r > 1, 3 => r > 1 && (c < 2 || c > 4), _ => abs(r - 4) + abs(c - 3) < 4 };
-            if wet { this.slime[r][c] = 1; much += 1; }
+            if level.wet[r][c] { this.slime[r][c] = 1; much += 1; }
         } }
         this.goals[2] = #{ k: -1, left: much };
     }
@@ -452,14 +485,14 @@ fn draw() {
     camera_flat(0, 0, 10, 0, 0, 0, 1);
     sky("sky", "haze");
     // Hills and trees behind
-    at_back("ball", -0.35, 0.2, -4, 1.0, 1.9, 0.5, 0, "grass", "grass");
-    at_back("ball", 0.5, 0.16, -4.5, 1.1, 1.9, 0.5, 0, "leaves", "grass");
+    at_back("ball", -0.35, 1.02, -4, 1.0, 1.9, 0.5, 0, "grass", "grass");
+    at_back("ball", 0.5, 0.94, -4.5, 1.1, 1.9, 0.5, 0, "leaves", "grass");
     // (Past the view's sides and bottom too, for full screen: rows of hills, each nearer and lower, with trees and flowers)
     for row in 0..3 {
         for i in -3..4 {
             let n = row * 11 + i + 20;
             let x = i * 0.95 + row * 0.4 - 0.2;
-            let y = 0.3 + row * 0.4 + luck(n) * 0.12;
+            let y = 1.0 + row * 0.25 + luck(n) * 0.12;
             if row == 0 && abs(i) < 2 { continue; }
             at_back("ball", x, y, -3.6 + row * 0.8, 1.35, 1.7, 0.6, 0, if (i + row) % 2 == 0 { "grass" } else { "leaves" }, "grass");
             if x > -0.6 && x < 0.95 { continue; }
@@ -472,18 +505,18 @@ fn draw() {
             }
         }
     }
-    // The board, with goo running over its top
-    at_back("block", 0.015, 0.315, -0.6, 0.97, 1.1, 0.1, 0.035, "wood", "wood");
-    at_back("block", 0.04, 0.34, -0.52, 0.92, 1.05, 0.02, 0.01, "dark_wood", "wood");
+    // The board and the shelf under it, of colored glass, and the sign hanging over them
+    tray(0.045, 0.345, 0.91, 1.0386, "floor", "frame");
+    rect(0.03, 1.418, 0.94, 0.184, 0.05, "glass");
+    for x in [0.12, 0.88] { tube([[x, 0.24], [x, 0.33]], 0.03, "drip"); }
+    rect(0.03, 0.03, 0.94, 0.225, 0.05, "glass");
+    // Goo running over the board's top
+    tube([[0.035, 0.325], [0.965, 0.325]], 0.04, "drip");
     for i in 0..9 {
-        let long = 0.03 + luck(i + 3) * 0.075;
-        at_back("ball", 0.0 + i * 0.112, 0.3, -0.45, 0.13, 0.05, 0.08, 0, "drip", "jelly");
-        at_back("ball", 0.02 + i * 0.112, 0.31, -0.45, 0.05, long, 0.06, 0, "drip", "jelly");
+        let x = 0.06 + i * 0.11;
+        let long = 0.01 + luck(i * 5 + 3) * 0.06 + wave(0.7, i * 1.3) * 0.006;
+        tube([[x, 0.328], [x, 0.332 + long]], 0.026 + luck(i + 8) * 0.012, "drip");
     }
-    // The sign at the top
-    at_back("block", 0.03, 0.03, -0.6, 0.94, 0.23, 0.08, 0.03, "plank", "wood");
-    for x in [0.1, 0.86] { at_back("block", x, 0.2, -0.75, 0.04, 0.16, 0.04, 0.01, "dark_wood", "wood"); }
-    at_back("block", 0.03, 1.41, -0.6, 0.94, 0.2, 0.08, 0.03, "plank", "wood");
 
     oval(0.055, 0.05, 0.2, 0.19, "panel");
     text("" + this.moves, 0.155, 0.135, 0.105, if this.moves < 6 { "k0" } else { "ink" });

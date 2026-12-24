@@ -92,7 +92,12 @@ fn draw() {
                 for run in runs {
                     let a = ends[run[0]];
                     let along = [[x + sin(a) * far, y - cos(a) * far], [x, y]];
-                    if run.len() > 1 { let b = ends[run[1]]; along.push([x + sin(b) * far, y - cos(b) * far]); }
+                    if run.len() > 1 {
+                        let b = ends[run[1]];
+                        // (A straight one in a single piece, so no line shows at its middle)
+                        if abs(abs(a - b) - 3.14159) < 0.01 { along.pop(); }
+                        along.push([x + sin(b) * far, y - cos(b) * far]);
+                    }
                     let fill = if layer == 0 { "glass" } else { mix("empty", "goo", wet) };
                     tube(along, wide, fill, fill, c.w * 0.26);
                 }

@@ -3,22 +3,88 @@
 // `draft` is the belt being laid: #{ from, cells }, with the node it starts at.
 
 fn start(puzzle) {
-    let game = #{ stage: 1, stars: [] };
+    let game = #{ stage: first_level(), stars: [] };
     game.build();
     game
 }
 
+// A made level: one machine at a time, with its belts laid at once around all that's there already, and then boxes in the way
+// of other belts. What `lines` and `mixes` say is how many machines there are, and how many of them mix two colors.
+fn make(plan) {
+    let rows = plan.rows;
+    let cols = plan.cols;
+    let level = #{ rows: rows, cols: cols, walls: [], nodes: [], links: [], best: 0, solution: [], full: table(rows, cols, 0) };
+    // (A small floor has room for fewer)
+    let lines = min(plan.lines, rows * cols / 15);
+    let many = if lines > 3 { 1 } else { plan.mixes };
+    let singles = shuffled(["blue", "yellow", "pink"]);
+    let mixes = shuffled([["blue", "yellow", "green"], ["blue", "pink", "purple"], ["yellow", "pink", "orange"]]);
+    for i in 0..lines {
+        let kinds = if i < many { mixes[i] } else { [singles[(i - many) % 3], singles[(i - many) % 3]] };
+        let more = ();
+        for tries in 0..20 { more = line_of(level, kinds); if more != () { break; } }
+        if more == () { return (); }
+        level = more;
+    }
+    if level.best < lines * 5 + many * 2 { return (); }
+    for i in 0..plan.walls { let at = free(level.full, 0, rows, cols); if at != () { level.full[at[0]][at[1]] = 1; level.walls.push(at); } }
+    level.remove("full");
+    level
+}
+
+// The level with one more machine, its chutes near the top and its crate near the bottom, or () when they don't fit
+fn line_of(level, kinds) {
+    let rows = level.rows;
+    let machine = level.nodes.len() + kinds.len() - 1;
+    let takes = kinds.extract(0, kinds.len() - 1);
+    for color in takes { level = put(level, "in", color, [], 0, rows / 3); if level == () { return (); } }
+    level = put(level, "make", kinds[kinds.len() - 1], takes, rows / 3, rows - 2);
+    if level == () { return (); }
+    level = put(level, "out", kinds[kinds.len() - 1], [], rows - 3, rows);
+    if level == () { return (); }
+    let pairs = [];
+    for i in 0..takes.len() { pairs.push([machine - takes.len() + i, machine]); }
+    pairs.push([machine, machine + 1]);
+    for pair in pairs {
+        let a = level.nodes[pair[0]];
+        let b = level.nodes[pair[1]];
+        let way = route(level.full, [a.r, a.c], [b.r, b.c]);
+        if way.len() < 3 { return (); }
+        for k in 1..way.len() - 1 { level.full[way[k][0]][way[k][1]] = 1; }
+        level.best += way.len() - 2;
+        level.links.push(pair);
+        level.solution.push(way);
+    }
+    level
+}
+
+fn put(level, kind, color, takes, from, to) {
+    let at = free(level.full, from, to, level.cols);
+    if at == () { return (); }
+    level.full[at[0]][at[1]] = 1;
+    level.nodes.push(#{ r: at[0], c: at[1], kind: kind, color: color, takes: takes });
+    level
+}
+
+// An empty square in some rows, with nothing next to it if there is one
+fn free(full, from, to, cols) {
+    let open = [];
+    let clear = [];
+    for r in from..to {
+        for c in 0..cols {
+            if full[r][c] != 0 { continue; }
+            open.push([r, c]);
+            if (r == 0 || full[r - 1][c] == 0) && (r + 1 >= full.len() || full[r + 1][c] == 0) && (c == 0 || full[r][c - 1] == 0) && (c + 1 >= cols || full[r][c + 1] == 0) { clear.push([r, c]); }
+        }
+    }
+    if clear.len() > 0 { open = clear; }
+    if open.len() == 0 { () } else { open[random(open.len())] }
+}
+
 fn build() {
-    let levels = content("levels");
-    let l = levels[(this.stage - 1) % levels.len()];
-    // After the last one, they come back the other way round
-    let flip = ((this.stage - 1) / levels.len()) % 2 == 1;
-    let side = l.cols - 1;
-    this.rows = l.rows; this.cols = l.cols; this.links = l.links; this.best = l.best;
-    this.nodes = []; this.walls = []; this.belts = []; this.answer = [];
-    for n in l.nodes { if flip { n.c = side - n.c; } this.nodes.push(n); }
-    for w in l.walls { this.walls.push([w[0], if flip { side - w[1] } else { w[1] }]); }
-    for p in l.solution { let path = []; for q in p { path.push([q[0], if flip { side - q[1] } else { q[1] }]); } this.answer.push(path); }
+    let l = make_level(this.stage);
+    this.rows = l.rows; this.cols = l.cols; this.links = l.links; this.best = l.best; this.nodes = l.nodes; this.walls = l.walls; this.answer = l.solution;
+    this.belts = [];
     for k in this.links { this.belts.push([]); }
     this.draft = (); this.at = [l.rows - 1, 0]; this.keys = false; this.laying = false; this.phase = "play"; this.time = 0.0; this.wait = 0.0; this.packed = 0; this.moved = false;
 }

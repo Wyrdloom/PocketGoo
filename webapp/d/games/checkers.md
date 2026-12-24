@@ -6,6 +6,11 @@ Jump your way across the board. Play the computer at three levels, or a friend.
 
 *Strategy game: draughts, board game, two players, computer*
 
+<webui-page-help heading="How to Play Checkers" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Take or block every piece to win.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to choose a piece, then Enter again where it should go.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Keep your back row at home for as long as you can. The other side can't make a king while it's guarded.
 - Move in pairs. A piece with another right behind it can't be jumped from the front.
 - Jumps are forced, so you can give up one piece to pull the other side into a place where you take two.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Checkers in Fabric Creator Web](/create?game=checkers) and make it your own.
 

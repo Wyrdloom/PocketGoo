@@ -177,7 +177,7 @@ fn draw() {
     let n = q.pile.len();
     let size = min(6.6 / (n * 1.42), 7.4 / (n * 0.86 + q.high * 0.86));
     let at = place(0.0, 1.55 - q.high * size * 0.3);
-    solid_block(#{ x: at[0], y: at[1] - 0.12, z: at[2], w: n * size + 0.5, h: 0.24, d: n * size + 0.5, round: 0.08, color: "board", look: "wood" });
+    solid_block(#{ x: at[0], y: at[1] - 0.12, z: at[2], w: n * size + 0.5, h: 0.24, d: n * size + 0.5, round: 0.08, color: fade("board", 0.6), look: "jelly" });
     let tops = [];
     for r in 0..n { for c in 0..n {
         let x = at[0] + (c - (n - 1) / 2.0) * size;

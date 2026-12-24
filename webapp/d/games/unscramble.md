@@ -6,6 +6,11 @@ See how many words you can make from a handful of letters.
 
 *Word game: anagrams, jumbled letters, spelling*
 
+<webui-page-help heading="How to Play Unscramble" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Find the number of words shown to win. One word uses every letter.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: type a word and press Enter. Press Backspace to take back a letter.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose a letter. Press Y to enter the word, and B to take back a letter. Start pauses.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Try common endings, such as S, ED, ER, and ING, when you have the letters.
 - Swap the first letter of a word you've found. CAT gives BAT, HAT, and MAT.
 - Press Mix when you're stuck. The same letters in a new order show new words.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Unscramble in Fabric Creator Web](/create?game=unscramble) and make it your own.
 

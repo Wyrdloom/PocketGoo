@@ -2,7 +2,7 @@
     "name": "Goo Rescue",
     "order": 18,
     "icon": "pencil",
-    "description": "Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe.",
+    "description": "Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe, in levels that never run out.",
     "keywords": "draw, line, protect, save, shield, physics, rocks, bugs",
     "how": [
         "Slide your finger to draw one line. It sets hard the moment you let go.",
@@ -34,6 +34,22 @@
     "start_over": "Go back to the first level? You'll lose your stars.",
     "settings": {
         "seconds": 7
+    },
+    "recipe": {
+        "first": "levels",
+        "hardest": 25,
+        "tries": 20,
+        "numbers": [
+            {"name": "goos", "from": 2, "to": 3, "vary": 1},
+            {"name": "falling", "from": 2, "to": 5, "vary": 1}
+        ],
+        "choices": [
+            {"name": "place", "of": ["pit", "field", "crumble", "slope"]}
+        ],
+        "extras": [
+            {"name": "lava", "after": 2, "chance": 0.4},
+            {"name": "bugs", "after": 3, "chance": 0.45}
+        ]
     },
     "colors": {
         "sky": "#bfe4ff",

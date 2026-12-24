@@ -6,6 +6,11 @@ Turn one word into another, changing one letter at a time and making a word at e
 
 *Word game: change one letter, word chain, doublets*
 
+<webui-page-help heading="How to Play Word Ladder" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Reach the word at the bottom to win, in as few steps as you can.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: type each word, and press Backspace to take one back.
 
 With a controller, on a phone or a computer: move over the letters with the stick or D-pad and press A to type one. B takes one back. Start pauses.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Compare the two words. Letters that already match may not need to change.
 - Work backward from the last word when you get stuck.
 - Swapping a vowel opens up the most new words.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Word Ladder in Fabric Creator Web](/create?game=word-ladder) and make it your own.
 

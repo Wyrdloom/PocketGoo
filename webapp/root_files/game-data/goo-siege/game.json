@@ -34,6 +34,16 @@
     "keep": true,
     "start_over": "Go back to the first stage? You'll lose your stars.",
     "settings": {},
+    "recipe": {
+        "hardest": 15,
+        "numbers": [
+            {"name": "floors", "from": 2, "to": 4, "vary": 0.4},
+            {"name": "rise", "from": 1, "to": 2, "vary": 0.2}
+        ],
+        "choices": [
+            {"name": "castle", "of": ["tower", "two", "hill", "bridge", "wall", "steps", "three", "peak"]}
+        ]
+    },
     "colors": {
         "sky": "#55aef0",
         "low": "#d3eeff",

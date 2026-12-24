@@ -1,7 +1,7 @@
 use crate::{
     letters::{LINE, Letters},
     shaders::{FRAGMENT, VERTEX},
-    solids::{Solids, noise},
+    solids::{SHELLS, Solids, noise},
 };
 use fabric_engine_web::{Align, Item, Kind, Scene, Shape, Text};
 use wasm_bindgen::{JsCast, JsValue};
@@ -61,6 +61,8 @@ pub struct Renderer {
     noise: WebGlTexture,
     data: Vec<f32>,
     solids: Option<Solids>,
+    /// How many layers grass has, kept here since the graphics can be set up again.
+    shells: u32,
     /// The game's own painting, and what it's painted through.
     art: Option<(WebGlTexture, WebGlFramebuffer)>,
 }
@@ -90,7 +92,7 @@ impl Renderer {
         gl.blend_func(Gl::ONE, Gl::ONE_MINUS_SRC_ALPHA);
         let letters = Letters::new(&gl)?;
         let noise = noise(&gl)?;
-        Ok(Self { canvas, gl, program, layout, buffer, letters, noise, data: Vec::new(), solids: None, art: None })
+        Ok(Self { canvas, gl, program, layout, buffer, letters, noise, data: Vec::new(), solids: None, shells: SHELLS, art: None })
     }
 
     /// How many pixels the canvas has.
@@ -99,6 +101,17 @@ impl Renderer {
             self.canvas.set_width(width);
             self.canvas.set_height(height);
         }
+    }
+
+    /// Grass and leaves in fewer layers, or in more again, which is most of the work of drawing an outdoor scene. True when
+    /// there was something to change.
+    pub fn ease(&mut self, more: bool) -> bool {
+        const STEPS: [u32; 4] = [0, 5, 9, SHELLS];
+        // (Only a game with solid things has any)
+        let Some(now) = STEPS.iter().position(|s| *s == self.shells).filter(|_| self.solids.is_some()) else { return false };
+        let next = if more { (now + 1).min(STEPS.len() - 1) } else { now.saturating_sub(1) };
+        self.shells = STEPS[next];
+        next != now
     }
 
     pub fn forget_letters(&mut self) {
@@ -227,6 +240,7 @@ impl Renderer {
         }
         if let Some(solids) = &mut self.solids {
             let [across, down] = margin.map(|v| 1.0 + v * 2.0);
+            solids.shells = self.shells;
             solids.draw(gl, scene, scene.camera.widened(across), size, height * down / across, time)?;
         }
         self.letters.bind(gl);

@@ -32,7 +32,7 @@ Draw one trail through every cell, passing the numbered stops in order.
 <app-game-tile icon="flag" image="/img/games/goo-mines/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-mines">Goo Mines</a>
 
-Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.
+Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.
 
 </app-game-tile>
 <app-game-tile icon="image" image="/img/games/picture-grid/preview.webp" theme="primary">
@@ -74,13 +74,13 @@ Three friends are locked in the King of Gloom's towers. Climb each one by beatin
 <app-game-tile icon="key" image="/img/games/pull-the-goo/preview.webp" theme="primary">
 <a slot="name" href="/games/pull-the-goo">Pull the Goo</a>
 
-Pull the pins in the right order to send the gems to your goo, and keep the lava and the spiky ones away.
+Pull the pins in the right order to send the gems to your goo, and keep lava and spiky goos away. The rooms never run out.
 
 </app-game-tile>
 <app-game-tile icon="hourglass" image="/img/games/goo-escape/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-escape">Goo Escape</a>
 
-Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars.
+Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars. Levels never run out.
 
 </app-game-tile>
 <app-game-tile icon="car" image="/img/games/goo-traffic/preview.webp" theme="primary">
@@ -92,13 +92,13 @@ The parking lot is packed. Slide cars and trucks out of the way until the blue g
 <app-game-tile icon="pencil" image="/img/games/goo-rescue/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-rescue">Goo Rescue</a>
 
-Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe.
+Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe, in levels that never run out.
 
 </app-game-tile>
 <app-game-tile icon="wrench" image="/img/games/goo-screw/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-screw">Goo Screw</a>
 
-Take out the screws in the right order, sort them into their boxes, and let every plate fall.
+A goo sits on every screw. Take the screws out in the right order, sort them into boxes, and let every plate fall.
 
 </app-game-tile>
 <app-game-tile icon="gear" image="/img/games/goo-factory/preview.webp" theme="primary">

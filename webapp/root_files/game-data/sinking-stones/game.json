@@ -28,7 +28,7 @@
         { "name": "Hard", "rows": 6, "cols": 6, "hops": 46, "high": 4 }
     ],
     "colors": {
-        "sky": "#9fdcec", "ink": "#3a2d3f", "goo": "#e2574c", "white": "#ffffff", "water": "#4a9fd0", "rim": "#8d9aa6", "mark": "#ffffff", "bank": "#6fae52", "moss": "#79bf48", "pad": "#5fae3a", "petal": "#ff9ec4",
+        "sky": "#9fdcec", "ink": "#3a2d3f", "goo": "#e2574c", "white": "#ffffff", "water": "#1c9fd6", "sand": "#d9c9a3", "rim": "#8d9aa6", "mark": "#ffffff", "bank": "#6fae52", "vein": "#8fd86a", "pad": "#5fae3a", "petal": "#ff9ec4",
         "step1": "#e9c46a", "step2": "#9ccb62", "step3": "#4fa58a", "step4": "#8a6fc4"
     },
     "sounds": {

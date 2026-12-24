@@ -26,6 +26,7 @@
     "solved": "All home! Well played.",
     "levels": [{"name": "Draw one", "draw": 1}, {"name": "Draw three", "draw": 3}],
     "colors": {
+        "fan1": "#7fd069", "fan2": "#6db6f2", "fan3": "#f2a0c4",
         "backdrop": "#2c8a5c", "felt": "#2f7a55",
         "slot": "#276847",
         "ink": "#ffffff",

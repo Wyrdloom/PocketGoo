@@ -21,20 +21,19 @@
     "pad_how": "Move with the stick or D-pad and press A on each letter in turn. Press Y for a hint.",
     "pad": { "y": "h" },
     "background": "backdrop",
-    "backdrop": "glow",
+    "backdrop": "goo",
     "height": 1.14,
     "undo": false,
     "solved": "You found them all!",
     "maker": "trail",
     "levels": [{"name": "6 by 6", "rows": 6, "cols": 6}, {"name": "5 by 5", "rows": 5, "cols": 5}, {"name": "7 by 7", "rows": 7, "cols": 7}],
     "colors": {
-        "backdrop": "#b9efc4", "frame": "#3f8f5e", "paper": "#fdf6e6",
-        "ink": "#3a2d3f",
+        "backdrop": "#5fbf8a", "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "bead": "#ffffff8c", "on": "#dcebff", "trail": "#b9d3f2",
+        "bead": "#ffffffb8", "on": "#dcebff", "lead": "#8fc0f5", "trail": "#b9d3f2",
         "hint": "#c4202c",
         "goo1": "#a8dba0",
         "goo2": "#ffd97a",
@@ -51,7 +50,7 @@
         "word": { "wave": "triangle", "from": 440, "to": 880, "time": 0.25, "volume": 0.4 }
     },
     "pieces": [
-        { "type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6 },
+        { "type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6 },
         { "type": "button", "id": "hint", "picture": "bulb", "text": "Hint", "x": 0.33, "y": 1.01, "w": 0.34, "h": 0.11, "key": "h", "fill": "tool", "color": "tooltext" }
     ],
     "content": {

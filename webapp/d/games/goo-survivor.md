@@ -6,6 +6,11 @@ Goos come from every side. Keep moving while your goo fires by itself, choose up
 
 *Arcade game: survival, survivor, arena, swarm, upgrades, auto shooter, action, 3d*
 
+<webui-page-help heading="How to Play Goo Survivor" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,11 +41,21 @@ After two and a half minutes the King of Dusk comes. He stops and shakes before 
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: walk with the arrow keys or W, A, S, D. Choose an upgrade with 1, 2, or 3.
 
 With a controller, on a phone or a computer: walk with the stick or D-pad. Choose an upgrade with X, A, or B, from the top down. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -48,6 +63,10 @@ Press **New Game** whenever you'd like a fresh start.
 - Crystals stay where they are, so come back for them when it's calmer.
 - Upgrades you take again get stronger.
 - Extra hearts can wait until you've lost some, since that upgrade heals you too.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Survivor in Fabric Creator Web](/create?game=goo-survivor) and make it your own.
 

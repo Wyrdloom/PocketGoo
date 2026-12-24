@@ -6,6 +6,11 @@ Fill in a picture one numbered color at a time.
 
 *Relax game: colour, painting, pixel art, coloring*
 
+<webui-page-help heading="How to Play Color by Number" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -26,21 +31,35 @@ Tapping a cell with another number switches to that color.
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/color-by-number/4.webp" ratio="0.769">
 
-There are five pictures, and each one waits where you left it.
+There are five pictures, and New Picture draws another one every time. Each waits where you left it.
 
 </app-guide-step>
 </app-guide>
+
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
 
 On a keyboard: press a number to choose its color, move with the arrow keys, and press Enter to fill a cell.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Do the largest areas first by dragging, and the picture starts to show early.
 - Finish one color before the next, so no single cells are left behind to hunt for.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Color by Number in Fabric Creator Web](/create?game=color-by-number) and make it your own.
 

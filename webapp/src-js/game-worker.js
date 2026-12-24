@@ -7,6 +7,8 @@ let stage = null;
 // Why there's no stage, when it couldn't be made, so nothing after it hides the real reason.
 let broken = null;
 let playing = false;
+// Always in full detail, for taking pictures of a game.
+let fine = false;
 let focused = false;
 let moving = false;
 // Something is moving only for show, such as a piece gliding to its new place.
@@ -25,6 +27,33 @@ let living = 0;
 const LIFE = 1000 / 30;
 let lived = 0;
 let slow = 0;
+
+// How long frames take while something moves. When they take too long, grass is drawn in fewer layers. If that didn't help,
+// it wasn't the grass (a phone saving its battery shows 30 frames a second whatever is drawn), so it's put back for good.
+const PACE = { frames: 40, slow: 1 / 42, better: 0.88 };
+let paced = 0;
+let spent = 0;
+let before = 0;
+let settled = false;
+
+function pace(seconds) {
+    // (A long wait is a pause, not a slow frame)
+    if (settled || seconds > 0.25) return;
+    spent += seconds;
+    if (++paced < PACE.frames) return;
+    const each = spent / paced;
+    paced = spent = 0;
+    if (before && each > before * PACE.better) {
+        stage.ease(true);
+        settled = true;
+        return;
+    }
+    before = 0;
+    if (each > PACE.slow) {
+        if (stage.ease(false)) before = each;
+        else settled = true;
+    }
+}
 
 const nextFrame = self.requestAnimationFrame ? call => self.requestAnimationFrame(call) : call => setTimeout(() => call(performance.now()), 16);
 
@@ -50,6 +79,7 @@ function frame(now) {
     if (!playing || !stage) return;
     attempt(() => {
         const seconds = last ? (now - last) / 1000 : 0.016;
+        if (last && !fine) pace(seconds);
         last = now;
         if (moving && stage.frame(seconds)) {
             dirty = true;
@@ -120,6 +150,7 @@ const actions = {
         show();
     },
     canvas({ canvas }) {
+        settled = false;
         try {
             stage = new Stage(canvas);
         } catch (error) {
@@ -140,7 +171,8 @@ const actions = {
         return true;
     },
     // Playing is when the board can be seen: after Start, and not paused.
-    play({ on, calm }) {
+    play({ on, calm, fine: full }) {
+        fine = !!full;
         playing = on;
         last = 0;
         clearTimeout(living);

@@ -30,7 +30,7 @@
     "colors": {
         "backdrop": "#a8dcff", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
-        "shelf": "#b8753f", "bracket": "#8a532b", "cork": "#d3a066", "glass": "#d3ecf8",
+        "shelf": "#4f9fd8b0", "bracket": "#4f9fd8b0", "cork": "#d3a066", "glass": "#d3ecf8",
         "good": "#3f8a2e",
         "pickd": "#1546c0",
         "goo1": "#e2574c",

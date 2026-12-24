@@ -33,9 +33,27 @@ test('every longer guide shows pictures of its games, and they are all there', (
     expect(wrong).toEqual([]);
 });
 
-test('a game\'s page shows a numbered picture with each line of how to play it', async ({ page }) => {
+test('every game\'s help is in its Help bubble, in tabs, with its longer guide where there is one', () => {
+    const wrong = [];
+    for (const id of games) {
+        const page = readFileSync(new URL(`../../webapp/d/games/${id}.md`, import.meta.url), 'utf8');
+        const [before, rest = ''] = page.split('<webui-page-help ');
+        const [help, after = ''] = rest.split('</webui-page-help>');
+        const tabs = [...help.matchAll(/<webui-button slot="tabs"[^>]*>([^<]+)</g)].map(([, name]) => name);
+        const wanted = ['How to Play', 'Controls', ...(read(id, 'game.json').tips?.length ? ['Tips'] : [])];
+        if (`${tabs.slice(0, wanted.length)}` !== `${wanted}`) wrong.push(`${id} has the tabs ${tabs}`);
+        if (help.split('slot="content"').length - 1 !== tabs.length) wrong.push(`${id} has a tab without content`);
+        if (/app-guide|^## /m.test(before + after)) wrong.push(`${id} has help outside its bubble`);
+        for (const [, src] of help.matchAll(/src="(\/d\/[^"?]+)/g)) if (!existsSync(new URL(`../../webapp${src}`, import.meta.url))) wrong.push(`${id} shows ${src}, which isn't there`);
+    }
+    expect(wrong, 'Run `npm run games`').toEqual([]);
+    const guided = id => /content\/guides\/([\w-]+)\.md/.exec(readFileSync(new URL(`../../webapp/d/games/${id}.md`, import.meta.url), 'utf8'))?.[1];
+    expect(['sudoku', 'pocket-sudoku', 'picture-grid', 'goo-mines', 'klondike', 'gloop'].map(guided)).toEqual(['sudoku', 'sudoku', 'picture-grid', 'goo-mines', 'solitaire', undefined]);
+});
+
+test('a game\'s help shows a numbered picture with each line of how to play it', async ({ page }) => {
     await openPage(page, '/games/gloop');
-    const steps = page.locator('app-guide app-guide-step');
+    const steps = page.locator('webui-page-help app-guide app-guide-step');
     const { how } = read('gloop', 'game.json');
     await expect(steps).toHaveCount(how.length);
     for (const [i, line] of how.entries()) {

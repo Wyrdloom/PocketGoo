@@ -1,3 +1,4 @@
+use crate::paint;
 use crate::{renderer::program, shaders::FACE};
 use fabric_engine_web::{Camera, Form, Look, Scene};
 use wasm_bindgen::JsValue;
@@ -11,6 +12,8 @@ const PARTS: u32 = EACH as u32 / 4;
 const FINE: usize = 7;
 const COARSE: usize = 3;
 const SHADOW: i32 = 2048;
+/// The most layers grass is drawn in.
+pub const SHELLS: u32 = 14;
 
 const VERTEX: &str = r"#version 300 es
 layout(location = 0) in vec3 a_way;  // which way the surface faces
@@ -28,6 +31,8 @@ uniform vec3 u_right;
 uniform vec3 u_ahead;
 uniform vec2 u_bend;
 uniform float u_time;
+uniform float u_small;
+uniform float u_shell; // which layer of grass or leaves this is: 0 for the ground, up to 1 for the tips, and -1 to draw it flat
 out vec3 v_way;
 out vec3 v_place;
 out vec4 v_shade;
@@ -58,7 +63,7 @@ void main() {
     v_look = vec2(floor(a_at.w / 8.0), a_goo.x);
     v_from = a_way;
     bool goo_like = form > 2.5 && form < 3.5;
-    v_goo = goo_like ? a_goo : vec4(form, 0.0, -2.0, 0.0); // (its form, when it's no goo)
+    v_goo = goo_like ? a_goo : vec4(form, 0.0, -2.0, a_at.y + a_size.y * 0.5); // (its form and how high its top is, when it's no goo)
     v_face = a_face;
     vec3 half_size = max(a_size.xyz * 0.5, 0.00001);
     float edge = min(a_size.w, min(half_size.x, min(half_size.y, half_size.z)));
@@ -96,6 +101,20 @@ void main() {
         at.x += half_size.y * 0.05 * gust * (1.0 + at.y / half_size.y);
         at.y += half_size.y * 0.025 * sin(u_time * 1.7 + a_at.x + at.x * 2.0 / half_size.x);
     }
+    if (v_look.x > 2.5 && v_look.x < 3.5) {
+        // Grass and leaves stand on what they grow from, which lies lower, so the tips are where the surface would be
+        float least = min(half_size.x, min(half_size.y, half_size.z));
+        if (form > 0.5 && form < 1.5) {
+            at += normalize(way) * min(least * 0.3, 0.32 / u_small) * (max(u_shell, 0.0) - 0.6);
+            v_goo.y = max(half_size.x, half_size.z);
+        } else if (u_shell >= 0.0) {
+            float tall = min(min(0.26 / u_small, half_size.y), a_goo.w);
+            if (at.y > 0.0) at.y += tall * (u_shell - 1.0);
+            // (At its edges it hangs over)
+            float aside = length(way.xz);
+            if (aside > 0.01) at.xz += way.xz / aside * smoothstep(0.0, 0.7, aside / length(way)) * tall * 0.55 * u_shell;
+        }
+    }
     v_grain = (size.x >= size.y && size.x >= size.z ? at.xyz : size.y >= size.z ? at.yzx : at.zxy) + fract(a_at.xyz * vec3(0.37, 0.71, 0.53)) * 17.0;
     mat3 turn = turned(a_turn.xyz);
     v_place = a_at.xyz + turn * at;
@@ -105,6 +124,21 @@ void main() {
     float far = max(dot(v_place - u_from, u_ahead), 0.0);
     gl_Position = u_seen * vec4(v_place + (u_right * u_bend.x + vec3(0.0, u_bend.y, 0.0)) * far * far, 1.0);
 }";
+
+/// How far the ground of a grassy block or can may sink for its blades to stand on, before what it lies on would show through.
+fn room_under(grass: &fabric_engine_web::Solid, all: &[fabric_engine_web::Solid]) -> f32 {
+    let top = |s: &fabric_engine_web::Solid| s.at[1] + s.size[1] / 2.0;
+    let wide = |s: &fabric_engine_web::Solid, i: usize| (s.at[i] - s.size[i] / 2.0, s.at[i] + s.size[i] / 2.0);
+    all.iter()
+        .filter(|s| s.look != Look::Grass && matches!(s.form, Form::Block | Form::Can) && top(s) < top(grass) && top(s) > top(grass) - 0.25)
+        // (Only what lies under a good part of it, not a stone that's sunk in it here and there)
+        .filter(|s| [0, 2].iter().all(|&i| {
+            let ((a, b), (c, d)) = (wide(s, i), wide(grass, i));
+            b.min(d) - a.max(c) > (d - c) * 0.5
+        }))
+        .map(|s| (top(grass) - top(s)) * 0.85)
+        .fold(1.0, f32::min)
+}
 
 const FRAGMENT: [&str; 3] = [r"#version 300 es
 precision highp float;
@@ -122,9 +156,22 @@ uniform vec4 u_haze; // its color, and 1 when there is some
 uniform vec2 u_hazy; // where it starts, and where it hides everything
 uniform float u_time;
 uniform sampler2D u_noise;
+uniform sampler2D u_tufts;
+uniform sampler2D u_stones;
+uniform sampler2D u_rock;
+uniform sampler2D u_boards;
+uniform float u_shell;
+uniform vec3 u_right;
+uniform sampler2D u_behind; // what's drawn so far, when see-through things are drawn
+uniform float u_soft; // 1 when there is such a picture
+uniform float u_small; // how much finer things are where everything is small
+uniform sampler2D u_water;
 uniform sampler2DShadow u_shadow;
 uniform vec3 u_sun;
 uniform vec4 u_eye; // the camera, or the way to it when w is 0
+uniform vec4 u_pools[4]; // clear water: its middle, and half its width and depth
+uniform vec4 u_deeps[4]; // its color, and how high its top is
+uniform int u_pooled; // how many there are
 out vec4 o_color;
 float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -134,70 +181,123 @@ float hash(vec2 p) {
 // (From a picture made once, since a phone is slow to work it out for every dot)
 float noise(vec2 p) { return texture(u_noise, p / 64.0).r; }
 float rough(vec2 at) { return noise(at * 1.7) * 0.5 + noise(at * 4.9) * 0.3 + noise(at * 13.0) * 0.2; }
+// The net of light that waves throw, at a place on what's under them
+float net(vec2 at, float run) {
+    vec2 bent = at + (texture(u_water, at * 0.11 + vec2(u_time * 0.011, -run * 0.35)).gb - 0.5) * 0.9;
+    return min(texture(u_water, bent * 0.23 + vec2(u_time * 0.013, -run * 0.6)).r, texture(u_water, vec2(bent.y, -bent.x) * 0.31 + vec2(run * 0.5 + 0.4, u_time * 0.017)).r);
+}
+// Where this is seen to be. What's under water wavers.
+vec3 place;
+// Tips the way a surface faces by a slope from a picture laid on it at `at`, however the surface is turned.
+vec3 tipped(vec3 way, vec2 at, vec2 slope) {
+    vec3 right = dFdx(v_place), up = dFdy(v_place), a = cross(up, way), b = cross(way, right);
+    vec2 over = dFdx(at), under = dFdy(at);
+    vec3 across = a * over.x + b * under.x, along = a * over.y + b * under.y;
+    return normalize(way - (across * slope.x + along * slope.y) * inversesqrt(max(max(dot(across, across), dot(along, along)), 1e-20)));
+}
 // What it's made of, drawn on its color. It also tips the way the surface faces, so light picks out its grain and joints.
-vec3 made_of(vec3 color, inout vec3 way) {
+vec3 made_of(vec3 color, inout vec3 way, vec3 eye) {
     vec3 side = abs(way);
     bool top = side.y > side.x && side.y > side.z, across = side.x > side.z;
-    vec2 tip = vec2(0.0), at = top ? v_place.xz : across ? v_place.zy : v_place.xy;
+    vec2 tip = vec2(0.0), at = top ? place.xz : across ? place.zy : place.xy;
     const vec2 STEP = vec2(0.03, 0.0);
-    if (v_look.x > 6.5) { // a road, with fine grit in it
+    if (v_look.x > 6.5 && v_look.x < 7.5) { // a road, with fine grit in it
         float grit = noise(at * 46.0) * 0.6 + noise(at * 97.0) * 0.4;
         float near = smoothstep(0.03, 0.008, fwidth(at.x) + fwidth(at.y));
         way = normalize(way + vec3(grit - 0.5, 0.0, 0.5 - grit) * 0.4 * near);
         return color * (0.84 + 0.26 * rough(at * 0.7)) * mix(1.0, 0.72 + 0.56 * grit, near);
     }
     if (v_look.x < 1.5) { // boards of wood, with their grain the long way
-        vec2 long_way = vec2(v_grain.x, v_grain.y + v_grain.z);
-        float bend = noise(long_way * vec2(0.9, 2.0)) * 2.0;
-        float grain = noise(vec2(long_way.x * 1.4, long_way.y * 17.0 + bend)) * 0.6 + noise(vec2(long_way.x * 4.0, long_way.y * 48.0 + bend * 2.0)) * 0.4;
-        float ring = smoothstep(0.35, 0.75, noise(vec2(long_way.x * 0.6, long_way.y * 5.0 + bend)));
-        way = normalize(way + (grain - 0.5) * 0.22);
-        return color * (0.66 + 0.5 * grain) * mix(vec3(1.06), vec3(0.8, 0.74, 0.7), ring * 0.6);
+        vec2 long_way = vec2(v_grain.x * 0.30, (v_grain.y + v_grain.z) * 0.72);
+        vec4 grain = texture(u_boards, long_way);
+        way = tipped(way, long_way, (grain.rg - 0.5) * 1.5);
+        return color * mix(vec3(0.46, 0.40, 0.38), vec3(1.16, 1.14, 1.08), smoothstep(0.1, 0.85, grain.b)) * (0.35 + 0.8 * grain.a) * (0.92 + 0.16 * noise(v_grain.xy * 0.7));
     }
-    if (v_look.x < 2.5) {
-        float wide = rough(at);
-        tip = vec2(rough(at + STEP) - wide, rough(at + STEP.yx) - wide) * 5.0;
-        if (v_goo.x < 0.5) { // cut stones, laid in rows
-            vec2 cell = at / vec2(1.05, 0.52);
-            cell.x += 0.5 * mod(floor(cell.y), 2.0) + 0.1 * noise(vec2(floor(cell.y) * 5.0, 1.0));
-            vec2 part = fract(cell) - 0.5, size = vec2(1.05, 0.52);
-            vec2 near = (0.5 - abs(part)) * size;
-            float joint = min(near.x, near.y) + (wide - 0.5) * 0.03;
-            float soft = max(fwidth(at.x) + fwidth(at.y), 0.004);
-            float seen = smoothstep(0.35, 0.08, soft);
-            vec2 out_way = near.x < near.y ? vec2(sign(part.x), 0.0) : vec2(0.0, sign(part.y));
-            tip -= out_way * 0.75 * seen * smoothstep(0.07, 0.02, joint) * -1.0;
-            float tone = 0.86 + 0.3 * hash(floor(cell));
-            color *= mix(1.0, tone * mix(0.5, 1.0, smoothstep(0.004, 0.022 + soft, joint)), seen);
-            wide = mix(wide, 0.5, 0.35);
-        } else { // rock, in layers
-            float layer = noise(vec2(at.x * 0.9, at.y * 4.5));
-            wide = mix(wide, layer, 0.45);
-            tip.y += (noise(vec2(at.x * 0.9, (at.y + 0.03) * 4.5)) - layer) * 3.0;
+    if (v_look.x < 2.5 || v_look.x > 7.5) {
+        if (v_goo.x < 0.5 && v_look.x < 2.5) { // cut stones, laid in rows
+            vec2 lie = at / vec2(2.1, 2.08);
+            vec4 stone = texture(u_stones, lie);
+            way = tipped(way, lie, (stone.rg - 0.5) * 2.1);
+            // (The same eight stones come around again, so each has a tone of its own)
+            vec2 cell = vec2(at.x / 1.05, floor(at.y / 0.52));
+            float own = hash(vec2(floor(cell.x + 0.5 * mod(cell.y, 2.0)), cell.y)) - 0.5;
+            color *= (0.34 + 0.92 * stone.b + 0.14 * own) * (0.30 + 0.86 * stone.a);
+            return color * mix(vec3(0.90, 0.92, 1.05), vec3(1.07, 1.04, 0.96), stone.b);
         }
-        color *= (0.72 + 0.58 * wide) * mix(vec3(0.93, 0.93, 1.04), vec3(1.06, 1.03, 0.95), wide);
-    } else if (v_look.x < 3.5) { // grass, in tufts, with blades that catch the light
-        float patches = noise(at * 0.8) * 0.6 + noise(at * 2.3) * 0.4;
+        // Rock, from three sides at once, so it has no seams
+        vec3 part = side * side * side * side;
+        part /= part.x + part.y + part.z;
+        // (Pieces of rock that move keep the same face, and no two next to each other are alike)
+        vec3 lie = v_look.x > 7.5 ? v_grain * 0.42 : place * 0.42;
+        vec4 x = texture(u_rock, lie.zy), y = texture(u_rock, lie.xz), z = texture(u_rock, lie.xy);
+        vec4 rock = x * part.x + y * part.y + z * part.z;
+        x.rg -= 0.5; y.rg -= 0.5; z.rg -= 0.5;
+        way = normalize(way - (vec3(0.0, x.g, x.r) * part.x + vec3(y.r, 0.0, y.g) * part.y + vec3(z.rg, 0.0) * part.z) * 1.9);
+        color *= (0.42 + 0.95 * rock.b) * (0.34 + 0.82 * rock.a);
+        return color * mix(vec3(0.90, 0.92, 1.06), vec3(1.07, 1.04, 0.95), rock.b);
+    } else if (v_look.x < 3.5) { // grass and leaves, in layers, each with only the blades that reach it
+        bool ball = v_goo.x > 0.5 && v_goo.x < 1.5, leaves = ball && v_goo.y * u_small < 3.0;
         // (Wind bends it in gusts that run over the ground)
-        float gust = noise(at * 0.45 + vec2(-u_time * 0.5, u_time * 0.18));
-        vec2 leaning = at + (noise(at * 3.0) - 0.5) * 0.35 + vec2(1.0, 0.3) * (0.05 * sin(u_time * 1.6 - at.x * 1.4 + at.y * 0.6) + gust * 0.12);
-        float blades = noise(leaning * vec2(34.0, 15.0)) * 0.6 + noise(leaning * vec2(17.0, 38.0) + 5.0) * 0.4;
-        float near = smoothstep(0.09, 0.02, fwidth(at.x) + fwidth(at.y));
-        tip = vec2(noise((leaning + STEP) * vec2(34.0, 15.0)) - noise(leaning * vec2(34.0, 15.0)), blades - 0.5) * 0.9 * near;
-        color *= mix(vec3(0.7, 0.83, 0.62), vec3(1.2, 1.12, 0.82), patches);
-        color *= mix(1.0, 0.66 + 0.72 * blades, near);
-        color *= 0.96 + 0.14 * smoothstep(0.5, 0.8, gust);
-        color += vec3(0.16, 0.17, 0.02) * smoothstep(0.66, 0.9, blades) * near;
-    } else { // water, in ripples that run the way it flows
-        at = side.y > 0.6 ? v_place.xz : vec2(across ? v_place.z : v_place.x, -v_place.y);
-        at.x += 0.12 * sin(u_time * 0.8 + at.y * 1.7);
-        float run = v_look.y + u_time * 0.12;
-        vec2 slow = vec2(at.x * 1.6, at.y * 0.55 - run), fast = vec2(at.x * 4.6, at.y * 1.5 - run * 1.8);
-        float ripple = noise(slow) * 0.6 + noise(fast) * 0.4;
-        tip = vec2(noise(slow + vec2(0.3, 0.0)) - noise(slow) + (noise(fast + vec2(0.3, 0.0)) - noise(fast)) * 0.7, ripple - 0.5) * 1.1;
-        float lines = 1.0 - abs(noise(slow * 1.6 + ripple) * 2.0 - 1.0);
-        color = mix(color * vec3(0.55, 0.72, 0.86), color * 1.15 + 0.06, ripple);
-        color = mix(color, vec3(0.93, 0.99, 1.0), 0.55 * smoothstep(0.9, 0.99, lines) + 0.35 * smoothstep(0.7, 0.85, ripple));
+        float gust = noise(v_place.xz * 0.45 + vec2(-u_time * 0.5, u_time * 0.18));
+        vec2 lie = at * u_small;
+        if (ball) {
+            // Round things are seen from whichever side a leaf grows on
+            vec3 from = v_from * v_goo.y, out_way = abs(v_from);
+            lie = out_way.y > out_way.x && out_way.y > out_way.z ? from.xz : out_way.x > out_way.z ? from.zy + 3.7 : from.xy + 7.9;
+            lie *= leaves ? 1.5 / clamp(v_goo.y, 0.25, 1.2) : 0.8 * u_small;
+        }
+        // (From the place, not from `lie`, which jumps where a side meets the top)
+        float fine = ball ? dot(fwidth(v_from), vec3(0.8)) * v_goo.y * (leaves ? 1.5 / clamp(v_goo.y, 0.25, 1.2) : 0.8 * u_small) : dot(fwidth(v_place), vec3(0.8)) * u_small / (top ? 1.0 : max(eye.y, 0.08));
+        float away = u_shell < 0.0 ? 1.0 : smoothstep(0.09, 0.26, fine), high = max(u_shell, 0.0);
+        vec2 lean = vec2(0.10 + 0.10 * sin(u_time * 1.6 - at.x * 1.4 + at.y * 0.6) * gust + gust * 0.12, 0.05) + (vec2(noise(lie * 1.3), noise(lie * 1.3 + 31.0)) - 0.5) * 0.4;
+        vec2 root = lie - lean * high * high * (leaves ? 0.2 : 0.6);
+        float wide = leaves ? 0.36 : 0.31;
+        vec4 field = texture(u_tufts, root * wide);
+        vec2 blade = leaves ? field.ba : field.rg;
+        float patches = noise(lie * 0.55) * 0.55 + noise(lie * 0.21 + 9.0) * 0.45;
+        // (In clumps, some higher than others)
+        float clump = leaves ? 0.72 + 0.5 * patches : 0.62 + 0.34 * patches + 0.36 * smoothstep(0.2, 0.8, noise(lie * 2.3 + 5.0));
+        // (Down a side, only a ragged fringe that hangs from the top)
+        if (!ball && !top) clump *= 1.0 - smoothstep(0.3, 1.0, (v_goo.w - v_place.y) * u_small / (0.30 + 0.45 * noise(lie * 3.1)));
+        blade.x *= clump;
+        if (high > 0.0 && (blade.x < high || high > 1.02 - away)) discard;
+        // Dark and cool where it grows, warm and bright at the tips, and brighter on the side of each blade that faces the sun
+        vec2 sunward = (ball ? vec2(-0.5, 0.8) : vec2(-0.7, 0.65)) * 0.02;
+        vec4 beside = texture(u_tufts, (root + sunward) * wide);
+        float slope = clamp((blade.x - (leaves ? beside.b : beside.r) * clump) * 2.2, -1.0, 1.0);
+        // (Too far off to tell blades apart, it's drawn flat, with coarser tufts)
+        float coarse = away > 0.0 ? texture(u_tufts, lie * wide * 0.33).r : 0.0;
+        float lit = mix(high > 0.0 ? high : blade.x * 0.25, 0.42 + 0.55 * coarse, away);
+        if (!ball && !top && u_shell >= 0.0) lit = max(lit, 0.34 + 0.2 * noise(lie * 6.0));
+        vec3 low = color * (leaves ? vec3(0.30, 0.46, 0.44) : mix(vec3(0.27, 0.44, 0.40), vec3(0.17, 0.31, 0.30), ball ? 0.0 : clamp(u_small - 1.0, 0.0, 1.0))), tips = min(color * vec3(1.24, 1.18, 0.92) + vec3(0.07, 0.07, 0.01), 1.0);
+        color = mix(low, tips, smoothstep(0.0, leaves ? 0.85 : 0.74, lit)) * (1.0 + 0.24 * slope * (1.0 - away));
+        color *= mix(vec3(0.80, 0.90, 0.86), vec3(1.10, 1.04, 0.94), smoothstep(0.25, 0.75, patches + (blade.y - 0.5) * 0.7 * (1.0 - away)));
+        color *= 0.95 + 0.14 * smoothstep(0.5, 0.8, gust);
+        return color;
+    } else if (side.y > 0.6) { // still water: you see down through it to a bed of rock, with a net of light moving over it
+        float run = v_look.y + u_time * 0.05;
+        vec4 swell = texture(u_water, at * 0.11 + vec2(u_time * 0.011, -run * 0.35));
+        vec4 one = texture(u_water, (at + (swell.gb - 0.5) * 0.9) * 0.23 + vec2(u_time * 0.013, -run * 0.6));
+        vec2 slope = (swell.gb - 0.5) * 0.5 + (one.gb - 0.5) * 0.45;
+        tip = slope * 0.7;
+        // (The bed isn't there, so it's looked up where the eye would meet it, bent by the waves)
+        float deep = 0.55 + 0.9 * smoothstep(0.25, 0.75, noise(at * 0.35 + 4.0));
+        vec2 bed = at - eye.xz / max(eye.y, 0.35) * deep * 0.75 + slope * 0.35;
+        vec4 rock = texture(u_rock, bed * 0.27);
+        float light = smoothstep(0.24, 0.62, net(bed, run));
+        vec3 below = mix(vec3(0.62, 0.60, 0.52), color, 0.35) * (0.35 + 0.95 * rock.b) * (0.4 + 0.7 * rock.a) * (0.85 + 0.9 * light);
+        float seen = exp(-deep * (0.75 + 0.5 / max(eye.y, 0.35)));
+        color = mix(color * mix(vec3(0.85, 1.05, 1.05), vec3(0.42, 0.66, 0.86), smoothstep(0.6, 1.4, deep)), below, seen);
+        color += vec3(0.10, 0.15, 0.14) * light * (1.0 - seen) + vec3(0.05, 0.07, 0.07) * (swell.a - 0.5);
+    } else { // falling water, in streaks
+        at = vec2(across ? v_place.z : v_place.x, -v_place.y);
+        at.x += 0.05 * sin(u_time * 0.8 + at.y * 1.7);
+        float run = v_look.y + u_time * 0.3;
+        float slow = noise(vec2(at.x * 5.0, at.y * 0.7 - run)), fast = noise(vec2(at.x * 13.0, at.y * 1.6 - run * 2.2));
+        tip = vec2(noise(vec2(at.x * 5.0 + 0.3, at.y * 0.7 - run)) - slow, 0.0) * 0.8;
+        float ripple = slow * 0.55 + fast * 0.45;
+        color = mix(color * vec3(0.6, 0.78, 0.9), color * 1.12 + 0.05, smoothstep(0.25, 0.7, ripple));
+        color = mix(color, vec3(0.93, 0.99, 1.0), 0.6 * smoothstep(0.62, 0.8, ripple));
     }
     way = normalize(way - (top ? vec3(tip.x, 0.0, tip.y) : across ? vec3(0.0, tip.y, tip.x) : vec3(tip, 0.0)));
     return color;
@@ -221,9 +321,39 @@ void main() {
     if (v_color.a < 0.99 && dot(way, eye) < 0.0) discard;
     float solid = v_color.a;
     vec3 color = v_color.rgb;
+    place = v_place;
+    // What's in a pool, seen through its water
+    int pool = -1;
+    bool clear = v_look.x > 3.5 && v_look.x < 4.5 && v_color.a < 0.99;
+    for (int i = 0; i < u_pooled; i++) {
+        vec2 off = abs(v_place.xz - u_pools[i].xy) - u_pools[i].zw;
+        if (max(off.x, off.y) < 0.02 && v_place.y < u_deeps[i].a + 0.001) pool = i;
+    }
+    if (clear) {
+        // The top of the water: nearly nothing, but for the sky in it, the glint of the sun, and foam where it meets its sides
+        if (way.y < 0.6) discard;
+        vec4 swell = texture(u_water, v_place.xz * 0.13 + vec2(u_time * 0.013, -u_time * 0.02)), small = texture(u_water, v_place.zx * 0.37 + vec2(-u_time * 0.02, u_time * 0.025));
+        vec2 slope = (swell.gb - 0.5) * 0.55 + (small.gb - 0.5) * 0.4;
+        way = normalize(vec3(-slope.x, 1.0, -slope.y));
+        vec3 back = reflect(-eye, way);
+        float bare = 1.0 - max(dot(way, eye), 0.0);
+        float sky = 0.05 + 0.75 * bare * bare * bare + 0.30 * smoothstep(0.02, 0.26, slope.x * 0.5 - slope.y);
+        float glint = smoothstep(0.90, 0.985, dot(back, normalize(u_sun + vec3(0.1, 0.0, 0.25)))) * lit_by_sun();
+        float shore = 1.0;
+        for (int i = 0; i < u_pooled; i++) {
+            vec2 off = u_pools[i].zw - abs(v_place.xz - u_pools[i].xy);
+            if (abs(u_deeps[i].a - v_place.y) < 0.01 && min(off.x, off.y) > -0.02) shore = min(off.x, off.y);
+        }
+        float foam = smoothstep(0.085, 0.02, shore + (small.a - 0.5) * 0.09) * 0.55;
+        solid = clamp(sky + glint * 0.8 + foam, 0.0, 0.95);
+        o_color = vec4(mix(mix(v_color.rgb, vec3(0.78, 0.92, 1.0), 0.75), vec3(1.0), clamp(glint + foam, 0.0, 1.0)) * solid, solid);
+        return;
+    }
+    float under = pool < 0 ? 0.0 : u_deeps[pool].a - v_place.y;
+    if (pool >= 0) place.xz += (texture(u_water, v_place.xz * 0.16 + vec2(u_time * 0.02, -u_time * 0.03)).gb - 0.5) * min(under, 0.5) * 0.5;
     bool jelly = goo || (v_look.x > 4.5 && v_look.x < 5.5);
     float shadow = lit_by_sun();
-    if (v_look.x > 6.5 || (v_look.x > 0.5 && v_look.x < 4.5)) color = made_of(color, way);
+    if (v_look.x > 6.5 || (v_look.x > 0.5 && v_look.x < 4.5)) color = made_of(color, way, eye);
     float facing = max(dot(way, u_sun), 0.0);
     float sun = facing * mix(1.0, shadow, smoothstep(0.0, 0.15, facing));
     if (v_look.x > 5.5 && v_look.x < 6.5) {
@@ -269,9 +399,25 @@ void main() {
             solid = max(solid, seen.a);
         }
     }
+    if (pool >= 0) {
+        // Light reaches it through the waves, and water keeps more of its color the farther down it is
+        float light = smoothstep(0.22, 0.62, net(v_place.xz + u_sun.xz / u_sun.y * under, u_time * 0.05));
+        color *= 0.86 + 0.75 * light * mix(0.35, 1.0, shadow) * smoothstep(0.0, 0.12, under);
+        float far = under * (1.0 + 1.0 / max(eye.y, 0.3));
+        color = mix(color, u_deeps[pool].rgb * (0.72 + 0.28 * shadow), 1.0 - exp(-far * 0.62));
+        // (A bright line where the water touches it)
+        color += (1.0 - color) * 0.45 * smoothstep(0.035, 0.0, under) * (1.0 - smoothstep(0.7, 0.9, way.y));
+    }
     if (u_haze.a > 0.5 && u_eye.w > 0.5) color = mix(min(color, 1.0), u_haze.rgb, smoothstep(u_hazy.x, u_hazy.y, distance(u_eye.xyz, v_place)));
     // (Light held in goo adds to what's seen through it, so two colors don't turn to mud)
     o_color = vec4(min(color, 1.0) * (goo ? mix(solid, 1.0, 0.6) : solid), solid);
+    if (jelly && u_soft > 0.0 && solid < 0.995) {
+        // What's behind it is bent and blurred, as jelly does, rather than showing every blade of grass
+        vec2 wide = vec2(textureSize(u_behind, 0));
+        vec2 bent = vec2(dot(way, u_right), dot(way, cross(eye, u_right))) * 0.03 * wide.x / wide;
+        vec4 back = textureLod(u_behind, gl_FragCoord.xy / wide - bent, log2(wide.x * 0.014)) * (1.0 - solid) * 0.86;
+        o_color += back;
+    }
 }"];
 
 const DARK: &str = r"#version 300 es
@@ -363,6 +509,11 @@ pub struct Solids {
     forms: [(i32, i32); 7],
     shadow: (WebGlFramebuffer, WebGlTexture),
     noise: WebGlTexture,
+    /// What things look made of: turf, water, cut stones, bare rock, and boards. The last three are normal maps, which make
+    /// light catch every edge. Each is painted when a game first shows something made of it, since painting takes a moment.
+    pictures: [Option<WebGlTexture>; 5],
+    /// How many layers of grass there are. Fewer on a device that's slow to draw.
+    pub shells: u32,
     sheet: Option<Sheet>,
 }
 
@@ -427,6 +578,8 @@ impl Solids {
             forms,
             shadow: (frame, texture),
             noise: noise(gl)?,
+            pictures: [const { None }; 5],
+            shells: SHELLS,
             sheet: None,
         })
     }
@@ -469,6 +622,23 @@ impl Solids {
 
     /// Draws what `camera` sees of the scene over what's on the canvas, which is `size` pixels.
     pub fn draw(&mut self, gl: &Gl, scene: &Scene, camera: Camera, size: (i32, i32), height: f32, time: f32) -> Result<(), JsValue> {
+        for solid in &scene.solids {
+            let wanted: &[usize] = match solid.look {
+                Look::Grass => &[0],
+                Look::Water => &[1, 3],
+                Look::Stone if solid.form == Form::Block => &[2],
+                Look::Stone | Look::Rock => &[3],
+                Look::Wood => &[4],
+                _ => &[],
+            };
+            for &i in wanted {
+                if self.pictures[i].is_some() {
+                    continue;
+                }
+                let (paint, side): (fn() -> Vec<u8>, usize) = [(paint::tufts as fn() -> Vec<u8>, paint::TURF), (paint::water, paint::WATER), (paint::stones, paint::TURF), (paint::rock, paint::TURF), (paint::boards, paint::TURF)][i];
+                self.pictures[i] = Some(painted(gl, &paint(), side)?);
+            }
+        }
         self.sheet(gl, size)?;
         let Some(sheet) = &self.sheet else { return Ok(()) };
         let ahead = camera.axes()[2];
@@ -491,7 +661,7 @@ impl Solids {
                 Form::Block if s.round <= 0.0 => 4,
                 _ => usize::from(small),
             };
-            (mesh, if s.color[3] >= 0.99 { 0 } else if s.color[3] >= 0.5 { 1 } else { 2 }, away, s)
+            (mesh * 2 + usize::from(s.look == Look::Grass), if s.color[3] >= 0.99 { 0 } else if s.color[3] >= 0.5 { 1 } else { 2 }, away, s)
         }).collect();
         order.sort_by(|a, b| {
             let clear = (a.1 > 0).cmp(&(b.1 > 0));
@@ -518,16 +688,16 @@ impl Solids {
             // (Lids and mouth share a number: whole 64ths of the lids, with the mouth after the point)
             numbers.extend(match s.face {
                 Some(f) => [s.lean[0], s.lean[1], f.eyes as u32 as f32, f.brow, (f.lids.max(0.0) * 64.0).floor() + (f.mouth / 1.25).clamp(0.0, 0.99), f.look[0], f.look[1], f.curve],
-                None => [if s.look == Look::Water { s.flow } else { s.lean[0] }, s.lean[1], -1.0, 0.0, s.lean[0], s.lean[1], 0.0, 0.0],
+                None => [if s.look == Look::Water { s.flow } else { s.lean[0] }, s.lean[1], -1.0, if s.look == Look::Grass { room_under(s, &scene.solids) } else { 0.0 }, s.lean[0], s.lean[1], 0.0, 0.0],
             });
         }
         gl.bind_vertex_array(Some(&self.layout));
         gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&self.each));
         gl.buffer_data_with_array_buffer_view(Gl::ARRAY_BUFFER, &js_sys::Float32Array::from(numbers.as_slice()), Gl::DYNAMIC_DRAW);
-        let run = |program: &WebGlProgram, wanted: &dyn Fn(u8) -> bool, shadows: bool| {
+        let run = |program: &WebGlProgram, wanted: &dyn Fn(usize, u8) -> bool, shadows: bool| {
             gl.use_program(Some(program));
-            for &(mesh, _, first, all, shaded) in runs.iter().filter(|run| wanted(run.1)) {
-                let (start, count) = self.forms[mesh];
+            for &(mesh, _, first, all, shaded) in runs.iter().filter(|run| wanted(run.0, run.1)) {
+                let (start, count) = self.forms[mesh / 2];
                 let many = if shadows { shaded } else { all };
                 if many == 0 {
                     continue;
@@ -538,6 +708,15 @@ impl Solids {
                 gl.draw_arrays_instanced(Gl::TRIANGLES, start, count, many as i32);
             }
         };
+        // (In steps, so nothing swims on the grass when the camera moves in a little)
+        let small = match (shadow_reach(&camera), camera.angle > 0.0) {
+            (reach, _) if reach < 2.0 => 7.0,
+            (reach, _) if reach < 4.0 => 4.0,
+            (reach, true) if reach < 6.0 => 2.0,
+            (reach, false) if reach < 9.0 => 1.6,
+            _ => 1.0,
+        };
+        let flat = if self.shells == 0 { -1.0 } else { 0.0 };
         let sun = light();
         let lit = self.sunlight(scene, sun);
         let seen = camera.matrix(height, scene.air.haze.map_or(0.0, |(_, _, far)| far * 1.05));
@@ -545,19 +724,25 @@ impl Solids {
             gl.use_program(Some(program));
             gl.uniform_matrix4fv_with_f32_array(gl.get_uniform_location(program, "u_seen").as_ref(), false, seen);
             gl.uniform1f(gl.get_uniform_location(program, "u_time").as_ref(), time);
+            gl.uniform1f(gl.get_uniform_location(program, "u_small").as_ref(), small);
+            gl.uniform1f(gl.get_uniform_location(program, "u_shell").as_ref(), flat);
             gl.uniform_matrix4fv_with_f32_array(gl.get_uniform_location(program, "u_lit").as_ref(), false, &lit);
         };
         gl.enable(Gl::DEPTH_TEST);
         gl.depth_mask(true);
         gl.active_texture(Gl::TEXTURE1);
         gl.bind_texture(Gl::TEXTURE_2D, Some(&self.noise));
+        for (i, picture) in self.pictures.iter().enumerate() {
+            gl.active_texture(Gl::TEXTURE2 + i as u32);
+            gl.bind_texture(Gl::TEXTURE_2D, Some(picture.as_ref().unwrap_or(&self.noise)));
+        }
         gl.active_texture(Gl::TEXTURE0);
 
         gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&self.shadow.0));
         gl.viewport(0, 0, SHADOW, SHADOW);
         gl.clear(Gl::DEPTH_BUFFER_BIT);
         matrices(&self.dark, &lit);
-        run(&self.dark, &|clear| clear < 2, true);
+        run(&self.dark, &|_, clear| clear < 2, true);
 
         gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&sheet.many));
         gl.viewport(0, 0, size.0, size.1);
@@ -583,6 +768,23 @@ impl Solids {
         gl.bind_texture(Gl::TEXTURE_2D, Some(&self.shadow.1));
         gl.uniform1i(at("u_shadow").as_ref(), 0);
         gl.uniform1i(at("u_noise").as_ref(), 1);
+        gl.uniform1i(at("u_tufts").as_ref(), 2);
+        gl.uniform1i(at("u_behind").as_ref(), 7);
+        gl.uniform1f(at("u_soft").as_ref(), 0.0);
+        // Pools of clear water, so what's in them can be drawn as if seen through it
+        let (mut places, mut deeps) = (Vec::new(), Vec::new());
+        for s in scene.solids.iter().filter(|s| s.look == Look::Water && s.color[3] < 0.99 && s.form == Form::Block).take(4) {
+            places.extend([s.at[0], s.at[2], s.size[0] / 2.0, s.size[2] / 2.0]);
+            deeps.extend([s.color[0], s.color[1], s.color[2], s.at[1] + s.size[1] / 2.0]);
+        }
+        gl.uniform1i(at("u_pooled").as_ref(), places.len() as i32 / 4);
+        if !places.is_empty() {
+            gl.uniform4fv_with_f32_array(at("u_pools").as_ref(), &places);
+            gl.uniform4fv_with_f32_array(at("u_deeps").as_ref(), &deeps);
+        }
+        for (name, place) in [("u_water", 3), ("u_stones", 4), ("u_rock", 5), ("u_boards", 6)] {
+            gl.uniform1i(at(name).as_ref(), place);
+        }
         gl.uniform3f(at("u_sun").as_ref(), sun[0], sun[1], sun[2]);
         let (eye, near) = if camera.angle > 0.0 { (camera.from, 1.0) } else { (camera.axes()[2].map(|v| -v), 0.0) };
         gl.uniform4f(at("u_eye").as_ref(), eye[0], eye[1], eye[2], near);
@@ -595,7 +797,32 @@ impl Solids {
         let (haze, start, end) = scene.air.haze.unwrap_or(([0.0; 4], 0.0, 1.0));
         gl.uniform4f(at("u_haze").as_ref(), haze[0], haze[1], haze[2], if scene.air.haze.is_some() { 1.0 } else { 0.0 });
         gl.uniform2f(at("u_hazy").as_ref(), start, end);
-        run(&self.program, &|_| true, false);
+        run(&self.program, &|_, clear| clear == 0, false);
+        // Grass and leaves stand up in layers, the tips first, since they hide most of what's under them
+        if runs.iter().any(|run| run.0 % 2 == 1 && run.1 == 0) {
+            for shell in (1..=self.shells).rev() {
+                gl.uniform1f(at("u_shell").as_ref(), shell as f32 / self.shells as f32 * 0.95);
+                run(&self.program, &|mesh, clear| mesh % 2 == 1 && clear == 0, false);
+            }
+            gl.uniform1f(at("u_shell").as_ref(), 0.0);
+        }
+        if runs.iter().any(|run| run.1 > 0) {
+            // (Not on a device that's slow to draw)
+            if self.shells > 0 {
+                gl.bind_framebuffer(Gl::READ_FRAMEBUFFER, Some(&sheet.many));
+                gl.bind_framebuffer(Gl::DRAW_FRAMEBUFFER, Some(&sheet.one));
+                gl.blit_framebuffer(0, 0, size.0, size.1, 0, 0, size.0, size.1, Gl::COLOR_BUFFER_BIT, Gl::NEAREST);
+                gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&sheet.many));
+                gl.active_texture(Gl::TEXTURE7);
+                gl.bind_texture(Gl::TEXTURE_2D, Some(&sheet.texture));
+                gl.generate_mipmap(Gl::TEXTURE_2D);
+                gl.uniform1f(at("u_soft").as_ref(), 1.0);
+            }
+            run(&self.program, &|_, clear| clear > 0, false);
+            gl.active_texture(Gl::TEXTURE7);
+            gl.bind_texture(Gl::TEXTURE_2D, None);
+            gl.active_texture(Gl::TEXTURE0);
+        }
         gl.disable(Gl::DEPTH_TEST);
 
         gl.bind_framebuffer(Gl::READ_FRAMEBUFFER, Some(&sheet.many));
@@ -652,6 +879,21 @@ pub fn noise(gl: &Gl) -> Result<WebGlTexture, JsValue> {
     gl.generate_mipmap(Gl::TEXTURE_2D);
     gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_MIN_FILTER, Gl::LINEAR_MIPMAP_LINEAR as i32);
     gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_MAG_FILTER, Gl::LINEAR as i32);
+    Ok(texture)
+}
+
+/// A picture that repeats, four numbers to a dot, sharp even where it's seen from the side.
+fn painted(gl: &Gl, dots: &[u8], side: usize) -> Result<WebGlTexture, JsValue> {
+    const SLANTED: u32 = 0x84FE;
+    let texture = gl.create_texture().ok_or("WebGL2 has no room for solid things")?;
+    gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
+    gl.tex_image_2d_with_i32_and_i32_and_i32_and_format_and_type_and_opt_u8_array(Gl::TEXTURE_2D, 0, Gl::RGBA8 as i32, side as i32, side as i32, 0, Gl::RGBA, Gl::UNSIGNED_BYTE, Some(dots))?;
+    gl.generate_mipmap(Gl::TEXTURE_2D);
+    gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_MIN_FILTER, Gl::LINEAR_MIPMAP_LINEAR as i32);
+    gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_MAG_FILTER, Gl::LINEAR as i32);
+    if gl.get_extension("EXT_texture_filter_anisotropic")?.is_some() {
+        gl.tex_parameteri(Gl::TEXTURE_2D, SLANTED, 4);
+    }
     Ok(texture)
 }
 

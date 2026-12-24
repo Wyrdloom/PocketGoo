@@ -4,26 +4,88 @@
 // `things` starts with the walls, then the pins still in, then what moves: #{ kind, x, y, size or w and h, ... }.
 
 fn start(puzzle) {
-    let game = #{ room: 0, stars: [], pins: [], things: [], left: 0.0, calm: 0.0, time: 0.0, gems: 0, saved: 0, hero: #{ x: 0.0, y: 0.0 }, phase: "play", pulled: 0, ending: 0.0, quiet: 0.0, by: "" };
+    let game = #{ room: first_level() - 1, stars: [], pins: [], things: [], left: 0.0, calm: 0.0, time: 0.0, gems: 0, saved: 0, hero: #{ x: 0.0, y: 0.0 }, phase: "play", pulled: 0, ending: 0.0, quiet: 0.0, by: "" };
     game.build();
     game
 }
 
-// The room's plan. Once they've all been played, they come again the other way round.
-fn planned() {
-    let rooms = content("rooms");
-    let plan = rooms[this.room % rooms.len()];
-    if (this.room / rooms.len()) % 2 == 1 {
-        let wide = plan.rows[0].len();
-        for y in 0..plan.rows.len() { let row = ""; for x in 0..wide { row += plan.rows[y].sub_string(wide - 1 - x, 1); } plan.rows[y] = row; }
-        for i in 0..plan.pins.len() { plan.pins[i][0] = wide - plan.pins[i][0]; plan.pins[i][2] = wide - plan.pins[i][2]; }
-        for i in 0..plan.slopes.len() { plan.slopes[i][0] = wide - plan.slopes[i][0]; plan.slopes[i][2] = wide - plan.slopes[i][2]; }
+// A made room. Things wait behind pins in two or three columns, over a room of one of these kinds:
+// "choose": nothing else there, but some columns are best left shut. "basin": lava or a spiky goo waits in a basin until it's
+// dealt with, and then the gems go through it. "crush": a rock for the spiky goo, which comes once the last pin is out.
+// "pit": lava in the floor, to cool before the gems come down.
+fn make(plan) {
+    let rows = table(13, 11, "#");
+    let pins = [];
+    let slopes = [];
+    let order = [];
+    if plan.kind == "crush" {
+        let decoy = plan.decoy;
+        rows = fill(rows, 1, 6, 9, 6, ".");
+        rows = fill(rows, 7, 1, 3, 5, "."); rows = fill(rows, 7, 1, 3, 2, "g");
+        rows = fill(rows, 4, 1, 1, 5, "."); rows[1][4] = "R";
+        rows[4][5] = "."; rows[5][5] = "."; rows[4][6] = "#"; rows[5][6] = "#";
+        rows[11][1 + random(2)] = "G"; rows[11][7 + random(2)] = "E";
+        if decoy { rows = fill(rows, 1, 1, 2, 5, "."); rows = fill(rows, 1, 1, 2, 2, "l"); pins.push([1, 3, 3, 3]); }
+        let n = pins.len();
+        pins.push([5, 3, 4, 3]); pins.push([10, 3, 7, 3]); pins.push([3.7, 6, 3.7, 12]);
+        order = [n, n + 1, n + 2];
+    } else {
+        let deep = 2 + random(2);
+        let basin = plan.kind.starts_with("basin");
+        let pit = plan.kind == "pit";
+        let columns = if !pit && random(2) == 0 { [[1, 3], [7, 3]] } else { [[1, 2], [4, 3], [8, 2]] };
+        let spike = basin && random(2) == 0;
+        // What each column holds: what makes it safe, then gems, then something to leave alone
+        let holds = [];
+        if pit {
+            // (All that comes down has to cross the pit on its way to the goo, who's on the left)
+            holds = shuffled(["w", "g"]);
+            holds.insert(0, if plan.decoy { "l" } else { "." });
+        } else {
+            if spike { if columns.len() == 3 && random(2) == 0 { holds = ["l", "w"]; } else { holds = ["R"]; } } else if basin { holds = ["w"]; }
+            holds.push("g");
+            while holds.len() < columns.len() { holds.push(if plan.decoy || holds.len() == 1 { "l" } else { "g" }); }
+            holds = shuffled(holds);
+        }
+        let y = deep + 1;
+        for i in 0..columns.len() {
+            let c = columns[i];
+            rows = fill(rows, c[0], 1, c[1], y, ".");
+            if holds[i] == "R" { rows[1][c[0] + c[1] / 2] = "R"; } else { rows = fill(rows, c[0], 1, c[1], deep, holds[i]); }
+            pins.push(if c[0] > 6 { [c[0] + c[1], y, c[0], y] } else { [c[0], y, c[0] + c[1], y] });
+        }
+        // (Lava for the spiky goo, water for the lava, and then the gems)
+        if spike && holds.contains("w") { order.push(holds.index_of("l")); }
+        for i in 0..holds.len() { if holds[i] == "w" || holds[i] == "R" { order.push(i); } }
+        for i in 0..holds.len() { if holds[i] == "g" { order.push(i); } }
+        if basin {
+            rows = fill(rows, 1, y, 9, 2, "."); rows = fill(rows, 3, y + 2, 5, 2, "."); rows = fill(rows, 4, y + 4, 3, 1, "."); rows = fill(rows, 1, y + 5, 9, 7 - y, ".");
+            if spike { rows[y + 3][5] = "E"; } else { rows = fill(rows, 4, y + 3, 3, 1, "l"); }
+            slopes = [[1, y + 1, 3.1, y + 2.1], [10, y + 1, 7.9, y + 2.1], [3, y + 3.25, 4.1, y + 3.98], [8, y + 3.25, 6.9, y + 3.98]];
+            order.push(pins.len());
+            pins.push([3, y + 4, 8, y + 4]);
+            rows[11][[1, 9][random(2)]] = "G";
+        } else {
+            for c in columns { rows = fill(rows, c[0], y, c[1], 2, "."); }
+            rows = fill(rows, 1, y + 2, 9, 10 - y, ".");
+            if pit { rows = fill(rows, 1, 11, 9, 1, "#"); rows = fill(rows, 4, 11, 2, 1, "l"); rows[10][1] = "G"; } else { rows[11][1 + random(9)] = "G"; }
+        }
     }
-    plan
+    // Half of them the other way round
+    if random(2) == 0 {
+        for y in 0..13 { rows[y].reverse(); }
+        for i in 0..pins.len() { pins[i][0] = 11 - pins[i][0]; pins[i][2] = 11 - pins[i][2]; }
+        for i in 0..slopes.len() { slopes[i][0] = 11 - slopes[i][0]; slopes[i][2] = 11 - slopes[i][2]; }
+    }
+    #{ rows: as_text(rows), pins: pins, slopes: slopes, order: order }
 }
 
+// The rows with a box of one letter in them
+fn fill(rows, x, y, w, h, c) { for r in y..y + h { for i in x..x + w { rows[r][i] = c; } } rows }
+fn as_text(rows) { let all = []; for row in rows { let line = ""; for c in row { line += c; } all.push(line); } all }
+
 fn build() {
-    let plan = this.planned();
+    let plan = make_level(this.room + 1);
     this.pins = plan.pins;
     this.things = [];
     this.gems = 0; this.saved = 0; this.phase = "play"; this.pulled = 0; this.calm = 0.0; this.left = 0.0; this.ending = 0.0; this.quiet = 0.0; this.by = "";

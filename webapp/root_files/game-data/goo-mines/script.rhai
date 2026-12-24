@@ -1,4 +1,5 @@
-// Goo Mines: uncover every cell without goo. A number says how many cells around it hide some.
+// Goo Mines: a goo sleeps on every square. Wake all the friendly ones, and leave the grumpy ones (`goo`) asleep. A number
+// says how many of the goos around it are grumpy.
 // Each cell of `seen` is 0 (covered), 1 (uncovered), or 2 (flagged).
 
 fn start(puzzle) {
@@ -59,7 +60,7 @@ fn on_tap(row, col) {
     } else {
         this.uncover(row, col);
     }
-    if this.stepped != () { let c = cell(this.stepped[0], this.stepped[1]); burst(c.x + c.w / 2, c.y + c.h / 2, "goo", 40); shake(1.0); }
+    if this.stepped != () { let c = cell(this.stepped[0], this.stepped[1]); burst(c.x + c.w / 2, c.y + c.h / 2, "grumpy", 40); shake(1.0); }
     sound(if this.stepped == () { "open" } else { "splat" });
     true
 }
@@ -77,7 +78,7 @@ fn on_button(id) { this.flagging = !this.flagging; true }
 fn lit(id) { this.flagging }
 
 fn finished() {
-    if this.stepped != () { return "Splat! That cell had goo in it."; }
+    if this.stepped != () { return "Oh no! That goo was a grumpy one."; }
     for row in 0..this.rows {
         for col in 0..this.cols { if !this.goo[row][col] && this.seen[row][col] != 1 { return false; } }
     }
@@ -92,34 +93,65 @@ fn status() {
             if this.seen[row][col] == 2 { left -= 1; }
         }
     }
-    "Goo left to flag: " + left
+    "Grumpy goos to flag: " + left
 }
 
 fn describe(row, col) {
     switch this.seen[row][col] {
-        0 => "Covered",
+        0 => "Asleep",
         2 => "Flagged",
-        _ => if this.goo[row][col] { "Goo" } else if this.near[row][col] == 0 { "Clear" } else { "" + this.near[row][col] + " near" }
+        _ => if this.goo[row][col] { "Grumpy goo" } else if this.near[row][col] == 0 { "Clear" } else { "" + this.near[row][col] + " near" }
     }
+}
+
+// A goo asleep on its square. Every one of them looks the same, so nothing gives the grumpy ones away.
+fn sleeper(c, n, mood, color, up, clear) {
+    let breath = wave(3.2, n * 0.37) * 0.025;
+    let h = c.h * (0.92 + breath);
+    goo(#{ x: c.x - breath * 0.3 * c.w, y: c.y + c.h * 0.985 - h - up, w: c.w * (1.0 + breath * 0.6), h: h, color: color, mood: mood, clear: clear });
 }
 
 fn draw() {
     let inks = ["ink", "near1", "near2", "near3", "near4", "near5", "near6", "near7", "near8"];
+    let over = this.stepped != ();
+    let going = [];
     for row in 0..this.rows {
         for col in 0..this.cols {
             let c = cell(row, col);
+            let n = row * 40 + col;
             let seen = this.seen[row][col];
-            if seen == 1 {
-                plain_rect(c.x, c.y, c.w, c.h, if this.goo[row][col] { "hit" } else { "open" });
+            let grumpy = this.goo[row][col];
+            // (How far a goo has hopped away)
+            let off = if seen == 1 { 1.0 } else { 0.0 };
+            let gone = 0.0;
+            for part in ["a", "b", "c"] { off = glide(part + n, if off > 0.93 { 1.0 } else { 0.0 }); gone += min(off, 1.0) / 3.0; }
+            if seen == 1 && !grumpy {
                 let near = this.near[row][col];
-                if near > 0 && !this.goo[row][col] { text(near, c.x + c.w / 2, c.y + c.h * 0.52, c.h * 0.66 * grow("n" + (row * 40 + col)), inks[near]); }
-            } else {
-                rect(c.x + c.w * 0.03, c.y + c.h * 0.03, c.w * 0.94, c.h * 0.94, c.w * 0.16, mix("cover", "#ffffff", max(0.0, wave(0.9, 0.0 - (row + col) * 0.3) - 0.72) * 1.5));
-                if seen == 2 { let g = grow("f" + (row * 40 + col)); picture("flag", c.x + c.w * 0.18, c.y + c.h * (0.84 - 0.7 * g), c.w * 0.68, c.h * 0.7 * g, "near3", wave(1.5, row + col * 0.7) * 4.0); }
+                if near > 0 { text(near, c.x + c.w / 2, c.y + c.h * 0.52, c.h * 0.66 * grow("n" + n), inks[near]); }
+                if gone < 0.97 { going.push([c, n, gone]); }
+                continue;
             }
-            if this.stepped != () && this.goo[row][col] && seen != 2 { goo(#{ name: "g" + row + "-" + col, x: c.x + c.w * 0.08, y: c.y + c.h * 0.08, size: c.w * 0.84 * grow("g" + row + "-" + col), color: "goo", mood: if this.stepped == [row, col] { "surprised" } else { "joy" } }); }
-            if this.stepped != () && !this.goo[row][col] && seen == 2 { line(c.x + c.w * 0.15, c.y + c.h * 0.15, c.x + c.w * 0.85, c.y + c.h * 0.85, c.w * 0.1, "near3"); }
+            plain_rect(c.x, c.y, c.w, c.h, if seen == 1 { "hit" } else { "nest" });
+            if over && grumpy && seen != 2 {
+                let g = grow("g" + n);
+                goo(#{ name: "g" + n, x: c.x + c.w * (0.5 - 0.47 * g), y: c.y + c.h * (0.97 - 0.94 * g), size: c.w * 0.94 * g, color: "grumpy", mood: if seen == 1 { "angry" } else { "joy" } });
+                continue;
+            }
+            if seen == 2 {
+                // (A little smaller, to make room for the flag it holds)
+                sleeper(#{ x: c.x + c.w * 0.02, y: c.y + c.h * 0.2, w: c.w * 0.8, h: c.h * 0.8 }, n, if over && !grumpy { "happy" } else { "worried" }, "marked", 0.0, 0.3);
+                let g = grow("f" + n);
+                picture("flag", c.x + c.w * 0.68, c.y + c.h * (0.94 - 0.9 * g), c.w * 0.36, c.h * 0.9 * g, "near3", wave(1.5, row + col * 0.7) * 4.0);
+                if over && !grumpy { line(c.x + c.w * 0.15, c.y + c.h * 0.15, c.x + c.w * 0.85, c.y + c.h * 0.85, c.w * 0.1, "near3"); }
+            } else { sleeper(c, n, "asleep", "cover", 0.0, 0.3); }
         }
     }
     grid_lines();
+    // Friendly goos hop up, happy to be awake, and are off
+    for one in going {
+        let c = one[0];
+        let far = one[2];
+        let s = 1.0 - far * 0.5;
+        goo(#{ x: c.x + c.w * (0.5 - 0.47 * s), y: c.y + c.h * (0.5 - 0.47 * s) - c.h * 0.9 * sin(far * 3.0), size: c.w * 0.94 * s, color: fade("cover", 1.0 - far * far), mood: "joy" });
+    }
 }

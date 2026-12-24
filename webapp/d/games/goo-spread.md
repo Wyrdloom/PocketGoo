@@ -6,6 +6,11 @@ Spread your goo across the board and turn the other side's to yours.
 
 *Strategy game: infection, territory, two players, computer*
 
+<webui-page-help heading="How to Play Goo Spread" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ When the board is full, the most blobs wins.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to choose a blob, then Enter again where it should go.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Growing beside a blob adds one. Leaping only moves one, so leap when it takes several of the other side's.
 - Fill the holes inside your own goo, since they're where the other side can do the most harm.
 - Near the end, count what each move gains. The last few cells often decide it.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Spread in Fabric Creator Web](/create?game=goo-spread) and make it your own.
 

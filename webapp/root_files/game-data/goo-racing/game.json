@@ -2,7 +2,7 @@
     "name": "Goo Racing",
     "order": 0,
     "icon": "flag",
-    "description": "Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.",
+    "description": "Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals.",
     "keywords": "kart, race, racing, cars, driving, 3d, laps",
     "how": [
         "Your kart drives by itself. Hold the left or right side to steer.",
@@ -27,13 +27,16 @@
     "solved": "You won the race!",
     "settings": { "laps": 3, "top_speed": 25.0, "speed_up": 9.0, "steer": 7.0, "boost_time": 1.7, "rivals": 5 },
     "levels": [
-        { "name": "Goo Falls", "rivals": 0.93, "sky": "sky", "low": "haze", "ground": "grass", "road": "track", "road2": "track2", "leaves": "leaves",
-          "track": [[24, 0, 0], [16, 0.022, 0], [12, 0, 1.6], [14, -0.028, 0], [14, 0, -1.6], [18, 0.03, 0], [10, 0, 0], [16, -0.02, 1.2], [14, 0.024, -1.2], [16, 0, 0]] },
-        { "name": "Berry Hills", "rivals": 0.96, "sky": "berry_sky", "low": "berry_haze", "ground": "berry_ground", "road": "cream", "road2": "cream2", "leaves": "blossom",
-          "track": [[18, 0, 0], [14, -0.03, 2.4], [12, 0.032, -2.4], [16, 0, 3], [20, 0.026, -1], [12, -0.036, -2], [14, 0, 0], [16, -0.028, 2], [12, 0.036, -2], [10, 0, 0], [14, -0.02, 0]] },
-        { "name": "Moonlight Marsh", "rivals": 0.99, "sky": "night_sky", "low": "night_haze", "ground": "night_ground", "road": "slate", "road2": "slate2", "leaves": "night_leaves",
-          "track": [[16, 0, 0], [14, 0.038, 0], [10, -0.04, 1], [14, 0.03, -1], [16, 0, 0], [18, -0.036, 2], [12, 0.04, -2], [12, -0.03, 0], [14, 0, 0], [14, 0.036, 0], [12, -0.03, 0], [10, 0, 0]] }
+        { "name": "Goo Falls", "rivals": 0.93, "sky": "sky", "low": "haze", "ground": "grass", "road": "track", "road2": "track2", "leaves": "leaves", "sharp": 0.03, "hills": 0.35 },
+        { "name": "Berry Hills", "rivals": 0.96, "sky": "berry_sky", "low": "berry_haze", "ground": "berry_ground", "road": "cream", "road2": "cream2", "leaves": "blossom", "sharp": 0.036, "hills": 0.8 },
+        { "name": "Moonlight Marsh", "rivals": 0.99, "sky": "night_sky", "low": "night_haze", "ground": "night_ground", "road": "slate", "road2": "slate2", "leaves": "night_leaves", "sharp": 0.041, "hills": 0.4 }
     ],
+    "recipe": {
+        "tries": 100,
+        "numbers": [
+            {"name": "bends", "from": 7, "to": 7}
+        ]
+    },
     "colors": {
         "sky": "#4f97ea", "haze": "#d5e6fa", "grass": "#76b843", "track": "#8f63d8", "track2": "#8357cc", "leaves": "#4f9a3f",
         "berry_sky": "#ff8fb4", "berry_haze": "#ffe3cf", "berry_ground": "#f3a9c4", "cream": "#f7d9a4", "cream2": "#efcd92", "blossom": "#d8528f",

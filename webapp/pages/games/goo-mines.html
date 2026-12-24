@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -53,7 +53,7 @@
 	<meta name="theme-color" content="#FF2E46" />
 
 	<meta name="author" content="Erik Gassler">
-	<meta name="description" content="Play Goo Mines free in your browser. Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.">
+	<meta name="description" content="Play Goo Mines free. Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.">
 
 	<meta property="og:image" content="https://www.pocketgoo.com/img/games/goo-mines/share.jpg">
 	<meta property="og:image:width" content="1200">
@@ -61,11 +61,11 @@
 	<meta property="og:image:alt" content="Goo Mines, a game on Pocket Goo">
 	<meta property="og:title" content="Goo Mines">
 	<meta property="og:url" content="https://www.pocketgoo.com/games/goo-mines">
-	<meta property="og:description" content="Play Goo Mines free in your browser. Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.">
+	<meta property="og:description" content="Play Goo Mines free. Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.">
 
 	<meta name="twitter:title" content="Goo Mines">
 	<meta name="twitter:url" content="https://www.pocketgoo.com/games/goo-mines">
-	<meta name="twitter:description" content="Play Goo Mines free in your browser. Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.">
+	<meta name="twitter:description" content="Play Goo Mines free. Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.">
 	<meta name="twitter:image" content="https://www.pocketgoo.com/img/games/goo-mines/share.jpg">
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/games/goo-mines" />
@@ -77,6 +77,8 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/button.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/content.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
@@ -88,44 +90,58 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-help.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/share.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/tabs.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="d25c38aeef">
+	<meta name="webui-prerender" content="b15c241b37">
 </head>
 
 <body>
 	<webui-app-config src="appConfig.json"></webui-app-config>
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
-<p>Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.</p>
+<p>Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.</p>
 <p><em>Puzzle game: mines, minefield, flags, sweeper, logic</em></p>
+
+
+<p>How to Play</p>
+
 <h2>How to Play</h2>
 
 
-<p>Tap a cell to uncover it. A number is how many of the 8 cells around it hide goo.</p>
+<p>Tap a sleeping goo to wake it. A friendly one hops away and leaves a number: how many of the 8 around it are grumpy.</p>
 
 
-<p>Hold a cell to flag it, or turn on <strong>Flag</strong> and tap.</p>
+<p>Think one is grumpy? Hold it to plant a flag, or turn on <strong>Flag</strong> and tap.</p>
 
 
-<p>Tap a number that has all its flags to uncover the rest around it.</p>
+<p>Tap a number that has all its flags to wake the rest around it.</p>
 
 
-<p>Uncover every cell without goo to win. Every field can be cleared without guessing.</p>
+<p>Wake every friendly goo to win. Every field can be cleared without guessing.</p>
 
 
-<p>On a keyboard: move with the arrow keys, press Enter to uncover a cell, and F to flag it.</p>
-<p>With a controller, on a phone or a computer: move with the stick or D-pad, press A to uncover a cell, and X to flag it. Start pauses.</p>
 <p>Everyone gets the same daily puzzle, and a new one starts at midnight. Press <strong>New Puzzle</strong> for as many extra ones as you like.</p>
+
+<p>Controls</p>
+
+<h2>Controls</h2>
+<p>On a keyboard: move with the arrow keys, press Enter to wake a goo, and F to flag it.</p>
+<p>With a controller, on a phone or a computer: move with the stick or D-pad, press A to wake a goo, and X to flag it. Start pauses.</p>
+
+<p>Tips</p>
+
 <h2>Tips</h2>
 <ul>
-<li>When a number has as many covered neighbors as it says, all of them hide goo.</li>
+<li>When a number has as many goos around it as it says, all of them are grumpy.</li>
 <li>When a number already has all its flags, everything else around it is safe.</li>
 <li>Compare two numbers side by side. What one of them sees and the other doesn't often settles a cell.</li>
 </ul>
-<p>Read more: <a href="/guides/goo-mines">How to clear a minefield without guessing</a></p>
+
+<p>Clearing Without Guessing</p>
 <p>Want to change how it looks or plays? <a href="/create?game=goo-mines">Open Goo Mines in Fabric Creator Web</a> and make it your own.</p>
 <p>More to play: <a href="/logic-puzzles">logic puzzles</a>, <a href="/number-games">number games</a>, <a href="/puzzle-games">puzzle games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
@@ -147,6 +163,7 @@
 			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
 				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
 			</webui-feedback>
+			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
 			<webui-myfi-info sign-in-label="Sign In">
 				<template slot="panel-content">

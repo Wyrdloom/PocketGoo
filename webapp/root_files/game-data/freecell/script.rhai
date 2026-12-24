@@ -141,9 +141,22 @@ fn finished() { this.home == [13, 13, 13, 13] }
 
 fn status() { "Home: " + (this.home[0] + this.home[1] + this.home[2] + this.home[3]) + " of 52" }
 
+// Goos who follow the game from the far side of the table, under any cards that reach that far
+fn audience(bottom) {
+    let up = 0;
+    for n in this.home { up += n; }
+    let glad = changed("up", up);
+    for i in 0..3 {
+        let s = [0.13, 0.17, 0.12][i];
+        let hop = abs(wave(9.0, i * 1.1)) * 0.03 * if up == 52 { 1.0 } else { glad };
+        goo(#{ name: "fan" + i, x: [0.27, 0.42, 0.62][i], y: bottom - s * 0.98 - hop, size: s, color: ["fan1", "fan2", "fan3"][i], mood: if up == 52 || glad > 0.05 { "joy" } else if i == 2 && up < 4 { "sleepy" } else { "happy" }, clear: 0.35 });
+    }
+}
+
 fn draw() {
     let w = wide();
     let h = high();
+    this.audience(1.32);
     let held = drag();
     let moving = if held == () { "" } else { held.id };
     for i in 0..4 {

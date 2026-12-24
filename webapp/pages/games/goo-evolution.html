@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -53,7 +53,7 @@
 	<meta name="theme-color" content="#FF2E46" />
 
 	<meta name="author" content="Erik Gassler">
-	<meta name="description" content="Play Goo Evolution free in your browser. Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.">
+	<meta name="description" content="Play Goo Evolution free. The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.">
 
 	<meta property="og:image" content="https://www.pocketgoo.com/img/games/goo-evolution/share.jpg">
 	<meta property="og:image:width" content="1200">
@@ -61,11 +61,11 @@
 	<meta property="og:image:alt" content="Goo Evolution, a game on Pocket Goo">
 	<meta property="og:title" content="Goo Evolution">
 	<meta property="og:url" content="https://www.pocketgoo.com/games/goo-evolution">
-	<meta property="og:description" content="Play Goo Evolution free in your browser. Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.">
+	<meta property="og:description" content="Play Goo Evolution free. The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.">
 
 	<meta name="twitter:title" content="Goo Evolution">
 	<meta name="twitter:url" content="https://www.pocketgoo.com/games/goo-evolution">
-	<meta name="twitter:description" content="Play Goo Evolution free in your browser. Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.">
+	<meta name="twitter:description" content="Play Goo Evolution free. The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.">
 	<meta name="twitter:image" content="https://www.pocketgoo.com/img/games/goo-evolution/share.jpg">
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/games/goo-evolution" />
@@ -77,6 +77,8 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/button.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/content.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
@@ -88,19 +90,25 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-help.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/share.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/tabs.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="63a70a1a30">
+	<meta name="webui-prerender" content="c7d701852b">
 </head>
 
 <body>
 	<webui-app-config src="appConfig.json"></webui-app-config>
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
-<p>Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.</p>
-<p><em>Arcade game: evolution, evolve, grow, runner, gates, power, numbers, math, king, 3d</em></p>
+<p>The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.</p>
+<p><em>Arcade game: evolution, evolve, grow, runner, gates, power, numbers, math, king, guard, story, levels, map, 3d</em></p>
+
+
+<p>How to Play</p>
+
 <h2>How to Play</h2>
 
 
@@ -116,22 +124,36 @@
 <p>Run into goos with a smaller number to swallow them. One with a larger number takes half your power.</p>
 
 
-<p>Spikes and rolling balls knock a quarter of your power off, so go around them.</p>
+<p>Spikes, rolling balls, and holes in the road take a quarter of your power, so go around them.</p>
 
 
-<p>With enough power your goo evolves into a larger form. Have more than the king at the end to win, and choose something new to take along.</p>
+<p>Each road has something new, such as wind that pushes you toward its arrows, gates that change places, or fog that hides numbers until you're close.</p>
 
 
-<p>On a keyboard: steer with the left and right arrow keys, or A and D. Choose what to take along with 1, 2, or 3.</p>
-<p>With a controller, on a phone or a computer: steer with the stick or D-pad. Choose what to take along with X, A, or B, from the top down. Start pauses.</p>
+<p>Have at least as much power as the guard at the end to win. More power earns more stars, and each new road lets you choose something to take along.</p>
+
+
 <p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+
+<p>Controls</p>
+
+<h2>Controls</h2>
+<p>On a keyboard: steer with the left and right arrow keys, or A and D. Choose what to take along with 1, 2, or 3. M opens the map, Enter goes on with the story, and R skips it.</p>
+<p>With a controller, on a phone or a computer: steer with the stick or D-pad. Choose with the D-pad and A. Y opens the map, and skips the story. Start pauses.</p>
+
+<p>Tips</p>
+
 <h2>Tips</h2>
 <ul>
 <li>While you're small, adding beats multiplying. Later it's the other way around.</li>
-<li>The bar at the top shows how close you are to the king's power.</li>
+<li>The bar at the top shows how close you are to the guard's power.</li>
 <li>Going a little out of your way for a row of drops is usually worth it.</li>
 <li>The magnet is a good first choice.</li>
+<li>The map button takes you back to any road you've reached, to try for three stars with all you've taken along since.</li>
 </ul>
+
+
+
 <p>Want to change how it looks or plays? <a href="/create?game=goo-evolution">Open Goo Evolution in Fabric Creator Web</a> and make it your own.</p>
 <p>More to play: <a href="/3d-games">3D games</a>, <a href="/arcade-games">arcade games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
 		</div>
@@ -153,6 +175,7 @@
 			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
 				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
 			</webui-feedback>
+			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
 			<webui-myfi-info sign-in-label="Sign In">
 				<template slot="panel-content">

@@ -26,7 +26,7 @@
         { "name": "5 by 5", "rows": 5, "cols": 5, "stops": 6 },
         { "name": "7 by 7", "rows": 7, "cols": 7, "stops": 9 }
     ],
-    "colors": { "backdrop": "#bfe4ff", "frame": "#a8673a", "paper": "#fdf6e6", "wall": "#7a4a2b", "ink": "#3a2d3f", "cell": "#fffaf0", "line": "#cdbf9f", "covered": "#dff2c4", "slime": "#7cc142", "slime2": "#2f9e8f" },
+    "colors": { "backdrop": "#bfe4ff", "frame": "#2f9f8ca6", "paper": "#ffffff33", "wall": "#6a48b8", "ink": "#3a2d3f", "cell": "#ffffff66", "line": "#ffffff40", "covered": "#a4e06a73", "slime": "#7cc142", "slime2": "#2f9e8f" },
     "pictures": {},
     "sounds": {
         "step": { "wave": "sine", "from": 300, "to": 340, "time": 0.05, "volume": 0.25 },

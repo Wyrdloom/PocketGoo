@@ -26,6 +26,18 @@
 	--color-button-offset: var(--color-info-offset);
 }
 
+/* Where a game's Help bubble sits (its `beside`), so it never covers the game: before the bell and Sign In, or on a phone at the
+   end of the title's row. It takes room only on a page with help. */
+.help-place {
+	display: none;
+	width: 2px;
+	height: 2px;
+	margin-left: 124px;
+}
+body:has(webui-page-help[beside]) .help-place {
+	display: block;
+}
+
 /* On a phone the page's title gets a row of its own under the buttons, so neither Search nor Sign In covers it. */
 @media (max-width: 600px) {
 	header[slot="header"] h1 {
@@ -39,5 +51,15 @@
 	}
 	header[slot="header"] h2 {
 		display: none;
+	}
+	body:has(webui-page-help[beside]) header[slot="header"] h1 {
+		flex-basis: calc(100% - 80px);
+		min-height: 48px;
+		align-content: center;
+	}
+	.help-place {
+		order: 1;
+		align-self: center;
+		margin-left: 60px;
 	}
 }

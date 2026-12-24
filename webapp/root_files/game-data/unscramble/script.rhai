@@ -96,7 +96,7 @@ fn draw() {
         let at = this.picked.index_of(i);
         let x = glide("x" + i, 0.02 + (if at >= 0 { at } else { i }) * size);
         let y = glide("y" + i, if at >= 0 { 0.68 } else { 0.86 });
-        rect(x + 0.006, y, size - 0.012, size - 0.012, 0.02, "tile");
-        text(this.letters[i], x + size / 2, y + size * 0.48, size * 0.6, "ink");
+        goo(#{ name: "letter" + i, x: x + 0.002, y: y - size * 0.04, w: size - 0.004, h: size, color: ["tile", "goo1", "goo3", "goo2", "goo4"][i % 5], mood: "happy", face: 0.56, clear: 0.15 });
+        text(this.letters[i], x + size / 2, y + size * 0.62, size * 0.52, "ink");
     }
 }

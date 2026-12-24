@@ -6,6 +6,11 @@ Merge matching number blobs, two at a time, until only one is left.
 
 *Puzzle game: merge, numbers, doubling, logic*
 
+<webui-page-help heading="How to Play Gloop" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Keep going until one blob is left. Every puzzle can be done.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Look for the blobs with only one neighbor they can merge with, and plan around them.
 - Every merge dries up a cell, so work from the edges in and don't cut the board in two.
 - The last blob is the sum of them all. Two halves of it have to meet at the end.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Gloop in Fabric Creator Web](/create?game=gloop) and make it your own.
 

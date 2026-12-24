@@ -74,6 +74,7 @@ fn describe(row, col) {
 
 fn draw() {
     let size = min(cell(0, 0).h * 0.6, 0.055);
+    let happy = this.finished() == true;
     for row in 0..this.rows {
         let c = cell(row, 0);
         let counts = this.row_counts[row];
@@ -98,7 +99,7 @@ fn draw() {
         for col in 0..this.cols {
             let c = cell(row, col);
             let value = this.cells[row][col];
-            if value == 1 { let g = min(grow("c" + (row * 40 + col)), 1.0); rect(c.x + c.w * (1.0 - g) / 2, c.y + c.h * (1.0 - g) / 2, c.w * g, c.h * g, c.w * 0.14, this.tint); }
+            if value == 1 { let g = min(grow("c" + (row * 40 + col)), 1.0); goo(#{ x: c.x + c.w * (0.5 - 0.53 * g), y: c.y + c.h * (1.0 - 1.02 * g), w: c.w * 1.06 * g, h: c.h * 1.02 * g, color: mix(this.tint, "#ffffff", 0.22), mood: if happy { "joy" } else { "asleep" } }); }
             if value == 2 {
                 let g = min(grow("x" + (row * 40 + col)), 1.0); plain_sign("cross", c.x + c.w * (0.5 - 0.24 * g), c.y + c.h * (0.5 - 0.24 * g), c.w * 0.48 * g, c.h * 0.48 * g, "cross");
             }

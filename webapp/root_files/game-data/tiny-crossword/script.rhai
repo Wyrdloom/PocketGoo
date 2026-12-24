@@ -100,9 +100,11 @@ fn draw() {
             let along = if this.down { col == this.col } else { row == this.row };
             plain_rect(c.x, c.y, c.w, c.h, if here { "chosen" } else if along { "near" } else { "cell" });
             let letter = this.mine[row][col];
+            // A goo sits on the square you're at, and wears its letter
+            if here { goo(#{ name: "here", x: c.x, y: c.y, w: c.w, h: c.h * 0.98, color: "here", mood: if this.finished() == true { "joy" } else { "happy" }, face: 0.56, clear: 0.2 }); }
             if letter != "" {
                 let wrong = this.checked && letter != this.answer[row].sub_string(col, 1);
-                text(letter, c.x + c.w / 2, c.y + c.h * 0.54, c.h * 0.6 * grow("" + row + "-" + col + letter), if wrong { "wrong" } else { "ink" });
+                text(letter, c.x + c.w / 2, c.y + c.h * (if here { 0.68 } else { 0.54 }), c.h * (if here { 0.48 } else { 0.6 }) * grow("" + row + "-" + col + letter), if wrong { "wrong" } else { "ink" });
                 if wrong { line(c.x + c.w * 0.15, c.y + c.h * 0.85, c.x + c.w * 0.85, c.y + c.h * 0.15, 0.008, "wrong"); }
             }
         }

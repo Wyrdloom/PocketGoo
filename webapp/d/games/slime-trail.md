@@ -6,6 +6,11 @@ Draw one trail through every cell, passing the numbered stops in order.
 
 *Puzzle game: path, line, maze, connect, logic*
 
+<webui-page-help heading="How to Play Slime Trail" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Drag back along the trail, or tap a cell on it, to shorten it.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: draw the trail with the arrow keys. Going back the way you came shortens it.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Look at the corners first. The trail has to go in one side and out the other.
 - Don't leave a single empty cell behind you, since there would be no way back to it.
 - Walls help. A cell with walls around it may have only one way through.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Slime Trail in Fabric Creator Web](/create?game=slime-trail) and make it your own.
 

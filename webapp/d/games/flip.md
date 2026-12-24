@@ -6,6 +6,11 @@ Trap the other side's pieces to flip them to yours. Most pieces at the end wins.
 
 *Strategy game: reversi, two players, computer*
 
+<webui-page-help heading="How to Play Flip" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Corners can never be flipped back.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to place a piece.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Take a corner whenever you can. It can't be flipped back, and it protects the pieces beside it.
 - Be careful of the cells next to an empty corner, since they can hand it to the other side.
 - Having many pieces early doesn't mean you're ahead. Having more places to move does.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Flip in Fabric Creator Web](/create?game=flip) and make it your own.
 

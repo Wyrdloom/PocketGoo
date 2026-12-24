@@ -4,12 +4,36 @@
 fn long() { 2.4 }   // one segment
 fn half() { 4.0 }   // half the road
 
+// A made track: straights, bends one way and then the other, and hills that end as high as they began.
+fn make(plan) {
+    let track = [[16 + random(9), 0, 0]];
+    let side = [-1, 1][random(2)];
+    let high = 0.0;
+    let land = level();
+    for i in 0..plan.bends {
+        let hill = if random() < land.hills { (0.8 + random() * 2.0) * (if high > 1.5 { -1 } else if high < -0.5 { 1 } else { [-1, 1][random(2)] }) } else { 0.0 };
+        high += hill;
+        track.push([12 + random(8), side * land.sharp * (0.72 + random() * 0.28), hill]);
+        // (Two bends the same way now and then)
+        if random() < 0.8 { side = -side; }
+        if random() < 0.3 { track.push([10 + random(5), 0, 0]); }
+    }
+    // Level again before the line
+    track.push([14, 0, -high]);
+    track.push([10, 0, 0]);
+    let long = 0;
+    for part in track { long += part[0]; }
+    if long < 150 || long > 166 { return (); }
+    #{ track: track }
+}
+
+// Every race has a track of its own.
 fn start(puzzle) {
     let bends = [];
     let highs = [];
     let turns = [0.0];   // which way each segment points
     let high = 0.0;
-    for part in level().track {
+    for part in make_level(1, puzzle.seed).track {
         for i in 0..part[0] {
             // (Bends and hills come and go gently)
             let ease = sin(3.14159 * (i + 0.5) / part[0]);
@@ -323,6 +347,15 @@ fn draw() {
         let before = this.bends[((i - 1) % n + n) % n] * long() * 57.29578;
         let after = this.bends[(i % n + n) % n] * long() * 57.29578;
         let piece = #{ x: x, y: y - 0.35, z: z, w: 90, h: 0.5, d: long(), turn: turn - (after - before) / 4.0, fan: (before + after) / 2.0, rise: q[1] - p[1], color: l.ground, look: "grass" };
+        // (Ground this wide twists where a bend climbs, and would come up through the road. So there it lies lower, with a
+        // narrow verge, which stays flat, on top)
+        let twist = min(abs(piece.rise * piece.fan) * 0.6, 0.3);
+        if twist > 0.02 {
+            piece.w = 22;
+            solid_block(piece);
+            piece.w = 90;
+            piece.y -= twist;
+        }
         solid_block(piece);
         piece.y = y - 0.1;
         piece.w = half() * 2.0;

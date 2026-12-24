@@ -3,24 +3,110 @@
 // `ink` is how long a line can be, a line no longer than `best` earns three stars, and `line` is one that works, for the tests.
 
 fn start(puzzle) {
-    let game = #{ level: 0, stars: [] };
+    let game = #{ level: first_level() - 1, stars: [] };
     game.build();
     game
 }
 
-// The levels come again the other way round once they've all been played.
-fn planned() {
-    let levels = content("levels");
-    let plan = levels[this.level % levels.len()];
-    if (this.level / levels.len()) % 2 == 1 {
-        for y in 0..plan.rows.len() { let row = ""; for x in 0..20 { row += plan.rows[y].sub_string(19 - x, 1); } plan.rows[y] = row; }
-        for i in 0..plan.things.len() { plan.things[i][1] = 20 - plan.things[i][1]; if plan.things[i].len() > 3 { plan.things[i][3] = -plan.things[i][3]; } }
+// A made level, one of four kinds of place, with what falls there and a line that keeps every goo safe.
+fn make(plan) {
+    let rows = table(26, 20, ".");
+    for y in 0..26 { rows[y][0] = "#"; rows[y][19] = "#"; }
+    let many = if plan.place == "slope" { 2 } else { plan.goos };
+    let gap = if plan.place == "slope" { 2.6 } else { 2.6 + random() * 0.6 };
+    let wide = (many - 1) * gap;
+    let things = [];
+    let line = [];
+    let from = 0.0;
+    let to = 0.0;
+    switch plan.place {
+        // Down in a pit: a roof from wall to wall
+        "pit" => {
+            let w = (wide + 6.0).to_int() + random(3);
+            let x = 2 + random(17 - w);
+            let rim = 10 + random(4);
+            let deep = 5 + random(3);
+            rows = fill(rows, 1, rim, 18, 26 - rim, "#");
+            rows = fill(rows, x, rim, w, deep, ".");
+            let first = x + (w - wide) / 2.0;
+            for i in 0..many { things.push(["goo", first + i * gap, rim + deep - 1.0]); }
+            line = [[x + 0.3, rim + 0.9], [x + w / 2.0, rim - 0.4 - w * 0.1], [x + w - 0.3, rim + 0.9]];
+            from = x + 1.0;
+            to = x + w - 1.0;
+        },
+        // Out in the open: a dome with both feet on the ground
+        "field" => {
+            let floor = 15 + random(5);
+            rows = fill(rows, 1, floor, 18, 26 - floor, "#");
+            if random(2) == 0 { let w = 1 + random(2); rows = fill(rows, 1, floor - 7, w, 7, "#"); }
+            if random(2) == 0 { let w = 1 + random(2); rows = fill(rows, 19 - w, floor - 7, w, 7, "#"); }
+            let first = 6.4 + random() * (7.2 - wide);
+            for i in 0..many { things.push(["goo", first + i * gap, floor - 1.0]); }
+            let mid = first + wide / 2.0;
+            line = [[first - 2.9, floor - 0.35], [first - 2.5, floor - 3.6], [mid, floor - 5.0 - wide * 0.1], [first + wide + 2.5, floor - 3.6], [first + wide + 2.9, floor - 0.35]];
+            from = first - 1.0;
+            to = first + wide + 1.0;
+        },
+        // On a floor that crumbles, over spikes: a net under it
+        "crumble" => {
+            let w = (wide + 5.0).to_int() + random(3);
+            let x = 2 + random(17 - w);
+            let floor = 11 + random(4);
+            rows = fill(rows, 1, floor, 18, 26 - floor, "#");
+            rows = fill(rows, x, floor, w, 1, "c");
+            rows = fill(rows, x, floor + 1, w, 24 - floor, ".");
+            rows = fill(rows, x, 24, w, 1, "^");
+            let first = x + (w - wide) / 2.0;
+            for i in 0..many { things.push(["goo", first + i * gap, floor - 1.0]); }
+            let y = floor + 2.2 + random() * 1.4;
+            line = [[x + 0.4, y], [x + w / 2.0, y + 0.6], [x + w - 0.4, y]];
+        },
+        // Beside a ledge rocks roll off: a dome close around them
+        _ => {
+            let floor = 16 + random(4);
+            let high = 4;
+            let shelf = 3 + random(2);
+            let speeds = shuffled([5, 6, 7]);
+            rows = fill(rows, 1, floor, 18, 26 - floor, "#");
+            rows = fill(rows, 1, floor - high, shelf, high, "#");
+            if wide > 4.0 { return (); }
+            let first = shelf + 4.8 + random() * 0.6;
+            for i in 0..many { things.push(["goo", first + i * gap, floor - 1.0]); }
+            for i in 0..3 { things.push([if i % 3 == 2 { "r" } else { "R" }, 2.6 + random() * 0.8, floor - high - 1.4 - i * 3.4, speeds[i]]); }
+            let over = random(2);
+            things.push(["r", things[over][1] + 0.2, 3.0]);
+            let mid = first + wide / 2.0;
+            line = [[first - 2.4, floor - 0.35], [first - 2.1, floor - 3.6], [mid, floor - 5.2], [first + wide + 2.1, floor - 3.6], [first + wide + 2.4, floor - 0.35]];
+        }
     }
-    plan
+    if to > 0.0 {
+        // What falls, from high up over the goos
+        for i in 0..min(plan.falling, many * 2) {
+            // (Each over one of the goos, and none touching another)
+            let x = things[i % many][1] + (random() - 0.5) * 0.5;
+            things.push([if random() < 0.5 { "R" } else { "r" }, limit(x, 1.6, 18.4), 2.0 + (i / many) * 3.0 + (i % 2) * 1.5]);
+        }
+        if plan.lava { for i in 0..1 + random(2) { things.push(["lava", (from + (to - from) * random()).round(), 1 + random(2)]); } }
+        if plan.bugs { for i in 0..1 + random(3) { things.push(["bug", 3 + i * 5 + random(4), 5 + random(3)]); } }
+    }
+    // Half of them the other way round
+    if random(2) == 0 {
+        for y in 0..26 { rows[y].reverse(); }
+        for i in 0..things.len() { things[i][1] = 20 - things[i][1]; if things[i].len() > 3 { things[i][3] = -things[i][3]; } }
+        for i in 0..line.len() { line[i][0] = 20.0 - line[i][0]; }
+        line.reverse();
+    }
+    let long = 0.0;
+    for i in 1..line.len() { long += distance(line[i - 1][0], line[i - 1][1], line[i][0], line[i][1]); }
+    #{ rows: as_text(rows), things: things, ink: (long * (1.6 - plan.hard * 0.3)).ceiling().to_int(), best: long + 0.8, line: line }
 }
 
+// The rows with a box of one letter in them
+fn fill(rows, x, y, w, h, c) { for r in y..y + h { for i in x..x + w { rows[r][i] = c; } } rows }
+fn as_text(rows) { let all = []; for row in rows { let line = ""; for c in row { line += c; } all.push(line); } all }
+
 fn build() {
-    let plan = this.planned();
+    let plan = make_level(this.level + 1);
     this.phase = "draw"; this.time = 0.0; this.left = 0.0; this.wait = 0.0; this.line = []; this.used = 0.0; this.drawing = false; this.ink = plan.ink; this.best = plan.best;
     this.pen = [10.0, 9.0]; this.keys = false; this.went = 0.0; this.by = ""; this.firm = true; this.hurt = -1;
     this.ground = []; this.look = plan.rows; this.things = []; this.drips = [];
@@ -192,8 +278,10 @@ fn step() {
         let under = this.look[r].sub_string(c, 1);
         if under == "~" { this.lose(t, "lava"); return; }
         if under == "^" { this.lose(t, "spikes"); return; }
-        for o in this.things {
-            if (o.kind == "rock" || o.kind == "lava" || o.kind == "bug") && distance(o.x, o.y, t.x, t.y) < (o.size + t.size) / 2 + 0.05 { this.lose(t, o.kind); return; }
+        for n in 0..this.things.len() {
+            let o = this.things[n];
+            // (A fast rock may have bounced off again by now, so what it touched on the way counts too)
+            if (o.kind == "rock" || o.kind == "lava" || o.kind == "bug") && (distance(o.x, o.y, t.x, t.y) < (o.size + t.size) / 2 + 0.05 || (t.touches != () && t.touches.contains(n))) { this.lose(t, o.kind); return; }
         }
         i += 1;
     }

@@ -55,59 +55,19 @@
                 "url": "/puzzle-games"
             },
             {
+                "name": "Block Count",
+                "icon": "cube",
+                "url": "/games/block-count"
+            },
+            {
+                "name": "Fold and Punch",
+                "icon": "file",
+                "url": "/games/fold-and-punch"
+            },
+            {
                 "name": "Gloop",
                 "icon": "droplet",
                 "url": "/games/gloop"
-            },
-            {
-                "name": "Puddles",
-                "icon": "rain",
-                "url": "/games/puddles"
-            },
-            {
-                "name": "Slime Trail",
-                "icon": "location",
-                "url": "/games/slime-trail"
-            },
-            {
-                "name": "Goo Mines",
-                "icon": "flag",
-                "url": "/games/goo-mines"
-            },
-            {
-                "name": "Picture Grid",
-                "icon": "image",
-                "url": "/games/picture-grid"
-            },
-            {
-                "name": "Pipe Goo",
-                "icon": "gear",
-                "url": "/games/pipe-goo"
-            },
-            {
-                "name": "Sinking Stones",
-                "icon": "layers",
-                "url": "/games/sinking-stones"
-            },
-            {
-                "name": "Goo Match",
-                "icon": "stacked-squares",
-                "url": "/games/goo-match"
-            },
-            {
-                "name": "Goo Tower",
-                "icon": "layers",
-                "url": "/games/goo-tower"
-            },
-            {
-                "name": "Goo Knight",
-                "icon": "sword",
-                "url": "/games/goo-knight"
-            },
-            {
-                "name": "Pull the Goo",
-                "icon": "key",
-                "url": "/games/pull-the-goo"
             },
             {
                 "name": "Goo Escape",
@@ -115,9 +75,24 @@
                 "url": "/games/goo-escape"
             },
             {
-                "name": "Goo Traffic",
-                "icon": "car",
-                "url": "/games/goo-traffic"
+                "name": "Goo Factory",
+                "icon": "gear",
+                "url": "/games/goo-factory"
+            },
+            {
+                "name": "Goo Knight",
+                "icon": "sword",
+                "url": "/games/goo-knight"
+            },
+            {
+                "name": "Goo Match",
+                "icon": "stacked-squares",
+                "url": "/games/goo-match"
+            },
+            {
+                "name": "Goo Mines",
+                "icon": "flag",
+                "url": "/games/goo-mines"
             },
             {
                 "name": "Goo Rescue",
@@ -130,34 +105,14 @@
                 "url": "/games/goo-screw"
             },
             {
-                "name": "Goo Factory",
-                "icon": "gear",
-                "url": "/games/goo-factory"
+                "name": "Goo Tower",
+                "icon": "layers",
+                "url": "/games/goo-tower"
             },
             {
-                "name": "Pattern Grid",
-                "icon": "grid",
-                "url": "/games/pattern-grid"
-            },
-            {
-                "name": "What Comes Next",
-                "icon": "list-ol",
-                "url": "/games/what-comes-next"
-            },
-            {
-                "name": "Turned Around",
-                "icon": "refresh",
-                "url": "/games/turned-around"
-            },
-            {
-                "name": "Block Count",
-                "icon": "cube",
-                "url": "/games/block-count"
-            },
-            {
-                "name": "Fold and Punch",
-                "icon": "file",
-                "url": "/games/fold-and-punch"
+                "name": "Goo Traffic",
+                "icon": "car",
+                "url": "/games/goo-traffic"
             },
             {
                 "name": "Loners",
@@ -165,14 +120,59 @@
                 "url": "/games/loners"
             },
             {
+                "name": "Pattern Grid",
+                "icon": "grid",
+                "url": "/games/pattern-grid"
+            },
+            {
+                "name": "Picture Grid",
+                "icon": "image",
+                "url": "/games/picture-grid"
+            },
+            {
+                "name": "Pipe Goo",
+                "icon": "gear",
+                "url": "/games/pipe-goo"
+            },
+            {
                 "name": "Pocket Sudoku",
                 "icon": "hashtag",
                 "url": "/games/pocket-sudoku"
             },
             {
+                "name": "Puddles",
+                "icon": "rain",
+                "url": "/games/puddles"
+            },
+            {
+                "name": "Pull the Goo",
+                "icon": "key",
+                "url": "/games/pull-the-goo"
+            },
+            {
+                "name": "Sinking Stones",
+                "icon": "layers",
+                "url": "/games/sinking-stones"
+            },
+            {
+                "name": "Slime Trail",
+                "icon": "location",
+                "url": "/games/slime-trail"
+            },
+            {
                 "name": "Sudoku",
                 "icon": "hashtag",
                 "url": "/games/sudoku"
+            },
+            {
+                "name": "Turned Around",
+                "icon": "refresh",
+                "url": "/games/turned-around"
+            },
+            {
+                "name": "What Comes Next",
+                "icon": "list-ol",
+                "url": "/games/what-comes-next"
             }
         ]
     },
@@ -186,14 +186,14 @@
                 "url": "/word-games"
             },
             {
+                "name": "Codebreaker",
+                "icon": "key",
+                "url": "/games/codebreaker"
+            },
+            {
                 "name": "Letter Trail",
                 "icon": "letter-case",
                 "url": "/games/letter-trail"
-            },
-            {
-                "name": "Word Ladder",
-                "icon": "level-up",
-                "url": "/games/word-ladder"
             },
             {
                 "name": "Tiny Crossword",
@@ -206,9 +206,9 @@
                 "url": "/games/unscramble"
             },
             {
-                "name": "Codebreaker",
-                "icon": "key",
-                "url": "/games/codebreaker"
+                "name": "Word Ladder",
+                "icon": "level-up",
+                "url": "/games/word-ladder"
             }
         ]
     },
@@ -222,69 +222,9 @@
                 "url": "/arcade-games"
             },
             {
-                "name": "Goo Racing",
-                "icon": "flag",
-                "url": "/games/goo-racing"
-            },
-            {
-                "name": "Goo Riders",
-                "icon": "star",
-                "url": "/games/goo-riders"
-            },
-            {
-                "name": "Goo Hopper",
-                "icon": "arrow",
-                "url": "/games/goo-hopper"
-            },
-            {
-                "name": "Goo Realms",
-                "icon": "shield",
-                "url": "/games/goo-realms"
-            },
-            {
-                "name": "Stack Up",
-                "icon": "layers",
-                "url": "/games/stack-up"
-            },
-            {
-                "name": "Goo Multiplier",
-                "icon": "close",
-                "url": "/games/goo-multiplier"
-            },
-            {
-                "name": "Slime Snake",
-                "icon": "spool",
-                "url": "/games/slime-snake"
-            },
-            {
-                "name": "Goo Popper",
-                "icon": "crosshairs",
-                "url": "/games/goo-popper"
-            },
-            {
                 "name": "Brick Splat",
                 "icon": "table",
                 "url": "/games/brick-splat"
-            },
-            {
-                "name": "Goo Vacuum",
-                "icon": "spinner",
-                "url": "/games/goo-vacuum"
-            },
-            {
-                "name": "Goo Sky Guard",
-                "icon": "rocket",
-                "url": "/games/goo-sky-guard"
-            },
-            {
-                "name": "Goo Excavator",
-                "icon": "gear",
-                "url": "/games/goo-excavator"
-            },
-            {
-                "name": "Goo Survivor",
-                "icon": "crosshairs",
-                "url": "/games/goo-survivor"
             },
             {
                 "name": "Goo Bridge",
@@ -295,6 +235,66 @@
                 "name": "Goo Evolution",
                 "icon": "seedling",
                 "url": "/games/goo-evolution"
+            },
+            {
+                "name": "Goo Excavator",
+                "icon": "gear",
+                "url": "/games/goo-excavator"
+            },
+            {
+                "name": "Goo Hopper",
+                "icon": "arrow",
+                "url": "/games/goo-hopper"
+            },
+            {
+                "name": "Goo Multiplier",
+                "icon": "close",
+                "url": "/games/goo-multiplier"
+            },
+            {
+                "name": "Goo Popper",
+                "icon": "crosshairs",
+                "url": "/games/goo-popper"
+            },
+            {
+                "name": "Goo Racing",
+                "icon": "flag",
+                "url": "/games/goo-racing"
+            },
+            {
+                "name": "Goo Realms",
+                "icon": "shield",
+                "url": "/games/goo-realms"
+            },
+            {
+                "name": "Goo Riders",
+                "icon": "star",
+                "url": "/games/goo-riders"
+            },
+            {
+                "name": "Goo Sky Guard",
+                "icon": "rocket",
+                "url": "/games/goo-sky-guard"
+            },
+            {
+                "name": "Goo Survivor",
+                "icon": "crosshairs",
+                "url": "/games/goo-survivor"
+            },
+            {
+                "name": "Goo Vacuum",
+                "icon": "spinner",
+                "url": "/games/goo-vacuum"
+            },
+            {
+                "name": "Slime Snake",
+                "icon": "spool",
+                "url": "/games/slime-snake"
+            },
+            {
+                "name": "Stack Up",
+                "icon": "layers",
+                "url": "/games/stack-up"
             }
         ]
     },
@@ -308,14 +308,14 @@
                 "url": "/card-games"
             },
             {
-                "name": "Klondike",
-                "icon": "cards",
-                "url": "/games/klondike"
-            },
-            {
                 "name": "FreeCell",
                 "icon": "layers",
                 "url": "/games/freecell"
+            },
+            {
+                "name": "Klondike",
+                "icon": "cards",
+                "url": "/games/klondike"
             },
             {
                 "name": "Pyramid",
@@ -339,14 +339,9 @@
                 "url": "/strategy-games"
             },
             {
-                "name": "Goo Defense",
-                "icon": "crosshairs",
-                "url": "/games/goo-defense"
-            },
-            {
-                "name": "Four in a Line",
-                "icon": "circle",
-                "url": "/games/four-in-a-line"
+                "name": "Checkers",
+                "icon": "crown",
+                "url": "/games/checkers"
             },
             {
                 "name": "Flip",
@@ -354,14 +349,14 @@
                 "url": "/games/flip"
             },
             {
-                "name": "Checkers",
-                "icon": "crown",
-                "url": "/games/checkers"
+                "name": "Four in a Line",
+                "icon": "circle",
+                "url": "/games/four-in-a-line"
             },
             {
-                "name": "Goo Spread",
-                "icon": "virus",
-                "url": "/games/goo-spread"
+                "name": "Goo Defense",
+                "icon": "crosshairs",
+                "url": "/games/goo-defense"
             },
             {
                 "name": "Goo Merge",
@@ -369,9 +364,9 @@
                 "url": "/games/goo-merge"
             },
             {
-                "name": "Goo Siege",
-                "icon": "castle",
-                "url": "/games/goo-siege"
+                "name": "Goo Miner",
+                "icon": "hammer",
+                "url": "/games/goo-miner"
             },
             {
                 "name": "Goo Outpost",
@@ -379,9 +374,14 @@
                 "url": "/games/goo-outpost"
             },
             {
-                "name": "Goo Miner",
-                "icon": "hammer",
-                "url": "/games/goo-miner"
+                "name": "Goo Siege",
+                "icon": "castle",
+                "url": "/games/goo-siege"
+            },
+            {
+                "name": "Goo Spread",
+                "icon": "virus",
+                "url": "/games/goo-spread"
             }
         ]
     },
@@ -395,11 +395,6 @@
                 "url": "/memory-games"
             },
             {
-                "name": "Pairs",
-                "icon": "cards",
-                "url": "/games/pairs"
-            },
-            {
                 "name": "Echo",
                 "icon": "broadcast",
                 "url": "/games/echo"
@@ -408,6 +403,11 @@
                 "name": "Odd One Out",
                 "icon": "magnifying-glass",
                 "url": "/games/odd-one-out"
+            },
+            {
+                "name": "Pairs",
+                "icon": "cards",
+                "url": "/games/pairs"
             },
             {
                 "name": "Quick Tap",
@@ -426,9 +426,9 @@
                 "url": "/trivia-games"
             },
             {
-                "name": "Timeline",
-                "icon": "calendar",
-                "url": "/games/timeline"
+                "name": "Five a Day",
+                "icon": "lightbulb",
+                "url": "/games/five-a-day"
             },
             {
                 "name": "Higher or Lower",
@@ -436,14 +436,14 @@
                 "url": "/games/higher-or-lower"
             },
             {
+                "name": "Timeline",
+                "icon": "calendar",
+                "url": "/games/timeline"
+            },
+            {
                 "name": "Where Is It?",
                 "icon": "globe",
                 "url": "/games/where-is-it"
-            },
-            {
-                "name": "Five a Day",
-                "icon": "lightbulb",
-                "url": "/games/five-a-day"
             }
         ]
     },
@@ -457,9 +457,24 @@
                 "url": "/relaxing-games"
             },
             {
+                "name": "Color by Number",
+                "icon": "paintbrush",
+                "url": "/games/color-by-number"
+            },
+            {
                 "name": "Color Sort",
                 "icon": "potion",
                 "url": "/games/color-sort"
+            },
+            {
+                "name": "Goo Garden",
+                "icon": "seedling",
+                "url": "/games/goo-garden"
+            },
+            {
+                "name": "Goo Harvest",
+                "icon": "leaf",
+                "url": "/games/goo-harvest"
             },
             {
                 "name": "Goo Studio",
@@ -475,21 +490,6 @@
                 "name": "Jigsaw",
                 "icon": "puzzle-piece",
                 "url": "/games/jigsaw"
-            },
-            {
-                "name": "Goo Garden",
-                "icon": "seedling",
-                "url": "/games/goo-garden"
-            },
-            {
-                "name": "Color by Number",
-                "icon": "paintbrush",
-                "url": "/games/color-by-number"
-            },
-            {
-                "name": "Goo Harvest",
-                "icon": "leaf",
-                "url": "/games/goo-harvest"
             }
         ]
     },

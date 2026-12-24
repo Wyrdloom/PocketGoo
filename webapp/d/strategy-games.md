@@ -12,7 +12,7 @@ Games with simple rules and plenty to think about. In the board games, play the 
 <app-game-tile icon="crosshairs" image="/img/games/goo-defense/preview.webp" theme="secondary">
 <a slot="name" href="/games/goo-defense">Goo Defense</a>
 
-Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.
+Guard the last crystals from the King of Gloom in 3D. Place goo towers beside the path and hold eight maps, then new ones without end.
 
 </app-game-tile>
 <app-game-tile icon="circle" image="/img/games/four-in-a-line/preview.webp" theme="secondary">
@@ -54,7 +54,7 @@ Fling goos, spike balls, and boulders at grumpy castles until every red goo is g
 <app-game-tile icon="house" image="/img/games/goo-outpost/preview.webp" theme="secondary">
 <a slot="name" href="/games/goo-outpost">Goo Outpost</a>
 
-Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night.
+Hold the last lighthouse for ten nights, until the ship comes. Gather wood and stone by day, build towers, and keep its light burning.
 
 </app-game-tile>
 <app-game-tile icon="hammer" image="/img/games/goo-miner/preview.webp" theme="secondary">
@@ -72,7 +72,7 @@ Dig down to the great crystal with only so many swings of your pick. Choose your
 - **Quickest to learn:** [Four in a Line](/games/four-in-a-line).
 - **Big swings:** the lead in [Flip](/games/flip) and [Goo Spread](/games/goo-spread) can change hands right up to the end.
 - **A classic:** [Checkers](/games/checkers), where jumps have to be taken.
-- **Plan ahead:** [Goo Defense](/games/goo-defense) has three maps to guard with towers of your choice.
+- **Plan ahead:** [Goo Defense](/games/goo-defense) has eight maps in four lands to guard, with new towers joining as you go, and new maps without end after that.
 
 The four board games are also on our list of [two-player games](/two-player-games).
 

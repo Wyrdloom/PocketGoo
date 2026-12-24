@@ -6,6 +6,11 @@ Turn the pipes until the goo flows from the tank to every last one.
 
 *Puzzle game: pipes, plumbing, rotate, connect*
 
+<webui-page-help heading="How to Play Pipe Goo" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -26,17 +31,31 @@ Join every pipe on the board to win.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys, press Enter to turn a pipe, and F to turn it the other way.
 
 With a controller, on a phone or a computer: move with the stick or D-pad, press A to turn a pipe, and X to turn it the other way. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Begin at the edges. A pipe there can't point off the board, which often leaves one way to turn it.
 - A straight pipe along an edge has to run along it.
 - Two dead ends never point at each other, because that would cut them off from everything else.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Pipe Goo in Fabric Creator Web](/create?game=pipe-goo) and make it your own.
 

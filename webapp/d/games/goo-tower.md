@@ -6,6 +6,11 @@ Stack wobbly jelly blocks as high as they'll go. Place every color without letti
 
 *Puzzle game: stacking, physics, blocks, balance, build, jelly, levels*
 
+<webui-page-help heading="How to Play Goo Tower" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,17 +41,31 @@ Levels get narrower, with more blocks and new shapes. The next blocks are shown 
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move the block with the left and right arrow keys, turn it with the up arrow, and drop it with Space or Enter.
 
 With a controller, on a phone or a computer: move the block with the stick or D-pad, turn it with X, and drop it with A. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Put wide blocks at the bottom, and look at what comes next before you drop one.
 - Let the tower stop wobbling before you drop the next block.
 - Round goos roll a little. Drop them into a dip between two blocks.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Tower in Fabric Creator Web](/create?game=goo-tower) and make it your own.
 

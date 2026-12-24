@@ -2,10 +2,13 @@
 // `heights` holds how many steps each stone stands above the water, and 0 is water.
 
 fn start(puzzle) {
-    #{ heights: puzzle.heights, row: puzzle.start[0], col: puzzle.start[1], hops: 0, face: 0 }
+    #{ heights: puzzle.heights, first: puzzle.heights, row: puzzle.start[0], col: puzzle.start[1], hops: 0, face: 0 }
 }
 
 fn high() { 0.3 }
+
+// How far down the bottom of the pond is
+fn bed() { -0.85 }
 
 fn left() { let sum = 0; for row in this.heights { for h in row { sum += h; } } sum }
 
@@ -81,10 +84,25 @@ fn draw() {
     look();
     let rows = level().rows;
     let cols = level().cols;
-    solid_block(#{ y: -0.42, w: cols + 0.7, h: 0.8, d: rows + 0.7, round: 0.25, color: "rim", look: "stone" });
-    solid_block(#{ y: -0.4, w: cols + 0.4, h: 0.8, d: rows + 0.4, round: 0.2, color: "water", look: "water" });
+    // The pond: four walls around a bed of stone, filled nearly to the brim
+    let w = cols + 0.36;
+    let d = rows + 0.36;
+    for side in [-1, 1] {
+        solid_block(#{ x: side * (w / 2.0 + 0.15), y: -0.44, w: 0.3, h: 1.1, d: d + 0.6, round: 0.07, color: "rim", look: "stone" });
+        solid_block(#{ z: side * (d / 2.0 + 0.15), y: -0.44, w: w + 0.02, h: 1.1, d: 0.3, round: 0.07, color: "rim", look: "stone" });
+    }
+    solid_block(#{ y: bed() - 0.1, w: w + 0.1, h: 0.2, d: d + 0.1, color: "sand", look: "stone" });
+    for i in 0..cols * 3 {
+        let size = 0.13 + (i * 7 % 5) * 0.035;
+        solid_ball(#{ x: ((i * 61) % 100 / 100.0 - 0.5) * (w - 0.4), y: bed() + size * 0.2, z: ((i * 37 + 13) % 100 / 100.0 - 0.5) * (d - 0.4), w: size * 1.3, h: size * 0.8, d: size, turn: i * 40.0, color: if i % 3 == 0 { "sand" } else { "rim" }, look: "stone" });
+    }
+    solid_block(#{ y: -0.45, w: w, h: 0.8, d: d, color: fade("water", 0.4), look: "water" });
     // The bank it's set in, with grass and flowers that sway
-    solid_block(#{ y: -0.62, w: cols + 40.0, h: 0.8, d: rows + 40.0, color: "bank", look: "grass" });
+    let far = 20.0;
+    for side in [-1, 1] {
+        solid_block(#{ x: side * (w / 2.0 + 0.2 + far / 2.0), y: -0.62, w: far, h: 0.8, d: d + far * 2.0, color: "bank", look: "grass" });
+        solid_block(#{ z: side * (d / 2.0 + 0.2 + far / 2.0), y: -0.62, w: w + 0.4, h: 0.8, d: far, color: "bank", look: "grass" });
+    }
     let wide = cols / 2.0 + 0.62;
     let deep = rows / 2.0 + 0.62;
     for i in 0..14 {
@@ -96,23 +114,35 @@ fn draw() {
         if i % 3 == 0 {
             solid_can(#{ x: x, y: -0.1, z: z, w: 0.05, h: 0.3, roll: bend, color: "pad" });
             solid_ball(#{ x: x - bend * 0.003, y: 0.08, z: z, w: 0.24, h: 0.16, color: if i % 2 == 0 { "petal" } else { "step1" }, look: "jelly" });
-        } else { for b in -1..2 { solid_can(#{ x: x + b * 0.08, y: -0.05, z: z, w: 0.08, h: 0.4, top: 0.05, roll: bend - b * 16.0, color: "moss" }); } }
+        } else {
+            // Pebbles, half sunk in the grass
+            solid_ball(#{ x: x, y: -0.2, z: z, w: 0.2 + (i % 4) * 0.04, h: 0.16, d: 0.17, turn: i * 50.0, color: "rim", look: "stone" });
+            solid_ball(#{ x: x + 0.15, y: -0.21, z: z + 0.06, w: 0.12, h: 0.1, d: 0.11, turn: i * 80.0, color: "rim", look: "stone" });
+        }
     }
     let playing = this.left() > 1;
     for r in 0..rows {
         for c in 0..cols {
             let top = glide("stone" + r + "-" + c, this.heights[r][c]);
             // One slab for each step, from the top one down to the water. A slab's color is how high it is now.
-            let slab = top;
+            // Its last one goes down to the bottom of the pond and stays there
+            let rest = glide("rest" + r + "-" + c, if this.heights[r][c] > 0 { high() / 2.0 } else { bed() + high() / 2.0 });
+            let sunk = this.heights[r][c] == 0 && this.contains("first") && this.first[r][c] > 0;
+            if sunk { solid_block(#{ x: x_of(c), y: rest, z: z_of(r), w: 0.86, h: high() * 0.96, d: 0.86, round: 0.07, turn: (r * 5 + c * 3) % 7 - 3, color: "step1", look: "rock" }); }
+            let slab = if sunk { 0.0 } else { top };
             while slab > 0.02 {
                 let step = limit(slab, 1.0, 4.0);
                 let under = limit(step.floor().to_int(), 1, 3);
-                solid_block(#{ x: x_of(c), y: (slab - 0.5) * high(), z: z_of(r), w: 0.86, h: high() * 0.96, d: 0.86, round: 0.07, color: mix("step" + under, "step" + (under + 1), step - under) });
+                solid_block(#{ x: x_of(c), y: (slab - 0.5) * high(), z: z_of(r), w: 0.86, h: high() * 0.96, d: 0.86, round: 0.07, color: mix("step" + under, "step" + (under + 1), step - under), look: "rock" });
                 slab -= 1.0;
             }
-            if top > 0.02 {
-                // Foam where it meets the water, and a pip on its near edge for each step it stands
-                solid_block(#{ x: x_of(c), y: 0.005, z: z_of(r), w: 0.95 + wave(1.3, r + c * 0.7) * 0.02, h: 0.02, d: 0.95 + wave(1.3, r + c * 0.7) * 0.02, round: 0.01, color: "#ffffff90" });
+            // What it stands on goes down to the bottom too
+            let foot = rest - high() / 2.0 - bed();
+            if (sunk || this.heights[r][c] > 0) && foot > 0.03 {
+                solid_block(#{ x: x_of(c), y: bed() + foot / 2.0, z: z_of(r), w: 0.8, h: foot, d: 0.8, round: 0.04, color: "rim", look: "stone" });
+            }
+            if !sunk && top > 0.02 {
+                // A pip on its near edge for each step it stands
                 let many = this.heights[r][c];
                 for i in 0..many { solid_can(#{ x: x_of(c) + (i - (many - 1) / 2.0) * 0.15, y: top * high() - 0.005, z: z_of(r) + 0.32, w: 0.095, h: 0.02, color: "ink" }); }
             }
@@ -123,7 +153,8 @@ fn draw() {
         for c in 0..cols {
             if this.heights[r][c] > 0 || (r * 5 + c * 3) % 4 != 1 { continue; }
             let bob = wave(1.0, r + c * 0.7) * 0.012;
-            solid_can(#{ x: x_of(c) + 0.1, y: 0.03 + bob, z: z_of(r) - 0.08, w: 0.44, h: 0.03, color: "pad" });
+            solid_can(#{ x: x_of(c) + 0.1, y: 0.03 + bob, z: z_of(r) - 0.08, w: 0.44, h: 0.03, color: "pad", look: "jelly" });
+            for k in 0..3 { solid_block(#{ x: x_of(c) + 0.1, y: 0.048 + bob, z: z_of(r) - 0.08, w: 0.38, h: 0.006, d: 0.014, turn: k * 60.0 + 20.0, color: "vein" }); }
             solid_ball(#{ x: x_of(c) + 0.14, y: 0.08 + bob, z: z_of(r) - 0.1, w: 0.17, h: 0.12, color: "petal", look: "jelly" });
         }
     }

@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -90,7 +90,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-segment.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="969c9a88d2">
+	<meta name="webui-prerender" content="bb64c6f94a">
 </head>
 
 <body>
@@ -103,7 +103,7 @@
 
 
 <p><a slot="name" href="/games/goo-racing">Goo Racing</a></p>
-<p>Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.</p>
+<p>Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals.</p>
 
 
 <p><a slot="name" href="/games/goo-riders">Goo Riders</a></p>
@@ -147,7 +147,7 @@
 
 
 <p><a slot="name" href="/games/goo-excavator">Goo Excavator</a></p>
-<p>Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.</p>
+<p>Drive a digging machine deep into the ground, dodge falling stones, water, and gas, and bring up the pieces of something very old.</p>
 
 
 <p><a slot="name" href="/games/goo-survivor">Goo Survivor</a></p>
@@ -159,7 +159,7 @@
 
 
 <p><a slot="name" href="/games/goo-evolution">Goo Evolution</a></p>
-<p>Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.</p>
+<p>The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.</p>
 
 
 <!-- /games -->
@@ -167,7 +167,7 @@
 <ul>
 <li><strong>One tap is all it takes:</strong> <a href="/games/goo-hopper">Goo Hopper</a> and <a href="/games/stack-up">Stack Up</a>.</li>
 <li><strong>Think fast:</strong> <a href="/games/goo-riders">Goo Riders</a> is a 3D ride where you change lanes, jump, and duck.</li>
-<li><strong>Race:</strong> <a href="/games/goo-racing">Goo Racing</a> has three tracks and five rivals.</li>
+<li><strong>Race:</strong> <a href="/games/goo-racing">Goo Racing</a> has a new track in every race and five rivals.</li>
 <li><strong>Take your time:</strong> <a href="/games/goo-realms">Goo Realms</a> is an adventure that keeps your place between visits.</li>
 <li><strong>Aim and shoot:</strong> <a href="/games/goo-popper">Goo Popper</a> and <a href="/games/brick-splat">Brick Splat</a>.</li>
 <li><strong>Keep moving:</strong> <a href="/games/slime-snake">Slime Snake</a> gets a little faster with every berry.</li>
@@ -192,6 +192,7 @@
 			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
 				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
 			</webui-feedback>
+			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
 			<webui-myfi-info sign-in-label="Sign In">
 				<template slot="panel-content">

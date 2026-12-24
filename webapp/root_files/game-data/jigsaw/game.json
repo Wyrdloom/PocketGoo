@@ -2,7 +2,7 @@
     "name": "Jigsaw",
     "order": 2,
     "icon": "puzzle-piece",
-    "description": "Put a picture back together, with 16, 36, or 64 pieces.",
+    "description": "Put a picture back together, with 16, 36, or 64 pieces. There is a new goo picture nearly every time.",
     "keywords": "picture puzzle, pieces",
     "how": [
         "Drag each piece from the tray to where it goes in the picture.",
@@ -15,11 +15,24 @@
     ],
     "keys": "Move with the arrow keys, press Enter to choose a piece, then Enter again on its place.",
     "background": "backdrop",
-    "backdrop": "table",
+    "backdrop": "goo",
     "height": 1.62,
     "solved": "There it is!",
     "levels": [{"name": "16 pieces", "across": 4}, {"name": "36 pieces", "across": 6}, {"name": "64 pieces", "across": 8}],
-    "colors": { "backdrop": "#e8bd88", "paper": "#fdf6e6", "ink": "#3a2d3f", "wood": "#a9784c", "board": "#eadfc6", "line": "#cbbd9c", "chosen": "#1546c0" },
+    "recipe": {
+        "tries": 20,
+        "numbers": [
+            {"name": "goos", "from": 1, "to": 3, "vary": 2}
+        ],
+        "choices": [
+            {"name": "time", "of": ["morning", "noon", "evening", "night"]},
+            {"name": "land", "of": ["meadow", "snow", "desert", "beach"]}
+        ],
+        "extras": [
+            {"name": "balloon", "after": 0, "chance": 0.3}
+        ]
+    },
+    "colors": { "backdrop": "#c3b0f5", "paper": "#fdf6e6", "ink": "#3a2d3f", "wood": "#7a58c8a6", "board": "#ffffff59", "line": "#ffffffa6", "chosen": "#1546c0" },
     "sounds": {
         "pick": { "wave": "sine", "from": 420, "to": 480, "time": 0.05, "volume": 0.2 },
         "place": { "wave": "triangle", "from": 340, "to": 520, "time": 0.1, "volume": 0.4 },
@@ -184,7 +197,7 @@
             }
         ],
         "color_names": {
-            "r": "Red",
+            "i": "Pink", "r": "Red",
             "o": "Orange",
             "y": "Yellow",
             "g": "Green",

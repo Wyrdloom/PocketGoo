@@ -4,7 +4,7 @@
 use crate::Random;
 
 /// The moods there are, and what each is for, in the order scripts are told of them.
-pub const MOODS: [&str; 9] = ["happy", "joy", "sad", "worried", "surprised", "angry", "sleepy", "dizzy", "none"];
+pub const MOODS: [&str; 10] = ["happy", "joy", "sad", "worried", "surprised", "angry", "sleepy", "asleep", "dizzy", "none"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Eyes {
@@ -45,6 +45,7 @@ impl Face {
             "surprised" => (Eyes::Round, 1.25, 0.0, 0.8, 0.0),
             "angry" => (Eyes::Round, 0.85, -0.7, 0.0, -1.0),
             "sleepy" => (Eyes::Round, 0.45, 0.2, 0.0, 0.0),
+            "asleep" => (Eyes::Round, 0.1, 0.5, 0.0, 0.0),
             "dizzy" => (Eyes::Crosses, 1.0, -0.3, 0.6, 0.0),
             _ => return None,
         };

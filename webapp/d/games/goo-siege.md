@@ -6,6 +6,11 @@ Fling goos, spike balls, and boulders at grumpy castles until every red goo is g
 
 *Strategy game: catapult, slingshot, castle, launch, physics, knock down, aim, 3d*
 
+<webui-page-help heading="How to Play Goo Siege" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,11 +41,21 @@ You have only so many shots. The more you have left, the more stars you earn.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: aim with the up and down arrow keys, set the strength with left and right, and press Space to launch. 1, 2, and 3 choose what to launch.
 
 With a controller, on a phone or a computer: aim up and down with the stick or D-pad, and set the strength with left and right. A launches. X, Y, and B choose what to launch. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -48,6 +63,10 @@ Press **New Game** whenever you'd like a fresh start.
 - Wood breaks more easily than stone.
 - A high, slow shot can drop onto a roof.
 - Save boulders for castles made of stone.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Siege in Fabric Creator Web](/create?game=goo-siege) and make it your own.
 

@@ -6,6 +6,11 @@ Eat berries and grow without running into the walls or yourself.
 
 *Arcade game: snake, eat and grow*
 
+<webui-page-help heading="How to Play Slime Snake" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -26,17 +31,31 @@ Don't hit a wall, or yourself.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: turn with the arrow keys, or W, A, S, and D.
 
 With a controller, on a phone or a computer: turn with the stick or D-pad. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Keep to the edges while you're short, and leave the middle open for when you're long.
 - Turn back and forth in neat rows once you're long, so you never shut yourself in.
 - Take a longer way to a berry if the short one leaves no way out.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Slime Snake in Fabric Creator Web](/create?game=slime-snake) and make it your own.
 

@@ -6,15 +6,16 @@ use crate::{
     goo::{self, Eyes, Face, MOODS, Pose},
     kit::boards,
     physics,
+    recipe::{self, Recipe},
     scene::{Air, Camera, Form, LOOKS, Scene, Solid},
     shape::{Align, Item, Kind, SIGNS, Shape, Text, color, hex, outer_sides, triangles},
     wear::{self, WEARS},
 };
-use rhai::{AST, Array, CallFnOptions, Dynamic, Engine, EvalAltResult, FLOAT, INT, ImmutableString, Map, Scope};
+use rhai::{AST, Array, CallFnOptions, Dynamic, Engine, EvalAltResult, FLOAT, INT, ImmutableString, Map, NativeCallContext, Scope};
 use serde_json::Value;
 use std::{
     cell::{Cell, RefCell},
-    collections::{BTreeMap, HashSet},
+    collections::{BTreeMap, HashSet, VecDeque},
     rc::Rc,
 };
 
@@ -50,6 +51,11 @@ pub struct World {
     pub lift: Cell<f32>,
     /// Cards on their way somewhere, drawn over the rest.
     pub flying: RefCell<Vec<(INT, [f32; 4])>>,
+    recipe: Option<Recipe>,
+    /// The levels made by hand, which come first.
+    by_hand: Array,
+    /// The level made last, by its number and seed, since a script can ask for it again and again.
+    made: RefCell<Option<((u64, Option<u64>), Dynamic)>>,
     colors: BTreeMap<String, [f32; 4]>,
     pictures: BTreeMap<String, Vec<Drawn>>,
     words: HashSet<String>,
@@ -156,7 +162,55 @@ impl World {
             .collect();
         let words = words.lines().map(|w| w.trim().to_lowercase()).filter(|w| !w.is_empty()).collect();
         let lines = data.grid().map(|g| (g.line.clone(), g.thick_rows, g.thick_cols)).unwrap_or_default();
-        Self { colors, pictures, words, lines, height: data.height, ..Self::default() }
+        let by_hand = data.recipe.as_ref().and_then(|r| data.content.get(&r.first)?.as_array()).map(|l| l.iter().map(from_json).collect()).unwrap_or_default();
+        Self { colors, pictures, words, lines, by_hand, recipe: data.recipe.clone(), height: data.height, ..Self::default() }
+    }
+
+    /// Level `number`, counting from 1: one made by hand while there are any, and then what the script's `make` gives for its
+    /// plan. With a seed, it's one of the many levels there could be of that number, and never one made by hand.
+    fn level(&self, number: INT, seed: Option<INT>, call: impl FnMut(Map) -> Made<Dynamic>) -> Made<Dynamic> {
+        let index = usize::try_from(number - 1).map_err(|_| Failure::from("Levels count from 1"))?;
+        if let (Some(level), None) = (self.by_hand.get(index), seed) {
+            return Ok(level.clone());
+        }
+        let made = self.make(number as u64, seed.map(|s| s as u64), call);
+        // (Better an old level again than none, for a player. `Player::made_level` says what went wrong)
+        if made.is_err() && !self.by_hand.is_empty() { Ok(self.by_hand[index % self.by_hand.len()].clone()) } else { made }
+    }
+
+    /// What the level maker asks of level `number`, unless it's made by hand.
+    pub fn level_plan(&self, number: u64) -> Option<serde_json::Map<String, Value>> {
+        let by_hand = self.by_hand.len() as u64;
+        self.recipe.as_ref().filter(|_| number > by_hand).map(|r| r.plan(number, by_hand, 0))
+    }
+
+    /// How many of its levels are made by hand.
+    pub fn by_hand(&self) -> u64 {
+        self.by_hand.len() as u64
+    }
+
+    /// A made level. `call` runs the script's `make`, with random numbers that are the same each time.
+    pub fn make(&self, number: u64, seed: Option<u64>, mut call: impl FnMut(Map) -> Made<Dynamic>) -> Made<Dynamic> {
+        let recipe = self.recipe.as_ref().ok_or_else(|| Failure::from("This game's level maker isn't set up"))?;
+        if let Some((of, level)) = &*self.made.borrow() {
+            if *of == (number, seed) {
+                return Ok(level.clone());
+            }
+        }
+        let plan = recipe.plan(number, if seed.is_none() { self.by_hand.len() as u64 } else { 0 }, seed.unwrap_or(0));
+        let plan = from_json(&Value::Object(plan)).cast::<Map>();
+        for again in 0..u64::from(recipe.tries) {
+            let own = recipe::stream(&[seed.unwrap_or(0), number, u64::from(recipe.seed), again]);
+            let game = self.random.replace(Some(own));
+            let answer = call(plan.clone());
+            self.random.replace(game);
+            let level = answer?;
+            if !level.is_unit() {
+                *self.made.borrow_mut() = Some(((number, seed), level.clone()));
+                return Ok(level);
+            }
+        }
+        Err(format!("make gave no level {number} in {} tries", recipe.tries).into())
     }
 
     pub fn color(&self, name: &str) -> Made<[f32; 4]> {
@@ -295,8 +349,21 @@ impl World {
     /// The grid piece's lines, thin ones first.
     /// What a framed board's pieces lie on.
     pub fn floor(&self, [x, y, w, h]: [f32; 4], fill: &str) -> Made<()> {
+        let color = self.color(fill)?;
+        if color[3] < 0.95 {
+            // A see-through one is a sheet of glass, with a little light across two of its corners
+            self.add(Item::Shape(Shape { x: x - 0.01, y: y - 0.01, w: w + 0.02, h: h + 0.02, round: 0.012, plain: true, color, ..Shape::default() }))?;
+            let size = w.min(h);
+            for (at, across, long) in [([0.17, 0.17], 0.05, 0.42), ([0.25, 0.25], 0.018, 0.56), ([0.8, 0.8], 0.06, 0.46)] {
+                let (across, long) = (across * size, long * size);
+                self.add(Item::Shape(Shape {
+                    x: x + at[0] * w - long / 2.0, y: y + at[1] * h - across / 2.0, w: long, h: across, round: across / 2.0, angle: -std::f32::consts::FRAC_PI_4, plain: true, color: [1.0, 1.0, 1.0, 0.2], ..Shape::default()
+                }))?;
+            }
+            return Ok(());
+        }
         // (It reaches under the frame, and casts the shadow of both)
-        self.add(Item::Shape(Shape { x: x - 0.028, y: y - 0.028, w: w + 0.056, h: h + 0.056, round: 0.032, plain: true, lift: 0.014, color: self.color(fill)?, ..Shape::default() }))
+        self.add(Item::Shape(Shape { x: x - 0.028, y: y - 0.028, w: w + 0.056, h: h + 0.056, round: 0.032, plain: true, lift: 0.014, color, ..Shape::default() }))
     }
 
     /// A raised frame around a board, which shades the board's edges.
@@ -923,16 +990,29 @@ impl Script {
         engine.register_fn("physics", |things: Array, pull: D, seconds: D| physics_on(things, pull, seconds, Vec::new()));
         // The same on a map, as rows of numbers or letters. A 0, a dot, or a space is open, and the rest is solid.
         engine.register_fn("physics", |things: Array, pull: D, seconds: D, rows: Array, size: D| -> Made<Array> {
-            let rows: Vec<Vec<bool>> = rows.into_iter().map(|row| match row.try_cast_result::<Array>() {
-                Ok(row) => row.iter().map(|c| !(c.as_int() == Ok(0) || c.as_bool() == Ok(false) || c.is_unit())).collect(),
-                Err(row) => row.to_string().chars().map(|c| c != '.' && c != ' ' && c != '0').collect(),
-            }).collect();
-            physics_on(things, pull, seconds, physics::ground(&rows, f64::from(num(&size)?)))
+            physics_on(things, pull, seconds, physics::ground(&blocks(rows), f64::from(num(&size)?)))
         });
         let w1 = world.clone();
         engine.register_fn("drag", move || w1.drag.borrow().clone());
         let w1 = world.clone();
         engine.register_fn("cell", move |row: D, col: D| Made::Ok(place_map(w1.cell(num(&row)?, num(&col)?))));
+        let w1 = world.clone();
+        engine.register_fn("make_level", move |context: NativeCallContext, number: INT| w1.level(number, None, |plan| context.call_fn("make", (plan,))));
+        let w1 = world.clone();
+        engine.register_fn("make_level", move |context: NativeCallContext, number: INT, seed: INT| w1.level(number, Some(seed), |plan| context.call_fn("make", (plan,))));
+        let w1 = world.clone();
+        engine.register_fn("first_level", move || w1.recipe.as_ref().map_or(1, |r| INT::from(r.start.max(1))));
+        // The shortest way between two squares, by steps up, down, and to the sides, or [] when there's none.
+        engine.register_fn("route", |rows: Array, from: Array, to: Array| -> Made<Array> {
+            let blocked = blocks(rows);
+            let square = |at: Array| -> Made<(usize, usize)> {
+                let at = <[D; 2]>::try_from(at).map_err(|_| Failure::from("A square is [row, col]"))?;
+                let [row, col] = nums(at)?;
+                Ok((row.max(0.0) as usize, col.max(0.0) as usize))
+            };
+            let way = route(&blocked, square(from)?, square(to)?);
+            Ok(way.into_iter().map(|(r, c)| D::from(vec![D::from_int(r as INT), D::from_int(c as INT)])).collect())
+        });
         let w1 = world.clone();
         engine.register_fn("random", move |below: INT| {
             if below < 1 {
@@ -1018,6 +1098,40 @@ impl Script {
             .call_fn_with_options(options, &mut Scope::new(), &self.ast, function, args)
             .map_err(|e| format!("The script stopped in {function}: {e}"))
     }
+}
+
+/// Which squares of some rows are solid. Each row is a list, with 0, false, or () for open, or text, with a dot, space, or 0.
+fn blocks(rows: Array) -> Vec<Vec<bool>> {
+    rows.into_iter().map(|row| match row.try_cast_result::<Array>() {
+        Ok(row) => row.iter().map(|c| !(c.as_int() == Ok(0) || c.as_bool() == Ok(false) || c.is_unit())).collect(),
+        Err(row) => row.to_string().chars().map(|c| c != '.' && c != ' ' && c != '0').collect(),
+    }).collect()
+}
+
+/// The shortest way over open squares. Where it starts and ends can be solid themselves.
+fn route(blocked: &[Vec<bool>], from: (usize, usize), to: (usize, usize)) -> Vec<(usize, usize)> {
+    let there = |(r, c): (usize, usize)| blocked.get(r).is_some_and(|row| c < row.len());
+    if !there(from) || !there(to) {
+        return Vec::new();
+    }
+    let mut came: BTreeMap<(usize, usize), (usize, usize)> = BTreeMap::from([(to, to)]);
+    let mut next = VecDeque::from([to]);
+    while let Some(at) = next.pop_front() {
+        if at == from {
+            let mut way = vec![at];
+            while way[way.len() - 1] != to {
+                way.push(came[&way[way.len() - 1]]);
+            }
+            return way;
+        }
+        for step in [(at.0.wrapping_sub(1), at.1), (at.0, at.1.wrapping_sub(1)), (at.0, at.1 + 1), (at.0 + 1, at.1)] {
+            if there(step) && (step == from || !blocked[step.0][step.1]) && !came.contains_key(&step) {
+                came.insert(step, at);
+                next.push_back(step);
+            }
+        }
+    }
+    Vec::new()
 }
 
 /// Moves a script's things on by a moment, with the ground they're on.

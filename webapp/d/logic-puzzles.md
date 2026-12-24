@@ -30,7 +30,7 @@ Draw one trail through every cell, passing the numbered stops in order.
 <app-game-tile icon="flag" image="/img/games/goo-mines/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-mines">Goo Mines</a>
 
-Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.
+Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.
 
 </app-game-tile>
 <app-game-tile icon="image" image="/img/games/picture-grid/preview.webp" theme="primary">
@@ -88,7 +88,7 @@ Crack a famous line where every letter has been swapped for another.
 ## Pick One by How You Like to Think
 
 - **Crossing out what can't be.** In [Sudoku](/games/sudoku), [Loners](/games/loners), and [Picture Grid](/games/picture-grid), every cell you rule out brings you closer. Take one row, column, or box at a time.
-- **Reading clues.** [Goo Mines](/games/goo-mines) tells you how much goo is near each cell, and you never have to guess.
+- **Reading clues.** [Goo Mines](/games/goo-mines) tells you how many of the goos around each square are grumpy, and you never have to guess.
 - **Filling a space.** In [Puddles](/games/puddles), each number is the size of a rectangle, and together they fill the board.
 - **Finding a path.** [Slime Trail](/games/slime-trail) wants one line through every cell, and [Sinking Stones](/games/sinking-stones) one route over every stone.
 - **Putting moves in order.** [Gloop](/games/gloop) and [Goo Traffic](/games/goo-traffic) are about which move has to come first.

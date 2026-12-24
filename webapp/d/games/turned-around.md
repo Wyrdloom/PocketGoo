@@ -6,6 +6,11 @@ One of four block figures is the same as the one at the top, only turned another
 
 *Puzzle game: mental rotation, rotate, 3d, blocks, spatial, reasoning, iq, brain teaser, cubes*
 
+<webui-page-help heading="How to Play Turned Around" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Tap the one that's the same.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to answer. Y goes on after a wrong answer. Start pauses.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Find an end of the figure, and follow the blocks from there: two along, then up, then left.
 - Compare the longest straight piece first.
 - For a mirror image, everything fits until the last bend, which goes the wrong way.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Turned Around in Fabric Creator Web](/create?game=turned-around) and make it your own.
 

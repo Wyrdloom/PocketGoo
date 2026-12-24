@@ -1,10 +1,15 @@
-<webui-data data-page-title="Pull the Goo" data-page-subtitle="" data-page-description="Play Pull the Goo free in your browser. Pull the pins in the right order to send the gems to your goo, and keep the lava and the spiky ones away." data-page-image="/img/games/pull-the-goo/share.jpg" data-page-image-alt="Pull the Goo, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Pull the Goo" data-page-subtitle="" data-page-description="Play Pull the Goo free. Pull the pins in the right order to send the gems to your goo, and keep lava and spiky goos away. The rooms never run out." data-page-image="/img/games/pull-the-goo/share.jpg" data-page-image-alt="Pull the Goo, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/pull-the-goo"></app-game>
 
-Pull the pins in the right order to send the gems to your goo, and keep the lava and the spiky ones away.
+Pull the pins in the right order to send the gems to your goo, and keep lava and spiky goos away. The rooms never run out.
 
 *Puzzle game: pins, pull the pin, lava, water, treasure, gems, physics, rescue*
+
+<webui-page-help heading="How to Play Pull the Goo" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
 
 ## How to Play
 
@@ -36,17 +41,31 @@ The more gems you save, the more stars you get. You don't have to pull every pin
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: choose a pin with the arrow keys, and press Enter to pull it. R starts the room again.
 
 With a controller, on a phone or a computer: choose a pin with the stick or D-pad, and press A to pull it. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Look at what each pin holds up, and what's under it, before you pull the first one.
 - There's no hurry. Let everything settle before the next pin.
 - Lava and water use each other up, so send all the water at once.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Pull the Goo in Fabric Creator Web](/create?game=pull-the-goo) and make it your own.
 

@@ -1,10 +1,15 @@
-<webui-data data-page-title="Goo Racing" data-page-subtitle="" data-page-description="Play Goo Racing free in your browser. Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals." data-page-image="/img/games/goo-racing/share.jpg" data-page-image-alt="Goo Racing, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Goo Racing" data-page-subtitle="" data-page-description="Play Goo Racing free in your browser. Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals." data-page-image="/img/games/goo-racing/share.jpg" data-page-image-alt="Goo Racing, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-racing"></app-game>
 
-Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.
+Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals.
 
 *Arcade game: kart, race, racing, cars, driving, 3d, laps*
+
+<webui-page-help heading="How to Play Goo Racing" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
 
 ## How to Play
 
@@ -36,17 +41,31 @@ Come first after three laps to win.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: steer with the left and right arrow keys, or A and D. Space or the up arrow boosts.
 
 With a controller, on a phone or a computer: steer with the stick or D-pad, and press A or RT to boost. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Save a boost for a straight. In a bend it only pushes you wide.
 - Bumping a rival slows whoever hits from behind.
 - The inside of a bend is shorter, but the stars are often on the outside.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Racing in Fabric Creator Web](/create?game=goo-racing) and make it your own.
 

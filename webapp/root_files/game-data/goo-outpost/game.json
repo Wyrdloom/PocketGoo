@@ -2,26 +2,31 @@
     "name": "Goo Outpost",
     "order": 9,
     "icon": "house",
-    "description": "Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night.",
-    "keywords": "base, build, defend, towers, waves, gather, wood, stone, night, survival, 3d",
+    "description": "Hold the last lighthouse for ten nights, until the ship comes. Gather wood and stone by day, build towers, and keep its light burning.",
+    "keywords": "base, build, defend, towers, waves, gather, wood, stone, night, survival, 3d, lighthouse, story, levels, map, ship, island",
     "how": [
         "Put your finger down and slide it to walk. Stand by trees for wood and by rocks for stone, and your goo gathers it.",
         "Stand on a sign's ring to build there. It takes the wood and stone it needs from your store.",
         "Stand there again later to upgrade it. Towers get stronger, and huts bring in more by themselves.",
-        "When the day runs out, red goos come for the keep in the middle. Towers fire at them, and so does your goo when it's close.",
-        "The keep is repaired each morning. If it falls, you try that day again.",
-        "Hold out for ten nights to finish the outpost. Press Defend when you're ready early, and you get a little extra."
+        "When the day runs out, red goos land and come for the lighthouse. Towers fire at them, and so does your goo when it's close.",
+        "Every night has a name and something new, such as fog, thieves, or shields. In fog, a tower sees far only while you stand near it.",
+        "The more of the lighthouse is left in the morning, the more stars you get. If its light goes out, you try that day again.",
+        "The map takes you back to any night you've reached, to try for more stars. Hold out for ten nights, and the ship comes."
     ],
     "tips": [
         "Build a lumber hut early, since it works all day and all night.",
-        "The red arrows by day show which sides they'll come from.",
-        "A few strong towers beat many weak ones against the big goos.",
+        "The red arrows and the boats on the beach show which sides they'll come from.",
+        "Press Defend when you're ready early, and you get a little extra.",
+        "Thieves only want your wood and stone. Pop one with a full sack, and you get it all back.",
+        "Tower shots hardly scratch a shield. Yours break it, so stay close.",
         "Don't let them touch you, or you'll be dizzy for a moment."
     ],
-    "keys": "Walk with the arrow keys or W, A, S, D. Press Space to defend early.",
-    "pad_how": "Walk with the stick or D-pad. Press A to defend early.",
+    "keys": "Walk with the arrow keys or W, A, S, D. Press Space to defend early or go on, M for the map, and R to skip the story.",
+    "pad_how": "Walk with the stick or D-pad. Press A to defend early or go on, X for the map, and Y to skip the story.",
     "pad": {
         "a": " ",
+        "x": "m",
+        "y": "r",
         "rb": ""
     },
     "background": "low",
@@ -30,9 +35,8 @@
     "daily": false,
     "timer": false,
     "keep": true,
-    "start_over": "Go back to the first outpost? You'll lose everything you've built.",
+    "start_over": "Go back to the first night? You'll lose your stars and everything you've built.",
     "settings": {
-        "nights": 10,
         "day": 32
     },
     "colors": {
@@ -57,7 +61,6 @@
         "foe": "#e8434b",
         "quick": "#f08a2e",
         "big": "#a8323f",
-        "king": "#8a2fd0",
         "shot": "#7fe3ff",
         "flag": "#8a4fe0",
         "gold": "#ffc928",
@@ -71,7 +74,21 @@
         "bad": "#e8434b",
         "stick": "#ffffff60",
         "petal": "#ffe0f0",
-        "ring": "#ffe9a8"
+        "ring": "#ffe9a8",
+        "snuff": "#5b2a86",
+        "thief": "#c2417e",
+        "shell": "#d9603a",
+        "sea": "#2f9fd6",
+        "nightsea": "#1f3f7a",
+        "sand": "#f0d9a0",
+        "stripe": "#e2453f",
+        "lamp": "#ffe27a",
+        "fog": "#c9d3dc",
+        "gloom": "#4b4458",
+        "sack": "#b98a52",
+        "closed": "#8b8799",
+        "wick": "#7d6fc9",
+        "tansy": "#27b39a"
     },
     "sounds": {
         "chop": {
@@ -157,10 +174,403 @@
             "to": 560,
             "time": 0.08,
             "volume": 0.25
+        },
+        "clang": {
+            "wave": "triangle",
+            "from": 1300,
+            "to": 700,
+            "time": 0.09,
+            "volume": 0.14
         }
     },
     "pictures": {},
     "levels": [],
     "pieces": [],
-    "category": "Strategy"
+    "category": "Strategy",
+    "content": {
+        "nights": [
+            {
+                "name": "First Light",
+                "foes": "foe*3 | foe*2",
+                "sides": [
+                    180
+                ],
+                "gap": 1.6,
+                "day": 40,
+                "post": [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ]
+            },
+            {
+                "name": "Quick Feet",
+                "foes": "foe*2 quick*2 | quick*3",
+                "sides": [
+                    45
+                ],
+                "gap": 1.4,
+                "post": [
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0
+                ]
+            },
+            {
+                "name": "Both Shores",
+                "foes": "foe*6 | quick*4",
+                "sides": [
+                    90,
+                    270
+                ],
+                "gap": 0.9,
+                "post": [
+                    1,
+                    1,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                ]
+            },
+            {
+                "name": "The Flooded Quarry",
+                "twist": "flood",
+                "foes": "foe*4 | foe*4 quick*4",
+                "sides": [
+                    135,
+                    180
+                ],
+                "gap": 1.0,
+                "post": [
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                ]
+            },
+            {
+                "name": "Captain Snuff",
+                "foes": "foe*4 big big | snuff foe*4",
+                "sides": [
+                    180,
+                    0
+                ],
+                "gap": 1.2,
+                "post": [
+                    2,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                ]
+            },
+            {
+                "name": "Fog",
+                "twist": "fog",
+                "foes": "foe*5 quick*3 | foe*4 big*2 | quick*5",
+                "sides": [
+                    225
+                ],
+                "gap": 0.9,
+                "post": [
+                    2,
+                    2,
+                    1,
+                    1,
+                    2,
+                    1,
+                    1,
+                    2,
+                    1
+                ]
+            },
+            {
+                "name": "Thieves",
+                "foes": "thief*3 foe*8 quick*4 | thief*3 foe*6 big*5 | thief*3 quick*8 big*7",
+                "sides": [
+                    315,
+                    45,
+                    180
+                ],
+                "gap": 0.55,
+                "post": [
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    1,
+                    1,
+                    2,
+                    2
+                ]
+            },
+            {
+                "name": "An Early Night",
+                "twist": "dark",
+                "day": 14,
+                "foes": "foe*8 big*4 quick*4 | quick*8 big*6 foe*6",
+                "sides": [
+                    90,
+                    180,
+                    270
+                ],
+                "gap": 0.6,
+                "post": [
+                    3,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2
+                ]
+            },
+            {
+                "name": "Shields",
+                "foes": "shell*4 foe*4 | shell*5 quick*4 | shell*4 big*3",
+                "sides": [
+                    0,
+                    135,
+                    225
+                ],
+                "gap": 0.9,
+                "post": [
+                    3,
+                    3,
+                    2,
+                    2,
+                    3,
+                    2,
+                    2,
+                    3,
+                    2
+                ]
+            },
+            {
+                "name": "Until the Ship Comes",
+                "twist": "ship",
+                "lasts": 75,
+                "foes": "foe*4 quick*3 big shell*2 thief",
+                "sides": [
+                    0,
+                    90,
+                    180,
+                    270
+                ],
+                "gap": 0.75,
+                "post": [
+                    4,
+                    4,
+                    3,
+                    3,
+                    4,
+                    3,
+                    3,
+                    3,
+                    3
+                ]
+            }
+        ],
+        "later": [
+            {
+                "name": "More Boats",
+                "foes": "foe quick foe big"
+            },
+            {
+                "name": "Fog Again",
+                "twist": "fog",
+                "foes": "foe foe quick big"
+            },
+            {
+                "name": "More Thieves",
+                "foes": "thief foe foe big quick"
+            },
+            {
+                "name": "Another Flood",
+                "twist": "flood",
+                "foes": "foe quick foe quick big"
+            },
+            {
+                "name": "A Wall of Shields",
+                "foes": "shell foe shell big"
+            },
+            {
+                "name": "Hardly Any Day",
+                "twist": "dark",
+                "foes": "quick foe quick big shell"
+            }
+        ],
+        "people": {
+            "wick": {
+                "who": "Wick",
+                "color": "wick",
+                "mood": "happy",
+                "hat": "sun",
+                "hat_color": "gold"
+            },
+            "snuff": {
+                "who": "Captain Snuff",
+                "color": "snuff",
+                "mood": "angry",
+                "eyes": "slits",
+                "hat": "moon",
+                "hat_color": "gold"
+            },
+            "tansy": {
+                "who": "Skipper Tansy",
+                "color": "tansy",
+                "mood": "joy",
+                "hat": "flower",
+                "hat_color": "gold"
+            }
+        },
+        "tale": {
+            "night1": [
+                [
+                    "wick",
+                    "You came! The King of Gloom put out every other lighthouse. This is the last one."
+                ],
+                [
+                    "wick",
+                    "I've called for a ship, but it's ten nights away. Help me keep the light on until then!"
+                ]
+            ],
+            "night2": [
+                [
+                    "wick",
+                    "The ones with one eye are quick! Have a tower ready before they land."
+                ]
+            ],
+            "night3": [
+                [
+                    "wick",
+                    "Boats on both shores tonight! The arrows show where they'll land."
+                ]
+            ],
+            "night4": [
+                [
+                    "wick",
+                    "The rain has flooded the quarry and every rock. We'll have to do without new stone today."
+                ]
+            ],
+            "night5": [
+                [
+                    "snuff",
+                    "I'm Captain Snuff, and the King wants that lamp OUT!"
+                ],
+                [
+                    "wick",
+                    "He calls for help when he's hurt. Stay near the towers!"
+                ]
+            ],
+            "held5": [
+                [
+                    "snuff",
+                    "Bah! You saw me coming. Tomorrow you won't see a THING!"
+                ]
+            ],
+            "night6": [
+                [
+                    "wick",
+                    "Fog! The towers can't see far in this."
+                ],
+                [
+                    "wick",
+                    "Take my lantern tonight. Any tower you stand near can see again."
+                ]
+            ],
+            "night7": [
+                [
+                    "wick",
+                    "Thieves! They don't want the light. They're after our wood and stone."
+                ],
+                [
+                    "wick",
+                    "Pop one before it's back at the boats, and we get it all back."
+                ]
+            ],
+            "night8": [
+                [
+                    "wick",
+                    "It's getting dark already! The gloom has eaten half the day, so be quick."
+                ]
+            ],
+            "night9": [
+                [
+                    "wick",
+                    "They've brought shields! The towers only scratch those."
+                ],
+                [
+                    "wick",
+                    "Your shots can break them. Stay close to the ones in front."
+                ]
+            ],
+            "night10": [
+                [
+                    "wick",
+                    "Sails! I can see the ship! It'll be here when the sun comes up."
+                ],
+                [
+                    "wick",
+                    "They won't stop coming tonight. Just keep the light on until then!"
+                ]
+            ],
+            "held10": [
+                [
+                    "tansy",
+                    "Ahoy! We saw your light from a hundred waves away!"
+                ],
+                [
+                    "snuff",
+                    "A whole crew? That's not fair! The King is going to hear about this!"
+                ],
+                [
+                    "wick",
+                    "You did it. Now everyone who's lost out there can find the way home."
+                ],
+                [
+                    "tansy",
+                    "The gloom may try again some night. We'll stay, and you're always welcome here."
+                ]
+            ],
+            "back": [
+                [
+                    "wick",
+                    "You're back! This is the last lighthouse now, and each night has a name and a surprise."
+                ],
+                [
+                    "wick",
+                    "All you built is still here. The map shows every night you've held."
+                ]
+            ]
+        }
+    }
 }

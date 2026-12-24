@@ -42,12 +42,13 @@ const LISTS = {
     ...SORTS,
 };
 
-/** Longer guides, by the games they're about. */
+/** Longer guides: a tab in the Help bubble of the games they're about, and a page of their own for search engines. Their words are in
+    webapp/d/content/guides/. */
 const GUIDES = {
-    '/guides/sudoku': ['How to solve Sudoku', ['sudoku', 'pocket-sudoku']],
-    '/guides/picture-grid': ['How to solve nonograms', ['picture-grid']],
-    '/guides/goo-mines': ['How to clear a minefield without guessing', ['goo-mines']],
-    '/guides/solitaire': ['Which solitaire should you play?', ['klondike', 'freecell', 'pyramid']],
+    'sudoku': { tab: 'Solving Sudoku', games: ['sudoku', 'pocket-sudoku'], title: 'How to Solve Sudoku', description: 'Learn to solve Sudoku step by step: the rules, finding singles, using notes, and pairs for harder puzzles, then practice on a free one.' },
+    'picture-grid': { tab: 'Solving Nonograms', games: ['picture-grid'], title: 'How to Solve Nonograms', description: 'Learn to solve nonograms, also called picture logic or griddlers: what the numbers mean, overlaps, crossing out, and edges, with examples.' },
+    'goo-mines': { tab: 'Clearing Without Guessing', games: ['goo-mines'], title: 'How to Clear a Minefield Without Guessing', description: 'Learn the patterns behind minesweeper-style puzzles: counting, flags, comparing numbers, and 1-2-1, then practice on fields that need no guessing.' },
+    'solitaire': { tab: 'Which Solitaire?', games: ['klondike', 'freecell', 'pyramid'], title: 'Which Solitaire Should You Play?', description: 'Klondike, FreeCell, or Pyramid? How each solitaire works, how much is luck, how long it takes, and tips to win more, with free games to play.' },
 };
 
 /** The parts of the Creator's help, which its Help bubble shows as tabs. */
@@ -85,9 +86,16 @@ export function gamePage(game) {
     const daily = game.daily === false
         ? `Press **New Game** whenever you'd like a fresh start.`
         : `Everyone gets the same daily ${kind}, and a new one starts at midnight. Press **New ${kind[0].toUpperCase()}${kind.slice(1)}** for as many extra ones as you like.`;
-    const tips = game.tips?.length ? `\n## Tips\n\n${game.tips.map(tip => `- ${tip}`).join('\n')}\n` : '';
-    const guide = Object.entries(GUIDES).find(([, [, ids]]) => ids.includes(game.id));
-    const more = guide ? `\nRead more: [${guide[1][0]}](${guide[0]})\n` : '';
+    const guide = Object.entries(GUIDES).find(([, { games }]) => games.includes(game.id));
+    const tab = (name, icon, text) => `<webui-button slot="tabs" start-icon="${icon}">${name}</webui-button>\n<webui-content slot="content" ${text}</webui-content>\n`;
+    const tabs = [
+        tab('How to Play', 'circle_question', `nodetach>\n\n## How to Play\n\n<app-guide>\n${steps.join('\n')}\n</app-guide>\n\n${daily}\n\n`),
+        tab('Controls', 'gamepad', `nodetach>\n\n## Controls\n${keys}${pad}\n`),
+        game.tips?.length ? tab('Tips', 'lightbulb', `nodetach>\n\n## Tips\n\n${game.tips.map(tip => `- ${tip}`).join('\n')}\n\n`) : '',
+        // (With something after the .md, the search index doesn't repeat the guide on each of its games' pages, which filled the
+        // results for solitaire)
+        guide ? tab(guide[1].tab, 'book', `src="/d/content/guides/${guide[0]}.md?help" nodetach>`) : '',
+    ].join('');
     const { page } = CATEGORIES.find(({ name }) => name === game.category);
     const sorts = Object.entries(SORTS).filter(([, [, wanted]]) => wanted(game)).map(([page, [, , name]]) => `[${name}](/${page}), `).join('');
     const credit = game.credit ? `\n${game.credit}\n` : '';
@@ -99,14 +107,11 @@ ${game.description}
 
 *${game.category.replace(/s$/, '')} game${game.keywords ? `: ${game.keywords}` : ''}*
 
-## How to Play
-
-<app-guide>
-${steps.join('\n')}
-</app-guide>
-${keys}${pad}
-${daily}
-${tips}${more}${credit}
+<webui-page-help heading="How to Play ${game.name}" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+${tabs}</webui-tabs>
+</webui-page-help>
+${credit}
 Want to change how it looks or plays? [Open ${game.name} in Fabric Creator Web](/create?game=${game.id}) and make it your own.
 
 More to play: ${sorts}[${groupName(game.category).toLowerCase()}](/${page}), [daily puzzles](/daily-puzzles), or [every game](/).
@@ -122,7 +127,8 @@ export function menu(games, now) {
         name: groupName(name),
         icon: `circle_${icon}|theme:${theme}|backing|inverted`,
         children: [{ name: `All ${groupName(name)}`, icon: 'grid', url: `/${page}` },
-            ...games.filter(game => game.category === name).map(game => ({ name: game.name, icon: game.icon || icon, url: `/games/${game.id}` }))],
+            // (By name, to find one quickly. The pages list them by `order`)
+            ...games.filter(game => game.category === name).sort((a, b) => a.name.localeCompare(b.name)).map(game => ({ name: game.name, icon: game.icon || icon, url: `/games/${game.id}` }))],
     }));
     return [...kept.slice(0, at), ...groups, ...kept.slice(at)];
 }
@@ -163,6 +169,9 @@ This guide is for [Fabric Creator Web](/create), the game editor on Pocket Goo. 
 
 ${Object.entries(HELP).map(([file, heading]) => `## ${heading}\n\n${read(`d/content/creator/${file}.md`)}`).join('\n')}`;
 
+/* A longer guide, on a page of its own. */
+export const guidePage = ({ title, description }, text) => `<webui-data data-page-title="${title}" data-page-subtitle="" data-page-description="${description}"></webui-data>\n\n${text}`;
+
 export const gameList = games => games.map(({ id, name, category, description, icon }) => ({ id, name, category, description, icon }));
 
 /** Every file this writes, as { path: text }. */
@@ -175,6 +184,7 @@ export function files() {
         'root_files/nav.json': json(menu(games, JSON.parse(read('root_files/nav.json')))),
         'root_files/game-data/games.json': json(gameList(games)),
         ...Object.fromEntries(Object.keys(LISTS).map(page => [`d/${page}.md`, listPage(games, page, read(`d/${page}.md`))])),
+        ...Object.fromEntries(Object.entries(GUIDES).map(([name, guide]) => [`d/guides/${name}.md`, guidePage(guide, read(`d/content/guides/${name}.md`))])),
         'd/creator-guide.md': creatorGuide(read),
         'd/root.md': homePage(games, read('d/root.md')),
     };

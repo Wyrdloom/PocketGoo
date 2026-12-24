@@ -30,7 +30,7 @@ Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neig
 <app-game-tile icon="puzzle-piece" image="/img/games/jigsaw/preview.webp" theme="success">
 <a slot="name" href="/games/jigsaw">Jigsaw</a>
 
-Put a picture back together, with 16, 36, or 64 pieces.
+Put a picture back together, with 16, 36, or 64 pieces. There is a new goo picture nearly every time.
 
 </app-game-tile>
 <app-game-tile icon="seedling" image="/img/games/goo-garden/preview.webp" theme="success">

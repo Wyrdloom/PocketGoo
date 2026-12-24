@@ -2,7 +2,7 @@
     "name": "Pull the Goo",
     "order": 14,
     "icon": "key",
-    "description": "Pull the pins in the right order to send the gems to your goo, and keep the lava and the spiky ones away.",
+    "description": "Pull the pins in the right order to send the gems to your goo, and keep lava and spiky goos away. The rooms never run out.",
     "keywords": "pins, pull the pin, lava, water, treasure, gems, physics, rescue",
     "how": [
         "Tap a pin to pull it out. Whatever it held up falls.",
@@ -26,6 +26,17 @@
     "timer": false,
     "keep": true,
     "start_over": "Go back to the first room? You'll lose your stars.",
+    "recipe": {
+        "first": "rooms",
+        "hardest": 10,
+        "tries": 20,
+        "choices": [
+            {"name": "kind", "of": ["choose", "basin", "crush", "pit", "basin again"]}
+        ],
+        "extras": [
+            {"name": "decoy", "after": 1, "chance": 0.6}
+        ]
+    },
     "colors": {
         "sky": "#c4b5f0",
         "hero": "#2f8bff",

@@ -28,6 +28,12 @@
         { "name": "Medium", "rows": 5, "tough": 1, "paddle": 0.22, "speed": 0.95 },
         { "name": "Hard", "rows": 6, "tough": 2, "paddle": 0.18, "speed": 1.1 }
     ],
+    "recipe": {
+        "tries": 20,
+        "choices": [
+            {"name": "shape", "of": ["full", "checks", "arch", "diamond", "steps", "bowl", "stripes", "posts", "windows", "scattered"]}
+        ]
+    },
     "colors": {
         "backdrop": "#3d3a94", "paper": "#fdf6e6",
         "ink": "#3a2d3f",

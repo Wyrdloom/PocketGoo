@@ -6,6 +6,11 @@ Swap goos to line up three or more, set off rockets and bombs, and meet each lev
 
 *Puzzle game: match three, match 3, swap, jewels, candy, levels*
 
+<webui-page-help heading="How to Play Goo Match" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,17 +41,31 @@ Stuck? The hammer clears one piece, the swirl mixes the board, and the rainbow b
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys. Press Enter on a piece and then on the one beside it to swap them.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Matches near the bottom move the most pieces, so they often set off more by themselves.
 - Swap two rockets, bombs, or rainbows with each other for a much larger blast.
 - Save the hammer for the last piece you need.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Match in Fabric Creator Web](/create?game=goo-match) and make it your own.
 

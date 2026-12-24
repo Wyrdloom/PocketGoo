@@ -496,3 +496,62 @@ test('sharing sends the game, then how it went, and saves a picture with neither
     });
     expect(picture).toEqual({ name: 'pocket-goo-loners.jpg', type: 'image/jpeg', width: 1080, height: 1080 });
 });
+
+for (const [where, width, height] of [['a phone', 390, 780], ['a computer', 1280, 900]]) test(`on ${where}, the Help bubble covers neither the game nor the header's buttons, and shows its help in tabs`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openPage(page, '/games/goo-mines');
+    const help = page.locator('webui-page-help[beside]');
+    const bubble = help.locator('button.bubble');
+    await expect(bubble).toBeVisible();
+    // (The header can still be settling, as Sign In is drawn)
+    await expect.poll(() => help.evaluate(el => {
+        const box = el.shadowRoot.querySelector('button.bubble').getBoundingClientRect();
+        const covers = other => {
+            const at = other?.getBoundingClientRect();
+            return !!at?.width && at.left < box.right - 1 && at.right > box.left + 1 && at.top < box.bottom - 1 && at.bottom > box.top + 1;
+        };
+        const search = document.querySelector('webui-site-search')?.shadowRoot.querySelector('webui-page-help')?.shadowRoot.querySelector('button.bubble');
+        const others = { game: document.querySelector('app-game'), search, title: null, feedback: document.querySelector('header webui-feedback'), alerts: document.querySelector('header webui-alerts'), account: document.querySelector('header webui-myfi-info') };
+        return Object.keys(others).filter(name => covers(others[name]));
+    })).toEqual([]);
+    await bubble.click();
+    // (A tab that isn't shown is slid out of view, not hidden)
+    const step = help.locator('app-guide-step').first();
+    await expect(step).toBeInViewport();
+    await help.locator('webui-button[slot="tabs"]', { hasText: 'Controls' }).click();
+    await expect(help.getByText('On a keyboard:')).toBeInViewport();
+    await expect(step).not.toBeInViewport();
+    await help.locator('webui-button[slot="tabs"]', { hasText: 'Clearing Without Guessing' }).click();
+    await expect(help.getByRole('heading', { name: '1. Count the Sleeping Goos' })).toBeAttached();
+    await expect(help.getByText('as in other minesweeper-style puzzles')).toBeInViewport();
+});
+
+test('a game moved on the page before it was ready still opens, and stays open', async ({ page }) => {
+    await page.clock.install({ time: new Date(TODAY) });
+    // The engine is held back until the page has had time to close a game that was taken away
+    let letGo;
+    const held = new Promise(done => { letGo = done; });
+    await page.context().route('**/*.wasm', async route => { await held; await route.fallback(); });
+    const asked = page.context().waitForEvent('request', request => request.url().includes('.wasm'));
+    await openPage(page, '/about');
+    // (Off the page when its `connected` would have run, so that runs once it's back, in place of `reconnected`)
+    await page.evaluate(async () => {
+        const first = document.createElement('app-game');
+        document.body.append(first);
+        await customElements.whenDefined('app-game');
+        first.remove();
+        const game = document.createElement('app-game');
+        game.setAttribute('src', '/game-data/loners');
+        document.body.append(game);
+        game.remove();
+        await game._preloaded;
+        await new Promise(done => setTimeout(done, 50));
+        document.body.append(game);
+    });
+    await asked;
+    await page.clock.runFor(3000);
+    letGo();
+    await expect(button(page, 'Start')).toBeEnabled();
+    await begin(page);
+    expect((await solutionToday(page)).length).toBe(7);
+});

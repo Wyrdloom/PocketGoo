@@ -23,7 +23,7 @@
     "colors": {
         "backdrop": "#ffc9da", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
-        "track": "#e8dcc2",
+        "track": "#ffffff80",
         "time": "#58b04a",
         "found": "#ffb52e", "low": "#d9304c",
         "goo1": "#d9483c",

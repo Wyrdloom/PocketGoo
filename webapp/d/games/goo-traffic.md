@@ -6,6 +6,11 @@ The parking lot is packed. Slide cars and trucks out of the way until the blue g
 
 *Puzzle game: parking, cars, trucks, slide, traffic jam, unblock, logic, 3d*
 
+<webui-page-help heading="How to Play Goo Traffic" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -16,7 +21,7 @@ Slide a car along the way it's facing. Cars never turn, and never jump over each
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/goo-traffic/2.webp" ratio="0.833">
 
-Make room for the blue car, which leaves by the road on the right.
+Make room for the blue car, with the goo in sunglasses. It leaves by the road on the right.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/goo-traffic/3.webp" ratio="0.833">
@@ -36,17 +41,31 @@ The fewer slides you take, the more stars you get. Undo as far back as you like.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: go to a car with the arrow keys and press Enter to take hold of it. Then the arrows slide it, and Enter lets go.
 
 With a controller, on a phone or a computer: go to a car with the stick or D-pad and press A to take hold of it. Then the stick slides it, and A lets go. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Look at what blocks the blue car, then at what blocks that.
 - A slide counts once, however far it goes.
 - Trucks that stand up and down in front of the exit usually have to go all the way to one end.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Traffic in Fabric Creator Web](/create?game=goo-traffic) and make it your own.
 

@@ -1,9 +1,52 @@
 // Brick Splat: keep the ball up with the paddle and break every brick. `bricks` holds the hits each one still takes.
 
-fn start(puzzle) {
+// A made wall, the same on its left as on its right. `r` counts from its top row, and `c` from its side to its middle.
+fn make(plan) {
+    let rows = level().rows + (if plan.shape == "full" { 0 } else { 1 });
+    let turn = random(4);
+    let some = [];
+    for i in 0..rows * 4 { some.push(random() < 0.68); }
     let bricks = [];
-    for r in 0..level().rows { let row = []; for c in 0..8 { row.push(if r < level().tough { 2 } else { 1 }); } bricks.push(row); }
-    #{ bricks: bricks, paddle: 0.5, ball: #{ x: 0.5, y: 1.1, dx: 0.0, dy: 0.0 }, held: true, lives: setting("lives"), broken: 0 }
+    for r in 0..rows {
+        let half = [];
+        for c in 0..4 {
+            let there = switch plan.shape {
+                "checks" => (r + c + turn) % 2 == 0 || r == turn,
+                "arch" => r < 2 || c < 2 - turn % 2 || (r < 3 && c < 3),
+                "diamond" => abs(r - rows / 2) + (3 - c) < 4,
+                "steps" => c >= r - 1 || c == 0 && turn > 1,
+                "bowl" => 3 - c >= rows - 2 - r || c == 0,
+                "stripes" => r % 3 != 1 || c % 2 == turn % 2,
+                "posts" => c % 2 == turn % 2 || r == 0,
+                "windows" => !((r == 1 || r == 3) && (c == 1 || c == 3 && turn > 1)),
+                "scattered" => some[r * 4 + c],
+                _ => true
+            };
+            half.push(if there { 1 } else { 0 });
+        }
+        let row = half;
+        for c in 0..4 { row.push(half[3 - c]); }
+        bricks.push(row);
+    }
+    // Some take two hits: a row's worth for each of the level's, in one of a few places
+    let left = level().tough * 8;
+    let from = random(3);
+    for i in 0..rows {
+        let r = switch from { 0 => i, 1 => rows - 1 - i, _ => (rows / 2 + i) % rows };
+        for c in 0..4 { if left > 0 && bricks[r][c] == 1 { bricks[r][c] = 2; bricks[r][7 - c] = 2; left -= 2; } }
+    }
+    let count = 0;
+    for row in bricks { for b in row { if b > 0 { count += 1; } } }
+    if count < level().rows * 5 { return (); }
+    #{ bricks: bricks }
+}
+
+// Every new game has a wall of its own.
+fn start(puzzle) {
+    let bricks = make_level(1, puzzle.seed).bricks;
+    let all = 0;
+    for row in bricks { for b in row { if b > 0 { all += 1; } } }
+    #{ bricks: bricks, all: all, paddle: 0.5, ball: #{ x: 0.5, y: 1.1, dx: 0.0, dy: 0.0 }, held: true, lives: setting("lives"), broken: 0 }
 }
 
 fn size() { 0.022 }
@@ -87,7 +130,7 @@ fn score() { this.broken * 10 }
 
 fn finished() {
     if this.lives == 0 { return "Out of balls."; }
-    this.broken == level().rows * 8
+    this.broken == this.all
 }
 
 fn status() { "Balls: " + this.lives + (if this.held { ". Tap to serve" } else { "" }) }

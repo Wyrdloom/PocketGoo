@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -90,7 +90,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-segment.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="f2a4305f2c">
+	<meta name="webui-prerender" content="dd3b92dc70">
 </head>
 
 <body>
@@ -107,11 +107,11 @@
 
 
 <p><a slot="name" href="/games/goo-screw">Goo Screw</a></p>
-<p>Take out the screws in the right order, sort them into their boxes, and let every plate fall.</p>
+<p>A goo sits on every screw. Take the screws out in the right order, sort them into boxes, and let every plate fall.</p>
 
 
 <p><a slot="name" href="/games/goo-racing">Goo Racing</a></p>
-<p>Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.</p>
+<p>Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals.</p>
 
 
 <p><a slot="name" href="/games/goo-riders">Goo Riders</a></p>
@@ -139,11 +139,11 @@
 
 
 <p><a slot="name" href="/games/goo-evolution">Goo Evolution</a></p>
-<p>Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.</p>
+<p>The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.</p>
 
 
 <p><a slot="name" href="/games/goo-defense">Goo Defense</a></p>
-<p>Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.</p>
+<p>Guard the last crystals from the King of Gloom in 3D. Place goo towers beside the path and hold eight maps, then new ones without end.</p>
 
 
 <p><a slot="name" href="/games/goo-merge">Goo Merge</a></p>
@@ -155,7 +155,7 @@
 
 
 <p><a slot="name" href="/games/goo-outpost">Goo Outpost</a></p>
-<p>Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night.</p>
+<p>Hold the last lighthouse for ten nights, until the ship comes. Gather wood and stone by day, build towers, and keep its light burning.</p>
 
 
 <p><a slot="name" href="/games/goo-studio">Goo Studio</a></p>
@@ -209,6 +209,7 @@
 			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
 				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
 			</webui-feedback>
+			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
 			<webui-myfi-info sign-in-label="Sign In">
 				<template slot="panel-content">

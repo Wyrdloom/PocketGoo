@@ -15,8 +15,9 @@ fn runs(rows) {
 }
 
 fn start(puzzle) {
+    // Mostly a new picture, and now and then one drawn by hand
     let drawings = content("drawings");
-    let drawing = drawings[random(drawings.len())];
+    let drawing = if random(5) == 0 { drawings[random(drawings.len())] } else { make_level(1, puzzle.seed) };
     let n = level().across;
     let size = drawing.rows.len() / n;
     let pieces = [];
@@ -27,7 +28,92 @@ fn start(puzzle) {
         pieces.push(runs(part));
         tray.push(i);
     }
-    #{ name: drawing.name, colors: drawing.colors, size: size, pieces: pieces, placed: [], tray: shuffled(tray), picked: -1, says: "" }
+    #{ name: drawing.name, scene: if "scene" in drawing { drawing.scene } else { () }, colors: drawing.colors, size: size, pieces: pieces, placed: [], tray: shuffled(tray), picked: -1, says: "" }
+}
+
+// A new picture: a time of day, a kind of land, and what's there. `rows` is about the same thing in squares of one color, for
+// saying what's on a piece.
+fn make(plan) {
+    let goos = [];
+    let paints = shuffled([["#56b943", "g", "Green"], ["#ff77ae", "i", "Pink"], ["#4f9ff0", "n", "Blue"], ["#f6903c", "o", "Orange"], ["#a873f0", "p", "Purple"], ["#f2c93c", "y", "Yellow"], ["#e2473c", "r", "Red"]]);
+    let moods = shuffled(["joy", "happy", "surprised", "joy", "happy"]);
+    let many = plan.goos;
+    for i in 0..many {
+        let size = if many == 1 { 0.5 + random() * 0.12 } else if many == 2 { 0.36 + random() * 0.08 } else { 0.25 + random() * 0.07 };
+        goos.push(#{ x: (i + 0.5) / many - size / 2 + (random() - 0.5) * 0.06, y: 0.93 - size * 0.86 - random() * 0.05, size: size, color: paints[i][0], letter: paints[i][1], mood: moods[i], hat: ["", "crown", "flower", ""][random(4)] });
+    }
+    let things = [];
+    for i in 0..3 + random(3) { things.push([i * 0.24 - 0.08 + random() * 0.12, 0.03 + random() * 0.26, 0.17 + random() * 0.15]); }
+    let trees = [];
+    for i in 0..3 + random(4) { trees.push([random() * 0.94 - 0.02, 0.6 + random() * 0.06, 0.1 + random() * 0.08]); }
+    let scene = #{ time: plan.time, land: plan.land, goos: goos, clouds: things, trees: trees, sun: 0.08 + random() * 0.6, high: 0.04 + random() * 0.12, rise: random() * 0.12, balloon: if plan.balloon { [0.1 + random() * 0.6, 0.06 + random() * 0.1, random(3)] } else { () }, turn: random(100) };
+    let rows = [];
+    let sky = #{ morning: "b", noon: "b", evening: "o", night: "n" }[plan.time];
+    let floor = #{ meadow: "g", snow: "w", desert: "y", beach: "y" }[plan.land];
+    for r in 0..24 {
+        let line = "";
+        for c in 0..24 {
+            let x = (c + 0.5) / 24.0;
+            let y = (r + 0.5) / 24.0;
+            let one = if y > 0.68 { floor } else if plan.land == "beach" && y > 0.5 { "n" } else { sky };
+            if distance(x, y, scene.sun + 0.11, scene.high + 0.11) < 0.11 { one = if plan.time == "night" { "w" } else { "y" }; }
+            for g in goos { if abs(x - g.x - g.size / 2) < g.size * 0.42 && y > g.y + g.size * 0.08 && y < g.y + g.size * 0.94 { one = g.letter; } }
+            line += one;
+        }
+        rows.push(line);
+    }
+    #{ name: (if many == 1 { paints[0][2] + " goo" } else { ["", "Two", "Three"][many - 1] + " goos" }) + #{ meadow: " in the meadow", snow: " in the snow", desert: " in the desert", beach: " at the beach" }[plan.land], scene: scene, colors: #{}, rows: rows }
+}
+
+// A made picture, from what `make` chose
+fn made_art(s) {
+    let sky = #{ morning: ["#6f8fe8", "#ffd9b0"], noon: ["#4aa3ea", "#d8f2ff"], evening: ["#6d4fb0", "#ffa545"], night: ["#17204f", "#4b5fae"] }[s.time];
+    let night = s.time == "night";
+    blended(0.0, 0.72, sky[0], sky[1]);
+    if night { for i in 0..26 { let w = 0.012 + (i * 7 % 4) * 0.006; plain_sign("star", (i * 37 + s.turn) % 100 / 100.0, (i * 53 % 58) / 100.0, w, w, "#fff3b8"); } }
+    glow(s.sun, s.high, 0.22, 0.22, 0.14, if night { "#cfd8ff" } else { "#fff0a0" });
+    if night { sign("moon", s.sun, s.high, 0.2, 0.2, "#fff0b0"); } else { sign("sun", s.sun - 0.02, s.high - 0.02, 0.26, 0.26, if s.time == "evening" { "#ffdf5c" } else { "#ffcf3f" }); }
+    let cloud = #{ morning: "#fff1ec", noon: "#ffffff", evening: "#f7b0a8", night: "#7f8fd0" }[s.time];
+    for c in s.clouds { sign("cloud", c[0], c[1], c[2], c[2] * 0.55, cloud); }
+    let dim = if night { 0.45 } else if s.time == "evening" { 0.16 } else { 0.0 };
+    let tint = if night { "#1b2560" } else { "#a04a50" };
+    switch s.land {
+        "beach" => {
+            blended(0.5, 0.74, mix("#2f86d0", tint, dim), mix("#7fd4f5", tint, dim * 0.7));
+            for i in 0..16 { plain_rect((i * 41 + s.turn) % 100 / 100.0 - 0.05, 0.52 + i * 0.012, 0.12, 0.006, 0.003, "#ffffff50"); }
+            let x = 0.1 + s.rise * 5.0;
+            plain_triangle(x + 0.01, 0.34, 0.1, 0.15, "#fffdf7"); plain_triangle(x + 0.075, 0.37, 0.06, 0.12, "#ffd2c4"); sign("petal", x + 0.055, 0.445, 0.05, 0.16, "#c0563c", 90);
+            blended(0.7, 1.02, mix("#fbe3a0", tint, dim * 0.8), mix("#e0b060", tint, dim * 0.8));
+            for i in 0..9 { oval((i * 31 + s.turn) % 100 / 100.0, 0.78 + (i * 13 % 20) / 100.0, 0.035, 0.022, ["#f2b7c4", "#ffffff", "#e8a07a"][i % 3]); }
+        }
+        "desert" => {
+            for i in 0..3 { let x = -0.1 + i * 0.4 + s.rise; let w = 0.28 + (i * 5 % 3) * 0.05; rect(x, 0.5 - s.rise, w, 0.4, 0.04, mix(["#c9683c", "#b85a3a", "#d67a48"][i], tint, dim)); plain_rect(x, 0.55 - s.rise, w, 0.03, mix("#e89a62", tint, dim)); }
+            oval(-0.3, 0.64, 1.0, 0.6, mix("#f2c878", tint, dim)); oval(0.3, 0.68, 1.1, 0.6, mix("#e8b45c", tint, dim));
+            for t in s.trees { let c = mix("#4f9a4a", tint, dim); let w = t[2] * 0.3; rect(t[0], t[1] - t[2] * 0.5, w, t[2] * 1.5, w / 2, c); rect(t[0] - w * 1.2, t[1], w * 1.4, w * 0.8, w * 0.4, c); rect(t[0] - w * 1.2, t[1] - w, w * 0.8, w * 1.6, w * 0.4, c); }
+        }
+        _ => {
+            let snow = s.land == "snow";
+            plain_triangle(0.42 - s.rise, 0.26 + s.rise, 0.9, 0.6, mix("#6b8fd0", tint, dim)); plain_triangle(-0.3 + s.rise, 0.2 + s.rise, 0.9, 0.66, mix("#7d72bc", tint, dim));
+            picture("shade", -0.3 + s.rise, 0.2 + s.rise, 0.9, 0.66, mix("#6458a0", tint, dim)); picture("snow", -0.3 + s.rise, 0.2 + s.rise, 0.9, 0.66, mix("#ffffff", tint, dim * 0.6));
+            for t in s.trees { for i in 0..3 { triangle(t[0], t[1] - t[2] * 0.6 + i * t[2] * 0.36, t[2], t[2] * 0.8, mix(mix("#2f7a3a", "#49a04a", i / 2.0), if snow && i == 0 { "#ffffff" } else { tint }, if snow && i == 0 { 0.8 - dim } else { dim })); } }
+            oval(-0.35, 0.66, 1.05, 0.7, mix(if snow { "#eaf4ff" } else { "#8fcf5a" }, tint, dim)); oval(0.3, 0.7, 1.1, 0.7, mix(if snow { "#d6e8fa" } else { "#74bb46" }, tint, dim));
+            if !snow { for i in 0..14 { let y = 0.8 + (i * 3 % 5) * 0.036; let x = (i * 29 + s.turn) % 98 / 100.0; sign("flower", x, y, 0.045, 0.045, ["#ff8fb8", "#ffd84e", "#ffffff", "#c79aff"][i % 4]); } }
+        }
+    }
+    if s.balloon != () {
+        let b = s.balloon;
+        let stripes = [["#e2473c", "#ffd84e", "#4f8fe0"], ["#a873f0", "#ffffff", "#ff77ae"], ["#f6903c", "#fff0a0", "#56b943"]][b[2]];
+        for i in 0..3 { let w = 0.22 - i * 0.075; sign("drop", b[0] + 0.11 - w / 2, b[1], w, 0.25, stripes[i], 180); }
+        for x in [0.085, 0.135] { line(b[0] + x, b[1] + 0.23, b[0] + x, b[1] + 0.28, 0.003, "#5b3f2a"); }
+        rect(b[0] + 0.08, b[1] + 0.275, 0.06, 0.045, 0.01, "#a8703c");
+    }
+    for g in s.goos {
+        plain_oval(g.x + g.size * 0.06, g.y + g.size * 0.84, g.size * 0.88, g.size * 0.17, "#0000002c");
+        goo(#{ x: g.x, y: g.y, size: g.size, color: g.color, mood: g.mood, clear: 0.3 });
+        if g.hat == "crown" { sign("crown", g.x + g.size * 0.33, g.y - g.size * 0.1, g.size * 0.34, g.size * 0.26, "#ffcf3f"); }
+        if g.hat == "flower" { let w = g.size * 0.26; sign("flower", g.x + g.size * 0.6, g.y - g.size * 0.02, w, w, "#ff8fb8"); oval(g.x + g.size * 0.6 + w * 0.36, g.y - g.size * 0.02 + w * 0.36, w * 0.28, w * 0.28, "#fff0a0"); }
+    }
+    if s.land == "snow" { for i in 0..40 { let w = 0.008 + (i * 7 % 4) * 0.004; plain_oval((i * 61 + s.turn) % 100 / 100.0, (i * 37 % 97) / 100.0, w, w, "#ffffffd8"); } }
 }
 
 fn board_box(i) { let n = level().across; let w = 0.9 / n; #{ x: 0.05 + (i % n) * w, y: 0.02 + (i / n) * w, w: w, h: w } }
@@ -91,6 +177,7 @@ fn blended(top, bottom, from, to) { for i in 0..48 { plain_rect(-0.02, top + (bo
 
 // The picture itself, smooth however large its pieces are. One without a scene of its own is painted square by square.
 fn art() {
+    if this.scene != () { made_art(this.scene); return; }
     switch this.name {
         "Sunset" => {
             blended(0.0, 0.62, "#6d4fb0", "#ffa545");

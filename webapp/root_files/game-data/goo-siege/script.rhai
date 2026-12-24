@@ -8,16 +8,49 @@ fn start(puzzle) {
     game
 }
 
+// What a castle is built from: hills [x, width, height], towers [x, floors, how high its foot is], walls [x, height, foot], and
+// whether a bridge joins the first two towers. (See Levels in Fabric Creator Web)
+fn make(plan) {
+    let n = plan.number;
+    let tall = plan.floors.round().to_int();
+    let low = max(1, tall - 1 - random(2));
+    let hills = [];
+    let towers = [];
+    let walls = [];
+    let bridge = false;
+    let left = random(2) == 0;
+    let a = if left { tall } else { low };
+    let b = if left { low } else { tall };
+    switch plan.castle {
+        "tower" => { towers = [[9.4 + random() * 1.6, tall, 0.0]]; if n > 2 { walls = [[7.0, 1.4, 0.0]]; } }
+        "two" => { towers = [[8.7, a, 0.0], [12.1, b, 0.0]]; }
+        "hill" => { hills = [[10.5, 7.4, plan.rise]]; towers = [[8.7, a, plan.rise], [12.1, b, plan.rise]]; }
+        "steps" => { hills = [[12.3, 3.8, plan.rise]]; towers = [[8.5, tall, 0.0], [12.3, low, plan.rise]]; }
+        "peak" => { hills = [[8.3, 3.8, plan.rise]]; towers = [[8.3, low, plan.rise], [12.2, tall, 0.0]]; }
+        "bridge" => { let floors = max(1, tall - 1); towers = [[8.2, floors, 0.0], [12.0, floors, 0.0]]; bridge = true; }
+        "wall" => { towers = [[10.0, tall, 0.0]]; walls = [[7.3, 2.0, 0.0], [12.7, 1.4, 0.0]]; }
+        _ => { towers = [[5.9, 1, 0.0], [9.1, tall, 0.0], [12.3, 1, 0.0]]; }
+    }
+    #{ hills: hills, towers: towers, walls: walls, bridge: bridge }
+}
+
 fn build() {
     this.phase = "aim"; this.time = 0.0; this.left = 0.0; this.wait = 0.0; this.since = 0.0; this.quiet = 0.0; this.chosen = 0; this.angle = 38.0; this.power = 0.75; this.pull = (); this.shots = 0; this.keys = false; this.next_id = 1;
     let stage = this.stage;
     this.ammo = [if stage < 3 { 3 } else { 2 }, if stage < 3 { 0 } else { 1 }, if stage < 6 { 0 } else { 1 }];
     this.things = [fixed(7.0, 1.0, 40.0, 2.0)];
-    // One tower, later two, and sometimes on a hill
-    let rise = if stage % 4 == 3 { 1.2 } else if stage > 6 && stage % 4 == 1 { 2.0 } else { 0.0 };
-    if rise > 0.0 { this.things.push(fixed(10.5, -rise / 2, 7.4, rise)); }
-    let towers = if stage < 3 { [[10.2, 1 + stage]] } else { let a = 1 + (stage + 1) % 3; [[8.7, a], [12.1, min(5 - a + (stage % 5) / 3, 4)]] };
-    for t in towers { this.tower(t[0], -rise, t[1]); }
+    let level = make_level(stage);
+    for h in level.hills { this.things.push(fixed(h[0], -h[2] / 2, h[1], h[2])); }
+    let tops = [];
+    for t in level.towers { tops.push(this.tower(t[0], -t[2], t[1], !level.bridge)); }
+    for w in level.walls { this.piece("stone", w[0], -w[2] - w[1] / 2, 0.7, w[1], false); }
+    if level.bridge {
+        // It lies across both towers, with room for somebody on it
+        let a = level.towers[0][0];
+        let b = level.towers[1][0];
+        this.piece("wood", (a + b) / 2, tops[0] - 0.15, b - a + 2.6, 0.3, true);
+        for x in [a - 0.9, b + 0.9] { this.piece("stone", x, tops[0] - 0.6, 0.6, 0.6, false); }
+    }
     // Red goos, from the top down and never fewer than the towers
     let places = [];
     for i in 0..this.things.len() { if this.things[i].room == true { places.push(i); } }
@@ -35,25 +68,27 @@ fn foe(x, y, king) { let size = if king { 1.25 } else { 0.92 }; this.things.push
 
 fn piece(kind, x, y, w, h, room) { this.things.push(#{ kind: kind, id: this.next_id, x: x, y: y, w: w, h: h, angle: 0.0, vx: 0.0, vy: 0.0, spin: 0.0, grip: 0.8, bounce: 0.02, weight: if kind == "stone" { 1.8 } else { 0.8 }, room: room, look: random(3) }); this.next_id += 1; }
 
-fn tower(x, base, floors) {
+// Gives how high it reaches. One that's not `open` has a bridge on it, so all of those are the same height.
+fn tower(x, base, floors, open) {
     this.things[0].room = false;
     let y = base;
     for f in 0..floors {
         let kind = if random() < 0.25 + min(this.stage * 0.03, 0.4) { "stone" } else { "wood" };
-        if f == 0 && floors > 1 && random() < 0.35 {
+        if f == 0 && open && floors > 1 && random() < 0.35 {
             // A solid foot
             for k in 0..3 { this.piece("stone", x - 0.95 + k * 0.95, y - 0.45, 0.94, 0.9, false); }
             this.piece("wood", x, y - 1.05, 3.1, 0.3, true);
             y -= 1.2;
             continue;
         }
-        let tall = 1.5 + random(2) * 0.2;
+        let tall = if open { 1.5 + random(2) * 0.2 } else { 1.5 };
         for side in [-1, 1] { this.piece(kind, x + side * 1.15, y - tall / 2, 0.52, tall, false); }
         this.piece("wood", x, y - tall - 0.15, 3.1, 0.3, true);
         y -= tall + 0.3;
     }
     // Battlements
-    for side in [-1, 1] { this.piece("stone", x + side * 1.15, y - 0.3, 0.62, 0.6, false); }
+    if open { for side in [-1, 1] { this.piece("stone", x + side * 1.15, y - 0.3, 0.62, 0.6, false); } }
+    y
 }
 
 /* ---- Aiming ---- */

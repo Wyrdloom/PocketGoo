@@ -28,8 +28,8 @@
         { "name": "9 by 9", "rows": 9 }
     ],
     "colors": {
-        "backdrop": "#bfe4ff", "frame": "#a8673a", "paper": "#fdf6e6", "ink": "#3a2d3f", "faint": "#3a2d3f66", "cross": "#3a2d3faa", "loner": "#4d8f3c", "wrong": "#e0353f",
-        "motif": "#ffffff70", "area1": "#ffb3a7", "area2": "#ffd97a", "area3": "#a8dba0", "area4": "#9fd3f0", "area5": "#c9b2ee", "area6": "#f5b0d6", "area7": "#d8c3a0", "area8": "#9fe0d3", "area9": "#c5ccd6"
+        "backdrop": "#bfe4ff", "frame": "#7a58c8a6", "paper": "#ffffff40", "ink": "#3a2d3f", "faint": "#3a2d3f66", "cross": "#3a2d3faa", "loner": "#4d8f3c", "wrong": "#e0353f",
+        "motif": "#ffffff70", "area1": "#ffb3a7", "area2": "#ffd97a", "area3": "#a8dba0", "area4": "#9fd3f0", "area5": "#c9b2ee", "area6": "#f5b0d6", "area7": "#a9dfe0", "area8": "#9fe0d3", "area9": "#c5ccd6"
     },
     "pictures": {},
     "sounds": {

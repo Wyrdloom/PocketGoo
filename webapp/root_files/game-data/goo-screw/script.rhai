@@ -254,8 +254,8 @@ fn draw() {
     look();
     sky("sky", "low");
     // Planks across, held by a beam on each side
-    for k in 0..6 { solid_block(#{ x: 0, y: 4.72 - k * 1.36, z: -0.35, w: 7.2, h: 1.3, d: 0.5, round: 0.08, color: if k % 2 == 0 { "wood" } else { mix("wood", "wood2", 0.35) }, look: "wood" }); }
-    for s in [-1, 1] { solid_block(#{ x: s * 2.7, y: 1.3, z: -0.75, w: 0.9, h: 8.9, d: 0.4, round: 0.08, color: "wood2", look: "wood" }); }
+    for k in 0..6 { solid_block(#{ x: 0, y: 4.72 - k * 1.36, z: -0.35, w: 7.2, h: 1.3, d: 0.5, round: 0.08, color: fade(if k % 2 == 0 { "wood" } else { "wood2" }, 0.5), look: "jelly" }); }
+    for s in [-1, 1] { solid_block(#{ x: s * 2.7, y: 1.3, z: -0.75, w: 0.9, h: 8.9, d: 0.4, round: 0.08, color: fade("wood2", 0.6), look: "jelly" }); }
     for i in 0..this.plates.len() { if this.plates[i].there { this.plate(i, 0.0); } }
     for f in this.falls { this.plate(f.plate, f.t); }
     // Where screws go: spare holes, and two boxes
@@ -284,7 +284,7 @@ fn draw() {
         let x = glide("x" + this.stage + "-" + i, to[0]);
         let y = glide("y" + this.stage + "-" + i, to[1]);
         let on_way = limit(distance(x, y, to[0], to[1]) * 0.8, 0.0, 1.4);
-        screw(x, y, to[2] + on_way, s.c, on_way * 400.0);
+        screw(x, y, to[2] + on_way, s.c, on_way * 400.0, "s" + this.stage + "-" + i, if on_way > 0.05 { "joy" } else if this.phase == "lost" { "sad" } else if s.at == "in" { "happy" } else { "joy" });
     }
     this.over();
 }
@@ -296,11 +296,15 @@ fn plate(i, t) {
     solid_block(#{ x: p.x, y: p.y - t * t * 11.0, z: p.z + 0.06 + min(t * 3.0, 1.2), w: p.w, h: p.h, d: 0.18, round: 0.08, roll: -p.a - t * 40.0, tilt: -t * 30.0, color: "p" + p.look });
 }
 
-fn screw(x, y, z, c, turn) {
+// A goo that holds on tight, wearing its color's mark. It hops off with the screw it sat on.
+fn screw(x, y, z, c, turn, name, mood) {
     let color = "s" + c;
-    solid_can(#{ x: x, y: y, z: z, w: 0.62, h: 0.16, top: 0.86, round: 0.05, tilt: 90, color: color });
+    solid_can(#{ x: x, y: y, z: z - 0.02, w: 0.7, h: 0.1, top: 0.9, round: 0.04, tilt: 90, color: mix(color, "mark", 0.45) });
     if turn > 5.0 { solid_can(#{ x: x, y: y, z: z - 0.4, w: 0.26, h: 0.7, tilt: 90, color: mix(color, "light", 0.4) }); }
-    let f = z + 0.075;
+    solid_goo(#{ name: name, x: x, y: y - 0.33, z: z + 0.08, w: 0.66, h: 0.68, color: color, mood: mood, face: 0.6 });
+    y -= 0.13;
+    let f = z + 0.42;
+    turn = 0.0;
     // Each color has its own mark
     switch c {
         1 => { solid_block(#{ x: x, y: y, z: f, w: 0.36, h: 0.09, d: 0.03, roll: 45 + turn, color: "mark" }); solid_block(#{ x: x, y: y, z: f, w: 0.36, h: 0.09, d: 0.03, roll: -45 + turn, color: "mark" }); }

@@ -6,6 +6,11 @@ A 3D adventure. The King of Gloom is taking the color out of the Goo Lands. Save
 
 *Arcade game: adventure, action, rpg, sword, boss, dungeon, quest, 3d, story, friends, puzzles*
 
+<webui-page-help heading="How to Play Goo Realms" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,11 +41,21 @@ Find the way through: a key, a lever that moves water, or lanterns to light with
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: walk with the arrow keys or W, A, S, D. Space swings the sword, E shoots magic, R drinks a potion, and holding F raises the shield.
 
 With a controller, on a phone or a computer: walk with the stick or D-pad. A swings the sword, X shoots magic, Y drinks a potion, and holding B or RB raises the shield. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -49,6 +64,10 @@ Press **New Game** whenever you'd like a fresh start.
 - Thorn can't stop once he's running. Step aside, and he'll be dizzy when he hits something.
 - Pull the lever in the ruins again after you have the key.
 - Raise your shield when the King lands. His splash runs along the ground in a ring.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Realms in Fabric Creator Web](/create?game=goo-realms) and make it your own.
 

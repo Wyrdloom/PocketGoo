@@ -115,6 +115,25 @@ impl Player {
         &self.puzzle
     }
 
+    /// The level its script makes of a number, or what's wrong with it, for tests and Fabric Creator Web.
+    pub fn made_level(&self, number: u64) -> Result<Value, String> {
+        let make = |plan: Map| {
+            let mut this = Dynamic::from(Map::new());
+            Ok(self.script.call("make", &mut this, vec![plan.into()])?)
+        };
+        self.script.world.make(number, None, make).map(|level| to_json(&level)).map_err(|e| format!("Level {number}: {e}"))
+    }
+
+    /// How many levels made by hand come before its level maker's.
+    pub fn levels_by_hand(&self) -> u64 {
+        self.script.world.by_hand()
+    }
+
+    /// What its level maker asks of level `number`, or nothing for one made by hand and for a game without a level maker.
+    pub fn level_plan(&self, number: u64) -> Option<Value> {
+        self.script.world.level_plan(number).map(Value::Object)
+    }
+
     pub fn data(&self) -> &GameData {
         &self.data
     }

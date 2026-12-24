@@ -3,24 +3,90 @@
 // to win a level, for the tests.
 
 fn start(puzzle) {
-    let game = #{ level: 0, stars: [] };
+    let game = #{ level: first_level() - 1, stars: [] };
     game.build();
     game
 }
 
-// The levels come again the other way round once they've all been played.
-fn planned() {
-    let levels = content("levels");
-    let plan = levels[this.level % levels.len()];
-    if (this.level / levels.len()) % 2 == 1 {
-        for y in 0..plan.rows.len() { let row = ""; for x in 0..20 { row += plan.rows[y].sub_string(19 - x, 1); } plan.rows[y] = row; }
-        for i in 0..plan.gems.len() { plan.gems[i][0] = 20 - plan.gems[i][0]; }
+// A made level: a winding way down with a star at each bend, then rock, lava, and hollows wherever that leaves room for them.
+fn make(plan) {
+    let two = plan.pools == "two";
+    let wide = if two { 5 } else { 7 };
+    let left = if two { 2 + random(2) } else { 2 + random(10) };
+    let way = [[left + wide / 2.0, 6.5]];
+    let downs = [10 + random(2), 14 + random(2), 18 + random(2)];
+    let side = if two { 1 } else { [-1, 1][random(2)] };
+    for i in 0..3 {
+        let last = way[i];
+        let most = (downs[i] - last[1]) * plan.bend;
+        let x = last[0] + side * most * (0.45 + random() * 0.55);
+        if x < 3.5 || x > 16.5 { side = -side; x = last[0] + side * most * 0.6; }
+        way.push([limit(x, 3.5, 16.5), downs[i] * 1.0]);
+        if random() < 0.7 { side = -side; }
     }
-    plan
+    let home = limit((way[3][0] + (random() - 0.5) * 5.0).floor().to_int() - 1, 1, 15);
+    way.push([home + 2.0, 22.0]);
+    let digs = [way];
+    let gems = [way[1], way[2], way[3]];
+    if two {
+        let right = 13 + random(2);
+        gems[1] = [limit(right + random() * 3.0, 11.0, 16.0), 10.0 + random(2)];
+        digs.push([[right + 2.5, 6.5], gems[1], way[3]]);
+        if gems[1][0] - gems[0][0] < 3.0 || abs(gems[1][0] - way[3][0]) > 7.5 { return (); }
+    }
+    // A straight way down has to miss a star
+    let missed = 0;
+    for g in gems { let x = way[0][0] + (way[4][0] - way[0][0]) * (g[1] - 6.5) / 15.5; if abs(x - g[0]) > 3.2 { missed += 1; } }
+    if missed == 0 { return (); }
+    let rows = table(26, 20, "#");
+    for y in 0..26 { rows[y][0] = "R"; rows[y][19] = "R"; }
+    for x in 0..20 { rows[25][x] = "R"; }
+    let pools = if two { [left, (digs[1][0][0] - 2.5).to_int()] } else { [left] };
+    for p in pools { for y in 2..7 { for x in p..p + wide { rows[y][x] = "w"; } } }
+    for y in 22..25 { for x in home..home + 4 { rows[y][x] = "H"; } }
+    // A shelf of rock right across, open only around the ways
+    if plan.shelf {
+        let y = [12, 16, 20][random(3)];
+        for x in 1..19 { if rows[y][x] == "#" && room(digs, x + 0.5, y + 0.5) > 1.9 { rows[y][x] = "R"; } }
+    }
+    for i in 0..plan.rocks { rows = block(rows, digs, "R", 2 + random(4), 1 + random(3), 1.9); }
+    for i in 0..plan.lava { rows = block(rows, digs, "L", 2 + random(3), 2, 3.0); }
+    if plan.hollow { for i in 0..2 { rows = block(rows, digs, ".", 2 + random(3), 2, 2.4); } }
+    let text = [];
+    for row in rows { let all = ""; for c in row { all += c; } text.push(all); }
+    #{ rows: text, gems: gems, digs: digs }
+}
+
+// How far a place is from the nearest way
+fn room(digs, x, y) {
+    let least = 99.0;
+    for way in digs {
+        for i in 1..way.len() {
+            let a = way[i - 1];
+            let b = way[i];
+            let dx = b[0] - a[0];
+            let dy = b[1] - a[1];
+            let part = limit(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy), 0.0, 1.0);
+            least = min(least, distance(x, y, a[0] + dx * part, a[1] + dy * part));
+        }
+    }
+    least
+}
+
+// The rows with a block of something in the dirt, away from the ways, if there's a place for it
+fn block(rows, digs, kind, w, h, away) {
+    for tries in 0..12 {
+        let x = 1 + random(19 - w);
+        let y = 8 + random(14 - h);
+        let fits = true;
+        for r in y..y + h { for c in x..x + w { if rows[r][c] != "#" || room(digs, c + 0.5, r + 0.5) < away { fits = false; break; } } if !fits { break; } }
+        if fits { for r in y..y + h { for c in x..x + w { rows[r][c] = kind; } } return rows; }
+    }
+    rows
 }
 
 fn build() {
-    let plan = this.planned();
+    let plan = make_level(this.level + 1);
     this.phase = "play"; this.time = 0.0; this.left = 0.0; this.quiet = 0.0; this.wait = 0.0; this.saved = 0; this.found = [false, false, false]; this.dug = 0;
     this.ground = []; this.lava = []; this.home = []; this.drops = []; this.gems = plan.gems; this.last = (); this.shovel = [10.0, 8.0]; this.keys = false;
     for y in 0..plan.rows.len() {

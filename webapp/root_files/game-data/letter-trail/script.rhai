@@ -111,6 +111,12 @@ fn draw() {
             // Each letter sits in a clear bead, which swells a little when it's on the trail.
             let on = this.trail.contains([row, col]);
             let g = 0.8 + 0.1 * glide("on" + row + "-" + col, if on { 1.0 } else { 0.0 }) + 0.012 * wave(1.4, row * 0.7 + col * 0.45);
+            // The one you're at is the goo that leads it.
+            if on && this.trail[this.trail.len() - 1] == [row, col] {
+                goo(#{ name: "lead", x: c.x + size * 0.01, y: c.y - size * 0.03, size: size * 0.98, color: "lead", mood: "happy", face: 0.56, clear: 0.2 });
+                text(this.letters[row][col], c.x + size / 2, c.y + size * 0.66, size * 0.46, "ink");
+                continue;
+            }
             oval(c.x + size * (1.0 - g) / 2, c.y + size * (1.0 - g) / 2, size * g, size * g, if on { "on" } else { "bead" });
             text(this.letters[row][col], c.x + size / 2, c.y + size * 0.52, size * 0.5, "ink");
         }

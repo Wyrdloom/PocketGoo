@@ -16,7 +16,7 @@
     ],
     "keys": "Move with the arrow keys and press Enter to turn a card over.",
     "background": "backdrop",
-    "backdrop": "glow",
+    "backdrop": "goo",
     "height": 1.24,
     "solved": "All matched!",
     "settings": { "pictures": "goo drop star moon heart leaf sun cloud mushroom fish bolt crown flower house boat" },
@@ -27,18 +27,17 @@
         { "name": "30 cards", "rows": 6, "cols": 5 }
     ],
     "colors": {
-        "backdrop": "#d3bcff", "frame": "#6a48b8", "paper": "#fdf6e6",
-        "ink": "#3a2d3f",
+        "backdrop": "#9a7be0", "ink": "#3a2d3f",
         "blue": "#1f6fb8",
         "red": "#c4202c",
         "green": "#3f8a2e",
         "violet": "#7a45b5",
         "stalk": "#e8cfa0", "brown": "#8a4a14",
         "gold": "#e09a10",
-        "face": "#fdf6e6",
+        "face": "#eef0ff",
         "back": "#c13131",
         "front": "#e88a80",
-        "card": "#fffaf0",
+        "card": "#ffffff",
         "done": "#cfe8c8"
     },
     "pictures": {
@@ -89,7 +88,7 @@
         "turn": { "wave": "triangle", "from": 360, "to": 440, "time": 0.06, "volume": 0.3 },
         "pair": { "wave": "sine", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 }
     },
-    "pieces": [{"type": "grid", "frame": "frame", "x": 0.01, "y": 0.01, "w": 0.98, "h": 1.22, "rows": 4, "cols": 4}],
+    "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 1.22, "rows": 4, "cols": 4}],
     "category": "Memory",
     "undo": false
 }

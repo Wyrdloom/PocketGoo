@@ -2,30 +2,32 @@
     "name": "Goo Excavator",
     "order": 7,
     "icon": "gear",
-    "description": "Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.",
-    "keywords": "dig, digger, drill, mine, gems, treasure, chest, upgrade, underground",
+    "description": "Drive a digging machine deep into the ground, dodge falling stones, water, and gas, and bring up the pieces of something very old.",
+    "keywords": "dig, digger, drill, mine, gems, treasure, chest, upgrade, underground, story, levels, map, ruins",
     "how": [
         "Put your finger down and slide it the way you want to go. The machine digs through whatever is in front of it.",
         "Pick up gems on your way. Deeper ones are worth more, but the ground there takes longer to dig.",
         "The hold only has room for so many. Drive up to the grass to sell them.",
         "Watch the battery. It runs down while you're under the ground, and charges at the top. If it runs out, you're towed home without your gems.",
         "At the top, spend your coins on a stronger drill, a larger hold, a faster engine, or a bigger battery.",
-        "Find the treasure chest at the very bottom and bring it up to finish the site."
+        "Each site hides a piece of something old at the very bottom. Bring it up to finish the site, and bring up both painted tiles for three stars.",
+        "Later sites have dangers of their own: loose stones, water, sliding sand, gas, locked doors, the dark, and hot embers."
     ],
     "tips": [
         "You can drive back through your own tunnels much faster than you can dig.",
-        "Dig straight down first, and side tunnels on later trips.",
         "Turn back while there's more battery left than you think you need.",
-        "Boulders can't be dug. Go around them."
+        "Gray boulders can't be dug, so go around them. Cracked stones can, slowly, but they fall when there's nothing under them.",
+        "When the drill touches gas, back away two squares. The pop breaks boulders too, so it can open the way to what they hide.",
+        "A painted tile stays found once it's home. The map at the top takes you back for any you missed."
     ],
-    "keys": "Drive with the arrow keys or W, A, S, D. At the top, 1 to 4 buy an upgrade.",
-    "pad_how": "Drive with the stick or D-pad. At the top, X, A, B, and Y buy an upgrade, from left to right.",
+    "keys": "Drive with the arrow keys or W, A, S, D. At the top, 1 to 4 buy an upgrade, and M opens the map.",
+    "pad_how": "Drive with the stick or D-pad. At the top, X, Y, B, and LB buy an upgrade, from left to right, and RB opens the map. A goes on when somebody talks.",
     "pad": {
         "x": "1",
-        "a": "2",
+        "y": "2",
         "b": "3",
-        "y": "4",
-        "rb": ""
+        "lb": "4",
+        "rb": "m"
     },
     "background": "sky",
     "height": 1.55,
@@ -33,7 +35,7 @@
     "daily": false,
     "timer": false,
     "keep": true,
-    "start_over": "Go back to the first site? You'll lose your coins and upgrades.",
+    "start_over": "Go back to the first site? You'll lose your coins, upgrades, and everything you've found.",
     "settings": {},
     "colors": {
         "sky": "#8fd0f7",
@@ -74,7 +76,39 @@
         "good": "#3f9f4a",
         "warn": "#e8434b",
         "off": "#a9a3b8",
-        "stick": "#ffffff60"
+        "stick": "#ffffff60",
+        "stone": "#b98d5e",
+        "crack": "#5a3d2b",
+        "water": "#3f9be8",
+        "foam": "#c9ecff",
+        "sand": "#eccb7c",
+        "gas": "#8fd64a",
+        "gas2": "#d9f7a0",
+        "brick": "#7f8fa6",
+        "mortar": "#4c5870",
+        "door": "#a8622e",
+        "ember": "#ff6a2a",
+        "ember2": "#ffd24a",
+        "dark": "#0b0818",
+        "tile": "#fff3d6",
+        "tile1": "#2f8bff",
+        "tile2": "#e8434b",
+        "wood": "#c98a4b",
+        "wood2": "#9c6433",
+        "red": "#e8434b",
+        "cream": "#fff3d6",
+        "brass": "#f0b429",
+        "brass2": "#b57d14",
+        "cog": "#8fa3c4",
+        "shell": "#ff9f5a",
+        "snail": "#7ccf8a",
+        "moon": "#8fc7ff",
+        "digby": "#ff8a3d",
+        "marl": "#e58fb0",
+        "path": "#e8d3a4",
+        "closed": "#8b8799",
+        "fair": "#bfe6ff",
+        "gray": "#b7b3c2"
     },
     "sounds": {
         "dig": {
@@ -146,10 +180,530 @@
             "to": 560,
             "time": 0.08,
             "volume": 0.25
+        },
+        "page": {
+            "wave": "sine",
+            "from": 420,
+            "to": 620,
+            "time": 0.07,
+            "volume": 0.2
+        },
+        "creak": {
+            "wave": "square",
+            "from": 90,
+            "to": 70,
+            "time": 0.12,
+            "volume": 0.1
+        },
+        "thud": {
+            "wave": "square",
+            "from": 110,
+            "to": 45,
+            "time": 0.16,
+            "volume": 0.2
+        },
+        "hiss": {
+            "wave": "sawtooth",
+            "from": 900,
+            "to": 1500,
+            "time": 0.5,
+            "volume": 0.07
+        },
+        "boom": {
+            "wave": "sawtooth",
+            "from": 180,
+            "to": 35,
+            "time": 0.4,
+            "volume": 0.3
+        },
+        "steam": {
+            "wave": "sine",
+            "from": 1600,
+            "to": 700,
+            "time": 0.2,
+            "volume": 0.08
+        },
+        "open": {
+            "wave": "triangle",
+            "from": 300,
+            "to": 760,
+            "time": 0.25,
+            "volume": 0.28
+        },
+        "hot": {
+            "wave": "sawtooth",
+            "from": 320,
+            "to": 120,
+            "time": 0.25,
+            "volume": 0.18
         }
     },
     "pictures": {},
     "levels": [],
     "pieces": [],
-    "category": "Arcade"
+    "category": "Arcade",
+    "content": {
+        "sites": [
+            {
+                "name": "Goo Meadow",
+                "hard": 2.4,
+                "rows": [
+                    "----------",
+                    "..........",
+                    "..1....1..",
+                    "..........",
+                    "....O.....",
+                    ".1......O.",
+                    "..OO......",
+                    "......1...",
+                    ".........T",
+                    "..2..O....",
+                    ".......2..",
+                    ".O........",
+                    ".....2....",
+                    "T..OO.....",
+                    "......O...",
+                    "..2.......",
+                    ".....2..O.",
+                    ".OOO..P..."
+                ]
+            },
+            {
+                "name": "Crumble Hill",
+                "hard": 2.6,
+                "rows": [
+                    "----------",
+                    "..........",
+                    "...o...o..",
+                    ".1........",
+                    "......o...",
+                    "..o.....2.",
+                    "....o.....",
+                    ".......o..",
+                    ".o..2.....",
+                    "T..o......",
+                    "OO....oo..",
+                    "...o......",
+                    ".....2..o.",
+                    ".o........",
+                    "....oo....",
+                    "..3....O..",
+                    "......oOT.",
+                    ".oo....OOO",
+                    "....3.....",
+                    ".....ooo..",
+                    "..o.......",
+                    ".....OP..."
+                ]
+            },
+            {
+                "name": "Blue Springs",
+                "hard": 2.7,
+                "rows": [
+                    "----------",
+                    "..........",
+                    "..1.......",
+                    ".....~~~..",
+                    ".....~~~..",
+                    ".2........",
+                    "..........",
+                    "~~~....2..",
+                    "~~~.......",
+                    "...T..O...",
+                    "......~~~~",
+                    "..2...~~~~",
+                    "..........",
+                    ".O......3.",
+                    "...~~~~...",
+                    "...~~~~...",
+                    "T.........",
+                    "OO....3...",
+                    ".......~~~",
+                    "..3....~~~",
+                    "..........",
+                    "~~~~......",
+                    "~~~~..3...",
+                    "......O.P."
+                ]
+            },
+            {
+                "name": "Singing Sands",
+                "hard": 2.8,
+                "rows": [
+                    "----------",
+                    "..ssss....",
+                    ".1ssss....",
+                    "...ss.....",
+                    "......2sss",
+                    ".......sss",
+                    "sss.......",
+                    "ssss..2...",
+                    "ssss......",
+                    ".....sssT.",
+                    "..2..sss..",
+                    ".....sssO.",
+                    "..........",
+                    "ssssssssss",
+                    "ssssssssss",
+                    "ssssssssss",
+                    "..3....3..",
+                    "..........",
+                    "T.sss...ss",
+                    "..sss...ss",
+                    "..sss.3.ss",
+                    "..........",
+                    "..3..sss..",
+                    ".....sss..",
+                    "OOO..sssOO",
+                    "sss.......",
+                    "sss..3....",
+                    "..........",
+                    "ssss..ssss",
+                    "sssss.ssss",
+                    "..3....3..",
+                    "...P......"
+                ]
+            },
+            {
+                "name": "Grumbling Marsh",
+                "hard": 2.9,
+                "rows": [
+                    "----------",
+                    "..........",
+                    "..2.......",
+                    ".....OOO..",
+                    ".....O2O..",
+                    "....*OOO..",
+                    "........2.",
+                    ".*........",
+                    "......*...",
+                    "OOOO......",
+                    "OT.*...3..",
+                    "OOOO......",
+                    "......3...",
+                    "..*.......",
+                    ".......*..",
+                    "..........",
+                    ".3...OOOO.",
+                    ".....O.TO.",
+                    ".....O..O.",
+                    ".....OO*O.",
+                    "..*.......",
+                    "....3.....",
+                    ".......3..",
+                    ".*......*.",
+                    "...OOOO...",
+                    "...O..O...",
+                    "..*O.PO...",
+                    "...OOOO..."
+                ]
+            },
+            {
+                "name": "Forgotten Halls",
+                "hard": 3.0,
+                "rows": [
+                    "----------",
+                    "..........",
+                    "..2.......",
+                    ".....3....",
+                    "..........",
+                    ".2.....OO.",
+                    "OO......2.",
+                    "..........",
+                    ".######...",
+                    ".#__g___..",
+                    ".#_k_#....",
+                    ".######...",
+                    "........3.",
+                    "..........",
+                    "...3......",
+                    "########D#",
+                    "#___g____#",
+                    "#_######_#",
+                    "#_#t___D_#",
+                    "#_######_#",
+                    "#________#",
+                    "####__####",
+                    "...#__#...",
+                    "...#__#...",
+                    ".3.#__#..3",
+                    "...#__#...",
+                    "...-__-...",
+                    "..........",
+                    "OOO....OOO",
+                    "....3.....",
+                    "..........",
+                    ".3......3.",
+                    "......4...",
+                    "..######..",
+                    "..#t_g_#..",
+                    "..#_##_#..",
+                    "..#p_#_D..",
+                    "..######.."
+                ]
+            },
+            {
+                "name": "Lightless Deep",
+                "hard": 3.1,
+                "dark": true,
+                "rows": [
+                    "----------",
+                    "..........",
+                    "...2......",
+                    ".......o..",
+                    ".O...2....",
+                    ".OO..OOO..",
+                    "...__.....",
+                    ".3.__..T..",
+                    "OO.__.OOOO",
+                    "...__.....",
+                    "......o...",
+                    ".3.......3",
+                    ".OOO.OOO..",
+                    "...O.O....",
+                    "T..O.O.3..",
+                    "OOOO.OOOOO",
+                    "..........",
+                    "..3...*...",
+                    "......OO..",
+                    ".~~~..O4O.",
+                    ".~~~......",
+                    "........o.",
+                    "...4.....4",
+                    "..........",
+                    "..*.......",
+                    "4...oo..3.",
+                    "..........",
+                    ".o....oo..",
+                    ".OOOOOO...",
+                    "......O.3.",
+                    "4.....O...",
+                    "OOOO..O.oo",
+                    "..........",
+                    ".OOOOOOOO.",
+                    ".O.4......",
+                    ".O.P..O..."
+                ]
+            },
+            {
+                "name": "Ember Heart",
+                "hard": 3.2,
+                "rows": [
+                    "----------",
+                    "..........",
+                    "....3.....",
+                    ".o......o.",
+                    "...~~~~...",
+                    "...~~~~...",
+                    ".3......3.",
+                    "..^^^^^^..",
+                    "OO.T...4OO",
+                    "..........",
+                    "..4.......",
+                    ".....sss..",
+                    ".....sss..",
+                    ".*......4.",
+                    "......o...",
+                    "OOOOOOOO..",
+                    ".4.^^.4O..",
+                    "K..^^..O..",
+                    "OOO..OOO..",
+                    "......~~~.",
+                    "..4...~~~.",
+                    "..........",
+                    "######D###",
+                    "#___gg___#",
+                    "#_######_#",
+                    "#_#t_____#",
+                    "#_########",
+                    "#________.",
+                    "#########.",
+                    ".4......4.",
+                    "...~~~~...",
+                    "...~~~~...",
+                    "..*.......",
+                    "^^^^^^^^^^",
+                    "^^^^^^^^^^",
+                    "....4.....",
+                    ".OOO.OOOO.",
+                    ".O.P....O."
+                ]
+            }
+        ],
+        "people": {
+            "you": {
+                "who": "You",
+                "color": "hero",
+                "mood": "joy"
+            },
+            "digby": {
+                "who": "Digby",
+                "color": "digby",
+                "mood": "happy",
+                "hat": "gem",
+                "hat_color": "gold"
+            },
+            "marl": {
+                "who": "Granny Marl",
+                "color": "marl",
+                "mood": "happy",
+                "hat": "cloud",
+                "hat_color": "light"
+            }
+        },
+        "tale": {
+            "kept": [
+                [
+                    "digby",
+                    "I'm Digby! Those old things you dug up were pieces of something. They're on the map at the top."
+                ]
+            ],
+            "site1": [
+                [
+                    "digby",
+                    "I'm Digby! The King of Gloom took the color from up here, but he never looked under the ground."
+                ],
+                [
+                    "digby",
+                    "Something old is buried down there, in pieces. Bring them up, and we'll find out what it was!"
+                ]
+            ],
+            "found1": [
+                [
+                    "digby",
+                    "A round wooden floor, with all its color! I know what this is. It's a table. A very old table."
+                ]
+            ],
+            "site2": [
+                [
+                    "digby",
+                    "The cracked stones here are loose. Dig under one and it falls, so don't stop beneath it!"
+                ]
+            ],
+            "found2": [
+                [
+                    "digby",
+                    "A striped pole! So it's a giant's candy cane. On a table."
+                ]
+            ],
+            "site3": [
+                [
+                    "digby",
+                    "There's water down there, and it runs into your tunnels. It slows you down and drains your battery."
+                ]
+            ],
+            "found3": [
+                [
+                    "digby",
+                    "A cog? Then it must be a clock! A clock, with a table and a candy cane."
+                ],
+                [
+                    "marl",
+                    "I'm Granny Marl. That's no clock, dear. I've seen that cog before, when I was very small."
+                ]
+            ],
+            "site4": [
+                [
+                    "digby",
+                    "Sand slides into every tunnel you leave behind. You'll have to dig your way home, too."
+                ]
+            ],
+            "found4": [
+                [
+                    "digby",
+                    "A brass horn! Listen, the wind still plays a tune in it."
+                ],
+                [
+                    "marl",
+                    "I know that tune. We used to hum it all day long."
+                ]
+            ],
+            "site5": [
+                [
+                    "digby",
+                    "That's gas! Touch it with the drill, then back away. The pop breaks everything around it, even boulders."
+                ]
+            ],
+            "found5": [
+                [
+                    "digby",
+                    "A wooden snail, with a saddle! Who would ride a wooden snail?"
+                ],
+                [
+                    "marl",
+                    "I did! I was the fastest one on it."
+                ]
+            ],
+            "site6": [
+                [
+                    "digby",
+                    "Old walls, and a locked door! There must be a key around here somewhere."
+                ]
+            ],
+            "found6": [
+                [
+                    "digby",
+                    "It's an umbrella! For the table!"
+                ],
+                [
+                    "marl",
+                    "That's a roof, dear. We're nearly there."
+                ]
+            ],
+            "site7": [
+                [
+                    "digby",
+                    "It's so dark that you'll only see what's close. But treasure glints, even down there."
+                ]
+            ],
+            "found7": [
+                [
+                    "digby",
+                    "A star for the very top, and it still shines!"
+                ],
+                [
+                    "marl",
+                    "We could see it from every hill. That's how we knew it was open."
+                ]
+            ],
+            "site8": [
+                [
+                    "digby",
+                    "Those embers are hot! Digging through them costs a lot of battery, but water cools them down."
+                ],
+                [
+                    "marl",
+                    "One last piece, dear. Then I'll tell you what it was."
+                ]
+            ],
+            "found8": [
+                [
+                    "digby",
+                    "A little moon to sit in. The paint isn't even worn!"
+                ],
+                [
+                    "marl",
+                    "That seat was saved for somebody who never came. I don't remember who."
+                ],
+                [
+                    "marl",
+                    "It's the Goo-Go-Round! Everyone in the Goo Lands used to ride it together."
+                ],
+                [
+                    "digby",
+                    "I KNEW it wasn't a table."
+                ],
+                [
+                    "you",
+                    "Then let's all ride it again."
+                ]
+            ],
+            "site9": [
+                [
+                    "digby",
+                    "There's more treasure under the Far Hills, if you'd like to keep digging."
+                ]
+            ]
+        }
+    }
 }

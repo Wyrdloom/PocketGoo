@@ -95,7 +95,16 @@ fn status() { if this.perfect > 1 { "Perfect, " + this.perfect + " in a row!" } 
 // From above one corner, so both ways to slide show, moving up with the tower.
 fn look() { camera_flat(2.0, 2.0 + this.view, 2.0, 0.0, 0.1 + this.view, 0.0, 1.75); }
 
+// A slab of goo, with a face on the side towards you
 fn block(b, y, n) {
+    let wide = min(b.w * 0.3, 0.075);
+    let blink = max(0.12, min(1.0, (1.0 - abs(wave(0.8, n * 1.7))) * 22.0));
+    for s in [-1, 1] {
+        let x = b.x + b.w / 2 - 0.5 + s * wide;
+        let z = b.z + b.d - 0.5;
+        solid_ball(#{ x: x, y: y + tall() * 0.22, z: z, w: 0.055, h: 0.06 * blink, d: 0.03, color: "#ffffff" });
+        if blink > 0.4 { solid_ball(#{ x: x + 0.004, y: y + tall() * 0.3, z: z + 0.013, w: 0.03, h: 0.034 * blink, d: 0.02, color: "ink" }); }
+    }
     solid_block(#{ x: b.x + b.w / 2 - 0.5, y: y, z: b.z + b.d / 2 - 0.5, w: b.w, h: tall() * 0.98, d: b.d, round: 0.035, color: fade("goo" + (n % 6 + 1), 0.86), look: "jelly" });
 }
 
@@ -112,7 +121,7 @@ fn draw() {
             let bend = wave(1.2, i * 0.9) * 8.0;
             let x = sin(a) * far;
             let z = cos(a) * far;
-            if i % 3 == 2 { for b in -1..2 { solid_can(#{ x: x + b * 0.022, y: -0.045, z: z, w: 0.02, h: 0.08, top: 0.1, roll: bend - b * 16.0, color: "leaf" }); } }
+            if i % 3 == 2 { solid_ball(#{ x: x, y: -0.075, z: z, w: 0.06, h: 0.04, d: 0.05, turn: i * 50.0, color: "#a39bb5", look: "stone" }); }
             else { solid_can(#{ x: x, y: -0.045, z: z, w: 0.012, h: 0.08, roll: bend, color: "leaf" }); solid_ball(#{ x: x - bend * 0.0007, y: 0.005, z: z, w: 0.06, h: 0.045, d: 0.06, color: "goo" + (i % 6 + 1) }); }
         }
         let watch = if this.over { "sad" } else if this.perfect > 1 { "joy" } else { "happy" };

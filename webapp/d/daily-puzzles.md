@@ -32,7 +32,7 @@ Draw one trail through every cell, passing the numbered stops in order.
 <app-game-tile icon="flag" image="/img/games/goo-mines/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-mines">Goo Mines</a>
 
-Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.
+Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.
 
 </app-game-tile>
 <app-game-tile icon="image" image="/img/games/picture-grid/preview.webp" theme="primary">

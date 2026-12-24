@@ -12,9 +12,36 @@ fn start(puzzle) {
     game
 }
 
+// Which blocks there are, and what they stand on. (See Levels in Fabric Creator Web)
+fn make(plan) {
+    let n = plan.number;
+    // Each shape comes along by itself first
+    let kinds = switch n { 1 => [0, 1], 2 => [1, 2], 3 => [0, 1, 3], 4 => [0, 1, 4], 5 => [2, 5, 0], _ => () };
+    if kinds == () {
+        // Something wide to build on, one or two others, and now and then the round goo
+        kinds = [if random(2) == 0 { 1 } else { 5 }];
+        let others = shuffled([0, 1, 2, 4, 5].filter(|k| k != kinds[0]));
+        for i in 0..(if n > 8 && random(2) == 0 { 3 } else { 2 }) { kinds.push(others[i]); }
+        if plan.ball { kinds.push(3); }
+    }
+    let wide = plan.wide;
+    let side = if random(2) == 0 { 1 } else { -1 };
+    // [middle, width, how far its top is below the first one's]
+    let stands = switch if n < 4 { "one" } else { plan.stand } {
+        "two" => [[-1.55, 2.1, 0.0], [1.55, 2.1, 0.0]],
+        "big and small" => [[side * -1.05, 2.9, 0.0], [side * 1.95, 1.6, 0.0]],
+        "step" => [[side * -0.95, 2.3, 0.0], [side * 1.3, 2.2, 0.65]],
+        "valley" => [[-1.85, 1.3, 0.0], [0.0, 2.4, 0.65], [1.85, 1.3, 0.0]],
+        "three" => [[-2.1, 1.55, 0.0], [0.0, 1.55, 0.0], [2.1, 1.55, 0.0]],
+        _ => [[0.0, wide, 0.0]]
+    };
+    #{ kinds: kinds, stands: stands }
+}
+
 fn set_stage() {
     let n = this.stage;
-    let kinds = switch n { 1 => [0, 1], 2 => [1, 2], 3 => [0, 1, 3], 4 => [0, 1, 4], 5 => [2, 5, 0], _ => [[1, 0, 4], [5, 2, 0], [1, 3, 5], [1, 5, 0, 3], [1, 2, 4], [0, 5, 1, 2]][n % 6] };
+    let level = make_level(n);
+    let kinds = level.kinds;
     let much = min(5 + n / 2, 12);
     this.goals = [];
     for i in 0..kinds.len() {
@@ -27,12 +54,8 @@ fn set_stage() {
     // The round goo comes last.
     this.queue = shuffled(all.filter(|k| k != 3));
     this.queue += all.filter(|k| k == 3);
-    let wide = max(4.8 - n * 0.09, 3.5);
     this.things = [];
-    if n % 4 == 0 {
-        // Two stands with a gap between them
-        for side in [-1, 1] { this.things.push(#{ x: side * 1.55, y: 0.3, w: 2.1, h: 0.6, fixed: true, grip: 0.9 }); }
-    } else { this.things.push(#{ x: 0.0, y: 0.3, w: wide, h: 0.6, fixed: true, grip: 0.9 }); }
+    for s in level.stands { this.things.push(#{ x: s[0], y: 0.3 + s[2], w: s[1], h: 0.6, fixed: true, grip: 0.9 }); }
     this.stands = this.things.len();
     this.hearts = 3;
     this.lift = 0.0;

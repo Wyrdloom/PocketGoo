@@ -6,6 +6,11 @@ A five by five crossword to finish over a cup of tea. Every row and column is a 
 
 *Word game: mini crossword, clues*
 
+<webui-page-help heading="How to Play Tiny Crossword" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -26,16 +31,30 @@ Tap the same cell again to switch between across and down.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: type the letters. Move with the arrow keys, and press Enter to switch between across and down.
 
 With a controller, on a phone or a computer: move with the stick or D-pad, and press A to switch between across and down. RB goes to the letters and back. X goes to the next word, and B takes back a letter. Start pauses.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Answer the clues you're sure of first. Every letter helps a word going the other way.
 - Each letter is in two words, so if both make sense it's most likely right.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Tiny Crossword in Fabric Creator Web](/create?game=tiny-crossword) and make it your own.
 

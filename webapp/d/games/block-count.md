@@ -6,6 +6,11 @@ How many blocks are in the pile? Some are out of sight, but every one of them is
 
 *Puzzle game: count, counting, cubes, blocks, 3d, spatial, reasoning, iq, brain teaser*
 
+<webui-page-help heading="How to Play Block Count" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -26,17 +31,31 @@ Tap the right number. After a wrong answer, each stack shows how many blocks it 
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to answer. Y goes on after a wrong answer. Start pauses.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Count stack by stack: how high is each one?
 - Or count layer by layer, from the top down. Each layer has at least the blocks of the one above it.
 - Every stack's top can be seen, at least partly, so nothing is hidden behind the pile.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Block Count in Fabric Creator Web](/create?game=block-count) and make it your own.
 

@@ -6,6 +6,11 @@ Hop across a pond of stones that sink behind you, until only one is left.
 
 *Puzzle game: 2.5D, path, hop, pond, steps, logic*
 
+<webui-page-help heading="How to Play Sinking Stones" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Sink every stone but the last to win. If you get stuck, Undo as far back as you 
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: hop with the arrow keys.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Tall stones need several visits, so plan to pass over them more than once.
 - The goo can only climb one step. Reach high stones from ones nearly as high, before those sink.
 - Think about where to finish. The last stone has to be one you can still get to.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Sinking Stones in Fabric Creator Web](/create?game=sinking-stones) and make it your own.
 

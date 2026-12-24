@@ -6,6 +6,11 @@ Nine squares follow a pattern, and one is missing. Work out the rules and pick t
 
 *Puzzle game: matrix, matrices, pattern, logic, reasoning, visual, iq, brain teaser, shapes*
 
+<webui-page-help heading="How to Play Pattern Grid" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Tap the picture that fits all of them. After a wrong answer you can see the rule
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to answer. Y goes on after a wrong answer. Start pauses.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Look at one thing at a time: first only the shapes, then only how many, and so on.
 - If nothing seems to change along a row, compare the columns.
 - Rule out answers as you find each rule.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Pattern Grid in Fabric Creator Web](/create?game=pattern-grid) and make it your own.
 

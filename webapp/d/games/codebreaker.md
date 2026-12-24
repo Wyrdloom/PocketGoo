@@ -6,6 +6,11 @@ Crack a famous line where every letter has been swapped for another.
 
 *Word game: cryptogram, cipher, secret code, quotes*
 
+<webui-page-help heading="How to Play Codebreaker" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Letters on a green background are given. The first level gives you more.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and press Enter to choose a letter, then type your guess.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose a letter. RB goes to the alphabet and back. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - A one-letter word is nearly always A or I.
 - The most common three-letter word in English is THE, so look for a pattern that turns up more than once.
 - Look at double letters and word endings. S, E, D, and T end a lot of words.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Codebreaker in Fabric Creator Web](/create?game=codebreaker) and make it your own.
 

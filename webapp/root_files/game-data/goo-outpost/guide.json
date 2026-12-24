@@ -1,12 +1,486 @@
 {
-    "seed": 1,
-    "steps": [
-        {"fresh": true, "do": [["set", {"nodes": [{"kind": "tree", "x": -6.2, "z": -2.6, "left": 5, "back": 0, "look": 0}, {"kind": "tree", "x": -7.4, "z": -3.6, "left": 8, "back": 0, "look": 1}, {"kind": "tree", "x": -6.6, "z": -4.6, "left": 8, "back": 0, "look": 2}, {"kind": "tree", "x": -7.6, "z": -1.8, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.3, "z": -2.8, "left": 8, "back": 0, "look": 1}, {"kind": "rock", "x": 7.4, "z": -3.8, "left": 8, "back": 0, "look": 2}, {"kind": "rock", "x": 7.6, "z": -2.2, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.4, "z": -4.6, "left": 8, "back": 0, "look": 1}], "x": -5.2, "z": -2.0, "wood": 4}], ["wait", 0.5]], "show": []},
-        {"fresh": true, "do": [["set", {"nodes": [{"kind": "tree", "x": -6.2, "z": -2.6, "left": 5, "back": 0, "look": 0}, {"kind": "tree", "x": -7.4, "z": -3.6, "left": 8, "back": 0, "look": 1}, {"kind": "tree", "x": -6.6, "z": -4.6, "left": 8, "back": 0, "look": 2}, {"kind": "tree", "x": -7.6, "z": -1.8, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.3, "z": -2.8, "left": 8, "back": 0, "look": 1}, {"kind": "rock", "x": 7.4, "z": -3.8, "left": 8, "back": 0, "look": 2}, {"kind": "rock", "x": 7.6, "z": -2.2, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.4, "z": -4.6, "left": 8, "back": 0, "look": 1}], "time": 9, "x": 1.63, "z": 2.83, "wood": 16, "stone": 3}], ["wait", 0.35]], "show": []},
-        {"fresh": true, "do": [["set", {"nodes": [{"kind": "tree", "x": -6.2, "z": -2.6, "left": 5, "back": 0, "look": 0}, {"kind": "tree", "x": -7.4, "z": -3.6, "left": 8, "back": 0, "look": 1}, {"kind": "tree", "x": -6.6, "z": -4.6, "left": 8, "back": 0, "look": 2}, {"kind": "tree", "x": -7.6, "z": -1.8, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.3, "z": -2.8, "left": 8, "back": 0, "look": 1}, {"kind": "rock", "x": 7.4, "z": -3.8, "left": 8, "back": 0, "look": 2}, {"kind": "rock", "x": 7.6, "z": -2.2, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.4, "z": -4.6, "left": 8, "back": 0, "look": 1}], "x": 1.63, "z": 2.83, "wood": 40, "stone": 25, "day": 4, "sites": [{"kind": "keep", "x": 0, "z": 1.9, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 2.15, "z": 3.72, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 4.3, "z": 0, "level": 1, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 2.15, "z": -3.72, "level": 1, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -2.15, "z": -3.72, "level": 1, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -4.3, "z": 0, "level": 0, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -2.15, "z": 3.72, "level": 1, "paid": [0, 0], "load": 0}, {"kind": "hut", "x": -2.7, "z": 0, "level": 1, "paid": [0, 0], "load": 0}, {"kind": "quarry", "x": 2.7, "z": 0, "level": 1, "paid": [0, 0], "load": 0}]}], ["wait", 0.25]], "show": []},
-        {"fresh": true, "do": [["set", {"nodes": [{"kind": "tree", "x": -6.2, "z": -2.6, "left": 5, "back": 0, "look": 0}, {"kind": "tree", "x": -7.4, "z": -3.6, "left": 8, "back": 0, "look": 1}, {"kind": "tree", "x": -6.6, "z": -4.6, "left": 8, "back": 0, "look": 2}, {"kind": "tree", "x": -7.6, "z": -1.8, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.3, "z": -2.8, "left": 8, "back": 0, "look": 1}, {"kind": "rock", "x": 7.4, "z": -3.8, "left": 8, "back": 0, "look": 2}, {"kind": "rock", "x": 7.6, "z": -2.2, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.4, "z": -4.6, "left": 8, "back": 0, "look": 1}], "x": 0, "z": 3.2, "day": 5, "hp": 30, "sites": [{"kind": "keep", "x": 0, "z": 1.9, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 2.15, "z": 3.72, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 4.3, "z": 0, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 2.15, "z": -3.72, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -2.15, "z": -3.72, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -4.3, "z": 0, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -2.15, "z": 3.72, "level": 1, "paid": [0, 0], "load": 0}, {"kind": "hut", "x": -2.7, "z": 0, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "quarry", "x": 2.7, "z": 0, "level": 1, "paid": [0, 0], "load": 0}]}], ["spot", "defend"], ["set", {"coming": [], "foes": [{"id": 100, "kind": "foe", "x": 1.2, "z": 7.2, "hp": 3, "most": 5, "hurt": 0, "hit": 0.6}, {"id": 101, "kind": "foe", "x": -1.8, "z": 6.8, "hp": 4, "most": 5, "hurt": 0, "hit": 0.6}, {"id": 102, "kind": "quick", "x": 0.2, "z": 8.4, "hp": 3, "most": 3, "hurt": 0, "hit": 0.6}]}], ["wait", 0.45]], "show": []},
-        {"fresh": true, "do": [["set", {"nodes": [{"kind": "tree", "x": -6.2, "z": -2.6, "left": 5, "back": 0, "look": 0}, {"kind": "tree", "x": -7.4, "z": -3.6, "left": 8, "back": 0, "look": 1}, {"kind": "tree", "x": -6.6, "z": -4.6, "left": 8, "back": 0, "look": 2}, {"kind": "tree", "x": -7.6, "z": -1.8, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.3, "z": -2.8, "left": 8, "back": 0, "look": 1}, {"kind": "rock", "x": 7.4, "z": -3.8, "left": 8, "back": 0, "look": 2}, {"kind": "rock", "x": 7.6, "z": -2.2, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.4, "z": -4.6, "left": 8, "back": 0, "look": 1}], "x": 0, "z": 4.6, "day": 6, "hp": 7, "sites": [{"kind": "keep", "x": 0, "z": 1.9, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 2.15, "z": 3.72, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 4.3, "z": 0, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 2.15, "z": -3.72, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -2.15, "z": -3.72, "level": 1, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -4.3, "z": 0, "level": 1, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -2.15, "z": 3.72, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "hut", "x": -2.7, "z": 0, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "quarry", "x": 2.7, "z": 0, "level": 1, "paid": [0, 0], "load": 0}]}], ["spot", "defend"], ["set", {"coming": [], "foes": [{"id": 100, "kind": "big", "x": 0.4, "z": 2.3, "hp": 9, "most": 18, "hurt": 0, "hit": 0.6}, {"id": 101, "kind": "foe", "x": -1.5, "z": 1.7, "hp": 3, "most": 5, "hurt": 0, "hit": 0.6}, {"id": 102, "kind": "foe", "x": 1.6, "z": 1.4, "hp": 3, "most": 5, "hurt": 0, "hit": 0.6}]}], ["wait", 0.5]], "show": []},
-        {"fresh": true, "do": [["set", {"nodes": [{"kind": "tree", "x": -6.2, "z": -2.6, "left": 5, "back": 0, "look": 0}, {"kind": "tree", "x": -7.4, "z": -3.6, "left": 8, "back": 0, "look": 1}, {"kind": "tree", "x": -6.6, "z": -4.6, "left": 8, "back": 0, "look": 2}, {"kind": "tree", "x": -7.6, "z": -1.8, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.3, "z": -2.8, "left": 8, "back": 0, "look": 1}, {"kind": "rock", "x": 7.4, "z": -3.8, "left": 8, "back": 0, "look": 2}, {"kind": "rock", "x": 7.6, "z": -2.2, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.4, "z": -4.6, "left": 8, "back": 0, "look": 1}], "x": 0, "z": 3.4, "wood": 32, "stone": 18, "day": 7, "sites": [{"kind": "keep", "x": 0, "z": 1.9, "level": 4, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 2.15, "z": 3.72, "level": 4, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 4.3, "z": 0, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 2.15, "z": -3.72, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -2.15, "z": -3.72, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -4.3, "z": 0, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -2.15, "z": 3.72, "level": 4, "paid": [0, 0], "load": 0}, {"kind": "hut", "x": -2.7, "z": 0, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "quarry", "x": 2.7, "z": 0, "level": 2, "paid": [0, 0], "load": 0}]}], ["wait", 0.3]], "show": [["spot", "defend"]]}
+ "seed": 1,
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "spot",
+     "skip"
     ],
-    "preview": [["set", {"nodes": [{"kind": "tree", "x": -6.2, "z": -2.6, "left": 5, "back": 0, "look": 0}, {"kind": "tree", "x": -7.4, "z": -3.6, "left": 8, "back": 0, "look": 1}, {"kind": "tree", "x": -6.6, "z": -4.6, "left": 8, "back": 0, "look": 2}, {"kind": "tree", "x": -7.6, "z": -1.8, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.3, "z": -2.8, "left": 8, "back": 0, "look": 1}, {"kind": "rock", "x": 7.4, "z": -3.8, "left": 8, "back": 0, "look": 2}, {"kind": "rock", "x": 7.6, "z": -2.2, "left": 8, "back": 0, "look": 0}, {"kind": "rock", "x": 6.4, "z": -4.6, "left": 8, "back": 0, "look": 1}], "x": 0, "z": 3.2, "day": 7, "hp": 30, "sites": [{"kind": "keep", "x": 0, "z": 1.9, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 2.15, "z": 3.72, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 4.3, "z": 0, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": 2.15, "z": -3.72, "level": 4, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -2.15, "z": -3.72, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -4.3, "z": 0, "level": 3, "paid": [0, 0], "load": 0}, {"kind": "tower", "x": -2.15, "z": 3.72, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "hut", "x": -2.7, "z": 0, "level": 2, "paid": [0, 0], "load": 0}, {"kind": "quarry", "x": 2.7, "z": 0, "level": 1, "paid": [0, 0], "load": 0}]}], ["spot", "defend"], ["set", {"coming": [], "foes": [{"id": 100, "kind": "big", "x": 1.4, "z": -7.6, "hp": 15, "most": 18, "hurt": 0, "hit": 0.6}, {"id": 101, "kind": "foe", "x": -1.4, "z": -7, "hp": 4, "most": 5, "hurt": 0, "hit": 0.6}, {"id": 102, "kind": "quick", "x": 0, "z": -8.4, "hp": 3, "most": 3, "hurt": 0, "hit": 0.6}, {"id": 103, "kind": "foe", "x": 2.6, "z": -8.4, "hp": 5, "most": 5, "hurt": 0, "hit": 0.6}]}], ["wait", 0.4]]
+    [
+     "set",
+     {
+      "x": 2.7,
+      "z": 4.9,
+      "wood": 4,
+      "stone": 0
+     }
+    ],
+    [
+     "wait",
+     0.5
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "spot",
+     "skip"
+    ],
+    [
+     "set",
+     {
+      "clock": 31,
+      "x": 1.63,
+      "z": 2.83,
+      "wood": 16,
+      "stone": 3
+     }
+    ],
+    [
+     "wait",
+     0.35
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "day": 2,
+      "phase": "won",
+      "wait": 0,
+      "talk": []
+     }
+    ],
+    [
+     "spot",
+     "on"
+    ],
+    [
+     "spot",
+     "skip"
+    ],
+    [
+     "set",
+     {
+      "x": 1.63,
+      "z": 2.83,
+      "wood": 40,
+      "stone": 25
+     }
+    ],
+    [
+     "wait",
+     0.25
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "day": 1,
+      "phase": "won",
+      "wait": 0,
+      "talk": []
+     }
+    ],
+    [
+     "spot",
+     "on"
+    ],
+    [
+     "spot",
+     "skip"
+    ],
+    [
+     "spot",
+     "defend"
+    ],
+    [
+     "wait",
+     1.7
+    ],
+    [
+     "set",
+     {
+      "coming": [],
+      "x": 1.6,
+      "z": 5.2,
+      "foes": [
+       {
+        "id": 101,
+        "kind": "foe",
+        "x": 2.2,
+        "z": 8.4,
+        "hp": 3.0,
+        "most": 6,
+        "hurt": 0,
+        "hit": 0.6,
+        "shield": 0,
+        "called": false
+       },
+       {
+        "id": 102,
+        "kind": "foe",
+        "x": -0.2,
+        "z": 8.8,
+        "hp": 4.800000000000001,
+        "most": 6,
+        "hurt": 0,
+        "hit": 0.6,
+        "shield": 0,
+        "called": false
+       },
+       {
+        "id": 103,
+        "kind": "quick",
+        "x": 0.8,
+        "z": 7.2,
+        "hp": 4,
+        "most": 4,
+        "hurt": 0,
+        "hit": 0.6,
+        "shield": 0,
+        "called": false
+       }
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.4
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "day": 5,
+      "phase": "won",
+      "wait": 0,
+      "talk": []
+     }
+    ],
+    [
+     "spot",
+     "on"
+    ],
+    [
+     "spot",
+     "skip"
+    ],
+    [
+     "spot",
+     "defend"
+    ],
+    [
+     "wait",
+     1.7
+    ],
+    [
+     "set",
+     {
+      "coming": [],
+      "x": -1.4,
+      "z": 2.0,
+      "foes": [
+       {
+        "id": 104,
+        "kind": "foe",
+        "x": -2.2,
+        "z": 7.0,
+        "hp": 3.0,
+        "most": 6,
+        "hurt": 0,
+        "hit": 0.6,
+        "shield": 0,
+        "called": false
+       },
+       {
+        "id": 105,
+        "kind": "foe",
+        "x": -4.4,
+        "z": 6.0,
+        "hp": 6,
+        "most": 6,
+        "hurt": 0,
+        "hit": 0.6,
+        "shield": 0,
+        "called": false
+       },
+       {
+        "id": 106,
+        "kind": "quick",
+        "x": -3.2,
+        "z": 8.4,
+        "hp": 4,
+        "most": 4,
+        "hurt": 0,
+        "hit": 0.6,
+        "shield": 0,
+        "called": false
+       },
+       {
+        "id": 107,
+        "kind": "big",
+        "x": -1.0,
+        "z": 8.6,
+        "hp": 14.4,
+        "most": 18,
+        "hurt": 0,
+        "hit": 0.6,
+        "shield": 0,
+        "called": false
+       }
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.4
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "day": 4,
+      "phase": "won",
+      "wait": 0,
+      "talk": []
+     }
+    ],
+    [
+     "spot",
+     "on"
+    ],
+    [
+     "spot",
+     "skip"
+    ],
+    [
+     "spot",
+     "defend"
+    ],
+    [
+     "wait",
+     1.7
+    ],
+    [
+     "set",
+     {
+      "coming": [],
+      "x": 0,
+      "z": 4.6,
+      "hp": 9,
+      "foes": [
+       {
+        "id": 108,
+        "kind": "big",
+        "x": 0.4,
+        "z": 2.3,
+        "hp": 9.0,
+        "most": 18,
+        "hurt": 0,
+        "hit": 0.6,
+        "shield": 0,
+        "called": false
+       },
+       {
+        "id": 109,
+        "kind": "foe",
+        "x": -1.5,
+        "z": 1.7,
+        "hp": 3.0,
+        "most": 6,
+        "hurt": 0,
+        "hit": 0.6,
+        "shield": 0,
+        "called": false
+       },
+       {
+        "id": 110,
+        "kind": "foe",
+        "x": 1.6,
+        "z": 1.4,
+        "hp": 3.0,
+        "most": 6,
+        "hurt": 0,
+        "hit": 0.6,
+        "shield": 0,
+        "called": false
+       }
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.4
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "stars": [
+       3,
+       3,
+       2,
+       3,
+       2,
+       1
+      ],
+      "reached": 7,
+      "day": 6,
+      "phase": "won",
+      "wait": 0,
+      "talk": []
+     }
+    ],
+    [
+     "spot",
+     "on"
+    ],
+    [
+     "spot",
+     "skip"
+    ],
+    [
+     "spot",
+     "map"
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "stop6"
+    ]
+   ]
+  }
+ ],
+ "preview": [
+  [
+   "set",
+   {
+    "day": 8,
+    "phase": "won",
+    "wait": 0,
+    "talk": []
+   }
+  ],
+  [
+   "spot",
+   "on"
+  ],
+  [
+   "spot",
+   "skip"
+  ],
+  [
+   "spot",
+   "defend"
+  ],
+  [
+   "wait",
+   1.7
+  ],
+  [
+   "set",
+   {
+    "coming": [],
+    "x": 0,
+    "z": 4.2,
+    "foes": [
+     {
+      "id": 111,
+      "kind": "shell",
+      "x": 1.3,
+      "z": 8.0,
+      "hp": 7.2,
+      "most": 8,
+      "hurt": 0,
+      "hit": 0.6,
+      "shield": 2,
+      "called": false
+     },
+     {
+      "id": 112,
+      "kind": "foe",
+      "x": -1.3,
+      "z": 7.4,
+      "hp": 4.800000000000001,
+      "most": 6,
+      "hurt": 0,
+      "hit": 0.6,
+      "shield": 0,
+      "called": false
+     },
+     {
+      "id": 113,
+      "kind": "quick",
+      "x": 0.1,
+      "z": 9.4,
+      "hp": 4,
+      "most": 4,
+      "hurt": 0,
+      "hit": 0.6,
+      "shield": 0,
+      "called": false
+     },
+     {
+      "id": 114,
+      "kind": "shell",
+      "x": 3.0,
+      "z": 8.8,
+      "hp": 8,
+      "most": 8,
+      "hurt": 0,
+      "hit": 0.6,
+      "shield": 2,
+      "called": false
+     },
+     {
+      "id": 115,
+      "kind": "big",
+      "x": -2.6,
+      "z": 9.0,
+      "hp": 16.2,
+      "most": 18,
+      "hurt": 0,
+      "hit": 0.6,
+      "shield": 0,
+      "called": false
+     }
+    ]
+   }
+  ],
+  [
+   "wait",
+   0.4
+  ]
+ ]
 }

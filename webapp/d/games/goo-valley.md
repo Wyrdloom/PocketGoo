@@ -6,6 +6,11 @@ Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neig
 
 *Relax game: farm, farming, village, crops, build, craft, cooking, cozy, 3d, relaxing*
 
+<webui-page-help heading="How to Play Goo Valley" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,17 +41,31 @@ Crops and cooking go on while you're away, so come back whenever you like.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move between squares and buttons with the arrow keys and press Enter to choose. 1 to 4 open Farm, Build, Craft, and Orders.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - More fields earn more than anything else early on.
 - Plant slow crops before you leave and quick ones while you play.
 - Don't like an order? Press its cross and another neighbor asks for something else.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Valley in Fabric Creator Web](/create?game=goo-valley) and make it your own.
 

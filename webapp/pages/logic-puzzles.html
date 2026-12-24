@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=32b644c382" rel="stylesheet" />
+	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -90,7 +90,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-segment.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="1858a5277b">
+	<meta name="webui-prerender" content="e7cc68e2cf">
 </head>
 
 <body>
@@ -115,7 +115,7 @@
 
 
 <p><a slot="name" href="/games/goo-mines">Goo Mines</a></p>
-<p>Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.</p>
+<p>Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.</p>
 
 
 <p><a slot="name" href="/games/picture-grid">Picture Grid</a></p>
@@ -154,7 +154,7 @@
 <h2>Pick One by How You Like to Think</h2>
 <ul>
 <li><strong>Crossing out what can't be.</strong> In <a href="/games/sudoku">Sudoku</a>, <a href="/games/loners">Loners</a>, and <a href="/games/picture-grid">Picture Grid</a>, every cell you rule out brings you closer. Take one row, column, or box at a time.</li>
-<li><strong>Reading clues.</strong> <a href="/games/goo-mines">Goo Mines</a> tells you how much goo is near each cell, and you never have to guess.</li>
+<li><strong>Reading clues.</strong> <a href="/games/goo-mines">Goo Mines</a> tells you how many of the goos around each square are grumpy, and you never have to guess.</li>
 <li><strong>Filling a space.</strong> In <a href="/games/puddles">Puddles</a>, each number is the size of a rectangle, and together they fill the board.</li>
 <li><strong>Finding a path.</strong> <a href="/games/slime-trail">Slime Trail</a> wants one line through every cell, and <a href="/games/sinking-stones">Sinking Stones</a> one route over every stone.</li>
 <li><strong>Putting moves in order.</strong> <a href="/games/gloop">Gloop</a> and <a href="/games/goo-traffic">Goo Traffic</a> are about which move has to come first.</li>
@@ -189,6 +189,7 @@
 			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
 				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
 			</webui-feedback>
+			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
 			<webui-myfi-info sign-in-label="Sign In">
 				<template slot="panel-content">

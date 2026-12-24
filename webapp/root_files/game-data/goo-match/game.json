@@ -26,11 +26,17 @@
     "start_over": "Start again from level 1? You'll lose the levels and boosters you have.",
     "settings": {},
     "levels": [],
+    "recipe": {
+        "hardest": 14,
+        "choices": [
+            {"name": "shape", "of": ["floor", "diamond", "checks", "ring", "stairs", "sides", "heart", "cross", "hill", "columns", "eyes", "stripes", "squares"]}
+        ]
+    },
     "colors": {
-        "sky": "#66b5f2", "haze": "#e2f3ff", "grass": "#7cc24a", "leaves": "#5aa844", "wood": "#b9773f", "dark_wood": "#8a5530", "plank": "#d79a5b",
-        "slot": "#5e3a22", "slot2": "#6b4429", "slime": "#6fdc4f", "drip": "#ff6fae",
+        "sky": "#66b5f2", "haze": "#e2f3ff", "grass": "#7cc24a", "leaves": "#5aa844", "floor": "#6a55c850", "dark_wood": "#8a5530", "frame": "#a05ff0c0", "glass": "#6d4fd0a0",
+        "slot": "#4b35a6b8", "slot2": "#5c46bcb8", "slime": "#d2f56a", "drip": "#ff6fae",
         "k0": "#ff5f9e", "k1": "#41a9f5", "k2": "#ffc928", "k3": "#5fcf52", "k4": "#a56bf0", "k5": "#ff8a35",
-        "ink": "#4a3020", "light": "#ffffff", "panel": "#fff6e6", "done": "#3fa94a", "shade": "#2a1a10b0", "button": "#ffb52e", "faint": "#b79c86", "steel": "#8f9bb0"
+        "ink": "#33264f", "light": "#ffffff", "panel": "#ffffffe0", "done": "#3fa94a", "shade": "#241a46b0", "button": "#ffb52e", "faint": "#a79cc4", "steel": "#8f9bb0"
     },
     "pictures": {
         "star": [ { "kind": "star", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
@@ -39,9 +45,9 @@
             { "kind": "oval", "x": 0.33, "y": 0.33, "w": 0.34, "h": 0.34, "color": "#ffe27a" }
         ],
         "arrow": [{ "kind": "triangle", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" }],
-        "hammer": [{"kind": "rect", "x": 0.45, "y": 0.36, "w": 0.14, "h": 0.62, "color": "#a8673a", "round": 0.06, "angle": 0}, {"kind": "rect", "x": 0.43, "y": 0.74, "w": 0.18, "h": 0.24, "color": "#d9304c", "round": 0.06}, {"kind": "rect", "x": 0.22, "y": 0.1, "w": 0.6, "h": 0.32, "color": "steel", "round": 0.06}, {"kind": "rect", "x": 0.06, "y": 0.04, "w": 0.22, "h": 0.44, "color": "#e8c23a", "round": 0.08}, {"kind": "rect", "x": 0.76, "y": 0.04, "w": 0.22, "h": 0.44, "color": "#e8c23a", "round": 0.08}],
+        "hammer": [{"kind": "rect", "x": 0.45, "y": 0.36, "w": 0.14, "h": 0.62, "color": "#7a5fd0", "round": 0.06, "angle": 0}, {"kind": "rect", "x": 0.43, "y": 0.74, "w": 0.18, "h": 0.24, "color": "#d9304c", "round": 0.06}, {"kind": "rect", "x": 0.22, "y": 0.1, "w": 0.6, "h": 0.32, "color": "steel", "round": 0.06}, {"kind": "rect", "x": 0.06, "y": 0.04, "w": 0.22, "h": 0.44, "color": "#e8c23a", "round": 0.08}, {"kind": "rect", "x": 0.76, "y": 0.04, "w": 0.22, "h": 0.44, "color": "#e8c23a", "round": 0.08}],
         "swirl": [{ "kind": "oval", "x": 0.06, "y": 0.06, "w": 0.88, "h": 0.88, "color": "k1", "line": 0.13 }, { "kind": "oval", "x": 0.26, "y": 0.26, "w": 0.48, "h": 0.48, "color": "k0", "line": 0.13 }, { "kind": "oval", "x": 0.42, "y": 0.42, "w": 0.16, "h": 0.16, "color": "k2" }],
-        "brush": [{ "kind": "rect", "x": 0.42, "y": 0.5, "w": 0.16, "h": 0.48, "color": "#8a5530", "round": 0.05 }, { "kind": "oval", "x": 0.22, "y": 0.04, "w": 0.2, "h": 0.52, "color": "k0" }, { "kind": "oval", "x": 0.34, "y": 0.0, "w": 0.2, "h": 0.56, "color": "k2" }, { "kind": "oval", "x": 0.47, "y": 0.0, "w": 0.2, "h": 0.56, "color": "k3" }, { "kind": "oval", "x": 0.6, "y": 0.04, "w": 0.2, "h": 0.52, "color": "k1" }],
+        "brush": [{ "kind": "rect", "x": 0.42, "y": 0.5, "w": 0.16, "h": 0.48, "color": "#7a5fd0", "round": 0.05 }, { "kind": "oval", "x": 0.22, "y": 0.04, "w": 0.2, "h": 0.52, "color": "k0" }, { "kind": "oval", "x": 0.34, "y": 0.0, "w": 0.2, "h": 0.56, "color": "k2" }, { "kind": "oval", "x": 0.47, "y": 0.0, "w": 0.2, "h": 0.56, "color": "k3" }, { "kind": "oval", "x": 0.6, "y": 0.04, "w": 0.2, "h": 0.52, "color": "k1" }],
         "tick": [ { "kind": "check", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ]
     },
     "sounds": {

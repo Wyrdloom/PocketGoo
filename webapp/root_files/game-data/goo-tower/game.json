@@ -28,6 +28,18 @@
     "start_over": "Start again from level 1?",
     "settings": {},
     "levels": [],
+    "recipe": {
+        "hardest": 15,
+        "numbers": [
+            {"name": "wide", "from": 4.7, "to": 3.5}
+        ],
+        "choices": [
+            {"name": "stand", "of": ["one", "step", "two", "one", "valley", "big and small", "three"]}
+        ],
+        "extras": [
+            {"name": "ball", "after": 5, "chance": 0.35}
+        ]
+    },
     "colors": {
         "sky": "#58aef0", "haze": "#e4f4ff", "grass": "#7cc24a", "leaves": "#5aa844", "rock": "#a3897b", "wood": "#b9773f", "dark_wood": "#8a5530",
         "k0": "#ff6fa8", "k1": "#45a8f5", "k2": "#ffc42e", "k3": "#62cf55", "k4": "#a873f0", "k5": "#ff9142",

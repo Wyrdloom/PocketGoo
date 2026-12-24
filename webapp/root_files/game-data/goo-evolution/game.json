@@ -2,28 +2,28 @@
     "name": "Goo Evolution",
     "order": 17,
     "icon": "seedling",
-    "description": "Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.",
-    "keywords": "evolution, evolve, grow, runner, gates, power, numbers, math, king, 3d",
+    "description": "The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.",
+    "keywords": "evolution, evolve, grow, runner, gates, power, numbers, math, king, guard, story, levels, map, 3d",
     "how": [
         "Your goo slides forward by itself. Move your finger left and right to steer it.",
         "The number over your goo is its power. Drops of goo add to it.",
         "Gates come in pairs, and you can only go through one. Work out which one gives you more.",
         "Run into goos with a smaller number to swallow them. One with a larger number takes half your power.",
-        "Spikes and rolling balls knock a quarter of your power off, so go around them.",
-        "With enough power your goo evolves into a larger form. Have more than the king at the end to win, and choose something new to take along."
+        "Spikes, rolling balls, and holes in the road take a quarter of your power, so go around them.",
+        "Each road has something new, such as wind that pushes you toward its arrows, gates that change places, or fog that hides numbers until you're close.",
+        "Have at least as much power as the guard at the end to win. More power earns more stars, and each new road lets you choose something to take along."
     ],
     "tips": [
         "While you're small, adding beats multiplying. Later it's the other way around.",
-        "The bar at the top shows how close you are to the king's power.",
+        "The bar at the top shows how close you are to the guard's power.",
         "Going a little out of your way for a row of drops is usually worth it.",
-        "The magnet is a good first choice."
+        "The magnet is a good first choice.",
+        "The map button takes you back to any road you've reached, to try for three stars with all you've taken along since."
     ],
-    "keys": "Steer with the left and right arrow keys, or A and D. Choose what to take along with 1, 2, or 3.",
-    "pad_how": "Steer with the stick or D-pad. Choose what to take along with X, A, or B, from the top down.",
+    "keys": "Steer with the left and right arrow keys, or A and D. Choose what to take along with 1, 2, or 3. M opens the map, Enter goes on with the story, and R skips it.",
+    "pad_how": "Steer with the stick or D-pad. Choose with the D-pad and A. Y opens the map, and skips the story.",
     "pad": {
-        "x": "1",
-        "a": "2",
-        "b": "3",
+        "y": "m",
         "rb": ""
     },
     "background": "low",
@@ -32,7 +32,7 @@
     "daily": false,
     "timer": false,
     "keep": true,
-    "start_over": "Go back to the first road? You'll lose what you've evolved.",
+    "start_over": "Go back to the first road? You'll lose your stars and all you've taken along.",
     "settings": {
         "pace": 6.2
     },
@@ -63,7 +63,49 @@
         "button": "#2f6fb3",
         "bad": "#b3303a",
         "star": "#ffc928",
-        "petal": "#ffe0f0"
+        "petal": "#ffe0f0",
+        "path": "#f3dfae",
+        "closed": "#8b8799",
+        "steel": "#b9c2d6"
+    },
+    "content": {
+        "roads": [
+            {"name": "Dewdrop Lane", "theme": "Drops and gates", "sky": "#4aa8f0", "low": "#d7ecff", "sea": "#2f9fe0", "road": "#a99cc4", "edge": "#7f6fa6", "rock": "#a8a1bb", "leaves": "#4f9a3f", "beside": "trees", "guard": "The lookout", "guard_color": "#7d8f3a", "wears": ["beanie"], "king": 180, "rows": ["drops -1.4 -1 2", "+10 | +5", "drops 1.1 1.6 2", "drops -0.4 0.6 3", "+10 | +25", "drops -1.6 -1.2 3", "+30 | +15", "drops 1.5 0 4", "drops -0.3 -1.6 4", "+20 | +40", "drops 1.3 1.6 5", "+50 | +25"]},
+            {"name": "Buttercup Meadow", "theme": "Smaller and larger goos", "sky": "#58b8f2", "low": "#e6f6d8", "sea": "#5fbf62", "road": "#c9b184", "edge": "#9b7f4e", "rock": "#8fae5a", "leaves": "#f0c22e", "beside": "flowers", "guard": "The gatekeeper", "guard_color": "#d9772b", "wears": ["straw_hat"], "king": 300, "rows": ["drops 0.9 1.5 2", "foe -1.3 12", "+15 | +5", "drops -1.5 -0.8 3", "foe 1.3 30 & big -1.3 140", "+10 | +30", "drops 1.4 1.4 4", "foe -1.3 60 & big 1.3 300", "+50 | +20", "foe 1.3 90 & big -1.3 420", "drops -0.2 1.5 5", "+25 | +60", "foe -1.3 200 & big 1.3 700", "drops -1.5 -1 6", "+70 | +30"]},
+            {"name": "Bramble Pass", "theme": "Spikes", "sky": "#7cc3b4", "low": "#dcefd9", "sea": "#3f8f78", "road": "#a39a83", "edge": "#6d6550", "rock": "#5f7d4a", "leaves": "#2f6b3a", "beside": "brambles", "guard": "The hedge guard", "guard_color": "#3f7d3a", "wears": ["horns"], "king": 400, "rows": ["drops 1.2 1.4 2", "spikes -1.75 & spikes 0", "+5 | +20", "drops -1.5 -1.5 3", "spikes 1.75 & spikes 0", "foe -1.3 25", "+35 | +10", "drops 0 0 4", "spikes -1.75 & spikes 1.75", "spikes 0 & drops 1.7 1.7 5", "+20 | +50", "spikes 1.75 & spikes 0", "foe -1.3 90 & big 1.3 420", "+90 | +40", "drops -1.6 -1.6 7", "spikes -1.75 & spikes 0", "foe 1.3 240 & big -1.3 900", "+40 | +100"]},
+            {"name": "Tumbledown Hill", "theme": "Rolling stones", "sky": "#f0a860", "low": "#ffe9c9", "sea": "#c98a4b", "road": "#b59a86", "edge": "#80624e", "rock": "#a5785a", "leaves": "#b8863c", "beside": "boulders", "guard": "The jailer", "guard_color": "#8a5a3c", "wears": ["helmet"], "king": 490, "rows": ["drops -1.3 -1 3", "ball 0.4 1.3", "+20 | +10", "ball 2.2 1.5", "drops 1.5 1.1 4", "foe -1.3 40 & big 1.3 200", "+15 | +40", "ball 0 1.6 & drops -1.7 -1.7 4", "ball 3 1.7", "+60 | +25", "foe 1.3 130 & big -1.3 520", "ball 1 1.8", "drops 0.3 1.4 7", "+45 | +110", "ball 2 1.8", "ball 4.5 1.9", "foe -1.3 330 & big 1.3 1100", "+130 | +60"], "friend": "tumble"},
+            {"name": "Twin Falls", "theme": "Gates that multiply", "sky": "#4fa9d8", "low": "#d3f0ff", "sea": "#2b8fc9", "road": "#9fb0c4", "edge": "#5f7894", "rock": "#7f93a8", "leaves": "#4f9a6f", "beside": "falls", "guard": "Sergeant Smudge", "guard_color": "#4b4f8f", "wears": ["helmet", "cape"], "king": 1070, "rows": ["drops 1.3 1 2", "+20 | x2", "drops -1.4 -1 3", "foe 1.3 30 & big -1.3 160", "x2 | +25", "ball 1 1.4", "+40 | x2", "drops 1.2 1.6 4", "foe -1.3 160 & big 1.3 900", "+150 | +60", "spikes 1.75 & spikes 0", "foe -1.3 300", "x2 | +150", "drops 1.5 0.9 9", "+90 | +200"]},
+            {"name": "Windy Ridge", "theme": "Wind", "sky": "#7fb4e8", "low": "#eef6ff", "sea": "#9cc3e0", "road": "#b9c0d0", "edge": "#7f8aa5", "rock": "#c9d3e2", "leaves": "#3f7f78", "beside": "windmills", "guard": "The weather watcher", "guard_color": "#5fa5b8", "wears": ["scarf"], "king": 830, "rows": ["wind 1 26 & drops -1 -1 3", "+25 | +10", "drops -1.5 -1 3", "foe 1.3 45", "wind -1 32 & +10 | +40", "drops 1.5 1.5 5", "spikes -1.75 & spikes 0", "x2 | +60", "foe -1.3 140 & big 1.3 600", "wind 1 26 & drops -1.7 -1.2 7", "spikes 1.75 & spikes 0", "+100 | +45", "ball 2 1.4", "drops 1 1.4 8", "wind -1 24 & +50 | +150", "drops 1.6 1.2 9", "foe 1.3 420 & big -1.3 1700", "+80 | +190"]},
+            {"name": "Broken Bridge", "theme": "Holes in the road", "sky": "#e58f8a", "low": "#ffe3d3", "sea": "#3c7fb4", "road": "#b98a5a", "edge": "#7d5636", "rock": "#96756a", "leaves": "#a45c4a", "beside": "ropes", "guard": "The toll taker", "guard_color": "#b3543f", "wears": ["top_hat"], "king": 880, "rows": ["drops 1.3 1.3 3", "hole -1 8", "+10 | +25", "drops -1.3 -1.3 4", "hole 1 8", "foe -1.3 50 & big 1.3 260", "x2 | +45", "hole -1 8 & drops 1.4 1.4 5", "hole 1 8 & drops -1.4 -1.4 6", "+40 | +100", "hole -1 12 & foe 1.3 200", "ball 0 1.5", "drops -1.2 -1.6 8", "+170 | +80", "hole 1 8 & drops -1.5 -1.5 10", "hole -1 8 & foe 1.3 480", "+90 | +260"], "look": "wood"},
+            {"name": "Glowworm Cave", "theme": "Gates that change places", "sky": "#2a2350", "low": "#4a3f7d", "sea": "#241d47", "road": "#6d6494", "edge": "#43396b", "rock": "#54497d", "leaves": "#7fe0c0", "beside": "crystals", "guard": "The lamp thief", "guard_color": "#7a3fae", "wears": ["monocle", "cape"], "king": 930, "rows": ["drops -1.3 -1 3", "swap +25 | +5", "drops 1.3 1 4", "foe -1.3 45 & big 1.3 260", "swap +10 | +45", "spikes 1.75 & spikes 0", "drops -1.4 -1.4 6", "swap x2 | -40", "foe 1.3 180 & big -1.3 900", "ball 0.5 1.6", "swap -80 | +120", "drops 1.4 0.6 8", "swap /2 | +180", "foe -1.3 420 & big 1.3 2000", "drops -1 -1.6 10", "swap +260 | -150"], "friend": "flicker"},
+            {"name": "The Gray Fog", "theme": "Hidden numbers", "sky": "#8f96a8", "low": "#c3c8d2", "sea": "#8a91a3", "road": "#8d8f9d", "edge": "#5f6172", "rock": "#777a8a", "leaves": "#5a5d6c", "beside": "bare", "guard": "The fog keeper", "guard_color": "#6a6f86", "wears": ["wizard_hat"], "king": 1560, "rows": ["drops 1.2 1.5 3", "+10 | +30", "foe -1.3 40 & big 1.3 190", "-20 | +35", "drops -1.5 -1.1 5", "foe 1.3 100 & big -1.3 500", "x2 | +70", "hole 1 8 & drops -1.4 -1.4 6", "big -1.3 1100 & foe 1.3 200", "/2 | +110", "spikes -1.75 & spikes 0", "drops 1.5 1.2 8", "+140 | x2", "foe -1.3 500 & big 1.3 4000", "+100 | +220", "ball 1 1.6", "big 1.3 5000 & foe -1.3 900", "-300 | +180"], "fog": 15.0},
+            {"name": "The Castle Road", "theme": "All of it together", "sky": "#4b2f6b", "low": "#c9707f", "sea": "#3a2a5c", "road": "#6f6680", "edge": "#43394f", "rock": "#4b4260", "leaves": "#7a3f63", "beside": "banners", "guard": "Sergeant Smudge", "guard_color": "#4b4f8f", "wears": ["horns", "bat_wings"], "king": 2460, "rows": ["drops -1.3 -1.3 4", "swap +30 | +5", "hole 1 8 & drops -1.4 -1.4 4", "foe 1.3 60 & big -1.3 300", "+50 | x2", "wind -1 26 & drops 1.6 1.6 6", "spikes -1.75 & spikes 0", "x2 | +90", "ball 1.2 1.7", "foe -1.3 300 & big 1.3 1700", "swap /2 | +160", "hole -1 8 & drops 1.4 1.4 10", "ball 0 1.9", "x2 | +250", "foe 1.3 800 & big -1.3 6000", "swap +300 | -200", "wind 1 24 & drops -1.6 -1.6 15", "hole 1 8 & foe -1.3 1500", "+200 | +450"]}
+        ],
+        "people": {
+            "fizz": {"who": "Professor Fizz", "color": "#7fc8b8", "mood": "happy", "hat": "flower", "hat_color": "petal"},
+            "you": {"who": "You", "color": "hero", "mood": "happy"},
+            "tumble": {"who": "Tumble", "color": "#e8934a", "mood": "joy", "hat": "leaf", "hat_color": "leaves"},
+            "flicker": {"who": "Flicker", "color": "#f0d040", "mood": "joy", "hat": "bolt", "hat_color": "star"},
+            "smudge": {"who": "Sergeant Smudge", "color": "#4b4f8f", "mood": "angry", "eyes": "slits", "hat": "shield", "hat_color": "steel"},
+            "king": {"who": "King of Gloom", "color": "king", "mood": "angry", "eyes": "slits", "hat": "crown", "hat_color": "star"}
+        },
+        "tale": {
+            "road1": [["fizz", "Hello, little one! The King's gloom rained on you, and washed you down to a drop."], ["fizz", "Then grow again! Gather all you can on the way, and be stronger than the guard at the end."]],
+            "end1": [["fizz", "The gloom washes you small again every night. But what you take along stays with you, so choose well!"]],
+            "road2": [["fizz", "Gloomy goos! Swallow whoever has a smaller number, and stay away from the larger ones."]],
+            "road3": [["fizz", "Thorns! There's always a way around them, so look ahead for it."]],
+            "road4": [["tumble", "Help! They've locked me up at the bottom of the hill. Mind the stones, they never stop rolling!"]],
+            "end4": [["tumble", "You did it! I'm rolling home to Goo Valley, to tell everyone how big you've grown."]],
+            "road5": [["smudge", "Halt! I'm Sergeant Smudge, and no drop gets past ME."], ["fizz", "These gates multiply all you have. So grow first, and double after."]],
+            "end5": [["smudge", "But you were a DROP this morning! The King will hear about this!"]],
+            "road6": [["fizz", "The wind pushes you the way its arrows point. Lean against it!"]],
+            "road7": [["fizz", "The bridge has fallen in. Keep to the side that's still there."]],
+            "road8": [["flicker", "Psst! Down here! These gates keep changing places. Watch them, and pick your moment."]],
+            "end8": [["flicker", "My light's back! You'll need it where you're going. I'm coming with you."]],
+            "road9": [["flicker", "The King's fog hides the numbers. I'll light each one up as you come close to it."]],
+            "road10": [["smudge", "You again? This is the King's own road, and I've grown too!"], ["you", "So have I."]],
+            "end10": [["smudge", "All that, from one little drop. Go on, then. I won't stand in your way."], ["king", "It got past ALL of them? Shut the gates! Shut every one!"], ["fizz", "Look at you. You're ready to face him now."], ["you", "Then I'm on my way. But first, a little more practice."]]
+        }
     },
     "sounds": {
         "drop": {

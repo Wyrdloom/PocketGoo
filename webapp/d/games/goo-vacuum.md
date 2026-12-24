@@ -6,6 +6,11 @@ Start small and absorb everything smaller than you. Grow until bushes, trees, an
 
 *Arcade game: absorb, grow, eat, hole, swallow, bigger, arcade, 3d*
 
+<webui-page-help heading="How to Play Goo Vacuum" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,17 +41,31 @@ Fill the bar to the line before time runs out to win the stage.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys or W, A, S, D.
 
 With a controller, on a phone or a computer: move with the stick or D-pad. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Goos that look scared are small enough to absorb. Angry ones are not.
 - Go where things are close together, such as gardens, for the quickest start.
 - Leave far corners for later, when you're larger and faster.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Vacuum in Fabric Creator Web](/create?game=goo-vacuum) and make it your own.
 

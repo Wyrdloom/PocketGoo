@@ -34,7 +34,7 @@ Draw one trail through every cell, passing the numbered stops in order.
 <app-game-tile icon="flag" image="/img/games/goo-mines/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-mines">Goo Mines</a>
 
-Clear the field without stepping in the goo. The numbers say how much is near, and you never have to guess.
+Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.
 
 </app-game-tile>
 <app-game-tile icon="image" image="/img/games/picture-grid/preview.webp" theme="primary">
@@ -76,13 +76,13 @@ Three friends are locked in the King of Gloom's towers. Climb each one by beatin
 <app-game-tile icon="key" image="/img/games/pull-the-goo/preview.webp" theme="primary">
 <a slot="name" href="/games/pull-the-goo">Pull the Goo</a>
 
-Pull the pins in the right order to send the gems to your goo, and keep the lava and the spiky ones away.
+Pull the pins in the right order to send the gems to your goo, and keep lava and spiky goos away. The rooms never run out.
 
 </app-game-tile>
 <app-game-tile icon="hourglass" image="/img/games/goo-escape/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-escape">Goo Escape</a>
 
-Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars.
+Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars. Levels never run out.
 
 </app-game-tile>
 <app-game-tile icon="car" image="/img/games/goo-traffic/preview.webp" theme="primary">
@@ -94,13 +94,13 @@ The parking lot is packed. Slide cars and trucks out of the way until the blue g
 <app-game-tile icon="pencil" image="/img/games/goo-rescue/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-rescue">Goo Rescue</a>
 
-Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe.
+Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe, in levels that never run out.
 
 </app-game-tile>
 <app-game-tile icon="wrench" image="/img/games/goo-screw/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-screw">Goo Screw</a>
 
-Take out the screws in the right order, sort them into their boxes, and let every plate fall.
+A goo sits on every screw. Take the screws out in the right order, sort them into boxes, and let every plate fall.
 
 </app-game-tile>
 <app-game-tile icon="gear" image="/img/games/goo-factory/preview.webp" theme="primary">
@@ -200,7 +200,7 @@ Crack a famous line where every letter has been swapped for another.
 <app-game-tile icon="flag" image="/img/games/goo-racing/preview.webp" theme="warning">
 <a slot="name" href="/games/goo-racing">Goo Racing</a>
 
-Race goo karts in 3D for three laps. Steer through the bends, grab stars, and boost past your rivals.
+Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals.
 
 </app-game-tile>
 <app-game-tile icon="star" image="/img/games/goo-riders/preview.webp" theme="warning">
@@ -266,7 +266,7 @@ Spiky blobs are falling on the goo village. Tap the sky to launch splats that bu
 <app-game-tile icon="gear" image="/img/games/goo-excavator/preview.webp" theme="warning">
 <a slot="name" href="/games/goo-excavator">Goo Excavator</a>
 
-Drive a digging machine deep into the ground, bring up gems, upgrade it, and haul home the buried treasure.
+Drive a digging machine deep into the ground, dodge falling stones, water, and gas, and bring up the pieces of something very old.
 
 </app-game-tile>
 <app-game-tile icon="crosshairs" image="/img/games/goo-survivor/preview.webp" theme="warning">
@@ -284,7 +284,7 @@ Gather planks in your color, build bridges from island to island, and get to the
 <app-game-tile icon="seedling" image="/img/games/goo-evolution/preview.webp" theme="warning">
 <a slot="name" href="/games/goo-evolution">Goo Evolution</a>
 
-Slide a tiny goo down the road, pick the better gates, swallow smaller goos, and grow strong enough to beat the king.
+The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.
 
 </app-game-tile>
 </app-games>
@@ -324,7 +324,7 @@ Match pairs of tiles from a stack until none are left.
 <app-game-tile icon="crosshairs" image="/img/games/goo-defense/preview.webp" theme="secondary">
 <a slot="name" href="/games/goo-defense">Goo Defense</a>
 
-Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.
+Guard the last crystals from the King of Gloom in 3D. Place goo towers beside the path and hold eight maps, then new ones without end.
 
 </app-game-tile>
 <app-game-tile icon="circle" image="/img/games/four-in-a-line/preview.webp" theme="secondary">
@@ -366,7 +366,7 @@ Fling goos, spike balls, and boulders at grumpy castles until every red goo is g
 <app-game-tile icon="house" image="/img/games/goo-outpost/preview.webp" theme="secondary">
 <a slot="name" href="/games/goo-outpost">Goo Outpost</a>
 
-Gather wood and stone by day, build towers around your outpost, and hold off the red goos that come each night.
+Hold the last lighthouse for ten nights, until the ship comes. Gather wood and stone by day, build towers, and keep its light burning.
 
 </app-game-tile>
 <app-game-tile icon="hammer" image="/img/games/goo-miner/preview.webp" theme="secondary">
@@ -459,7 +459,7 @@ Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neig
 <app-game-tile icon="puzzle-piece" image="/img/games/jigsaw/preview.webp" theme="success">
 <a slot="name" href="/games/jigsaw">Jigsaw</a>
 
-Put a picture back together, with 16, 36, or 64 pieces.
+Put a picture back together, with 16, 36, or 64 pieces. There is a new goo picture nearly every time.
 
 </app-game-tile>
 <app-game-tile icon="seedling" image="/img/games/goo-garden/preview.webp" theme="success">

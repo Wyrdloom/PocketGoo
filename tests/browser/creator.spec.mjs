@@ -179,3 +179,37 @@ test('a game of ours shows its picture until Start, and not once its copy has be
     await expect(creator(page).getByRole('button', { name: 'Start', exact: true })).toBeEnabled();
     await expect(picture).toBeHidden();
 });
+
+test('the level maker is set up in Levels, shows what is coming, and lets any level be tried', async ({ page }) => {
+    await openCreator(page, '/create');
+    await creator(page).getByRole('button', { name: /A board to tap/ }).click();
+    await tab(page, 'Script').click();
+    const script = creator(page).locator('textarea.code');
+    const others = (await script.inputValue()).replace('fn status()', 'fn unused()');
+    await script.fill(`${others}\nfn status() { let l = make_level(first_level()); "Level " + first_level() + " has " + l.size }\n`);
+    await tab(page, 'Levels').click();
+    await creator(page).getByRole('button', { name: 'Turn on the level maker' }).click();
+
+    // It's in the script as well, and what's set shows at once in the levels to come
+    const part = creator(page).getByRole('group', { name: 'Number: size' });
+    for (const [label, value] of [['At first', '7'], ['At the hardest', '7'], ['Up or down by', '0']]) await part.getByLabel(label).fill(value);
+    await creator(page).getByRole('button', { name: 'Add an extra' }).click();
+    const extra = creator(page).getByRole('group', { name: 'Extra: extra' });
+    await extra.getByLabel('From made level').fill('2');
+    await extra.getByLabel('From made level').press('Tab');
+    const coming = creator(page).getByRole('list', { name: 'Levels to come' }).getByRole('listitem');
+    await creator(page).getByLabel('From level').fill('2');
+    await creator(page).getByLabel('From level').press('Tab');
+    await expect(coming.first()).toContainText('Size 7, Extra');
+
+    const game = creator(page).locator('app-game');
+    await expect(game).toContainText('Level 1 has 7');
+    await coming.nth(3).getByRole('button', { name: 'Play level 5' }).click();
+    await expect(game).toContainText('Level 5 has 7');
+    // Trying one changes nothing for players
+    await expect(saved(page)).toHaveText('Saved in this browser');
+    await creator(page).getByRole('button', { name: 'Turn off the level maker' }).click();
+    await expect(coming).toHaveCount(0);
+    await tab(page, 'Script').click();
+    await expect(script).toHaveValue(/fn make\(plan\)/);
+});

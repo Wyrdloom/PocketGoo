@@ -155,6 +155,22 @@ fn draw() {
             // A letter, for telling colors apart without seeing them
             text(color_name(color).sub_string(0, 1), x + b.w / 2, y + b.h - (n + g * 0.5) * h, min(h * 0.5, b.w * 0.6) * g, "#00000099");
         }
+        // The goo on top peeks out over itself, and looks at whatever jar you pick up
+        if runs.len() > 0 && !done {
+            let top = runs[runs.len() - 1];
+            let y = y + b.h - top.from - top.high + b.w * 0.02;
+            let shut = max(0.1, min(1.0, (1.0 - abs(wave(0.7, i * 1.9))) * 22.0));
+            let look = if this.picked >= 0 && this.picked != i { let far = this.box(this.picked).x - b.x; if abs(far) < 0.01 { 0.0 } else if far > 0.0 { 1.0 } else { -1.0 } } else { wave(0.4, i * 2.3) * 0.8 };
+            for side in [-1, 1] {
+                let at = x + b.w / 2 + side * b.w * 0.17;
+                let r = b.w * 0.145;
+                plain_oval(at - r * 1.14, y - r * 1.14, r * 2.28, r * 2.28, mix("goo" + (top.color + 1), "#ffffff", 0.18));
+                if shut < 0.4 { line(at - r * 0.7, y, at + r * 0.7, y, r * 0.24, "ink"); continue; }
+                plain_oval(at - r * 0.86, y - r * 0.86 * shut, r * 1.72, r * 1.72 * shut, "#ffffff");
+                plain_oval(at - r * 0.45 + look * r * 0.34, y - r * 0.45 * shut, r * 0.9, r * 0.9 * shut, "ink");
+                plain_oval(at - r * 0.28 + look * r * 0.34, y - r * 0.36 * shut, r * 0.32, r * 0.32, "#ffffff");
+            }
+        }
         frame(x - 0.008, y, b.w + 0.016, b.h + 0.008, b.w * 0.3, 0.012, if this.is_done(i) { "good" } else if this.picked == i { "pickd" } else { "#ffffffd0" });
         // Light on the glass
         rect_light(x, y, b.w, b.h);

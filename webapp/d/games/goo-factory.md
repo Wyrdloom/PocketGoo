@@ -6,6 +6,11 @@ Lay conveyor belts from the crystal chutes to the goo machines to the packing cr
 
 *Puzzle game: factory, conveyor, belts, automate, logic, machines, crystals, paths, connect, 2.5d*
 
+<webui-page-help heading="How to Play Goo Factory" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -41,11 +46,21 @@ Once everything is connected, the factory runs by itself. The fewer pieces of be
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys. Hold Space while you move to lay a belt, and press Space on a belt to take it away.
 
 With a controller, on a phone or a computer: move with the stick or D-pad. Hold A while you move to lay a belt. Start pauses, and LB takes back a step.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -53,6 +68,10 @@ Press **New Game** whenever you'd like a fresh start.
 - Belts along the edges leave the middle free for the others.
 - If the last belt has no way through, it's usually the first one that has to move.
 - Tap a belt to take it away.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Factory in Fabric Creator Web](/create?game=goo-factory) and make it your own.
 

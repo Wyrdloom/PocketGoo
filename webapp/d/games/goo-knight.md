@@ -6,6 +6,11 @@ Three friends are locked in the King of Gloom's towers. Climb each one by beatin
 
 *Puzzle game: tower, numbers, math, knight, hero, king, order, strategy, story, friends, levels, map*
 
+<webui-page-help heading="How to Play Goo Knight" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -41,11 +46,21 @@ Later on, a key opens the barred rooms, a sword adds to your number, and angry g
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: choose a room with the arrow keys, and press Enter to go in.
 
 With a controller, on a phone or a computer: choose a room with the stick or D-pad, and press A to go in. LB takes a step back. Start pauses, and LB takes back a step.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -53,6 +68,10 @@ Press **New Game** whenever you'd like a fresh start.
 - Look at the guard's number from the start. Late potions are how you reach it.
 - Finish with the largest number you can for three stars. The map button takes you back to any stage.
 - There's always at least one order that wins.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Knight in Fabric Creator Web](/create?game=goo-knight) and make it your own.
 

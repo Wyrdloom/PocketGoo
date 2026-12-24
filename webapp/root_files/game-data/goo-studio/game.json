@@ -45,7 +45,7 @@
     },
     "colors": {
         "pink": "#ff77ae", "red": "#ef4d4d", "orange": "#ff9142", "yellow": "#ffc928", "green": "#62cf55", "mint": "#4fd6b8", "blue": "#45a8f5", "violet": "#a873f0", "white": "#f4f1fa", "night": "#4a4668",
-        "haze": "#e4f4ff", "sky": "#6cbcf5", "grass": "#7cc24a", "leaves": "#5aa844", "dusk": "#ff8f7a", "dusk_low": "#ffe0b0", "sand": "#efb77c", "dark": "#191c48", "dark_low": "#4b4a92", "moss": "#3f7f78", "curtain": "#d13c5a", "curtain_low": "#f7b8a8", "boards": "#b9773f",
+        "haze": "#e4f4ff", "sky": "#6cbcf5", "grass": "#7cc24a", "leaves": "#5aa844", "dusk": "#ff8f7a", "dusk_low": "#ffe0b0", "sand": "#efb77c", "dark": "#191c48", "dark_low": "#4b4a92", "moss": "#3f7f78", "curtain": "#d13c5a", "curtain_low": "#f7b8a8", "boards": "#7d4fa8",
         "wood": "#8a5530", "stand": "#f6eedd", "stand2": "#ffb52e", "star": "#ffe27a", "rock": "#a3897b",
         "ink": "#3a2d3f", "light": "#ffffff", "panel": "#ffffffe6", "shelf": "#2a2038c0", "button": "#ffb52e", "faint": "#d9d2df", "bad": "#ef4d63"
     },

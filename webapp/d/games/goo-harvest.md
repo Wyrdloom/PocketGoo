@@ -6,6 +6,11 @@ Walk through the fields to cut wheat, corn, and pumpkins, sell them at the barn,
 
 *Relax game: harvest, farm, crops, wheat, corn, barn, upgrades, cozy, 3d*
 
+<webui-page-help heading="How to Play Goo Harvest" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -41,11 +46,21 @@ What you cut grows back. Open all the fields and fill the order on the barn to f
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: walk with the arrow keys or W, A, S, D. 1, 2, and 3 buy upgrades.
 
 With a controller, on a phone or a computer: walk with the stick or D-pad. X, A, and B buy upgrades, from left to right. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -53,6 +68,10 @@ Press **New Game** whenever you'd like a fresh start.
 - Go up and down a field, as if you were mowing a lawn.
 - Crops grow back while you're selling, so there's always something ripe.
 - The order asks for each kind of crop, so don't only cut the best one.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Harvest in Fabric Creator Web](/create?game=goo-harvest) and make it your own.
 

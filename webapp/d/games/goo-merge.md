@@ -6,6 +6,11 @@ Merge matching goos into stronger ones, line them up, and send them into battle.
 
 *Strategy game: merge, combine, battle, army, auto battle, strategy, upgrade, 3d*
 
+<webui-page-help heading="How to Play Goo Merge" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -36,11 +41,21 @@ Press Fight and watch. Beat everyone on the other side to reach the next stage.
 </app-guide-step>
 </app-guide>
 
+Press **New Game** whenever you'd like a fresh start.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: choose with the arrow keys and press Enter. To move or merge, press Enter on a goo, and then on another square. F starts the fight.
 
 With a controller, on a phone or a computer: choose with the stick or D-pad and press A. To move or merge, press A on a goo, and then on another square. X starts the fight. Start pauses.
 
-Press **New Game** whenever you'd like a fresh start.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -48,6 +63,10 @@ Press **New Game** whenever you'd like a fresh start.
 - Your goos always come back after a battle.
 - If you lose, you still get coins. Add a goo or two and try again.
 - Every fifth stage has a boss.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Goo Merge in Fabric Creator Web](/create?game=goo-merge) and make it your own.
 

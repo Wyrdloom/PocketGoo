@@ -6,6 +6,11 @@ Spread each goo into a puddle of its own size until goo fills the board.
 
 *Puzzle game: rectangles, shapes, area, logic*
 
+<webui-page-help heading="How to Play Puddles" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,17 +36,31 @@ Tap a puddle to mop it up.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys, press Enter at one corner of a puddle, then Enter again at the opposite corner.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
 - Start with the largest goos and the ones in corners, which fit the fewest ways.
 - A goo with a prime number, such as 5 or 7, can only be one long strip.
 - Find a cell that only one goo can reach. It has to belong to that goo.
+
+</webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Puddles in Fabric Creator Web](/create?game=puddles) and make it your own.
 

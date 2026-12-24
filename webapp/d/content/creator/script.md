@@ -16,6 +16,12 @@ A script is a set of functions the game calls when something happens. It's writt
 
 What these answer matters. `true` means something changed, and makes a step the player can undo. `"keep"` keeps the change without a step. `false` means nothing happened, and any change is thrown away.
 
+### Levels Without End
+
+Turn on the level maker under **Levels**, and set there how levels grow and what they mix. For each level it calls your **`make(plan)`** with numbers such as `plan.size`, and you give back the level: `#{ rows: ..., stones: ... }`. Use `random(6)` freely, since a level comes out the same each time anyway. When one comes out badly, give `()` and it tries again with other random numbers.
+
+Then ask for a level with **`make_level(number)`**. Levels you made by hand can come first: put them in a list under **Content** and choose it in the level maker. For a new board in every game instead, use `make_level(1, puzzle.seed)`.
+
 ### Places and Sizes
 
 The screen is 1 wide. Its height is set on the Game tab. `0, 0` is the top left, so `0.5` across is the middle at any screen size. `cell(row, col)` gives a grid cell's `x`, `y`, `w`, and `h`.

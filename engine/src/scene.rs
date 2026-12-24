@@ -34,8 +34,10 @@ pub enum Look {
     Glow = 6,
     /// Rough and even, as a road is.
     Road = 7,
+    /// One piece of rough stone, where `Stone` is laid in rows.
+    Rock = 8,
 }
-pub const LOOKS: [(&str, Look); 8] = [("plain", Look::Plain), ("wood", Look::Wood), ("stone", Look::Stone), ("grass", Look::Grass), ("water", Look::Water), ("jelly", Look::Jelly), ("glow", Look::Glow), ("road", Look::Road)];
+pub const LOOKS: [(&str, Look); 9] = [("plain", Look::Plain), ("wood", Look::Wood), ("stone", Look::Stone), ("grass", Look::Grass), ("water", Look::Water), ("jelly", Look::Jelly), ("glow", Look::Glow), ("road", Look::Road), ("rock", Look::Rock)];
 
 /// One solid thing, around its middle.
 #[derive(Clone, Copy, Debug, PartialEq)]

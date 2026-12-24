@@ -128,6 +128,17 @@ fn finished() { this.left() == 0 }
 
 fn status() { if this.pair().len() == 0 { "No free tiles match. Press Mix, or undo." } else { "Tiles left: " + this.left() } }
 
+// A small face for a picture, around a point
+fn eyes(x, y, w, open, n) {
+    let shut = if open { max(0.15, min(1.0, (1.0 - abs(wave(0.8, n * 1.9))) * 22.0)) } else { 0.15 };
+    for side in [-1, 1] {
+        plain_oval(x + side * w * 0.17 - w * 0.075, y - w * 0.1 * shut, w * 0.15, w * 0.2 * shut, "lash");
+        if shut > 0.5 { plain_oval(x + side * w * 0.17 - w * 0.03, y - w * 0.075, w * 0.055, w * 0.06, "#ffffff"); }
+    }
+    line(x - w * 0.07, y + w * 0.15, x, y + w * 0.19, w * 0.035, "lash");
+    line(x, y + w * 0.19, x + w * 0.07, y + w * 0.15, w * 0.035, "lash");
+}
+
 fn draw() {
     let there = this.standing();
     let inks = ["blue", "red", "green", "violet", "brown"];
@@ -150,8 +161,12 @@ fn draw() {
             let big = switch what { "heart" => 1.0 + w * 0.06, "drop" => 1.0 + w * 0.04, _ => 1.0 };
             let side = switch what { "fish" | "cloud" => w * 0.004, _ => 0.0 };
             picture(what, b.x + 0.0595 - 0.0385 * big + side, b.y + 0.074 - 0.04 * big, 0.077 * big, 0.08 * big, "green", turn);
+            // (The fish has a face already)
+            let at = switch what { "fish" => (), "drop" | "heart" => [0.0, if what == "drop" { 0.09 } else { -0.08 }], "mushroom" => [0.0, -0.16], "cloud" => [0.0, 0.06], "moon" => [-0.16, 0.0], _ => [0.0, 0.02] };
+            if at != () { eyes(b.x + 0.0595 + side + at[0] * 0.077, b.y + 0.074 + at[1] * 0.08, 0.062, open, i); }
         } else {
-            text(t.face - 10, b.x + b.w / 2, b.y + b.h * 0.52, 0.095, inks[(t.face - 11) % 5]);
+            goo(#{ x: b.x + 0.006, y: b.y + 0.022, w: b.w - 0.012, h: b.h - 0.03, color: mix(inks[(t.face - 11) % 5], "#ffffff", 0.62), mood: if open { "happy" } else { "asleep" }, face: 0.52 });
+            text(t.face - 10, b.x + b.w / 2, b.y + b.h * 0.66, 0.078, inks[(t.face - 11) % 5]);
         }
         if !open { plain_rect(b.x + 0.002, b.y + 0.002, b.w - 0.004, b.h - 0.004, 0.014, "shade"); }
     }

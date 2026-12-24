@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { files, readGames } from '../../tools/games.mjs';
+import { files, menu, readGames } from '../../tools/games.mjs';
 import { readDownload } from '../../tools/import-game.mjs';
 
 // Every game's page, the menu, and the home page's list are written from the games' own data by tools/games.mjs.
@@ -16,6 +16,12 @@ test('the pages, menu, and lists of games match the games\' data', () => {
         }
     }).map(([path]) => path);
     expect(old, 'Run `npm run games` to write these again').toEqual([]);
+});
+
+test('the menu lists the games of each folder by name, after its page of them all', () => {
+    const game = (id, name, order) => ({ id, name, order, category: 'Word' });
+    const folder = menu([game('b', 'Beta', 1), game('c', 'Can', 2), game('a', 'alpha', 3)], [{ name: 'Home' }, { name: 'Game Guides' }]).find(item => item.name === 'Word Games');
+    expect(folder.children.map(item => item.name)).toEqual(['All Word Games', 'alpha', 'Beta', 'Can']);
 });
 
 test('every game has a name of its own', () => {

@@ -6,6 +6,11 @@ Fill every row, column, and box with the digits 1 to 9, at four levels from easy
 
 *Puzzle game: numbers, logic, 9 by 9*
 
+<webui-page-help heading="How to Play Sudoku" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
+<webui-tabs theme="info">
+<webui-button slot="tabs" start-icon="circle_question">How to Play</webui-button>
+<webui-content slot="content" nodetach>
+
 ## How to Play
 
 <app-guide>
@@ -31,11 +36,21 @@ Turn on **Notes** to pencil in the digits a cell might be.
 </app-guide-step>
 </app-guide>
 
+Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+
+</webui-content>
+<webui-button slot="tabs" start-icon="gamepad">Controls</webui-button>
+<webui-content slot="content" nodetach>
+
+## Controls
+
 On a keyboard: move with the arrow keys and type a digit. Press N for notes, H for a hint, and Backspace to clear a cell.
 
 With a controller, on a phone or a computer: move with the stick or D-pad. RB goes to the digits and back, and A chooses one. Press X for notes, Y for a hint, and B to clear a cell. Start pauses, and LB takes back a step.
 
-Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
+</webui-content>
+<webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
+<webui-content slot="content" nodetach>
 
 ## Tips
 
@@ -43,7 +58,11 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 - Take one digit and check each box for the only cell it can go in.
 - On Hard and Expert, turn on Notes. Two cells in a row that share the same two digits rule those digits out everywhere else in it.
 
-Read more: [How to solve Sudoku](/guides/sudoku)
+</webui-content>
+<webui-button slot="tabs" start-icon="book">Solving Sudoku</webui-button>
+<webui-content slot="content" src="/d/content/guides/sudoku.md?help" nodetach></webui-content>
+</webui-tabs>
+</webui-page-help>
 
 Want to change how it looks or plays? [Open Sudoku in Fabric Creator Web](/create?game=sudoku) and make it your own.
 

@@ -2,60 +2,1065 @@
     "name": "Goo Defense",
     "order": 0,
     "icon": "crosshairs",
-    "description": "Guard the crystal in 3D. Place goo towers beside the path, upgrade them, and stop 15 waves of gloom.",
-    "keywords": "tower defense, towers, waves, cannons, 3d, castle",
+    "description": "Guard the last crystals from the King of Gloom in 3D. Place goo towers beside the path and hold eight maps, then new ones without end.",
+    "keywords": "tower defense, towers, waves, cannons, 3d, castle, story, maps, stars, king",
     "how": [
         "Dark goos follow the path to your crystal. Each one that gets there costs you hearts.",
-        "Choose a tower at the bottom, then tap a free square of grass to place it. Towers cost crystals.",
-        "Cannons hit one goo at a time, slimers slow down a whole group, and wizards hit hard from far away.",
+        "Choose a tower at the bottom, then tap a free square to place it. Towers cost crystals.",
+        "Cannons hit one goo at a time, slimers slow down a whole group, and wizards hit hard from far away. New towers join you as you go.",
         "Tap a tower to upgrade or sell it. Its circle shows how far it reaches.",
-        "Every goo you stop gives you crystals. Call the next wave early for a few more. Stop all 15 waves to win."
+        "Every goo you stop gives you crystals. Call the next wave early for a few more. Stop the last wave to win, with more stars for more hearts.",
+        "Lamps join in the swamp. They don't shoot, but every tower right beside one shoots faster."
     ],
     "tips": [
         "Towers inside a bend can reach the path twice.",
         "Put a slimer in front of your cannons, so goos spend longer in their reach.",
-        "Two upgraded towers in a good place beat four in poor ones."
+        "Two upgraded towers in a good place beat four in poor ones.",
+        "Goos with shields shrug off small hits. Use wizards, or upgraded cannons.",
+        "A goo with a bow falls into two when it pops, so keep a slimer near.",
+        "The map button takes you back to any of the eight maps, to win more stars.",
+        "After the eighth map, there's always another. They get harder as you go."
     ],
-    "keys": "Move between squares with the arrow keys and press Enter to place or choose. 1, 2, and 3 pick a tower, N calls the next wave, and F goes faster.",
+    "keys": "Move between squares with the arrow keys and press Enter to place or choose. 1 to 4 pick a tower, N calls the next wave, F goes faster, M opens the map, and R skips the story.",
     "pad_how": "Move between squares with the stick or D-pad and press A to place or choose. RB goes to the buttons and back, Y calls the next wave, and X goes faster.",
-    "pad": { "x": "f", "y": "n" },
+    "pad": {
+        "x": "f",
+        "y": "n"
+    },
     "background": "haze",
     "height": 1.6,
     "undo": false,
     "daily": false,
     "timer": false,
     "keep": true,
-    "solved": "The crystal is safe!",
-    "settings": { "waves": 15, "hearts": 20, "crystals": 320 },
-    "levels": [
-        { "name": "Meadow", "hard": 1.0, "ground": "grass", "ground2": "grass2", "path": "path", "leaves": "leaves", "way": [[1, -1], [1, 2], [7, 2], [7, 5], [2, 5], [2, 8], [6, 8], [6, 10]] },
-        { "name": "Old Ruins", "hard": 1.2, "ground": "sand", "ground2": "sand2", "path": "slate", "leaves": "leaves", "way": [[4, -1], [4, 1], [1, 1], [1, 6], [4, 6], [4, 4], [7, 4], [7, 9], [3, 9], [3, 10]] },
-        { "name": "Gloom Swamp", "hard": 1.1, "ground": "swamp", "ground2": "swamp2", "path": "mud", "leaves": "violet", "way": [[7, -1], [7, 3], [4, 3], [4, 1], [1, 1], [1, 5], [6, 5], [6, 8], [2, 8], [2, 10]] }
-    ],
+    "solved": "The crystals are safe!",
+    "settings": {
+        "hearts": 20
+    },
+    "recipe": {
+        "first": "maps",
+        "hardest": 24,
+        "tries": 100,
+        "numbers": [
+            { "name": "waves", "from": 8, "to": 14, "vary": 1 },
+            { "name": "blocks", "from": 5, "to": 18, "vary": 3 },
+            { "name": "press", "from": 0.6, "to": 0.82 }
+        ],
+        "choices": [
+            { "name": "land", "of": ["0", "1", "2", "3"] },
+            { "name": "shape", "of": ["wind", "climb", "gates", "wind"] },
+            { "name": "boss", "of": ["murk", "grub", "drizzle"] }
+        ],
+        "extras": [
+            { "name": "big", "after": 1, "chance": 0.7 },
+            { "name": "bows", "after": 2, "chance": 0.5 },
+            { "name": "captain", "after": 3, "chance": 0.4 },
+            { "name": "shields", "after": 4, "chance": 0.5 }
+        ]
+    },
     "colors": {
-        "haze": "#cfe9f7", "grass": "#7cc24a", "grass2": "#68ab3c", "path": "#d9b27c", "leaves": "#4f9a3f",
-        "sand": "#d9cf9c", "sand2": "#c5b981", "slate": "#8d87a3", "swamp": "#4f8a72", "swamp2": "#41765f", "mud": "#6d5a7e", "violet": "#8a5cc9",
-        "rock": "#a3897b", "wood": "#85532f", "crystal": "#4fd8f5", "crystal2": "#b5f3ff",
-        "cannon": "#4a9ff0", "slimer": "#63cf52", "wizard": "#a56bf0", "steel": "#4a4560", "gold": "#ffc928", "shot": "#4a9ff0", "slime": "#8ee85a", "bolt": "#e29bff",
-        "gloom": "#7a63ad", "quick": "#d0487a", "tank": "#54708f", "boss": "#9a35c8",
-        "ink": "#3a2d3f", "light": "#ffffff", "panel": "#ffffffe6", "dark": "#2a2038b8", "heart": "#ef4d63", "bad": "#ef4d63", "good": "#4fc25a", "button": "#ffb52e", "off": "#cfc8d6", "reach": "#ffffff40"
+        "haze": "#cfe9f7",
+        "grass": "#7cc24a",
+        "grass2": "#68ab3c",
+        "path": "#d9b27c",
+        "leaves": "#4f9a3f",
+        "sand": "#d9cf9c",
+        "sand2": "#c5b981",
+        "slate": "#8d87a3",
+        "swamp": "#4f8a72",
+        "swamp2": "#41765f",
+        "mud": "#6d5a7e",
+        "violet": "#8a5cc9",
+        "rock": "#a3897b",
+        "wood": "#85532f",
+        "crystal": "#4fd8f5",
+        "crystal2": "#b5f3ff",
+        "cannon": "#4a9ff0",
+        "slimer": "#63cf52",
+        "wizard": "#a56bf0",
+        "steel": "#4a4560",
+        "gold": "#ffc928",
+        "shot": "#4a9ff0",
+        "slime": "#8ee85a",
+        "bolt": "#e29bff",
+        "gloom": "#7a63ad",
+        "quick": "#d0487a",
+        "tank": "#54708f",
+        "boss": "#9a35c8",
+        "ink": "#3a2d3f",
+        "light": "#ffffff",
+        "panel": "#ffffffe6",
+        "dark": "#2a2038b8",
+        "heart": "#ef4d63",
+        "bad": "#ef4d63",
+        "good": "#4fc25a",
+        "button": "#ffb52e",
+        "off": "#cfc8d6",
+        "reach": "#ffffff40",
+        "lamp": "#ffb84d",
+        "lampglow": "#ffe58a",
+        "shell": "#6c7f96",
+        "split": "#3fa7a0",
+        "drip": "#3fa7a0",
+        "water": "#3f8fa8",
+        "pillar": "#b9ad93",
+        "go": "#3d8fe0",
+        "closed": "#8b8799",
+        "card": "#fffaf0",
+        "mappath": "#f1dfb4",
+        "dusk": "#7d78a8",
+        "dusk2": "#6d6898",
+        "duskpath": "#c4b6d8",
+        "duskleaf": "#4f5a9a",
+        "mapmeadow": "#74b944",
+        "mapruins": "#cdb36c",
+        "mapswamp": "#47806b",
+        "mapdusk": "#5f5a8c",
+        "greengem": "#5fe07a",
+        "ambergem": "#ffb13d",
+        "tealgem": "#45e0d0",
+        "violetgem": "#c58bff",
+        "murk": "#8a4a6a",
+        "grub": "#a8743a",
+        "drizzle": "#3a86b0",
+        "king": "#8d3fd0"
     },
     "pictures": {
-        "heart": [ { "kind": "heart", "x": 0, "y": 0.04, "w": 1, "h": 0.94, "color": "tint" } ],
-        "gem": [ { "kind": "gem", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
-        "fast": [{ "kind": "polygon", "color": "tint", "points": [[0.05, 0.14], [0.5, 0.5], [0.05, 0.86]] }, { "kind": "polygon", "color": "tint", "points": [[0.48, 0.14], [0.94, 0.5], [0.48, 0.86]] }],
-        "next": [{ "kind": "polygon", "color": "tint", "points": [[0.2, 0.08], [0.88, 0.5], [0.2, 0.92]] }]
+        "heart": [
+            {
+                "kind": "heart",
+                "x": 0,
+                "y": 0.04,
+                "w": 1,
+                "h": 0.94,
+                "color": "tint"
+            }
+        ],
+        "gem": [
+            {
+                "kind": "gem",
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1,
+                "color": "tint"
+            }
+        ],
+        "fast": [
+            {
+                "kind": "polygon",
+                "color": "tint",
+                "points": [
+                    [
+                        0.05,
+                        0.14
+                    ],
+                    [
+                        0.5,
+                        0.5
+                    ],
+                    [
+                        0.05,
+                        0.86
+                    ]
+                ]
+            },
+            {
+                "kind": "polygon",
+                "color": "tint",
+                "points": [
+                    [
+                        0.48,
+                        0.14
+                    ],
+                    [
+                        0.94,
+                        0.5
+                    ],
+                    [
+                        0.48,
+                        0.86
+                    ]
+                ]
+            }
+        ],
+        "next": [
+            {
+                "kind": "polygon",
+                "color": "tint",
+                "points": [
+                    [
+                        0.2,
+                        0.08
+                    ],
+                    [
+                        0.88,
+                        0.5
+                    ],
+                    [
+                        0.2,
+                        0.92
+                    ]
+                ]
+            }
+        ]
     },
     "sounds": {
-        "place": { "wave": "sine", "from": 300, "to": 560, "time": 0.16, "volume": 0.3 },
-        "up": { "wave": "triangle", "from": 500, "to": 1100, "time": 0.25, "volume": 0.3 },
-        "sell": { "wave": "triangle", "from": 700, "to": 380, "time": 0.2, "volume": 0.25 },
-        "no": { "wave": "sine", "from": 260, "to": 180, "time": 0.14, "volume": 0.25 },
-        "shoot": { "wave": "sine", "from": 260, "to": 140, "time": 0.08, "volume": 0.12 },
-        "pop": { "wave": "sine", "from": 420, "to": 780, "time": 0.1, "volume": 0.2 },
-        "wave": { "wave": "triangle", "from": 330, "to": 660, "time": 0.4, "volume": 0.3 },
-        "ouch": { "wave": "sawtooth", "from": 260, "to": 90, "time": 0.3, "volume": 0.3 }
+        "place": {
+            "wave": "sine",
+            "from": 300,
+            "to": 560,
+            "time": 0.16,
+            "volume": 0.3
+        },
+        "up": {
+            "wave": "triangle",
+            "from": 500,
+            "to": 1100,
+            "time": 0.25,
+            "volume": 0.3
+        },
+        "sell": {
+            "wave": "triangle",
+            "from": 700,
+            "to": 380,
+            "time": 0.2,
+            "volume": 0.25
+        },
+        "no": {
+            "wave": "sine",
+            "from": 260,
+            "to": 180,
+            "time": 0.14,
+            "volume": 0.25
+        },
+        "shoot": {
+            "wave": "sine",
+            "from": 260,
+            "to": 140,
+            "time": 0.08,
+            "volume": 0.12
+        },
+        "pop": {
+            "wave": "sine",
+            "from": 420,
+            "to": 780,
+            "time": 0.1,
+            "volume": 0.2
+        },
+        "wave": {
+            "wave": "triangle",
+            "from": 330,
+            "to": 660,
+            "time": 0.4,
+            "volume": 0.3
+        },
+        "ouch": {
+            "wave": "sawtooth",
+            "from": 260,
+            "to": 90,
+            "time": 0.3,
+            "volume": 0.3
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 420,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.2
+        },
+        "win": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.6,
+            "volume": 0.3
+        },
+        "lose": {
+            "wave": "triangle",
+            "from": 330,
+            "to": 110,
+            "time": 0.6,
+            "volume": 0.3
+        }
     },
     "pieces": [],
-    "category": "Strategy"
+    "category": "Strategy",
+    "start_over": "Go back to the first map? You'll lose your stars.",
+    "content": {
+        "lands": [
+            {
+                "name": "Green Meadow",
+                "ground": "grass",
+                "ground2": "grass2",
+                "path": "path",
+                "leaves": "leaves",
+                "map": "mapmeadow",
+                "crystal": "greengem",
+                "block": "rock"
+            },
+            {
+                "name": "Old Ruins",
+                "ground": "sand",
+                "ground2": "sand2",
+                "path": "slate",
+                "leaves": "leaves",
+                "map": "mapruins",
+                "crystal": "ambergem",
+                "block": "wall"
+            },
+            {
+                "name": "Gloom Swamp",
+                "ground": "swamp",
+                "ground2": "swamp2",
+                "path": "mud",
+                "leaves": "violet",
+                "map": "mapswamp",
+                "crystal": "tealgem",
+                "block": "water"
+            },
+            {
+                "name": "Castle Road",
+                "ground": "dusk",
+                "ground2": "dusk2",
+                "path": "duskpath",
+                "leaves": "duskleaf",
+                "map": "mapdusk",
+                "crystal": "violetgem",
+                "block": "spike"
+            }
+        ],
+        "maps": [
+            {
+                "name": "The Old Road",
+                "waves": 6,
+                "hard": 1.2,
+                "crystals": 320,
+                "from": {
+                    "quick": 3
+                },
+                "ways": [
+                    [
+                        [
+                            4,
+                            -1
+                        ],
+                        [
+                            4,
+                            2
+                        ],
+                        [
+                            1,
+                            2
+                        ],
+                        [
+                            1,
+                            6
+                        ],
+                        [
+                            7,
+                            6
+                        ],
+                        [
+                            7,
+                            9
+                        ],
+                        [
+                            4,
+                            9
+                        ],
+                        [
+                            4,
+                            10
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "Twin Bends",
+                "waves": 8,
+                "hard": 1.3,
+                "crystals": 320,
+                "from": {
+                    "quick": 2,
+                    "tank": 5
+                },
+                "boss": "murk",
+                "tough": 9.0,
+                "ways": [
+                    [
+                        [
+                            1,
+                            -1
+                        ],
+                        [
+                            1,
+                            2
+                        ],
+                        [
+                            7,
+                            2
+                        ],
+                        [
+                            7,
+                            5
+                        ],
+                        [
+                            2,
+                            5
+                        ],
+                        [
+                            2,
+                            8
+                        ],
+                        [
+                            6,
+                            8
+                        ],
+                        [
+                            6,
+                            10
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "Broken Walls",
+                "waves": 8,
+                "hard": 1.6,
+                "crystals": 340,
+                "from": {
+                    "quick": 2,
+                    "tank": 4
+                },
+                "rows": [
+                    "........o",
+                    "o........",
+                    "..o......",
+                    ".....o...",
+                    "..o.....o",
+                    "...o.o...",
+                    "......o..",
+                    ".oo..o...",
+                    ".........",
+                    "o........",
+                    "......o.."
+                ],
+                "ways": [
+                    [
+                        [
+                            4,
+                            -1
+                        ],
+                        [
+                            4,
+                            1
+                        ],
+                        [
+                            1,
+                            1
+                        ],
+                        [
+                            1,
+                            6
+                        ],
+                        [
+                            4,
+                            6
+                        ],
+                        [
+                            4,
+                            4
+                        ],
+                        [
+                            7,
+                            4
+                        ],
+                        [
+                            7,
+                            9
+                        ],
+                        [
+                            3,
+                            9
+                        ],
+                        [
+                            3,
+                            10
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "Two Gates",
+                "waves": 10,
+                "hard": 1.25,
+                "crystals": 380,
+                "from": {
+                    "quick": 3,
+                    "tank": 5
+                },
+                "boss": "grub",
+                "tough": 11.0,
+                "rows": [
+                    "...o.o...",
+                    ".........",
+                    ".........",
+                    "o.......o",
+                    ".........",
+                    ".........",
+                    "....o....",
+                    ".........",
+                    "o.......o",
+                    ".........",
+                    "........."
+                ],
+                "ways": [
+                    [
+                        [
+                            1,
+                            -1
+                        ],
+                        [
+                            1,
+                            2
+                        ],
+                        [
+                            3,
+                            2
+                        ],
+                        [
+                            3,
+                            5
+                        ],
+                        [
+                            1,
+                            5
+                        ],
+                        [
+                            1,
+                            8
+                        ],
+                        [
+                            4,
+                            8
+                        ],
+                        [
+                            4,
+                            10
+                        ]
+                    ],
+                    [
+                        [
+                            7,
+                            -1
+                        ],
+                        [
+                            7,
+                            2
+                        ],
+                        [
+                            5,
+                            2
+                        ],
+                        [
+                            5,
+                            5
+                        ],
+                        [
+                            7,
+                            5
+                        ],
+                        [
+                            7,
+                            8
+                        ],
+                        [
+                            4,
+                            8
+                        ],
+                        [
+                            4,
+                            10
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "Stepping Stones",
+                "waves": 10,
+                "hard": 1.6,
+                "crystals": 380,
+                "from": {
+                    "quick": 3,
+                    "tank": 5
+                },
+                "rows": [
+                    "ooooooo.o",
+                    "o....ooo.",
+                    "o.....o.o",
+                    "o.......o",
+                    "o.....ooo",
+                    "o......oo",
+                    "ooooo...o",
+                    "ooo....oo",
+                    "oo.....oo",
+                    "oo.ooooo.",
+                    "oo.oooooo"
+                ],
+                "ways": [
+                    [
+                        [
+                            7,
+                            -1
+                        ],
+                        [
+                            7,
+                            3
+                        ],
+                        [
+                            4,
+                            3
+                        ],
+                        [
+                            4,
+                            1
+                        ],
+                        [
+                            1,
+                            1
+                        ],
+                        [
+                            1,
+                            5
+                        ],
+                        [
+                            6,
+                            5
+                        ],
+                        [
+                            6,
+                            8
+                        ],
+                        [
+                            2,
+                            8
+                        ],
+                        [
+                            2,
+                            10
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "Drip Falls",
+                "waves": 10,
+                "hard": 1.1,
+                "crystals": 400,
+                "from": {
+                    "split": 2,
+                    "quick": 4,
+                    "tank": 6
+                },
+                "boss": "drizzle",
+                "tough": 12.0,
+                "rows": [
+                    "ooo....oo",
+                    "........o",
+                    ".........",
+                    "....o....",
+                    ".........",
+                    "...oo...o",
+                    "........o",
+                    ".........",
+                    "oo.oo....",
+                    "oo......o",
+                    "ooo..oooo"
+                ],
+                "ways": [
+                    [
+                        [
+                            2,
+                            -1
+                        ],
+                        [
+                            2,
+                            2
+                        ],
+                        [
+                            6,
+                            2
+                        ],
+                        [
+                            6,
+                            4
+                        ],
+                        [
+                            1,
+                            4
+                        ],
+                        [
+                            1,
+                            7
+                        ],
+                        [
+                            7,
+                            7
+                        ],
+                        [
+                            7,
+                            9
+                        ],
+                        [
+                            4,
+                            9
+                        ],
+                        [
+                            4,
+                            10
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "The Long Stair",
+                "waves": 12,
+                "hard": 0.9,
+                "crystals": 420,
+                "from": {
+                    "shell": 2,
+                    "quick": 3,
+                    "split": 5,
+                    "tank": 6
+                },
+                "rows": [
+                    "...o....o",
+                    ".......o.",
+                    ".........",
+                    "....o....",
+                    "o......o.",
+                    ".........",
+                    ".o...o...",
+                    ".........",
+                    "......o..",
+                    "o.....oo.",
+                    "oo......."
+                ],
+                "ways": [
+                    [
+                        [
+                            0,
+                            -1
+                        ],
+                        [
+                            0,
+                            2
+                        ],
+                        [
+                            8,
+                            2
+                        ],
+                        [
+                            8,
+                            5
+                        ],
+                        [
+                            0,
+                            5
+                        ],
+                        [
+                            0,
+                            8
+                        ],
+                        [
+                            4,
+                            8
+                        ],
+                        [
+                            4,
+                            10
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "The Last Crystal",
+                "waves": 12,
+                "hard": 0.55,
+                "crystals": 480,
+                "from": {
+                    "quick": 2,
+                    "shell": 3,
+                    "split": 4,
+                    "tank": 6
+                },
+                "boss": "king",
+                "tough": 16.0,
+                "rows": [
+                    "....o....",
+                    ".........",
+                    "o.......o",
+                    ".........",
+                    ".........",
+                    "o........",
+                    "...o....o",
+                    ".........",
+                    "....o....",
+                    "o.......o",
+                    "........."
+                ],
+                "ways": [
+                    [
+                        [
+                            1,
+                            -1
+                        ],
+                        [
+                            1,
+                            3
+                        ],
+                        [
+                            4,
+                            3
+                        ],
+                        [
+                            4,
+                            6
+                        ],
+                        [
+                            1,
+                            6
+                        ],
+                        [
+                            1,
+                            9
+                        ],
+                        [
+                            4,
+                            9
+                        ],
+                        [
+                            4,
+                            10
+                        ]
+                    ],
+                    [
+                        [
+                            7,
+                            -1
+                        ],
+                        [
+                            7,
+                            4
+                        ],
+                        [
+                            6,
+                            4
+                        ],
+                        [
+                            6,
+                            6
+                        ],
+                        [
+                            7,
+                            6
+                        ],
+                        [
+                            7,
+                            9
+                        ],
+                        [
+                            4,
+                            9
+                        ],
+                        [
+                            4,
+                            10
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "people": {
+            "boom": {
+                "who": "Boom",
+                "color": "cannon",
+                "mood": "happy",
+                "hat": "bolt",
+                "hat_color": "gold"
+            },
+            "dew": {
+                "who": "Dew",
+                "color": "slimer",
+                "mood": "happy",
+                "hat": "leaf",
+                "hat_color": "leaves"
+            },
+            "merle": {
+                "who": "Merle",
+                "color": "wizard",
+                "mood": "happy",
+                "hat": "star",
+                "hat_color": "gold"
+            },
+            "sunny": {
+                "who": "Sunny",
+                "color": "lamp",
+                "mood": "happy",
+                "hat": "sun",
+                "hat_color": "gold"
+            },
+            "murk": {
+                "who": "Captain Murk",
+                "color": "murk",
+                "mood": "angry",
+                "hat": "shield",
+                "hat_color": "steel",
+                "wears": [
+                    "top_hat"
+                ]
+            },
+            "grub": {
+                "who": "Big Grub",
+                "color": "grub",
+                "mood": "angry",
+                "hat": "cross",
+                "hat_color": "steel",
+                "wears": [
+                    "chef_hat"
+                ]
+            },
+            "drizzle": {
+                "who": "Lady Drizzle",
+                "color": "drizzle",
+                "mood": "angry",
+                "hat": "drop",
+                "hat_color": "crystal2",
+                "wears": [
+                    "bow",
+                    "cape"
+                ]
+            },
+            "king": {
+                "who": "King of Gloom",
+                "color": "king",
+                "mood": "angry",
+                "hat": "crown",
+                "hat_color": "gold",
+                "wears": [
+                    "crown",
+                    "cape"
+                ]
+            }
+        },
+        "tale": {
+            "map1": [
+                [
+                    "boom",
+                    "The King of Gloom is after our crystal! It holds the last color in the meadow."
+                ],
+                [
+                    "boom",
+                    "Put me and my cousins beside the path, and we'll keep his goos away from it."
+                ]
+            ],
+            "map2": [
+                [
+                    "dew",
+                    "I heard the noise. My slime will slow them down for you!"
+                ],
+                [
+                    "murk",
+                    "Captain Murk here! That crystal is coming with me."
+                ]
+            ],
+            "win2": [
+                [
+                    "boom",
+                    "The meadow keeps its color! But there's smoke over the Old Ruins now."
+                ]
+            ],
+            "map3": [
+                [
+                    "merle",
+                    "You can't build on these broken walls, so choose your squares well."
+                ],
+                [
+                    "merle",
+                    "I can hit them from far away. My hat is mostly for show."
+                ]
+            ],
+            "map4": [
+                [
+                    "merle",
+                    "Two gates! They'll come from both sides at once."
+                ],
+                [
+                    "grub",
+                    "I'm Big Grub, and I eat crystals for BREAKFAST!"
+                ]
+            ],
+            "win4": [
+                [
+                    "merle",
+                    "The ruins still shine. The swamp is next, and there's hardly any dry land there."
+                ]
+            ],
+            "map5": [
+                [
+                    "sunny",
+                    "Mind the water! Put me right beside the others, and my light helps them shoot faster."
+                ]
+            ],
+            "map6": [
+                [
+                    "dew",
+                    "See the ones with a bow? They fall into two when they pop!"
+                ],
+                [
+                    "drizzle",
+                    "Splish, splash! Your crystal will look lovely on my hat."
+                ]
+            ],
+            "win6": [
+                [
+                    "sunny",
+                    "Three crystals are safe! The last one is on the road to the King's own castle."
+                ]
+            ],
+            "map7": [
+                [
+                    "boom",
+                    "These ones carry shields! Small shots hardly scratch them, so upgrade us, or ask Merle."
+                ]
+            ],
+            "map8": [
+                [
+                    "king",
+                    "Four little crystals, and nobody will give me ONE? Then I'll fetch it myself!"
+                ]
+            ],
+            "win8": [
+                [
+                    "king",
+                    "Keep your crystals, then! I still have the rest of the color in my castle!"
+                ],
+                [
+                    "merle",
+                    "He's running home. Now we know where to look for it."
+                ],
+                [
+                    "boom",
+                    "We'll watch the crystals. You go and get our color back!"
+                ]
+            ],
+            "map9": [
+                [
+                    "boom",
+                    "The King ran home, but his captains haven't given up. Let's see how long we can hold them off!"
+                ]
+            ]
+        }
+    }
 }

@@ -19,7 +19,7 @@
     "pad_how": "Move with the stick or D-pad, press A to turn a pipe, and X to turn it the other way.",
     "pad": { "x": "f" },
     "background": "backdrop",
-    "backdrop": "glow",
+    "backdrop": "goo",
     "solved": "It flows! Every pipe is full of goo.",
     "maker": "pipes",
     "levels": [
@@ -28,7 +28,7 @@
         { "name": "7 by 7", "rows": 7, "cols": 7 },
         { "name": "9 by 9", "rows": 9, "cols": 9 }
     ],
-    "colors": { "backdrop": "#b9e6e6", "frame": "#48697f", "paper": "#fdf6e6", "ink": "#3a2d3f", "cell": "#fffaf0", "line": "#e2d6b8", "goo": "#7cc142", "glass": "#a9c4d4",
+    "colors": { "backdrop": "#2c7f95", "ink": "#3a2d3f", "goo": "#7cc142", "glass": "#a9c4d4",
         "empty": "#e3eff4",
         "collar": "#7f97a8",
         "inside": "#d9e6ec",
@@ -38,6 +38,6 @@
         "turn": { "wave": "triangle", "from": 240, "to": 280, "time": 0.06, "volume": 0.25 },
         "flow": { "wave": "sine", "from": 300, "to": 520, "time": 0.14, "volume": 0.35 }
     },
-    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6, "fill": "cell", "line": "line"}],
+    "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6}],
     "settings": {}
 }
