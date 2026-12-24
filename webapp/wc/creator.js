@@ -114,6 +114,7 @@
             ['solid_ball(#{ x: 0, y: 0, z: 0, size: 1, color: "ink" });', 'A ball, or an egg with w, h, and d.'],
             ['solid_can(#{ x: 0, y: 0, z: 0, w: 1, h: 1, top: 1, round: 0.1, color: "ink" });', 'A coin or a post. top is how wide its top is beside its bottom, so 0 makes a cone.'],
             ['solid_star(#{ x: 0, y: 0, z: 0, w: 1, h: 1, d: 0.4, color: "ink" });', 'A star with five points, facing the player.'],
+            ['solid_tree(#{ x: 0, y: 0, z: 0, w: 1.4, h: 2.2, color: "leaves", trunk: "wood", seed: 1 });', 'A tree with roots, branches, and leaves in clumps that stir in the wind. y is where it stands, w how wide its leaves are, and h how tall it is. Trees with different seeds have different shapes, so give each its own number, one that never changes. It can also take roll, to lean, and kind: "pine".'],
             ['look: "wood"', 'What a solid thing is made of: plain, wood, stone, grass, water, jelly, road, rock, or glow. Water runs as its flow goes up, such as flow: this.time. With a see-through color, such as fade("water", 0.4), a block of water shows what lies in it.'],
             ['fade("ink", 0.5)', 'As a color, this makes a solid thing see-through. Its edges and shine stay, as on a bubble.'],
             ['sky("top", "low");', 'A sky with soft clouds behind the scene, from its color overhead to its color where it meets the ground.'],

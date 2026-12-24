@@ -119,7 +119,7 @@ fn draw() {
             let x = -4.6 + i * 1.15 + (i % 2) * 0.25;
             let z = side * (4.25 + (i * 7 % 3) * 0.3);
             if i % 3 == 1 { solid_ball(#{ x: x, y: 0.0, z: z, w: 0.9, h: 0.8, color: "leaves", look: "grass" }); }
-            else { solid_can(#{ x: x, y: 0.1, z: z, w: 0.22, h: 0.9, color: "trunk", look: "wood" }); solid_ball(#{ x: x, y: 0.95, z: z, w: 1.05, h: 1.0, color: "leaves", look: "grass" }); }
+            else { solid_tree(#{ x: x, y: -0.27, z: z, w: 1.15, h: 1.75, color: "leaves", trunk: "trunk", seed: i * 2 + side }); }
         }
     }
     for i in 0..this.cars.len() { this.draw_car(i); }

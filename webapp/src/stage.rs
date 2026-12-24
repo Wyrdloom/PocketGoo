@@ -112,15 +112,22 @@ impl Stage {
         self.renderer.resize(width, height);
     }
 
-    /// Draws grass and leaves with less detail, for a device that's too slow for it, or with more again. True when that changes
-    /// anything.
-    pub fn ease(&mut self, more: bool) -> bool {
-        self.renderer.ease(more)
+    /// How much is drawn, from 0 for everything, for a device that's too slow for it. See `Renderer::detail`.
+    pub fn detail(&mut self, step: usize) {
+        self.renderer.detail(step);
+    }
+
+    /// What sort of scene it is, which says what can be left out: "" when nothing is solid, "still" while the camera is, or
+    /// "moving".
+    pub fn scene_kind(&self) -> String {
+        if !self.renderer.is_solid() { "" } else if self.renderer.is_settled() { "still" } else { "moving" }.to_string()
     }
 
     /// Set up drawing again after the browser took the graphics away and gave them back.
     pub fn restore_graphics(&mut self) -> Result<(), JsValue> {
+        let step = self.renderer.step();
         self.renderer = Renderer::new(self.canvas.clone())?;
+        self.renderer.detail(step);
         self.painted = false;
         Ok(())
     }

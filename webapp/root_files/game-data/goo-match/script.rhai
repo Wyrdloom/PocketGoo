@@ -498,8 +498,7 @@ fn draw() {
             if x > -0.6 && x < 0.95 { continue; }
             let at = x + 0.45 + luck(n + 9) * 0.3;
             if luck(n + 30) < 0.65 {
-                at_back("block", at + 0.065, y + 0.02, -3.0 + row * 0.8, 0.03, 0.14, 0.03, 0, "dark_wood", "wood");
-                at_back("ball", at, y - 0.12, -2.9 + row * 0.8, 0.16, 0.17, 0.14, 0, "leaves", "grass");
+                solid_tree(#{ x: at - 0.42, y: 0.65 - y, z: -2.9 + row * 0.8, w: 0.19, h: 0.3, color: "leaves", trunk: "dark_wood", seed: n });
             } else {
                 for f in 0..4 { at_back("ball", at + f * 0.06 - 0.05, y + 0.07 + (f % 2) * 0.04, -2.9 + row * 0.8, 0.026, 0.026, 0.026, 0, ["#ffffff", "#ffd34d", "drip"][f % 3], "plain"); }
             }

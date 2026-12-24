@@ -318,8 +318,7 @@ fn draw() {
     for i in 0..8 {
         let x = if i % 2 == 0 { -3.9 - i % 3 * 0.3 } else { 3.9 + i % 3 * 0.3 };
         let z = -5.6 + i * 1.35;
-        solid_can(#{ x: x, y: 0.4, z: z, w: 0.3, h: 0.9, color: "trunk", look: "wood" });
-        solid_ball(#{ x: x, y: 1.25, z: z, w: 1.35, h: 1.2, color: "leaves", look: "grass" });
+        solid_tree(#{ x: x, y: -0.05, z: z, w: 1.5, h: 2.0, color: "leaves", trunk: "trunk", seed: i });
     }
 
     if this.phase == "fight" {

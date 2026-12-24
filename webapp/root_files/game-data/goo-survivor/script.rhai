@@ -356,8 +356,7 @@ fn field() {
         let x = sin(a) * out;
         let z = cos(a) * out;
         if abs(x - this.x) > 11.0 || z - this.z > 7.0 { continue; }
-        solid_can(#{ x: x, y: 0.5, z: z, w: 0.4, h: 1.1, color: "trunk", look: "wood" });
-        solid_ball(#{ x: x, y: 1.7, z: z, w: 1.9, h: 1.7 + (i % 3) * 0.3, color: if i % 3 == 0 { "leaves2" } else { "leaves" }, look: "grass" });
+        solid_tree(#{ x: x, y: -0.05, z: z, w: 2.1, h: 2.7 + (i % 3) * 0.3, color: if i % 3 == 0 { "leaves2" } else { "leaves" }, trunk: "trunk", seed: i });
     }
     for i in 1..130 {
         let x = sin(i * 12.9) * 14.6;

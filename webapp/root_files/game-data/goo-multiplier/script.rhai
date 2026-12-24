@@ -193,9 +193,7 @@ fn scenery() {
             let size = 3.0 + luck(k + 20) * 2.6;
             solid_can(#{ x: x, y: -2.6, z: z, w: size * 1.1, h: 2.2, top: 0.9, color: "rock", look: "stone" });
             solid_can(#{ x: x, y: -1.4, z: z, w: size * 1.12, h: 0.5, round: 0.22, color: "grass", look: "grass" });
-            solid_can(#{ x: x, y: -0.5, z: z, w: 0.3, h: 1.6, color: "trunk", look: "wood" });
-            solid_ball(#{ x: x, y: 0.9, z: z, w: 1.9, h: 1.6, color: "leaves", look: "grass" });
-            solid_ball(#{ x: x + 0.6, y: 0.4, z: z + 0.3, size: 1.1, color: "leaves", look: "grass" });
+            solid_tree(#{ x: x, y: -1.2, z: z, w: 2.4, h: 3.0, color: "leaves", trunk: "trunk", seed: k });
         }
     }
 }

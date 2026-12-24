@@ -314,8 +314,7 @@ fn status() {
 /* ---- Drawing. Square c, r is around x = c - 3, z = r - 3. ---- */
 
 fn draw_tree(x, z, size) {
-    solid_can(#{ x: x, y: size * 0.4, z: z, w: size * 0.24, h: size * 0.8, top: 0.7, color: "trunk", look: "wood" });
-    solid_ball(#{ x: x, y: size * 1.1, z: z, w: size * 1.15, h: size, color: "leaves", look: "grass" });
+    solid_tree(#{ x: x, y: 0, z: z, w: size * 1.25, h: size * 1.7, color: "leaves", trunk: "trunk", seed: x * 3.1 + z * 1.7 });
 }
 
 fn draw_crop(id, x, z, part) {

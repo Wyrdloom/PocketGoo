@@ -431,6 +431,55 @@ impl World {
         Ok(())
     }
 
+    /// A tree standing at `y`: a trunk with roots and branches, and leaves in clumps. Trees with the same `seed` are alike.
+    fn solid_tree(&self, map: &Map) -> Made<()> {
+        let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
+        let word = |name: &str, or: &str| map.get(name).map_or_else(|| or.to_string(), Dynamic::to_string);
+        let size = one("size", 1.0)?;
+        let (x, y, z, w, h) = (one("x", 0.0)?, one("y", 0.0)?, one("z", 0.0)?, one("w", size)?, one("h", one("w", size)? * 1.6)?);
+        let (leaves, trunk, seed, sway) = (word("color", "#5aa844"), word("trunk", "#85583a"), one("seed", 0.0)?, one("roll", 0.0)?);
+        let luck = |n: f32| ((seed * 12.99 + n * 78.23).sin() * 43758.547).rem_euclid(1.0);
+        // Each piece is put where it is on the tree, whose foot everything leans from
+        let (sin, cos) = sway.to_radians().sin_cos();
+        let piece = |form: Form, at: [f32; 3], size: [f32; 3], more: &[(&str, f32)]| {
+            let mut map = Map::new();
+            let set = [("x", x + at[0] * cos + at[1] * sin), ("y", y + at[1] * cos - at[0] * sin), ("z", z + at[2]), ("w", size[0]), ("h", size[1]), ("d", size[2])];
+            for &(name, value) in set.iter().chain(more) {
+                map.insert(name.into(), Dynamic::from_float(value.into()));
+            }
+            map.insert("roll".into(), Dynamic::from_float((sway + more.iter().find(|(name, _)| *name == "roll").map_or(0.0, |(_, v)| *v)).into()));
+            let (color, look) = if form == Form::Crown { (&leaves, "grass") } else { (&trunk, "wood") };
+            map.insert("color".into(), color.clone().into());
+            map.insert("look".into(), look.into());
+            self.solid(form, &map)
+        };
+        let wood = |at: [f32; 3], wide: f32, tall: f32, more: &[(&str, f32)]| piece(Form::Can, at, [wide, tall, wide], more);
+        let thick = w.min(h) * 0.17;
+        wood([0.0, h * 0.045, 0.0], thick * 1.75, h * 0.09, &[("top", 0.58)])?;
+        match word("kind", "leafy").as_str() {
+            "leafy" => {
+                wood([0.0, h * 0.27, 0.0], thick, h * 0.54, &[("top", 0.62)])?;
+                // A branch to each side, one higher than the other, with leaves of its own at the end of one
+                let side = if luck(1.0) < 0.5 { -1.0 } else { 1.0 };
+                let (low, high) = (0.33 + 0.05 * luck(2.0), 0.40 + 0.05 * luck(3.0));
+                wood([side * w * 0.15, h * low, w * 0.03], thick * 0.5, h * 0.25, &[("top", 0.6), ("roll", side * 52.0)])?;
+                wood([-side * w * 0.13, h * high, w * 0.05], thick * 0.42, h * 0.22, &[("top", 0.6), ("roll", -side * 44.0)])?;
+                let tall = 0.60 + 0.05 * luck(4.0);
+                piece(Form::Crown, [-side * w * 0.05, h * (1.0 - tall / 2.0), 0.0], [w * 0.92, h * tall, w * 0.88], &[("turn", luck(5.0) * 360.0)])?;
+                piece(Form::Crown, [side * w * 0.31, h * (low + 0.13), w * 0.08], [w * 0.46, h * 0.27, w * 0.46], &[("turn", luck(6.0) * 360.0)])
+            }
+            "pine" => {
+                wood([0.0, h * 0.2, 0.0], thick * 0.9, h * 0.4, &[("top", 0.7)])?;
+                for (i, (wide, tall)) in [(0.96, 0.38), (0.76, 0.36), (0.52, 0.34)].into_iter().enumerate() {
+                    let n = i as f32;
+                    piece(Form::Crown, [(luck(n) - 0.5) * w * 0.05, h * (0.36 + n * 0.235), 0.0], [w * wide, h * tall, w * wide], &[("turn", luck(n + 7.0) * 360.0), ("top", 0.12)])?;
+                }
+                Ok(())
+            }
+            other => Err(format!("There is no tree named {other}. A tree's kind can be leafy or pine").into()),
+        }
+    }
+
     /// How a goo is now, from its map: its name, mood, and where it looks. `at` is where it stands and `size` how big it is.
     fn pose(&self, map: &Map, at: [f32; 3], size: f32) -> Made<Pose> {
         let mut effects = self.effects.borrow_mut();
@@ -920,6 +969,8 @@ impl Script {
         }
         let w1 = world.clone();
         engine.register_fn("solid_goo", move |map: Map| w1.solid_goo(&map));
+        let w1 = world.clone();
+        engine.register_fn("solid_tree", move |map: Map| w1.solid_tree(&map));
         for (name, flat) in [("camera", false), ("camera_flat", true)] {
             let w1 = world.clone();
             engine.register_fn(name, move |x: D, y: D, z: D, to_x: D, to_y: D, to_z: D, much: D| {

@@ -380,7 +380,7 @@ fn scenery(kind, x, y, z, n, land) {
             for k in [-1, 1] { solid_block(#{ x: x + k * 0.45, y: y + 2.7, z: z + 0.45, w: 0.35, h: 0.4, d: 0.35, color: land.edge, look: "stone" }); }
             solid_block(#{ x: x, y: y + 1.5, z: z + 0.7, w: 0.7, h: 1.4, d: 0.06, color: land.leaves }); solid_ball(#{ x: x, y: y + 1.6, z: z + 0.74, w: 0.3, h: 0.3, d: 0.08, color: "star" });
         }
-        _ => if n == 1 { solid_can(#{ x: x, y: y + 0.9, z: z, w: 0.35, h: 1.6, color: "trunk", look: "wood" }); solid_ball(#{ x: x, y: y + 2.2, z: z, w: 1.9, h: 1.9, color: "leaves", look: "grass" }); }
+        _ => if n == 1 { solid_tree(#{ x: x, y: y + 0.1, z: z, w: 2.1, h: 3.1, color: "leaves", trunk: "trunk", seed: n + side }); }
     }
 }
 
@@ -427,7 +427,7 @@ fn draw_map() {
     plain_rect(-2.0, -1.0, 5.0, 1.62, "#6a5a86");
     for i in 0..7 { plain_oval(-0.25 + i * 0.22, 0.5 + i % 2 * 0.03, 0.34, 0.24, "#6a5a86"); }
     for i in 0..8 { plain_oval([-0.1, 0.62, 0.12, 0.72, -0.12, 0.66, 0.24, 0.7][i], [0.84, 0.8, 1.0, 1.06, 1.18, 1.28, 1.36, 1.42][i], 0.42, 0.15, "#4f9350"); }
-    for i in 0..6 { let x = [0.04, 0.9, 0.35, 0.06, 0.92, 0.62][i]; let y = [0.92, 0.9, 0.98, 1.16, 1.2, 1.16][i]; plain_rect(x + 0.018, y + 0.05, 0.014, 0.04, "trunk"); oval(x - 0.01, y - 0.01, 0.07, 0.07, "leaves"); }
+    for i in 0..6 { let x = [0.04, 0.9, 0.35, 0.06, 0.92, 0.62][i]; let y = [0.92, 0.9, 0.98, 1.16, 1.2, 1.16][i]; plain_rect(x + 0.018, y + 0.05, 0.014, 0.04, "trunk"); plain_oval(x - 0.018, y + 0.012, 0.046, 0.044, "leaves"); plain_oval(x + 0.022, y + 0.006, 0.05, 0.048, "leaves"); oval(x - 0.004, y - 0.022, 0.058, 0.058, "leaves"); }
     // The castle, at the end of the way
     let places = stops();
     let last = places[9];

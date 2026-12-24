@@ -89,9 +89,7 @@ fn draw() {
         let kind = abs((ledge.w * 9973.0).to_int()) % 4;
         let at = x * 5.0 + w * (0.3 + kind * 0.12);
         if kind != 0 {
-            solid_can(#{ x: at, y: top + 0.35, z: -1.25, w: 0.2, h: 0.8, color: "trunk", look: "wood" });
-            solid_ball(#{ x: at, y: top + 1.0, z: -1.25, w: 1.1, h: 0.95, d: 1.0, color: "leaves", look: "grass" });
-            solid_ball(#{ x: at + 0.32, y: top + 0.76, z: -1.1, size: 0.62, color: "leaves", look: "grass" });
+            solid_tree(#{ x: at, y: top - 0.04, z: -1.25, w: 1.35, h: 1.6, color: "leaves", trunk: "trunk", seed: kind + (ledge.w * 997.0).to_int() % 9 });
         }
         // Flowers, bending in the wind, and pebbles
         for f in 0..(w / 0.9).to_int() {

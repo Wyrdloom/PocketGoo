@@ -233,8 +233,7 @@ fn draw_room(room) {
             solid_can(#{ x: x, y: 0.6, z: z, w: 0.14, h: 1.3, top: 0.6, roll: i * 5 - 20, color: "wood", look: "wood" });
             for a in 0..5 { solid_ball(#{ x: x + cos(a * 1.257) * 0.35, y: 1.25, z: z + sin(a * 1.257) * 0.35, w: 0.7, h: 0.14, d: 0.26, turn: -a * 72, color: "leaves", look: "grass" }); }
         } else {
-            solid_can(#{ x: x, y: 0.4, z: z, w: 0.2, h: 0.9, top: 0.7, color: "wood", look: "wood" });
-            solid_ball(#{ x: x, y: 1.3, z: z, w: 1.2, h: 1.1, color: if room == 2 { "moss" } else { "leaves" }, look: "grass" });
+            solid_tree(#{ x: x, y: -0.05, z: z, w: 1.35, h: 1.95, color: if room == 2 { "moss" } else { "leaves" }, trunk: "wood", seed: i });
         }
     }
     if room == 1 { solid_block(#{ x: 0, y: 0.02, z: -9, w: 60, h: 0.04, d: 8, color: "blue", look: "water" }); solid_ball(#{ x: 0.9, y: 1.7, z: -14, size: 2.6, color: "star", look: "glow" }); }

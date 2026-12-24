@@ -685,11 +685,9 @@ fn draw() {
                             }
                         }
                     } else {
-                        solid_can(#{ x: mx, y: 0.3 * tall, z: mz, w: 0.3, h: 0.8 * tall, color: h.trunk, look: "wood" });
                         let leaves = if look == "swamp" { h.swamp_leaves } else { h.leaves };
                         let sway = wave(0.9, x * 0.7 + z * 0.4) * 0.035;
-                        solid_ball(#{ x: mx + n * 0.03 - 0.06 + sway, y: (0.95 + n * 0.04) * tall - near * 0.12, z: mz, w: 1.1 - near * 0.2, h: (0.9 + n * 0.06) * (1.0 - near * 0.45), color: mix(leaves, h.bush, (n % 3) * 0.14), look: "grass" });
-                        if n % 2 == 0 && near < 0.1 { solid_ball(#{ x: mx + 0.18 - n * 0.09 + sway * 1.6, y: 1.32 + n * 0.05, z: mz + 0.08, w: 0.68, h: 0.56, color: mix(leaves, h.bush, 0.35), look: "grass" }); }
+                        solid_tree(#{ x: mx + n * 0.03 - 0.06, y: -0.06, z: mz, w: 1.25 - near * 0.3, h: (1.45 + n * 0.07) * tall, color: mix(leaves, h.bush, (n % 3) * 0.14), trunk: h.trunk, seed: x * 3 + z * 7, roll: sway * 40.0 });
                         // Fruit on some of them, or lights in the swamp
                         if n == 1 && near < 0.1 { for f in 0..3 { solid_ball(#{ x: mx - 0.28 + f * 0.27 + sway, y: 0.98 + (f % 2) * 0.2, z: mz + 0.46 - (f % 2) * 0.06, size: 0.15, color: if look == "swamp" { "wave" } else { h.heart }, look: if look == "swamp" { "glow" } else { "plain" } }); } }
                     }

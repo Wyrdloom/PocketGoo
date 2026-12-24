@@ -225,11 +225,7 @@ fn look() {
 }
 
 fn tree(x, y, z, size, n) {
-    solid_can(#{ x: x, y: y + size * 0.5, z: z, w: size * 0.22, h: size, top: 0.7, color: "dark_wood", look: "wood" });
-    let color = if n % 4 == 0 { "blossom" } else { "leaves" };
-    solid_ball(#{ x: x, y: y + size * 1.25, z: z, w: size * 1.15, h: size * 0.95, color: color, look: "grass" });
-    solid_ball(#{ x: x + size * 0.4, y: y + size * 1.0, z: z + size * 0.2, size: size * 0.7, color: color, look: "grass" });
-    solid_ball(#{ x: x - size * 0.42, y: y + size * 1.05, z: z + size * 0.1, size: size * 0.65, color: color, look: "grass" });
+    solid_tree(#{ x: x, y: y, z: z, w: size * 1.7, h: size * 1.85, color: if n % 4 == 0 { "blossom" } else { "leaves" }, trunk: "dark_wood", seed: n });
 }
 
 // Rocky islands, trees, and falls of goo on both sides.

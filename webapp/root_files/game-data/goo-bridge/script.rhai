@@ -217,7 +217,7 @@ fn isle(i, from) {
             let z = from - 1.2 - k * 3.2 - (i % 2) * 0.5;
             let x = side * (5.9 + (k * 3 + i) % 3 * 0.5);
             solid_ball(#{ x: x, y: -0.9, z: z, w: 2.4, h: 1.7, d: 2.1, turn: k * 50, color: "rock", look: "stone" });
-            if (k + i) % 2 == 0 { solid_can(#{ x: x, y: 0.4, z: z, w: 0.36, h: 1.4, color: "trunk", look: "wood" }); solid_ball(#{ x: x, y: 1.6, z: z, w: 1.8, h: 1.7, color: "leaves", look: "grass" }); }
+            if (k + i) % 2 == 0 { solid_tree(#{ x: x, y: -0.15, z: z, w: 2.0, h: 2.8, color: "leaves", trunk: "trunk", seed: k * 5 + i * 3 + side }); }
         }
     }
     for k in 0..7 { let x = sin(k * 5.3 + i) * 4.3; let z = from - 0.5 - (k * 1.27) % 8.0; solid_ball(#{ x: x, y: 0.05, z: z, w: 0.16, h: 0.1, color: if k % 2 == 0 { "petal" } else { "star" } }); }

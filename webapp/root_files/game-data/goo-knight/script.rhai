@@ -385,7 +385,7 @@ fn draw_map() {
         let tx = [0.03, 0.9, 0.36, 0.05, 0.9, 0.6, 0.33, 0.93][i];
         let ty = [0.42, 0.4, 0.55, 0.78, 0.86, 0.79, 1.02, 1.18][i];
         plain_rect(tx + 0.018, ty + 0.05, 0.014, 0.04, "trunk");
-        if this.page == 1 { rect(tx + 0.01, ty - 0.02, 0.03, 0.09, 0.015, shades[1]); } else if this.page == 2 { triangle(tx - 0.01, ty - 0.02, 0.07, 0.08, shades[1]); } else { oval(tx - 0.01, ty - 0.01, 0.07, 0.07, shades[1]); }
+        if this.page == 1 { rect(tx + 0.01, ty - 0.02, 0.03, 0.09, 0.015, shades[1]); } else if this.page == 2 { triangle(tx - 0.01, ty - 0.02, 0.07, 0.08, shades[1]); } else { plain_oval(tx - 0.018, ty + 0.012, 0.046, 0.044, shades[1]); plain_oval(tx + 0.022, ty + 0.006, 0.05, 0.048, shades[1]); oval(tx - 0.004, ty - 0.022, 0.058, 0.058, shades[1]); }
     }
     text(land.name, 0.5, 0.1, 0.072, "light");
     let got = 0;
@@ -425,9 +425,7 @@ fn draw() {
         let slide = (t - shown) * 5.0;
         // A tree between each two towers
         if abs(slide - 2.5) < 6.0 {
-            solid_can(#{ x: 1.0 + slide, y: 0.7, z: -2.2, w: 0.26, h: 1.5, color: "trunk", look: "wood" });
-            solid_ball(#{ x: 1.0 + slide, y: 1.9, z: -2.2, w: 1.5, h: 1.3, d: 1.4, color: land.leaves, look: "grass" });
-            solid_ball(#{ x: 1.5 + slide, y: 1.55, z: -2.0, size: 0.8, color: land.leaves, look: "grass" });
+            solid_tree(#{ x: 1.0 + slide, y: -0.03, z: -2.2, w: 1.9, h: 2.6, color: land.leaves, trunk: "trunk", seed: t, kind: if land.leaves == "pine" { "pine" } else { "leafy" } });
         }
         if abs(slide) < 4.9 { this.tower(t, slide); }
     }

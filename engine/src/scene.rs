@@ -16,6 +16,8 @@ pub enum Form {
     Goo = 3,
     /// A star with five points, seen from the front.
     Star = 4,
+    /// The leaves of a tree, in clumps of different sizes.
+    Crown = 5,
 }
 
 /// What a solid thing is made of.

@@ -262,8 +262,7 @@ fn draw() {
     for i in 0..10 {
         let x = -3.5 + i * 2.2 + (i % 3) * 0.5;
         let z = -6.5 - (i * 5 % 4);
-        solid_can(#{ x: x, y: 0.7, z: z, w: 0.4, h: 1.5, color: "trunk", look: "wood" });
-        solid_ball(#{ x: x, y: 2.3, z: z, w: 2.1, h: 2.2 + (i % 3) * 0.4, color: "leaves", look: "grass" });
+        solid_tree(#{ x: x, y: -0.05, z: z, w: 2.4, h: 3.5 + (i % 3) * 0.4, color: "leaves", trunk: "trunk", seed: i });
     }
     for i in 0..9 { let x = -1.0 + i * 1.9; solid_ball(#{ x: x, y: 0.05, z: 2.2 - (i % 3) * 0.3, w: 0.5 + (i % 2) * 0.4, h: 0.4, color: if i % 3 == 0 { "rock" } else { "leaves" }, look: if i % 3 == 0 { "stone" } else { "grass" } }); }
     this.draw_sling();

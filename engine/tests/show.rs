@@ -1,6 +1,6 @@
 //! Movement that's only for show, and solid things.
 
-use fabric_engine_web::{Air, Camera, Face, Item, Kind, Look, MOODS, Player, PointerPhase, Shape, outer_sides, triangles};
+use fabric_engine_web::{Air, Camera, Face, Form, Item, Kind, Look, MOODS, Player, PointerPhase, Shape, outer_sides, triangles};
 use serde_json::json;
 
 fn game(script: &str) -> Player {
@@ -105,6 +105,23 @@ fn solid_things_need_a_camera_and_go_with_the_drawing() {
     assert!(flat.scene().is_none());
     let mut blind = game("fn start(p) { #{} } fn draw() { on_screen(0, 0, 0); } fn finished() { false }");
     assert!(blind.items(false).unwrap_err().contains("camera"));
+}
+
+#[test]
+fn a_tree_stands_where_it_is_put_and_keeps_its_shape_for_its_seed() {
+    let tree = |more: &str| {
+        let mut game = game(&format!("fn start(p) {{ #{{ }} }} fn draw() {{ camera(0, 2, 9, 0, 1, 0, 40); solid_tree(#{{ y: 1, w: 2, h: 3, color: \"goo\", trunk: \"goo\", {more} }}); }} fn finished() {{ false }}"));
+        game.items(false).map(|_| game.scene().unwrap().solids.clone())
+    };
+    for kind in ["leafy", "pine"] {
+        let made = tree(&format!("kind: \"{kind}\", seed: 4")).unwrap();
+        assert!(made.iter().any(|s| s.form == Form::Crown) && made.iter().any(|s| s.form == Form::Can), "{kind} has leaves and wood");
+        let (low, high) = made.iter().filter(|s| s.roll == 0.0).fold((f32::MAX, f32::MIN), |(low, high), s| (low.min(s.at[1] - s.size[1] / 2.0), high.max(s.at[1] + s.size[1] / 2.0)));
+        assert!((low - 1.0).abs() < 0.05 && (high - 4.0).abs() < 0.15, "{kind} goes from {low} to {high}");
+        assert_eq!(made, tree(&format!("kind: \"{kind}\", seed: 4")).unwrap());
+        assert_ne!(made, tree(&format!("kind: \"{kind}\", seed: 5")).unwrap());
+    }
+    assert!(tree("kind: \"palm\"").unwrap_err().contains("pine"));
 }
 
 #[test]

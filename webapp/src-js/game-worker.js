@@ -1,6 +1,7 @@
 // Runs one game for app-game: its rules, its script, and its drawing are all Rust (webapp/src/stage.rs), away from the
 // page, so a slow game never holds the page up. This only passes messages and asks for frames.
 import wasmInit, { Stage } from '/webapp.js';
+import { Pace } from '/game-pace.js';
 
 const ready = wasmInit();
 let stage = null;
@@ -28,32 +29,8 @@ const LIFE = 1000 / 30;
 let lived = 0;
 let slow = 0;
 
-// How long frames take while something moves. When they take too long, grass is drawn in fewer layers. If that didn't help,
-// it wasn't the grass (a phone saving its battery shows 30 frames a second whatever is drawn), so it's put back for good.
-const PACE = { frames: 40, slow: 1 / 42, better: 0.88 };
-let paced = 0;
-let spent = 0;
-let before = 0;
-let settled = false;
-
-function pace(seconds) {
-    // (A long wait is a pause, not a slow frame)
-    if (settled || seconds > 0.25) return;
-    spent += seconds;
-    if (++paced < PACE.frames) return;
-    const each = spent / paced;
-    paced = spent = 0;
-    if (before && each > before * PACE.better) {
-        stage.ease(true);
-        settled = true;
-        return;
-    }
-    before = 0;
-    if (each > PACE.slow) {
-        if (stage.ease(false)) before = each;
-        else settled = true;
-    }
-}
+// Draws less while frames take too long.
+let pace = new Pace();
 
 const nextFrame = self.requestAnimationFrame ? call => self.requestAnimationFrame(call) : call => setTimeout(() => call(performance.now()), 16);
 
@@ -79,7 +56,7 @@ function frame(now) {
     if (!playing || !stage) return;
     attempt(() => {
         const seconds = last ? (now - last) / 1000 : 0.016;
-        if (last && !fine) pace(seconds);
+        if (last && !fine && pace.frame(seconds, stage.scene_kind())) stage.detail(pace.step);
         last = now;
         if (moving && stage.frame(seconds)) {
             dirty = true;
@@ -150,7 +127,7 @@ const actions = {
         show();
     },
     canvas({ canvas }) {
-        settled = false;
+        pace = new Pace();
         try {
             stage = new Stage(canvas);
         } catch (error) {

@@ -63,6 +63,8 @@ pub struct Renderer {
     solids: Option<Solids>,
     /// How many layers grass has, kept here since the graphics can be set up again.
     shells: u32,
+    keep_for: Option<f32>,
+    step: usize,
     /// The game's own painting, and what it's painted through.
     art: Option<(WebGlTexture, WebGlFramebuffer)>,
 }
@@ -92,7 +94,7 @@ impl Renderer {
         gl.blend_func(Gl::ONE, Gl::ONE_MINUS_SRC_ALPHA);
         let letters = Letters::new(&gl)?;
         let noise = noise(&gl)?;
-        Ok(Self { canvas, gl, program, layout, buffer, letters, noise, data: Vec::new(), solids: None, shells: SHELLS, art: None })
+        Ok(Self { canvas, gl, program, layout, buffer, letters, noise, data: Vec::new(), solids: None, shells: SHELLS, keep_for: None, step: 0, art: None })
     }
 
     /// How many pixels the canvas has.
@@ -103,15 +105,25 @@ impl Renderer {
         }
     }
 
-    /// Grass and leaves in fewer layers, or in more again, which is most of the work of drawing an outdoor scene. True when
-    /// there was something to change.
-    pub fn ease(&mut self, more: bool) -> bool {
-        const STEPS: [u32; 4] = [0, 5, 9, SHELLS];
-        // (Only a game with solid things has any)
-        let Some(now) = STEPS.iter().position(|s| *s == self.shells).filter(|_| self.solids.is_some()) else { return false };
-        let next = if more { (now + 1).min(STEPS.len() - 1) } else { now.saturating_sub(1) };
-        self.shells = STEPS[next];
-        next != now
+    /// How much is drawn on a slow device, from 0 for everything. First what doesn't move is drawn 10 times a second, then
+    /// only once, all in full detail. Only after that do grass and leaves get thinner, and at last flat.
+    pub fn detail(&mut self, step: usize) {
+        const STEPS: [(Option<f32>, u32); 6] = [(None, SHELLS), (Some(0.1), SHELLS), (Some(f32::INFINITY), SHELLS), (Some(f32::INFINITY), 9), (Some(f32::INFINITY), 5), (Some(f32::INFINITY), 0)];
+        self.step = step.min(STEPS.len() - 1);
+        (self.keep_for, self.shells) = STEPS[self.step];
+    }
+
+    pub fn step(&self) -> usize {
+        self.step
+    }
+
+    /// The game has solid things, and the camera on them isn't moving.
+    pub fn is_settled(&self) -> bool {
+        self.solids.as_ref().is_some_and(|solids| solids.settled > 10)
+    }
+
+    pub fn is_solid(&self) -> bool {
+        self.solids.is_some()
     }
 
     pub fn forget_letters(&mut self) {
@@ -240,7 +252,7 @@ impl Renderer {
         }
         if let Some(solids) = &mut self.solids {
             let [across, down] = margin.map(|v| 1.0 + v * 2.0);
-            solids.shells = self.shells;
+            (solids.shells, solids.keep_for) = (self.shells, self.keep_for);
             solids.draw(gl, scene, scene.camera.widened(across), size, height * down / across, time)?;
         }
         self.letters.bind(gl);

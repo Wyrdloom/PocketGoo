@@ -226,6 +226,21 @@ fn draw_block(name, k, x, y, w, h, angle, scale, mood) {
     goo(#{ name: name, body: false, loose: 0, x: x - face / 2.0, y: y - face * 0.5, size: face, turn: angle, color: "k" + k, mood: mood });
 }
 
+// What the tower stands on: more of it, already built, down past the bottom of the view. Its top row fills the stand.
+fn draw_base(i, t) {
+    let top = t.y - t.h / 2.0;
+    for r in 0..7 {
+        let high = if r == 0 { t.h } else { [0.0, 1.05, 0.7, 1.2, 0.65, 1.05, 0.8][r] };
+        let wide = if r == 0 { t.w } else { t.w * [0.0, 0.8, 0.95, 0.72, 0.9, 0.78, 0.92][r] };
+        let many = max((wide / high / (if high > 0.9 { 1.25 } else { 2.6 }) + 0.5).to_int(), 1);
+        for n in 0..many {
+            let k = [5, 0, 1, 4, 2][(i * 2 + r + n * 3) % 5];
+            draw_block("base" + i + "-" + r + "-" + n, k, view_x(t.x - wide / 2.0 + wide * (n + 0.5) / many), this.view_y(top + high / 2.0), wide / many, high, 0.0, 1.0 / across(), "happy");
+        }
+        top += high;
+    }
+}
+
 fn draw() {
     camera_flat(0, 0, 10, 0, 0, 0, 1);
     sky("sky", "haze");
@@ -236,8 +251,7 @@ fn draw() {
     for i in 0..5 {
         let x = [0.04, 0.17, 0.8, 0.9, 0.99][i];
         let y = [1.2, 1.17, 1.13, 1.1, 1.16][i] + low * 0.3;
-        solid_at("block", x, y + 0.05, -2.5, 0.018, 0.12, 0.02, 0, "dark_wood", "wood");
-        solid_at("ball", x, y - 0.04, -2.4, 0.12, 0.13, 0.1, 0, "leaves", "grass");
+        solid_tree(#{ x: x - 0.5, y: 0.69 - y, z: -2.5, w: 0.15, h: 0.22, color: "leaves", trunk: "dark_wood", seed: i });
     }
     solid_at("ball", 0.5, 1.75 + low, -1.5, 1.6, 0.6, 0.6, 0, "grass", "grass");
     // (And past the view's sides and bottom, for full screen)
@@ -246,20 +260,14 @@ fn draw() {
         solid_at("ball", x, [1.75, 1.66, 1.78, 1.74, 1.62, 1.78][i] + low * 0.3, -4.2 + (i % 2) * 0.3, 1.3, 1.0, 0.5, 0, if i % 2 == 0 { "leaves" } else { "grass" }, "grass");
         for j in 0..2 {
             let y = [1.75, 1.66, 1.78, 1.74, 1.62, 1.78][i] - 0.57 + j * 0.015 + low * 0.3;
-            solid_at("block", x - 0.1 + j * 0.25, y + 0.05, -2.5, 0.018, 0.12, 0.02, 0, "dark_wood", "wood");
-            solid_at("ball", x - 0.1 + j * 0.25, y - 0.04, -2.4, 0.12, 0.13, 0.1, 0, "leaves", "grass");
+            solid_tree(#{ x: x - 0.6 + j * 0.25, y: 0.69 - y, z: -2.5, w: 0.15, h: 0.22, color: "leaves", trunk: "dark_wood", seed: i * 2 + j + 7 });
         }
     }
     solid_at("block", 0.5, 3.1 + low * 0.3, -3.5, 7.0, 2.6, 0.2, 0, "grass", "grass");
 
     for i in 0..this.stands {
         let t = this.things[i];
-        let x = view_x(t.x);
-        let y = this.view_y(t.y);
-        let w = t.w / across();
-        solid_at("block", x, y + 0.3, -0.3, w * 0.62, 0.6, 0.1, 0.02, "rock", "stone");
-        solid_at("block", x, y, 0, w, t.h / across(), 0.14, 0.02, "wood", "wood");
-        solid_at("block", x, y - 0.034, 0.01, w + 0.004, 0.02, 0.15, 0.008, "grass", "grass");
+        this.draw_base(i, t);
     }
     let scale = 1.0 / across();
     for i in this.stands..this.things.len() {

@@ -605,9 +605,7 @@ fn draw_node(n) {
     if n.kind == "tree" {
         if n.left == 0 { solid_can(#{ x: n.x, y: 0.15, z: n.z, w: 0.5, h: 0.32, color: "trunk", look: "wood" }); return; }
         let s = 0.7 + part * 0.3;
-        solid_can(#{ x: n.x, y: 0.55, z: n.z, w: 0.42, h: 1.2, color: "trunk", look: "wood" });
-        solid_ball(#{ x: n.x, y: 1.75, z: n.z, w: 1.9 * s, h: 1.7 * s, color: if n.look == 0 { "leaves" } else { "leaves2" }, look: "grass" });
-        solid_ball(#{ x: n.x + 0.3, y: 2.3, z: n.z + 0.1, w: 1.2 * s, h: 1.1 * s, color: "leaves2", look: "grass" });
+        solid_tree(#{ x: n.x, y: 0, z: n.z, w: 2.1 * s, h: 0.8 + 2.1 * s, color: if n.look == 0 { "leaves" } else { "leaves2" }, trunk: "trunk", seed: n.x * 3.1 + n.z });
     } else {
         let s = 0.45 + part * 0.55;
         solid_ball(#{ x: n.x, y: 0.25 * s, z: n.z, w: 1.7 * s, h: 1.5 * s, d: 1.4 * s, turn: n.look * 60, color: "rock", look: "stone" });
@@ -661,8 +659,7 @@ fn scenery() {
         let open = i % 3 > 0;
         for s in this.tonight.sides { if abs((a * 57.29578 - s + 540.0) % 360.0 - 180.0) < 18.0 { open = false; } }
         if !open || z - this.z * 0.75 > 6.0 || abs(x - this.x * 0.62) > 14.0 { continue; }
-        solid_can(#{ x: x, y: 0.5, z: z, w: 0.36, h: 1.1, color: "trunk", look: "wood" });
-        solid_ball(#{ x: x, y: 1.7, z: z, w: 2.0, h: 1.9 + i % 3 * 0.25, color: if i % 2 == 0 { "leaves" } else { "leaves2" }, look: "grass" });
+        solid_tree(#{ x: x, y: 0, z: z, w: 2.2, h: 2.65 + i % 3 * 0.25, color: if i % 2 == 0 { "leaves" } else { "leaves2" }, trunk: "trunk", seed: i });
     }
     for i in 0..26 { let a = i * 2.399; let out = 6.0 + (i * 37 % 50) * 0.1; let x = sin(a) * out; let z = cos(a) * out; solid_ball(#{ x: x, y: 0.06, z: z, w: 0.17, h: 0.11, color: if i % 2 == 0 { "petal" } else { "gold" } }); }
     if this.phase == "day" { for s in this.tonight.sides { let a = s * 0.0174533; for k in 0..3 { let out = 11.4 - k * 0.8 - (this.time * 0.8) % 0.8; for q in [-1, 1] { solid_block(#{ x: sin(a) * out + cos(a) * q * 0.2, y: 0.06, z: cos(a) * out - sin(a) * q * 0.2, w: 0.62, h: 0.05, d: 0.17, turn: s + q * 40, color: "bad", look: "glow" }); } } } }

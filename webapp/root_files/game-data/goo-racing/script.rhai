@@ -312,9 +312,7 @@ fn kart(name, p, turn, body, color, wears, mood, flame) {
 fn random_part(time, side) { sin(time * 60.0 + side) }
 
 fn tree(x, y, z, size, color) {
-    solid_can(#{ x: x, y: y + size * 0.5, z: z, w: size * 0.22, h: size, top: 0.7, color: "wood", look: "wood" });
-    solid_ball(#{ x: x, y: y + size * 1.25, z: z, w: size * 1.2, h: size, color: color, look: "grass" });
-    solid_ball(#{ x: x + size * 0.45, y: y + size, z: z, size: size * 0.7, color: color, look: "grass" });
+    solid_tree(#{ x: x, y: y, z: z, w: size * 1.5, h: size * 1.8, color: color, trunk: "wood", seed: size * 37.0 });
 }
 
 fn draw() {

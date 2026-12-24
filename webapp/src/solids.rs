@@ -1,6 +1,7 @@
 use crate::paint;
 use crate::{renderer::program, shaders::FACE};
-use fabric_engine_web::{Camera, Form, Look, Scene};
+use fabric_engine_web::{Air, Camera, Form, Look, Scene};
+use std::collections::HashSet;
 use wasm_bindgen::JsValue;
 use web_sys::{WebGl2RenderingContext as Gl, WebGlBuffer, WebGlFramebuffer, WebGlProgram, WebGlRenderbuffer, WebGlTexture, WebGlVertexArrayObject};
 
@@ -11,6 +12,8 @@ const PARTS: u32 = EACH as u32 / 4;
 /// How finely curves are cut, for each quarter turn, near and far away.
 const FINE: usize = 7;
 const COARSE: usize = 3;
+/// Which form is the leaves of a tree that's small in the view. It gets every other layer.
+const FAR_CROWN: usize = 9;
 const SHADOW: i32 = 2048;
 /// The most layers grass is drawn in.
 pub const SHELLS: u32 = 14;
@@ -68,7 +71,16 @@ void main() {
     vec3 half_size = max(a_size.xyz * 0.5, 0.00001);
     float edge = min(a_size.w, min(half_size.x, min(half_size.y, half_size.z)));
     vec3 at, way = a_way;
-    if (form > 0.5 && form < 1.5) { // a ball
+    bool crown = form > 4.5 && form < 5.5;
+    if (crown) { // leaves in clumps, narrower at the top for a pine
+        v_from = a_corner;
+        at = a_corner * half_size;
+        way = a_way / half_size;
+        float part = a_corner.y * 0.5 + 0.5;
+        at.xz *= mix(1.0, a_turn.w, part);
+        way.y += (1.0 - a_turn.w) * length(a_way.xz) * half_size.x / (half_size.y * 2.0) / half_size.x;
+        way = normalize(way);
+    } else if (form > 0.5 && form < 1.5) { // a ball
         at = a_way * half_size;
         way = a_way / half_size;
     } else if (goo_like) {
@@ -96,7 +108,8 @@ void main() {
         }
     }
     vec3 size = a_size.xyz;
-    if (v_look.x > 2.5 && v_look.x < 3.5 && form > 0.5) { // the crown of a tree or a bush, in the wind
+    // The crown of a tree or a bush in the wind. (Not a hill or an island, which stay put under what stands on them)
+    if (v_look.x > 2.5 && v_look.x < 3.5 && (crown || (form > 0.5 && form < 1.5 && half_size.x * u_small < 3.0 && half_size.y > half_size.x * 0.6))) {
         float gust = sin(u_time * 1.1 - a_at.x * 0.7 + a_at.z * 0.5) + 0.4 * sin(u_time * 2.3 - a_at.x * 1.9);
         at.x += half_size.y * 0.05 * gust * (1.0 + at.y / half_size.y);
         at.y += half_size.y * 0.025 * sin(u_time * 1.7 + a_at.x + at.x * 2.0 / half_size.x);
@@ -104,7 +117,7 @@ void main() {
     if (v_look.x > 2.5 && v_look.x < 3.5) {
         // Grass and leaves stand on what they grow from, which lies lower, so the tips are where the surface would be
         float least = min(half_size.x, min(half_size.y, half_size.z));
-        if (form > 0.5 && form < 1.5) {
+        if (crown || (form > 0.5 && form < 1.5)) {
             at += normalize(way) * min(least * 0.3, 0.32 / u_small) * (max(u_shell, 0.0) - 0.6);
             v_goo.y = max(half_size.x, half_size.z);
         } else if (u_shell >= 0.0) {
@@ -167,6 +180,7 @@ uniform float u_soft; // 1 when there is such a picture
 uniform float u_small; // how much finer things are where everything is small
 uniform sampler2D u_water;
 uniform sampler2DShadow u_shadow;
+uniform float u_dim; // 1 to draw everything as if in shadow
 uniform vec3 u_sun;
 uniform vec4 u_eye; // the camera, or the way to it when w is 0
 uniform vec4 u_pools[4]; // clear water: its middle, and half its width and depth
@@ -236,7 +250,7 @@ vec3 made_of(vec3 color, inout vec3 way, vec3 eye) {
         color *= (0.42 + 0.95 * rock.b) * (0.34 + 0.82 * rock.a);
         return color * mix(vec3(0.90, 0.92, 1.06), vec3(1.07, 1.04, 0.95), rock.b);
     } else if (v_look.x < 3.5) { // grass and leaves, in layers, each with only the blades that reach it
-        bool ball = v_goo.x > 0.5 && v_goo.x < 1.5, leaves = ball && v_goo.y * u_small < 3.0;
+        bool crown = v_goo.x > 4.5, ball = crown || (v_goo.x > 0.5 && v_goo.x < 1.5), leaves = crown || (ball && v_goo.y * u_small < 3.0);
         // (Wind bends it in gusts that run over the ground)
         float gust = noise(v_place.xz * 0.45 + vec2(-u_time * 0.5, u_time * 0.18));
         vec2 lie = at * u_small;
@@ -273,6 +287,8 @@ vec3 made_of(vec3 color, inout vec3 way, vec3 eye) {
         color = mix(low, tips, smoothstep(0.0, leaves ? 0.85 : 0.74, lit)) * (1.0 + 0.24 * slope * (1.0 - away));
         color *= mix(vec3(0.80, 0.90, 0.86), vec3(1.10, 1.04, 0.94), smoothstep(0.25, 0.75, patches + (blade.y - 0.5) * 0.7 * (1.0 - away)));
         color *= 0.95 + 0.14 * smoothstep(0.5, 0.8, gust);
+        // (Less light gets in between the clumps of a tree, and under it)
+        if (crown) color *= mix(vec3(0.42, 0.52, 0.56), vec3(1.10, 1.08, 1.0), smoothstep(0.66, 0.96, length(v_from))) * mix(0.72, 1.06, smoothstep(-0.8, 0.5, v_from.y));
         return color;
     } else if (side.y > 0.6) { // still water: you see down through it to a bed of rock, with a net of light moving over it
         float run = v_look.y + u_time * 0.05;
@@ -303,6 +319,7 @@ vec3 made_of(vec3 color, inout vec3 way, vec3 eye) {
     return color;
 }
 float lit_by_sun() {
+    if (u_dim > 0.5) return 0.0;
     vec3 at = v_shade.xyz * 0.5 + 0.5;
     if (any(greaterThan(abs(at - 0.5), vec3(0.499)))) return 1.0;
     float sum = 0.0;
@@ -456,6 +473,34 @@ void main() {
     o_color = vec4(color * seen.a, seen.a);
 }";
 
+/// What doesn't move, drawn before and kept, with how far away each dot of it is, so what moves goes behind and in front
+/// of it. Only the shadows of what moves are new.
+const KEPT: &str = r"#version 300 es
+precision highp float;
+precision highp sampler2DShadow;
+in vec2 v_at;
+uniform sampler2D u_from;
+uniform highp sampler2D u_depth;
+uniform sampler2DShadow u_shadow;
+uniform sampler2D u_shade; // the same, with no sun on any of it
+uniform mat4 u_back; // from the view back to the scene
+uniform mat4 u_lit;
+out vec4 o_color;
+void main() {
+    ivec2 dot_at = ivec2(gl_FragCoord.xy);
+    float deep = texelFetch(u_depth, dot_at, 0).r, lit = 1.0;
+    if (deep < 1.0) {
+        vec4 place = u_back * vec4(vec3(v_at, deep) * 2.0 - 1.0, 1.0);
+        vec3 at = (u_lit * vec4(place.xyz / place.w, 1.0)).xyz * 0.5 + 0.5;
+        if (all(lessThan(abs(at - 0.5), vec3(0.499)))) {
+            lit = 0.0;
+            for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) lit += texture(u_shadow, vec3(at.xy + vec2(x, y) * 1.7 / 2048.0, at.z - 0.003)) / 9.0;
+        }
+    }
+    o_color = mix(texelFetch(u_shade, dot_at, 0), texelFetch(u_from, dot_at, 0), lit);
+    gl_FragDepth = deep;
+}";
+
 /// The sky, from its color overhead to where it meets the ground, with soft clouds.
 const SKY: &str = r"#version 300 es
 precision highp float;
@@ -496,6 +541,40 @@ struct Sheet {
     texture: WebGlTexture,
 }
 
+/// All that says how a solid thing looks, but for a goo's face, to tell whether it changed.
+type Key = [u32; 19];
+
+fn key(s: &fabric_engine_web::Solid) -> Key {
+    let numbers = [s.at[0], s.at[1], s.at[2], s.size[0], s.size[1], s.size[2], s.round, s.top, s.turn, s.tilt, s.roll, s.color[0], s.color[1], s.color[2], s.color[3], s.lean[0], s.lean[1], s.flow];
+    std::array::from_fn(|i| numbers.get(i).map_or(s.form as u32 + s.look as u32 * 8, |v| v.to_bits()))
+}
+
+/// The picture of what doesn't move.
+struct Kept {
+    size: (i32, i32),
+    frame: WebGlFramebuffer,
+    color: WebGlTexture,
+    depth: WebGlTexture,
+    /// The same with no sun on any of it, for where what moves is in the way of the sun.
+    shade: (WebGlFramebuffer, WebGlTexture),
+    /// What's in it, and what it was seen with. Nothing, when it has to be drawn anew.
+    things: HashSet<Key>,
+    seen: Option<(Camera, Air, usize)>,
+    /// When it was drawn.
+    at: f32,
+}
+
+/// Things drawn together: they're made from the same corners.
+struct Run {
+    mesh: usize,
+    clear: u8,
+    /// It's in the picture of what doesn't move.
+    kept: bool,
+    first: usize,
+    all: usize,
+    shaded: usize,
+}
+
 /// Draws solid things with a sun and its shadows. Made only for games that have some.
 pub struct Solids {
     program: WebGlProgram,
@@ -506,7 +585,7 @@ pub struct Solids {
     plain: WebGlVertexArrayObject,
     each: WebGlBuffer,
     /// Where each form's corners start, and how many there are.
-    forms: [(i32, i32); 7],
+    forms: [(i32, i32); 10],
     shadow: (WebGlFramebuffer, WebGlTexture),
     noise: WebGlTexture,
     /// What things look made of: turf, water, cut stones, bare rock, and boards. The last three are normal maps, which make
@@ -515,6 +594,15 @@ pub struct Solids {
     /// How many layers of grass there are. Fewer on a device that's slow to draw.
     pub shells: u32,
     sheet: Option<Sheet>,
+    /// On a device that's slow to draw, what doesn't move is kept as a picture. This is how many seconds go by before the
+    /// wind moves its grass, leaves, and clouds again.
+    pub keep_for: Option<f32>,
+    kept: Option<Kept>,
+    /// What was drawn last, to tell what moves.
+    before: (Option<Camera>, HashSet<Key>),
+    /// How many drawings in a row the camera has been where it is.
+    pub settled: u32,
+    keep: WebGlProgram,
 }
 
 impl Solids {
@@ -525,7 +613,7 @@ impl Solids {
         let mesh = gl.create_buffer().ok_or_else(none)?;
         let each = gl.create_buffer().ok_or_else(none)?;
         let mut points = Vec::new();
-        let mut forms = [(0, 0); 7];
+        let mut forms = [(0, 0); 10];
         for (i, form) in forms.iter_mut().enumerate() {
             let start = points.len() as i32 / 6;
             match i {
@@ -535,6 +623,9 @@ impl Solids {
                 3 => can(&mut points, COARSE),
                 4 => sharp(&mut points),
                 5 => star(&mut points),
+                7 => crown(&mut points, 9),
+                8 => crown(&mut points, 5),
+                FAR_CROWN => crown(&mut points, 3),
                 _ => sharp_can(&mut points),
             }
             *form = (start, points.len() as i32 / 6 - start);
@@ -551,32 +642,23 @@ impl Solids {
             gl.enable_vertex_attrib_array(part + 2);
             gl.vertex_attrib_divisor(part + 2, 1);
         }
-        let texture = gl.create_texture().ok_or_else(none)?;
-        gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
-        gl.tex_storage_2d(Gl::TEXTURE_2D, 1, Gl::DEPTH_COMPONENT24, SHADOW, SHADOW);
-        for (name, value) in [
-            (Gl::TEXTURE_MIN_FILTER, Gl::LINEAR),
-            (Gl::TEXTURE_MAG_FILTER, Gl::LINEAR),
-            (Gl::TEXTURE_WRAP_S, Gl::CLAMP_TO_EDGE),
-            (Gl::TEXTURE_WRAP_T, Gl::CLAMP_TO_EDGE),
-            (Gl::TEXTURE_COMPARE_MODE, Gl::COMPARE_REF_TO_TEXTURE),
-        ] {
-            gl.tex_parameteri(Gl::TEXTURE_2D, name, value as i32);
-        }
-        let frame = gl.create_framebuffer().ok_or_else(none)?;
-        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&frame));
-        gl.framebuffer_texture_2d(Gl::FRAMEBUFFER, Gl::DEPTH_ATTACHMENT, Gl::TEXTURE_2D, Some(&texture), 0);
+        let shadow = shadow_map(gl)?;
         gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
         Ok(Self {
             program: program(gl, VERTEX, &FRAGMENT.concat())?,
             dark: program(gl, VERTEX, DARK)?,
             copy: program(gl, COPY_VERTEX, COPY)?,
             sky: program(gl, COPY_VERTEX, SKY)?,
+            keep: program(gl, COPY_VERTEX, KEPT)?,
+            keep_for: None,
+            kept: None,
+            before: (None, HashSet::new()),
+            settled: 0,
             layout,
             plain,
             each,
             forms,
-            shadow: (frame, texture),
+            shadow,
             noise: noise(gl)?,
             pictures: [const { None }; 5],
             shells: SHELLS,
@@ -620,6 +702,52 @@ impl Solids {
         Ok(())
     }
 
+    /// Finds what can be left as it was drawn before: whether each thing is in the picture of what doesn't move, and
+    /// whether that picture has to be drawn first, and with other things in it. Nothing while the camera moves.
+    fn unmoving(&mut self, gl: &Gl, scene: &Scene, camera: Camera, size: (i32, i32), time: f32) -> Result<Option<(Vec<bool>, bool, bool)>, JsValue> {
+        self.settled = if self.before.0 == Some(camera) { self.settled + 1 } else { 0 };
+        let Some(keep_for) = self.keep_for else {
+            self.before = (Some(camera), HashSet::new());
+            self.drop_kept(gl);
+            return Ok(None);
+        };
+        let keys: Vec<Option<Key>> = scene.solids.iter().map(|s| (s.face.is_none() && s.color[3] >= 0.99).then(|| key(s))).collect();
+        let now: HashSet<Key> = keys.iter().flatten().copied().collect();
+        let (from, last) = std::mem::replace(&mut self.before, (Some(camera), now));
+        if from != Some(camera) || last.is_empty() {
+            return Ok(None);
+        }
+        if self.kept.as_ref().is_none_or(|k| k.size != size) {
+            self.drop_kept(gl);
+            self.kept = Some(Kept::new(gl, size)?);
+        }
+        let Some(kept) = &mut self.kept else { return Ok(None) };
+        let seen = Some((camera, scene.air, scene.solids.iter().filter(|s| s.look == Look::Water && s.color[3] < 0.99).count()));
+        // (When only what's in it changed, the wind stays where it was, so the grass doesn't jump)
+        let due = kept.seen.is_none() || time < kept.at || time - kept.at >= keep_for;
+        if due {
+            kept.at = time;
+        }
+        let fresh = due || kept.seen != seen || !kept.things.is_subset(&self.before.1);
+        let mut anew = false;
+        if fresh {
+            let things = self.before.1.intersection(&last).copied().collect();
+            anew = kept.seen != seen || kept.things != things;
+            (kept.things, kept.seen) = (things, seen);
+        }
+        Ok(Some((keys.iter().map(|k| k.is_some_and(|k| kept.things.contains(&k))).collect(), fresh, anew)))
+    }
+
+    fn drop_kept(&mut self, gl: &Gl) {
+        if let Some(old) = self.kept.take() {
+            gl.delete_framebuffer(Some(&old.frame));
+            gl.delete_texture(Some(&old.color));
+            gl.delete_texture(Some(&old.depth));
+            gl.delete_framebuffer(Some(&old.shade.0));
+            gl.delete_texture(Some(&old.shade.1));
+        }
+    }
+
     /// Draws what `camera` sees of the scene over what's on the canvas, which is `size` pixels.
     pub fn draw(&mut self, gl: &Gl, scene: &Scene, camera: Camera, size: (i32, i32), height: f32, time: f32) -> Result<(), JsValue> {
         for solid in &scene.solids {
@@ -640,6 +768,10 @@ impl Solids {
             }
         }
         self.sheet(gl, size)?;
+        let still = self.unmoving(gl, scene, camera, size, time)?;
+        let (held, fresh, anew) = still.unwrap_or_default();
+        let keeping = !held.is_empty();
+        let calm = self.kept.as_ref().filter(|_| keeping).map_or(time, |kept| kept.at);
         let Some(sheet) = &self.sheet else { return Ok(()) };
         let ahead = camera.axes()[2];
         let far = |at: [f32; 3]| (0..3).map(|i| (at[i] - camera.from[i]) * ahead[i]).sum::<f32>();
@@ -650,7 +782,7 @@ impl Solids {
             camera.angle <= 0.0 || (far(s.at) > -reach && far(s.at) < last + reach)
         };
         // Things made from the same corners are drawn together. See-through ones go last, the farthest first.
-        let mut order: Vec<(usize, u8, f32, &fabric_engine_web::Solid)> = scene.solids.iter().filter(|s| in_sight(s)).map(|s| {
+        let mut order: Vec<(usize, u8, f32, &fabric_engine_web::Solid, bool)> = scene.solids.iter().enumerate().filter(|(_, s)| in_sight(s)).map(|(i, s)| {
             let away = far(s.at);
             let across = if camera.angle > 0.0 { away.max(0.1) } else { camera.wide };
             let small = s.size[0].max(s.size[1]).max(s.size[2]) / across < if s.form == Form::Goo { 0.05 } else if camera.angle > 0.0 { 0.32 } else { 0.11 };
@@ -658,28 +790,30 @@ impl Solids {
                 Form::Can if s.round <= 0.0 => 6,
                 Form::Can => 2 + usize::from(small),
                 Form::Star => 5,
+                // (A wood far off is dozens of these, in every layer)
+                Form::Crown if s.size[0].max(s.size[1]) / across < if camera.angle > 0.0 { 0.17 } else { 0.05 } => FAR_CROWN,
+                Form::Crown => 7 + usize::from(small),
                 Form::Block if s.round <= 0.0 => 4,
                 _ => usize::from(small),
             };
-            (mesh * 2 + usize::from(s.look == Look::Grass), if s.color[3] >= 0.99 { 0 } else if s.color[3] >= 0.5 { 1 } else { 2 }, away, s)
+            (mesh * 2 + usize::from(s.look == Look::Grass), if s.color[3] >= 0.99 { 0 } else if s.color[3] >= 0.5 { 1 } else { 2 }, away, s, held.get(i).is_some_and(|held| *held))
         }).collect();
         order.sort_by(|a, b| {
             let clear = (a.1 > 0).cmp(&(b.1 > 0));
-            clear.then_with(|| if a.1 > 0 { b.2.total_cmp(&a.2) } else { a.0.cmp(&b.0).then(a.2.total_cmp(&b.2)) })
+            clear.then_with(|| if a.1 > 0 { b.2.total_cmp(&a.2) } else { b.4.cmp(&a.4).then(a.0.cmp(&b.0)).then(a.2.total_cmp(&b.2)) })
         });
         // (Nothing farther than this has a shadow in the part of the scene that shows them)
         let shaded = if camera.angle > 0.0 { far(camera.to) + shadow_reach(&camera) * 1.7 } else { f32::MAX };
         let mut numbers: Vec<f32> = Vec::with_capacity(order.len() * EACH);
-        // Each run of things with the same corners: which, how see-through, where it starts, how many, and how many have shadows.
-        let mut runs: Vec<(usize, u8, usize, usize, usize)> = Vec::new();
-        for (i, &(mesh, clear, away, s)) in order.iter().enumerate() {
+        let mut runs: Vec<Run> = Vec::new();
+        for (i, &(mesh, clear, away, s, kept)) in order.iter().enumerate() {
             match runs.last_mut() {
-                Some(run) if (run.0, run.1) == (mesh, clear) => run.3 += 1,
-                _ => runs.push((mesh, clear, i, 1, 0)),
+                Some(run) if (run.mesh, run.clear, run.kept) == (mesh, clear, kept) => run.all += 1,
+                _ => runs.push(Run { mesh, clear, kept, first: i, all: 1, shaded: 0 }),
             }
             // (Solid ones are nearest first, so those with shadows come first. See-through ones all have them)
             if (clear > 0 || away < shaded) && let Some(run) = runs.last_mut() {
-                run.4 += 1;
+                run.shaded += 1;
             }
             numbers.extend([s.at[0], s.at[1], s.at[2], (s.form as u32 + s.look as u32 * 8) as f32]);
             numbers.extend([s.size[0], s.size[1], s.size[2], s.round]);
@@ -694,9 +828,9 @@ impl Solids {
         gl.bind_vertex_array(Some(&self.layout));
         gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&self.each));
         gl.buffer_data_with_array_buffer_view(Gl::ARRAY_BUFFER, &js_sys::Float32Array::from(numbers.as_slice()), Gl::DYNAMIC_DRAW);
-        let run = |program: &WebGlProgram, wanted: &dyn Fn(usize, u8) -> bool, shadows: bool| {
+        let run = |program: &WebGlProgram, wanted: &dyn Fn(&Run) -> bool, shadows: bool| {
             gl.use_program(Some(program));
-            for &(mesh, _, first, all, shaded) in runs.iter().filter(|run| wanted(run.0, run.1)) {
+            for &Run { mesh, first, all, shaded, .. } in runs.iter().filter(|run| wanted(run)) {
                 let (start, count) = self.forms[mesh / 2];
                 let many = if shadows { shaded } else { all };
                 if many == 0 {
@@ -716,16 +850,15 @@ impl Solids {
             (reach, false) if reach < 9.0 => 1.6,
             _ => 1.0,
         };
-        let flat = if self.shells == 0 { -1.0 } else { 0.0 };
         let sun = light();
         let lit = self.sunlight(scene, sun);
         let seen = camera.matrix(height, scene.air.haze.map_or(0.0, |(_, _, far)| far * 1.05));
-        let matrices = |program: &WebGlProgram, seen: &[f32; 16]| {
+        let matrices = |program: &WebGlProgram, seen: &[f32; 16], time: f32, shells: u32| {
             gl.use_program(Some(program));
             gl.uniform_matrix4fv_with_f32_array(gl.get_uniform_location(program, "u_seen").as_ref(), false, seen);
             gl.uniform1f(gl.get_uniform_location(program, "u_time").as_ref(), time);
             gl.uniform1f(gl.get_uniform_location(program, "u_small").as_ref(), small);
-            gl.uniform1f(gl.get_uniform_location(program, "u_shell").as_ref(), flat);
+            gl.uniform1f(gl.get_uniform_location(program, "u_shell").as_ref(), if shells == 0 { -1.0 } else { 0.0 });
             gl.uniform_matrix4fv_with_f32_array(gl.get_uniform_location(program, "u_lit").as_ref(), false, &lit);
         };
         gl.enable(Gl::DEPTH_TEST);
@@ -738,22 +871,28 @@ impl Solids {
         }
         gl.active_texture(Gl::TEXTURE0);
 
-        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&self.shadow.0));
-        gl.viewport(0, 0, SHADOW, SHADOW);
-        gl.clear(Gl::DEPTH_BUFFER_BIT);
-        matrices(&self.dark, &lit);
-        run(&self.dark, &|_, clear| clear < 2, true);
-
-        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&sheet.many));
-        gl.viewport(0, 0, size.0, size.1);
-        gl.clear_color(0.0, 0.0, 0.0, 0.0);
-        gl.clear(Gl::COLOR_BUFFER_BIT | Gl::DEPTH_BUFFER_BIT);
-        if let Some((top, low)) = scene.air.sky {
+        // Draws the shadows of some of it, and gets ready to draw on the sheet again
+        let shade = |wanted: &dyn Fn(&Run) -> bool, time: f32| {
+            gl.bind_vertex_array(Some(&self.layout));
+            gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&self.shadow.0));
+            gl.viewport(0, 0, SHADOW, SHADOW);
+            gl.clear(Gl::DEPTH_BUFFER_BIT);
+            matrices(&self.dark, &lit, time, self.shells);
+            run(&self.dark, &|r| r.clear < 2 && wanted(r), true);
+            gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&sheet.many));
+            gl.viewport(0, 0, size.0, size.1);
+        };
+        let clean = || {
+            gl.clear_color(0.0, 0.0, 0.0, 0.0);
+            gl.clear(Gl::COLOR_BUFFER_BIT | Gl::DEPTH_BUFFER_BIT);
+        };
+        let sky = || {
+            let Some((top, low)) = scene.air.sky else { return };
             gl.disable(Gl::DEPTH_TEST);
             gl.use_program(Some(&self.sky));
             gl.bind_vertex_array(Some(&self.plain));
             gl.uniform1i(gl.get_uniform_location(&self.sky, "u_noise").as_ref(), 1);
-            gl.uniform1f(gl.get_uniform_location(&self.sky, "u_time").as_ref(), time);
+            gl.uniform1f(gl.get_uniform_location(&self.sky, "u_time").as_ref(), calm);
             let [side, up, ahead] = camera.rays(height);
             for (name, v) in [("u_side", side), ("u_up", up), ("u_ahead", ahead), ("u_top", [top[0], top[1], top[2]]), ("u_low", [low[0], low[1], low[2]])] {
                 gl.uniform3f(gl.get_uniform_location(&self.sky, name).as_ref(), v[0], v[1], v[2]);
@@ -761,8 +900,8 @@ impl Solids {
             gl.draw_arrays(Gl::TRIANGLE_STRIP, 0, 4);
             gl.bind_vertex_array(Some(&self.layout));
             gl.enable(Gl::DEPTH_TEST);
-        }
-        matrices(&self.program, &seen);
+        };
+        matrices(&self.program, &seen, time, self.shells);
         let at = |name: &str| gl.get_uniform_location(&self.program, name);
         gl.active_texture(Gl::TEXTURE0);
         gl.bind_texture(Gl::TEXTURE_2D, Some(&self.shadow.1));
@@ -797,16 +936,71 @@ impl Solids {
         let (haze, start, end) = scene.air.haze.unwrap_or(([0.0; 4], 0.0, 1.0));
         gl.uniform4f(at("u_haze").as_ref(), haze[0], haze[1], haze[2], if scene.air.haze.is_some() { 1.0 } else { 0.0 });
         gl.uniform2f(at("u_hazy").as_ref(), start, end);
-        run(&self.program, &|_, clear| clear == 0, false);
-        // Grass and leaves stand up in layers, the tips first, since they hide most of what's under them
-        if runs.iter().any(|run| run.0 % 2 == 1 && run.1 == 0) {
-            for shell in (1..=self.shells).rev() {
-                gl.uniform1f(at("u_shell").as_ref(), shell as f32 / self.shells as f32 * 0.95);
-                run(&self.program, &|mesh, clear| mesh % 2 == 1 && clear == 0, false);
+        // What's not see-through: all that's kept, or all that isn't
+        let solid = |kept: bool, time: f32, shells: u32| {
+            matrices(&self.program, &seen, time, shells);
+            gl.active_texture(Gl::TEXTURE0);
+            gl.bind_texture(Gl::TEXTURE_2D, Some(&self.shadow.1));
+            run(&self.program, &|r| r.clear == 0 && r.kept == kept, false);
+            // Grass and leaves stand up in layers, the tips first, since they hide most of what's under them
+            let grown = |r: &Run| r.mesh % 2 == 1 && r.clear == 0 && r.kept == kept;
+            if runs.iter().any(grown) {
+                for shell in (1..=shells).rev() {
+                    gl.uniform1f(at("u_shell").as_ref(), shell as f32 / shells as f32 * 0.95);
+                    run(&self.program, &|r| grown(r) && (r.mesh / 2 != FAR_CROWN || (shells - shell).is_multiple_of(2)), false);
+                }
+                gl.uniform1f(at("u_shell").as_ref(), if shells == 0 { -1.0 } else { 0.0 });
             }
-            gl.uniform1f(at("u_shell").as_ref(), 0.0);
+        };
+        if let Some(kept) = self.kept.as_ref().filter(|_| keeping) {
+            if fresh {
+                // (In full detail, since it's drawn so seldom. Its grass can stand still where there's no sun, so that's drawn
+                // again only when something else is in it)
+                shade(&|r| r.kept, calm);
+                for dim in if anew { &[true, false][..] } else { &[false] } {
+                    gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&sheet.many));
+                    clean();
+                    sky();
+                    gl.use_program(Some(&self.program));
+                    gl.uniform1f(at("u_dim").as_ref(), f32::from(u8::from(*dim)));
+                    solid(true, calm, SHELLS);
+                    gl.bind_framebuffer(Gl::READ_FRAMEBUFFER, Some(&sheet.many));
+                    gl.bind_framebuffer(Gl::DRAW_FRAMEBUFFER, Some(if *dim { &kept.shade.0 } else { &kept.frame }));
+                    gl.blit_framebuffer(0, 0, size.0, size.1, 0, 0, size.0, size.1, if *dim { Gl::COLOR_BUFFER_BIT } else { Gl::COLOR_BUFFER_BIT | Gl::DEPTH_BUFFER_BIT }, Gl::NEAREST);
+                    // (Or Chromium on Vulkan clears the sheet for the next one first, and copies nothing)
+                    gl.flush();
+                }
+            }
+            shade(&|r| !r.kept, time);
+            clean();
+            gl.use_program(Some(&self.keep));
+            gl.bind_vertex_array(Some(&self.plain));
+            let at = |name: &str| gl.get_uniform_location(&self.keep, name);
+            for (unit, name, texture) in [(0, "u_shadow", &self.shadow.1), (7, "u_from", &kept.color), (8, "u_depth", &kept.depth), (9, "u_shade", &kept.shade.1)] {
+                gl.active_texture(Gl::TEXTURE0 + unit);
+                gl.bind_texture(Gl::TEXTURE_2D, Some(texture));
+                gl.uniform1i(at(name).as_ref(), unit as i32);
+            }
+            gl.uniform_matrix4fv_with_f32_array(at("u_back").as_ref(), false, &undone(&seen));
+            gl.uniform_matrix4fv_with_f32_array(at("u_lit").as_ref(), false, &lit);
+            gl.disable(Gl::BLEND);
+            gl.depth_func(Gl::ALWAYS);
+            gl.draw_arrays(Gl::TRIANGLE_STRIP, 0, 4);
+            gl.depth_func(Gl::LESS);
+            gl.enable(Gl::BLEND);
+            for unit in [7, 8, 9] {
+                gl.active_texture(Gl::TEXTURE0 + unit);
+                gl.bind_texture(Gl::TEXTURE_2D, None);
+            }
+            gl.active_texture(Gl::TEXTURE0);
+            shade(&|_| true, time);
+        } else {
+            shade(&|_| true, time);
+            clean();
+            sky();
         }
-        if runs.iter().any(|run| run.1 > 0) {
+        solid(false, time, self.shells);
+        if runs.iter().any(|run| run.clear > 0) {
             // (Not on a device that's slow to draw)
             if self.shells > 0 {
                 gl.bind_framebuffer(Gl::READ_FRAMEBUFFER, Some(&sheet.many));
@@ -818,7 +1012,7 @@ impl Solids {
                 gl.generate_mipmap(Gl::TEXTURE_2D);
                 gl.uniform1f(at("u_soft").as_ref(), 1.0);
             }
-            run(&self.program, &|_, clear| clear > 0, false);
+            run(&self.program, &|run| run.clear > 0, false);
             gl.active_texture(Gl::TEXTURE7);
             gl.bind_texture(Gl::TEXTURE_2D, None);
             gl.active_texture(Gl::TEXTURE0);
@@ -847,6 +1041,67 @@ impl Solids {
         // (A camera sees from 0 to 6 times as far as what it looks at, so this one looks further than it needs)
         Camera { from, to: camera.to, angle: 0.0, wide: reach * 2.0 }.matrix(1.0, 0.0)
     }
+}
+
+/// Somewhere to draw how far things are from the sun.
+fn shadow_map(gl: &Gl) -> Result<(WebGlFramebuffer, WebGlTexture), JsValue> {
+    let none = || JsValue::from("WebGL2 has no room for shadows");
+    let texture = gl.create_texture().ok_or_else(none)?;
+    gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
+    gl.tex_storage_2d(Gl::TEXTURE_2D, 1, Gl::DEPTH_COMPONENT24, SHADOW, SHADOW);
+    for (name, value) in [
+        (Gl::TEXTURE_MIN_FILTER, Gl::LINEAR),
+        (Gl::TEXTURE_MAG_FILTER, Gl::LINEAR),
+        (Gl::TEXTURE_WRAP_S, Gl::CLAMP_TO_EDGE),
+        (Gl::TEXTURE_WRAP_T, Gl::CLAMP_TO_EDGE),
+        (Gl::TEXTURE_COMPARE_MODE, Gl::COMPARE_REF_TO_TEXTURE),
+    ] {
+        gl.tex_parameteri(Gl::TEXTURE_2D, name, value as i32);
+    }
+    let frame = gl.create_framebuffer().ok_or_else(none)?;
+    gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&frame));
+    gl.framebuffer_texture_2d(Gl::FRAMEBUFFER, Gl::DEPTH_ATTACHMENT, Gl::TEXTURE_2D, Some(&texture), 0);
+    Ok((frame, texture))
+}
+
+impl Kept {
+    fn new(gl: &Gl, size: (i32, i32)) -> Result<Self, JsValue> {
+        let none = || JsValue::from("WebGL2 has no room to draw on");
+        let frame = gl.create_framebuffer().ok_or_else(none)?;
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&frame));
+        let texture = |format: u32, place: u32| {
+            let texture = gl.create_texture().ok_or_else(none)?;
+            gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
+            gl.tex_storage_2d(Gl::TEXTURE_2D, 1, format, size.0, size.1);
+            for name in [Gl::TEXTURE_MIN_FILTER, Gl::TEXTURE_MAG_FILTER] {
+                gl.tex_parameteri(Gl::TEXTURE_2D, name, Gl::NEAREST as i32);
+            }
+            gl.framebuffer_texture_2d(Gl::FRAMEBUFFER, place, Gl::TEXTURE_2D, Some(&texture), 0);
+            Ok::<_, JsValue>(texture)
+        };
+        let (color, depth) = (texture(Gl::RGBA8, Gl::COLOR_ATTACHMENT0)?, texture(Gl::DEPTH_COMPONENT24, Gl::DEPTH_ATTACHMENT)?);
+        let dim = gl.create_framebuffer().ok_or_else(none)?;
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&dim));
+        let shade = (dim, texture(Gl::RGBA8, Gl::COLOR_ATTACHMENT0)?);
+        Ok(Self { size, frame, color, depth, shade, things: HashSet::new(), seen: None, at: 0.0 })
+    }
+}
+
+/// The matrix that undoes another.
+fn undone(m: &[f32; 16]) -> [f32; 16] {
+    // (Its rows beside those of a matrix that does nothing, worked on until the two have changed places)
+    let mut rows: [[f64; 8]; 4] = std::array::from_fn(|r| std::array::from_fn(|c| if c < 4 { f64::from(m[c * 4 + r]) } else { f64::from(u8::from(c - 4 == r)) }));
+    for i in 0..4 {
+        let best = (i..4).max_by(|a, b| rows[*a][i].abs().total_cmp(&rows[*b][i].abs())).unwrap_or(i);
+        rows.swap(i, best);
+        let by = rows[i][i];
+        rows[i] = rows[i].map(|v| v / by);
+        for r in (0..4).filter(|r| *r != i) {
+            let by = rows[r][i];
+            rows[r] = std::array::from_fn(|c| rows[r][c] - by * rows[i][c]);
+        }
+    }
+    std::array::from_fn(|i| rows[i % 4][4 + i / 4] as f32)
 }
 
 /// How far around where the camera looks there are shadows.
@@ -933,6 +1188,51 @@ fn block(out: &mut Vec<f32>, cuts: usize) {
             for a in steps.windows(2) {
                 for b in steps.windows(2) {
                     square(out, [point(a[0], b[0]), point(a[1], b[0]), point(a[0], b[1]), point(a[1], b[1])]);
+                }
+            }
+        }
+    }
+}
+
+/// The leaves of a tree: a ball that bulges in clumps. Its corner is the place, and its way is how it faces there.
+fn crown(out: &mut Vec<f32>, cuts: usize) {
+    const CLUMPS: usize = 15;
+    // (Spread evenly around, then nudged, some bigger than others)
+    let clumps: Vec<([f32; 3], f32, f32)> = (0..CLUMPS).map(|i| {
+        let luck = |n: f32| ((i as f32 * 12.99 + n * 78.23).sin() * 43758.547).rem_euclid(1.0);
+        let up = 1.0 - (i as f32 + 0.5) * 2.0 / CLUMPS as f32;
+        let (sin, cos) = (i as f32 * 2.399_963 + (luck(1.0) - 0.5) * 0.5).sin_cos();
+        let out = (1.0 - up * up).sqrt();
+        (unit([cos * out, up + (luck(2.0) - 0.5) * 0.2, sin * out]), 0.52 + 0.2 * luck(3.0), 0.9 + 0.12 * luck(4.0))
+    }).collect();
+    let far = |way: [f32; 3]| {
+        clumps.iter().map(|&(at, wide, high)| {
+            let off = (0..3).map(|k| at[k] * way[k]).sum::<f32>().clamp(-1.0, 1.0).acos() / wide;
+            0.64 + (high - 0.64) * (1.0 - off * off).max(0.0).sqrt()
+        }).fold(0.64, f32::max)
+    };
+    let place = |way: [f32; 3]| { let far = far(way); way.map(|v| v * far) };
+    let point = |way: [f32; 3]| {
+        // (It faces across the slope a little to each side)
+        let side = unit(fabric_engine_web::cross(way, if way[1].abs() > 0.9 { [1.0, 0.0, 0.0] } else { [0.0, 1.0, 0.0] }));
+        let other = fabric_engine_web::cross(way, side);
+        let near = |to: [f32; 3], much: f32| place(unit(std::array::from_fn(|k| way[k] + to[k] * much)));
+        let along = |to: [f32; 3]| { let (a, b) = (near(to, 0.07), near(to, -0.07)); [a[0] - b[0], a[1] - b[1], a[2] - b[2]] };
+        let faces = unit(fabric_engine_web::cross(along(side), along(other)));
+        let out: f32 = (0..3).map(|k| faces[k] * way[k]).sum();
+        (faces.map(|v| if out < 0.0 { -v } else { v }), place(way))
+    };
+    let steps: Vec<f32> = (0..=cuts * 2).map(|i| ((i as f32 / cuts as f32 - 1.0) * std::f32::consts::FRAC_PI_4).tan()).collect();
+    for axis in 0..3 {
+        for side in [-1.0, 1.0] {
+            let corner = |a: f32, b: f32| {
+                let mut way = [0.0; 3];
+                (way[axis], way[(axis + 1) % 3], way[(axis + 2) % 3]) = (side, a, b);
+                point(unit(way))
+            };
+            for a in steps.windows(2) {
+                for b in steps.windows(2) {
+                    square(out, [corner(a[0], b[0]), corner(a[1], b[0]), corner(a[0], b[1]), corner(a[1], b[1])]);
                 }
             }
         }

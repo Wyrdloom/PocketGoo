@@ -291,8 +291,7 @@ fn around() {
         let x = sin(a) * (11.0 + i % 3);
         let z = cos(a) * (11.6 + i % 4);
         if z - this.z > 5.5 { continue; }
-        solid_can(#{ x: x, y: 0.6, z: z, w: 0.42, h: 1.3, color: "trunk", look: "wood" });
-        solid_ball(#{ x: x, y: 2.0, z: z, w: 2.2, h: 2.0 + (i % 3) * 0.3, color: if i % 2 == 0 { "leaves" } else { "leaves2" }, look: "grass" });
+        solid_tree(#{ x: x, y: 0, z: z, w: 2.4, h: 3.1 + (i % 3) * 0.3, color: if i % 2 == 0 { "leaves" } else { "leaves2" }, trunk: "trunk", seed: i });
     }
     for i in 0..18 { let x = sin(i * 4.7) * 7.0; let z = cos(i * 3.1) * 1.3 + 0.8; if !in_barn(x, z) { solid_ball(#{ x: x, y: 0.07, z: z, w: 0.17, h: 0.1, color: if i % 2 == 0 { "petal" } else { "gold" } }); } }
 }

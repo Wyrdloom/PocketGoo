@@ -30,7 +30,7 @@ fn begin() {
                 let z = cos(a) * far;
                 let room = true;
                 for t in this.things { if t.s > 0.8 && distance(t.x, t.z, x, z) < (t.s + wide(kind)) * 0.6 { room = false; break; } }
-                if room { this.things.push(#{ kind: kind, x: x, z: z, s: wide(kind) }); break; }
+                if room { this.things.push(#{ kind: kind, x: x, z: z, s: wide(kind), seed: i }); break; }
             }
         }
     }
@@ -255,7 +255,7 @@ fn thing(t, time) {
         "gem" => { let y = 0.3 + sin(time * 3.0 + x) * 0.05; solid_can(#{ x: x, y: y + 0.12, z: z, w: 0.34, h: 0.24, top: 0, turn: time * 90.0, color: "gem", look: "glow" }); solid_can(#{ x: x, y: y - 0.12, z: z, w: 0.34, h: 0.24, top: 0, tilt: 180, turn: time * 90.0, color: "gem", look: "glow" }); }
         "rock" => { solid_ball(#{ x: x, y: 0.15, z: z, w: 0.65, h: 0.5, d: 0.55, turn: x * 60.0, color: "rock", look: "stone" }); }
         "bush" => { solid_ball(#{ x: x, y: 0.3, z: z, w: 0.95, h: 0.8, color: "bush", look: "grass" }); for i in 0..4 { solid_ball(#{ x: x + sin(i * 1.7) * 0.3, y: 0.5, z: z + cos(i * 1.7) * 0.3, size: 0.13, color: "berry" }); } }
-        "tree" => { solid_can(#{ x: x, y: 0.45, z: z, w: 0.36, h: 1.0, color: "trunk", look: "wood" }); solid_ball(#{ x: x, y: 1.4, z: z, w: 1.5, h: 1.35, color: "leaves", look: "grass" }); solid_ball(#{ x: x + 0.3, y: 1.9, z: z, size: 0.85, color: "leaves2", look: "grass" }); }
+        "tree" => { solid_tree(#{ x: x, y: -0.04, z: z, w: 1.65, h: 2.35, color: "leaves", trunk: "trunk", seed: t.seed ?? 0 }); }
         "house" => {
             solid_block(#{ x: x, y: 0.6, z: z, w: 1.7, h: 1.2, d: 1.4, round: 0.04, color: "wall" });
             for s in [-1, 1] { solid_block(#{ x: x + s * 0.46, y: 1.5, z: z, w: 1.25, h: 0.12, d: 1.65, roll: s * 38, color: "roof", look: "wood" }); }
