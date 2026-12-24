@@ -287,6 +287,66 @@ test('a detailed picture has no holes where its thin pieces meet', async ({ page
     expect(colors).toBe(1);
 });
 
+test('a piece keeps its shape when something drawn before it goes', async ({ page }) => {
+    await openPage(page, '/about');
+    const read = name => readFile(new URL(`../../webapp/root_files/game-data/brick-splat/${name}`, import.meta.url), 'utf8');
+    const script = await read('script.rhai');
+    const more = script.replace('fn draw() {', 'fn draw() { oval(0.1, 1.0, 0.1, 0.1, "ball");');
+    expect(more).not.toBe(script);
+    // (The bricks' part of the board, with and without a ball far below them)
+    const [one, other] = await page.evaluate(async ([data, ...scripts]) => {
+        const { default: init, Stage } = await import('/webapp.js');
+        await init();
+        return scripts.map(script => {
+            const canvas = new OffscreenCanvas(400, 540);
+            const stage = new Stage(canvas);
+            stage.open(data, script, 0, 7, '', '');
+            stage.enter(true);
+            stage.draw(false);
+            const paper = new OffscreenCanvas(400, 540).getContext('2d');
+            paper.drawImage(canvas, 0, 0);
+            return [...new Uint32Array(paper.getImageData(20, 40, 360, 140).data.buffer)].join();
+        });
+    }, [await read('game.json'), script, more]);
+    expect(new Set(one.split(',')).size).toBeGreaterThan(100);
+    expect(other === one).toBe(true);
+});
+
+test('wind, water, and slime keep moving while a game runs and nothing in it bursts', async ({ page }) => {
+    await openPage(page, '/about');
+    // (A stand-in for the engine, which tells how many seconds it was moved on by)
+    await page.route('**/webapp.js*', route => route.fulfill({ contentType: 'text/javascript', body: `
+        export default async () => {};
+        export class Stage {
+            seconds = 0;
+            open() { return '{"moving":true}'; }
+            status() { return '{"moving":true}'; }
+            prepare() {} enter() {} draw() {} detail() {} scene_kind() { return ''; }
+            is_animating() { return false; }
+            frame() { return true; }
+            animate(seconds) { this.seconds += seconds; }
+            puzzle() { return this.seconds; }
+        }` }));
+    await page.evaluate(() => {
+        const worker = new Worker('/game-worker.js', { type: 'module' });
+        const asked = {};
+        worker.onmessage = ({ data }) => asked[data.id]?.(data.answer);
+        window.ask = (act, more, sent = []) => new Promise(done => {
+            const id = Object.keys(asked).length + 1;
+            asked[id] = done;
+            worker.postMessage({ id, act, ...more }, sent);
+        });
+    });
+    await page.evaluate(async () => {
+        const canvas = new OffscreenCanvas(10, 10);
+        await window.ask('canvas', { canvas }, [canvas]);
+        await window.ask('open', {});
+        await window.ask('play', { on: true });
+    });
+    // (More than the one drawing that brings the board in)
+    await expect.poll(() => page.evaluate(() => window.ask('puzzle'))).toBeGreaterThan(0.5);
+});
+
 test('starting a kept game over asks first, and only then lets go of what was built up', async ({ page }) => {
     await openPage(page, '/games/goo-studio');
     await begin(page);

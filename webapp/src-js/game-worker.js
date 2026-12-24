@@ -62,7 +62,8 @@ function frame(now) {
             dirty = true;
             tell(stage.status());
         }
-        if (animating) {
+        // (While a game runs too, or its wind, water, and slime stand still until something bursts)
+        if (animating || moving) {
             stage.animate(seconds);
             dirty = true;
         }

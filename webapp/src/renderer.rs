@@ -130,7 +130,7 @@ impl Renderer {
         self.letters.forget();
     }
 
-    fn shape(&mut self, s: &Shape, seed: usize) {
+    fn shape(&mut self, s: &Shape) {
         self.data.extend([s.x, s.y, s.w, s.h]);
         self.data.extend(s.color);
         let round = if matches!(s.kind, Kind::Corners | Kind::Tube) { f32::from(s.outer) } else { s.round };
@@ -139,7 +139,10 @@ impl Renderer {
             self.data.extend([s.round, Kind::Goo as u32 as f32, s.third[0], s.third[1], s.angle, 0.0, s.soft, f32::from(s.outer) / 100.0]);
             return;
         }
-        self.data.extend([round, kind, if s.sunk { 2.0 } else { f32::from(u8::from(s.plain)) }, (seed % 97) as f32]);
+        // Tells one plank's grain from another's. (Never by its place in the list, which changes when something before it goes. A
+        // pool's lumps go by where it is)
+        let seed = if s.kind == Kind::Pool { 0.0 } else { ((s.w * 7.3 + s.h * 13.1) * 31.0) % 97.0 };
+        self.data.extend([round, kind, if s.sunk { 2.0 } else { f32::from(u8::from(s.plain)) }, seed]);
         let more = if s.soft > 0.0 { [s.soft, 0.0] } else { s.third };
         self.data.extend([s.angle, s.line, more[0], more[1]]);
     }
@@ -158,13 +161,13 @@ impl Renderer {
         self.data.extend([-x, -y, 1.0 + x * 2.0, height + y * 2.0]);
         self.data.extend(background);
         self.data.extend([backdrop as f32, BACKDROP, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
-        for (i, item) in items.iter().enumerate() {
+        for item in items {
             match item {
                 Item::Shape(s) => {
                     if let Some(shadow) = s.shadow() {
-                        self.shape(&shadow, i);
+                        self.shape(&shadow);
                     }
-                    self.shape(s, i);
+                    self.shape(s);
                 }
                 Item::Face(s, face) => {
                     // It goes along with the top it's on

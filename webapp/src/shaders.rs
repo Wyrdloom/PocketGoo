@@ -640,7 +640,7 @@ vec4 wet_or_sign() {
     bool plain = v_how.z > 0.5;
     vec3 color = v_color.rgb, deep = color * mix(vec3(0.5), color, 0.6);
     if (kind == 32) { // a pool of goo, whose edge is never quite straight
-        float bump = noise(v_at * 22.0 + v_how.w * 3.1 + u_time * 0.16) - 0.5;
+        float bump = noise(v_at * 22.0 + v_how.w * 3.1 + u_time * 0.3) - 0.5;
         edge = from_box(p, half_size - 0.004, v_how.x) + bump * 0.011;
     } else if (kind >= 30) {
         if (kind == 30) {
