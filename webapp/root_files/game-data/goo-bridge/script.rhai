@@ -14,7 +14,7 @@ fn lanes() { [-2.7, 0.0, 2.7] }
 fn pace(who) { if who == 0 { 3.7 } else { min(2.35 + this.race * 0.12 + who * 0.1, 3.6) } }
 
 fn build() {
-    this.phase = "ready"; this.time = 0.0; this.wait = 0.0; this.count = 2.4; this.stick = (); this.pull = [0.0, 0.0]; this.place = 0;
+    this.phase = "ready"; this.time = 0.0; this.wait = 0.0; this.count = 2.4; this.stick_up(); this.place = 0;
     let isles = 2 + min(this.race / 2, 2);
     this.starts = []; this.gaps = []; this.bridges = []; this.slots = [];
     let z = 0.0;
@@ -41,21 +41,17 @@ fn build() {
 
 /* ---- Steering ---- */
 
-fn on_press(x, y) { if this.phase == "won" || this.phase == "lost" { return false; } this.stick = [x, y]; this.pull = [0.0, 0.0]; true }
+fn on_press(x, y) { if this.phase == "won" || this.phase == "lost" { return false; } this.stick_down(x, y); true }
 
 fn on_move(x, y) {
-    if this.stick == () { return true; }
-    let dx = x - this.stick[0];
-    let dy = y - this.stick[1];
-    let far = distance(0, 0, dx, dy);
-    if far > 0.13 { this.stick = [x - dx / far * 0.13, y - dy / far * 0.13]; dx = dx / far * 0.13; dy = dy / far * 0.13; }
-    this.pull = if far < 0.012 { [0.0, 0.0] } else { [dx / 0.1, dy / 0.1] };
+    this.stick_move(x, y);
     true
 }
 
-fn on_release(x, y) { this.stick = (); this.pull = [0.0, 0.0]; true }
+fn on_release(x, y) { this.stick_up(); true }
 
-fn spots() { if (this.phase == "won" || this.phase == "lost") && this.wait <= 0.0 { [#{ id: "on", x: 0.2, y: 0.88, w: 0.6, h: 0.13, label: if this.phase == "won" { "Race " + (this.race + 1) } else { "Race again" } }] } else { [] } }
+fn buttons() { [["on", if this.phase == "won" { "Race " + (this.race + 1) } else { "Race again" }]] }
+fn spots() { if (this.phase == "won" || this.phase == "lost") && this.wait <= 0.0 { card_spots(this.buttons()) } else { [] } }
 
 fn on_spot(id) { sound("tap"); if this.phase == "won" { this.race += 1; } this.build(); true }
 
@@ -67,12 +63,9 @@ fn on_frame(seconds) {
     seconds = min(seconds, 0.05);
     if this.phase == "ready" { this.count -= seconds; if this.count <= 0.0 { this.phase = "race"; sound("far"); } return true; }
     if this.phase != "race" { return true; }
-    let dx = this.pull[0];
-    let dz = this.pull[1];
-    if held("ArrowLeft") || held("a") { dx -= 1.0; }
-    if held("ArrowRight") || held("d") { dx += 1.0; }
-    if held("ArrowUp") || held("w") { dz -= 1.0; }
-    if held("ArrowDown") || held("s") { dz += 1.0; }
+    let push = this.steer();
+    let dx = push[0];
+    let dz = push[1];
     this.walk(0, dx, dz, seconds);
     for i in 1..3 { if this.phase == "race" { let to = this.think(i, seconds); this.walk(i, to[0], to[1], seconds); } }
     this.bumps();
@@ -129,7 +122,7 @@ fn walk(i, dx, dz, seconds) {
     this.racers[i].x = x; this.racers[i].z = z;
 }
 
-fn say(i, words, color) { let me = this.racers[i]; this.look(); let at = on_screen(me.x, 1.4, me.z); if at != () { rise(words, limit(at.x, 0.2, 0.8), at.y, 0.065, color); } }
+fn say(i, words, color) { let me = this.racers[i]; this.look(); rise_at(words, me.x, 1.4, me.z, 0.065, color); }
 
 fn bumps() {
     for a in 0..3 {
@@ -179,9 +172,9 @@ fn think(i, seconds) {
 }
 
 fn arrive(i) {
-    this.stick = (); this.pull = [0.0, 0.0]; this.wait = 1.3;
+    this.stick_up(); this.wait = 1.3;
     this.racers[i].z = this.end - 2.4; this.racers[i].x = 0.0; this.racers[i].way = 0.0;
-    if i == 0 { this.phase = "won"; this.place = 1; sound("win"); for k in 0..4 { burst(0.2 + k * 0.2, 0.4, ["c0", "star", "flag", "c1"][k], 22); } }
+    if i == 0 { this.phase = "won"; this.place = 1; sound("win"); fireworks(["c0", "star", "flag", "c1"], 0.4); }
     else { this.phase = "lost"; this.winner = i; let ahead = 1; for k in 1..3 { if this.racers[k].z < this.racers[0].z { ahead += 1; } } this.place = ahead; sound("lose"); }
 }
 
@@ -257,12 +250,11 @@ fn draw_racer(i) {
     solid_goo(#{ name: "racer" + i, x: me.x, y: if win { 0.3 } else { 0.0 }, z: me.z, w: 0.95, h: 0.95, color: "c" + i, turn: if win { 0.0 } else { me.way }, mood: if win { "joy" } else if me.safe > 1.4 { "dizzy" } else { "happy" }, eyes: ["round", "one", "slits"][i], wears: if win { ["crown"] } else { [] } });
     // Its planks, in a stack on its back
     let back = me.way * 0.0174533;
-    for k in 0..min(me.planks, 22) { solid_block(#{ x: me.x - sin(back) * 0.5, y: 0.32 + k * 0.13, z: me.z - cos(back) * 0.5, w: 0.74, h: 0.12, d: 0.27, round: 0.03, turn: me.way, color: "p" + i, look: "wood" }); }
+    for k in 0..min(me.planks, 22) { solid_block(#{ x: me.x - sin(back) * 0.5, y: 0.32 + k * 0.13, z: me.z - cos(back) * 0.5, w: 0.74, h: 0.12, d: 0.27, round: 0.03, turn: me.way, color: "p" + i, look: "wood", seed: k + 1 }); }
 }
 
 fn over() {
-    rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
-    text("Race " + this.race, 0.165, 0.073, 0.05, "light");
+    badge("Race " + this.race, 0.03, 0.03, 0.27);
     rect(0.72, 0.03, 0.25, 0.085, 0.042, "shade");
     rect(0.745, 0.058, 0.09, 0.03, 0.008, "p0", -15);
     text("" + this.racers[0].planks, 0.9, 0.073, 0.055, "light");
@@ -274,16 +266,10 @@ fn over() {
     if this.phase == "ready" { let n = min((this.count / 0.8).ceiling().to_int(), 3); rect(0.38, 0.5, 0.24, 0.24, 0.12, "shade"); text("" + max(n, 1), 0.5, 0.625, 0.15, "light"); }
     if this.phase == "race" || this.phase == "ready" {
         if this.stick != () {
-            ring(this.stick[0] - 0.12, this.stick[1] - 0.12, 0.24, 0.24, 0.012, "stick");
-            plain_oval(this.stick[0] + this.pull[0] * 0.07 - 0.05, this.stick[1] + this.pull[1] * 0.07 - 0.05, 0.1, 0.1, "stick");
-        } else if this.time < 7.0 && this.race == 1 { rect(0.12, 1.36, 0.76, 0.09, 0.045, "shade"); text("Slide to walk. Take the blue planks", 0.5, 1.406, 0.04, "light"); }
+            this.draw_stick();
+        } else if this.time < 7.0 && this.race == 1 { hint("Slide to walk. Take the blue planks", 1.405); }
     } else if this.wait <= 0.0 {
         let won = this.phase == "won";
-        rect(0.09, 0.42, 0.82, 0.62, 0.06, "shade");
-        rect(0.11, 0.44, 0.78, 0.58, 0.05, "panel");
-        text(if won { "You're first!" } else { "You came " + (if this.place == 2 { "second" } else { "third" }) }, 0.5, 0.53, 0.072, if won { "button" } else { "bad" });
-        goo(#{ name: "cheer", x: 0.38, y: 0.59, size: 0.24, color: "c0", mood: if won { "joy" } else { "sad" }, wears: if won { ["crown"] } else { [] } });
-        rect(0.2, 0.88, 0.6, 0.12, 0.05, "button");
-        text(if won { "Race " + (this.race + 1) } else { "Race again" }, 0.5, 0.942, 0.056, "light");
+        draw_card(#{ title: if won { "You're first!" } else { "You came " + (if this.place == 2 { "second" } else { "third" }) }, good: won, goo: "c0", wears: if won { ["crown"] } else { [] } }, this.buttons());
     }
 }

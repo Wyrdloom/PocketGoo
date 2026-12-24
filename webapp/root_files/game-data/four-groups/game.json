@@ -1,0 +1,523 @@
+{
+    "name": "Four Groups",
+    "order": 4,
+    "category": "Word",
+    "one_a_day": true,
+    "icon": "layers",
+    "description": "Sort 16 words into four hidden groups of four. A new puzzle for everybody each day, and earlier days to play freely.",
+    "keywords": "sort words, connect words, group words, categories, daily word puzzle, word of the day, streak",
+    "how": [
+        "Pick **Today's Puzzle**, which is the same for everybody, or **Earlier Days** for as many as you like.",
+        "Choose four words that belong together, and press **Check**.",
+        "When all four are right, they become one goo, which says what they share. When only one is wrong, you're told.",
+        "Stuck? **Hint** says what one of the groups shares, for one star. Mistakes cost stars too, but never end the puzzle.",
+        "Sort all four groups to finish. Each word fits only one of them.",
+        "Play each day to build a streak. Missing one day is forgiven. Missing two in a row starts it again."
+    ],
+    "tips": [
+        "Some words are there to lead you astray. When five seem to fit, look for the one that's needed elsewhere.",
+        "Groups like Go after SUN are made of words that come after another word, as in sunshine and sunburn.",
+        "Say the words aloud. Some groups are about how a word sounds or is spelled.",
+        "Mix moves the words around, which often helps you see something new."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose a word. C checks, M mixes, H gives a hint, and Backspace lets go of the chosen words.",
+    "pad_how": "Move with the stick or D-pad and press A to choose a word. Press Y to check, X to mix, and B to let go of the chosen words.",
+    "pad": {
+        "x": "m",
+        "y": "c"
+    },
+    "background": "back",
+    "backdrop": "goo",
+    "height": 1.42,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Start over? You'll lose your streak and the stars you've earned.",
+    "levels": [],
+    "colors": {
+        "back": "#1c8f9c",
+        "light": "#ffffff",
+        "ink": "#1d3340",
+        "milk": "#f7feff",
+        "deep": "#07384ab8",
+        "tile": "#f3fbff",
+        "chosen": "#6a4bd6",
+        "host": "#e2303c",
+        "gold": "#ffd23f",
+        "good": "#1f7f49",
+        "group1": "#2f9448",
+        "group2": "#d6473f",
+        "group3": "#b13fb0",
+        "group4": "#2f66cf",
+        "tool": "#275b86",
+        "off": "#56788a",
+        "go": "#c2410c",
+        "calm": "#275b86"
+    },
+    "sounds": {
+        "pick": {
+            "wave": "sine",
+            "from": 440,
+            "to": 520,
+            "time": 0.06,
+            "volume": 0.22
+        },
+        "tap": {
+            "wave": "sine",
+            "from": 330,
+            "to": 440,
+            "time": 0.07,
+            "volume": 0.22
+        },
+        "mix": {
+            "wave": "triangle",
+            "from": 260,
+            "to": 520,
+            "time": 0.12,
+            "volume": 0.2
+        },
+        "near": {
+            "wave": "triangle",
+            "from": 420,
+            "to": 560,
+            "time": 0.18,
+            "volume": 0.3
+        },
+        "found": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 880,
+            "time": 0.28,
+            "volume": 0.38
+        },
+        "won": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1040,
+            "time": 0.5,
+            "volume": 0.4
+        },
+        "no": {
+            "wave": "square",
+            "from": 150,
+            "to": 120,
+            "time": 0.12,
+            "volume": 0.12
+        }
+    },
+    "pieces": [],
+    "content": {
+        "puzzles": [
+            [
+                "Breakfast food: TOAST CEREAL PANCAKE OMELET",
+                "In a bathroom: TOWEL SOAP MIRROR TOOTHBRUSH",
+                "Weather: SNOW WIND FOG HAIL",
+                "Go after RAIN: BOW COAT DROP FOREST"
+            ],
+            [
+                "Kinds of dog: POODLE BEAGLE HUSKY BOXER",
+                "Parts of a tree: BARK BRANCH ROOT TWIG",
+                "Parts of a book: COVER PAGE TITLE SPINE",
+                "Worn on a hand or wrist: GLOVE MITTEN WATCH BRACELET"
+            ],
+            [
+                "Planets: MARS VENUS SATURN EARTH",
+                "Metals: GOLD SILVER COPPER LEAD",
+                "Kitchen things: OVEN FRIDGE SINK KETTLE",
+                "Go after MOON: LIGHT WALK BEAM STONE"
+            ],
+            [
+                "Have wheels: BICYCLE TRAIN SKATEBOARD CAR",
+                "Have wings: EAGLE BUTTERFLY BEE MOTH",
+                "Have keys to press: PIANO LAPTOP TYPEWRITER CALCULATOR",
+                "Have teeth: COMB SAW ZIPPER SHARK"
+            ],
+            [
+                "Garden tools: RAKE SPADE HOSE SHOVEL",
+                "Flowers: ROSE TULIP DAISY LILY",
+                "Fish: TUNA SALMON COD SARDINE",
+                "Sound like a letter: SEA BEE WHY YOU"
+            ],
+            [
+                "Farm animals: COW PIG GOAT HEN",
+                "Parts of a plant: STEM PETAL ROOT LEAF",
+                "Very hot: FIRE LAVA OVEN STEAM",
+                "Go after SUN: SCREEN GLASSES SHINE BURN"
+            ],
+            [
+                "Vegetables: CARROT ONION POTATO CABBAGE",
+                "Winter clothes: SCARF GLOVES COAT HAT",
+                "At school: TEACHER DESK PUPIL CHALK",
+                "Go after SNOW: MAN BALL FLAKE STORM"
+            ],
+            [
+                "Parts of the face: NOSE CHIN CHEEK EYE",
+                "Tools: HAMMER SAW DRILL WRENCH",
+                "Parts of a leg: KNEE THIGH SHIN ANKLE",
+                "Parts of a clock: HANDS FACE NUMBERS PENDULUM"
+            ],
+            [
+                "Baby animals: PUPPY KITTEN CUB DUCKLING",
+                "Animal sounds: MOO ROAR QUACK MEOW",
+                "Animal homes: NEST DEN WEB HIVE",
+                "Female animals: HEN COW EWE LIONESS"
+            ],
+            [
+                "Times of day: DAWN MORNING EVENING MIDNIGHT",
+                "Boats: CANOE FERRY GONDOLA YACHT",
+                "On a sailing ship: ANCHOR DECK MAST SAIL",
+                "Same forward and backward: LEVEL MADAM WOW DAD"
+            ],
+            [
+                "Colors: PURPLE YELLOW BROWN PINK",
+                "Fruit: BANANA MANGO PINEAPPLE MELON",
+                "Birds: ROBIN DUCK CROW OWL",
+                "Go after BLACK: BOARD SMITH MAIL LIST"
+            ],
+            [
+                "Vegetables: PEAS CORN SPINACH BEANS",
+                "Chess pieces: KING QUEEN BISHOP KNIGHT",
+                "Suits of cards: HEARTS SPADES CLUBS DIAMONDS",
+                "Go after PLAY: GROUND TIME PEN MATE"
+            ],
+            [
+                "Musical instruments: GUITAR DRUM VIOLIN FLUTE",
+                "Sports: TENNIS GOLF HOCKEY RUGBY",
+                "Games for a table: CARDS CHECKERS DOMINOES BINGO",
+                "At the theater: STAGE CURTAIN ACTOR TICKET"
+            ],
+            [
+                "Money: DOLLAR EURO YEN PESO",
+                "Weights: GRAM TON OUNCE KILO",
+                "Lengths: INCH FOOT MILE YARD",
+                "For sewing: NEEDLE THREAD BUTTON SCISSORS"
+            ],
+            [
+                "Zoo animals: LION ZEBRA GIRAFFE MONKEY",
+                "In space: COMET MOON GALAXY ASTEROID",
+                "In a movie theater: POPCORN SCREEN TICKET SEAT",
+                "Go after STAR: FISH LIGHT DUST SHIP"
+            ],
+            [
+                "How people feel: HAPPY SAD ANGRY PROUD",
+                "Tastes: SWEET SOUR SALTY SPICY",
+                "Big or small: TINY HUGE SMALL GIANT",
+                "At high speed: FAST QUICK RAPID SWIFT"
+            ],
+            [
+                "Worn on the head: CAP BEANIE HELMET BERET",
+                "Footwear: BOOT SNEAKER SANDAL SLIPPER",
+                "Keep clothes closed: BELT ZIPPER BUCKLE LACE",
+                "Parts of a computer: MOUSE SCREEN KEYBOARD SPEAKER"
+            ],
+            [
+                "Kinds of music: JAZZ BLUES REGGAE DISCO",
+                "Musical instruments: TRUMPET HARP CELLO PIANO",
+                "Loud noises: BANG BOOM CRASH THUD",
+                "Make music for a living: SINGER DRUMMER PIANIST CONDUCTOR"
+            ],
+            [
+                "Places to drive: STREET ROAD AVENUE LANE",
+                "In an art room: BRUSH EASEL PAINT CANVAS",
+                "Used to hit a ball: BAT RACKET CLUB STICK",
+                "Go after FOOT: BALL HILL STEP NOTE"
+            ],
+            [
+                "Kinds of tree: OAK PINE WILLOW MAPLE",
+                "Parts of an arm or hand: THUMB FINGER WRIST KNUCKLE",
+                "Sweet and sticky: HONEY SYRUP JAM CARAMEL",
+                "On a desk: PENCIL STAPLER RULER LAMP"
+            ],
+            [
+                "Clothes: SHIRT JEANS SWEATER SKIRT",
+                "At a birthday party: GAMES CANDLES PRESENTS BALLOONS",
+                "Dances: TANGO WALTZ BALLET SALSA",
+                "Go after BUTTER: FLY CUP MILK NUT"
+            ],
+            [
+                "Worn by superheroes: MASK CAPE BELT BOOTS",
+                "Places to sleep: BED HAMMOCK COT TENT",
+                "Spices: PEPPER CINNAMON GINGER NUTMEG",
+                "Go after SUPER: MAN HERO STAR MARKET"
+            ],
+            [
+                "Desserts: PIE CAKE PUDDING COOKIE",
+                "Shapes: CIRCLE SQUARE TRIANGLE OVAL",
+                "In a sum: PLUS MINUS TIMES EQUALS",
+                "Say how many: PAIR TRIO DOZEN HUNDRED"
+            ],
+            [
+                "On a bed: PILLOW BLANKET SHEET MATTRESS",
+                "Fishing things: ROD NET HOOK BAIT",
+                "For clean teeth: BRUSH FLOSS TOOTHPASTE MOUTHWASH",
+                "Parts of a river: BANK BED MOUTH SOURCE"
+            ],
+            [
+                "Sea animals: OCTOPUS SQUID DOLPHIN JELLYFISH",
+                "At the circus: CLOWN ACROBAT JUGGLER TENT",
+                "Work vehicles: TRACTOR AMBULANCE TAXI FORKLIFT",
+                "You can crack it: EGG JOKE CODE SAFE"
+            ],
+            [
+                "On a pizza: CHEESE OLIVES MUSHROOMS HAM",
+                "On a sports team: STRIKER CAPTAIN GOALIE DEFENDER",
+                "At the hospital: DOCTOR NURSE BANDAGE PATIENT",
+                "You can catch it: COLD BUS FISH BALL"
+            ],
+            [
+                "Write with it: PEN CHALK CRAYON MARKER",
+                "Kinds of book: NOVEL DIARY ATLAS DICTIONARY",
+                "They write for a living: POET AUTHOR JOURNALIST BLOGGER",
+                "You can tell it: STORY LIE JOKE SECRET"
+            ],
+            [
+                "Vegetables: PEPPER CUCUMBER LETTUCE BROCCOLI",
+                "On the internet: WEBSITE EMAIL BLOG PODCAST",
+                "Exercise: JOG SQUAT STRETCH JUMP",
+                "Hide a number: STONE OFTEN WEIGHT CANINE"
+            ],
+            [
+                "Grains: WHEAT CORN RICE BARLEY",
+                "Royal things: CROWN THRONE CASTLE PALACE",
+                "Made from milk: CHEESE YOGURT CREAM CUSTARD",
+                "Hide a part of the body: CHAIR FARM WHEEL SHIP"
+            ],
+            [
+                "School subjects: HISTORY SCIENCE ART MUSIC",
+                "Rooms: KITCHEN BEDROOM ATTIC BASEMENT",
+                "Reptiles: SNAKE LIZARD TURTLE CROCODILE",
+                "Go after BOOK: SHELF WORM MARK STORE"
+            ],
+            [
+                "In a sandwich: HAM CHEESE LETTUCE TOMATO",
+                "At the beach: SHELL WAVE UMBRELLA TOWEL",
+                "Characters in fairy tales: WITCH GIANT FAIRY DRAGON",
+                "Go after SAND: BOX PAPER BANK STORM"
+            ],
+            [
+                "Tastes: SWEET SOUR SALTY BITTER",
+                "Fast food: BURGER PIZZA FRIES HOTDOG",
+                "Ways to cook: BOIL BAKE ROAST FRY",
+                "Kitchen tools: WHISK LADLE GRATER SPATULA"
+            ],
+            [
+                "Animals of the cold: PENGUIN SEAL WALRUS REINDEER",
+                "Winter clothes: SCARF MITTENS BOOTS SWEATER",
+                "They melt: BUTTER CANDLE CHOCOLATE SNOWMAN",
+                "Go after ICE: CUBE BERG SKATE BREAKER"
+            ],
+            [
+                "Parts of speech: VERB NOUN ADJECTIVE PRONOUN",
+                "In the mail: STAMP ENVELOPE ADDRESS PARCEL",
+                "They're in charge: BOSS CHIEF MAYOR PRESIDENT",
+                "Greek letters: ALPHA BETA GAMMA DELTA"
+            ],
+            [
+                "Jobs: NURSE PLUMBER PILOT FARMER",
+                "Garden creatures: SNAIL SPIDER WORM LADYBUG",
+                "Things to read: COMIC MAGAZINE MENU POEM",
+                "Go before PAPER: WALL SAND TOILET WRAPPING"
+            ],
+            [
+                "Relatives: AUNT UNCLE COUSIN NEPHEW",
+                "People at sea: SAILOR CAPTAIN PIRATE DIVER",
+                "At the palace: KING QUEEN PRINCE GUARD",
+                "Kinds of blue: NAVY SKY LIGHT DARK"
+            ],
+            [
+                "Ways to wear hair: CURLS BRAID PONYTAIL BUN",
+                "They give light: LANTERN CANDLE LIGHTHOUSE BULB",
+                "Sound gear: MICROPHONE SPEAKER RECORDER AMPLIFIER",
+                "Go after HEAD: LINE MASTER BAND ACHE"
+            ],
+            [
+                "Big cats: LION TIGER LEOPARD CHEETAH",
+                "Insects: ANT BEE FLY MOTH",
+                "Candy: TOFFEE LOLLIPOP FUDGE CARAMEL",
+                "Rhyme with CAT: BAT HAT RAT MAT"
+            ],
+            [
+                "Dishes: PLATE BOWL MUG SAUCER",
+                "Months: MARCH MAY APRIL AUGUST",
+                "In space: COMET GALAXY ASTEROID SATELLITE",
+                "Rhyme with MOON: RACCOON BALLOON TUNE BABOON"
+            ],
+            [
+                "Seasons: SPRING SUMMER WINTER AUTUMN",
+                "Camping things: TENT LANTERN CAMPFIRE BACKPACK",
+                "Go on foot: MARCH STROLL JOG WANDER",
+                "Go after DAY: LIGHT DREAM BREAK TIME"
+            ],
+            [
+                "At school: DESK CHALK NOTEBOOK ERASER",
+                "Parts of a castle: TOWER MOAT GATE DUNGEON",
+                "On a door: HANDLE LOCK HINGE BELL",
+                "Begin with a silent letter: KNIGHT WRITE KNOCK HOUR"
+            ],
+            [
+                "Farm animals: HORSE DONKEY SHEEP COW",
+                "Metals: STEEL TIN BRASS IRON",
+                "Goes into a cake: FLOUR BUTTER SUGAR EGGS",
+                "Have a double O: MOOSE WOOD SPOON FOOT"
+            ],
+            [
+                "For a baby: BIB CRIB DIAPER RATTLE",
+                "Water sports: SURFING DIVING ROWING SAILING",
+                "Kinds of house: COTTAGE CABIN CASTLE IGLOO",
+                "Go after WATER: FALL MELON PROOF WHEEL"
+            ],
+            [
+                "Jobs: BUTCHER NURSE TAILOR BAKER",
+                "Order of finish: FIRST SECOND THIRD LAST",
+                "They burn: COAL CANDLE MATCH PAPER",
+                "Go after FIRE: FLY MAN WORK PLACE"
+            ],
+            [
+                "Make a picture: DRAW PAINT SKETCH PHOTOGRAPH",
+                "Around the neck: SCARF TIE NECKLACE COLLAR",
+                "Office things: STAPLER FOLDER PRINTER PAPERCLIP",
+                "They rule: KING EMPEROR QUEEN SULTAN"
+            ],
+            [
+                "Royal things: CROWN THRONE PALACE ROBE",
+                "Parts of a cat: WHISKERS PAW TAIL CLAW",
+                "You can climb it: LADDER STAIRS TREE MOUNTAIN",
+                "They measure: RULER SCALE STOPWATCH CLOCK"
+            ],
+            [
+                "Have pages: BOOK MAGAZINE CALENDAR PASSPORT",
+                "Have a handle: BUCKET UMBRELLA SUITCASE DOOR",
+                "Have strings: GUITAR VIOLIN HARP YOYO",
+                "Have a shell: SNAIL TURTLE EGG CRAB"
+            ],
+            [
+                "Have a crust: PIE BREAD PIZZA EARTH",
+                "Have a neck: BOTTLE GUITAR GIRAFFE SHIRT",
+                "Have legs but can't walk: TABLE STOOL PANTS TRIPOD",
+                "Run without legs: RIVER NOSE ENGINE TAP"
+            ],
+            [
+                "Numbers: SEVEN THREE NINE TWELVE",
+                "Ask with it: WHO WHAT WHEN HOW",
+                "Say where: IN ON UNDER BEHIND",
+                "Sound like a number: WON ATE FOR TOO"
+            ],
+            [
+                "Animals: OTTER RABBIT WOLF CAMEL",
+                "Move fast: RACE DASH SPRINT RUSH",
+                "End a letter: SINCERELY LOVE REGARDS YOURS",
+                "Sound like an animal: BARE DEAR HAIR WAIL"
+            ],
+            [
+                "Continents: AFRICA ASIA EUROPE ANTARCTICA",
+                "Countries: EGYPT JAPAN BRAZIL CANADA",
+                "Cities: PARIS LONDON TOKYO ROME",
+                "Rivers: NILE AMAZON DANUBE GANGES"
+            ],
+            [
+                "Countries: ITALY MEXICO INDIA THAILAND",
+                "Food from around the world: SUSHI TACO PASTA CURRY",
+                "Languages: FRENCH ARABIC SPANISH HINDI",
+                "Say hello: HOLA CIAO BONJOUR NAMASTE"
+            ],
+            [
+                "On a compass: NORTH SOUTH EAST WEST",
+                "Oceans: PACIFIC ATLANTIC INDIAN ARCTIC",
+                "Mountains by name: EVEREST ALPS ANDES HIMALAYAS",
+                "Shapes of the land: VOLCANO CANYON VALLEY PLAIN"
+            ],
+            [
+                "Athletics events: JAVELIN HURDLES RELAY MARATHON",
+                "Things babies do: CRAWL CRY GIGGLE DROOL",
+                "For the swimming pool: GOGGLES SWIMSUIT FLIPPERS SNORKEL",
+                "They roll along: STROLLER WAGON SCOOTER CART"
+            ],
+            [
+                "Seats: ARMCHAIR STOOL SOFA THRONE",
+                "Places to eat: CAFE DINER BISTRO PIZZERIA",
+                "In a court of law: TRIAL JURY LAWYER WITNESS",
+                "On a tennis court: RACKET NET UMPIRE SERVE"
+            ],
+            [
+                "Parts of a bird: BEAK FEATHER WING CLAW",
+                "Food comes in it: JAR CAN BOX CARTON",
+                "Ways to mix: STIR SHAKE BLEND WHISK",
+                "Ways to have eggs: FRIED BOILED SCRAMBLED POACHED"
+            ],
+            [
+                "Lengths of time: SECOND MINUTE HOUR WEEK",
+                "On a phone: CAMERA ALARM CALENDAR CONTACTS",
+                "Very, very old: FOSSIL PYRAMID MUMMY DINOSAUR",
+                "At a race: STARTER TRACK FINISH LAP"
+            ],
+            [
+                "Big storms: TORNADO HURRICANE BLIZZARD TYPHOON",
+                "For a rainy day: RAINCOAT UMBRELLA BOOTS HOOD",
+                "Ways to turn: SPIN TWIST SWIRL ROTATE",
+                "Sounds that warn you: SIREN ALARM HORN WHISTLE"
+            ],
+            [
+                "Parts of a shirt: SLEEVE COLLAR CUFF POCKET",
+                "Parts of a castle: TOWER MOAT DRAWBRIDGE DUNGEON",
+                "Parts of a plane: PROPELLER COCKPIT ENGINE TAIL",
+                "Parts of a shoe: SOLE LACE HEEL TONGUE"
+            ],
+            [
+                "Say which side: LEFT RIGHT TOP BOTTOM",
+                "Spread on bread: BUTTER JAM HONEY MAYONNAISE",
+                "When you're tired: YAWN NAP SNORE DOZE",
+                "Go after BED: ROOM TIME SPREAD SIDE"
+            ],
+            [
+                "People at a wedding: BRIDE GROOM GUEST PRIEST",
+                "Kinds of ice cream: VANILLA CHOCOLATE STRAWBERRY PISTACHIO",
+                "They make holes: DRILL MOLE NEEDLE WOODPECKER",
+                "Go after KEY: BOARD HOLE RING CHAIN"
+            ],
+            [
+                "Halloween costumes: WITCH GHOST SKELETON VAMPIRE",
+                "At a party: MUSIC DANCING GAMES GUESTS",
+                "What rabbits do: HOP DIG NIBBLE SNIFF",
+                "Go before CAKE: CUP PAN CHEESE CARROT"
+            ],
+            [
+                "Toys: DOLL PUZZLE TEDDY BLOCKS",
+                "Turn in circles: FAN CAROUSEL WHEEL WINDMILL",
+                "Open and close: DOOR MOUTH UMBRELLA BOOK",
+                "Go up and down: ELEVATOR ESCALATOR SEESAW TIDE"
+            ],
+            [
+                "Animals of Australia: EMU KANGAROO WOMBAT PLATYPUS",
+                "Black and white: ZEBRA PENGUIN CHESSBOARD DOMINO",
+                "Greetings without words: WAVE HUG BOW HANDSHAKE",
+                "Go before BEAR: POLAR TEDDY GRIZZLY BROWN"
+            ],
+            [
+                "Breads: BAGUETTE BAGEL NAAN TORTILLA",
+                "Sea birds: PELICAN SEAGULL PUFFIN ALBATROSS",
+                "What cats do: PURR SCRATCH POUNCE CLIMB",
+                "Go before FISH: JELLY GOLD SWORD CAT"
+            ],
+            [
+                "At the airport: GATE PASSPORT LUGGAGE RUNWAY",
+                "Make by hand: KNIT SEW WEAVE CARVE",
+                "Kinds of wind: BREEZE GUST GALE HURRICANE",
+                "Go after AIR: PORT LINE TIME MAIL"
+            ],
+            [
+                "Ways to say yes: SURE OKAY ABSOLUTELY DEFINITELY",
+                "Ways to laugh: GIGGLE CHUCKLE CACKLE SNICKER",
+                "Ways to look: STARE GLANCE PEEK GAZE",
+                "Ways to talk: WHISPER SHOUT MUMBLE CHAT"
+            ],
+            [
+                "Wet: DAMP SOAKED MOIST DRENCHED",
+                "Cold: CHILLY FREEZING FROSTY ICY",
+                "Tired: SLEEPY EXHAUSTED DROWSY WEARY",
+                "Not clean: DIRTY DUSTY GRIMY STAINED"
+            ]
+        ]
+    },
+    "settings": {}
+}

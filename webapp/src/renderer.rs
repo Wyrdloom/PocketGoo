@@ -3,7 +3,7 @@ use crate::{
     shaders::{FRAGMENT, VERTEX},
     solids::{SHELLS, Solids, noise},
 };
-use fabric_engine_web::{Align, Item, Kind, Scene, Shape, Text};
+use fabric_engine_web::{Align, Earth, Item, Kind, Scene, Shape, Text};
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{OffscreenCanvas, WebGl2RenderingContext as Gl, WebGlBuffer, WebGlContextAttributes, WebGlFramebuffer, WebGlProgram, WebGlTexture, WebGlVertexArrayObject};
 
@@ -14,6 +14,8 @@ const LETTER: f32 = 4.0;
 const BACKDROP: f32 = 5.0;
 /// A goo's face, with its eyes' kind added.
 const FACE: f32 = 8.0;
+/// Ground made of small squares.
+const EARTH: f32 = 55.0;
 
 /// How many pixels across the game's own painting is.
 const ART: i32 = 1024;
@@ -67,6 +69,10 @@ pub struct Renderer {
     step: usize,
     /// The game's own painting, and what it's painted through.
     art: Option<(WebGlTexture, WebGlFramebuffer)>,
+    /// The ground in this drawing, and the squares its texture has now.
+    earth: Option<Box<Earth>>,
+    ground: Option<WebGlTexture>,
+    laid: Vec<i8>,
 }
 
 impl Renderer {
@@ -94,7 +100,7 @@ impl Renderer {
         gl.blend_func(Gl::ONE, Gl::ONE_MINUS_SRC_ALPHA);
         let letters = Letters::new(&gl)?;
         let noise = noise(&gl)?;
-        Ok(Self { canvas, gl, program, layout, buffer, letters, noise, data: Vec::new(), solids: None, shells: SHELLS, keep_for: None, step: 0, art: None })
+        Ok(Self { canvas, gl, program, layout, buffer, letters, noise, data: Vec::new(), solids: None, shells: SHELLS, keep_for: None, step: 0, art: None, earth: None, ground: None, laid: Vec::new() })
     }
 
     /// How many pixels the canvas has.
@@ -126,8 +132,8 @@ impl Renderer {
         self.solids.is_some()
     }
 
-    pub fn forget_letters(&mut self) {
-        self.letters.forget();
+    pub fn letters_in_nunito(&mut self) {
+        self.letters.in_nunito();
     }
 
     fn shape(&mut self, s: &Shape) {
@@ -156,6 +162,7 @@ impl Renderer {
     fn gather(&mut self, items: &[Item], look: &Look) -> Result<(), JsValue> {
         let Look { background, backdrop, margin, height, .. } = *look;
         self.data.clear();
+        self.earth = None;
         // (A little past the view's edges, for when it shakes)
         let [x, y] = [0.05 + margin[0], 0.05 + margin[1] * height];
         self.data.extend([-x, -y, 1.0 + x * 2.0, height + y * 2.0]);
@@ -176,8 +183,37 @@ impl Renderer {
                     self.data.extend([face.curve, FACE + face.eyes as u32 as f32, face.mouth, face.brow, s.angle, face.lids, face.look[0], face.look[1]]);
                 }
                 Item::Text(text) => self.write(text)?,
+                Item::Earth(earth) => {
+                    // (All that's seen, since the ground goes on past its last squares)
+                    self.data.extend([-x, -y, 1.0 + x * 2.0, height + y * 2.0]);
+                    self.data.extend(earth.soil);
+                    self.data.extend([earth.part as u8 as f32, EARTH, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+                    self.earth = Some(earth.clone());
+                }
             }
         }
+        self.lay()
+    }
+
+    /// Sends the ground's squares when some of them have changed.
+    fn lay(&mut self) -> Result<(), JsValue> {
+        let Some(earth) = &self.earth else { return Ok(()) };
+        if self.ground.is_some() && self.laid == earth.cells {
+            return Ok(());
+        }
+        let gl = &self.gl;
+        gl.active_texture(Gl::TEXTURE3);
+        if self.ground.is_none() {
+            self.ground = Some(gl.create_texture().ok_or("WebGL2 has no texture to give")?);
+        }
+        gl.bind_texture(Gl::TEXTURE_2D, self.ground.as_ref());
+        let (wide, high) = (earth.cols as i32, earth.rows() as i32 * 2);
+        gl.tex_image_2d_with_i32_and_i32_and_i32_and_format_and_type_and_opt_u8_array(Gl::TEXTURE_2D, 0, Gl::RGBA8 as i32, wide, high, 0, Gl::RGBA, Gl::UNSIGNED_BYTE, Some(&earth.texture()))?;
+        for (name, value) in [(Gl::TEXTURE_MIN_FILTER, Gl::LINEAR), (Gl::TEXTURE_MAG_FILTER, Gl::LINEAR), (Gl::TEXTURE_WRAP_S, Gl::CLAMP_TO_EDGE), (Gl::TEXTURE_WRAP_T, Gl::CLAMP_TO_EDGE)] {
+            gl.tex_parameteri(Gl::TEXTURE_2D, name, value as i32);
+        }
+        gl.active_texture(Gl::TEXTURE0);
+        self.laid.clone_from(&earth.cells);
         Ok(())
     }
 
@@ -199,12 +235,9 @@ impl Renderer {
         let Some((texture, through)) = self.art.clone() else { return Ok(()) };
         let look = Look { background: [1.0; 4], backdrop: 0, margin: [0.0; 2], height: 1.0, view: (1.0, [0.0; 2]), time: 0.0 };
         self.gather(items, &look)?;
-        // (Nothing may read the texture while it's painted on)
-        gl.active_texture(Gl::TEXTURE2);
-        gl.bind_texture(Gl::TEXTURE_2D, None);
-        gl.active_texture(Gl::TEXTURE0);
+        // (Nothing may read the texture while it's painted on, which `painting` says)
         gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&through));
-        let painted = self.show(None, &look, (ART, ART));
+        let painted = self.show(None, &look, (ART, ART), true);
         gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
         gl.active_texture(Gl::TEXTURE2);
         gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
@@ -216,10 +249,10 @@ impl Renderer {
     /// Draws what `draw` was last given. `look` can differ, such as when only the backdrop has moved.
     pub fn paint(&mut self, scene: Option<&Scene>, look: &Look) -> Result<(), JsValue> {
         let size = (self.canvas.width().max(1) as i32, self.canvas.height().max(1) as i32);
-        self.show(scene, look, size)
+        self.show(scene, look, size, false)
     }
 
-    fn show(&mut self, scene: Option<&Scene>, look: &Look, size: (i32, i32)) -> Result<(), JsValue> {
+    fn show(&mut self, scene: Option<&Scene>, look: &Look, size: (i32, i32), painting: bool) -> Result<(), JsValue> {
         let Look { margin, height, view: (entered, shift), time, .. } = *look;
         let numbers = js_sys::Float32Array::from(self.data.as_slice());
         let count = (self.data.len() / EACH) as i32;
@@ -244,6 +277,34 @@ impl Renderer {
         gl.uniform1f(at("u_square").as_ref(), Letters::SQUARE);
         gl.uniform1f(at("u_enter").as_ref(), entered);
         gl.uniform2f(at("u_shift").as_ref(), shift[0], shift[1]);
+        gl.uniform1i(at("u_earth").as_ref(), 3);
+        // (Bound again for each drawing, since solid things use the same place)
+        let bind_ground = || {
+            gl.active_texture(Gl::TEXTURE2);
+            gl.bind_texture(Gl::TEXTURE_2D, self.art.as_ref().filter(|_| !painting).map(|(texture, _)| texture));
+            gl.active_texture(Gl::TEXTURE3);
+            gl.bind_texture(Gl::TEXTURE_2D, self.ground.as_ref().filter(|_| self.earth.is_some()));
+            gl.active_texture(Gl::TEXTURE0);
+        };
+        bind_ground();
+        if let Some(earth) = &self.earth {
+            gl.uniform4f(at("u_ground").as_ref(), earth.at[0], earth.at[1], earth.cols as f32, earth.rows() as f32);
+            gl.uniform4f(at("u_earthy").as_ref(), earth.size, earth.grows as f32, earth.dark, earth.lamps.len() as f32);
+            for (name, [r, g, b, a]) in [("u_top", earth.top), ("u_stone", earth.stone), ("u_slime", earth.goo), ("u_wall", earth.wall), ("u_light", earth.light)] {
+                gl.uniform4f(at(name).as_ref(), r, g, b, a);
+            }
+            gl.uniform1i(at("u_layers").as_ref(), earth.layers.len() as i32);
+            for (i, layer) in earth.layers.iter().enumerate() {
+                gl.uniform1f(at(&format!("u_layer_from[{i}]")).as_ref(), layer.from);
+                for (name, [r, g, b, a]) in [("soil", layer.soil), ("wall", layer.wall), ("top", layer.top)] {
+                    gl.uniform4f(at(&format!("u_layer_{name}[{i}]")).as_ref(), r, g, b, a);
+                }
+            }
+            let lamps: Vec<f32> = earth.lamps.iter().flatten().copied().collect();
+            if !lamps.is_empty() {
+                gl.uniform3fv_with_f32_array(at("u_lamps").as_ref(), &lamps);
+            }
+        }
         let Some(scene) = scene else {
             gl.draw_arrays_instanced(Gl::TRIANGLE_STRIP, 0, 4, count);
             return Ok(());
@@ -259,6 +320,7 @@ impl Renderer {
             solids.draw(gl, scene, scene.camera.widened(across), size, height * down / across, time)?;
         }
         self.letters.bind(gl);
+        bind_ground();
         gl.bind_vertex_array(Some(&self.layout));
         gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&self.buffer));
         point_at(gl, 1);
@@ -285,13 +347,15 @@ impl Renderer {
                 Align::Center => text.x - wide / 2.0,
                 Align::Right => text.x - wide,
             };
+            let (sin, cos) = text.angle.sin_cos();
             for ch in line.chars() {
                 let letter = self.letters.get(&self.gl, ch)?;
                 let step = letter.step * size;
                 if ch != ' ' {
-                    self.data.extend([x + step / 2.0 - side / 2.0, y - side / 2.0, side, side]);
+                    let (right, down) = (x + step / 2.0 - text.x, y - text.y);
+                    self.data.extend([text.x + right * cos - down * sin - side / 2.0, text.y + right * sin + down * cos - side / 2.0, side, side]);
                     self.data.extend(text.color);
-                    self.data.extend([0.0, LETTER, 1.0, 0.0, 0.0, 0.0, letter.u, letter.v]);
+                    self.data.extend([0.0, LETTER, 1.0, 0.0, text.angle, 0.0, letter.u, letter.v]);
                 }
                 x += step;
             }

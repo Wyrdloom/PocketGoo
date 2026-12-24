@@ -1,0 +1,652 @@
+{
+ "name": "Goo Aquarium",
+ "category": "Relax",
+ "order": 5,
+ "icon": "heart",
+ "description": "Raise small sea goos in a tank of their own. Feed them, decorate, and find out what each one loves most.",
+ "keywords": "aquarium, fish tank, pet, raise, decorate, underwater, sea, cozy, relaxing, idle, 3d, collection, virtual pet",
+ "how": [
+  "Tap the water to drop food. Goos that eat grow up, and happy ones blow bubbles with coins in them.",
+  "Press **Goos** to choose the next egg. Tap an egg in the tank to help it hatch.",
+  "Press **Decorate** to put things in the tank, then drag them where you like, turn them, or put them away.",
+  "Every goo has one favorite thing. Once it's grown and that thing is in the tank, watch what it does.",
+  "Tap a goo to see how it's doing and who its friends are. Goos who play together often become friends."
+ ],
+ "tips": [
+  "Nobody ever gets sick or sad while you're away. They grow a little, and save up coins for you, for up to a day.",
+  "Tap a bubble before it reaches the top for an extra coin.",
+  "A goo's card gives a hint about its favorite thing.",
+  "Press the moon for night. Some goos glow in the dark.",
+  "In the book, each goo has three stars: one for growing up, one for its favorite thing, and one for a friend."
+ ],
+ "keys": "Move between things with the arrow keys and press Enter. F drops food, G opens the goos, D decorates, and N turns the light on or off. While decorating, W, A, S, and Z move what you picked, and T turns it. Escape goes back.",
+ "pad_how": "Move with the stick or D-pad and press A to choose. X drops food, Y decorates, LT turns what you picked, RT changes the light, and B goes back.",
+ "pad": {
+  "x": "f",
+  "y": "d",
+  "b": "Escape",
+  "lt": "t",
+  "rt": "n"
+ },
+ "background": "wall",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start with an empty tank? You'll lose all of your goos.",
+ "settings": {
+  "away_hours_a_day": 1.0
+ },
+ "levels": [],
+ "pieces": [],
+ "colors": {
+  "wall": "#5a4a86",
+  "light": "#ffffff",
+  "ink": "#22315a",
+  "shade": "#142a4cd0",
+  "panel": "#f6fbfff4",
+  "hero": "#2f8bff",
+  "go": "#0f7c8c",
+  "button": "#0f7c8c",
+  "calm": "#4660b0",
+  "good": "#1f8a5b",
+  "bad": "#d2415a",
+  "gold": "#ffc83d",
+  "star": "#ffc83d",
+  "off": "#8090ac",
+  "food": "#ffb04a",
+  "rim": "#2b3a66",
+  "table": "#7d5fb8",
+  "egg": "#fff2d8"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 520,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "no": {
+   "wave": "sine",
+   "from": 250,
+   "to": 180,
+   "time": 0.14,
+   "volume": 0.2
+  },
+  "food": {
+   "wave": "sine",
+   "from": 700,
+   "to": 420,
+   "time": 0.12,
+   "volume": 0.16
+  },
+  "eat": {
+   "wave": "sine",
+   "from": 420,
+   "to": 640,
+   "time": 0.09,
+   "volume": 0.2
+  },
+  "coin": {
+   "wave": "triangle",
+   "from": 760,
+   "to": 1240,
+   "time": 0.14,
+   "volume": 0.2
+  },
+  "crack": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 520,
+   "time": 0.1,
+   "volume": 0.26
+  },
+  "hatch": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1180,
+   "time": 0.4,
+   "volume": 0.32
+  },
+  "put": {
+   "wave": "sine",
+   "from": 330,
+   "to": 220,
+   "time": 0.16,
+   "volume": 0.26
+  },
+  "turn": {
+   "wave": "sine",
+   "from": 440,
+   "to": 480,
+   "time": 0.06,
+   "volume": 0.16
+  },
+  "grown": {
+   "wave": "triangle",
+   "from": 392,
+   "to": 1176,
+   "time": 0.7,
+   "volume": 0.3
+  },
+  "love": {
+   "wave": "sine",
+   "from": 520,
+   "to": 1040,
+   "time": 0.5,
+   "volume": 0.26
+  },
+  "giggle": {
+   "wave": "sine",
+   "from": 820,
+   "to": 1200,
+   "time": 0.16,
+   "volume": 0.24
+  },
+  "goal": {
+   "wave": "triangle",
+   "from": 523,
+   "to": 1046,
+   "time": 0.45,
+   "volume": 0.3
+  },
+  "coins": {
+   "wave": "triangle",
+   "from": 600,
+   "to": 1200,
+   "time": 0.3,
+   "volume": 0.3
+  }
+ },
+ "content": {
+  "kinds": [
+   {
+    "name": "Bubb",
+    "color": "#4fb4ff",
+    "mark": "#ffffff",
+    "marks": "belly",
+    "wears": [
+     "fish_tail"
+    ],
+    "likes": "chest",
+    "act": "ride",
+    "price": 0,
+    "says": "Laughs at every bubble.",
+    "does": "rides bubbles up from the chest"
+   },
+   {
+    "name": "Tilly",
+    "color": "#ff8f5a",
+    "mark": "#fff0d8",
+    "marks": "stripes",
+    "wears": [
+     "fish_tail"
+    ],
+    "likes": "ring",
+    "act": "loop",
+    "price": 15,
+    "says": "Never swims in a straight line.",
+    "does": "loops through the stone ring"
+   },
+   {
+    "name": "Nox",
+    "color": "#7a5fd0",
+    "mark": "#c9b8ff",
+    "marks": "spots",
+    "wears": [
+     "fish_tail",
+     "antennae"
+    ],
+    "likes": "cave",
+    "act": "peek",
+    "price": 25,
+    "says": "Shy, and very good at it.",
+    "does": "peeks out of the cave"
+   },
+   {
+    "name": "Fern",
+    "color": "#56c46a",
+    "mark": "#e2ffd0",
+    "marks": "freckles",
+    "wears": [
+     "fish_tail",
+     "sprout"
+    ],
+    "likes": "kelp",
+    "act": "sway",
+    "price": 35,
+    "says": "Thinks it's a plant.",
+    "does": "sways along with the kelp"
+   },
+   {
+    "name": "Coco",
+    "color": "#ff7fb0",
+    "mark": "#ffe3ee",
+    "marks": "belly",
+    "wears": [
+     "fish_tail",
+     "bow"
+    ],
+    "likes": "sponge",
+    "act": "bounce",
+    "price": 45,
+    "says": "Can't sit still for long.",
+    "does": "bounces on the sponge"
+   },
+   {
+    "name": "Dot",
+    "color": "#ffd23f",
+    "mark": "#ff9a2e",
+    "marks": "spots",
+    "wears": [
+     "fish_tail"
+    ],
+    "likes": "crystal",
+    "act": "admire",
+    "price": 60,
+    "says": "Counts its spots each morning.",
+    "does": "admires itself in the crystal"
+   },
+   {
+    "name": "Zuzu",
+    "color": "#8fd8e8",
+    "mark": "#ffffff",
+    "marks": "dipped",
+    "wears": [
+     "fish_tail"
+    ],
+    "likes": "shell",
+    "act": "nap",
+    "price": 75,
+    "says": "Yawns, and everybody yawns too.",
+    "does": "naps in the open shell"
+   },
+   {
+    "name": "Momo",
+    "color": "#e2574c",
+    "mark": "#ffd9c4",
+    "marks": "patches",
+    "wears": [
+     "fish_tail",
+     "crown"
+    ],
+    "likes": "castle",
+    "act": "guard",
+    "price": 90,
+    "says": "Takes being in charge seriously.",
+    "does": "keeps watch over the castle"
+   },
+   {
+    "name": "Kip",
+    "color": "#2fbfa6",
+    "mark": "#d6fff2",
+    "marks": "stripes",
+    "wears": [
+     "fish_tail"
+    ],
+    "likes": "wheel",
+    "act": "spin",
+    "price": 110,
+    "says": "Has never once been dizzy.",
+    "does": "rides around the old wheel"
+   },
+   {
+    "name": "Wren",
+    "color": "#c77be8",
+    "mark": "#fff3b8",
+    "marks": "swirl",
+    "wears": [
+     "fish_tail",
+     "flowers"
+    ],
+    "likes": "jar",
+    "act": "pop",
+    "price": 130,
+    "says": "Loves surprises, and being one.",
+    "does": "pops out of the jar"
+   },
+   {
+    "name": "Olly",
+    "color": "#c9a06a",
+    "mark": "#fff0cf",
+    "marks": "freckles",
+    "wears": [
+     "fish_tail"
+    ],
+    "likes": "stones",
+    "act": "dig",
+    "price": 150,
+    "says": "Collects sand. Has lots already.",
+    "does": "digs in up to its eyes"
+   },
+   {
+    "name": "Luma",
+    "color": "#f4f0ff",
+    "mark": "#9fe8ff",
+    "marks": "swirl",
+    "wears": [
+     "fish_tail",
+     "halo"
+    ],
+    "likes": "lantern",
+    "act": "glow",
+    "price": 180,
+    "says": "Hums when the lights go out.",
+    "does": "dances around the lantern"
+   }
+  ],
+  "decor": [
+   {
+    "id": "weed",
+    "name": "Sea grass",
+    "price": 5,
+    "most": 5
+   },
+   {
+    "id": "coral",
+    "name": "Coral",
+    "price": 10,
+    "most": 4
+   },
+   {
+    "id": "fan",
+    "name": "Sea fan",
+    "price": 10,
+    "most": 3
+   },
+   {
+    "id": "stars",
+    "name": "Sea stars",
+    "price": 8,
+    "most": 3
+   },
+   {
+    "id": "chest",
+    "name": "Chest",
+    "price": 10,
+    "most": 1
+   },
+   {
+    "id": "ring",
+    "name": "Stone ring",
+    "price": 20,
+    "most": 1
+   },
+   {
+    "id": "cave",
+    "name": "Cave",
+    "price": 25,
+    "most": 1
+   },
+   {
+    "id": "kelp",
+    "name": "Kelp",
+    "price": 25,
+    "most": 3
+   },
+   {
+    "id": "sponge",
+    "name": "Sponge",
+    "price": 30,
+    "most": 1
+   },
+   {
+    "id": "crystal",
+    "name": "Crystal",
+    "price": 35,
+    "most": 1
+   },
+   {
+    "id": "shell",
+    "name": "Shell bed",
+    "price": 40,
+    "most": 1
+   },
+   {
+    "id": "castle",
+    "name": "Castle",
+    "price": 60,
+    "most": 1
+   },
+   {
+    "id": "wheel",
+    "name": "Old wheel",
+    "price": 55,
+    "most": 1
+   },
+   {
+    "id": "jar",
+    "name": "Jar",
+    "price": 50,
+    "most": 1
+   },
+   {
+    "id": "stones",
+    "name": "Stones",
+    "price": 45,
+    "most": 2
+   },
+   {
+    "id": "lantern",
+    "name": "Lantern",
+    "price": 70,
+    "most": 1
+   }
+  ],
+  "goals": [
+   [
+    "hatch",
+    "Tap the egg to help it hatch",
+    1,
+    5
+   ],
+   [
+    "fed",
+    "Tap the water to feed your goo",
+    3,
+    10
+   ],
+   [
+    "placed",
+    "Put something in the tank",
+    2,
+    10
+   ],
+   [
+    "hatch",
+    "Hatch another egg",
+    2,
+    10
+   ],
+   [
+    "fed",
+    "Give out ten more bites",
+    14,
+    15
+   ],
+   [
+    "grown",
+    "Raise a goo until it's grown",
+    1,
+    20
+   ],
+   [
+    "habits",
+    "Find out what a grown goo loves",
+    1,
+    25
+   ],
+   [
+    "hatch",
+    "Have four goos in the tank",
+    4,
+    25
+   ],
+   [
+    "pals",
+    "Let two goos become friends",
+    1,
+    25
+   ],
+   [
+    "placed",
+    "Decorate with six things",
+    6,
+    30
+   ],
+   [
+    "grown",
+    "Raise three goos",
+    3,
+    35
+   ],
+   [
+    "habits",
+    "Find three favorites",
+    3,
+    40
+   ],
+   [
+    "hatch",
+    "Have seven goos in the tank",
+    7,
+    45
+   ],
+   [
+    "pals",
+    "Four pairs of friends",
+    4,
+    45
+   ],
+   [
+    "grown",
+    "Raise seven goos",
+    7,
+    60
+   ],
+   [
+    "habits",
+    "Find seven favorites",
+    7,
+    60
+   ],
+   [
+    "hatch",
+    "Welcome all twelve goos",
+    12,
+    80
+   ],
+   [
+    "grown",
+    "Raise all twelve",
+    12,
+    100
+   ],
+   [
+    "habits",
+    "Find all twelve favorites",
+    12,
+    120
+   ],
+   [
+    "found",
+    "Win every star in the book",
+    36,
+    200
+   ]
+  ],
+  "names": [
+   "Bubb",
+   "Tilly",
+   "Nox",
+   "Fern",
+   "Coco",
+   "Dot",
+   "Zuzu",
+   "Momo",
+   "Kip",
+   "Wren",
+   "Olly",
+   "Luma",
+   "Pebble",
+   "Splash",
+   "Noodle",
+   "Pudding",
+   "Biscuit",
+   "Marble",
+   "Sunny",
+   "Drizzle",
+   "Button",
+   "Pickle",
+   "Waffle",
+   "Plum"
+  ],
+  "sands": [
+   [
+    "#f3d9a4",
+    "#d8b77c"
+   ],
+   [
+    "#f7c9c4",
+    "#d89a98"
+   ],
+   [
+    "#cfd9ea",
+    "#9fb0cc"
+   ],
+   [
+    "#8f86b8",
+    "#6d6498"
+   ]
+  ],
+  "waters": [
+   [
+    "#2f9fd0",
+    "#1b5f96"
+   ],
+   [
+    "#2bb8a4",
+    "#126a74"
+   ],
+   [
+    "#6f7fe0",
+    "#3a3f98"
+   ],
+   [
+    "#e08fb8",
+    "#8a4a90"
+   ]
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "you",
+     "A tank of our own! It looks a bit empty."
+    ],
+    [
+     "you",
+     "Wait, there's an egg on the sand. It's wobbling!"
+    ]
+   ],
+   "all": [
+    [
+     "you",
+     "All twelve of them, and everybody has a friend."
+    ],
+    [
+     "you",
+     "Best tank in the whole wide sea."
+    ]
+   ]
+  }
+ }
+}

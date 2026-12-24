@@ -60,9 +60,10 @@ fn free_back() { for at in [7, 6, 8, 5, 9, 12, 11, 13, 10, 14, 2, 1, 3, 0, 4] { 
 
 fn look() { camera(0.0, 12.6, 9.2, 0.0, 0.0, 0.62, 29); }
 
+fn buttons() { [["on", if this.phase == "won" { "Stage " + this.stage } else { "Get ready again" }]] }
 fn spots() {
     if this.phase == "fight" { return []; }
-    if this.phase != "plan" { return if this.wait > 0.0 { [] } else { [#{ id: "on", x: 0.2, y: 0.86, w: 0.6, h: 0.13, label: if this.phase == "won" { "Stage " + this.stage } else { "Get ready again" } }] }; }
+    if this.phase != "plan" { return if this.wait > 0.0 { [] } else { card_spots(this.buttons()) }; }
     let all = this.squares;
     for i in 0..all.len() {
         let t = this.who(i);
@@ -258,7 +259,7 @@ fn fall() {
         this.stage += 1;
         this.meet();
         sound("win");
-        for k in 0..4 { burst(0.2 + k * 0.2, 0.5, ["l1", "gold", "l3", "l7"][k], 20); }
+        fireworks(["l1", "gold", "l3", "l7"], 0.5);
     } else if mine == 0 {
         this.phase = "lost"; this.wait = 0.9;
         // The more of them you beat, the more it pays, and always enough to do better next time
@@ -271,8 +272,6 @@ fn fall() {
 }
 
 fn finished() { false }
-
-fn short(n) { if n >= 10000000 { "" + (n / 1000000) + "M" } else if n >= 10000 { "" + (n / 1000) + "K" } else { "" + n } }
 
 fn status() { "Stage " + this.stage + ". " + this.coins + " coins" + (if this.phase == "fight" { ". Fighting" } else { "" }) }
 
@@ -360,11 +359,8 @@ fn draw() {
 
 fn over() {
     let playing = if this.phase == "won" { this.stage - 1 } else { this.stage };
-    rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
-    text("Stage " + playing, 0.165, 0.073, 0.05, "light");
-    rect(0.66, 0.03, 0.31, 0.085, 0.042, "shade");
-    oval(0.677, 0.046, 0.054, 0.054, "gold");
-    text(short(this.coins), 0.84, 0.073, 0.048, "light");
+    badge("Stage " + playing, 0.03, 0.03, 0.27);
+    coin_badge(short(this.coins), 0.66, 0.03, 0.31);
     if this.phase == "plan" {
         let i = 0;
         for kind in ["sword", "wand"] {
@@ -380,17 +376,10 @@ fn over() {
         }
         rect(0.65, 1.365, 0.32, 0.155, 0.04, if this.team.len() > 0 { "go" } else { "off" });
         text("Fight!", 0.81, 1.443, 0.07, "light");
-        if this.team.len() == 0 { rect(0.14, 1.23, 0.72, 0.085, 0.042, "shade"); text("Add goos to your side", 0.5, 1.273, 0.05, "light"); }
+        if this.team.len() == 0 { hint("Add goos to your side", 1.272); }
     }
     if (this.phase == "won" || this.phase == "lost") && this.wait <= 0.0 {
         let won = this.phase == "won";
-        rect(0.09, 0.42, 0.82, 0.61, 0.06, "shade");
-        rect(0.11, 0.44, 0.78, 0.57, 0.05, "panel");
-        text(if won { "Victory!" } else { "So close!" }, 0.5, 0.53, 0.08, if won { "button" } else { "theirs" });
-        goo(#{ name: "cheer", x: 0.4, y: 0.585, size: 0.18, color: "l1", mood: if won { "joy" } else { "sad" } });
-        oval(0.36, 0.782, 0.05, 0.05, "gold");
-        text_left("+" + short(this.paid), 0.425, 0.807, 0.056, "ink");
-        rect(0.2, 0.86, 0.6, 0.13, 0.05, "button");
-        text(if won { "Stage " + this.stage } else { "Get ready again" }, 0.5, 0.925, 0.055, "light");
+        draw_card(#{ title: if won { "Victory!" } else { "So close!" }, good: won, goo: "l1", says: "+" + short(this.paid) + " coins" }, this.buttons());
     }
 }

@@ -3,7 +3,7 @@
 
 mod common;
 use std::collections::HashSet;
-use common::{games, open, spot_at};
+use common::{games, many, open, spot_at};
 use fabric_engine_web::{Player, PointerPhase, Random};
 
 /// Presses, drags, and keys at random places, as someone who doesn't know the rules would.
@@ -48,21 +48,14 @@ fn play_wildly(player: &mut Player, random: &mut Random, steps: usize) -> Result
     Ok(())
 }
 
+/// Checks every level of every game, as many at once as there are processors.
 fn each_game(check: impl Fn(&str, usize) -> Result<(), String> + Sync) {
-    let failed = std::sync::Mutex::new(Vec::new());
-    std::thread::scope(|scope| {
-        for (id, levels) in games() {
-            let (check, failed) = (&check, &failed);
-            scope.spawn(move || {
-                for level in 0..levels {
-                    if let Err(error) = check(&id, level) {
-                        failed.lock().unwrap().push(format!("{id}, level {level}: {error}"));
-                    }
-                }
-            });
-        }
+    let all: Vec<_> = games().into_iter().flat_map(|(id, levels)| (0..levels).map(move |level| (id.clone(), level))).collect();
+    let failed = many(all.len(), |i| {
+        let (id, level) = &all[i];
+        check(id, *level).err().map(|error| format!("{id}, level {level}: {error}"))
     });
-    let failed = failed.into_inner().unwrap();
+    let failed: Vec<_> = failed.into_iter().flatten().collect();
     assert!(failed.is_empty(), "\n{}", failed.join("\n"));
 }
 
@@ -82,6 +75,62 @@ fn every_game_opens_and_draws_at_every_level() {
     });
 }
 
+// (Wherever a game opens, such as on its map, and not only in the middle of play)
+#[test]
+fn a_tap_on_what_somebody_says_goes_on() {
+    each_game(|id, level| {
+        let data: serde_json::Value = serde_json::from_str(&common::read(id, "game.json")).map_err(|e| e.to_string())?;
+        let mut player = open(id, level, 1)?;
+        let Some(who) = data["content"]["people"].as_object().and_then(|all| all.keys().next()) else { return Ok(()) };
+        if player.state()["talk"].is_null() || player.state()["said"].is_null() {
+            return Ok(());
+        }
+        for by_key in [false, true] {
+            player.act(&serde_json::json!(["set", { "talk": [[who, "One."], [who, "Two."]], "said": 0 }]))?;
+            // (Lost in the Goo Lands opens on a chapter's card, and nobody talks behind it)
+            if player.state()["card"].as_str().is_some_and(|card| !card.is_empty()) {
+                player.act(&serde_json::json!(["set", { "card": "" }]))?;
+            }
+            for line in 1..=2 {
+                for _ in 0..30 {
+                    player.frame(0.05)?;
+                }
+                if by_key {
+                    player.key("Enter")?;
+                    player.key_up("Enter");
+                } else {
+                    let y = player.height() - 0.32;
+                    player.pointer(PointerPhase::Down, 0.5, y)?;
+                    player.pointer(PointerPhase::Up, 0.5, y)?;
+                }
+                let state = player.state();
+                let gone = state["talk"].as_array().is_none_or(Vec::is_empty);
+                if if line == 1 { gone || state["said"] != 1 } else { !gone } {
+                    return Err(format!("{} line {line} stays: said {}, talk {}", if by_key { "with a key," } else { "with a tap," }, state["said"], state["talk"]));
+                }
+            }
+        }
+        Ok(())
+    });
+}
+
+// (In play, a level maker that stops with an error quietly gives an earlier level again, so only this shows it)
+#[test]
+fn every_level_maker_makes_its_levels() {
+    each_game(|id, level| {
+        let data: serde_json::Value = serde_json::from_str(&common::read(id, "game.json")).map_err(|e| e.to_string())?;
+        if level > 0 || data["recipe"].is_null() {
+            return Ok(());
+        }
+        let player = open(id, 0, 1)?;
+        let first = player.levels_by_hand() + 1;
+        for number in [first, first + 1, first + 4, first + 11, first + 40] {
+            player.made_level(number)?;
+        }
+        Ok(())
+    });
+}
+
 #[test]
 fn the_same_seed_gives_the_same_game() {
     each_game(|id, level| {
@@ -90,14 +139,35 @@ fn the_same_seed_gives_the_same_game() {
     });
 }
 
-#[test]
-fn no_input_stops_a_games_script() {
-    each_game(|id, level| {
-        for seed in 1..4 {
-            play_wildly(&mut open(id, level, seed)?, &mut Random::new(seed), 250)?;
+/// Goes on for 250 steps, and looks now and then for a place or size that isn't a number: it draws nothing, or everything,
+/// depending on the device.
+fn stands_any_input(id: &str, level: usize, seed: u64) -> Result<(), String> {
+    let (mut player, mut random) = (open(id, level, seed)?, Random::new(seed));
+    for turn in 0..50 {
+        play_wildly(&mut player, &mut random, 5)?;
+        let drawn = format!("{:?} {:?}", player.items(true)?, player.scene());
+        for wrong in ["NaN", "inf"] {
+            if let Some(at) = drawn.find(wrong) {
+                let from = drawn[..at].rfind("{").unwrap_or(0).saturating_sub(40);
+                return Err(format!("seed {seed}, turn {turn} draws {wrong}: {}", &drawn[from..(at + 40).min(drawn.len())]));
+            }
         }
-        Ok(())
-    });
+    }
+    Ok(())
+}
+
+/// Every game is played three times, and one with several levels at least once at each.
+#[test]
+fn no_input_stops_a_games_script_or_draws_what_isnt_a_number() {
+    let levels: std::collections::HashMap<_, _> = games().into_iter().collect();
+    each_game(|id, level| (level..levels[id].max(3)).step_by(levels[id]).try_for_each(|n| stands_any_input(id, level, n as u64 + 1)));
+}
+
+/// `cargo test --test games -- --ignored no_input` after a change to the engine's input or drawing.
+#[test]
+#[ignore = "Long: every level of every game three times"]
+fn no_input_stops_any_level_of_a_games_script() {
+    each_game(|id, level| (1..4).try_for_each(|seed| stands_any_input(id, level, seed)));
 }
 
 #[test]
@@ -107,10 +177,13 @@ fn undoing_every_step_goes_back_to_the_start() {
         if !player.data().undo {
             return Ok(());
         }
+        // (A game with stages goes back to where its stage began, not to its very start. A map of levels, trek, is one with stages)
+        let script = common::read(id, "script.rhai");
+        let stages = script.contains("\"fresh\"") || script.contains("trek_spot(");
         let start = player.state();
         play_wildly(&mut player, &mut Random::new(9), 60)?;
         player.reset()?;
-        if player.state() == start && !player.can_undo() { Ok(()) } else { Err(String::from("Reset didn't go back to the start")) }
+        if (stages || player.state() == start) && !player.can_undo() { Ok(()) } else { Err(String::from("Reset didn't go back to the start")) }
     });
 }
 
@@ -157,12 +230,15 @@ fn how_long_games_take() {
 /// and its buttons.
 #[test]
 fn everything_can_be_reached_without_a_pointer() {
-    for (id, _) in games() {
-        let start = open(&id, 0, 3).unwrap();
+    each_game(|id, level| {
+        if level > 0 {
+            return Ok(());
+        }
+        let start = open(id, 0, 3)?;
         let wanted: HashSet<String> = start.spots().iter().map(|spot| spot.id.clone()).collect();
         let mut reached = HashSet::new();
         for jump in [false, true] {
-            let mut game = open(&id, 0, 3).unwrap();
+            let mut game = open(id, 0, 3)?;
             if jump { game.key("Jump").unwrap(); }
             let mut turn = 7_u32;
             for _ in 0..3000 {
@@ -175,8 +251,8 @@ fn everything_can_be_reached_without_a_pointer() {
             }
         }
         let missed: Vec<_> = wanted.difference(&reached).collect();
-        assert!(missed.is_empty(), "{id}: {missed:?}");
-    }
+        if missed.is_empty() { Ok(()) } else { Err(format!("{missed:?}")) }
+    });
 }
 
 /// Games that keep their own stage, with what opens a later one: something set as if the one before was just won, and
@@ -191,7 +267,8 @@ fn later(id: &str, stage: i64) -> Option<(serde_json::Value, &'static str)> {
         "pull-the-goo" => (json!({ "room": stage - 2, "phase": "won" }), "next"),
         "goo-survivor" => (won("night", stage - 1), "go"),
         "goo-vacuum" | "goo-screw" => (won("stage", stage - 1), "on"),
-        "goo-siege" | "goo-factory" => (won("stage", stage - 1), "next"),
+        "goo-siege" => (json!({ "stage": stage - 1, "phase": "won", "wait": 0.0, "talk": [] }), "on"),
+        "goo-factory" => (won("stage", stage - 1), "next"),
         "goo-escape" | "goo-rescue" => (json!({ "level": stage - 1, "phase": "lost", "wait": 0.0 }), "again"),
         "goo-excavator" => (json!({ "site": stage - 1, "phase": "won", "wait": 0.0, "talk": [] }), "on"),
         "goo-harvest" => (won("farm", stage - 1), "on"),
@@ -224,22 +301,24 @@ fn later_stages_take_any_input_too() {
     });
 }
 
-/// A place or size that isn't a number draws nothing, or everything, depending on the device.
+/// Reset is for the stage being played: what was won before it stays, also after the game was closed and opened again.
 #[test]
-fn everything_drawn_has_a_place_and_a_size() {
-    each_game(|id, level| {
-        let mut player = open(id, level, 11)?;
-        let mut random = Random::new(11);
-        for turn in 0..40 {
-            play_wildly(&mut player, &mut random, 5)?;
-            let drawn = format!("{:?} {:?}", player.items(true)?, player.scene());
-            for wrong in ["NaN", "inf"] {
-                if let Some(at) = drawn.find(wrong) {
-                    let from = drawn[..at].rfind("{").unwrap_or(0).saturating_sub(40);
-                    return Err(format!("turn {turn} draws {wrong}: {}", &drawn[from..(at + 40).min(drawn.len())]));
-                }
-            }
-        }
-        Ok(())
-    });
+fn reset_never_takes_earlier_stages_away() {
+    let mut game = open("goo-knight", 0, 3).unwrap();
+    game.act(&serde_json::json!(["set", { "stage": 4, "stars": [3, 2, 3, 1], "phase": "won", "talk": [] }])).unwrap();
+    common::press_spot(&mut game, "go");
+    let began = game.state();
+    assert_eq!(began["stage"], 5);
+    game.act(&serde_json::json!(["set", { "hero": 999 }])).unwrap();
+    game.reset().unwrap();
+    assert_eq!(game.state(), began);
+    // What an earlier version saved has no beginning of its stage in it
+    for old in [false, true] {
+        let mut saved: serde_json::Value = serde_json::from_str(&game.save()).unwrap();
+        if old { saved.as_object_mut().unwrap().remove("start"); }
+        let mut again = open("goo-knight", 0, 3).unwrap();
+        assert!(again.restore(&saved.to_string()).unwrap());
+        again.reset().unwrap();
+        assert_eq!(again.state()["stage"], 5);
+    }
 }

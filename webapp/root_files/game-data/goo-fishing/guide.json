@@ -1,0 +1,1874 @@
+{
+ "seed": 3,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "first",
+     "one",
+     "water1",
+     "water2",
+     "water3",
+     "water4",
+     "half",
+     "all"
+    ],
+    "book": {
+     "pip": {
+      "n": 1,
+      "best": 18,
+      "big": true,
+      "calm": true,
+      "fresh": true
+     },
+     "dapple": {
+      "n": 1,
+      "best": 30,
+      "big": false,
+      "calm": false,
+      "fresh": true
+     },
+     "lilymop": {
+      "n": 1,
+      "best": 24,
+      "big": true,
+      "calm": false,
+      "fresh": true
+     },
+     "buttercup": {
+      "n": 1,
+      "best": 22,
+      "big": false,
+      "calm": true,
+      "fresh": true
+     },
+     "duskin": {
+      "n": 1,
+      "best": 34,
+      "big": true,
+      "calm": false,
+      "fresh": true
+     },
+     "rusty": {
+      "n": 1,
+      "best": 22,
+      "big": true,
+      "calm": false,
+      "fresh": true
+     },
+     "pebble": {
+      "n": 1,
+      "best": 26,
+      "big": false,
+      "calm": true,
+      "fresh": true
+     },
+     "siesta": {
+      "n": 1,
+      "best": 30,
+      "big": true,
+      "calm": false,
+      "fresh": true
+     },
+     "zip": {
+      "n": 1,
+      "best": 24,
+      "big": false,
+      "calm": false,
+      "fresh": true
+     },
+     "ember": {
+      "n": 1,
+      "best": 32,
+      "big": true,
+      "calm": true,
+      "fresh": true
+     },
+     "flake": {
+      "n": 1,
+      "best": 18,
+      "big": true,
+      "calm": false,
+      "fresh": true
+     },
+     "brr": {
+      "n": 1,
+      "best": 28,
+      "big": false,
+      "calm": false,
+      "fresh": true
+     },
+     "minty": {
+      "n": 1,
+      "best": 26,
+      "big": true,
+      "calm": true,
+      "fresh": true
+     },
+     "tusk": {
+      "n": 1,
+      "best": 70,
+      "big": false,
+      "calm": false,
+      "fresh": true
+     },
+     "aurora": {
+      "n": 1,
+      "best": 50,
+      "big": true,
+      "calm": false,
+      "fresh": true
+     },
+     "murk": {
+      "n": 1,
+      "best": 26,
+      "big": true,
+      "calm": true,
+      "fresh": true
+     },
+     "drip": {
+      "n": 1,
+      "best": 28,
+      "big": false,
+      "calm": false,
+      "fresh": true
+     },
+     "spook": {
+      "n": 1,
+      "best": 36,
+      "big": true,
+      "calm": false,
+      "fresh": true
+     },
+     "moth": {
+      "n": 1,
+      "best": 30,
+      "big": false,
+      "calm": true,
+      "fresh": true
+     },
+     "guard": {
+      "n": 1,
+      "best": 54,
+      "big": true,
+      "calm": false,
+      "fresh": true
+     },
+     "sandy": {
+      "n": 1,
+      "best": 22,
+      "big": true,
+      "calm": false,
+      "fresh": true
+     },
+     "marlo": {
+      "n": 1,
+      "best": 60,
+      "big": false,
+      "calm": true,
+      "fresh": true
+     },
+     "coral": {
+      "n": 1,
+      "best": 30,
+      "big": true,
+      "calm": false,
+      "fresh": true
+     },
+     "patch": {
+      "n": 1,
+      "best": 44,
+      "big": false,
+      "calm": false,
+      "fresh": true
+     },
+     "lantern": {
+      "n": 1,
+      "best": 46,
+      "big": true,
+      "calm": true,
+      "fresh": true
+     }
+    },
+    "casts": 9,
+    "visits": 9,
+    "season": 1,
+    "hour": 2,
+    "last_hour": 2
+   }
+  ],
+  [
+   "spot",
+   "water4"
+  ],
+  [
+   "wait",
+   0.1
+  ],
+  [
+   "set",
+   {
+    "shadows": [
+     {
+      "id": "patch",
+      "long": 30,
+      "size": 1.15,
+      "deep": 1,
+      "x": 0.2,
+      "z": -0.6,
+      "to": [
+       0.2,
+       -0.6
+      ],
+      "turn": 60.0,
+      "swim": 1.0,
+      "does": "held",
+      "shy": 9.0,
+      "rest": 9.0,
+      "pace": 0.7
+     },
+     {
+      "id": "coral",
+      "long": 30,
+      "size": 0.9,
+      "deep": 1,
+      "x": -2,
+      "z": -3,
+      "to": [
+       -2,
+       -3
+      ],
+      "turn": 60.0,
+      "swim": 1.0,
+      "does": "swim",
+      "shy": 9.0,
+      "rest": 9.0,
+      "pace": 0.7
+     },
+     {
+      "id": "marlo",
+      "long": 30,
+      "size": 1.2,
+      "deep": 1,
+      "x": 2,
+      "z": -6,
+      "to": [
+       2,
+       -6
+      ],
+      "turn": 60.0,
+      "swim": 1.0,
+      "does": "swim",
+      "shy": 9.0,
+      "rest": 9.0,
+      "pace": 0.7
+     }
+    ],
+    "line": {
+     "does": "reel",
+     "x": 0.2,
+     "z": -0.6,
+     "t": 0.0,
+     "who": 0,
+     "dips": 0,
+     "wait": 0.0,
+     "tight": 0.3,
+     "most": 0.0,
+     "early": 0,
+     "tug": false,
+     "next": 9.0,
+     "warn": false,
+     "side": 0.0,
+     "hold": true
+    }
+   }
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "one",
+       "water1",
+       "water2",
+       "water3",
+       "water4",
+       "half",
+       "all"
+      ],
+      "book": {
+       "pip": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "dapple": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lilymop": {
+        "n": 1,
+        "best": 24,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "buttercup": {
+        "n": 1,
+        "best": 22,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "duskin": {
+        "n": 1,
+        "best": 34,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "rusty": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "pebble": {
+        "n": 1,
+        "best": 26,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "siesta": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "zip": {
+        "n": 1,
+        "best": 24,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "ember": {
+        "n": 1,
+        "best": 32,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "flake": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "brr": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "minty": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "tusk": {
+        "n": 1,
+        "best": 70,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "aurora": {
+        "n": 1,
+        "best": 50,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "murk": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "drip": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "spook": {
+        "n": 1,
+        "best": 36,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "moth": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "guard": {
+        "n": 1,
+        "best": 54,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "sandy": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "marlo": {
+        "n": 1,
+        "best": 60,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "coral": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "patch": {
+        "n": 1,
+        "best": 44,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lantern": {
+        "n": 1,
+        "best": 46,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       }
+      },
+      "casts": 9,
+      "visits": 9,
+      "season": 1,
+      "hour": 1,
+      "last_hour": 1
+     }
+    ],
+    [
+     "spot",
+     "water0"
+    ],
+    [
+     "wait",
+     0.1
+    ],
+    [
+     "set",
+     {
+      "shadows": [
+       {
+        "id": "dapple",
+        "long": 30,
+        "size": 0.9,
+        "deep": 1,
+        "x": -1.4,
+        "z": -1.0,
+        "to": [
+         -1.4,
+         -1.0
+        ],
+        "turn": 60.0,
+        "swim": 1.0,
+        "does": "swim",
+        "shy": 9.0,
+        "rest": 9.0,
+        "pace": 0.7
+       },
+       {
+        "id": "pip",
+        "long": 30,
+        "size": 0.7,
+        "deep": 1,
+        "x": 1.6,
+        "z": 0.6,
+        "to": [
+         1.6,
+         0.6
+        ],
+        "turn": 60.0,
+        "swim": 1.0,
+        "does": "swim",
+        "shy": 9.0,
+        "rest": 9.0,
+        "pace": 0.7
+       },
+       {
+        "id": "mayor",
+        "long": 30,
+        "size": 1.15,
+        "deep": 1,
+        "x": 0.5,
+        "z": -5.5,
+        "to": [
+         0.5,
+         -5.5
+        ],
+        "turn": 60.0,
+        "swim": 1.0,
+        "does": "swim",
+        "shy": 9.0,
+        "rest": 9.0,
+        "pace": 0.7
+       }
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "keys": true,
+      "mark": [
+       -0.2,
+       -0.6
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "keep",
+     0.46,
+     0.72
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "one",
+       "water1",
+       "water2",
+       "water3",
+       "water4",
+       "half",
+       "all"
+      ],
+      "book": {
+       "pip": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "dapple": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lilymop": {
+        "n": 1,
+        "best": 24,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "buttercup": {
+        "n": 1,
+        "best": 22,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "duskin": {
+        "n": 1,
+        "best": 34,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "rusty": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "pebble": {
+        "n": 1,
+        "best": 26,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "siesta": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "zip": {
+        "n": 1,
+        "best": 24,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "ember": {
+        "n": 1,
+        "best": 32,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "flake": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "brr": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "minty": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "tusk": {
+        "n": 1,
+        "best": 70,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "aurora": {
+        "n": 1,
+        "best": 50,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "murk": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "drip": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "spook": {
+        "n": 1,
+        "best": 36,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "moth": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "guard": {
+        "n": 1,
+        "best": 54,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "sandy": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "marlo": {
+        "n": 1,
+        "best": 60,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "coral": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "patch": {
+        "n": 1,
+        "best": 44,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lantern": {
+        "n": 1,
+        "best": 46,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       }
+      },
+      "casts": 9,
+      "visits": 9,
+      "season": 3,
+      "hour": 0,
+      "last_hour": 0
+     }
+    ],
+    [
+     "spot",
+     "water2"
+    ],
+    [
+     "wait",
+     0.1
+    ],
+    [
+     "set",
+     {
+      "shadows": [
+       {
+        "id": "brr",
+        "long": 30,
+        "size": 0.9,
+        "deep": 1,
+        "x": 0.3,
+        "z": -1.3,
+        "to": [
+         0.3,
+         -1.3
+        ],
+        "turn": 60.0,
+        "swim": 1.0,
+        "does": "come",
+        "shy": 9.0,
+        "rest": 9.0,
+        "pace": 0.7
+       },
+       {
+        "id": "tusk",
+        "long": 30,
+        "size": 1.2,
+        "deep": 1,
+        "x": -2,
+        "z": -5,
+        "to": [
+         -2,
+         -5
+        ],
+        "turn": 60.0,
+        "swim": 1.0,
+        "does": "swim",
+        "shy": 9.0,
+        "rest": 9.0,
+        "pace": 0.7
+       }
+      ],
+      "line": {
+       "does": "bite",
+       "x": 0.3,
+       "z": -1.0,
+       "t": 0.0,
+       "who": 0,
+       "dips": 0,
+       "wait": 0.0,
+       "tight": 0.0,
+       "most": 0.0,
+       "early": 0,
+       "tug": false,
+       "next": 9.0,
+       "warn": false,
+       "side": 0.0,
+       "hold": true
+      }
+     }
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "one",
+       "water1",
+       "water2",
+       "water3",
+       "water4",
+       "half",
+       "all"
+      ],
+      "book": {
+       "pip": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "dapple": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lilymop": {
+        "n": 1,
+        "best": 24,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "buttercup": {
+        "n": 1,
+        "best": 22,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "duskin": {
+        "n": 1,
+        "best": 34,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "rusty": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "pebble": {
+        "n": 1,
+        "best": 26,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "siesta": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "zip": {
+        "n": 1,
+        "best": 24,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "ember": {
+        "n": 1,
+        "best": 32,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "flake": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "brr": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "minty": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "tusk": {
+        "n": 1,
+        "best": 70,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "aurora": {
+        "n": 1,
+        "best": 50,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "murk": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "drip": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "spook": {
+        "n": 1,
+        "best": 36,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "moth": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "guard": {
+        "n": 1,
+        "best": 54,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "sandy": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "marlo": {
+        "n": 1,
+        "best": 60,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "coral": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "patch": {
+        "n": 1,
+        "best": 44,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lantern": {
+        "n": 1,
+        "best": 46,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       }
+      },
+      "casts": 9,
+      "visits": 9,
+      "season": 2,
+      "hour": 2,
+      "last_hour": 2
+     }
+    ],
+    [
+     "spot",
+     "water1"
+    ],
+    [
+     "wait",
+     0.1
+    ],
+    [
+     "set",
+     {
+      "shadows": [
+       {
+        "id": "ember",
+        "long": 30,
+        "size": 0.9,
+        "deep": 1,
+        "x": 0.3,
+        "z": -1,
+        "to": [
+         0.3,
+         -1
+        ],
+        "turn": 60.0,
+        "swim": 1.0,
+        "does": "held",
+        "shy": 9.0,
+        "rest": 9.0,
+        "pace": 0.7
+       },
+       {
+        "id": "rusty",
+        "long": 30,
+        "size": 0.9,
+        "deep": 1,
+        "x": -2,
+        "z": -3,
+        "to": [
+         -2,
+         -3
+        ],
+        "turn": 60.0,
+        "swim": 1.0,
+        "does": "swim",
+        "shy": 9.0,
+        "rest": 9.0,
+        "pace": 0.7
+       }
+      ],
+      "line": {
+       "does": "reel",
+       "x": 0.3,
+       "z": -1.0,
+       "t": 0.0,
+       "who": 0,
+       "dips": 0,
+       "wait": 0.0,
+       "tight": 0.7,
+       "most": 0.0,
+       "early": 0,
+       "tug": true,
+       "next": 9.0,
+       "warn": false,
+       "side": 0.0,
+       "hold": true
+      }
+     }
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "one",
+       "water1",
+       "water2",
+       "water3",
+       "water4",
+       "half",
+       "all"
+      ],
+      "book": {
+       "pip": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "dapple": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lilymop": {
+        "n": 1,
+        "best": 24,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "buttercup": {
+        "n": 1,
+        "best": 22,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "duskin": {
+        "n": 1,
+        "best": 34,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "rusty": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "pebble": {
+        "n": 1,
+        "best": 26,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "siesta": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "zip": {
+        "n": 1,
+        "best": 24,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "ember": {
+        "n": 1,
+        "best": 32,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "flake": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "brr": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "minty": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "tusk": {
+        "n": 1,
+        "best": 70,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "aurora": {
+        "n": 1,
+        "best": 50,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "murk": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "drip": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "spook": {
+        "n": 1,
+        "best": 36,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "moth": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "guard": {
+        "n": 1,
+        "best": 54,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "sandy": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "marlo": {
+        "n": 1,
+        "best": 60,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "coral": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "patch": {
+        "n": 1,
+        "best": 44,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lantern": {
+        "n": 1,
+        "best": 46,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       }
+      },
+      "casts": 9,
+      "visits": 9,
+      "season": 1,
+      "hour": 2,
+      "last_hour": 2
+     }
+    ],
+    [
+     "spot",
+     "water4"
+    ],
+    [
+     "wait",
+     0.1
+    ],
+    [
+     "set",
+     {
+      "shadows": [
+       {
+        "id": "patch",
+        "long": 30,
+        "size": 0.9,
+        "deep": 1,
+        "x": 0.7,
+        "z": 3.6,
+        "to": [
+         0.7,
+         3.6
+        ],
+        "turn": 60.0,
+        "swim": 1.0,
+        "does": "held",
+        "shy": 9.0,
+        "rest": 9.0,
+        "pace": 0.7
+       }
+      ],
+      "line": {
+       "does": "reel",
+       "x": 0.7,
+       "z": 3.75,
+       "t": 0.0,
+       "who": 0,
+       "dips": 0,
+       "wait": 0.0,
+       "tight": 0.0,
+       "most": 0.0,
+       "early": 0,
+       "tug": false,
+       "next": 9.0,
+       "warn": false,
+       "side": 0.0,
+       "hold": true
+      }
+     }
+    ],
+    [
+     "wait",
+     1
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "go"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "one",
+       "water1",
+       "water2",
+       "water3",
+       "water4",
+       "half",
+       "all"
+      ],
+      "book": {
+       "pip": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "dapple": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lilymop": {
+        "n": 1,
+        "best": 24,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "buttercup": {
+        "n": 1,
+        "best": 22,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "duskin": {
+        "n": 1,
+        "best": 34,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "rusty": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "pebble": {
+        "n": 1,
+        "best": 26,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "siesta": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "zip": {
+        "n": 1,
+        "best": 24,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "ember": {
+        "n": 1,
+        "best": 32,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "flake": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "brr": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "minty": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "tusk": {
+        "n": 1,
+        "best": 70,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "aurora": {
+        "n": 1,
+        "best": 50,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "murk": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "drip": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "spook": {
+        "n": 1,
+        "best": 36,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "moth": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "guard": {
+        "n": 1,
+        "best": 54,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "sandy": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "marlo": {
+        "n": 1,
+        "best": 60,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "coral": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "patch": {
+        "n": 1,
+        "best": 44,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lantern": {
+        "n": 1,
+        "best": 46,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       }
+      },
+      "casts": 9,
+      "visits": 9,
+      "season": 2,
+      "hour": 3,
+      "last_hour": 3
+     }
+    ],
+    [
+     "spot",
+     "water3"
+    ],
+    [
+     "wait",
+     0.1
+    ],
+    [
+     "set",
+     {
+      "shadows": [
+       {
+        "id": "spook",
+        "long": 30,
+        "size": 0.9,
+        "deep": 1,
+        "x": -1.2,
+        "z": -1.5,
+        "to": [
+         -1.2,
+         -1.5
+        ],
+        "turn": 60.0,
+        "swim": 1.0,
+        "does": "swim",
+        "shy": 9.0,
+        "rest": 9.0,
+        "pace": 0.7
+       },
+       {
+        "id": "moth",
+        "long": 30,
+        "size": 0.7,
+        "deep": 1,
+        "x": 1.5,
+        "z": 0.5,
+        "to": [
+         1.5,
+         0.5
+        ],
+        "turn": 60.0,
+        "swim": 1.0,
+        "does": "swim",
+        "shy": 9.0,
+        "rest": 9.0,
+        "pace": 0.7
+       },
+       {
+        "id": "candle",
+        "long": 30,
+        "size": 0.9,
+        "deep": 1,
+        "x": 0.4,
+        "z": -4,
+        "to": [
+         0.4,
+         -4
+        ],
+        "turn": 60.0,
+        "swim": 1.0,
+        "does": "swim",
+        "shy": 9.0,
+        "rest": 9.0,
+        "pace": 0.7
+       }
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "nap"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "one",
+       "water1",
+       "water2",
+       "water3",
+       "water4",
+       "half",
+       "all"
+      ],
+      "book": {
+       "pip": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "dapple": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lilymop": {
+        "n": 1,
+        "best": 24,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "buttercup": {
+        "n": 1,
+        "best": 22,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "duskin": {
+        "n": 1,
+        "best": 34,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "rusty": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "pebble": {
+        "n": 1,
+        "best": 26,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "siesta": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "zip": {
+        "n": 1,
+        "best": 24,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "ember": {
+        "n": 1,
+        "best": 32,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "flake": {
+        "n": 1,
+        "best": 18,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "brr": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "minty": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "tusk": {
+        "n": 1,
+        "best": 70,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "aurora": {
+        "n": 1,
+        "best": 50,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "murk": {
+        "n": 1,
+        "best": 26,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       },
+       "drip": {
+        "n": 1,
+        "best": 28,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "spook": {
+        "n": 1,
+        "best": 36,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "moth": {
+        "n": 1,
+        "best": 30,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "guard": {
+        "n": 1,
+        "best": 54,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "sandy": {
+        "n": 1,
+        "best": 22,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "marlo": {
+        "n": 1,
+        "best": 60,
+        "big": false,
+        "calm": true,
+        "fresh": true
+       },
+       "coral": {
+        "n": 1,
+        "best": 30,
+        "big": true,
+        "calm": false,
+        "fresh": true
+       },
+       "patch": {
+        "n": 1,
+        "best": 44,
+        "big": false,
+        "calm": false,
+        "fresh": true
+       },
+       "lantern": {
+        "n": 1,
+        "best": 46,
+        "big": true,
+        "calm": true,
+        "fresh": true
+       }
+      },
+      "casts": 9,
+      "visits": 9
+     }
+    ],
+    [
+     "spot",
+     "book"
+    ],
+    [
+     "wait",
+     0.1
+    ]
+   ],
+   "show": []
+  }
+ ]
+}

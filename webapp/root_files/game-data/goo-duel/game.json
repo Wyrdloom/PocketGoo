@@ -1,0 +1,541 @@
+{
+ "name": "Goo Duel",
+ "category": "Strategy",
+ "two_players": true,
+ "order": 43,
+ "icon": "swords",
+ "description": "Choose three moves in secret, then watch both sides play at once. Eight courts and a cup, alone or for two on one phone.",
+ "keywords": "duel, simultaneous turns, secret moves, plan ahead, bluff, guess, water fight, strategy, two players, pass the phone, turn based, computer",
+ "how": [
+  "Choose three moves in secret. The other side does the same.",
+  "**Step** goes one square, and **leap** goes two, over anything in the way.",
+  "**Jet** sprays a straight line, and **splash** wets every square around you and pushes the other one away. Each hit costs a heart.",
+  "**Shield** sends a jet back at whoever sprayed it, but a splash still pushes you.",
+  "Every trick but the step works once a round. Press **Go**, and all three moves play at the same time.",
+  "Whoever still has a heart wins. From round 4, the tide floods the edge of the court on the third move. Win the Splash Cup on all eight courts, with pools, ice, mirrors, belts, and sprinklers of their own."
+ ],
+ "tips": [
+  "Aim where they'll be, not where they are.",
+  "Tricks work once a round. When you've seen their shield, a jet is safe until the next round.",
+  "Do the same first move twice, and then another. People notice patterns, and so do some goos.",
+  "Two who want the same square bump, and both stay where they were.",
+  "A push into a pool costs a heart, even through a shield."
+ ],
+ "keys": "Press 1 to 5 for a trick and an arrow key for its way. Enter chooses a splash or a shield, and is Go when all three moves are there. Backspace takes a move back. Escape or P stops for a moment, and R skips the story.",
+ "pad": {
+  "y": "n",
+  "x": "u",
+  "b": "p"
+ },
+ "pad_how": "Y goes to the next trick, and the stick or D-pad chooses its way. A chooses a splash or a shield, and is Go when all three moves are there. X takes a move back, and B stops for a moment.",
+ "two_pads": true,
+ "background": "deep",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start the Splash Cup over? You'll lose your stars and what you won to wear.",
+ "colors": {
+  "deep": "#2a2550",
+  "night": "#241f4a",
+  "blue": "#2f8bff",
+  "red": "#ff4f58",
+  "whoops": "#35b85a",
+  "parry": "#ff9a2e",
+  "contessa": "#d85ad0",
+  "king": "#8a4fd8",
+  "thimble": "#2fb8a8",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "shade": "#1d1a40e0",
+  "panel": "#fffffff2",
+  "star": "#ffc83d",
+  "good": "#2f9e55",
+  "bad": "#e0455a",
+  "button": "#2f7de0",
+  "off": "#6c6a90",
+  "path": "#e8e0ff",
+  "leaves": "#4f9f4a",
+  "wood": "#7a4a34"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.25
+  },
+  "card": {
+   "wave": "triangle",
+   "from": 500,
+   "to": 740,
+   "time": 0.09,
+   "volume": 0.28
+  },
+  "back": {
+   "wave": "triangle",
+   "from": 560,
+   "to": 360,
+   "time": 0.1,
+   "volume": 0.22
+  },
+  "go": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.22,
+   "volume": 0.32
+  },
+  "step": {
+   "wave": "sine",
+   "from": 300,
+   "to": 420,
+   "time": 0.1,
+   "volume": 0.25
+  },
+  "leap": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 680,
+   "time": 0.2,
+   "volume": 0.3
+  },
+  "bump": {
+   "wave": "sine",
+   "from": 240,
+   "to": 130,
+   "time": 0.14,
+   "volume": 0.35
+  },
+  "jet": {
+   "wave": "noise",
+   "from": 2200,
+   "to": 900,
+   "time": 0.4,
+   "volume": 0.28
+  },
+  "ring": {
+   "wave": "noise",
+   "from": 1000,
+   "to": 200,
+   "time": 0.35,
+   "volume": 0.4
+  },
+  "shield": {
+   "wave": "sine",
+   "from": 700,
+   "to": 1150,
+   "time": 0.25,
+   "volume": 0.28
+  },
+  "hurt": {
+   "wave": "sine",
+   "from": 520,
+   "to": 170,
+   "time": 0.3,
+   "volume": 0.35
+  },
+  "heart": {
+   "wave": "triangle",
+   "from": 620,
+   "to": 1240,
+   "time": 0.3,
+   "volume": 0.32
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.7,
+   "volume": 0.4
+  },
+  "lose": {
+   "wave": "sine",
+   "from": 360,
+   "to": 170,
+   "time": 0.6,
+   "volume": 0.3
+  }
+ },
+ "pieces": [],
+ "content": {
+  "arenas": [
+   {
+    "name": "Practice Yard",
+    "says": "Open, with a few walls",
+    "sign": "leaf",
+    "color": "#4f9f5a",
+    "rows": [
+     ".....",
+     ".#.#.",
+     ".....",
+     "..#.."
+    ],
+    "floor": "#b2bccc",
+    "block": "#6f86a8",
+    "ground": "#6fbf52",
+    "look": "grass",
+    "around": "trees",
+    "sky": [
+     "#8fd0f4",
+     "#eefaff"
+    ]
+   },
+   {
+    "name": "Duck Pond",
+    "says": "Leap over the pools",
+    "sign": "drop",
+    "color": "#2f8fd8",
+    "rows": [
+     ".....",
+     ".w.w.",
+     ".....",
+     "w.#.w"
+    ],
+    "floor": "#b4c4b4",
+    "block": "#5f9a78",
+    "ground": "#5fb04f",
+    "look": "grass",
+    "around": "caps",
+    "sky": [
+     "#a0dcf0",
+     "#f4fff8"
+    ]
+   },
+   {
+    "name": "Slippery Steps",
+    "says": "A step slides on over ice",
+    "sign": "gem",
+    "color": "#4a9fd8",
+    "rows": [
+     ".....",
+     ".iii.",
+     "#iii#",
+     ".i#i."
+    ],
+    "floor": "#b8c4d6",
+    "block": "#6fa0d0",
+    "ground": "#e4eefa",
+    "look": "plain",
+    "around": "pines",
+    "sky": [
+     "#9fd0f0",
+     "#f6fcff"
+    ]
+   },
+   {
+    "name": "Mirror Hall",
+    "says": "Mirrors turn a jet",
+    "sign": "star",
+    "color": "#c08a2a",
+    "rows": [
+     ".....",
+     "./.\\.",
+     ".....",
+     "\\.#.\\"
+    ],
+    "floor": "#cbbfa8",
+    "block": "#a8784a",
+    "ground": "#c99a6a",
+    "look": "sand",
+    "around": "rocks",
+    "sky": [
+     "#f4c890",
+     "#fff6e4"
+    ]
+   },
+   {
+    "name": "Belt Works",
+    "says": "Belts carry you along",
+    "sign": "arrow",
+    "color": "#7a5fd0",
+    "rows": [
+     ".....",
+     ".r.d.",
+     "d...u",
+     "d.#.u"
+    ],
+    "floor": "#b8b4d0",
+    "block": "#6a5fa8",
+    "ground": "#4a4488",
+    "look": "rock",
+    "around": "crystals",
+    "sky": [
+     "#5a5aa0",
+     "#d0c4f4"
+    ]
+   },
+   {
+    "name": "Sprinkler Lawn",
+    "says": "Dots tell which move they go off on",
+    "sign": "flower",
+    "color": "#d0609a",
+    "rows": [
+     ".....",
+     "1.2.3",
+     ".3.1.",
+     "2.#.2"
+    ],
+    "floor": "#b8ccae",
+    "block": "#8a9a68",
+    "ground": "#7cc45a",
+    "look": "grass",
+    "around": "caps",
+    "sky": [
+     "#f4b8d0",
+     "#fff4f8"
+    ]
+   },
+   {
+    "name": "Heart Island",
+    "says": "A heart comes back every other round",
+    "sign": "heart",
+    "color": "#e0455a",
+    "rows": [
+     ".....",
+     ".#.#.",
+     "w.#.w",
+     "#.h.#"
+    ],
+    "floor": "#d4bfa6",
+    "block": "#c07a6a",
+    "ground": "#3fa8c8",
+    "look": "water",
+    "around": "rocks",
+    "sky": [
+     "#8fdcf0",
+     "#fffaf0"
+    ]
+   },
+   {
+    "name": "The Gloom Court",
+    "says": "A bit of everything",
+    "sign": "crown",
+    "color": "#8a4fd8",
+    "rows": [
+     ".....",
+     "d./.u",
+     "i2.2i",
+     "w.h.w"
+    ],
+    "floor": "#a89cc8",
+    "block": "#5a4290",
+    "ground": "#2f2458",
+    "look": "rock",
+    "around": "crystals",
+    "sky": [
+     "#2a1c50",
+     "#8a5fc0"
+    ]
+   }
+  ],
+  "foes": [
+   {
+    "who": "Whoops",
+    "says": "Easy",
+    "color": "whoops",
+    "eyes": "round",
+    "wears": [
+     "bow"
+    ],
+    "plans": 4,
+    "guesses": 3,
+    "keeps": 3,
+    "slips": 0.5
+   },
+   {
+    "who": "Parry",
+    "says": "Medium",
+    "color": "parry",
+    "eyes": "one",
+    "wears": [
+     "moustache"
+    ],
+    "plans": 10,
+    "guesses": 6,
+    "keeps": 6,
+    "slips": 0.15
+   },
+   {
+    "who": "Contessa",
+    "says": "Hard",
+    "color": "contessa",
+    "eyes": "slits",
+    "wears": [
+     "butterfly_wings"
+    ],
+    "plans": 22,
+    "guesses": 16,
+    "keeps": 7,
+    "slips": 0.12
+   },
+   {
+    "who": "King of Gloom",
+    "says": "Very hard",
+    "color": "king",
+    "eyes": "slits",
+    "wears": [
+     "crown"
+    ],
+    "plans": 30,
+    "guesses": 22,
+    "keeps": 8,
+    "slips": 0.05
+   }
+  ],
+  "cup": [
+   [
+    0,
+    0,
+    "bow"
+   ],
+   [
+    0,
+    1,
+    "flowers"
+   ],
+   [
+    1,
+    2,
+    "scarf"
+   ],
+   [
+    1,
+    3,
+    "glasses"
+   ],
+   [
+    1,
+    4,
+    "headphones"
+   ],
+   [
+    2,
+    5,
+    "butterfly_wings"
+   ],
+   [
+    2,
+    6,
+    "moustache"
+   ],
+   [
+    3,
+    7,
+    "crown"
+   ]
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "blue",
+    "mood": "happy"
+   },
+   "thimble": {
+    "who": "Thimble, the referee",
+    "color": "thimble",
+    "mood": "happy",
+    "right": true
+   },
+   "whoops": {
+    "who": "Whoops",
+    "color": "whoops",
+    "mood": "joy"
+   },
+   "parry": {
+    "who": "Parry",
+    "color": "parry",
+    "mood": "happy",
+    "eyes": "one"
+   },
+   "contessa": {
+    "who": "Contessa",
+    "color": "contessa",
+    "mood": "happy",
+    "eyes": "slits"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "worried",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "star"
+   }
+  },
+  "tale": {
+   "c1": [
+    [
+     "thimble",
+     "Welcome to the Splash Cup. The rules are simple: get them wet before they get you wet."
+    ],
+    [
+     "whoops",
+     "I'm already wet. Does that count?"
+    ]
+   ],
+   "c2": [
+    [
+     "thimble",
+     "Please don't fall in the pools. The ducks have complained."
+    ]
+   ],
+   "c3": [
+    [
+     "parry",
+     "I never slip. I glide, and then I fall over."
+    ]
+   ],
+   "c4": [
+    [
+     "parry",
+     "I practiced here with my reflection. It won."
+    ]
+   ],
+   "c5": [
+    [
+     "thimble",
+     "These belts used to carry the King's laundry. He has eleven capes."
+    ]
+   ],
+   "c6": [
+    [
+     "contessa",
+     "Count the dots, darling. I always do."
+    ]
+   ],
+   "c7": [
+    [
+     "contessa",
+     "You've come far. I had my best wings washed for this."
+    ]
+   ],
+   "c8": [
+    [
+     "thimble",
+     "The King built this court, and nobody has ever come to play."
+    ],
+    [
+     "king",
+     "It's very quiet here. Shall we begin?"
+    ]
+   ],
+   "end": [
+    [
+     "king",
+     "I'm soaked. I haven't laughed like that in years."
+    ],
+    [
+     "thimble",
+     "Same time next week, Your Gloominess?"
+    ],
+    [
+     "king",
+     "I'll bring a towel."
+    ]
+   ]
+  }
+ }
+}

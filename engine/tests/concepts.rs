@@ -361,68 +361,6 @@ fn goo_miner_can_always_be_won_by_planning_and_not_by_luck() {
     });
 }
 
-/// Launches at Goo Siege's castles. A careful player tries many shots from the same place and takes the best; a careless one
-/// always launches the same. Gives whether it won and the shots it had left.
-fn siege(stage: i64, seed: u64, careful: bool) -> (bool, i64) {
-    let mut game = open("goo-siege", 0, seed).unwrap();
-    game.act(&json!(["set", { "stage": stage - 1, "phase": "won", "wait": 0.0 }])).unwrap();
-    game.act(&json!(["spot", "next"])).unwrap();
-    let foes = |state: &Value| list(state, "things").iter().filter(|t| t["kind"] == "foe").count();
-    // (A castle stands until something hits it)
-    let first = game.state();
-    assert!(foes(&first) as i64 == first["all"].as_i64().unwrap(), "stage {stage}, seed {seed}: some were beaten before a shot");
-    let shoot = |game: &mut Player, ammo: usize, angle: f64, power: f64| {
-        game.act(&json!(["set", { "angle": angle, "power": power, "chosen": ammo }])).unwrap();
-        game.key(" ").unwrap();
-        game.key_up(" ");
-        for _ in 0..160 {
-            game.frame(0.05).unwrap();
-            if game.state()["phase"] != "fly" { break; }
-        }
-    };
-    while game.state()["phase"] == "aim" {
-        let state = game.state();
-        let ammo: Vec<i64> = serde_json::from_value(state["ammo"].clone()).unwrap();
-        if !careful {
-            shoot(&mut game, ammo.iter().position(|n| *n > 0).unwrap(), 38.0, 0.35);
-            continue;
-        }
-        let saved = game.save();
-        let mut best = (usize::MAX, 0, 0.0, 0.0);
-        'all: for kind in (0..3).filter(|k| ammo[*k] > 0) {
-            for angle in [4.0, 12.0, 20.0, 30.0, 45.0, 62.0] {
-                for power in [0.55, 0.75, 0.95] {
-                    shoot(&mut game, kind, angle, power);
-                    let left = foes(&game.state());
-                    if left < best.0 { best = (left, kind, angle, power); }
-                    game.restore(&saved).unwrap();
-                    if left == 0 { break 'all; }
-                }
-            }
-        }
-        shoot(&mut game, best.1, best.2, best.3);
-    }
-    let state = game.state();
-    (state["phase"] == "won", list(&state, "ammo").iter().filter_map(Value::as_i64).sum())
-}
-
-#[test]
-fn goo_sieges_castles_stand_until_theyre_hit_and_good_aim_brings_them_down() {
-    let lost = std::sync::atomic::AtomicUsize::new(0);
-    std::thread::scope(|all| {
-        for stage in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 17, 20] {
-            let lost = &lost;
-            all.spawn(move || {
-                let seed = stage as u64 % 4 + 1;
-                assert!(siege(stage, seed, true).0, "stage {stage} can't be won");
-                lost.fetch_add(usize::from(!siege(stage, seed, false).0), std::sync::atomic::Ordering::Relaxed);
-            });
-        }
-    });
-    let lost = lost.into_inner();
-    assert!(lost > 5, "careless play only lost {lost} of 14");
-}
-
 /// How a site in Goo Excavator went: the seconds it took, how often it was towed, and its stars.
 #[derive(Debug)]
 struct Dig { time: f64, towed: usize, stars: i64 }

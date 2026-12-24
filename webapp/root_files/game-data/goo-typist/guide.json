@@ -1,0 +1,647 @@
+{
+ "seed": 7,
+ "steps": [
+  {
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 5,
+       "stars": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "stop5"
+    ],
+    [
+     "set",
+     {
+      "goos": [
+       {
+        "id": 901,
+        "words": [
+         "tulip"
+        ],
+        "n": 0,
+        "x": 0.2,
+        "y": 0.62,
+        "pace": 1.0,
+        "kind": "",
+        "look": 1
+       },
+       {
+        "id": 902,
+        "words": [
+         "goat"
+        ],
+        "n": 0,
+        "x": 0.52,
+        "y": 0.42,
+        "pace": 1.0,
+        "kind": "",
+        "look": 0
+       },
+       {
+        "id": 903,
+        "words": [
+         "pilot"
+        ],
+        "n": 0,
+        "x": 0.82,
+        "y": 0.32,
+        "pace": 1.0,
+        "kind": "",
+        "look": 3
+       }
+      ],
+      "next": 9.0,
+      "left": 8
+     }
+    ],
+    [
+     "key",
+     "t"
+    ],
+    [
+     "key",
+     "u"
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "kl"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 6,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "stop6"
+    ],
+    [
+     "set",
+     {
+      "goos": [
+       {
+        "id": 901,
+        "words": [
+         "deep"
+        ],
+        "n": 0,
+        "x": 0.21,
+        "y": 0.979,
+        "pace": 1.0,
+        "kind": "",
+        "look": 2
+       },
+       {
+        "id": 902,
+        "words": [
+         "tree"
+        ],
+        "n": 0,
+        "x": 0.6,
+        "y": 0.45,
+        "pace": 1.0,
+        "kind": "",
+        "look": 0
+       }
+      ],
+      "next": 9.0,
+      "left": 8,
+      "flowers": [
+       true,
+       true,
+       true,
+       false,
+       true,
+       true
+      ],
+      "lost": 1
+     }
+    ],
+    [
+     "wait",
+     0.9
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 3,
+       "stars": [
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "speed0"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 1,
+       "level": 1,
+       "reached": 10,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "stop10"
+    ],
+    [
+     "set",
+     {
+      "goos": [
+       {
+        "id": 901,
+        "words": [
+         "cake"
+        ],
+        "n": 0,
+        "x": 0.2,
+        "y": 0.8,
+        "pace": 1.0,
+        "kind": "",
+        "look": 1
+       },
+       {
+        "id": 902,
+        "words": [
+         "bridge"
+        ],
+        "n": 0,
+        "x": 0.53,
+        "y": 0.7,
+        "pace": 1.0,
+        "kind": "",
+        "look": 0
+       },
+       {
+        "id": 903,
+        "words": [
+         "moon"
+        ],
+        "n": 0,
+        "x": 0.82,
+        "y": 0.62,
+        "pace": 1.0,
+        "kind": "",
+        "look": 3
+       }
+      ],
+      "next": 9.0,
+      "left": 8,
+      "breeze": 23
+     }
+    ],
+    [
+     "key",
+     "c"
+    ],
+    [
+     "key",
+     "a"
+    ],
+    [
+     "wait",
+     0.35
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 2,
+       "level": 1,
+       "reached": 18,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "stop18"
+    ],
+    [
+     "set",
+     {
+      "goos": [
+       {
+        "id": 901,
+        "words": [
+         "flag"
+        ],
+        "n": 0,
+        "x": 0.18,
+        "y": 0.72,
+        "pace": 1.0,
+        "kind": "quick",
+        "look": 1
+       },
+       {
+        "id": 902,
+        "words": [
+         "honey"
+        ],
+        "n": 0,
+        "x": 0.5,
+        "y": 0.42,
+        "pace": 1.0,
+        "kind": "gift",
+        "look": 0
+       },
+       {
+        "id": 903,
+        "words": [
+         "tent",
+         "sock"
+        ],
+        "n": 0,
+        "x": 0.8,
+        "y": 0.36,
+        "pace": 1.0,
+        "kind": "pair",
+        "look": 3
+       },
+       {
+        "id": 904,
+        "words": [
+         "rocket"
+        ],
+        "n": 0,
+        "x": 0.34,
+        "y": 0.3,
+        "pace": 1.0,
+        "kind": "split",
+        "look": 2
+       }
+      ],
+      "next": 9.0,
+      "left": 8,
+      "flowers": [
+       true,
+       false,
+       true,
+       true,
+       true,
+       true
+      ],
+      "lost": 1
+     }
+    ],
+    [
+     "wait",
+     0.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 1,
+       "level": 1,
+       "reached": 16,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "stop16"
+    ],
+    [
+     "set",
+     {
+      "goos": [
+       {
+        "id": 901,
+        "words": [
+         "lucky",
+         "fox",
+         "jumps",
+         "over",
+         "six",
+         "very",
+         "lazy",
+         "moles"
+        ],
+        "n": 0,
+        "x": 0.5,
+        "y": 0.42,
+        "pace": 1.0,
+        "kind": "big",
+        "look": 0
+       },
+       {
+        "id": 902,
+        "words": [
+         "bean"
+        ],
+        "n": 0,
+        "x": 0.18,
+        "y": 0.5,
+        "pace": 1.0,
+        "kind": "",
+        "look": 1
+       }
+      ],
+      "next": 9.0,
+      "left": 8
+     }
+    ],
+    [
+     "key",
+     "l"
+    ],
+    [
+     "key",
+     "u"
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "kc"
+    ]
+   ]
+  }
+ ],
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "land1",
+     "land2",
+     "land3",
+     "end"
+    ],
+    "trek": {
+     "screen": "map",
+     "page": 1,
+     "level": 1,
+     "reached": 14,
+     "stars": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+     ],
+     "day": 0
+    }
+   }
+  ],
+  [
+   "spot",
+   "stop14"
+  ],
+  [
+   "set",
+   {
+    "goos": [
+     {
+      "id": 901,
+      "words": [
+       "rainbow"
+      ],
+      "n": 0,
+      "x": 0.27,
+      "y": 0.66,
+      "pace": 1.0,
+      "kind": "",
+      "look": 1
+     },
+     {
+      "id": 902,
+      "words": [
+       "kettle"
+      ],
+      "n": 0,
+      "x": 0.72,
+      "y": 0.75,
+      "pace": 1.0,
+      "kind": "gift",
+      "look": 0
+     },
+     {
+      "id": 903,
+      "words": [
+       "puddle"
+      ],
+      "n": 0,
+      "x": 0.62,
+      "y": 0.38,
+      "pace": 1.0,
+      "kind": "split",
+      "look": 3
+     },
+     {
+      "id": 904,
+      "words": [
+       "fizz"
+      ],
+      "n": 0,
+      "x": 0.17,
+      "y": 0.36,
+      "pace": 1.0,
+      "kind": "quick",
+      "look": 2
+     }
+    ],
+    "next": 9.0,
+    "left": 11,
+    "breeze": 17
+   }
+  ],
+  [
+   "key",
+   "r"
+  ],
+  [
+   "key",
+   "a"
+  ],
+  [
+   "key",
+   "i"
+  ],
+  [
+   "key",
+   "n"
+  ]
+ ]
+}

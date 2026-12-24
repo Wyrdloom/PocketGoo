@@ -1,0 +1,389 @@
+{
+ "seed": 1,
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "reached": 6,
+      "talk": [],
+      "phase": "map"
+     }
+    ],
+    [
+     "spot",
+     "stop1"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "wait",
+     3
+    ],
+    [
+     "spot",
+     "idle"
+    ],
+    [
+     "set",
+     {
+      "cx": 12.5,
+      "cz": 25
+     }
+    ]
+   ],
+   "show": [
+    [
+     "press",
+     0.55,
+     0.45
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "reached": 6,
+      "talk": [],
+      "phase": "map"
+     }
+    ],
+    [
+     "spot",
+     "stop1"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "spot",
+     "idle"
+    ],
+    [
+     "spot",
+     "oburrow"
+    ],
+    [
+     "set",
+     {
+      "cx": 14.5,
+      "cz": 27.5
+     }
+    ]
+   ],
+   "show": [
+    [
+     "press",
+     0.74,
+     0.72
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "reached": 6,
+      "talk": [],
+      "phase": "map"
+     }
+    ],
+    [
+     "spot",
+     "stop4"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "wait",
+     1
+    ],
+    [
+     "set",
+     {
+      "cx": 20,
+      "cz": 20.5
+     }
+    ],
+    [
+     "press",
+     0.55,
+     0.72
+    ],
+    [
+     "spot",
+     "oguard"
+    ],
+    [
+     "wait",
+     1
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "oslinger"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "reached": 6,
+      "talk": [],
+      "phase": "map"
+     }
+    ],
+    [
+     "spot",
+     "stop3"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "set",
+     {
+      "cx": 8,
+      "cz": 34
+     }
+    ],
+    [
+     "spot",
+     "loop"
+    ]
+   ],
+   "show": [
+    [
+     "aim",
+     0.2,
+     0.6,
+     0.5,
+     0.55,
+     0.75,
+     0.66,
+     0.72,
+     0.92,
+     0.45,
+     1.02,
+     0.18,
+     0.88,
+     0.2,
+     0.6
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "reached": 6,
+      "talk": [],
+      "phase": "map"
+     }
+    ],
+    [
+     "spot",
+     "stop3"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "spot",
+     "fighters"
+    ],
+    [
+     "set",
+     {
+      "cx": 20,
+      "cz": 33
+     }
+    ],
+    [
+     "press",
+     0.5,
+     0.72
+    ],
+    [
+     "wait",
+     8
+    ],
+    [
+     "set",
+     {
+      "cx": 19,
+      "cz": 33.5
+     }
+    ]
+   ],
+   "show": [
+    [
+     "press",
+     0.62,
+     0.75
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "reached": 6,
+      "talk": [],
+      "phase": "map"
+     }
+    ],
+    [
+     "spot",
+     "stop2"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "wait",
+     1
+    ]
+   ],
+   "show": [
+    [
+     "press",
+     0.86,
+     0.26
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "reached": 6,
+      "talk": [],
+      "phase": "map"
+     }
+    ],
+    [
+     "spot",
+     "stop4"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "wait",
+     67
+    ],
+    [
+     "set",
+     {
+      "cx": 17.5,
+      "cz": 15
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "still"
+    ]
+   ]
+  }
+ ],
+ "topics": {},
+ "preview": [
+  [
+   "set",
+   {
+    "reached": 6,
+    "talk": [],
+    "phase": "map"
+   }
+  ],
+  [
+   "spot",
+   "stop4"
+  ],
+  [
+   "set",
+   {
+    "talk": []
+   }
+  ],
+  [
+   "wait",
+   67.5
+  ],
+  [
+   "set",
+   {
+    "cx": 17.5,
+    "cz": 15
+   }
+  ],
+  [
+   "spot",
+   "fighters"
+  ],
+  [
+   "press",
+   0.52,
+   0.5
+  ],
+  [
+   "wait",
+   0.5
+  ]
+ ]
+}

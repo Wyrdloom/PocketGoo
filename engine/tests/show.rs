@@ -79,9 +79,9 @@ fn a_win_throws_confetti_that_ends() {
 #[test]
 fn a_place_on_the_ground_is_seen_where_it_was_pressed() {
     for camera in [
-        Camera { from: [2.0, 3.0, 4.0], to: [0.0, 0.0, 0.0], angle: 45.0, wide: 0.0 },
-        Camera { from: [2.0, 2.0, 2.0], to: [0.0, 0.5, 0.0], angle: 0.0, wide: 3.0 },
-        Camera { from: [0.0, 5.0, 0.0], to: [0.0, 0.0, 0.0], angle: 30.0, wide: 0.0 },
+        Camera { from: [2.0, 3.0, 4.0], to: [0.0, 0.0, 0.0], angle: 45.0, wide: 0.0, up: fabric_engine_web::UPRIGHT },
+        Camera { from: [2.0, 2.0, 2.0], to: [0.0, 0.5, 0.0], angle: 0.0, wide: 3.0, up: fabric_engine_web::UPRIGHT },
+        Camera { from: [0.0, 5.0, 0.0], to: [0.0, 0.0, 0.0], angle: 30.0, wide: 0.0, up: fabric_engine_web::UPRIGHT },
     ] {
         for (x, y) in [(0.5, 0.7), (0.2, 1.0), (0.9, 0.6)] {
             let ground = camera.ground(x, y, 1.4, 0.0).unwrap();
@@ -241,6 +241,23 @@ fn a_goo_left_alone_always_opens_its_eyes_again() {
     assert!(blinks > 0 && looks > 0, "{blinks} blinks and {looks} half-closed looks");
 }
 
+/// A planet is one ball with its land's color along with it, and a glow around it when it has air. The sun goes where it's told.
+#[test]
+fn a_planet_floats_in_space_under_a_sun_that_moves() {
+    let scene = |code: &str| {
+        let mut player = game(&format!("fn start(p) {{ #{{ }} }} fn draw() {{ camera(0, 2, 4, 0, 0, 0, 40); {code} }} fn finished() {{ false }}"));
+        player.items(false).unwrap();
+        player.scene().unwrap()
+    };
+    let drawn = scene(r##"space("goo", "goo"); sunlight(0, 3, 4, 0.5); solid_planet(#{ size: 10, sea: "goo", land: "#ff8000", clouds: 0.5, lights: true, air: "goo" });"##);
+    assert!(drawn.air.space && drawn.air.sun == Some(([0.0, 0.6, 0.8], 0.5)));
+    let [ball, air] = &drawn.solids[..] else { panic!("{} solids", drawn.solids.len()) };
+    assert_eq!((ball.look, ball.form, ball.lean), (Look::Planet, Form::Ball, [f32::from(0xff_u8) * 65536.0 + f32::from(0x80_u8) * 256.0, 6.5]));
+    assert!(air.size[0] > ball.size[0] && air.color[3] < 0.5, "its air is a thin ball around it");
+    let plain = scene(r#"sky("goo", "goo"); solid_planet(#{ size: 10 });"#);
+    assert!(!plain.air.space && plain.air.sun.is_none() && plain.solids.len() == 1);
+}
+
 #[test]
 fn a_scene_has_materials_haze_sky_and_a_bend() {
     let script = |draw: &str| format!("fn start(p) {{ #{{ }} }} fn draw() {{ camera(0, 2, 4, 0, 0, 0, 40); {draw} }} fn finished() {{ false }}");
@@ -370,7 +387,7 @@ fn finished() { false }"#);
 fn a_widened_camera_sees_more_around_the_same_view() {
     let point = [0.4, 0.3, -1.0];
     for angle in [0.0, 40.0] {
-        let camera = fabric_engine_web::Camera { from: [0.0, 1.0, 6.0], to: [0.0; 3], angle, wide: 4.0 };
+        let camera = fabric_engine_web::Camera { from: [0.0, 1.0, 6.0], to: [0.0; 3], angle, wide: 4.0, up: fabric_engine_web::UPRIGHT };
         let (before, after) = (camera.place(point, 1.0).unwrap(), camera.widened(2.0).place(point, 1.0).unwrap());
         for i in 0..2 {
             assert!(((after[i] - 0.5) * 2.0 - (before[i] - 0.5)).abs() < 0.0001, "half as far from the middle, at {angle} degrees");
@@ -402,4 +419,130 @@ fn finished() { false }"#);
     let items = game.items(false).unwrap();
     assert_eq!(items.iter().filter(|item| matches!(item, Item::Face(..))).count(), 1);
     assert!(!items.iter().any(|item| matches!(item, Item::Shape(s) if s.kind == Kind::Goo)));
+}
+
+#[test]
+fn a_model_is_made_once_and_set_down_as_one_thing() {
+    let mut game = game(r#"
+fn start(puzzle) { #{ made: 0, turn: 0.0 } }
+fn draw() {
+    camera(0, 5, 5, 0, 0, 0, 40);
+    if model("cart") {
+        this.made += 1;
+        solid_block(#{ x: 0, y: 0.5, z: 0, w: 1, h: 0.4, d: 2, color: "goo" });
+        solid_ball(#{ x: 1, y: 0, z: 0, size: 0.5, color: "goo" });
+        end_model();
+    }
+    solid_model("cart", #{ x: 10, y: 1, z: 3, turn: 90, size: 2 });
+    solid_model("cart", #{ });
+}
+fn finished() { false }"#);
+    for _ in 0..2 {
+        game.items(false).unwrap();
+        let solids = game.scene().unwrap().solids;
+        assert_eq!(solids.len(), 4, "two pieces, set down twice, and not drawn where they were made");
+        let near = |a: [f32; 3], b: [f32; 3]| (0..3).all(|i| (a[i] - b[i]).abs() < 0.0001);
+        assert!(near(solids[0].at, [10.0, 2.0, 3.0]) && near(solids[0].size, [2.0, 0.8, 4.0]), "{:?}", solids[0]);
+        // (Turned a quarter, what was at its right is at its back)
+        assert!(near(solids[1].at, [10.0, 1.0, 1.0]), "{:?}", solids[1].at);
+        assert!((solids[0].turn - std::f32::consts::FRAC_PI_2).abs() < 0.0001);
+        assert_eq!(solids[2].at, [0.0, 0.5, 0.0]);
+    }
+    assert_eq!(game.state()["made"], 1);
+}
+
+#[test]
+fn every_finger_on_the_board_is_told_apart() {
+    use fabric_engine_web::PointerPhase::{Down, Move, Up};
+    let data = r##"{"name": "Two hands", "background": "#ffffff", "height": 1}"##;
+    let script = r#"
+        fn start(puzzle) { #{ seen: [], presses: 0 } }
+        fn spots() { [#{ id: "button", x: 0.0, y: 0.0, w: 0.2, h: 0.2, label: "A button" }] }
+        fn on_press(x, y) { this.presses += 1; true }
+        fn on_frame(seconds) { this.seen = fingers().map(|f| [f.id, f.x, f.y, f.from_x, f.from_y]); true }
+        fn finished() { false }
+        fn draw() { text("Turned", 0.5, 0.5, 0.1, "\#ffffff", 180); }
+    "#;
+    let mut game = Player::new(data, &script.replace("\\#", "#"), 0, 1, "").unwrap();
+    let seen = |game: &mut Player| -> Vec<Vec<f64>> {
+        game.frame(0.02).unwrap();
+        serde_json::from_value(game.state()["seen"].clone()).unwrap()
+    };
+    game.touch(0, Down, 0.5, 0.75).unwrap();
+    game.touch(7, Down, 0.5, 0.25).unwrap();
+    game.touch(9, Down, 0.1, 0.1).unwrap();
+    game.touch(7, Move, 0.25, 0.25).unwrap();
+    game.touch(0, Move, 0.75, 0.75).unwrap();
+    assert_eq!(seen(&mut game), [[0.0, 0.75, 0.75, 0.5, 0.75], [7.0, 0.25, 0.25, 0.5, 0.25]], "both, and not the one on a button");
+    assert_eq!(game.state()["presses"], 1, "only the first presses");
+    game.touch(0, Up, 0.75, 0.75).unwrap();
+    game.touch(7, Move, 0.5, 0.5).unwrap();
+    assert_eq!(seen(&mut game), [[7.0, 0.5, 0.5, 0.5, 0.25]]);
+    game.touch(7, Up, 0.5, 0.5).unwrap();
+    assert!(seen(&mut game).is_empty());
+    game.items(false).unwrap();
+}
+
+/// Games count what they load, to know when to make a model or a land again, and that count begins anew with the game.
+#[test]
+fn starting_over_or_opening_a_save_leaves_nothing_made_before() {
+    let script = r##"
+        fn start(puzzle) { #{ made: 1, wide: 1.0, left: 9 } }
+        fn on_key(key) { this.made += 1; this.wide = if key == "a" { 3.0 } else { 5.0 }; this.left = this.search("map" + this.made, "ways", [0], 50).left; true }
+        fn ways(at) { if at[0] == this.wide.to_int() { return true; } if at[0] > 9 { return []; } [["on", [at[0] + 1]]] }
+        fn draw() {
+            camera(0, 5, 10, 0, 0, 0, 40);
+            if model("thing", this.made) { solid_block(#{ w: this.wide }); end_model(); }
+            solid_model("thing", #{ x: 0 });
+            if new_shape("soft", this.made) { shape("soft", this.made, #{ parts: [#{ w: this.wide, h: 1, d: 1 }] }); }
+            solid_shape("soft", #{ x: 0 });
+        }
+        fn finished() { false }"##;
+    let mut game = Player::new(r##"{ "name": "Again", "background": "#ffffff" }"##, script, 0, 5, "").unwrap();
+    let check = |game: &mut Player, wide: f32, left: i64| {
+        game.items(false).unwrap();
+        let scene = game.scene().unwrap();
+        assert!((scene.solids[0].size[0] - wide).abs() < 0.001, "it's still {} wide, and not {wide}", scene.solids[0].size[0]);
+let across = scene.shapes[0].high[0] - scene.shapes[0].low[0];
+        assert!((across - wide).abs() < 1.0, "the shape is still {across} wide, and not {wide}");
+        assert_eq!(game.state()["left"], left);
+    };
+    game.key("a").unwrap();
+    let saved = game.save();
+    check(&mut game, 3.0, 3);
+    game.reset().unwrap();
+    game.key("b").unwrap();
+    check(&mut game, 5.0, 5);
+    assert!(game.restore(&saved).unwrap());
+    check(&mut game, 3.0, 3);
+}
+
+/// A game at rest asks for no more frames, and one opened from a save in the middle of a move has to.
+#[test]
+fn a_save_from_the_middle_of_a_move_goes_on_in_a_game_at_rest() {
+    let script = r##"
+        fn start(puzzle) { #{ left: 0.5 } }
+        fn on_frame(seconds) { this.left = max(this.left - seconds, 0.0); this.left > 0.0 }
+        fn draw() {}
+        fn finished() { false }"##;
+    let mut game = Player::new(r##"{ "name": "Rest", "background": "#ffffff" }"##, script, 0, 5, "").unwrap();
+    let saved = game.save();
+    while game.frame(0.05).unwrap() {}
+    assert!(!game.is_moving());
+    assert!(game.restore(&saved).unwrap());
+    while game.frame(0.05).unwrap() {}
+    assert_eq!(game.state()["left"], 0.0);
+}
+
+#[test]
+fn stone_in_a_model_keeps_its_pattern_as_the_model_turns() {
+    let laid = |place: &str| {
+        let script = format!(r##"fn start(p) {{ #{{ }} }} fn draw() {{ camera(0, 2, 9, 0, 0, 0, 40); if model("wall") {{ solid_block(#{{ x: 0, look: "stone", color: "goo" }}); solid_block(#{{ x: 1, y: 2, turn: 90, look: "stone", color: "goo" }}); end_model(); }} solid_model("wall", #{{ {place} }}); }} fn finished() {{ false }}"##);
+        let mut scene = game(&script);
+        scene.items(false).unwrap();
+        scene.scene().unwrap().solids.iter().map(|s| s.flow).collect::<Vec<_>>()
+    };
+    let still = laid("");
+    assert_eq!(still, laid("x: 3, y: 0.4, roll: 35, turn: 20"));
+    assert!(still[0] >= 2048.0 && still[0] != still[1]);
 }

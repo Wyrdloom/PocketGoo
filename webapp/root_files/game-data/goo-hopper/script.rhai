@@ -62,28 +62,24 @@ fn finished() { if this.over { "Splat! You hopped " + this.score() + " meters." 
 
 fn status() { if this.far < 0.6 { "Tap to hop. Tap again in the air to hop higher." } else { "" } }
 
-// Everything is five times as large in the scene as in the rules, so wood, rock, and grass look right.
+// Everything is five times as large in the scene as in the rules, so wood, rock, and grass look right. The world stays where
+// it is and the camera goes along it, because what grass and stone look like comes from their place in the scene: ledges that
+// slid past a still camera looked like holes in a picture.
 fn draw() {
-    camera_flat(2.5, -3.25 + 3.4, 12.0, 2.5, -3.25, 0.0, 5.0);
-    let time = this.far * 0.8;
-    solid_block(#{ x: 2.5, y: -11.25, z: -3.0, w: 40, h: 10.0, d: 12, color: "sea", look: "water", flow: time });
-    // Islands far off across the water, which go by more slowly
-    let first = (this.far * 0.3).to_int();
-    for i in -2..4 {
-        let n = first + i;
-        let x = (n - this.far * 0.3) * 5.5 + 2.5;
-        let tall = 1.5 + abs(n * 7919) % 5 * 0.3;
-        solid_ball(#{ x: x, y: -6.0, z: -8.2, w: 4.6, h: tall * 2.0, d: 1.6, color: mix("leaves", "backdrop", 0.35), look: "grass" });
-        solid_ball(#{ x: x + 1.7, y: -6.0, z: -8.0, w: 3.0, h: tall * 1.2, d: 1.4, color: mix("grass", "backdrop", 0.35), look: "grass" });
-    }
+    let by = this.far * 5.0;
+    camera_flat(by + 2.5, -3.25 + 3.4, 12.0, by + 2.5, -3.25, 0.0, 5.0);
+    solid_block(#{ x: by + 2.5, y: -11.25, z: -4.0, w: 40, h: 10.0, d: 16, color: "sea", look: "water" });
+    // Two rows of islands across the water. The farther one goes by more slowly, and is paler
+    this.draw_islands(by, 0.2, -11.6, 3.1, 0.5, 0.55);
+    this.draw_islands(by, 0.42, -8.0, 5.2, 0.74, 0.22);
     for n in 0..this.ledges.len() {
         let ledge = this.ledges[n];
-        let x = ledge.x - this.far;
-        if x > 2.4 { continue; }
+        if ledge.x - this.far > 2.4 { continue; }
+        let x = ledge.x;
         let w = ledge.w * 5.0;
         let middle = x * 5.0 + w / 2;
         let top = -(ledge.y + 0.052) * 5.0;
-        solid_block(#{ x: middle, y: top - 5.25, z: -0.5, w: w, h: 10.0, d: 2.4, round: 0.1, color: "dirt", look: "stone" });
+        solid_block(#{ x: middle, y: top - 5.25, z: -0.5, w: w, h: 10.0, d: 2.4, round: 0.16, color: "dirt", look: "rock" });
         solid_block(#{ x: middle, y: top - 0.17, z: -0.5, w: w + 0.12, h: 0.34, d: 2.6, round: 0.14, color: "grass", look: "grass" });
         // What grows on it is always the same, however far it has come
         let kind = abs((ledge.w * 9973.0).to_int()) % 4;
@@ -95,7 +91,7 @@ fn draw() {
         for f in 0..(w / 0.9).to_int() {
             let seed = abs((ledge.w * 7919.0).to_int() + f * 37);
             let fx = x * 5.0 + 0.3 + f * 0.9 + (seed % 7) * 0.05;
-            let bend = wave(1.3, f * 0.8 + x) * 8.0;
+            let bend = wave(1.3, f * 0.8 + n) * 8.0;
             let front = 0.35 + (seed % 3) * 0.12;
             if seed % 3 == 0 {
                 solid_can(#{ x: fx, y: top + 0.12, z: front, w: 0.03, h: 0.26, roll: bend, color: "leaves" });
@@ -107,12 +103,27 @@ fn draw() {
     // Fished out of the water: it floats on a plank, seeing stars
     if this.over {
         let bob = wave(1.3, 0.0) * 0.07;
-        solid_block(#{ x: 1.45, y: -5.72 + bob, z: 2.6, w: 1.7, h: 0.16, d: 0.8, round: 0.05, roll: wave(1.0, 1.0) * 5.0, color: "trunk", look: "wood" });
-        solid_goo(#{ name: "afloat", x: 1.45, y: -5.64 + bob, z: 2.6, w: 0.95, h: 0.72, turn: 12, roll: wave(1.0, 1.0) * 5.0, color: "goo", mood: "dizzy" });
-        for i in 0..3 { let a = i * 2.1 + wave(0.35, 0.0) * 3.1; solid_star(#{ x: 1.45 + sin(a) * 0.62, y: -4.72 + bob + cos(a) * 0.1, z: 2.6 + cos(a) * 0.3, size: 0.24, d: 0.09, roll: a * 40.0, color: "#ffd34d" }); }
+        solid_block(#{ x: by + 1.45, y: -5.72 + bob, z: 2.6, w: 1.7, h: 0.16, d: 0.8, round: 0.05, roll: wave(1.0, 1.0) * 5.0, color: "trunk", look: "wood", seed: 1 });
+        solid_goo(#{ name: "afloat", x: by + 1.45, y: -5.64 + bob, z: 2.6, w: 0.95, h: 0.72, turn: 12, roll: wave(1.0, 1.0) * 5.0, color: "goo", mood: "dizzy" });
+        for i in 0..3 { let a = i * 2.1 + wave(0.35, 0.0) * 3.1; solid_star(#{ x: by + 1.45 + sin(a) * 0.62, y: -4.72 + bob + cos(a) * 0.1, z: 2.6 + cos(a) * 0.3, size: 0.24, d: 0.09, roll: a * 40.0, color: "#ffd34d" }); }
         return;
     }
     // (It leans and stretches by itself as it goes, and runs with its eyes on the way ahead)
     let mood = if this.up > 0.9 { "worried" } else if this.up < -0.2 { "joy" } else { "happy" };
-    solid_goo(#{ name: "goo", x: 0.25 * 5.0, y: -(this.y + 0.055) * 5.0, z: 0.0, w: 0.74, h: 0.68, turn: 20, color: "goo", mood: mood });
+    solid_goo(#{ name: "goo", x: by + 0.25 * 5.0, y: -(this.y + 0.055) * 5.0, z: 0.0, w: 0.74, h: 0.68, turn: 20, color: "goo", mood: mood });
+}
+
+// A row of islands: `slow` is how fast it goes by beside the ledges, which are 1
+fn draw_islands(by, slow, z, apart, size, pale) {
+    let gone = by * slow;
+    let first = (gone / apart).to_int();
+    for n in first - 2..first + 4 {
+        let luck = abs(n * 7919 + (z * 10.0).to_int()) % 97;
+        let x = by - gone + n * apart + (luck % 7) * 0.22;
+        let wide = (3.4 + luck % 5 * 0.45) * size;
+        let tall = (1.5 + luck % 4 * 0.35) * size;
+        solid_ball(#{ x: x, y: -6.0, z: z, w: wide, h: tall * 2.0, d: 1.7, color: mix("leaves", "backdrop", pale), look: "grass" });
+        solid_ball(#{ x: x + wide * 0.4, y: -6.0, z: z + 0.2, w: wide * 0.65, h: tall * 1.2, d: 1.4, color: mix("grass", "backdrop", pale), look: "grass" });
+        if luck % 3 != 0 { solid_tree(#{ x: x - wide * 0.12, y: -6.0 + tall * 0.9, z: z + 0.3, w: 0.8 * size, h: 1.05 * size, color: mix("leaves", "backdrop", pale), trunk: mix("trunk", "backdrop", pale), seed: luck }); }
+    }
 }

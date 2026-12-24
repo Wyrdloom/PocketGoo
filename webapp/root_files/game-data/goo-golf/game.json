@@ -1,0 +1,138 @@
+{
+  "name": "Goo Golf",
+  "order": 0,
+  "icon": "flag",
+  "description": "Mini golf with a goo for a ball. Pull back, let go, then hop, cling, split, or puff up through 18 holes in four lands.",
+  "keywords": "mini golf, minigolf, putt putt, crazy golf, putting, windmill, two players, physics, 3d",
+  "how": [
+    "Pull back anywhere on the board and let go. The dots show the way you'll go, and a longer pull is stronger.",
+    "Pull to a side, or hold a turn button, to turn the view while you aim. The magnifying glass shows the whole hole.",
+    "Tap once while you roll to do what only a goo can: hop, cling, split, flatten, or puff up. Each hole has one of them.",
+    "Fast goos skip over water. If you do fall in, you come back beside where you left.",
+    "Fewer strokes earn more stars. Stuck? Press Dimple's button, and Dimple lines up a shot for you.",
+    "Two can play on one screen, taking turns. After hole 18, the Wild Greens go on without end."
+  ],
+  "tips": [
+    "Let go gently. A goo in the cup beats a goo in the pond.",
+    "Bounce off the walls to get around a corner in one shot.",
+    "Cling just as you reach the top of a hill, and you won't roll back down.",
+    "Purple goo is sticky. Shoot into it on purpose, then jump from there.",
+    "Watch a windmill or a hammer go by twice before you shoot.",
+    "Split just before a post, and both halves go past it."
+  ],
+  "keys": "Turn with the left and right arrow keys, set the strength with up and down, and press Space to shoot. Press Space again while you roll for the hole's trick. V shows the whole hole, H asks Dimple, and M opens the map.",
+  "pad_how": "Turn with the stick or D-pad left and right, and set the strength with up and down. A shoots, and does the hole's trick while you roll. Y shows the whole hole, X asks Dimple, and B opens the map. With two players, pass one controller or use two.",
+  "pad": {"a": " ", "b": "m", "x": "h", "y": "v"},
+  "background": "low",
+  "height": 1.5,
+  "undo": false,
+  "daily": false,
+  "timer": false,
+  "keep": true,
+  "two_pads": true,
+  "start_over": "Go back to the first hole? You'll lose your stars.",
+  "settings": {},
+  "category": "Arcade",
+  "two_players": true,
+  "levels": [],
+  "pieces": [],
+  "pictures": {},
+  "colors": {
+    "low": "#d3eeff",
+    "hero": "#2f8bff",
+    "second": "#ff8a2f",
+    "dimple": "#ffd23f",
+    "king": "#c22f7f",
+    "flag": "#ff3f5f",
+    "star": "#ffc83d",
+    "gold": "#ffc83d",
+    "good": "#2f9e55",
+    "bad": "#ff5f4f",
+    "light": "#ffffff",
+    "ink": "#2b2340",
+    "splash": "#bfe8ff"
+  },
+  "sounds": {
+    "putt": {"wave": "sine", "from": 300, "to": 520, "time": 0.09, "volume": 0.25},
+    "hit": {"wave": "triangle", "from": 220, "to": 640, "time": 0.16, "volume": 0.3},
+    "bonk": {"wave": "triangle", "from": 420, "to": 240, "time": 0.08, "volume": 0.22},
+    "boing": {"wave": "sine", "from": 260, "to": 900, "time": 0.2, "volume": 0.28},
+    "thud": {"wave": "sine", "from": 160, "to": 80, "time": 0.1, "volume": 0.2},
+    "skip": {"wave": "sine", "from": 700, "to": 1100, "time": 0.08, "volume": 0.2},
+    "splash": {"wave": "sine", "from": 340, "to": 90, "time": 0.28, "volume": 0.25},
+    "stick": {"wave": "sine", "from": 500, "to": 180, "time": 0.12, "volume": 0.25},
+    "cup": {"wave": "triangle", "from": 500, "to": 1500, "time": 0.45, "volume": 0.35},
+    "win": {"wave": "triangle", "from": 440, "to": 1320, "time": 0.5, "volume": 0.3},
+    "tap": {"wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.22},
+    "back": {"wave": "sine", "from": 240, "to": 480, "time": 0.2, "volume": 0.2},
+    "pipe": {"wave": "sine", "from": 180, "to": 760, "time": 0.4, "volume": 0.28},
+    "idea": {"wave": "triangle", "from": 700, "to": 1050, "time": 0.2, "volume": 0.25},
+    "cling": {"wave": "sine", "from": 620, "to": 200, "time": 0.14, "volume": 0.28},
+    "hop": {"wave": "sine", "from": 300, "to": 800, "time": 0.14, "volume": 0.28},
+    "split": {"wave": "triangle", "from": 600, "to": 900, "time": 0.12, "volume": 0.25},
+    "flat": {"wave": "sine", "from": 500, "to": 150, "time": 0.18, "volume": 0.25},
+    "puff": {"wave": "sine", "from": 200, "to": 600, "time": 0.3, "volume": 0.25}
+  },
+  "recipe": {
+    "hardest": 24,
+    "tries": 30,
+    "numbers": [{"name": "long", "from": 2, "to": 6, "vary": 0.6}],
+    "choices": [
+      {"name": "land", "of": ["meadow", "desert", "snow", "gloom"]},
+      {"name": "trick", "of": ["cling", "hop", "split", "flat", "puff"]}
+    ],
+    "extras": [{"name": "bowl", "after": 1, "chance": 0.5}]
+  },
+  "content": {
+    "holes0": [
+      {"name": "First Roll", "trick": "cling", "par": 2, "steps": [["f", 8, 0], ["l", 50, 5], ["f", 5, 0.5], ["r", 60, 5], ["f", 9, -0.5], ["cup", -2.4, 0.4], ["end"]]},
+      {"name": "Round the Pond", "trick": "hop", "par": 2, "steps": [["f", 4, 0], ["rail", 1], ["f", 3, 0], ["r", 180, 5.6], ["f", 6, 0], ["rail", 3], ["f", 2.5, 0], ["cup", -1.8, 0], ["end"]]},
+      {"name": "Windmill Lane", "trick": "cling", "par": 3, "steps": [["f", 5, 0], ["r", 45, 5], ["f", 6, 0], ["mill", 42], ["f", 7, 0], ["l", 70, 5], ["f", 6.5, 0], ["cup", -2, -0.6], ["end"]]},
+      {"name": "Twin Bridges", "trick": "split", "par": 3, "steps": [["f", 6, 0], ["w", 7.4], ["f", 3.5, 0], ["post", -1.4, 0, 1.1], ["fork", [["side", -2], ["bridge", 7, 0, 2]]], ["fork", [["side", 2], ["bridge", 7, 0, 2]]], ["sea", 3.5, 0, 13, 5.6], ["gap", 7], ["f", 4, 0], ["w", 4.4], ["f", 7, 0], ["post", -4.6, 0, 0.9], ["cup", -2, 0], ["end"]]},
+      {"name": "Frog Hop", "trick": "hop", "par": 3, "steps": [["f", 5, 0], ["rail", 0], ["f", 1.6, 0.4], ["gap", 2.8, -0.4], ["f", 4.5, 0], ["r", 40, 5], ["f", 1.6, 0.4], ["gap", 3.2, -0.4], ["w", 5.6], ["f", 3.5, 0], ["l", 50, 5], ["f", 1.6, 0.4], ["gap", 3.2, -0.4], ["w", 7.5], ["f", 1, 0], ["rail", 3], ["f", 6, 0], ["bowl", -3.2, 0, 6.4, 0.35], ["cup", -3.2, 0], ["end"]]}
+    ],
+    "holes1": [
+      {"name": "Under the Gate", "trick": "flat", "par": 3, "steps": [["f", 6, 0], ["gate", 1], ["f", 6.5, 0], ["l", 70, 5], ["f", 3, 0], ["gate", 1.4], ["f", 5.5, 0], ["r", 50, 4.6], ["f", 5.5, 0], ["cup", -2, 0.5], ["end"]]},
+      {"name": "Dune Slide", "trick": "cling", "par": 3, "steps": [["f", 5, 0], ["f", 5.5, 1.9], ["f", 3, 0], ["l", 40, 5], ["f", 8, -1.9], ["trap", -3, 1.2, 2.4, 3], ["f", 2, 0], ["r", 80, 5], ["f", 5, 1.1], ["f", 4.5, 0], ["cup", -2, -0.7], ["end"]]},
+      {"name": "The Sticky Wall", "trick": "cling", "par": 3, "steps": [["f", 8, 0], ["rail", 0], ["f", 2, 0.5], ["gap", 3.4, -0.5], ["w", 5.4], ["f", 4.6, 0], ["sticky", 0.3, 0, 5.6, 3, 0.6], ["l", 90, 0.6], ["gap", 5, 0.3], ["w", 5], ["f", 3, 0], ["rail", 3], ["f", 7, 0], ["cup", -2.4, 0.6], ["end"]]},
+      {"name": "Old Pipes", "trick": "puff", "par": 2, "steps": [["f", 6, 0], ["w", 7.4], ["f", 6, 0], ["pipe", -2.2, -2.1], ["pipe", -2.2, 2.1], ["post", -3.6, 0, 1.2], ["end"], ["gap", 7, 1.8], ["w", 5], ["out", 1.4, 0, 0], ["f", 9, 0], ["r", 60, 5], ["out", 0.5, 0, 0], ["f", 6, 0], ["cup", -2, 0], ["end"]]}
+    ],
+    "holes2": [
+      {"name": "Thin Ice", "trick": "cling", "par": 3, "steps": [["f", 4, 0], ["kind", "ice"], ["rail", 1], ["f", 6, 0], ["l", 70, 6], ["f", 3, 0], ["rail", 2], ["r", 70, 6], ["kind", "fair"], ["rail", 3], ["f", 6, 0], ["cup", -2.4, -0.4], ["end"]]},
+      {"name": "Sliding Walls", "trick": "hop", "par": 3, "steps": [["f", 6, 0], ["slider", 0, -1.25, 1.8, 2.5, 3.4, 0], ["kind", "ice"], ["f", 4, 0], ["slider", 0, -1.25, 1.8, 2.5, 3, 0.4], ["f", 4, 0], ["slider", 0, -1.25, 1.8, 2.5, 3.8, 0.8], ["kind", "fair"], ["f", 5, 0], ["r", 55, 5], ["f", 6, 0], ["cup", -2.2, 0.5], ["end"]]},
+      {"name": "The Ski Jump", "trick": "puff", "par": 2, "steps": [["high", 3.4], ["f", 4, 0], ["kind", "ice"], ["f", 10, -2.9], ["rail", 0], ["f", 2.4, 0.8], ["kind", "fair"], ["gap", 6.5, -0.8], ["w", 7.5], ["f", 3, 0], ["rail", 3], ["f", 9, 0], ["bumper", -6, -2, 1.2], ["bumper", -6, 2, 1.2], ["bowl", -3.4, 0, 6, 0.4], ["cup", -3.4, 0], ["end"]]},
+      {"name": "Raft Ride", "trick": "hop", "par": 3, "steps": [["f", 5.5, 0], ["rail", 0], ["raft", 6.4, 5, 3], ["rail", 3], ["f", 5, 0], ["l", 70, 4.6], ["f", 2.5, 0], ["rail", 0], ["raft", 7.4, 6, 3], ["rail", 3], ["f", 6.5, 0], ["cup", -2.4, 0], ["end"]]},
+      {"name": "The Bumper Rink", "trick": "split", "par": 2, "steps": [["f", 5, 0], ["w", 10], ["kind", "ice"], ["f", 13, 0], ["bumper", -10, -2.6, 1.3], ["bumper", -10, 2.6, 1.3], ["bumper", -7.4, 0, 1.5], ["bumper", -5, -3.2, 1.3], ["bumper", -5, 3.2, 1.3], ["bowl", -3, 0, 5.4, 0.45], ["cup", -3, 0], ["end"]]}
+    ],
+    "holes3": [
+      {"name": "Swinging Hammers", "trick": "cling", "par": 3, "steps": [["f", 6, 0], ["hammer", 0, 3, 0], ["f", 4.5, 0], ["hammer", 0, 2.7, 0.3], ["f", 4.5, 0], ["hammer", 0, 3.2, 0.6], ["f", 4, 0], ["l", 60, 5], ["f", 6.5, 0], ["cup", -2.2, 0.3], ["end"]]},
+      {"name": "Up We Go", "trick": "puff", "par": 3, "steps": [["f", 6, 0], ["lift", 2, 5], ["f", 4, 0], ["r", 90, 4.6], ["f", 3, 0], ["lift", 1.8, 6], ["f", 8, 0], ["cup", -2.6, 0], ["end"]]},
+      {"name": "The Fork", "trick": "split", "par": 3, "steps": [["f", 6, 0], ["w", 5.6], ["f", 2, 0], ["fork", [["bridge", 24, 0, 1.7], ["bar", -16, 0, 3.6, 70], ["bar", -8, 0, 3.6, -70]]], ["rail", 2], ["r", 45, 6], ["f", 5, 0], ["l", 90, 6], ["f", 5, 0], ["r", 45, 6], ["w", 5.6], ["f", 1, 0], ["rail", 3], ["f", 6, 0], ["cup", -2.4, 0], ["end"]]},
+      {"name": "The King's Own Hole", "trick": "hop", "par": 4, "steps": [["f", 6.5, 0], ["mill", 52], ["f", 6, 0], ["l", 60, 5], ["kind", "ice"], ["f", 5, 0], ["kind", "fair"], ["rail", 0], ["f", 1.6, 0.4], ["gap", 3, -0.4], ["rail", 3], ["f", 3, 0], ["boost", 3, 13], ["f", 3, 0], ["hammer", 0, 3, 0], ["f", 4, 0], ["r", 90, 5], ["f", 2, 0], ["rail", 0], ["raft", 6.6, 5, 3], ["w", 8], ["f", 1, 0], ["rail", 3], ["f", 9, 0], ["bumper", -6.5, -2.3, 1.2], ["bumper", -6.5, 2.3, 1.2], ["bowl", -3.4, 0, 6.4, 0.4], ["cup", -3.4, 0], ["end"]]}
+    ],
+    "lands": [
+      {"name": "Meadow Greens", "sky": ["#3f9ff0", "#d9f1ff"], "sun": [-0.45, 0.8, 0.4, 1], "rough": "#4f9a34", "rough_look": "grass", "fair": "#8fdc5a", "fair_look": "plain", "cliff": "#8a6f5c", "sand": "#f3dc9c", "trap": "#f0d48a", "boost": "#3fc7e8", "sea": "#2c8fd0", "rail": ["#ff5f8f", "#fff3f7"], "flag": "#ff3f5f", "post": "#c9c0d6", "raft": "#ff9a3c", "glass": "#bfe8ff", "mill": "#ffe9f0", "hammer": "#ff5f8f", "leaf": "#4f9a3f"},
+      {"name": "The Sunny Ruins", "sky": ["#3fa7d8", "#ffe9bf"], "sun": [-0.5, 0.7, 0.35, 1], "rough": "#eeba66", "rough_look": "sand", "fair": "#6fd3a0", "fair_look": "plain", "cliff": "#c9804f", "sand": "#ffe0a0", "trap": "#f7d58a", "boost": "#ff7fb0", "sea": "#1fa9b8", "rail": ["#ff8a3c", "#fff1d8"], "flag": "#7a4fe0", "post": "#e0b98a", "raft": "#7a5fd8", "glass": "#ffe0a8", "mill": "#ffd9a0", "hammer": "#7a5fd8", "leaf": "#4f9a54"},
+      {"name": "The Frozen Coast", "sky": ["#5f9be6", "#eef7ff"], "sun": [-0.4, 0.75, 0.5, 0.95], "rough": "#eef6ff", "rough_look": "sand", "fair": "#8fc9a8", "fair_look": "plain", "cliff": "#8ea3c4", "sand": "#dfeaf8", "trap": "#ffffff", "boost": "#ff9a5c", "sea": "#2f76b8", "rail": ["#4f7fe0", "#ffffff"], "flag": "#ff4f4f", "post": "#a9b9d6", "raft": "#ff7a5c", "glass": "#cfe8ff", "mill": "#dfe9ff", "hammer": "#ff7a5c", "leaf": "#3f8a6c"},
+      {"name": "The King's Gloom", "sky": ["#241a4f", "#8a5fb8"], "sun": [-0.5, 0.7, 0.3, 0.62], "rough": "#5f4a94", "rough_look": "plain", "fair": "#6fb8a8", "fair_look": "plain", "cliff": "#3f2f6c", "sand": "#8a6fc0", "trap": "#8a6fc0", "boost": "#ff5fc0", "sea": "#4a2a8a", "rail": ["#ffb83f", "#fff0c8"], "flag": "#ffc83d", "post": "#7f74a8", "raft": "#e0509a", "glass": "#d8b8ff", "mill": "#9a86d8", "hammer": "#e0509a", "leaf": "#8f5fd8"}
+    ],
+    "people": {
+      "dimple": {"right": false, "who": "Dimple", "color": "dimple", "mood": "happy", "hat": "flower", "hat_color": "flag"},
+      "king": {"who": "King of Gloom", "color": "king", "mood": "angry", "hat": "crown", "hat_color": "star", "wears": ["crown", "cape"]}
+    },
+    "tale": {
+      "start": [["dimple", "I'm Dimple, and I look after the old golf course. The King of Gloom shut it."], ["dimple", "He never once got a hole in one, so nobody else may play. Shall we open it up?"]],
+      "first": [["dimple", "Pull back anywhere, line up the dots, and let go. You're the ball!"]],
+      "trick cling": [["dimple", "A ball can't hold on, but a goo can. Tap while you roll, and you stick right there!"]],
+      "trick hop": [["dimple", "Tap while you roll to hop. Water's no trouble, and a fast goo even skips over it."]],
+      "trick split": [["dimple", "Tap to split round what's in the way. Whichever half does better goes on."]],
+      "trick flat": [["dimple", "That gate is too low for a ball. Tap just before it, and slip under as a puddle."]],
+      "trick puff": [["dimple", "Tap to puff up and float for a moment. Lovely for gaps!"]],
+      "land1": [["dimple", "The Sunny Ruins! Purple goo is sticky. Hit it, and you'll hang there until you jump."]],
+      "land2": [["dimple", "Brrr! Nothing slows you down on ice, so go gently."]],
+      "land3": [["king", "My garden! My hammers! You'll never get past ALL of them!"], ["dimple", "He built all that instead of practicing."]],
+      "end": [["king", "So that's how it goes in. Would you... show me?"], ["dimple", "The course is open to everybody, Your Gloominess. Even you."]],
+      "wild": [["dimple", "Nobody mows the Wild Greens. Every hole out here is a new one!"]]
+    }
+  }
+}

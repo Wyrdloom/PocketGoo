@@ -36,8 +36,9 @@ const SORTS = {
 
 /** Pages that list some of the games, between their own words. Every category has one too. */
 const LISTS = {
-    'daily-puzzles': ['daily', game => game.daily !== false],
-    'two-player-games': ['two-player', game => (game.levels || []).some(level => level.name === 'Two players')],
+    // (A game that keeps its own puzzle of the day, or its own choice of two players, says so in game.json)
+    'daily-puzzles': ['daily', game => game.daily !== false || game.one_a_day],
+    'two-player-games': ['two-player', game => game.two_players || (game.levels || []).some(level => level.name === 'Two players')],
     ...Object.fromEntries(CATEGORIES.map(({ name, page }) => [page, [name, game => game.category === name]])),
     ...SORTS,
 };
@@ -48,7 +49,7 @@ const GUIDES = {
     'sudoku': { tab: 'Solving Sudoku', games: ['sudoku', 'pocket-sudoku'], title: 'How to Solve Sudoku', description: 'Learn to solve Sudoku step by step: the rules, finding singles, using notes, and pairs for harder puzzles, then practice on a free one.' },
     'picture-grid': { tab: 'Solving Nonograms', games: ['picture-grid'], title: 'How to Solve Nonograms', description: 'Learn to solve nonograms, also called picture logic or griddlers: what the numbers mean, overlaps, crossing out, and edges, with examples.' },
     'goo-mines': { tab: 'Clearing Without Guessing', games: ['goo-mines'], title: 'How to Clear a Minefield Without Guessing', description: 'Learn the patterns behind minesweeper-style puzzles: counting, flags, comparing numbers, and 1-2-1, then practice on fields that need no guessing.' },
-    'solitaire': { tab: 'Which Solitaire?', games: ['klondike', 'freecell', 'pyramid'], title: 'Which Solitaire Should You Play?', description: 'Klondike, FreeCell, or Pyramid? How each solitaire works, how much is luck, how long it takes, and tips to win more, with free games to play.' },
+    'solitaire': { tab: 'Which Solitaire?', games: ['klondike', 'freecell', 'pyramid', 'spider', 'peaks'], title: 'Which Solitaire Should You Play?', description: 'Klondike, FreeCell, Pyramid, Spider, or Peaks? How each solitaire works, how much is luck, and tips to win more, with free games to play.' },
 };
 
 /** The parts of the Creator's help, which its Help bubble shows as tabs. */
@@ -59,9 +60,12 @@ const groupName = category => `${category.replace(/^Cards$/, 'Card')} Games`;
 
 export function readGames() {
     const place = name => CATEGORIES.findIndex(category => category.name === name);
+    const drafts = existsSync(join(DATA, 'drafts.json')) ? JSON.parse(readFileSync(join(DATA, 'drafts.json'), 'utf8')) : [];
     const games = readdirSync(DATA, { withFileTypes: true })
         .filter(entry => entry.isDirectory() && existsSync(join(DATA, entry.name, 'game.json')))
-        .map(entry => ({ id: entry.name, ...JSON.parse(readFileSync(join(DATA, entry.name, 'game.json'), 'utf8')) }));
+        .map(entry => ({ id: entry.name, ...JSON.parse(readFileSync(join(DATA, entry.name, 'game.json'), 'utf8')) }))
+        // (Those still being made are listed in drafts.json. The engine's tests play them, but they have no page yet)
+        .filter(game => !drafts.includes(game.id));
     for (const game of games) {
         if (place(game.category) < 0) throw new Error(`${game.id} has the category ${game.category}, which there isn't`);
         if (!game.description || !game.how?.length) throw new Error(`${game.id} needs a description and how to play it`);
@@ -135,7 +139,7 @@ export function menu(games, now) {
 
 const tile = game => {
     const { icon, theme } = CATEGORIES.find(({ name }) => name === game.category);
-    return `<app-game-tile icon="${game.icon || icon}" image="/img/games/${game.id}/preview.webp" theme="${theme}">\n<a slot="name" href="/games/${game.id}">${game.name}</a>\n\n${game.description}\n\n</app-game-tile>`;
+    return `<app-game-tile game="${game.id}" icon="${game.icon || icon}" image="/img/games/${game.id}/preview.webp" theme="${theme}">\n<a slot="name" href="/games/${game.id}">${game.name}</a>\n\n${game.description}\n\n</app-game-tile>`;
 };
 const cards = games => `<app-games>\n${games.map(tile).join('\n')}\n</app-games>\n`;
 
@@ -172,7 +176,10 @@ ${Object.entries(HELP).map(([file, heading]) => `## ${heading}\n\n${read(`d/cont
 /* A longer guide, on a page of its own. */
 export const guidePage = ({ title, description }, text) => `<webui-data data-page-title="${title}" data-page-subtitle="" data-page-description="${description}"></webui-data>\n\n${text}`;
 
-export const gameList = games => games.map(({ id, name, category, description, icon }) => ({ id, name, category, description, icon }));
+export const gameList = games => games.map(({ id, name, category, description, icon }) => {
+    const group = CATEGORIES.find(({ name }) => name === category);
+    return { id, name, category, description, icon: icon || group.icon, theme: group.theme };
+});
 
 /** Every file this writes, as { path: text }. */
 export function files() {

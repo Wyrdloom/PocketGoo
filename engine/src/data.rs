@@ -98,6 +98,12 @@ pub struct GridPiece {
     pub thick_rows: usize,
     #[serde(default)]
     pub thick_cols: usize,
+    /// How much of a cell, from its middle out, a drag has to touch to be on it, so it can go between corners. All of it when 0.
+    #[serde(default)]
+    pub near: f32,
+    /// For small cells: a press shows where it is (`aimed`), can slide to another cell, and counts on letting go.
+    #[serde(default)]
+    pub aim: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

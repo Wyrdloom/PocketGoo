@@ -1,0 +1,654 @@
+{
+ "name": "Goo Post",
+ "category": "Puzzle",
+ "order": 0,
+ "icon": "mail",
+ "description": "Plan your delivery round before dark. The roads find themselves, so it's all about the order. 40 rounds, 4 villages, and one a day.",
+ "keywords": "delivery route puzzle, shortest route, traveling salesman game, mail carrier, post office game, route planning, village, logic puzzle, daily puzzle, order puzzle",
+ "how": [
+  "Tap the houses with mail in the order you want to go. You always take the shortest way from one to the next, and home at the end.",
+  "The bar shows how long the round takes, and the moon on it is when it gets dark. Tap a stop again to take it out.",
+  "When every house has a number, press Set off. The shortest round there is earns three stars.",
+  "Blue slides only go one way, the way their arrows point.",
+  "A box with a sign has to be fetched first, and then brought to the house with the same sign.",
+  "A moon with a number on a house says when they go to bed. Be there by then.",
+  "Hint shows a good next stop, or where a shorter round goes another way. The first one is free."
+ ],
+ "tips": [
+  "The nearest house next is rarely the best round. Look at the far corners first, and what's on the way there.",
+  "A round that crosses its own way can nearly always be shorter.",
+  "Try the same round the other way around when there are slides, parcels, or early sleepers.",
+  "A house down a dead end costs the way back too, so fit it in where you pass it anyway.",
+  "The people in the village remember you. See what they put out by their door after a few rounds."
+ ],
+ "keys": "Go between the houses and buttons with the arrow keys, and press Enter to choose. Z takes the last stop back, H shows a hint, R clears the round, G sets off, and M opens the map.",
+ "pad_how": "Go between the houses with the D-pad or stick. A chooses, B takes the last stop back, X shows a hint, and Y sets off.",
+ "pad": {
+  "b": "z",
+  "x": "h",
+  "y": "g"
+ },
+ "background": "low",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "one_a_day": true,
+ "timer": false,
+ "keep": true,
+ "start_over": "Go back to the first round? You'll lose your stars, and the villages will forget you.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#6fc4ff",
+  "hero": "#2f8bff",
+  "star": "#ffc83d",
+  "gold": "#ffc83d",
+  "good": "#2f9e55",
+  "bad": "#ff4f5f",
+  "button": "#e8553f",
+  "light": "#ffffff",
+  "ink": "#22204a"
+ },
+ "sounds": {
+  "go": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 840,
+   "time": 0.35,
+   "volume": 0.3
+  },
+  "door": {
+   "wave": "sine",
+   "from": 660,
+   "to": 990,
+   "time": 0.2,
+   "volume": 0.28
+  },
+  "no": {
+   "wave": "sine",
+   "from": 330,
+   "to": 220,
+   "time": 0.2,
+   "volume": 0.2
+  },
+  "tap": {
+   "wave": "sine",
+   "from": 500,
+   "to": 620,
+   "time": 0.06,
+   "volume": 0.2
+  },
+  "back": {
+   "wave": "sine",
+   "from": 420,
+   "to": 300,
+   "time": 0.08,
+   "volume": 0.18
+  },
+  "star": {
+   "wave": "sine",
+   "from": 780,
+   "to": 1240,
+   "time": 0.18,
+   "volume": 0.25
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1100,
+   "time": 0.5,
+   "volume": 0.3
+  },
+  "stop1": {
+   "wave": "sine",
+   "from": 392,
+   "to": 415,
+   "time": 0.12,
+   "volume": 0.26
+  },
+  "stop2": {
+   "wave": "sine",
+   "from": 440,
+   "to": 466,
+   "time": 0.12,
+   "volume": 0.26
+  },
+  "stop3": {
+   "wave": "sine",
+   "from": 493,
+   "to": 522,
+   "time": 0.12,
+   "volume": 0.26
+  },
+  "stop4": {
+   "wave": "sine",
+   "from": 523,
+   "to": 554,
+   "time": 0.12,
+   "volume": 0.26
+  },
+  "stop5": {
+   "wave": "sine",
+   "from": 587,
+   "to": 622,
+   "time": 0.12,
+   "volume": 0.26
+  },
+  "stop6": {
+   "wave": "sine",
+   "from": 659,
+   "to": 698,
+   "time": 0.12,
+   "volume": 0.26
+  },
+  "stop7": {
+   "wave": "sine",
+   "from": 739,
+   "to": 783,
+   "time": 0.12,
+   "volume": 0.26
+  },
+  "stop8": {
+   "wave": "sine",
+   "from": 784,
+   "to": 831,
+   "time": 0.12,
+   "volume": 0.26
+  },
+  "stop9": {
+   "wave": "sine",
+   "from": 880,
+   "to": 932,
+   "time": 0.12,
+   "volume": 0.26
+  }
+ },
+ "recipe": {
+  "hardest": 60,
+  "tries": 100,
+  "numbers": [],
+  "choices": [],
+  "extras": []
+ },
+ "content": {
+  "villages": [
+   {
+    "name": "Pudding Green",
+    "rows": [
+     "t.A.B.t",
+     ".#####.",
+     "C#t.t#D",
+     ".#E#F#.",
+     "t###P#.",
+     ".#tHt#G",
+     "I#.#.#J",
+     ".#####.",
+     "tK.t.Lt"
+    ],
+    "sky": [
+     "#6fc4ff",
+     "#d8f2ff"
+    ],
+    "sea": "#4fa8d8",
+    "sea_look": "water",
+    "grass": "#6fc65a",
+    "road": "#f2dfae",
+    "slide": "#8fd8ff",
+    "bridge": "#c98a5a",
+    "water": "#4fb8f0",
+    "trees": "round",
+    "leaves": "#3f9e4a",
+    "flowers": [
+     "#ffffff",
+     "#ffd84a",
+     "#ff8fb8"
+    ],
+    "walls": [
+     "#fff4e0",
+     "#ffe0e8",
+     "#e4f4ff"
+    ],
+    "people": [
+     {
+      "name": "Maud",
+      "color": "#ff6f5e"
+     },
+     {
+      "name": "Olli",
+      "color": "#ff7fb8"
+     },
+     {
+      "name": "Berta",
+      "color": "#c85fd0"
+     },
+     {
+      "name": "Finn",
+      "color": "#3fb8d8"
+     },
+     {
+      "name": "Nell",
+      "color": "#2fb8a0"
+     },
+     {
+      "name": "Gus",
+      "color": "#ffb52e"
+     },
+     {
+      "name": "Dora",
+      "color": "#e0c83a"
+     },
+     {
+      "name": "Pim",
+      "color": "#8fd04a"
+     },
+     {
+      "name": "Tilly",
+      "color": "#a67cf0"
+     },
+     {
+      "name": "Hank",
+      "color": "#ff9f5a"
+     },
+     {
+      "name": "Wanda",
+      "color": "#5fc860"
+     },
+     {
+      "name": "Bo",
+      "color": "#4f7ff0"
+     }
+    ]
+   },
+   {
+    "name": "Slippery Hill",
+    "rows": [
+     "A#####B",
+     "t#.C.v.",
+     "D#t#tvt",
+     ".###.#E",
+     "ttv#G#F",
+     "P#v###H",
+     ".#v.I#t",
+     "J#####.",
+     "t.K.tLt"
+    ],
+    "sky": [
+     "#8fb8f0",
+     "#f0f6ff"
+    ],
+    "sea": "#a8c4e8",
+    "sea_look": "plain",
+    "grass": "#dcebf8",
+    "road": "#9fb0d8",
+    "slide": "#4fd0f0",
+    "bridge": "#c98a5a",
+    "water": "#4fb8f0",
+    "trees": "pine",
+    "leaves": "#3f8a7a",
+    "flowers": [
+     "#ffffff",
+     "#bfe0ff"
+    ],
+    "walls": [
+     "#ffe8d0",
+     "#e8e0ff",
+     "#ffd8d8"
+    ],
+    "people": [
+     {
+      "name": "Igor",
+      "color": "#3fb8d8"
+     },
+     {
+      "name": "Fria",
+      "color": "#2fb8a0"
+     },
+     {
+      "name": "Sven",
+      "color": "#ffb52e"
+     },
+     {
+      "name": "Lumi",
+      "color": "#e0c83a"
+     },
+     {
+      "name": "Nils",
+      "color": "#8fd04a"
+     },
+     {
+      "name": "Eira",
+      "color": "#a67cf0"
+     },
+     {
+      "name": "Bjorn",
+      "color": "#ff9f5a"
+     },
+     {
+      "name": "Ylva",
+      "color": "#5fc860"
+     },
+     {
+      "name": "Kai",
+      "color": "#4f7ff0"
+     },
+     {
+      "name": "Tove",
+      "color": "#ff6f5e"
+     },
+     {
+      "name": "Olaf",
+      "color": "#ff7fb8"
+     },
+     {
+      "name": "Saga",
+      "color": "#c85fd0"
+     }
+    ]
+   },
+   {
+    "name": "Parcel Harbor",
+    "rows": [
+     "A#B#C#t",
+     ".#####D",
+     "E#t.t#L",
+     "~=~~~=~",
+     "~=~~~=~",
+     "G###P#.",
+     "t#H#t#I",
+     ".#####F",
+     "tJ.K..t"
+    ],
+    "sky": [
+     "#4fc0e8",
+     "#fff0d0"
+    ],
+    "sea": "#2f9fd0",
+    "sea_look": "water",
+    "grass": "#f0d890",
+    "road": "#c8a0e0",
+    "slide": "#8fd8ff",
+    "bridge": "#e87f5a",
+    "water": "#2fa8e0",
+    "trees": "palm",
+    "leaves": "#3fa85a",
+    "flowers": [
+     "#ff8f6f",
+     "#ffffff"
+    ],
+    "walls": [
+     "#ffffff",
+     "#d8f4ff",
+     "#fff0c0"
+    ],
+    "people": [
+     {
+      "name": "Marina",
+      "color": "#e0c83a"
+     },
+     {
+      "name": "Cap",
+      "color": "#8fd04a"
+     },
+     {
+      "name": "Shelly",
+      "color": "#a67cf0"
+     },
+     {
+      "name": "Moby",
+      "color": "#ff9f5a"
+     },
+     {
+      "name": "Coral",
+      "color": "#5fc860"
+     },
+     {
+      "name": "Finnick",
+      "color": "#4f7ff0"
+     },
+     {
+      "name": "Pearl",
+      "color": "#ff6f5e"
+     },
+     {
+      "name": "Anchor",
+      "color": "#ff7fb8"
+     },
+     {
+      "name": "Sandy",
+      "color": "#c85fd0"
+     },
+     {
+      "name": "Gilly",
+      "color": "#3fb8d8"
+     },
+     {
+      "name": "Drift",
+      "color": "#2fb8a0"
+     },
+     {
+      "name": "Bay",
+      "color": "#ffb52e"
+     }
+    ]
+   },
+   {
+    "name": "Lantern Town",
+    "rows": [
+     "t.A.B.t",
+     ".#####.",
+     "C#t#F#D",
+     "t#E###G",
+     ".#t#P#.",
+     "H###t#.",
+     ".#t###I",
+     ".#Jtt#t",
+     "K####Lt"
+    ],
+    "sky": [
+     "#6f7fe0",
+     "#ffc8a0"
+    ],
+    "sea": "#4a4a90",
+    "sea_look": "plain",
+    "grass": "#5f9a94",
+    "road": "#e8d8ff",
+    "slide": "#8fd8ff",
+    "bridge": "#c98a5a",
+    "water": "#4fb8f0",
+    "trees": "lamp",
+    "leaves": "#5f5fc0",
+    "flowers": [
+     "#ffe28a",
+     "#ffb0e0"
+    ],
+    "walls": [
+     "#ffe8f4",
+     "#e0e8ff",
+     "#fff0d8"
+    ],
+    "people": [
+     {
+      "name": "Luna",
+      "color": "#ff9f5a"
+     },
+     {
+      "name": "Wick",
+      "color": "#5fc860"
+     },
+     {
+      "name": "Ember",
+      "color": "#4f7ff0"
+     },
+     {
+      "name": "Dusk",
+      "color": "#ff6f5e"
+     },
+     {
+      "name": "Nox",
+      "color": "#ff7fb8"
+     },
+     {
+      "name": "Stella",
+      "color": "#c85fd0"
+     },
+     {
+      "name": "Glim",
+      "color": "#3fb8d8"
+     },
+     {
+      "name": "Hush",
+      "color": "#2fb8a0"
+     },
+     {
+      "name": "Twyla",
+      "color": "#ffb52e"
+     },
+     {
+      "name": "Sol",
+      "color": "#e0c83a"
+     },
+     {
+      "name": "Mira",
+      "color": "#8fd04a"
+     },
+     {
+      "name": "Yawn",
+      "color": "#a67cf0"
+     }
+    ]
+   }
+  ],
+  "lines": {
+   "new": [
+    "You're the new post goo!",
+    "Mail? For me?",
+    "Hello! I don't know you yet"
+   ],
+   "again": [
+    "You again! Good.",
+    "Right on time",
+    "I was hoping for you",
+    "Anything nice today?"
+   ],
+   "late": [
+    "Zzz... leave it there...",
+    "So late! I was asleep"
+   ],
+   "flowers": [
+    "I planted these for you",
+    "Look, flowers for the post!"
+   ],
+   "lamp": [
+    "I hung a lamp up for you",
+    "So you'll find me in the dark"
+   ],
+   "flag": [
+    "A flag, for the best post goo!",
+    "I put a flag up for you"
+   ],
+   "last_first": [
+    "Last then, first now! Thank you",
+    "You remembered me first!"
+   ],
+   "last_sooner": [
+    "Sooner than last time!",
+    "Not last today! Hooray"
+   ],
+   "last_last": [
+    "Last again? I'll make tea",
+    "Always last. I like the calm"
+   ],
+   "first_first": [
+    "First again! I feel special",
+    "You always start with me"
+   ],
+   "first_last": [
+    "I was first last time...",
+    "Saved the best for last?"
+   ]
+  },
+  "tale": {
+   "start": [
+    [
+     "stamp",
+     "You're hired! The last post goo got lost. In a very small village."
+    ],
+    [
+     "stamp",
+     "Bring it all round and be home before dark. Mind the order!"
+    ]
+   ],
+   "land1": [
+    [
+     "stamp",
+     "Slippery Hill. The blue slides only go down."
+    ],
+    [
+     "you",
+     "And how do I get up?"
+    ],
+    [
+     "stamp",
+     "The long way."
+    ]
+   ],
+   "land2": [
+    [
+     "stamp",
+     "In the harbor they send parcels to each other. Fetch first, then bring."
+    ]
+   ],
+   "land3": [
+    [
+     "stamp",
+     "Lantern Town goes to bed early. Mind the moon on the doors."
+    ]
+   ],
+   "end": [
+    [
+     "stamp",
+     "One letter's left. \"To the King of Gloom.\" From everybody."
+    ],
+    [
+     "king",
+     "...They want me to visit? Is there cake?"
+    ],
+    [
+     "you",
+     "There's always cake."
+    ]
+   ],
+   "wild": [
+    [
+     "stamp",
+     "More mail! They write because they like you coming."
+    ]
+   ]
+  },
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   },
+   "stamp": {
+    "who": "Stamp",
+    "color": "#e8553f",
+    "mood": "happy",
+    "eyes": "round",
+    "hat": "star",
+    "hat_color": "star"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "#7a3f9f",
+    "mood": "sad",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "star"
+   }
+  }
+ }
+}

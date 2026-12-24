@@ -1,0 +1,1753 @@
+{
+ "name": "Goo of the Day",
+ "order": 0,
+ "icon": "sun",
+ "description": "One tiny challenge a day, the same for everybody: a shadow, a word, a bridge, and more. Build a streak and meet a new goo daily.",
+ "keywords": "daily puzzle, daily challenge, puzzle of the day, streak, quick game, one minute game, brain teaser, mini games, 3d",
+ "how": [
+  "Open the door. A new goo is there each day, with one small challenge that's the same for everybody.",
+  "What to do is written at the top. It takes a minute or two, and there's always a way.",
+  "Stuck? Help shows you a bit more, and costs a star at most. Nobody ever loses.",
+  "See your last seven days at the bottom. A goo that's asleep is a day you missed: tap it to play that day now.",
+  "Practice has all 14 kinds, as often as you like. They get harder as you go."
+ ],
+ "tips": [
+  "Saturdays and Sundays are a little harder. Sunday's visitor has a crown.",
+  "No kind comes back within a week, so try the ones you find hard in Practice.",
+  "One missed day never ends a streak, and you can catch up on a whole week.",
+  "With hats, count who can catch the lonely ones first, and save them a way in.",
+  "In pipes, begin at the edges, where a pipe can only point a few ways."
+ ],
+ "keys": "The arrow keys choose, walk, turn, and aim, and Enter or Space does it. Hold Space to grow a plank. H is help, Z takes one back, R starts it again, and Escape goes home. Type the letters of a word.",
+ "pad_how": "Move, turn, and aim with the D-pad or stick, and press A to choose. Hold A to grow a plank. B takes one back, X is help, and Y goes home.",
+ "pad": {
+  "b": "z",
+  "x": "h",
+  "y": "Escape"
+ },
+ "background": "low",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start over? Your streak and all the goos you've met will be gone.",
+ "settings": {},
+ "category": "Puzzle",
+ "one_a_day": true,
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#bfe4ff",
+  "hero": "#2f8bff",
+  "latch": "#8f7bf0",
+  "king": "#c22f7f",
+  "good": "#24965a",
+  "bad": "#e8485c",
+  "star": "#ffc83d",
+  "pink": "#ff8fb4",
+  "goo": "#59e07a",
+  "yellow": "#ffc83d",
+  "purple": "#b06fe8",
+  "orange": "#ff9f5a",
+  "light": "#ffffff",
+  "ink": "#2b2340"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.22
+  },
+  "step": {
+   "wave": "sine",
+   "from": 280,
+   "to": 330,
+   "time": 0.05,
+   "volume": 0.12
+  },
+  "bump": {
+   "wave": "sine",
+   "from": 190,
+   "to": 150,
+   "time": 0.1,
+   "volume": 0.2
+  },
+  "push": {
+   "wave": "sine",
+   "from": 210,
+   "to": 160,
+   "time": 0.1,
+   "volume": 0.26
+  },
+  "good": {
+   "wave": "triangle",
+   "from": 660,
+   "to": 990,
+   "time": 0.22,
+   "volume": 0.28
+  },
+  "back": {
+   "wave": "sine",
+   "from": 420,
+   "to": 260,
+   "time": 0.1,
+   "volume": 0.2
+  },
+  "idea": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 1050,
+   "time": 0.2,
+   "volume": 0.25
+  },
+  "no": {
+   "wave": "sine",
+   "from": 330,
+   "to": 210,
+   "time": 0.28,
+   "volume": 0.22
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.55,
+   "volume": 0.3
+  },
+  "flow": {
+   "wave": "sine",
+   "from": 240,
+   "to": 620,
+   "time": 0.25,
+   "volume": 0.24
+  },
+  "take": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 880,
+   "time": 0.14,
+   "volume": 0.26
+  },
+  "pour": {
+   "wave": "sine",
+   "from": 300,
+   "to": 520,
+   "time": 0.26,
+   "volume": 0.24
+  },
+  "grow": {
+   "wave": "sine",
+   "from": 300,
+   "to": 340,
+   "time": 0.05,
+   "volume": 0.1
+  },
+  "shoot": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 520,
+   "time": 0.12,
+   "volume": 0.28
+  },
+  "bounce": {
+   "wave": "sine",
+   "from": 520,
+   "to": 380,
+   "time": 0.08,
+   "volume": 0.26
+  },
+  "knock": {
+   "wave": "triangle",
+   "from": 190,
+   "to": 120,
+   "time": 0.12,
+   "volume": 0.35
+  },
+  "sing0": {
+   "wave": "triangle",
+   "from": 330,
+   "to": 330,
+   "time": 0.34,
+   "volume": 0.32
+  },
+  "sing1": {
+   "wave": "triangle",
+   "from": 392,
+   "to": 392,
+   "time": 0.34,
+   "volume": 0.32
+  },
+  "sing2": {
+   "wave": "triangle",
+   "from": 494,
+   "to": 494,
+   "time": 0.34,
+   "volume": 0.32
+  },
+  "sing3": {
+   "wave": "triangle",
+   "from": 587,
+   "to": 587,
+   "time": 0.34,
+   "volume": 0.32
+  },
+  "sing4": {
+   "wave": "triangle",
+   "from": 740,
+   "to": 740,
+   "time": 0.34,
+   "volume": 0.32
+  }
+ },
+ "recipe": {
+  "hardest": 1,
+  "tries": 100,
+  "numbers": [],
+  "choices": [],
+  "extras": []
+ },
+ "content": {
+  "kinds": [
+   {
+    "name": "Shadow",
+    "game": "Shadow Goo",
+    "how": "Turn it until the shadow fits.",
+    "first": "Slide a finger left or right",
+    "color": "#6d5bd0",
+    "wears": "top_hat"
+   },
+   {
+    "name": "Crates",
+    "game": "Goo Pusher",
+    "how": "Push both crates onto the glowing beds.",
+    "first": "Swipe to walk and push",
+    "color": "#ffa14f",
+    "wears": "helmet"
+   },
+   {
+    "name": "Secret Word",
+    "game": "Five Letters",
+    "how": "Find the secret word, five letters long.",
+    "first": "",
+    "color": "#ffc83d",
+    "wears": "glasses"
+   },
+   {
+    "name": "Pipes",
+    "game": "Pipe Goo",
+    "how": "Turn the pipes until every goo wakes up.",
+    "first": "Tap a pipe to turn it",
+    "color": "#59c97a",
+    "wears": "sprout"
+   },
+   {
+    "name": "Slabs",
+    "game": "Stack Up",
+    "how": "Stack the slabs as they slide by.",
+    "first": "Tap to drop the slab",
+    "color": "#ff8fb4",
+    "wears": "party_hat"
+   },
+   {
+    "name": "Odd One",
+    "game": "Odd One Out",
+    "how": "One goo isn't like the others. Tap it.",
+    "first": "Look closely. There's no hurry",
+    "color": "#4fb8f0",
+    "wears": "sunglasses"
+   },
+   {
+    "name": "Slime Path",
+    "game": "Slime Trail",
+    "how": "Slide over every square, once each.",
+    "first": "Slide a finger from the goo",
+    "color": "#59c97a",
+    "wears": "scarf"
+   },
+   {
+    "name": "Hats",
+    "game": "Chess",
+    "how": "Catch them all. Your hat says how.",
+    "first": "Tap a goo that's lit up",
+    "color": "#b06fe8",
+    "wears": "wizard_hat"
+   },
+   {
+    "name": "Jars",
+    "game": "Color Sort",
+    "how": "Pour until each jar has only one color.",
+    "first": "Tap a jar, then where to pour it",
+    "color": "#ff7f6a",
+    "wears": "chef_hat"
+   },
+   {
+    "name": "Tune",
+    "game": "Echo",
+    "how": "Listen, then sing the tune back.",
+    "first": "Wait for your turn, then tap the singers",
+    "color": "#ffb02e",
+    "wears": "headphones"
+   },
+   {
+    "name": "Planks",
+    "game": "Goo Bridge",
+    "how": "Hold to grow a plank, then let go.",
+    "first": "Hold a finger down, then let go",
+    "color": "#e58f4a",
+    "wears": "straw_hat"
+   },
+   {
+    "name": "Little Picture",
+    "game": "Picture Grid",
+    "how": "Fill as many as the numbers say.",
+    "first": "Tap a square to fill it",
+    "color": "#ff8fb4",
+    "wears": "bow"
+   },
+   {
+    "name": "Blocks",
+    "game": "Block Count",
+    "how": "How many blocks are in the pile?",
+    "first": "",
+    "color": "#4fb8f0",
+    "wears": "crown"
+   },
+   {
+    "name": "Trick Shot",
+    "game": "Goo Hockey",
+    "how": "Bounce off the walls, and into the cup.",
+    "first": "Slide to aim, and let go to shoot",
+    "color": "#2f8bff",
+    "wears": "horns"
+   }
+  ],
+  "things": [
+   {
+    "name": "teapot",
+    "parts": [
+     [
+      "ball",
+      0,
+      0,
+      0,
+      1.7,
+      1.35,
+      1.7,
+      "#ff7f6a"
+     ],
+     [
+      "can",
+      0,
+      0.72,
+      0,
+      0.8,
+      0.16,
+      0.8,
+      "#ffc83d"
+     ],
+     [
+      "ball",
+      0,
+      0.9,
+      0,
+      0.24,
+      0.24,
+      0.24,
+      "#ffc83d"
+     ],
+     [
+      "can",
+      1.0,
+      0.12,
+      0,
+      0.26,
+      0.95,
+      0.26,
+      "#ff7f6a",
+      -42
+     ],
+     [
+      "can",
+      -0.95,
+      0.32,
+      0,
+      0.16,
+      0.6,
+      0.16,
+      "#ffc83d",
+      90
+     ],
+     [
+      "can",
+      -1.2,
+      0.02,
+      0,
+      0.16,
+      0.72,
+      0.16,
+      "#ffc83d"
+     ],
+     [
+      "can",
+      -0.95,
+      -0.28,
+      0,
+      0.16,
+      0.6,
+      0.16,
+      "#ffc83d",
+      90
+     ],
+     [
+      "can",
+      0,
+      -0.68,
+      0,
+      1,
+      0.14,
+      1,
+      "#ffc83d"
+     ]
+    ]
+   },
+   {
+    "name": "duck",
+    "parts": [
+     [
+      "ball",
+      -0.15,
+      -0.3,
+      0,
+      1.8,
+      1.1,
+      1.1,
+      "#ffc83d"
+     ],
+     [
+      "ball",
+      0.6,
+      0.55,
+      0,
+      0.85,
+      0.85,
+      0.8,
+      "#ffc83d"
+     ],
+     [
+      "block",
+      1.12,
+      0.5,
+      0,
+      0.5,
+      0.16,
+      0.4,
+      "#ff7f6a"
+     ],
+     [
+      "ball",
+      -1.05,
+      0.05,
+      0,
+      0.6,
+      0.45,
+      0.4,
+      "#ffc83d",
+      -35
+     ],
+     [
+      "ball",
+      0.72,
+      0.68,
+      0.36,
+      0.16,
+      0.16,
+      0.1,
+      "#5a4a80"
+     ],
+     [
+      "ball",
+      0.72,
+      0.68,
+      -0.36,
+      0.16,
+      0.16,
+      0.1,
+      "#5a4a80"
+     ]
+    ]
+   },
+   {
+    "name": "key",
+    "parts": [
+     [
+      "ball",
+      -0.8,
+      0,
+      0,
+      1.0,
+      1.0,
+      0.35,
+      "#ffc83d"
+     ],
+     [
+      "can",
+      0.35,
+      0,
+      0,
+      0.24,
+      1.6,
+      0.24,
+      "#ffc83d",
+      90
+     ],
+     [
+      "block",
+      0.75,
+      -0.32,
+      0,
+      0.2,
+      0.5,
+      0.22,
+      "#ffc83d"
+     ],
+     [
+      "block",
+      1.08,
+      -0.27,
+      0,
+      0.2,
+      0.4,
+      0.22,
+      "#ffc83d"
+     ],
+     [
+      "ball",
+      -0.8,
+      0,
+      0.12,
+      0.42,
+      0.42,
+      0.3,
+      "#5a4a80"
+     ]
+    ]
+   },
+   {
+    "name": "cactus",
+    "parts": [
+     [
+      "can",
+      0,
+      0.2,
+      0,
+      0.62,
+      1.9,
+      0.62,
+      "#59c97a"
+     ],
+     [
+      "ball",
+      0,
+      1.12,
+      0,
+      0.62,
+      0.5,
+      0.62,
+      "#59c97a"
+     ],
+     [
+      "can",
+      0.55,
+      0.15,
+      0,
+      0.3,
+      0.6,
+      0.3,
+      "#59c97a",
+      90
+     ],
+     [
+      "can",
+      0.85,
+      0.45,
+      0,
+      0.32,
+      0.8,
+      0.32,
+      "#59c97a"
+     ],
+     [
+      "can",
+      -0.5,
+      -0.15,
+      0,
+      0.3,
+      0.5,
+      0.3,
+      "#59c97a",
+      90
+     ],
+     [
+      "can",
+      -0.72,
+      0.1,
+      0,
+      0.3,
+      0.6,
+      0.3,
+      "#59c97a"
+     ],
+     [
+      "can",
+      0,
+      -0.95,
+      0,
+      1.0,
+      0.55,
+      1.0,
+      "#ff7f6a",
+      0,
+      1.25
+     ]
+    ]
+   },
+   {
+    "name": "rocket",
+    "parts": [
+     [
+      "can",
+      0,
+      0,
+      0,
+      0.8,
+      1.5,
+      0.8,
+      "#fffdf8"
+     ],
+     [
+      "can",
+      0,
+      1.1,
+      0,
+      0.8,
+      0.8,
+      0.8,
+      "#ff7f6a",
+      0,
+      0.05
+     ],
+     [
+      "block",
+      0.55,
+      -0.7,
+      0,
+      0.5,
+      0.6,
+      0.12,
+      "#ff7f6a",
+      20
+     ],
+     [
+      "block",
+      -0.55,
+      -0.7,
+      0,
+      0.5,
+      0.6,
+      0.12,
+      "#ff7f6a",
+      -20
+     ],
+     [
+      "can",
+      0,
+      -0.9,
+      0,
+      0.5,
+      0.3,
+      0.5,
+      "#5a4a80"
+     ],
+     [
+      "ball",
+      0,
+      0.3,
+      0.36,
+      0.36,
+      0.36,
+      0.2,
+      "#4fb8f0"
+     ]
+    ]
+   },
+   {
+    "name": "snail",
+    "parts": [
+     [
+      "ball",
+      -0.2,
+      0.15,
+      0,
+      1.4,
+      1.4,
+      0.7,
+      "#b06fe8"
+     ],
+     [
+      "block",
+      0.05,
+      -0.62,
+      0,
+      2.2,
+      0.3,
+      0.55,
+      "#ffc83d"
+     ],
+     [
+      "can",
+      1.0,
+      -0.1,
+      0,
+      0.3,
+      1.0,
+      0.3,
+      "#ffc83d",
+      -12
+     ],
+     [
+      "can",
+      0.98,
+      0.55,
+      0.12,
+      0.08,
+      0.5,
+      0.08,
+      "#ffc83d",
+      20
+     ],
+     [
+      "can",
+      1.25,
+      0.5,
+      -0.12,
+      0.08,
+      0.5,
+      0.08,
+      "#ffc83d",
+      -20
+     ]
+    ]
+   },
+   {
+    "name": "boat",
+    "parts": [
+     [
+      "block",
+      0,
+      -0.7,
+      0,
+      1.7,
+      0.45,
+      0.8,
+      "#4fb8f0"
+     ],
+     [
+      "can",
+      1.0,
+      -0.62,
+      0,
+      0.3,
+      0.6,
+      0.5,
+      "#4fb8f0",
+      55
+     ],
+     [
+      "can",
+      -0.1,
+      0.2,
+      0,
+      0.12,
+      1.6,
+      0.12,
+      "#5a4a80"
+     ],
+     [
+      "block",
+      0.32,
+      0.3,
+      0,
+      0.7,
+      0.95,
+      0.06,
+      "#fffdf8"
+     ],
+     [
+      "block",
+      -0.42,
+      0.12,
+      0,
+      0.45,
+      0.6,
+      0.06,
+      "#ff7f6a"
+     ],
+     [
+      "block",
+      0.1,
+      1.1,
+      0,
+      0.4,
+      0.22,
+      0.05,
+      "#ffc83d"
+     ]
+    ]
+   },
+   {
+    "name": "mushroom",
+    "parts": [
+     [
+      "can",
+      0,
+      -0.45,
+      0,
+      0.55,
+      1.1,
+      0.55,
+      "#fffdf8"
+     ],
+     [
+      "ball",
+      0,
+      0.35,
+      0,
+      1.9,
+      1.1,
+      1.5,
+      "#ff7f6a"
+     ],
+     [
+      "block",
+      0,
+      -0.02,
+      0,
+      1.7,
+      0.2,
+      1.2,
+      "#fffdf8"
+     ],
+     [
+      "ball",
+      0.75,
+      -0.8,
+      0,
+      0.5,
+      0.45,
+      0.45,
+      "#59c97a"
+     ],
+     [
+      "ball",
+      -0.35,
+      0.7,
+      0.45,
+      0.35,
+      0.3,
+      0.3,
+      "#fffdf8"
+     ]
+    ]
+   },
+   {
+    "name": "mug",
+    "parts": [
+     [
+      "can",
+      -0.1,
+      0,
+      0,
+      1.25,
+      1.5,
+      1.25,
+      "#4fb8f0"
+     ],
+     [
+      "can",
+      0.75,
+      0.35,
+      0,
+      0.18,
+      0.6,
+      0.18,
+      "#4fb8f0",
+      90
+     ],
+     [
+      "can",
+      1.0,
+      0.02,
+      0,
+      0.18,
+      0.75,
+      0.18,
+      "#4fb8f0"
+     ],
+     [
+      "can",
+      0.75,
+      -0.32,
+      0,
+      0.18,
+      0.6,
+      0.18,
+      "#4fb8f0",
+      90
+     ],
+     [
+      "ball",
+      -0.1,
+      0.8,
+      0,
+      1.0,
+      0.4,
+      1.0,
+      "#fffdf8"
+     ],
+     [
+      "can",
+      -0.4,
+      1.15,
+      0,
+      0.1,
+      0.7,
+      0.1,
+      "#ff7f6a",
+      20
+     ]
+    ]
+   },
+   {
+    "name": "bunny",
+    "parts": [
+     [
+      "ball",
+      0,
+      -0.5,
+      0,
+      1.3,
+      1.1,
+      1.0,
+      "#fffdf8"
+     ],
+     [
+      "ball",
+      0.45,
+      0.3,
+      0,
+      0.85,
+      0.8,
+      0.75,
+      "#fffdf8"
+     ],
+     [
+      "can",
+      0.3,
+      1.0,
+      0.12,
+      0.22,
+      0.85,
+      0.14,
+      "#fffdf8",
+      12
+     ],
+     [
+      "can",
+      0.62,
+      1.0,
+      -0.12,
+      0.22,
+      0.85,
+      0.14,
+      "#fffdf8",
+      -10
+     ],
+     [
+      "ball",
+      -0.7,
+      -0.45,
+      0,
+      0.42,
+      0.42,
+      0.42,
+      "#ff9fc4"
+     ],
+     [
+      "block",
+      0.35,
+      -0.95,
+      0,
+      0.8,
+      0.2,
+      0.8,
+      "#fffdf8"
+     ]
+    ]
+   },
+   {
+    "name": "hammer",
+    "parts": [
+     [
+      "can",
+      0,
+      -0.3,
+      0,
+      0.24,
+      1.9,
+      0.24,
+      "#ffc83d"
+     ],
+     [
+      "block",
+      -0.1,
+      0.8,
+      0,
+      1.1,
+      0.5,
+      0.5,
+      "#5a4a80"
+     ],
+     [
+      "can",
+      0.68,
+      0.8,
+      0,
+      0.6,
+      0.4,
+      0.6,
+      "#5a4a80",
+      90
+     ],
+     [
+      "can",
+      0,
+      -1.1,
+      0,
+      0.34,
+      0.4,
+      0.34,
+      "#ff7f6a"
+     ]
+    ]
+   },
+   {
+    "name": "whale",
+    "parts": [
+     [
+      "ball",
+      0.2,
+      -0.15,
+      0,
+      1.9,
+      1.2,
+      1.1,
+      "#4fb8f0"
+     ],
+     [
+      "block",
+      -0.95,
+      0.1,
+      0,
+      0.6,
+      0.25,
+      0.3,
+      "#4fb8f0",
+      -30
+     ],
+     [
+      "ball",
+      -1.2,
+      0.45,
+      0.2,
+      0.35,
+      0.55,
+      0.3,
+      "#4fb8f0",
+      20
+     ],
+     [
+      "ball",
+      -1.35,
+      0.35,
+      -0.2,
+      0.55,
+      0.3,
+      0.3,
+      "#4fb8f0"
+     ],
+     [
+      "can",
+      0.4,
+      0.65,
+      0,
+      0.1,
+      0.5,
+      0.1,
+      "#fffdf8"
+     ],
+     [
+      "ball",
+      0.4,
+      0.95,
+      0,
+      0.6,
+      0.25,
+      0.3,
+      "#fffdf8"
+     ]
+    ]
+   },
+   {
+    "name": "chair",
+    "parts": [
+     [
+      "block",
+      0,
+      -0.2,
+      0,
+      1.1,
+      0.18,
+      1.0,
+      "#ffc83d"
+     ],
+     [
+      "block",
+      -0.48,
+      0.5,
+      0,
+      0.16,
+      1.4,
+      1.0,
+      "#ff7f6a"
+     ],
+     [
+      "block",
+      0.42,
+      -0.75,
+      0.38,
+      0.16,
+      1.0,
+      0.16,
+      "#5a4a80"
+     ],
+     [
+      "block",
+      0.42,
+      -0.75,
+      -0.38,
+      0.16,
+      1.0,
+      0.16,
+      "#5a4a80"
+     ],
+     [
+      "block",
+      -0.42,
+      -0.75,
+      0.38,
+      0.16,
+      1.0,
+      0.16,
+      "#5a4a80"
+     ],
+     [
+      "block",
+      -0.42,
+      -0.75,
+      -0.38,
+      0.16,
+      1.0,
+      0.16,
+      "#5a4a80"
+     ],
+     [
+      "ball",
+      0.15,
+      0.12,
+      0,
+      0.6,
+      0.5,
+      0.5,
+      "#b06fe8"
+     ]
+    ]
+   },
+   {
+    "name": "umbrella",
+    "parts": [
+     [
+      "ball",
+      0,
+      0.6,
+      0,
+      2.0,
+      0.9,
+      1.4,
+      "#b06fe8"
+     ],
+     [
+      "can",
+      0,
+      -0.2,
+      0,
+      0.1,
+      1.9,
+      0.1,
+      "#5a4a80"
+     ],
+     [
+      "can",
+      0.17,
+      -1.1,
+      0,
+      0.1,
+      0.4,
+      0.1,
+      "#5a4a80",
+      90
+     ],
+     [
+      "can",
+      0.34,
+      -1.0,
+      0,
+      0.1,
+      0.25,
+      0.1,
+      "#5a4a80"
+     ],
+     [
+      "ball",
+      0,
+      1.1,
+      0,
+      0.16,
+      0.3,
+      0.16,
+      "#ffc83d"
+     ]
+    ]
+   }
+  ],
+  "words": [
+   "PLANT CLOUD BREAD HOUSE MOUSE TIGER HORSE BEACH OCEAN LEMON GRAPE PEACH MANGO MELON TRAIN PLANE TRUCK CHAIR TABLE LIGHT NIGHT DREAM SMILE LAUGH DANCE MUSIC PIANO PAINT BRUSH SNAIL",
+   "WHALE SHARK ZEBRA CAMEL ROBIN STORM WINDY SNOWY FROST FLAME SPARK STONE EARTH WORLD SPACE COMET MAGIC CROWN CANDY HONEY JUICE KNIFE PLATE BRICK TOWER CABIN FIELD DAISY TULIP CLOWN",
+   "PARTY GAMES CARDS MARCH APRIL FRIED SUGAR SALTY CREAM CRISP SHINY ROUND SOLID QUIET BRAVE LUCKY PROUD GIANT QUICK STAIR WATCH PHONE RADIO MOVIE STAGE ACTOR NURSE BAKER PILOT CHEFS",
+   "MAYOR NOBLE CLOTH SHIRT SCARF GLOVE COATS JEANS GATES HINGE CHALK MAPLE CEDAR WHEAT BACON CHIPS CANOE YACHT WAVES CORAL PEARL CHEST COINS MONEY TRAIL TRACK DRIVE BIKES SKATE SLIDE",
+   "SWING CLIMB CRAWL FLOAT"
+  ],
+  "names": [
+   "Pip",
+   "Dollop",
+   "Wobble",
+   "Figgy",
+   "Noodle",
+   "Blip",
+   "Tansy",
+   "Crumpet",
+   "Marlow",
+   "Zuzu",
+   "Pudge",
+   "Biscuit",
+   "Glimmer",
+   "Otto",
+   "Plop",
+   "Juniper",
+   "Squish",
+   "Tater",
+   "Mabel",
+   "Fizz",
+   "Sprocket",
+   "Dumpling",
+   "Waffle",
+   "Ivy",
+   "Boggle",
+   "Pebble",
+   "Quill",
+   "Truffle",
+   "Nimbus",
+   "Jam",
+   "Poppy",
+   "Gus",
+   "Drizzle",
+   "Hazel",
+   "Button",
+   "Mo",
+   "Clover",
+   "Toffee",
+   "Rumple",
+   "Olive",
+   "Sherbet",
+   "Tumble",
+   "Basil",
+   "Peaches",
+   "Doodle",
+   "Huckle",
+   "Minty"
+  ],
+  "wears": [
+   [
+    "party_hat"
+   ],
+   [
+    "straw_hat",
+    "scarf"
+   ],
+   [
+    "glasses"
+   ],
+   [
+    "sprout"
+   ],
+   [
+    "top_hat",
+    "monocle"
+   ],
+   [
+    "beanie"
+   ],
+   [
+    "flowers"
+   ],
+   [
+    "bunny_ears"
+   ],
+   [
+    "chef_hat"
+   ],
+   [
+    "sunglasses"
+   ],
+   [
+    "wizard_hat"
+   ],
+   [
+    "bow"
+   ],
+   [
+    "headphones"
+   ],
+   [
+    "cat_ears"
+   ],
+   [
+    "halo"
+   ],
+   [
+    "antennae"
+   ],
+   [
+    "bow_tie",
+    "glasses"
+   ],
+   [
+    "helmet"
+   ],
+   [
+    "fox_ears"
+   ],
+   [
+    "scarf"
+   ],
+   [
+    "horns"
+   ],
+   [
+    "bear_ears",
+    "bow_tie"
+   ],
+   [
+    "unicorn_horn"
+   ],
+   [
+    "top_hat",
+    "moustache"
+   ],
+   [
+    "antlers"
+   ]
+  ],
+  "goos": [
+   "#ff8fb4",
+   "#4fb8f0",
+   "#59c97a",
+   "#ffb02e",
+   "#b06fe8",
+   "#ff7f6a",
+   "#3fc4b4",
+   "#ffd23f"
+  ],
+  "pours": [
+   [
+    "#ff6f7f",
+    "heart",
+    "red"
+   ],
+   [
+    "#ffc21f",
+    "star",
+    "yellow"
+   ],
+   [
+    "#3f9dff",
+    "drop",
+    "blue"
+   ],
+   [
+    "#4cc46a",
+    "leaf",
+    "green"
+   ]
+  ],
+  "singers": [
+   [
+    "#ff7f8f",
+    "bow",
+    "heart",
+    "The pink singer, with a bow"
+   ],
+   [
+    "#ffc21f",
+    "party_hat",
+    "star",
+    "The yellow singer, with a party hat"
+   ],
+   [
+    "#4fb0ff",
+    "headphones",
+    "moon",
+    "The blue singer, with headphones"
+   ],
+   [
+    "#5fd07a",
+    "sprout",
+    "leaf",
+    "The green singer, with a sprout"
+   ],
+   [
+    "#b97ff0",
+    "top_hat",
+    "crown",
+    "The purple singer, with a top hat"
+   ]
+  ],
+  "yards": [
+   {
+    "name": "meadow",
+    "sky": [
+     "#4fa8f0",
+     "#dff4ff"
+    ],
+    "sun": [
+     -0.45,
+     0.8,
+     0.5,
+     1
+    ],
+    "ground": "#5fb83f",
+    "ground_look": "grass",
+    "edge": "#a99bc4",
+    "floor": "#d9d0ea",
+    "tile": [
+     "#fbf8ff",
+     "#cfc4ec"
+    ],
+    "wall": [
+     "#4aa552",
+     "#5fb95f"
+    ],
+    "wall_look": "grass",
+    "leaf": "#4f9a3f",
+    "flowers": [
+     "#ff9fc4",
+     "#ffd35f",
+     "#ffffff"
+    ],
+    "lamps": false
+   },
+   {
+    "name": "beach",
+    "sky": [
+     "#2fa3dc",
+     "#fff0cf"
+    ],
+    "sun": [
+     -0.5,
+     0.75,
+     0.45,
+     1
+    ],
+    "ground": "#f2cf86",
+    "ground_look": "sand",
+    "edge": "#58b5bd",
+    "floor": "#a5e2dc",
+    "tile": [
+     "#f2fffc",
+     "#b2e2d8"
+    ],
+    "wall": [
+     "#ff9f7a",
+     "#ff8a68"
+    ],
+    "wall_look": "plain",
+    "leaf": "#3fa05a",
+    "flowers": [
+     "#ff9fc4",
+     "#ffffff",
+     "#7fdcf0"
+    ],
+    "lamps": false
+   },
+   {
+    "name": "blossom",
+    "sky": [
+     "#8f9cf5",
+     "#ffe3f0"
+    ],
+    "sun": [
+     -0.45,
+     0.8,
+     0.5,
+     1
+    ],
+    "ground": "#7cc65a",
+    "ground_look": "grass",
+    "edge": "#c98fb4",
+    "floor": "#f7d9ea",
+    "tile": [
+     "#fff7fc",
+     "#efc0da"
+    ],
+    "wall": [
+     "#e87fb0",
+     "#f295c0"
+    ],
+    "wall_look": "grass",
+    "leaf": "#f490bc",
+    "flowers": [
+     "#ffffff",
+     "#ffd35f",
+     "#d08bf0"
+    ],
+    "lamps": false
+   },
+   {
+    "name": "autumn",
+    "sky": [
+     "#5a98d8",
+     "#ffe6c0"
+    ],
+    "sun": [
+     -0.55,
+     0.7,
+     0.45,
+     1
+    ],
+    "ground": "#b5a83c",
+    "ground_look": "grass",
+    "edge": "#a9705a",
+    "floor": "#eacbb0",
+    "tile": [
+     "#fff6ea",
+     "#f3d8ba"
+    ],
+    "wall": [
+     "#d9713f",
+     "#e5894e"
+    ],
+    "wall_look": "grass",
+    "leaf": "#e07f35",
+    "flowers": [
+     "#ffb35c",
+     "#ff7f6a",
+     "#ffd35f"
+    ],
+    "lamps": false
+   },
+   {
+    "name": "snow",
+    "sky": [
+     "#5f9be6",
+     "#f0f8ff"
+    ],
+    "sun": [
+     -0.4,
+     0.75,
+     0.5,
+     0.96
+    ],
+    "ground": "#f4f9ff",
+    "ground_look": "sand",
+    "edge": "#7f9ccf",
+    "floor": "#c4d8f0",
+    "tile": [
+     "#ffffff",
+     "#b9d0ee"
+    ],
+    "wall": [
+     "#8fb8ee",
+     "#a4c8f5"
+    ],
+    "wall_look": "plain",
+    "leaf": "#4a9a7c",
+    "flowers": [
+     "#ff8fa0",
+     "#ffffff",
+     "#8fd0ff"
+    ],
+    "lamps": false
+   },
+   {
+    "name": "lanterns",
+    "sky": [
+     "#2f2a78",
+     "#f59a78"
+    ],
+    "sun": [
+     -0.5,
+     0.55,
+     0.6,
+     0.72
+    ],
+    "ground": "#4b9a56",
+    "ground_look": "grass",
+    "edge": "#6a5aa8",
+    "floor": "#a99ad8",
+    "tile": [
+     "#efe9ff",
+     "#c9bcf0"
+    ],
+    "wall": [
+     "#6d5bd0",
+     "#7f6de0"
+    ],
+    "wall_look": "plain",
+    "leaf": "#4a9a6a",
+    "flowers": [
+     "#ffd98a",
+     "#ff9fc4",
+     "#ffffff"
+    ],
+    "lamps": true
+   },
+   {
+    "name": "castle",
+    "sky": [
+     "#241a55",
+     "#b078d0"
+    ],
+    "sun": [
+     -0.5,
+     0.7,
+     0.45,
+     0.78
+    ],
+    "ground": "#5a4694",
+    "ground_look": "plain",
+    "edge": "#3a2c70",
+    "floor": "#8474c0",
+    "tile": [
+     "#dccff7",
+     "#a995dc"
+    ],
+    "wall": [
+     "#4d3c8a",
+     "#5d4a9e"
+    ],
+    "wall_look": "stone",
+    "leaf": "#9a62d8",
+    "flowers": [
+     "#e07fd0",
+     "#ffd35f",
+     "#b090ff"
+    ],
+    "lamps": true
+   }
+  ],
+  "thanks": [
+   "Oh, thank you! I'd have been at it all week.",
+   "You made that look easy!",
+   "I'm telling everybody about this.",
+   "That's going in my diary.",
+   "Best doorstep in town.",
+   "I knew I'd knocked on the right door."
+  ],
+  "king_thanks": [
+   "I could have done that. I was only testing you.",
+   "Hmph. Well done. Tell nobody I smiled.",
+   "Same time next week? NOT that I'm counting.",
+   "My castle has no doorbell. Nobody rings. ...This was nice."
+  ],
+  "people": {
+   "latch": {
+    "who": "Latch",
+    "color": "latch",
+    "mood": "happy",
+    "wears": [
+     "bow_tie"
+    ],
+    "right": false
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "angry",
+    "wears": [
+     "crown",
+     "cape"
+    ]
+   },
+   "king2": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "happy",
+    "wears": [
+     "crown",
+     "cape"
+    ]
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "latch",
+     "I'm Latch, and I mind this door. Every day a goo knocks, with one small thing it can't manage."
+    ],
+    [
+     "latch",
+     "Come when you like. If you miss one, it'll wait on the step for a week."
+    ]
+   ],
+   "king": [
+    [
+     "king",
+     "I am NOT here for help. I was passing by. In my cape."
+    ],
+    [
+     "latch",
+     "He passes by every Sunday. Be nice."
+    ]
+   ],
+   "week": [
+    [
+     "latch",
+     "All seven, a whole week of goos! I've put them in the book together."
+    ]
+   ]
+  }
+ }
+}

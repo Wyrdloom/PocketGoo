@@ -1,0 +1,594 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "land1",
+     "land2",
+     "land3",
+     "end",
+     "wild"
+    ],
+    "trek": {
+     "screen": "map",
+     "page": 0,
+     "level": 28,
+     "reached": 28,
+     "stars": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+     ],
+     "day": 0
+    }
+   }
+  ],
+  [
+   "spot",
+   "play"
+  ],
+  [
+   "wait",
+   0.6
+  ],
+  [
+   "spot",
+   "g2"
+  ],
+  [
+   "spot",
+   "r3"
+  ],
+  [
+   "wait",
+   0.2
+  ],
+  [
+   "spot",
+   "g4"
+  ],
+  [
+   "spot",
+   "r6"
+  ],
+  [
+   "wait",
+   0.2
+  ],
+  [
+   "spot",
+   "g6"
+  ],
+  [
+   "spot",
+   "r2"
+  ],
+  [
+   "wait",
+   0.2
+  ],
+  [
+   "spot",
+   "g1"
+  ],
+  [
+   "spot",
+   "r0"
+  ],
+  [
+   "wait",
+   0.2
+  ],
+  [
+   "spot",
+   "g3"
+  ],
+  [
+   "spot",
+   "r1"
+  ],
+  [
+   "wait",
+   0.2
+  ],
+  [
+   "spot",
+   "g0"
+  ],
+  [
+   "spot",
+   "r7"
+  ],
+  [
+   "wait",
+   0.2
+  ],
+  [
+   "wait",
+   1.0
+  ],
+  [
+   "wait",
+   1
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 8,
+       "reached": 8,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "g3"
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "spot",
+     "r5"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 8,
+       "reached": 8,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "spot",
+     "g1"
+    ],
+    [
+     "spot",
+     "r4"
+    ],
+    [
+     "wait",
+     0.2
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "g2"
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "spot",
+     "r5"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 8,
+       "reached": 8,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "spot",
+     "g1"
+    ],
+    [
+     "spot",
+     "r4"
+    ],
+    [
+     "wait",
+     0.2
+    ],
+    [
+     "spot",
+     "g2"
+    ],
+    [
+     "spot",
+     "r0"
+    ],
+    [
+     "wait",
+     0.2
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "g4"
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "spot",
+     "r3"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 8,
+       "reached": 8,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "spot",
+     "g1"
+    ],
+    [
+     "spot",
+     "r4"
+    ],
+    [
+     "wait",
+     0.2
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "g5"
+    ],
+    [
+     "spot",
+     "maybe"
+    ],
+    [
+     "spot",
+     "r1"
+    ],
+    [
+     "spot",
+     "r2"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 8,
+       "reached": 8,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "spot",
+     "g1"
+    ],
+    [
+     "spot",
+     "r4"
+    ],
+    [
+     "wait",
+     0.2
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "hint"
+    ],
+    [
+     "wait",
+     0.5
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 8,
+       "reached": 8,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "spot",
+     "g1"
+    ],
+    [
+     "spot",
+     "r4"
+    ],
+    [
+     "wait",
+     0.2
+    ],
+    [
+     "spot",
+     "g2"
+    ],
+    [
+     "spot",
+     "r5"
+    ],
+    [
+     "wait",
+     0.2
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "pull",
+     0.8,
+     0.57,
+     0.3,
+     1.12
+    ],
+    [
+     "wait",
+     0.5
+    ]
+   ]
+  }
+ ]
+}

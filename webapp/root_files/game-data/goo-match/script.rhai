@@ -13,8 +13,6 @@ fn start(puzzle) {
     game
 }
 
-fn luck(n) { ((n * 7919 + 1301) * (n % 13 + 5) % 997).abs() / 997.0 }
-
 fn kinds() { if this.stage < 3 { 5 } else { 6 } }
 
 fn piece(k) { this.next_id += 1; #{ k: k, s: "", id: this.next_id } }

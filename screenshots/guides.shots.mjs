@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, readdirSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, openPage } from '../tests/support/site.mjs';
+import config from '../playwright.config.mjs';
 
 // Takes the picture behind each game's Start button (preview.webp), the one its link shows on social media (share.jpg), and those of its How to Play steps (1.webp, 2.webp...),
 // and of its `topics`, for the longer guides in webapp/d/guides,
@@ -39,6 +40,8 @@ async function takePictures({ data, script, words, guide, wide }) {
             throw new Error(`${JSON.stringify(action)}: ${error?.message || error}`);
         }
     };
+    // Where moves are made. A wait or a key has no place.
+    const places = moves => moves.map(move => JSON.parse(stage.mark(JSON.stringify(move)))).filter(mark => mark?.at);
     const picture = async marks => {
         stage.draw(false);
         const paper = new OffscreenCanvas(canvas.width, canvas.height);
@@ -170,18 +173,23 @@ async function takePictures({ data, script, words, guide, wide }) {
     for (const [i, { fresh, do: before = [], show = [] }] of guide.steps.entries()) {
         if (fresh) open();
         for (const action of before) act(action);
-        const marks = show.map(action => JSON.parse(stage.mark(JSON.stringify(action)))).filter(mark => mark);
+        const marks = places(show);
         pictures[i + 1] = await picture(marks);
         for (const action of show) act(action);
     }
     for (const [name, topic] of Object.entries(guide.topics ?? {})) {
         open(topic);
         for (const action of topic.do ?? []) act(action);
-        pictures[name] = await picture((topic.show ?? []).map(action => JSON.parse(stage.mark(JSON.stringify(action)))));
+        pictures[name] = await picture(places(topic.show ?? []));
     }
     stage.free();
     return pictures;
 }
+
+// On the graphics card where Linux has one. Headless Chromium otherwise draws in software, and a detailed 3D game took it minutes
+const card = process.platform === 'linux' && existsSync('/dev/dri/renderD128') && !process.env.GITHUB_ACTIONS
+    ? ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist'] : [];
+test.use({ launchOptions: { ...config.use.launchOptions, args: [...config.use.launchOptions.args ?? [], ...card] } });
 
 test.describe.configure({ mode: 'parallel' });
 

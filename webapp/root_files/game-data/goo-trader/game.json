@@ -1,0 +1,2481 @@
+{
+    "name": "Goo Trader",
+    "order": 2,
+    "category": "Strategy",
+    "icon": "store",
+    "description": "Run a wandering cart between towns: buy where a thing is cheap, pack it well, and sell it where it's wanted.",
+    "keywords": "trade, trading, trader, merchant, cart, wagon, caravan, market, shop, prices, packing, haggle, haggling, bargain, travel, road, tycoon, economy, 3d",
+    "how": [
+        "Drag something for sale onto your cart to buy it, or tap it and then a place on the cart.",
+        "Pack with care: heavy things below, nothing heavy on eggs or pots, and sweet things away from Hodge.",
+        "Tap Set Off and choose a town that wants what you have.",
+        "Drag goods from the cart to the market to sell them. The colored words say why a price is high or low.",
+        "Haggle once in each town. Read the face, and pick the answer that fits.",
+        "Hold Easy over rough ground when your load wobbles, and cheer Hodge up when he sits down.",
+        "Reach a land's goals to finish it. Fewer days earn more stars, and there's never a rush."
+    ],
+    "tips": [
+        "Selling much of one thing fills a town up. Carry three or four kinds.",
+        "The notebook shows the last price you saw and how old it is.",
+        "Fairs come around again. Bring what they want a day or two before.",
+        "Wool on top of eggs is fine. Coal on top of eggs is breakfast.",
+        "No coins left? Letters on the board cost nothing to carry.",
+        "Every trader has a favorite answer. The notebook remembers it once you've found it.",
+        "A canopy keeps flour, tea, and cloth dry, and food fresh for longer."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose. R turns what you hold, M opens the notebook, and Backspace goes back. On the road, hold Space to go easy.",
+    "pad_how": "Move with the stick or D-pad and press A to choose. X turns what you hold, Y opens the notebook, B goes back, and on the road hold A to go easy.",
+    "pad": {
+        "x": "r",
+        "y": "m",
+        "b": "Backspace"
+    },
+    "background": "field",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Start over from Butterfield? You'll lose your cart's parts, coins, and stars.",
+    "settings": {
+        "day": 6.4,
+        "pace": 3.1
+    },
+    "levels": [],
+    "recipe": {
+        "first": "lands",
+        "hardest": 16,
+        "tries": 40,
+        "seed": 5,
+        "numbers": [
+            {
+                "name": "towns",
+                "from": 5,
+                "to": 7.4,
+                "vary": 0.6
+            },
+            {
+                "name": "coins",
+                "from": 600,
+                "to": 1300,
+                "vary": 60
+            },
+            {
+                "name": "many",
+                "from": 3,
+                "to": 5,
+                "vary": 1
+            }
+        ],
+        "choices": [
+            {
+                "name": "look",
+                "of": [
+                    "meadow",
+                    "heights",
+                    "dunes",
+                    "autumn"
+                ]
+            },
+            {
+                "name": "start",
+                "of": [
+                    "0",
+                    "1",
+                    "2",
+                    "3"
+                ]
+            }
+        ],
+        "extras": [
+            {
+                "name": "works",
+                "after": 2,
+                "chance": 0.6
+            },
+            {
+                "name": "toll",
+                "after": 1,
+                "chance": 0.6
+            },
+            {
+                "name": "gate",
+                "after": 3,
+                "chance": 0.5
+            }
+        ]
+    },
+    "content": {
+        "goods": {
+            "flour": {
+                "name": "Flour",
+                "price": 22,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1,
+                        0
+                    ]
+                ],
+                "heavy": 3,
+                "dry": true,
+                "maker": "mill"
+            },
+            "eggs": {
+                "name": "Eggs",
+                "price": 24,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1,
+                        0
+                    ]
+                ],
+                "heavy": 1,
+                "frail": true,
+                "maker": "farm"
+            },
+            "honey": {
+                "name": "Honey",
+                "price": 14,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ]
+                ],
+                "heavy": 2,
+                "sweet": true,
+                "dear": 3,
+                "maker": "hives"
+            },
+            "berries": {
+                "name": "Berries",
+                "price": 12,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ]
+                ],
+                "heavy": 1,
+                "sweet": true,
+                "keeps": 9,
+                "cheap": 1,
+                "maker": "berry fields"
+            },
+            "cheese": {
+                "name": "Cheese",
+                "price": 13,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ]
+                ],
+                "heavy": 3,
+                "maker": "dairy"
+            },
+            "wool": {
+                "name": "Wool",
+                "price": 40,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1,
+                        0
+                    ],
+                    [
+                        0,
+                        1
+                    ],
+                    [
+                        1,
+                        1
+                    ]
+                ],
+                "heavy": 1,
+                "dear": 3,
+                "cheap": 1,
+                "maker": "sheep hills"
+            },
+            "pots": {
+                "name": "Pots",
+                "price": 25,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        0,
+                        1
+                    ]
+                ],
+                "heavy": 2,
+                "frail": true,
+                "maker": "kiln"
+            },
+            "cake": {
+                "name": "Cake",
+                "price": 34,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1,
+                        0
+                    ]
+                ],
+                "heavy": 1,
+                "frail": true,
+                "sweet": true,
+                "keeps": 9,
+                "maker": "bakery"
+            },
+            "logs": {
+                "name": "Logs",
+                "price": 33,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1,
+                        0
+                    ],
+                    [
+                        2,
+                        0
+                    ]
+                ],
+                "heavy": 4,
+                "dear": 3,
+                "maker": "sawmill"
+            },
+            "coal": {
+                "name": "Coal",
+                "price": 15,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ]
+                ],
+                "heavy": 5,
+                "dear": 3,
+                "cheap": 1,
+                "maker": "mine"
+            },
+            "cloth": {
+                "name": "Cloth",
+                "price": 28,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1,
+                        0
+                    ]
+                ],
+                "heavy": 1,
+                "dry": true,
+                "maker": "loom"
+            },
+            "tea": {
+                "name": "Tea",
+                "price": 16,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ]
+                ],
+                "heavy": 1,
+                "dry": true,
+                "maker": "tea garden"
+            },
+            "lamp": {
+                "name": "Lamps",
+                "price": 17,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ]
+                ],
+                "heavy": 1,
+                "frail": true,
+                "dear": 3,
+                "maker": "lamp works"
+            },
+            "ice": {
+                "name": "Ice",
+                "price": 32,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1,
+                        0
+                    ]
+                ],
+                "heavy": 4,
+                "keeps": 5,
+                "dear": 1,
+                "cheap": 3,
+                "maker": "ice cave"
+            },
+            "toys": {
+                "name": "Toys",
+                "price": 46,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1,
+                        0
+                    ],
+                    [
+                        0,
+                        1
+                    ]
+                ],
+                "heavy": 1,
+                "dear": 3,
+                "maker": "toy workshop"
+            },
+            "bell": {
+                "name": "Bells",
+                "price": 62,
+                "shape": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1,
+                        0
+                    ],
+                    [
+                        0,
+                        1
+                    ],
+                    [
+                        1,
+                        1
+                    ]
+                ],
+                "heavy": 6,
+                "maker": "forge"
+            }
+        },
+        "lands": [
+            {
+                "name": "Butterfield",
+                "look": "meadow",
+                "purse": 44,
+                "season": 0,
+                "turn": 8,
+                "wet": 0.3,
+                "river": 2,
+                "stars": [
+                    11,
+                    18
+                ],
+                "towns": [
+                    {
+                        "name": "Millbrook",
+                        "x": -11,
+                        "z": 17,
+                        "look": "mill",
+                        "who": "grindle",
+                        "makes": [
+                            "flour",
+                            "eggs"
+                        ],
+                        "wants": [
+                            "honey",
+                            "cheese",
+                            "pots",
+                            "cake"
+                        ]
+                    },
+                    {
+                        "name": "Crumbly",
+                        "x": 12,
+                        "z": 15,
+                        "look": "bakery",
+                        "who": "plume",
+                        "makes": [
+                            "cake"
+                        ],
+                        "wants": [
+                            "flour",
+                            "eggs",
+                            "berries",
+                            "honey"
+                        ]
+                    },
+                    {
+                        "name": "Humblebee",
+                        "x": -15,
+                        "z": -9,
+                        "look": "hives",
+                        "who": "pip",
+                        "makes": [
+                            "honey",
+                            "berries"
+                        ],
+                        "wants": [
+                            "flour",
+                            "cheese",
+                            "wool",
+                            "cake"
+                        ]
+                    },
+                    {
+                        "name": "Cloverfold",
+                        "x": 14,
+                        "z": -11,
+                        "look": "dairy",
+                        "who": "moth",
+                        "makes": [
+                            "cheese",
+                            "wool"
+                        ],
+                        "wants": [
+                            "pots",
+                            "cake",
+                            "berries",
+                            "eggs"
+                        ]
+                    },
+                    {
+                        "name": "Potter's Nook",
+                        "x": -1,
+                        "z": -28,
+                        "look": "kiln",
+                        "who": "quill",
+                        "makes": [
+                            "pots"
+                        ],
+                        "wants": [
+                            "eggs",
+                            "wool",
+                            "honey",
+                            "cheese"
+                        ]
+                    }
+                ],
+                "roads": [
+                    {
+                        "a": 0,
+                        "b": 1,
+                        "bend": 2.5,
+                        "rough": [
+                            0.55
+                        ]
+                    },
+                    {
+                        "a": 0,
+                        "b": 2,
+                        "bend": -2
+                    },
+                    {
+                        "a": 1,
+                        "b": 3,
+                        "bend": 2,
+                        "toll": true,
+                        "rough": [
+                            0.7
+                        ]
+                    },
+                    {
+                        "a": 2,
+                        "b": 3,
+                        "bend": 2.5,
+                        "rough": [
+                            0.35,
+                            0.7
+                        ]
+                    },
+                    {
+                        "a": 2,
+                        "b": 4,
+                        "bend": -2,
+                        "rough": [
+                            0.5
+                        ]
+                    },
+                    {
+                        "a": 3,
+                        "b": 4,
+                        "bend": 2,
+                        "rough": [
+                            0.4
+                        ],
+                        "gate": 2
+                    }
+                ],
+                "hills": [
+                    [
+                        1,
+                        20,
+                        11,
+                        1.5
+                    ],
+                    [
+                        -25,
+                        4,
+                        13,
+                        2.2
+                    ],
+                    [
+                        2,
+                        -10,
+                        9,
+                        1.6
+                    ],
+                    [
+                        25,
+                        2,
+                        12,
+                        2
+                    ],
+                    [
+                        -14,
+                        -24,
+                        10,
+                        1.5
+                    ],
+                    [
+                        15,
+                        -26,
+                        11,
+                        1.8
+                    ]
+                ],
+                "fairs": [
+                    {
+                        "name": "Pie Fair",
+                        "t": 1,
+                        "g": [
+                            "flour",
+                            "berries",
+                            "eggs"
+                        ],
+                        "at": 3,
+                        "every": 14,
+                        "lasts": 5,
+                        "up": 1.5,
+                        "why": "Everybody bakes for the Pie Fair"
+                    },
+                    {
+                        "name": "Bee Week",
+                        "t": 2,
+                        "g": [
+                            "wool",
+                            "cake"
+                        ],
+                        "at": 9,
+                        "every": 13,
+                        "lasts": 4,
+                        "up": 1.45,
+                        "why": "Visitors fill the town for Bee Week"
+                    },
+                    {
+                        "name": "Cheese harvest",
+                        "t": 3,
+                        "g": [
+                            "cheese"
+                        ],
+                        "at": 6,
+                        "every": 12,
+                        "lasts": 3,
+                        "up": 0.72,
+                        "why": "More cheese than they can store"
+                    }
+                ],
+                "goals": [
+                    {
+                        "k": "bring",
+                        "g": "flour",
+                        "t": 1,
+                        "n": 4
+                    },
+                    {
+                        "k": "bring",
+                        "g": "cheese",
+                        "t": 2,
+                        "n": 3
+                    },
+                    {
+                        "k": "heart",
+                        "n": 3
+                    },
+                    {
+                        "k": "coins",
+                        "n": 260
+                    }
+                ]
+            },
+            {
+                "name": "Woolly Heights",
+                "look": "heights",
+                "purse": 70,
+                "season": 2,
+                "turn": 7,
+                "wet": 0.2,
+                "river": null,
+                "stars": [
+                    16,
+                    24
+                ],
+                "rival": true,
+                "towns": [
+                    {
+                        "name": "Pinewick",
+                        "x": -11,
+                        "z": 22,
+                        "look": "sawmill",
+                        "who": "grindle",
+                        "makes": [
+                            "logs"
+                        ],
+                        "wants": [
+                            "wool",
+                            "cheese",
+                            "pots",
+                            "tea"
+                        ]
+                    },
+                    {
+                        "name": "Fleece End",
+                        "x": -17,
+                        "z": -1,
+                        "look": "sheep",
+                        "who": "moth",
+                        "makes": [
+                            "wool",
+                            "cheese"
+                        ],
+                        "wants": [
+                            "logs",
+                            "coal",
+                            "flour",
+                            "lamp"
+                        ]
+                    },
+                    {
+                        "name": "Blackbell Pit",
+                        "x": 13,
+                        "z": 3,
+                        "look": "mine",
+                        "who": "quill",
+                        "makes": [
+                            "coal",
+                            "pots"
+                        ],
+                        "wants": [
+                            "cheese",
+                            "wool",
+                            "cloth",
+                            "eggs"
+                        ]
+                    },
+                    {
+                        "name": "Thimble Town",
+                        "x": 15,
+                        "z": 22,
+                        "look": "loom",
+                        "who": "plume",
+                        "makes": [
+                            "cloth",
+                            "eggs"
+                        ],
+                        "wants": [
+                            "wool",
+                            "logs",
+                            "tea",
+                            "coal"
+                        ]
+                    },
+                    {
+                        "name": "High Kettle",
+                        "x": -6,
+                        "z": -28,
+                        "look": "tea garden",
+                        "who": "pip",
+                        "makes": [
+                            "tea"
+                        ],
+                        "wants": [
+                            "coal",
+                            "logs",
+                            "wool",
+                            "cloth",
+                            "cheese"
+                        ]
+                    },
+                    {
+                        "name": "Farwinter",
+                        "x": 22,
+                        "z": -22,
+                        "look": "lamp works",
+                        "who": "bramwell",
+                        "makes": [
+                            "lamp",
+                            "flour"
+                        ],
+                        "wants": [
+                            "coal",
+                            "cloth",
+                            "tea",
+                            "wool"
+                        ]
+                    }
+                ],
+                "roads": [
+                    {
+                        "a": 0,
+                        "b": 1,
+                        "bend": -2,
+                        "rough": [
+                            0.6
+                        ]
+                    },
+                    {
+                        "a": 0,
+                        "b": 3,
+                        "bend": -3
+                    },
+                    {
+                        "a": 3,
+                        "b": 2,
+                        "bend": 2,
+                        "rough": [
+                            0.5
+                        ]
+                    },
+                    {
+                        "a": 1,
+                        "b": 2,
+                        "bend": 2.5,
+                        "rough": [
+                            0.4
+                        ]
+                    },
+                    {
+                        "a": 1,
+                        "b": 4,
+                        "bend": -2,
+                        "pass": true,
+                        "rough": [
+                            0.35,
+                            0.65
+                        ]
+                    },
+                    {
+                        "a": 2,
+                        "b": 5,
+                        "bend": 3,
+                        "rough": [
+                            0.5
+                        ]
+                    },
+                    {
+                        "a": 5,
+                        "b": 4,
+                        "bend": 3,
+                        "rough": [
+                            0.3,
+                            0.75
+                        ]
+                    }
+                ],
+                "hills": [
+                    [
+                        -26,
+                        10,
+                        12,
+                        2.4
+                    ],
+                    [
+                        0,
+                        12,
+                        9,
+                        1.8
+                    ],
+                    [
+                        26,
+                        12,
+                        12,
+                        2.4
+                    ],
+                    [
+                        2,
+                        -9,
+                        10,
+                        2.2
+                    ],
+                    [
+                        27,
+                        -8,
+                        11,
+                        2.5
+                    ]
+                ],
+                "fairs": [
+                    {
+                        "name": "First Frost",
+                        "t": 1,
+                        "g": [
+                            "coal",
+                            "logs"
+                        ],
+                        "at": 5,
+                        "every": 18,
+                        "lasts": 6,
+                        "up": 1.45,
+                        "why": "Everybody stocks up for the cold"
+                    },
+                    {
+                        "name": "Lantern Night",
+                        "t": 5,
+                        "g": [
+                            "cloth",
+                            "tea"
+                        ],
+                        "at": 12,
+                        "every": 16,
+                        "lasts": 5,
+                        "up": 1.5,
+                        "why": "Everybody dresses up for Lantern Night"
+                    },
+                    {
+                        "name": "Shearing time",
+                        "t": 1,
+                        "g": [
+                            "wool"
+                        ],
+                        "at": 2,
+                        "every": 15,
+                        "lasts": 3,
+                        "up": 0.72,
+                        "why": "More wool than they can store"
+                    }
+                ],
+                "goals": [
+                    {
+                        "k": "bring",
+                        "g": "coal",
+                        "t": 4,
+                        "n": 4
+                    },
+                    {
+                        "k": "bring",
+                        "g": "wool",
+                        "t": 5,
+                        "n": 2
+                    },
+                    {
+                        "k": "letters",
+                        "n": 3
+                    },
+                    {
+                        "k": "coins",
+                        "n": 420
+                    }
+                ]
+            },
+            {
+                "name": "Saltwhistle Sands",
+                "look": "dunes",
+                "purse": 100,
+                "season": 1,
+                "turn": 9,
+                "wet": 0,
+                "river": null,
+                "hot": true,
+                "stars": [
+                    17,
+                    26
+                ],
+                "rival": true,
+                "towns": [
+                    {
+                        "name": "Palm Gate",
+                        "x": -12,
+                        "z": 23,
+                        "look": "berry fields",
+                        "who": "pip",
+                        "makes": [
+                            "berries",
+                            "cloth"
+                        ],
+                        "wants": [
+                            "ice",
+                            "lamp",
+                            "tea",
+                            "cheese"
+                        ]
+                    },
+                    {
+                        "name": "Glassford",
+                        "x": 14,
+                        "z": 14,
+                        "look": "lamp works",
+                        "who": "plume",
+                        "makes": [
+                            "lamp",
+                            "pots"
+                        ],
+                        "wants": [
+                            "ice",
+                            "berries",
+                            "tea",
+                            "cloth"
+                        ]
+                    },
+                    {
+                        "name": "Teapot Rock",
+                        "x": -17,
+                        "z": -3,
+                        "look": "tea garden",
+                        "who": "moth",
+                        "makes": [
+                            "tea"
+                        ],
+                        "wants": [
+                            "ice",
+                            "pots",
+                            "cake",
+                            "berries"
+                        ]
+                    },
+                    {
+                        "name": "Oven Hill",
+                        "x": 5,
+                        "z": -9,
+                        "look": "bakery",
+                        "who": "grindle",
+                        "makes": [
+                            "cake",
+                            "flour"
+                        ],
+                        "wants": [
+                            "tea",
+                            "ice",
+                            "berries",
+                            "eggs"
+                        ]
+                    },
+                    {
+                        "name": "Cold Hollow",
+                        "x": -9,
+                        "z": -29,
+                        "look": "ice cave",
+                        "who": "quill",
+                        "makes": [
+                            "ice",
+                            "cheese"
+                        ],
+                        "wants": [
+                            "cloth",
+                            "cake",
+                            "berries",
+                            "lamp"
+                        ]
+                    },
+                    {
+                        "name": "Far Whistle",
+                        "x": 21,
+                        "z": -24,
+                        "look": "farm",
+                        "who": "bramwell",
+                        "makes": [
+                            "eggs",
+                            "honey"
+                        ],
+                        "wants": [
+                            "ice",
+                            "flour",
+                            "pots",
+                            "tea"
+                        ]
+                    }
+                ],
+                "roads": [
+                    {
+                        "a": 0,
+                        "b": 1,
+                        "bend": 2.5
+                    },
+                    {
+                        "a": 0,
+                        "b": 2,
+                        "bend": -2,
+                        "rough": [
+                            0.5
+                        ]
+                    },
+                    {
+                        "a": 1,
+                        "b": 3,
+                        "bend": 2,
+                        "rough": [
+                            0.6
+                        ]
+                    },
+                    {
+                        "a": 2,
+                        "b": 3,
+                        "bend": 2,
+                        "rough": [
+                            0.4
+                        ]
+                    },
+                    {
+                        "a": 2,
+                        "b": 4,
+                        "bend": -2,
+                        "rough": [
+                            0.3,
+                            0.55,
+                            0.8
+                        ]
+                    },
+                    {
+                        "a": 3,
+                        "b": 4,
+                        "bend": 5
+                    },
+                    {
+                        "a": 3,
+                        "b": 5,
+                        "bend": 2,
+                        "rough": [
+                            0.5
+                        ]
+                    },
+                    {
+                        "a": 1,
+                        "b": 5,
+                        "bend": 4,
+                        "gate": 2
+                    }
+                ],
+                "hills": [
+                    [
+                        -27,
+                        8,
+                        12,
+                        2.4
+                    ],
+                    [
+                        1,
+                        4,
+                        9,
+                        1.8
+                    ],
+                    [
+                        27,
+                        0,
+                        11,
+                        2.2
+                    ],
+                    [
+                        -24,
+                        -17,
+                        11,
+                        2.4
+                    ],
+                    [
+                        4,
+                        -22,
+                        8,
+                        1.8
+                    ],
+                    [
+                        2,
+                        28,
+                        10,
+                        1.8
+                    ]
+                ],
+                "fairs": [
+                    {
+                        "name": "Heat wave",
+                        "t": 0,
+                        "g": [
+                            "ice"
+                        ],
+                        "at": 4,
+                        "every": 13,
+                        "lasts": 5,
+                        "up": 1.5,
+                        "why": "A heat wave has everybody after ice"
+                    },
+                    {
+                        "name": "Glass Regatta",
+                        "t": 1,
+                        "g": [
+                            "berries",
+                            "cloth"
+                        ],
+                        "at": 9,
+                        "every": 14,
+                        "lasts": 5,
+                        "up": 1.45,
+                        "why": "Crowds come for the Glass Regatta"
+                    },
+                    {
+                        "name": "Tea Moon",
+                        "t": 2,
+                        "g": [
+                            "cake",
+                            "pots"
+                        ],
+                        "at": 6,
+                        "every": 15,
+                        "lasts": 5,
+                        "up": 1.45,
+                        "why": "Every house has guests for the Tea Moon"
+                    }
+                ],
+                "goals": [
+                    {
+                        "k": "bring",
+                        "g": "ice",
+                        "t": 0,
+                        "n": 4
+                    },
+                    {
+                        "k": "bring",
+                        "g": "cake",
+                        "t": 4,
+                        "n": 3
+                    },
+                    {
+                        "k": "riders",
+                        "n": 2
+                    },
+                    {
+                        "k": "coins",
+                        "n": 560
+                    }
+                ]
+            },
+            {
+                "name": "Harvest Hollow",
+                "look": "autumn",
+                "purse": 130,
+                "season": 2,
+                "turn": 10,
+                "wet": 0.3,
+                "river": 11,
+                "stars": [
+                    22,
+                    33
+                ],
+                "rival": true,
+                "towns": [
+                    {
+                        "name": "Acorn Landing",
+                        "x": -14,
+                        "z": 25,
+                        "look": "sawmill",
+                        "who": "moth",
+                        "makes": [
+                            "logs",
+                            "wool"
+                        ],
+                        "wants": [
+                            "cake",
+                            "toys",
+                            "lamp",
+                            "cloth"
+                        ]
+                    },
+                    {
+                        "name": "Tinker's Row",
+                        "x": 13,
+                        "z": 21,
+                        "look": "toy workshop",
+                        "who": "pip",
+                        "makes": [
+                            "toys"
+                        ],
+                        "wants": [
+                            "logs",
+                            "cloth",
+                            "coal",
+                            "cake"
+                        ],
+                        "turns": {
+                            "logs": "toys"
+                        }
+                    },
+                    {
+                        "name": "Pumpkin Cross",
+                        "x": -1,
+                        "z": 1,
+                        "look": "bakery",
+                        "who": "grindle",
+                        "makes": [
+                            "cake",
+                            "eggs"
+                        ],
+                        "wants": [
+                            "flour",
+                            "honey",
+                            "berries",
+                            "toys"
+                        ],
+                        "turns": {
+                            "flour": "cake"
+                        }
+                    },
+                    {
+                        "name": "Hilltop Loom",
+                        "x": -20,
+                        "z": -6,
+                        "look": "loom",
+                        "who": "plume",
+                        "makes": [
+                            "cloth"
+                        ],
+                        "wants": [
+                            "wool",
+                            "tea",
+                            "cake",
+                            "coal"
+                        ],
+                        "turns": {
+                            "wool": "cloth"
+                        }
+                    },
+                    {
+                        "name": "Ember Forge",
+                        "x": 19,
+                        "z": -8,
+                        "look": "forge",
+                        "who": "bramwell",
+                        "makes": [
+                            "bell"
+                        ],
+                        "wants": [
+                            "coal",
+                            "cloth",
+                            "cheese",
+                            "tea"
+                        ],
+                        "turns": {
+                            "coal": "bell"
+                        }
+                    },
+                    {
+                        "name": "Deepdig",
+                        "x": -16,
+                        "z": -28,
+                        "look": "mine",
+                        "who": "quill",
+                        "makes": [
+                            "coal",
+                            "tea"
+                        ],
+                        "wants": [
+                            "cake",
+                            "cloth",
+                            "eggs",
+                            "toys"
+                        ]
+                    },
+                    {
+                        "name": "Starfair Field",
+                        "x": 9,
+                        "z": -29,
+                        "look": "fair",
+                        "who": "tam",
+                        "makes": [
+                            "flour",
+                            "honey"
+                        ],
+                        "wants": [
+                            "bell",
+                            "toys",
+                            "cake",
+                            "cloth",
+                            "lamp"
+                        ]
+                    }
+                ],
+                "roads": [
+                    {
+                        "a": 0,
+                        "b": 1,
+                        "bend": 3,
+                        "rough": [
+                            0.5
+                        ]
+                    },
+                    {
+                        "a": 0,
+                        "b": 2,
+                        "bend": -2,
+                        "rough": [
+                            0.4
+                        ]
+                    },
+                    {
+                        "a": 1,
+                        "b": 2,
+                        "bend": 2,
+                        "toll": true
+                    },
+                    {
+                        "a": 2,
+                        "b": 3,
+                        "bend": 2,
+                        "rough": [
+                            0.6
+                        ]
+                    },
+                    {
+                        "a": 2,
+                        "b": 4,
+                        "bend": -2.5,
+                        "rough": [
+                            0.45
+                        ]
+                    },
+                    {
+                        "a": 3,
+                        "b": 5,
+                        "bend": -2,
+                        "rough": [
+                            0.35,
+                            0.7
+                        ]
+                    },
+                    {
+                        "a": 4,
+                        "b": 6,
+                        "bend": 2,
+                        "rough": [
+                            0.5
+                        ],
+                        "gate": 2
+                    },
+                    {
+                        "a": 5,
+                        "b": 6,
+                        "bend": 3,
+                        "rough": [
+                            0.4
+                        ]
+                    }
+                ],
+                "hills": [
+                    [
+                        26,
+                        8,
+                        12,
+                        2.2
+                    ],
+                    [
+                        -27,
+                        9,
+                        11,
+                        2.2
+                    ],
+                    [
+                        -3,
+                        -15,
+                        10,
+                        2
+                    ],
+                    [
+                        28,
+                        -22,
+                        11,
+                        2.3
+                    ],
+                    [
+                        -28,
+                        -18,
+                        9,
+                        2
+                    ]
+                ],
+                "fairs": [
+                    {
+                        "name": "Leaf Dance",
+                        "t": 2,
+                        "g": [
+                            "honey",
+                            "toys"
+                        ],
+                        "at": 4,
+                        "every": 14,
+                        "lasts": 5,
+                        "up": 1.45,
+                        "why": "The Leaf Dance fills every inn"
+                    },
+                    {
+                        "name": "Great Fair",
+                        "t": 6,
+                        "g": [
+                            "bell",
+                            "toys",
+                            "cake"
+                        ],
+                        "at": 12,
+                        "every": 16,
+                        "lasts": 9,
+                        "up": 1.35,
+                        "why": "The Great Fair is almost here"
+                    },
+                    {
+                        "name": "Loom feast",
+                        "t": 3,
+                        "g": [
+                            "wool",
+                            "cake"
+                        ],
+                        "at": 8,
+                        "every": 15,
+                        "lasts": 4,
+                        "up": 1.45,
+                        "why": "The weavers are feasting"
+                    }
+                ],
+                "goals": [
+                    {
+                        "k": "bring",
+                        "g": "toys",
+                        "t": 6,
+                        "n": 2
+                    },
+                    {
+                        "k": "bring",
+                        "g": "bell",
+                        "t": 6,
+                        "n": 2
+                    },
+                    {
+                        "k": "heart",
+                        "n": 4
+                    },
+                    {
+                        "k": "coins",
+                        "n": 800
+                    }
+                ]
+            }
+        ],
+        "traders": {
+            "grindle": {
+                "who": "Grindle",
+                "color": "#8a9a5b",
+                "loves": "firm",
+                "feels": [
+                    "testy",
+                    "tired",
+                    "testy",
+                    "proud"
+                ],
+                "lines": {
+                    "testy": [
+                        "Ha! My boots cost more than that!",
+                        "Everybody wants something for nothing today."
+                    ],
+                    "tired": [
+                        "I was up before the rooster. Again.",
+                        "My back! These sacks get heavier each year."
+                    ],
+                    "proud": [
+                        "Forty years, and never a lump in my flour."
+                    ],
+                    "silly": [
+                        "A goose sat in my hat this morning."
+                    ]
+                },
+                "yes": [
+                    "Hmph. Fair is fair.",
+                    "Well now. I like that."
+                ],
+                "no": [
+                    "Hmph! None of that.",
+                    "Do I look like I have all day?"
+                ],
+                "eyes": "one",
+                "wears": [
+                    "straw_hat",
+                    "moustache"
+                ]
+            },
+            "plume": {
+                "who": "Lady Plume",
+                "color": "#e56bb0",
+                "loves": "praise",
+                "feels": [
+                    "proud",
+                    "proud",
+                    "testy",
+                    "silly"
+                ],
+                "lines": {
+                    "proud": [
+                        "This is a new scarf. Did you notice?",
+                        "They say I have the finest stall for miles."
+                    ],
+                    "testy": [
+                        "That price? With my reputation?"
+                    ],
+                    "tired": [
+                        "Being this lovely takes ALL morning."
+                    ],
+                    "silly": [
+                        "I once sneezed glitter. For a week!"
+                    ]
+                },
+                "yes": [
+                    "Oh, you DO have taste!",
+                    "You may stay for tea."
+                ],
+                "no": [
+                    "How very rude.",
+                    "I shall pretend I heard nothing."
+                ],
+                "wears": [
+                    "bow",
+                    "scarf"
+                ]
+            },
+            "pip": {
+                "who": "Pip",
+                "color": "#ffb52e",
+                "loves": "joke",
+                "feels": [
+                    "silly",
+                    "silly",
+                    "tired",
+                    "proud"
+                ],
+                "lines": {
+                    "silly": [
+                        "What do you call a bee that hums off key?",
+                        "I put a bucket on my head. Guess why!"
+                    ],
+                    "tired": [
+                        "I stayed up counting fireflies. All of them."
+                    ],
+                    "testy": [
+                        "My brother says I sell too cheap. I do NOT!"
+                    ],
+                    "proud": [
+                        "I carried six baskets at once. Six!"
+                    ]
+                },
+                "yes": [
+                    "Hee hee! Again, again!",
+                    "Ha! You are my favorite."
+                ],
+                "no": [
+                    "Aw. That was no fun.",
+                    "Hm? Oh. All right."
+                ],
+                "wears": [
+                    "antennae"
+                ]
+            },
+            "moth": {
+                "who": "Old Moth",
+                "color": "#a9b2d8",
+                "loves": "kind",
+                "feels": [
+                    "tired",
+                    "worried",
+                    "tired",
+                    "silly"
+                ],
+                "lines": {
+                    "tired": [
+                        "Oh, these knees. They creak louder than your cart.",
+                        "I nodded off twice since breakfast."
+                    ],
+                    "worried": [
+                        "The sky looks odd. Does it look odd to you?",
+                        "What if nobody comes to market?"
+                    ],
+                    "proud": [
+                        "I knitted this myself, you know."
+                    ],
+                    "silly": [
+                        "I have looked for my glasses since spring. Any luck?"
+                    ],
+                    "testy": [
+                        "That is what they paid when I was small!"
+                    ]
+                },
+                "yes": [
+                    "Bless you, dear.",
+                    "What a kind one you are."
+                ],
+                "no": [
+                    "Oh dear, oh dear.",
+                    "Not so loud, please."
+                ],
+                "eyes": "slits",
+                "wears": [
+                    "glasses",
+                    "scarf"
+                ]
+            },
+            "quill": {
+                "who": "Quill",
+                "color": "#5a6bd0",
+                "loves": "firm",
+                "feels": [
+                    "testy",
+                    "silly",
+                    "proud",
+                    "testy"
+                ],
+                "lines": {
+                    "testy": [
+                        "Everybody else offered me more. Everybody.",
+                        "I could just keep it, you know."
+                    ],
+                    "silly": [
+                        "Heads you pay, tails I win. Ready?"
+                    ],
+                    "proud": [
+                        "Nobody has ever out-bargained me. Nobody."
+                    ],
+                    "tired": [
+                        "Late night. Cards. Do not ask."
+                    ]
+                },
+                "yes": [
+                    "Sharp. I respect that.",
+                    "You have done this before."
+                ],
+                "no": [
+                    "Too easy.",
+                    "Oh, please."
+                ],
+                "eyes": "slits",
+                "wears": [
+                    "fox_ears",
+                    "monocle"
+                ]
+            },
+            "bramwell": {
+                "who": "Bramwell",
+                "color": "#4fb59a",
+                "loves": "kind",
+                "feels": [
+                    "worried",
+                    "proud",
+                    "tired",
+                    "worried"
+                ],
+                "lines": {
+                    "worried": [
+                        "Was that thunder? Tell me that was not thunder.",
+                        "I may have locked my keys in with my keys."
+                    ],
+                    "proud": [
+                        "I named every one of these. That one is Susan."
+                    ],
+                    "tired": [
+                        "Big market day. My feet are pudding."
+                    ],
+                    "testy": [
+                        "Somebody put a sticker on my nose. Not funny."
+                    ],
+                    "silly": [
+                        "Knock knock! No, you say who is there."
+                    ]
+                },
+                "yes": [
+                    "Oh, thank goodness.",
+                    "I feel much better now."
+                ],
+                "no": [
+                    "Oh no. Oh no no.",
+                    "Now I am sweating."
+                ],
+                "wears": [
+                    "antlers"
+                ]
+            },
+            "tam": {
+                "who": "Granny Tam",
+                "color": "#c98ae8",
+                "loves": "joke",
+                "feels": [
+                    "silly",
+                    "proud",
+                    "tired",
+                    "silly"
+                ],
+                "lines": {
+                    "silly": [
+                        "Did Hodge eat the honey? He ate the honey, yes?"
+                    ],
+                    "proud": [
+                        "Look at you! Just like me at your age. Bluer."
+                    ],
+                    "tired": [
+                        "Fairs are for the young. And I am very young."
+                    ],
+                    "worried": [
+                        "Are you eating enough?"
+                    ],
+                    "testy": [
+                        "You would not cheat your own granny?"
+                    ]
+                },
+                "yes": [
+                    "That is my little trader!",
+                    "Ha! I taught you that."
+                ],
+                "no": [
+                    "Try again, dear.",
+                    "Your granny is not THAT old."
+                ],
+                "wears": [
+                    "flowers",
+                    "glasses"
+                ]
+            }
+        },
+        "people": {
+            "grindle": {
+                "who": "Grindle",
+                "color": "#8a9a5b",
+                "eyes": "one"
+            },
+            "plume": {
+                "who": "Lady Plume",
+                "color": "#e56bb0"
+            },
+            "pip": {
+                "who": "Pip",
+                "color": "#ffb52e"
+            },
+            "moth": {
+                "who": "Old Moth",
+                "color": "#a9b2d8",
+                "eyes": "slits"
+            },
+            "quill": {
+                "who": "Quill",
+                "color": "#5a6bd0",
+                "eyes": "slits"
+            },
+            "bramwell": {
+                "who": "Bramwell",
+                "color": "#4fb59a"
+            },
+            "tam": {
+                "who": "Granny Tam",
+                "color": "#c98ae8"
+            },
+            "you": {
+                "who": "You",
+                "color": "hero"
+            },
+            "hodge": {
+                "who": "Hodge",
+                "color": "hodge",
+                "mood": "sleepy"
+            },
+            "sable": {
+                "who": "Sable",
+                "color": "sable",
+                "eyes": "slits",
+                "hat": "gem",
+                "hat_color": "gold"
+            },
+            "toll": {
+                "who": "The toll keeper",
+                "color": "#36b7c9",
+                "mood": "joy"
+            },
+            "child": {
+                "who": "Little Dot",
+                "color": "#ff9ec4",
+                "mood": "sad"
+            },
+            "cook": {
+                "who": "A hungry walker",
+                "color": "#c9a26a"
+            },
+            "gust": {
+                "who": "Gust",
+                "color": "#9fd6ee"
+            },
+            "fiddle": {
+                "who": "Fiddler Finn",
+                "color": "#e8743b",
+                "mood": "joy"
+            }
+        },
+        "tale": {
+            "start": [
+                [
+                    "tam",
+                    "The road is yours now, dear. So is the cart. So is Hodge."
+                ],
+                [
+                    "hodge",
+                    "Hmph."
+                ],
+                [
+                    "tam",
+                    "Buy where a thing is cheap. Sell where they want it. Crumbly wants flour!"
+                ]
+            ],
+            "end1": [
+                [
+                    "tam",
+                    "Butterfield is trading again! I knew it."
+                ],
+                [
+                    "tam",
+                    "Once, every town met at the Great Fair. Go on and ask them all back."
+                ]
+            ],
+            "land2": [
+                [
+                    "you",
+                    "The heights! It gets cold up here."
+                ],
+                [
+                    "tam",
+                    "When snow shuts the pass, only the long way round is left. Think ahead!"
+                ]
+            ],
+            "end2": [
+                [
+                    "tam",
+                    "Tea, coal, and wool, right through the snow!"
+                ],
+                [
+                    "sable",
+                    "Beginner's luck. I'm Sable. Remember the name."
+                ]
+            ],
+            "land3": [
+                [
+                    "tam",
+                    "Hot sands! Ice melts and berries wilt. Take the quick road."
+                ],
+                [
+                    "hodge",
+                    "Hmph?"
+                ]
+            ],
+            "end3": [
+                [
+                    "you",
+                    "Cold Hollow is coming to the fair. And they're bringing ice!"
+                ],
+                [
+                    "sable",
+                    "You aren't bad. For somebody with a cart like that."
+                ]
+            ],
+            "land4": [
+                [
+                    "tam",
+                    "Here, towns make new things from what you bring. Logs turn into toys!"
+                ],
+                [
+                    "tam",
+                    "Bring bells and toys to Starfair Field, and we'll have our Great Fair."
+                ]
+            ],
+            "end4": [
+                [
+                    "tam",
+                    "Ring the bells! Every town is here!"
+                ],
+                [
+                    "sable",
+                    "Partners, next year?"
+                ],
+                [
+                    "hodge",
+                    "...Hmph!"
+                ],
+                [
+                    "tam",
+                    "He smiled! Did you see? Off you go, dear. The road never ends."
+                ]
+            ]
+        },
+        "rhymes": [
+            [
+                "The river runs low and the river runs wide,",
+                "so sing me a song from the other...",
+                [
+                    "side",
+                    "bank",
+                    "cheese"
+                ]
+            ],
+            [
+                "My bridge has a wobble, my bridge has a creak,",
+                "I meant to go fix it on Tuesday last...",
+                [
+                    "week",
+                    "night",
+                    "sock"
+                ]
+            ],
+            [
+                "A goo with a cart is a sight to behold,",
+                "come over, come over, before you get...",
+                [
+                    "cold",
+                    "late",
+                    "soup"
+                ]
+            ],
+            [
+                "I counted the ducks and I counted to ten,",
+                "then one went and moved, so I started...",
+                [
+                    "again",
+                    "over",
+                    "moose"
+                ]
+            ],
+            [
+                "Oh, step on the left plank and hop on the right,",
+                "I sing in the morning and snore in the...",
+                [
+                    "night",
+                    "dark",
+                    "jam"
+                ]
+            ]
+        ],
+        "meets": [
+            {
+                "id": "dot",
+                "who": "child",
+                "says": "I followed a butterfly, and now I'm lost. My home is {town}.",
+                "a": [
+                    "Hop On!",
+                    {
+                        "ride": 1
+                    }
+                ],
+                "b": [
+                    "Point the Way",
+                    {
+                        "flag": "dot_no"
+                    }
+                ]
+            },
+            {
+                "id": "walker",
+                "who": "cook",
+                "says": "I haven't had a bite since yesterday. Could you spare something?",
+                "a": [
+                    "Share {good}",
+                    {
+                        "give": 1,
+                        "flag": "walker"
+                    }
+                ],
+                "b": [
+                    "Not Today",
+                    {}
+                ],
+                "need": "goods"
+            },
+            {
+                "id": "walker2",
+                "who": "cook",
+                "says": "It's you! You fed me once. I cook at an inn now. Take this!",
+                "a": [
+                    "Thank You!",
+                    {
+                        "coins": 45,
+                        "luck": 1
+                    }
+                ],
+                "after": "walker",
+                "wait": 4
+            },
+            {
+                "id": "wheel",
+                "who": "sable",
+                "says": "My wheel is stuck in the mud. Don't just stand there laughing!",
+                "a": [
+                    "Help Push",
+                    {
+                        "late": 0.4,
+                        "flag": "sable_yes"
+                    }
+                ],
+                "b": [
+                    "Roll On By",
+                    {
+                        "flag": "sable_no"
+                    }
+                ],
+                "rival": true
+            },
+            {
+                "id": "tip",
+                "who": "sable",
+                "says": "I owe you one. {tip}",
+                "a": [
+                    "Good to Know",
+                    {
+                        "tip": 1
+                    }
+                ],
+                "after": "sable_yes",
+                "wait": 3
+            },
+            {
+                "id": "smug",
+                "who": "sable",
+                "says": "I just sold a whole cartload at {town}. Your loss, slowpoke!",
+                "a": [
+                    "Hmph!",
+                    {
+                        "flood": 1
+                    }
+                ],
+                "after": "sable_no",
+                "wait": 3
+            },
+            {
+                "id": "gust",
+                "who": "gust",
+                "says": "Whoosh! I carry the news. Got a treat for me?",
+                "a": [
+                    "Give a Treat",
+                    {
+                        "treat": -1,
+                        "news": 1
+                    }
+                ],
+                "b": [
+                    "No Treats",
+                    {}
+                ],
+                "need": "treat"
+            },
+            {
+                "id": "fiddle",
+                "who": "fiddle",
+                "says": "I play, Hodge pulls, everybody is happy. A lift for a tune?",
+                "a": [
+                    "Play On!",
+                    {
+                        "cheer": 1,
+                        "late": 0.1
+                    }
+                ],
+                "b": [
+                    "Some Quiet",
+                    {}
+                ]
+            },
+            {
+                "id": "bush",
+                "who": "you",
+                "says": "Wild plums! Hodge has already seen them.",
+                "a": [
+                    "Pick Some",
+                    {
+                        "treat": 2,
+                        "late": 0.15
+                    }
+                ],
+                "b": [
+                    "Keep Rolling",
+                    {}
+                ]
+            },
+            {
+                "id": "dotmum",
+                "who": "pip",
+                "says": "You brought our Dot home! We all made you something.",
+                "a": [
+                    "How Kind!",
+                    {
+                        "coins": 30,
+                        "treat": 1
+                    }
+                ],
+                "after": "dot_home",
+                "wait": 3
+            }
+        ],
+        "moods": {
+            "hungry": {
+                "says": "He stares at the grass. His tummy rumbles.",
+                "right": "treat"
+            },
+            "itchy": {
+                "says": "He rubs his side on a post. It's no use.",
+                "right": "scratch"
+            },
+            "gloomy": {
+                "says": "He sighs. He sighs again, louder.",
+                "right": "sing"
+            }
+        },
+        "looks": {
+            "meadow": {
+                "ground": [
+                    "#6cc24a",
+                    "#58b944",
+                    "#c9a63e",
+                    "#eef5fc"
+                ],
+                "leaf": [
+                    "#58b957",
+                    "#3fa04c",
+                    "#e98a34",
+                    "#dfeaf4"
+                ],
+                "path": "#e6cf9f",
+                "roofs": [
+                    "#e2574c",
+                    "#3f8ee0",
+                    "#ffb52e"
+                ],
+                "wall": "#fff3df",
+                "sky": [
+                    "#4aa3ee",
+                    "#d8f1ff"
+                ],
+                "rock": "#9a96ae"
+            },
+            "heights": {
+                "ground": [
+                    "#7dbd6a",
+                    "#6bb35c",
+                    "#a8a154",
+                    "#f1f7ff"
+                ],
+                "leaf": [
+                    "#3f8f63",
+                    "#35835a",
+                    "#5b8f55",
+                    "#cfe2ee"
+                ],
+                "path": "#cbbfae",
+                "roofs": [
+                    "#6a5bd0",
+                    "#c9524c",
+                    "#3a8f9e"
+                ],
+                "wall": "#f2ecff",
+                "sky": [
+                    "#5b8fe6",
+                    "#e6ecff"
+                ],
+                "rock": "#8286a6",
+                "pine": true,
+                "peaks": true
+            },
+            "dunes": {
+                "ground": [
+                    "#eccb86",
+                    "#f0c87a",
+                    "#e8bd76",
+                    "#eedcae"
+                ],
+                "leaf": [
+                    "#59b56a",
+                    "#4fae62",
+                    "#8aa84e",
+                    "#7fb27a"
+                ],
+                "path": "#f8e6b8",
+                "roofs": [
+                    "#28a7a0",
+                    "#e8743b",
+                    "#7a5bd6"
+                ],
+                "wall": "#fff0d2",
+                "sky": [
+                    "#38a5e8",
+                    "#ffe9bd"
+                ],
+                "rock": "#d08a5c",
+                "sand": true,
+                "mesas": true
+            },
+            "autumn": {
+                "ground": [
+                    "#93b84a",
+                    "#7fb548",
+                    "#d0a545",
+                    "#f0f2f4"
+                ],
+                "leaf": [
+                    "#7ab34e",
+                    "#e0a53a",
+                    "#e8743b",
+                    "#e6dcd8"
+                ],
+                "path": "#e2c090",
+                "roofs": [
+                    "#b8443f",
+                    "#e39a2c",
+                    "#4a7f6e"
+                ],
+                "wall": "#ffeed6",
+                "sky": [
+                    "#5a9ade",
+                    "#ffe3c0"
+                ],
+                "rock": "#9d8a94"
+            }
+        },
+        "names": [
+            "Pickle",
+            "Bramble",
+            "Thimble",
+            "Copper",
+            "Button",
+            "Marmalade",
+            "Whistle",
+            "Pepper",
+            "Tumble",
+            "Velvet",
+            "Acorn",
+            "Mustard",
+            "Pebble",
+            "Noodle",
+            "Clover",
+            "Biscuit"
+        ],
+        "ends": [
+            "ton",
+            "wick",
+            " Hollow",
+            " Green",
+            "ford",
+            " Cross",
+            "bury",
+            " Hill",
+            " End",
+            "dale"
+        ]
+    },
+    "colors": {
+        "field": "#5f9fd8",
+        "hero": "#2f8bff",
+        "hodge": "#a8764a",
+        "sable": "#7a4bd6",
+        "ink": "#2b2340",
+        "light": "#ffffff",
+        "shade": "#1d1538d6",
+        "shade2": "#1d1538",
+        "panel": "#fbf8ff",
+        "soft": "#6d6286",
+        "tile": "#ece6fa",
+        "tile2": "#dcd3f3",
+        "warm": "#fff0cf",
+        "good": "#2f9e55",
+        "bad": "#d23c4e",
+        "button": "#e8622c",
+        "blue": "#2f7de0",
+        "off": "#8d87a3",
+        "gold": "#ffc83d",
+        "star": "#ffc83d",
+        "closed": "#8a86a0",
+        "path": "#f3dfae",
+        "rose": "#ff7fae",
+        "oak": "#b9793f",
+        "oak2": "#94592c",
+        "paint": "#d8433f",
+        "paint2": "#2f7de0",
+        "iron": "#4a4666",
+        "metal": "#c3c9dc",
+        "cream": "#fff3df",
+        "glowy": "#ffe28a",
+        "fire": "#ff8a2a",
+        "rope": "#e2c48c",
+        "snow": "#f5faff",
+        "water": "#2f97d8",
+        "deep": "#8a7a5a",
+        "trunk": "#8a5a3c",
+        "dark": "#2a1d3d",
+        "sack": "#f0dfba",
+        "honeyc": "#f5a623",
+        "berry": "#d2304f",
+        "berry2": "#7a3fc0",
+        "cheesec": "#ffcf4a",
+        "woolc": "#fff6ee",
+        "potc": "#d5703f",
+        "pot2": "#3f8ee0",
+        "cakec": "#ffd6e6",
+        "cake2": "#c97f45",
+        "logc": "#a8683f",
+        "log2": "#f0c890",
+        "coalc": "#3b3850",
+        "clothc": "#4a6ff0",
+        "cloth2": "#ffcf4a",
+        "teac": "#3f9f6a",
+        "ice": "#9fe0ff",
+        "toy1": "#ff5a5f",
+        "toy2": "#38b6ff",
+        "toy3": "#ffd23e",
+        "bellc": "#ffc02e",
+        "eggc": "#fff4e4",
+        "straw": "#e8c25a",
+        "leafy": "#4fae49"
+    },
+    "pictures": {},
+    "sounds": {
+        "tap": {
+            "wave": "sine",
+            "from": 420,
+            "to": 520,
+            "time": 0.07,
+            "volume": 0.2
+        },
+        "no": {
+            "wave": "sine",
+            "from": 260,
+            "to": 180,
+            "time": 0.14,
+            "volume": 0.25
+        },
+        "load": {
+            "wave": "triangle",
+            "from": 260,
+            "to": 360,
+            "time": 0.1,
+            "volume": 0.28
+        },
+        "coins": {
+            "wave": "triangle",
+            "from": 880,
+            "to": 1400,
+            "time": 0.22,
+            "volume": 0.2
+        },
+        "goal": {
+            "wave": "triangle",
+            "from": 620,
+            "to": 1040,
+            "time": 0.35,
+            "volume": 0.25
+        },
+        "star": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1300,
+            "time": 0.7,
+            "volume": 0.33
+        },
+        "crack": {
+            "wave": "square",
+            "from": 700,
+            "to": 160,
+            "time": 0.18,
+            "volume": 0.14
+        },
+        "fall": {
+            "wave": "sawtooth",
+            "from": 420,
+            "to": 110,
+            "time": 0.3,
+            "volume": 0.12
+        },
+        "munch": {
+            "wave": "square",
+            "from": 180,
+            "to": 120,
+            "time": 0.12,
+            "volume": 0.14
+        },
+        "hmph": {
+            "wave": "sawtooth",
+            "from": 150,
+            "to": 95,
+            "time": 0.28,
+            "volume": 0.16
+        },
+        "glad": {
+            "wave": "sine",
+            "from": 300,
+            "to": 620,
+            "time": 0.25,
+            "volume": 0.25
+        },
+        "roll": {
+            "wave": "triangle",
+            "from": 180,
+            "to": 300,
+            "time": 0.3,
+            "volume": 0.2
+        },
+        "sing": {
+            "wave": "sine",
+            "from": 520,
+            "to": 780,
+            "time": 0.3,
+            "volume": 0.24
+        },
+        "sour": {
+            "wave": "triangle",
+            "from": 320,
+            "to": 190,
+            "time": 0.25,
+            "volume": 0.22
+        },
+        "build": {
+            "wave": "triangle",
+            "from": 240,
+            "to": 560,
+            "time": 0.24,
+            "volume": 0.25
+        },
+        "news": {
+            "wave": "sine",
+            "from": 700,
+            "to": 900,
+            "time": 0.16,
+            "volume": 0.2
+        }
+    },
+    "pieces": []
+}

@@ -1,0 +1,1050 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "told": [
+     "start",
+     "land1",
+     "land2",
+     "end"
+    ],
+    "talk": [],
+    "tries": 5,
+    "trek": {
+     "screen": "map",
+     "page": 2,
+     "level": 23,
+     "reached": 23,
+     "stars": [],
+     "day": 0
+    }
+   }
+  ],
+  [
+   "spot",
+   "play"
+  ],
+  [
+   "set",
+   {
+    "things": [
+     [
+      "flags",
+      0
+     ],
+     [
+      "kite",
+      0
+     ],
+     [
+      "hook",
+      0
+     ],
+     [
+      "cake",
+      1
+     ],
+     [
+      "trophy",
+      0
+     ],
+     [
+      "mushroom",
+      0
+     ],
+     [
+      "umbrella",
+      1
+     ],
+     [
+      "plant",
+      1
+     ],
+     [
+      "boxes",
+      1
+     ],
+     [
+      "pet",
+      1
+     ],
+     [
+      "gift",
+      1
+     ],
+     [
+      "robot",
+      0
+     ],
+     [
+      "lamp",
+      0
+     ],
+     [
+      "chest",
+      1
+     ],
+     [
+      "guitar",
+      0
+     ]
+    ]
+   }
+  ],
+  [
+   "wait",
+   1.0
+  ]
+ ],
+ "steps": [
+  {
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 5,
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 5,
+       "reached": 5,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "things": [
+       [
+        "star picture",
+        0
+       ],
+       [
+        "window",
+        0
+       ],
+       [
+        "clock",
+        0
+       ],
+       [
+        "books",
+        1
+       ],
+       [
+        "vase",
+        1
+       ],
+       [
+        "cake",
+        0
+       ],
+       [
+        "chair",
+        0
+       ],
+       null,
+       [
+        "chest",
+        0
+       ],
+       [
+        "gift",
+        0
+       ],
+       [
+        "robot",
+        1
+       ],
+       null,
+       null,
+       [
+        "umbrella",
+        1
+       ],
+       [
+        "lamp",
+        0
+       ]
+      ]
+     }
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "blink"
+    ],
+    [
+     "wait",
+     0.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 5,
+      "trek": {
+       "screen": "map",
+       "page": 1,
+       "level": 13,
+       "reached": 13,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "phase": "find",
+      "wait": 0.1,
+      "before": [
+       [
+        "moon picture",
+        0
+       ],
+       [
+        "hook",
+        1
+       ],
+       [
+        "window",
+        0
+       ],
+       [
+        "books",
+        0
+       ],
+       [
+        "cactus",
+        1
+       ],
+       [
+        "boat",
+        1
+       ],
+       [
+        "guitar",
+        0
+       ],
+       null,
+       [
+        "telescope",
+        0
+       ],
+       [
+        "teapot",
+        0
+       ],
+       null,
+       [
+        "drum",
+        0
+       ],
+       [
+        "chest",
+        0
+       ],
+       [
+        "plant",
+        1
+       ],
+       null
+      ],
+      "things": [
+       [
+        "moon picture",
+        0
+       ],
+       [
+        "hook",
+        1
+       ],
+       [
+        "window",
+        0
+       ],
+       [
+        "books",
+        0
+       ],
+       [
+        "cactus",
+        1
+       ],
+       [
+        "boat",
+        1
+       ],
+       [
+        "guitar",
+        0
+       ],
+       null,
+       [
+        "telescope",
+        0
+       ],
+       [
+        "teapot",
+        0
+       ],
+       null,
+       [
+        "drum",
+        0
+       ],
+       [
+        "chest",
+        1
+       ],
+       [
+        "plant",
+        1
+       ],
+       null
+      ],
+      "changes": [
+       {
+        "kind": "state",
+        "at": [
+         12
+        ],
+        "say": "The chest is open now."
+       }
+      ],
+      "found": [
+       false
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "place12"
+    ],
+    [
+     "wait",
+     0.4
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 5,
+      "trek": {
+       "screen": "map",
+       "page": 1,
+       "level": 13,
+       "reached": 13,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "phase": "find",
+      "wait": 0.1,
+      "before": [
+       [
+        "moon picture",
+        0
+       ],
+       [
+        "hook",
+        1
+       ],
+       [
+        "window",
+        0
+       ],
+       [
+        "books",
+        0
+       ],
+       [
+        "cactus",
+        1
+       ],
+       [
+        "boat",
+        1
+       ],
+       [
+        "guitar",
+        0
+       ],
+       null,
+       [
+        "telescope",
+        0
+       ],
+       [
+        "teapot",
+        0
+       ],
+       null,
+       [
+        "drum",
+        0
+       ],
+       [
+        "chest",
+        0
+       ],
+       [
+        "plant",
+        1
+       ],
+       null
+      ],
+      "things": [
+       [
+        "moon picture",
+        0
+       ],
+       [
+        "hook",
+        1
+       ],
+       [
+        "window",
+        0
+       ],
+       [
+        "books",
+        0
+       ],
+       null,
+       [
+        "boat",
+        1
+       ],
+       [
+        "guitar",
+        0
+       ],
+       null,
+       [
+        "telescope",
+        0
+       ],
+       [
+        "teapot",
+        0
+       ],
+       [
+        "cactus",
+        1
+       ],
+       [
+        "drum",
+        0
+       ],
+       [
+        "chest",
+        0
+       ],
+       [
+        "plant",
+        1
+       ],
+       null
+      ],
+      "changes": [
+       {
+        "kind": "move",
+        "at": [
+         4,
+         10
+        ],
+        "say": "The cactus moved."
+       }
+      ],
+      "found": [
+       false
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "place10"
+    ],
+    [
+     "wait",
+     0.4
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 5,
+      "trek": {
+       "screen": "map",
+       "page": 1,
+       "level": 13,
+       "reached": 13,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "phase": "find",
+      "wait": 0.1,
+      "before": [
+       [
+        "moon picture",
+        0
+       ],
+       [
+        "hook",
+        1
+       ],
+       [
+        "window",
+        0
+       ],
+       [
+        "books",
+        0
+       ],
+       [
+        "cactus",
+        1
+       ],
+       [
+        "boat",
+        1
+       ],
+       [
+        "guitar",
+        0
+       ],
+       null,
+       [
+        "telescope",
+        0
+       ],
+       [
+        "teapot",
+        0
+       ],
+       null,
+       [
+        "drum",
+        0
+       ],
+       [
+        "chest",
+        0
+       ],
+       [
+        "plant",
+        1
+       ],
+       null
+      ],
+      "things": [
+       [
+        "moon picture",
+        0
+       ],
+       [
+        "hook",
+        1
+       ],
+       [
+        "window",
+        0
+       ],
+       [
+        "books",
+        0
+       ],
+       [
+        "cactus",
+        1
+       ],
+       [
+        "boat",
+        1
+       ],
+       [
+        "guitar",
+        0
+       ],
+       null,
+       [
+        "telescope",
+        0
+       ],
+       null,
+       null,
+       [
+        "drum",
+        0
+       ],
+       [
+        "chest",
+        0
+       ],
+       [
+        "plant",
+        1
+       ],
+       null
+      ],
+      "changes": [
+       {
+        "kind": "gone",
+        "at": [
+         9
+        ],
+        "say": "The teapot is gone."
+       }
+      ],
+      "found": [
+       false
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "place9"
+    ],
+    [
+     "wait",
+     0.4
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 5,
+      "trek": {
+       "screen": "map",
+       "page": 1,
+       "level": 13,
+       "reached": 13,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "phase": "find",
+      "wait": 0.1,
+      "before": [
+       [
+        "moon picture",
+        0
+       ],
+       [
+        "hook",
+        1
+       ],
+       [
+        "window",
+        0
+       ],
+       [
+        "books",
+        0
+       ],
+       [
+        "cactus",
+        1
+       ],
+       [
+        "boat",
+        1
+       ],
+       [
+        "guitar",
+        0
+       ],
+       null,
+       [
+        "telescope",
+        0
+       ],
+       [
+        "teapot",
+        0
+       ],
+       null,
+       [
+        "drum",
+        0
+       ],
+       [
+        "chest",
+        0
+       ],
+       [
+        "plant",
+        1
+       ],
+       null
+      ],
+      "things": [
+       [
+        "moon picture",
+        0
+       ],
+       [
+        "hook",
+        1
+       ],
+       [
+        "window",
+        0
+       ],
+       [
+        "books",
+        0
+       ],
+       [
+        "cactus",
+        1
+       ],
+       [
+        "boat",
+        1
+       ],
+       [
+        "guitar",
+        0
+       ],
+       null,
+       [
+        "telescope",
+        0
+       ],
+       null,
+       null,
+       [
+        "drum",
+        0
+       ],
+       [
+        "chest",
+        0
+       ],
+       [
+        "plant",
+        1
+       ],
+       null
+      ],
+      "changes": [
+       {
+        "kind": "gone",
+        "at": [
+         9
+        ],
+        "say": "The teapot is gone."
+       }
+      ],
+      "found": [
+       false
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "back"
+    ],
+    [
+     "wait",
+     1.2
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 5,
+      "trek": {
+       "screen": "map",
+       "page": 2,
+       "level": 23,
+       "reached": 23,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "phase": "find",
+      "wait": 0.1,
+      "before": [
+       [
+        "flags",
+        0
+       ],
+       [
+        "kite",
+        0
+       ],
+       [
+        "hook",
+        0
+       ],
+       [
+        "cake",
+        1
+       ],
+       [
+        "trophy",
+        0
+       ],
+       [
+        "mushroom",
+        0
+       ],
+       [
+        "umbrella",
+        1
+       ],
+       [
+        "plant",
+        1
+       ],
+       [
+        "boxes",
+        1
+       ],
+       [
+        "pet",
+        1
+       ],
+       [
+        "gift",
+        1
+       ],
+       [
+        "robot",
+        0
+       ],
+       [
+        "lamp",
+        0
+       ],
+       [
+        "chest",
+        1
+       ],
+       [
+        "guitar",
+        0
+       ]
+      ],
+      "things": [
+       [
+        "flags",
+        0
+       ],
+       [
+        "kite",
+        0
+       ],
+       [
+        "hook",
+        0
+       ],
+       [
+        "teapot",
+        0
+       ],
+       [
+        "trophy",
+        0
+       ],
+       [
+        "mushroom",
+        0
+       ],
+       [
+        "umbrella",
+        1
+       ],
+       [
+        "plant",
+        1
+       ],
+       [
+        "boxes",
+        1
+       ],
+       [
+        "pet",
+        1
+       ],
+       [
+        "gift",
+        1
+       ],
+       [
+        "robot",
+        0
+       ],
+       [
+        "lamp",
+        1
+       ],
+       [
+        "chest",
+        1
+       ],
+       [
+        "guitar",
+        0
+       ]
+      ],
+      "changes": [
+       {
+        "kind": "other",
+        "at": [
+         3
+        ],
+        "say": "The cake became the teapot."
+       },
+       {
+        "kind": "state",
+        "at": [
+         12
+        ],
+        "say": "The lamp leans over now."
+       }
+      ],
+      "found": [
+       false,
+       false
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "place3"
+    ],
+    [
+     "wait",
+     2.2
+    ]
+   ]
+  }
+ ]
+}

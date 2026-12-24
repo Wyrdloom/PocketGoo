@@ -1,0 +1,11 @@
+{
+    "seed": 11,
+    "steps": [
+        {"do": [["set", {"played": 14, "found": 13, "counts": [0, 1, 4, 5, 2, 1]}]], "show": [["spot", "today"]]},
+        {"fresh": true, "do": [["spot", "more"], ["set", {"more": {"word": "PLANT", "tries": []}, "number": 12}], ["type", "raise"]], "show": [["spot", "enter"]]},
+        {"do": [["wait", 1.5], ["type", "metal"], ["key", "Enter"], ["wait", 1.5]]},
+        {"do": [["type", "plant"], ["key", "Enter"], ["wait", 1.5]]},
+        {"fresh": true, "do": [["set", {"played": 14, "found": 13, "counts": [0, 1, 4, 5, 2, 1]}]]}
+    ],
+    "preview": [["spot", "more"], ["set", {"more": {"word": "PLANT", "tries": ["RAISE", "METAL", "CLOAK"]}, "number": 12}], ["type", "pla"]]
+}

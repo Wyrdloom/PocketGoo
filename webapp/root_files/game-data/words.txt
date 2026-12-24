@@ -2564,7 +2564,6 @@ bonbons
 bonce
 bonces
 bond
-bondage
 bonded
 bonding
 bondman
@@ -4475,8 +4474,6 @@ clips
 clique
 cliques
 cliquey
-clit
-clits
 clix
 cloaca
 cloacae
@@ -4622,7 +4619,6 @@ cobs
 cobweb
 cobwebs
 coca
-cocaine
 cocci
 coccis
 coccus
@@ -5396,7 +5392,6 @@ cringes
 crinkle
 crinkly
 cripes
-cripple
 crises
 crisis
 crisp
@@ -8218,10 +8213,6 @@ faff
 faffed
 faffing
 faffs
-fagged
-fagging
-fagot
-fagots
 faience
 fail
 failed
@@ -8540,7 +8531,6 @@ feted
 fetes
 fetid
 feting
-fetish
 fetlock
 fetter
 fetters
@@ -8967,7 +8957,6 @@ floods
 floor
 floored
 floors
-floozy
 flop
 flopped
 floppy
@@ -10794,12 +10783,7 @@ gym
 gymnast
 gyms
 gymslip
-gypper
-gyppers
-gypsies
-gypster
 gypsum
-gypsy
 gyrate
 gyrated
 gyrates
@@ -10993,8 +10977,6 @@ hark
 harked
 harking
 harks
-harlot
-harlots
 harm
 harmed
 harmful
@@ -11903,7 +11885,6 @@ husky
 hussar
 hussars
 hussies
-hussy
 hustle
 hustled
 hustler
@@ -15100,8 +15081,6 @@ mileage
 miler
 milers
 miles
-milf
-milfs
 milieu
 milieus
 militia
@@ -17566,10 +17545,7 @@ perusal
 peruse
 perused
 peruses
-perv
 pervade
-pervert
-pervs
 peseta
 pesetas
 peskier
@@ -17799,14 +17775,10 @@ pilot
 piloted
 pilots
 pimento
-pimp
-pimped
-pimping
 pimple
 pimpled
 pimples
 pimply
-pimps
 pin
 pinata
 pinatas
@@ -21302,8 +21274,6 @@ scrogs
 scroll
 scrolls
 scrooge
-scrota
-scrotal
 scrub
 scrubby
 scrubs
@@ -22758,7 +22728,6 @@ sodded
 sodden
 sodding
 sodium
-sodomy
 sods
 soever
 sofa
@@ -23051,8 +23020,6 @@ spend
 spender
 spends
 spent
-sperm
-sperms
 spew
 spewed
 spewer

@@ -33,15 +33,7 @@ fn catch_up() {
 
 /* ---- The tale ---- */
 
-fn tell(part) {
-    let lines = content("tale")[part];
-    if lines == () || this.told.contains(part) { return; }
-    this.told.push(part);
-    this.talk = lines; this.said = 0; this.quiet = 0.0; this.stick = (); this.pull = [0.0, 0.0];
-}
-fn talking() { this.talk != () && this.talk.len() > 0 }
 // (A line can't be tapped away in its first moment)
-fn go_on() { if this.quiet < 0.4 { return; } this.said += 1; this.quiet = 0.0; sound("page"); if this.said >= this.talk.len() { this.talk = []; } }
 fn hush() { this.talk = []; sound("page"); }
 
 fn wide() { 10 }
@@ -58,7 +50,7 @@ fn pieces() { let n = 0; for s in this.stars { if s > 0 { n += 1; } } n }
 fn play_site(n) { this.site = n; this.build(); this.tell("site" + min(n, 9)); }
 
 fn build() {
-    this.phase = "dig"; this.x = 4.0; this.y = -1.0; this.to = (); this.way = [1, 0]; this.cargo = []; this.left = this.charge(); this.chest = false; this.time = 0.0; this.wait = 0.0; this.dug = 0.0; this.digging = false; this.stick = (); this.pull = [0.0, 0.0]; this.shown = -1.0;
+    this.phase = "dig"; this.x = 4.0; this.y = -1.0; this.to = (); this.way = [1, 0]; this.cargo = []; this.left = this.charge(); this.chest = false; this.time = 0.0; this.wait = 0.0; this.dug = 0.0; this.digging = false; this.stick_up(); this.shown = -1.0;
     this.bag = []; this.marks = [(), ()]; this.key = false; this.drops = []; this.fuses = []; this.tick = 0.0; this.hurt = 0.0; this.nag = 0.0;
     this.ground = []; this.ore = [];
     let made = content("sites");
@@ -139,37 +131,25 @@ fn make_up() {
 
 /* ---- Steering ---- */
 
-fn on_press(x, y) { if this.phase != "dig" { return false; } this.stick = [x, y]; this.pull = [0.0, 0.0]; true }
+fn on_press(x, y) { if this.phase != "dig" { return false; } this.stick_down(x, y); true }
 
 fn on_move(x, y) {
-    if this.stick == () { return true; }
-    let dx = x - this.stick[0];
-    let dy = y - this.stick[1];
-    let far = distance(0, 0, dx, dy);
-    if far > 0.13 { this.stick = [x - dx / far * 0.13, y - dy / far * 0.13]; dx = dx / far * 0.13; dy = dy / far * 0.13; }
-    this.pull = if far < 0.02 { [0.0, 0.0] } else { [dx / 0.13, dy / 0.13] };
+    this.stick_move(x, y);
     true
 }
 
-fn on_release(x, y) { this.stick = (); this.pull = [0.0, 0.0]; true }
+fn on_release(x, y) { this.stick_up(); true }
 
 fn upgrades() { ["drill", "hold", "engine", "battery"] }
-fn price(id) { if this[id] >= 6 { 0 } else { let first = switch id { "drill" => 80, "hold" => 50, "engine" => 60, _ => 50 }; first * (this[id] + 1) * (this[id] + 2) / 2 } }
+fn price(id) { if this[id] >= 6 { 0 } else { let first = switch id { "drill" => 80, "hold" => 50, "engine" => 60, _ => 50 }; price_by_steps(first, this[id]) } }
 fn at_top() { this.phase == "dig" && this.y < -0.6 }
 fn stops() { let list = map_places(8, 0.2, 0.62, 0.6, 0.56); list.reverse(); list }
 
+fn map() { let names = []; for m in content("sites") { names.push(m.name); } #{ each: "Site", places: stops(), names: names, stars: this.stars, reached: this.reached, now: this.site, size: 0.12, far: "Far Hills, " + this.reached, far_says: "Site " + this.reached + ", Far Hills", back_says: "Back to site " + this.site } }
 fn spots() {
     this.catch_up();
-    if this.talking() { return [#{ id: "next", x: 0.0, y: 0.0, w: 1.0, h: 1.55, label: "Go on" }, #{ id: "skip", x: 0.75, y: 1.43, w: 0.21, h: 0.09, label: "Skip this part of the story" }]; }
-    if this.phase == "map" {
-        let all = [];
-        let places = stops();
-        let made = content("sites");
-        for i in 0..min(this.reached, 8) { all.push(#{ id: "stop" + (i + 1), x: places[i][0] - 0.07, y: places[i][1] - 0.07, w: 0.14, h: 0.14, label: "Site " + (i + 1) + ", " + made[i].name + ", " + this.stars[i] + " of 3 stars" }); }
-        all.push(#{ id: "close", x: 0.04, y: 1.39, w: 0.43, h: 0.12, label: "Back to site " + this.site });
-        if this.reached > 8 { all.push(#{ id: "far", x: 0.52, y: 1.39, w: 0.44, h: 0.12, label: "Site " + this.reached + ", Far Hills" }); }
-        return all;
-    }
+    if this.talking() { return talk_spots(); }
+    if this.phase == "map" { return map_spots(this.map()); }
     if this.phase == "won" { return if this.wait > 0.0 { [] } else { [#{ id: "on", x: 0.36, y: 1.36, w: 0.55, h: 0.13, label: "Site " + (this.site + 1) }, #{ id: "map", x: 0.09, y: 1.36, w: 0.23, h: 0.13, label: "Map of sites" }] }; }
     if !this.at_top() { return []; }
     let all = [];
@@ -187,12 +167,11 @@ fn on_key(key) {
 }
 
 fn on_spot(id) {
-    if this.talking() { if id == "next" { this.go_on(); } else if id == "skip" { this.hush(); } else { return false; } return "keep"; }
+    if this.talk_spot(id) { return "keep"; }
     if id == "on" { sound("tap"); this.play_site(this.site + 1); return "fresh"; }
-    if id == "map" { sound("tap"); this.before = this.phase; this.phase = "map"; this.stick = (); this.pull = [0.0, 0.0]; return "keep"; }
+    if id == "map" { sound("tap"); this.before = this.phase; this.phase = "map"; this.stick_up(); return "keep"; }
     if id == "close" { sound("tap"); this.phase = this.before; return "keep"; }
-    if id == "far" { sound("tap"); this.play_site(this.reached); return "fresh"; }
-    if id.starts_with("stop") { let n = parse_int(id.sub_string(4)); if n > this.reached { return false; } sound("tap"); this.play_site(n); return "fresh"; }
+    if this.phase == "map" { let n = map_choice(this.map(), id); if n < 1 { return false; } sound("tap"); this.play_site(n); return "fresh"; }
     let cost = this.price(id);
     let x = 0.143 + upgrades().index_of(id) * 0.238;
     if this[id] >= 6 { sound("no"); return false; }
@@ -217,12 +196,9 @@ fn on_frame(seconds) {
     if this.phase != "dig" { return true; }
     seconds = min(seconds, 0.05);
     // It goes one way at a time, the one that's pushed most
-    let dx = this.pull[0];
-    let dy = this.pull[1];
-    if held("ArrowLeft") || held("a") { dx -= 1.0; }
-    if held("ArrowRight") || held("d") { dx += 1.0; }
-    if held("ArrowUp") || held("w") { dy -= 1.0; }
-    if held("ArrowDown") || held("s") { dy += 1.0; }
+    let push = this.steer();
+    let dx = push[0];
+    let dy = push[1];
     this.digging = false;
     if this.to == () && max(abs(dx), abs(dy)) > 0.25 {
         let way = if abs(dx) > abs(dy) { [if dx > 0.0 { 1 } else { -1 }, 0] } else { [0, if dy > 0.0 { 1 } else { -1 }] };
@@ -417,13 +393,13 @@ fn reach() {
         this.bag = [];
         if i < 8 && this.stars[i] > 0 { this.stars[i] = 1 + bits(this.tiles[i]); }
         if this.chest {
-            this.phase = "won"; this.wait = 0.8; this.stick = (); this.pull = [0.0, 0.0]; this.chest = false; this.coins += this.prize();
+            this.phase = "won"; this.wait = 0.8; this.stick_up(); this.chest = false; this.coins += this.prize();
             this.reached = max(this.reached, this.site + 1);
             this.fresh = i < 8 && this.stars[i] == 0;
             if i < 8 { this.stars[i] = 1 + bits(this.tiles[i]); this.won = this.stars[i]; }
             if this.fresh { this.tell("found" + this.site); }
             sound("win");
-            for k in 0..4 { burst(0.2 + k * 0.2, 0.5, "g" + (k + 1), 22); }
+            fireworks(["g1", "g2", "g3", "g4"], 0.5);
         }
         return;
     }
@@ -448,7 +424,7 @@ fn tow() {
     if this.chest { this.chest = false; this.ore[this.goal[1]][this.goal[0]] = 9; }
     for t in this.bag { let m = this.marks[t]; this.ore[m[1]][m[0]] = 7; }
     this.bag = [];
-    this.cargo = []; this.x = 4.0; this.y = -1.0; this.to = (); this.dug = 0.0; this.left = 1.0; this.stick = (); this.pull = [0.0, 0.0]; this.trips += 1;
+    this.cargo = []; this.x = 4.0; this.y = -1.0; this.to = (); this.dug = 0.0; this.left = 1.0; this.stick_up(); this.trips += 1;
 }
 
 fn finished() { false }
@@ -460,36 +436,8 @@ fn one() { 0.1 }
 fn from() { limit(this.shown, 1.2, max(this.ground.len() - 7.0, 1.2)) }
 fn seen(x, y) { [(x + 0.5) * one(), 0.72 + (y - this.from()) * one()] }
 
-// Every stretch of squares that hold `least` or more, along and down, as [x, y, w, h], so ground is drawn in a few smooth pieces
-fn stretches(rows, least) {
-    let list = [];
-    let high = rows.len();
-    let across = rows[0].len();
-    let open = [];
-    open.pad(across, -1);
-    for y in 0..high {
-        let row = rows[y];
-        let from = -1;
-        for x in 0..across {
-            if row[x] >= least {
-                if from < 0 { from = x; }
-                if open[x] < 0 { open[x] = y; }
-            } else {
-                if from >= 0 { list.push([from, y, x - from, 1]); from = -1; }
-                if open[x] >= 0 { if y - open[x] > 1 { list.push([x, open[x], 1, y - open[x]]); } open[x] = -1; }
-            }
-        }
-        if from >= 0 { list.push([from, y, across - from, 1]); }
-    }
-    for x in 0..across { if open[x] >= 0 && high - open[x] > 1 { list.push([x, open[x], 1, high - open[x]]); } }
-    list
-}
-
 // Draws stretches `more` squares larger all round than they are, with round ends. The first column is off the left side.
-fn lay(list, from, more, lower, color) {
-    let u = one();
-    for s in list { plain_rect((s[0] - 1 - more) * u, from + (s[1] - more + lower) * u, (s[2] + more * 2) * u, (s[3] + more * 2) * u, 0.4 * u, color); }
-}
+fn lay(list, from, more, lower, color) { let u = one(); draw_stretches(list, 0.0 - u, from + lower * u, u, more, 0.4, color); }
 
 fn draw() {
     this.catch_up();
@@ -539,7 +487,7 @@ fn draw() {
     if kinds.len() > 0 {
         plain_rect(0.0, max(down, top), 1.0, kinds.len() * u, "dirt1");
         for k in 2..5 {
-            let list = stretches(kinds, k);
+            let list = stretches(kinds, k, 99);
             lay(list, down, 0.05, -0.05, mix("dirt" + k, "light", 0.16));
             lay(list, down, 0.05, 0.03, "dirt" + k);
         }
@@ -556,14 +504,14 @@ fn draw() {
                 else { plain_oval(x + 0.045, y + 0.055, 0.03, 0.02, mix(fill, "light", 0.18)); }
             }
         }
-        let sandy = stretches(sands, 1);
+        let sandy = stretches(sands, 1, 99);
         lay(sandy, down, 0.05, -0.05, mix("sand", "light", 0.4));
         lay(sandy, down, 0.05, 0.03, "sand");
         // What's been dug out, with a dark edge and round ends
-        let dug = stretches(holes, 1);
+        let dug = stretches(holes, 1, 99);
         lay(dug, down, 0.1, 0.0, "edge");
         lay(dug, down, 0.0, 0.05, "cave");
-        let deeps = stretches(pools, 1);
+        let deeps = stretches(pools, 1, 99);
         lay(deeps, down, 0.05, 0.02, mix("water", "edge", 0.45));
         lay(deeps, down, 0.0, 0.02, "water");
     }
@@ -800,25 +748,12 @@ fn draw_map() {
     plain_rect(-1.0, 0.47, 3.0, 0.035, this.pale("grass"));
     line(-1.0, 0.472, 2.0, 0.472, 0.01, this.pale("grass2"));
     this.go_round(0.5, 0.42, 0.33, false);
-    let got = 0;
-    for n in this.stars { got += n; }
-    rect(0.03, 0.03, 0.25, 0.085, 0.042, "shade"); sign("star", 0.05, 0.043, 0.058, 0.058, "gold"); text_left(got + "/24", 0.12, 0.074, 0.044, "light");
+    let map = this.map();
+    draw_map_stars(map, 0.03, 0.03);
     rect(0.72, 0.03, 0.25, 0.085, 0.042, "shade"); piece(1, 0.768, 0.073, 0.07); text_left(this.pieces() + "/8", 0.815, 0.074, 0.044, "light");
-    level_map(#{ places: stops(), first: 1, stars: this.stars, open: min(this.reached, 8), now: this.site - 1, size: 0.12, path: "path", paint: "button", closed: "closed", star: "gold", ink: "light" });
+    draw_map_path(map);
     rect(0.16, 1.285, 0.68, 0.075, 0.037, "shade");
     text("You're at " + this.name, 0.5, 1.323, 0.042, "light");
-    rect(0.04, 1.39, 0.43, 0.12, 0.05, "button"); text("Back", 0.255, 1.45, 0.05, "light");
-    if this.reached > 8 { rect(0.52, 1.39, 0.44, 0.12, 0.05, "good"); text("Far Hills, " + this.reached, 0.74, 1.45, 0.045, "light"); }
-}
-
-fn draw_talk() {
-    let line = this.talk[this.said];
-    let who = content("people")[line[0]];
-    who.name = "talk " + line[0]; who.says = line[1]; who.y = 1.08; who.h = 0.31; who.right = line[0] == "marl"; who.box = "light"; who.ink = "ink";
-    speech(who);
-    rect(0.75, 1.43, 0.21, 0.09, 0.045, "shade");
-    text("Skip", 0.855, 1.477, 0.043, "light");
-    for i in 0..this.talk.len() { plain_oval(0.07 + i * 0.045, 1.462, 0.025, 0.025, if i == this.said { "light" } else { "shade" }); }
 }
 
 fn draw_chest(x, y, s) { rect(x - s / 2, y - s * 0.12, s, s * 0.52, s * 0.08, "chest"); rect(x - s / 2, y - s * 0.42, s, s * 0.36, s * 0.16, "chest"); rect(x - s / 2, y - s * 0.13, s, s * 0.1, 0.003, "gold"); rect(x - s * 0.09, y - s * 0.17, s * 0.18, s * 0.22, 0.006, "gold"); }
@@ -860,9 +795,7 @@ fn icon(id, x, y, s) {
 }
 
 fn over() {
-    rect(0.03, 0.03, 0.27, 0.08, 0.04, "shade");
-    oval(0.045, 0.044, 0.052, 0.052, "gold");
-    text("" + this.coins, 0.185, 0.071, 0.048, "light");
+    coin_badge("" + this.coins, 0.03, 0.03, 0.27);
     // The battery, and the hold
     let part = limit(this.left / this.charge(), 0.0, 1.0);
     rect(0.33, 0.03, 0.34, 0.08, 0.04, "shade");
@@ -879,9 +812,7 @@ fn over() {
         if this.talking() { this.draw_talk(); return; }
         if this.at_top() {
             rect(0.19, 0.125, 0.47, 0.07, 0.035, "shade"); text(this.name, 0.425, 0.161, 0.042, "light");
-            rect(0.03, 0.125, 0.13, 0.13, 0.04, "button");
-            tube([[0.06, 0.225], [0.1, 0.2], [0.08, 0.175], [0.13, 0.155]], 0.014, "path");
-            plain_oval(0.045, 0.21, 0.03, 0.03, "gold"); plain_oval(0.115, 0.14, 0.03, 0.03, "gold");
+            draw_map_button(#{ x: 0.03, y: 0.125, w: 0.13, h: 0.13 });
         }
         if this.y > 0.5 { rect(0.39, 0.125, 0.22, 0.055, 0.027, "shade"); text((this.y.round().to_int() + 1) + " m of " + this.ground.len(), 0.5, 0.154, 0.034, "light"); }
         if this.at_top() {
@@ -898,9 +829,8 @@ fn over() {
             }
         }
         if this.stick != () {
-            ring(this.stick[0] - 0.12, this.stick[1] - 0.12, 0.24, 0.24, 0.012, "stick");
-            plain_oval(this.stick[0] + this.pull[0] * 0.09 - 0.05, this.stick[1] + this.pull[1] * 0.09 - 0.05, 0.1, 0.1, "stick");
-        } else if this.trips == 0 && this.y < 0.0 && this.site == 1 { rect(0.16, 0.98, 0.68, 0.09, 0.045, "shade"); text("Slide down to dig", 0.5, 1.026, 0.052, "light"); }
+            this.draw_stick();
+        } else if this.trips == 0 && this.y < 0.0 && this.site == 1 { hint("Slide down to dig", 1.025); }
     } else if this.wait <= 0.0 {
         rect(0.05, 0.72, 0.9, 0.8, 0.06, "shade");
         rect(0.07, 0.74, 0.86, 0.76, 0.05, "panel");

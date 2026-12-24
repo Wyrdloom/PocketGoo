@@ -18,6 +18,8 @@ pub struct Letter {
     pub step: f32,
 }
 
+const DEVICE_FONTS: &str = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif";
+
 /// Draws each letter once with the browser's own fonts, then reuses it at any size and color.
 pub struct Letters {
     context: OffscreenCanvasRenderingContext2d,
@@ -36,7 +38,7 @@ impl Letters {
     pub fn new(gl: &Gl) -> Result<Self, JsValue> {
         let canvas = OffscreenCanvas::new(CELL as u32, CELL as u32)?;
         let context: OffscreenCanvasRenderingContext2d = canvas.get_context("2d")?.ok_or("This browser can't draw letters")?.dyn_into()?;
-        context.set_font(&format!("800 {SIZE}px Nunito, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"));
+        context.set_font(&format!("800 {SIZE}px {DEVICE_FONTS}"));
         context.set_text_baseline("middle");
         let texture = gl.create_texture().ok_or("WebGL2 has no texture to give")?;
         gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
@@ -62,8 +64,10 @@ impl Letters {
         }
     }
 
-    /// Draws every letter afresh, such as when the font has come.
-    pub fn forget(&mut self) {
+    /// Draws every letter afresh in Nunito, once it has come. It's never asked for before then: Chromium remembers what it
+    /// used in its place, and would go on using that.
+    pub fn in_nunito(&mut self) {
+        self.context.set_font(&format!("800 {SIZE}px Nunito, {DEVICE_FONTS}"));
         self.known.clear();
     }
 

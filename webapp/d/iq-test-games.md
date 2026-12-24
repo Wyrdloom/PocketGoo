@@ -11,31 +11,31 @@ They're puzzles for fun. **They don't measure your IQ**, and there's nothing to 
 <!-- games: reasoning -->
 
 <app-games>
-<app-game-tile icon="grid" image="/img/games/pattern-grid/preview.webp" theme="primary">
+<app-game-tile game="pattern-grid" icon="grid" image="/img/games/pattern-grid/preview.webp" theme="primary">
 <a slot="name" href="/games/pattern-grid">Pattern Grid</a>
 
 Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there.
 
 </app-game-tile>
-<app-game-tile icon="list-ol" image="/img/games/what-comes-next/preview.webp" theme="primary">
+<app-game-tile game="what-comes-next" icon="list-ol" image="/img/games/what-comes-next/preview.webp" theme="primary">
 <a slot="name" href="/games/what-comes-next">What Comes Next</a>
 
 Six goos stand in line, each with a number. Find the rule, and choose the number that comes next.
 
 </app-game-tile>
-<app-game-tile icon="refresh" image="/img/games/turned-around/preview.webp" theme="primary">
+<app-game-tile game="turned-around" icon="refresh" image="/img/games/turned-around/preview.webp" theme="primary">
 <a slot="name" href="/games/turned-around">Turned Around</a>
 
 One of four block figures is the same as the one at the top, only turned another way. Can you tell which?
 
 </app-game-tile>
-<app-game-tile icon="cube" image="/img/games/block-count/preview.webp" theme="primary">
+<app-game-tile game="block-count" icon="cube" image="/img/games/block-count/preview.webp" theme="primary">
 <a slot="name" href="/games/block-count">Block Count</a>
 
 How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason.
 
 </app-game-tile>
-<app-game-tile icon="file" image="/img/games/fold-and-punch/preview.webp" theme="primary">
+<app-game-tile game="fold-and-punch" icon="file" image="/img/games/fold-and-punch/preview.webp" theme="primary">
 <a slot="name" href="/games/fold-and-punch">Fold and Punch</a>
 
 A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?

@@ -2,30 +2,27 @@
     "name": "Goo Siege",
     "order": 8,
     "icon": "castle",
-    "description": "Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone.",
-    "keywords": "catapult, slingshot, castle, launch, physics, knock down, aim, 3d",
+    "description": "Pull back the sling and launch goos, spike balls, and boulders at castles in four lands until every red goo has popped.",
+    "keywords": "catapult, slingshot, castle, launch, physics, knock down, aim, levels, story, 3d",
     "how": [
-        "Press anywhere and pull back, as with a slingshot. The dots show which way it will go.",
-        "Pull further for a stronger shot, and let go to launch.",
-        "Knock down the castle, or hit the red goos. Beat them all to win the stage.",
+        "Pull back the goo in the sling. The dots show the way it will go, and a longer pull is stronger.",
+        "Let go to launch it. Hit the red goos, or drop their castle on them. Pop them all to win the stage.",
+        "Drag anywhere else to look around. The buttons on the right come closer, show the whole stage, and go back to the sling.",
         "Choose what to launch at the bottom. A spike ball bursts where it lands, and a boulder smashes stone.",
+        "Cut ropes, burst crates of fizz, and pop balloons to let the castle do the work.",
         "You have only so many shots. The more you have left, the more stars you earn."
     ],
     "tips": [
-        "Pillars hold everything up. Knock one out near the ground, and the rest comes down.",
-        "Wood breaks more easily than stone.",
-        "A high, slow shot can drop onto a roof.",
-        "Save boulders for castles made of stone."
+        "Look over the whole stage first. There's often one spot that brings most of it down.",
+        "Pillars hold everything up. Knock one out near the ground, and the rest falls.",
+        "A high, slow shot drops behind a wall.",
+        "A bouncy goo goes under a low roof if you send it along the ground.",
+        "A goo with a helmet takes two hits. A burst of fizz is a good first one.",
+        "Lost twice? You can get a spike ball and a boulder more, for one star."
     ],
-    "keys": "Aim with the up and down arrow keys, set the strength with left and right, and press Space to launch. 1, 2, and 3 choose what to launch.",
-    "pad_how": "Aim up and down with the stick or D-pad, and set the strength with left and right. A launches. X, Y, and B choose what to launch.",
-    "pad": {
-        "a": " ",
-        "x": "1",
-        "y": "2",
-        "b": "3",
-        "rb": ""
-    },
+    "keys": "Aim with the up and down arrow keys, set the strength with left and right, and press Space to launch. 1 to 5 or E choose what to launch. Look around with W, A, S, and D, press Z to come closer or see the whole stage, and C to go back to the sling.",
+    "pad_how": "Aim up and down with the stick or D-pad, and set the strength with left and right. A launches, and X chooses what to launch. Hold LB to look around with the stick. Y comes closer or shows the whole stage, and B goes back to the sling. RB goes to the buttons and back.",
+    "pad": {"a": " ", "b": "c", "x": "e", "y": "z", "lb": "v"},
     "background": "low",
     "height": 1.5,
     "undo": false,
@@ -35,162 +32,393 @@
     "start_over": "Go back to the first stage? You'll lose your stars.",
     "settings": {},
     "recipe": {
-        "hardest": 15,
-        "numbers": [
-            {"name": "floors", "from": 2, "to": 4, "vary": 0.4},
-            {"name": "rise", "from": 1, "to": 2, "vary": 0.2}
-        ],
+        "hardest": 20,
+        "numbers": [{"name": "floors", "from": 1.6, "to": 3, "vary": 0.4}, {"name": "extra", "from": 0, "to": 4, "vary": 4}],
         "choices": [
-            {"name": "castle", "of": ["tower", "two", "hill", "bridge", "wall", "steps", "three", "peak"]}
-        ]
+            {"name": "land", "of": ["meadow", "desert", "snow", "gloom"]},
+            {"name": "near", "of": ["tower", "mound", "island", "wall", "quarry", "cage", "mill", "sentries", "cave"]},
+            {"name": "far", "of": ["tower", "mound", "island", "cellar", "cage", "cave", "barrels", "quarry", "wall"]},
+            {"name": "last", "of": ["tower", "island", "sentries", "mound"]}
+        ],
+        "extras": [{"name": "guards", "after": 4, "chance": 0.5}, {"name": "third", "after": 6, "chance": 0.5}]
     },
     "colors": {
-        "sky": "#55aef0",
         "low": "#d3eeff",
-        "grass": "#62ab3c",
-        "hill": "#7fbf57",
-        "far": "#9cc9a4",
         "trunk": "#85532f",
         "leaves": "#4f9a3f",
-        "stone": "#b6aec9",
         "wood": "#c08347",
         "dark": "#7d4f2a",
         "band": "#5a2f2a",
         "hero": "#2f8bff",
         "spike": "#9159d6",
-        "rock": "#8b84a6",
         "foe": "#e8434b",
         "king": "#c22f7f",
-        "flag": "#e8434b",
         "dot": "#ffffff",
-        "dust": "#e6dcc8",
         "star": "#ffc928",
         "ink": "#3a2d3f",
-        "panel": "#fffffff0",
         "shade": "#2b2140c0",
         "light": "#ffffff",
         "faint": "#cfc8d6",
         "button": "#2f6fb3",
         "chosen": "#ffc928",
-        "bad": "#b3303a",
-        "fire": "#ff9a2e"
+        "fire": "#ff9a2e",
+        "boulder": "#8b84a6",
+        "trio": "#ff9a2e",
+        "bouncy": "#35c46a",
+        "twang": "#35b88a",
+        "balloon": "#ff6fa8",
+        "fizz": "#e0405a",
+        "barrel": "#a8643a",
+        "steel": "#aab4c8",
+        "ice": "#a8dcff",
+        "jelly": "#5fd8b0",
+        "sail": "#fff1dc",
+        "roof": "#8a3f6c",
+        "cactus": "#4f9a54",
+        "pine": "#3f8a6c",
+        "crystal": "#c05ae8",
+        "window": "#ffc95a",
+        "splash": "#bfe8ff",
+        "stone": "#c9c0d6"
     },
     "sounds": {
-        "go": {
-            "wave": "triangle",
-            "from": 200,
-            "to": 620,
-            "time": 0.18,
-            "volume": 0.28
-        },
-        "thud": {
-            "wave": "sine",
-            "from": 150,
-            "to": 60,
-            "time": 0.12,
-            "volume": 0.22
-        },
-        "crack": {
-            "wave": "sawtooth",
-            "from": 260,
-            "to": 80,
-            "time": 0.12,
-            "volume": 0.14
-        },
-        "smash": {
-            "wave": "square",
-            "from": 170,
-            "to": 60,
-            "time": 0.16,
-            "volume": 0.12
-        },
-        "pop": {
-            "wave": "sine",
-            "from": 420,
-            "to": 860,
-            "time": 0.1,
-            "volume": 0.24
-        },
-        "boom": {
-            "wave": "sine",
-            "from": 130,
-            "to": 45,
-            "time": 0.4,
-            "volume": 0.45
-        },
-        "win": {
-            "wave": "triangle",
-            "from": 440,
-            "to": 1320,
-            "time": 0.5,
-            "volume": 0.35
-        },
-        "lose": {
-            "wave": "sawtooth",
-            "from": 260,
-            "to": 45,
-            "time": 0.6,
-            "volume": 0.3
-        },
-        "tap": {
-            "wave": "sine",
-            "from": 400,
-            "to": 560,
-            "time": 0.08,
-            "volume": 0.25
-        }
+        "go": {"wave": "triangle", "from": 200, "to": 620, "time": 0.18, "volume": 0.28},
+        "thud": {"wave": "sine", "from": 150, "to": 60, "time": 0.12, "volume": 0.22},
+        "crack": {"wave": "sawtooth", "from": 260, "to": 80, "time": 0.12, "volume": 0.14},
+        "smash": {"wave": "square", "from": 170, "to": 60, "time": 0.16, "volume": 0.12},
+        "pop": {"wave": "sine", "from": 420, "to": 860, "time": 0.1, "volume": 0.24},
+        "boom": {"wave": "sine", "from": 130, "to": 45, "time": 0.4, "volume": 0.45},
+        "win": {"wave": "triangle", "from": 440, "to": 1320, "time": 0.5, "volume": 0.35},
+        "lose": {"wave": "sawtooth", "from": 260, "to": 45, "time": 0.6, "volume": 0.3},
+        "tap": {"wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.25},
+        "snap": {"wave": "triangle", "from": 900, "to": 300, "time": 0.08, "volume": 0.22},
+        "glass": {"wave": "triangle", "from": 1500, "to": 700, "time": 0.14, "volume": 0.16},
+        "splash": {"wave": "sine", "from": 320, "to": 90, "time": 0.25, "volume": 0.22}
     },
-    "content": {},
-    "pictures": {
-        "star": [
+    "content": {
+        "meadow": [
+            {"name": "The First Tower", "ammo": [4, 0, 0, 0, 0], "parts": [["tower", 11, 0, "ww", "oo."], ["tower", 16, 0, "www", "..o."]]},
+            {"name": "Two Towers", "ammo": [5, 0, 0, 0, 0], "parts": [["tower", 10, 0, "ww", "oo."], ["tower", 16.5, 0, "wwww", "o..oo"]]},
+            {"name": "Thick Walls", "ammo": [1, 3, 0, 0, 0], "parts": [["tower", 11, 0, "SSw", "--oo"], ["tower", 17, 0, "SSSw", "---oo"]]},
+            {"name": "The Fizz Cellar", "ammo": [4, 0, 0, 0, 0], "parts": [["tower", 10.5, 0, "www", "fo.o"], ["tower", 17, 0, "wwww", "fo.oo"]]},
             {
-                "kind": "polygon",
-                "color": "tint",
-                "points": [
-                    [
-                        0.5,
-                        0.03
-                    ],
-                    [
-                        0.647,
-                        0.328
-                    ],
-                    [
-                        0.976,
-                        0.375
-                    ],
-                    [
-                        0.738,
-                        0.607
-                    ],
-                    [
-                        0.794,
-                        0.935
-                    ],
-                    [
-                        0.5,
-                        0.78
-                    ],
-                    [
-                        0.206,
-                        0.935
-                    ],
-                    [
-                        0.262,
-                        0.607
-                    ],
-                    [
-                        0.024,
-                        0.375
-                    ],
-                    [
-                        0.353,
-                        0.328
-                    ]
+                "name": "The Windmill",
+                "ammo": [4, 2, 0, 0, 0],
+                "parts": [["mill", 10, 9.5, 6, 40], ["rock", 18.4, 4, 10.6, 5], ["tower", 15.7, 4, "ww", "o.o"], ["tower", 20.8, 4, "www", "oo.."]]
+            },
+            {
+                "name": "The Long Bridge",
+                "ammo": [2, 2, 0, 0, 0],
+                "parts": [
+                    ["rock", 7, 3, 1.4, 4],
+                    ["rock", 10.5, 0.2, 1.8, 3.4],
+                    ["rock", 14.1, 0.2, 1.8, 3.4],
+                    ["rock", 17.7, 0.2, 1.8, 3.4],
+                    ["rock", 23, 3, 4.6, 4],
+                    ["wood", 10.5, 0.2, 0.9, 2.8],
+                    ["wood", 14.1, 0.2, 0.9, 2.8],
+                    ["wood", 17.7, 0.2, 0.9, 2.8],
+                    ["wood", 8.7, 3, 3.5, 0.45],
+                    ["wood", 12.3, 3, 3.5, 0.45],
+                    ["wood", 15.9, 3, 3.5, 0.45],
+                    ["wood", 19.4, 3, 3.4, 0.45],
+                    ["goo", 9.5, 3.45],
+                    ["goo", 13, 3.45],
+                    ["goo", 16.6, 3.45],
+                    ["tower", 23, 3, "www", "oo.o"]
+                ],
+                "floors": [[-40, 6.5], [21, 70]]
+            }
+        ],
+        "desert": [
+            {"name": "Heavy Stones", "ammo": [1, 0, 2, 0, 0], "parts": [["tower", 10.5, 0, "sss", "oo.."], ["tower", 16.5, 0, "ssss", "o.o.o"]]},
+            {
+                "name": "The Quarry",
+                "ammo": [5, 1, 0, 0, 0],
+                "parts": [
+                    ["goo", 12, 16],
+                    ["rock", 14.6, 16, 14, 1],
+                    ["rock", 22.2, 16, 1.4, 17],
+                    ["hang", "stone", 10.4, 7, 2.2, 2, 15],
+                    ["hang", "stone", 14.6, 9.5, 2.8, 2.4, 15],
+                    ["hang", "stone", 18.8, 6, 2.4, 2.2, 15],
+                    ["stone", 8, 0, 1.1, 2.4],
+                    ["goo", 9.8, 0],
+                    ["goo", 11.2, 0],
+                    ["goo", 14, 0],
+                    ["goo", 15.4, 0],
+                    ["goo", 18.2, 0],
+                    ["goo", 19.6, 0]
+                ]
+            },
+            {
+                "name": "Roll Out the Barrels",
+                "ammo": [4, 1, 0, 0, 0],
+                "parts": [
+                    ["rock", 8.8, 10, 4.4, 1],
+                    ["slope", 10.8, 9.9, 19.4, 2.4],
+                    ["barrel", 7.8, 10],
+                    ["barrel", 9.2, 10],
+                    ["barrel", 10.5, 10],
+                    ["tower", 11.4, 0, "w", "oo"],
+                    ["goo", 21, 0],
+                    ["goo", 22.4, 0],
+                    ["rock", 25, 8, 1.6, 9],
+                    ["goo", 25, 8]
+                ]
+            },
+            {
+                "name": "Three at Once",
+                "ammo": [1, 0, 0, 3, 0],
+                "parts": [
+                    ["stone", 9.6, 0, 1.2, 2.6],
+                    ["stone", 12.2, 0, 1.2, 2.6],
+                    ["stone", 12.2, 2.6, 1.2, 2.2],
+                    ["stone", 14.8, 0, 1.2, 3.5],
+                    ["stone", 14.8, 3.5, 1.2, 3.5],
+                    ["goo", 9.6, 2.6],
+                    ["goo", 12.2, 4.8],
+                    ["goo", 14.8, 7],
+                    ["balloon", 18, 10],
+                    ["balloon", 20.4, 12],
+                    ["balloon", 22.4, 9.5]
+                ]
+            },
+            {
+                "name": "Behind the Wall",
+                "ammo": [2, 1, 1, 0, 0],
+                "parts": [
+                    ["stone", 11, 0, 1.8, 2.6],
+                    ["stone", 11, 2.6, 1.8, 2.6],
+                    ["stone", 11, 5.2, 1.8, 2.6],
+                    ["stone", 11, 7.8, 1.8, 2],
+                    ["tower", 15.6, 0, "www", "oo.o"],
+                    ["goo", 18.9, 0],
+                    ["goo", 20.4, 0],
+                    ["rock", 22.6, 8, 1.4, 9]
+                ]
+            },
+            {
+                "name": "The Temple Roof",
+                "ammo": [3, 1, 1, 0, 0],
+                "parts": [
+                    ["rock", 10.6, 6, 2, 0.9],
+                    ["rock", 22.6, 6, 2.4, 7],
+                    ["wood", 15.9, 0, 0.8, 6],
+                    ["wood", 17.3, 0, 0.8, 6],
+                    ["stone", 13.6, 6, 5.8, 0.9],
+                    ["stone", 19.6, 6, 5.8, 0.9],
+                    ["goo", 12.6, 0],
+                    ["goo", 14.1, 0],
+                    ["goo", 19.6, 0],
+                    ["goo", 13.6, 6.9],
+                    ["goo", 19.2, 6.9]
                 ]
             }
-        ]
+        ],
+        "snow": [
+            {"name": "Slippery Walls", "ammo": [4, 0, 0, 0, 0], "parts": [["tower", 10.5, 0, "iii", "oo.."], ["tower", 16.5, 0, "iiii", "o.o.o"]]},
+            {
+                "name": "Bounce!",
+                "ammo": [2, 0, 0, 0, 3],
+                "parts": [["rock", 16, 5.6, 9, 1], ["goo", 13.4, 0], ["goo", 15.6, 0], ["goo", 17.8, 0], ["tower", 16, 5.6, "ii", "o.o"]]
+            },
+            {
+                "name": "Jelly Walls",
+                "ammo": [2, 1, 0, 0, 2],
+                "parts": [
+                    ["tower", 9.4, 0, "jj", "..o"],
+                    ["rock", 13.6, 8, 1.8, 9],
+                    ["goo", 13.6, 8],
+                    ["pad", 23.4, 12, 1.4, 12],
+                    ["goo", 16.4, 0],
+                    ["goo", 18.2, 0],
+                    ["goo", 20, 0]
+                ]
+            },
+            {
+                "name": "Islands in the Air",
+                "ammo": [2, 1, 1, 1, 0],
+                "parts": [
+                    ["rock", 10.5, 4, 4.8, 1.5],
+                    ["rock", 16.6, 10, 5, 1.5],
+                    ["rock", 22.8, 5.5, 4.8, 1.5],
+                    ["tower", 10.5, 4, "i", "oo"],
+                    ["tower", 16.6, 10, "wi", "o.o"],
+                    ["tower", 22.8, 5.5, "ww", "oo."]
+                ],
+                "floors": [[-40, 6.5]]
+            },
+            {
+                "name": "The Frozen Ship",
+                "ammo": [3, 2, 0, 0, 0],
+                "parts": [
+                    ["balloon", 18.5, 15],
+                    ["hull", 16.4, 2.4, 14, 3.6],
+                    ["wood", 15, 2.4, 0.9, 5],
+                    ["wood", 15, 7.4, 3.6, 0.45],
+                    ["wood", 15, 7.85, 0.9, 4],
+                    ["wood", 15, 11.85, 3.6, 0.45],
+                    ["goo", 13.8, 7.85],
+                    ["goo", 15, 12.3],
+                    ["tower", 20.4, 2.4, "www", "oo.o"],
+                    ["barrel", 12.6, 2.4],
+                    ["goo", 10.6, 2.4]
+                ],
+                "floors": [[-40, 6.5]]
+            },
+            {
+                "name": "Avalanche",
+                "ammo": [3, 0, 1, 0, 1],
+                "parts": [
+                    ["slope", 14, 2.4, 20.6, 9.4],
+                    ["rock", 22.6, 9.7, 4.4, 11],
+                    ["hang", "ice", 20.9, 9.8, 0.7, 1.8, 0],
+                    ["barrel", 22, 9.7],
+                    ["barrel", 23.4, 9.7],
+                    ["tower", 10, 0, "ii", "oo."],
+                    ["goo", 12.9, 0],
+                    ["rock", 26, 13, 2.4, 14.5],
+                    ["goo", 26, 13]
+                ]
+            }
+        ],
+        "gloom": [
+            {"name": "The Night Guard", "ammo": [3, 1, 1, 0, 0], "parts": [["tower", 10.5, 0, "www", "h.h."], ["tower", 16.5, 0, "sww", "o.oh"]]},
+            {
+                "name": "Two Windmills",
+                "ammo": [2, 1, 1, 1, 0],
+                "parts": [["mill", 9, 7, 5, 40], ["mill", 12.4, 14.5, 5, -40], ["tower", 16.6, 0, "swww", "o.h.o"], ["tower", 21.8, 0, "sw", "oo."]]
+            },
+            {
+                "name": "The Fizz Works",
+                "ammo": [3, 0, 1, 0, 0],
+                "parts": [["tower", 10.5, 0, "ss", "fo."], ["tower", 15.6, 0, "sss", "f.fo"], ["tower", 20.7, 0, "ssss", "ff.oh"], ["goo", 23.8, 0], ["goo", 25.2, 0]]
+            },
+            {
+                "name": "Hanging Cages",
+                "ammo": [3, 1, 0, 1, 0],
+                "parts": [
+                    ["balloon", 10.4, 20.5],
+                    ["rock", 15.6, 18, 15.6, 1],
+                    ["rock", 24.2, 18, 1.6, 19],
+                    ["hang", "wood", 10.4, 7, 4, 0.45, 17],
+                    ["hang", "wood", 15.4, 11, 4, 0.45, 17],
+                    ["hang", "wood", 20.6, 6, 4, 0.45, 17],
+                    ["goo", 9.4, 7.45],
+                    ["goo", 11.4, 7.45],
+                    ["goo", 14.4, 11.45],
+                    ["helm", 16.4, 11.45],
+                    ["goo", 19.6, 6.45],
+                    ["goo", 21.6, 6.45],
+                    ["goo", 13, 0],
+                    ["goo", 18, 0]
+                ]
+            },
+            {
+                "name": "The Gatehouse",
+                "ammo": [2, 2, 2, 0, 0],
+                "parts": [
+                    ["tower", 11, 0, "Sss", "-o.o"],
+                    ["tower", 18.4, 0, "Sss", "-o.o"],
+                    ["hang", "stone", 14.7, 5, 2.2, 2.8, 14],
+                    ["rock", 14.7, 15, 5, 1],
+                    ["goo", 14.7, 0],
+                    ["goo", 21.6, 0],
+                    ["balloon", 20.6, 12.5]
+                ]
+            },
+            {
+                "name": "The King's Keep",
+                "ammo": [2, 1, 2, 0, 0],
+                "parts": [["rock", 17.8, 4, 16, 5], ["tower", 12.2, 4, "sw", "ho."], ["tower", 17.8, 4, "Sswww", "-oh.ok"], ["tower", 23.4, 4, "sw", "oh."]]
+            }
+        ],
+        "lands": [
+            {
+                "name": "Meadow Castles",
+                "sky": ["#3f9ff0", "#d9f1ff"],
+                "ground": "#62ab3c",
+                "look": "grass",
+                "rock": "#a08d86",
+                "sea": "#2c8fd0",
+                "sea_look": "water",
+                "hill": "#7fbf57",
+                "away": "#9cc9a4",
+                "stone": "#b6aec9",
+                "wood": "#c08347",
+                "map": "#4f9f55"
+            },
+            {
+                "name": "The Old Ruins",
+                "sky": ["#3fa7d8", "#ffe9bf"],
+                "ground": "#eebd6c",
+                "look": "sand",
+                "rock": "#c9804f",
+                "sea": "#d99a4a",
+                "sea_look": "sand",
+                "hill": "#d07f55",
+                "away": "#dba077",
+                "stone": "#e0b98a",
+                "wood": "#a8633a",
+                "map": "#c98544"
+            },
+            {
+                "name": "The Frozen Coast",
+                "sky": ["#5f9be6", "#eef7ff"],
+                "ground": "#eef6ff",
+                "look": "sand",
+                "rock": "#8ea3c4",
+                "sea": "#3f86c4",
+                "sea_look": "water",
+                "hill": "#8fa9cf",
+                "away": "#a9bfdf",
+                "stone": "#a9b9d6",
+                "wood": "#9a6a48",
+                "map": "#5d8cc4"
+            },
+            {
+                "name": "The Castle of Gloom",
+                "sky": ["#2a1c56", "#b06a9c"],
+                "ground": "#6a5a94",
+                "look": "rock",
+                "rock": "#54477c",
+                "sea": "#8a3fb0",
+                "sea_look": "water",
+                "hill": "#4a3b78",
+                "away": "#5d4a8c",
+                "stone": "#9a8cc0",
+                "wood": "#8a5a5c",
+                "map": "#4b3a7c"
+            }
+        ],
+        "people": {
+            "twang": {"right": false, "who": "Twang", "color": "twang", "mood": "happy", "hat": "leaf", "hat_color": "leaves"},
+            "king": {"who": "King of Gloom", "color": "king", "mood": "angry", "hat": "crown", "hat_color": "star", "wears": ["crown", "cape"]}
+        },
+        "tale": {
+            "s1": [
+                ["twang", "The King of Gloom's red goos moved into our castles while we were at lunch!"],
+                ["twang", "I'm Twang, and this is my sling. Pull back a goo, line up the dots, and let go!"]
+            ],
+            "s3": [["twang", "These walls are thick. A spike ball bursts where it lands, so give one a try!"]],
+            "s4": [["twang", "Crates with a star are full of fizz. Hit one, and stand back!"]],
+            "s7": [["twang", "The Old Ruins! Everything's stone here, so I packed boulders."]],
+            "s8": [["twang", "See those ropes? Whatever flies through one cuts it."]],
+            "s10": [["twang", "Meet the triplets. They fly side by side, and they love balloons."]],
+            "s13": [["twang", "Brrr! Ice breaks easily, and nothing stands on it for long."]],
+            "s14": [["twang", "This one can't stop bouncing. Send it low, under a roof!"]],
+            "s15": [["twang", "Jelly throws back whatever hits it. That could be handy!"]],
+            "s19": [["twang", "The King's own guard. It takes one hit for the helmet, and one more for the goo."]],
+            "s24": [["king", "MY keep, MY tower, MY view! You'll never get a goo up here!"], ["twang", "He really shouldn't say that to somebody with a sling."]],
+            "end": [
+                ["king", "Fine! Take your castles. They were drafty anyway!"],
+                ["twang", "Lunch is on me! And there are more castles out there, if your arm isn't tired."]
+            ],
+            "after": [["twang", "Nobody drew a map of these castles. Every one is new!"]]
+        }
     },
+    "pictures": {},
     "levels": [],
     "pieces": [],
     "category": "Strategy"

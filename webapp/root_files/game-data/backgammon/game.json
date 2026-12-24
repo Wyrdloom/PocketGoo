@@ -1,0 +1,244 @@
+{
+ "name": "Backgammon",
+ "category": "Strategy",
+ "order": 35,
+ "icon": "sort",
+ "description": "Race fifteen goos home around the night garden, block the way, and send stragglers back, against three rivals or a friend.",
+ "keywords": "tables, tavla, dice, race, board game, two players, same phone, computer, bear off",
+ "how": [
+  "Your goos walk up the left side, across, and down the right side to your home at the bottom right.",
+  "The dice roll by themselves. Tap a goo that can go, then tap where it should land. With one place to go, it goes at once.",
+  "Two goos of a kind make a safe place where the other side can't land. One alone can be sent back to the clouds in the middle, to start again.",
+  "The same number on both dice counts four times. If nothing can go, the turn passes.",
+  "Once all fifteen are home, bring them off the board. The first side with everybody off wins."
+ ],
+ "tips": [
+  "Don't leave a goo alone where the other side can reach it, above all close to your home.",
+  "Several safe places in a row make a wall that's hard to get past.",
+  "When you're ahead in the race, run. When you're behind, block and wait.",
+  "Bring goos in from the clouds first: nobody else can go until they're back."
+ ],
+ "keys": "Move with the arrow keys and press Enter to pick a goo and then where it goes. Press Z to undo.",
+ "pad": {},
+ "pad_how": "Move with the stick or D-pad and press A to pick a goo and then where it goes.",
+ "background": "back",
+ "backdrop": "goo",
+ "height": 1.6,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "solved": "You win!",
+ "levels": [
+  {
+   "name": "Easy",
+   "rival": 0,
+   "skill": 1
+  },
+  {
+   "name": "Medium",
+   "rival": 1,
+   "skill": 2
+  },
+  {
+   "name": "Hard",
+   "rival": 2,
+   "skill": 3
+  },
+  {
+   "name": "Two players",
+   "skill": 0
+  }
+ ],
+ "colors": {
+  "back": "#1d2456",
+  "ground": "#2f6f6a",
+  "board": "#1a2150",
+  "road1": "#3a93a6",
+  "road2": "#5063b4",
+  "edge": "#5a49c8",
+  "bar": "#ffffff",
+  "slab": "#7d83b5",
+  "home1": "#2f8bff",
+  "blue": "#2f8bff",
+  "red": "#e5483f",
+  "sprig": "#46b83f",
+  "marl": "#e0568f",
+  "king": "#8a35c9",
+  "shade": "#12183fe0",
+  "panel": "#ffffff",
+  "ink": "#1d2348",
+  "light": "#ffffff",
+  "gold": "#ffc928",
+  "leaf": "#2f8f35",
+  "button": "#e0681c",
+  "cap": "#ff7fa8",
+  "stem": "#ffeef6",
+  "glow": "#9ff5ff"
+ },
+ "sounds": {
+  "roll": {
+   "wave": "triangle",
+   "from": 240,
+   "to": 420,
+   "time": 0.18,
+   "volume": 0.35
+  },
+  "step": {
+   "wave": "sine",
+   "from": 420,
+   "to": 560,
+   "time": 0.09,
+   "volume": 0.35
+  },
+  "pick": {
+   "wave": "sine",
+   "from": 520,
+   "to": 640,
+   "time": 0.06,
+   "volume": 0.3
+  },
+  "hit": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 180,
+   "time": 0.22,
+   "volume": 0.45
+  },
+  "off": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 880,
+   "time": 0.13,
+   "volume": 0.35
+  },
+  "no": {
+   "wave": "sine",
+   "from": 240,
+   "to": 190,
+   "time": 0.1,
+   "volume": 0.3
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.6,
+   "volume": 0.4
+  },
+  "lose": {
+   "wave": "sine",
+   "from": 360,
+   "to": 180,
+   "time": 0.5,
+   "volume": 0.3
+  }
+ },
+ "pieces": [],
+ "content": {
+  "rivals": [
+   {
+    "who": "Sprig",
+    "color": "sprig",
+    "eyes": "slits",
+    "hat": "leaf",
+    "hat_color": "leaf",
+    "lines": {
+     "start": [
+      "Which way do mine go? Oh! That way!",
+      "Roll roll roll!"
+     ],
+     "hit": [
+      "Boop! Back you go!",
+      "Sorry! Not sorry!"
+     ],
+     "ouch": [
+      "Nooo, he was nearly home!",
+      "Wait for meee!"
+     ],
+     "double": [
+      "Double! Double!"
+     ],
+     "stuck": [
+      "I can't go anywhere!"
+     ],
+     "win": [
+      "Everyone's home for snacks!"
+     ],
+     "lose": [
+      "Your goos run so fast!",
+      "Again? Again!"
+     ]
+    }
+   },
+   {
+    "who": "Granny Marl",
+    "color": "marl",
+    "eyes": "slits",
+    "hat": "cloud",
+    "hat_color": "#ffffff",
+    "lines": {
+     "start": [
+      "Home before dark, dears.",
+      "Never leave one out alone, I say."
+     ],
+     "hit": [
+      "Off you go, dear. Start again.",
+      "Mind the step!"
+     ],
+     "ouch": [
+      "Oh! He'd only just set off.",
+      "Manners, dear!"
+     ],
+     "double": [
+      "Lucky knees, lucky dice."
+     ],
+     "stuck": [
+      "I'll just sit a while, then."
+     ],
+     "win": [
+      "All tucked in. Good night, dear."
+     ],
+     "lose": [
+      "Beautifully walked, dear.",
+      "You brought them all home. Good."
+     ]
+    }
+   },
+   {
+    "who": "King of Gloom",
+    "color": "king",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "gold",
+    "lines": {
+     "start": [
+      "The road is mine. You may borrow it.",
+      "I have built walls. You will see."
+     ],
+     "hit": [
+      "To the clouds with you.",
+      "Trespasser. Removed."
+     ],
+     "ouch": [
+      "That was a duke!",
+      "You dare? On my own road?"
+     ],
+     "double": [
+      "The dice know their king."
+     ],
+     "stuck": [
+      "I decline to move."
+     ],
+     "win": [
+      "The court is home. Close the gate."
+     ],
+     "lose": [
+      "The dice are banished.",
+      "A king walks home last. It is dignified."
+     ]
+    }
+   }
+  ]
+ },
+ "settings": {}
+}

@@ -35,8 +35,14 @@ impl Stage {
             player.restore(saved)?;
         }
         player.set_clock(now());
+        player.set_today(today());
         self.player = Some(player);
         self.status()
+    }
+
+    /// Shows what somebody else made, from the game's address. False when the game has no use for it.
+    pub fn open_link(&mut self, link: &str) -> Result<bool, JsValue> {
+        Ok(self.player()?.open_link(link)?)
     }
 
     fn player(&mut self) -> Result<&mut Player, JsValue> {
@@ -172,6 +178,7 @@ impl Stage {
     pub fn frame(&mut self, seconds: f32) -> Result<bool, JsValue> {
         let player = self.player()?;
         player.set_clock(now());
+        player.set_today(today());
         Ok(player.frame(seconds)?)
     }
 
@@ -204,9 +211,9 @@ impl Stage {
         Ok(())
     }
 
-    /// Letters were drawn before their font had come, so draw them again with it.
-    pub fn forget_letters(&mut self) {
-        self.renderer.forget_letters();
+    /// Nunito has come, so every letter is drawn in it from now on.
+    pub fn letters_in_nunito(&mut self) {
+        self.renderer.letters_in_nunito();
         self.painted = false;
     }
 
@@ -234,6 +241,10 @@ impl Stage {
         let player = self.player()?;
         let (margin, high) = (player.margin(), player.height());
         let mut mark = player.mark(&action)?;
+        // (A wait or a key has no place)
+        if mark.is_null() {
+            return Ok(mark.to_string());
+        }
         let number = |v: &serde_json::Value| v.as_f64().unwrap_or(0.0) as f32;
         for at in mark["at"].as_array_mut().into_iter().flatten() {
             let (x, y) = seen(margin, high, [number(&at[0]), number(&at[1])]);
@@ -282,10 +293,15 @@ fn seen(margin: f32, high: f32, [x, y]: [f32; 2]) -> (f32, f32) {
     ((x + margin) / wide, (y + margin * high) / wide)
 }
 
-/// Seconds since the start of 1970, by the clock on the player's wall.
+/// Seconds since the start of 1970, the same everywhere, so a game can go on from a device in another time zone.
 fn now() -> i64 {
+    (js_sys::Date::now() / 1000.0) as i64
+}
+
+/// The day it is where the player is, counted from the start of 1970, for what's new each day.
+fn today() -> i64 {
     let date = js_sys::Date::new_0();
-    ((date.get_time() - date.get_timezone_offset() * 60_000.0) / 1000.0) as i64
+    ((date.get_time() - date.get_timezone_offset() * 60_000.0) / 86_400_000.0).floor() as i64
 }
 
 /// What's wrong with a game, or nothing when it can be played at every level. For Fabric Creator Web.

@@ -1,0 +1,1163 @@
+{
+ "name": "Marble Run",
+ "order": 0,
+ "icon": "joystick",
+ "category": "Relax",
+ "description": "Build a marble run in 3D with loops, swirls, springs, and bells, let little goos roll down it, and share it by link.",
+ "keywords": "marble run, marble race, track builder, ball run, rolling ball sculpture, loop, funnel, building game, sandbox, music, bells, 3d",
+ "how": [
+  "Press a piece on the shelf, and it joins the open end of the track. The white arrows show where.",
+  "Drag to look around, and pinch or use the magnifying glasses to come closer.",
+  "Tap a piece to choose it. Then turn it, raise or lower it, take it away, or drag it somewhere else.",
+  "Press the green arrow to let the goos roll. The goo button follows one all the way down.",
+  "In puzzles a few pieces are missing. Put them back so the goo reaches the cup, through both stars if you can.",
+  "In races, build a track that gets your goo to its cup before Zip.",
+  "Share sends your track in the link itself. Whoever opens it can watch, and change a copy."
+ ],
+ "tips": [
+  "Steep first, flat later: speed won at the top lasts all the way down.",
+  "A loop needs about three levels of drop just before it.",
+  "A spring always throws a goo three squares on, whatever its speed.",
+  "Splitters take turns, left and then right, so two goos never go the same way in a row.",
+  "Put a lift at the bottom that leads back to the top, and the goos never stop.",
+  "Bells go up a note each time you add one. Press the note button to choose another, and play a tune."
+ ],
+ "keys": "Move about the table with the arrow keys. Q and E choose a piece on the shelf, and Enter adds it. R turns the chosen piece, W and S raise and lower it, G picks it up to move it, N changes its note, and X takes it away. Space lets the goos roll, C follows one, V turns the view, + and - come closer or go further, H gives a hint, and M goes back.",
+ "pad_how": "Move about the table with the stick or D-pad. LT and RT choose a piece on the shelf, and A adds it. X turns the chosen piece, B takes it away, and Y lets the goos roll. RB goes to the buttons, such as raise, lower, and follow, and LB undoes.",
+ "pad": {
+  "b": "Backspace",
+  "x": "r",
+  "y": " ",
+  "lt": "q",
+  "rt": "e"
+ },
+ "background": "low",
+ "height": 1.6,
+ "undo": true,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start over? You'll lose your tables and your stars.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#e2f4ff",
+  "hero": "#2f8bff",
+  "second": "#ff8a2f",
+  "star": "#ffc83d",
+  "good": "#1f9a5a",
+  "bad": "#e0485a",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "button": "#2f6fe0"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.22
+  },
+  "no": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 190,
+   "time": 0.12,
+   "volume": 0.22
+  },
+  "turn": {
+   "wave": "sine",
+   "from": 480,
+   "to": 700,
+   "time": 0.09,
+   "volume": 0.22
+  },
+  "up": {
+   "wave": "sine",
+   "from": 420,
+   "to": 760,
+   "time": 0.1,
+   "volume": 0.22
+  },
+  "down": {
+   "wave": "sine",
+   "from": 620,
+   "to": 340,
+   "time": 0.1,
+   "volume": 0.22
+  },
+  "snap": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 620,
+   "time": 0.07,
+   "volume": 0.3
+  },
+  "off": {
+   "wave": "sine",
+   "from": 520,
+   "to": 220,
+   "time": 0.12,
+   "volume": 0.22
+  },
+  "idea": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 1050,
+   "time": 0.2,
+   "volume": 0.25
+  },
+  "start": {
+   "wave": "triangle",
+   "from": 330,
+   "to": 880,
+   "time": 0.25,
+   "volume": 0.28
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.5,
+   "volume": 0.3
+  },
+  "aw": {
+   "wave": "sine",
+   "from": 420,
+   "to": 250,
+   "time": 0.35,
+   "volume": 0.2
+  },
+  "gem1": {
+   "wave": "triangle",
+   "from": 880,
+   "to": 1320,
+   "time": 0.22,
+   "volume": 0.3
+  },
+  "gem2": {
+   "wave": "triangle",
+   "from": 990,
+   "to": 1760,
+   "time": 0.3,
+   "volume": 0.3
+  },
+  "cup": {
+   "wave": "triangle",
+   "from": 500,
+   "to": 1500,
+   "time": 0.4,
+   "volume": 0.3
+  },
+  "whee0": {
+   "wave": "sine",
+   "from": 620,
+   "to": 1250,
+   "time": 0.42,
+   "volume": 0.13
+  },
+  "whee1": {
+   "wave": "sine",
+   "from": 760,
+   "to": 1500,
+   "time": 0.38,
+   "volume": 0.12
+  },
+  "whee2": {
+   "wave": "sine",
+   "from": 520,
+   "to": 1020,
+   "time": 0.46,
+   "volume": 0.14
+  },
+  "boing": {
+   "wave": "sine",
+   "from": 240,
+   "to": 900,
+   "time": 0.22,
+   "volume": 0.28
+  },
+  "bump": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 260,
+   "time": 0.06,
+   "volume": 0.2
+  },
+  "land": {
+   "wave": "sine",
+   "from": 300,
+   "to": 160,
+   "time": 0.09,
+   "volume": 0.24
+  },
+  "thud": {
+   "wave": "sine",
+   "from": 170,
+   "to": 80,
+   "time": 0.12,
+   "volume": 0.24
+  },
+  "nap": {
+   "wave": "sine",
+   "from": 360,
+   "to": 180,
+   "time": 0.5,
+   "volume": 0.14
+  },
+  "bell0": {
+   "wave": "sine",
+   "from": 523,
+   "to": 523,
+   "time": 1.1,
+   "volume": 0.3
+  },
+  "bell1": {
+   "wave": "sine",
+   "from": 587,
+   "to": 587,
+   "time": 1.1,
+   "volume": 0.3
+  },
+  "bell2": {
+   "wave": "sine",
+   "from": 659,
+   "to": 659,
+   "time": 1.1,
+   "volume": 0.3
+  },
+  "bell3": {
+   "wave": "sine",
+   "from": 698,
+   "to": 698,
+   "time": 1.1,
+   "volume": 0.3
+  },
+  "bell4": {
+   "wave": "sine",
+   "from": 784,
+   "to": 784,
+   "time": 1.1,
+   "volume": 0.3
+  },
+  "bell5": {
+   "wave": "sine",
+   "from": 880,
+   "to": 880,
+   "time": 1.1,
+   "volume": 0.3
+  },
+  "bell6": {
+   "wave": "sine",
+   "from": 988,
+   "to": 988,
+   "time": 1.1,
+   "volume": 0.3
+  },
+  "bell7": {
+   "wave": "sine",
+   "from": 1047,
+   "to": 1047,
+   "time": 1.1,
+   "volume": 0.3
+  },
+  "bell8": {
+   "wave": "sine",
+   "from": 1175,
+   "to": 1175,
+   "time": 1.1,
+   "volume": 0.3
+  },
+  "bell9": {
+   "wave": "sine",
+   "from": 1319,
+   "to": 1319,
+   "time": 1.1,
+   "volume": 0.3
+  },
+  "bell10": {
+   "wave": "sine",
+   "from": 1397,
+   "to": 1397,
+   "time": 1.1,
+   "volume": 0.3
+  }
+ },
+ "recipe": {
+  "hardest": 30,
+  "tries": 40,
+  "numbers": [
+   {
+    "name": "long",
+    "from": 7,
+    "to": 16,
+    "vary": 2
+   }
+  ],
+  "choices": [
+   {
+    "name": "land",
+    "of": [
+     "meadow",
+     "beach",
+     "snow",
+     "night"
+    ]
+   }
+  ],
+  "extras": []
+ },
+ "content": {
+  "land0": [
+   {
+    "name": "First Roll",
+    "size": [
+     8,
+     8
+    ],
+    "at": [
+     4,
+     7,
+     -1,
+     0
+    ],
+    "way": "S +f *s f l +f C",
+    "also": "r"
+   },
+   {
+    "name": "Around the Corner",
+    "size": [
+     8,
+     8
+    ],
+    "at": [
+     2,
+     7,
+     -1,
+     0
+    ],
+    "way": "S s f *r +f *l s +f C"
+   },
+   {
+    "name": "Down the Steps",
+    "size": [
+     8,
+     8
+    ],
+    "at": [
+     4,
+     6,
+     -1,
+     0
+    ],
+    "way": "S *s l s *l +s *l s +f C",
+    "also": "r"
+   },
+   {
+    "name": "Zip's First Race",
+    "size": [
+     8,
+     10
+    ],
+    "at": [
+     2,
+     9,
+     6,
+     0
+    ],
+    "way": "S *d *d *f *f *f *f C",
+    "rival": [
+     [
+      5,
+      9,
+      6,
+      0
+     ],
+     "S f s f s s f s s C"
+    ],
+    "also": "s"
+   },
+   {
+    "name": "Ding Dong",
+    "size": [
+     9,
+     9
+    ],
+    "at": [
+     4,
+     8,
+     -1,
+     0
+    ],
+    "way": "S s *n0 r +n2 *s n4 r n5 +s C",
+    "also": "l"
+   },
+   {
+    "name": "Over the Hill",
+    "size": [
+     9,
+     10
+    ],
+    "at": [
+     2,
+     9,
+     -1,
+     0
+    ],
+    "way": "S *d f *h +r f s *h +f C",
+    "also": "s"
+   },
+   {
+    "name": "Garden Path",
+    "size": [
+     9,
+     9
+    ],
+    "at": [
+     7,
+     8,
+     -1,
+     0
+    ],
+    "way": "S s *l s +r *s *l f l +s h C",
+    "also": "r"
+   },
+   {
+    "name": "The Hedge Race",
+    "size": [
+     10,
+     10
+    ],
+    "at": [
+     1,
+     9,
+     9,
+     0
+    ],
+    "way": "S *d *d *d *r *f *f *f *l C",
+    "rival": [
+     [
+      8,
+      9,
+      9,
+      0
+     ],
+     "S f s d l s f f r d s C"
+    ],
+    "also": "s"
+   }
+  ],
+  "land1": [
+   {
+    "name": "Loop the Loop",
+    "size": [
+     9,
+     10
+    ],
+    "at": [
+     2,
+     9,
+     -1,
+     0
+    ],
+    "way": "S *d *o +f r s *f l +f s *r f C",
+    "also": "hs"
+   },
+   {
+    "name": "Down the Drain",
+    "size": [
+     10,
+     10
+    ],
+    "at": [
+     2,
+     9,
+     -1,
+     0
+    ],
+    "way": "S s *w +f r s f *r s f +l *n2 f C",
+    "also": "lr"
+   },
+   {
+    "name": "A Leap of Goo",
+    "size": [
+     9,
+     12
+    ],
+    "at": [
+     2,
+     11,
+     -1,
+     0
+    ],
+    "way": "S *d *j f +f r s *f *l s +h C",
+    "also": "sf"
+   },
+   {
+    "name": "Race on the Sand",
+    "size": [
+     10,
+     10
+    ],
+    "at": [
+     2,
+     9,
+     7,
+     0
+    ],
+    "way": "S *d *d *s *f *f *o *f C",
+    "rival": [
+     [
+      6,
+      9,
+      7,
+      0
+     ],
+     "S f f s t s f f C"
+    ],
+    "also": "z"
+   },
+   {
+    "name": "Boing!",
+    "size": [
+     12,
+     12
+    ],
+    "at": [
+     1,
+     11,
+     -1,
+     0
+    ],
+    "way": "S s *b f +r s *b f *r +f s *l f C",
+    "also": "l"
+   },
+   {
+    "name": "Twist",
+    "size": [
+     11,
+     11
+    ],
+    "at": [
+     2,
+     10,
+     -1,
+     0
+    ],
+    "way": "S f *t f *r +f s r s *l +f f C",
+    "also": "ls"
+   },
+   {
+    "name": "Tipping Point",
+    "size": [
+     10,
+     12
+    ],
+    "at": [
+     8,
+     9,
+     -1,
+     0
+    ],
+    "way": "S s *a +l s *a l +n4 *d h C",
+    "also": "sr"
+   },
+   {
+    "name": "Tide Race",
+    "size": [
+     11,
+     11
+    ],
+    "at": [
+     2,
+     10,
+     9,
+     0
+    ],
+    "way": "S *d *z *s *s *f *s *d *f C",
+    "rival": [
+     [
+      7,
+      10,
+      9,
+      0
+     ],
+     "S s w d o s s C"
+    ],
+    "also": "s"
+   }
+  ],
+  "land2": [
+   {
+    "name": "Big Wheel",
+    "size": [
+     10,
+     11
+    ],
+    "at": [
+     2,
+     10,
+     -1,
+     0
+    ],
+    "way": "S s *e +f r *s f r s *n3 +f l f C",
+    "also": "lh"
+   },
+   {
+    "name": "Two Ways Down",
+    "size": [
+     11,
+     11
+    ],
+    "at": [
+     5,
+     10,
+     -1,
+     0
+    ],
+    "way": "S s *y f +r s *f C [ f *l +s f C ]",
+    "goos": 2,
+    "also": "r"
+   },
+   {
+    "name": "Together Again",
+    "size": [
+     11,
+     11
+    ],
+    "at": [
+     2,
+     9,
+     4,
+     0
+    ],
+    "way": "S d *r +f *m f *r +s f C",
+    "more": [
+     [
+      [
+       4,
+       4,
+       2,
+       2
+      ],
+      "S *s f"
+     ]
+    ],
+    "also": "ls"
+   },
+   {
+    "name": "The Snowball Race",
+    "size": [
+     11,
+     11
+    ],
+    "at": [
+     2,
+     10,
+     9,
+     0
+    ],
+    "way": "S *d *d *d *f *h *f *f C",
+    "rival": [
+     [
+      7,
+      10,
+      9,
+      0
+     ],
+     "S s s h d s e C"
+    ],
+    "also": "s"
+   },
+   {
+    "name": "Icicle Chimes",
+    "size": [
+     11,
+     11
+    ],
+    "at": [
+     2,
+     10,
+     -1,
+     0
+    ],
+    "way": "S *c4 n4 +r c2 *l n0 *r +c3 r c0 *n0 l n4 C",
+    "also": "d"
+   },
+   {
+    "name": "Ski Jump",
+    "size": [
+     11,
+     14
+    ],
+    "at": [
+     2,
+     13,
+     -1,
+     0
+    ],
+    "way": "S d *d *j ^6,1 f +s r *f *h +f C",
+    "also": "s"
+   },
+   {
+    "name": "Double Loop",
+    "size": [
+     11,
+     12
+    ],
+    "at": [
+     2,
+     11,
+     -1,
+     0
+    ],
+    "way": "S *d *d o +o r f *w +f r s *f C",
+    "also": "s"
+   },
+   {
+    "name": "The Avalanche",
+    "size": [
+     12,
+     12
+    ],
+    "at": [
+     2,
+     11,
+     12,
+     0
+    ],
+    "way": "S *d *d *z *d *d *f *f *h *f C",
+    "rival": [
+     [
+      8,
+      11,
+      12,
+      0
+     ],
+     "S f s t d f s f s C"
+    ],
+    "also": "s"
+   }
+  ],
+  "land3": [
+   {
+    "name": "Up We Go",
+    "size": [
+     11,
+     11
+    ],
+    "at": [
+     2,
+     10,
+     3,
+     0
+    ],
+    "way": "S s *u +r s *l d *r o f r +n4 *n2 n0 C",
+    "also": "fl"
+   },
+   {
+    "name": "Hopscotch",
+    "size": [
+     12,
+     12
+    ],
+    "at": [
+     2,
+     11,
+     -1,
+     0
+    ],
+    "way": "S s b *b +r s *b *b +r s f *r s n4 C",
+    "also": "l"
+   },
+   {
+    "name": "The Clockwork",
+    "size": [
+     12,
+     12
+    ],
+    "at": [
+     2,
+     11,
+     -1,
+     0
+    ],
+    "way": "S *a e *r s +f *w r *a +f r n4 *s n2 C",
+    "also": "ls"
+   },
+   {
+    "name": "Midnight Race",
+    "size": [
+     12,
+     12
+    ],
+    "at": [
+     2,
+     11,
+     10,
+     0
+    ],
+    "way": "S *d *z *d *o *d *s *f *f C",
+    "rival": [
+     [
+      8,
+      11,
+      10,
+      0
+     ],
+     "S d o d o d s f C"
+    ],
+    "also": "s"
+   },
+   {
+    "name": "Round and Round",
+    "size": [
+     13,
+     13
+    ],
+    "at": [
+     5,
+     12,
+     -1,
+     0
+    ],
+    "way": "S t *l s *t +r f *r d *o +f r s *n4 C",
+    "also": "l"
+   },
+   {
+    "name": "A Bridge of Air",
+    "size": [
+     12,
+     13
+    ],
+    "at": [
+     2,
+     12,
+     -1,
+     0
+    ],
+    "way": "S d *j f *r +f d *j f *r +s f C",
+    "also": "ls"
+   },
+   {
+    "name": "The Whole Orchestra",
+    "size": [
+     13,
+     12
+    ],
+    "at": [
+     2,
+     11,
+     -1,
+     0
+    ],
+    "way": "S c4 *n2 r n4 *c1 +l d *h r *e +n7 r c0 *n0 r n4 C",
+    "also": "ls"
+   },
+   {
+    "name": "The Grand Roll",
+    "size": [
+     12,
+     14
+    ],
+    "at": [
+     2,
+     13,
+     14,
+     0
+    ],
+    "way": "S *d *d *z *s *o *d *d *s *f *f *f C",
+    "rival": [
+     [
+      8,
+      13,
+      14,
+      0
+     ],
+     "S f f s t d f s f s C"
+    ],
+    "also": "s"
+   }
+  ],
+  "ideas": [
+   {
+    "name": "The Big Dipper",
+    "sign": "o",
+    "land": 0,
+    "goos": 4,
+    "ways": [
+     [
+      [
+       1,
+       9,
+       -1,
+       0
+      ],
+      "S d o f r n4 h r c2 s r w l C"
+     ]
+    ]
+   },
+   {
+    "name": "Bell Garden",
+    "sign": "n",
+    "land": 1,
+    "goos": 3,
+    "ways": [
+     [
+      [
+       1,
+       9,
+       -1,
+       0
+      ],
+      "S s n0 n0 n4 n4 n5 r n5 n4 s f f n3 r n3 n2 n2 n1 n1 n0 C"
+     ]
+    ]
+   },
+   {
+    "name": "Two Friends",
+    "sign": "y",
+    "land": 2,
+    "goos": 4,
+    "ways": [
+     [
+      [
+       4,
+       9,
+       -1,
+       0
+      ],
+      "S s s s y s l t s C [ s r w s C ]"
+     ]
+    ]
+   },
+   {
+    "name": "Round Forever",
+    "sign": "u",
+    "land": 3,
+    "goos": 4,
+    "ways": [
+     [
+      [
+       1,
+       8,
+       4,
+       0
+      ],
+      "S s"
+     ],
+     [
+      [
+       1,
+       6,
+       3,
+       0
+      ],
+      "m n0 n2 r n4 s n5 h r s n4 n2 s r n0 f u r s l f"
+     ]
+    ]
+   }
+  ],
+  "lands": [
+   {
+    "name": "The Garden Table",
+    "sky": [
+     "#4fa8f0",
+     "#e2f4ff"
+    ],
+    "sun": [
+     -0.45,
+     0.8,
+     0.4,
+     1
+    ],
+    "ground": "#5fae3a",
+    "ground_look": "grass",
+    "hill": "#6fbf4a",
+    "hill_look": "grass",
+    "edge": "#1f9a8c",
+    "top": "#8fe3d3",
+    "square": "#74d3c1"
+   },
+   {
+    "name": "The Beach Table",
+    "sky": [
+     "#38a8d8",
+     "#ffeccb"
+    ],
+    "sun": [
+     -0.5,
+     0.7,
+     0.35,
+     1
+    ],
+    "ground": "#f3d79a",
+    "ground_look": "sand",
+    "hill": "#efca86",
+    "hill_look": "sand",
+    "edge": "#ff7a5a",
+    "top": "#ffc9a8",
+    "square": "#ffb58c"
+   },
+   {
+    "name": "The Snow Table",
+    "sky": [
+     "#6aa2e8",
+     "#f2f8ff"
+    ],
+    "sun": [
+     -0.4,
+     0.75,
+     0.5,
+     0.95
+    ],
+    "ground": "#eef5ff",
+    "ground_look": "sand",
+    "hill": "#ffffff",
+    "hill_look": "sand",
+    "edge": "#4a72d8",
+    "top": "#a9c8fa",
+    "square": "#8fb4f2"
+   },
+   {
+    "name": "The Moonlit Table",
+    "sky": [
+     "#1c1648",
+     "#7a5ab8"
+    ],
+    "sun": [
+     -0.5,
+     0.7,
+     0.3,
+     0.7
+    ],
+    "ground": "#4a3f86",
+    "ground_look": "plain",
+    "hill": "#5a4c9c",
+    "hill_look": "plain",
+    "edge": "#ffc04a",
+    "top": "#8d7ade",
+    "square": "#7a66cc"
+   }
+  ],
+  "people": {
+   "rollo": {
+    "right": false,
+    "who": "Rollo",
+    "color": "#ffb52e",
+    "mood": "joy",
+    "wears": [
+     "beanie"
+    ]
+   },
+   "zip": {
+    "who": "Zip",
+    "color": "#ff5f5f",
+    "mood": "happy",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "star"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "#c22f7f",
+    "mood": "sleepy",
+    "hat": "crown",
+    "hat_color": "star"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "rollo",
+     "I'm Rollo! Goos love nothing more than rolling down things."
+    ],
+    [
+     "rollo",
+     "So let's build them something good to roll down."
+    ]
+   ],
+   "build": [
+    [
+     "rollo",
+     "Press a piece below, and it joins the end of the track. You can't do it wrong!"
+    ],
+    [
+     "rollo",
+     "Drag to look around. Tap a piece to choose it, and again to turn it."
+    ]
+   ],
+   "land0": [
+    [
+     "rollo",
+     "Oh dear, some pieces fell off. Put them back, and roll us into the cup!"
+    ]
+   ],
+   "level2": [
+    [
+     "rollo",
+     "Roll through both stars on the way for all three."
+    ]
+   ],
+   "race": [
+    [
+     "zip",
+     "Zip's the name. Nobody beats me to the cup!"
+    ],
+    [
+     "rollo",
+     "Psst. Go steep first, and you're fast the whole way."
+    ]
+   ],
+   "land1": [
+    [
+     "rollo",
+     "The beach! A loop needs a good run-up, so put something steep before it."
+    ]
+   ],
+   "land2": [
+    [
+     "rollo",
+     "Brr! Splitters send us left, then right, then left again."
+    ]
+   ],
+   "land3": [
+    [
+     "king",
+     "What is that racket? I'm trying to sleep!"
+    ],
+    [
+     "rollo",
+     "It's goos rolling, Your Gloominess. Want to watch?"
+    ],
+    [
+     "king",
+     "...Only the one with the lift."
+    ]
+   ],
+   "end": [
+    [
+     "zip",
+     "All right, all right. You build faster than I roll."
+    ],
+    [
+     "king",
+     "Again! Make them go AGAIN!"
+    ],
+    [
+     "rollo",
+     "I think somebody's awake now."
+    ]
+   ],
+   "wild": [
+    [
+     "rollo",
+     "From here on, every track is a brand new one."
+    ]
+   ]
+  }
+ }
+}

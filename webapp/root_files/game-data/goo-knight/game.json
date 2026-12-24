@@ -424,6 +424,7 @@
         ],
         "people": {
             "pip": {
+                "right": false,
                 "who": "Pip",
                 "color": "pip",
                 "mood": "happy",

@@ -6,13 +6,6 @@ fn start(puzzle) {
     #{ board: board, turn: 1, wait: 0.0, last: (), turned: [], spin: 0.0, says: "", over: false }
 }
 
-// Whether the computer plays the side whose turn it is.
-fn computers() { level().ahead > 0 && this.turn == 2 }
-
-fn name_of(player) { if level().ahead > 0 { if player == 1 { "You" } else { "The computer" } } else if player == 1 { "Red" } else { "Blue" } }
-
-fn whose() { if this.computers() { "The computer is thinking" } else if level().ahead > 0 { "Your turn" } else { name_of(this.turn) + "'s turn" } }
-
 fn play(step) {
     let was = this.board;
     this.board = play_move("flip", this.board, step, this.turn);
@@ -27,7 +20,7 @@ fn play(step) {
     if moves("flip", this.board, this.turn).len() == 0 {
         // A side that can't move is passed over, and the game ends when neither can.
         if moves("flip", this.board, 3 - this.turn).len() == 0 { this.over = true; return; }
-        this.says = name_of(this.turn) + " had no move. ";
+        this.says = side_name(this.turn) + " had no move. ";
         this.turn = 3 - this.turn;
     }
 }
@@ -40,30 +33,17 @@ fn on_tap(row, col) {
 
 fn on_frame(seconds) {
     if this.spin > 0.0 { this.spin = max(this.spin - seconds * 3.5, 0.0); if this.spin > 0.0 || !this.computers() { return true; } }
-    if this.over || !this.computers() { return false; }
-    this.wait -= seconds;
-    if this.wait <= 0.0 { this.play(best_move("flip", this.board, 2, level().ahead)); }
-    true
+    this.computer_plays("flip", seconds)
 }
 
-fn count(player) { let sum = 0; for row in this.board { for piece in row { if piece == player { sum += 1; } } } sum }
+fn finished() { if !this.over { false } else { this.sides_end() } }
 
-fn finished() {
-    if !this.over { return false; }
-    let a = this.count(1);
-    let b = this.count(2);
-    if a == b { return "A draw, " + a + " all."; }
-    let says = name_of(if a > b { 1 } else { 2 }) + (if a > b && level().ahead > 0 { " win, " } else { " wins, " }) + max(a, b) + " to " + min(a, b) + ".";
-    #{ won: a > b || level().ahead == 0, text: says }
-}
+fn status() { this.sides_told() }
 
-fn status() { this.says + (if this.over { "" } else { this.whose() }) + ". " + name_of(1) + " " + this.count(1) + ", " + name_of(2).to_lower() + " " + this.count(2) }
-
-fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => name_of(1), _ => name_of(2) } }
+fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => side_name(1), _ => side_name(2) } }
 
 fn draw() {
-    let won = if this.over { this.count(1) - this.count(2) } else { 0 };
-    if won != 0 { won = if won > 0 { 1 } else { 2 }; }
+    let won = this.side_ahead();
     // A lily pad for each cell, over water with rings that spread and fade
     let first = cell(0, 0);
     let last = cell(7, 7);

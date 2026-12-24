@@ -11,6 +11,8 @@ pub struct Spot {
     pub drag: bool,
     /// It's held down, such as to steer, so a touch on it never scrolls the page.
     pub hold: bool,
+    /// Small and close to others: a finger takes the nearest one, can slide to another, and presses it on letting go.
+    pub aim: bool,
     pub button: bool,
     pub key: String,
 }
@@ -34,12 +36,30 @@ pub struct Board {
     pub h: f32,
     pub rows: usize,
     pub cols: usize,
+    /// How much of a cell, from its middle out, a drag has to touch, or 0 for all of it.
+    pub near: f32,
+    /// A press shows where it is, can slide to another cell, and counts on letting go.
+    pub aim: bool,
 }
 
 impl Board {
+    /// The cell a drag is on: none between cells, when only their middles count.
+    fn dragged_to(&self, x: f32, y: f32) -> Option<(usize, usize)> {
+        let at = self.cell_at(x, y)?;
+        let (mx, my) = self.middle(at.0, at.1);
+        let off = ((x - mx) / self.w * self.cols as f32).hypot((y - my) / self.h * self.rows as f32) * 2.0;
+        (self.near <= 0.0 || off <= self.near).then_some(at)
+    }
+
     pub fn cell_at(&self, x: f32, y: f32) -> Option<(usize, usize)> {
         let along = |v: f32, count: usize| (0.0..1.0).contains(&v).then(|| ((v * count as f32) as usize).min(count - 1));
         Some((along((y - self.y) / self.h, self.rows)?, along((x - self.x) / self.w, self.cols)?))
+    }
+
+    /// The cell a finger aims at, which can be half a cell outside the board.
+    fn aimed_at(&self, x: f32, y: f32) -> Option<Focus> {
+        let along = |v: f32, count: usize| (-0.5..count as f32 + 0.5).contains(&v).then(|| (v.max(0.0) as usize).min(count - 1));
+        Some(Focus::Cell(along((y - self.y) / self.h * self.rows as f32, self.rows)?, along((x - self.x) / self.w * self.cols as f32, self.cols)?))
     }
 
     pub fn middle(&self, row: usize, col: usize) -> (f32, f32) {
@@ -76,6 +96,8 @@ pub enum Event {
     Focus(usize, usize),
     /// Presses that hit nothing above, for games with things that move freely.
     Press(f32, f32),
+    /// Such a press was held in place, or it was made with the right mouse button.
+    Hold(f32, f32),
     Move(f32, f32),
     Release(f32, f32),
 }
@@ -89,8 +111,11 @@ pub enum Focus {
 #[derive(Clone, Debug, PartialEq)]
 enum Held {
     Cell { at: (usize, usize), dragging: bool },
+    /// On a cell or spot that's aimed at, or on none of them for now.
+    Aim(Option<Focus>),
     Spot { id: String, button: bool, drag: bool, from: (f32, f32), moved: bool },
-    Free,
+    /// On nothing. Only the first such finger tells the script what it does, and `fingers` gives them all.
+    Free { from: (f32, f32), first: bool },
 }
 
 /// Turns touch, mouse, and keys into what a script is told, so scripts never do.
@@ -118,7 +143,7 @@ impl Input {
     }
 
     /// What one of several fingers does. More fingers can press buttons and spots while another moves something, but only one
-    /// presses freely or drags.
+    /// presses freely or drags. A script that follows more, such as for two players, asks for `fingers`.
     pub fn touch(&mut self, finger: u32, phase: PointerPhase, x: f32, y: f32, spots: &[Spot]) -> Vec<Event> {
         if finger != self.finger {
             if let Some(held) = self.held.take() {
@@ -135,9 +160,9 @@ impl Input {
         }
         let mut events = self.pointer(phase, x, y, spots);
         if phase == PointerPhase::Down && !self.others.is_empty() {
-            let taken = |held: &Held| matches!(held, Held::Free | Held::Cell { .. } | Held::Spot { drag: true, .. });
+            let taken = |held: &Held| matches!(held, Held::Free { first: true, .. } | Held::Cell { .. } | Held::Aim(_) | Held::Spot { drag: true, .. });
             if self.held.as_ref().is_some_and(taken) && self.others.iter().any(|(_, held, _)| taken(held)) {
-                self.held = None;
+                self.held = matches!(self.held, Some(Held::Free { .. })).then_some(Held::Free { from: (x, y), first: false });
                 events.clear();
             }
         }
@@ -154,9 +179,29 @@ impl Input {
         }
     }
 
+    /// Every finger that's on none of the buttons, spots, and cells: its number, where it is, and where it came down.
+    pub fn fingers(&self) -> Vec<(u32, (f32, f32), (f32, f32))> {
+        let holds = self.held.iter().map(|held| (self.finger, held, self.at)).chain(self.others.iter().map(|(finger, held, at)| (*finger, held, *at)));
+        let mut all: Vec<_> = holds.filter_map(|(finger, held, at)| if let Held::Free { from, .. } = held { Some((finger, at, *from)) } else { None }).collect();
+        all.sort_by_key(|(finger, ..)| *finger);
+        all
+    }
+
     /// The buttons and spots under a finger now.
     pub fn pressing(&self) -> Vec<String> {
-        self.held.iter().chain(self.others.iter().map(|other| &other.1)).filter_map(|held| if let Held::Spot { id, .. } = held { Some(id.clone()) } else { None }).collect()
+        self.held.iter().chain(self.others.iter().map(|other| &other.1)).filter_map(|held| if let Held::Spot { id, .. } | Held::Aim(Some(Focus::Spot(id))) = held { Some(id.clone()) } else { None }).collect()
+    }
+
+    /// What a finger aims at now, to show what letting go will press.
+    pub fn aimed(&self) -> Option<Focus> {
+        self.held.iter().chain(self.others.iter().map(|other| &other.1)).find_map(|held| if let Held::Aim(at) = held { at.clone() } else { None })
+    }
+
+    /// The spot to aim at whose middle is nearest, when it's no further off than the spot is long.
+    fn aim_at(&self, x: f32, y: f32, spots: &[Spot]) -> Option<Focus> {
+        let far = |spot: &Spot| (x - spot.middle().0).hypot(y - spot.middle().1);
+        let near = spots.iter().filter(|spot| spot.aim && far(spot) <= spot.w.max(spot.h)).min_by(|a, b| far(a).total_cmp(&far(b)));
+        near.map(|spot| Focus::Spot(spot.id.clone())).or_else(|| self.board.filter(|board| board.aim).and_then(|board| board.aimed_at(x, y)))
     }
 
     pub fn let_go(&mut self) {
@@ -172,22 +217,30 @@ impl Input {
         match phase {
             PointerPhase::Down => {
                 // (What's drawn last is on top)
-                if let Some(spot) = spots.iter().rev().find(|spot| spot.has(x, y)) {
+                if let Some(spot) = spots.iter().rev().find(|spot| !spot.aim && spot.has(x, y)) {
                     if !spot.button {
                         self.focus = Some(Focus::Spot(spot.id.clone()));
                     }
                     self.held = Some(Held::Spot { id: spot.id.clone(), button: spot.button, drag: spot.drag, from: (x, y), moved: false });
+                } else if let Some(at) = self.aim_at(x, y, spots).filter(|at| cell.is_some() || matches!(at, Focus::Spot(_))) {
+                    self.focus = Some(at.clone());
+                    self.held = Some(Held::Aim(Some(at)));
                 } else if let Some((row, col)) = cell {
                     self.focus = Some(Focus::Cell(row, col));
                     self.held = Some(Held::Cell { at: (row, col), dragging: false });
                 } else {
-                    self.held = Some(Held::Free);
+                    self.held = Some(Held::Free { from: (x, y), first: true });
                     return vec![Event::Press(x, y)];
                 }
             }
+            PointerPhase::Move if matches!(self.held, Some(Held::Aim(_))) => {
+                let at = self.aim_at(x, y, spots);
+                self.focus.clone_from(&at);
+                self.held = Some(Held::Aim(at));
+            }
             PointerPhase::Move => match &mut self.held {
                 Some(Held::Cell { at, dragging }) => {
-                    let (from, Some(to)) = (*at, cell) else { return Vec::new() };
+                    let (from, Some(to)) = (*at, self.board.and_then(|board| board.dragged_to(x, y))) else { return Vec::new() };
                     if from == to {
                         return Vec::new();
                     }
@@ -209,10 +262,17 @@ impl Input {
                 Some(Held::Spot { drag: true, from, moved, .. }) => {
                     *moved |= (x - from.0).hypot(y - from.1) > DRAG_FROM;
                 }
-                Some(Held::Free) => return vec![Event::Move(x, y)],
+                Some(Held::Free { first: true, .. }) => return vec![Event::Move(x, y)],
                 _ => {}
             },
             PointerPhase::Up => match self.held.take() {
+                Some(Held::Aim(_)) => {
+                    return match self.aim_at(x, y, spots) {
+                        Some(Focus::Cell(row, col)) => vec![Event::Tap(row, col)],
+                        Some(Focus::Spot(id)) => vec![Event::Spot(id)],
+                        None => Vec::new(),
+                    };
+                }
                 Some(Held::Cell { dragging: true, .. }) => return vec![Event::DragEnd],
                 Some(Held::Cell { at, .. }) if cell == Some(at) => return vec![Event::Tap(at.0, at.1)],
                 Some(Held::Spot { id, moved: true, from, .. }) => {
@@ -234,7 +294,7 @@ impl Input {
                 Some(Held::Spot { id, button, .. }) if spots.iter().rev().find(|spot| spot.has(x, y)).is_some_and(|spot| spot.id == id) => {
                     return vec![if button { Event::Button(id) } else { Event::Spot(id) }];
                 }
-                Some(Held::Free) => return vec![Event::Release(x, y)],
+                Some(Held::Free { first: true, .. }) => return vec![Event::Release(x, y)],
                 _ => {}
             },
             PointerPhase::Long => {
@@ -243,9 +303,16 @@ impl Input {
                     self.focus = Some(Focus::Cell(cell.0, cell.1));
                     return vec![Event::Long(cell.0, cell.1)];
                 }
+                let free = match &self.held {
+                    Some(held) => matches!(held, Held::Free { first: true, .. }),
+                    None => !spots.iter().any(|spot| spot.has(x, y)),
+                };
+                if cell.is_none() && free {
+                    return vec![Event::Hold(x, y)];
+                }
             }
             PointerPhase::Cancel => match self.held.take() {
-                Some(Held::Free) => return vec![Event::Release(x, y)],
+                Some(Held::Free { first: true, .. }) => return vec![Event::Release(x, y)],
                 Some(Held::Cell { dragging: true, .. }) => return vec![Event::DragEnd],
                 _ => {}
             },

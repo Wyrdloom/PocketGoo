@@ -1,0 +1,238 @@
+{
+ "name": "Mirror Paint",
+ "category": "Relax",
+ "order": 6,
+ "icon": "snowflake",
+ "description": "Paint one line, and it blooms all around. Eight kinds of mirrors, goo that drips and glows, and a gallery to fill.",
+ "keywords": "mirror, symmetry, kaleidoscope, mandala, drawing, painting, pattern, snowflake, relaxing, creative, kids, art",
+ "how": [
+  "Paint with a finger anywhere on the paper. The same line appears in every mirror at once.",
+  "Pick another mirror at the bottom, even when you've painted already. The same lines make a whole new pattern.",
+  "Choose a color, a brush, and how thick it is. **Dripping goo** runs outward by itself, and **Fill** colors a loop.",
+  "Press **Keep** to hang the painting in your gallery, which has room for twelve.",
+  "Tap a painting there to watch it being painted again, turn slowly, and to go on with a copy of it."
+ ],
+ "tips": [
+  "Begin near the middle for a flower, and near the edge for a crown.",
+  "Glowing lines look best on dark paper. Tap **Paper** for another one.",
+  "Small lines go a long way: with the flower mirror, each one shows sixteen times.",
+  "While a kept painting is open, the Share button sends it as a link, as long as it isn't too full.",
+  "Your paintings stay on your own device, unless you share a link yourself."
+ ],
+ "keys": "Move between buttons with the arrow keys and press Enter. Press D for the pen, move it with the arrow keys, and press Enter to begin and end a line. U undoes, M changes the mirror, P the paper, K keeps the painting, and Escape goes back.",
+ "pad_how": "Move with the stick or D-pad and press A to choose. Press X for the pen, move it with the stick, and press A to begin and end a line. Y undoes, LT and RT change the mirror, and B goes back.",
+ "pad": {
+  "x": "d",
+  "y": "u",
+  "b": "Escape",
+  "lt": "n",
+  "rt": "m"
+ },
+ "background": "back",
+ "backdrop": "goo",
+ "height": 1.56,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start over? Every painting in your gallery will be gone.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "colors": {
+  "back": "#5b4bb0",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "shade": "#1e1740d0",
+  "panel": "#fffffff2",
+  "go": "#c2347c",
+  "button": "#c2347c",
+  "calm": "#4457c0",
+  "good": "#1f8a5b",
+  "off": "#77729a",
+  "star": "#ffc83d",
+  "gold": "#ffc83d",
+  "hero": "#2f8bff",
+  "twin": "#ff6fae"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 520,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "ink": {
+   "wave": "sine",
+   "from": 520,
+   "to": 640,
+   "time": 0.06,
+   "volume": 0.16
+  },
+  "rub": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 200,
+   "time": 0.09,
+   "volume": 0.18
+  },
+  "undo": {
+   "wave": "sine",
+   "from": 480,
+   "to": 330,
+   "time": 0.09,
+   "volume": 0.2
+  },
+  "no": {
+   "wave": "sine",
+   "from": 250,
+   "to": 180,
+   "time": 0.14,
+   "volume": 0.2
+  },
+  "bloom": {
+   "wave": "triangle",
+   "from": 392,
+   "to": 784,
+   "time": 0.4,
+   "volume": 0.24
+  },
+  "keep": {
+   "wave": "triangle",
+   "from": 523,
+   "to": 1046,
+   "time": 0.45,
+   "volume": 0.32
+  },
+  "open": {
+   "wave": "sine",
+   "from": 440,
+   "to": 880,
+   "time": 0.2,
+   "volume": 0.22
+  },
+  "bye": {
+   "wave": "sine",
+   "from": 620,
+   "to": 360,
+   "time": 0.3,
+   "volume": 0.22
+  }
+ },
+ "content": {
+  "inks": [
+   "#e8433f",
+   "#ff9330",
+   "#ffd23a",
+   "#4fbf52",
+   "#2f86f0",
+   "#8a55e0",
+   "#ff78b4",
+   "#25c4c0",
+   "#9a6642",
+   "#ffffff",
+   "#8b90a6",
+   "#262338"
+  ],
+  "papers": [
+   [
+    "Night",
+    "#1c1740"
+   ],
+   [
+    "Snow",
+    "#fbfaff"
+   ],
+   [
+    "Deep sea",
+    "#0d3a55"
+   ],
+   [
+    "Peach",
+    "#ffe3d0"
+   ],
+   [
+    "Forest",
+    "#12382f"
+   ],
+   [
+    "Sky",
+    "#cfeaff"
+   ]
+  ],
+  "ways": [
+   [
+    "wings",
+    "Two wings"
+   ],
+   [
+    "window",
+    "A window"
+   ],
+   [
+    "pinwheel",
+    "A pinwheel"
+   ],
+   [
+    "star",
+    "A star"
+   ],
+   [
+    "snow",
+    "A snowflake"
+   ],
+   [
+    "flower",
+    "A flower"
+   ],
+   [
+    "whirl",
+    "A whirl"
+   ],
+   [
+    "posy",
+    "A posy"
+   ]
+  ],
+  "ideas": [
+   "Try one line from the middle to the edge",
+   "What does a sleepy flower look like?",
+   "Paint a crown fit for a goo",
+   "Dots only, just this once",
+   "A snowflake that has never been cold",
+   "Something you'd find in a rock pool",
+   "Fireworks, but quiet",
+   "A window in a castle of candy",
+   "Start at the edge this time",
+   "Only two colors",
+   "The inside of a kiwi",
+   "A plate too pretty to eat from"
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   },
+   "twin": {
+    "who": "Also You",
+    "color": "hero",
+    "mood": "joy",
+    "right": true
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "you",
+     "This paper is full of mirrors."
+    ],
+    [
+     "twin",
+     "So is the other side. Hello!"
+    ]
+   ]
+  }
+ }
+}

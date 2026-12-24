@@ -238,6 +238,7 @@
                 ]
             },
             "moss": {
+                "right": false,
                 "who": "Old Moss",
                 "color": "moss_goo",
                 "wears": [

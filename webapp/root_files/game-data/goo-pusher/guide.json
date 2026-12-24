@@ -1,0 +1,167 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": ["start", "level1", "level3", "level5", "land1", "level16", "land2", "land3", "end", "wild"],
+    "won": 3,
+    "trek": {"screen": "map", "page": 0, "level": 7, "reached": 8, "stars": [], "day": 0}
+   }
+  ],
+  ["spot", "play"],
+  ["wait", 0.6],
+  ["key", "h"],
+  ["wait", 1.2]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": ["start", "level1", "level3", "level5", "land1", "level16", "land2", "land3", "end", "wild"],
+      "won": 3,
+      "trek": {"screen": "map", "page": 0, "level": 3, "reached": 4, "stars": [], "day": 0}
+     }
+    ],
+    ["spot", "play"],
+    ["wait", 0.6]
+   ],
+   "show": [["press", 0.4, 0.54], ["wait", 0.9], ["pull", 0.27, 0.6, 0.27, 0.72]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": ["start", "level1", "level3", "level5", "land1", "level16", "land2", "land3", "end", "wild"],
+      "won": 3,
+      "trek": {"screen": "map", "page": 0, "level": 1, "reached": 1, "stars": [], "day": 0}
+     }
+    ],
+    ["spot", "play"],
+    ["wait", 0.6],
+    ["key", "ArrowRight"],
+    ["wait", 0.4],
+    ["key", "ArrowRight"],
+    ["wait", 0.4]
+   ],
+   "show": [["key", "ArrowRight"]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": ["start", "level1", "level3", "level5", "land1", "level16", "land2", "land3", "end", "wild"],
+      "won": 3,
+      "trek": {"screen": "map", "page": 0, "level": 12, "reached": 13, "stars": [], "day": 0}
+     }
+    ],
+    ["spot", "play"],
+    ["wait", 0.6],
+    ["set", {"rows": ["#########", "#...#...#", "#.....xx#", "#.......#", "##x....##", " #..#..# ", " ####### "], "crates": [[2, 4, "sticky", 1], [2, 6, "sticky", 2], [4, 4, "slick", 3]]}],
+    ["wait", 0.4]
+   ],
+   "show": [
+    ["key", "ArrowRight"],
+    ["wait", 0.25],
+    ["key", "ArrowDown"],
+    ["wait", 0.25],
+    ["key", "ArrowLeft"],
+    ["wait", 0.25],
+    ["wait", 0.5],
+    ["key", "ArrowUp"],
+    ["wait", 0.25],
+    ["key", "ArrowLeft"],
+    ["wait", 0.25],
+    ["key", "ArrowUp"],
+    ["wait", 0.25],
+    ["key", "ArrowRight"],
+    ["wait", 0.25],
+    ["key", "ArrowRight"],
+    ["wait", 0.25]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": ["start", "level1", "level3", "level5", "land1", "level16", "land2", "land3", "end", "wild"],
+      "won": 3,
+      "trek": {"screen": "map", "page": 0, "level": 15, "reached": 16, "stars": [], "day": 0}
+     }
+    ],
+    ["spot", "play"],
+    ["wait", 0.6],
+    ["key", "ArrowLeft"],
+    ["wait", 0.4],
+    ["key", "ArrowLeft"],
+    ["wait", 0.4],
+    ["key", "ArrowUp"],
+    ["wait", 0.4],
+    ["key", "ArrowRight"],
+    ["wait", 0.4],
+    ["key", "ArrowUp"],
+    ["wait", 0.4],
+    ["key", "ArrowRight"],
+    ["wait", 0.4]
+   ],
+   "show": [["key", "ArrowDown"], ["wait", 0.4], ["key", "ArrowDown"]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": ["start", "level1", "level3", "level5", "land1", "level16", "land2", "land3", "end", "wild"],
+      "won": 3,
+      "trek": {"screen": "map", "page": 0, "level": 1, "reached": 2, "stars": [], "day": 0}
+     }
+    ],
+    ["spot", "play"],
+    ["wait", 0.6],
+    ["key", "ArrowUp"],
+    ["wait", 0.4],
+    ["key", "ArrowLeft"],
+    ["wait", 0.4],
+    ["key", "ArrowLeft"],
+    ["wait", 0.4],
+    ["key", "ArrowUp"],
+    ["wait", 0.4],
+    ["wait", 2]
+   ],
+   "show": [["spot", "good"]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": ["start", "level1", "level3", "level5", "land1", "level16", "land2", "land3", "end", "wild"],
+      "won": 3,
+      "trek": {"screen": "map", "page": 0, "level": 8, "reached": 9, "stars": [], "day": 0}
+     }
+    ],
+    ["spot", "play"],
+    ["wait", 0.6]
+   ],
+   "show": [["spot", "hint"]]
+  }
+ ]
+}

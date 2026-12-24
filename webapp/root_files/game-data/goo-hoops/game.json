@@ -1,0 +1,142 @@
+{
+    "name": "Goo Hoops",
+    "order": 6,
+    "category": "Arcade",
+    "icon": "bullseye",
+    "description": "Toss acrobat goos through moving hoops, over walls and around a very big goo, with a swipe for distance and a curve for spin.",
+    "keywords": "toss, throw, flick, swipe, hoops, rings, basketball, circus, aim, spin, two players, daily, endless, 3d",
+    "how": [
+        "Slide up from anywhere and let go to toss a goo. A longer slide throws farther, and sliding to a side aims there.",
+        "Send a goo through every hoop to finish the show. A hoop stays lit once somebody has gone through.",
+        "Slide in a curve, and the goo bends its way around what's in front of it, then comes back.",
+        "Some hoops move, and some lie flat like a basket. Drop into those from above.",
+        "Fewer tosses earn more stars, and two hoops in one toss is best of all. You never run out of goos.",
+        "Two can play on one screen, with six tosses each. The far hoops are worth more."
+    ],
+    "tips": [
+        "Watch the dots grow small: where they end is about two thirds of the way.",
+        "A moving hoop stands still for a moment at each end of its way.",
+        "Throw high for a basket, and lower for an upright hoop.",
+        "Wind pushes the whole way through it, so aim well to the other side.",
+        "When something is right in front of a hoop, a curved slide beats waiting."
+    ],
+    "keys": "Aim with the left and right arrow keys, set the strength with up and down, add spin with Q and E, and press Space to toss. H shows a good toss, and M opens the map.",
+    "pad_how": "Aim with the stick or D-pad left and right, set the strength with up and down, and add spin with LT and RT. A tosses, X shows a good toss, and B opens the map. With two players, pass one controller or use two.",
+    "pad": {"a": " ", "b": "m", "x": "h", "lt": "q", "rt": "e"},
+    "background": "low",
+    "height": 1.5,
+    "undo": false,
+    "daily": false,
+    "one_a_day": true,
+    "timer": false,
+    "keep": true,
+    "two_pads": true,
+    "two_players": true,
+    "start_over": "Go back to the first show? You'll lose your stars.",
+    "settings": {},
+    "levels": [],
+    "pieces": [],
+    "pictures": {},
+    "recipe": {
+        "first": "shows",
+        "hardest": 24,
+        "tries": 40,
+        "numbers": [{"name": "hoops", "from": 1.6, "to": 3.4, "vary": 0.8}],
+        "choices": [{"name": "land", "of": ["fair", "top", "pier", "moon"]}],
+        "extras": []
+    },
+    "colors": {
+        "low": "#bfe6ff",
+        "hero": "#2f8bff",
+        "blue": "#2f8bff",
+        "red": "#ff5f6a",
+        "second": "#ff8a3a",
+        "third": "#41c97a",
+        "star": "#ffc83d",
+        "gold": "#ffc83d",
+        "good": "#2f9e55",
+        "bad": "#ff5f4f",
+        "light": "#ffffff",
+        "ink": "#2b2340",
+        "button": "#e0457a",
+        "path": "#ffe0ee",
+        "hoop": "#ff4f8a",
+        "basket": "#ffb52e",
+        "lit": "#ffe27a",
+        "big": "#a06ae8"
+    },
+    "sounds": {
+        "toss": {"wave": "sine", "from": 260, "to": 720, "time": 0.18, "volume": 0.28},
+        "rim": {"wave": "triangle", "from": 900, "to": 640, "time": 0.1, "volume": 0.2},
+        "thud": {"wave": "sine", "from": 170, "to": 80, "time": 0.12, "volume": 0.22},
+        "hoop": {"wave": "triangle", "from": 660, "to": 1320, "time": 0.3, "volume": 0.32},
+        "double": {"wave": "triangle", "from": 880, "to": 1760, "time": 0.4, "volume": 0.32},
+        "aww": {"wave": "sine", "from": 420, "to": 260, "time": 0.3, "volume": 0.16},
+        "win": {"wave": "triangle", "from": 440, "to": 1320, "time": 0.6, "volume": 0.3},
+        "idea": {"wave": "triangle", "from": 700, "to": 1050, "time": 0.2, "volume": 0.25},
+        "tap": {"wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.22}
+    },
+    "content": {
+        "venues": ["The Meadow Fair", "The Big Top", "The Windy Pier", "The Moon Carnival"],
+        "encores": [4, 3, 1, 4, 7, 7, 7, 4, 3, 2, 6, 1, 4, 9, 1, 4, 1, 3, 7, 1, 5, 1, 3, 2, 10, 1, 4, 4, 2, 19, 1, 5, 8, 11, 8, 6, 4, 1, 8, 12, 4, 1, 16, 2, 4, 7, 1, 16, 5, 3, 7, 3, 4, 5, 9, 3, 22, 8, 1, 1, 4, 1, 9, 2, 12, 1, 8, 9, 4, 1, 5, 10, 5, 2, 2, 1, 5, 13, 6, 4, 2, 1, 7, 3, 3, 13, 17, 1, 8, 1, 5, 2, 3, 6, 2, 13, 1, 4, 4, 4, 5, 4, 5, 2, 1, 8, 27, 5, 4, 1, 1, 11, 2, 4, 2, 1, 2, 10, 1, 2, 2, 1, 4, 8, 4, 2, 3, 6, 9, 3, 6, 1, 4, 6, 5, 4, 9, 6, 17, 10, 2, 4, 3, 1, 1, 3, 3, 2, 6, 9, 3, 2, 4, 1, 7, 3, 4, 1, 12, 5, 5, 5, 5, 1, 3, 5, 6, 5, 1, 10, 3, 11, 1, 4, 4, 3, 9, 9, 5, 1, 10, 2, 3, 3, 10, 2, 1, 7, 5, 1, 12, 6, 4, 8, 1, 1, 5, 1, 1, 4],
+        "days": [1, 1001, 2001, 3001, 4001, 5001, 6002, 7003, 8001, 9001, 10001, 11003, 12001, 13001, 14002, 15001, 16003, 17001, 18001, 19001, 20001, 21001, 22001, 23001, 24002, 25001, 26001, 27002, 28001, 29001, 30001, 31001, 32002, 33001, 34001, 35001, 36003, 37001, 38001, 39001, 40001, 41001, 42001, 43001, 44001, 45001, 46002, 47001, 48002, 49001, 50001, 51001, 52001, 53001, 54004, 55001, 56002, 57006, 58001, 59001, 60001, 61002, 62002, 63001, 64001, 65002, 66002, 67002, 68001, 69001, 70001, 71001, 72001, 73002, 74001, 75001, 76002, 77001, 78001, 79001, 80001, 81002, 82003, 83002, 84001, 85001, 86001, 87003, 88002, 89001, 90002, 91001, 92002, 93002, 94002, 95001, 96001, 97002, 98001, 99001, 100001, 101001, 102001, 103001, 104002, 105002, 106001, 107003, 108001, 109002, 110001, 111001, 112006, 113001, 114001, 115001, 116001, 117001, 118002, 119001],
+        "shows": [
+            {"name": "Hello, Hoop", "things": [["hoop", 0, 3.6, -8, 1.6, 0]]},
+            {"name": "Near and Far", "things": [["hoop", -2, 3.2, -7, 1.5, 0], ["hoop", 2.4, 4.4, -13, 1.5, 0]]},
+            {"name": "Over the Hedge", "things": [["hoop", 0, 3.4, -13, 1.5, 0], ["wall", 0, 1.4, -8, 7, 2.8, 0.8]]},
+            {"name": "Into the Basket", "things": [["hoop", 0, 2.6, -10, 1.6, 90], ["hoop", 3.2, 3.6, -8, 1.4, 0]]},
+            {"name": "To and Fro", "things": [["hoop", -2.6, 3.6, -10, 1.5, 0, 5.2, 0, 0, 5, 0]]},
+            {"name": "Three in a Row", "things": [["hoop", -3, 3, -8, 1.4, 0], ["hoop", 0, 4, -11, 1.4, 0], ["hoop", 3, 5, -14, 1.4, 0]]},
+            {"name": "Up and Down", "things": [["hoop", 0, 2.6, -10, 1.5, 0, 0, 3.6, 0, 5, 0], ["hoop", 3.4, 3.4, -13, 1.4, 0]]},
+            {"name": "Make Way for Gus", "things": [["hoop", 0, 4.2, -14, 1.5, 0], ["big", -3, -8, 2.8, 6, 0, 5, 0]]},
+            {"name": "The High Hoop", "things": [["hoop", 0, 6.6, -9, 1.5, 30], ["hoop", -3, 2.8, -12, 1.4, 0]]},
+            {"name": "Peekaboo", "things": [["hoop", -2.4, 3.4, -13, 1.5, 0], ["hoop", 2.4, 3.4, -13, 1.5, 0], ["wall", 0, 3, -8, 2.6, 6, 0.7, 0, 0, 0, 4, 0]]},
+            {"name": "Trapeze", "things": [["hoop", -3.2, 4.6, -10, 1.4, 0, 6.4, 0, 0, 4.4, 0], ["hoop", 3.2, 2.8, -14, 1.4, 0, -6.4, 0, 0, 5.4, 0]]},
+            {"name": "Baskets on Wheels", "things": [["hoop", -2.6, 2.4, -9, 1.6, 90, 5.2, 0, 0, 6, 0], ["hoop", 0, 2.4, -14, 1.6, 90]]},
+            {"name": "Sea Breeze", "things": [["hoop", 0, 3.6, -12, 1.5, 0], ["wind", 0, 4, -6, 16, 9, 6, 5, 0, 0]]},
+            {"name": "Round the Mast", "things": [["hoop", 0, 3.2, -14, 1.5, 0], ["post", 0, -8, 9], ["post", 1.7, -8.6, 7]]},
+            {"name": "Against the Wind", "things": [["hoop", -2.6, 3.6, -12, 1.5, 0], ["hoop", 2.6, 3, -9, 1.4, 0], ["wind", 0, 4, -6, 16, 9, 7, -6, 0, 0]]},
+            {"name": "The Lighthouse Sweep", "things": [["hoop", 0, 3.4, -14, 1.6, 0], ["sail", 0, 3.4, -9, 8, 50]]},
+            {"name": "Lifted Up", "things": [["hoop", 0, 6.4, -13, 1.5, 0], ["wind", 0, 3, -8, 16, 8, 4, 0, 9, 0], ["wall", 0, 1.6, -10.5, 6, 3.2, 0.7]]},
+            {
+                "name": "Boats Going By",
+                "things": [["hoop", -3.4, 2.8, -9, 1.4, 0, 6.8, 0, 0, 6, 0], ["hoop", 3.4, 4.2, -12, 1.4, 0, -6.8, 0, 0, 6, 0], ["hoop", 0, 5.4, -15, 1.4, 0]]
+            },
+            {"name": "Little Rings", "things": [["hoop", -2.4, 3.6, -9, 1.15, 0], ["hoop", 2.4, 3.6, -9, 1.15, 0]]},
+            {
+                "name": "Gus on Parade",
+                "things": [["hoop", -2.6, 4.6, -14, 1.4, 0], ["hoop", 2.6, 4.6, -14, 1.4, 0], ["big", -3.4, -7.5, 2.6, 6.8, 0, 5, 0], ["big", 3.4, -10.5, 3, -6.8, 0, 6, 0]]
+            },
+            {"name": "Two Sails", "things": [["hoop", 0, 3.6, -15, 1.6, 0], ["sail", -2, 3.6, -8, 5.4, -60], ["sail", 2, 3.6, -11, 5.4, 60]]},
+            {"name": "The Tilting Tower", "things": [["hoop", 0, 3, -9, 1.4, 60, 0, 4, 0, 5, 0], ["hoop", 3.4, 3.4, -12, 1.3, 0], ["hoop", -3.4, 3.4, -12, 1.3, 0]]},
+            {"name": "Through and Through", "things": [["hoop", 0, 4.4, -7, 1.5, 0], ["hoop", 0, 3.4, -13, 1.5, 0], ["wall", 0, 1.2, -10, 7, 2.4, 0.7]]},
+            {
+                "name": "The Grand Finale",
+                "things": [["hoop", -3.2, 3.4, -9, 1.3, 0, 6.4, 0, 0, 5, 0], ["hoop", 0, 6, -13, 1.4, 20], ["hoop", 3, 2.6, -15, 1.5, 90], ["big", 3, -11.5, 2.6, -6, 0, 5.5, 0]]
+            }
+        ],
+        "duels": [
+            {"things": [["hoop", -2.8, 3.2, -8, 1.5, 0], ["hoop", 0, 4.2, -12, 1.4, 0], ["hoop", 3, 4.8, -15, 1.2, 0]]},
+            {"things": [["hoop", 0, 3, -8, 1.4, 0, 0, 3, 0, 5, 0], ["hoop", -3, 4.4, -12, 1.3, 0, 6, 0, 0, 5, 0], ["hoop", 3, 2.6, -14, 1.4, 90]]},
+            {"things": [["hoop", -2.6, 3.4, -9, 1.5, 0], ["hoop", 2.8, 4, -12, 1.3, 0], ["hoop", 0, 5.4, -15, 1.2, 0], ["wind", 0, 4, -6, 16, 9, 6, 4, 0, 0]]},
+            {
+                "things": [["hoop", -3, 3.4, -9, 1.4, 0, 6, 0, 0, 5, 0], ["hoop", 0, 5.6, -12, 1.3, 30], ["hoop", 0, 2.6, -15, 1.5, 90], ["big", -3, -7.5, 2.2, 6, 0, 5, 0]]
+            }
+        ],
+        "people": {
+            "you": {"who": "You", "color": "hero"},
+            "hoopla": {"who": "Hoopla", "color": "#e0457a", "hat": "crown", "hat_color": "#ffd23f", "mood": "joy"},
+            "gus": {"who": "Gus", "color": "big", "eyes": "one"}
+        },
+        "tale": {
+            "start": [
+                ["hoopla", "Roll up, roll up! Hoopla's Flying Goos are in town tonight!"],
+                ["hoopla", "One small thing. My cannon is broken. You have good arms, haven't you?"]
+            ],
+            "page1": [["hoopla", "The Big Top, sold out! Mind Gus. He walks in his sleep."], ["gus", "I'm awake. I'm just slow."]],
+            "page2": [["hoopla", "The pier has a lovely breeze. The acrobats hate it."]],
+            "page3": [["hoopla", "The Moon Carnival! My grandmother flew here. Make her proud."]],
+            "end": [["hoopla", "Listen to them cheer! They want more."], ["you", "How much more?"], ["hoopla", "My dear, the show must go on. And on, and on."]]
+        }
+    }
+}

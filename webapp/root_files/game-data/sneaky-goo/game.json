@@ -1,0 +1,1724 @@
+{
+ "name": "Sneaky Goo",
+ "order": 7,
+ "category": "Arcade",
+ "icon": "eye",
+ "description": "Slip past the King's guards by looking like a puddle or a potted plant, and bring back every pillow. 20 levels, and nights without end.",
+ "keywords": "stealth, sneak, hide, sneaking, guards, castle, spy, disguise, puddle, plant, pillows, daily, endless, 3d",
+ "how": [
+  "Slide a finger anywhere to sneak. Let go, and you melt into a puddle.",
+  "The light on the floor is what a guard sees. Walls, pillars, and curtains stop it, so stay out of it or go behind something.",
+  "A puddle fools a guard for a moment. Watch the bar over you, and move on before it fills up.",
+  "In a flowerpot you're a plant, and nobody ever notices you. If you're spotted, you're back in the last pot you hid in, with every pillow you found.",
+  "A puddle can flow under bars. Boards creak and make guards look, a mop goo knows a puddle when it sees one, and a cart is good to hide behind.",
+  "Go through the curtain at the far end to finish. The stars are for getting there, for every pillow, and for never being spotted."
+ ],
+ "tips": [
+  "Guards always walk the same way round. Watch from a pot until you know it.",
+  "Follow right behind a guard. Nobody here looks back.",
+  "A board that creaks makes everybody near it look that way for a moment, so they aren't looking at you once you've gone on.",
+  "The owls turn all the time, always the same way round. Walk around with them, just behind their light.",
+  "Go through once to learn the hall, then again for the star for never being spotted."
+ ],
+ "keys": "Sneak with the arrow keys or W, A, S, and D, and let go of them to be a puddle. R starts the level again, and M opens the map.",
+ "pad_how": "Sneak with the stick or the D-pad, and let go of it to be a puddle. X starts the level again, and B opens the map.",
+ "pad": {
+  "a": " ",
+  "b": "m",
+  "x": "r",
+  "rb": ""
+ },
+ "background": "low",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "one_a_day": true,
+ "timer": false,
+ "keep": true,
+ "start_over": "Go back to the first level? You'll lose your stars.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "recipe": {
+  "first": "levels",
+  "hardest": 30,
+  "tries": 20,
+  "numbers": [],
+  "choices": [],
+  "extras": []
+ },
+ "colors": {
+  "low": "#1a1538",
+  "hero": "#2f8bff",
+  "star": "#ffc83d",
+  "gold": "#ffc83d",
+  "good": "#2f9e55",
+  "bad": "#ff5f4f",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "button": "#2f7de0",
+  "path": "#cbbcff",
+  "pillow": "#f4f0ff",
+  "leaf": "#3fae6a",
+  "leaf2": "#5fc870",
+  "iron": "#59658c",
+  "guard": "#d9485f",
+  "mop": "#35b8b0",
+  "king": "#7a4fd0"
+ },
+ "sounds": {
+  "melt": {
+   "wave": "sine",
+   "from": 420,
+   "to": 160,
+   "time": 0.16,
+   "volume": 0.2
+  },
+  "hop": {
+   "wave": "sine",
+   "from": 260,
+   "to": 460,
+   "time": 0.1,
+   "volume": 0.2
+  },
+  "safe": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 840,
+   "time": 0.25,
+   "volume": 0.26
+  },
+  "pillow": {
+   "wave": "sine",
+   "from": 620,
+   "to": 1240,
+   "time": 0.18,
+   "volume": 0.28
+  },
+  "key": {
+   "wave": "triangle",
+   "from": 900,
+   "to": 1500,
+   "time": 0.22,
+   "volume": 0.28
+  },
+  "unlock": {
+   "wave": "square",
+   "from": 240,
+   "to": 480,
+   "time": 0.12,
+   "volume": 0.12
+  },
+  "creak": {
+   "wave": "sawtooth",
+   "from": 150,
+   "to": 320,
+   "time": 0.28,
+   "volume": 0.14
+  },
+  "notice": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 700,
+   "time": 0.12,
+   "volume": 0.24
+  },
+  "caught": {
+   "wave": "sawtooth",
+   "from": 560,
+   "to": 140,
+   "time": 0.35,
+   "volume": 0.2
+  },
+  "door": {
+   "wave": "triangle",
+   "from": 500,
+   "to": 1000,
+   "time": 0.35,
+   "volume": 0.3
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.5,
+   "volume": 0.3
+  },
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.22
+  }
+ },
+ "content": {
+  "halls": {
+   "k1": {
+    "rows": [
+     "#####|#####",
+     "#.........#",
+     "#....o....#",
+     "#.........#",
+     "#..BB.BB..#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#..P......#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        2
+       ],
+       [
+        9,
+        2
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "k2": {
+    "rows": [
+     "#####|#####",
+     "#o........#",
+     "#.........#",
+     "#.........#",
+     "#P..###..B#",
+     "#...###...#",
+     "#.........#",
+     "#........o#",
+     "#.##...##.#",
+     "#.........#",
+     "#.........#",
+     "#......P..#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        2
+       ],
+       [
+        9,
+        2
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        9,
+        6
+       ],
+       [
+        1,
+        6
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "k3": {
+    "rows": [
+     "#####|#####",
+     "#........o#",
+     "#..I...I..#",
+     "#o........#",
+     "#.........#",
+     "#..I...I.P#",
+     "#.........#",
+     "#.....BBB.#",
+     "#.........#",
+     "#.........#",
+     "#..P......#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "stand",
+      "way": [
+       [
+        5,
+        2
+       ]
+      ],
+      "looks": [
+       0,
+       90,
+       0,
+       270
+      ],
+      "rest": 1.3
+     }
+    ]
+   },
+   "k4": {
+    "rows": [
+     "#####|#####",
+     "#........o#",
+     "#.........#",
+     "#..####...#",
+     "#..#o.....#",
+     "#..####..P#",
+     "#.........#",
+     "#.........#",
+     "#BB.....BB#",
+     "#.........#",
+     "#.........#",
+     "#.P.......#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        2
+       ],
+       [
+        8,
+        2
+       ],
+       [
+        8,
+        6
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        8,
+        6
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        8,
+        2
+       ],
+       [
+        8,
+        6
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "k5": {
+    "rows": [
+     "#####|#####",
+     "#o..#.#..o#",
+     "#...#.#...#",
+     "#.........#",
+     "#.........#",
+     "#P..BB....#",
+     "#.........#",
+     "#...##....#",
+     "#...##....#",
+     "#.........#",
+     "#.........#",
+     "#.......P.#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "stand",
+      "way": [
+       [
+        2,
+        2
+       ]
+      ],
+      "looks": [
+       0,
+       90
+      ],
+      "rest": 1.6
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        8,
+        3
+       ],
+       [
+        8,
+        8
+       ]
+      ],
+      "pace": 1.4,
+      "rest": 0.9
+     }
+    ]
+   },
+   "k6": {
+    "rows": [
+     "#####|#####",
+     "#....o....#",
+     "#.........#",
+     "####...####",
+     "#.........#",
+     "#.........#",
+     "#P..I.I...#",
+     "#.........#",
+     "#........o#",
+     "#..BB.BB..#",
+     "#.........#",
+     "#.........#",
+     "#..P......#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        2
+       ],
+       [
+        9,
+        2
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        9,
+        5
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        1,
+        8
+       ],
+       [
+        9,
+        8
+       ],
+       [
+        9,
+        5
+       ]
+      ],
+      "pace": 1.7,
+      "rest": 0.9
+     }
+    ]
+   },
+   "g1": {
+    "rows": [
+     "#####|#####",
+     "#o........#",
+     "#.........#",
+     "#P........#",
+     "####=######",
+     "#.........#",
+     "#...o.....#",
+     "#.........#",
+     "####.######",
+     "#.........#",
+     "#.........#",
+     "#.......P.#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        6
+       ],
+       [
+        9,
+        6
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        9,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "g2": {
+    "rows": [
+     "#####|#####",
+     "#........o#",
+     "#.........#",
+     "#.B..B..B.#",
+     "#.........#",
+     "#=##=##=###",
+     "#o........#",
+     "#.........#",
+     "#P........#",
+     "#.........#",
+     "#..BB.BB..#",
+     "#.........#",
+     "#.........#",
+     "#....P....#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        4
+       ],
+       [
+        9,
+        4
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        9,
+        7
+       ],
+       [
+        2,
+        7
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "g3": {
+    "rows": [
+     "#####|#####",
+     "#.........#",
+     "#.B.....B.#",
+     "#.........#",
+     "#o...I....#",
+     "#.........#",
+     "#.B.....Bo#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#..P......#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "owl",
+      "way": [
+       [
+        5,
+        4
+       ]
+      ],
+      "spin": 42
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        9,
+        7
+       ],
+       [
+        1,
+        7
+       ]
+      ],
+      "pace": 1.6,
+      "rest": 0.9
+     }
+    ]
+   },
+   "g4": {
+    "rows": [
+     "#####|#####",
+     "#........o#",
+     "#..B..B..P#",
+     "#.........#",
+     "#.....I...#",
+     "#..B......#",
+     "#o........#",
+     "##=####=###",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#....P....#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "owl",
+      "way": [
+       [
+        6,
+        4
+       ]
+      ],
+      "spin": -46
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        8
+       ],
+       [
+        9,
+        8
+       ]
+      ],
+      "pace": 1.4,
+      "rest": 0.9
+     }
+    ]
+   },
+   "g5": {
+    "rows": [
+     "#####|#####",
+     "#o........#",
+     "#######D###",
+     "#........o#",
+     "#..B...B..#",
+     "#.........#",
+     "#P..###...#",
+     "#...#K....#",
+     "#...###...#",
+     "#.........#",
+     "#.........#",
+     "#..B...B..#",
+     "#.........#",
+     "#.........#",
+     "#..P......#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        9
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        8,
+        3
+       ],
+       [
+        8,
+        9
+       ],
+       [
+        1,
+        9
+       ]
+      ],
+      "pace": 1.6,
+      "rest": 0.9
+     }
+    ]
+   },
+   "g6": {
+    "rows": [
+     "#####|#####",
+     "#o........#",
+     "#.I.....I.#",
+     "#....B....#",
+     "#...B.B...#",
+     "#....o....#",
+     "#P........#",
+     "#..BB.BB..#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#.P.......#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "owl",
+      "way": [
+       [
+        2,
+        2
+       ]
+      ],
+      "spin": 38
+     },
+     {
+      "k": "owl",
+      "way": [
+       [
+        8,
+        2
+       ]
+      ],
+      "spin": -38
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        9,
+        8
+       ],
+       [
+        1,
+        8
+       ]
+      ],
+      "pace": 1.6,
+      "rest": 0.9
+     }
+    ]
+   },
+   "m1": {
+    "rows": [
+     "#####|#####",
+     "#........o#",
+     "#.........#",
+     "#..I...I..#",
+     "#....o....#",
+     "#..I...I..#",
+     "#.........#",
+     "#........P#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#P........#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "mop",
+      "way": [
+       [
+        2,
+        2
+       ],
+       [
+        8,
+        2
+       ],
+       [
+        8,
+        6
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        4
+       ],
+       [
+        9,
+        4
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "m2": {
+    "rows": [
+     "#####|#####",
+     "#........o#",
+     "#..o......#",
+     "#......#..#",
+     "#..P...#..#",
+     "#......#..#",
+     "#.........#",
+     "###.####.##",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#....P....#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "mop",
+      "way": [
+       [
+        9,
+        6
+       ],
+       [
+        1,
+        6
+       ]
+      ],
+      "pace": 1.4,
+      "rest": 0.9
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        2
+       ],
+       [
+        9,
+        2
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "b1": {
+    "rows": [
+     "#####|#####",
+     "#........o#",
+     "#.........#",
+     "#o........#",
+     "#~~~~~~~~~#",
+     "#..I...I..#",
+     "#.........#",
+     "#P........#",
+     "#.........#",
+     "#.........#",
+     "#.......P.#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        2
+       ],
+       [
+        9,
+        2
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "b2": {
+    "rows": [
+     "#####|#####",
+     "#.........#",
+     "#.........#",
+     "#o........#",
+     "#.........#",
+     "#####.#####",
+     "#~.......~#",
+     "#.........#",
+     "#.........#",
+     "#P.B...B.P#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#....P....#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "stand",
+      "way": [
+       [
+        5,
+        2
+       ]
+      ],
+      "looks": [
+       0
+      ],
+      "rest": 3.0
+     }
+    ]
+   },
+   "c1": {
+    "rows": [
+     "#####|#####",
+     "#.........#",
+     "#o...I....#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#P.......o#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#......P..#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "owl",
+      "way": [
+       [
+        5,
+        2
+       ]
+      ],
+      "spin": 34
+     },
+     {
+      "k": "cart",
+      "way": [
+       [
+        1,
+        4
+       ],
+       [
+        9,
+        4
+       ]
+      ],
+      "pace": 1.3,
+      "rest": 0.6
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        9,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "c2": {
+    "rows": [
+     "#####|#####",
+     "#.........#",
+     "#o........#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#........o#",
+     "#...BBB...#",
+     "#........P#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#..P......#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "stand",
+      "way": [
+       [
+        1,
+        1
+       ]
+      ],
+      "looks": [
+       90,
+       45,
+       0,
+       45
+      ],
+      "rest": 1.5
+     },
+     {
+      "k": "stand",
+      "way": [
+       [
+        9,
+        1
+       ]
+      ],
+      "looks": [
+       315,
+       270,
+       315,
+       0
+      ],
+      "rest": 1.5
+     },
+     {
+      "k": "cart",
+      "way": [
+       [
+        3,
+        6
+       ],
+       [
+        3,
+        2
+       ]
+      ],
+      "pace": 1.1,
+      "rest": 1.0
+     }
+    ]
+   },
+   "m3": {
+    "rows": [
+     "#####|#####",
+     "#........o#",
+     "#.~~~~~~~.#",
+     "#.........#",
+     "#..B.o.B..#",
+     "#.........#",
+     "####=.=####",
+     "#.........#",
+     "#P........#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#......P..#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        3
+       ],
+       [
+        9,
+        3
+       ]
+      ],
+      "pace": 1.4,
+      "rest": 0.9
+     },
+     {
+      "k": "mop",
+      "way": [
+       [
+        9,
+        7
+       ],
+       [
+        2,
+        7
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "r1": {
+    "rows": [
+     "#####|#####",
+     "#o........#",
+     "#.........#",
+     "#..##.##..#",
+     "#..#.o.#..#",
+     "#P.......P#",
+     "#..#...#..#",
+     "#..##.##..#",
+     "#.........#",
+     "#.........#",
+     "#..B...B..#",
+     "#.........#",
+     "#.........#",
+     "#....P....#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "king",
+      "way": [
+       [
+        1,
+        2
+       ],
+       [
+        9,
+        2
+       ],
+       [
+        9,
+        8
+       ],
+       [
+        1,
+        8
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        9,
+        8
+       ],
+       [
+        1,
+        8
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        9,
+        2
+       ],
+       [
+        9,
+        8
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "r2": {
+    "rows": [
+     "#####|#####",
+     "#.........#",
+     "#.I.....I.#",
+     "#.........#",
+     "#o..BBB..o#",
+     "#.........#",
+     "#P.......P#",
+     "#.........#",
+     "#..B...B..#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#..P......#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "king",
+      "way": [
+       [
+        9,
+        3
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      "pace": 1.4,
+      "rest": 0.9
+     },
+     {
+      "k": "owl",
+      "way": [
+       [
+        8,
+        2
+       ]
+      ],
+      "spin": -40
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        1,
+        7
+       ],
+       [
+        9,
+        7
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "r3": {
+    "rows": [
+     "#####|#####",
+     "#.........#",
+     "#######D###",
+     "#........o#",
+     "#.........#",
+     "#..I...I..#",
+     "#.........#",
+     "#P.B...B.P#",
+     "#.........#",
+     "####=.=####",
+     "#K.......o#",
+     "#.........#",
+     "#..B...B..#",
+     "#.........#",
+     "#.........#",
+     "#....P....#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "king",
+      "way": [
+       [
+        1,
+        4
+       ],
+       [
+        9,
+        4
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     },
+     {
+      "k": "walk",
+      "way": [
+       [
+        2,
+        11
+       ],
+       [
+        9,
+        11
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 0.9
+     }
+    ]
+   },
+   "r4": {
+    "rows": [
+     "#####|#####",
+     "#.........#",
+     "#o........#",
+     "#.........#",
+     "#.B.BBB.B.#",
+     "#........o#",
+     "#P........#",
+     "#~~~~~~~~~#",
+     "#.........#",
+     "#.......P.#",
+     "####...####",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#..P......#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "king",
+      "way": [
+       [
+        1,
+        2
+       ],
+       [
+        9,
+        2
+       ]
+      ],
+      "pace": 1.3,
+      "rest": 1.2
+     },
+     {
+      "k": "mop",
+      "way": [
+       [
+        9,
+        6
+       ],
+       [
+        3,
+        6
+       ]
+      ],
+      "pace": 1.5,
+      "rest": 1.2
+     }
+    ]
+   },
+   "r5": {
+    "rows": [
+     "#####|#####",
+     "#o........#",
+     "#...BBB...#",
+     "#.........#",
+     "#.........#",
+     "#P...I...P#",
+     "#.........#",
+     "#.........#",
+     "#...BBB..o#",
+     "#.........#",
+     "#.........#",
+     "#.........#",
+     "#.P.......#",
+     "#.........#"
+    ],
+    "who": [
+     {
+      "k": "owl",
+      "way": [
+       [
+        5,
+        5
+       ]
+      ],
+      "spin": 40
+     },
+     {
+      "k": "king",
+      "way": [
+       [
+        1,
+        3
+       ],
+       [
+        9,
+        3
+       ],
+       [
+        9,
+        7
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      "pace": 1.6,
+      "rest": 0.9
+     }
+    ]
+   }
+  },
+  "levels": [
+   {
+    "name": "Tiptoe",
+    "halls": [
+     "k1"
+    ]
+   },
+   {
+    "name": "Two on the Way",
+    "halls": [
+     "k2"
+    ]
+   },
+   {
+    "name": "Which Way Is He Looking?",
+    "halls": [
+     "k3"
+    ]
+   },
+   {
+    "name": "Round the Oven",
+    "halls": [
+     "-k1",
+     "k4"
+    ]
+   },
+   {
+    "name": "The Cook's Corner",
+    "halls": [
+     "k5",
+     "k6"
+    ]
+   },
+   {
+    "name": "Under the Bars",
+    "halls": [
+     "g1"
+    ]
+   },
+   {
+    "name": "The Stone Owl",
+    "halls": [
+     "g3"
+    ]
+   },
+   {
+    "name": "Drip by Drip",
+    "halls": [
+     "g2",
+     "-k3"
+    ]
+   },
+   {
+    "name": "The Lost Key",
+    "halls": [
+     "g5"
+    ]
+   },
+   {
+    "name": "Two Owls",
+    "halls": [
+     "g4",
+     "g6"
+    ]
+   },
+   {
+    "name": "The Creaky Floor",
+    "halls": [
+     "b1"
+    ]
+   },
+   {
+    "name": "Mind the Mop",
+    "halls": [
+     "m1",
+     "-g3"
+    ]
+   },
+   {
+    "name": "Make Some Noise",
+    "halls": [
+     "b2"
+    ]
+   },
+   {
+    "name": "Behind the Cart",
+    "halls": [
+     "c1",
+     "m2"
+    ]
+   },
+   {
+    "name": "Laundry Day",
+    "halls": [
+     "m3",
+     "c2"
+    ]
+   },
+   {
+    "name": "The King Can't Sleep",
+    "halls": [
+     "r1"
+    ]
+   },
+   {
+    "name": "Up the Stairs",
+    "halls": [
+     "-b2",
+     "r2"
+    ]
+   },
+   {
+    "name": "Behind Bars",
+    "halls": [
+     "-g5",
+     "r3"
+    ]
+   },
+   {
+    "name": "The Long Gallery",
+    "halls": [
+     "-m3",
+     "r4"
+    ]
+   },
+   {
+    "name": "All the Pillows",
+    "halls": [
+     "-r1",
+     "g6",
+     "r5"
+    ]
+   }
+  ],
+  "wild": [
+   "k1",
+   "k2",
+   "k3",
+   "k4",
+   "k5",
+   "g1",
+   "g3",
+   "b1",
+   "m1",
+   "c1",
+   "k6",
+   "g2",
+   "g4",
+   "b2",
+   "m2",
+   "g6",
+   "g5",
+   "r1",
+   "c2",
+   "m3",
+   "r2",
+   "r5",
+   "r4",
+   "r3"
+  ],
+  "zones": [
+   {
+    "name": "The Kitchens",
+    "night": "#1a1f4a",
+    "dark": "#5a62b0",
+    "floor": "#6f86b8",
+    "tile": "#a9bfe6",
+    "wall": "#5a70ae",
+    "cap": "#a9c0f0",
+    "rug": "#c94a62",
+    "lamp": "#ffb45e"
+   },
+   {
+    "name": "The Long Halls",
+    "night": "#231a4e",
+    "dark": "#6a5ab4",
+    "floor": "#7a70b4",
+    "tile": "#b3a8e4",
+    "wall": "#6353a0",
+    "cap": "#b9abf2",
+    "rug": "#2f8f8a",
+    "lamp": "#ffc06a"
+   },
+   {
+    "name": "The Laundry",
+    "night": "#10304a",
+    "dark": "#4a86a4",
+    "floor": "#5a9ca8",
+    "tile": "#a6dcdc",
+    "wall": "#3f7c92",
+    "cap": "#a0dbe4",
+    "rug": "#d9629a",
+    "lamp": "#ffd08a"
+   },
+   {
+    "name": "The King's Tower",
+    "night": "#2a1238",
+    "dark": "#8050a0",
+    "floor": "#7a4a86",
+    "tile": "#b987bd",
+    "wall": "#6a3a78",
+    "cap": "#e0b0d8",
+    "rug": "#4a5fd0",
+    "lamp": "#ff9e6a"
+   }
+  ],
+  "hey": [
+   "Hey!",
+   "You there!",
+   "Not a puddle!",
+   "Gotcha!",
+   "Who's that?",
+   "Stop, goo!"
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy",
+    "right": false
+   },
+   "nod": {
+    "who": "Nod",
+    "color": "mop",
+    "mood": "sleepy",
+    "wears": [
+     "beanie"
+    ]
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "sleepy",
+    "hat": "crown",
+    "hat_color": "star",
+    "wears": [
+     "crown",
+     "cape"
+    ]
+   },
+   "kingsad": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "worried",
+    "hat": "crown",
+    "hat_color": "star",
+    "wears": [
+     "crown",
+     "cape"
+    ]
+   },
+   "kingnap": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "asleep",
+    "hat": "crown",
+    "hat_color": "star",
+    "wears": [
+     "crown",
+     "cape"
+    ]
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "nod",
+     "The King of Gloom can't sleep, so he took every pillow in the land. Now nobody can."
+    ],
+    [
+     "you",
+     "Then I'll sneak in and get them back. I make a very good puddle."
+    ]
+   ],
+   "zone1": [
+    [
+     "nod",
+     "The long halls are next. His stone owls never blink."
+    ],
+    [
+     "you",
+     "And only a puddle fits under those bars. Good thing I know one."
+    ]
+   ],
+   "noise": [
+    [
+     "you",
+     "That one never looks away. Unless something creaks..."
+    ]
+   ],
+   "zone2": [
+    [
+     "nod",
+     "You're in the laundry! Mind the mops. They know all about puddles."
+    ],
+    [
+     "you",
+     "Then it's a good night to be a plant."
+    ]
+   ],
+   "zone3": [
+    [
+     "king",
+     "Two hundred and six pillows, and still wide awake..."
+    ],
+    [
+     "you",
+     "He walks around all night. Poor King."
+    ]
+   ],
+   "end": [
+    [
+     "kingsad",
+     "My pillows! How will I ever fall asleep now?"
+    ],
+    [
+     "you",
+     "With one good one, like everybody else. Here."
+    ],
+    [
+     "kingnap",
+     "Oh. It's rather... zzz."
+    ]
+   ]
+  }
+ }
+}

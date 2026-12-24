@@ -1,0 +1,1746 @@
+{
+ "name": "Word Search",
+ "category": "Word",
+ "order": 0,
+ "icon": "search",
+ "one_a_day": true,
+ "description": "Slide over the words of a theme, then read the secret note in the letters that are left. 32 puzzles, one a day, and more without end.",
+ "keywords": "word search, word find, word seek, find words, hidden message, secret message, themes, vocabulary, spelling, relaxing, daily",
+ "how": [
+  "Slide a finger over a word on the list, from its first letter to its last. Or tap its first letter, and then its last.",
+  "A found word turns into a goo, and its name on the list wakes up. Words can cross and share letters.",
+  "Later words also run slanted, and then backward. A shy word on the list shows only its first letter, with a dot for each of the others.",
+  "Stuck? Hint shows where a word begins. Press it again, and you see all of it. Each costs a little toward your stars.",
+  "Find them all, and the letters that are left spell a note, from the top left to the bottom right."
+ ],
+ "tips": [
+  "Look for the rare letters first. A **Z**, **K**, or **W** on the list is easier to spot than an **E**.",
+  "Go down the board one row at a time, looking only for one word's first letter, and then look all around it.",
+  "When only one or two words are left, look at the letters no goo is lying on. The rest of a word has to be there.",
+  "Backward words are easier to see when you look for their last two letters side by side.",
+  "Three wrong tries are free. After that, every three count as a hint."
+ ],
+ "keys": "Move with the arrow keys. Press Enter on a word's first letter, and again on its last. Press 1 for a hint, and Escape to let go of a letter or to go to the map.",
+ "pad_how": "Move with the stick or D-pad. Press A on a word's first letter, and again on its last. B lets go, X gives a hint, and RB goes to the buttons.",
+ "pad": {
+  "x": "1",
+  "b": "Backspace"
+ },
+ "background": "night",
+ "height": 1.57,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start again from the first note? You'll lose your stars.",
+ "settings": {},
+ "levels": [],
+ "pieces": [
+  {
+   "type": "grid",
+   "x": 0.06,
+   "y": 0.55,
+   "w": 0.88,
+   "h": 0.99,
+   "rows": 9,
+   "cols": 8
+  }
+ ],
+ "pictures": {},
+ "colors": {
+  "night": "#2a2152",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "star": "#ffd34d",
+  "hero": "#2f8bff",
+  "dot": "#ff7f9f",
+  "quill": "#8a6bd1",
+  "paper": "#fff9ec",
+  "tip": "#ffd34d",
+  "w1": "#5fd08a",
+  "w2": "#ff9f6b",
+  "w3": "#8fb4ff",
+  "w4": "#ff8fc0",
+  "w5": "#c79bff",
+  "w6": "#5cd2d6"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.2
+  },
+  "step": {
+   "wave": "sine",
+   "from": 440,
+   "to": 480,
+   "time": 0.04,
+   "volume": 0.12
+  },
+  "found": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 880,
+   "time": 0.22,
+   "volume": 0.3
+  },
+  "last": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.4,
+   "volume": 0.32
+  },
+  "letter": {
+   "wave": "sine",
+   "from": 620,
+   "to": 820,
+   "time": 0.07,
+   "volume": 0.14
+  },
+  "no": {
+   "wave": "sine",
+   "from": 260,
+   "to": 180,
+   "time": 0.16,
+   "volume": 0.2
+  },
+  "hint": {
+   "wave": "triangle",
+   "from": 660,
+   "to": 990,
+   "time": 0.18,
+   "volume": 0.22
+  },
+  "won": {
+   "wave": "triangle",
+   "from": 523,
+   "to": 1046,
+   "time": 0.6,
+   "volume": 0.3
+  }
+ },
+ "content": {
+  "hushed": [
+   "GVDL",
+   "TIJU",
+   "DVOU",
+   "DPDL",
+   "EJDL",
+   "QJTT",
+   "UXBU",
+   "XBOL",
+   "TMVU",
+   "XIPSF",
+   "GBH",
+   "OJH",
+   "UJU",
+   "BTT",
+   "BSTF",
+   "BOBM",
+   "BOVT",
+   "DVN",
+   "KJAA",
+   "QPSO",
+   "SBQF",
+   "TFY",
+   "CPPC",
+   "DSBQ",
+   "EBNO",
+   "IFMM",
+   "OBAJ",
+   "LLL",
+   "DPPO",
+   "TQJD",
+   "HPPL",
+   "LJLF",
+   "DIJOL",
+   "XPH",
+   "QBLJ",
+   "EZLF",
+   "IPNP",
+   "UBSE",
+   "QVCF",
+   "QFSW",
+   "IPF",
+   "TFNFO",
+   "QFOJT",
+   "WBHJOB",
+   "QVTTZ",
+   "QSJDL",
+   "CJUDI",
+   "CBTUBSE",
+   "TMBH",
+   "UVSE",
+   "QPP",
+   "QFF",
+   "QVTT",
+   "GBSU",
+   "HBZ",
+   "TVDL",
+   "IPPLFS"
+  ],
+  "levels": [
+   [
+    "Breakfast",
+    1,
+    "loaf",
+    false
+   ],
+   [
+    "Pizza Night",
+    1,
+    "diamond",
+    false
+   ],
+   [
+    "In the Kitchen",
+    1,
+    "cup",
+    false
+   ],
+   [
+    "Vegetables",
+    1,
+    "drop",
+    false
+   ],
+   [
+    "Bakery",
+    1,
+    "loaf",
+    false
+   ],
+   [
+    "Ice Cream Truck",
+    1,
+    "gem",
+    false
+   ],
+   [
+    "Rainy Day",
+    2,
+    "cloud",
+    false
+   ],
+   [
+    "Laundry Day",
+    2,
+    "house",
+    false
+   ],
+   [
+    "On the Farm",
+    2,
+    "house",
+    false
+   ],
+   [
+    "In the Garden",
+    2,
+    "flower",
+    false
+   ],
+   [
+    "Bugs",
+    2,
+    "egg",
+    false
+   ],
+   [
+    "Birds",
+    2,
+    "drop",
+    false
+   ],
+   [
+    "Pets",
+    2,
+    "heart",
+    false
+   ],
+   [
+    "In the Forest",
+    2,
+    "tree",
+    false
+   ],
+   [
+    "At the Zoo",
+    2,
+    "cat",
+    false
+   ],
+   [
+    "Sports Day",
+    2,
+    "ring",
+    false
+   ],
+   [
+    "At the Beach",
+    3,
+    "crown",
+    false
+   ],
+   [
+    "Under the Sea",
+    3,
+    "fish",
+    false
+   ],
+   [
+    "Boats",
+    3,
+    "boat",
+    false
+   ],
+   [
+    "Camping",
+    3,
+    "tent",
+    false
+   ],
+   [
+    "Road Trip",
+    3,
+    "page",
+    false
+   ],
+   [
+    "At the Airport",
+    3,
+    "egg",
+    true
+   ],
+   [
+    "Trains",
+    3,
+    "page",
+    false
+   ],
+   [
+    "Pirates",
+    3,
+    "gem",
+    true
+   ],
+   [
+    "Music",
+    3,
+    "heart",
+    true
+   ],
+   [
+    "Space",
+    3,
+    "star",
+    true
+   ],
+   [
+    "Weather",
+    3,
+    "cloud",
+    true
+   ],
+   [
+    "Snow Day",
+    3,
+    "tree",
+    true
+   ],
+   [
+    "Art Class",
+    3,
+    "page",
+    true
+   ],
+   [
+    "At the Library",
+    3,
+    "page",
+    true
+   ],
+   [
+    "Bedtime",
+    3,
+    "ring",
+    true
+   ],
+   [
+    "Birthday",
+    3,
+    "heart",
+    true
+   ]
+  ],
+  "shapes": {
+   "page": [
+    "########",
+    "########",
+    "########",
+    "########",
+    "########",
+    "########",
+    "########",
+    "########",
+    "########"
+   ],
+   "loaf": [
+    ".######.",
+    "########",
+    "########",
+    ".######.",
+    ".######.",
+    ".######.",
+    ".######.",
+    ".######.",
+    ".######."
+   ],
+   "heart": [
+    ".##..##.",
+    "########",
+    "########",
+    "########",
+    "########",
+    ".######.",
+    ".######.",
+    "..####..",
+    "...##..."
+   ],
+   "egg": [
+    "..####..",
+    ".######.",
+    ".######.",
+    "########",
+    "########",
+    "########",
+    "########",
+    ".######.",
+    "..####.."
+   ],
+   "drop": [
+    "...##...",
+    "...##...",
+    "..####..",
+    ".######.",
+    "########",
+    "########",
+    "########",
+    ".######.",
+    "..####.."
+   ],
+   "house": [
+    "...##...",
+    "..####..",
+    ".######.",
+    "########",
+    ".######.",
+    ".######.",
+    ".######.",
+    ".######.",
+    ".######."
+   ],
+   "cup": [
+    "######..",
+    "########",
+    "######.#",
+    "######.#",
+    "########",
+    "######..",
+    "######..",
+    ".####...",
+    ".####..."
+   ],
+   "mushroom": [
+    "..####..",
+    ".######.",
+    "########",
+    "########",
+    "########",
+    "..####..",
+    "..####..",
+    "..####..",
+    ".######."
+   ],
+   "tree": [
+    "...##...",
+    "..####..",
+    ".######.",
+    "..####..",
+    ".######.",
+    "########",
+    ".######.",
+    "########",
+    "...##..."
+   ],
+   "cloud": [
+    "..###...",
+    ".#####..",
+    ".######.",
+    "########",
+    "########",
+    "########",
+    "########",
+    ".######.",
+    "..####.."
+   ],
+   "fish": [
+    "..###..#",
+    ".#####.#",
+    "########",
+    "########",
+    "########",
+    "########",
+    "########",
+    ".#####.#",
+    "..###..#"
+   ],
+   "cat": [
+    "#......#",
+    "##....##",
+    "########",
+    "########",
+    "########",
+    "########",
+    "########",
+    ".######.",
+    "..####.."
+   ],
+   "boat": [
+    "...##...",
+    "...###..",
+    "...####.",
+    "..#####.",
+    ".######.",
+    "...##...",
+    "########",
+    ".######.",
+    ".######."
+   ],
+   "crown": [
+    "#..##..#",
+    "#..##..#",
+    "##.##.##",
+    "########",
+    "########",
+    "########",
+    "########",
+    "########",
+    "########"
+   ],
+   "diamond": [
+    "...##...",
+    "..####..",
+    ".######.",
+    "########",
+    "########",
+    "########",
+    ".######.",
+    "..####..",
+    "...##..."
+   ],
+   "ring": [
+    "..####..",
+    ".######.",
+    "########",
+    "###..###",
+    "###..###",
+    "###..###",
+    "########",
+    ".######.",
+    "..####.."
+   ],
+   "flower": [
+    "..####..",
+    "..####..",
+    "########",
+    "########",
+    "########",
+    "########",
+    "########",
+    "..####..",
+    "..####.."
+   ],
+   "gem": [
+    ".######.",
+    "########",
+    "########",
+    "########",
+    ".######.",
+    ".######.",
+    "..####..",
+    "..####..",
+    "...##..."
+   ],
+   "tent": [
+    "...##...",
+    "..####..",
+    "..####..",
+    ".######.",
+    ".######.",
+    ".######.",
+    "########",
+    "########",
+    "########"
+   ],
+   "star": [
+    "...##...",
+    "..####..",
+    "########",
+    "########",
+    ".######.",
+    ".######.",
+    ".######.",
+    "########",
+    "##....##"
+   ]
+  },
+  "themes": {
+   "Breakfast": {
+    "who": "Toasty",
+    "color": "#e8a13a",
+    "wears": "chef_hat",
+    "land": 0,
+    "words": [
+     "TOAST",
+     "EGGS",
+     "BACON",
+     "CEREAL",
+     "WAFFLE",
+     "PANCAKE",
+     "JUICE",
+     "BUTTER",
+     "SYRUP",
+     "BAGEL",
+     "MUFFIN",
+     "YOGURT",
+     "OATMEAL",
+     "HONEY"
+    ],
+    "notes": [
+     "GOOD MORNING",
+     "SAVE ME A CRUMB",
+     "LAST ONE UP DOES THE DISHES",
+     "SOUP CAN WAIT",
+     "IS IT LUNCH YET",
+     "CRUMBS EVERYWHERE"
+    ]
+   },
+   "Pizza Night": {
+    "who": "Sal",
+    "color": "#e2574c",
+    "wears": "moustache",
+    "land": 0,
+    "words": [
+     "CHEESE",
+     "TOMATO",
+     "ONION",
+     "OLIVE",
+     "PEPPER",
+     "CRUST",
+     "SAUCE",
+     "BASIL",
+     "OVEN",
+     "SLICE",
+     "DOUGH",
+     "GARLIC",
+     "MUSHROOM",
+     "HOUSE"
+    ],
+    "notes": [
+     "ONE MORE PIECE",
+     "WHO ATE THE LAST ONE",
+     "ROUND FOOD IN A SQUARE BOX",
+     "HOT STUFF",
+     "BLOW ON IT FIRST",
+     "SAVE THE CORNER FOR ME"
+    ]
+   },
+   "In the Kitchen": {
+    "who": "Dolly",
+    "color": "#ff8fb0",
+    "wears": "bow",
+    "land": 0,
+    "words": [
+     "JUG",
+     "FORK",
+     "KETTLE",
+     "WHISK",
+     "LADLE",
+     "OVEN",
+     "PLATE",
+     "BOWL",
+     "TEAPOT",
+     "FRIDGE",
+     "APRON",
+     "TOASTER",
+     "NAPKIN",
+     "RECIPE"
+    ],
+    "notes": [
+     "I ONLY BURNED IT A BIT",
+     "WASH UP PLEASE",
+     "SOUP IS ON",
+     "WHO TOOK MY FORK",
+     "STIR IT WELL",
+     "DINNER IS NEARLY READY"
+    ]
+   },
+   "Vegetables": {
+    "who": "Sprout",
+    "color": "#7ac943",
+    "wears": "sprout",
+    "land": 0,
+    "words": [
+     "CARROT",
+     "POTATO",
+     "ONION",
+     "CELERY",
+     "RADISH",
+     "SPINACH",
+     "PEAS",
+     "CORN",
+     "TURNIP",
+     "LEEK",
+     "BEET",
+     "PEPPER",
+     "LETTUCE",
+     "BEAN"
+    ],
+    "notes": [
+     "EAT YOUR GREENS",
+     "PLEASE AND THANK YOU",
+     "I AM ALL EARS",
+     "TIME FOR LUNCH",
+     "IT GREW ON ME",
+     "TOP THAT"
+    ]
+   },
+   "Bakery": {
+    "who": "Crumb",
+    "color": "#d9a066",
+    "wears": "chef_hat",
+    "land": 0,
+    "words": [
+     "BREAD",
+     "ROLL",
+     "COOKIE",
+     "DONUT",
+     "FLOUR",
+     "SUGAR",
+     "YEAST",
+     "PASTRY",
+     "BAKER",
+     "OVEN",
+     "CREAM",
+     "BROWNIE",
+     "LOAF",
+     "ICING"
+    ],
+    "notes": [
+     "STILL WARM",
+     "TAKE TWO",
+     "I KNEAD A NAP",
+     "THEY ARE ALL GONE",
+     "IT SMELLS SO GOOD IN HERE",
+     "NO CRUMBS LEFT"
+    ]
+   },
+   "Ice Cream Truck": {
+    "who": "Drip",
+    "color": "#8fd8f5",
+    "wears": "beanie",
+    "land": 0,
+    "words": [
+     "CONE",
+     "SODA",
+     "VANILLA",
+     "FUDGE",
+     "SUNDAE",
+     "CHERRY",
+     "SHERBET",
+     "WAFFLE",
+     "CREAM",
+     "MINT",
+     "TOPPING",
+     "CARAMEL",
+     "LEMON",
+     "FREEZER"
+    ],
+    "notes": [
+     "LICK IT QUICK",
+     "IT IS MELTING",
+     "ONE OR FOUR PLEASE",
+     "STAY COOL",
+     "YOU SCREAM I SCREAM",
+     "SPRINKLES ON TOP PLEASE"
+    ]
+   },
+   "Rainy Day": {
+    "who": "Puddle",
+    "color": "#5b8dee",
+    "wears": "scarf",
+    "land": 0,
+    "words": [
+     "CLOUD",
+     "UMBRELLA",
+     "PUDDLE",
+     "BOOTS",
+     "PONCHO",
+     "COAT",
+     "DRIZZLE",
+     "THUNDER",
+     "STORM",
+     "DROP",
+     "WINDOW",
+     "SPLASH",
+     "RAINBOW",
+     "HOOD"
+    ],
+    "notes": [
+     "JUMP RIGHT IN",
+     "MIND YOUR STEP",
+     "I LIKE IT WET",
+     "BRING A TOWEL",
+     "IT WILL BE SUNNY LATER",
+     "DRIP DRIP"
+    ]
+   },
+   "Laundry Day": {
+    "who": "Suds",
+    "color": "#a7c7ff",
+    "wears": "flowers",
+    "land": 0,
+    "words": [
+     "SOAP",
+     "WASHER",
+     "DRYER",
+     "SOCKS",
+     "SHIRT",
+     "TOWEL",
+     "BUBBLES",
+     "BASKET",
+     "IRON",
+     "FOLD",
+     "HANGER",
+     "LINT",
+     "CLEAN",
+     "SHEET"
+    ],
+    "notes": [
+     "WHERE IS THE OTHER SOCK",
+     "ALL DONE",
+     "THEY COME IN ONES",
+     "WHO DID THIS",
+     "IT SHRANK",
+     "FRESH AND FLUFFY"
+    ]
+   },
+   "On the Farm": {
+    "who": "Clover",
+    "color": "#f0a03c",
+    "wears": "straw_hat",
+    "land": 1,
+    "words": [
+     "HORSE",
+     "GOAT",
+     "PASTURE",
+     "DUCK",
+     "BARN",
+     "TRACTOR",
+     "FIELD",
+     "FENCE",
+     "PIGLET",
+     "FARMER",
+     "HARVEST",
+     "STABLE",
+     "ROOSTER",
+     "LAMB"
+    ],
+    "notes": [
+     "THE COWS KNOW",
+     "UP WITH THE SUN",
+     "MOO SAID THE HEN",
+     "HAY THERE",
+     "SHUT THE GATE PLEASE",
+     "MIND THE MUD"
+    ]
+   },
+   "In the Garden": {
+    "who": "Petal",
+    "color": "#ff7f9f",
+    "wears": "flowers",
+    "land": 1,
+    "words": [
+     "TULIP",
+     "DAISY",
+     "LILY",
+     "PANSY",
+     "VIOLET",
+     "ORCHID",
+     "SHOVEL",
+     "SEEDS",
+     "BLOOM",
+     "STEM",
+     "LEAF",
+     "PETAL",
+     "POLLEN",
+     "WATER"
+    ],
+    "notes": [
+     "STOP AND SMELL THEM",
+     "I PLANTED A SOCK",
+     "GROW AT YOUR OWN PACE",
+     "WELCOME BEE",
+     "SMELL THAT",
+     "JUST ADD SUN"
+    ]
+   },
+   "Bugs": {
+    "who": "Buzz",
+    "color": "#ffc62e",
+    "wears": "antennae",
+    "land": 1,
+    "words": [
+     "BEETLE",
+     "LADYBUG",
+     "SPIDER",
+     "MOTH",
+     "CRICKET",
+     "WASP",
+     "HORNET",
+     "MANTIS",
+     "APHID",
+     "FIREFLY",
+     "TERMITE",
+     "GNAT",
+     "EARWIG",
+     "LOCUST"
+    ],
+    "notes": [
+     "DO NOT BUG ME",
+     "SIX LEGS AND NO SOCKS",
+     "BUZZ OFF",
+     "THEY LIVE UNDER THE LOG",
+     "SMALL BUT BUSY",
+     "BEE KIND"
+    ]
+   },
+   "Birds": {
+    "who": "Feather",
+    "color": "#45a8f5",
+    "wears": "monocle",
+    "land": 1,
+    "words": [
+     "ROBIN",
+     "EAGLE",
+     "PARROT",
+     "PENGUIN",
+     "SPARROW",
+     "OWL",
+     "FALCON",
+     "DUCK",
+     "GOOSE",
+     "CROW",
+     "WREN",
+     "HERON",
+     "TOUCAN",
+     "PELICAN"
+    ],
+    "notes": [
+     "TWEET TWEET",
+     "THE EARLY ONE GOT MY WORM",
+     "A LITTLE BIRD TOLD ME",
+     "WING IT",
+     "LOOK UP",
+     "NEST IN PEACE"
+    ]
+   },
+   "Pets": {
+    "who": "Biscuit",
+    "color": "#c98a5a",
+    "wears": "floppy_ears",
+    "land": 1,
+    "words": [
+     "PUPPY",
+     "KITTEN",
+     "HAMSTER",
+     "RABBIT",
+     "PARROT",
+     "GERBIL",
+     "TURTLE",
+     "LIZARD",
+     "GOLDFISH",
+     "COLLAR",
+     "LEASH",
+     "TREAT",
+     "PONY",
+     "FERRET"
+    ],
+    "notes": [
+     "WHO IS A GOOD GOO",
+     "FETCH IT YOURSELF",
+     "NAP TIME",
+     "THE CAT IS IN CHARGE HERE",
+     "SIT AND STAY",
+     "PAWS FOR THOUGHT"
+    ]
+   },
+   "In the Forest": {
+    "who": "Mossy",
+    "color": "#4b9f58",
+    "wears": "fox_ears",
+    "land": 1,
+    "words": [
+     "ACORN",
+     "BADGER",
+     "BEAR",
+     "DEER",
+     "FERN",
+     "TRAIL",
+     "MOSS",
+     "OAK",
+     "PINE",
+     "SQUIRREL",
+     "STREAM",
+     "WOLF",
+     "RABBIT",
+     "CABIN"
+    ],
+    "notes": [
+     "FOLLOW THE PATH",
+     "THE TREES ARE LISTENING",
+     "LEAF ME ALONE",
+     "WALK SOFTLY",
+     "TAKE THE LONG WAY HOME",
+     "BARK BARK"
+    ]
+   },
+   "At the Zoo": {
+    "who": "Stripe",
+    "color": "#ff9142",
+    "wears": "cat_ears",
+    "land": 1,
+    "words": [
+     "ZEBRA",
+     "LION",
+     "TIGER",
+     "GIRAFFE",
+     "MONKEY",
+     "PANDA",
+     "CAMEL",
+     "HIPPO",
+     "OTTER",
+     "RHINO",
+     "KOALA",
+     "ELEPHANT",
+     "LEMUR",
+     "GORILLA"
+    ],
+    "notes": [
+     "SO MANY SPOTS",
+     "THEY ARE WATCHING YOU",
+     "ROAR",
+     "PLEASE WAVE BACK",
+     "THEY WAVED BACK",
+     "WILD"
+    ]
+   },
+   "Sports Day": {
+    "who": "Coach",
+    "color": "#62cf55",
+    "wears": "headphones",
+    "land": 1,
+    "words": [
+     "SOCCER",
+     "TENNIS",
+     "GOLF",
+     "HOCKEY",
+     "RUGBY",
+     "ROWING",
+     "SKIING",
+     "RUNNING",
+     "JUDO",
+     "BOXING",
+     "SURFING",
+     "BASEBALL",
+     "RELAY",
+     "MEDAL"
+    ],
+    "notes": [
+     "GOOD GAME",
+     "FINISH LINE THIS WAY",
+     "I CAME IN LAST AND SMILED",
+     "STRETCH FIRST",
+     "PLAY FAIR",
+     "GO TEAM GOO"
+    ]
+   },
+   "At the Beach": {
+    "who": "Sandy",
+    "color": "#ffd06a",
+    "wears": "sunglasses",
+    "land": 2,
+    "words": [
+     "SAND",
+     "WAVES",
+     "TOWEL",
+     "BUCKET",
+     "SPADE",
+     "CRAB",
+     "PALM",
+     "SURF",
+     "SWIM",
+     "SUNNY",
+     "CASTLE",
+     "COOLER",
+     "DRIFT",
+     "KITE"
+    ],
+    "notes": [
+     "IT GETS EVERYWHERE",
+     "GONE TO PADDLE",
+     "TIDE IS IN",
+     "MY FORT HAS A MOAT",
+     "STAY A WHILE",
+     "WATCH YOUR TOES"
+    ]
+   },
+   "Under the Sea": {
+    "who": "Bubbles",
+    "color": "#4fd6b8",
+    "wears": "fish_tail",
+    "land": 2,
+    "words": [
+     "OCTOPUS",
+     "DOLPHIN",
+     "WHALE",
+     "CORAL",
+     "SQUID",
+     "LOBSTER",
+     "SHARK",
+     "SEAWEED",
+     "CLAM",
+     "OYSTER",
+     "TURTLE",
+     "JELLY",
+     "EEL",
+     "STINGRAY"
+    ],
+    "notes": [
+     "SEA YOU SOON",
+     "MAKE SOME WAVES",
+     "THE WATER IS LOVELY",
+     "OH BUOY",
+     "IT IS DARK DOWN HERE",
+     "WAVE BACK"
+    ]
+   },
+   "Boats": {
+    "who": "Skipper",
+    "color": "#3a7bd5",
+    "wears": "scarf",
+    "land": 2,
+    "words": [
+     "SAIL",
+     "ANCHOR",
+     "CANOE",
+     "BARGE",
+     "RUDDER",
+     "CAPTAIN",
+     "DECK",
+     "FERRY",
+     "HARBOR",
+     "RAFT",
+     "PADDLE",
+     "OARS",
+     "YACHT",
+     "TUGBOAT"
+    ],
+    "notes": [
+     "LAND HO",
+     "IT FLOATS I CHECKED",
+     "ALL ABOARD",
+     "STEER LEFT NO THE OTHER LEFT",
+     "KNOTS TO YOU",
+     "ROW YOUR OWN WAY"
+    ]
+   },
+   "Camping": {
+    "who": "Ember",
+    "color": "#ff7a4a",
+    "wears": "backpack",
+    "land": 2,
+    "words": [
+     "TENT",
+     "LANTERN",
+     "HAMMOCK",
+     "FIRE",
+     "STORY",
+     "MAP",
+     "HIKE",
+     "STARS",
+     "TORCH",
+     "WOODS",
+     "CANTEEN",
+     "BLANKET",
+     "TRAIL",
+     "MATCHES"
+    ],
+    "notes": [
+     "WE ARE NOT LOST",
+     "BRING MORE MARSHMALLOWS",
+     "WHAT WAS THAT NOISE",
+     "SO QUIET",
+     "CAMP GOO",
+     "ZIP IT UP TIGHT"
+    ]
+   },
+   "Road Trip": {
+    "who": "Rusty",
+    "color": "#e86a5a",
+    "wears": "sunglasses",
+    "land": 2,
+    "words": [
+     "MAP",
+     "WHEEL",
+     "BRIDGE",
+     "TUNNEL",
+     "MOTEL",
+     "SNACKS",
+     "RADIO",
+     "MILES",
+     "DINER",
+     "DETOUR",
+     "LUGGAGE",
+     "HIGHWAY",
+     "SIGNPOST",
+     "STOP"
+    ],
+    "notes": [
+     "ARE WE THERE YET",
+     "TURN AROUND",
+     "THIS IS THE SCENIC ROUTE",
+     "WE FORGOT THE MAP",
+     "ARE WE LOST",
+     "HONK HONK"
+    ]
+   },
+   "At the Airport": {
+    "who": "Jet",
+    "color": "#7a9cff",
+    "wears": "headphones",
+    "land": 2,
+    "words": [
+     "PILOT",
+     "TICKET",
+     "RUNWAY",
+     "WINDOW",
+     "SUITCASE",
+     "GATE",
+     "FLIGHT",
+     "TRAVEL",
+     "WINGS",
+     "LANDING",
+     "TAXI",
+     "CUSTOMS",
+     "HANGAR",
+     "SEAT"
+    ],
+    "notes": [
+     "AISLE FOR ME PLEASE",
+     "MY BAG WENT TO PARIS",
+     "PLANE AND SIMPLE",
+     "UP WE GO",
+     "SEE YOU UP THERE",
+     "PACK LIGHT"
+    ]
+   },
+   "Trains": {
+    "who": "Chuff",
+    "color": "#c0504d",
+    "wears": "top_hat",
+    "land": 2,
+    "words": [
+     "DRIVER",
+     "RAILS",
+     "STATION",
+     "TICKET",
+     "WHISTLE",
+     "CABOOSE",
+     "COAL",
+     "STEAM",
+     "CARGO",
+     "SIGNAL",
+     "BRIDGE",
+     "FREIGHT",
+     "TUNNEL",
+     "PLATFORM"
+    ],
+    "notes": [
+     "CHOO CHOO",
+     "MIND THE GAP",
+     "RIGHT ON TIME",
+     "THIS STOP IS FOR SNACKS",
+     "I THINK I CAN",
+     "STAY ON TRACK"
+    ]
+   },
+   "Pirates": {
+    "who": "Patch",
+    "color": "#b04a5a",
+    "wears": "horns",
+    "land": 2,
+    "words": [
+     "TREASURE",
+     "SWORD",
+     "PARROT",
+     "ISLAND",
+     "CANNON",
+     "SHIP",
+     "FLAG",
+     "GOLD",
+     "CREW",
+     "MAP",
+     "PLANK",
+     "CAPTAIN",
+     "HOOK",
+     "ANCHOR"
+    ],
+    "notes": [
+     "X MARKS THE SPOT",
+     "YARR",
+     "NO COINS JUST BUTTONS",
+     "SHIVER ME TIMBERS",
+     "DIG HERE",
+     "THE BIRD DID IT"
+    ]
+   },
+   "Music": {
+    "who": "Melody",
+    "color": "#a873f0",
+    "wears": "headphones",
+    "land": 3,
+    "words": [
+     "PIANO",
+     "GUITAR",
+     "DRUM",
+     "FLUTE",
+     "VIOLIN",
+     "TRUMPET",
+     "CHOIR",
+     "TEMPO",
+     "CELLO",
+     "HARP",
+     "BANJO",
+     "TUBA",
+     "CHORD",
+     "CONCERT"
+    ],
+    "notes": [
+     "FROM THE TOP",
+     "ENCORE",
+     "I PLAY THE TRIANGLE",
+     "TAKE NOTE",
+     "LOUDER PLEASE",
+     "IT IS STUCK IN MY HEAD NOW"
+    ]
+   },
+   "Space": {
+    "who": "Comet",
+    "color": "#8a7bf0",
+    "wears": "antennae",
+    "land": 3,
+    "words": [
+     "PLANET",
+     "ROCKET",
+     "COMET",
+     "GALAXY",
+     "ORBIT",
+     "SATURN",
+     "METEOR",
+     "MOON",
+     "CRATER",
+     "VENUS",
+     "STAR",
+     "ASTEROID",
+     "LAUNCH",
+     "MARS"
+    ],
+    "notes": [
+     "I NEED MY SPACE",
+     "OUT OF THIS WORLD",
+     "WE HAVE LIFTOFF",
+     "SHINE ON",
+     "GO FOR ORBIT",
+     "IT IS VERY QUIET UP HERE"
+    ]
+   },
+   "Weather": {
+    "who": "Gusty",
+    "color": "#6fc3d8",
+    "wears": "beanie",
+    "land": 3,
+    "words": [
+     "CLOUD",
+     "FROST",
+     "STORM",
+     "BREEZE",
+     "SLEET",
+     "HAIL",
+     "THUNDER",
+     "SUNNY",
+     "TORNADO",
+     "BLIZZARD",
+     "FOG",
+     "RAINBOW",
+     "WIND",
+     "DROUGHT"
+    ],
+    "notes": [
+     "A CHANCE OF GOO",
+     "COLD AGAIN",
+     "BRING A COAT",
+     "THE SUN IS ONLY HIDING",
+     "BLOWN AWAY",
+     "WARM WITH A SMILE"
+    ]
+   },
+   "Snow Day": {
+    "who": "Flurry",
+    "color": "#9fd8ff",
+    "wears": "scarf",
+    "land": 3,
+    "words": [
+     "SLED",
+     "SNOWMAN",
+     "MITTENS",
+     "ICICLE",
+     "SKATES",
+     "SHOVEL",
+     "FROST",
+     "IGLOO",
+     "SCARF",
+     "COCOA",
+     "PENGUIN",
+     "BLIZZARD",
+     "WINTER",
+     "BOOTS"
+    ],
+    "notes": [
+     "NO SCHOOL TODAY",
+     "SNOW WAY",
+     "MY NOSE IS A CARROT",
+     "MARSHMALLOWS FIRST",
+     "WARM TOES ARE HAPPY TOES",
+     "STAY WARM"
+    ]
+   },
+   "Art Class": {
+    "who": "Smudge",
+    "color": "#ff6fa8",
+    "wears": "bow",
+    "land": 3,
+    "words": [
+     "PAINT",
+     "BRUSH",
+     "CANVAS",
+     "CRAYON",
+     "EASEL",
+     "SKETCH",
+     "CLAY",
+     "GLUE",
+     "PAPER",
+     "PENCIL",
+     "MARKER",
+     "COLLAGE",
+     "STUDIO",
+     "FRAME"
+    ],
+    "notes": [
+     "IT IS MEANT TO DRIP",
+     "DRAW ON IT",
+     "I SAT ON THE BLUE",
+     "COLOR OUTSIDE THE LINES",
+     "LOVELY",
+     "THIS IS MY BLUE PERIOD"
+    ]
+   },
+   "At the Library": {
+    "who": "Page",
+    "color": "#8a6bd1",
+    "wears": "glasses",
+    "land": 3,
+    "words": [
+     "BOOK",
+     "SHELF",
+     "NOVEL",
+     "POEM",
+     "ATLAS",
+     "AUTHOR",
+     "CHAPTER",
+     "READER",
+     "MYSTERY",
+     "FABLE",
+     "COMIC",
+     "QUIET",
+     "PAGES",
+     "LIBRARY"
+    ],
+    "notes": [
+     "PLEASE WHISPER",
+     "ONE MORE PAGE TURN",
+     "NO SPOILERS",
+     "THE BUTLER DID IT I LOOKED",
+     "READ ON",
+     "READ ME A STORY"
+    ]
+   },
+   "Bedtime": {
+    "who": "Snooze",
+    "color": "#6d7bd8",
+    "wears": "beanie",
+    "land": 3,
+    "words": [
+     "PILLOW",
+     "BLANKET",
+     "DREAM",
+     "LULLABY",
+     "NAP",
+     "YAWN",
+     "TEDDY",
+     "LAMP",
+     "MOON",
+     "STORY",
+     "PAJAMAS",
+     "SNORE",
+     "SLIPPERS",
+     "QUILT"
+    ],
+    "notes": [
+     "SLUMBER WELL",
+     "FIVE MORE MINUTES",
+     "I AM NOT EVEN TIRED",
+     "SNOOZE",
+     "LIGHTS OUT",
+     "MY BED IS CALLING ME"
+    ]
+   },
+   "Birthday": {
+    "who": "Confetti",
+    "color": "#ff77ae",
+    "wears": "party_hat",
+    "land": 3,
+    "words": [
+     "CAKE",
+     "CANDLES",
+     "BALLOON",
+     "PRESENT",
+     "PARTY",
+     "WISH",
+     "GAMES",
+     "RIBBON",
+     "FRIENDS",
+     "CARDS",
+     "STREAMER",
+     "SURPRISE",
+     "MUSIC",
+     "GUEST"
+    ],
+    "notes": [
+     "BLOW HARD",
+     "I ATE THE ICING ROSE",
+     "IT IS SOMEBODYS BIG DAY",
+     "HOORAY",
+     "CUT ME A BIG ONE",
+     "LOOK SHOCKED"
+    ]
+   }
+  },
+  "notes": [
+   "GOOD WORK",
+   "WELL FOUND",
+   "SHARP EYES",
+   "NICELY DONE",
+   "WELL SPOTTED",
+   "SEE YOU AROUND",
+   "WRITE BACK SOON",
+   "I KNEW YOU WOULD",
+   "YOU FOUND MY NOTE",
+   "COME BACK AND PLAY",
+   "THANKS FOR LOOKING",
+   "PLEASE FEED THE GOOS",
+   "NOTHING GETS PAST YOU",
+   "WHO TOLD YOU MY SECRET",
+   "I HOPE YOU ENJOYED THIS",
+   "I WROTE THIS JUST FOR YOU",
+   "I KNEW YOU WOULD FIND THIS",
+   "HOW DID YOU FIND ALL OF THEM",
+   "THE OTHERS TOOK SO VERY LONG",
+   "YOU ARE VERY GOOD AT THIS GAME"
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy",
+    "right": false
+   },
+   "quill": {
+    "who": "Quill",
+    "color": "quill",
+    "mood": "worried",
+    "hat": "star",
+    "hat_color": "star"
+   },
+   "glad": {
+    "who": "Quill",
+    "color": "quill",
+    "mood": "joy",
+    "hat": "star",
+    "hat_color": "star"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "quill",
+     "The mail bag fell in the alphabet soup! Every note is all mixed up."
+    ],
+    [
+     "quill",
+     "Fish out the words, and what's left over is what somebody wrote."
+    ],
+    [
+     "you",
+     "Pass me a spoon."
+    ]
+   ],
+   "land1": [
+    [
+     "glad",
+     "Crumb Street has its mail! Next, Clover Field."
+    ],
+    [
+     "quill",
+     "Out there, words like to lie down at a slant."
+    ]
+   ],
+   "land2": [
+    [
+     "glad",
+     "The harbor's notes washed in with the tide."
+    ],
+    [
+     "quill",
+     "Some of them float backward now."
+    ]
+   ],
+   "land3": [
+    [
+     "quill",
+     "Starlight Hill is a quiet place. Its words are shy."
+    ],
+    [
+     "quill",
+     "They'll tell you how they begin, and no more."
+    ]
+   ],
+   "end": [
+    [
+     "glad",
+     "That was the last one! Every note is delivered."
+    ],
+    [
+     "glad",
+     "And there's a new bag tomorrow. I'll keep it away from the soup."
+    ]
+   ]
+  }
+ },
+ "recipe": {
+  "hardest": 12,
+  "tries": 3,
+  "numbers": [
+   {
+    "name": "ways",
+    "from": 2,
+    "to": 3.4
+   }
+  ],
+  "choices": [
+   {
+    "name": "theme",
+    "of": [
+     "Breakfast",
+     "Pizza Night",
+     "In the Kitchen",
+     "Vegetables",
+     "Bakery",
+     "Ice Cream Truck",
+     "Rainy Day",
+     "Laundry Day",
+     "On the Farm",
+     "In the Garden",
+     "Bugs",
+     "Birds",
+     "Pets",
+     "In the Forest",
+     "At the Zoo",
+     "Sports Day",
+     "At the Beach",
+     "Under the Sea",
+     "Boats",
+     "Camping",
+     "Road Trip",
+     "At the Airport",
+     "Trains",
+     "Pirates",
+     "Music",
+     "Space",
+     "Weather",
+     "Snow Day",
+     "Art Class",
+     "At the Library",
+     "Bedtime",
+     "Birthday"
+    ]
+   },
+   {
+    "name": "shape",
+    "of": [
+     "page",
+     "loaf",
+     "heart",
+     "egg",
+     "drop",
+     "house",
+     "cup",
+     "mushroom",
+     "tree",
+     "cloud",
+     "fish",
+     "cat",
+     "boat",
+     "crown",
+     "diamond",
+     "ring",
+     "flower",
+     "gem",
+     "tent",
+     "star"
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "name": "shy",
+    "after": 2,
+    "chance": 0.5
+   }
+  ]
+ }
+}

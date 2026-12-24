@@ -1,0 +1,311 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "ice",
+     "planks",
+     "turtle",
+     "mushroom",
+     "cow"
+    ],
+    "best_of": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  ],
+  [
+   "spot",
+   "more"
+  ],
+  [
+   "wait",
+   1.5
+  ],
+  [
+   "key",
+   "ArrowUp"
+  ],
+  [
+   "wait",
+   1.6
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "ice",
+       "planks",
+       "turtle",
+       "mushroom",
+       "cow"
+      ],
+      "best_of": []
+     }
+    ],
+    [
+     "spot",
+     "more"
+    ],
+    [
+     "wait",
+     1.5
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     "ArrowUp"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "ice",
+       "planks",
+       "turtle",
+       "mushroom",
+       "cow"
+      ],
+      "best_of": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     }
+    ],
+    [
+     "spot",
+     "more"
+    ],
+    [
+     "wait",
+     1.5
+    ]
+   ],
+   "show": [
+    [
+     "wait",
+     0.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "ice",
+       "planks",
+       "turtle",
+       "mushroom",
+       "cow"
+      ],
+      "best_of": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     }
+    ],
+    [
+     "spot",
+     "more"
+    ],
+    [
+     "wait",
+     1.5
+    ]
+   ],
+   "show": [
+    [
+     "wait",
+     0.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "ice",
+       "planks",
+       "turtle",
+       "mushroom",
+       "cow"
+      ],
+      "best_of": [
+       2
+      ]
+     }
+    ],
+    [
+     "spot",
+     "more"
+    ],
+    [
+     "wait",
+     1.5
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.5
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "undo"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "ice",
+       "planks",
+       "turtle",
+       "mushroom",
+       "cow"
+      ],
+      "best_of": [
+       2,
+       2,
+       2
+      ]
+     }
+    ],
+    [
+     "spot",
+     "more"
+    ],
+    [
+     "wait",
+     1.5
+    ],
+    [
+     "set",
+     {
+      "done": 0.02,
+      "steps": 12,
+      "stars": 2
+     }
+    ],
+    [
+     "wait",
+     0.8
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "way"
+    ]
+   ]
+  }
+ ]
+}

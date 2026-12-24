@@ -537,6 +537,7 @@
                 "mood": "joy"
             },
             "digby": {
+                "right": false,
                 "who": "Digby",
                 "color": "digby",
                 "mood": "happy",

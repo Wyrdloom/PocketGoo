@@ -45,22 +45,11 @@ fn catch_up() {
 
 /* ---- The tale ---- */
 
-fn tell(part) {
-    let lines = content("tale")[part];
-    // (Nobody says it again when you try a night again)
-    if lines == () || this.told.contains(part) { return; }
-    this.told.push(part);
-    this.talk = lines; this.said = 0; this.quiet = 0.0;
-}
-fn talking() { this.talk != () && this.talk.len() > 0 }
-// (A moment has to pass first, so that somebody busy playing doesn't tap the first line away)
-fn go_on() { if this.said == 0 && this.quiet < 0.4 { return; } this.said += 1; sound("tap"); if this.said >= this.talk.len() { this.talk = []; } }
-
 /* ---- Days and nights ---- */
 
 fn new_day(n) {
     this.day = n; this.phase = "day"; this.wait = 0.0; this.night = 0.0; this.pan = 0.0;
-    this.stick = (); this.pull = [0.0, 0.0]; this.dizzy = 0.0; this.work = 0.0; this.fire = 0.0; this.stood = 0.0; this.way = 0.0;
+    this.stick_up(); this.dizzy = 0.0; this.work = 0.0; this.fire = 0.0; this.stood = 0.0; this.way = 0.0;
     this.foes = []; this.shots = []; this.coming = [];
     this.x = 0.0; this.z = 5.4;
     // The outpost as it was that morning. Whatever was cut has come back.
@@ -153,35 +142,25 @@ fn named(kind) { switch kind { "keep" => "Lighthouse", "tower" => "Tower", "hut"
 
 fn playing() { (this.phase == "day" || this.phase == "night") && !this.talking() }
 
-fn on_press(x, y) { if this.talking() { this.go_on(); return true; } if !this.playing() { return false; } this.stick = [x, y]; this.pull = [0.0, 0.0]; true }
+fn on_press(x, y) { if this.talking() { this.go_on(); return true; } if !this.playing() { return false; } this.stick_down(x, y); true }
 fn on_move(x, y) {
-    if this.stick == () { return true; }
-    let dx = x - this.stick[0];
-    let dy = y - this.stick[1];
-    let far = distance(0, 0, dx, dy);
-    if far > 0.13 { this.stick = [x - dx / far * 0.13, y - dy / far * 0.13]; dx = dx / far * 0.13; dy = dy / far * 0.13; }
-    this.pull = if far < 0.012 { [0.0, 0.0] } else { [dx / 0.1, dy / 0.1] };
+    this.stick_move(x, y);
     true
 }
-fn on_release(x, y) { this.stick = (); this.pull = [0.0, 0.0]; true }
+fn on_release(x, y) { this.stick_up(); true }
 
 fn stops() { map_places(10, 0.2, 0.42, 0.6, 0.8) }
 
+fn map_button() { #{ id: "map", x: 0.03, y: 0.215, w: 0.12, h: 0.12, label: "Map of nights" } }
+fn map() { let names = []; for n in content("nights") { names.push(n.name); } #{ each: "Night", places: stops(), names: names, stars: this.stars, reached: this.reached, now: this.day, far: "Night " + this.reached, far_color: "flag", far_says: "Night " + this.reached + ", after the ship", back_says: "Back to night " + this.day } }
+fn buttons() { [["on", if this.phase == "won" { "Day " + (this.day + 1) } else { "Try day " + this.day + " again" }]] }
 fn spots() {
     this.catch_up();
     if this.talking() { return [#{ id: "skip", x: 0.75, y: 1.43, w: 0.21, h: 0.09, label: "Skip this part of the story" }]; }
-    if this.phase == "map" {
-        let all = [];
-        let places = stops();
-        for i in 0..min(this.reached, 10) { all.push(#{ id: "stop" + (i + 1), x: places[i][0] - 0.07, y: places[i][1] - 0.07, w: 0.14, h: 0.14, label: "Night " + (i + 1) + ", " + content("nights")[i].name + (if i < this.stars.len() { ", " + this.stars[i] + " of 3 stars" } else { "" }) }); }
-        if this.reached > 10 { all.push(#{ id: "far", x: 0.51, y: 1.38, w: 0.45, h: 0.12, label: "Night " + this.reached + ", after the ship" }); }
-        all.push(#{ id: "close", x: 0.04, y: 1.38, w: 0.43, h: 0.12, label: "Back to night " + this.day });
-        return all;
-    }
-    let map = #{ id: "map", x: 0.03, y: 0.215, w: 0.12, h: 0.12, label: "Map of nights" };
-    if this.phase == "day" { return [#{ id: "defend", x: 0.32, y: 1.4, w: 0.36, h: 0.115, label: "Defend now" }, map]; }
+    if this.phase == "map" { return map_spots(this.map()); }
+    if this.phase == "day" { return [#{ id: "defend", x: 0.32, y: 1.4, w: 0.36, h: 0.115, label: "Defend now" }, this.map_button()]; }
     if this.phase == "night" || this.wait > 0.0 { return []; }
-    [#{ id: "on", x: 0.2, y: 0.96, w: 0.6, h: 0.13, label: if this.phase == "won" { "Day " + (this.day + 1) } else { "Try this day again" } }, map]
+    card_spots(this.buttons()) + [this.map_button()]
 }
 
 fn on_key(key) {
@@ -210,11 +189,11 @@ fn on_spot(id) {
         return true;
     }
     sound("tap");
-    if id == "map" { this.before = this.phase; this.phase = "map"; this.stick = (); this.pull = [0.0, 0.0]; return true; }
+    if id == "map" { this.before = this.phase; this.phase = "map"; this.stick_up(); return true; }
     if this.phase == "map" {
         if id == "close" { this.phase = this.before; return true; }
-        let n = if id == "far" { this.reached } else if id.starts_with("stop") { parse_int(id.sub_string(4)) } else { 0 };
-        if n < 1 || n > this.reached { return false; }
+        let n = map_choice(this.map(), id);
+        if n < 1 { return false; }
         this.morning_comes(n);
         return "fresh";
     }
@@ -233,7 +212,7 @@ fn on_frame(seconds) {
     // (The view goes out to sea for the ship)
     let sea = this.phase == "won" && this.day == 10;
     this.pan = limit(this.pan + (if sea { seconds } else { -seconds }) * 0.8, 0.0, 1.0);
-    if this.talking() { this.quiet += seconds; return true; }
+    if this.talk_frame(seconds) { return true; }
     this.wait = max(this.wait - seconds, 0.0);
     if !this.playing() { return true; }
     this.walk(seconds);
@@ -260,7 +239,7 @@ fn held() {
     this.look();
     for f in this.foes { let at = on_screen(f.x, 0.5, f.z); if at != () { burst(at.x, at.y, f.kind, 10); } }
     this.foes = []; this.shots = []; this.coming = [];
-    this.phase = "won"; this.wait = 0.8; this.stick = (); this.pull = [0.0, 0.0];
+    this.phase = "won"; this.wait = 0.8; this.stick_up();
     let part = this.hp * 1.0 / this.full();
     this.won = if part >= 0.8 { 3 } else if part >= 0.4 { 2 } else { 1 };
     if this.day <= 10 {
@@ -271,19 +250,16 @@ fn held() {
     this.keep_dawn(this.day + 1);
     this.tell("held" + this.day);
     sound("win");
-    for k in 0..4 { burst(0.2 + k * 0.2, 0.4, ["hero", "gold", "flag", "good"][k], 24); }
+    fireworks(["hero", "gold", "flag", "good"], 0.4);
 }
 
 fn walk(seconds) {
     this.dizzy = max(this.dizzy - seconds, 0.0);
     this.stood += seconds;
     if this.dizzy > 0.0 { return; }
-    let dx = this.pull[0];
-    let dz = this.pull[1];
-    if held("ArrowLeft") || held("a") { dx -= 1.0; }
-    if held("ArrowRight") || held("d") { dx += 1.0; }
-    if held("ArrowUp") || held("w") { dz -= 1.0; }
-    if held("ArrowDown") || held("s") { dz += 1.0; }
+    let push = this.steer();
+    let dx = push[0];
+    let dz = push[1];
     let far = distance(0, 0, dx, dz);
     if far < 0.15 { return; }
     if far > 1.0 { dx /= far; dz /= far; }
@@ -380,7 +356,7 @@ fn steal(i, seconds) {
     out > 13.0
 }
 
-fn say_at(f, words, color) { this.look(); let at = on_screen(f.x, 1.0, f.z); if at != () { rise(words, limit(at.x, 0.2, 0.8), limit(at.y, 0.3, 1.3), 0.06, color); } }
+fn say_at(f, words, color) { this.look(); rise_at(words, f.x, 1.0, f.z, 0.06, color); }
 
 fn march(seconds) {
     let i = 0;
@@ -403,7 +379,7 @@ fn march(seconds) {
                 this.foes[i].hit = 1.1;
                 this.hp -= switch f.kind { "big" => 3, "snuff" => 6, _ => 1 };
                 sound("hurt"); shake(0.35);
-                if this.hp <= 0 { this.hp = 0; this.phase = "lost"; this.wait = 1.0; this.stick = (); this.pull = [0.0, 0.0]; sound("lose"); return; }
+                if this.hp <= 0 { this.hp = 0; this.phase = "lost"; this.wait = 1.0; this.stick_up(); sound("lose"); return; }
             }
         }
         if this.dizzy <= 0.0 && distance(f.x, f.z, this.x, this.z) < 0.4 + wide(f.kind) * 0.45 { this.dizzy = 1.3; sound("hurt"); let d = max(distance(this.x, this.z, f.x, f.z), 0.1); this.x += (this.x - f.x) / d * 1.1; this.z += (this.z - f.z) / d * 1.1; }
@@ -514,7 +490,7 @@ fn draw() {
         let away = f.loot != ();
         solid_goo(#{ name: "f" + f.id, x: f.x, y: 0, z: f.z, w: s, h: s * 0.95, color: if f.hurt > 0.0 { mix(f.kind, "light", 0.6) } else { f.kind }, turn: atan(-f.x, -f.z).to_degrees() + (if away { 180 } else { 0 }), mood: if away || this.phase == "lost" { "joy" } else { "angry" }, eyes: if f.kind == "quick" { "one" } else { "slits" }, wears: switch f.kind { "big" => ["horns"], "snuff" => ["horns", "moustache", "cape"], "thief" => ["beanie", "sunglasses"], "shell" => if f.shield > 0 { ["shield"] } else { [] }, _ => [] } });
         if away && f.loot[0] + f.loot[1] > 0 { solid_ball(#{ x: f.x, y: s + 0.2, z: f.z, w: 0.62, h: 0.56, color: "sack" }); solid_can(#{ x: f.x, y: s + 0.52, z: f.z, w: 0.2, h: 0.16, top: 1.5, color: "sack" }); }
-        if f.shield > 0 { let a = atan(-f.x, -f.z); solid_block(#{ x: f.x + sin(a) * 0.55, y: 0.5, z: f.z + cos(a) * 0.55, w: 0.8, h: 0.8, d: 0.1, round: 0.1, turn: a.to_degrees(), color: "wall2", look: "stone" }); solid_ball(#{ x: f.x + sin(a) * 0.6, y: 0.5, z: f.z + cos(a) * 0.6, size: 0.26, color: "gold" }); }
+        if f.shield > 0 { let a = atan(-f.x, -f.z); solid_block(#{ x: f.x + sin(a) * 0.55, y: 0.5, z: f.z + cos(a) * 0.55, w: 0.8, h: 0.8, d: 0.1, round: 0.1, turn: a.to_degrees(), color: "wall2", look: "stone", seed: 1 }); solid_ball(#{ x: f.x + sin(a) * 0.6, y: 0.5, z: f.z + cos(a) * 0.6, size: 0.26, color: "gold" }); }
         if f.hp < f.most && f.kind != "foe" { solid_block(#{ x: f.x, y: s + 0.35 + (if away { 0.5 } else { 0.0 }), z: f.z, w: 0.9 * f.hp / f.most, h: 0.1, d: 0.06, color: "bad", look: "glow" }); }
     }
     for s in this.shots { solid_ball(#{ x: s.x, y: s.y, z: s.z, size: 0.26, color: if s.mine { "gold" } else { "shot" }, look: "glow" }); }
@@ -527,7 +503,7 @@ fn draw() {
 
 fn raft(x, z, way) {
     let bob = wave(1.6, x) * 0.05 - 0.2;
-    for k in 0..4 { let side = (k - 1.5) * 0.42; let a = way * 0.0174533; solid_can(#{ x: x + cos(a) * side, y: bob, z: z - sin(a) * side, w: 0.4, h: 1.9, tilt: 90, turn: way, color: "dark", look: "wood" }); }
+    for k in 0..4 { let side = (k - 1.5) * 0.42; let a = way * 0.0174533; solid_can(#{ x: x + cos(a) * side, y: bob, z: z - sin(a) * side, w: 0.4, h: 1.9, tilt: 90, turn: way, color: "dark", look: "wood", seed: k + 1 }); }
     solid_can(#{ x: x, y: bob + 0.8, z: z, w: 0.1, h: 1.6, color: "trunk", look: "wood" });
     solid_block(#{ x: x, y: bob + 1.1, z: z + 0.06, w: 0.95, h: 0.75, d: 0.06, color: "gloom" });
 }
@@ -537,9 +513,9 @@ fn ship(along) {
     let x = 2.4 + (1.0 - along) * 5.0;
     let z = -17.0 - (1.0 - along) * 22.0;
     let y = wave(1.3, 0.0) * 0.08 - 0.3;
-    solid_block(#{ x: x, y: y + 0.35, z: z, w: 5.0, h: 1.0, d: 1.9, round: 0.3, color: "wood", look: "wood" });
+    solid_block(#{ x: x, y: y + 0.35, z: z, w: 5.0, h: 1.0, d: 1.9, round: 0.3, color: "wood", look: "wood", seed: 1 });
     solid_block(#{ x: x, y: y + 0.9, z: z, w: 5.5, h: 0.2, d: 2.1, round: 0.1, color: "flag" });
-    solid_can(#{ x: x - 0.2, y: y + 2.6, z: z, w: 0.18, h: 3.8, color: "trunk", look: "wood" });
+    solid_can(#{ x: x - 0.2, y: y + 2.6, z: z, w: 0.18, h: 3.8, color: "trunk", look: "wood", seed: 2 });
     for k in 0..3 { solid_block(#{ x: x - 0.2, y: y + 1.9 + k * 0.72, z: z + 0.14 + sin(k * 1.57) * 0.1, w: 2.7 - k * 0.5, h: 0.7, d: 0.08, color: if k % 2 == 0 { "light" } else { "hero" } }); }
     solid_ball(#{ x: x + 2.3, y: y + 1.5, z: z, size: 0.36, color: "lamp", look: "glow" });
     if along < 1.0 { return; }
@@ -578,11 +554,8 @@ fn draw_map() {
     // Waves, the island at the top, and the moon
     for i in 0..14 { plain_oval([0.02, 0.8, 0.45, 0.9, 0.1, 0.62, 0.02, 0.84, 0.4, 0.14, 0.72, 0.46, 0.0, 0.88][i] + wave(1.0, i) * 0.01, 0.42 + i * 0.068, 0.12, 0.012, fade("shot", 0.35)); }
     text("The Last Lighthouse", 0.5, 0.09, 0.066, "light");
-    let got = 0;
-    for n in this.stars { got += n; }
-    rect(0.36, 0.14, 0.28, 0.085, 0.042, "shade");
-    sign("star", 0.385, 0.153, 0.058, 0.058, "gold");
-    text_left(got + " of 30", 0.46, 0.184, 0.042, "light");
+    let map = this.map();
+    draw_map_stars(map, 0.34, 0.14);
     let places = stops();
     let last = places[9];
     // The lighthouse past the last night, and the ship once it's come
@@ -593,9 +566,7 @@ fn draw_map() {
     rect(lx + 0.002, 0.186, 0.036, 0.034, 0.006, "lamp");
     triangle(lx - 0.008, 0.156, 0.056, 0.03, "stripe");
     if this.reached > 10 { rect(0.76, 0.3, 0.16, 0.035, 0.016, "wood"); plain_rect(0.835, 0.18, 0.008, 0.12, "trunk"); triangle(0.765, 0.19, 0.07, 0.1, "light"); triangle(0.847, 0.2, 0.06, 0.09, "hero"); }
-    level_map(#{ places: places, first: 1, stars: this.stars, open: min(this.reached, 10), now: this.day - 1, size: 0.13, path: "path", paint: "button", closed: "closed", star: "gold", ink: "light" });
-    rect(0.04, 1.38, 0.43, 0.12, 0.05, "button"); text("Back", 0.255, 1.44, 0.05, "light");
-    if this.reached > 10 { rect(0.51, 1.38, 0.45, 0.12, 0.05, "flag"); text("Night " + this.reached, 0.735, 1.44, 0.05, "light"); }
+    draw_map_path(map);
 }
 
 fn draw_node(n) {
@@ -690,22 +661,13 @@ fn over() {
     if part > 0.05 { rect(0.359, 0.057, 0.337 * part, 0.026, 0.013, if part > 0.35 { "good" } else { "bad" }); }
     rect(0.28, 0.12, 0.44, 0.066, 0.033, "shade");
     text(this.tonight.name, 0.5, 0.154, 0.038, "light");
-    rect(0.75, 0.03, 0.22, 0.08, 0.04, "shade");
-    text((if this.phase == "night" { "Night " } else { "Day " }) + this.day, 0.86, 0.072, 0.042, "light");
+    badge((if this.phase == "night" { "Night " } else { "Day " }) + this.day, 0.75, 0.03, 0.22);
     if this.talking() {
-        let line = this.talk[this.said];
-        let who = content("people")[line[0]];
-        who.name = "talk " + line[0]; who.says = line[1]; who.y = 1.09; who.h = 0.31; who.right = line[0] == "snuff"; who.box = "light"; who.ink = "ink";
-        speech(who);
-        rect(0.75, 1.43, 0.21, 0.09, 0.045, "shade");
-        text("Skip", 0.855, 1.477, 0.043, "light");
-        for i in 0..this.talk.len() { plain_oval(0.07 + i * 0.045, 1.462, 0.025, 0.025, if i == this.said { "light" } else { "shade" }); }
+        this.draw_talk();
         return;
     }
     if this.phase != "night" && this.wait <= 0.0 {
-        rect(0.03, 0.215, 0.12, 0.12, 0.04, "button");
-        tube([[0.06, 0.305], [0.095, 0.283], [0.077, 0.262], [0.12, 0.245]], 0.012, "path");
-        for i in 0..2 { plain_oval([0.047, 0.107][i], [0.292, 0.232][i], 0.026, 0.026, "gold"); }
+        draw_map_button(this.map_button());
     }
     if this.phase == "day" {
         rect(0.75, 0.12, 0.22, 0.08, 0.04, "shade");
@@ -725,7 +687,7 @@ fn over() {
         }
         rect(0.32, 1.4, 0.36, 0.115, 0.045, "bad");
         sign("shield", 0.35, 1.425, 0.056, 0.062, "light"); text("Defend", 0.53, 1.46, 0.05, "light");
-        if this.day == 1 && this.clock > setting("day") && this.stick == () { rect(0.12, 1.27, 0.76, 0.085, 0.042, "shade"); text("Walk to a tree to gather wood", 0.5, 1.313, 0.041, "light"); }
+        if this.day == 1 && this.clock > setting("day") && this.stick == () { hint("Walk to a tree to gather wood", 1.312); }
     } else if this.phase == "night" {
         let n = this.coming.len() + this.foes.len();
         rect(0.75, 0.12, 0.22, 0.08, 0.04, "shade");
@@ -734,18 +696,11 @@ fn over() {
         goo(#{ name: "left", x: 0.768, y: 0.132, size: 0.056, color: "foe", mood: "angry", eyes: "slits" }); text("" + n, 0.89, 0.162, 0.046, "light"); }
     }
     if this.playing() && this.stick != () {
-        ring(this.stick[0] - 0.12, this.stick[1] - 0.12, 0.24, 0.24, 0.012, "stick");
-        plain_oval(this.stick[0] + this.pull[0] * 0.07 - 0.05, this.stick[1] + this.pull[1] * 0.07 - 0.05, 0.1, 0.1, "stick");
+        this.draw_stick();
     }
     if !this.playing() && this.wait <= 0.0 {
         let won = this.phase == "won";
-        rect(0.09, 0.44, 0.82, 0.68, 0.06, "shade");
-        rect(0.11, 0.46, 0.78, 0.64, 0.05, "panel");
-        text(if !won { "The light went out" } else if this.day == 10 { "The ship is here!" } else { "The light still shines!" }, 0.5, 0.535, 0.062, if won { "button" } else { "bad" });
-        if won { for i in 0..3 { let big = if i == 1 { 0.12 } else { 0.1 }; sign("star", 0.5 + (i - 1) * 0.13 - big / 2, 0.645 - big / 2, big, big, if i < this.won { "gold" } else { "closed" }); } }
-        goo(#{ name: "cheer", x: if won { 0.425 } else { 0.4 }, y: if won { 0.72 } else { 0.62 }, size: if won { 0.15 } else { 0.2 }, color: "hero", mood: if won { "joy" } else { "sad" } });
-        text(this.beaten + " red goos beaten", 0.5, 0.915, 0.042, "soft");
-        rect(0.2, 0.96, 0.6, 0.13, 0.05, "button");
-        text(if won { "Day " + (this.day + 1) } else { "Try day " + this.day + " again" }, 0.5, 1.026, 0.052, "light");
+        let title = if !won { "The light went out" } else if this.day == 10 { "The ship is here!" } else { "The light still shines!" };
+        draw_card(#{ title: title, good: won, stars: if won { this.won }, goo: "hero", says: this.beaten + " red goos beaten" }, this.buttons());
     }
 }

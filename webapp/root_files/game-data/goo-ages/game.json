@@ -1,0 +1,2076 @@
+{
+ "name": "Goo Ages",
+ "order": 0,
+ "category": "Strategy",
+ "icon": "rocket",
+ "description": "Lead a small goo tribe from huts to the stars, one quick turn at a time, on a wide map with three funny rivals.",
+ "keywords": "turn based strategy, 4x, civilization, hex map, explore, build a town, ages, discoveries, wonders, rivals, diplomacy, rocket, museum, story, maps, 3d",
+ "how": [
+  "The big button always leads to what needs you next: a town, a goo, or news. When nothing does, it ends your turn.",
+  "Tap a goo, then a lit hexagon to send it there. Tap further off, and it keeps going for as many turns as it takes. Or let it explore by itself.",
+  "When a town grows, choose one more hexagon for it to work. Its signs show the berries, blocks, ideas, and shinies you'd get.",
+  "Give each town something to make: buildings, goos, or a great work that only one tribe in the world can have.",
+  "Ideas add up to discoveries. Pick one of three cards. Four from the same age, and your whole tribe moves on to the next.",
+  "Rivals become friends if you bring what they like, and not the same thing twice running. Leave one cross, and there may be a pillow fight.",
+  "In a pillow fight, tap a foe to see just what would happen, then decide. Dizzy goos only go home for a rest, and a borrowed town always comes back.",
+  "Win any way you like: finish a rocket, throw a party for best friends, or fill a museum with 18 things."
+ ],
+ "tips": [
+  "Berries make a town grow, so work a meadow or two first.",
+  "Send a Wagon out early. Stars mark the best places for a new town.",
+  "Old huts and wonders of nature are worth a detour. They fill museum shelves, too.",
+  "Pillows beat Bouncers, Bouncers beat Splash Cannons, and Splash Cannons beat Pillows.",
+  "Attack from beside a friend, and stand on hills. Being in the water makes you weaker.",
+  "If you're behind, discoveries cost less: a tenth off for each tribe you've met that's ahead of you.",
+  "Captain Blorp loves praise, Lady Fathom loves ideas, and Mayor Humble loves pie.",
+  "Goos with nothing to do can Stay. They wait quietly until you send them somewhere."
+ ],
+ "keys": "N or Space goes to what's next. The arrow keys move over the map, and Enter taps. E explores, R stays, T settles, F says go to a clash, 1 to 6 choose a card, Z zooms, P shows rivals, G the three ways to win, and M the worlds. Backspace closes.",
+ "pad_how": "The stick moves over the map, and A taps. X goes to what's next, Y sends a goo exploring, LB zooms, B closes, and RB goes to the buttons and back.",
+ "pad": {
+  "x": "n",
+  "y": "e",
+  "lb": "z"
+ },
+ "background": "deep",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start again from the first world? You'll lose your stars and the world you're in.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "colors": {
+  "deep": "#16305e",
+  "sky": "#5fb4ee",
+  "sky2": "#d5efff",
+  "sea": "#2b8fd8",
+  "sea2": "#5cc7ea",
+  "foam": "#e9fbff",
+  "sand": "#f0d9a0",
+  "meadow": "#74c04a",
+  "forest": "#5aa944",
+  "leaves": "#3f9a45",
+  "leaves2": "#6cbb48",
+  "hill": "#a9a06f",
+  "rock": "#9d93b4",
+  "snow": "#f2f7ff",
+  "cap": "#ffffff",
+  "ice": "#d6efff",
+  "desert": "#ecd08a",
+  "mist": "#eef4ff",
+  "river": "#4db8ee",
+  "wood": "#a8703f",
+  "cream": "#fff1d8",
+  "steel": "#93a3bd",
+  "berry": "#ee5a78",
+  "block": "#c98a54",
+  "idea": "#8a6cf0",
+  "gold": "#ffc83d",
+  "leafy": "#58ad48",
+  "glowy": "#ffe48a",
+  "lava": "#ff7a3c",
+  "hero": "#3fa4f6",
+  "blorp": "#ff8f3a",
+  "fathom": "#a767e8",
+  "humble": "#5cb85a",
+  "roof0": "#2f7de0",
+  "roof1": "#e8632f",
+  "roof2": "#7f45c9",
+  "roof3": "#2f9450",
+  "ink": "#2b2340",
+  "light": "#ffffff",
+  "shade": "#152449d8",
+  "panel": "#fffffff4",
+  "card": "#e8effb",
+  "button": "#2f7de0",
+  "go": "#2f9e55",
+  "off": "#8490ab",
+  "good": "#2f9e55",
+  "bad": "#d23c4e",
+  "star": "#ffc83d",
+  "path": "#f3dfae",
+  "lit": "#fff7b0"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 560,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "step": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 420,
+   "time": 0.09,
+   "volume": 0.16
+  },
+  "no": {
+   "wave": "square",
+   "from": 190,
+   "to": 130,
+   "time": 0.13,
+   "volume": 0.12
+  },
+  "built": {
+   "wave": "triangle",
+   "from": 330,
+   "to": 990,
+   "time": 0.3,
+   "volume": 0.26
+  },
+  "grow": {
+   "wave": "sine",
+   "from": 440,
+   "to": 880,
+   "time": 0.18,
+   "volume": 0.2
+  },
+  "turn": {
+   "wave": "sine",
+   "from": 280,
+   "to": 520,
+   "time": 0.2,
+   "volume": 0.2
+  },
+  "learn": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1240,
+   "time": 0.35,
+   "volume": 0.28
+  },
+  "find": {
+   "wave": "triangle",
+   "from": 660,
+   "to": 1320,
+   "time": 0.25,
+   "volume": 0.24
+  },
+  "coin": {
+   "wave": "sine",
+   "from": 880,
+   "to": 1320,
+   "time": 0.12,
+   "volume": 0.2
+  },
+  "heart": {
+   "wave": "sine",
+   "from": 520,
+   "to": 780,
+   "time": 0.22,
+   "volume": 0.24
+  },
+  "pillow": {
+   "wave": "sine",
+   "from": 170,
+   "to": 70,
+   "time": 0.16,
+   "volume": 0.3
+  },
+  "rumble": {
+   "wave": "sawtooth",
+   "from": 90,
+   "to": 40,
+   "time": 0.6,
+   "volume": 0.2
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.6,
+   "volume": 0.34
+  }
+ },
+ "recipe": {
+  "first": "maps",
+  "hardest": 30,
+  "tries": 60,
+  "seed": 3,
+  "numbers": [
+   {
+    "name": "rivals",
+    "from": 3,
+    "to": 3,
+    "vary": 0
+   }
+  ],
+  "choices": [
+   {
+    "name": "shape",
+    "of": [
+     "one",
+     "two",
+     "ring",
+     "isles"
+    ]
+   },
+   {
+    "name": "twist",
+    "of": [
+     "",
+     "winter",
+     "rumble"
+    ]
+   },
+   {
+    "name": "word",
+    "of": [
+     "Wobbly",
+     "Merry",
+     "Sleepy",
+     "Lucky",
+     "Bouncy",
+     "Misty",
+     "Golden",
+     "Tickly",
+     "Crooked",
+     "Sunny"
+    ]
+   },
+   {
+    "name": "place",
+    "of": [
+     "Shores",
+     "Isles",
+     "Reach",
+     "Corner",
+     "Lands",
+     "Bend",
+     "Meadows",
+     "Heights"
+    ]
+   }
+  ],
+  "extras": []
+ },
+ "content": {
+  "maps": [
+   {
+    "name": "Puddle Valley",
+    "par": 70,
+    "folk": [
+     2,
+     1,
+     0
+    ],
+    "rows": [
+     "~~~~~~~~~~~~~~~~~~",
+     "~~nn~~~~F~~nnMn~~~",
+     "~nnMhu~~~~nnhMM.~~",
+     "~~nh..f~~~.f.h.u~~",
+     "~F~.ff...~.B..hq~~",
+     "~~l..f.2.rr..ff.F~",
+     "~~.u...hh.rb.f..~~",
+     "~..b.MMh..r.....~~",
+     "~.f..hMr.rr.u.s.F~",
+     "~ff.Yr.rr...h.sc~~",
+     "~~f..r..b.f.hqs~~~",
+     "~~.b.rr..fff.u.~~~",
+     "~F~..~r~.4f..1.~~~",
+     "~~~u.~~~..f.h.~F~~",
+     "~~~..s~~s...A.b~~~",
+     "~~~3sl~~~u...f~~~~",
+     "~~~~~~~F~~l.~~~~~~",
+     "~~~~~~~~~~~~~~~~~~"
+    ]
+   },
+   {
+    "name": "Two Shores",
+    "par": 72,
+    "folk": [
+     0,
+     2,
+     1
+    ],
+    "known": [
+     "rowing"
+    ],
+    "rows": [
+     "~~~~~~~~~~~~~~~~~~~~",
+     "~~nn~~~~~~~~~~nnn~~~",
+     "~nnhM~~~~~F~~nnMhn~~",
+     "~~n.u.~~~~~~~.hM.u~~",
+     "~~.ff.F~~~~~.ff..b~~",
+     "~.b.fh.~~2~~.f.A..~~",
+     "~..Y.h.~~u~~F..r..~~",
+     "~.r.b.~~~~~~~.rr.5~~",
+     "~~r..ff~~F~~~rr.hh~~",
+     "~~~r.fu~~~~~~~.bhq~~",
+     "~F~.1.~~~.b~~~..f.~~",
+     "~~~~s~~~.f.u~~~s.~~~",
+     "~~~~~~~~hq.~~F~~~~~~",
+     "~~~ss~~~3.f~~~~.l~~~",
+     "~~sc.u~~~s~~~~s..f~~",
+     "~~s.B..~~~~~~.u.C.~~",
+     "~~lf.hhF~~~~~4.b.f~~",
+     "~~~f.hq~~~~~~~.hhF~~",
+     "~~~~..~~~~~~~~~.~~~~",
+     "~~~~~~~~~~~~~~~~~~~~"
+    ]
+   },
+   {
+    "name": "The Frozen Sound",
+    "par": 72,
+    "folk": [
+     1,
+     0,
+     2
+    ],
+    "twist": "winter",
+    "rows": [
+     "~~~~~~~~~~~~~~~~~~~~",
+     "~~nnnn~~~~~~nnnnn~~~",
+     "~nnMMhn~~~~nnhMnnn~~",
+     "~n.hMu.~~~~n.hh.B.~~",
+     "~~.f.b.~~~~~..f..b~~",
+     "~F.ff..~n1~~~.fu.~~~",
+     "~~~.Y.~~nu~~~~.~~F~~",
+     "~~.h..~~~~~~~~~~~~~~",
+     "~~hqh~~~~~nn~~~~.u~~",
+     "~~~5~~~F~nMMn~~..f~~",
+     "~~~~~~~~~nh4n~~.b.~~",
+     "~~F~~~~~~~nn~~~~hq~~",
+     "~~.uf~~~~~~~~F~~h.~~",
+     "~..f.b~~~u2~~~~~~~~~",
+     "~.A.h.~~~n~~~~..~~~~",
+     "~..hMq~~~~~~~.C.f~~~",
+     "~~b.hM~F~~~~~.bff3~~",
+     "~~n.nn~~~~~~~nhhMn~~",
+     "~~~nn~~~~~~~~~nnn~~~",
+     "~~~~~~~~~~~~~~~~~~~~"
+    ]
+   },
+   {
+    "name": "Grumbletop",
+    "par": 74,
+    "folk": [
+     2,
+     0,
+     1
+    ],
+    "twist": "rumble",
+    "rows": [
+     "~~~~~~~~~~~~~~~~~~~~~",
+     "~~~~nnn~~~~~~nnn~~~~~",
+     "~~nnhMhn~~F~nnMhnn~~~",
+     "~~n.B..u.~~~.h.A.n~~~",
+     "~F.f.b..f.~~.f...b.~~",
+     "~~.ff.r.ff.ufff.r..~~",
+     "~~..h.r.6..fh..r.hq~~",
+     "~u.hq.rr...h.rr..h.~~",
+     "~~..h...r.hhr...u..~~",
+     "~~~.....hhMh...2..~~~",
+     "~~F~.u.hhMVMhh..~~~~~",
+     "~~~..b..hMMhh.b..~~~~",
+     "~~~.4...rhhr....s.F~~",
+     "~~....rrr..rr.u..s.~~",
+     "~~hq.r..f....rr..sl~~",
+     "~~h.r.ffff..f..r.sc~~",
+     "~F..r..ff.b.ff.r..~~~",
+     "~~u..Y..3~~..f..C.u~~",
+     "~~~.b...~~F~.h.b.~~~~",
+     "~~~~sc~~~~~~~.1l~~~~~",
+     "~~~~~~~~~~~~~~~~~~~~~"
+    ]
+   }
+  ],
+  "land_names": {
+   "~": "Water",
+   "g": "Meadow",
+   "f": "Forest",
+   "h": "Hills",
+   "M": "Mountain",
+   "V": "Grumbling mountain",
+   "s": "Sand",
+   "n": "Snow"
+  },
+  "learn_order": [
+   "baskets",
+   "sticks",
+   "rowing",
+   "drums",
+   "pillows",
+   "clouds",
+   "wheels",
+   "digging",
+   "scribbles",
+   "swapping",
+   "pots",
+   "tracks",
+   "museums",
+   "sails",
+   "planting",
+   "bread",
+   "compass",
+   "bubbles",
+   "songs",
+   "parties",
+   "gears",
+   "post",
+   "spyglass",
+   "plumbing",
+   "print",
+   "springs",
+   "lamps",
+   "trains",
+   "radio",
+   "fridges",
+   "jelly",
+   "cinema",
+   "rockets",
+   "robots",
+   "scopes",
+   "snacks",
+   "boots",
+   "greetings"
+  ],
+  "order": {
+   "town": [
+    "garden",
+    "bench",
+    "stump",
+    "fort",
+    "stall",
+    "school",
+    "mill",
+    "stage",
+    "clock",
+    "lab",
+    "works",
+    "port"
+   ],
+   "units": [
+    "scout",
+    "wagon",
+    "pillow",
+    "splash",
+    "boat",
+    "bounce",
+    "balloon"
+   ],
+   "works": [
+    "drum",
+    "pie",
+    "duck",
+    "pyramid",
+    "socks",
+    "pancakes",
+    "giant",
+    "tickler",
+    "mirrors",
+    "teapot"
+   ]
+  },
+  "gives": {
+   "~": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "g": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "f": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "h": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "M": [
+    0,
+    1,
+    1,
+    0
+   ],
+   "V": [
+    0,
+    1,
+    2,
+    0
+   ],
+   "s": [
+    0,
+    1,
+    0,
+    1
+   ],
+   "n": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  "site_worth": {
+   "~": 1.6,
+   "g": 2.2,
+   "f": 2.2,
+   "h": 2.2,
+   "M": 1.6,
+   "V": 2.0,
+   "s": 1.6,
+   "n": 1.4
+  },
+  "ages": [
+   {
+    "name": "Mud Age",
+    "says": "A hut, a scout, and a good idea."
+   },
+   {
+    "name": "Pebble Age",
+    "says": "Stone houses, and Splash Cannons."
+   },
+   {
+    "name": "Sail Age",
+    "says": "Everyone can cross the water now, and boats can sail."
+   },
+   {
+    "name": "Clock Age",
+    "says": "Towers go up, and Bouncers bounce."
+   },
+   {
+    "name": "Spark Age",
+    "says": "Lights come on, and balloons go up."
+   },
+   {
+    "name": "Star Age",
+    "says": "Look up! That's where we're going."
+   }
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "right": false
+   },
+   "blorp": {
+    "who": "Captain Blorp",
+    "color": "blorp",
+    "mood": "joy",
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "fathom": {
+    "who": "Lady Fathom",
+    "color": "fathom",
+    "mood": "happy",
+    "hat": "flower",
+    "hat_color": "light"
+   },
+   "humble": {
+    "who": "Mayor Humble",
+    "color": "humble",
+    "mood": "happy",
+    "hat": "leaf",
+    "hat_color": "leafy"
+   }
+  },
+  "tale": {
+   "map1": [
+    [
+     "you",
+     "One hut, one pillow, and all this land. Where do we start?"
+    ],
+    [
+     "you",
+     "The big button always shows what's next. Let's press it!"
+    ]
+   ],
+   "map2": [
+    [
+     "you",
+     "Our land stops at the water. But I can see smoke over there."
+    ],
+    [
+     "you",
+     "Good thing we can paddle."
+    ]
+   ],
+   "map3": [
+    [
+     "fathom",
+     "Every winter the sea freezes. Three turns, no more."
+    ],
+    [
+     "you",
+     "So for three turns, everywhere is next door?"
+    ],
+    [
+     "fathom",
+     "Do bring a scarf."
+    ]
+   ],
+   "map4": [
+    [
+     "humble",
+     "That mountain grumbles. When it does, get off it, quick."
+    ],
+    [
+     "humble",
+     "Mind you, nothing grows turnips like warm goo."
+    ]
+   ],
+   "made": [
+    [
+     "you",
+     "A brand new world. Let's see who lives here."
+    ]
+   ]
+  },
+  "learn baskets": {
+   "age": 1,
+   "name": "Berry Baskets",
+   "sign": "leaf",
+   "color": "leafy",
+   "says": "Meadows give 1 more berry",
+   "does": [
+    [
+     "g",
+     0,
+     1
+    ]
+   ]
+  },
+  "learn sticks": {
+   "age": 1,
+   "name": "Stick Stacking",
+   "sign": "petal",
+   "color": "wood",
+   "says": "Forests give 1 more block",
+   "does": [
+    [
+     "f",
+     1,
+     1
+    ]
+   ]
+  },
+  "learn rowing": {
+   "age": 1,
+   "name": "Paddling",
+   "sign": "drop",
+   "color": "sea",
+   "says": "Goos can row over water, and water gives 1 more berry",
+   "does": [
+    [
+     "row",
+     1
+    ],
+    [
+     "~",
+     0,
+     1
+    ]
+   ]
+  },
+  "learn drums": {
+   "age": 1,
+   "name": "Drumming",
+   "sign": "sun",
+   "color": "gold",
+   "says": "A heart with everyone you know, and each town makes 1 more shiny",
+   "does": [
+    [
+     "hearts",
+     1
+    ],
+    [
+     "town",
+     3,
+     1
+    ]
+   ]
+  },
+  "learn pillows": {
+   "age": 1,
+   "name": "Pillow Stuffing",
+   "sign": "cloud",
+   "color": "light",
+   "says": "Your goos clash better, by 1",
+   "does": [
+    [
+     "hit",
+     1
+    ]
+   ]
+  },
+  "learn clouds": {
+   "age": 1,
+   "name": "Cloud Watching",
+   "sign": "cloud",
+   "color": "idea",
+   "says": "Each town has 1 more idea",
+   "does": [
+    [
+     "town",
+     2,
+     1
+    ]
+   ]
+  },
+  "learn wheels": {
+   "age": 2,
+   "name": "Wheels",
+   "sign": "sun",
+   "color": "steel",
+   "says": "Goos on land go 1 step further",
+   "does": [
+    [
+     "steps",
+     1
+    ]
+   ]
+  },
+  "learn digging": {
+   "age": 2,
+   "name": "Digging",
+   "sign": "diamond",
+   "color": "hill",
+   "says": "Hills give 1 more block",
+   "does": [
+    [
+     "h",
+     1,
+     1
+    ]
+   ]
+  },
+  "learn scribbles": {
+   "age": 2,
+   "name": "Scribbles",
+   "sign": "leaf",
+   "color": "idea",
+   "says": "Each town has 2 more ideas",
+   "does": [
+    [
+     "town",
+     2,
+     2
+    ]
+   ]
+  },
+  "learn swapping": {
+   "age": 2,
+   "name": "Swapping",
+   "sign": "star",
+   "color": "gold",
+   "says": "Each town makes 2 more shinies",
+   "does": [
+    [
+     "town",
+     3,
+     2
+    ]
+   ]
+  },
+  "learn pots": {
+   "age": 2,
+   "name": "Pots",
+   "sign": "heart",
+   "color": "berry",
+   "says": "Towns need fewer berries to grow",
+   "does": [
+    [
+     "pots",
+     1
+    ]
+   ]
+  },
+  "learn tracks": {
+   "age": 2,
+   "name": "Reading Tracks",
+   "sign": "arrow",
+   "color": "leafy",
+   "says": "Your goos see 1 further. A map for the museum, too",
+   "does": [
+    [
+     "sight",
+     1
+    ],
+    [
+     "find",
+     1
+    ]
+   ]
+  },
+  "learn museums": {
+   "age": 3,
+   "name": "Museums",
+   "sign": "crown",
+   "color": "gold",
+   "says": "A town can build a great museum. Fill it to win",
+   "does": [
+    [
+     "town",
+     3,
+     1
+    ]
+   ],
+   "key": true,
+   "way": "museum"
+  },
+  "learn sails": {
+   "age": 3,
+   "name": "Sails",
+   "sign": "cloud",
+   "color": "sea",
+   "says": "Boats go 2 further, and water gives 1 more shiny",
+   "does": [
+    [
+     "sea",
+     2
+    ],
+    [
+     "~",
+     3,
+     1
+    ]
+   ]
+  },
+  "learn planting": {
+   "age": 3,
+   "name": "Tree Planting",
+   "sign": "leaf",
+   "color": "leafy",
+   "says": "Forests give 1 more berry",
+   "does": [
+    [
+     "f",
+     0,
+     1
+    ]
+   ]
+  },
+  "learn bread": {
+   "age": 3,
+   "name": "Bread",
+   "sign": "sun",
+   "color": "gold",
+   "says": "Meadows give 1 more berry",
+   "does": [
+    [
+     "g",
+     0,
+     1
+    ]
+   ]
+  },
+  "learn compass": {
+   "age": 3,
+   "name": "Compasses",
+   "sign": "arrow",
+   "color": "steel",
+   "says": "Goos go 1 step further. A map for the museum, too",
+   "does": [
+    [
+     "steps",
+     1
+    ],
+    [
+     "find",
+     1
+    ]
+   ]
+  },
+  "learn bubbles": {
+   "age": 3,
+   "name": "Bubble Shields",
+   "sign": "shield",
+   "color": "sea",
+   "says": "Your goos clash better, by 1",
+   "does": [
+    [
+     "hit",
+     1
+    ]
+   ]
+  },
+  "learn songs": {
+   "age": 3,
+   "name": "Songs",
+   "sign": "heart",
+   "color": "berry",
+   "says": "A heart with everyone you know, and each town makes 1 more shiny",
+   "does": [
+    [
+     "hearts",
+     1
+    ],
+    [
+     "town",
+     3,
+     1
+    ]
+   ]
+  },
+  "learn parties": {
+   "age": 4,
+   "name": "Party Planning",
+   "sign": "heart",
+   "color": "berry",
+   "says": "Be everyone's best friend, then throw the Great Party to win",
+   "does": [
+    [
+     "town",
+     3,
+     1
+    ]
+   ],
+   "key": true,
+   "way": "love"
+  },
+  "learn gears": {
+   "age": 4,
+   "name": "Clockwork",
+   "sign": "sun",
+   "color": "steel",
+   "says": "Each town makes 2 more blocks",
+   "does": [
+    [
+     "town",
+     1,
+     2
+    ]
+   ]
+  },
+  "learn post": {
+   "age": 4,
+   "name": "Post Goos",
+   "sign": "arrow",
+   "color": "gold",
+   "says": "You can visit rivals sooner, and get a heart with each now",
+   "does": [
+    [
+     "post",
+     1
+    ],
+    [
+     "hearts",
+     1
+    ]
+   ]
+  },
+  "learn spyglass": {
+   "age": 4,
+   "name": "Spyglasses",
+   "sign": "moon",
+   "color": "idea",
+   "says": "Snow, sand, and mountains give 1 more idea",
+   "does": [
+    [
+     "n",
+     2,
+     1
+    ],
+    [
+     "s",
+     2,
+     1
+    ],
+    [
+     "M",
+     2,
+     1
+    ]
+   ]
+  },
+  "learn plumbing": {
+   "age": 4,
+   "name": "Plumbing",
+   "sign": "drop",
+   "color": "sea",
+   "says": "Each town gets 2 more berries",
+   "does": [
+    [
+     "town",
+     0,
+     2
+    ]
+   ]
+  },
+  "learn print": {
+   "age": 4,
+   "name": "Printing",
+   "sign": "leaf",
+   "color": "idea",
+   "says": "Each town has 2 more ideas",
+   "does": [
+    [
+     "town",
+     2,
+     2
+    ]
+   ]
+  },
+  "learn springs": {
+   "age": 4,
+   "name": "Springs",
+   "sign": "bolt",
+   "color": "steel",
+   "says": "Goos go 1 step further and clash better, by 1",
+   "does": [
+    [
+     "steps",
+     1
+    ],
+    [
+     "hit",
+     1
+    ]
+   ]
+  },
+  "learn lamps": {
+   "age": 5,
+   "name": "Lamps",
+   "sign": "sun",
+   "color": "gold",
+   "says": "Each town has 3 more ideas",
+   "does": [
+    [
+     "town",
+     2,
+     3
+    ]
+   ]
+  },
+  "learn trains": {
+   "age": 5,
+   "name": "Trains",
+   "sign": "arrow",
+   "color": "steel",
+   "says": "Goos go 1 step further, and each town makes 2 more blocks",
+   "does": [
+    [
+     "steps",
+     1
+    ],
+    [
+     "town",
+     1,
+     2
+    ]
+   ]
+  },
+  "learn radio": {
+   "age": 5,
+   "name": "Radio",
+   "sign": "bolt",
+   "color": "berry",
+   "says": "A heart with everyone you know, and visits come sooner",
+   "does": [
+    [
+     "hearts",
+     1
+    ],
+    [
+     "post",
+     1
+    ]
+   ]
+  },
+  "learn fridges": {
+   "age": 5,
+   "name": "Fridges",
+   "sign": "diamond",
+   "color": "sea",
+   "says": "Water and meadows give 1 more berry",
+   "does": [
+    [
+     "~",
+     0,
+     1
+    ],
+    [
+     "g",
+     0,
+     1
+    ]
+   ]
+  },
+  "learn jelly": {
+   "age": 5,
+   "name": "Jelly Power",
+   "sign": "drop",
+   "color": "leafy",
+   "says": "Hills and forests give 1 more block",
+   "does": [
+    [
+     "h",
+     1,
+     1
+    ],
+    [
+     "f",
+     1,
+     1
+    ]
+   ]
+  },
+  "learn cinema": {
+   "age": 5,
+   "name": "Moving Pictures",
+   "sign": "star",
+   "color": "gold",
+   "says": "Each town makes 4 more shinies",
+   "does": [
+    [
+     "town",
+     3,
+     4
+    ]
+   ]
+  },
+  "learn rockets": {
+   "age": 6,
+   "name": "Rockets",
+   "sign": "bolt",
+   "color": "berry",
+   "says": "Towns can build the 3 parts of a rocket. Finish it to win",
+   "does": [
+    [
+     "town",
+     2,
+     1
+    ]
+   ],
+   "key": true,
+   "way": "stars"
+  },
+  "learn robots": {
+   "age": 6,
+   "name": "Robot Helpers",
+   "sign": "gem",
+   "color": "steel",
+   "says": "Each town makes 5 more blocks",
+   "does": [
+    [
+     "town",
+     1,
+     5
+    ]
+   ]
+  },
+  "learn scopes": {
+   "age": 6,
+   "name": "Telescopes",
+   "sign": "moon",
+   "color": "idea",
+   "says": "Each town has 5 more ideas",
+   "does": [
+    [
+     "town",
+     2,
+     5
+    ]
+   ]
+  },
+  "learn snacks": {
+   "age": 6,
+   "name": "Space Snacks",
+   "sign": "heart",
+   "color": "berry",
+   "says": "Each town gets 4 more berries",
+   "does": [
+    [
+     "town",
+     0,
+     4
+    ]
+   ]
+  },
+  "learn boots": {
+   "age": 6,
+   "name": "Jet Boots",
+   "sign": "arrow",
+   "color": "gold",
+   "says": "Goos go 2 steps further",
+   "does": [
+    [
+     "steps",
+     2
+    ]
+   ]
+  },
+  "learn greetings": {
+   "age": 6,
+   "name": "Star Greetings",
+   "sign": "star",
+   "color": "gold",
+   "says": "Two hearts with everyone you know",
+   "does": [
+    [
+     "hearts",
+     2
+    ]
+   ]
+  },
+  "item garden": {
+   "kind": "town",
+   "age": 1,
+   "name": "Snack Garden",
+   "sign": "leaf",
+   "color": "leafy",
+   "cost": 18,
+   "gives": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "says": "+2 berries"
+  },
+  "item bench": {
+   "kind": "town",
+   "age": 1,
+   "name": "Workshop",
+   "sign": "diamond",
+   "color": "wood",
+   "cost": 22,
+   "gives": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "says": "+2 blocks"
+  },
+  "item stump": {
+   "kind": "town",
+   "age": 1,
+   "name": "Thinking Stump",
+   "sign": "cloud",
+   "color": "idea",
+   "cost": 18,
+   "gives": [
+    0,
+    0,
+    2,
+    0
+   ],
+   "says": "+2 ideas"
+  },
+  "item fort": {
+   "kind": "town",
+   "age": 2,
+   "name": "Pillow Fort",
+   "sign": "shield",
+   "color": "steel",
+   "cost": 26,
+   "gives": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "says": "Harder to borrow"
+  },
+  "item stall": {
+   "kind": "town",
+   "age": 2,
+   "name": "Swap Stall",
+   "sign": "star",
+   "color": "gold",
+   "cost": 26,
+   "gives": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "says": "+3 shinies"
+  },
+  "item school": {
+   "kind": "town",
+   "age": 3,
+   "name": "School",
+   "sign": "moon",
+   "color": "idea",
+   "cost": 48,
+   "gives": [
+    0,
+    0,
+    4,
+    0
+   ],
+   "says": "+4 ideas"
+  },
+  "item mill": {
+   "kind": "town",
+   "age": 3,
+   "name": "Windmill",
+   "sign": "petal",
+   "color": "steel",
+   "cost": 48,
+   "gives": [
+    1,
+    3,
+    0,
+    0
+   ],
+   "says": "+3 blocks, +1 berry"
+  },
+  "item stage": {
+   "kind": "town",
+   "age": 4,
+   "name": "Bandstand",
+   "sign": "heart",
+   "color": "berry",
+   "cost": 64,
+   "gives": [
+    0,
+    0,
+    1,
+    5
+   ],
+   "says": "+5 shinies, +1 idea"
+  },
+  "item clock": {
+   "kind": "town",
+   "age": 4,
+   "name": "Clock Tower",
+   "sign": "sun",
+   "color": "gold",
+   "cost": 72,
+   "gives": [
+    2,
+    3,
+    1,
+    0
+   ],
+   "says": "+3 blocks, +2 berries, +1 idea"
+  },
+  "item lab": {
+   "kind": "town",
+   "age": 5,
+   "name": "Bubble Lab",
+   "sign": "drop",
+   "color": "sea",
+   "cost": 96,
+   "gives": [
+    0,
+    0,
+    7,
+    0
+   ],
+   "says": "+7 ideas"
+  },
+  "item works": {
+   "kind": "town",
+   "age": 5,
+   "name": "Jelly Works",
+   "sign": "bolt",
+   "color": "leafy",
+   "cost": 96,
+   "gives": [
+    0,
+    7,
+    0,
+    0
+   ],
+   "says": "+7 blocks"
+  },
+  "item port": {
+   "kind": "town",
+   "age": 6,
+   "name": "Star Port",
+   "sign": "arrow",
+   "color": "berry",
+   "cost": 130,
+   "gives": [
+    2,
+    4,
+    4,
+    4
+   ],
+   "says": "+4 of most things"
+  },
+  "item fair": {
+   "kind": "town",
+   "age": 1,
+   "name": "Street Fair",
+   "sign": "star",
+   "color": "berry",
+   "cost": 0,
+   "gives": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "says": "Turns half the blocks into shinies"
+  },
+  "item scout": {
+   "kind": "unit",
+   "age": 1,
+   "name": "Scout",
+   "sign": "arrow",
+   "color": "leafy",
+   "cost": 12,
+   "says": "Goes far and sees far"
+  },
+  "item wagon": {
+   "kind": "unit",
+   "age": 1,
+   "name": "Wagon",
+   "sign": "flower",
+   "color": "berry",
+   "cost": 22,
+   "says": "Starts a new town"
+  },
+  "item pillow": {
+   "kind": "unit",
+   "age": 1,
+   "name": "Pillow Goo",
+   "sign": "cloud",
+   "color": "light",
+   "cost": 16,
+   "says": "Beats Bouncers"
+  },
+  "item splash": {
+   "kind": "unit",
+   "age": 2,
+   "name": "Splash Cannon",
+   "sign": "drop",
+   "color": "sea",
+   "cost": 22,
+   "says": "Splashes from 2 away. Beats Pillow Goos"
+  },
+  "item boat": {
+   "kind": "unit",
+   "age": 3,
+   "name": "Boat",
+   "sign": "petal",
+   "color": "wood",
+   "cost": 24,
+   "says": "Sails far. Beats goos in the water"
+  },
+  "item bounce": {
+   "kind": "unit",
+   "age": 4,
+   "name": "Bouncer",
+   "sign": "sun",
+   "color": "gold",
+   "cost": 30,
+   "says": "Quick. Beats Splash Cannons"
+  },
+  "item balloon": {
+   "kind": "unit",
+   "age": 5,
+   "name": "Balloon",
+   "sign": "heart",
+   "color": "berry",
+   "cost": 40,
+   "says": "Flies over everything"
+  },
+  "item drum": {
+   "kind": "work",
+   "age": 1,
+   "name": "The Big Drum",
+   "sign": "sun",
+   "color": "berry",
+   "cost": 55,
+   "does": [
+    [
+     "meet",
+     1
+    ],
+    [
+     "hearts",
+     1
+    ]
+   ],
+   "says": "BOOM! You meet everyone at once, and get a heart with each"
+  },
+  "item pie": {
+   "kind": "work",
+   "age": 1,
+   "name": "The Everlasting Pie",
+   "sign": "heart",
+   "color": "gold",
+   "cost": 60,
+   "does": [
+    [
+     "town",
+     0,
+     2
+    ]
+   ],
+   "says": "Nobody can finish it. Each of your towns gets 2 more berries"
+  },
+  "item duck": {
+   "kind": "work",
+   "age": 2,
+   "name": "The Giant Rubber Duck",
+   "sign": "petal",
+   "color": "gold",
+   "cost": 80,
+   "does": [
+    [
+     "~",
+     0,
+     1
+    ],
+    [
+     "~",
+     3,
+     1
+    ],
+    [
+     "sea",
+     2
+    ]
+   ],
+   "says": "It squeaks at noon. Water gives 1 more berry and shiny",
+   "wet": true
+  },
+  "item pyramid": {
+   "kind": "work",
+   "age": 2,
+   "name": "The Upside-Down Pyramid",
+   "sign": "diamond",
+   "color": "steel",
+   "cost": 85,
+   "does": [
+    [
+     "cheap",
+     1
+    ]
+   ],
+   "says": "Balances on its tip. Everything you build costs a tenth less"
+  },
+  "item socks": {
+   "kind": "work",
+   "age": 3,
+   "name": "Library of Lost Socks",
+   "sign": "leaf",
+   "color": "idea",
+   "cost": 120,
+   "does": [
+    [
+     "socks",
+     1
+    ],
+    [
+     "town",
+     2,
+     1
+    ]
+   ],
+   "says": "One of each pair. Discoveries take a tenth fewer ideas"
+  },
+  "item pancakes": {
+   "kind": "work",
+   "age": 3,
+   "name": "Leaning Tower of Pancakes",
+   "sign": "sun",
+   "color": "wood",
+   "cost": 120,
+   "does": [
+    [
+     "big",
+     2
+    ],
+    [
+     "town",
+     0,
+     1
+    ]
+   ],
+   "says": "Breakfast for all. Your towns can grow 2 bigger"
+  },
+  "item giant": {
+   "kind": "work",
+   "age": 4,
+   "name": "The Snoring Giant",
+   "sign": "moon",
+   "color": "leafy",
+   "cost": 160,
+   "does": [
+    [
+     "calm",
+     1
+    ],
+    [
+     "town",
+     2,
+     1
+    ]
+   ],
+   "says": "Shh! Nobody dares start a pillow fight with you"
+  },
+  "item tickler": {
+   "kind": "work",
+   "age": 4,
+   "name": "The Great Tickler",
+   "sign": "flower",
+   "color": "berry",
+   "cost": 150,
+   "does": [
+    [
+     "tickle",
+     1
+    ],
+    [
+     "hit",
+     1
+    ]
+   ],
+   "says": "A thousand feathers. Your towns are much harder to borrow"
+  },
+  "item mirrors": {
+   "kind": "work",
+   "age": 5,
+   "name": "The Palace of Mirrors",
+   "sign": "gem",
+   "color": "sea",
+   "cost": 220,
+   "does": [
+    [
+     "hearts",
+     2
+    ],
+    [
+     "town",
+     3,
+     2
+    ]
+   ],
+   "says": "Everyone looks wonderful. Two hearts with everybody"
+  },
+  "item teapot": {
+   "kind": "work",
+   "age": 5,
+   "name": "The Bottomless Teapot",
+   "sign": "drop",
+   "color": "steel",
+   "cost": 220,
+   "does": [
+    [
+     "town",
+     0,
+     1
+    ],
+    [
+     "town",
+     1,
+     1
+    ],
+    [
+     "town",
+     2,
+     1
+    ],
+    [
+     "town",
+     3,
+     1
+    ]
+   ],
+   "says": "Always tea time. Each town makes 1 more of everything"
+  },
+  "item museum": {
+   "kind": "key",
+   "age": 3,
+   "name": "Great Museum",
+   "sign": "crown",
+   "color": "gold",
+   "cost": 150,
+   "does": [],
+   "says": "Fill its 18 shelves to win"
+  },
+  "item paint": {
+   "kind": "key",
+   "age": 3,
+   "name": "Paint a Picture",
+   "sign": "flower",
+   "color": "berry",
+   "cost": 60,
+   "does": [],
+   "says": "One more thing for the museum"
+  },
+  "item party": {
+   "kind": "key",
+   "age": 4,
+   "name": "The Great Party",
+   "sign": "heart",
+   "color": "berry",
+   "cost": 230,
+   "does": [],
+   "says": "Everybody comes. You win"
+  },
+  "item part": {
+   "kind": "key",
+   "age": 6,
+   "name": "Rocket Part",
+   "sign": "bolt",
+   "color": "berry",
+   "cost": 150,
+   "does": [],
+   "says": "Three make a rocket"
+  },
+  "unit scout": {
+   "name": "Scout",
+   "steps": 3,
+   "sees": 3,
+   "way": "land",
+   "fights": false,
+   "far": 1,
+   "beats": "",
+   "edge": ""
+  },
+  "unit wagon": {
+   "name": "Wagon",
+   "steps": 2,
+   "sees": 2,
+   "way": "land",
+   "fights": false,
+   "far": 1,
+   "beats": "",
+   "edge": ""
+  },
+  "unit pillow": {
+   "name": "Pillow Goo",
+   "steps": 2,
+   "sees": 2,
+   "way": "land",
+   "fights": true,
+   "far": 1,
+   "beats": "bounce",
+   "edge": "pillows catch bouncers"
+  },
+  "unit splash": {
+   "name": "Splash Cannon",
+   "steps": 2,
+   "sees": 2,
+   "way": "land",
+   "fights": true,
+   "far": 2,
+   "beats": "pillow",
+   "edge": "wet pillows are heavy"
+  },
+  "unit bounce": {
+   "name": "Bouncer",
+   "steps": 3,
+   "sees": 2,
+   "way": "land",
+   "fights": true,
+   "far": 1,
+   "beats": "splash",
+   "edge": "too quick to splash"
+  },
+  "unit boat": {
+   "name": "Boat",
+   "steps": 4,
+   "sees": 3,
+   "way": "sea",
+   "fights": true,
+   "far": 1,
+   "beats": "",
+   "edge": ""
+  },
+  "unit balloon": {
+   "name": "Balloon",
+   "steps": 4,
+   "sees": 3,
+   "way": "air",
+   "fights": true,
+   "far": 1,
+   "beats": "boat",
+   "edge": "from above"
+  },
+  "treat t1": {
+   "name": "Berry patch",
+   "gives": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  "treat t2": {
+   "name": "Smooth stone",
+   "gives": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  "treat t3": {
+   "name": "Singing shells",
+   "gives": [
+    0,
+    0,
+    2,
+    0
+   ]
+  },
+  "treat t4": {
+   "name": "Crystals",
+   "gives": [
+    0,
+    0,
+    0,
+    3
+   ]
+  },
+  "treat t10": {
+   "name": "The Giggling Geyser",
+   "gives": [
+    1,
+    0,
+    3,
+    0
+   ],
+   "says": "It laughs every time it goes off."
+  },
+  "treat t11": {
+   "name": "Rainbow Rock",
+   "gives": [
+    0,
+    2,
+    0,
+    3
+   ],
+   "says": "Seven colors, and it hums a little."
+  },
+  "treat t12": {
+   "name": "The Whispering Arch",
+   "gives": [
+    0,
+    1,
+    3,
+    1
+   ],
+   "says": "It repeats what you say, but nicer."
+  },
+  "treat t13": {
+   "name": "The Grandmother Tree",
+   "gives": [
+    3,
+    2,
+    0,
+    0
+   ],
+   "says": "Older than anybody can count."
+  },
+  "treat t14": {
+   "name": "The Crystal Crown",
+   "gives": [
+    0,
+    1,
+    1,
+    4
+   ],
+   "says": "Nobody has ever found the head."
+  },
+  "treat t15": {
+   "name": "The Stone Goo",
+   "gives": [
+    1,
+    3,
+    1,
+    0
+   ],
+   "says": "Did it just wink?"
+  },
+  "folk 0": {
+   "name": "You",
+   "color": "hero",
+   "wears": [
+    "scarf"
+   ],
+   "mood": "happy",
+   "eyes": "round",
+   "warm": 5,
+   "likes": {},
+   "towns": [
+    "Puddleton",
+    "Dripford",
+    "Wobble Bay",
+    "Splashwick",
+    "Gloopham",
+    "Slidey Hill",
+    "Bubbleby",
+    "Jellyport",
+    "Blobury"
+   ],
+   "aim": "stars",
+   "cross": 0,
+   "sign": "drop"
+  },
+  "folk 1": {
+   "name": "Captain Blorp",
+   "color": "blorp",
+   "wears": [
+    "top_hat",
+    "moustache"
+   ],
+   "mood": "joy",
+   "eyes": "round",
+   "warm": 3,
+   "boasts": true,
+   "likes": {
+    "praise": 2,
+    "pie": 1,
+    "shiny": 2,
+    "idea": 1
+   },
+   "towns": [
+    "Blorpville",
+    "New Blorp",
+    "Blorp-on-Sea",
+    "Even Newer Blorp",
+    "Great Blorp",
+    "Blorp Again",
+    "Port Blorp",
+    "Blorpton"
+   ],
+   "aim": "museum",
+   "cross": 1.4,
+   "sign": "star",
+   "hello": "Behold! It's me! You must have heard of me.",
+   "loves": "Loves praise. Sulks when you're ahead.",
+   "thanks": [
+    "Yes, yes. You said that already.",
+    "Not bad. I've had better, of course.",
+    "Finally! Somebody who sees how great I am!"
+   ],
+   "moods": [
+    "I'm not talking to you. This is me not talking.",
+    "My towns are bigger than yours. I measured.",
+    "You're almost as good as me. Almost!",
+    "You may stand next to me in pictures."
+   ],
+   "warn": "Three turns, and then it's pillows at dawn!",
+   "fight": "PILLOWS! CHARGE!",
+   "over": "Let's call it a draw. That I won.",
+   "borrow": "I'm just borrowing it! It looks better with my flag.",
+   "back": "Here's your town back. I left you a pie.",
+   "raid": "Hey! Those were my shinies!",
+   "first": "I did it FIRST! Did you see? Did everybody see?",
+   "ahead": "We're in a new age already. Do try to keep up!",
+   "swap": "A swap! It's the deal of the age, and I'd know."
+  },
+  "folk 2": {
+   "name": "Lady Fathom",
+   "color": "fathom",
+   "wears": [
+    "glasses",
+    "bow"
+   ],
+   "mood": "happy",
+   "eyes": "round",
+   "warm": 4,
+   "quiet": true,
+   "likes": {
+    "praise": 0,
+    "pie": 1,
+    "shiny": 1,
+    "idea": 2
+   },
+   "towns": [
+    "Quietwater",
+    "Lower Think",
+    "Upper Think",
+    "Pondering",
+    "Hush Point",
+    "Long Pause",
+    "Stillbrook",
+    "Deepwell"
+   ],
+   "aim": "stars",
+   "cross": 0.6,
+   "sign": "moon",
+   "hello": "Oh. Hello. I was in the middle of a thought.",
+   "loves": "Loves ideas. Can't stand pillow fights.",
+   "thanks": [
+    "Mm. So I've heard.",
+    "That's kind. Thank you.",
+    "Now THAT is interesting. Do go on!"
+   ],
+   "moods": [
+    "Please don't. I'm counting to a hundred.",
+    "You're quite loud, aren't you?",
+    "I like how you think.",
+    "I saved you the seat by the window."
+   ],
+   "warn": "I've thought it over. In three turns, I'll be cross.",
+   "fight": "I did say. Here come the pillows.",
+   "over": "That was silly. Let's stop.",
+   "borrow": "I need this town for an experiment. You'll have it back.",
+   "back": "All done with your town. I tidied up.",
+   "raid": "My savings! Well. I shall write that down.",
+   "first": "I've finished. I hope that's all right.",
+   "ahead": "We found a new age. It was behind the old one.",
+   "swap": "I worked out a swap. It's fair to three decimals."
+  },
+  "folk 3": {
+   "name": "Mayor Humble",
+   "color": "humble",
+   "wears": [
+    "straw_hat"
+   ],
+   "mood": "happy",
+   "eyes": "round",
+   "warm": 5,
+   "likes": {
+    "praise": 1,
+    "pie": 2,
+    "shiny": 0,
+    "idea": 1
+   },
+   "towns": [
+    "Turnip End",
+    "Muddy Boots",
+    "Little Sprout",
+    "Haybottom",
+    "Carrot Cross",
+    "Compost Hill",
+    "Beanfield",
+    "Marrowby"
+   ],
+   "aim": "love",
+   "cross": 0.35,
+   "sign": "leaf",
+   "hello": "Well now, a neighbor! Mind the turnips.",
+   "loves": "Loves pie. Doesn't care for shinies.",
+   "thanks": [
+    "Oh, you shouldn't have. No, really.",
+    "That's neighborly of you.",
+    "PIE! Oh, you remembered!"
+   ],
+   "moods": [
+    "Get off my lawn. All of it.",
+    "Bit close to my turnips, aren't you?",
+    "Good fences and good pies, I say.",
+    "You're family now. Take a turnip."
+   ],
+   "warn": "Three turns to say sorry about my turnips. Then it's pillows.",
+   "fight": "Right! I'm rolling up my sleeves!",
+   "over": "My back hurts. Shall we stop?",
+   "borrow": "Just looking after it for you. It needed watering.",
+   "back": "Here's your town. I planted something.",
+   "raid": "Not the turnip money!",
+   "first": "Would you look at that. And I was only gardening.",
+   "ahead": "New age over here! Same turnips, though.",
+   "swap": "Got more than I need. Fancy a swap?"
+  }
+ }
+}

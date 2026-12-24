@@ -1,0 +1,549 @@
+// Goo Hotel. Every guest gets a room, from what each one wants and can't stand. `plan` is a hotel: f floors with c rooms each,
+// feats (what's in each room, or -1, and -2 for a room that's shut), cast (which guests), clues, and answer (each guest's
+// room). Rooms count from the left, from the ground floor up. A clue is [what, guest, other]: about its guest's own room, floor,
+// nofloor, end, noend, has, hasnt, and about two guests' rooms, next, apart, over, higher, same, other.
+//
+// A set of rooms is a number with a part for each room. What's known is one such set for each guest, and `learn` narrows
+// them until nothing more follows. A hotel is only made when that leads to one room for everybody, so nobody ever guesses.
+
+fn theme() { #{ button: "#e2557f", good: "#2f9e55", star: "#ffc83d", path: "#ffe9b0", shade: "#1b1236d8" } }
+fn journey() { let pages = []; for l in content("hotels") { pages.push(l.name); } #{ pages: pages, each: 10, called: "Night", wild: "Late Check-In", more: "Late check-ins" } }
+
+fn start(puzzle) {
+    let game = #{
+        v: 1, trek: new_trek(), diary: new_diary(), told: [], talk: [], said: 0, quiet: 0.0, time: 0.0, setup: 0,
+        plan: #{}, land: 0, at: [], marks: [], pencil: false, chosen: -1, moves: 0, hints: 0, tip: (), won: 0, end: 0.0, says: "", says_time: 0.0
+    };
+    game.trek.screen = "map";
+    game.load(1);
+    game.tell("start");
+    game
+}
+
+/* ---- Reasoning ---- */
+
+fn is_own(what) { what in #{ floor: 0, nofloor: 0, end: 0, noend: 0, has: 0, hasnt: 0 } }
+fn rooms_of(g) { let all = 0; for r in 0..g.feats.len() { if g.feats[r] > -2 { all += 1 << r; } } all }
+fn without(all, some) { all ^ (all & some) }
+fn one_bit(m) { m != 0 && (m & (m - 1)) == 0 }
+fn which(m) { for i in 0..16 { if m == 1 << i { return i; } } -1 }
+// The rooms a guest's own wish leaves
+fn own_rooms(g, clue) {
+    let all = 0; let x = clue[2];
+    for r in 0..g.feats.len() {
+        let c = r % g.c; let edge = c == 0 || c == g.c - 1;
+        if switch clue[0] { "floor" => r / g.c == x, "nofloor" => r / g.c != x, "end" => edge, "noend" => !edge, "has" => g.feats[r] == x, _ => g.feats[r] != x } { all += 1 << r; }
+    }
+    all
+}
+// Whether two rooms go together, for a wish about somebody else
+fn fits_together(g, what, a, b) {
+    if a == b { return false; }
+    let fa = a / g.c; let fb = b / g.c; let beside = fa == fb && abs(a - b) == 1;
+    switch what { "next" => beside, "apart" => !beside, "over" => a - b == g.c, "higher" => fa > fb, "same" => fa == fb, _ => fa != fb }
+}
+// For each kind of wish and each room, the rooms that go with it: first for the other guest, then for the one who wishes
+fn tables(g) {
+    let n = g.f * g.c; let all = #{};
+    for what in ["next", "apart", "over", "higher", "same", "other"] {
+        let to = []; let from = [];
+        for a in 0..n { let x = 0; let y = 0; for b in 0..n { if fits_together(g, what, a, b) { x += 1 << b; } if fits_together(g, what, b, a) { y += 1 << b; } } to.push(x); from.push(y); }
+        all[what] = [to, from];
+    }
+    all
+}
+fn spread(table, rooms) { let all = 0; let r = 0; while rooms != 0 { if (rooms & 1) != 0 { all |= table[r]; } rooms = rooms >> 1; r += 1; } all }
+
+// Narrows down what's known until nothing more follows
+fn learn(g, t, known) {
+    let n = g.cast.len(); let going = true; let pairs = [];
+    for clue in g.clues { if is_own(clue[0]) { known[clue[1]] &= own_rooms(g, clue); } else { pairs.push([t[clue[0]], clue[1], clue[2]]); } }
+    while going {
+        going = false;
+        for i in 0..n { let m = known[i]; if one_bit(m) { for j in 0..n { if j != i && (known[j] & m) != 0 { known[j] = without(known[j], m); going = true; } } } }
+        for p in pairs {
+            let a = known[p[1]]; let b = known[p[2]];
+            let to = a & spread(p[0][1], b); if to != a { known[p[1]] = to; going = true; }
+            let back = b & spread(p[0][0], to); if back != b { known[p[2]] = back; going = true; }
+        }
+        // (A room only one guest can take)
+        let once = 0; let more = 0;
+        for m in known { more |= once & m; once |= m; }
+        once = without(once, more);
+        if once != 0 { for i in 0..n { let m = known[i] & once; if m != 0 && m != known[i] { known[i] = m; going = true; } } }
+    }
+    known
+}
+fn all_rooms(g) { let all = []; let m = rooms_of(g); for i in g.cast { all.push(m); } all }
+fn is_known(known) { for m in known { if !one_bit(m) { return false; } } true }
+
+/* ---- Making a hotel ---- */
+
+fn size_of(n) {
+    if n <= 2 { [1, 3, 0] } else if n <= 4 { [2, 2, 0] } else if n <= 9 { [2, 3, 0] } else if n == 10 { [3, 2, 0] }
+    else if n <= 13 { [2, 3, 0] } else if n <= 16 { [3, 3, 2] } else if n <= 20 { [3, 3, 1] }
+    else if n <= 30 { [3, 3, 0] } else if n <= 33 { [3, 3, 0] } else if n <= 37 { [4, 3, 2] } else if n <= 40 { [4, 3, 1] }
+    else { [[3, 3, 0], [4, 3, 1], [3, 3, 1], [4, 3, 0]][n % 4] }
+}
+// The kinds of wishes there are by then, with what's new in each hotel
+fn kinds_by(n) {
+    let all = ["has", "apart"];
+    if n > 1 { all.push("end"); }
+    if n > 2 { all.push("floor"); }
+    if n > 5 { all.push("hasnt"); }
+    if n > 10 { all += ["next", "nofloor"]; }
+    if n > 20 { all += ["over", "higher"]; }
+    if n > 30 { all += ["same", "other", "noend"]; }
+    all
+}
+fn make(plan) {
+    let n = plan.number; let size = size_of(n);
+    let g = #{ f: size[0], c: size[1], feats: [], cast: [], clues: [], answer: [] };
+    let many = g.f * g.c;
+    let picked = shuffled([0, 1, 2, 3, 4, 5]); let kinds = picked.extract(0, if many > 8 { 5 } else if many > 4 { 4 } else { 3 });
+    for r in 0..many { g.feats.push(if random(100) < 72 { kinds[random(kinds.len())] } else { -1 }); }
+    let shut = size[2];
+    while shut > 0 { let r = random(many); if g.feats[r] != -2 { g.feats[r] = -2; shut -= 1; } }
+    let open = []; for r in 0..many { if g.feats[r] != -2 { open.push(r); } }
+    // Those who can't stand each other come together
+    let foes = content("foes"); let start = random(foes.len());
+    let cast = []; for i in 0..foes.len() { let p = foes[(start + i) % foes.len()]; if cast.len() + 2 <= open.len() { cast += p; } }
+    if cast.len() < open.len() { for i in shuffled([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) { if cast.len() < open.len() && !cast.contains(i) { cast.push(i); } } }
+    // The King only stays in the last hotel
+    if n <= 30 { for i in 0..cast.len() { if cast[i] == 11 { for k in 0..11 { if !cast.contains(k) { cast[i] = k; break; } } } } }
+    if cast.contains(11) && n <= 30 { return (); }
+    g.cast = shuffled(cast);
+    let t = tables(g);
+    let pairs = [];
+    for p in foes { let a = g.cast.index_of(p[0]); let b = g.cast.index_of(p[1]); if a >= 0 && b >= 0 { pairs.push([a, b]); } }
+    for i in 0..30 { g.answer = shuffled(open); if !pairs.some(|p| fits_together(g, "next", g.answer[p[0]], g.answer[p[1]])) { break; } if i == 29 { return (); } }
+    for p in pairs { g.clues.push(["apart", p[0], p[1]]); }
+    // Every wish that's true of the answer, in a random order with those about others first later on
+    let can = kinds_by(n); let pool = []; let about = if n > 20 { 0.45 } else if n > 10 { 0.3 } else { 0.0 };
+    for a in 0..g.cast.len() {
+        let r = g.answer[a]; let feat = g.feats[r];
+        if can.contains("has") && feat >= 0 && !content("never")[g.cast[a]].contains(feat) { pool.push([random() + 0.15, ["has", a, feat]]); }
+        if can.contains("hasnt") { let other = kinds[random(kinds.len())]; if other != feat { pool.push([random() + 0.1, ["hasnt", a, other]]); } }
+        if g.f > 1 {
+            if can.contains("floor") { pool.push([random() + 0.15, ["floor", a, r / g.c]]); }
+            if can.contains("nofloor") && g.f > 2 { let x = random(g.f); if x != r / g.c { pool.push([random() + 0.1, ["nofloor", a, x]]); } }
+        }
+        if g.c > 2 { let edge = r % g.c == 0 || r % g.c == g.c - 1; if can.contains(if edge { "end" } else { "noend" }) { pool.push([random() + 0.1, [if edge { "end" } else { "noend" }, a, 0]]); } }
+        for b in 0..g.cast.len() {
+            if a == b { continue; }
+            for what in ["next", "over", "higher", "same", "other"] { if can.contains(what) && (g.f > 1 || what == "next") && fits_together(g, what, r, g.answer[b]) && random(100) < #{ next: 60, over: 60, higher: 25, same: 25, other: 15 }[what] { pool.push([random() - about, [what, a, b]]); } }
+        }
+    }
+    pool.sort(|x, y| if x[0] < y[0] { -1 } else if x[0] > y[0] { 1 } else { 0 });
+    let base = all_rooms(g); let known = learn(g, t, base); let left = 0;
+    for m in known { left += bits(m); }
+    for p in pool {
+        if left == g.cast.len() { break; }
+        let clue = p[1];
+        if g.clues.filter(|k| k[1] == clue[1]).len() >= 3 || g.clues.some(|k| k[1] == clue[1] && (k[0] == clue[0] || (is_own(k[0]) && is_own(clue[0]) && (k[0] == "has" || clue[0] == "has" || (k[0].contains("floor") && clue[0].contains("floor"))))))  { continue; }
+        if !is_own(clue[0]) && g.clues.some(|k| !is_own(k[0]) && ((k[1] == clue[1] && k[2] == clue[2]) || (k[1] == clue[2] && k[2] == clue[1]))) { continue; }
+        g.clues.push(clue);
+        let next = learn(g, t, known); let now = 0; for m in next { now += bits(m); }
+        if now < left { known = next; left = now; } else { g.clues.pop(); }
+    }
+    if left != g.cast.len() { return (); }
+    // Whatever isn't needed goes, so each wish counts
+    let i = g.clues.len() - 1;
+    while i >= pairs.len() { let clue = g.clues.remove(i); if !is_known(learn(g, t, base)) { g.clues.insert(i, clue); } i -= 1; }
+    g
+}
+fn bits(m) { let n = 0; while m != 0 { m &= m - 1; n += 1; } n }
+
+/* ---- Playing ---- */
+
+fn load(n) {
+    this.plan = if n == 0 { make_level(34, today()) } else { make_level(n) };
+    this.land = if n == 0 { today() % 4 } else if n > trek_last() { (n - trek_last() - 1) % 4 } else { trek_page(n) };
+    this.at = []; this.marks = []; for i in this.plan.cast { this.at.push(-1); this.marks.push(0); }
+    this.chosen = -1; this.moves = 0; this.hints = 0; this.tip = (); this.won = 0; this.end = 0.0; this.setup += 1; this.pencil = false; this.says_time = 0.0;
+}
+fn begin(n) {
+    this.load(n);
+    if n > trek_last() { this.tell("wild"); }
+    else if n > 1 && n % 10 == 1 { this.tell("land" + this.land); }
+}
+fn guest_in(room) { this.at.index_of(room) }
+fn who(i) { content("guests")[this.plan.cast[i]] }
+
+// How a wish stands: 1 it's met, 2 it isn't, and 0 while nobody can tell
+fn stands(clue) {
+    let a = this.at[clue[1]];
+    if is_own(clue[0]) { return if a < 0 { 0 } else if (own_rooms(this.plan, clue) & (1 << a)) != 0 { 1 } else { 2 }; }
+    let b = this.at[clue[2]];
+    if a < 0 || b < 0 { 0 } else if fits_together(this.plan, clue[0], a, b) { 1 } else { 2 }
+}
+// How a guest feels: 2 when a wish of its own isn't met, 1 when all are, and 0 before that
+fn feels(i) {
+    if this.at[i] < 0 { return 0; }
+    let all = 1;
+    for clue in this.plan.clues { if clue[1] == i { let s = this.stands(clue); if s == 2 { return 2; } if s == 0 { all = 0; } } }
+    all
+}
+
+fn put(i, room) {
+    if this.won > 0 || this.plan.feats[room] == -2 || this.at[i] == room { return false; }
+    let other = this.guest_in(room);
+    if other >= 0 { this.at[other] = this.at[i]; }
+    this.at[i] = room; this.moves += 1; this.tip = (); this.chosen = -1; this.marks[i] = 0;
+    sound("door");
+    let feels = this.feels(i);
+    let p = this.room_box(room);
+    if feels == 2 { sound("oh"); rise("?", p.x + p.w * 0.3, p.y + p.h * 0.3, 0.08, "bad"); } else { sound("glad"); burst(p.x + p.w / 2.0, p.y + p.h / 2.0, this.who(i).color, 14); }
+    if !this.at.contains(-1) {
+        if this.at == this.plan.answer {
+            let over = this.moves + this.hints - this.at.len(); let n = this.at.len();
+            this.won = if over <= 1 { 3 } else if over <= n / 2 + 1 { 2 } else { 1 };
+            this.trek_won(this.won); this.end = 2.2; sound("win"); fireworks(["star", "good", "button", "light"], 0.3);
+        } else { this.say("Everybody's in, but somebody isn't happy."); }
+    }
+    true
+}
+fn send_out(i) { if this.won > 0 || this.at[i] < 0 { return false; } this.at[i] = -1; this.tip = (); this.chosen = i; sound("back"); true }
+fn say(words) { this.says = words; this.says_time = 3.0; }
+
+/* ---- Hints ---- */
+
+fn floor_name(g, x) { if x == 0 { "ground floor" } else if x == g.f - 1 { "top floor" } else { ["", "second", "third"][x] + " floor" } }
+fn wish(clue) {
+    let g = this.plan; let words = content("wishes")[clue[0]];
+    let other = if is_own(clue[0]) { if clue[0].contains("floor") { floor_name(g, clue[2]) } else if clue[0].contains("has") { content("feats")[clue[2]] } else { "" } } else { this.who(clue[2]).name };
+    let cut = words.index_of("*");
+    if cut < 0 { words } else { words.sub_string(0, cut) + other + words.sub_string(cut + 1) }
+}
+fn list_rooms(m) { let all = []; for r in 0..16 { if (m & (1 << r)) != 0 { all.push(r + 1); } } let words = ""; for i in 0..all.len() { words += (if i == 0 { "" } else if i == all.len() - 1 { " or " } else { ", " }) + all[i]; } words }
+
+// The next guest whose room follows from what's certain, with why: the wishes that leave no other room
+fn find_next() {
+    let g = this.plan; let t = tables(g); let n = g.cast.len(); let known = all_rooms(g); let why = [];
+    for i in 0..n { why.push([]); if this.at[i] >= 0 { known[i] = 1 << this.at[i]; } }
+    for clue in g.clues { if is_own(clue[0]) && this.at[clue[1]] < 0 { let m = own_rooms(g, clue); if (known[clue[1]] & m) != known[clue[1]] { known[clue[1]] &= m; why[clue[1]].push([m, this.wish(clue)]); } } }
+    for round in 0..40 {
+        let taken = 0; for m in known { if one_bit(m) { taken |= m; } }
+        // Found, once a guest who's still outside has one room left
+        for i in 0..n { if this.at[i] < 0 && one_bit(known[i]) {
+            // (Only the reasons it takes)
+            let reasons = why[i]; let k = reasons.len() - 1;
+            while k >= 0 && reasons.len() > 1 { let m = without(rooms_of(g), without(taken, known[i])); for j in 0..reasons.len() { if j != k { m &= reasons[j][0]; } } if m == known[i] { reasons.remove(k); } k -= 1; }
+            let lines = []; for r in reasons { for k in 1..r.len() { if r[k] != "" && !lines.contains(r[k]) { lines.push(r[k]); } } }
+            if lines.len() == 0 { lines.push("has the only room that's left"); }
+            return #{ guest: i, room: which(known[i]), lines: lines, wrong: false };
+        } }
+        // (Rooms that are taken go once nobody else is certain, so a reason never rests on something not said yet)
+        let fewer = false;
+        for i in 0..n { if !one_bit(known[i]) && (known[i] & taken) != 0 { known[i] = without(known[i], taken); fewer = true; } }
+        if fewer { continue; }
+        let going = false;
+        for clue in g.clues {
+            if is_own(clue[0]) { continue; }
+            for side in 0..2 {
+                let a = clue[1 + side]; let b = clue[2 - side];
+                if this.at[a] >= 0 { continue; }
+                let m = spread(t[clue[0]][1 - side], known[b]); let to = known[a] & m;
+                if to != known[a] {
+                    known[a] = to; going = true;
+                    let words = if side == 0 { this.wish(clue) } else { this.who(clue[1]).name + " " + this.wish(clue) };
+                    let also = if this.at[b] < 0 { this.who(b).name + " fits only in " + list_rooms(known[b]) } else { "" };
+                    why[a].push([m, words, also]);
+                }
+            }
+        }
+        if going { continue; }
+        for r in 0..g.feats.len() { let can = -1; let many = 0; for i in 0..n { if (known[i] & (1 << r)) != 0 { can = i; many += 1; } } if many == 1 && !one_bit(known[can]) { known[can] = 1 << r; why[can] = [[1 << r, "is the only one who can take room " + (r + 1)]]; going = true; break; } }
+        if !going { break; }
+    }
+    ()
+}
+fn hint_now() {
+    if this.won > 0 { return false; }
+    if this.tip != () { let t = this.tip; if t.wrong { this.send_out(t.guest); this.chosen = -1; } else { this.put(t.guest, t.room); } return true; }
+    this.pencil = false;
+    // Somebody in the wrong room comes out first: one whose wish isn't met, if there is one
+    let wrong = -1;
+    for i in 0..this.at.len() { if this.at[i] >= 0 && this.at[i] != this.plan.answer[i] && (wrong < 0 || this.feels(i) == 2) { wrong = i; } }
+    this.hints += 1; sound("idea");
+    if wrong >= 0 {
+        let lines = []; for clue in this.plan.clues { if clue[1] == wrong && this.stands(clue) == 2 { lines.push(this.wish(clue)); } }
+        if lines.len() == 0 { lines.push("fits here so far, but then the others won't"); }
+        this.tip = #{ guest: wrong, room: this.at[wrong], lines: lines, wrong: true };
+    } else { this.tip = this.find_next(); }
+    if this.tip != () { this.chosen = this.tip.guest; }
+    true
+}
+
+/* ---- Time and input ---- */
+
+fn on_frame(seconds) {
+    this.time += seconds;
+    if this.on_map() { return true; }
+    if this.talk_frame(seconds) { return true; }
+    if this.says_time > 0.0 { this.says_time -= seconds; }
+    if this.won > 0 && this.trek.screen == "play" { this.end -= seconds; if this.end <= 0.0 { this.trek.screen = "end"; if this.trek.level == trek_last() { this.tell("end"); } } }
+    true
+}
+
+fn row() {
+    let hint = if this.tip == () { "Hint" } else if this.tip.wrong { "Take out" } else { "Do it" };
+    riddle_row([["again", 1, "Empty", "Ask everybody to come out again", !this.at.some(|r| r >= 0)], ["maybe", 1.1, "Maybe", if this.pencil { "Stop marking rooms" } else { "Mark rooms a guest might take" }], ["hint", 1.3, hint, if this.tip == () { "Show the next room that's certain, and why" } else { "Do what the hint says" }]])
+}
+fn spots() {
+    if this.talking() { return talk_spots(); }
+    if this.on_map() { return this.trek_spots(); }
+    if this.trek.screen == "end" { return this.trek_end_spots(); }
+    let all = [];
+    if this.won > 0 { return [#{ id: "map", x: 0.03, y: 0.03, w: 0.12, h: 0.12, label: "The map" }]; }
+    all.push(#{ id: "street", x: 0.0, y: 0.94, w: 1.0, h: 0.22, label: "The street outside" });
+    let g = this.plan;
+    for r in 0..g.feats.len() {
+        if g.feats[r] == -2 { continue; }
+        let b = this.room_box(r); let i = this.guest_in(r);
+        b.id = "r" + r; b.drag = i >= 0;
+        b.label = "Room " + (r + 1) + ", " + floor_name(g, r / g.c) + (if g.feats[r] >= 0 { ", with " + content("feats")[g.feats[r]] } else { "" }) + if i >= 0 { ", " + this.who(i).name + if this.feels(i) == 2 { ", who isn't happy" } else { "" } } else { ", empty" };
+        all.push(b);
+    }
+    for i in 0..this.at.len() { if this.at[i] < 0 { let p = this.wait_place(i); all.push(#{ id: "g" + i, x: p.x - 0.066, y: p.y - 0.115, w: 0.132, h: 0.13, drag: true, label: this.who(i).name + ", " + this.wishes(i) }); } }
+    all.push(#{ id: "map", x: 0.03, y: 0.03, w: 0.12, h: 0.12, label: "The map" });
+    all += this.row();
+    all
+}
+fn wishes(i) { let words = ""; for clue in this.plan.clues { if clue[1] == i { words += this.wish(clue) + ". "; } } words }
+fn guest_of(id) { let n = id.sub_string(1).parse_int(); if id.starts_with("g") { n } else { this.guest_in(n) } }
+fn is_place(id, letter) { id.len() < 4 && id.len() > 1 && id.starts_with(letter) }
+
+fn on_spot(id) {
+    if this.talk_spot(id) { return "keep"; }
+    if this.trek.screen != "play" || id == "map" { return this.trek_spot(id); }
+    if this.won > 0 { return false; }
+    switch id {
+        "again" => { let n = 0; for i in 0..this.at.len() { if this.at[i] >= 0 { this.at[i] = -1; n += 1; } } if n == 0 { return false; } this.chosen = -1; this.tip = (); sound("back"); }
+        "maybe" => { this.pencil = !this.pencil; sound("tap"); if this.pencil && this.chosen < 0 { this.say("Pick a guest, then tap rooms to mark"); } }
+        "hint" => return if this.hint_now() { "keep" } else { false },
+        "street" => { if this.chosen >= 0 && this.at[this.chosen] >= 0 { this.send_out(this.chosen); } else if this.chosen >= 0 { this.chosen = -1; } else { return false; } }
+        _ => {
+            if is_place(id, "g") { let i = this.guest_of(id); this.tip = (); this.chosen = if this.chosen == i { -1 } else { i }; sound("tap"); return "keep"; }
+            let r = id.sub_string(1).parse_int(); let i = this.guest_in(r);
+            if this.pencil && this.chosen >= 0 && i < 0 { this.marks[this.chosen] ^= 1 << r; sound("tap"); return "keep"; }
+            if this.chosen >= 0 && this.chosen != i { return if this.put(this.chosen, r) { "keep" } else { false }; }
+            if i < 0 { this.say("Pick a guest first"); return "keep"; }
+            this.tip = (); this.chosen = if this.chosen == i { -1 } else { i }; sound("tap");
+        }
+    }
+    "keep"
+}
+fn on_drop(id, over) {
+    if this.won > 0 || !(is_place(id, "g") || is_place(id, "r")) { return false; }
+    let i = this.guest_of(id); if i < 0 { return false; }
+    if is_place(over, "r") { let r = over.sub_string(1).parse_int(); if this.put(i, r) { return "keep"; } this.chosen = i; return "keep"; }
+    if this.at[i] >= 0 { this.send_out(i); } else { this.chosen = i; }
+    "keep"
+}
+fn on_key(key) {
+    if this.talk_key(key) { return true; }
+    if this.trek.screen != "play" { return this.trek_key(key); }
+    if this.talking() { return false; }
+    switch key {
+        "h" => this.on_spot("hint"),
+        "n" => this.on_spot("maybe"),
+        "r" => this.on_spot("again"),
+        "m" => this.on_spot("map"),
+        "z" | "Backspace" => if this.won == 0 && this.chosen >= 0 { this.on_spot("street") } else { false },
+        _ => false
+    }
+}
+
+fn status() {
+    if this.on_map() { return ""; }
+    let n = 0; for r in this.at { if r >= 0 { n += 1; } }
+    this.trek_name() + ". " + n + " of " + this.at.len() + " guests in their rooms"
+}
+fn finished() { false }
+fn share() { if this.trek.screen == "end" { "All " + this.at.len() + " guests are happy tonight, in " + this.moves + " moves" + (if this.hints > 0 { " and " + this.hints + if this.hints == 1 { " hint" } else { " hints" } } else { "" }) + ", in Goo Hotel!" } else { this.trek_total() + " stars in Goo Hotel!" } }
+
+/* ---- Drawing ---- */
+
+fn look_at() { camera_flat(0, 11.4, 22.0, 0, 1.6, 0, 10); }
+fn room_wide(g) { [0, 4.0, 3.9, 2.85][g.c] }
+fn room_high(g) { [0, 3.2, 2.75, 2.3, 1.78][g.f] }
+fn room_place(g, r) { [(r % g.c - (g.c - 1) / 2.0) * room_wide(g), r / g.c * room_high(g) + 0.15] }
+// Where a room is seen (the camera never moves, so this is worked out by hand: 10 across, tipped by a little)
+fn on_view(x, y, z) { let up = 0.9135; let down = 0.4068; #{ x: 0.5 + x / 10.0, y: 0.8 - ((y - 1.6) * up - z * down) / 10.0 } }
+fn room_box(r) { let g = this.plan; let p = room_place(g, r); let w = room_wide(g); let h = room_high(g); let a = on_view(p[0] - w / 2.0, p[1] + h, 0.0); let b = on_view(p[0] + w / 2.0, p[1], 0.0); #{ x: a.x + 0.004, y: a.y + 0.004, w: b.x - a.x - 0.008, h: b.y - a.y - 0.008 } }
+// Where a guest waits in the street: each has its own place, in two rows when there are many
+fn wait_at(i) { let n = this.at.len(); let two = n > 6; let each = if two { (n + 1) / 2 } else { n }; let row = if two && i >= each { 1 } else { 0 }; let many = if row == 1 { n - each } else { each }; let c = i - row * each; [(c - (many - 1) / 2.0) * min(1.6, 9.2 / each) + (if two { row * 0.4 - 0.2 } else { 0.0 }), 0.0, if two { 2.5 + row * 2.5 } else { 3.6 }] }
+fn wait_place(i) { let p = this.wait_at(i); on_view(p[0], 0.0, p[2]) }
+
+fn draw() {
+    let land = if this.on_map() { this.trek.page } else { this.land };
+    let look = content("hotels")[land];
+    this.look_at();
+    sky(look.sky[0], look.sky[1]); sunlight(-0.45, 0.75, 0.6, 0.72);
+    if model("town" + land) { draw_town(look, land); end_model(); }
+    solid_model("town" + land, #{ x: 0, y: 0, z: 0 });
+    if this.on_map() {
+        // The hotel stands behind its map, with a light in every window
+        if model("front" + land) { draw_front(look, land); end_model(); }
+        solid_model("front" + land, #{ x: 0, y: 0, z: 0 });
+        plain_rect(-2.0, -1.0, 5.0, 4.0, "#1b123648");
+        this.draw_trek(); this.draw_talk(); return;
+    }
+    let g = this.plan; let lit = 0; for r in this.at { if r >= 0 { lit += 1 << r; } }
+    if model("hotel", this.setup * 8192 + lit) { this.draw_hotel(look, land, lit); end_model(); }
+    solid_model("hotel", #{ x: 0, y: 0, z: 0 });
+    let sign = on_view(0.0, room_high(g) * g.f + 0.15 + 0.32, 0.55); text("HOTEL", sign.x, sign.y, 0.056, if this.at.contains(-1) { "#ffb0c8" } else { "#ffe066" });
+    this.draw_guests();
+    this.draw_marks();
+    if this.trek.screen == "end" { if !this.talking() { this.draw_trek_end(#{ title: ["Good night!", "Sleep well!", "Sweet dreams!"][this.won - 1], good: true, stars: this.won, goo: "hero", says: "In " + this.moves + " moves" + if this.hints > 0 { " and " + this.hints + if this.hints == 1 { " hint" } else { " hints" } } else { "" } + if this.won < 3 { ". Fewer earn more stars." } else { "." } }); } this.draw_talk(); return; }
+    if this.talking() { this.draw_talk(); return; }
+    this.draw_words();
+}
+
+// The street with its lamps, and the hills behind
+fn draw_town(look, land) {
+    solid_block(#{ x: 0, y: -0.5, z: 3.0, w: 60, h: 1, d: 6.4, color: look.street, look: "stone" });
+    solid_block(#{ x: 0, y: -0.53, z: -6.2, w: 60, h: 1, d: 12, color: look.grass, look: "grass" });
+    for z in [0.0, 6.2] { solid_block(#{ x: 0, y: 0.0, z: z, w: 60, h: 0.2, d: 0.24, round: 0.05, color: mix(look.street, "#ffffff", 0.5) }); }
+    solid_block(#{ x: 0, y: -0.53, z: 15.0, w: 60, h: 1, d: 18, color: look.grass, look: "grass" });
+    for i in 0..9 { let x = i * 3.4 - 13.6; solid_ball(#{ x: x, y: -1.0, z: -9.0 - luck(i) * 3.0, w: 6.0 + luck(i + 5) * 3.0, h: 5.0 + luck(i + 3 + land) * 5.0, d: 4.0, color: mix(look.grass, look.sky[1], 0.35 + luck(i) * 0.2), look: "grass" }); }
+    for s in [-1, 1] {
+        solid_can(#{ x: s * 4.72, y: 1.1, z: 1.7, w: 0.14, h: 2.2, color: "#3a3358" }); solid_ball(#{ x: s * 4.72, y: 2.35, z: 1.7, size: 0.5, color: "#ffe08a", look: "glow" });
+        for i in 0..3 { let x = s * (6.0 + i * 1.7); if land == 1 { grow_palm(x, 0.0, -1.0 + i * 0.7, 1.0, 3.4 + i * 0.4, s * 0.5); } else if land == 2 { solid_tree(#{ x: x, y: 0, z: -1.0 + i * 0.7, w: 1.7, h: 3.6 + i * 0.5, color: look.tree, trunk: "#6a4a3c", seed: i + 3, kind: "pine" }); } else { solid_tree(#{ x: x, y: 0, z: -1.0 + i * 0.7, w: 2.1, h: 3.2 + i * 0.4, color: look.tree, trunk: "#6a4a3c", seed: i * 3 + land }); } }
+        put_bush(s * 4.75, 0.2, 0.5, 0.7, 0.8, look.tree);
+    }
+}
+fn draw_roof(look, land, w, y) {
+    if land == 2 { for i in 0..5 { let k = 1.0 - i * 0.2; stand_box(0.0, y + i * 0.3, -1.0, (w + 0.7) * k + 0.2, 0.32, 2.6, if i % 2 == 0 { "#f4f9ff" } else { look.roof }); } }
+    else if land == 1 { for i in 0..8 { let x = (i - 3.5) * (w + 0.5) / 8.0; solid_can(#{ x: x, y: y + 0.6, z: -0.9, w: (w + 0.5) / 8.0 * 1.04, h: 2.3, tilt: 90, color: if i % 2 == 0 { look.roof } else { "#ffffff" } }); } }
+    else { stand_box(0.0, y, -1.0, w + 0.6, 0.35, 2.6, look.roof); for i in 0..3 { let x = (i - 1) * w * 0.36; solid_can(#{ x: x, y: y + 0.75, z: -1.0, w: if i == 1 { 1.5 } else { 1.0 }, h: if i == 1 { 1.1 } else { 0.8 }, top: 0.05, sides: if land == 3 { 6 } else { 0 }, color: look.roof }); solid_ball(#{ x: x, y: y + if i == 1 { 1.4 } else { 1.22 }, z: -1.0, size: 0.24, color: "#ffd84a", look: "glow" }); } }
+}
+// The hotel cut open, with a room for everybody. `lit` are the rooms with somebody in
+fn draw_hotel(look, land, lit) {
+    let g = this.plan; let w = room_wide(g); let h = room_high(g); let whole = w * g.c; let high = h * g.f + 0.15;
+    stand_box(0.0, 0.0, -1.0, whole + 0.5, 0.15, 2.7, look.wall);
+    for r in 0..g.feats.len() {
+        let p = room_place(g, r); let x = p[0]; let y = p[1]; let on = (lit & (1 << r)) != 0; let shut = g.feats[r] == -2;
+        let paper = look.papers[(r * 2 + r / g.c) % look.papers.len()];
+        solid_block(#{ x: x, y: y + h / 2.0, z: -2.05, w: w, h: h, d: 0.2, color: if on { mix(paper, "#fff2c8", 0.35) } else if shut { "#4d4866" } else { mix(paper, "#221a4a", 0.36) } });
+        // Stripes on the wallpaper
+        if !shut { for i in 0..5 { solid_block(#{ x: x + (i - 2) * w * 0.19, y: y + h / 2.0, z: -1.94, w: w * 0.07, h: h - 0.1, d: 0.03, color: if on { mix(paper, "#ffffff", 0.6) } else { mix(paper, "#2a2258", 0.22) } }); } }
+        solid_block(#{ x: x, y: y + 0.03, z: -1.0, w: w - 0.12, h: 0.06, d: 2.0, color: if on { "#c98a5a" } else { "#8a6274" }, look: "wood" });
+        if on { solid_ball(#{ x: x, y: y + h - 0.3, z: -1.1, size: 0.26, color: "#fff0a8", look: "glow" }); solid_can(#{ x: x, y: y + h - 0.1, z: -1.1, w: 0.05, h: 0.2, color: "#3a3358" }); }
+        if shut { for s in [-1, 1] { solid_block(#{ x: x, y: y + h / 2.0, z: 0.05, w: w * 0.95, h: 0.24, d: 0.08, roll: s * 32, color: "#b98a5a", look: "wood" }); } }
+        else if g.feats[r] >= 0 { draw_feat(g.feats[r], x + w * 0.27, y + 0.06, -1.15, min(1.0, h * 0.44), on); }
+    }
+    // Walls and floors between
+    for i in 0..g.c + 1 { solid_block(#{ x: (i - g.c / 2.0) * w, y: high / 2.0, z: -1.0, w: if i == 0 || i == g.c { 0.3 } else { 0.14 }, h: high, d: 2.2, round: 0.04, color: look.wall }); }
+    for i in 0..g.f + 1 { solid_block(#{ x: 0, y: 0.15 + i * h - 0.04, z: -1.0, w: whole + 0.3, h: 0.16, d: 2.24, round: 0.05, color: mix(look.wall, "#ffffff", 0.25) }); }
+    draw_roof(look, land, whole, high);
+    // Its sign, with a lamp for each guest who's in
+    solid_block(#{ x: 0, y: high + 0.35, z: 0.45, w: 3.0, h: 0.72, d: 0.16, round: 0.12, color: "#2b2050" });
+    let n = g.cast.len(); let many = bits(lit);
+    for i in 0..n { solid_ball(#{ x: (i - (n - 1) / 2.0) * 2.6 / n, y: high + 0.76, z: 0.5, size: 0.19, color: if i < many { "#ffe066" } else { "#5a5080" }, look: if i < many { "glow" } else { "plain" } }); }
+}
+fn draw_feat(kind, x, y, z, s, on) {
+    switch kind {
+        0 => { stand_box(x, y + 0.1 * s, z, 1.15 * s, 0.5 * s, 0.7 * s, "#ffffff"); solid_block(#{ x: x, y: y + 0.6 * s, z: z, w: 0.98 * s, h: 0.06, d: 0.54 * s, color: "#6fd0f5" }); for i in 0..5 { put_ball(x + (i - 2) * 0.2 * s, y + (0.68 + (i % 2) * 0.08) * s, z + 0.08, 0.26 * s, "#f2fbff"); } put_can(x + 0.5 * s, y + 0.8 * s, z, 0.09 * s, 0.4 * s, "#ffc83d"); }
+        1 => { stand_box(x, y, z - 0.3, 1.1 * s, 1.15 * s, 0.5 * s, "#b5564a", "stone"); put_box(x, y + 0.42 * s, z + 0.0, 0.66 * s, 0.66 * s, 0.1, "#2a1420"); stand_box(x, y + 1.12 * s, z - 0.25, 1.3 * s, 0.12 * s, 0.7 * s, "#7a4a30", "wood"); for i in 0..3 { solid_can(#{ x: x + (i - 1) * 0.17 * s, y: y + (0.32 + (i % 2) * 0.1) * s, z: z + 0.1, w: 0.24 * s, h: (0.4 + (i % 2) * 0.2) * s, top: 0.05, color: ["#ff8a2a", "#ffd23f", "#ff5a2a"][i], look: "glow" }); } }
+        2 => { stand_box(x, y + 0.1 * s, z - 0.2, 1.15 * s, 0.95 * s, 0.4 * s, "#3a2450"); put_box(x, y + 0.58 * s, z + 0.12, 1.05 * s, 0.1 * s, 0.34 * s, "#ffffff"); for i in 0..5 { put_box(x + (i - 2) * 0.2 * s, y + 0.64 * s, z + 0.06, 0.08 * s, 0.07 * s, 0.2 * s, "#1b1236"); } put_box(x, y + 0.85 * s, z + 0.02, 0.4 * s, 0.26 * s, 0.03, "#fff7e0"); }
+        3 => { for a in [-1, 1] { put_rod(x + a * 0.2 * s, y + 0.32 * s, z, 0.08 * s, 0.7 * s, "#7a4a30", 0.0, a * 18.0); } put_rod(x + 0.04 * s, y + 0.82 * s, z, 0.32 * s, 1.0 * s, "#6fb4ff", 0.0, -52.0); put_rod(x + 0.36 * s, y + 1.07 * s, z, 0.4 * s, 0.24 * s, "#ffc83d", 0.0, -52.0); }
+        4 => { stand_box(x, y, z - 0.1, 1.05 * s, 0.34 * s, 0.6 * s, "#7a4a30", "wood"); solid_block(#{ x: x, y: y + 0.72 * s, z: z - 0.1, w: 1.0 * s, h: 0.74 * s, d: 0.5 * s, round: 0.06, color: "#58c8f0" }); for i in 0..2 { put_egg(x + (i * 0.44 - 0.22) * s, y + (0.64 + i * 0.2) * s, z + 0.17, 0.26 * s, 0.17 * s, 0.08, ["#ff8a2a", "#ff5fa0"][i]); solid_can(#{ x: x + (i * 0.44 - 0.4) * s, y: y + (0.64 + i * 0.2) * s, z: z + 0.17, w: 0.16 * s, h: 0.12 * s, top: 0.1, roll: -90, color: ["#ff8a2a", "#ff5fa0"][i] }); } put_can(x + 0.36 * s, y + 0.55 * s, z + 0.16, 0.08 * s, 0.34 * s, "#3fbf6a"); }
+        _ => { stand_can(x, y, z, 0.6 * s, 0.42 * s, 1.25, "#e0704a"); for i in 0..6 { let a = i * 1.05; solid_ball(#{ x: x + sin(a) * 0.3 * s, y: y + (0.8 + (i % 2) * 0.24) * s, z: z + cos(a) * 0.16 * s, w: 0.2 * s, h: 0.8 * s, d: 0.14 * s, roll: -sin(a) * 42.0, color: ["#3fae5a", "#62cf72"][i % 2] }); } put_ball(x, y + 1.12 * s, z + 0.1, 0.26 * s, "#ff7fa8"); }
+    }
+}
+fn draw_front(look, land) {
+    stand_box(0.0, 0.0, -2.2, 7.4, 9.0, 1.6, look.wall);
+    for f in 0..5 { for c in 0..4 { let x = (c - 1.5) * 1.75; let y = 1.0 + f * 1.75; stand_box(x, y - 0.1, -1.38, 1.1, 1.3, 0.14, mix(look.wall, "#ffffff", 0.5)); let on = luck(f * 5 + c + land * 3) > 0.35; put_box(x, y + 0.55, -1.28, 0.86, 1.06, 0.06, if on { "#ffd97a" } else { "#3a2f6a" }); } }
+    draw_roof(look, land, 7.0, 9.0);
+}
+
+fn draw_guests() {
+    let g = this.plan; let held = drag(); let moving = -1;
+    if held != () && this.won == 0 && (is_place(held.id, "g") || is_place(held.id, "r")) { moving = this.guest_of(held.id); }
+    let small = min(1.32, min(room_high(g) * 0.66, room_wide(g) * 0.5));
+    for i in 0..this.at.len() {
+        let who = this.who(i); let r = this.at[i]; let size = if r >= 0 { small } else { 1.24 }; let p = this.wait_at(i); let feels = this.feels(i);
+        if r >= 0 { let q = room_place(g, r); p = [q[0] - (if g.feats[r] >= 0 { room_wide(g) * 0.17 } else { 0.0 }), q[1] + 0.07, -0.55]; }
+        let n = "" + this.setup + " " + i;
+        let mood = if this.won > 0 { "joy" } else if feels == 2 { "angry" } else if r >= 0 && feels == 1 { who.settled } else { who.mood };
+        if moving == i { p = [p[0] + held.dx * 10.0, p[1] + 0.3 - held.dy * 10.0 / 0.9135, 2.2]; mood = "surprised"; for a in ["x", "y", "z"] { glide_from(a + n, p[["x", "y", "z"].index_of(a)]); } }
+        let x = glide("x" + n, p[0] * 1.0); let y = glide("y" + n, p[1] * 1.0); let z = glide("z" + n, p[2] * 1.0);
+        let hop = if this.won > 0 { abs(wave(3.0 + i * 0.2, i)) * 0.16 } else if this.chosen == i && moving != i { abs(wave(2.4, 0)) * 0.12 } else { 0.0 };
+        let map = #{ name: "guest " + n, x: x, y: y + hop, z: z, size: glide("s" + n, size), color: who.color, mood: mood, wears: who.wears, eyes: who.eyes ?? "round", clear: who.clear ?? 0.6 };
+        if who.glow != () { map.glow = who.glow; }
+        if who.marks != () { map.marks = who.marks; map.mark = who.mark; }
+        solid_goo(map);
+        if this.chosen == i { solid_can(#{ x: x, y: y + 0.02, z: z, w: size * 1.15, h: 0.05, color: "#ffe066", look: "glow" }); }
+        if r >= 0 && moving != i { this.live(who.does, i, x, y, z, size, feels); }
+    }
+}
+// What each guest gets up to in its room, once it's in
+fn live(does, i, x, y, z, s, feels) {
+    let t = this.time * 0.6 + i * 0.37;
+    for k in 0..3 {
+        let u = (t + k * 0.333) % 1.0; let side = ((k % 2) * 2 - 1) * (0.35 + 0.1 * k) * s; let up = y + s * (0.7 + u * 0.75); let fade_by = 1.0 - u;
+        let p = on_view(x + side + sin(u * 6.0 + k) * 0.08, up, z + 0.3); let d = 0.034 * fade_by + 0.008;
+        switch does {
+            "snow" => { let q = on_view(x + side * 1.3, y + s * (1.5 - u * 1.4), z + 0.3); plain_sign("flower", q.x - 0.012, q.y - 0.012, 0.024, 0.024, "#e8faff", t * 90.0); }
+            "spark" => plain_oval(p.x - d / 3.0, p.y - d / 3.0, d * 0.66, d * 0.66, ["#ffb52e", "#ff6a2a", "#ffe066"][k]),
+            "notes" => { plain_oval(p.x - 0.01, p.y, 0.018, 0.014, "#fff2a8"); line(p.x + 0.007, p.y + 0.006, p.x + 0.007, p.y - 0.026, 0.004, "#fff2a8"); }
+            "zzz" => text("z", p.x + 0.02, p.y, 0.018 + u * 0.03, fade("#e6dcff", fade_by)),
+            "hearts" => sign("heart", p.x - d / 2.0, p.y - d / 2.0, d, d, "#ff6fa0"),
+            "leaves" => plain_sign("leaf", p.x - d / 2.0, p.y - d / 2.0, d, d, "#9fe66a", u * 200.0),
+            "bubbles" => ring(p.x - d / 2.0, p.y - d / 2.0, d, d, 0.004, "#c8f6ff"),
+            "stars" => plain_sign("star", p.x - d / 2.0, p.y - d / 2.0, d, d, "#ffe066", u * 120.0),
+            _ => plain_sign("cloud", p.x - d / 2.0, p.y - d / 2.0, d * 1.2, d, fade("#8f6fc0", fade_by))
+        }
+    }
+}
+
+// Room numbers, marks, what a hint points at, and those who aren't happy
+fn draw_marks() {
+    let g = this.plan; let playing = this.trek.screen == "play" && this.won == 0;
+    for r in 0..g.feats.len() {
+        let b = this.room_box(r);
+        if g.feats[r] == -2 { continue; }
+        rect(b.x + 0.008, b.y + 0.01, 0.052, 0.042, 0.014, "#1b1236c0"); text("" + (r + 1), b.x + 0.034, b.y + 0.032, 0.034, "#ffe9b0");
+        if !playing { continue; }
+        let k = 0;
+        for i in 0..this.at.len() { if this.at[i] < 0 && (this.marks[i] & (1 << r)) != 0 { let q = 0.05; goo(#{ name: "mark" + i + " " + r, x: b.x + 0.066 + (k % 4) * 0.046, y: b.y + 0.008 + (k / 4) * 0.045, size: q, color: this.who(i).color, eyes: this.who(i).eyes ?? "round", loose: 0 }); k += 1; } }
+        let i = this.guest_in(r);
+        if i >= 0 && this.feels(i) == 2 { sign("cross", b.x + b.w - 0.056, b.y + 0.01, 0.046, 0.046, "bad"); } else if i >= 0 && this.feels(i) == 1 { sign("heart", b.x + b.w - 0.054, b.y + 0.012, 0.042, 0.042, "#ff6fa0"); }
+        if this.tip != () && this.tip.room == r { let w = 0.012 + 0.004 * wave(2.0, 0); frame(b.x, b.y, b.w, b.h, 0.02, w, if this.tip.wrong { "bad" } else { "star" }); }
+        else if this.chosen >= 0 && i < 0 { frame(b.x + 0.004, b.y + 0.004, b.w - 0.008, b.h - 0.008, 0.018, 0.005, "#ffffff70"); }
+    }
+}
+
+fn draw_words() {
+    let g = this.plan; let n = this.at.len(); let used = this.moves + this.hints; let over = used - n;
+    draw_map_button(#{ x: 0.03, y: 0.03, w: 0.12, h: 0.12 });
+    badge(this.trek_name(), 0.17, 0.03, 0.3); badge("Moves " + used, 0.485, 0.03, 0.24);
+    star_badge(if over <= 1 { 3 } else if over <= n / 2 + 1 { 2 } else { 1 }, 0.74, 0.03, 0.23);
+    if this.won > 0 { hint("Good night, everybody!", 1.3); return; }
+    draw_riddle_row(this.row(), #{ hint: "good", maybe: if this.pencil { paint("button") } else { paint("shade") } }, if this.tip != () { "hint" } else { "" });
+    let b = spot_named(this.row(), "maybe"); goo(#{ name: "maybe", x: b.x + b.w / 2.0 - 0.033, y: b.y + 0.014, size: 0.066, color: "star", mood: "worried", loose: 0.4 });
+    // What the chosen guest wants, or the hint's reasons
+    let y = 1.175;
+    if this.chosen < 0 {
+        if this.says_time > 0.0 { hint(this.says, 1.3); } else { hint(if this.at.contains(-1) { "Tap a guest to hear its wishes" } else { "Tap a guest to see what's wrong" }, 1.3); }
+        return;
+    }
+    let who = this.who(this.chosen); let lines = [];
+    if this.tip != () { for l in this.tip.lines { lines.push([if this.tip.wrong { 2 } else { 1 }, l]); } }
+    else {
+        for clue in g.clues { if clue[1] == this.chosen { lines.push([this.stands(clue), this.wish(clue)]); } }
+        for clue in g.clues { if !is_own(clue[0]) && clue[2] == this.chosen { lines.push([this.stands(clue) + 3, this.who(clue[1]).name + " " + this.wish(clue)]); } }
+        if lines.len() == 0 { lines.push([3, "is happy anywhere"]); }
+    }
+    if lines.len() > 5 { lines.truncate(5); }
+    rect(0.03, y, 0.94, 0.245, 0.04, paint("shade")); rect(0.038, y + 0.008, 0.924, 0.229, 0.034, paint("panel"));
+    let step = min(0.056, 0.155 / lines.len());
+    text_left(who.name + if this.tip != () { if this.tip.wrong { " can't stay here" } else { " goes in room " + (this.tip.room + 1) } } else { "" }, 0.07, y + 0.046, 0.046, mix(who.color, "#1b1236", 0.45));
+    for i in 0..lines.len() {
+        let l = lines[i]; let at = y + 0.097 + i * step; let s = l[0] % 3; let own = l[0] < 3;
+        if s == 1 { sign("check", 0.062, at - 0.017, 0.034, 0.034, "good"); } else if s == 2 { sign("cross", 0.062, at - 0.017, 0.034, 0.034, "bad"); } else { plain_oval(0.07, at - 0.009, 0.018, 0.018, if own { who.color } else { "#b8b0d0" }); }
+        text_left(l[1], 0.108, at, fits(l[1], 0.83, min(0.042, step * 0.84)), if own { "ink" } else { "#6d6286" });
+    }
+}

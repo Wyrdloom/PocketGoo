@@ -1,0 +1,985 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "first",
+     "heavy",
+     "last"
+    ],
+    "best_of": [
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  ],
+  [
+   "spot",
+   "more"
+  ],
+  [
+   "set",
+   {
+    "phase": "gift",
+    "floor": 5,
+    "offer": [
+     "heart",
+     "boings",
+     "berries"
+    ]
+   }
+  ],
+  [
+   "spot",
+   "gift2"
+  ],
+  [
+   "set",
+   {
+    "talk": []
+   }
+  ],
+  [
+   "set",
+   {
+    "b": {
+     "cells": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      2,
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "foes": [
+      {
+       "id": 0,
+       "kind": 5,
+       "q": 11,
+       "hp": 5,
+       "awake": true,
+       "rest": 0,
+       "plan": [
+        "hit",
+        [
+         3,
+         4,
+         5,
+         10,
+         12,
+         17,
+         18,
+         19
+        ]
+       ]
+      },
+      {
+       "id": 1,
+       "kind": 1,
+       "q": 14,
+       "hp": 2,
+       "awake": true,
+       "rest": 0,
+       "plan": [
+        "charge",
+        [
+         15,
+         16,
+         17,
+         18,
+         19,
+         20
+        ]
+       ]
+      },
+      {
+       "id": 2,
+       "kind": 0,
+       "q": 42,
+       "hp": 1,
+       "awake": false,
+       "rest": 0,
+       "plan": [
+        "asleep",
+        []
+       ]
+      },
+      {
+       "id": 3,
+       "kind": 3,
+       "q": 29,
+       "hp": 1,
+       "awake": false,
+       "rest": 0,
+       "plan": [
+        "asleep",
+        []
+       ]
+      }
+     ],
+     "mark": 614,
+     "stair": 5,
+     "start": 54,
+     "things": [
+      [
+       50,
+       "coin",
+       1
+      ],
+      [
+       36,
+       "coin",
+       1
+      ],
+      [
+       51,
+       "coin",
+       2
+      ],
+      [
+       25,
+       "chest",
+       5
+      ],
+      [
+       3,
+       "boing",
+       1
+      ],
+      [
+       7,
+       "berry",
+       1
+      ]
+     ]
+    },
+    "me": 18,
+    "says_time": 0,
+    "coins": 23,
+    "hearts": 3,
+    "facing": 0
+   }
+  ],
+  [
+   "wait",
+   0.5
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "first",
+       "heavy",
+       "last"
+      ],
+      "best_of": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     }
+    ],
+    [
+     "spot",
+     "more"
+    ],
+    [
+     "set",
+     {
+      "phase": "gift",
+      "floor": 0,
+      "offer": [
+       "heart",
+       "boings",
+       "berries"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "gift2"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "wait",
+     0.6
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     "ArrowUp"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "first",
+       "heavy",
+       "last"
+      ],
+      "best_of": [
+       2,
+       2,
+       2,
+       2
+      ]
+     }
+    ],
+    [
+     "spot",
+     "more"
+    ],
+    [
+     "set",
+     {
+      "phase": "gift",
+      "floor": 5,
+      "offer": [
+       "heart",
+       "boings",
+       "berries"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "gift2"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "set",
+     {
+      "b": {
+       "cells": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "foes": [
+        {
+         "id": 0,
+         "kind": 1,
+         "q": 19,
+         "hp": 2,
+         "awake": true,
+         "rest": 0,
+         "plan": [
+          "charge",
+          [
+           18,
+           17,
+           16,
+           15,
+           14
+          ]
+         ]
+        },
+        {
+         "id": 1,
+         "kind": 0,
+         "q": 14,
+         "hp": 1,
+         "awake": true,
+         "rest": 0,
+         "plan": [
+          "step",
+          [
+           15
+          ]
+         ]
+        },
+        {
+         "id": 2,
+         "kind": 5,
+         "q": 12,
+         "hp": 5,
+         "awake": false,
+         "rest": 0,
+         "plan": [
+          "asleep",
+          []
+         ]
+        },
+        {
+         "id": 3,
+         "kind": 3,
+         "q": 29,
+         "hp": 1,
+         "awake": false,
+         "rest": 0,
+         "plan": [
+          "asleep",
+          []
+         ]
+        }
+       ],
+       "mark": 614,
+       "stair": 5,
+       "start": 54,
+       "things": [
+        [
+         50,
+         "coin",
+         1
+        ],
+        [
+         36,
+         "coin",
+         1
+        ],
+        [
+         51,
+         "coin",
+         2
+        ],
+        [
+         25,
+         "chest",
+         5
+        ],
+        [
+         3,
+         "boing",
+         1
+        ],
+        [
+         7,
+         "berry",
+         1
+        ]
+       ]
+      },
+      "me": 16,
+      "says_time": 0
+     }
+    ],
+    [
+     "wait",
+     0.5
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     "ArrowDown"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "first",
+       "heavy",
+       "last"
+      ],
+      "best_of": [
+       2,
+       2,
+       2
+      ]
+     }
+    ],
+    [
+     "spot",
+     "more"
+    ],
+    [
+     "set",
+     {
+      "phase": "gift",
+      "floor": 3,
+      "offer": [
+       "heart",
+       "boings",
+       "berries"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "gift2"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "set",
+     {
+      "b": {
+       "cells": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        1,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+       ],
+       "foes": [
+        {
+         "id": 0,
+         "kind": 1,
+         "q": 30,
+         "hp": 2,
+         "awake": true,
+         "rest": 0,
+         "plan": [
+          "hit",
+          [
+           29
+          ]
+         ]
+        },
+        {
+         "id": 1,
+         "kind": 0,
+         "q": 24,
+         "hp": 1,
+         "awake": true,
+         "rest": 0,
+         "plan": [
+          "step",
+          [
+           23
+          ]
+         ]
+        },
+        {
+         "id": 2,
+         "kind": 3,
+         "q": 1,
+         "hp": 1,
+         "awake": false,
+         "rest": 0,
+         "plan": [
+          "asleep",
+          []
+         ]
+        }
+       ],
+       "mark": 84,
+       "stair": 5,
+       "start": 50,
+       "things": [
+        [
+         43,
+         "coin",
+         1
+        ],
+        [
+         42,
+         "coin",
+         1
+        ],
+        [
+         8,
+         "coin",
+         2
+        ],
+        [
+         9,
+         "chest",
+         5
+        ],
+        [
+         35,
+         "boing",
+         1
+        ],
+        [
+         19,
+         "berry",
+         1
+        ]
+       ]
+      },
+      "me": 29,
+      "says_time": 0
+     }
+    ],
+    [
+     "wait",
+     0.5
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     "ArrowRight"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "first",
+       "heavy",
+       "last"
+      ],
+      "best_of": [
+       2
+      ]
+     }
+    ],
+    [
+     "spot",
+     "more"
+    ],
+    [
+     "set",
+     {
+      "phase": "gift",
+      "floor": 1,
+      "offer": [
+       "heart",
+       "boings",
+       "berries"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "gift2"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "set",
+     {
+      "b": {
+       "cells": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "foes": [
+        {
+         "id": 0,
+         "kind": 0,
+         "q": 44,
+         "hp": 1,
+         "awake": true,
+         "rest": 0,
+         "plan": [
+          "hit",
+          [
+           45
+          ]
+         ]
+        },
+        {
+         "id": 1,
+         "kind": 1,
+         "q": 52,
+         "hp": 2,
+         "awake": true,
+         "rest": 0,
+         "plan": [
+          "hit",
+          [
+           45
+          ]
+         ]
+        },
+        {
+         "id": 2,
+         "kind": 0,
+         "q": 46,
+         "hp": 1,
+         "awake": true,
+         "rest": 0,
+         "plan": [
+          "hit",
+          [
+           45
+          ]
+         ]
+        },
+        {
+         "id": 3,
+         "kind": 0,
+         "q": 20,
+         "hp": 1,
+         "awake": false,
+         "rest": 0,
+         "plan": [
+          "asleep",
+          []
+         ]
+        }
+       ],
+       "mark": 517,
+       "stair": 1,
+       "start": 54,
+       "things": [
+        [
+         5,
+         "coin",
+         1
+        ],
+        [
+         48,
+         "coin",
+         1
+        ],
+        [
+         0,
+         "coin",
+         2
+        ],
+        [
+         10,
+         "chest",
+         5
+        ],
+        [
+         3,
+         "berry",
+         1
+        ]
+       ]
+      },
+      "me": 45,
+      "says_time": 0
+     }
+    ],
+    [
+     "wait",
+     0.5
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "whoosh"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "first",
+       "heavy",
+       "last"
+      ],
+      "best_of": [
+       2
+      ]
+     }
+    ],
+    [
+     "spot",
+     "more"
+    ],
+    [
+     "set",
+     {
+      "phase": "gift",
+      "floor": 1,
+      "offer": [
+       "heart",
+       "boings",
+       "berries"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "gift2"
+    ],
+    [
+     "set",
+     {
+      "talk": []
+     }
+    ],
+    [
+     "set",
+     {
+      "phase": "gift",
+      "offer": [
+       "bubble",
+       "boings",
+       "prickles"
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.4
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "gift0"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1495 @@
+{
+    "name": "Goo Doodle",
+    "category": "Relax",
+    "order": 30,
+    "icon": "pencil",
+    "description": "Draw anybody you like, and watch your drawing puff up into a living 3D goo who moves in with all the others.",
+    "keywords": "drawing game, draw, doodle, paint, coloring, creature maker, 3d, relaxing, kids, creative",
+    "how": [
+        "Press **Draw somebody**, pick a color, and draw with a finger. A line that closes is filled in when it wakes up.",
+        "Choose thin or thick, fill a loop with color, rub things out, or press **Mirror** to draw both sides at once.",
+        "Press **Faces** for eyes and mouths. A face you put on blinks and smiles by itself.",
+        "Press **Wake up!** and your drawing puffs up and comes alive. Long legs run, wings fly, and big ones stomp.",
+        "Tap somebody to say hello. You can change the drawing, move them to another home, or let them go.",
+        "Tap the ground to call everybody over. New homes open as you draw more, and each has room for ten."
+    ],
+    "tips": [
+        "Stuck? **Idea** gives you somebody to draw, such as a cloud with somewhere to be.",
+        "For wings, draw two wide shapes that stick out at the sides of a body. For legs, let two lines reach the ground.",
+        "Color a body with **Fill**: draw around the edge, and everything inside is painted.",
+        "A gap in a line is fine. If it's small, the drawing still fills in.",
+        "Your drawings stay on your own device. Nobody else sees them."
+    ],
+    "keys": "Move between buttons with the arrow keys and press Enter. On the paper, press D for the pen, move it with the arrow keys, and press Enter to begin and end a line. Press U to undo and Escape to go back.",
+    "pad_how": "Move with the stick or D-pad and press A to choose. On the paper, press X for the pen, move it with the stick, and press A to begin and end a line. Press Y to undo and B to go back.",
+    "pad": {
+        "x": "d",
+        "y": "u",
+        "b": "Escape"
+    },
+    "background": "back",
+    "backdrop": "goo",
+    "height": 1.5,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Start over? Everybody you've drawn will be gone.",
+    "colors": {
+        "back": "#5aa9b8",
+        "light": "#ffffff",
+        "ink": "#2b2a4a",
+        "deep": "#1f2f52cc",
+        "panel": "#fffffff4",
+        "veil": "#14203c98",
+        "sun": "#ffd23f",
+        "rose": "#ff6f9c",
+        "go": "#c2410c",
+        "calm": "#2f6aa8",
+        "off": "#8790a8",
+        "paper": "#fbfaf5",
+        "guide": "#9fc4e8",
+        "faint": "#8d93a8",
+        "hero": "#2f8bff",
+        "king": "#8a4fd8",
+        "pip": "#ffc93c",
+        "leaf": "#4fa53f",
+        "leaf2": "#6cc04f",
+        "pine": "#3f7f63",
+        "bark": "#8a6448",
+        "stone": "#a7a9b4",
+        "palmbark": "#b58a5c",
+        "sky2": "#5cc4f0",
+        "peach": "#ff9a4d",
+        "glow1": "#ff7fc4",
+        "glow2": "#6fe3ff",
+        "glow3": "#b48cff",
+        "stamp": "#d9e4f7",
+        "moon": "#fff3c4",
+        "wake1": "#6b4fd0",
+        "wake2": "#ff9fc0"
+    },
+    "sounds": {
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 520,
+            "time": 0.07,
+            "volume": 0.22
+        },
+        "ink": {
+            "wave": "sine",
+            "from": 520,
+            "to": 600,
+            "time": 0.05,
+            "volume": 0.16
+        },
+        "rub": {
+            "wave": "triangle",
+            "from": 260,
+            "to": 200,
+            "time": 0.09,
+            "volume": 0.18
+        },
+        "undo": {
+            "wave": "sine",
+            "from": 480,
+            "to": 330,
+            "time": 0.09,
+            "volume": 0.22
+        },
+        "no": {
+            "wave": "square",
+            "from": 170,
+            "to": 130,
+            "time": 0.1,
+            "volume": 0.1
+        },
+        "puff": {
+            "wave": "sine",
+            "from": 160,
+            "to": 420,
+            "time": 0.8,
+            "volume": 0.28
+        },
+        "alive": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1180,
+            "time": 0.35,
+            "volume": 0.38
+        },
+        "open": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 880,
+            "time": 0.35,
+            "volume": 0.36
+        },
+        "call": {
+            "wave": "sine",
+            "from": 520,
+            "to": 880,
+            "time": 0.18,
+            "volume": 0.28
+        },
+        "bye": {
+            "wave": "sine",
+            "from": 620,
+            "to": 360,
+            "time": 0.4,
+            "volume": 0.26
+        },
+        "low": {
+            "wave": "triangle",
+            "from": 150,
+            "to": 230,
+            "time": 0.28,
+            "volume": 0.42
+        },
+        "middle": {
+            "wave": "triangle",
+            "from": 330,
+            "to": 520,
+            "time": 0.18,
+            "volume": 0.34
+        },
+        "high": {
+            "wave": "sine",
+            "from": 700,
+            "to": 1150,
+            "time": 0.14,
+            "volume": 0.3
+        }
+    },
+    "pieces": [],
+    "levels": [],
+    "settings": {},
+    "content": {
+        "land0": {
+            "base": 0.6,
+            "rough": 0.12,
+            "kinds": [
+                {
+                    "name": "grass",
+                    "color": "#62b34d",
+                    "cliff": "#8a7a58",
+                    "look": "grass"
+                },
+                {
+                    "name": "path",
+                    "color": "#e6cf98",
+                    "cliff": "#b89a68",
+                    "look": "sand"
+                }
+            ],
+            "parts": [
+                {
+                    "x": 4,
+                    "z": 8,
+                    "w": 40,
+                    "d": 28,
+                    "h": 4.6,
+                    "soft": 1,
+                    "kind": "grass"
+                },
+                {
+                    "x": 46,
+                    "z": 5,
+                    "w": 48,
+                    "d": 28,
+                    "h": 5.6,
+                    "soft": 1,
+                    "kind": "grass"
+                },
+                {
+                    "x": 28,
+                    "z": -6,
+                    "w": 56,
+                    "d": 26,
+                    "h": 5.4,
+                    "soft": 1,
+                    "kind": "grass"
+                },
+                {
+                    "x": 28.5,
+                    "z": 16.5,
+                    "w": 8.5,
+                    "d": 6,
+                    "h": -1.0,
+                    "soft": 0.7,
+                    "kind": "path"
+                },
+                {
+                    "way": [
+                        [
+                            10,
+                            38
+                        ],
+                        [
+                            16,
+                            27
+                        ],
+                        [
+                            22,
+                            20
+                        ],
+                        [
+                            18,
+                            12
+                        ],
+                        [
+                            20,
+                            4
+                        ]
+                    ],
+                    "w": 1.7,
+                    "kind": "path"
+                }
+            ],
+            "things": [
+                [
+                    "tree",
+                    12.5,
+                    12.5,
+                    1.15
+                ],
+                [
+                    "tree",
+                    31.5,
+                    9.5,
+                    1.25
+                ],
+                [
+                    "tree",
+                    8,
+                    17,
+                    1.0
+                ],
+                [
+                    "tree",
+                    35.5,
+                    15,
+                    1.1
+                ],
+                [
+                    "tree",
+                    22,
+                    4.5,
+                    1.0
+                ],
+                [
+                    "tree",
+                    14,
+                    5,
+                    0.9
+                ],
+                [
+                    "tree",
+                    38,
+                    8,
+                    1
+                ],
+                [
+                    "tree",
+                    4,
+                    10,
+                    1
+                ],
+                [
+                    "stone",
+                    24.6,
+                    14.2,
+                    0.6
+                ],
+                [
+                    "stone",
+                    32.4,
+                    19,
+                    0.7
+                ],
+                [
+                    "flower",
+                    15,
+                    20,
+                    1
+                ],
+                [
+                    "flower",
+                    16.2,
+                    21.2,
+                    0.9
+                ],
+                [
+                    "flower",
+                    26,
+                    24,
+                    1
+                ],
+                [
+                    "flower",
+                    27.4,
+                    25,
+                    0.9
+                ],
+                [
+                    "flower",
+                    30.2,
+                    23,
+                    1.1
+                ],
+                [
+                    "flower",
+                    20.5,
+                    9.5,
+                    1
+                ],
+                [
+                    "flower",
+                    24.8,
+                    10,
+                    1
+                ],
+                [
+                    "flower",
+                    18,
+                    8.6,
+                    0.9
+                ],
+                [
+                    "flower",
+                    12.6,
+                    18.4,
+                    1.1
+                ],
+                [
+                    "flower",
+                    31.8,
+                    27.5,
+                    1
+                ],
+                [
+                    "flower",
+                    13,
+                    29,
+                    1.1
+                ],
+                [
+                    "flower",
+                    24.5,
+                    29,
+                    1.1
+                ],
+                [
+                    "flower",
+                    19.5,
+                    29.6,
+                    1
+                ]
+            ]
+        },
+        "land1": {
+            "base": 0.6,
+            "rough": 0.07,
+            "kinds": [
+                {
+                    "name": "sand",
+                    "color": "#f3dca4",
+                    "cliff": "#d8b878",
+                    "look": "sand"
+                },
+                {
+                    "name": "grass",
+                    "color": "#7cc458",
+                    "cliff": "#b89a68",
+                    "look": "grass"
+                },
+                {
+                    "name": "rock",
+                    "color": "#a8a2a8",
+                    "cliff": "#8a8490",
+                    "look": "rock"
+                }
+            ],
+            "parts": [
+                {
+                    "x": 36,
+                    "z": -6,
+                    "w": 130,
+                    "d": 34,
+                    "h": -3.2,
+                    "soft": 0.55,
+                    "kind": "sand"
+                },
+                {
+                    "x": 3,
+                    "z": 22,
+                    "w": 18,
+                    "d": 28,
+                    "h": 2.6,
+                    "soft": 0.8,
+                    "kind": "grass"
+                },
+                {
+                    "x": 41,
+                    "z": 24,
+                    "w": 18,
+                    "d": 26,
+                    "h": 2.4,
+                    "soft": 0.8,
+                    "kind": "grass"
+                },
+                {
+                    "x": 38,
+                    "z": 3,
+                    "w": 9,
+                    "d": 7,
+                    "h": 5.5,
+                    "soft": 0.6,
+                    "kind": "rock"
+                },
+                {
+                    "x": 9,
+                    "z": 0,
+                    "w": 7,
+                    "d": 6,
+                    "h": 4.4,
+                    "soft": 0.6,
+                    "kind": "rock"
+                }
+            ],
+            "things": [
+                [
+                    "palm",
+                    11.5,
+                    15,
+                    1.0
+                ],
+                [
+                    "palm",
+                    33,
+                    14.5,
+                    1.1
+                ],
+                [
+                    "palm",
+                    9.5,
+                    21,
+                    0.9
+                ],
+                [
+                    "palm",
+                    36,
+                    20,
+                    1.0
+                ],
+                [
+                    "umbrella",
+                    28.2,
+                    19.4,
+                    1
+                ],
+                [
+                    "stone",
+                    15,
+                    12.5,
+                    0.7
+                ],
+                [
+                    "stone",
+                    31.5,
+                    24.5,
+                    0.6
+                ],
+                [
+                    "flower",
+                    10.5,
+                    25,
+                    1
+                ],
+                [
+                    "flower",
+                    34.5,
+                    26,
+                    1.1
+                ],
+                [
+                    "flower",
+                    12,
+                    28.5,
+                    1
+                ],
+                [
+                    "flower",
+                    32.5,
+                    29,
+                    1
+                ]
+            ]
+        },
+        "land2": {
+            "base": 0.6,
+            "rough": 0.1,
+            "kinds": [
+                {
+                    "name": "snow",
+                    "color": "#f1f6ff",
+                    "cliff": "#a9bddb",
+                    "look": "plain"
+                },
+                {
+                    "name": "rock",
+                    "color": "#8d9bb8",
+                    "cliff": "#7686a6",
+                    "look": "rock"
+                }
+            ],
+            "parts": [
+                {
+                    "x": 6,
+                    "z": 4,
+                    "w": 30,
+                    "d": 22,
+                    "h": 9,
+                    "soft": 0.75,
+                    "kind": "snow"
+                },
+                {
+                    "x": 42,
+                    "z": 2,
+                    "w": 36,
+                    "d": 22,
+                    "h": 12,
+                    "soft": 0.75,
+                    "kind": "snow"
+                },
+                {
+                    "x": 24,
+                    "z": -5,
+                    "w": 34,
+                    "d": 18,
+                    "h": 11,
+                    "soft": 0.7,
+                    "kind": "snow"
+                },
+                {
+                    "x": 17.5,
+                    "z": 15.5,
+                    "w": 9.5,
+                    "d": 6.5,
+                    "h": -0.8,
+                    "soft": 0.6,
+                    "kind": "snow"
+                }
+            ],
+            "things": [
+                [
+                    "pine",
+                    11,
+                    11,
+                    1.2
+                ],
+                [
+                    "pine",
+                    32,
+                    10.5,
+                    1.3
+                ],
+                [
+                    "pine",
+                    8,
+                    16,
+                    1
+                ],
+                [
+                    "pine",
+                    35.5,
+                    16,
+                    1.15
+                ],
+                [
+                    "pine",
+                    26,
+                    6.5,
+                    1.1
+                ],
+                [
+                    "pine",
+                    17,
+                    6.5,
+                    1.1
+                ],
+                [
+                    "pine",
+                    38.5,
+                    10,
+                    1.2
+                ],
+                [
+                    "pine",
+                    5,
+                    9,
+                    1
+                ],
+                [
+                    "pine",
+                    30,
+                    5,
+                    1
+                ],
+                [
+                    "snowgoo",
+                    31,
+                    20.5,
+                    1
+                ],
+                [
+                    "stone",
+                    24.5,
+                    11.5,
+                    0.7
+                ],
+                [
+                    "stone",
+                    12,
+                    20,
+                    0.6
+                ]
+            ]
+        },
+        "land3": {
+            "base": 0.6,
+            "rough": 0.12,
+            "kinds": [
+                {
+                    "name": "grass",
+                    "color": "#3f7f8c",
+                    "cliff": "#3a3a6a",
+                    "look": "grass"
+                },
+                {
+                    "name": "path",
+                    "color": "#8f86c4",
+                    "cliff": "#55508c",
+                    "look": "sand"
+                }
+            ],
+            "parts": [
+                {
+                    "x": 4,
+                    "z": 8,
+                    "w": 40,
+                    "d": 28,
+                    "h": 4.8,
+                    "soft": 1,
+                    "kind": "grass"
+                },
+                {
+                    "x": 46,
+                    "z": 5,
+                    "w": 48,
+                    "d": 28,
+                    "h": 5.4,
+                    "soft": 1,
+                    "kind": "grass"
+                },
+                {
+                    "x": 26,
+                    "z": -6,
+                    "w": 56,
+                    "d": 26,
+                    "h": 5.6,
+                    "soft": 1,
+                    "kind": "grass"
+                },
+                {
+                    "x": 16,
+                    "z": 17,
+                    "w": 8,
+                    "d": 5.6,
+                    "h": -1.0,
+                    "soft": 0.7,
+                    "kind": "path"
+                },
+                {
+                    "way": [
+                        [
+                            33,
+                            38
+                        ],
+                        [
+                            27,
+                            28
+                        ],
+                        [
+                            23,
+                            20
+                        ],
+                        [
+                            26,
+                            12
+                        ],
+                        [
+                            23,
+                            4
+                        ]
+                    ],
+                    "w": 1.6,
+                    "kind": "path"
+                }
+            ],
+            "things": [
+                [
+                    "tree",
+                    10.5,
+                    11,
+                    1.1
+                ],
+                [
+                    "tree",
+                    34,
+                    10,
+                    1.25
+                ],
+                [
+                    "tree",
+                    36.5,
+                    17,
+                    1.05
+                ],
+                [
+                    "tree",
+                    21,
+                    4.5,
+                    1
+                ],
+                [
+                    "tree",
+                    6.5,
+                    17,
+                    1
+                ],
+                [
+                    "mushroom",
+                    13.4,
+                    14.0,
+                    1.5
+                ],
+                [
+                    "mushroom",
+                    31.5,
+                    14,
+                    1.6
+                ],
+                [
+                    "mushroom",
+                    30.4,
+                    12.6,
+                    1.0
+                ],
+                [
+                    "mushroom",
+                    20.4,
+                    9.4,
+                    1.1
+                ],
+                [
+                    "mushroom",
+                    11.4,
+                    20.5,
+                    1.0
+                ],
+                [
+                    "mushroom",
+                    30,
+                    21.5,
+                    1.2
+                ],
+                [
+                    "mushroom",
+                    33.2,
+                    24,
+                    0.8
+                ],
+                [
+                    "lantern",
+                    31.5,
+                    18,
+                    1
+                ],
+                [
+                    "lantern",
+                    12.6,
+                    19.5,
+                    1
+                ],
+                [
+                    "moon",
+                    27,
+                    -12,
+                    4.0
+                ],
+                [
+                    "flower",
+                    14,
+                    22,
+                    1
+                ],
+                [
+                    "flower",
+                    27,
+                    9.5,
+                    1
+                ],
+                [
+                    "flower",
+                    24.5,
+                    29,
+                    1
+                ]
+            ]
+        },
+        "colors": [
+            "#e8434f",
+            "#ff8a3c",
+            "#ffc928",
+            "#4fb84a",
+            "#2f7de8",
+            "#8a55d6",
+            "#ff7fb6",
+            "#2fb8b0",
+            "#96613f",
+            "#ffffff",
+            "#8f96a6",
+            "#2c2a3c"
+        ],
+        "homes": [
+            {
+                "name": "Clover Meadow",
+                "after": 0,
+                "sign": "flower",
+                "card": [
+                    "#4f9a45",
+                    "#cdeeb0"
+                ],
+                "sky": [
+                    "#5cb8ee",
+                    "#d3f1f3"
+                ],
+                "sun": [
+                    -0.4,
+                    0.8,
+                    0.45,
+                    1.0
+                ],
+                "water": [
+                    28.5,
+                    16.5,
+                    0.33,
+                    7.8,
+                    5.4,
+                    "#46b4e6",
+                    0.62,
+                    "water"
+                ],
+                "avoid": [
+                    [
+                        28.5,
+                        16.5,
+                        3.7
+                    ]
+                ],
+                "nap": [
+                    14.2,
+                    14.5
+                ],
+                "walk": [
+                    14.5,
+                    11,
+                    29.5,
+                    27
+                ],
+                "you": [
+                    17.9,
+                    26.3
+                ]
+            },
+            {
+                "name": "Shell Beach",
+                "after": 3,
+                "sign": "sun",
+                "card": [
+                    "#2f9fc4",
+                    "#f6e3b4"
+                ],
+                "sky": [
+                    "#3fa8ec",
+                    "#d9f3f8"
+                ],
+                "sun": [
+                    -0.3,
+                    0.85,
+                    0.4,
+                    1.0
+                ],
+                "water": [
+                    36,
+                    -6,
+                    0.18,
+                    150,
+                    38,
+                    "#2fb4e0",
+                    0.7,
+                    "water"
+                ],
+                "avoid": [],
+                "nap": [
+                    27.5,
+                    20.8
+                ],
+                "walk": [
+                    14.5,
+                    14,
+                    29.5,
+                    27
+                ],
+                "you": [
+                    17.9,
+                    26.3
+                ]
+            },
+            {
+                "name": "Snowy Top",
+                "after": 7,
+                "sign": "gem",
+                "card": [
+                    "#6d8fd0",
+                    "#eef5ff"
+                ],
+                "sky": [
+                    "#7fb0e8",
+                    "#eaf3fb"
+                ],
+                "sun": [
+                    -0.5,
+                    0.7,
+                    0.5,
+                    0.95
+                ],
+                "water": [
+                    17.5,
+                    15.5,
+                    0.42,
+                    9.2,
+                    6.4,
+                    "#8fd0f4",
+                    0.75,
+                    "ice"
+                ],
+                "avoid": [],
+                "nap": [
+                    28.6,
+                    14.5
+                ],
+                "walk": [
+                    14.5,
+                    12,
+                    29.5,
+                    27
+                ],
+                "you": [
+                    17.9,
+                    26.3
+                ]
+            },
+            {
+                "name": "Moonlit Glade",
+                "after": 12,
+                "sign": "moon",
+                "card": [
+                    "#3b3a8c",
+                    "#6d62b8"
+                ],
+                "sky": [
+                    "#171a4a",
+                    "#5a4f9c"
+                ],
+                "sun": [
+                    0.35,
+                    0.75,
+                    0.4,
+                    0.5
+                ],
+                "water": [
+                    16,
+                    17,
+                    0.33,
+                    7.4,
+                    5,
+                    "#4fd6e8",
+                    0.6,
+                    "water"
+                ],
+                "avoid": [
+                    [
+                        16,
+                        17,
+                        3.4
+                    ]
+                ],
+                "nap": [
+                    29.5,
+                    13.5
+                ],
+                "walk": [
+                    14.5,
+                    11,
+                    29.5,
+                    27
+                ],
+                "you": [
+                    17.9,
+                    26.3
+                ]
+            }
+        ],
+        "names": [
+            "Wobbin",
+            "Tuppy",
+            "Moomlet",
+            "Biscuit",
+            "Fidget",
+            "Plum",
+            "Doodad",
+            "Zuzzy",
+            "Pebble",
+            "Noodle",
+            "Bramble",
+            "Wisp",
+            "Pocket",
+            "Tumble",
+            "Figgy",
+            "Snorkel",
+            "Marbles",
+            "Button",
+            "Quill",
+            "Gumdrop",
+            "Hiccup",
+            "Truffle",
+            "Bobble",
+            "Sprocket",
+            "Wink",
+            "Jinx",
+            "Maple",
+            "Dumpling",
+            "Ziggy",
+            "Clementine",
+            "Pip-Pip",
+            "Mumbles",
+            "Toffee",
+            "Radish",
+            "Skip",
+            "Waffle",
+            "Tadpole",
+            "Crumpet",
+            "Fizz",
+            "Olive",
+            "Bonnet",
+            "Twig",
+            "Giggles",
+            "Pickle",
+            "Snooze",
+            "Dot",
+            "Turnip",
+            "Muffin",
+            "Zoomer",
+            "Puddle"
+        ],
+        "ideas": [
+            "Somebody who's late",
+            "Somebody who has just had a bath",
+            "The one who ate all the cake",
+            "Somebody who's afraid of the dark",
+            "A very proud potato",
+            "Somebody with too many legs",
+            "The best dancer in town",
+            "Somebody who lives in a teapot",
+            "A cloud with somewhere to be",
+            "Somebody who can't stop giggling",
+            "The smallest giant",
+            "Somebody who's half bird",
+            "A sock that ran away",
+            "Somebody who has lost their hat",
+            "The king of the vegetables",
+            "Somebody who sleeps upside down",
+            "A friend for the moon",
+            "Somebody made of jelly",
+            "The world's longest dog",
+            "Somebody who's very good at hiding",
+            "A fish out for a walk",
+            "Somebody with a secret",
+            "The grumpiest flower",
+            "Somebody who just woke up",
+            "A dragon who's a bit shy",
+            "Somebody who collects spoons",
+            "A snail in a hurry",
+            "Somebody from another planet",
+            "The one who makes the rain",
+            "Somebody with enormous ears",
+            "A sandwich with feelings",
+            "Somebody who's all neck",
+            "The bravest mouse",
+            "Somebody who's stuck in the mud",
+            "A star that fell down",
+            "Somebody who loves Mondays",
+            "The last cookie in the jar",
+            "Somebody with wings that are too small",
+            "A mountain that went for a stroll",
+            "Somebody your grandma would like",
+            "A cat who thinks it's a tiger",
+            "Somebody who's very, very old",
+            "What's under the bed, but nice",
+            "Somebody who's round all over",
+            "A robot who likes flowers",
+            "Somebody who's wearing a disguise",
+            "The fastest slug",
+            "Somebody who sings all day",
+            "A pear with big plans",
+            "Somebody who's waving hello"
+        ],
+        "stamps": {
+            "smile": [
+                [
+                    "line",
+                    11,
+                    1,
+                    [
+                        [
+                            -0.4,
+                            -0.1
+                        ],
+                        [
+                            -0.34,
+                            0.02
+                        ],
+                        [
+                            -0.22,
+                            0.13
+                        ],
+                        [
+                            0,
+                            0.18
+                        ],
+                        [
+                            0.22,
+                            0.13
+                        ],
+                        [
+                            0.34,
+                            0.02
+                        ],
+                        [
+                            0.4,
+                            -0.1
+                        ]
+                    ]
+                ]
+            ],
+            "teeth": [
+                [
+                    "fill",
+                    11,
+                    0,
+                    [
+                        [
+                            -0.45,
+                            -0.15
+                        ],
+                        [
+                            0.45,
+                            -0.15
+                        ],
+                        [
+                            0.3,
+                            0.2
+                        ],
+                        [
+                            0,
+                            0.3
+                        ],
+                        [
+                            -0.3,
+                            0.2
+                        ]
+                    ]
+                ],
+                [
+                    "fill",
+                    9,
+                    0,
+                    [
+                        [
+                            -0.25,
+                            -0.13
+                        ],
+                        [
+                            -0.03,
+                            -0.13
+                        ],
+                        [
+                            -0.03,
+                            0.05
+                        ],
+                        [
+                            -0.25,
+                            0.05
+                        ]
+                    ]
+                ],
+                [
+                    "fill",
+                    9,
+                    0,
+                    [
+                        [
+                            0.05,
+                            -0.13
+                        ],
+                        [
+                            0.25,
+                            -0.13
+                        ],
+                        [
+                            0.25,
+                            0.05
+                        ],
+                        [
+                            0.05,
+                            0.05
+                        ]
+                    ]
+                ]
+            ],
+            "cheeks": [
+                [
+                    "line",
+                    6,
+                    4,
+                    [
+                        [
+                            -0.45,
+                            0
+                        ]
+                    ]
+                ],
+                [
+                    "line",
+                    6,
+                    4,
+                    [
+                        [
+                            0.45,
+                            0
+                        ]
+                    ]
+                ]
+            ],
+            "whiskers": [
+                [
+                    "line",
+                    10,
+                    0,
+                    [
+                        [
+                            -0.15,
+                            -0.02
+                        ],
+                        [
+                            -0.5,
+                            -0.12
+                        ]
+                    ]
+                ],
+                [
+                    "line",
+                    10,
+                    0,
+                    [
+                        [
+                            -0.15,
+                            0.08
+                        ],
+                        [
+                            -0.5,
+                            0.1
+                        ]
+                    ]
+                ],
+                [
+                    "line",
+                    10,
+                    0,
+                    [
+                        [
+                            0.15,
+                            -0.02
+                        ],
+                        [
+                            0.5,
+                            -0.12
+                        ]
+                    ]
+                ],
+                [
+                    "line",
+                    10,
+                    0,
+                    [
+                        [
+                            0.15,
+                            0.08
+                        ],
+                        [
+                            0.5,
+                            0.1
+                        ]
+                    ]
+                ],
+                [
+                    "line",
+                    6,
+                    3,
+                    [
+                        [
+                            0,
+                            0
+                        ]
+                    ]
+                ]
+            ],
+            "eye": [
+                [
+                    "fill",
+                    9,
+                    0,
+                    [
+                        [
+                            0.3,
+                            0.0
+                        ],
+                        [
+                            0.26,
+                            0.15
+                        ],
+                        [
+                            0.15,
+                            0.26
+                        ],
+                        [
+                            -0.0,
+                            0.3
+                        ],
+                        [
+                            -0.15,
+                            0.26
+                        ],
+                        [
+                            -0.26,
+                            0.15
+                        ],
+                        [
+                            -0.3,
+                            -0.0
+                        ],
+                        [
+                            -0.26,
+                            -0.15
+                        ],
+                        [
+                            -0.15,
+                            -0.26
+                        ],
+                        [
+                            0.0,
+                            -0.3
+                        ],
+                        [
+                            0.15,
+                            -0.26
+                        ],
+                        [
+                            0.26,
+                            -0.15
+                        ]
+                    ]
+                ],
+                [
+                    "line",
+                    11,
+                    4,
+                    [
+                        [
+                            0.04,
+                            0.02
+                        ]
+                    ]
+                ],
+                [
+                    "line",
+                    9,
+                    0,
+                    [
+                        [
+                            0.1,
+                            -0.05
+                        ]
+                    ]
+                ]
+            ]
+        },
+        "people": {
+            "pip": {
+                "who": "Pip",
+                "color": "pip",
+                "mood": "joy",
+                "hat": "star",
+                "hat_color": "sun"
+            },
+            "you": {
+                "who": "You",
+                "color": "hero",
+                "mood": "happy"
+            },
+            "king": {
+                "who": "King of Gloom",
+                "color": "king",
+                "mood": "worried",
+                "eyes": "slits",
+                "hat": "crown",
+                "hat_color": "sun"
+            }
+        },
+        "tale": {
+            "start": [
+                [
+                    "pip",
+                    "I found this pencil outside the castle. Whatever it draws wakes up!"
+                ],
+                [
+                    "you",
+                    "Then let's draw somebody to talk to."
+                ]
+            ],
+            "king": [
+                [
+                    "king",
+                    "That was my pencil. I never dared to draw anybody."
+                ],
+                [
+                    "you",
+                    "Come and sit with us. There's always more paper."
+                ]
+            ]
+        }
+    }
+}

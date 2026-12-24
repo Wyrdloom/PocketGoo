@@ -52,5 +52,11 @@
     "icon": "book",
     "url": "/a4c81e6f-27d9-4b35-9f08-6e1d5b92c7a3",
     "children": null
+  },
+  {
+    "name": "Trivia Facts to Check",
+    "icon": "question",
+    "url": "/e066d45d-f5ac-4ffa-a463-d1ede88622e0",
+    "children": null
   }
 ]

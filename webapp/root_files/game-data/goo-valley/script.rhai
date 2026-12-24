@@ -405,7 +405,7 @@ fn draw_scenery(time) {
     // The stream and its waterwheel
     solid_block(#{ x: 1.9, y: -0.06, z: -8, w: 1.2, h: 0.1, d: 9, color: "water", look: "water", flow: time * 0.4 });
     solid_block(#{ x: 9.5, y: -0.06, z: -4.1, w: 16.4, h: 0.1, d: 1.1, turn: 0, color: "water", look: "water", flow: time * 0.4 });
-    for i in 0..4 { solid_block(#{ x: 1.0, y: 0.55, z: -5.2, w: 0.3, h: 1.7, d: 0.16, tilt: time * 40.0 + i * 45, color: "wood", look: "wood" }); }
+    for i in 0..4 { solid_block(#{ x: 1.0, y: 0.55, z: -5.2, w: 0.3, h: 1.7, d: 0.16, tilt: time * 40.0 + i * 45, color: "wood", look: "wood", seed: i + 1 }); }
     solid_can(#{ x: 1.0, y: 0.55, z: -5.2, w: 1.35, h: 0.1, roll: 90, color: "wood", look: "wood" });
     solid_block(#{ x: 0.35, y: 0.4, z: -5.2, w: 0.9, h: 1.1, d: 1.0, round: 0.05, color: "rock", look: "stone" });
     solid_block(#{ x: 0.35, y: 1.02, z: -5.2, w: 1.1, h: 0.2, d: 1.2, round: 0.05, color: "wood", look: "wood" });

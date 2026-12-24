@@ -1,0 +1,358 @@
+{
+ "seed": 7,
+ "steps": [
+  {
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "topic7"
+    ],
+    [
+     "set",
+     {
+      "q": {
+       "at": [
+        5,
+        9
+       ],
+       "says": "In which year did the Eiffel Tower open?",
+       "answer": 1889,
+       "low": 1650,
+       "high": 1980,
+       "step": 1,
+       "unit": "year",
+       "why": "It was meant to stand for only twenty years."
+      },
+      "others": [
+       0.55,
+       0.86,
+       0.62
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "pull",
+     0.5,
+     0.85,
+     0.68,
+     0.85
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "topic7"
+    ],
+    [
+     "set",
+     {
+      "q": {
+       "at": [
+        5,
+        9
+       ],
+       "says": "In which year did the Eiffel Tower open?",
+       "answer": 1889,
+       "low": 1650,
+       "high": 1980,
+       "step": 1,
+       "unit": "year",
+       "why": "It was meant to stand for only twenty years."
+      },
+      "others": [
+       0.55,
+       0.86,
+       0.62
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "place": 0.7
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "more1"
+    ],
+    [
+     "spot",
+     "guess"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "topic7"
+    ],
+    [
+     "set",
+     {
+      "q": {
+       "at": [
+        5,
+        9
+       ],
+       "says": "In which year did the Eiffel Tower open?",
+       "answer": 1889,
+       "low": 1650,
+       "high": 1980,
+       "step": 1,
+       "unit": "year",
+       "why": "It was meant to stand for only twenty years."
+      },
+      "others": [
+       0.55,
+       0.86,
+       0.62
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "place": 0.7
+     }
+    ],
+    [
+     "spot",
+     "guess"
+    ],
+    [
+     "wait",
+     3.6
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "topic7"
+    ],
+    [
+     "spot",
+     "guess"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "guess"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "guess"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "guess"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "guess"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "guess"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "spot",
+     "guess"
+    ],
+    [
+     "spot",
+     "next"
+    ],
+    [
+     "set",
+     {
+      "sums": [
+       561,
+       498,
+       350,
+       402
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "next"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "today"
+    ]
+   ]
+  }
+ ],
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start"
+    ]
+   }
+  ],
+  [
+   "spot",
+   "topic7"
+  ],
+  [
+   "set",
+   {
+    "q": {
+     "at": [
+      0,
+      13
+     ],
+     "says": "About how long can a blue whale get?",
+     "answer": 30,
+     "low": 5,
+     "high": 80,
+     "step": 1,
+     "unit": "meters",
+     "why": "No heavier animal is known to have lived."
+    },
+    "others": [
+     0.3,
+     0.62,
+     0.2
+    ]
+   }
+  ],
+  [
+   "set",
+   {
+    "place": 0.42,
+    "others": [
+     0.3,
+     0.62,
+     0.18
+    ]
+   }
+  ],
+  [
+   "spot",
+   "guess"
+  ],
+  [
+   "wait",
+   1.65
+  ]
+ ]
+}

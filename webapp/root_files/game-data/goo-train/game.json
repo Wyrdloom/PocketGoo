@@ -1,0 +1,2146 @@
+{
+ "name": "Goo Train",
+ "order": 0,
+ "icon": "train",
+ "category": "Puzzle",
+ "description": "Lay the missing track, turn the points in time, and bring every little goo train home to its own station.",
+ "keywords": "train puzzle, railroad puzzle, train switch game, track puzzle, points, junction, toy train, logic puzzle, brain game",
+ "how": [
+  "Every train has a station with the same shape. Bring each one home.",
+  "Draw track with a finger over the empty squares to join what's there. Tap a piece of yours to take it up.",
+  "Press the green button, and the trains set off. A number beside a train is how long it waits first.",
+  "Blue arrows are points. Tap them to turn them, before the trains go or while they roll.",
+  "A train takes along the wagons it passes. Its station wants them in the order on its sign.",
+  "Tap a sleeping cow to wake her. A train that finds her asleep waits until she gets up."
+ ],
+ "tips": [
+  "A bump only sends the trains back. Your track stays as it was.",
+  "You can't turn points while a train is on them, so turn them right after it has passed.",
+  "Three stars are for no bumps, and for as few moves as it takes. Pieces laid and points turned are moves.",
+  "A longer way round is a good place for a train to spend time while another one passes.",
+  "A turntable takes a train the way its arrow points. It never sends one back the way it came.",
+  "The light bulb lays a piece where it belongs. Once they all are, it shows which points to turn and when."
+ ],
+ "keys": "Move about the squares with the arrow keys, and press Enter to lay a piece, turn one of yours, or turn the points. D begins and ends drawing track with the arrow keys, and X takes a piece up. Space lets the trains go or calls them back. While they roll, the arrow keys go from one set of points to the next. F goes faster, Z comes closer, H gives a hint, and M opens the map.",
+ "pad_how": "Move with the stick or D-pad. A lays a piece or turns the points, X begins and ends drawing track, B takes a piece up, and Y lets the trains go. While they roll, the stick goes from one set of points to the next. RB goes to the buttons, RT goes faster, LT gives a hint, and LB undoes.",
+ "pad": {
+  "b": "Backspace",
+  "x": "d",
+  "y": " ",
+  "rt": "f",
+  "lt": "h"
+ },
+ "background": "low",
+ "height": 1.6,
+ "undo": true,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start over? You'll lose your stars.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#e2f4ff",
+  "hero": "#2f8bff",
+  "second": "#ff8a2f",
+  "star": "#ffc83d",
+  "gold": "#ffc83d",
+  "good": "#1f9a5a",
+  "bad": "#d83f52",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "button": "#2f6fe0",
+  "table": "#8a4fd8",
+  "off": "#6a6480",
+  "lit": "#ffe14a"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.22
+  },
+  "no": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 190,
+   "time": 0.12,
+   "volume": 0.22
+  },
+  "lay": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 620,
+   "time": 0.07,
+   "volume": 0.28
+  },
+  "up": {
+   "wave": "sine",
+   "from": 520,
+   "to": 240,
+   "time": 0.1,
+   "volume": 0.22
+  },
+  "click": {
+   "wave": "square",
+   "from": 700,
+   "to": 420,
+   "time": 0.05,
+   "volume": 0.12
+  },
+  "whistle": {
+   "wave": "triangle",
+   "from": 880,
+   "to": 1180,
+   "time": 0.4,
+   "volume": 0.24
+  },
+  "puff": {
+   "wave": "sine",
+   "from": 180,
+   "to": 120,
+   "time": 0.14,
+   "volume": 0.2
+  },
+  "home": {
+   "wave": "triangle",
+   "from": 660,
+   "to": 1320,
+   "time": 0.35,
+   "volume": 0.28
+  },
+  "hook": {
+   "wave": "triangle",
+   "from": 240,
+   "to": 420,
+   "time": 0.09,
+   "volume": 0.3
+  },
+  "moo": {
+   "wave": "triangle",
+   "from": 190,
+   "to": 130,
+   "time": 0.6,
+   "volume": 0.24
+  },
+  "tunnel": {
+   "wave": "sine",
+   "from": 300,
+   "to": 170,
+   "time": 0.3,
+   "volume": 0.16
+  },
+  "bump": {
+   "wave": "sine",
+   "from": 190,
+   "to": 80,
+   "time": 0.18,
+   "volume": 0.3
+  },
+  "aw": {
+   "wave": "sine",
+   "from": 420,
+   "to": 250,
+   "time": 0.35,
+   "volume": 0.2
+  },
+  "hint": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 1050,
+   "time": 0.2,
+   "volume": 0.25
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.5,
+   "volume": 0.3
+  }
+ },
+ "recipe": {
+  "hardest": 30,
+  "tries": 40,
+  "numbers": [
+   {
+    "name": "trains",
+    "from": 2,
+    "to": 4,
+    "vary": 1
+   },
+   {
+    "name": "lay",
+    "from": 0,
+    "to": 5,
+    "vary": 2
+   }
+  ],
+  "choices": [
+   {
+    "name": "land",
+    "of": [
+     "meadow",
+     "shore",
+     "snow",
+     "night"
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "name": "cow",
+    "from": 4,
+    "chance": 0.3
+   },
+   {
+    "name": "wagons",
+    "from": 7,
+    "chance": 0.4
+   }
+  ]
+ },
+ "content": {
+  "land0": [
+   {
+    "name": "First Track",
+    "size": [
+     6,
+     7
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      2,
+      6,
+      "N2n2N2"
+     ]
+    ],
+    "rocks": [
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      5
+     ]
+    ]
+   },
+   {
+    "name": "Round the Bend",
+    "size": [
+     7,
+     8
+    ],
+    "trains": [
+     [
+      1,
+      0,
+      1,
+      7,
+      "N2n1e3N4"
+     ]
+    ],
+    "rocks": [
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      3,
+      6
+     ],
+     [
+      5,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "Two Friends",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      3,
+      8,
+      "N4W2N4"
+     ],
+     [
+      1,
+      3,
+      0,
+      6,
+      "E3N6"
+     ]
+    ]
+   },
+   {
+    "name": "Crossing Over",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      2,
+      0,
+      0,
+      4,
+      "E6"
+     ],
+     [
+      3,
+      1,
+      3,
+      8,
+      "N2n3N3"
+     ]
+    ],
+    "rocks": [
+     [
+      1,
+      2
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      2
+     ]
+    ]
+   },
+   {
+    "name": "Three on a Line",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      3,
+      8,
+      "N3W2N5"
+     ],
+     [
+      4,
+      3,
+      0,
+      7,
+      "E3N3E2N4"
+     ],
+     [
+      2,
+      7,
+      6,
+      6,
+      "W3N6"
+     ]
+    ]
+   },
+   {
+    "name": "Two Gaps",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      3,
+      0,
+      1,
+      8,
+      "N2e2n2N4"
+     ],
+     [
+      5,
+      2,
+      5,
+      8,
+      "N3n1N4"
+     ]
+    ],
+    "rocks": [
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      4,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "The Long Way",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      1,
+      0,
+      0,
+      4,
+      "E6"
+     ],
+     [
+      2,
+      0,
+      3,
+      7,
+      "N1E1N1W1N3"
+     ]
+    ],
+    "spare": [
+     [
+      3,
+      7,
+      "N3"
+     ]
+    ],
+    "turned": [
+     [
+      3,
+      6
+     ]
+    ]
+   },
+   {
+    "name": "Three Friends",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      1,
+      8,
+      "N4E4N4"
+     ],
+     [
+      3,
+      2,
+      5,
+      8,
+      "N2W2N6"
+     ],
+     [
+      4,
+      4,
+      0,
+      6,
+      "E1N6"
+     ]
+    ]
+   },
+   {
+    "name": "Lay and Turn",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      5,
+      0,
+      3,
+      8,
+      "N3W2n2N3"
+     ],
+     [
+      1,
+      3,
+      0,
+      7,
+      "E3N2e3N5"
+     ]
+    ],
+    "rocks": [
+     [
+      2,
+      4
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      4,
+      6
+     ],
+     [
+      0,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "Meadow Junction",
+    "size": [
+     8,
+     11
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      2,
+      10,
+      "N4E3N6"
+     ],
+     [
+      1,
+      2,
+      6,
+      10,
+      "N2W4N8"
+     ],
+     [
+      2,
+      5,
+      0,
+      4,
+      "E7"
+     ],
+     [
+      3,
+      8,
+      7,
+      7,
+      "W2N4E2N3"
+     ]
+    ]
+   }
+  ],
+  "land1": [
+   {
+    "name": "Let Her Sleep",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      2,
+      0,
+      3,
+      8,
+      "N8"
+     ],
+     [
+      4,
+      3,
+      0,
+      2,
+      "E6"
+     ]
+    ],
+    "cows": [
+     [
+      3,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "Good Morning, Clover",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      2,
+      0,
+      3,
+      8,
+      "N8"
+     ],
+     [
+      5,
+      6,
+      0,
+      2,
+      "E6"
+     ]
+    ],
+    "cows": [
+     [
+      3,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "One Line, Two Ways",
+    "size": [
+     7,
+     11
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      2,
+      10,
+      "N1E1N8E1N1"
+     ],
+     [
+      1,
+      0,
+      2,
+      0,
+      "S1E1S3E1S2W1S3E1S1"
+     ]
+    ]
+   },
+   {
+    "name": "Driftwood",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      3,
+      0,
+      0,
+      6,
+      "E1e4E1"
+     ],
+     [
+      0,
+      2,
+      3,
+      8,
+      "N1n3N4"
+     ]
+    ],
+    "rocks": [
+     [
+      2,
+      5
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      5,
+      7
+     ],
+     [
+      2,
+      7
+     ]
+    ]
+   },
+   {
+    "name": "Low Tide",
+    "size": [
+     7,
+     10
+    ],
+    "trains": [
+     [
+      4,
+      0,
+      3,
+      9,
+      "N5W2N4"
+     ],
+     [
+      2,
+      3,
+      0,
+      7,
+      "E3N7"
+     ]
+    ],
+    "cows": [
+     [
+      2,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "Shell Loop",
+    "size": [
+     7,
+     10
+    ],
+    "trains": [
+     [
+      1,
+      0,
+      3,
+      9,
+      "N2E2N2W2N5"
+     ],
+     [
+      0,
+      3,
+      0,
+      3,
+      "E6"
+     ],
+     [
+      5,
+      5,
+      6,
+      1,
+      "W6"
+     ]
+    ],
+    "spare": [
+     [
+      3,
+      8,
+      "N4"
+     ]
+    ],
+    "turned": [
+     [
+      3,
+      7
+     ]
+    ]
+   },
+   {
+    "name": "Harbor Points",
+    "size": [
+     8,
+     11
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      3,
+      10,
+      "N4W2N6"
+     ],
+     [
+      1,
+      3,
+      0,
+      9,
+      "E3N5E3N4"
+     ],
+     [
+      2,
+      7,
+      6,
+      8,
+      "W3N8"
+     ],
+     [
+      3,
+      11,
+      0,
+      7,
+      "E3N5E1N2"
+     ]
+    ]
+   },
+   {
+    "name": "Sandbar",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      5,
+      0,
+      1,
+      8,
+      "N2n3N3"
+     ],
+     [
+      4,
+      4,
+      5,
+      0,
+      "S3w3s1S4"
+     ]
+    ],
+    "rocks": [
+     [
+      4,
+      4
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      6
+     ]
+    ]
+   },
+   {
+    "name": "Two Sleepyheads",
+    "size": [
+     8,
+     10
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      2,
+      9,
+      "N9"
+     ],
+     [
+      3,
+      0,
+      5,
+      9,
+      "N9"
+     ],
+     [
+      2,
+      2,
+      0,
+      2,
+      "E7"
+     ]
+    ],
+    "cows": [
+     [
+      2,
+      5
+     ],
+     [
+      5,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "The Big Pier",
+    "size": [
+     10,
+     15
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      2,
+      14,
+      "N6E3N8"
+     ],
+     [
+      1,
+      3,
+      0,
+      12,
+      "E2N12"
+     ],
+     [
+      2,
+      0,
+      7,
+      14,
+      "N4W3N10"
+     ],
+     [
+      3,
+      3,
+      9,
+      12,
+      "W2N12"
+     ],
+     [
+      4,
+      9,
+      0,
+      5,
+      "E9"
+     ]
+    ]
+   }
+  ],
+  "land2": [
+   {
+    "name": "Through the Hill",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      4,
+      0,
+      1,
+      8,
+      "N1n1N1Tn2N1"
+     ]
+    ],
+    "tunnels": [
+     [
+      1,
+      5,
+      5,
+      3
+     ]
+    ],
+    "rocks": [
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      3,
+      7
+     ]
+    ]
+   },
+   {
+    "name": "Two Hills",
+    "size": [
+     7,
+     10
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      3,
+      9,
+      "N3W2N2TN2"
+     ],
+     [
+      1,
+      3,
+      0,
+      8,
+      "E3N2E2N2TN2"
+     ]
+    ],
+    "tunnels": [
+     [
+      1,
+      4,
+      5,
+      2
+     ],
+     [
+      5,
+      4,
+      1,
+      2
+     ]
+    ]
+   },
+   {
+    "name": "Hook Up",
+    "size": [
+     7,
+     10
+    ],
+    "trains": [
+     [
+      2,
+      0,
+      3,
+      9,
+      "N3W2N3E2N3"
+     ]
+    ],
+    "spare": [
+     [
+      3,
+      7,
+      "N5"
+     ]
+    ],
+    "turned": [
+     [
+      3,
+      6
+     ]
+    ],
+    "wagons": [
+     [
+      1,
+      4,
+      3
+     ],
+     [
+      3,
+      5,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "In Good Order",
+    "size": [
+     7,
+     11
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      3,
+      10,
+      "N2E2N2W2N2W2N2E2N2"
+     ]
+    ],
+    "spare": [
+     [
+      3,
+      9,
+      "N4"
+     ],
+     [
+      3,
+      5,
+      "N4"
+     ]
+    ],
+    "turned": [
+     [
+      3,
+      8
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "wagons": [
+     [
+      5,
+      7,
+      3
+     ],
+     [
+      1,
+      3,
+      4
+     ],
+     [
+      3,
+      3,
+      5
+     ]
+    ]
+   },
+   {
+    "name": "Snowy Swap",
+    "size": [
+     7,
+     10
+    ],
+    "trains": [
+     [
+      2,
+      0,
+      1,
+      9,
+      "N1E2N3E2N5"
+     ],
+     [
+      5,
+      4,
+      5,
+      9,
+      "N1W2N3W2N5"
+     ]
+    ],
+    "wagons": [
+     [
+      5,
+      3,
+      4
+     ],
+     [
+      1,
+      3,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "Cold Gap",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      1,
+      0,
+      0,
+      7,
+      "E1e3n2N1TN3"
+     ],
+     [
+      3,
+      2,
+      6,
+      8,
+      "N8"
+     ]
+    ],
+    "tunnels": [
+     [
+      4,
+      4,
+      1,
+      3
+     ]
+    ],
+    "rocks": [
+     [
+      3,
+      6
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   },
+   {
+    "name": "Echo Valley",
+    "size": [
+     7,
+     11
+    ],
+    "trains": [
+     [
+      4,
+      0,
+      1,
+      10,
+      "N3TN5"
+     ],
+     [
+      0,
+      5,
+      4,
+      0,
+      "S2E1S3TS2W1S1"
+     ],
+     [
+      2,
+      2,
+      0,
+      4,
+      "E6"
+     ]
+    ],
+    "tunnels": [
+     [
+      1,
+      7,
+      5,
+      5
+     ]
+    ]
+   },
+   {
+    "name": "A Long Load",
+    "size": [
+     8,
+     10
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      0,
+      8,
+      "E4N3E2N5"
+     ],
+     [
+      1,
+      3,
+      0,
+      6,
+      "E1N1E1S1E5"
+     ]
+    ],
+    "spare": [
+     [
+      0,
+      6,
+      "E3"
+     ]
+    ],
+    "turned": [
+     [
+      1,
+      6
+     ]
+    ],
+    "wagons": [
+     [
+      2,
+      8,
+      3
+     ],
+     [
+      4,
+      7,
+      4
+     ],
+     [
+      6,
+      3,
+      5
+     ]
+    ]
+   },
+   {
+    "name": "Frosty Fork",
+    "size": [
+     8,
+     11
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      3,
+      10,
+      "N4W2N3TN3"
+     ],
+     [
+      3,
+      3,
+      0,
+      9,
+      "E3N9"
+     ],
+     [
+      5,
+      6,
+      7,
+      8,
+      "W4N3E2N5"
+     ],
+     [
+      2,
+      9,
+      0,
+      4,
+      "E7"
+     ]
+    ],
+    "tunnels": [
+     [
+      1,
+      3,
+      6,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "Snowball Express",
+    "size": [
+     10,
+     15
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      2,
+      14,
+      "N5E3N9"
+     ],
+     [
+      1,
+      5,
+      0,
+      12,
+      "E2N4TN5"
+     ],
+     [
+      2,
+      1,
+      8,
+      14,
+      "N3W2N11"
+     ],
+     [
+      3,
+      5,
+      9,
+      13,
+      "W1N6E1N3"
+     ],
+     [
+      4,
+      4,
+      0,
+      3,
+      "E9"
+     ]
+    ],
+    "tunnels": [
+     [
+      2,
+      8,
+      8,
+      5
+     ]
+    ],
+    "cows": [
+     [
+      5,
+      6
+     ]
+    ],
+    "wagons": [
+     [
+      4,
+      9,
+      3
+     ],
+     [
+      5,
+      2,
+      4
+     ]
+    ]
+   }
+  ],
+  "land3": [
+   {
+    "name": "The Turntable",
+    "size": [
+     7,
+     9
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      3,
+      8,
+      "N4E3"
+     ],
+     [
+      1,
+      4,
+      3,
+      0,
+      "S4W3"
+     ]
+    ],
+    "tables": [
+     [
+      3,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "Two Tables",
+    "size": [
+     7,
+     10
+    ],
+    "trains": [
+     [
+      2,
+      0,
+      1,
+      9,
+      "N4E3N5"
+     ],
+     [
+      3,
+      4,
+      1,
+      0,
+      "S5E5"
+     ]
+    ],
+    "tables": [
+     [
+      1,
+      5
+     ],
+     [
+      4,
+      5
+     ]
+    ]
+   },
+   {
+    "name": "By Lantern Light",
+    "size": [
+     7,
+     10
+    ],
+    "trains": [
+     [
+      4,
+      0,
+      3,
+      9,
+      "N2n2N1E3"
+     ],
+     [
+      5,
+      5,
+      0,
+      7,
+      "E3n2N1W3"
+     ]
+    ],
+    "tables": [
+     [
+      3,
+      4
+     ]
+    ],
+    "rocks": [
+     [
+      2,
+      5
+     ],
+     [
+      4,
+      6
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   {
+    "name": "Night Owls",
+    "size": [
+     7,
+     11
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      3,
+      10,
+      "N5E2N5"
+     ],
+     [
+      1,
+      2,
+      0,
+      8,
+      "E3N8"
+     ],
+     [
+      2,
+      5,
+      0,
+      3,
+      "E6"
+     ]
+    ],
+    "cows": [
+     [
+      5,
+      2
+     ]
+    ]
+   },
+   {
+    "name": "Wagons at Dusk",
+    "size": [
+     7,
+     11
+    ],
+    "trains": [
+     [
+      1,
+      0,
+      1,
+      10,
+      "N3E2N3W2N4"
+     ],
+     [
+      3,
+      3,
+      6,
+      10,
+      "N5w1N5"
+     ]
+    ],
+    "spare": [
+     [
+      1,
+      8,
+      "N5"
+     ]
+    ],
+    "turned": [
+     [
+      1,
+      7
+     ]
+    ],
+    "wagons": [
+     [
+      3,
+      6,
+      3
+     ],
+     [
+      1,
+      2,
+      4
+     ],
+     [
+      1,
+      5,
+      5
+     ]
+    ],
+    "rocks": [
+     [
+      5,
+      6
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      4,
+      8
+     ]
+    ]
+   },
+   {
+    "name": "Two Long Ways",
+    "size": [
+     7,
+     11
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      3,
+      10,
+      "N2E2N2W2N6"
+     ],
+     [
+      4,
+      2,
+      0,
+      5,
+      "E6"
+     ],
+     [
+      5,
+      10,
+      0,
+      1,
+      "E6"
+     ]
+    ],
+    "spare": [
+     [
+      3,
+      9,
+      "N4"
+     ],
+     [
+      3,
+      5,
+      "N1W2N2E2N1"
+     ]
+    ],
+    "turned": [
+     [
+      3,
+      8
+     ]
+    ]
+   },
+   {
+    "name": "Star Market",
+    "size": [
+     9,
+     11
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      4,
+      10,
+      "N5E4"
+     ],
+     [
+      1,
+      5,
+      0,
+      5,
+      "E4N5"
+     ],
+     [
+      2,
+      9,
+      1,
+      8,
+      "E3N3E2N5"
+     ],
+     [
+      3,
+      14,
+      1,
+      2,
+      "S3E3N2W2N3"
+     ]
+    ],
+    "tables": [
+     [
+      4,
+      5
+     ]
+    ]
+   },
+   {
+    "name": "Moon Gap",
+    "size": [
+     8,
+     10
+    ],
+    "trains": [
+     [
+      5,
+      0,
+      0,
+      6,
+      "E2e3E2"
+     ],
+     [
+      1,
+      2,
+      4,
+      9,
+      "N2n2N1TN4"
+     ],
+     [
+      2,
+      1,
+      7,
+      3,
+      "W2w2W3"
+     ]
+    ],
+    "tunnels": [
+     [
+      4,
+      4,
+      1,
+      4
+     ]
+    ],
+    "rocks": [
+     [
+      3,
+      5
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      5,
+      7
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      5,
+      2
+     ]
+    ]
+   },
+   {
+    "name": "Clover's Party",
+    "size": [
+     8,
+     12
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      2,
+      11,
+      "N5E3N6"
+     ],
+     [
+      4,
+      4,
+      0,
+      9,
+      "E2N9"
+     ],
+     [
+      2,
+      7,
+      7,
+      4,
+      "W7"
+     ]
+    ],
+    "cows": [
+     [
+      5,
+      3
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "wagons": [
+     [
+      4,
+      6,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "Home by Starlight",
+    "size": [
+     11,
+     16
+    ],
+    "trains": [
+     [
+      0,
+      0,
+      2,
+      15,
+      "N5E3N10"
+     ],
+     [
+      1,
+      4,
+      0,
+      13,
+      "E2N13"
+     ],
+     [
+      2,
+      3,
+      9,
+      15,
+      "N5W4S3"
+     ],
+     [
+      3,
+      9,
+      10,
+      12,
+      "W1N7TN3"
+     ],
+     [
+      4,
+      8,
+      0,
+      7,
+      "E10"
+     ]
+    ],
+    "tables": [
+     [
+      5,
+      10
+     ]
+    ],
+    "tunnels": [
+     [
+      9,
+      5,
+      7,
+      3
+     ]
+    ],
+    "cows": [
+     [
+      2,
+      4
+     ]
+    ],
+    "wagons": [
+     [
+      5,
+      4,
+      3
+     ]
+    ]
+   }
+  ],
+  "looks": [
+   {
+    "name": "star",
+    "sign": "star",
+    "color": "#f0a010",
+    "eyes": "round",
+    "wears": [
+     "beanie"
+    ]
+   },
+   {
+    "name": "heart",
+    "sign": "heart",
+    "color": "#e8405a",
+    "eyes": "round",
+    "wears": [
+     "bow"
+    ]
+   },
+   {
+    "name": "drop",
+    "sign": "drop",
+    "color": "#2f8bff",
+    "eyes": "round",
+    "wears": [
+     "top_hat"
+    ]
+   },
+   {
+    "name": "leaf",
+    "sign": "leaf",
+    "color": "#2f9a4a",
+    "eyes": "round",
+    "wears": [
+     "sprout"
+    ]
+   },
+   {
+    "name": "moon",
+    "sign": "moon",
+    "color": "#8a4fd8",
+    "eyes": "round",
+    "wears": [
+     "glasses"
+    ]
+   },
+   {
+    "name": "flower",
+    "sign": "flower",
+    "color": "#e860b8",
+    "eyes": "round",
+    "wears": [
+     "flowers"
+    ]
+   }
+  ],
+  "lands": [
+   {
+    "name": "Toy Meadow",
+    "sky": [
+     "#8fd0f8",
+     "#e2f4ff"
+    ],
+    "sun": [
+     -0.45,
+     0.8,
+     0.4,
+     1
+    ],
+    "ground": "#5fae3a",
+    "ground_look": "grass",
+    "edge": "#ff8a4a",
+    "top": "#a8e08a",
+    "square": "#98d678",
+    "bed": "#c9b8a8",
+    "rail": "#5a5470",
+    "tie": "#8a6a4a",
+    "stone": "#d8d0dc",
+    "hill": "#6fbf4a"
+   },
+   {
+    "name": "Seashell Shore",
+    "sky": [
+     "#6fc8e8",
+     "#ffeccb"
+    ],
+    "sun": [
+     -0.5,
+     0.7,
+     0.35,
+     1
+    ],
+    "ground": "#f3d79a",
+    "ground_look": "sand",
+    "edge": "#2f9ab8",
+    "top": "#a8e4e8",
+    "square": "#92d8de",
+    "bed": "#d8c8b0",
+    "rail": "#5a5470",
+    "tie": "#8a6a4a",
+    "stone": "#e4dcd0",
+    "hill": "#efca86"
+   },
+   {
+    "name": "Snowy Hills",
+    "sky": [
+     "#8ab4f0",
+     "#f2f8ff"
+    ],
+    "sun": [
+     -0.4,
+     0.75,
+     0.5,
+     0.95
+    ],
+    "ground": "#eef5ff",
+    "ground_look": "sand",
+    "edge": "#4a72d8",
+    "top": "#bcd6fb",
+    "square": "#a9c8f6",
+    "bed": "#c4c8dc",
+    "rail": "#4a4a68",
+    "tie": "#7a6a7a",
+    "stone": "#c8d0e8",
+    "hill": "#ffffff"
+   },
+   {
+    "name": "Lantern Night",
+    "sky": [
+     "#1c1648",
+     "#7a5ab8"
+    ],
+    "sun": [
+     -0.5,
+     0.7,
+     0.3,
+     0.75
+    ],
+    "ground": "#4a3f86",
+    "ground_look": "plain",
+    "edge": "#ffb83a",
+    "top": "#8d7ade",
+    "square": "#7f6bd2",
+    "bed": "#b8aee0",
+    "rail": "#2f2850",
+    "tie": "#5a4a8a",
+    "stone": "#c8bcf0",
+    "hill": "#6a5ab8"
+   }
+  ],
+  "people": {
+   "toot": {
+    "right": false,
+    "who": "Toot",
+    "color": "#f0a010",
+    "mood": "joy",
+    "wears": [
+     "beanie"
+    ]
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "#c22f7f",
+    "mood": "sleepy",
+    "hat": "crown",
+    "hat_color": "star"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "toot",
+     "I'm Toot, and all these little trains want to go home."
+    ],
+    [
+     "toot",
+     "Draw the missing track with your finger. Then press the green button!"
+    ]
+   ],
+   "level2": [
+    [
+     "toot",
+     "Each train looks for the station with its own shape."
+    ]
+   ],
+   "level3": [
+    [
+     "toot",
+     "That blue arrow is a set of points. Tap it once the first train has passed."
+    ]
+   ],
+   "level4": [
+    [
+     "toot",
+     "Draw straight over other track, and you get a crossing."
+    ]
+   ],
+   "level7": [
+    [
+     "toot",
+     "If two trains would meet, send one the long way round."
+    ]
+   ],
+   "land1": [
+    [
+     "toot",
+     "That's Clover. Trains wait until she gets up, or you can tap her awake."
+    ],
+    [
+     "toot",
+     "Sometimes it's best to let her sleep!"
+    ]
+   ],
+   "level13": [
+    [
+     "toot",
+     "One line, and trains from both ends. The side track lets them pass."
+    ]
+   ],
+   "land2": [
+    [
+     "toot",
+     "In one side of a hill, and out of another. Don't ask me how."
+    ]
+   ],
+   "level23": [
+    [
+     "toot",
+     "Wagons hook on as we pass. The station's sign says which ones it wants."
+    ]
+   ],
+   "land3": [
+    [
+     "king",
+     "Who is tooting under my window at night?"
+    ],
+    [
+     "toot",
+     "Only us, Your Gloominess. We've got turntables now!"
+    ],
+    [
+     "king",
+     "Turn-what? ...May I press it?"
+    ]
+   ],
+   "level31": [
+    [
+     "toot",
+     "A train leaves the turntable the way its arrow points."
+    ]
+   ],
+   "end": [
+    [
+     "king",
+     "They're all home. Somebody start them again!"
+    ],
+    [
+     "toot",
+     "I think we have a new conductor."
+    ]
+   ],
+   "wild": [
+    [
+     "toot",
+     "From here on, nobody has ever seen these tracks before."
+    ]
+   ]
+  }
+ }
+}

@@ -48,6 +48,8 @@ pub struct Body {
     pub weight: f64,
     /// What it touches now, by their places in the list.
     pub touches: Vec<usize>,
+    /// How fast it and what it bumped into came together this moment, whichever of them was moving.
+    pub hit: f64,
 }
 
 impl Body {
@@ -88,6 +90,26 @@ struct Contact {
     push: f64,
     drag: f64,
     back: f64,
+    /// How fast they came together before anything pushed back.
+    met: f64,
+}
+
+/// What stays the same about a contact while things keep their places: where it is on each, and how much each way gives.
+#[derive(Clone, Copy)]
+struct Known {
+    from: [V; 2],
+    along: V,
+    give: f64,
+    give_along: f64,
+    grip: f64,
+}
+
+fn known(bodies: &[Body], ease: &[(f64, f64)], c: &Contact) -> Known {
+    let (ra, rb) = (sub(c.at, bodies[c.a].at), sub(c.at, bodies[c.b].at));
+    let ((ma, ia), (mb, ib)) = (ease[c.a], ease[c.b]);
+    let give = |way: V| 1.0 / (ma + mb + cross(ra, way).powi(2) * ia + cross(rb, way).powi(2) * ib).max(1e-12);
+    let along = [-c.way[1], c.way[0]];
+    Known { from: [ra, rb], along, give: give(c.way), give_along: give(along), grip: (bodies[c.a].grip * bodies[c.b].grip).max(0.0).sqrt() }
 }
 
 /// Things that stay where they are come last from `movers` on, such as the ground of a map, and never meet each other.
@@ -104,7 +126,7 @@ fn touching(bodies: &[Body], movers: usize, margin: f64, out: &mut Vec<Contact>)
             }
             let mut put = |way: V, at: V, gap: f64, corner: usize| {
                 if gap < margin {
-                    out.push(Contact { a, b, way, at, gap, key: (a, b, corner), push: 0.0, drag: 0.0, back: 0.0 });
+                    out.push(Contact { a, b, way, at, gap, key: (a, b, corner), push: 0.0, drag: 0.0, back: 0.0, met: 0.0 });
                 }
             };
             match (one.ball, two.ball) {
@@ -217,6 +239,7 @@ pub fn ground(rows: &[Vec<bool>], size: f64) -> Vec<Body> {
                     grip: 0.3,
                     weight: 1.0,
                     touches: Vec::new(),
+                    hit: 0.0,
                 });
             }
             x += 1;
@@ -240,6 +263,7 @@ pub fn step_on(bodies: &mut [Body], movers: usize, pull: V, seconds: f64) {
     let size = bodies.iter().filter(|b| !b.fixed).map(Body::reach).fold(0.0, f64::max).max(1e-6);
     let ease: Vec<(f64, f64)> = bodies.iter().map(Body::ease).collect();
     let mut before: Vec<Contact> = Vec::new();
+    bodies.iter_mut().for_each(|b| b.hit = 0.0);
     for _ in 0..PARTS {
         for body in bodies.iter_mut().filter(|b| !b.fixed) {
             body.speed = add(body.speed, times(pull, part));
@@ -249,30 +273,32 @@ pub fn step_on(bodies: &mut [Body], movers: usize, pull: V, seconds: f64) {
         for c in &mut contacts {
             let (ra, rb) = (sub(c.at, bodies[c.a].at), sub(c.at, bodies[c.b].at));
             let meet = dot(sub(bodies[c.b].speed_at(rb), bodies[c.a].speed_at(ra)), c.way);
+            c.met = -meet;
             let bounce = bodies[c.a].bounce.max(bodies[c.b].bounce);
             // (Slow bumps don't bounce, or nothing would ever lie still)
             c.back = if meet < -size * 3.0 { -meet * bounce } else { 0.0 };
             if let Some(old) = before.iter().find(|old| old.key == c.key) {
                 (c.push, c.drag) = (old.push, old.drag);
                 let along = [-c.way[1], c.way[0]];
-                push(bodies, &ease, c, add(times(c.way, c.push), times(along, c.drag)));
+                push(bodies, &ease, c, [ra, rb], add(times(c.way, c.push), times(along, c.drag)));
             }
         }
         // Pushes them apart, then once more without that, so being pushed apart leaves no speed behind.
         for apart in [true, false] {
+            let all_known: Vec<Known> = contacts.iter().map(|c| known(bodies, &ease, c)).collect();
             // (The first part of a moment starts with no pushes from before, so a tall stack needs longer to agree)
             let rounds = if !apart { 4 } else if before.is_empty() { ROUNDS * 4 } else { ROUNDS };
             for round in 0..rounds {
-                let mut one = |c: &mut Contact| {
+                let mut one = |(c, known): (&mut Contact, &Known)| {
                     let back = std::mem::take(&mut c.back);
-                    solve(bodies, &ease, c, part, size, apart);
+                    solve(bodies, &ease, c, known, part, size, apart);
                     c.back = back;
                 };
                 // (Both ways round, so nothing is pushed more to one side than the other)
                 if round % 2 == 0 {
-                    contacts.iter_mut().for_each(&mut one);
+                    contacts.iter_mut().zip(&all_known).for_each(&mut one);
                 } else {
-                    contacts.iter_mut().rev().for_each(&mut one);
+                    contacts.iter_mut().zip(&all_known).rev().for_each(&mut one);
                 }
             }
             if apart {
@@ -285,10 +311,15 @@ pub fn step_on(bodies: &mut [Body], movers: usize, pull: V, seconds: f64) {
         // What hit something goes back the way it came.
         for c in contacts.iter_mut().filter(|c| c.back > 0.0 && c.push > 0.0) {
             c.gap = 0.0;
-            solve(bodies, &ease, c, part, size, false);
+            let known = known(bodies, &ease, c);
+            solve(bodies, &ease, c, &known, part, size, false);
         }
         for c in &mut contacts {
             c.back = 0.0;
+            if c.push > 0.0 {
+                bodies[c.a].hit = bodies[c.a].hit.max(c.met);
+                bodies[c.b].hit = bodies[c.b].hit.max(c.met);
+            }
         }
         before = contacts;
     }
@@ -310,19 +341,16 @@ pub fn step_on(bodies: &mut [Body], movers: usize, pull: V, seconds: f64) {
     }
 }
 
-fn push(bodies: &mut [Body], ease: &[(f64, f64)], c: &Contact, much: V) {
-    for (i, sign) in [(c.a, -1.0), (c.b, 1.0)] {
-        let from = sub(c.at, bodies[i].at);
+fn push(bodies: &mut [Body], ease: &[(f64, f64)], c: &Contact, from: [V; 2], much: V) {
+    for (i, sign, from) in [(c.a, -1.0, from[0]), (c.b, 1.0, from[1])] {
         bodies[i].speed = add(bodies[i].speed, times(much, sign * ease[i].0));
         bodies[i].spin += sign * cross(from, much) * ease[i].1;
     }
 }
 
-fn solve(bodies: &mut [Body], ease: &[(f64, f64)], c: &mut Contact, part: f64, size: f64, apart: bool) {
-    let (ra, rb) = (sub(c.at, bodies[c.a].at), sub(c.at, bodies[c.b].at));
-    let ((ma, ia), (mb, ib)) = (ease[c.a], ease[c.b]);
-    let give = |way: V| 1.0 / (ma + mb + cross(ra, way).powi(2) * ia + cross(rb, way).powi(2) * ib).max(1e-12);
-    let meet = |bodies: &[Body], way: V| dot(sub(bodies[c.b].speed_at(rb), bodies[c.a].speed_at(ra)), way);
+fn solve(bodies: &mut [Body], ease: &[(f64, f64)], c: &mut Contact, known: &Known, part: f64, size: f64, apart: bool) {
+    let Known { from, along, .. } = *known;
+    let meet = |bodies: &[Body], way: V| dot(sub(bodies[c.b].speed_at(from[1]), bodies[c.a].speed_at(from[0])), way);
     let wanted = if c.gap > 0.0 {
         -c.gap / part
     } else if apart {
@@ -330,13 +358,12 @@ fn solve(bodies: &mut [Body], ease: &[(f64, f64)], c: &mut Contact, part: f64, s
     } else {
         0.0
     };
-    let more = (wanted.max(c.back) - meet(bodies, c.way)) * give(c.way);
+    let more = (wanted.max(c.back) - meet(bodies, c.way)) * known.give;
     let push_now = (c.push + more).max(0.0) - c.push;
     c.push += push_now;
-    push(bodies, ease, c, times(c.way, push_now));
-    let along = [-c.way[1], c.way[0]];
-    let most = c.push * (bodies[c.a].grip * bodies[c.b].grip).max(0.0).sqrt();
-    let drag_now = (c.drag - meet(bodies, along) * give(along)).clamp(-most, most) - c.drag;
+    push(bodies, ease, c, from, times(c.way, push_now));
+    let most = c.push * known.grip;
+    let drag_now = (c.drag - meet(bodies, along) * known.give_along).clamp(-most, most) - c.drag;
     c.drag += drag_now;
-    push(bodies, ease, c, times(along, drag_now));
+    push(bodies, ease, c, from, times(along, drag_now));
 }

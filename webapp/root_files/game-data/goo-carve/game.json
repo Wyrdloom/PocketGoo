@@ -1,0 +1,942 @@
+{
+ "name": "Goo Carve",
+ "order": 0,
+ "icon": "cube",
+ "category": "Puzzle",
+ "description": "Chip a stone block away by its numbers until the goo statue inside wakes up. 40 statues to carve, then more without end.",
+ "keywords": "3d picture puzzle, nonogram, number logic, voxel, carving, statue, brain game, deduction, relaxing",
+ "how": [
+  "Drag to turn the stone. Each number is how many blocks of that row belong to the statue, going straight in from that side.",
+  "Choose the hammer and tap a block to chip it away. Slide off before you let go, and nothing happens.",
+  "One plain number is one group, side by side. Two bars under it mean 2 groups with a gap between, and three bars mean 3 or more.",
+  "Choose the pin and tap a block to keep it. The hammer can't hurt a pinned block. Holding a block does the same.",
+  "Move the slider to peel layers off the side you see, and look inside.",
+  "Press the light for a hint. It shows a row, and says what its number tells."
+ ],
+ "tips": [
+  "Look for 0 first. The whole row goes, and it falls by itself after the first chip.",
+  "When a number is as large as its row, all of that row stays.",
+  "A long group has to cover the middle of its row, wherever it starts.",
+  "Once every block a row needs is pinned, one chip clears the rest of it.",
+  "A wrong chip costs a star, but the block holds, and now you know it belongs."
+ ],
+ "keys": "Choose a block with the arrow keys. Space uses the tool, X changes it, W, A, S, and D turn the stone, Q and E peel it, H gives a hint, and M opens the map.",
+ "pad_how": "Choose a block with the stick. A uses the tool, X changes it, LB and RB turn the stone, LT and RT peel it, Y gives a hint, and B opens the map.",
+ "pad": {
+  "a": " ",
+  "x": "x",
+  "y": "h",
+  "b": "m",
+  "lb": "a",
+  "rb": "d",
+  "lt": "q",
+  "rt": "e"
+ },
+ "background": "night",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Go back to the first statue? You'll lose your stars.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "night": "#2a2350",
+  "hero": "#2f8bff",
+  "tock": "#8fa3c8",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "star": "#ffd34d",
+  "chip": "#dfe4ff"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.2
+  },
+  "chip": {
+   "wave": "triangle",
+   "from": 900,
+   "to": 240,
+   "time": 0.07,
+   "volume": 0.3
+  },
+  "pin": {
+   "wave": "sine",
+   "from": 520,
+   "to": 780,
+   "time": 0.09,
+   "volume": 0.24
+  },
+  "unpin": {
+   "wave": "sine",
+   "from": 640,
+   "to": 420,
+   "time": 0.08,
+   "volume": 0.2
+  },
+  "hard": {
+   "wave": "square",
+   "from": 180,
+   "to": 140,
+   "time": 0.06,
+   "volume": 0.12
+  },
+  "crack": {
+   "wave": "sawtooth",
+   "from": 260,
+   "to": 70,
+   "time": 0.28,
+   "volume": 0.26
+  },
+  "idea": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 1050,
+   "time": 0.2,
+   "volume": 0.22
+  },
+  "alive": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.6,
+   "volume": 0.28
+  },
+  "color": {
+   "wave": "sine",
+   "from": 420,
+   "to": 720,
+   "time": 0.12,
+   "volume": 0.16
+  },
+  "peel": {
+   "wave": "sine",
+   "from": 300,
+   "to": 340,
+   "time": 0.05,
+   "volume": 0.14
+  }
+ },
+ "recipe": {
+  "hardest": 30,
+  "tries": 60,
+  "numbers": [
+   {
+    "name": "size",
+    "from": 5,
+    "to": 8
+   }
+  ],
+  "choices": [
+   {
+    "name": "kind",
+    "of": [
+     "beast",
+     "bird",
+     "fish",
+     "house",
+     "boat",
+     "bloom",
+     "robot",
+     "goo"
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "name": "hat",
+    "after": 3,
+    "chance": 0.45
+   }
+  ]
+ },
+ "content": {
+  "halls": [
+   {
+    "name": "The Garden",
+    "stone": "#d3e6de",
+    "stone2": "#c3dbd2",
+    "top": "#7cc6e8",
+    "low": "#d8f2dc",
+    "floor": "#6fbf73",
+    "look": "grass"
+   },
+   {
+    "name": "The Harbor",
+    "stone": "#cfe2f4",
+    "stone2": "#bed5ec",
+    "top": "#4d8fd6",
+    "low": "#c8ecf5",
+    "floor": "#5aa7d6",
+    "look": "water"
+   },
+   {
+    "name": "The Toy Shelf",
+    "stone": "#ddd4f3",
+    "stone2": "#cec3ea",
+    "top": "#8a78d8",
+    "low": "#f3d3ec",
+    "floor": "#b98be0",
+    "look": "plain"
+   },
+   {
+    "name": "The Old Hall",
+    "stone": "#eed6e0",
+    "stone2": "#e2c4d2",
+    "top": "#4a4a94",
+    "low": "#e6a9b8",
+    "floor": "#7d6cab",
+    "look": "stone"
+   }
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy",
+    "right": false
+   },
+   "tock": {
+    "who": "Tock",
+    "color": "tock",
+    "mood": "worried",
+    "wears": [
+     "helmet"
+    ]
+   },
+   "glad": {
+    "who": "Tock",
+    "color": "tock",
+    "mood": "joy",
+    "wears": [
+     "helmet"
+    ]
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "tock",
+     "These blocks rolled down the hill last night. This one is snoring."
+    ],
+    [
+     "you",
+     "Somebody's inside!"
+    ],
+    [
+     "tock",
+     "Then we chip gently. The numbers say how much of each row is theirs."
+    ]
+   ],
+   "hall1": [
+    [
+     "glad",
+     "Ten awake! There are more blocks down by the water."
+    ],
+    [
+     "you",
+     "Bring the small hammer."
+    ]
+   ],
+   "hall2": [
+    [
+     "tock",
+     "This one ticked when I knocked on it."
+    ],
+    [
+     "you",
+     "Toys sleep too. Look for bars under the numbers. Those rows have gaps."
+    ]
+   ],
+   "hall3": [
+    [
+     "tock",
+     "My grandmother swept this hall. She said the statues used to dance."
+    ],
+    [
+     "you",
+     "Let's ask them."
+    ]
+   ],
+   "end": [
+    [
+     "glad",
+     "The last one looks just like you."
+    ],
+    [
+     "you",
+     "Then somebody carved me from memory, a long time ago."
+    ],
+    [
+     "glad",
+     "They got the smile right."
+    ]
+   ],
+   "wild": [
+    [
+     "tock",
+     "More blocks came down the hill. A lot more."
+    ],
+    [
+     "you",
+     "I'll get the hammer."
+    ]
+   ]
+  },
+  "hall0": [
+   {
+    "name": "Sprout",
+    "title": "Something Small",
+    "w": 3,
+    "h": 3,
+    "d": 3,
+    "eyes": [
+     1.5,
+     0.5,
+     3,
+     0.5,
+     0.26
+    ],
+    "move": "sway",
+    "cubes": "nnn......nnn.g.gggnnn......"
+   },
+   {
+    "name": "Mushroom",
+    "title": "After the Rain",
+    "w": 3,
+    "h": 4,
+    "d": 3,
+    "eyes": [
+     1.5,
+     2.5,
+     3,
+     0.6,
+     0.31
+    ],
+    "move": "hop",
+    "cubes": "......rrr....w..w.rrr.r.......rrr..."
+   },
+   {
+    "name": "Chick",
+    "title": "Up Early",
+    "w": 3,
+    "h": 4,
+    "d": 4,
+    "eyes": [
+     1.5,
+     3.45,
+     4,
+     0.6,
+     0.31
+    ],
+    "move": "hop",
+    "cubes": "...yyyyyy...o.oyyyyyyyyy...yyyyyyyyy......yoyyyy"
+   },
+   {
+    "name": "House",
+    "title": "Room for One",
+    "w": 4,
+    "h": 4,
+    "d": 4,
+    "eyes": [
+     2,
+     2.5,
+     4,
+     0.6,
+     0.31
+    ],
+    "move": "hop",
+    "cubes": "wwwwwwwwrrrr.rr.wwwwwwwwrrrr.rr.wnwwwwwwrrrr.rr.w.wwwwbwrrrr.rr."
+   },
+   {
+    "name": "Teacup",
+    "title": "Still Warm",
+    "w": 5,
+    "h": 4,
+    "d": 4,
+    "eyes": [
+     2,
+     2.4,
+     4,
+     0.7,
+     0.36
+    ],
+    "move": "sway",
+    "cubes": "......ttt.tttt.tttt..tt..tttt.tnnttt..tt.tt..tttt.tnnt.t..t......tttt.tttt.tttt."
+   },
+   {
+    "name": "Flower",
+    "title": "For the Table",
+    "w": 5,
+    "h": 5,
+    "d": 3,
+    "eyes": [
+     2.5,
+     3.5,
+     3,
+     0.45,
+     0.23
+    ],
+    "move": "sway",
+    "cubes": ".GGG......................GGG.ggggg..p...ppp..ppp..GGG.............y......."
+   },
+   {
+    "name": "Frog",
+    "title": "Hold Still",
+    "w": 5,
+    "h": 4,
+    "d": 5,
+    "eyes": [
+     2.5,
+     3.45,
+     4,
+     0.95,
+     1.5
+    ],
+    "move": "hop",
+    "cubes": "gggggggggg.ggg......gggggggggg.ggg......gggggggggg.ggg.gg.gggggggggggg.ggg.gg.gggg.gggwwwg.........."
+   },
+   {
+    "name": "Snail",
+    "title": "Never Late",
+    "w": 5,
+    "h": 4,
+    "d": 3,
+    "eyes": [
+     0.5,
+     0.5,
+     3,
+     0.35,
+     0.18
+    ],
+    "move": "sway",
+    "cubes": "yyyy.y.oooy.oro...o.yyyyy..ooo..ooo..oooyyyy.y.oooy.oro...o."
+   },
+   {
+    "name": "Turtle",
+    "title": "Slow and Sure",
+    "w": 5,
+    "h": 4,
+    "d": 6,
+    "eyes": [
+     2.5,
+     2.4,
+     6,
+     0.6,
+     0.31
+    ],
+    "move": "sway",
+    "cubes": "g...gGGGGG.GGG...........GGGGGGGGGG.GGG......GGGGGGGGGG.GGG.g...gGGGGG.GGG.............g...ggg............ggg..ggg......"
+   },
+   {
+    "name": "Butterfly",
+    "title": "Gone in a Moment",
+    "w": 7,
+    "h": 5,
+    "d": 2,
+    "eyes": [
+     3.5,
+     4.1,
+     2,
+     0.5,
+     0.26
+    ],
+    "move": "fly",
+    "cubes": ".pp.pp.pppkppp.ppkpp.vyvkvyvvvvkvvv........................k......k..."
+   }
+  ],
+  "hall1": [
+   {
+    "name": "Little Boat",
+    "title": "Two Can Fit",
+    "w": 5,
+    "h": 5,
+    "d": 6,
+    "eyes": [
+     2.5,
+     0.6,
+     5,
+     0.6,
+     0.31
+    ],
+    "move": "sail",
+    "cubes": ".rrr.rrrrr................rrr.rnnnr................rrr.rnnnr..n....n....n...rrr.rnnnr..w....w....w...rrr.rrrrr..w....w.............rrr................"
+   },
+   {
+    "name": "Duck",
+    "title": "Right at Home",
+    "w": 5,
+    "h": 5,
+    "d": 6,
+    "eyes": [
+     2.5,
+     4.45,
+     6,
+     0.8,
+     0.42
+    ],
+    "move": "sail",
+    "cubes": ".yyy..yyy..yyy...........yyyyyyyyyy.yyy...........yyyyywyyyw.yyy...........yyyyyyyyyy.yyy..yyy..yyy..yyy..yyy..yyy..yyy..yyy............yyy..yoy..yyy."
+   },
+   {
+    "name": "Lighthouse",
+    "title": "This Way In",
+    "w": 5,
+    "h": 7,
+    "d": 5,
+    "eyes": [
+     2.5,
+     3.4,
+     4,
+     0.65,
+     0.34
+    ],
+    "move": "sway",
+    "cubes": ".nnn...............................nnnnn.www..rrr..www..rrr........r..nnnnn.www..rrr..www..rrr...y...rrr.nnnnn.www..rrr..www..rrr........r...nnn..............................."
+   },
+   {
+    "name": "Crab",
+    "title": "Mind the Claws",
+    "w": 7,
+    "h": 4,
+    "d": 4,
+    "eyes": [
+     3.5,
+     1.9,
+     3,
+     0.9,
+     0.47
+    ],
+    "move": "hop",
+    "cubes": "rr...rr.rrrrr..rrrrr................rrrrr..rrrrr...w.w...r...r.rrrrrrr.rrrrr...............r.....rr.....rrr...rr"
+   },
+   {
+    "name": "Fish",
+    "title": "The Fast One",
+    "w": 3,
+    "h": 5,
+    "d": 7,
+    "eyes": [
+     1.5,
+     2.5,
+     7,
+     0.6,
+     0.31
+    ],
+    "move": "swim",
+    "cubes": "....y..o..y...........o...........o..o..o.......ooooooooo.y..y.ooowwwooo.y....ooooooooo.......o..o..o...."
+   },
+   {
+    "name": "Penguin",
+    "title": "Dressed Up",
+    "w": 5,
+    "h": 6,
+    "d": 4,
+    "eyes": [
+     2.5,
+     5.4,
+     3,
+     0.75,
+     0.39
+    ],
+    "move": "hop",
+    "cubes": "......kkk.kkkkk.kkk..kkk..kkk..kkk..kkk.kkkkkkkkkk.kkk..kkk..o.o..www.kwwwkkwwwk.kkk..kkk..o.o..www..www..www...o......."
+   },
+   {
+    "name": "Octopus",
+    "title": "Eight Handshakes",
+    "w": 7,
+    "h": 6,
+    "d": 5,
+    "eyes": [
+     3.5,
+     4,
+     5,
+     0.9,
+     0.47
+    ],
+    "move": "sway",
+    "cubes": "..p.p....p.p....v.v....vvv....vvv.........................vvv...vvvvv..vvvvv...vvv..v.....vvv...vv.vvvvv..vvvvv..vvvvv...vvv..................vvv...vvvvv..vvvvv...vvv....p.p....p.p....v.v....vvv....vvv........."
+   },
+   {
+    "name": "Anchor",
+    "title": "Stay a While",
+    "w": 7,
+    "h": 7,
+    "d": 3,
+    "eyes": [
+     3.5,
+     3.5,
+     3,
+     0.45,
+     0.23
+    ],
+    "move": "sway",
+    "cubes": "...t...........................y..................ttttt.tt.t.ttt..t..t...t.....tyt.....t.....yyy.....t....................t......y................."
+   },
+   {
+    "name": "Palm",
+    "title": "A Good Place to Land",
+    "w": 7,
+    "h": 7,
+    "d": 7,
+    "eyes": [
+     3.5,
+     0.5,
+     6,
+     0.45,
+     0.23
+    ],
+    "move": "sway",
+    "cubes": "...............................g......g............yyy.................................g...........yyyyy................................g...........yyyyy....n......n......n...g.rn..gggggggg...g....yyyyy.........................r......g............yyy.................................g.........................................g......g.........."
+   },
+   {
+    "name": "Whale",
+    "title": "The Big Breath",
+    "w": 5,
+    "h": 6,
+    "d": 8,
+    "eyes": [
+     2.5,
+     1.8,
+     8,
+     1.0,
+     0.52
+    ],
+    "move": "swim",
+    "cubes": ".......b....b...bbb............bbb..bbb...b..................www..bbb..bbb................wwwwwbbbbbbbbbb.bbb...........wwwwwbbbbbbbbbb.bbb...........wwwwwbbbbbbbbbb.bbb...t...ttt.wwwwwbbbbbbbbbb.bbb............www..bbb..bbb................"
+   }
+  ],
+  "hall2": [
+   {
+    "name": "Car",
+    "title": "Front Seat",
+    "w": 5,
+    "h": 4,
+    "d": 7,
+    "eyes": [
+     2.5,
+     2.5,
+     5,
+     0.9,
+     0.47
+    ],
+    "move": "run",
+    "cubes": ".rrr.rrrrr..........krrrkrrrrrbbbbbrrrrr.rrr.rrrrrbbbbbrrrrr.rrr.rrrrrbbbbbrrrrr.rrr.rrrrrbbbbbrrrrrkrrrkrrrrr...........rrr.yrrry.........."
+   },
+   {
+    "name": "Rocket",
+    "title": "Three, Two, One",
+    "w": 5,
+    "h": 8,
+    "d": 5,
+    "eyes": [
+     2.5,
+     4.4,
+     4,
+     0.8,
+     0.42
+    ],
+    "move": "fly",
+    "cubes": "..r....r....r.................................www..www..www..bbb..www...r.......r.y.rrwwwrrwwwr.www..bbb..www..rrr...r........www..www..www..bbb..www...r.........r....r................................"
+   },
+   {
+    "name": "Robot",
+    "title": "Beep",
+    "w": 7,
+    "h": 7,
+    "d": 4,
+    "eyes": [
+     3.5,
+     5,
+     4,
+     0.9,
+     0.47
+    ],
+    "move": "dance",
+    "cubes": "..............................ttt....ttt...........k.k....k.k...ttttt..ttttt...ttt....ttt.....r.....k.k..k.k.k.kktttttkkttyttk..ttt....ttt...........k.k...........yyy...........ttt....ttt........."
+   },
+   {
+    "name": "Teddy",
+    "title": "Bedtime",
+    "w": 6,
+    "h": 7,
+    "d": 5,
+    "eyes": [
+     3,
+     5.45,
+     4,
+     0.9,
+     0.47
+    ],
+    "move": "hop",
+    "cubes": ".........................nnnn..nnnn........nnnn..nnnn..nnnn..nnnn.nnnnnnnnnnnnnnnnnn.nnnn..nnnn..nnnn..nnnn.nnnnnnnnnnnnnnnnnn.n..n..nssn.nnssnn.nnnn.nnnnnnnnnnnn.......s..s.......n....n........ss.............."
+   },
+   {
+    "name": "Train",
+    "title": "All Aboard",
+    "w": 4,
+    "h": 6,
+    "d": 8,
+    "eyes": [
+     2,
+     3,
+     7,
+     0.8,
+     0.42
+    ],
+    "move": "run",
+    "cubes": "....kkkkrrrrrrrrrrrryyyyy..ykkkkrrrrwwwwrrrryyyy....kkkkrrrrrrrrrrrryyyy....kkkkgggggggg....yyyyy..ykkkkgggggggg............kkkkgggggggg.kk..kk.y..ykkkkgggggggg.............rr................."
+   },
+   {
+    "name": "Plane",
+    "title": "Above It All",
+    "w": 7,
+    "h": 5,
+    "d": 7,
+    "eyes": [
+     3.5,
+     2.1,
+     7,
+     0.8,
+     0.42
+    ],
+    "move": "fly",
+    "cubes": "...............oyyyo....y......o...................yyy.....y...................yyy....yyy....yyy..................yyy..ooooooo..bbb...........k.k....yyy..ooooooo..bbb..................yyy....yyy.........................yyy....yyy................"
+   },
+   {
+    "name": "Teapot",
+    "title": "Seconds, Please",
+    "w": 8,
+    "h": 6,
+    "d": 5,
+    "eyes": [
+     4,
+     1.9,
+     5,
+     0.9,
+     0.47
+    ],
+    "move": "sway",
+    "cubes": "..........pppp....pppp............................pppp....pppp....pppp....pppp....................pppp...pppppwwpppppp.wp.ppppww...ww......pp.....pppp....pppp....pppp....pppp............................pppp....pppp.........................."
+   },
+   {
+    "name": "Rocking Horse",
+    "title": "Going Nowhere Fast",
+    "w": 4,
+    "h": 7,
+    "d": 8,
+    "eyes": [
+     2,
+     5.5,
+     8,
+     0.6,
+     0.31
+    ],
+    "move": "rock",
+    "cubes": "....y..y.....rr.............y..ynnnn.nn..nn..nn.........y..y.........nn..nn..bb.....y..y.........nn..nn..bb.....y..y.........nn..nn..rr..rr.y..ynnnn.nn..nn..nn..nn..nn.y..y.............nn..nn..nn.y..yy..y.............ss....."
+   },
+   {
+    "name": "Drum Goo",
+    "title": "A Little Louder",
+    "w": 6,
+    "h": 7,
+    "d": 6,
+    "eyes": [
+     3,
+     4,
+     5,
+     0.9,
+     0.47
+    ],
+    "move": "dance",
+    "cubes": ".rrrr..rrrr..wwww.........................rrrrrrrrrrrrwwwwww.gggg..gggg.............rrrrrrrrrrrrwwwwww.gggg..gggg...gg....y...rrrrrrrrrrrrwwwwww.gggg..gggg...gg........rrrrrrrrrrrrwwwwwwgggggggggggg.............rrrr..rrrr..wwww........................."
+   },
+   {
+    "name": "Castle",
+    "title": "Home, but Bigger",
+    "w": 7,
+    "h": 7,
+    "d": 6,
+    "eyes": [
+     3.5,
+     3,
+     6,
+     0.9,
+     0.47
+    ],
+    "move": "hop",
+    "cubes": "wwwwwwwwwwwwwwwwwwwwwwwwwwwwvv.w.vvvv...vvv.....vwgggggww.....ww.....ww.....wvv...vvvv...vv.......wgggggww.....ww.....ww.....w.....................wgggggww.....ww.....ww.....w.....................wgggggww.....ww.....ww.....wvv...vvvv...vv.......www.wwwwww.wwwwwwwwwwwwwwwwwvv.w.vvvv...vvv.....v"
+   }
+  ],
+  "hall3": [
+   {
+    "name": "Rabbit",
+    "title": "All Ears",
+    "w": 6,
+    "h": 8,
+    "d": 6,
+    "eyes": [
+     3,
+     4.6,
+     6,
+     1.0,
+     0.52
+    ],
+    "move": "hop",
+    "cubes": "..ww...wppw..wppw...ww...........................wwww..wwww..wwww..wwww.........................wwwwww.wwww..wwww..wwww..wwww..wwww.............wwwwww.wwww..wwww..wwww..wwww..wwww..p..p..p..p.wwwwww..ww.........wwww..wwww..wwww................................wppw..wwww..wwww............."
+   },
+   {
+    "name": "Cat",
+    "title": "Not Impressed",
+    "w": 5,
+    "h": 8,
+    "d": 8,
+    "eyes": [
+     2.5,
+     5.7,
+     8,
+     1.0,
+     0.52
+    ],
+    "move": "wag",
+    "cubes": ".................o....o....o....o....w...o.o..o.o..ooo..ooo..ooo...........................ooo..ooo..ooo...........................yyy..yyy..yyy...........................ooo..ooo..ooo.................w.w..o.o..ooo..ooo.ooooooooooooooo.........................oooooooooooooooo...o....................oopoooooooooooo....."
+   },
+   {
+    "name": "Owl",
+    "title": "Who",
+    "w": 6,
+    "h": 8,
+    "d": 5,
+    "eyes": [
+     3,
+     5.7,
+     4,
+     1.3,
+     0.68
+    ],
+    "move": "sway",
+    "cubes": ".............nnnn..nnnn................................nnnn.nnnnnnnnnnnnnnnnnn.nnnn.nnnnnn............nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn....n.y..y..nnnn.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.......y..y..ssns..snss..ssss...yy...................."
+   },
+   {
+    "name": "Elephant",
+    "title": "Room for Everyone",
+    "w": 6,
+    "h": 7,
+    "d": 8,
+    "eyes": [
+     3,
+     5.6,
+     7,
+     0.9,
+     0.47
+    ],
+    "move": "sway",
+    "cubes": "bb..bbbb..bbbbbbbbbbbbbbbbbbbb.bbbb...................bbbbbbbbbbbbbbbbbbbbbbbb..................bbbbbbbbbbbbbbbbbbbbbbbb......bb..bbbb..bbbbbbbbbbbbbbbbbbbbbbbbbb......bb..bbbb..bbbbbbbbbbbbbbbbbbbb.bbbb....................w..w..bbbb.pbbbbppbbbbppbbbbp.............w..w..bbbb..bbbb..bbbb..bbbb.........bb...wbbw..wbbw...bb.............."
+   },
+   {
+    "name": "Giraffe",
+    "title": "The View Up There",
+    "w": 4,
+    "h": 8,
+    "d": 8,
+    "eyes": [
+     2,
+     7.4,
+     8,
+     0.6,
+     0.31
+    ],
+    "move": "sway",
+    "cubes": "y..yy..yy..yyyyyyyyy........................yyyynyyy........................yyynynyy........................nyyyyyyn............y..yy..yy..yyyyyyyyy.yy..yy..yy..............yy..yy..yn..ny.nyyn.........................yy..yy..........................yy..yy."
+   },
+   {
+    "name": "Dinosaur",
+    "title": "Smaller Than Expected",
+    "w": 5,
+    "h": 8,
+    "d": 8,
+    "eyes": [
+     2.5,
+     7,
+     8,
+     0.9,
+     0.47
+    ],
+    "move": "hop",
+    "cubes": "..g....g.......................................g....g....o......................gg.ggggggg.ggg..ggg..ggg...o....g....o..gg.ggggggg.ggg..ggg..ggg..ggg..ggg..ggg.gg.gggyyyg.yyy..yyy..ggg..ggg..ggg..ggg.................g.g.......www..ggg..ggg...........................www..ggg..ggg................................ggg..ggg."
+   },
+   {
+    "name": "Snowman",
+    "title": "Till Spring",
+    "w": 7,
+    "h": 8,
+    "d": 6,
+    "eyes": [
+     3.5,
+     5.5,
+     4,
+     0.8,
+     0.42
+    ],
+    "move": "sway",
+    "cubes": "..www...wwwww..wwwww.......................kkkkk.........wwwww..wwwww..wwwww...rrr....www....www...kkkkk...kkk...wwwww..wwwww..wwwww.nnrrrnnn.www.n..www...kkkkk...kkk...wwwww..wwwww..wwwww...rrr....www....www...kkkkk...kkk....www...wwwww..wwwww...r.......o...........kkkkk..................k....................o........................"
+   },
+   {
+    "name": "Dragon",
+    "title": "Only Guarding",
+    "w": 8,
+    "h": 8,
+    "d": 8,
+    "eyes": [
+     4,
+     5.8,
+     8,
+     1.0,
+     0.52
+    ],
+    "move": "fly",
+    "cubes": "...oo......oo..............................................................rr......rr......rr.....................................r..r....rrrr....rrrr....rrrr...vv..vv.vv....vvvv....vvv......v...........rr.....rrrr....rrrr.....oo......................................rr.....rrrr....rrrr....................................r..r....ryyr.....yy......rr.....rrrr....rrrr....rrrr....y..y....................................rrrr....rrrr....rrrr.............................................rr.....rrrr....rrrr.........."
+   },
+   {
+    "name": "Old King",
+    "title": "Long Asleep",
+    "w": 8,
+    "h": 8,
+    "d": 7,
+    "eyes": [
+     4,
+     3.6,
+     6,
+     1.2,
+     0.62
+    ],
+    "move": "hop",
+    "cubes": ".vvvvvv..vvvvvv.................................................vvvvvvvvvvvvvvvv.vvvvvv..vvvvvv...vvvv....yyyy....y..y..........vvvvvvvvvvvvvvvv.vvvvvv..vvvvvv..vvvvvv...yrry..................vvvvvvvvvvvvvvvv.vvvvvv..vvvvvv..vvvvvv...yrry....yrry....y..y..vvvvvvvvvvvvvvvv.vvvvvv..vvvvvv..vvvvvv...yrry..................vvvvvvvvvvvvvvvv.vvvvvv..vvvvvv...vvvv....yyyy....y..y...........vwwwwv..vwppwv....ww..........................................."
+   },
+   {
+    "name": "You",
+    "title": "One of You",
+    "w": 8,
+    "h": 8,
+    "d": 8,
+    "eyes": [
+     4,
+     4,
+     7,
+     1.7,
+     0.88
+    ],
+    "move": "dance",
+    "cubes": ".bbbbbb..bbbbbb..bbbbbb..........................................bbbbbb.bbbbbbbbbbbbbbbb.bbbbbb..bbbbbb...bbbb....bbbb..........bbbbbbbbbbbbbbbbbbbbbbbb.bbbbbb..bbbbbb..bbbbbb..bbbbbb...bbbb..bbbbbbbbbbbbbbbbbbbbbbbb.bbbbbb..bbbbbb..bbbbbb..bbbbbb...bbbb..bbbbbbbbbbbbbbbbbbbbbbbb.bbbbbb..bbbbbb..bbbbbb..bbbbbb...wbbb..bbbbbbbbbbbbbbbbbbbbbbbb.bbbbbb..bbbbbb..bbbbbb..bwbbbb...bbbb...bbbbbb.bbbbbbbbbbbbbbbb.bbbbbb..bbbbbb...bbbb....bbbb...........bbbbbb..bbbbbb..bbbbbb........................................."
+   }
+  ]
+ }
+}

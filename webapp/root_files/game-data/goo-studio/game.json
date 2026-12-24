@@ -33,8 +33,10 @@
             { "id": "body", "name": "Goo" },
             { "id": "head", "name": "Head", "things": ["party_hat", "top_hat", "crown", "straw_hat", "wizard_hat", "beanie", "chef_hat", "bow", "flowers", "halo", "horns", "headphones", "sprout", "helmet"] },
             { "id": "face", "name": "Face", "things": ["glasses", "sunglasses", "monocle", "moustache"] },
+            { "id": "ears", "name": "Ears", "things": ["bunny_ears", "cat_ears", "bear_ears", "floppy_ears", "fox_ears", "antennae", "antlers", "unicorn_horn"] },
             { "id": "neck", "name": "Neck", "things": ["scarf", "bow_tie"] },
-            { "id": "back", "name": "Back", "things": ["wings", "bat_wings", "cape", "backpack"] },
+            { "id": "back", "name": "Back", "things": ["wings", "bat_wings", "butterfly_wings", "spikes", "shell", "cape", "backpack"] },
+            { "id": "tail", "name": "Tail", "things": ["puff_tail", "lizard_tail", "fox_tail", "curly_tail", "fish_tail"] },
             { "id": "hand", "name": "Hands", "things": ["sword", "wand", "shield", "balloon", "flower", "pickaxe"] },
             { "id": "room", "name": "Place" }
         ],

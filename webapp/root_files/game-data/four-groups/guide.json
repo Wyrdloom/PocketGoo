@@ -1,0 +1,12 @@
+{
+    "seed": 5,
+    "steps": [
+        {"do": [["set", {"done": {"3": 3, "4": 2, "5": 3, "6": 1}}]], "show": [["spot", "today"]]},
+        {"fresh": true, "do": [["spot", "more"], ["set", {"more": {"day": 4, "n": 4, "tiles": ["RAKE", "ROSE", "SEA", "TUNA", "COD", "WHY", "TULIP", "SPADE", "BEE", "HOSE", "SARDINE", "LILY", "SALMON", "DAISY", "YOU", "SHOVEL"], "found": [], "tries": [], "misses": 0, "hints": []}}], ["spot", "ROSE"], ["spot", "TULIP"], ["spot", "LILY"], ["spot", "DAISY"]], "show": [["spot", "check"]]},
+        {"do": [["spot", "TUNA"], ["spot", "COD"], ["spot", "SEA"], ["spot", "SALMON"], ["spot", "check"]]},
+        {"show": [["spot", "hint"]]},
+        {"do": [["spot", "clear"], ["spot", "SARDINE"], ["spot", "TUNA"], ["spot", "COD"], ["spot", "SALMON"], ["spot", "check"], ["spot", "RAKE"], ["spot", "SPADE"], ["spot", "HOSE"], ["spot", "SHOVEL"], ["spot", "check"], ["spot", "SEA"], ["spot", "WHY"], ["spot", "BEE"], ["spot", "YOU"], ["spot", "check"]]},
+        {"fresh": true, "do": [["set", {"done": {"3": 3, "4": 2, "5": 3, "6": 1}}]]}
+    ],
+    "preview": [["spot", "more"], ["set", {"more": {"day": 4, "n": 4, "tiles": ["RAKE", "TUNA", "SEA", "COD", "SALMON", "WHY", "SPADE", "BEE", "HOSE", "SARDINE", "YOU", "SHOVEL"], "found": [1], "tries": [[[1, 1, 1, 1], ["DAISY", "LILY", "ROSE", "TULIP"]]], "misses": 0, "hints": []}}], ["spot", "TUNA"], ["spot", "COD"], ["spot", "SALMON"]]
+}

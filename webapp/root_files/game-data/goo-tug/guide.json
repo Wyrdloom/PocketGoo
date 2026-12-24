@@ -1,0 +1,12 @@
+{
+ "seed": 6,
+ "preview": [["spot", "solo"], ["spot", "arena6"], ["spot", "foe2"], ["spot", "play"], ["wait", 1], ["set", {"zero": 0.95, "pull": 0.2, "shown": 0.2, "bars": 3, "taps": [[[0, 1], [0, 0.9], [2, 1], [2, 1]], [[1, 1], [0, 1], [0, 0.8], [0, 1]]], "hit": [[2, 0.95], [0, 0.95]], "judged": true, "falls": [1, 1], "from": 0.2, "result": {"side": 1, "calls": [2, 0], "by": 0.4, "at": 0.9}}], ["wait", 0.35]],
+ "steps": [
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "play"], ["wait", 2.05], ["key", "ArrowLeft"], ["wait", 0.55]], "show": [["keep", 0.17, 1.44]]},
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "play"], ["wait", 2.05], ["key", "ArrowLeft"], ["wait", 0.68], ["key", "ArrowDown"], ["wait", 0.68], ["key", "ArrowLeft"], ["wait", 0.55]], "show": [["keep", 0.5, 1.44]]},
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "play"], ["wait", 1], ["set", {"zero": 0.95, "judged": true, "taps": [[[0, 1], [0, 0.9], [2, 1], [2, 1]], [[1, 1], [0, 1], [0, 0.8], [0, 1]]], "result": {"side": 1, "calls": [2, 0], "by": 0.4, "at": 0.9}, "pull": 0.4}], ["wait", 0.3]], "show": []},
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "arena2"], ["spot", "foe1"], ["spot", "play"], ["wait", 1], ["set", {"zero": 0, "hit": [[0, 0.7], [1, 0.95]], "taps": [[[0, 1], [0, 0.9], null, null], [[1, 1], [1, 1], null, null]]}]], "show": []},
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "play"], ["wait", 1], ["set", {"phase": "fall", "fell": 2, "falls": [1, 0], "fell_at": 0.5, "pull": 1, "shown": 1}], ["wait", 0.3]], "show": []},
+  {"fresh": true, "do": [["set", {"vs": {"screen": "map", "mode": "cup", "arena": 0, "foe": 0, "round": 0, "stars": [3, 2, 3], "hats": ["", "bow", "glasses", "scarf"], "hat": "glasses", "winner": 0, "won_stars": 0, "says": "", "wait": 0, "prize": ""}}]], "show": [["spot", "stop4"]]}
+ ]
+}

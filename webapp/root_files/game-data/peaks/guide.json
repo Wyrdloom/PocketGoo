@@ -1,0 +1,17 @@
+{
+ "seed": 7,
+ "steps": [
+  {"do": [["set", {"talk": [], "told": ["land0", "land1", "land2", "land3", "end", "far"], "trek": {"screen": "map", "page": 0, "level": 4, "reached": 4, "stars": [3, 3, 3], "day": 0}}], ["spot", "play"], ["set", {"streak": 0, "wilds": 0, "hand": [17]}]], "show": [["spot", "p27"]]},
+  {"fresh": true, "do": [["set", {"talk": [], "told": ["land0", "land1", "land2", "land3", "end", "far"], "trek": {"screen": "map", "page": 0, "level": 8, "reached": 8, "stars": [3, 3, 3, 3, 3, 3, 3], "day": 0}}], ["spot", "play"]], "show": [["spot", "pile"]]},
+  {"fresh": true, "do": [["set", {"talk": [], "told": ["land0", "land1", "land2", "land3", "end", "far"], "trek": {"screen": "map", "page": 0, "level": 4, "reached": 4, "stars": [3, 3, 3], "day": 0}}], ["spot", "play"], ["set", {"streak": 6, "wilds": 1}]], "show": [["spot", "wild"]]},
+  {"fresh": true, "do": [["set", {"talk": [], "told": ["land0", "land1", "land2", "land3", "end", "far"], "trek": {"screen": "map", "page": 3, "level": 26, "reached": 26, "stars": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "day": 0}}], ["spot", "play"]], "show": []},
+  {"fresh": true, "do": [["set", {"talk": [], "told": ["land0", "land1", "land2", "land3", "end", "far"], "trek": {"screen": "map", "page": 1, "level": 12, "reached": 12, "stars": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "day": 0}}], ["spot", "play"]], "show": [["spot", "hint"]]},
+  {"fresh": true, "do": [["set", {"talk": [], "told": ["land0", "land1", "land2", "land3", "end", "far"], "trek": {"screen": "map", "page": 1, "level": 12, "reached": 12, "stars": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "day": 0}}]]}
+ ],
+ "preview": [
+  ["set", {"talk": [], "told": ["land0", "land1", "land2", "land3", "end", "far"], "trek": {"screen": "map", "page": 1, "level": 11, "reached": 11, "stars": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "day": 0}}],
+  ["spot", "play"],
+  ["spot", "hint"],
+  ["wait", 0.5]
+ ]
+}

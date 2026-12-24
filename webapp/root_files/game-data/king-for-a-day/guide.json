@@ -1,0 +1,7 @@
+{"seed":5,"steps":[
+{"do":[["set",{"talk":[],"told":["start"]}],["wait",1]],"show":[["spot","yes"]]},
+{"do":[["spot","next"],["wait",1]],"show":[["spot","no"]]},
+{"do":[["spot","next"],["wait",1],["set",{"moods":[4,11,9,16]}]],"show":[["spot","yes"]]},
+{"fresh":true,"do":[["set",{"talk":[],"told":["start"],"day":3,"came":6,"moods":[20,11,7,10],"fresh":["high fun"],"found":["high fun"],"stars":[3,2,1],"muddle":"high fun","phase":"evening"}],["wait",1]],"show":[["spot","on"]]},
+{"fresh":true,"do":[["set",{"talk":[],"told":["start"],"page":0,"found":["goose knight","dragon baths","moon tea","mumble watch","stairs slide","dough loaf"]}],["wait",1]],"show":[["spot","m moon tea"]]}
+],"preview":[["set",{"talk":[],"told":["start"],"day":4,"came":5,"moods":[12,8,14,10],"found":["ghost choir","dragon baths","mumble watch","moon tea"]}],["wait",2]]}

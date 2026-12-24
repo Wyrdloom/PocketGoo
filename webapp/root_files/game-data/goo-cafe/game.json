@@ -1,0 +1,308 @@
+{
+    "name": "Goo Café",
+    "order": 4,
+    "category": "Relax",
+    "icon": "mug-hot",
+    "description": "Run a small café in 3D. Keep each order in your head, hear your regulars' stories a visit at a time, and fit the place out.",
+    "keywords": "cafe, coffee shop, cooking, barista, drinks, memory, cozy, relaxing, decorate, shop, story, no timer, 3d, restaurant",
+    "how": [
+        "A guest tells you what they'd like. Take a good look, then press Got It, and the picture is gone.",
+        "Make it from memory. Tap a cup, a drink, what goes on it, and something to eat. Tap one again to take it off.",
+        "Forgot something? Press Ask Again as often as you like. You only miss the tip for doing it by heart.",
+        "Press Serve when it's ready. Nobody ever hurries you, and nobody storms off.",
+        "After closing, spend your coins on the café. Tap something you own to change its color."
+    ],
+    "tips": [
+        "Say the order to yourself from the bottom up: cup, drink, what's on it, and what's beside it.",
+        "Regulars like the same thing every time. One day they'll just ask for the usual.",
+        "Another table means another guest each day, so buy tables early.",
+        "When two come in together, make the order of the one on the left first.",
+        "Regulars tell a little more of their story each visit, and leave a present at the end of it."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose. Space means Got It, Serve, or the next day, H asks again, and Backspace clears the tray.",
+    "pad_how": "Move with the stick or D-pad and press A to choose. X means Got It, Serve, or the next day, Y asks again, and B clears the tray.",
+    "pad": {"x": " ", "y": "h", "b": "Backspace"},
+    "background": "wall",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Open a new café from scratch? You'll lose this one, and everybody's stories.",
+    "settings": {"part": 3, "tip": 5},
+    "levels": [],
+    "pieces": [],
+    "pictures": {},
+    "content": {
+        "cups": [
+            {"id": "mug", "name": "Mug", "words": "a mug", "from": 0},
+            {"id": "glass", "name": "Glass", "words": "a tall glass", "from": 0},
+            {"id": "teacup", "name": "Teacup", "words": "a teacup", "from": 0},
+            {"id": "bowl", "name": "Bowl", "words": "a bowl", "from": 10}
+        ],
+        "drinks": [
+            {"id": "cocoa", "name": "Cocoa", "words": "Cocoa", "from": 0, "color": "#8a4f30"},
+            {"id": "milk", "name": "Milk", "words": "Milk", "from": 0, "color": "#fffaf0"},
+            {"id": "tea", "name": "Tea", "words": "Tea", "from": 0, "color": "#d98a3a"},
+            {"id": "berry", "name": "Berry", "words": "Berry juice", "from": 5, "color": "#d8407f"},
+            {"id": "lemon", "name": "Lemonade", "words": "Lemonade", "from": 14, "color": "#ffe14a"},
+            {"id": "soda", "name": "Star soda", "words": "Star soda", "from": 34, "color": "#4fb4ff"}
+        ],
+        "tops": [
+            {"id": "cream", "name": "Cream", "words": "cream", "from": 2},
+            {"id": "mallow", "name": "Mallows", "words": "mallows", "from": 2},
+            {"id": "cherry", "name": "Cherry", "words": "a cherry", "from": 7},
+            {"id": "straw", "name": "Straw", "words": "a straw", "from": 17},
+            {"id": "mint", "name": "Mint", "words": "mint", "from": 26},
+            {"id": "cinnamon", "name": "Cinnamon", "words": "cinnamon", "from": 42}
+        ],
+        "treats": [
+            {"id": "cookie", "name": "Cookie", "words": "a cookie", "from": 4},
+            {"id": "donut", "name": "Donut", "words": "a donut", "from": 4},
+            {"id": "croissant", "name": "Croissant", "words": "a croissant", "from": 12},
+            {"id": "cake", "name": "Cake", "words": "cake", "from": 21},
+            {"id": "cupcake", "name": "Cupcake", "words": "a cupcake", "from": 30},
+            {"id": "macaron", "name": "Macaron", "words": "a macaron", "from": 50}
+        ],
+        "things": [
+            {"id": "table2", "name": "Second table", "price": 45, "colors": ["#ff9a5a", "#5fbf9a", "#7f8cf0"]},
+            {"id": "lamps", "name": "Hanging lamps", "price": 60, "colors": ["#ffc83d", "#ff7f6a", "#6fd0c0"]},
+            {"id": "rug", "name": "Round rug", "price": 70, "colors": ["#e8607a", "#4fa8a0", "#7a6fe0"]},
+            {"id": "plant", "name": "Big plant", "price": 80, "colors": ["#ff9a5a", "#f4f0ff", "#5f8fe0"]},
+            {"id": "curtains", "name": "Curtains", "price": 90, "colors": ["#ff8fa8", "#ffd05a", "#6fb8f0"]},
+            {"id": "table3", "name": "Third table", "price": 110, "colors": ["#ff9a5a", "#5fbf9a", "#7f8cf0"]},
+            {"id": "paint", "name": "Wall paint", "price": 120, "colors": ["#f7a98a", "#8fcfb8", "#a9a4f0"]},
+            {"id": "machine", "name": "Shiny machine", "price": 130, "colors": ["#e0483c", "#2f9e8a", "#4a5fc8"]},
+            {"id": "clock", "name": "Wall clock", "price": 140, "colors": ["#ffffff", "#ffe08a", "#ffc0d0"]},
+            {"id": "books", "name": "Bookshelf", "price": 150, "colors": ["#8a5a48", "#f4f0ff", "#4f8f86"]},
+            {"id": "flowers", "name": "Table flowers", "price": 160, "colors": ["#ff6f9a", "#ffd23d", "#a87ff0"]},
+            {"id": "fire", "name": "Fireplace", "price": 180, "colors": ["#c8604a", "#8f96b0", "#f4ece0"]},
+            {"id": "table4", "name": "Fourth table", "price": 200, "colors": ["#ff9a5a", "#5fbf9a", "#7f8cf0"]},
+            {"id": "tiles", "name": "Floor tiles", "price": 220, "colors": ["#ffe3cc", "#d5ecff", "#e4dcff"]},
+            {"id": "cat", "name": "Sleepy cat", "price": 240, "colors": ["#f0a04a", "#6a6880", "#ffffff"]},
+            {"id": "lights", "name": "Star lights", "price": 250, "colors": ["#ffe27a", "#ffa8c8", "#a8f0ff"]},
+            {"id": "tank", "name": "Fish tank", "price": 270, "colors": ["#4fb8f0", "#6fe0b8", "#b89cff"]},
+            {"id": "piano", "name": "Piano", "price": 300, "colors": ["#3a3450", "#ffffff", "#d85a6a"]},
+            {"id": "tree", "name": "Tiny lemon tree", "price": 340, "colors": ["#ffe14a", "#ff9a3d", "#ff6f7a"]},
+            {"id": "cakes", "name": "Cake stand", "price": 400, "colors": ["#ffffff", "#ffd0dc", "#c8ecff"]}
+        ],
+        "regulars": [
+            {
+                "id": "posy",
+                "name": "Posy",
+                "color": "#ff8ab4",
+                "wears": ["flowers"],
+                "hat": "flower",
+                "hat_color": "#ffd23d",
+                "since": 0,
+                "gift": "A jar of letters",
+                "usual": {"cup": "teacup", "drink": "tea", "tops": ["cream"], "treat": "cookie"},
+                "story": [
+                    [["posy", "I write letters, put them in bottles, and drop them in the sea."]],
+                    [["posy", "Somebody wrote back! The paper was all wet. It said: more, please."]],
+                    [["posy", "He's a sailor, and he can't get back to sea. That's all I know."]],
+                    [["posy", "I told him about this café. What if he comes? What do I wear?"]],
+                    [["posy", "That was him! He held the door for me, and we both said the same word."], ["you", "What word?"], ["posy", "\"Tea.\""]]
+                ]
+            },
+            {
+                "id": "tock",
+                "name": "Tock",
+                "color": "#ffc83d",
+                "wears": ["monocle", "top_hat"],
+                "hat": "sun",
+                "hat_color": "#ffffff",
+                "since": 0,
+                "gift": "A pocket watch",
+                "usual": {"cup": "mug", "drink": "milk", "tops": ["mallow"], "treat": "donut"},
+                "story": [
+                    [["tock", "I mend clocks. I'm never on time myself. Is it still Tuesday?"]],
+                    [["tock", "The clock on the castle has stopped. The King won't let me look at it."]],
+                    [["tock", "I asked again. He shut the door, but he left it open a crack."]],
+                    [["tock", "I'm in! There was a dried flower stuck between the wheels. An old one."]],
+                    [["tock", "It ticks! And do you know, he sat and listened to it for an hour."]]
+                ]
+            },
+            {
+                "id": "biscuit",
+                "name": "Biscuit",
+                "color": "#c98a4a",
+                "wears": ["floppy_ears", "backpack"],
+                "hat": "heart",
+                "hat_color": "#e0485a",
+                "since": 11,
+                "gift": "A small postbox",
+                "usual": {"cup": "bowl", "drink": "milk", "tops": ["mint"], "treat": "croissant"},
+                "story": [
+                    [["biscuit", "Post! Is that a bell on the door? I don't do bells."]],
+                    [["biscuit", "It rang again! I hid behind the postbox. The postbox was very kind about it."]],
+                    [["biscuit", "I rang it myself today, by mistake. It sounds different when it's you."]],
+                    [["biscuit", "Ding! Ding ding! Sorry. I can't stop now."]],
+                    [["biscuit", "I carry bells now, for the whole hill. Everybody hears me coming!"]]
+                ]
+            },
+            {
+                "id": "barnacle",
+                "name": "Barnacle",
+                "color": "#4f8fd0",
+                "wears": ["scarf", "moustache"],
+                "hat": "drop",
+                "hat_color": "#ffffff",
+                "since": 14,
+                "gift": "A ship in a bottle",
+                "usual": {"cup": "mug", "drink": "cocoa", "tops": ["cinnamon"], "treat": "cake"},
+                "story": [
+                    [["barnacle", "Forty years at sea. Then my boat sprang a leak, and here I am. Dry."]],
+                    [["barnacle", "I found a letter on the beach. Lovely handwriting. She draws little flowers."]],
+                    [["barnacle", "My boat's mended, all but the sail. Know anybody who's good with thread?"]],
+                    [["barnacle", "She said she'd be in a café with a flower on her head. Is my scarf straight?"]],
+                    [["barnacle", "She's coming along! Only around the bay. We'll be back by teatime."]]
+                ]
+            },
+            {
+                "id": "hum",
+                "name": "Hum",
+                "color": "#a873f0",
+                "wears": ["headphones"],
+                "hat": "moon",
+                "hat_color": "#ffe27a",
+                "since": 22,
+                "gift": "A music box",
+                "usual": {"cup": "glass", "drink": "berry", "tops": ["straw"], "treat": "macaron"},
+                "story": [
+                    [["hum", "I've got a song, but it stops halfway. Hmm hm hmm... and then nothing."]],
+                    [["hum", "I tried it slower. I tried it upside down. It still wants something."]],
+                    [["hum", "What's that ticking? Tock's watch? Do that again!"]],
+                    [["hum", "Tick, hmm, tick, hmm. And Biscuit's bell! It's nearly all there."]],
+                    [["hum", "It's finished! \"Four O'Clock at the Café.\" You're in it. You're the spoon."]]
+                ]
+            },
+            {
+                "id": "knot",
+                "name": "Nana Knot",
+                "color": "#ff9a5a",
+                "wears": ["glasses", "bow"],
+                "hat": "star",
+                "hat_color": "#4fd6b8",
+                "since": 30,
+                "gift": "A very long scarf",
+                "usual": {"cup": "teacup", "drink": "lemon", "tops": ["cherry"], "treat": "cupcake"},
+                "story": [
+                    [["knot", "I'm knitting, dear. No, I don't know what. It hasn't told me yet."]],
+                    [["knot", "It's as long as the street now. Somebody very big, or somebody very cold?"]],
+                    [["knot", "A sailor asked me for a sail. I cut a bit off the end. It didn't mind."]],
+                    [["knot", "There's a window in the castle that never has a light in it. Hmm."]],
+                    [["knot", "I left it on the castle steps. This morning there was a light in that window."]]
+                ]
+            },
+            {
+                "id": "wren",
+                "name": "Wren",
+                "color": "#4fd6b8",
+                "wears": ["beanie", "backpack"],
+                "hat": "leaf",
+                "hat_color": "#ffffff",
+                "since": 38,
+                "gift": "A snow globe",
+                "usual": {"cup": "glass", "drink": "soda", "tops": ["straw", "cherry"], "treat": "donut"},
+                "story": [
+                    [["wren", "I'm walking all the way around the world. This is my first stop. Two streets so far!"]],
+                    [["wren", "I saw the sea! It's like your star soda, but it goes on."]],
+                    [["wren", "I went up a mountain and it was so quiet. I missed your spoon noises."]],
+                    [["wren", "I met somebody who'd never heard of cocoa. I drew them a map to here."]],
+                    [["wren", "All the way around! And the best bit was at the start. Is my old seat free?"]]
+                ]
+            },
+            {
+                "id": "king",
+                "name": "A Stranger",
+                "color": "#6b57a0",
+                "wears": ["moustache", "top_hat"],
+                "eyes": "slits",
+                "hat": "crown",
+                "hat_color": "#ffc83d",
+                "since": 46,
+                "gift": "A crown on a hook",
+                "usual": {"cup": "teacup", "drink": "milk", "tops": [], "treat": ""},
+                "story": [
+                    [["king", "I am a perfectly ordinary customer. Warm milk. Nothing on it. No colors."]],
+                    [["king", "It's very... warm in here. Is it always this warm? I'm only asking."]],
+                    [["king", "Somebody left a scarf on my steps. On the castle steps, I mean. Which aren't mine."]],
+                    [["king", "I stopped the clock, long ago. On a good day, so it wouldn't end. That was silly."]],
+                    [["king", "All right. I'm the King of Gloom. You knew?"], ["you", "Since the first cup. Would you like cream on it?"], ["king", "...Yes. Yes, I would."]]
+                ]
+            }
+        ],
+        "guests": [
+            ["Bloop", "#5fb8ff", "round", "beanie"],
+            ["Tansy", "#ffd23d", "round", "sprout"],
+            ["Grumble", "#8a7f98", "slits", "horns"],
+            ["Mallow", "#ffd8ec", "round", "bow"],
+            ["Fig", "#8f5fb8", "one", "antennae"],
+            ["Pickle", "#7fc84a", "round", "glasses"],
+            ["Ember", "#ff7a4a", "round", "cat_ears"],
+            ["Drizzle", "#7fa8d8", "one", "scarf"],
+            ["Truffle", "#a87858", "round", "chef_hat"],
+            ["Lark", "#6fe0c8", "round", "wings"],
+            ["Rumble", "#e0605a", "slits", "helmet"],
+            ["Snowdrop", "#f0f6ff", "round", "bunny_ears"]
+        ],
+        "hello": ["Good morning!", "Hello, hello!", "Ooh, it smells good in here.", "Hi there!", "What a lovely place!"],
+        "right": ["Just how I like it!", "Oh, that's perfect!", "You remembered everything!", "Mmm! Exactly right.", "Even better than I said it!"],
+        "close": ["Not quite it, but I like it!", "A surprise! I'll take it.", "Ooh, different. Mmm, though!"],
+        "people": {
+            "you": {"who": "You", "color": "hero"},
+            "posy": {"who": "Posy", "color": "#ff8ab4", "hat": "flower", "hat_color": "#ffd23d"},
+            "tock": {"who": "Tock", "color": "#ffc83d", "hat": "sun", "hat_color": "#ffffff"},
+            "biscuit": {"who": "Biscuit", "color": "#c98a4a", "hat": "heart", "hat_color": "#e0485a"},
+            "barnacle": {"who": "Barnacle", "color": "#4f8fd0", "hat": "drop", "hat_color": "#ffffff"},
+            "hum": {"who": "Hum", "color": "#a873f0", "hat": "moon", "hat_color": "#ffe27a"},
+            "knot": {"who": "Nana Knot", "color": "#ff9a5a", "hat": "star", "hat_color": "#4fd6b8"},
+            "wren": {"who": "Wren", "color": "#4fd6b8", "hat": "leaf", "hat_color": "#ffffff"},
+            "king": {"who": "A Stranger", "color": "#6b57a0", "hat": "club", "hat_color": "#4a4668", "eyes": "slits"},
+            "aunt": {"who": "Aunt Ladle", "color": "#ff6f6a", "hat": "heart", "hat_color": "#ffffff"}
+        },
+        "tale": {
+            "start": [["aunt", "The café's all yours now! One table, three cups, and a lot of love."], ["aunt", "Listen well, and make it your own way. Nobody's in a hurry here."]],
+            "shop": [["aunt", "Look at those coins! A second table would bring in one more guest a day."]],
+            "all": [["aunt", "I leave you alone for a minute, and it's the best café on the hill."], ["you", "Everybody brought a bit of it."]]
+        }
+    },
+    "colors": {
+        "wall": "#f3b48f",
+        "wall2": "#e0906c",
+        "floor": "#96607a",
+        "floor2": "#835069",
+        "counter": "#7a4a58",
+        "top": "#fff3e4",
+        "step": "#fff7ec",
+        "plate": "#ffffff",
+        "hero": "#48bdf2",
+        "ink": "#4a2a35",
+        "light": "#ffffff",
+        "panel": "#fffdf8f2",
+        "shade": "#4a2438d0",
+        "button": "#e8566a",
+        "button_ink": "#ffffff",
+        "gold": "#ffc83d",
+        "star": "#ffc83d",
+        "good": "#2f9e6b",
+        "bad": "#e0506a",
+        "off": "#a08a92",
+        "china": "#ffffff",
+        "band": "#ff9ab0"
+    },
+    "sounds": {
+        "tap": {"wave": "sine", "from": 420, "to": 600, "time": 0.08, "volume": 0.22},
+        "clink": {"wave": "triangle", "from": 1500, "to": 1900, "time": 0.09, "volume": 0.18},
+        "pour": {"wave": "sine", "from": 260, "to": 620, "time": 0.35, "volume": 0.2},
+        "plop": {"wave": "sine", "from": 560, "to": 260, "time": 0.1, "volume": 0.24},
+        "off": {"wave": "sine", "from": 420, "to": 260, "time": 0.09, "volume": 0.18},
+        "door": {"wave": "triangle", "from": 1240, "to": 990, "time": 0.4, "volume": 0.2, "echo": 0.3},
+        "yum": {"wave": "triangle", "from": 520, "to": 1050, "time": 0.3, "volume": 0.28},
+        "hm": {"wave": "sine", "from": 380, "to": 470, "time": 0.22, "volume": 0.22},
+        "coins": {"wave": "triangle", "from": 900, "to": 1500, "time": 0.16, "volume": 0.22},
+        "no": {"wave": "triangle", "from": 300, "to": 220, "time": 0.14, "volume": 0.2},
+        "new": {"wave": "triangle", "from": 440, "to": 1320, "time": 0.5, "volume": 0.28}
+    }
+}

@@ -9,73 +9,73 @@ Puzzles you solve by working things out, with no trivia to know and no speed nee
 <!-- games: logic -->
 
 <app-games>
-<app-game-tile icon="droplet" image="/img/games/gloop/preview.webp" theme="primary">
+<app-game-tile game="gloop" icon="droplet" image="/img/games/gloop/preview.webp" theme="primary">
 <a slot="name" href="/games/gloop">Gloop</a>
 
 Merge matching number blobs, two at a time, until only one is left.
 
 </app-game-tile>
-<app-game-tile icon="rain" image="/img/games/puddles/preview.webp" theme="primary">
+<app-game-tile game="puddles" icon="rain" image="/img/games/puddles/preview.webp" theme="primary">
 <a slot="name" href="/games/puddles">Puddles</a>
 
 Spread each goo into a puddle of its own size until goo fills the board.
 
 </app-game-tile>
-<app-game-tile icon="location" image="/img/games/slime-trail/preview.webp" theme="primary">
+<app-game-tile game="slime-trail" icon="location" image="/img/games/slime-trail/preview.webp" theme="primary">
 <a slot="name" href="/games/slime-trail">Slime Trail</a>
 
 Draw one trail through every cell, passing the numbered stops in order.
 
 </app-game-tile>
-<app-game-tile icon="flag" image="/img/games/goo-mines/preview.webp" theme="primary">
+<app-game-tile game="goo-mines" icon="flag" image="/img/games/goo-mines/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-mines">Goo Mines</a>
 
 Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.
 
 </app-game-tile>
-<app-game-tile icon="image" image="/img/games/picture-grid/preview.webp" theme="primary">
+<app-game-tile game="picture-grid" icon="image" image="/img/games/picture-grid/preview.webp" theme="primary">
 <a slot="name" href="/games/picture-grid">Picture Grid</a>
 
 Use the counts beside each row and column to fill in cells and uncover a hidden picture.
 
 </app-game-tile>
-<app-game-tile icon="gear" image="/img/games/pipe-goo/preview.webp" theme="primary">
+<app-game-tile game="pipe-goo" icon="gear" image="/img/games/pipe-goo/preview.webp" theme="primary">
 <a slot="name" href="/games/pipe-goo">Pipe Goo</a>
 
 Turn the pipes until the goo flows from the tank to every last one.
 
 </app-game-tile>
-<app-game-tile icon="layers" image="/img/games/sinking-stones/preview.webp" theme="primary">
+<app-game-tile game="sinking-stones" icon="layers" image="/img/games/sinking-stones/preview.webp" theme="primary">
 <a slot="name" href="/games/sinking-stones">Sinking Stones</a>
 
 Hop across a pond of stones that sink behind you, until only one is left.
 
 </app-game-tile>
-<app-game-tile icon="car" image="/img/games/goo-traffic/preview.webp" theme="primary">
+<app-game-tile game="goo-traffic" icon="car" image="/img/games/goo-traffic/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-traffic">Goo Traffic</a>
 
 The parking lot is packed. Slide cars and trucks out of the way until the blue goo can drive out.
 
 </app-game-tile>
-<app-game-tile icon="grid" image="/img/games/loners/preview.webp" theme="primary">
+<app-game-tile game="loners" icon="grid" image="/img/games/loners/preview.webp" theme="primary">
 <a slot="name" href="/games/loners">Loners</a>
 
 Place one loner in every row, column, and color, with no two touching.
 
 </app-game-tile>
-<app-game-tile icon="hashtag" image="/img/games/pocket-sudoku/preview.webp" theme="primary">
+<app-game-tile game="pocket-sudoku" icon="hashtag" image="/img/games/pocket-sudoku/preview.webp" theme="primary">
 <a slot="name" href="/games/pocket-sudoku">Pocket Sudoku</a>
 
 A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes.
 
 </app-game-tile>
-<app-game-tile icon="hashtag" image="/img/games/sudoku/preview.webp" theme="primary">
+<app-game-tile game="sudoku" icon="hashtag" image="/img/games/sudoku/preview.webp" theme="primary">
 <a slot="name" href="/games/sudoku">Sudoku</a>
 
 Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert.
 
 </app-game-tile>
-<app-game-tile icon="key" image="/img/games/codebreaker/preview.webp" theme="info">
+<app-game-tile game="codebreaker" icon="key" image="/img/games/codebreaker/preview.webp" theme="info">
 <a slot="name" href="/games/codebreaker">Codebreaker</a>
 
 Crack a famous line where every letter has been swapped for another.

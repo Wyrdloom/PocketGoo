@@ -1,0 +1,500 @@
+{
+ "name": "Goo Dungeon",
+ "order": 0,
+ "icon": "door-open",
+ "description": "A small dungeon a day, one turn at a time. See what every foe does next, dodge it, and bring a lost thing back up.",
+ "keywords": "daily dungeon, roguelike, turn based, dungeon crawler, tactics, daily challenge, strategy, 3d, no luck",
+ "how": [
+  "Slide a finger to take a step, or tap a square. Everyone else moves only after you do.",
+  "Red squares are where something lands next. Be somewhere else by then, and let the foes hit each other.",
+  "Walk into a foe to hit it and shove it back. Into a wall hurts it more, and into a hole it's gone.",
+  "Boing jumps over a square, Whoosh shoves everyone around you, and a berry gives back two hearts.",
+  "Take the stair down whenever you like, and choose a gift. At the bottom, Old Grumble guards a lost thing."
+ ],
+ "tips": [
+  "Foes sleep until you come close, so wake them one at a time.",
+  "Tap a foe that's further off to hear what it does.",
+  "Get Butts to charge at a hole or a wall beside you, and step aside.",
+  "Out of hearts, you only nap: you wake at the last stair with a little less treasure.",
+  "Three stars: get to the bottom, find most of the coins, and never fall."
+ ],
+ "keys": "Walk with the arrow keys, and wait with Space. 1 is Boing, then an arrow key, 2 is Whoosh, and 3 eats a berry. Escape goes home.",
+ "pad_how": "Walk with the D-pad or stick, and wait with A. X is Boing, Y is Whoosh, and B eats a berry.",
+ "pad": {
+  "b": "3",
+  "x": "1",
+  "y": "2"
+ },
+ "background": "low",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start over? Your streak and the lost things you found will be gone.",
+ "settings": {},
+ "category": "Arcade",
+ "one_a_day": true,
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#2a2450",
+  "hero": "#2f8bff",
+  "good": "#3fae5a",
+  "bad": "#f0486a",
+  "star": "#ffc83d",
+  "pink": "#ff8fb4",
+  "king": "#c22f7f",
+  "snuffle": "#ffb84a",
+  "light": "#ffffff",
+  "ink": "#2b2340"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.22
+  },
+  "step": {
+   "wave": "sine",
+   "from": 280,
+   "to": 330,
+   "time": 0.05,
+   "volume": 0.12
+  },
+  "bump": {
+   "wave": "sine",
+   "from": 190,
+   "to": 150,
+   "time": 0.1,
+   "volume": 0.2
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.55,
+   "volume": 0.3
+  },
+  "take": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 880,
+   "time": 0.14,
+   "volume": 0.26
+  },
+  "hit": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 180,
+   "time": 0.11,
+   "volume": 0.32
+  },
+  "ouch": {
+   "wave": "square",
+   "from": 220,
+   "to": 90,
+   "time": 0.2,
+   "volume": 0.14
+  },
+  "cheer": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.18,
+   "volume": 0.26
+  },
+  "bonk": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 120,
+   "time": 0.12,
+   "volume": 0.34
+  },
+  "fall": {
+   "wave": "sine",
+   "from": 820,
+   "to": 120,
+   "time": 0.45,
+   "volume": 0.24
+  },
+  "splash": {
+   "wave": "sine",
+   "from": 500,
+   "to": 200,
+   "time": 0.16,
+   "volume": 0.2
+  },
+  "swing": {
+   "wave": "sine",
+   "from": 320,
+   "to": 220,
+   "time": 0.09,
+   "volume": 0.16
+  },
+  "charge": {
+   "wave": "sawtooth",
+   "from": 110,
+   "to": 240,
+   "time": 0.18,
+   "volume": 0.12
+  },
+  "coin": {
+   "wave": "triangle",
+   "from": 880,
+   "to": 1320,
+   "time": 0.12,
+   "volume": 0.24
+  },
+  "chest": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1560,
+   "time": 0.32,
+   "volume": 0.28
+  },
+  "boing": {
+   "wave": "sine",
+   "from": 260,
+   "to": 820,
+   "time": 0.24,
+   "volume": 0.28
+  },
+  "whoosh": {
+   "wave": "sine",
+   "from": 900,
+   "to": 240,
+   "time": 0.3,
+   "volume": 0.24
+  },
+  "eat": {
+   "wave": "sine",
+   "from": 420,
+   "to": 700,
+   "time": 0.16,
+   "volume": 0.24
+  },
+  "stair": {
+   "wave": "sine",
+   "from": 420,
+   "to": 210,
+   "time": 0.32,
+   "volume": 0.24
+  },
+  "sleep": {
+   "wave": "sine",
+   "from": 360,
+   "to": 140,
+   "time": 0.6,
+   "volume": 0.24
+  },
+  "pop": {
+   "wave": "sine",
+   "from": 600,
+   "to": 1200,
+   "time": 0.1,
+   "volume": 0.26
+  }
+ },
+ "content": {
+  "foes": [
+   {
+    "name": "Sulk",
+    "hp": 1,
+    "coins": 1,
+    "rest": 0,
+    "color": "#a873f0",
+    "wears": [],
+    "size": 0.72,
+    "does": "walks up and bumps you.",
+    "heavy": false,
+    "marks": "",
+    "mark": "light",
+    "eyes": "round"
+   },
+   {
+    "name": "Butts",
+    "hp": 2,
+    "coins": 2,
+    "rest": 3,
+    "color": "#ff7a3f",
+    "wears": [
+     "horns"
+    ],
+    "size": 0.8,
+    "does": "charges in a line, then is dizzy.",
+    "heavy": false,
+    "marks": "",
+    "mark": "light",
+    "eyes": "round"
+   },
+   {
+    "name": "Lob",
+    "hp": 1,
+    "coins": 2,
+    "rest": 1,
+    "color": "#3fc98a",
+    "wears": [
+     "beanie"
+    ],
+    "size": 0.72,
+    "does": "throws from afar. Get close!",
+    "heavy": false,
+    "marks": "",
+    "mark": "light",
+    "eyes": "one"
+   },
+   {
+    "name": "Hoppet",
+    "hp": 1,
+    "coins": 2,
+    "rest": 0,
+    "color": "#ff8fc4",
+    "wears": [
+     "bunny_ears"
+    ],
+    "size": 0.68,
+    "does": "hops two squares at once.",
+    "heavy": false,
+    "marks": "",
+    "mark": "light",
+    "eyes": "round"
+   },
+   {
+    "name": "Lump",
+    "hp": 3,
+    "coins": 4,
+    "rest": 2,
+    "color": "#7f8fb0",
+    "wears": [
+     "helmet"
+    ],
+    "size": 0.98,
+    "does": "slams all around, then rests.",
+    "heavy": true,
+    "marks": "spots",
+    "mark": "#5f6f94",
+    "eyes": "round"
+   },
+   {
+    "name": "Old Grumble",
+    "hp": 5,
+    "coins": 8,
+    "rest": 2,
+    "color": "#c22f5f",
+    "wears": [
+     "top_hat",
+     "moustache"
+    ],
+    "size": 1.08,
+    "does": "slams, charges, never budges.",
+    "heavy": true,
+    "marks": "belly",
+    "mark": "#f08aa8",
+    "eyes": "round"
+   }
+  ],
+  "cellars": [
+   {
+    "name": "stone",
+    "dark": "#1d1a44",
+    "tile": [
+     "#8f8ad0",
+     "#7d78c0"
+    ],
+    "wall": "#6f69b4",
+    "top": "#a29cec",
+    "moss": "#5fc98f",
+    "lamp": "#9fb8ff"
+   },
+   {
+    "name": "moss",
+    "dark": "#12303a",
+    "tile": [
+     "#6fb8a4",
+     "#5fa794"
+    ],
+    "wall": "#4a8f88",
+    "top": "#86d8bf",
+    "moss": "#9fe06a",
+    "lamp": "#9fffd8"
+   },
+   {
+    "name": "plum",
+    "dark": "#33143f",
+    "tile": [
+     "#c78ac4",
+     "#b67ab4"
+    ],
+    "wall": "#9a5fa4",
+    "top": "#e0a8de",
+    "moss": "#ff9fc4",
+    "lamp": "#ffb0e8"
+   },
+   {
+    "name": "frost",
+    "dark": "#14305a",
+    "tile": [
+     "#9cc8ec",
+     "#8ab8e0"
+    ],
+    "wall": "#6f9fd0",
+    "top": "#c8e6ff",
+    "moss": "#ffffff",
+    "lamp": "#b0e0ff"
+   },
+   {
+    "name": "ember",
+    "dark": "#3a1830",
+    "tile": [
+     "#d88f7a",
+     "#c97f6c"
+    ],
+    "wall": "#a85f62",
+    "top": "#f0b09a",
+    "moss": "#ffc83d",
+    "lamp": "#ffc080"
+   }
+  ],
+  "gifts": {
+   "heart": [
+    "One more heart",
+    "And all of them full again.",
+    "#f0486a",
+    "heart"
+   ],
+   "boings": [
+    "Two Boings",
+    "Jump over foes and holes.",
+    "#2f8bd8",
+    "arrow"
+   ],
+   "whooshes": [
+    "Two Whooshes",
+    "Shove everyone around you.",
+    "#6d5bd0",
+    "cloud"
+   ],
+   "berries": [
+    "Two berries",
+    "Each gives back two hearts.",
+    "#24965a",
+    "leaf"
+   ],
+   "bubble": [
+    "Bubble",
+    "One free hit on every floor.",
+    "#3fb4d8",
+    "shield"
+   ],
+   "prickles": [
+    "Prickles",
+    "Whoever bumps you gets hurt too.",
+    "#d8803a",
+    "sun"
+   ],
+   "strong": [
+    "Strong arm",
+    "Your hits take two hearts at once.",
+    "#c2477f",
+    "star"
+   ],
+   "purse": [
+    "Six coins",
+    "Somebody left them on the stair.",
+    "#e0a020",
+    "gem"
+   ]
+  },
+  "lost": [
+   "party_hat",
+   "top_hat",
+   "crown",
+   "straw_hat",
+   "wizard_hat",
+   "beanie",
+   "chef_hat",
+   "bow",
+   "flowers",
+   "halo",
+   "horns",
+   "headphones",
+   "sprout",
+   "helmet",
+   "bunny_ears",
+   "cat_ears",
+   "bear_ears",
+   "floppy_ears",
+   "fox_ears",
+   "antennae",
+   "antlers",
+   "unicorn_horn",
+   "glasses",
+   "sunglasses",
+   "monocle",
+   "moustache",
+   "scarf",
+   "bow_tie"
+  ],
+  "people": {
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "angry",
+    "wears": [
+     "crown",
+     "cape"
+    ]
+   },
+   "snuffle": {
+    "who": "Snuffle",
+    "color": "snuffle",
+    "mood": "happy",
+    "wears": [
+     "helmet"
+    ],
+    "right": true
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "king",
+     "Those things in my cellar are NOT lost. I know exactly where they are. They're in my cellar."
+    ],
+    [
+     "snuffle",
+     "There's something new at the bottom every day. Shall we bring it back up?"
+    ]
+   ],
+   "first": [
+    [
+     "snuffle",
+     "They only move when you do. Red squares are where it hurts next, so stand somewhere else."
+    ]
+   ],
+   "heavy": [
+    [
+     "snuffle",
+     "That big one is a Lump. You can't shove a Lump. It takes two hearts, so step back, then hit it while it rests."
+    ]
+   ],
+   "last": [
+    [
+     "snuffle",
+     "Old Grumble won't let go of it! Slams, charges, takes two hearts. Mind the holes. Old Grumble doesn't."
+    ]
+   ]
+  }
+ },
+ "recipe": {
+  "hardest": 1,
+  "tries": 100,
+  "numbers": [],
+  "choices": [],
+  "extras": []
+ }
+}

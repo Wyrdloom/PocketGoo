@@ -69,6 +69,7 @@
 	<meta name="twitter:image" content="https://www.pocketgoo.com/img/pocket-goo-share.png">
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/favorite.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game-tile.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/games.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
@@ -91,7 +92,8 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-segment.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="98095046d5">
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
+	<meta name="webui-prerender" content="04c8429b3d">
 </head>
 
 <body>
@@ -103,6 +105,98 @@
 
 <!-- games: written by tools/games.mjs -->
 <h2><a href="/puzzle-games">Puzzle Games</a></h2>
+
+
+<p><a slot="name" href="/games/bridges">Bridges</a></p>
+<p>Join the islands with one or two bridges each way, until everyone has enough. 40 lagoons, one a day, and no guessing.</p>
+
+
+<p><a slot="name" href="/games/cage-sums">Cage Sums</a></p>
+<p>Sudoku meets arithmetic: fill the grid so every cage adds up. 40 boards in three sizes, one a day, and no guessing.</p>
+
+
+<p><a slot="name" href="/games/daily-path">Daily Path</a></p>
+<p>Cross a small field in the fewest steps, over ice, falling planks, and a sleepy cow. A new one each day, the same for everybody.</p>
+
+
+<p><a slot="name" href="/games/fence-me-in">Fence Me In</a></p>
+<p>Draw one loop of fence, with only a few numbers as clues. 40 fields, one a day, and more without end. No guessing.</p>
+
+
+<p><a slot="name" href="/games/flip-world">Flip World</a></p>
+<p>Turn the whole room, and everything loose falls the new way: you, stones, balloons, and keys. 40 rooms, then more.</p>
+
+
+<p><a slot="name" href="/games/goo-carve">Goo Carve</a></p>
+<p>Chip a stone block away by its numbers until the goo statue inside wakes up. 40 statues to carve, then more without end.</p>
+
+
+<p><a slot="name" href="/games/goo-hotel">Goo Hotel</a></p>
+<p>Give every guest the room it wants. Brr can't sleep beside Ember, and the King is picky. 40 nights, and a new one each day.</p>
+
+
+<p><a slot="name" href="/games/goo-of-the-day">Goo of the Day</a></p>
+<p>One tiny challenge a day, the same for everybody: a shadow, a word, a bridge, and more. Build a streak and meet a new goo daily.</p>
+
+
+<p><a slot="name" href="/games/goo-post">Goo Post</a></p>
+<p>Plan your delivery round before dark. The roads find themselves, so it's all about the order. 40 rounds, 4 villages, and one a day.</p>
+
+
+<p><a slot="name" href="/games/goo-pusher">Goo Pusher</a></p>
+<p>Push sleepy goo crates home to bed. Some slide, some stick together, and some split in two, in 40 levels and then more.</p>
+
+
+<p><a slot="name" href="/games/goo-train">Goo Train</a></p>
+<p>Lay the missing track, turn the points in time, and bring every little goo train home to its own station.</p>
+
+
+<p><a slot="name" href="/games/lighthouses">Lighthouses</a></p>
+<p>Put up lighthouses until every wave is lit, and no two shine on each other. 40 bays, one a day, and no guessing.</p>
+
+
+<p><a slot="name" href="/games/mirror-light">Mirror Light</a></p>
+<p>Turn mirrors to send colored light to sleepy crystals. Beams bend, split, and mix. 40 caves, then deeper ones without end.</p>
+
+
+<p><a slot="name" href="/games/rule-breaker">Rule Breaker</a></p>
+<p>The rules are blocks on the board. Push them apart or together and change how the game works, in 46 levels and then more.</p>
+
+
+<p><a slot="name" href="/games/shadow-goo">Shadow Goo</a></p>
+<p>Turn a pile of odd things in the lamplight until its shadow makes a picture, and watch the picture wake up. 40 shadows, then more.</p>
+
+
+<p><a slot="name" href="/games/time-twin">Time Twin</a></p>
+<p>Walk, rewind time, and play beside your past self to open doors together. 40 rooms, and more without end.</p>
+
+
+<p><a slot="name" href="/games/two-goos">Two Goos</a></p>
+<p>Two goos, tied by taffy: one swipe moves them both, and both must get home at once. 40 islands, then more without end.</p>
+
+
+<p><a slot="name" href="/games/goo-detective">Goo Detective</a></p>
+<p>Somebody's fibbing! Compare what the goos say, mark who's honest, and pick who did it. Forty cases, a new one daily, and more.</p>
+
+
+<p><a slot="name" href="/games/goo-mystery-manor">Goo Mystery Manor</a></p>
+<p>A creaky manor to solve room by room. Find clues, open secret doors, catch the fibs, and name who did it. Every mystery is new.</p>
+
+
+<p><a slot="name" href="/games/king-for-a-day">King for a Day</a></p>
+<p>The King of Gloom is napping, so you mind the castle. Say yes or no to a goose, a moth, and a sleepless monster.</p>
+
+
+<p><a slot="name" href="/games/locked-in">Locked In</a></p>
+<p>Search a small 3D room, find the clues, and work its contraptions until the door opens. Twelve rooms, and one runaway duck.</p>
+
+
+<p><a slot="name" href="/games/lost-in-the-goo-lands">Lost in the Goo Lands</a></p>
+<p>A point-and-click adventure: wake up in Lost Property, poke everything, and talk your way to a king who can't sleep.</p>
+
+
+<p><a slot="name" href="/games/sum-squares">Sum Squares</a></p>
+<p>Fill the squares so every row and column adds up. A new puzzle every day in four sizes, and never a need to guess.</p>
 
 
 <p><a slot="name" href="/games/gloop">Gloop</a></p>
@@ -139,6 +233,10 @@
 
 <p><a slot="name" href="/games/goo-tower">Goo Tower</a></p>
 <p>Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall.</p>
+
+
+<p><a slot="name" href="/games/goo-helpers">Goo Helpers</a></p>
+<p>Little goos walk wherever their feet go. Give some of them jobs, such as bridge, digger, or cushion, to get the rest home safely.</p>
 
 
 <p><a slot="name" href="/games/goo-knight">Goo Knight</a></p>
@@ -189,6 +287,10 @@
 <p>A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?</p>
 
 
+<p><a slot="name" href="/games/goo-split">Goo Split</a></p>
+<p>Cut your goo in two to fit through cracks and hold doors open, then join up again. 40 rooms by hand, and more after them.</p>
+
+
 <p><a slot="name" href="/games/loners">Loners</a></p>
 <p>Place one loner in every row, column, and color, with no two touching.</p>
 
@@ -204,6 +306,22 @@
 <h2><a href="/word-games">Word Games</a></h2>
 
 
+<p><a slot="name" href="/games/goo-speller">Goo Speller</a></p>
+<p>Link letters into words and throw them at a grumpy goo until it cheers up. Longer words hit harder. 32 goos, then more without end.</p>
+
+
+<p><a slot="name" href="/games/goo-typist">Goo Typist</a></p>
+<p>Type words to pop the bubbles goos drift down in, before they land on the flowers. Learn to type at a speed that suits you.</p>
+
+
+<p><a slot="name" href="/games/rhyme-time">Rhyme Time</a></p>
+<p>Link touching words that rhyme into one chain, and mind the ones that only look alike. Each chain earns a funny little verse.</p>
+
+
+<p><a slot="name" href="/games/word-search">Word Search</a></p>
+<p>Slide over the words of a theme, then read the secret note in the letters that are left. 32 puzzles, one a day, and more without end.</p>
+
+
 <p><a slot="name" href="/games/letter-trail">Letter Trail</a></p>
 <p>Find the theme's words as they wind through the letters. Every letter is part of one.</p>
 
@@ -212,8 +330,16 @@
 <p>Turn one word into another, changing one letter at a time and making a word at every step.</p>
 
 
+<p><a slot="name" href="/games/five-letters">Five Letters</a></p>
+<p>Find the hidden word in six tries. Goos show how close each letter is, with a new word for everybody each day.</p>
+
+
 <p><a slot="name" href="/games/tiny-crossword">Tiny Crossword</a></p>
 <p>A five by five crossword to finish over a cup of tea. Every row and column is a word.</p>
+
+
+<p><a slot="name" href="/games/four-groups">Four Groups</a></p>
+<p>Sort 16 words into four hidden groups of four. A new puzzle for everybody each day, and earlier days to play freely.</p>
 
 
 <p><a slot="name" href="/games/unscramble">Unscramble</a></p>
@@ -227,12 +353,40 @@
 <h2><a href="/arcade-games">Arcade Games</a></h2>
 
 
+<p><a slot="name" href="/games/goo-bowling">Goo Bowling</a></p>
+<p>Ten-pin bowling with a goo that squashes, splits, and sticks. Play alone, with friends, or on trick lanes.</p>
+
+
+<p><a slot="name" href="/games/goo-dungeon">Goo Dungeon</a></p>
+<p>A small dungeon a day, one turn at a time. See what every foe does next, dodge it, and bring a lost thing back up.</p>
+
+
+<p><a slot="name" href="/games/goo-golf">Goo Golf</a></p>
+<p>Mini golf with a goo for a ball. Pull back, let go, then hop, cling, split, or puff up through 18 holes in four lands.</p>
+
+
+<p><a slot="name" href="/games/goo-marble">Goo Marble</a></p>
+<p>Tip a maze in the sky and roll your goo to the way out. Sixteen mazes in four skies, then lost ones without end.</p>
+
+
+<p><a slot="name" href="/games/goo-pinball">Goo Pinball</a></p>
+<p>Pinball where the ball is a goo. Four tables with a tale each, then three goos for your best score.</p>
+
+
 <p><a slot="name" href="/games/goo-racing">Goo Racing</a></p>
 <p>Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals.</p>
 
 
 <p><a slot="name" href="/games/goo-riders">Goo Riders</a></p>
 <p>Race along a bridge high above the goo falls in 3D. Dodge, jump, duck, and grab every star.</p>
+
+
+<p><a slot="name" href="/games/mud-goo-racing">Mud &amp; Goo Racing</a></p>
+<p>Race on mud, water, ice, and bridges, fling goo at your rivals, and build your own vehicle from parts. Two can play on one screen.</p>
+
+
+<p><a slot="name" href="/games/one-button-maze">One Button Maze</a></p>
+<p>You're sleepwalking, and you only choose when to turn. Get home to bed with one button, menus and all, at your own speed.</p>
 
 
 <p><a slot="name" href="/games/goo-hopper">Goo Hopper</a></p>
@@ -243,8 +397,24 @@
 <p>A 3D adventure. The King of Gloom is taking the color out of the Goo Lands. Save three friends, beat his guards, and bring the color back.</p>
 
 
+<p><a slot="name" href="/games/goo-quest">Goo Quest</a></p>
+<p>A role-playing adventure in six chapters. Walk the gray Goo Lands, make friends, and mix your colors in quick, clever battles.</p>
+
+
+<p><a slot="name" href="/games/goo-submarine">Goo Submarine</a></p>
+<p>Steer a small yellow submarine through the dark. Send out sonar rings, find lost friends, and tow them home past jellies.</p>
+
+
 <p><a slot="name" href="/games/stack-up">Stack Up</a></p>
 <p>Drop each sliding block onto the tower. Whatever hangs over is cut off.</p>
+
+
+<p><a slot="name" href="/games/goo-airport">Goo Airport</a></p>
+<p>Draw a way down for every plane, seaplane, and copter without a close call, at five airports that each play differently.</p>
+
+
+<p><a slot="name" href="/games/goo-elevator">Goo Elevator</a></p>
+<p>Run the lift in three tall houses. Take every goo to their floor before they get bored, and make small wishes come true.</p>
 
 
 <p><a slot="name" href="/games/goo-multiplier">Goo Multiplier</a></p>
@@ -259,20 +429,44 @@
 <p>Aim and shoot goo to pop groups of three or more of the same color.</p>
 
 
+<p><a slot="name" href="/games/sticky-climb">Sticky Climb</a></p>
+<p>Pull back, let go, and stick. Fling a stretchy goo from wall to wall, up a tower with 20 floors and a sky without end.</p>
+
+
 <p><a slot="name" href="/games/brick-splat">Brick Splat</a></p>
 <p>Bounce a ball of goo off your paddle to break every brick.</p>
+
+
+<p><a slot="name" href="/games/goo-bounce">Goo Bounce</a></p>
+<p>Bedtime! Draw short trampolines and bounce sleepy goos into their beds, past pillows, toy trains, and grumpy dreams.</p>
 
 
 <p><a slot="name" href="/games/goo-vacuum">Goo Vacuum</a></p>
 <p>Start small and absorb everything smaller than you. Grow until bushes, trees, and whole houses fit, before time runs out.</p>
 
 
+<p><a slot="name" href="/games/goo-hoops">Goo Hoops</a></p>
+<p>Toss acrobat goos through moving hoops, over walls and around a very big goo, with a swipe for distance and a curve for spin.</p>
+
+
 <p><a slot="name" href="/games/goo-sky-guard">Goo Sky Guard</a></p>
 <p>Spiky blobs are falling on the goo village. Tap the sky to launch splats that burst and catch them before they land.</p>
 
 
+<p><a slot="name" href="/games/goo-beat">Goo Beat</a></p>
+<p>Raindrops fall in time with the music. Tap each goo as its drop lands, over a dozen tunes, three speeds, and new ones without end.</p>
+
+
 <p><a slot="name" href="/games/goo-excavator">Goo Excavator</a></p>
 <p>Drive a digging machine deep into the ground, dodge falling stones, water, and gas, and bring up the pieces of something very old.</p>
+
+
+<p><a slot="name" href="/games/sneaky-goo">Sneaky Goo</a></p>
+<p>Slip past the King's guards by looking like a puddle or a potted plant, and bring back every pillow. 20 levels, and nights without end.</p>
+
+
+<p><a slot="name" href="/games/goo-grapple">Goo Grapple</a></p>
+<p>Hold to throw a sticky arm, swing, and let go to fly. Find your lost echo through 20 caves, and a deep that goes on without end.</p>
 
 
 <p><a slot="name" href="/games/goo-survivor">Goo Survivor</a></p>
@@ -287,11 +481,27 @@
 <p>The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.</p>
 
 
+<p><a slot="name" href="/games/goo-hockey">Goo Hockey</a></p>
+<p>Air hockey with a goo puck, for two players on one phone or alone against the computer. Eight tables and a small cup.</p>
+
+
+<p><a slot="name" href="/games/goo-curling">Goo Curling</a></p>
+<p>Slide goos over the ice to the target, knock the others away, and sweep to help yours along. A cup, or two on one phone.</p>
+
+
+<p><a slot="name" href="/games/paint-fight">Paint Fight</a></p>
+<p>Cover more of the floor in your color in 60 seconds. Eight arenas and a cup, alone or for two on one phone.</p>
+
+
+<p><a slot="name" href="/games/goo-tug">Goo Tug</a></p>
+<p>A tug of war you win with rhythm and a good read, never by tapping fast. Eight ropes and a cup, alone or for two on one phone.</p>
+
+
 <h2><a href="/card-games">Card Games</a></h2>
 
 
 <p><a slot="name" href="/games/klondike">Klondike</a></p>
-<p>The classic solitaire. Build every suit up from ace to king, drawing one card or three.</p>
+<p>The game most people just call Solitaire. This classic solitaire builds every suit up from ace to king, drawing one card or three.</p>
 
 
 <p><a slot="name" href="/games/freecell">FreeCell</a></p>
@@ -302,11 +512,35 @@
 <p>Clear a pyramid of cards by pairing up ones that add to 13.</p>
 
 
+<p><a slot="name" href="/games/spider">Spider</a></p>
+<p>Spider solitaire with one, two, or four suits. Every deal can be won, with hints and undo all the way.</p>
+
+
 <p><a slot="name" href="/games/tile-pairs">Tile Pairs</a></p>
 <p>Match pairs of tiles from a stack until none are left.</p>
 
 
+<p><a slot="name" href="/games/goo-dice">Goo Dice</a></p>
+<p>Roll five dice, keep the ones you like, and fill your score sheet. Play alone, against the computer, or with a friend.</p>
+
+
+<p><a slot="name" href="/games/peaks">Peaks</a></p>
+<p>A quick solitaire. Play cards one higher or one lower, clear the scene, and climb through 32 peaks and more.</p>
+
+
+<p><a slot="name" href="/games/last-card">Last Card</a></p>
+<p>Match the family or the number, and be first to empty your hand against one to three goos. Don't forget to say it!</p>
+
+
+<p><a slot="name" href="/games/deck-of-goos">Deck of Goos</a></p>
+<p>Climb the King's castle floor by floor. Win cards, squish two alike into one big one, and build a better deck each climb.</p>
+
+
 <h2><a href="/strategy-games">Strategy Games</a></h2>
+
+
+<p><a slot="name" href="/games/goo-ages">Goo Ages</a></p>
+<p>Lead a small goo tribe from huts to the stars, one quick turn at a time, on a wide map with three funny rivals.</p>
 
 
 <p><a slot="name" href="/games/goo-defense">Goo Defense</a></p>
@@ -317,12 +551,56 @@
 <p>Drop your pieces and be first to get four in a line. Play the computer or a friend.</p>
 
 
+<p><a slot="name" href="/games/goo-city">Goo City</a></p>
+<p>Mark out homes and shops by the river, and watch a town of goos grow into towers. Keep the lights on and the slime out.</p>
+
+
+<p><a slot="name" href="/games/goo-explorers">Goo Explorers</a></p>
+<p>Run a cozy camp of goo explorers. Pick a team, pack what the place asks for, send them off, and unpack what they bring home.</p>
+
+
+<p><a slot="name" href="/games/goo-heights">Goo Heights</a></p>
+<p>Build a tower full of goos, floor by floor. Give them homes, cafés, and lifts that don't keep them waiting, all the way up to the stars.</p>
+
+
+<p><a slot="name" href="/games/goo-islands">Goo Islands</a></p>
+<p>Sail a little boat through the fog, settle the islands you find, and lay out trade routes so everyone gets what they need.</p>
+
+
+<p><a slot="name" href="/games/goo-lords">Goo Lords</a></p>
+<p>Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Six story missions, seen from both sides.</p>
+
+
 <p><a slot="name" href="/games/flip">Flip</a></p>
 <p>Trap the other side's pieces to flip them to yours. Most pieces at the end wins.</p>
 
 
+<p><a slot="name" href="/games/goo-kingdom">Goo Kingdom</a></p>
+<p>The King of Gloom has gone home, and the Goo Lands need mending. Send out friends, choose the laws, and answer whoever comes to ask.</p>
+
+
+<p><a slot="name" href="/games/goo-trader">Goo Trader</a></p>
+<p>Run a wandering cart between towns: buy where a thing is cheap, pack it well, and sell it where it's wanted.</p>
+
+
 <p><a slot="name" href="/games/checkers">Checkers</a></p>
 <p>Jump your way across the board. Play the computer at three levels, or a friend.</p>
+
+
+<p><a slot="name" href="/games/chess">Chess</a></p>
+<p>Play chess with goo pieces against six goos, from first game to hard, or a friend. A new win-in-two puzzle every day.</p>
+
+
+<p><a slot="name" href="/games/goo-league">Goo League</a></p>
+<p>Coach a goo sports team: train, pick five, and shout to them as they fling a sticky ball through the hoop.</p>
+
+
+<p><a slot="name" href="/games/goo-tactics">Goo Tactics</a></p>
+<p>Lead a small squad of goos, turn by turn. See what every foe will do next, then stretch, stick, bounce, and split your way out of it.</p>
+
+
+<p><a slot="name" href="/games/goo-park">Goo Park</a></p>
+<p>Run a theme park. Build coasters and slides out of goo, one piece at a time, then sit in front and ride them.</p>
 
 
 <p><a slot="name" href="/games/goo-spread">Goo Spread</a></p>
@@ -333,8 +611,12 @@
 <p>Merge matching goos into stronger ones, line them up, and send them into battle. How far can your team go?</p>
 
 
+<p><a slot="name" href="/games/goo-railways">Goo Railways</a></p>
+<p>Drag track between towns, mines, and farms, put trains on it, and keep the goos of the Goo Lands moving.</p>
+
+
 <p><a slot="name" href="/games/goo-siege">Goo Siege</a></p>
-<p>Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone.</p>
+<p>Pull back the sling and launch goos, spike balls, and boulders at castles in four lands until every red goo has popped.</p>
 
 
 <p><a slot="name" href="/games/goo-outpost">Goo Outpost</a></p>
@@ -345,7 +627,67 @@
 <p>Dig down to the great crystal with only so many swings of your pick. Choose your way, grab gems, and buy a better pick.</p>
 
 
+<p><a slot="name" href="/games/goo-colony">Goo Colony</a></p>
+<p>Dig a cozy home under the hill for goos you know by name, keep them fed and warm, and find out what sleeps far below.</p>
+
+
+<p><a slot="name" href="/games/goo-keep">Goo Keep</a></p>
+<p>You're the villain! Dig a lair, let grumpy goos move in, and lay silly traps for pompous heroes, in a story and then lairs without end.</p>
+
+
+<p><a slot="name" href="/games/goo-station">Goo Station</a></p>
+<p>Build a space station in 3D, piece by piece, high over a turning planet, and welcome odd visitors in their own little ships.</p>
+
+
+<p><a slot="name" href="/games/five-in-a-row">Five in a Row</a></p>
+<p>Take turns putting goos on a glass board, and be first to line up five. Play three rivals, or a friend on the same screen.</p>
+
+
+<p><a slot="name" href="/games/mancala">Mancala</a></p>
+<p>Scoop up a bowl of little goos and drop them one by one around the board. Bring home the most, against a rival or a friend.</p>
+
+
+<p><a slot="name" href="/games/dots-and-fences">Dots and Fences</a></p>
+<p>Take turns building fences. Close a garden and a goo of yours moves in. Fence in the most, against a rival or a friend.</p>
+
+
+<p><a slot="name" href="/games/goo-fleet">Goo Fleet</a></p>
+<p>Hide five boats, then throw water balloons at a sea you can't see into. Splash every boat before the other side finds yours.</p>
+
+
+<p><a slot="name" href="/games/dominoes">Dominoes</a></p>
+<p>Match the ends of a winding line of tiles and empty your hand first, against one goo, three goos, or a friend on the same screen.</p>
+
+
+<p><a slot="name" href="/games/backgammon">Backgammon</a></p>
+<p>Race fifteen goos home around the night garden, block the way, and send stragglers back, against three rivals or a friend.</p>
+
+
+<p><a slot="name" href="/games/goo-duel">Goo Duel</a></p>
+<p>Choose three moves in secret, then watch both sides play at once. Eight courts and a cup, alone or for two on one phone.</p>
+
+
+<p><a slot="name" href="/games/goo-workshop">Goo Workshop</a></p>
+<p>Lay belts from goo springs to mixers, presses, and painters on one floor that keeps growing, until machines are building machines.</p>
+
+
 <h2><a href="/memory-games">Memory Games</a></h2>
+
+
+<p><a slot="name" href="/games/copy-the-goo">Copy the Goo</a></p>
+<p>See a goo in its costume for a few seconds, then dress another just like it from memory. 30 guests, then a ball without end.</p>
+
+
+<p><a slot="name" href="/games/goo-shuffle">Goo Shuffle</a></p>
+<p>Keep your eye on the goo under the moving cups. The moves get faster, and Fumble learns new tricks. 30 shows, then encores.</p>
+
+
+<p><a slot="name" href="/games/night-watch">Night Watch</a></p>
+<p>Find the little goos hiding in the dark by lantern light, then remember where each one is. 30 cozy nights, and more without end.</p>
+
+
+<p><a slot="name" href="/games/what-changed">What Changed?</a></p>
+<p>Look at the room, blink, and find what a cheeky goo has moved, swapped, or taken. 30 rooms, then new ones without end.</p>
 
 
 <p><a slot="name" href="/games/pairs">Pairs</a></p>
@@ -375,8 +717,16 @@
 <p>Which is taller, wider, or larger? Ten quick questions.</p>
 
 
+<p><a slot="name" href="/games/true-or-goo">True or Goo</a></p>
+<p>Seven goos tell tall tales, and some are pure goo. Swipe right for true and left for goo. 370 facts and a daily ten.</p>
+
+
 <p><a slot="name" href="/games/where-is-it">Where Is It?</a></p>
 <p>Drop a pin on the map where you think each city is, and see how close you got.</p>
+
+
+<p><a slot="name" href="/games/close-enough">Close Enough</a></p>
+<p>How long, how old, how many? Slide to your best guess and beat three goos who guess too. 210 questions and a daily seven.</p>
 
 
 <p><a slot="name" href="/games/five-a-day">Five a Day</a></p>
@@ -386,12 +736,32 @@
 <h2><a href="/relaxing-games">Relax Games</a></h2>
 
 
+<p><a slot="name" href="/games/goo-fishing">Goo Fishing</a></p>
+<p>Cast near a shadow, wait for the float, and bring a goo in for its picture. Forty to meet, all year round.</p>
+
+
+<p><a slot="name" href="/games/marble-run">Marble Run</a></p>
+<p>Build a marble run in 3D with loops, swirls, springs, and bells, let little goos roll down it, and share it by link.</p>
+
+
 <p><a slot="name" href="/games/color-sort">Color Sort</a></p>
 <p>Pour goo from jar to jar until every jar holds one color.</p>
 
 
+<p><a slot="name" href="/games/goo-reef">Goo Reef</a></p>
+<p>Bring color back to a gray ocean. Plant corals and weeds, and find out who needs whom, until the whole reef is alive.</p>
+
+
 <p><a slot="name" href="/games/goo-studio">Goo Studio</a></p>
 <p>Dress up your own goo in 3D. Mix hats, glasses, wings, and colors, then save your favorite looks.</p>
+
+
+<p><a slot="name" href="/games/goo-zoo">Goo Zoo</a></p>
+<p>Hatch strange goo creatures that mix the looks of their parents, build each one the home it dreams of, and welcome visitors.</p>
+
+
+<p><a slot="name" href="/games/goo-castaway">Goo Castaway</a></p>
+<p>Washed up on an island: gather, craft by picture, build a camp, befriend shy animals, and light the dark lighthouse.</p>
 
 
 <p><a slot="name" href="/games/goo-valley">Goo Valley</a></p>
@@ -406,12 +776,56 @@
 <p>Mix two colors of goo to grow a plant, and collect all 21.</p>
 
 
+<p><a slot="name" href="/games/goo-lab">Goo Lab</a></p>
+<p>Mix two goos and see who pops out. Fire and water make steam, and there are 215 to find, each with a face of its own.</p>
+
+
 <p><a slot="name" href="/games/color-by-number">Color by Number</a></p>
 <p>Fill in a picture one numbered color at a time.</p>
 
 
+<p><a slot="name" href="/games/goo-band">Goo Band</a></p>
+<p>Put goos on a stage, each with a loop of its own, and build a song. It's always in time and in tune, whoever plays.</p>
+
+
+<p><a slot="name" href="/games/goo-cafe">Goo Café</a></p>
+<p>Run a small café in 3D. Keep each order in your head, hear your regulars' stories a visit at a time, and fit the place out.</p>
+
+
+<p><a slot="name" href="/games/tidy-up">Tidy Up</a></p>
+<p>Pack odd-shaped things neatly into boxes and shelves, room by room, and find out who lives there. No timer, and nothing breaks.</p>
+
+
+<p><a slot="name" href="/games/domino-day">Domino Day</a></p>
+<p>Draw long lines of dominoes with your finger, push the first one, and watch them all fall, past bells, steps, pools, and machines.</p>
+
+
+<p><a slot="name" href="/games/goo-aquarium">Goo Aquarium</a></p>
+<p>Raise small sea goos in a tank of their own. Feed them, decorate, and find out what each one loves most.</p>
+
+
+<p><a slot="name" href="/games/mirror-paint">Mirror Paint</a></p>
+<p>Paint one line, and it blooms all around. Eight kinds of mirrors, goo that drips and glows, and a gallery to fill.</p>
+
+
+<p><a slot="name" href="/games/tiny-quest">Tiny Quest</a></p>
+<p>Six short, funny tales told by goos, where you choose what happens next. Collect all 47 endings, and never a sad one.</p>
+
+
+<p><a slot="name" href="/games/goo-mold">Goo Mold</a></p>
+<p>Pour goo into a mold and stop at the line. Some goo is quick, some keeps growing, and every mold wakes up at the end.</p>
+
+
+<p><a slot="name" href="/games/finish-the-picture">Finish the Picture</a></p>
+<p>One squiggle a day, the same for everybody. What do you see in it? Draw the rest, and three goos guess what it is.</p>
+
+
 <p><a slot="name" href="/games/goo-harvest">Goo Harvest</a></p>
 <p>Walk through the fields to cut wheat, corn, and pumpkins, sell them at the barn, and grow a small patch into a large farm.</p>
+
+
+<p><a slot="name" href="/games/goo-doodle">Goo Doodle</a></p>
+<p>Draw anybody you like, and watch your drawing puff up into a living 3D goo who moves in with all the others.</p>
 
 
 <!-- /games -->

@@ -106,6 +106,13 @@ test('a script with a mistake is explained, and Undo brings back the one that wo
     await expect(creator(page).getByRole('alert')).toBeHidden();
 });
 
+test('a word game says so when the word list can\'t be loaded', async ({ page }) => {
+    await page.route('**/game-data/words.txt', route => route.fulfill({ status: 404, body: 'Not here' }));
+    await openCreator(page, '/create?game=word-ladder');
+    await button(page, 'Play').click();
+    await expect(creator(page).getByRole('alert')).toContainText('The word list couldn\'t be loaded. Please try again.');
+});
+
 test('a 3D board to start from works, and its goo slides to where the keys send it', async ({ page }) => {
     await openCreator(page, '/create');
     await creator(page).getByRole('button', { name: /A 3D board/ }).click();

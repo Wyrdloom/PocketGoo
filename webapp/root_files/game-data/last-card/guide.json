@@ -1,0 +1,15 @@
+{
+ "seed": 7,
+ "level": 2,
+ "steps": [
+  {"do": [["set", {"wait": 0, "turn": 0, "round": 2, "quip_left": 0, "phase": "play", "card": -1, "hands": [[3, 24, 30, 65, 46, 63, 80], [1, 1, 1], [2, 2, 2, 2, 2, 2], [5, 5, 5, 5]], "heap": [44, 43, 23], "family": 1, "crowns": [1, 0, 1, 0]}]], "show": [["spot", "c0"]]},
+  {"fresh": true, "do": [["set", {"wait": 0, "turn": 0, "round": 2, "quip_left": 0, "phase": "play", "card": -1, "hands": [[45, 46, 64, 65], [1, 1, 1], [2, 2, 2, 2, 2, 2], [5, 5, 5, 5]], "heap": [44, 43, 23], "family": 1, "crowns": [1, 0, 1, 0]}]], "show": [["spot", "pile"]]},
+  {"fresh": true, "do": [["set", {"wait": 0, "turn": 0, "round": 2, "quip_left": 0, "phase": "play", "card": -1, "hands": [[3, 29, 30, 31, 32, 45, 69], [1, 1, 1], [2, 2, 2, 2, 2, 2], [5, 5, 5, 5]], "heap": [44, 43, 23], "family": 1, "crowns": [1, 0, 1, 0]}]], "show": [["spot", "c4"]]},
+  {"fresh": true, "do": [["set", {"wait": 0, "turn": 0, "round": 2, "quip_left": 0, "phase": "play", "card": -1, "hands": [[3, 24, 30, 65, 46, 63, 80], [1, 1, 1], [2, 2, 2, 2, 2, 2], [5, 5, 5, 5]], "heap": [44, 43, 23], "family": 1, "crowns": [1, 0, 1, 0]}], ["spot", "c6"]], "show": [["spot", "f0"]]},
+  {"fresh": true, "do": [["set", {"wait": 0, "turn": 0, "round": 2, "quip_left": 0, "phase": "play", "card": -1, "hands": [[24, 65], [1, 1, 1], [2, 2, 2, 2, 2, 2], [5, 5, 5, 5]], "heap": [44, 43, 23], "family": 1, "crowns": [1, 0, 1, 0]}], ["spot", "c0"]], "show": [["spot", "call"]]},
+  {"fresh": true, "do": [["set", {"wait": 0, "turn": 0, "round": 2, "quip_left": 0, "phase": "play", "card": -1, "hands": [[24], [1, 1, 1], [2, 2, 2, 2, 2, 2], [5, 5, 5, 5]], "heap": [44, 43, 23], "family": 1, "crowns": [1, 0, 1, 0]}]], "show": [["spot", "c0"]]}
+ ],
+ "preview": [
+  ["set", {"wait": 0, "turn": 0, "round": 2, "quip_left": 3, "phase": "play", "card": -1, "hands": [[3, 24, 30, 45, 63, 71, 80], [1, 1, 1], [2, 2, 2, 2, 2], [5, 5, 5, 5]], "heap": [44, 43, 23], "family": 1, "crowns": [1, 0, 1, 0], "quip": "Ooh, what does this one do?", "quip_of": 1}]
+ ]
+}

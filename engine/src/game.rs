@@ -11,12 +11,19 @@ use rhai::{Dynamic, INT, Map};
 use serde::Serialize;
 use serde_json::{Value, json};
 
+/// The longest `link` a game's address can have.
+const MOST_LINK: usize = 2000;
+
 /// The most steps Undo goes back.
 const MOST_UNDO: usize = 500;
 
 /// What the page shows around the game.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Status {
+    /// What the Share buttons say about how it went, when the game has words of its own for that.
+    pub share: String,
+    /// What was made, as letters and digits, for the Share buttons to send in the game's address.
+    pub link: String,
     pub undo: bool,
     pub finished: bool,
     pub won: bool,
@@ -27,6 +34,8 @@ pub struct Status {
     /// Frames are wanted, since something moves.
     pub moving: bool,
     pub sounds: Vec<String>,
+    /// Notes to play on their moments, when there are any.
+    pub music: Option<crate::notes::Music>,
     /// Where a touch belongs to the game, as `[x, y, w, h]`. The page can be scrolled from anywhere else on the board.
     pub grabs: Vec<[f32; 4]>,
 }
@@ -39,16 +48,24 @@ pub struct Player {
     puzzle: Value,
     seed: u64,
     start: Dynamic,
+    /// `start` is where a later stage began, rather than the game itself.
+    stage: bool,
     state: Dynamic,
     undo: Vec<Dynamic>,
     /// The state when the current drag began, until the drag changes something.
     before_drag: Option<Dynamic>,
     input: Input,
+    /// The grid, which a script can take away for a while with `has_grid`, such as while a map of levels shows.
+    grid: Option<Board>,
     spots: Vec<Spot>,
     finished: bool,
     won: bool,
     result: String,
     moving: bool,
+}
+
+fn is_link(link: &str) -> bool {
+    link.len() <= MOST_LINK && link.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
 /// What a script's handler says it did.
@@ -82,7 +99,7 @@ impl Player {
         let size = |name: &str, own: usize| {
             [&puzzle, &level].iter().find_map(|from| from.get(name)?.as_u64()).map_or(own, |v| (v as usize).clamp(1, 40))
         };
-        let board = data.grid().map(|g| Board { x: g.x, y: g.y, w: g.w, h: g.h, rows: size("rows", g.rows), cols: size("cols", g.cols) });
+        let board = data.grid().map(|g| Board { x: g.x, y: g.y, w: g.w, h: g.h, rows: size("rows", g.rows), cols: size("cols", g.cols), near: g.near, aim: g.aim });
         if let Some(b) = board {
             script.world.grid.set(([b.x, b.y, b.w, b.h], b.rows, b.cols));
         }
@@ -96,9 +113,11 @@ impl Player {
             seed,
             state: start.clone(),
             start,
+            stage: false,
             undo: Vec::new(),
             before_drag: None,
             input: Input::new(board),
+            grid: board,
             spots: Vec::new(),
             finished: false,
             won: false,
@@ -197,6 +216,11 @@ impl Player {
     /// What the page shows now. Takes the sounds made since it was last asked.
     pub fn status(&mut self) -> Result<Status, String> {
         let status = if self.script.has("status") { self.script.call("status", &mut self.state, vec![])?.to_string() } else { String::new() };
+        let share = if self.script.has("share") { self.script.call("share", &mut self.state, vec![])?.to_string() } else { String::new() };
+        let link = if self.script.has("link") { self.script.call("link", &mut self.state, vec![])?.to_string() } else { String::new() };
+        if !is_link(&link) {
+            return Err(format!("link gives letters, digits, - and _ only, and {MOST_LINK} of them at most"));
+        }
         let score = if self.script.has("score") { self.script.call("score", &mut self.state, vec![])?.as_int().ok() } else { None };
         Ok(Status {
             undo: self.can_undo(),
@@ -204,9 +228,12 @@ impl Player {
             won: self.won,
             result: self.result.clone(),
             status,
+            share,
+            link,
             score,
             moving: self.moving,
             sounds: self.script.world.sounds.take(),
+            music: self.script.world.music.take(),
             grabs: self.grabs(),
         })
     }
@@ -220,14 +247,24 @@ impl Player {
         if ["on_press", "on_move", "on_release"].iter().any(|f| self.script.has(f)) {
             return vec![[0.0, 0.0, 1.0, self.height()]];
         }
-        let grid = self.input.board.filter(|_| self.script.has("on_drag")).map(|b| [b.x, b.y, b.w, b.h]);
-        grid.into_iter().chain(self.spots.iter().filter(|s| s.drag || s.hold).map(|s| [s.x, s.y, s.w, s.h])).collect()
+        let grid = self.input.board.filter(|board| board.aim || self.script.has("on_drag")).map(|b| [b.x, b.y, b.w, b.h]);
+        // (Between spots that are aimed at, the nearest counts, so it's everything around them all)
+        let around = |all: Option<[f32; 4]>, s: &Spot| {
+            let [x, y, right, low] = all.unwrap_or([s.x, s.y, s.x, s.y]);
+            Some([x.min(s.x), y.min(s.y), right.max(s.x + s.w), low.max(s.y + s.h)])
+        };
+        let aimed = self.spots.iter().filter(|s| s.aim).fold(None, around).map(|[x, y, right, low]| [x, y, right - x, low - y]);
+        grid.into_iter().chain(aimed).chain(self.spots.iter().filter(|s| s.drag || s.hold).map(|s| [s.x, s.y, s.w, s.h])).collect()
     }
 
     /// Everything needed to carry on later from here.
     pub fn save(&self) -> String {
         let random = self.script.world.random.borrow().as_ref().map_or(0, |r| r.0);
-        json!({ "state": to_json(&self.state), "random": random.to_string(), "seed": self.seed.to_string() }).to_string()
+        let mut saved = json!({ "state": to_json(&self.state), "random": random.to_string(), "seed": self.seed.to_string() });
+        if self.stage {
+            saved["start"] = to_json(&self.start);
+        }
+        saved.to_string()
     }
 
     /// Carries on from `save`. False when it was saved from another puzzle.
@@ -237,17 +274,41 @@ impl Player {
             return Ok(false);
         }
         let before = std::mem::replace(&mut self.state, from_json(&saved["state"]));
+        self.script.world.start_over();
         if let Some(random) = saved["random"].as_str().and_then(|v| v.parse().ok()) {
             *self.script.world.random.borrow_mut() = Some(Random(random));
         }
         self.undo.clear();
+        // (What was saved may be in the middle of something, though the game was at rest until now)
+        self.moving = self.script.has("on_frame");
+        // (One with stages, saved before it kept where its stage began, is reset to here and never to the game's very start)
+        let began = if saved["start"].is_object() { Some(from_json(&saved["start"])) } else { self.has_stages().then(|| self.state.clone()) };
         // (A game changed since then may not understand what it saved)
         if self.look().and_then(|()| self.items(false)).is_err() {
             self.state = before;
             self.look()?;
             return Ok(false);
         }
+        if let Some(start) = began {
+            (self.start, self.stage) = (start, true);
+        }
         Ok(true)
+    }
+
+    /// Shows what somebody else made, from the `link` in a game's address. False when the game has no use for it. Anyone can
+    /// change an address, so only plain letters and digits ever reach the script.
+    pub fn open_link(&mut self, link: &str) -> Result<bool, String> {
+        if link.is_empty() || !is_link(link) || !self.script.has("open_link") {
+            return Ok(false);
+        }
+        let answer = self.step("open_link", vec![link.to_string().into()])?;
+        self.after(&answer)?;
+        Ok(!matches!(answer, Answer::Nothing))
+    }
+
+    /// Whether its script begins one stage after another (`"fresh"`), each of which Reset goes back to the start of.
+    fn has_stages(&self) -> bool {
+        self.data.undo && self.script.stages
     }
 
     /// Whether something is moving only for show, such as a piece on its way to its new place.
@@ -329,6 +390,10 @@ impl Player {
         world.lift.set(0.0);
         world.effects.borrow_mut().alive = false;
         world.air.set(Default::default());
+        world.tints.take();
+        world.dark.take();
+        world.beams.borrow_mut().clear();
+        world.land.take();
         *world.drag.borrow_mut() = self.drag_map();
         self.draw_grid()?;
         for piece in &self.data.pieces {
@@ -482,6 +547,8 @@ impl Player {
         // (A game that had come to rest goes on, since it may ask what's pressed)
         self.moving |= pressing != *self.script.world.pressing.borrow() && self.script.has("on_frame");
         *self.script.world.pressing.borrow_mut() = pressing;
+        *self.script.world.aimed.borrow_mut() = self.input.aimed();
+        *self.script.world.fingers.borrow_mut() = self.input.fingers();
         let changed = self.run(events)?;
         Ok(changed || was.0 || self.input.dragged().is_some() || was.1 != self.input.focus || matches!(phase, PointerPhase::Down | PointerPhase::Up))
     }
@@ -532,6 +599,8 @@ impl Player {
     pub fn let_go(&mut self) {
         self.script.world.held.borrow_mut().clear();
         self.script.world.pressing.borrow_mut().clear();
+        self.script.world.aimed.take();
+        self.script.world.fingers.borrow_mut().clear();
         self.input.let_go();
     }
 
@@ -540,8 +609,15 @@ impl Player {
         self.script.world.clock.set(seconds);
     }
 
+    /// Tells the game what day it is where the player is, counted from the start of 1970.
+    pub fn set_today(&mut self, day: i64) {
+        self.script.world.today.set(day);
+    }
+
     /// Moves the game on by some seconds. True when there's something new to draw.
     pub fn frame(&mut self, seconds: f32) -> Result<bool, String> {
+        let passed = &self.script.world.passed;
+        passed.set(passed.get() + f64::from(seconds.clamp(0.0, 0.05)));
         if !self.moving {
             return Ok(false);
         }
@@ -580,6 +656,7 @@ impl Player {
 
     pub fn reset(&mut self) -> Result<(), String> {
         self.state = self.start.clone();
+        self.script.world.start_over();
         self.undo.clear();
         self.set_back()
     }
@@ -621,6 +698,7 @@ impl Player {
                     label: text("label"),
                     drag: map.get("drag").is_some_and(|v| v.as_bool() == Ok(true)),
                     hold: map.get("hold").is_some_and(|v| v.as_bool() == Ok(true)),
+                    aim: map.get("aim").is_some_and(|v| v.as_bool() == Ok(true)),
                     button: false,
                     key: String::new(),
                 });
@@ -631,8 +709,12 @@ impl Player {
                 && shown(&self.script, &mut self.state, b)?
             {
                 let label = if b.label.is_empty() { fill_in(&b.text, &self.state) } else { b.label.clone() };
-                spots.push(Spot { id: b.id.clone(), x: b.x, y: b.y, w: b.w, h: b.h, label, drag: false, hold: false, button: true, key: b.key.clone() });
+                spots.push(Spot { id: b.id.clone(), x: b.x, y: b.y, w: b.w, h: b.h, label, drag: false, hold: false, aim: false, button: true, key: b.key.clone() });
             }
+        }
+        if self.grid.is_some() && self.script.has("has_grid") {
+            let there = self.script.call("has_grid", &mut self.state, vec![])?.as_bool() != Ok(false);
+            self.input.board = self.grid.filter(|_| there);
         }
         self.spots = spots;
         self.input.settle(&self.spots);
@@ -664,6 +746,9 @@ impl Player {
                 // (A new stage: Undo must not go back into the one before, and take what was won there with it)
                 if answer.to_string() == "fresh" {
                     self.undo.clear();
+                    // (Reset goes back to here too, or it would take every stage won so far with it)
+                    self.start = self.state.clone();
+                    self.stage = true;
                 }
                 Ok(Answer::Keep)
             }
@@ -703,6 +788,7 @@ impl Player {
                 Event::Drop { id, over } => ("on_drop", vec![id.into(), over.into()]),
                 Event::Focus(row, col) => ("on_focus", vec![int(row), int(col)]),
                 Event::Press(x, y) => ("on_press", vec![float(x), float(y)]),
+                Event::Hold(x, y) => ("on_hold", vec![float(x), float(y)]),
                 Event::Move(x, y) => ("on_move", vec![float(x), float(y)]),
                 Event::Release(x, y) => ("on_release", vec![float(x), float(y)]),
             };

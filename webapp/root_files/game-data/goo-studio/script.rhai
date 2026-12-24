@@ -9,14 +9,8 @@ fn plain_look() { #{ color: "pink", mood: "happy", eyes: "round", room: 0, size:
 
 fn group_of(id) { for g in content("groups") { if g.id == id { return g; } } () }
 
-fn title(name) {
-    if name == "headphones" { return "Headset"; }
-    if name == "surprised" { return "Wow"; }
-    let words = name.split("_");
-    let out = "";
-    for w in words { out += (if out == "" { w.sub_string(0, 1).to_upper() + w.sub_string(1) } else { " " + w }); }
-    out
-}
+// (What it can wear is drawn and named by the shared functions)
+fn title(name) { worn_name(name) }
 
 fn color_shown() {
     if this.group == "body" || this.group == "room" { return this.look.color; }
@@ -68,7 +62,7 @@ fn spots() {
     all.push(#{ id: "dice", x: 0.84, y: 0.23, w: 0.13, h: 0.13, label: "Surprise look" });
     let i = 0;
     for g in content("groups") {
-        all.push(#{ id: "group " + g.id, x: 0.02 + i * 0.1375, y: 1.045, w: 0.13, h: 0.085, label: g.name });
+        all.push(#{ id: "group " + g.id, x: 0.02 + i * 0.1072, y: 1.045, w: 0.1, h: 0.085, label: g.name });
         i += 1;
     }
     if this.group != "room" {
@@ -152,7 +146,7 @@ fn surprise() {
     this.look.wears = #{};
     for g in content("groups") {
         if g.things == () { continue; }
-        let often = switch g.id { "head" => 0.9, "face" => 0.5, "neck" => 0.4, _ => 0.5 };
+        let often = switch g.id { "head" => 0.9, "face" => 0.5, "neck" => 0.4, "ears" | "tail" => 0.35, _ => 0.5 };
         if random() < often { this.look.wears[g.id] = [any(g.things), if random(2) == 0 { "" } else { any(content("colors")) }]; }
     }
     this.cheer = 1.2;
@@ -270,62 +264,9 @@ fn show_choice(id, x, y, s) {
         }
         _ => {
             let worn = l.wears[this.group];
-            thing(at[1], x, y, s, if worn != () && worn[0] == at[1] { worn[1] } else { "" });
+            worn_picture(at[1], x, y, s, if worn != () && worn[0] == at[1] { worn[1] } else { "" });
         }
     }
-}
-
-// Something to wear, in a box `s` wide, in its own color when `c` is ""
-fn thing(name, x, y, s, c) {
-    let in_color = |own| if c == "" { own } else { c };
-    switch name {
-        "party_hat" => {
-            cone(x + s * 0.18, y + s * 0.16, s * 0.64, s * 0.76, in_color.call("pink"));
-            for d in [[0.45, 0.42], [0.34, 0.68], [0.56, 0.7]] { plain_oval(x + s * d[0], y + s * d[1], s * 0.12, s * 0.12, "yellow"); }
-            oval(x + s * 0.39, y + s * 0.04, s * 0.22, s * 0.22, "yellow");
-        }
-        "top_hat" => { rect(x + s * 0.24, y + s * 0.1, s * 0.52, s * 0.72, s * 0.05, in_color.call("night")); plain_rect(x + s * 0.24, y + s * 0.6, s * 0.52, s * 0.13, "red"); rect(x + s * 0.06, y + s * 0.74, s * 0.88, s * 0.16, s * 0.08, in_color.call("night")); }
-        "crown" => { sign("crown", x + s * 0.06, y + s * 0.08, s * 0.88, s * 0.84, in_color.call("yellow")); plain_oval(x + s * 0.43, y + s * 0.62, s * 0.14, s * 0.14, "red"); }
-        "straw_hat" => { oval(x + s * 0.02, y + s * 0.52, s * 0.96, s * 0.34, in_color.call("yellow")); oval(x + s * 0.24, y + s * 0.18, s * 0.52, s * 0.56, in_color.call("yellow")); plain_rect(x + s * 0.25, y + s * 0.52, s * 0.5, s * 0.11, "red"); }
-        "wizard_hat" => { oval(x + s * 0.02, y + s * 0.7, s * 0.96, s * 0.24, in_color.call("violet")); cone(x + s * 0.2, y + s * 0.02, s * 0.6, s * 0.84, in_color.call("violet")); plain_sign("star", x + s * 0.38, y + s * 0.46, s * 0.26, s * 0.26, "star"); }
-        "beanie" => { oval(x + s * 0.12, y + s * 0.2, s * 0.76, s * 0.8, in_color.call("blue")); rect(x + s * 0.06, y + s * 0.62, s * 0.88, s * 0.28, s * 0.1, "white"); oval(x + s * 0.38, y + s * 0.03, s * 0.24, s * 0.24, "white"); }
-        "chef_hat" => { for p in [[0.06, 0.2], [0.5, 0.2], [0.27, 0.06]] { oval(x + s * p[0], y + s * p[1], s * 0.46, s * 0.46, in_color.call("white")); } rect(x + s * 0.22, y + s * 0.46, s * 0.56, s * 0.44, s * 0.06, in_color.call("white")); }
-        "bow" | "bow_tie" => {
-            sign("leaf", x + s * 0.02, y + s * 0.2, s * 0.44, s * 0.6, in_color.call(if name == "bow" { "pink" } else { "red" }), 65);
-            sign("leaf", x + s * 0.54, y + s * 0.2, s * 0.44, s * 0.6, in_color.call(if name == "bow" { "pink" } else { "red" }), -65);
-            oval(x + s * 0.37, y + s * 0.37, s * 0.26, s * 0.26, in_color.call(if name == "bow" { "pink" } else { "red" }));
-        }
-        "flowers" => { for f in [[0.02, 0.36, "pink"], [0.54, 0.36, "violet"], [0.27, 0.14, "yellow"]] { small_flower(x + s * f[0], y + s * f[1], s * 0.45, in_color.call(f[2])); } }
-        "flower" => { tube([[x + s * 0.5, y + s * 0.5], [x + s * 0.5, y + s * 0.95]], s * 0.08, "leaves"); small_flower(x + s * 0.2, y + s * 0.02, s * 0.6, in_color.call("pink")); }
-        "halo" => { ring(x + s * 0.03, y + s * 0.3, s * 0.94, s * 0.48, s * 0.18, "wood"); ring(x + s * 0.06, y + s * 0.3, s * 0.88, s * 0.42, s * 0.12, in_color.call("yellow")); }
-        "horns" => { sign("leaf", x + s * 0.1, y + s * 0.12, s * 0.32, s * 0.78, in_color.call("red"), -18); sign("leaf", x + s * 0.58, y + s * 0.12, s * 0.32, s * 0.78, in_color.call("red"), 18); }
-        "headphones" => { ring(x + s * 0.12, y + s * 0.1, s * 0.76, s * 0.8, s * 0.09, "ink"); for e in [0.02, 0.7] { rect(x + s * e, y + s * 0.42, s * 0.28, s * 0.44, s * 0.12, in_color.call("blue")); } }
-        "sprout" => { tube([[x + s * 0.5, y + s * 0.42], [x + s * 0.5, y + s * 0.95]], s * 0.09, "leaves"); sign("leaf", x + s * 0.1, y + s * 0.06, s * 0.3, s * 0.56, in_color.call("green"), -55); sign("leaf", x + s * 0.6, y + s * 0.06, s * 0.3, s * 0.56, in_color.call("green"), 55); }
-        "helmet" => { oval(x + s * 0.08, y + s * 0.14, s * 0.84, s * 0.84, in_color.call("orange")); rect(x + s * 0.02, y + s * 0.62, s * 0.96, s * 0.2, s * 0.08, in_color.call("orange")); plain_rect(x + s * 0.43, y + s * 0.17, s * 0.14, s * 0.45, fade("light", 0.6)); }
-        "glasses" | "sunglasses" => {
-            plain_rect(x + s * 0.4, y + s * 0.44, s * 0.2, s * 0.07, "ink");
-            for e in [0.02, 0.54] { if name == "glasses" { ring(x + s * e, y + s * 0.28, s * 0.44, s * 0.44, s * 0.07, in_color.call("ink")); } else { rect(x + s * e, y + s * 0.32, s * 0.44, s * 0.36, s * 0.12, in_color.call("ink")); } }
-        }
-        "monocle" => { ring(x + s * 0.2, y + s * 0.08, s * 0.56, s * 0.56, s * 0.09, in_color.call("yellow")); tube([[x + s * 0.72, y + s * 0.5], [x + s * 0.8, y + s * 0.95]], s * 0.04, in_color.call("yellow")); }
-        "moustache" => { sign("leaf", x + s * 0.1, y + s * 0.2, s * 0.34, s * 0.62, in_color.call("ink"), 68); sign("leaf", x + s * 0.56, y + s * 0.2, s * 0.34, s * 0.62, in_color.call("ink"), -68); }
-        "scarf" => { rect(x + s * 0.58, y + s * 0.4, s * 0.24, s * 0.54, s * 0.06, in_color.call("red")); rect(x + s * 0.06, y + s * 0.2, s * 0.88, s * 0.32, s * 0.16, in_color.call("red")); plain_rect(x + s * 0.6, y + s * 0.76, s * 0.2, s * 0.07, "white"); }
-        "wings" | "bat_wings" => { for w in [[0.04, -28], [0.52, 28]] { for f in 0..3 { sign("leaf", x + s * (w[0] + 0.05), y + s * (0.05 + f * 0.14), s * 0.34, s * (0.74 - f * 0.1), in_color.call(if name == "wings" { "white" } else { "night" }), w[1] * (1 + f)); } } }
-        "cape" => { cone(x + s * 0.08, y + s * 0.06, s * 0.84, s * 0.88, in_color.call("red")); oval(x + s * 0.38, y + s * 0.06, s * 0.24, s * 0.2, "yellow"); }
-        "backpack" => { rect(x + s * 0.14, y + s * 0.08, s * 0.72, s * 0.84, s * 0.2, in_color.call("orange")); rect(x + s * 0.24, y + s * 0.5, s * 0.52, s * 0.32, s * 0.08, in_color.call("orange")); plain_rect(x + s * 0.42, y + s * 0.46, s * 0.16, s * 0.12, "yellow"); }
-        "sword" => { tube([[x + s * 0.4, y + s * 0.6], [x + s * 0.88, y + s * 0.12]], s * 0.15, in_color.call("white")); tube([[x + s * 0.22, y + s * 0.48], [x + s * 0.52, y + s * 0.78]], s * 0.12, "yellow"); tube([[x + s * 0.14, y + s * 0.86], [x + s * 0.32, y + s * 0.68]], s * 0.12, "wood"); }
-        "wand" => { tube([[x + s * 0.14, y + s * 0.88], [x + s * 0.6, y + s * 0.42]], s * 0.1, "wood"); sign("star", x + s * 0.4, y + s * 0.02, s * 0.56, s * 0.56, in_color.call("yellow")); }
-        "shield" => { sign("shield", x + s * 0.12, y + s * 0.06, s * 0.76, s * 0.88, in_color.call("blue")); plain_sign("star", x + s * 0.32, y + s * 0.26, s * 0.36, s * 0.36, "light"); }
-        "balloon" => { tube([[x + s * 0.5, y + s * 0.7], [x + s * 0.46, y + s * 0.98]], s * 0.03, "ink"); oval(x + s * 0.2, y + s * 0.02, s * 0.6, s * 0.7, in_color.call("red")); }
-        _ => { tube([[x + s * 0.2, y + s * 0.9], [x + s * 0.7, y + s * 0.34]], s * 0.11, "wood"); tube([[x + s * 0.34, y + s * 0.14], [x + s * 0.76, y + s * 0.26], [x + s * 0.92, y + s * 0.66]], s * 0.15, in_color.call("white")); }
-    }
-}
-
-// A pointed shape, for hats and capes
-fn cone(x, y, w, h, c) { sign("arrow", x + (w - h) / 2.0, y + (h - w) / 2.0, h, w, c, -90); }
-
-fn small_flower(x, y, s, c) {
-    sign("flower", x, y, s, s, c);
-    oval(x + s * 0.33, y + s * 0.33, s * 0.34, s * 0.34, if c == "yellow" { "orange" } else { "yellow" });
 }
 
 fn shape_of(size) { [[0.95, 0.85], [1.05, 1.25], [1.4, 1.05]][size] }
@@ -353,10 +294,10 @@ fn draw() {
             goo(#{ x: x + 0.022, y: 0.075, size: 0.1, color: look.color, mood: look.mood, eyes: look.eyes });
             let h = look.wears["head"];
             if h != () {
-                if h[0] == "headphones" { thing(h[0], x + 0.018, 0.075, 0.108, h[1]); } else { thing(h[0], x + 0.042, if h[0] == "halo" { 0.035 } else { 0.044 }, 0.06, h[1]); }
+                if h[0] == "headphones" { worn_picture(h[0], x + 0.018, 0.075, 0.108, h[1]); } else { worn_picture(h[0], x + 0.042, if h[0] == "halo" { 0.035 } else { 0.044 }, 0.06, h[1]); }
             }
             let f = look.wears["face"];
-            if f != () { thing(f[0], x + 0.047, if f[0] == "moustache" { 0.112 } else { 0.092 }, 0.05, f[1]); }
+            if f != () { worn_picture(f[0], x + 0.047, if f[0] == "moustache" { 0.112 } else { 0.092 }, 0.05, f[1]); }
             oval(x + 0.095, 0.025, 0.05, 0.05, "bad");
             picture("cross", x + 0.108, 0.038, 0.024, 0.024, "light", 0);
         }
@@ -368,8 +309,8 @@ fn draw() {
     rect(0.01, 1.03, 0.98, 0.56, 0.045, "shelf");
     let i = 0;
     for g in content("groups") {
-        rect(0.02 + i * 0.1375, 1.045, 0.13, 0.085, 0.025, if this.group == g.id { "button" } else { "panel" });
-        text(g.name, 0.085 + i * 0.1375, 1.089, 0.036, "ink");
+        rect(0.02 + i * 0.1072, 1.045, 0.1, 0.085, 0.025, if this.group == g.id { "button" } else { "panel" });
+        text(g.name, 0.07 + i * 0.1072, 1.089, 0.034, "ink");
         i += 1;
     }
     if this.group != "room" {

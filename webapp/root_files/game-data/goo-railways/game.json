@@ -1,0 +1,1229 @@
+{
+ "name": "Goo Railways",
+ "order": 5,
+ "category": "Strategy",
+ "icon": "train",
+ "description": "Drag track between towns, mines, and farms, put trains on it, and keep the goos of the Goo Lands moving.",
+ "keywords": "train, trains, railway, railroad, rail, tycoon, tracks, transport, simulation, sim, network, builder, model railway, idle, logistics",
+ "how": [
+  "Drag from one station to another to lay track. Bridges and tunnels cost more than open land.",
+  "Tap a station and press New Train, then tap the stations it should call at.",
+  "Seats carry goos between towns. Trucks carry goods, such as berries to the Bakery and pies to town.",
+  "Only one train at a time fits between two stations. Tap straight track to add a passing place, or give a station a second platform.",
+  "When trains jam, tap the red sign to see why. Lifting one off the track is free.",
+  "Finish the goals in time, with happy goos, for all three stars. Your own railway goes on without end."
+ ],
+ "tips": [
+  "Time waits while you lay track or choose stops, so take as long as you like.",
+  "Everything you take away gives back all it cost, so try another way whenever you want.",
+  "A second platform where trains turn around prevents most jams.",
+  "Goos who wait too long pay half. More seats help before more trains do.",
+  "One train can call at a farm, a bakery, and a town, and carry something on every part of the way.",
+  "A faster engine often earns more than another train, since it doesn't need more room."
+ ],
+ "keys": "Drag from a station to lay track, and drag the land to look around. With the keyboard, move the frame with the arrow keys, press L to begin and end track, and press Enter to choose. T opens the trains, F changes how fast time goes, Z looks closer, M opens the map, and Backspace goes back.",
+ "pad_how": "Move the frame with the stick or D-pad and press A to choose. X begins and ends track, Y opens the trains, B goes back, and RB goes to the buttons and back.",
+ "pad": {
+  "x": "l",
+  "y": "t",
+  "b": "Backspace"
+ },
+ "solved": "All aboard!",
+ "background": "mist",
+ "backdrop": "goo",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start over from the first line? You'll lose your stars and your own railway.",
+ "settings": {},
+ "levels": [],
+ "recipe": {
+  "first": "maps",
+  "hardest": 24,
+  "tries": 40,
+  "numbers": [
+   {
+    "name": "stations",
+    "from": 4.6,
+    "to": 8,
+    "vary": 0.6
+   },
+   {
+    "name": "deep",
+    "from": 19,
+    "to": 25,
+    "vary": 1
+   },
+   {
+    "name": "rivers",
+    "from": 1,
+    "to": 2.4,
+    "vary": 0.5
+   },
+   {
+    "name": "hills",
+    "from": 2,
+    "to": 5,
+    "vary": 1
+   },
+   {
+    "name": "woods",
+    "from": 5,
+    "to": 7,
+    "vary": 1
+   }
+  ],
+  "choices": [
+   {
+    "name": "goods",
+    "of": [
+     "farm",
+     "mine",
+     "camp",
+     "field"
+    ]
+   }
+  ],
+  "extras": []
+ },
+ "content": {
+  "maps": [
+   {
+    "name": "Clover Halt",
+    "land": 0,
+    "rows": [
+     "............",
+     ".t........tt",
+     "tt.......ttt",
+     ".t.........t",
+     "............",
+     "......t.....",
+     "..t..tt....t",
+     ".ttt.t......",
+     ".tt..~......",
+     "....~~~.....",
+     "....~~~~....",
+     ".....~~.....",
+     "tt........t.",
+     "t..........t",
+     "...........t",
+     "............",
+     "........tt..",
+     "ttt........."
+    ],
+    "stations": [
+     {
+      "k": "town",
+      "name": "Clover",
+      "r": 4,
+      "c": 3,
+      "at": 0
+     },
+     {
+      "k": "town",
+      "name": "Buttercup",
+      "r": 14,
+      "c": 8,
+      "at": 0
+     },
+     {
+      "k": "farm",
+      "name": "Berry Farm",
+      "r": 8,
+      "c": 9,
+      "at": 1
+     },
+     {
+      "k": "bakery",
+      "name": "Bakery",
+      "r": 15,
+      "c": 3,
+      "at": 1
+     }
+    ],
+    "goals": [
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 8
+     },
+     {
+      "k": "bring",
+      "what": "pie",
+      "n": 6,
+      "tale": "farms"
+     },
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 20
+     }
+    ],
+    "days": 10,
+    "coins": 320
+   },
+   {
+    "name": "Two-Way Valley",
+    "land": 0,
+    "rows": [
+     "^^....t....t",
+     "^........tt.",
+     "............",
+     "............",
+     "t...........",
+     "tt..........",
+     ".t......t.^^",
+     ".......tt..^",
+     "...........t",
+     "^..........t",
+     "^^.........t",
+     "^^.........t",
+     ".^..........",
+     "............",
+     "............",
+     "............",
+     ".t..........",
+     "tt.........."
+    ],
+    "stations": [
+     {
+      "k": "town",
+      "name": "Thistle",
+      "r": 4,
+      "c": 4,
+      "at": 0
+     },
+     {
+      "k": "town",
+      "name": "Pebble End",
+      "r": 10,
+      "c": 8,
+      "at": 0
+     },
+     {
+      "k": "town",
+      "name": "Dew Hill",
+      "r": 16,
+      "c": 9,
+      "at": 1
+     },
+     {
+      "k": "mine",
+      "name": "Crystal Mine",
+      "r": 4,
+      "c": 9,
+      "at": 2
+     },
+     {
+      "k": "works",
+      "name": "Lamp Works",
+      "r": 13,
+      "c": 3,
+      "at": 2
+     }
+    ],
+    "goals": [
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 12
+     },
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 14,
+      "to": 2
+     },
+     {
+      "k": "bring",
+      "what": "lamp",
+      "n": 10
+     }
+    ],
+    "days": 11,
+    "coins": 340
+   },
+   {
+    "name": "Amber Water",
+    "land": 1,
+    "rows": [
+     "............",
+     "tt.......tt.",
+     ".t.......t..",
+     "............",
+     "............",
+     "t...........",
+     "....t.......",
+     "~~........tt",
+     ".~~~~....~~~",
+     "...t~~~~~~t.",
+     ".......tt...",
+     "............",
+     "............",
+     "tt.........t",
+     "t..........t",
+     "............",
+     "......t.....",
+     "..t.ttt.....",
+     "...........t",
+     "t..........t",
+     "............",
+     ".t........tt"
+    ],
+    "stations": [
+     {
+      "k": "town",
+      "name": "Bramble",
+      "r": 4,
+      "c": 3,
+      "at": 0
+     },
+     {
+      "k": "town",
+      "name": "Acorn End",
+      "r": 13,
+      "c": 8,
+      "at": 0
+     },
+     {
+      "k": "camp",
+      "name": "Log Camp",
+      "r": 5,
+      "c": 9,
+      "at": 1
+     },
+     {
+      "k": "maker",
+      "name": "Toy Maker",
+      "r": 15,
+      "c": 3,
+      "at": 1
+     },
+     {
+      "k": "town",
+      "name": "Hazel Halt",
+      "r": 19,
+      "c": 8,
+      "at": 2
+     }
+    ],
+    "goals": [
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 10
+     },
+     {
+      "k": "bring",
+      "what": "toy",
+      "n": 10
+     },
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 14,
+      "to": 4
+     }
+    ],
+    "days": 11,
+    "coins": 400
+   },
+   {
+    "name": "Over the Hills",
+    "land": 1,
+    "rows": [
+     ".t........t.",
+     "tt.......ttt",
+     "............",
+     "............",
+     "............",
+     "............",
+     "^^^^...^^^^^",
+     "^^^^^^^^^^^.",
+     ".^^^^^^^^^..",
+     "...^^^^^....",
+     "............",
+     "............",
+     "t...........",
+     "............",
+     "...........t",
+     "....t.....tt",
+     "...ttt....t.",
+     "............",
+     "............",
+     "...........t",
+     "^.........tt"
+    ],
+    "stations": [
+     {
+      "k": "town",
+      "name": "Russet",
+      "r": 4,
+      "c": 3,
+      "at": 0
+     },
+     {
+      "k": "town",
+      "name": "Copper Hill",
+      "r": 13,
+      "c": 8,
+      "at": 0
+     },
+     {
+      "k": "mine",
+      "name": "Crystal Mine",
+      "r": 4,
+      "c": 9,
+      "at": 1
+     },
+     {
+      "k": "works",
+      "name": "Lamp Works",
+      "r": 13,
+      "c": 2,
+      "at": 1
+     },
+     {
+      "k": "farm",
+      "name": "Berry Farm",
+      "r": 18,
+      "c": 8,
+      "at": 2
+     },
+     {
+      "k": "bakery",
+      "name": "Bakery",
+      "r": 19,
+      "c": 3,
+      "at": 2
+     }
+    ],
+    "goals": [
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 12
+     },
+     {
+      "k": "bring",
+      "what": "lamp",
+      "n": 12
+     },
+     {
+      "k": "bring",
+      "what": "pie",
+      "n": 10
+     },
+     {
+      "k": "grow",
+      "n": 3
+     }
+    ],
+    "days": 11,
+    "coins": 460
+   },
+   {
+    "name": "Snowdrop Lakes",
+    "land": 2,
+    "rows": [
+     "............",
+     ".t........t.",
+     "tt..........",
+     "............",
+     "............",
+     "......~.....",
+     "...~~~~~....",
+     "t...~~~~...t",
+     "tt..........",
+     "t..........t",
+     "~~..........",
+     "~~~........~",
+     "~~~~..t..~~~",
+     ".~~..tt.~~~~",
+     "......t...~~",
+     "............",
+     "............",
+     "............",
+     "t...........",
+     "tt........t."
+    ],
+    "stations": [
+     {
+      "k": "town",
+      "name": "Snowdrop",
+      "r": 4,
+      "c": 3,
+      "at": 0
+     },
+     {
+      "k": "town",
+      "name": "Icicle Bay",
+      "r": 10,
+      "c": 8,
+      "at": 0
+     },
+     {
+      "k": "field",
+      "name": "Snow Field",
+      "r": 4,
+      "c": 9,
+      "at": 1
+     },
+     {
+      "k": "parlour",
+      "name": "Ice Parlor",
+      "r": 17,
+      "c": 3,
+      "at": 1
+     },
+     {
+      "k": "town",
+      "name": "Frosty Point",
+      "r": 17,
+      "c": 9,
+      "at": 2
+     }
+    ],
+    "goals": [
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 14
+     },
+     {
+      "k": "bring",
+      "what": "ice",
+      "n": 12
+     },
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 18,
+      "to": 4
+     },
+     {
+      "k": "earn",
+      "n": 350
+     }
+    ],
+    "days": 12,
+    "coins": 430
+   },
+   {
+    "name": "The Long Climb",
+    "land": 2,
+    "rows": [
+     "^^........^^",
+     "^..........^",
+     "............",
+     "............",
+     "............",
+     "^...........",
+     "^^^^t.^^^^^^",
+     ".^^tt..^^...",
+     ".........t..",
+     "............",
+     "............",
+     "~...........",
+     "~~..........",
+     ".~~~~......~",
+     "...~~~~~~~~~",
+     ".t...~~~~...",
+     "ttt.......t.",
+     "............",
+     "............",
+     "............",
+     "^..........."
+    ],
+    "stations": [
+     {
+      "k": "town",
+      "name": "North Pole",
+      "r": 4,
+      "c": 3,
+      "at": 0
+     },
+     {
+      "k": "town",
+      "name": "Mitten",
+      "r": 11,
+      "c": 8,
+      "at": 0
+     },
+     {
+      "k": "camp",
+      "name": "Log Camp",
+      "r": 4,
+      "c": 9,
+      "at": 1
+     },
+     {
+      "k": "maker",
+      "name": "Toy Maker",
+      "r": 10,
+      "c": 3,
+      "at": 1
+     },
+     {
+      "k": "town",
+      "name": "Woolly End",
+      "r": 19,
+      "c": 3,
+      "at": 2
+     },
+     {
+      "k": "field",
+      "name": "Snow Field",
+      "r": 19,
+      "c": 9,
+      "at": 3
+     }
+    ],
+    "goals": [
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 14
+     },
+     {
+      "k": "bring",
+      "what": "toy",
+      "n": 12
+     },
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 18,
+      "to": 4
+     },
+     {
+      "k": "grow",
+      "n": 3
+     }
+    ],
+    "days": 11,
+    "coins": 480
+   },
+   {
+    "name": "Gloomwood",
+    "land": 3,
+    "rows": [
+     ".tt......ttt",
+     ".t........tt",
+     "...........t",
+     "............",
+     "............",
+     "t...........",
+     "ttt...~~...t",
+     "tt...~~~~.tt",
+     "......~~~~.t",
+     "~......~~~..",
+     "~~~.......t.",
+     ".~~~........",
+     "..~~........",
+     "t...........",
+     "tt..........",
+     "t.....t.....",
+     "......tt....",
+     "......t.....",
+     "...........t",
+     "...........t",
+     "...........t",
+     ".........^^^"
+    ],
+    "stations": [
+     {
+      "k": "town",
+      "name": "Lantern",
+      "r": 4,
+      "c": 3,
+      "at": 0
+     },
+     {
+      "k": "town",
+      "name": "Hollow Oak",
+      "r": 13,
+      "c": 8,
+      "at": 0
+     },
+     {
+      "k": "mine",
+      "name": "Crystal Mine",
+      "r": 4,
+      "c": 9,
+      "at": 1
+     },
+     {
+      "k": "works",
+      "name": "Lamp Works",
+      "r": 16,
+      "c": 3,
+      "at": 1
+     },
+     {
+      "k": "town",
+      "name": "Whisper",
+      "r": 19,
+      "c": 8,
+      "at": 2
+     },
+     {
+      "k": "farm",
+      "name": "Berry Farm",
+      "r": 20,
+      "c": 2,
+      "at": 3
+     }
+    ],
+    "goals": [
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 14
+     },
+     {
+      "k": "bring",
+      "what": "lamp",
+      "n": 14
+     },
+     {
+      "k": "bring",
+      "what": "lamp",
+      "n": 8,
+      "to": 4
+     },
+     {
+      "k": "grow",
+      "n": 3
+     }
+    ],
+    "days": 11,
+    "coins": 470
+   },
+   {
+    "name": "The King's Station",
+    "land": 3,
+    "rows": [
+     "^^........^^",
+     "^..........^",
+     "............",
+     "............",
+     "............",
+     "^...........",
+     "^^^t..ttt^^^",
+     ".^^^t..^^^^.",
+     "............",
+     "............",
+     "............",
+     "t..........~",
+     "t.......~~~~",
+     "t..t..~~~~..",
+     ".....~~~....",
+     "~~~~~~......",
+     "..~~........",
+     "............",
+     "............",
+     "............",
+     "t...........",
+     "............",
+     "............",
+     "............",
+     "...........t",
+     "^.........^^"
+    ],
+    "stations": [
+     {
+      "k": "town",
+      "name": "Dim Hollow",
+      "r": 4,
+      "c": 3,
+      "at": 0
+     },
+     {
+      "k": "castle",
+      "name": "King's Keep",
+      "r": 10,
+      "c": 8,
+      "at": 0
+     },
+     {
+      "k": "farm",
+      "name": "Berry Farm",
+      "r": 4,
+      "c": 9,
+      "at": 1
+     },
+     {
+      "k": "bakery",
+      "name": "Bakery",
+      "r": 11,
+      "c": 3,
+      "at": 1
+     },
+     {
+      "k": "camp",
+      "name": "Log Camp",
+      "r": 19,
+      "c": 9,
+      "at": 2
+     },
+     {
+      "k": "maker",
+      "name": "Toy Maker",
+      "r": 20,
+      "c": 3,
+      "at": 2
+     },
+     {
+      "k": "town",
+      "name": "Lastlight",
+      "r": 23,
+      "c": 8,
+      "at": 3
+     }
+    ],
+    "goals": [
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 12,
+      "to": 1
+     },
+     {
+      "k": "bring",
+      "what": "pie",
+      "n": 8,
+      "to": 1
+     },
+     {
+      "k": "bring",
+      "what": "toy",
+      "n": 10,
+      "to": 1
+     },
+     {
+      "k": "bring",
+      "what": "goo",
+      "n": 60
+     }
+    ],
+    "days": 14,
+    "coins": 560
+   }
+  ],
+  "lands": [
+   {
+    "name": "Clover Vale",
+    "grass": "#74c653",
+    "leaves": "#4fae49",
+    "leaves2": "#86cf4e",
+    "hill": "#8ed45e",
+    "rock": "#a59bbf",
+    "water": "#3fb4ee",
+    "bank": "#cfc6e4",
+    "stone": "#d9d3ee",
+    "mist": "#dcefff",
+    "bloom": "#ffd84a",
+    "rail": "#c3cbe2",
+    "tie": "#7a5a4e",
+    "bed": "#b3a9c9",
+    "ground": "grass"
+   },
+   {
+    "name": "Amber Hills",
+    "grass": "#c98a45",
+    "leaves": "#e8743b",
+    "leaves2": "#f0b03c",
+    "hill": "#d8a04c",
+    "rock": "#a58377",
+    "water": "#3f9fd8",
+    "bank": "#e3cfc0",
+    "stone": "#ead9cf",
+    "mist": "#ffe9cf",
+    "bloom": "#ff7a5c",
+    "rail": "#cfd3e2",
+    "tie": "#6b4a42",
+    "bed": "#b59d94",
+    "ground": "grass"
+   },
+   {
+    "name": "Frostholm",
+    "grass": "#d2e1f4",
+    "leaves": "#5fae9c",
+    "leaves2": "#8fd0c4",
+    "hill": "#e4eefb",
+    "rock": "#8fa4cc",
+    "water": "#5cc4ea",
+    "bank": "#c2d6ee",
+    "stone": "#cfdcf4",
+    "mist": "#c9dcf5",
+    "bloom": "#8fd3ff",
+    "rail": "#8792b4",
+    "tie": "#5f5470",
+    "bed": "#a7b4d2",
+    "tree": "pine",
+    "ground": "plain"
+   },
+   {
+    "name": "Gloomwood",
+    "grass": "#5a5fa8",
+    "leaves": "#8a4fd0",
+    "leaves2": "#c264d8",
+    "hill": "#6d70c0",
+    "rock": "#5b5088",
+    "water": "#37c6c0",
+    "bank": "#7f78b8",
+    "stone": "#a49ad8",
+    "mist": "#2c2458",
+    "bloom": "#ff8fe0",
+    "rail": "#cfd0ee",
+    "tie": "#3d315e",
+    "bed": "#7a71ac",
+    "ground": "grass"
+   }
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   },
+   "fern": {
+    "who": "Fern the stationmaster",
+    "color": "fern",
+    "mood": "joy",
+    "hat": "flower",
+    "hat_color": "gold"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "angry",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "glad": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "joy",
+    "hat": "crown",
+    "hat_color": "gold"
+   }
+  },
+  "tale": {
+   "map1": [
+    [
+     "fern",
+     "I've got a whistle, a flag, and no trains at all."
+    ],
+    [
+     "you",
+     "Then let's build a railway. Drag from Clover to Buttercup!"
+    ]
+   ],
+   "farms": [
+    [
+     "fern",
+     "The Berry Farm wants trucks. Berries go to the Bakery, and pies go to town."
+    ]
+   ],
+   "map2": [
+    [
+     "fern",
+     "Three towns, one line. What if two trains meet?"
+    ],
+    [
+     "you",
+     "Tap some track. A passing place lets them by."
+    ]
+   ],
+   "map3": [
+    [
+     "fern",
+     "The leaves are turning, and there's a river in the way."
+    ],
+    [
+     "you",
+     "Bridges cost more. Look for where it's narrow."
+    ]
+   ],
+   "map4": [
+    [
+     "fern",
+     "That's a lot of hill."
+    ],
+    [
+     "you",
+     "Around it, or through it. Tunnels are quick, but not cheap."
+    ]
+   ],
+   "map5": [
+    [
+     "fern",
+     "Brrr. A town at every corner of the lake!"
+    ],
+    [
+     "you",
+     "Longer trains, then. And more room at the platforms."
+    ]
+   ],
+   "map6": [
+    [
+     "fern",
+     "Up here they've never seen a train."
+    ],
+    [
+     "you",
+     "They've never seen a toy, either. Let's fix both."
+    ]
+   ],
+   "map7": [
+    [
+     "fern",
+     "It's so dark. Is that where HE lives?"
+    ],
+    [
+     "you",
+     "Dark places need lamps. We'll bring some."
+    ]
+   ],
+   "map8": [
+    [
+     "king",
+     "A railway? To MY keep? Nobody ever visits me."
+    ],
+    [
+     "you",
+     "That's why we came."
+    ]
+   ],
+   "win8": [
+    [
+     "glad",
+     "Pies! Toys! VISITORS! I shall need a bigger teapot."
+    ],
+    [
+     "fern",
+     "All aboard! There are more lines past the woods."
+    ]
+   ],
+   "free": [
+    [
+     "fern",
+     "All this land, and nobody telling us where to go."
+    ],
+    [
+     "you",
+     "Our own railway. Let's start with two towns."
+    ]
+   ]
+  },
+  "names": [
+   "Clover",
+   "Mossy End",
+   "Pebble",
+   "Nettle Halt",
+   "Bramble",
+   "Dew Hill",
+   "Marsh Lane",
+   "Fiddlehead",
+   "Toadstool",
+   "Moonrise",
+   "Puddle Lane",
+   "Snail Bend",
+   "Windy Top",
+   "Fern Bank",
+   "Duckweed",
+   "Honeydew"
+  ]
+ },
+ "colors": {
+  "mist": "#4a6fb8",
+  "hero": "#2f8bff",
+  "fern": "#ff9a3d",
+  "king": "#8a3fd0",
+  "ink": "#2b2340",
+  "light": "#ffffff",
+  "shade": "#1d1538d0",
+  "shade2": "#1d1538",
+  "panel": "#ffffff",
+  "soft": "#6d6286",
+  "faint": "#e8e4f6",
+  "faint2": "#f3f1fb",
+  "good": "#2f9e55",
+  "bad": "#d23c4e",
+  "button": "#2f7de0",
+  "build": "#e8622c",
+  "off": "#7d7896",
+  "path": "#f3dfae",
+  "gold": "#ffc83d",
+  "star": "#ffc83d",
+  "closed": "#8a86a0",
+  "night": "#141046",
+  "window": "#ffe28a",
+  "lampglow": "#ffe9a3",
+  "trunk": "#7d5a4a",
+  "steel": "#8f97b8",
+  "go": "#3fd06a",
+  "stop": "#ef3d4d",
+  "leaves": "#4fae49",
+  "berry": "#c2337a",
+  "berry2": "#3fa4ee",
+  "gem": "#35d0e0",
+  "log": "#b9764a",
+  "crust": "#f0b05c",
+  "ice": "#ff9ecb",
+  "t0": "#e8484f",
+  "t1": "#2f7de0",
+  "t2": "#2fae5e",
+  "t3": "#f39a1f",
+  "t4": "#8a55e0",
+  "t5": "#12a5a5",
+  "t6": "#e0559a",
+  "t7": "#5b6480",
+  "g0": "#45a8f5",
+  "g1": "#ff6f91",
+  "g2": "#5fce5a",
+  "g3": "#ffb13d",
+  "g4": "#a873f0",
+  "g5": "#36cdb8"
+ },
+ "pictures": {
+  "play": [
+   {
+    "kind": "polygon",
+    "color": "light",
+    "points": [
+     [
+      0.1,
+      0.0
+     ],
+     [
+      1,
+      0.5
+     ],
+     [
+      0.1,
+      1
+     ]
+    ]
+   }
+  ],
+  "cone": [
+   {
+    "kind": "polygon",
+    "color": "crust",
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0.5,
+      1
+     ]
+    ]
+   }
+  ],
+  "spin": [
+   {
+    "kind": "polygon",
+    "color": "t3",
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0.5,
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ "sounds": {
+  "tap": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 560,
+   "time": 0.07,
+   "volume": 0.25
+  },
+  "no": {
+   "wave": "triangle",
+   "from": 240,
+   "to": 150,
+   "time": 0.16,
+   "volume": 0.3
+  },
+  "lay": {
+   "wave": "square",
+   "from": 180,
+   "to": 320,
+   "time": 0.1,
+   "volume": 0.16
+  },
+  "take": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 240,
+   "time": 0.16,
+   "volume": 0.25
+  },
+  "whistle": {
+   "wave": "sine",
+   "from": 880,
+   "to": 1180,
+   "time": 0.35,
+   "volume": 0.22
+  },
+  "coin": {
+   "wave": "sine",
+   "from": 760,
+   "to": 1240,
+   "time": 0.13,
+   "volume": 0.18
+  },
+  "goal": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.4,
+   "volume": 0.32
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.8,
+   "volume": 0.34
+  },
+  "grow": {
+   "wave": "sine",
+   "from": 330,
+   "to": 660,
+   "time": 0.4,
+   "volume": 0.28
+  },
+  "jam": {
+   "wave": "square",
+   "from": 300,
+   "to": 220,
+   "time": 0.35,
+   "volume": 0.2
+  }
+ },
+ "pieces": []
+}

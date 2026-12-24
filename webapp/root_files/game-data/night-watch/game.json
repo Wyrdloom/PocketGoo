@@ -1,0 +1,525 @@
+{
+    "name": "Night Watch",
+    "order": 0,
+    "icon": "moon",
+    "category": "Memory",
+    "one_a_day": true,
+    "description": "Find the little goos hiding in the dark by lantern light, then remember where each one is. 30 cozy nights, and more without end.",
+    "keywords": "hide and seek, lantern, night, memory, hidden, find, 3d, cozy, bedtime, where, daily",
+    "how": [
+        "Tap a hiding place, and Taper walks there with the lantern. You can also drag the light around.",
+        "When the light finds a little goo, it peeks out. Remember who it is and where it hides.",
+        "Once they're all found, the sun comes up. You're asked for one goo at a time: tap where it is.",
+        "On some nights, goos hop to another place before morning. Follow the glow.",
+        "Not sure? The lantern button lets everybody peek out for a moment. That counts as a slip, like a wrong place. No slips wins three stars."
+    ],
+    "tips": [
+        "Say it to yourself as you find them: crown in the barrel, rabbit ears in the well.",
+        "Go around the garden in the same order every night.",
+        "A place that rustles has somebody in it.",
+        "Before you find the last one, go back and look at the others again. There's no hurry."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose a place. H lets everybody peek out, and M opens the map.",
+    "pad_how": "Move with the stick or D-pad and press A to choose a place. X lets everybody peek out, and Y opens the map.",
+    "pad": {
+        "x": "h",
+        "y": "m"
+    },
+    "background": "night",
+    "height": 1.65,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first night? You'll lose your stars.",
+    "settings": {},
+    "levels": [],
+    "pieces": [],
+    "pictures": {},
+    "colors": {
+        "night": "#1c2350",
+        "light": "#ffffff",
+        "ink": "#262a52",
+        "star": "#ffd34d",
+        "hero": "#2f8bff",
+        "taper": "#ffb347",
+        "lamp": "#ffc870"
+    },
+    "sounds": {
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.18
+        },
+        "walk": {
+            "wave": "sine",
+            "from": 260,
+            "to": 330,
+            "time": 0.1,
+            "volume": 0.12
+        },
+        "found": {
+            "wave": "triangle",
+            "from": 560,
+            "to": 980,
+            "time": 0.25,
+            "volume": 0.24
+        },
+        "hop": {
+            "wave": "sine",
+            "from": 320,
+            "to": 620,
+            "time": 0.22,
+            "volume": 0.2
+        },
+        "morning": {
+            "wave": "triangle",
+            "from": 392,
+            "to": 784,
+            "time": 0.6,
+            "volume": 0.2
+        },
+        "right": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1100,
+            "time": 0.3,
+            "volume": 0.26
+        },
+        "wrong": {
+            "wave": "sine",
+            "from": 250,
+            "to": 180,
+            "time": 0.2,
+            "volume": 0.18
+        },
+        "peek": {
+            "wave": "sine",
+            "from": 300,
+            "to": 440,
+            "time": 0.25,
+            "volume": 0.18
+        },
+        "won": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1240,
+            "time": 0.45,
+            "volume": 0.28
+        }
+    },
+    "content": {
+        "people": {
+            "you": {
+                "who": "You",
+                "color": "hero",
+                "mood": "happy",
+                "right": false
+            },
+            "taper": {
+                "who": "Taper",
+                "color": "taper",
+                "mood": "happy"
+            },
+            "sleepy": {
+                "who": "Taper",
+                "color": "taper",
+                "mood": "sleepy"
+            }
+        },
+        "tale": {
+            "start": [
+                [
+                    "taper",
+                    "I'm Taper, and I keep the night watch. It's bedtime, and nobody is in bed."
+                ],
+                [
+                    "you",
+                    "They're playing hide and seek again, aren't they?"
+                ],
+                [
+                    "taper",
+                    "Bring your good memory. I'll bring the lantern."
+                ]
+            ],
+            "land1": [
+                [
+                    "taper",
+                    "The harbor tonight. Mind the ropes, and count noses."
+                ],
+                [
+                    "you",
+                    "I hear giggling from a barrel."
+                ]
+            ],
+            "land2": [
+                [
+                    "taper",
+                    "Snow! They'll want cocoa after this. So will I."
+                ],
+                [
+                    "you",
+                    "Let's find them first."
+                ]
+            ],
+            "end": [
+                [
+                    "taper",
+                    "All of them in bed, before the sun. That has never happened."
+                ],
+                [
+                    "you",
+                    "Then who is watching over you, Taper?"
+                ],
+                [
+                    "sleepy",
+                    "Would you hold the lantern? Only for a moment."
+                ]
+            ]
+        },
+        "folk": [
+            [
+                "party_hat",
+                "#ff7fb5",
+                "the party hat"
+            ],
+            [
+                "top_hat",
+                "#9a78f0",
+                "the top hat"
+            ],
+            [
+                "crown",
+                "#4fcf8a",
+                "the crown"
+            ],
+            [
+                "wizard_hat",
+                "#ff8a5c",
+                "the wizard hat"
+            ],
+            [
+                "bunny_ears",
+                "#f2ecff",
+                "the rabbit ears"
+            ],
+            [
+                "chef_hat",
+                "#e8596b",
+                "the cook's hat"
+            ],
+            [
+                "antlers",
+                "#5fd0e0",
+                "the antlers"
+            ],
+            [
+                "straw_hat",
+                "#c98be8",
+                "the straw hat"
+            ],
+            [
+                "cat_ears",
+                "#ffd34d",
+                "the cat ears"
+            ]
+        ],
+        "lands": [
+            [
+                "bush",
+                "barrel",
+                "pot",
+                "well",
+                "pumpkin",
+                "stump",
+                "beehive",
+                "kennel",
+                "wagon",
+                "mushroom",
+                "watering can",
+                "tree"
+            ],
+            [
+                "boat",
+                "crate",
+                "barrel",
+                "basket",
+                "buoy",
+                "rock",
+                "umbrella",
+                "shell",
+                "chest",
+                "rope",
+                "lighthouse",
+                "wagon"
+            ],
+            [
+                "tent",
+                "snowman",
+                "igloo",
+                "sled",
+                "pine",
+                "logs",
+                "rock",
+                "snow pile",
+                "gift",
+                "bell",
+                "barrel",
+                "kettle"
+            ]
+        ],
+        "rooms0": [
+            [
+                "Three Little Goos",
+                7,
+                3,
+                0,
+                0
+            ],
+            [
+                "Behind the Bush",
+                8,
+                3,
+                0,
+                0
+            ],
+            [
+                "Garden Giggles",
+                8,
+                4,
+                0,
+                0
+            ],
+            [
+                "The Hop",
+                8,
+                3,
+                1,
+                0
+            ],
+            [
+                "Somebody Sneezed",
+                9,
+                4,
+                0,
+                0
+            ],
+            [
+                "Moon Over Pumpkins",
+                9,
+                4,
+                1,
+                0
+            ],
+            [
+                "Up Past Bedtime",
+                10,
+                5,
+                0,
+                0
+            ],
+            [
+                "Trading Places",
+                9,
+                4,
+                0,
+                1
+            ],
+            [
+                "Five in the Flowers",
+                10,
+                5,
+                1,
+                0
+            ],
+            [
+                "The Whole Garden",
+                11,
+                5,
+                0,
+                1
+            ]
+        ],
+        "rooms1": [
+            [
+                "Harbor Lights",
+                10,
+                5,
+                0,
+                0
+            ],
+            [
+                "Low Tide",
+                10,
+                5,
+                1,
+                0
+            ],
+            [
+                "Knots and Noses",
+                11,
+                5,
+                2,
+                0
+            ],
+            [
+                "A Hat in the Boat",
+                11,
+                5,
+                0,
+                1
+            ],
+            [
+                "Six at the Pier",
+                11,
+                6,
+                0,
+                0
+            ],
+            [
+                "Rope and Giggles",
+                11,
+                5,
+                1,
+                1
+            ],
+            [
+                "Slippery Steps",
+                12,
+                6,
+                1,
+                0
+            ],
+            [
+                "The Quiet Buoy",
+                12,
+                6,
+                0,
+                1
+            ],
+            [
+                "Fog Coming In",
+                12,
+                6,
+                2,
+                0
+            ],
+            [
+                "Everybody Ashore",
+                12,
+                6,
+                1,
+                1
+            ]
+        ],
+        "rooms2": [
+            [
+                "First Snow",
+                11,
+                6,
+                0,
+                1
+            ],
+            [
+                "Tracks",
+                12,
+                6,
+                2,
+                0
+            ],
+            [
+                "The Warm Kettle",
+                12,
+                6,
+                1,
+                1
+            ],
+            [
+                "Seven Sneezes",
+                12,
+                7,
+                0,
+                0
+            ],
+            [
+                "Pine Needles",
+                12,
+                6,
+                2,
+                1
+            ],
+            [
+                "Snowball Truce",
+                12,
+                7,
+                1,
+                0
+            ],
+            [
+                "Igloo Echo",
+                12,
+                7,
+                0,
+                1
+            ],
+            [
+                "Northern Lights",
+                12,
+                7,
+                2,
+                0
+            ],
+            [
+                "One More Hiding Place",
+                12,
+                7,
+                1,
+                1
+            ],
+            [
+                "Before the Sun",
+                12,
+                7,
+                2,
+                1
+            ]
+        ]
+    },
+    "recipe": {
+        "hardest": 30,
+        "tries": 4,
+        "numbers": [
+            {
+                "name": "goos",
+                "from": 5,
+                "to": 7,
+                "vary": 0.6
+            },
+            {
+                "name": "hops",
+                "from": 0,
+                "to": 2,
+                "vary": 0.6
+            }
+        ],
+        "choices": [
+            {
+                "name": "land",
+                "of": [
+                    "0",
+                    "1",
+                    "2"
+                ]
+            }
+        ],
+        "extras": [
+            {
+                "name": "swap",
+                "after": 2,
+                "chance": 0.6
+            }
+        ]
+    }
+}

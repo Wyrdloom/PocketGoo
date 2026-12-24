@@ -1,0 +1,2528 @@
+{
+ "name": "Goo Pinball",
+ "order": 0,
+ "icon": "joystick",
+ "category": "Arcade",
+ "description": "Pinball where the ball is a goo. Four tables with a tale each, then three goos for your best score.",
+ "keywords": "pinball, flippers, bumpers, table, multiball, high score, arcade",
+ "how": [
+  "Hold anywhere, then let go, to send your goo up the table. Hold longer to send it faster.",
+  "Tap the left side of the screen for the left flipper, and the right side for the right one. Both thumbs at once is fine.",
+  "The words at the top say what the table needs now. Glowing arrows on the table point at it.",
+  "Finish six tasks to tell the table's tale. A goo that rolls away only starts again, and fewer lost goos earn more stars.",
+  "Every table has its own surprises: a windmill, a sleepy tortoise, friends in the ice, and the King of Gloom himself.",
+  "Once a table's tale is told, play it with three goos for your best score."
+ ],
+ "tips": [
+  "Hit the goo when it's near the tip of a flipper to send it across the table, and near the middle to send it straight up.",
+  "Hold a flipper up to catch a goo. Let it roll down, then aim.",
+  "You don't need to hit every goo at once. Often the far flipper has a better shot.",
+  "Go up a ramp at full speed, or you'll roll back down.",
+  "A goo that's lost just after it was sent floats back in its bubble, and doesn't count.",
+  "With friends out of the ice, you only lose a goo once they've all rolled away."
+ ],
+ "keys": "Left and right arrow keys (or A and D) work the flippers. Hold and let go of either, or Space, to send a goo. Esc opens the tables.",
+ "pad_how": "The left bumper or the D-pad's left works the left flipper, and the right bumper or A the right one. Hold and let go of either to send a goo. B opens the tables.",
+ "pad": {
+  "a": "ArrowRight",
+  "b": "Escape",
+  "x": "ArrowLeft",
+  "y": "Enter",
+  "lb": "ArrowLeft",
+  "rb": "ArrowRight"
+ },
+ "background": "low",
+ "height": 1.55,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start again with the first table? You'll lose your stars and best scores.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#cfe9ff",
+  "hero": "#2f8bff",
+  "friend": "#8fe05a",
+  "good": "#2f9e55",
+  "bad": "#ff5f4f",
+  "star": "#ffc83d",
+  "light": "#ffffff",
+  "ink": "#2b2340"
+ },
+ "sounds": {
+  "flip": {
+   "wave": "triangle",
+   "from": 180,
+   "to": 300,
+   "time": 0.05,
+   "volume": 0.2
+  },
+  "launch": {
+   "wave": "sine",
+   "from": 200,
+   "to": 900,
+   "time": 0.35,
+   "volume": 0.25
+  },
+  "bumper": {
+   "wave": "sine",
+   "from": 320,
+   "to": 760,
+   "time": 0.13,
+   "volume": 0.28
+  },
+  "sling": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 520,
+   "time": 0.09,
+   "volume": 0.22
+  },
+  "knock": {
+   "wave": "triangle",
+   "from": 240,
+   "to": 160,
+   "time": 0.05,
+   "volume": 0.14
+  },
+  "target": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 980,
+   "time": 0.12,
+   "volume": 0.24
+  },
+  "drop": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 180,
+   "time": 0.13,
+   "volume": 0.26
+  },
+  "lane": {
+   "wave": "sine",
+   "from": 880,
+   "to": 1180,
+   "time": 0.1,
+   "volume": 0.2
+  },
+  "spin": {
+   "wave": "square",
+   "from": 500,
+   "to": 620,
+   "time": 0.05,
+   "volume": 0.07
+  },
+  "ramp": {
+   "wave": "sine",
+   "from": 300,
+   "to": 700,
+   "time": 0.3,
+   "volume": 0.2
+  },
+  "hole": {
+   "wave": "sine",
+   "from": 500,
+   "to": 140,
+   "time": 0.35,
+   "volume": 0.25
+  },
+  "pop": {
+   "wave": "sine",
+   "from": 240,
+   "to": 820,
+   "time": 0.16,
+   "volume": 0.26
+  },
+  "pal": {
+   "wave": "sine",
+   "from": 420,
+   "to": 260,
+   "time": 0.2,
+   "volume": 0.28
+  },
+  "ice": {
+   "wave": "triangle",
+   "from": 1200,
+   "to": 700,
+   "time": 0.1,
+   "volume": 0.22
+  },
+  "all": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.3,
+   "volume": 0.28
+  },
+  "mission": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.5,
+   "volume": 0.3
+  },
+  "spring": {
+   "wave": "sine",
+   "from": 200,
+   "to": 1000,
+   "time": 0.25,
+   "volume": 0.28
+  },
+  "lost": {
+   "wave": "sine",
+   "from": 420,
+   "to": 150,
+   "time": 0.5,
+   "volume": 0.22
+  },
+  "saved": {
+   "wave": "sine",
+   "from": 300,
+   "to": 640,
+   "time": 0.3,
+   "volume": 0.24
+  },
+  "gate": {
+   "wave": "sine",
+   "from": 260,
+   "to": 340,
+   "time": 0.07,
+   "volume": 0.14
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1400,
+   "time": 0.7,
+   "volume": 0.3
+  },
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.22
+  }
+ },
+ "content": {
+  "tables": [
+   {
+    "name": "Windmill Meadow",
+    "host": "crumble",
+    "sky": [
+     "#4aa8f5",
+     "#dff4ff"
+    ],
+    "sun": [
+     -0.45,
+     0.8,
+     0.45,
+     1
+    ],
+    "ground": "#5fae3c",
+    "ground_look": "grass",
+    "frame": "#2f7fd6",
+    "floor": "#1f8a6d",
+    "inlay": "#2ba183",
+    "trim": "#fff3c4",
+    "rail": "#ff8a5c",
+    "sling": "#ffd23f",
+    "lamp": "#fff08a",
+    "ramp": "#8fd8ff",
+    "flipper": "#ff4f6d",
+    "targets": "sack",
+    "cheer": "Pancakes for all!",
+    "stars": [
+     3,
+     7
+    ],
+    "bumpers": {
+     "bee": {
+      "color": "#ffc93d",
+      "wears": [
+       "antennae"
+      ],
+      "marks": "stripes",
+      "mark": "#5a3a1c"
+     },
+     "bun": {
+      "color": "#ff9fc4",
+      "wears": [
+       "bunny_ears"
+      ]
+     }
+    },
+    "pals": {},
+    "parts": [
+     [
+      "wall",
+      [
+       [
+        -2.36,
+        -7.1
+       ],
+       [
+        -2.36,
+        -6.1
+       ]
+      ],
+      0.18
+     ],
+     [
+      "wall",
+      [
+       [
+        -1.07,
+        -7.1
+       ],
+       [
+        -1.07,
+        -6.1
+       ]
+      ],
+      0.18
+     ],
+     [
+      "wall",
+      [
+       [
+        0.22,
+        -7.1
+       ],
+       [
+        0.22,
+        -6.1
+       ]
+      ],
+      0.18
+     ],
+     [
+      "wall",
+      [
+       [
+        1.51,
+        -7.1
+       ],
+       [
+        1.51,
+        -6.1
+       ]
+      ],
+      0.18
+     ],
+     [
+      "lane",
+      "l1",
+      -1.715,
+      -6.6
+     ],
+     [
+      "lane",
+      "l2",
+      -0.425,
+      -6.6
+     ],
+     [
+      "lane",
+      "l3",
+      0.865,
+      -6.6
+     ],
+     [
+      "bumper",
+      -2.35,
+      -3.8,
+      1.25,
+      "bee"
+     ],
+     [
+      "bumper",
+      1.5,
+      -3.8,
+      1.25,
+      "bee"
+     ],
+     [
+      "bumper",
+      2.7,
+      -5.5,
+      1.05,
+      "bun"
+     ],
+     [
+      "mill",
+      1.6,
+      -0.7,
+      2.0
+     ],
+     [
+      "drop",
+      "d1",
+      3.8,
+      -0.5,
+      -90
+     ],
+     [
+      "drop",
+      "d2",
+      3.8,
+      -1.5,
+      -90
+     ],
+     [
+      "drop",
+      "d3",
+      3.8,
+      -2.5,
+      -90
+     ],
+     [
+      "hole",
+      "barn",
+      -4.2,
+      -4.8,
+      -4.1,
+      -4.0,
+      3.2,
+      3.5
+     ],
+     [
+      "ramp",
+      "bridge",
+      [
+       [
+        -3.0,
+        0,
+        0.4
+       ],
+       [
+        -3.4,
+        0.7,
+        -1.2
+       ],
+       [
+        -3.9,
+        1.5,
+        -3.4
+       ],
+       [
+        -3.3,
+        1.8,
+        -6.0
+       ],
+       [
+        -0.4,
+        1.8,
+        -7.6
+       ],
+       [
+        2.5,
+        1.7,
+        -6.0
+       ],
+       [
+        3.55,
+        1.4,
+        -3
+       ],
+       [
+        3.45,
+        0.8,
+        1
+       ],
+       [
+        2.86,
+        0.25,
+        3.4
+       ]
+      ]
+     ]
+    ],
+    "missions": [
+     {
+      "do": "lane",
+      "n": 3,
+      "says": "Roll through the 3 gates",
+      "quip": ""
+     },
+     {
+      "do": "bumper",
+      "n": 10,
+      "says": "Wake the bees",
+      "quip": "The gates are open! Now the bees."
+     },
+     {
+      "do": "drop",
+      "n": 3,
+      "says": "Knock down the sacks",
+      "quip": "They're up! Fetch me some flour."
+     },
+     {
+      "do": "mill",
+      "n": 4,
+      "says": "Bump the mill's sails",
+      "quip": "Look, the mill turns! Give it a push."
+     },
+     {
+      "do": "ramp",
+      "n": 2,
+      "says": "Go over the bridge",
+      "quip": "Milled! Carry it over the bridge."
+     },
+     {
+      "do": "hole",
+      "n": 1,
+      "says": "Into the barn!",
+      "quip": "Nearly there. Drop it in the barn!"
+     }
+    ],
+    "party": [
+     [
+      "lane",
+      3,
+      "Roll through the gates"
+     ],
+     [
+      "bumper",
+      10,
+      "Bump the bees"
+     ],
+     [
+      "drop",
+      3,
+      "Knock down the sacks"
+     ],
+     [
+      "mill",
+      5,
+      "Bump the sails"
+     ],
+     [
+      "ramp",
+      2,
+      "Over the bridge"
+     ],
+     [
+      "hole",
+      1,
+      "Into the barn"
+     ]
+    ],
+    "isle": [
+     [
+      "mill",
+      -1.4,
+      -1.0,
+      1,
+      "#e2574c"
+     ],
+     [
+      "tree",
+      1.5,
+      -0.9,
+      0.5,
+      "#57b03a"
+     ],
+     [
+      "tree",
+      1.6,
+      0.6,
+      0.4,
+      "#8fcf4a"
+     ],
+     [
+      "bush",
+      -1.5,
+      1.0,
+      0.5,
+      "#4f9a34"
+     ]
+    ],
+    "scenery": [
+     [
+      "mill",
+      -7.6,
+      -6.5,
+      1,
+      "#e2574c"
+     ],
+     [
+      "tree",
+      7.79,
+      -13.0,
+      1.11,
+      "#d8c840"
+     ],
+     [
+      "tree",
+      -7.23,
+      -12.05,
+      0.76,
+      "#4f9a34"
+     ],
+     [
+      "tree",
+      7.58,
+      -11.1,
+      1.02,
+      "#4f9a34"
+     ],
+     [
+      "tree",
+      -9.15,
+      -10.15,
+      0.88,
+      "#57b03a"
+     ],
+     [
+      "bush",
+      9.1,
+      -9.2,
+      1.15,
+      "#8fcf4a"
+     ],
+     [
+      "tree",
+      -7.81,
+      -8.25,
+      1.06,
+      "#4f9a34"
+     ],
+     [
+      "tree",
+      9.2,
+      -7.3,
+      0.92,
+      "#d8c840"
+     ],
+     [
+      "bush",
+      -7.65,
+      -6.35,
+      0.87,
+      "#4f9a34"
+     ],
+     [
+      "tree",
+      9.46,
+      -5.4,
+      1.16,
+      "#4f9a34"
+     ],
+     [
+      "tree",
+      -9.36,
+      -4.45,
+      1.04,
+      "#4f9a34"
+     ],
+     [
+      "bush",
+      7.51,
+      -3.5,
+      0.96,
+      "#4f9a34"
+     ],
+     [
+      "tree",
+      -8.17,
+      -2.55,
+      0.87,
+      "#4f9a34"
+     ],
+     [
+      "tree",
+      7.21,
+      -1.6,
+      0.98,
+      "#4f9a34"
+     ],
+     [
+      "bush",
+      -8.39,
+      -0.65,
+      0.99,
+      "#4f9a34"
+     ],
+     [
+      "tree",
+      9.59,
+      0.3,
+      0.85,
+      "#d8c840"
+     ],
+     [
+      "tree",
+      -8.65,
+      1.25,
+      0.97,
+      "#8fcf4a"
+     ],
+     [
+      "tree",
+      8.13,
+      2.2,
+      1.04,
+      "#8fcf4a"
+     ],
+     [
+      "tree",
+      -7.26,
+      3.15,
+      0.78,
+      "#8fcf4a"
+     ],
+     [
+      "tree",
+      8.99,
+      4.1,
+      1.06,
+      "#8fcf4a"
+     ],
+     [
+      "tree",
+      -7.86,
+      5.05,
+      0.84,
+      "#d8c840"
+     ],
+     [
+      "tree",
+      7.11,
+      6.0,
+      1.1,
+      "#4f9a34"
+     ],
+     [
+      "bush",
+      -8.76,
+      6.95,
+      0.91,
+      "#4f9a34"
+     ],
+     [
+      "tree",
+      7.84,
+      7.9,
+      0.83,
+      "#d8c840"
+     ],
+     [
+      "bush",
+      -8.77,
+      8.85,
+      0.79,
+      "#8fcf4a"
+     ],
+     [
+      "tree",
+      7.76,
+      9.8,
+      0.88,
+      "#8fcf4a"
+     ],
+     [
+      "tree",
+      -8.49,
+      10.75,
+      0.93,
+      "#d8c840"
+     ],
+     [
+      "tree",
+      -7.63,
+      -13.33,
+      1.3,
+      "#57b03a"
+     ],
+     [
+      "tree",
+      -5.02,
+      -12.42,
+      0.9,
+      "#57b03a"
+     ],
+     [
+      "tree",
+      -3.94,
+      -11.8,
+      1.14,
+      "#8fcf4a"
+     ],
+     [
+      "bush",
+      -1.96,
+      -12.58,
+      0.92,
+      "#57b03a"
+     ],
+     [
+      "tree",
+      0.83,
+      -12.1,
+      1.3,
+      "#8fcf4a"
+     ],
+     [
+      "tree",
+      2.2,
+      -12.45,
+      1.05,
+      "#8fcf4a"
+     ],
+     [
+      "tree",
+      4.44,
+      -12.95,
+      1.01,
+      "#8fcf4a"
+     ],
+     [
+      "tree",
+      6.19,
+      -11.49,
+      0.93,
+      "#8fcf4a"
+     ],
+     [
+      "tree",
+      8.42,
+      -12.03,
+      0.96,
+      "#4f9a34"
+     ]
+    ]
+   },
+   {
+    "name": "Copper Canyon",
+    "host": "dawdle",
+    "sky": [
+     "#f08a4a",
+     "#ffe3b0"
+    ],
+    "sun": [
+     0.4,
+     0.75,
+     0.5,
+     1
+    ],
+    "ground": "#eec07a",
+    "ground_look": "sand",
+    "frame": "#b0502f",
+    "floor": "#b4472f",
+    "inlay": "#c95a3a",
+    "trim": "#ffe2a0",
+    "rail": "#3fb8b0",
+    "sling": "#ffb02e",
+    "lamp": "#8ffcf0",
+    "ramp": "#ffd27a",
+    "flipper": "#2fb0c8",
+    "targets": "stone",
+    "cheer": "Splash!",
+    "stars": [
+     3,
+     7
+    ],
+    "bumpers": {
+     "cactus": {
+      "color": "#58b85a",
+      "wears": [
+       "flowers"
+      ],
+      "marks": "stripes",
+      "mark": "#3f8f48"
+     },
+     "lizard": {
+      "color": "#c5d84a",
+      "wears": [
+       "spikes"
+      ],
+      "eyes": "slits"
+     }
+    },
+    "pals": {
+     "dawdle": {
+      "color": "#7fae5a",
+      "wears": [
+       "shell",
+       "straw_hat"
+      ],
+      "mood": "sleepy"
+     }
+    },
+    "parts": [
+     [
+      "pal",
+      "dawdle",
+      -2.2,
+      -3.0,
+      1.35,
+      7,
+      1.8
+     ],
+     [
+      "hole",
+      "well",
+      -0.425,
+      -5.7,
+      -0.425,
+      -4.9,
+      4.2,
+      2.5
+     ],
+     [
+      "post",
+      -1.75,
+      -5.3,
+      0.4
+     ],
+     [
+      "post",
+      0.9,
+      -5.3,
+      0.4
+     ],
+     [
+      "drop",
+      "d1",
+      -4.6,
+      -2.7,
+      90
+     ],
+     [
+      "drop",
+      "d2",
+      -4.6,
+      -1.7,
+      90
+     ],
+     [
+      "drop",
+      "d3",
+      -4.6,
+      -0.7,
+      90
+     ],
+     [
+      "drop",
+      "d4",
+      -4.6,
+      0.3,
+      90
+     ],
+     [
+      "spinner",
+      "sp",
+      3.3,
+      -0.8,
+      0,
+      0.7
+     ],
+     [
+      "bumper",
+      -2.9,
+      -5.0,
+      1.15,
+      "cactus"
+     ],
+     [
+      "bumper",
+      2.1,
+      -5.0,
+      1.15,
+      "cactus"
+     ],
+     [
+      "bumper",
+      3.0,
+      -3.2,
+      0.95,
+      "lizard"
+     ],
+     [
+      "ramp",
+      "ridge",
+      [
+       [
+        2.0,
+        0,
+        0.5
+       ],
+       [
+        2.4,
+        0.7,
+        -1.2
+       ],
+       [
+        2.9,
+        1.5,
+        -3.4
+       ],
+       [
+        2.4,
+        1.8,
+        -6.0
+       ],
+       [
+        -0.4,
+        1.8,
+        -7.6
+       ],
+       [
+        -3.3,
+        1.7,
+        -6.0
+       ],
+       [
+        -4.3,
+        1.4,
+        -3
+       ],
+       [
+        -4.3,
+        0.8,
+        1
+       ],
+       [
+        -3.71,
+        0.25,
+        3.4
+       ]
+      ]
+     ]
+    ],
+    "missions": [
+     {
+      "do": "pal",
+      "n": 4,
+      "says": "Wake old Dawdle",
+      "quip": ""
+     },
+     {
+      "do": "drop",
+      "n": 4,
+      "says": "Knock down the stones",
+      "quip": "Mm? The old stones hide the way."
+     },
+     {
+      "do": "spinner",
+      "n": 8,
+      "says": "Spin the pump",
+      "quip": "Now the pump. It only needs a spin."
+     },
+     {
+      "do": "bumper",
+      "n": 8,
+      "says": "Shake the cactuses",
+      "quip": "Dry as dust! Shake a cactus or two."
+     },
+     {
+      "do": "ramp",
+      "n": 3,
+      "says": "Run along the ridge",
+      "quip": "I hear water. Up on the ridge!"
+     },
+     {
+      "do": "hole",
+      "n": 2,
+      "says": "Dive into the well",
+      "quip": "It's filling up. Jump in, both feet!"
+     }
+    ],
+    "party": [
+     [
+      "pal",
+      5,
+      "Tickle Dawdle"
+     ],
+     [
+      "drop",
+      4,
+      "Knock down the stones"
+     ],
+     [
+      "spinner",
+      8,
+      "Spin the pump"
+     ],
+     [
+      "bumper",
+      8,
+      "Shake the cactuses"
+     ],
+     [
+      "ramp",
+      2,
+      "Along the ridge"
+     ],
+     [
+      "hole",
+      1,
+      "Dive into the well"
+     ]
+    ],
+    "isle": [
+     [
+      "cactus",
+      -1.4,
+      -0.8,
+      0.55,
+      "#58b85a"
+     ],
+     [
+      "rock",
+      1.5,
+      -0.9,
+      0.5,
+      "#d8854f"
+     ],
+     [
+      "cactus",
+      1.5,
+      0.8,
+      0.4,
+      "#58b85a"
+     ]
+    ],
+    "scenery": [
+     [
+      "rock",
+      7.3,
+      -13.0,
+      1.03,
+      "#e0a062"
+     ],
+     [
+      "rock",
+      -9.26,
+      -12.05,
+      1.11,
+      "#d8854f"
+     ],
+     [
+      "rock",
+      8.01,
+      -11.1,
+      0.97,
+      "#e0a062"
+     ],
+     [
+      "cactus",
+      -7.88,
+      -10.15,
+      1.08,
+      "#e0a062"
+     ],
+     [
+      "rock",
+      9.12,
+      -9.2,
+      1.01,
+      "#e0a062"
+     ],
+     [
+      "rock",
+      -9.08,
+      -8.25,
+      0.92,
+      "#c9704a"
+     ],
+     [
+      "rock",
+      7.19,
+      -7.3,
+      1.24,
+      "#e0a062"
+     ],
+     [
+      "rock",
+      -7.5,
+      -6.35,
+      0.95,
+      "#e0a062"
+     ],
+     [
+      "cactus",
+      8.99,
+      -5.4,
+      0.88,
+      "#d8854f"
+     ],
+     [
+      "cactus",
+      -8.79,
+      -4.45,
+      0.98,
+      "#c9704a"
+     ],
+     [
+      "rock",
+      8.05,
+      -3.5,
+      0.95,
+      "#d8854f"
+     ],
+     [
+      "cactus",
+      -9.4,
+      -2.55,
+      0.76,
+      "#c9704a"
+     ],
+     [
+      "cactus",
+      8.03,
+      -1.6,
+      1.13,
+      "#c9704a"
+     ],
+     [
+      "cactus",
+      -8.43,
+      -0.65,
+      1.19,
+      "#d8854f"
+     ],
+     [
+      "cactus",
+      8.75,
+      0.3,
+      0.92,
+      "#e0a062"
+     ],
+     [
+      "rock",
+      -9.38,
+      1.25,
+      0.97,
+      "#d8854f"
+     ],
+     [
+      "cactus",
+      8.81,
+      2.2,
+      0.81,
+      "#e0a062"
+     ],
+     [
+      "rock",
+      -8.58,
+      3.15,
+      0.82,
+      "#c9704a"
+     ],
+     [
+      "cactus",
+      9.0,
+      4.1,
+      1.01,
+      "#d8854f"
+     ],
+     [
+      "rock",
+      -9.18,
+      5.05,
+      1.16,
+      "#d8854f"
+     ],
+     [
+      "rock",
+      8.18,
+      6.0,
+      0.85,
+      "#c9704a"
+     ],
+     [
+      "rock",
+      -7.61,
+      6.95,
+      0.99,
+      "#c9704a"
+     ],
+     [
+      "cactus",
+      7.2,
+      7.9,
+      1.21,
+      "#c9704a"
+     ],
+     [
+      "rock",
+      -9.6,
+      8.85,
+      0.96,
+      "#e0a062"
+     ],
+     [
+      "rock",
+      7.17,
+      9.8,
+      1.19,
+      "#d8854f"
+     ],
+     [
+      "rock",
+      -7.79,
+      10.75,
+      1.17,
+      "#c9704a"
+     ],
+     [
+      "cactus",
+      -7.2,
+      -11.8,
+      1.24,
+      "#d8854f"
+     ],
+     [
+      "rock",
+      -5.85,
+      -12.59,
+      0.97,
+      "#e0a062"
+     ],
+     [
+      "cactus",
+      -3.29,
+      -11.41,
+      0.96,
+      "#e0a062"
+     ],
+     [
+      "cactus",
+      -1.51,
+      -13.12,
+      1.04,
+      "#d8854f"
+     ],
+     [
+      "rock",
+      0.25,
+      -13.43,
+      0.98,
+      "#d8854f"
+     ],
+     [
+      "rock",
+      2.0,
+      -11.53,
+      1.25,
+      "#e0a062"
+     ],
+     [
+      "rock",
+      4.78,
+      -12.76,
+      1.27,
+      "#e0a062"
+     ],
+     [
+      "rock",
+      6.61,
+      -12.46,
+      0.87,
+      "#e0a062"
+     ],
+     [
+      "rock",
+      8.99,
+      -12.22,
+      1.02,
+      "#e0a062"
+     ]
+    ]
+   },
+   {
+    "name": "Frostbell Peak",
+    "host": "jingle",
+    "sky": [
+     "#5f8fe0",
+     "#eef8ff"
+    ],
+    "sun": [
+     -0.35,
+     0.7,
+     0.6,
+     1
+    ],
+    "ground": "#eef6ff",
+    "ground_look": "plain",
+    "frame": "#4f5fc8",
+    "floor": "#2f5fae",
+    "inlay": "#3f74c4",
+    "trim": "#ffffff",
+    "rail": "#9fdcff",
+    "sling": "#ff6f8f",
+    "lamp": "#ffe27a",
+    "ramp": "#d8f4ff",
+    "flipper": "#ff5f7f",
+    "targets": "bell",
+    "cheer": "Ring them all!",
+    "stars": [
+     2,
+     5
+    ],
+    "bumpers": {
+     "snow": {
+      "color": "#f4faff",
+      "wears": [
+       "beanie"
+      ]
+     },
+     "owl": {
+      "color": "#a8b8ff",
+      "wears": [
+       "scarf"
+      ],
+      "eyes": "round"
+     }
+    },
+    "pals": {},
+    "parts": [
+     [
+      "target",
+      "t1",
+      -4.8,
+      -2.5,
+      90
+     ],
+     [
+      "target",
+      "t2",
+      -0.425,
+      -7.0,
+      0
+     ],
+     [
+      "target",
+      "t3",
+      3.92,
+      -2.5,
+      -90
+     ],
+     [
+      "ice",
+      "i1",
+      -3.0,
+      -2.2,
+      1.15
+     ],
+     [
+      "ice",
+      "i2",
+      2.15,
+      -2.2,
+      1.15
+     ],
+     [
+      "bumper",
+      -1.85,
+      -4.3,
+      1.3,
+      "snow"
+     ],
+     [
+      "bumper",
+      1.0,
+      -4.3,
+      1.3,
+      "snow"
+     ],
+     [
+      "lane",
+      "l1",
+      -4.45,
+      -0.2
+     ],
+     [
+      "lane",
+      "l2",
+      3.6,
+      -0.2
+     ],
+     [
+      "hole",
+      "cave",
+      3.3,
+      -4.9,
+      3.2,
+      -4.1,
+      -3.2,
+      3.2
+     ],
+     [
+      "ramp",
+      "sled",
+      [
+       [
+        -0.425,
+        0,
+        -0.6
+       ],
+       [
+        -0.425,
+        0.8,
+        -2.2
+       ],
+       [
+        -0.7,
+        1.7,
+        -4.4
+       ],
+       [
+        -2.4,
+        2.0,
+        -6.1
+       ],
+       [
+        -4.2,
+        1.7,
+        -4.6
+       ],
+       [
+        -4.4,
+        1.3,
+        -1.5
+       ],
+       [
+        -4.3,
+        0.7,
+        1
+       ],
+       [
+        -3.71,
+        0.25,
+        3.4
+       ]
+      ]
+     ]
+    ],
+    "missions": [
+     {
+      "do": "target",
+      "n": 3,
+      "says": "Ring the 3 bells",
+      "quip": "",
+      "shut": true
+     },
+     {
+      "do": "ice",
+      "n": 1,
+      "says": "Crack the ice",
+      "quip": "Did you hear that? Someone's in the ice!"
+     },
+     {
+      "do": "bumper",
+      "n": 10,
+      "says": "Bump the snow goos",
+      "quip": "One friend out! Warm up the snow goos."
+     },
+     {
+      "do": "lane",
+      "n": 2,
+      "says": "Roll up both sides",
+      "quip": "Up the sides, left and right!"
+     },
+     {
+      "do": "ice",
+      "n": 2,
+      "says": "Free both friends",
+      "quip": "Two more in the ice. All together now!"
+     },
+     {
+      "do": "ramp",
+      "n": 3,
+      "says": "Ride the sled run",
+      "quip": "Everybody on the sled run!"
+     }
+    ],
+    "party": [
+     [
+      "target",
+      3,
+      "Ring the bells",
+      true
+     ],
+     [
+      "ice",
+      1,
+      "Crack the ice"
+     ],
+     [
+      "bumper",
+      10,
+      "Bump the snow goos"
+     ],
+     [
+      "lane",
+      2,
+      "Roll up both sides"
+     ],
+     [
+      "ramp",
+      2,
+      "Ride the sled run"
+     ],
+     [
+      "hole",
+      1,
+      "Into the cave"
+     ]
+    ],
+    "isle": [
+     [
+      "pine",
+      -1.4,
+      -0.8,
+      0.45,
+      "#3f8f7a"
+     ],
+     [
+      "pine",
+      1.5,
+      -0.6,
+      0.5,
+      "#4fa08a"
+     ],
+     [
+      "drift",
+      1.3,
+      1.0,
+      0.4,
+      "#ffffff"
+     ]
+    ],
+    "scenery": [
+     [
+      "pine",
+      8.76,
+      -13.0,
+      1.06,
+      "#4fa08a"
+     ],
+     [
+      "pine",
+      -7.51,
+      -12.05,
+      1.15,
+      "#5fb09a"
+     ],
+     [
+      "drift",
+      9.3,
+      -11.1,
+      0.79,
+      "#ffffff"
+     ],
+     [
+      "pine",
+      -7.86,
+      -10.15,
+      0.94,
+      "#3f8f7a"
+     ],
+     [
+      "pine",
+      9.3,
+      -9.2,
+      1.05,
+      "#5fb09a"
+     ],
+     [
+      "pine",
+      -9.08,
+      -8.25,
+      1.15,
+      "#3f8f7a"
+     ],
+     [
+      "pine",
+      7.47,
+      -7.3,
+      1.24,
+      "#5fb09a"
+     ],
+     [
+      "drift",
+      -9.58,
+      -6.35,
+      0.79,
+      "#ffffff"
+     ],
+     [
+      "pine",
+      8.69,
+      -5.4,
+      1.09,
+      "#5fb09a"
+     ],
+     [
+      "pine",
+      -8.61,
+      -4.45,
+      1.17,
+      "#4fa08a"
+     ],
+     [
+      "drift",
+      8.06,
+      -3.5,
+      1.05,
+      "#ffffff"
+     ],
+     [
+      "drift",
+      -7.57,
+      -2.55,
+      0.93,
+      "#ffffff"
+     ],
+     [
+      "pine",
+      8.4,
+      -1.6,
+      1.01,
+      "#4fa08a"
+     ],
+     [
+      "pine",
+      -8.32,
+      -0.65,
+      1.23,
+      "#4fa08a"
+     ],
+     [
+      "pine",
+      8.14,
+      0.3,
+      1.04,
+      "#4fa08a"
+     ],
+     [
+      "pine",
+      -9.33,
+      1.25,
+      0.98,
+      "#5fb09a"
+     ],
+     [
+      "drift",
+      9.15,
+      2.2,
+      0.95,
+      "#ffffff"
+     ],
+     [
+      "drift",
+      -7.07,
+      3.15,
+      1.01,
+      "#ffffff"
+     ],
+     [
+      "drift",
+      9.39,
+      4.1,
+      1.05,
+      "#ffffff"
+     ],
+     [
+      "pine",
+      -8.96,
+      5.05,
+      0.99,
+      "#5fb09a"
+     ],
+     [
+      "pine",
+      9.32,
+      6.0,
+      1.14,
+      "#3f8f7a"
+     ],
+     [
+      "pine",
+      -7.18,
+      6.95,
+      0.82,
+      "#3f8f7a"
+     ],
+     [
+      "pine",
+      8.03,
+      7.9,
+      1.04,
+      "#5fb09a"
+     ],
+     [
+      "drift",
+      -8.85,
+      8.85,
+      1.02,
+      "#ffffff"
+     ],
+     [
+      "drift",
+      7.64,
+      9.8,
+      1.13,
+      "#ffffff"
+     ],
+     [
+      "pine",
+      -9.47,
+      10.75,
+      0.79,
+      "#4fa08a"
+     ],
+     [
+      "pine",
+      -7.12,
+      -12.94,
+      1.1,
+      "#5fb09a"
+     ],
+     [
+      "drift",
+      -5.83,
+      -11.76,
+      1.01,
+      "#ffffff"
+     ],
+     [
+      "drift",
+      -3.28,
+      -12.74,
+      1.15,
+      "#ffffff"
+     ],
+     [
+      "drift",
+      -1.84,
+      -12.39,
+      0.91,
+      "#ffffff"
+     ],
+     [
+      "pine",
+      0.51,
+      -12.3,
+      0.88,
+      "#4fa08a"
+     ],
+     [
+      "drift",
+      2.39,
+      -13.04,
+      1.23,
+      "#ffffff"
+     ],
+     [
+      "pine",
+      4.39,
+      -12.42,
+      0.81,
+      "#5fb09a"
+     ],
+     [
+      "pine",
+      6.3,
+      -13.29,
+      0.84,
+      "#3f8f7a"
+     ],
+     [
+      "drift",
+      8.82,
+      -11.96,
+      1.08,
+      "#ffffff"
+     ]
+    ]
+   },
+   {
+    "name": "Castle of Gloom",
+    "host": "king",
+    "sky": [
+     "#2a1f5c",
+     "#a05fc0"
+    ],
+    "sun": [
+     -0.3,
+     0.8,
+     0.5,
+     0.8
+    ],
+    "ground": "#4a3a78",
+    "ground_look": "rock",
+    "frame": "#6d3fae",
+    "floor": "#2c1f58",
+    "inlay": "#3b2a70",
+    "trim": "#ffd86a",
+    "rail": "#a56fe8",
+    "sling": "#ff6fb0",
+    "lamp": "#ffd86a",
+    "ramp": "#d0a0ff",
+    "flipper": "#ffb02e",
+    "targets": "lamp",
+    "cheer": "A friend for the King!",
+    "stars": [
+     3,
+     7
+    ],
+    "bumpers": {
+     "bat": {
+      "color": "#7f5fd8",
+      "wears": [
+       "bat_wings"
+      ],
+      "eyes": "slits"
+     },
+     "imp": {
+      "color": "#ff7fa0",
+      "wears": [
+       "horns"
+      ],
+      "eyes": "one"
+     }
+    },
+    "pals": {
+     "king": {
+      "color": "#c22f7f",
+      "wears": [
+       "crown",
+       "cape"
+      ],
+      "mood": "angry",
+      "eyes": "slits"
+     }
+    },
+    "parts": [
+     [
+      "target",
+      "t1",
+      -4.75,
+      -0.4,
+      90
+     ],
+     [
+      "target",
+      "t2",
+      -4.6,
+      -3.4,
+      80
+     ],
+     [
+      "target",
+      "t3",
+      3.85,
+      -0.4,
+      -90
+     ],
+     [
+      "target",
+      "t4",
+      3.8,
+      -3.4,
+      -80
+     ],
+     [
+      "drop",
+      "d1",
+      -1.3,
+      -4.6,
+      0
+     ],
+     [
+      "drop",
+      "d2",
+      -0.425,
+      -4.6,
+      0
+     ],
+     [
+      "drop",
+      "d3",
+      0.45,
+      -4.6,
+      0
+     ],
+     [
+      "wall",
+      [
+       [
+        -1.95,
+        -4.6
+       ],
+       [
+        -1.95,
+        -6.6
+       ],
+       [
+        1.1,
+        -6.6
+       ],
+       [
+        1.1,
+        -4.6
+       ]
+      ],
+      0.22
+     ],
+     [
+      "hole",
+      "throne",
+      -0.425,
+      -5.7,
+      -0.425,
+      -3.9,
+      0,
+      4
+     ],
+     [
+      "pal",
+      "king",
+      -2.4,
+      -2.5,
+      1.55,
+      5,
+      1.6,
+      3
+     ],
+     [
+      "bumper",
+      -3.2,
+      -5.8,
+      1.1,
+      "bat"
+     ],
+     [
+      "bumper",
+      2.35,
+      -5.8,
+      1.1,
+      "imp"
+     ],
+     [
+      "ramp",
+      "wall",
+      [
+       [
+        -3.0,
+        0,
+        0.6
+       ],
+       [
+        -3.4,
+        0.7,
+        -1.0
+       ],
+       [
+        -3.9,
+        1.5,
+        -3.4
+       ],
+       [
+        -3.3,
+        1.9,
+        -6.4
+       ],
+       [
+        -0.4,
+        1.9,
+        -8.0
+       ],
+       [
+        2.5,
+        1.8,
+        -6.4
+       ],
+       [
+        3.55,
+        1.4,
+        -3
+       ],
+       [
+        3.45,
+        0.8,
+        1
+       ],
+       [
+        2.86,
+        0.25,
+        3.4
+       ]
+      ]
+     ]
+    ],
+    "missions": [
+     {
+      "do": "target",
+      "n": 4,
+      "says": "Light the 4 lamps",
+      "quip": ""
+     },
+     {
+      "do": "bumper",
+      "n": 8,
+      "says": "Shoo the bats",
+      "quip": "Who lit those? Bats! See to it!"
+     },
+     {
+      "do": "drop",
+      "n": 3,
+      "says": "Knock on the door",
+      "quip": "Hey! Those are my best bats."
+     },
+     {
+      "do": "ramp",
+      "n": 2,
+      "says": "Run along the wall",
+      "quip": "My door! Get down off my wall!"
+     },
+     {
+      "do": "pal",
+      "n": 5,
+      "says": "Tickle the King",
+      "quip": "Ha! Stop. Ha ha! That tickles!"
+     },
+     {
+      "do": "hole",
+      "n": 1,
+      "says": "Take the throne",
+      "quip": "Fine. Try my chair. It's quite bouncy."
+     }
+    ],
+    "party": [
+     [
+      "target",
+      4,
+      "Light the lamps"
+     ],
+     [
+      "bumper",
+      8,
+      "Shoo the bats"
+     ],
+     [
+      "drop",
+      3,
+      "Knock on the door"
+     ],
+     [
+      "ramp",
+      2,
+      "Along the wall"
+     ],
+     [
+      "pal",
+      5,
+      "Tickle the King"
+     ]
+    ],
+    "isle": [
+     [
+      "tower",
+      -1.3,
+      -0.9,
+      0.62,
+      "#7a68b8"
+     ],
+     [
+      "crystal",
+      1.5,
+      -0.6,
+      0.5,
+      "#c05ae8"
+     ],
+     [
+      "crystal",
+      1.4,
+      1.0,
+      0.35,
+      "#5fd0ff"
+     ]
+    ],
+    "scenery": [
+     [
+      "tower",
+      -7.8,
+      -8.0,
+      1.2,
+      "#6a58a8"
+     ],
+     [
+      "tower",
+      7.8,
+      -8.0,
+      1.2,
+      "#6a58a8"
+     ],
+     [
+      "rock",
+      8.38,
+      -13.0,
+      1.19,
+      "#6a58a8"
+     ],
+     [
+      "rock",
+      -8.84,
+      -12.05,
+      1.21,
+      "#6a58a8"
+     ],
+     [
+      "rock",
+      9.2,
+      -11.1,
+      1.17,
+      "#6a58a8"
+     ],
+     [
+      "crystal",
+      -8.23,
+      -10.15,
+      1.2,
+      "#5fd0ff"
+     ],
+     [
+      "rock",
+      9.42,
+      -9.2,
+      1.17,
+      "#6a58a8"
+     ],
+     [
+      "rock",
+      -8.92,
+      -8.25,
+      1.16,
+      "#6a58a8"
+     ],
+     [
+      "rock",
+      8.51,
+      -7.3,
+      1.15,
+      "#6a58a8"
+     ],
+     [
+      "rock",
+      -8.63,
+      -6.35,
+      0.92,
+      "#6a58a8"
+     ],
+     [
+      "crystal",
+      9.32,
+      -5.4,
+      1.19,
+      "#c05ae8"
+     ],
+     [
+      "rock",
+      -7.84,
+      -4.45,
+      0.99,
+      "#6a58a8"
+     ],
+     [
+      "crystal",
+      7.46,
+      -3.5,
+      0.77,
+      "#c05ae8"
+     ],
+     [
+      "crystal",
+      -7.52,
+      -2.55,
+      0.79,
+      "#c05ae8"
+     ],
+     [
+      "rock",
+      7.8,
+      -1.6,
+      1.0,
+      "#6a58a8"
+     ],
+     [
+      "crystal",
+      -9.19,
+      -0.65,
+      1.06,
+      "#c05ae8"
+     ],
+     [
+      "rock",
+      9.53,
+      0.3,
+      0.76,
+      "#6a58a8"
+     ],
+     [
+      "crystal",
+      -7.94,
+      1.25,
+      1.2,
+      "#5fd0ff"
+     ],
+     [
+      "rock",
+      9.23,
+      2.2,
+      1.07,
+      "#6a58a8"
+     ],
+     [
+      "crystal",
+      -7.45,
+      3.15,
+      1.0,
+      "#c05ae8"
+     ],
+     [
+      "rock",
+      9.24,
+      4.1,
+      0.9,
+      "#6a58a8"
+     ],
+     [
+      "crystal",
+      -8.83,
+      5.05,
+      0.97,
+      "#c05ae8"
+     ],
+     [
+      "crystal",
+      7.05,
+      6.0,
+      1.19,
+      "#5fd0ff"
+     ],
+     [
+      "rock",
+      -8.97,
+      6.95,
+      0.95,
+      "#6a58a8"
+     ],
+     [
+      "rock",
+      -7.25,
+      -11.9,
+      0.94,
+      "#6a58a8"
+     ],
+     [
+      "crystal",
+      -5.6,
+      -12.86,
+      1.14,
+      "#c05ae8"
+     ],
+     [
+      "rock",
+      -3.24,
+      -11.61,
+      1.29,
+      "#6a58a8"
+     ],
+     [
+      "rock",
+      -1.91,
+      -11.91,
+      1.27,
+      "#6a58a8"
+     ],
+     [
+      "rock",
+      0.5,
+      -11.67,
+      0.97,
+      "#6a58a8"
+     ],
+     [
+      "rock",
+      2.99,
+      -11.8,
+      0.92,
+      "#6a58a8"
+     ],
+     [
+      "crystal",
+      4.8,
+      -12.16,
+      1.23,
+      "#c05ae8"
+     ],
+     [
+      "rock",
+      6.08,
+      -13.43,
+      0.89,
+      "#6a58a8"
+     ],
+     [
+      "crystal",
+      8.68,
+      -12.03,
+      1.1,
+      "#5fd0ff"
+     ]
+    ]
+   }
+  ],
+  "oops": [
+   "Whoops! Up you go again.",
+   "That's all right. Everybody rolls.",
+   "Shake it off, and try again.",
+   "Nothing lost but a little dignity."
+  ],
+  "cheers": [
+   "Splendid! What's next?",
+   "Look at you go!",
+   "More! More!",
+   "That was a good one."
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero"
+   },
+   "crumble": {
+    "who": "Crumble",
+    "color": "#ffb36b",
+    "wears": [
+     "chef_hat"
+    ],
+    "hat": "cloud",
+    "hat_color": "light"
+   },
+   "dawdle": {
+    "who": "Dawdle",
+    "color": "#7fae5a",
+    "wears": [
+     "shell"
+    ],
+    "mood": "sleepy",
+    "hat": "leaf",
+    "hat_color": "star"
+   },
+   "jingle": {
+    "who": "Jingle",
+    "color": "#ff8fb0",
+    "wears": [
+     "beanie"
+    ],
+    "hat": "heart",
+    "hat_color": "light"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "#c22f7f",
+    "mood": "angry",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "star"
+   }
+  },
+  "tale": {
+   "table0": [
+    [
+     "crumble",
+     "The mill has stopped, and I promised pancakes to the whole meadow!"
+    ],
+    [
+     "crumble",
+     "Roll about and wake everybody up, would you? You're so good at rolling."
+    ]
+   ],
+   "done0": [
+    [
+     "crumble",
+     "Forty pancakes! Well, thirty-nine. I had to test one."
+    ],
+    [
+     "crumble",
+     "Take some to Dawdle in the canyon. Go slowly. Dawdle does."
+    ]
+   ],
+   "table1": [
+    [
+     "dawdle",
+     "Zzz... Pancakes? Mmm. Hard to swallow. The well's been dry since Tuesday."
+    ],
+    [
+     "you",
+     "Then let's get it going again!"
+    ]
+   ],
+   "done1": [
+    [
+     "dawdle",
+     "Ahh. I haven't been this wet since I was an egg."
+    ],
+    [
+     "dawdle",
+     "There's a party on Frostbell Peak. I set off last spring. Tell them I'm close."
+    ]
+   ],
+   "table2": [
+    [
+     "jingle",
+     "You're here for the party? Everybody's late! I think they froze on the way."
+    ],
+    [
+     "jingle",
+     "Ring the bells, and listen for knocking."
+    ]
+   ],
+   "done2": [
+    [
+     "jingle",
+     "Everybody's here! Well, nobody asked the King of Gloom. Nobody ever does."
+    ],
+    [
+     "you",
+     "I'll go and ask."
+    ]
+   ],
+   "table3": [
+    [
+     "king",
+     "WHO is rolling on my table? I built it for two. Nobody ever came."
+    ],
+    [
+     "you",
+     "I came! Is it my turn?"
+    ]
+   ],
+   "done3": [
+    [
+     "king",
+     "You took my throne, and I'm not even cross. How odd."
+    ],
+    [
+     "king",
+     "A party? With ME? I'll bring the good bats."
+    ]
+   ],
+   "party": [
+    [
+     "you",
+     "Three goos, and as many points as we can get!"
+    ]
+   ]
+  }
+ }
+}

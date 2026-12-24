@@ -1,0 +1,7818 @@
+{
+ "name": "Locked In",
+ "order": 1,
+ "category": "Puzzle",
+ "icon": "key",
+ "description": "Search a small 3D room, find the clues, and work its contraptions until the door opens. Twelve rooms, and one runaway duck.",
+ "keywords": "escape room, escape the room, room escape, locked room, find the key, clues, codes, puzzle, 3d, hidden, contraption, mirrors, magnets, gears",
+ "how": [
+  "Turn the room by sliding, and tap a white ring to step closer.",
+  "Tap what's there: open it, turn it, read it, or take it.",
+  "What you find goes in your bag. Tap it there, then tap where it belongs, or slide it there.",
+  "Rings with signs or numbers are locks. Turn each one until it matches a clue.",
+  "Stuck? The light bulb helps in three steps: a nudge, a clue, and then it shows you."
+ ],
+ "tips": [
+  "Everything you need is in the room you're in, and nothing can go wrong for good.",
+  "A check instead of a ring means there's nothing left to do there.",
+  "Tap something in your bag, then Look at It, to turn it around and read what it is.",
+  "Up to two hints still earn three stars. There's no time limit, and the clock on the first page is only for fun.",
+  "If something doesn't work yet, look at what it says. It often says what's missing."
+ ],
+ "keys": "Move between things with the arrow keys, and press Enter to tap. Q and E turn the room, H gives a hint, X looks at the thing in your hand, and Backspace steps back.",
+ "pad_how": "Move with the stick or D-pad and press A to choose. B steps back, Y gives a hint, X looks at the thing in your hand, and the triggers turn the room.",
+ "pad": {
+  "x": "x",
+  "y": "h",
+  "b": "Backspace",
+  "lt": "q",
+  "rt": "e"
+ },
+ "background": "night",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start again from the first door? You'll lose your stars.",
+ "settings": {},
+ "levels": [],
+ "content": {
+  "names": [
+   "The Captain's Bunk",
+   "The Engine Room",
+   "The Lookout",
+   "The Cuckoo Wall",
+   "The Gear Loft",
+   "The Marble Clock",
+   "The Ice Kitchen",
+   "The Hall of Light",
+   "The Cold Store",
+   "The Wizard's Bathroom",
+   "The Sizing Room",
+   "Through the Mirror"
+  ],
+  "items": {
+   "small-key": [
+    "Small key",
+    "A small key, still warm from the pillow."
+   ],
+   "crank": [
+    "Crank",
+    "A crank. It wants to turn something."
+   ],
+   "wheel": [
+    "Hatch wheel",
+    "The hatch wheel. It should be on the hatch!"
+   ],
+   "shovel": [
+    "Shovel",
+    "An empty shovel."
+   ],
+   "coal": [
+    "Shovel of coal",
+    "A shovel full of coal, for something hungry."
+   ],
+   "valve": [
+    "Green valve wheel",
+    "A wheel for a valve."
+   ],
+   "cloth": [
+    "Cloth",
+    "A clean cloth, for something dirty."
+   ],
+   "horn-cord": [
+    "Horn cord",
+    "The cord of a horn."
+   ],
+   "hand": [
+    "Clock hand",
+    "The short hand of a clock, with some cream on it."
+   ],
+   "winder": [
+    "Winding key",
+    "It winds up a clock. A large one, I think."
+   ],
+   "cheese": [
+    "Cheese",
+    "A fine piece of cheese. Not for me. Probably."
+   ],
+   "bob": [
+    "Pendulum",
+    "The weight of a pendulum, to hang in a clock."
+   ],
+   "gear-s": [
+    "Small gear",
+    "A small gear."
+   ],
+   "gear-m": [
+    "Middle gear",
+    "A middle-sized gear."
+   ],
+   "gear-l": [
+    "Large gear",
+    "A large gear. It used to be a table."
+   ],
+   "coin": [
+    "Coin",
+    "A coin with a star."
+   ],
+   "marble": [
+    "Marble",
+    "A blue marble. It wants to roll."
+   ],
+   "handle": [
+    "Switch handle",
+    "The handle of a switch."
+   ],
+   "ice-block": [
+    "Block of ice",
+    "A block of ice, with something red inside."
+   ],
+   "mold": [
+    "Key mold",
+    "A mold in the shape of a key. It is empty."
+   ],
+   "mold-full": [
+    "Mold of water",
+    "A key made of water. Don't spill."
+   ],
+   "ladle": [
+    "Ladle",
+    "An empty ladle."
+   ],
+   "ladle-full": [
+    "Warm water",
+    "A ladle of warm water."
+   ],
+   "ice-key": [
+    "Ice key",
+    "A key of ice. It is a bit slippery."
+   ],
+   "mirror": [
+    "Mirror",
+    "A small mirror on a foot."
+   ],
+   "knob": [
+    "Knob",
+    "A knob, for something that will not turn."
+   ],
+   "magnet": [
+    "Magnet",
+    "A magnet. It likes iron."
+   ],
+   "iron-key": [
+    "Iron key",
+    "An iron key, with a lightning bolt on it."
+   ],
+   "fuse": [
+    "Fuse",
+    "A fuse. It smells of cheese."
+   ],
+   "lever": [
+    "Lever",
+    "A lever that belongs in a socket."
+   ],
+   "plug": [
+    "Bath plug",
+    "A bath plug. It made a fine hat."
+   ],
+   "tap-wheel": [
+    "Red wheel",
+    "The wheel of a hot tap."
+   ],
+   "bubbles": [
+    "Bubble bath",
+    "\"Fill the tub to line 2. No more, no less.\""
+   ],
+   "tiny-book": [
+    "Tiny book",
+    "A book, far too small to read."
+   ],
+   "pebble": [
+    "Pebble",
+    "\"Heavy when large\", says its label."
+   ],
+   "gold-key": [
+    "Gold key",
+    "A tiny key that used to be a giant."
+   ],
+   "key-left": [
+    "Pink key",
+    "A pink key, with its teeth on the right."
+   ],
+   "key-right": [
+    "Pink key",
+    "A pink key, with its teeth on the left."
+   ],
+   "candle": [
+    "Candle",
+    "A candle that isn't lit."
+   ],
+   "flame": [
+    "Lit candle",
+    "A lit candle. Mind the curtains."
+   ],
+   "bread": [
+    "Bread",
+    "Fresh bread. Ducks love it."
+   ]
+  },
+  "papers": {
+   "book": {
+    "title": "The Book of Sizes",
+    "signs": [
+     "moon",
+     "heart",
+     "drop"
+    ],
+    "says": "Chapter one: the drawer.\n\nTurn its rings to the moon, the heart, and the drop.\n\nChapter two is much too small to read."
+   },
+   "list": {
+    "title": "Shopping",
+    "says": "4 fish\n2 eggs\n3 cheeses\n\nAll of it goes in my lunch box, in that order.\n\nCook Frostina"
+   },
+   "hat": {
+    "title": "A note in the hat",
+    "says": "My drawer opens by the clocks that stopped. The round one, the square one, and the little house. I'd write the numbers down, but then anybody could open it.\n\nMadam Tock"
+   },
+   "tune": {
+    "title": "The Clock's Own Tune",
+    "signs": [
+     "star",
+     "sun",
+     "star",
+     "moon"
+    ],
+    "says": "Play it slowly, one bell at a time. If you ring a wrong one, start again.\n\nMind the cat."
+   },
+   "chest": {
+    "title": "Note to self",
+    "says": "I always forget the code of my chest. So I hung it on the buoys outside, where no burglar would ever swim. Clever me! Read them from left to right.\n\nThe Captain"
+   }
+  },
+  "ends": [
+   "One hatch down. The duck is already around the corner.",
+   "The engine hums. The duck waddles on.",
+   "Fresh air at last! Somebody quacks up ahead.",
+   "Twelve o'clock, and all is ticking.",
+   "Up goes the hatch, and off goes the duck.",
+   "What a lovely tune. The cat disagrees.",
+   "The key is a puddle now. It did its work.",
+   "Light finds a way, and so do we.",
+   "Out of the cold! The duck left wet prints.",
+   "Squeaky clean. The duck went on ahead.",
+   "A tight fit, but we're out.",
+   "The duck is home, and it squeaks with joy."
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   },
+   "duck": {
+    "who": "The duck",
+    "color": "#ffd02e",
+    "mood": "happy"
+   },
+   "captain": {
+    "who": "The Captain",
+    "color": "#e8584a",
+    "hat": "shield",
+    "hat_color": "#3fd0c0",
+    "mood": "happy"
+   },
+   "clock": {
+    "who": "Madam Tock",
+    "color": "#a87ad0",
+    "hat": "flower",
+    "hat_color": "#ffc83d",
+    "mood": "happy"
+   },
+   "cook": {
+    "who": "Cook Frostina",
+    "color": "#8fd6ff",
+    "hat": "cloud",
+    "hat_color": "#ffffff",
+    "mood": "happy"
+   },
+   "wizard": {
+    "who": "The Wizard",
+    "color": "#7a5fe0",
+    "hat": "star",
+    "hat_color": "#ffc83d",
+    "mood": "happy"
+   },
+   "gloom": {
+    "who": "The King of Gloom",
+    "color": "#5a5470",
+    "hat": "crown",
+    "hat_color": "#ffc83d",
+    "mood": "sad"
+   }
+  },
+  "tale": {
+   "room1": [
+    [
+     "wizard",
+     "My rubber duck has run away! It squeaks, it waddles, and it locks every door behind it."
+    ],
+    [
+     "you",
+     "I'll bring it back. How far can a duck get?"
+    ]
+   ],
+   "room4": [
+    [
+     "captain",
+     "Your duck? It left through the periscope. It went up, toward the clockmaker's attic."
+    ],
+    [
+     "you",
+     "Of course it did."
+    ]
+   ],
+   "room7": [
+    [
+     "clock",
+     "A duck went by at a quarter past. It took the sledge to the ice palace."
+    ],
+    [
+     "you",
+     "I should have brought socks."
+    ]
+   ],
+   "room10": [
+    [
+     "cook",
+     "It ate my soup and followed the warm pipes. They lead to the wizard's bathroom."
+    ],
+    [
+     "you",
+     "The duck is going home by itself?"
+    ]
+   ],
+   "end": [
+    [
+     "gloom",
+     "I left the bath door open. I only wanted to see the duck. My own tub is so quiet."
+    ],
+    [
+     "wizard",
+     "Then come on Tuesdays! It squeaks for anybody."
+    ],
+    [
+     "gloom",
+     "Tuesdays. I'll bring a towel."
+    ]
+   ]
+  },
+  "room1": {
+   "door": "hatch",
+   "says": "The duck bumped the hatch, and its wheel is gone. Look around!",
+   "places": [
+    {
+     "id": "hatch",
+     "name": "The hatch",
+     "w": 0,
+     "at": [
+      0,
+      1.45,
+      0.3
+     ],
+     "wide": 3.0,
+     "stand": [
+      -1.6,
+      1.5
+     ]
+    },
+    {
+     "id": "port",
+     "name": "The round window",
+     "w": 1,
+     "at": [
+      0.2,
+      1.75,
+      0.3
+     ],
+     "wide": 3.6,
+     "stand": [
+      -1.4,
+      1.6
+     ],
+     "done": "wound>2"
+    },
+    {
+     "id": "desk",
+     "name": "The desk",
+     "w": 2,
+     "at": [
+      0,
+      1.0,
+      0.7
+     ],
+     "wide": 2.6,
+     "tilt": 30,
+     "stand": [
+      1.5,
+      1.7
+     ],
+     "done": "read"
+    },
+    {
+     "id": "bunk",
+     "name": "The bunk",
+     "w": 3,
+     "at": [
+      -0.3,
+      0.75,
+      0.9
+     ],
+     "wide": 3.2,
+     "tilt": 30,
+     "stand": [
+      -1.9,
+      1.9
+     ],
+     "done": "got-crank"
+    },
+    {
+     "id": "chest",
+     "name": "The sea chest",
+     "w": 4,
+     "at": [
+      0,
+      0.5,
+      0.4
+     ],
+     "wide": 1.9,
+     "tilt": 26,
+     "stand": [
+      1.4,
+      0.8
+     ],
+     "done": "got-wheel"
+    }
+   ],
+   "parts": [
+    {
+     "id": "pillow",
+     "see": "bunk",
+     "name": "Pillow",
+     "at": [
+      -1.12,
+      1.0,
+      0.8
+     ],
+     "size": [
+      0.9,
+      0.5
+     ],
+     "when": "!pillow",
+     "tap": [
+      [
+       "!pillow",
+       "set pillow 1; snd soft; say Under the pillow: crumbs, and a small key."
+      ]
+     ]
+    },
+    {
+     "id": "smallkey",
+     "see": "bunk",
+     "name": "Small key",
+     "at": [
+      -1.0,
+      0.92,
+      0.8
+     ],
+     "size": [
+      0.6,
+      0.4
+     ],
+     "when": "pillow !key",
+     "tap": [
+      [
+       "",
+       "set key 1; give small-key; say A small key. It must fit something small."
+      ]
+     ]
+    },
+    {
+     "id": "drawer",
+     "see": "bunk",
+     "name": "Drawer",
+     "at": [
+      0.3,
+      0.35,
+      1.5
+     ],
+     "size": [
+      1.5,
+      0.45
+     ],
+     "when": "!drawer",
+     "tap": [
+      [
+       "!drawer",
+       "snd no; say The drawer under the bunk is locked. It has a small keyhole."
+      ]
+     ],
+     "uses": {
+      "small-key": [
+       [
+        "",
+        "take small-key; set drawer 1; snd slide; say It slides open, with a smell of old socks."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "crank",
+     "see": "bunk",
+     "name": "Crank",
+     "at": [
+      0.3,
+      0.45,
+      1.75
+     ],
+     "size": [
+      0.7,
+      0.5
+     ],
+     "when": "drawer !got-crank",
+     "tap": [
+      [
+       "",
+       "set got-crank 1; give crank; say A crank, wrapped in a sock."
+      ]
+     ]
+    },
+    {
+     "id": "winch",
+     "see": "port",
+     "name": "Winch",
+     "at": [
+      1.65,
+      1.0,
+      0.5
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "tap": [
+      [
+       "!crank",
+       "say A winch for the shutter. Its crank is missing.; snd no"
+      ],
+      [
+       "wound<3",
+       "add wound 1 3; snd crank"
+      ],
+      [
+       "",
+       "say The shutter is all the way up."
+      ]
+     ],
+     "uses": {
+      "crank": [
+       [
+        "",
+        "take crank; set crank 1; snd click; say The crank fits. Now give it a turn."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "shutter",
+     "see": "port",
+     "name": "Shutter",
+     "at": [
+      0,
+      1.85,
+      0.4
+     ],
+     "size": [
+      1.9,
+      1.5
+     ],
+     "when": "wound<3",
+     "tap": [
+      [
+       "",
+       "say An iron shutter covers the window. A cord runs from it to the winch.; snd no"
+      ]
+     ]
+    },
+    {
+     "id": "sea",
+     "see": "port",
+     "name": "Three buoys",
+     "at": [
+      0,
+      1.8,
+      0.4
+     ],
+     "size": [
+      1.9,
+      1.2
+     ],
+     "when": "wound>2",
+     "tap": [
+      [
+       "",
+       "say Three buoys with flags, from left to right: star, drop, moon.; set seen 1; snd tap"
+      ]
+     ]
+    },
+    {
+     "id": "note",
+     "see": "desk",
+     "name": "Note",
+     "at": [
+      -0.1,
+      1.0,
+      0.72
+     ],
+     "size": [
+      0.8,
+      0.55
+     ],
+     "tap": [
+      [
+       "",
+       "read chest; set read 1"
+      ]
+     ]
+    },
+    {
+     "id": "books",
+     "see": "desk",
+     "name": "Books",
+     "at": [
+      -0.75,
+      1.1,
+      0.5
+     ],
+     "size": [
+      0.5,
+      0.35
+     ],
+     "tap": [
+      [
+       "",
+       "say \"Knots for Beginners\" and \"Help, I Am Tied to a Chair\".; snd tap"
+      ]
+     ]
+    },
+    {
+     "id": "r1",
+     "see": "chest",
+     "name": "First ring",
+     "at": [
+      -0.26,
+      0.36,
+      0.6
+     ],
+     "size": [
+      0.24,
+      0.36
+     ],
+     "when": "!chest",
+     "tap": [
+      [
+       "",
+       "turn r1 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "r2",
+     "see": "chest",
+     "name": "Second ring",
+     "at": [
+      0,
+      0.36,
+      0.6
+     ],
+     "size": [
+      0.24,
+      0.36
+     ],
+     "when": "!chest",
+     "tap": [
+      [
+       "",
+       "turn r2 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "r3",
+     "see": "chest",
+     "name": "Third ring",
+     "at": [
+      0.26,
+      0.36,
+      0.6
+     ],
+     "size": [
+      0.24,
+      0.36
+     ],
+     "when": "!chest",
+     "tap": [
+      [
+       "",
+       "turn r3 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "wheel",
+     "see": "chest",
+     "name": "Hatch wheel",
+     "at": [
+      0,
+      0.8,
+      0.1
+     ],
+     "size": [
+      0.9,
+      0.6
+     ],
+     "when": "chest !got-wheel",
+     "tap": [
+      [
+       "",
+       "set got-wheel 1; give wheel; say The hatch wheel! What was it doing in there?"
+      ]
+     ]
+    },
+    {
+     "id": "hub",
+     "see": "hatch",
+     "name": "Hub",
+     "at": [
+      0,
+      1.45,
+      0.45
+     ],
+     "size": [
+      1.1,
+      1.1
+     ],
+     "tap": [
+      [
+       "!wheel",
+       "say Here the wheel goes, when there is one.; snd no"
+      ],
+      [
+       "spun<3",
+       "add spun 1 3; snd crank"
+      ]
+     ],
+     "uses": {
+      "wheel": [
+       [
+        "",
+        "take wheel; set wheel 1; snd click; say It fits! Now turn it."
+       ]
+      ]
+     }
+    }
+   ],
+   "rules": [
+    [
+     "!chest r1=0 r2=2 r3=1",
+     "set chest 1; snd open; say Click, click, click! The chest is open."
+    ],
+    [
+     "!open spun=3",
+     "set open 1; say The hatch swings open!"
+    ]
+   ],
+   "steps": [
+    [
+     "!pillow",
+     "That pillow looks lumpy.",
+     "Look at the bunk, and lift the pillow.",
+     "tap pillow"
+    ],
+    [
+     "!key",
+     "There is a key where the pillow was.",
+     "Take the small key from the bunk.",
+     "tap smallkey"
+    ],
+    [
+     "!drawer",
+     "What has a small keyhole?",
+     "The small key opens the drawer under the bunk. Choose it in your bag, then tap the drawer.",
+     "use small-key drawer"
+    ],
+    [
+     "!got-crank",
+     "The drawer is open, and not empty.",
+     "Take the crank from the drawer.",
+     "tap crank"
+    ],
+    [
+     "!crank",
+     "A crank turns a winch. Is there one?",
+     "Put the crank on the red winch beside the round window.",
+     "use crank winch"
+    ],
+    [
+     "wound<3",
+     "Let some light in.",
+     "Tap the winch until the shutter is up.",
+     "till wound=3 tap winch"
+    ],
+    [
+     "!chest",
+     "The note on the desk says where the captain keeps the code: outside.",
+     "The flags on the buoys are star, drop, moon. Turn the rings on the chest to match.",
+     "till r1=0 tap r1; till r2=2 tap r2; till r3=1 tap r3"
+    ],
+    [
+     "!got-wheel",
+     "The chest is open. Look inside.",
+     "Take the hatch wheel from the chest.",
+     "tap wheel"
+    ],
+    [
+     "!wheel",
+     "Where did that wheel come from?",
+     "Put the wheel on the middle of the hatch.",
+     "use wheel hub"
+    ],
+    [
+     "",
+     "Give the wheel a turn.",
+     "Tap the wheel on the hatch until it opens.",
+     "till open tap hub"
+    ]
+   ]
+  },
+  "room2": {
+   "door": "door",
+   "says": "The duck sat on the big red button. The engine stopped, and the door is held shut.",
+   "begin": "set p0 1; set p1 0; set p2 1; set p3 2; set p4 0; set p5 3; set p6 1; set p7 1; set p8 2; set a 0; set b 1",
+   "places": [
+    {
+     "id": "boiler",
+     "name": "The boiler",
+     "w": 0,
+     "at": [
+      -1.4,
+      1.15,
+      1.4
+     ],
+     "wide": 3.2,
+     "stand": [
+      0.2,
+      2.0
+     ],
+     "done": "fire"
+    },
+    {
+     "id": "pipes",
+     "name": "The pipes",
+     "w": 0,
+     "at": [
+      1.2,
+      1.6,
+      0.2
+     ],
+     "wide": 3.0,
+     "stand": [
+      -0.4,
+      1.4
+     ],
+     "done": "flow"
+    },
+    {
+     "id": "valves",
+     "name": "The gauges",
+     "w": 1,
+     "at": [
+      -1.35,
+      1.45,
+      0.2
+     ],
+     "wide": 3.1,
+     "stand": [
+      0.6,
+      1.8
+     ],
+     "done": "open"
+    },
+    {
+     "id": "door",
+     "name": "The door",
+     "w": 1,
+     "at": [
+      1.5,
+      1.3,
+      0.2
+     ],
+     "wide": 3.0,
+     "stand": [
+      -0.4,
+      1.6
+     ]
+    },
+    {
+     "id": "tools",
+     "name": "The tool wall",
+     "w": 2,
+     "at": [
+      0,
+      1.75,
+      0.2
+     ],
+     "wide": 4.6,
+     "stand": [
+      1.9,
+      2.0
+     ],
+     "done": "seen"
+    },
+    {
+     "id": "coal",
+     "name": "The coal",
+     "w": 3,
+     "at": [
+      -1.1,
+      0.7,
+      0.9
+     ],
+     "wide": 2.7,
+     "tilt": 24,
+     "stand": [
+      1.2,
+      2.0
+     ],
+     "done": "got-coal"
+    },
+    {
+     "id": "locker",
+     "name": "The red locker",
+     "w": 3,
+     "at": [
+      1.3,
+      1.6,
+      1.0
+     ],
+     "wide": 2.3,
+     "stand": [
+      -0.6,
+      2.1
+     ],
+     "done": "got-valve"
+    }
+   ],
+   "parts": [
+    {
+     "id": "shovel",
+     "see": "coal",
+     "name": "Shovel",
+     "at": [
+      -0.45,
+      0.85,
+      1.25
+     ],
+     "size": [
+      0.7,
+      1.2
+     ],
+     "when": "!shovel",
+     "tap": [
+      [
+       "",
+       "set shovel 1; give shovel; say A shovel. It has seen some coal in its time."
+      ]
+     ]
+    },
+    {
+     "id": "heap",
+     "see": "coal",
+     "name": "Coal",
+     "at": [
+      -1.6,
+      0.5,
+      0.9
+     ],
+     "size": [
+      1.5,
+      0.9
+     ],
+     "tap": [
+      [
+       "has:coal",
+       "say The shovel is full."
+      ],
+      [
+       "fire",
+       "say The fire has enough coal for a week."
+      ],
+      [
+       "",
+       "say Coal! I am not picking that up by hand.; snd no"
+      ]
+     ],
+     "uses": {
+      "shovel": [
+       [
+        "!coal",
+        "take shovel; give coal; set got-coal 1; snd soft; say One shovel full of coal."
+       ]
+      ],
+      "coal": [
+       [
+        "",
+        "say The shovel is full."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "firedoor",
+     "see": "boiler",
+     "name": "Fire door",
+     "at": [
+      -1.55,
+      0.8,
+      1.7
+     ],
+     "size": [
+      0.95,
+      0.75
+     ],
+     "tap": [
+      [
+       "!box",
+       "set box 1; snd open; say The fire is out. There is no coal left."
+      ],
+      [
+       "!coal",
+       "say It needs coal.; snd no"
+      ],
+      [
+       "!fire",
+       "say The coal is in. Now for a spark.; snd no"
+      ],
+      [
+       "",
+       "say Toasty."
+      ]
+     ],
+     "uses": {
+      "coal": [
+       [
+        "box",
+        "take coal; give shovel; set coal 1; snd soft; say In you go."
+       ],
+       [
+        "",
+        "say The fire door is shut.; snd no"
+       ]
+      ],
+      "shovel": [
+       [
+        "",
+        "say An empty shovel burns badly.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "striker",
+     "see": "boiler",
+     "name": "Spark button",
+     "at": [
+      -0.86,
+      0.95,
+      1.42
+     ],
+     "size": [
+      0.45,
+      0.5
+     ],
+     "tap": [
+      [
+       "fire",
+       "say It is burning already."
+      ],
+      [
+       "coal",
+       "set fire 1; snd fire; burst; say Whoosh! Steam is coming up."
+      ],
+      [
+       "",
+       "say Click. A spark, and nothing to burn.; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "pipe0",
+     "see": "pipes",
+     "name": "Pipe 1",
+     "at": [
+      0.5,
+      2.3,
+      0.25
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn p0 4; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "pipe1",
+     "see": "pipes",
+     "name": "Pipe 2",
+     "at": [
+      1.2,
+      2.3,
+      0.25
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn p1 4; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "pipe2",
+     "see": "pipes",
+     "name": "Pipe 3",
+     "at": [
+      1.9,
+      2.3,
+      0.25
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn p2 2; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "pipe3",
+     "see": "pipes",
+     "name": "Pipe 4",
+     "at": [
+      0.5,
+      1.6,
+      0.25
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn p3 4; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "pipe4",
+     "see": "pipes",
+     "name": "Pipe 5",
+     "at": [
+      1.2,
+      1.6,
+      0.25
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn p4 2; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "pipe5",
+     "see": "pipes",
+     "name": "Pipe 6",
+     "at": [
+      1.9,
+      1.6,
+      0.25
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn p5 4; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "pipe6",
+     "see": "pipes",
+     "name": "Pipe 7",
+     "at": [
+      0.5,
+      0.9000000000000001,
+      0.25
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn p6 2; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "pipe7",
+     "see": "pipes",
+     "name": "Pipe 8",
+     "at": [
+      1.2,
+      0.9000000000000001,
+      0.25
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn p7 4; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "pipe8",
+     "see": "pipes",
+     "name": "Pipe 9",
+     "at": [
+      1.9,
+      0.9000000000000001,
+      0.25
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn p8 4; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "a",
+     "see": "valves",
+     "name": "Red valve",
+     "at": [
+      -2.15,
+      0.85,
+      0.4
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn a 4; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "b",
+     "see": "valves",
+     "name": "Blue valve",
+     "at": [
+      -1.35,
+      0.85,
+      0.4
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn b 4; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "c",
+     "see": "valves",
+     "name": "Green valve",
+     "at": [
+      -0.55,
+      0.85,
+      0.4
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "!valve",
+       "say A valve without a wheel. My hand slips right off.; snd no"
+      ],
+      [
+       "",
+       "turn c 4; snd crank"
+      ]
+     ],
+     "uses": {
+      "valve": [
+       [
+        "",
+        "take valve; set valve 1; snd click; say That fits. Now all three turn."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "gauges",
+     "see": "valves",
+     "name": "Gauges",
+     "at": [
+      -1.35,
+      1.95,
+      0.3
+     ],
+     "size": [
+      2.3,
+      0.6
+     ],
+     "tap": [
+      [
+       "!flow",
+       "say No steam gets here yet, so all of them say nothing."
+      ],
+      [
+       "",
+       "say Each needle should point at its green mark."
+      ]
+     ]
+    },
+    {
+     "id": "door",
+     "see": "door",
+     "name": "Door",
+     "at": [
+      1.5,
+      1.2,
+      0.2
+     ],
+     "size": [
+      1.5,
+      1.8
+     ],
+     "tap": [
+      [
+       "",
+       "say Two bolts hold it. Pistons pull them, when the pressure is just right.; snd no"
+      ]
+     ]
+    },
+    {
+     "id": "look",
+     "see": "tools",
+     "name": "The tools",
+     "at": [
+      0,
+      1.8,
+      0.2
+     ],
+     "size": [
+      4.2,
+      1.2
+     ],
+     "tap": [
+      [
+       "",
+       "set seen 1; say 3 spanners, 2 hammers, and 4 cogs. Somebody is tidy.; snd tap"
+      ]
+     ]
+    },
+    {
+     "id": "d1",
+     "see": "locker",
+     "name": "Spanner number",
+     "at": [
+      0.97,
+      1.68,
+      1.1
+     ],
+     "size": [
+      0.3,
+      0.4
+     ],
+     "when": "!cab",
+     "tap": [
+      [
+       "",
+       "turn d1 6; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "d2",
+     "see": "locker",
+     "name": "Hammer number",
+     "at": [
+      1.3,
+      1.68,
+      1.1
+     ],
+     "size": [
+      0.3,
+      0.4
+     ],
+     "when": "!cab",
+     "tap": [
+      [
+       "",
+       "turn d2 6; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "d3",
+     "see": "locker",
+     "name": "Cog number",
+     "at": [
+      1.63,
+      1.68,
+      1.1
+     ],
+     "size": [
+      0.3,
+      0.4
+     ],
+     "when": "!cab",
+     "tap": [
+      [
+       "",
+       "turn d3 6; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "valvewheel",
+     "see": "locker",
+     "name": "Valve wheel",
+     "at": [
+      1.3,
+      1.66,
+      1.1
+     ],
+     "size": [
+      0.8,
+      0.7
+     ],
+     "when": "cab !got-valve",
+     "tap": [
+      [
+       "",
+       "set got-valve 1; give valve; say A green valve wheel!"
+      ]
+     ]
+    }
+   ],
+   "rules": [
+    [
+     "!cab d1=3 d2=2 d3=4",
+     "set cab 1; snd open; say 3 spanners, 2 hammers, 4 cogs. The locker opens."
+    ],
+    [
+     "flow !steamed",
+     "set steamed 1; snd fire; say Steam all the way to the gauges!"
+    ],
+    [
+     "!open flow g1=4 g2=5 g3=3",
+     "set open 1; say Hiss! The pistons pull the bolts."
+    ]
+   ],
+   "steps": [
+    [
+     "!coal !has:coal !shovel",
+     "The boiler is cold. What does it eat?",
+     "Take the shovel beside the coal.",
+     "tap shovel"
+    ],
+    [
+     "!coal !has:coal",
+     "Coal first.",
+     "Use the shovel on the heap of coal.",
+     "use shovel heap"
+    ],
+    [
+     "!coal !box",
+     "The coal is for the boiler.",
+     "Open the fire door of the boiler.",
+     "tap firedoor"
+    ],
+    [
+     "!coal",
+     "The coal is for the boiler.",
+     "Put the shovel of coal in the fire.",
+     "use coal firedoor"
+    ],
+    [
+     "!fire",
+     "Coal does not light itself.",
+     "Press the red spark button beside the fire door.",
+     "tap striker"
+    ],
+    [
+     "!flow",
+     "Steam comes in at the bottom left, and has to go out at the top right.",
+     "Turn the pipes: along the bottom to the middle, straight up, and then right.",
+     "till p6=0 tap pipe6; till p7=3 tap pipe7; till p4=1 tap pipe4; till p1=1 tap pipe1; till p2=0 tap pipe2"
+    ],
+    [
+     "!cab",
+     "The red locker has a spanner, a hammer, and a cog above its numbers.",
+     "Count what hangs on the tool wall: 3 spanners, 2 hammers, 4 cogs.",
+     "till d1=3 tap d1; till d2=2 tap d2; till d3=4 tap d3"
+    ],
+    [
+     "!got-valve",
+     "The locker is open.",
+     "Take the green valve wheel.",
+     "tap valvewheel"
+    ],
+    [
+     "!valve",
+     "One valve has no wheel.",
+     "Put the green wheel on the valve without one.",
+     "use valve c"
+    ],
+    [
+     "",
+     "Each valve feeds two gauges. Bring every needle to its green mark.",
+     "Red gives the first and third, blue the first and second, green the second and third. Red 1, blue 3, green 2.",
+     "till a=1 tap a; till b=3 tap b; till c=2 tap c"
+    ]
+   ]
+  },
+  "room3": {
+   "door": "door",
+   "says": "The duck pulled a lever, and down we went. We can only get off at the top!",
+   "begin": "set head 2",
+   "places": [
+    {
+     "id": "scope",
+     "name": "The periscope",
+     "w": 4,
+     "at": [
+      0,
+      1.5,
+      0.2
+     ],
+     "wide": 2.2,
+     "stand": [
+      0.9,
+      0.9
+     ],
+     "done": "tune>3"
+    },
+    {
+     "id": "horn",
+     "name": "The horn",
+     "w": 0,
+     "at": [
+      0.6,
+      1.25,
+      0.7
+     ],
+     "wide": 2.7,
+     "tilt": 26,
+     "stand": [
+      -1.2,
+      1.9
+     ],
+     "done": "tune>3"
+    },
+    {
+     "id": "chart",
+     "name": "The chart",
+     "w": 1,
+     "at": [
+      0,
+      1.8,
+      0.1
+     ],
+     "wide": 3.5,
+     "stand": [
+      1.8,
+      1.9
+     ],
+     "done": "read"
+    },
+    {
+     "id": "cab",
+     "name": "The cabinet",
+     "w": 2,
+     "at": [
+      -1.2,
+      1.5,
+      0.95
+     ],
+     "wide": 2.4,
+     "stand": [
+      0.6,
+      1.9
+     ],
+     "done": "got-cord"
+    },
+    {
+     "id": "door",
+     "name": "The way out",
+     "w": 2,
+     "at": [
+      1.4,
+      1.5,
+      0.2
+     ],
+     "wide": 3.2,
+     "stand": [
+      -0.2,
+      1.4
+     ]
+    },
+    {
+     "id": "pump",
+     "name": "The pump",
+     "w": 3,
+     "at": [
+      -1.0,
+      1.35,
+      0.6
+     ],
+     "wide": 3.0,
+     "stand": [
+      0.6,
+      2.0
+     ],
+     "done": "pumped>2 cloth"
+    },
+    {
+     "id": "ballast",
+     "name": "The green lever",
+     "w": 3,
+     "at": [
+      1.2,
+      1.5,
+      0.2
+     ],
+     "wide": 2.6,
+     "stand": [
+      -0.4,
+      1.9
+     ],
+     "done": "up"
+    }
+   ],
+   "parts": [
+    {
+     "id": "cloth",
+     "see": "pump",
+     "name": "Cloth",
+     "at": [
+      0,
+      1.9,
+      0.25
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "when": "!cloth",
+     "tap": [
+      [
+       "",
+       "set cloth 1; give cloth; say A clean cloth. On a submarine, that is treasure."
+      ]
+     ]
+    },
+    {
+     "id": "pump",
+     "see": "pump",
+     "name": "Pump handle",
+     "at": [
+      -1.1,
+      1.45,
+      0.65
+     ],
+     "size": [
+      1.5,
+      0.7
+     ],
+     "tap": [
+      [
+       "pumped<3",
+       "add pumped 1 3; snd crank"
+      ],
+      [
+       "",
+       "say The periscope is all the way up."
+      ]
+     ]
+    },
+    {
+     "id": "eye",
+     "see": "scope",
+     "name": "Eyepiece",
+     "at": [
+      0,
+      1.6,
+      0.35
+     ],
+     "size": [
+      0.7,
+      0.6
+     ],
+     "when": "!peek",
+     "tap": [
+      [
+       "pumped<3",
+       "say It is too low to look into. Something should push it up.; snd no"
+      ],
+      [
+       "!clean",
+       "say All I see is jam. Strawberry.; snd no"
+      ],
+      [
+       "!peek",
+       "set peek 1; snd open"
+      ]
+     ],
+     "uses": {
+      "cloth": [
+       [
+        "pumped>2 !clean",
+        "take cloth; set clean 1; snd soft; say All clean. I may have licked it a little."
+       ],
+       [
+        "pumped<3",
+        "say It is too low to reach.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "west",
+     "see": "scope",
+     "name": "Look left",
+     "flat": [
+      0.03,
+      1.13,
+      0.2,
+      0.13
+     ],
+     "when": "peek",
+     "tap": [
+      [
+       "",
+       "add head 5 99; set wrap 1; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "east",
+     "see": "scope",
+     "name": "Look right",
+     "flat": [
+      0.77,
+      1.13,
+      0.2,
+      0.13
+     ],
+     "when": "peek",
+     "tap": [
+      [
+       "",
+       "turn head 6; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "shut",
+     "see": "scope",
+     "name": "Stop looking",
+     "flat": [
+      0.3,
+      1.29,
+      0.4,
+      0.11
+     ],
+     "when": "peek",
+     "tap": [
+      [
+       "",
+       "set peek 0; snd tap"
+      ]
+     ]
+    },
+    {
+     "id": "chart",
+     "see": "chart",
+     "name": "Chart",
+     "at": [
+      0,
+      1.85,
+      0.1
+     ],
+     "size": [
+      3.0,
+      1.5
+     ],
+     "tap": [
+      [
+       "",
+       "set read 1; snd paper; say How many spouts, palms, and sails? The periscope will tell."
+      ]
+     ]
+    },
+    {
+     "id": "d1",
+     "see": "cab",
+     "name": "Whale number",
+     "at": [
+      -1.55,
+      1.42,
+      1.05
+     ],
+     "size": [
+      0.32,
+      0.44
+     ],
+     "when": "!cab",
+     "tap": [
+      [
+       "",
+       "turn d1 7; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "d2",
+     "see": "cab",
+     "name": "Island number",
+     "at": [
+      -1.2000000000000002,
+      1.42,
+      1.05
+     ],
+     "size": [
+      0.32,
+      0.44
+     ],
+     "when": "!cab",
+     "tap": [
+      [
+       "",
+       "turn d2 7; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "d3",
+     "see": "cab",
+     "name": "Ship number",
+     "at": [
+      -0.8500000000000001,
+      1.42,
+      1.05
+     ],
+     "size": [
+      0.32,
+      0.44
+     ],
+     "when": "!cab",
+     "tap": [
+      [
+       "",
+       "turn d3 7; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "cord",
+     "see": "cab",
+     "name": "Horn cord",
+     "at": [
+      -1.2,
+      1.42,
+      1.05
+     ],
+     "size": [
+      0.7,
+      0.8
+     ],
+     "when": "cab !got-cord",
+     "tap": [
+      [
+       "",
+       "set got-cord 1; give horn-cord; say The cord of the horn. Finally, some noise!"
+      ]
+     ]
+    },
+    {
+     "id": "short",
+     "see": "horn",
+     "name": "Short horn",
+     "at": [
+      0.1,
+      1.1,
+      0.75
+     ],
+     "size": [
+      0.5,
+      0.45
+     ],
+     "tap": [
+      [
+       "!cord",
+       "say Not a sound. The horn has lost its cord.; snd no"
+      ],
+      [
+       "tune>3",
+       "snd toot"
+      ],
+      [
+       "",
+       "order tune 1 2112; next h0 2; snd toot; set last 0"
+      ]
+     ]
+    },
+    {
+     "id": "long",
+     "see": "horn",
+     "name": "Long horn",
+     "at": [
+      0.7,
+      1.1,
+      0.75
+     ],
+     "size": [
+      0.5,
+      0.45
+     ],
+     "tap": [
+      [
+       "!cord",
+       "say Not a sound. The horn has lost its cord.; snd no"
+      ],
+      [
+       "tune>3",
+       "snd tooot"
+      ],
+      [
+       "",
+       "order tune 2 2112; next h1 2; snd tooot; set last 0"
+      ]
+     ]
+    },
+    {
+     "id": "big",
+     "see": "horn",
+     "name": "Brass horn",
+     "at": [
+      1.55,
+      1.6,
+      0.75
+     ],
+     "size": [
+      0.7,
+      0.9
+     ],
+     "tap": [
+      [
+       "!cord",
+       "say A big brass horn, with nothing to pull.; snd no"
+      ],
+      [
+       "",
+       "say A short one and a long one. Which goes first?"
+      ]
+     ],
+     "uses": {
+      "horn-cord": [
+       [
+        "",
+        "take horn-cord; set cord 1; snd click; say The cord is on. Now it can toot."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "lever",
+     "see": "ballast",
+     "name": "Green lever",
+     "at": [
+      1.3,
+      1.6,
+      0.35
+     ],
+     "size": [
+      0.7,
+      1.3
+     ],
+     "tap": [
+      [
+       "tune<4",
+       "say \"Do not go up until the lighthouse says you may.\" Fair enough.; snd no"
+      ],
+      [
+       "!up",
+       "set up 1; snd fire; say Up, up, up we go!"
+      ]
+     ]
+    },
+    {
+     "id": "door",
+     "see": "door",
+     "name": "Door",
+     "at": [
+      1.4,
+      1.4,
+      0.2
+     ],
+     "size": [
+      1.4,
+      1.8
+     ],
+     "tap": [
+      [
+       "",
+       "say Opening a door under the sea? Even the duck knows better.; snd no"
+      ]
+     ]
+    }
+   ],
+   "rules": [
+    [
+     "wrap head>5",
+     "set wrap 0; add head -6 99"
+    ],
+    [
+     "wrap",
+     "set wrap 0"
+    ],
+    [
+     "!cab d1=3 d2=5 d3=2",
+     "set cab 1; snd open; say 3 spouts, 5 palms, 2 sails. Open!"
+    ],
+    [
+     "tune>3 !told",
+     "set told 1; set peek 0; snd won; say The lighthouse blinks back: all clear!"
+    ],
+    [
+     "!open up",
+     "set open 1"
+    ]
+   ],
+   "steps": [
+    [
+     "!cloth",
+     "There is a clean cloth. You will want it.",
+     "Take the cloth from its hook beside the pump.",
+     "tap cloth"
+    ],
+    [
+     "pumped<3",
+     "The periscope is too low.",
+     "Work the pump until the periscope is up.",
+     "till pumped=3 tap pump"
+    ],
+    [
+     "!clean",
+     "Somebody had jam near the periscope.",
+     "Wipe the eyepiece with the cloth.",
+     "use cloth eye"
+    ],
+    [
+     "!cab",
+     "The chart asks how many: spouts, palms, and sails.",
+     "Look around with the periscope and count: 3 spouts, 5 palms, 2 sails. That opens the cabinet.",
+     "till d1=3 tap d1; till d2=5 tap d2; till d3=2 tap d3"
+    ],
+    [
+     "!got-cord",
+     "The cabinet is open.",
+     "Take the cord of the horn.",
+     "tap cord"
+    ],
+    [
+     "!cord",
+     "A horn without a cord is only a vase.",
+     "Put the cord on the brass horn.",
+     "use horn-cord big"
+    ],
+    [
+     "tune<4",
+     "The chart says to answer the lighthouse the way it blinks.",
+     "Long, short, short, long.",
+     "till tune=0 tap short; tap long; tap short; tap short; tap long"
+    ],
+    [
+     "",
+     "The lighthouse says yes.",
+     "Pull the green lever.",
+     "tap lever"
+    ]
+   ]
+  },
+  "room4": {
+   "door": "tall",
+   "says": "The duck shut the clock's glass door behind us. It only opens at twelve, and all the clocks have stopped.",
+   "begin": "set h 5",
+   "places": [
+    {
+     "id": "master",
+     "name": "The great clock",
+     "w": 0,
+     "at": [
+      0,
+      1.7,
+      0.2
+     ],
+     "wide": 3.1,
+     "stand": [
+      -1.6,
+      1.7
+     ]
+    },
+    {
+     "id": "tall",
+     "name": "The tall clock",
+     "w": 1,
+     "at": [
+      0,
+      1.75,
+      1.0
+     ],
+     "wide": 3.4,
+     "stand": [
+      1.5,
+      2.0
+     ]
+    },
+    {
+     "id": "cuckoo",
+     "name": "The cuckoo",
+     "w": 2,
+     "at": [
+      -0.65,
+      2.25,
+      0.4
+     ],
+     "wide": 2.9,
+     "stand": [
+      1.0,
+      1.9
+     ],
+     "done": "got-winder"
+    },
+    {
+     "id": "mouse",
+     "name": "The mouse hole",
+     "w": 2,
+     "at": [
+      1.4,
+      1.0,
+      0.8
+     ],
+     "wide": 2.9,
+     "tilt": 18,
+     "stand": [
+      -0.6,
+      2.0
+     ],
+     "done": "got-bob"
+    },
+    {
+     "id": "window",
+     "name": "The window",
+     "w": 3,
+     "at": [
+      0,
+      2.0,
+      0.1
+     ],
+     "wide": 3.1,
+     "stand": [
+      1.6,
+      1.8
+     ],
+     "done": "seen"
+    },
+    {
+     "id": "box",
+     "name": "The music box",
+     "w": 3,
+     "at": [
+      -1.9,
+      1.1,
+      0.6
+     ],
+     "wide": 1.8,
+     "tilt": 20,
+     "stand": [
+      -0.2,
+      1.8
+     ],
+     "done": "got-cheese"
+    },
+    {
+     "id": "table",
+     "name": "The cake",
+     "w": 4,
+     "at": [
+      0,
+      1.05,
+      0.1
+     ],
+     "wide": 2.1,
+     "tilt": 20,
+     "stand": [
+      1.2,
+      0.8
+     ],
+     "done": "got-hand"
+    }
+   ],
+   "parts": [
+    {
+     "id": "hand",
+     "see": "table",
+     "name": "Cake slicer",
+     "at": [
+      0,
+      1.55,
+      0
+     ],
+     "size": [
+      0.5,
+      0.9
+     ],
+     "when": "!got-hand",
+     "tap": [
+      [
+       "",
+       "set got-hand 1; give hand; say That is no cake slicer. It is the short hand of a clock!"
+      ]
+     ]
+    },
+    {
+     "id": "cake",
+     "see": "table",
+     "name": "Cake",
+     "at": [
+      0,
+      1.02,
+      0.4
+     ],
+     "size": [
+      0.8,
+      0.4
+     ],
+     "tap": [
+      [
+       "",
+       "say Strawberry. A little dusty. Still good.; snd soft"
+      ]
+     ]
+    },
+    {
+     "id": "knob",
+     "see": "master",
+     "name": "Wheel of the clock",
+     "at": [
+      0,
+      0.85,
+      0.5
+     ],
+     "size": [
+      0.8,
+      0.6
+     ],
+     "tap": [
+      [
+       "!hand",
+       "say The long hand goes round and round. The short one is gone.; snd crank"
+      ],
+      [
+       "",
+       "turn h 12; snd tick"
+      ]
+     ],
+     "uses": {
+      "hand": [
+       [
+        "",
+        "take hand; set hand 1; snd click; say Now the clock can tell the hour. The others will follow it."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "face",
+     "see": "master",
+     "name": "Face of the clock",
+     "at": [
+      0,
+      1.95,
+      0.3
+     ],
+     "size": [
+      1.9,
+      1.6
+     ],
+     "tap": [
+      [
+       "!hand",
+       "say The short hand is missing.; snd no"
+      ],
+      [
+       "",
+       "say Every clock in this room goes by this one."
+      ]
+     ],
+     "uses": {
+      "hand": [
+       [
+        "",
+        "take hand; set hand 1; snd click; say Now the clock can tell the hour. The others will follow it."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "bird",
+     "see": "cuckoo",
+     "name": "Cuckoo",
+     "at": [
+      -1.1,
+      2.5,
+      0.75
+     ],
+     "size": [
+      0.8,
+      0.7
+     ],
+     "tap": [
+      [
+       "cuckoo !got-winder",
+       "set got-winder 1; give winder; snd toot; say Cuckoo! It hands me a winding key and looks relieved."
+      ],
+      [
+       "cuckoo",
+       "snd toot; say Cuckoo!"
+      ],
+      [
+       "",
+       "say Shut. The card beside it shows when the cuckoo comes out.; snd no"
+      ]
+     ]
+    },
+    {
+     "id": "card3",
+     "see": "cuckoo",
+     "name": "Card",
+     "at": [
+      0.45,
+      2.0,
+      0.12
+     ],
+     "size": [
+      0.8,
+      0.9
+     ],
+     "tap": [
+      [
+       "",
+       "say The cuckoo comes out at three.; set card3 1; snd paper"
+      ]
+     ]
+    },
+    {
+     "id": "hole",
+     "see": "mouse",
+     "name": "Mouse hole",
+     "at": [
+      1.3,
+      0.35,
+      1.0
+     ],
+     "size": [
+      0.9,
+      0.7
+     ],
+     "tap": [
+      [
+       "!mouse",
+       "say Tiny snores. The card says when the mouse gets up.; snd no"
+      ],
+      [
+       "!fed",
+       "say The mouse is up, and very hungry."
+      ],
+      [
+       "",
+       "say The mouse waves with both ears."
+      ]
+     ],
+     "uses": {
+      "cheese": [
+       [
+        "mouse",
+        "take cheese; set fed 1; snd won; say Cheese! The mouse gives us what it slept on."
+       ],
+       [
+        "",
+        "say It is asleep. I won't leave cheese by a sleeping mouse. Well, not all of it.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "card7",
+     "see": "mouse",
+     "name": "Card",
+     "at": [
+      2.2,
+      2.0,
+      0.12
+     ],
+     "size": [
+      0.8,
+      0.9
+     ],
+     "tap": [
+      [
+       "",
+       "say The mouse gets up at seven.; set card7 1; snd paper"
+      ]
+     ]
+    },
+    {
+     "id": "bob",
+     "see": "mouse",
+     "name": "Pendulum",
+     "at": [
+      0.75,
+      0.35,
+      1.5
+     ],
+     "size": [
+      0.5,
+      0.6
+     ],
+     "when": "mouse fed !got-bob",
+     "tap": [
+      [
+       "",
+       "set got-bob 1; give bob; say The weight of a pendulum. It was a pillow until now."
+      ]
+     ]
+    },
+    {
+     "id": "sky",
+     "see": "window",
+     "name": "The sky",
+     "at": [
+      0,
+      2.0,
+      0.1
+     ],
+     "size": [
+      2.5,
+      1.5
+     ],
+     "tap": [
+      [
+       "!night",
+       "say Blue sky. No stars at this hour."
+      ],
+      [
+       "",
+       "say The stars make pictures: a moon, a heart, and a drop.; set seen 1; snd tap"
+      ]
+     ]
+    },
+    {
+     "id": "r1",
+     "see": "box",
+     "name": "First ring",
+     "at": [
+      -2.15,
+      1.06,
+      0.95
+     ],
+     "size": [
+      0.23,
+      0.36
+     ],
+     "when": "!box",
+     "tap": [
+      [
+       "",
+       "turn r1 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "r2",
+     "see": "box",
+     "name": "Second ring",
+     "at": [
+      -1.9,
+      1.06,
+      0.95
+     ],
+     "size": [
+      0.23,
+      0.36
+     ],
+     "when": "!box",
+     "tap": [
+      [
+       "",
+       "turn r2 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "r3",
+     "see": "box",
+     "name": "Third ring",
+     "at": [
+      -1.65,
+      1.06,
+      0.95
+     ],
+     "size": [
+      0.23,
+      0.36
+     ],
+     "when": "!box",
+     "tap": [
+      [
+       "",
+       "turn r3 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "boxlid",
+     "see": "box",
+     "name": "Lid",
+     "at": [
+      -1.9,
+      1.34,
+      0.55
+     ],
+     "size": [
+      0.9,
+      0.24
+     ],
+     "when": "!box",
+     "tap": [
+      [
+       "",
+       "say \"What the night sky draws, from left to right,\" says the lid.; snd no"
+      ]
+     ]
+    },
+    {
+     "id": "cheese",
+     "see": "box",
+     "name": "Cheese",
+     "at": [
+      -1.9,
+      1.42,
+      0.6
+     ],
+     "size": [
+      0.6,
+      0.4
+     ],
+     "when": "box !got-cheese",
+     "tap": [
+      [
+       "",
+       "set got-cheese 1; give cheese; say A music box full of cheese. Somebody has a plan."
+      ]
+     ]
+    },
+    {
+     "id": "works",
+     "see": "tall",
+     "name": "Pendulum rod",
+     "at": [
+      0,
+      1.3,
+      1.0
+     ],
+     "size": [
+      0.8,
+      1.1
+     ],
+     "tap": [
+      [
+       "!bob",
+       "say A rod with no weight. It can't swing.; snd no"
+      ],
+      [
+       "!wound",
+       "say The weight hangs still. It has to be wound up."
+      ],
+      [
+       "",
+       "say Tick, tock. It goes by the great clock.; snd tick"
+      ]
+     ],
+     "uses": {
+      "bob": [
+       [
+        "",
+        "take bob; set bob 1; snd click; say The weight is on."
+       ]
+      ],
+      "winder": [
+       [
+        "",
+        "say The hole for the key is higher up, by the face.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "keyhole",
+     "see": "tall",
+     "name": "Winding hole",
+     "at": [
+      0.62,
+      2.3,
+      1.05
+     ],
+     "size": [
+      0.4,
+      0.36
+     ],
+     "tap": [
+      [
+       "wound",
+       "say Wound up tight."
+      ],
+      [
+       "",
+       "say A square hole, for a key that winds.; snd no"
+      ]
+     ],
+     "uses": {
+      "winder": [
+       [
+        "",
+        "take winder; set wound 1; snd crank; say Crick, crick, crick. All wound up."
+       ]
+      ]
+     }
+    }
+   ],
+   "rules": [
+    [
+     "!box r1=1 r2=4 r3=2",
+     "set box 1; snd open; say Moon, heart, drop. The music box plays, and opens."
+    ],
+    [
+     "!open bob wound hand h=0",
+     "set open 1; say Bong! Twelve times. The glass door swings open."
+    ]
+   ],
+   "steps": [
+    [
+     "!got-hand",
+     "That is an odd thing to slice a cake with.",
+     "Take the clock hand out of the cake.",
+     "tap hand"
+    ],
+    [
+     "!hand",
+     "The great clock has only one hand.",
+     "Put the short hand on the great clock.",
+     "use hand knob"
+    ],
+    [
+     "!got-winder",
+     "Each clock does something at its own hour. See the cards.",
+     "The cuckoo comes out at three. Turn the wheel of the great clock to three, then go to the cuckoo.",
+     "till h=3 tap knob; tap bird"
+    ],
+    [
+     "!box",
+     "The music box wants what the night sky draws.",
+     "Turn the clock to a night hour, such as ten, and look out of the window: moon, heart, drop.",
+     "till r1=1 tap r1; till r2=4 tap r2; till r3=2 tap r3"
+    ],
+    [
+     "!got-cheese",
+     "The music box is open.",
+     "Take the cheese from the music box.",
+     "tap cheese"
+    ],
+    [
+     "!fed",
+     "Who likes cheese, and when is it awake?",
+     "The mouse gets up at seven. Turn the clock to seven, and give it the cheese.",
+     "till h=7 tap knob; use cheese hole"
+    ],
+    [
+     "!got-bob",
+     "The mouse left you something.",
+     "At seven, take the pendulum from beside the mouse.",
+     "till h=7 tap knob; tap bob"
+    ],
+    [
+     "!bob",
+     "The tall clock has a rod with nothing on it.",
+     "Hang the pendulum in the tall clock.",
+     "use bob works"
+    ],
+    [
+     "!wound",
+     "The tall clock has to be wound up.",
+     "Use the winding key in the hole beside the tall clock's face.",
+     "use winder keyhole"
+    ],
+    [
+     "",
+     "When does the tall clock open?",
+     "Turn the great clock to twelve.",
+     "till open tap knob"
+    ]
+   ]
+  },
+  "room5": {
+   "door": "door",
+   "says": "The duck took the ladder down, and the hatch dropped shut. The gears that lift it are gone!",
+   "places": [
+    {
+     "id": "gears",
+     "name": "The gear wall",
+     "w": 0,
+     "at": [
+      -0.35,
+      1.7,
+      0.2
+     ],
+     "wide": 3.7,
+     "stand": [
+      -0.6,
+      1.9
+     ],
+     "done": "open"
+    },
+    {
+     "id": "door",
+     "name": "The hatch",
+     "w": 0,
+     "at": [
+      2.1,
+      1.3,
+      0.2
+     ],
+     "wide": 2.9,
+     "stand": [
+      0.6,
+      1.6
+     ]
+    },
+    {
+     "id": "sail",
+     "name": "The window",
+     "w": 1,
+     "at": [
+      0,
+      1.75,
+      0.2
+     ],
+     "wide": 3.4,
+     "stand": [
+      1.7,
+      1.9
+     ],
+     "done": "sail"
+    },
+    {
+     "id": "clocks",
+     "name": "Three stopped clocks",
+     "w": 2,
+     "at": [
+      0,
+      1.8,
+      0.2
+     ],
+     "wide": 4.3,
+     "stand": [
+      1.9,
+      1.9
+     ],
+     "done": "seen"
+    },
+    {
+     "id": "drawer",
+     "name": "The drawers",
+     "w": 3,
+     "at": [
+      -1.2,
+      1.0,
+      1.0
+     ],
+     "wide": 2.4,
+     "stand": [
+      0.5,
+      2.0
+     ],
+     "done": "got-s"
+    },
+    {
+     "id": "hat",
+     "name": "The hat stand",
+     "w": 3,
+     "at": [
+      1.4,
+      1.6,
+      0.7
+     ],
+     "wide": 2.2,
+     "stand": [
+      -0.2,
+      1.7
+     ],
+     "done": "hat"
+    },
+    {
+     "id": "table",
+     "name": "The table",
+     "w": 4,
+     "at": [
+      0,
+      0.8,
+      0
+     ],
+     "wide": 2.3,
+     "tilt": 32,
+     "stand": [
+      1.3,
+      0.9
+     ],
+     "done": "got-l"
+    }
+   ],
+   "parts": [
+    {
+     "id": "tea",
+     "see": "table",
+     "name": "Tea cup",
+     "at": [
+      0,
+      1.05,
+      0
+     ],
+     "size": [
+      0.7,
+      0.5
+     ],
+     "when": "!tea",
+     "tap": [
+      [
+       "",
+       "set tea 1; snd soft; say Cold. I put it on the floor."
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "see": "table",
+     "name": "Table top",
+     "at": [
+      0,
+      0.82,
+      0.4
+     ],
+     "size": [
+      1.3,
+      0.5
+     ],
+     "when": "!got-l",
+     "tap": [
+      [
+       "!tea",
+       "say Teeth all around. This table is a gear! But there is tea on it.; snd no"
+      ],
+      [
+       "",
+       "set got-l 1; give gear-l; say A large gear. Sorry, table."
+      ]
+     ]
+    },
+    {
+     "id": "hat",
+     "see": "hat",
+     "name": "Hat",
+     "at": [
+      1.4,
+      1.95,
+      0.7
+     ],
+     "size": [
+      1.0,
+      0.7
+     ],
+     "tap": [
+      [
+       "",
+       "set hat 1; snd paper; read hat"
+      ]
+     ]
+    },
+    {
+     "id": "clocks",
+     "see": "clocks",
+     "name": "The clocks",
+     "at": [
+      0,
+      1.9,
+      0.2
+     ],
+     "size": [
+      4.0,
+      1.2
+     ],
+     "tap": [
+      [
+       "",
+       "set seen 1; snd tick; say Round: four. Square: nine. The little house: two."
+      ]
+     ]
+    },
+    {
+     "id": "d1",
+     "see": "drawer",
+     "name": "Round clock ring",
+     "at": [
+      -1.53,
+      1.0,
+      1.15
+     ],
+     "size": [
+      0.3,
+      0.42
+     ],
+     "when": "!drawer",
+     "tap": [
+      [
+       "",
+       "turn d1 12; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "d2",
+     "see": "drawer",
+     "name": "Square clock ring",
+     "at": [
+      -1.2,
+      1.0,
+      1.15
+     ],
+     "size": [
+      0.3,
+      0.42
+     ],
+     "when": "!drawer",
+     "tap": [
+      [
+       "",
+       "turn d2 12; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "d3",
+     "see": "drawer",
+     "name": "House clock ring",
+     "at": [
+      -0.87,
+      1.0,
+      1.15
+     ],
+     "size": [
+      0.3,
+      0.42
+     ],
+     "when": "!drawer",
+     "tap": [
+      [
+       "",
+       "turn d3 12; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "gs",
+     "see": "drawer",
+     "name": "Small gear",
+     "at": [
+      -1.2,
+      1.0,
+      1.4
+     ],
+     "size": [
+      0.7,
+      0.5
+     ],
+     "when": "drawer !got-s",
+     "tap": [
+      [
+       "",
+       "set got-s 1; give gear-s; say A small gear, red as a berry."
+      ]
+     ]
+    },
+    {
+     "id": "cord",
+     "see": "sail",
+     "name": "Cord",
+     "at": [
+      -0.95,
+      1.95,
+      0.35
+     ],
+     "size": [
+      0.5,
+      0.9
+     ],
+     "tap": [
+      [
+       "!sail",
+       "set sail 1; snd crank; say The little windmill turns, and so does the first gear."
+      ],
+      [
+       "",
+       "say The windmill is turning nicely."
+      ]
+     ]
+    },
+    {
+     "id": "mill",
+     "see": "sail",
+     "name": "Windmill",
+     "at": [
+      1.1,
+      1.95,
+      0.3
+     ],
+     "size": [
+      1.1,
+      1.1
+     ],
+     "tap": [
+      [
+       "!sail",
+       "say A windmill that stands still. Is something holding it?"
+      ],
+      [
+       "",
+       "say Round and round. It never gets tired."
+      ]
+     ]
+    },
+    {
+     "id": "peg1",
+     "see": "gears",
+     "name": "Peg 1",
+     "at": [
+      -1.22,
+      1.32,
+      0.35
+     ],
+     "size": [
+      0.5,
+      0.5
+     ],
+     "tap": [
+      [
+       "g1=1",
+       "set g1 0; give gear-s; say Off it comes."
+      ],
+      [
+       "g1=2",
+       "set g1 0; give gear-m; say Off it comes."
+      ],
+      [
+       "g1=3",
+       "set g1 0; give gear-l; say Off it comes."
+      ],
+      [
+       "",
+       "say An empty peg. The white ring shows how large a gear fits."
+      ]
+     ],
+     "uses": {
+      "gear-s": [
+       [
+        "!g1",
+        "take gear-s; set g1 1; snd click"
+       ],
+       [
+        "",
+        "say There is a gear here already.; snd no"
+       ]
+      ],
+      "gear-m": [
+       [
+        "",
+        "say Too large. It bumps into its neighbor.; snd no"
+       ]
+      ],
+      "gear-l": [
+       [
+        "",
+        "say Too large. It bumps into its neighbor.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "peg2",
+     "see": "gears",
+     "name": "Peg 2",
+     "at": [
+      -0.62,
+      1.99,
+      0.35
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "tap": [
+      [
+       "g2=1",
+       "set g2 0; give gear-s; say Off it comes."
+      ],
+      [
+       "g2=2",
+       "set g2 0; give gear-m; say Off it comes."
+      ],
+      [
+       "g2=3",
+       "set g2 0; give gear-l; say Off it comes."
+      ],
+      [
+       "",
+       "say An empty peg. The white ring shows how large a gear fits."
+      ]
+     ],
+     "uses": {
+      "gear-s": [
+       [
+        "",
+        "say Too small. It touches nothing.; snd no"
+       ]
+      ],
+      "gear-m": [
+       [
+        "",
+        "say Too small. It touches nothing.; snd no"
+       ]
+      ],
+      "gear-l": [
+       [
+        "!g2",
+        "take gear-l; set g2 3; snd click"
+       ],
+       [
+        "",
+        "say There is a gear here already.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "peg3",
+     "see": "gears",
+     "name": "Peg 3",
+     "at": [
+      -0.45,
+      1.24,
+      0.35
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "g3=1",
+       "set g3 0; give gear-s; say Off it comes."
+      ],
+      [
+       "g3=2",
+       "set g3 0; give gear-m; say Off it comes."
+      ],
+      [
+       "g3=3",
+       "set g3 0; give gear-l; say Off it comes."
+      ],
+      [
+       "",
+       "say An empty peg. The white ring shows how large a gear fits."
+      ]
+     ],
+     "uses": {
+      "gear-s": [
+       [
+        "",
+        "say Too small. It touches nothing.; snd no"
+       ]
+      ],
+      "gear-m": [
+       [
+        "!g3",
+        "take gear-m; set g3 2; snd click"
+       ],
+       [
+        "",
+        "say There is a gear here already.; snd no"
+       ]
+      ],
+      "gear-l": [
+       [
+        "",
+        "say Too large. It bumps into its neighbor.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "peg4",
+     "see": "gears",
+     "name": "Peg 4",
+     "at": [
+      0.6,
+      1.18,
+      0.35
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "tap": [
+      [
+       "g4=1",
+       "set g4 0; give gear-s; say Off it comes."
+      ],
+      [
+       "g4=2",
+       "set g4 0; give gear-m; say Off it comes."
+      ],
+      [
+       "g4=3",
+       "set g4 0; give gear-l; say Off it comes."
+      ],
+      [
+       "",
+       "say An empty peg. The white ring shows how large a gear fits."
+      ]
+     ],
+     "uses": {
+      "gear-s": [
+       [
+        "",
+        "say Too small. It touches nothing.; snd no"
+       ]
+      ],
+      "gear-m": [
+       [
+        "",
+        "say Too small. It touches nothing.; snd no"
+       ]
+      ],
+      "gear-l": [
+       [
+        "!g4",
+        "take gear-l; set g4 3; snd click"
+       ],
+       [
+        "",
+        "say There is a gear here already.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "motor",
+     "see": "gears",
+     "name": "First gear",
+     "at": [
+      -1.9,
+      1.15,
+      0.35
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "!sail",
+       "say This one belongs to the windmill. It stands still."
+      ],
+      [
+       "",
+       "say The windmill turns this one."
+      ]
+     ]
+    },
+    {
+     "id": "gm",
+     "see": "gears",
+     "name": "Middle gear",
+     "at": [
+      1.05,
+      2.3,
+      0.4
+     ],
+     "size": [
+      0.6,
+      0.55
+     ],
+     "when": "lifted !got-m",
+     "tap": [
+      [
+       "",
+       "set got-m 1; give gear-m; say The lift brought a middle-sized gear!"
+      ]
+     ]
+    },
+    {
+     "id": "lift",
+     "see": "gears",
+     "name": "Lift",
+     "at": [
+      1.05,
+      2.9,
+      0.35
+     ],
+     "size": [
+      0.7,
+      0.4
+     ],
+     "when": "!lifted",
+     "tap": [
+      [
+       "",
+       "say Something is up there in the lift. Its gear has to turn first.; snd no"
+      ]
+     ]
+    },
+    {
+     "id": "hatch",
+     "see": "door",
+     "name": "Hatch",
+     "at": [
+      2.2,
+      1.3,
+      0.3
+     ],
+     "size": [
+      1.1,
+      1.9
+     ],
+     "tap": [
+      [
+       "",
+       "say Too heavy for me. The gear beside it lifts it.; snd no"
+      ]
+     ]
+    }
+   ],
+   "rules": [
+    [
+     "!drawer d1=4 d2=9 d3=2",
+     "set drawer 1; snd open; say Four, nine, two. The drawer slides open."
+    ],
+    [
+     "lifting !lifted",
+     "set lifted 1; snd crank; say The lift comes down!"
+    ],
+    [
+     "!open opening",
+     "set open 1; snd crank; say Clank, clank! The hatch goes up."
+    ]
+   ],
+   "steps": [
+    [
+     "!sail",
+     "Something has to turn the gears.",
+     "Pull the cord by the window, and the windmill turns.",
+     "tap cord"
+    ],
+    [
+     "!got-l !tea",
+     "Have a good look at the table.",
+     "The top of the table is a gear. Move the tea first.",
+     "tap tea"
+    ],
+    [
+     "!got-l",
+     "Have a good look at the table.",
+     "The top of the table is a large gear. Take it.",
+     "tap top"
+    ],
+    [
+     "!drawer",
+     "A round clock, a square clock, and a house. Where did you see those?",
+     "The three clocks on the wall stopped at 4, 9, and 2. Set the drawer's rings to that.",
+     "till d1=4 tap d1; till d2=9 tap d2; till d3=2 tap d3"
+    ],
+    [
+     "!got-s",
+     "The drawer is open.",
+     "Take the small gear from the drawer.",
+     "tap gs"
+    ],
+    [
+     "!g1",
+     "The first gear turns alone. Which one reaches from it?",
+     "Put the small gear on the peg beside the first gear.",
+     "use gear-s peg1"
+    ],
+    [
+     "!lifted",
+     "The lift holds something. Its gear is up on the right.",
+     "The large gear goes on the upper peg, between the small gear and the lift's.",
+     "use gear-l peg2"
+    ],
+    [
+     "!got-m",
+     "The lift came down.",
+     "Take the middle gear from the lift.",
+     "tap gm"
+    ],
+    [
+     "!g3",
+     "Now the hatch. Two pegs lie between the small gear and the hatch's.",
+     "Put the middle gear on the lower peg beside the small one.",
+     "use gear-m peg3"
+    ],
+    [
+     "g2",
+     "One peg is left, and it needs a large gear.",
+     "The lift doesn't need its large gear any more. Take it off.",
+     "tap peg2"
+    ],
+    [
+     "",
+     "One peg is left, and it needs a large gear.",
+     "Put the large gear on the last peg, beside the hatch's gear.",
+     "use gear-l peg4"
+    ]
+   ]
+  },
+  "room6": {
+   "door": "door",
+   "says": "The duck hopped through the clock and it closed. It wants to hear its tune before it opens again.",
+   "places": [
+    {
+     "id": "machine",
+     "name": "The marble machine",
+     "w": 0,
+     "at": [
+      0,
+      1.75,
+      0.3
+     ],
+     "wide": 4.5,
+     "stand": [
+      2.0,
+      2.2
+     ]
+    },
+    {
+     "id": "coats",
+     "name": "The coats",
+     "w": 1,
+     "at": [
+      0,
+      1.6,
+      0.3
+     ],
+     "wide": 3.4,
+     "stand": [
+      1.7,
+      1.9
+     ],
+     "done": "got-coin"
+    },
+    {
+     "id": "gum",
+     "name": "The marble jar",
+     "w": 2,
+     "at": [
+      0,
+      1.4,
+      0.9
+     ],
+     "wide": 2.8,
+     "stand": [
+      -1.4,
+      2.0
+     ],
+     "done": "got-marble"
+    },
+    {
+     "id": "door",
+     "name": "The clock door",
+     "w": 2,
+     "at": [
+      1.75,
+      1.35,
+      0.2
+     ],
+     "wide": 2.9,
+     "stand": [
+      0.4,
+      1.5
+     ]
+    },
+    {
+     "id": "chair",
+     "name": "The cat's chair",
+     "w": 3,
+     "at": [
+      -0.4,
+      1.0,
+      0.9
+     ],
+     "wide": 2.9,
+     "tilt": 26,
+     "stand": [
+      1.4,
+      2.0
+     ],
+     "done": "read"
+    }
+   ],
+   "parts": [
+    {
+     "id": "red",
+     "see": "coats",
+     "name": "Red coat",
+     "at": [
+      -1.35,
+      1.5,
+      0.5
+     ],
+     "size": [
+      0.9,
+      1.4
+     ],
+     "tap": [
+      [
+       "",
+       "say The pocket has a button in it. Only a button.; snd soft"
+      ]
+     ]
+    },
+    {
+     "id": "green",
+     "see": "coats",
+     "name": "Green coat",
+     "at": [
+      0.45,
+      1.6,
+      0.5
+     ],
+     "size": [
+      0.9,
+      1.3
+     ],
+     "when": "!pocket",
+     "tap": [
+      [
+       "!pocket",
+       "set pocket 1; snd soft; say There is something round in the pocket."
+      ]
+     ]
+    },
+    {
+     "id": "coin",
+     "see": "coats",
+     "name": "Coin",
+     "at": [
+      0.57,
+      1.36,
+      0.8
+     ],
+     "size": [
+      0.5,
+      0.5
+     ],
+     "when": "pocket !got-coin",
+     "tap": [
+      [
+       "",
+       "set got-coin 1; give coin; say A coin with a star on it."
+      ]
+     ]
+    },
+    {
+     "id": "slot",
+     "see": "gum",
+     "name": "Coin slot",
+     "at": [
+      0,
+      1.0,
+      1.2
+     ],
+     "size": [
+      0.6,
+      0.4
+     ],
+     "tap": [
+      [
+       "gum",
+       "say One marble is enough."
+      ],
+      [
+       "",
+       "say A jar of marbles. It takes one coin.; snd no"
+      ]
+     ],
+     "uses": {
+      "coin": [
+       [
+        "",
+        "take coin; set gum 1; snd crank; say Clunk. Out rolls a blue one."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "marble",
+     "see": "gum",
+     "name": "Marble",
+     "at": [
+      0,
+      0.72,
+      1.25
+     ],
+     "size": [
+      0.6,
+      0.36
+     ],
+     "when": "gum !got-marble",
+     "tap": [
+      [
+       "",
+       "set got-marble 1; give marble; say A marble, blue as me."
+      ]
+     ]
+    },
+    {
+     "id": "funnel",
+     "see": "machine",
+     "name": "Funnel",
+     "at": [
+      0,
+      3.12,
+      0.4
+     ],
+     "size": [
+      0.7,
+      0.45
+     ],
+     "tap": [
+      [
+       "marble",
+       "say The marble waits in the funnel."
+      ],
+      [
+       "",
+       "say Something round goes in here.; snd no"
+      ]
+     ],
+     "uses": {
+      "marble": [
+       [
+        "",
+        "take marble; set marble 1; snd click; say In it goes. The lever lets it roll."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "lever",
+     "see": "machine",
+     "name": "Lever",
+     "at": [
+      0.8,
+      2.92,
+      0.45
+     ],
+     "size": [
+      0.6,
+      0.45
+     ],
+     "tap": [
+      [
+       "!marble",
+       "say Click. There is no marble in the funnel.; snd no"
+      ],
+      [
+       "!s1 !s2 !knocked",
+       "mark ran; copy w1 s1; copy w2 s2; copy w3 s3; snd roll; set knocked 1; say Boom! The drum knocks a little door open."
+      ],
+      [
+       "!s1 !s2",
+       "mark ran; copy w1 s1; copy w2 s2; copy w3 s3; snd roll; say Boom! A drum is a fine thing."
+      ],
+      [
+       "!s1 s2",
+       "mark ran; copy w1 s1; copy w2 s2; copy w3 s3; snd bell; order tune 1 1312; set woke 1; say Ding! The star bell."
+      ],
+      [
+       "s1 !handle",
+       "mark ran; copy w1 s1; copy w2 s2; copy w3 s3; snd roll; say It drops past a switch that isn't there, and comes back."
+      ],
+      [
+       "s1 !s3",
+       "mark ran; copy w1 s1; copy w2 s2; copy w3 s3; snd bell; order tune 2 1312; set woke 1; say Ding! The moon bell."
+      ],
+      [
+       "s1 s3",
+       "mark ran; copy w1 s1; copy w2 s2; copy w3 s3; snd bell; order tune 3 1312; set woke 1; say Ding! The sun bell."
+      ]
+     ]
+    },
+    {
+     "id": "s1",
+     "see": "machine",
+     "name": "Upper switch",
+     "at": [
+      0,
+      2.5,
+      0.45
+     ],
+     "size": [
+      0.55,
+      0.5
+     ],
+     "tap": [
+      [
+       "",
+       "turn s1 2; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "s2",
+     "see": "machine",
+     "name": "Left switch",
+     "at": [
+      -1.0,
+      1.86,
+      0.45
+     ],
+     "size": [
+      0.55,
+      0.5
+     ],
+     "tap": [
+      [
+       "",
+       "turn s2 2; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "s3",
+     "see": "machine",
+     "name": "Right switch",
+     "at": [
+      1.0,
+      1.86,
+      0.45
+     ],
+     "size": [
+      0.55,
+      0.5
+     ],
+     "tap": [
+      [
+       "!handle",
+       "say This switch has lost its handle.; snd no"
+      ],
+      [
+       "",
+       "turn s3 2; snd click"
+      ]
+     ],
+     "uses": {
+      "handle": [
+       [
+        "",
+        "take handle; set handle 1; snd click; say The handle fits. Now the right side works too."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "handle",
+     "see": "machine",
+     "name": "Handle",
+     "at": [
+      -1.95,
+      1.2,
+      0.4
+     ],
+     "size": [
+      0.5,
+      0.45
+     ],
+     "when": "knocked !got-handle",
+     "tap": [
+      [
+       "",
+       "set got-handle 1; give handle; say A handle for a switch."
+      ]
+     ]
+    },
+    {
+     "id": "cat",
+     "see": "chair",
+     "name": "Cat",
+     "at": [
+      -0.6,
+      1.0,
+      1.0
+     ],
+     "size": [
+      1.0,
+      0.7
+     ],
+     "when": "!woke",
+     "tap": [
+      [
+       "!woke",
+       "say Fast asleep, on top of some paper. Only a loud bell would wake it.; snd no"
+      ]
+     ]
+    },
+    {
+     "id": "sheet",
+     "see": "chair",
+     "name": "Sheet of music",
+     "at": [
+      -0.6,
+      0.72,
+      1.0
+     ],
+     "size": [
+      1.0,
+      0.5
+     ],
+     "when": "woke",
+     "tap": [
+      [
+       "",
+       "set read 1; read tune"
+      ]
+     ]
+    },
+    {
+     "id": "door",
+     "see": "door",
+     "name": "Clock door",
+     "at": [
+      1.75,
+      1.35,
+      0.3
+     ],
+     "size": [
+      1.5,
+      1.5
+     ],
+     "tap": [
+      [
+       "",
+       "say \"Play my tune,\" says a little sign. Four bells, one after another.; snd no"
+      ]
+     ]
+    }
+   ],
+   "rules": [
+    [
+     "!open tune=4",
+     "set open 1; snd won; say That is the tune! The clock swings open."
+    ]
+   ],
+   "steps": [
+    [
+     "!got-coin !pocket",
+     "Coats have pockets.",
+     "Look in the pocket of the green coat.",
+     "tap green"
+    ],
+    [
+     "!got-coin",
+     "Coats have pockets.",
+     "Take the coin from the green coat.",
+     "tap coin"
+    ],
+    [
+     "!gum",
+     "A coin with a star. What takes coins here?",
+     "Put the coin in the marble jar.",
+     "use coin slot"
+    ],
+    [
+     "!got-marble",
+     "The jar gave you something.",
+     "Take the marble from the jar.",
+     "tap marble"
+    ],
+    [
+     "!marble",
+     "The machine is empty.",
+     "Put the marble in the funnel at the top of the machine.",
+     "use marble funnel"
+    ],
+    [
+     "!knocked",
+     "Let it roll, and see where it goes.",
+     "Set both the upper and the left switch to the left, and pull the lever. The drum does something.",
+     "till s1=0 tap s1; till s2=0 tap s2; tap lever"
+    ],
+    [
+     "!got-handle",
+     "A little door opened beside the drum.",
+     "Take the handle from the little door.",
+     "tap handle"
+    ],
+    [
+     "!handle",
+     "One switch has no handle.",
+     "Put the handle on the right switch.",
+     "use handle s3"
+    ],
+    [
+     "!woke",
+     "The cat sleeps on something. What would wake it?",
+     "Ring any bell. The star bell needs the upper switch left, and the left switch right.",
+     "till s1=0 tap s1; till s2=1 tap s2; tap lever"
+    ],
+    [
+     "!read",
+     "The cat has left its chair.",
+     "Look at the paper on the chair.",
+     "tap sheet"
+    ],
+    [
+     "tune=0",
+     "Play the tune from the paper with the bells.",
+     "Star, sun, star, moon. For the star: upper switch left, left switch right.",
+     "till s1=0 tap s1; till s2=1 tap s2; tap lever"
+    ],
+    [
+     "tune=1",
+     "After the star comes the sun.",
+     "For the sun: upper switch right, right switch right.",
+     "till s1=1 tap s1; till s3=1 tap s3; tap lever"
+    ],
+    [
+     "tune=2",
+     "Star once more.",
+     "For the star: upper switch left, left switch right.",
+     "till s1=0 tap s1; till s2=1 tap s2; tap lever"
+    ],
+    [
+     "",
+     "The last one is the moon.",
+     "For the moon: upper switch right, right switch left.",
+     "till s1=1 tap s1; till s3=0 tap s3; tap lever"
+    ]
+   ]
+  },
+  "room7": {
+   "door": "door",
+   "says": "The duck slid off with the key in its beak, and the kitchen door froze shut. We need a new key!",
+   "begin": "set iced 1; set hot 0",
+   "places": [
+    {
+     "id": "stove",
+     "name": "The stove",
+     "w": 0,
+     "at": [
+      -1.2,
+      1.3,
+      0.9
+     ],
+     "wide": 3.0,
+     "stand": [
+      0.7,
+      1.9
+     ],
+     "done": "got-mold"
+    },
+    {
+     "id": "card",
+     "name": "The recipe",
+     "w": 0,
+     "at": [
+      1.3,
+      1.85,
+      0.15
+     ],
+     "wide": 2.3,
+     "stand": [
+      -0.2,
+      1.8
+     ],
+     "done": "read"
+    },
+    {
+     "id": "freezer",
+     "name": "The freezer",
+     "w": 1,
+     "at": [
+      0,
+      1.75,
+      1.1
+     ],
+     "wide": 3.3,
+     "stand": [
+      1.9,
+      2.1
+     ],
+     "done": "keyed"
+    },
+    {
+     "id": "shelf",
+     "name": "The shelves",
+     "w": 2,
+     "at": [
+      0,
+      1.7,
+      0.4
+     ],
+     "wide": 4.6,
+     "stand": [
+      2.1,
+      2.1
+     ],
+     "done": "got-ladle seen"
+    },
+    {
+     "id": "door",
+     "name": "The frozen door",
+     "w": 3,
+     "at": [
+      0,
+      1.35,
+      0.2
+     ],
+     "wide": 3.4,
+     "stand": [
+      1.6,
+      1.8
+     ]
+    },
+    {
+     "id": "table",
+     "name": "The table",
+     "w": 4,
+     "at": [
+      0,
+      1.0,
+      0.1
+     ],
+     "wide": 2.3,
+     "tilt": 24,
+     "stand": [
+      1.4,
+      0.8
+     ],
+     "done": "got-block"
+    }
+   ],
+   "parts": [
+    {
+     "id": "block",
+     "see": "table",
+     "name": "Block of ice",
+     "at": [
+      0,
+      1.16,
+      0.1
+     ],
+     "size": [
+      1.0,
+      0.8
+     ],
+     "when": "!got-block",
+     "tap": [
+      [
+       "",
+       "set got-block 1; give ice-block; say Something red is frozen inside. Brrr!"
+      ]
+     ]
+    },
+    {
+     "id": "knob",
+     "see": "stove",
+     "name": "Knob of the stove",
+     "at": [
+      -0.4,
+      0.84,
+      1.4
+     ],
+     "size": [
+      0.5,
+      0.5
+     ],
+     "tap": [
+      [
+       "!hot",
+       "set hot 1; snd fire; say The stove is on. My toes thank it."
+      ],
+      [
+       "",
+       "set hot 0; snd click; say The stove is off."
+      ]
+     ]
+    },
+    {
+     "id": "pot",
+     "see": "stove",
+     "name": "Pot",
+     "at": [
+      -1.2,
+      1.55,
+      0.9
+     ],
+     "size": [
+      1.1,
+      0.9
+     ],
+     "tap": [
+      [
+       "!pot",
+       "say An empty pot.; snd no"
+      ],
+      [
+       "pot=1",
+       "say The ice needs some heat."
+      ],
+      [
+       "pot=2 !got-mold",
+       "set got-mold 1; give mold; say A mold, in the shape of a key!"
+      ],
+      [
+       "",
+       "say Water, straight from the ice."
+      ]
+     ],
+     "uses": {
+      "ice-block": [
+       [
+        "",
+        "take ice-block; set pot 1; snd click; say Clonk. Into the pot it goes."
+       ]
+      ],
+      "ladle": [
+       [
+        "pot=2",
+        "take ladle; give ladle-full; snd soft; say A ladle of warm water."
+       ],
+       [
+        "",
+        "say There is no water in the pot.; snd no"
+       ]
+      ],
+      "ladle-full": [
+       [
+        "",
+        "take ladle-full; give ladle; snd soft; say Back in the pot."
+       ]
+      ],
+      "mold": [
+       [
+        "pot=2",
+        "take mold; give mold-full; snd soft; say A key made of water. Now it only has to freeze."
+       ],
+       [
+        "",
+        "say There is no water in the pot.; snd no"
+       ]
+      ],
+      "mold-full": [
+       [
+        "",
+        "say It is full to the brim."
+       ]
+      ],
+      "ice-key": [
+       [
+        "",
+        "say A pot is no place for an ice key.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "recipe",
+     "see": "card",
+     "name": "Recipe",
+     "at": [
+      1.3,
+      1.85,
+      0.15
+     ],
+     "size": [
+      1.8,
+      1.4
+     ],
+     "tap": [
+      [
+       "",
+       "set read 1; snd paper; say \"As cold as there are penguins here.\" So I should count the penguins."
+      ]
+     ]
+    },
+    {
+     "id": "ladle",
+     "see": "shelf",
+     "name": "Ladle",
+     "at": [
+      0.1,
+      1.0,
+      0.7
+     ],
+     "size": [
+      0.7,
+      0.5
+     ],
+     "when": "!got-ladle",
+     "tap": [
+      [
+       "",
+       "set got-ladle 1; give ladle; say A ladle, for soup and other wet things."
+      ]
+     ]
+    },
+    {
+     "id": "penguins",
+     "see": "shelf",
+     "name": "Penguins",
+     "at": [
+      0,
+      2.0,
+      0.4
+     ],
+     "size": [
+      4.2,
+      1.0
+     ],
+     "tap": [
+      [
+       "",
+       "set seen 1; snd toot; say One, two, three, four penguins. Not one of them blinks."
+      ]
+     ]
+    },
+    {
+     "id": "dial",
+     "see": "freezer",
+     "name": "Dial",
+     "at": [
+      0.78,
+      2.3,
+      1.3
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "tap": [
+      [
+       "",
+       "turn dial 7; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "fdoor",
+     "see": "freezer",
+     "name": "Freezer door",
+     "at": [
+      -0.35,
+      1.45,
+      1.35
+     ],
+     "size": [
+      1.1,
+      1.0
+     ],
+     "when": "!fz",
+     "tap": [
+      [
+       "iced",
+       "say The handle is one lump of ice. Warm water would help.; snd no"
+      ],
+      [
+       "!fz",
+       "set fz 1; snd open"
+      ]
+     ],
+     "uses": {
+      "ladle-full": [
+       [
+        "iced",
+        "take ladle-full; give ladle; set iced 0; set melted 1; snd soft; say Drip, drip. The handle is free."
+       ],
+       [
+        "",
+        "say It is free already."
+       ]
+      ],
+      "mold-full": [
+       [
+        "iced",
+        "say The freezer is frozen shut. How silly.; snd no"
+       ],
+       [
+        "",
+        "say The freezer is closed.; snd no"
+       ]
+      ],
+      "ladle": [
+       [
+        "",
+        "say The ladle is empty.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "inside",
+     "see": "freezer",
+     "name": "In the freezer",
+     "at": [
+      -0.4,
+      1.35,
+      1.1
+     ],
+     "size": [
+      1.2,
+      0.9
+     ],
+     "when": "fz",
+     "tap": [
+      [
+       "in=2",
+       "set in 0; set keyed 1; give ice-key; give mold; say A key of ice! Quick, before it drips."
+      ],
+      [
+       "in=1",
+       "say Still wet. Close the door, and set the dial."
+      ],
+      [
+       "",
+       "say A cold, empty shelf."
+      ]
+     ],
+     "uses": {
+      "mold-full": [
+       [
+        "",
+        "take mold-full; set in 1; snd click; say In it goes."
+       ]
+      ],
+      "mold": [
+       [
+        "",
+        "say An empty mold makes an empty key.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "shutit",
+     "see": "freezer",
+     "name": "Close the freezer",
+     "at": [
+      -1.25,
+      2.35,
+      1.4
+     ],
+     "size": [
+      0.6,
+      0.5
+     ],
+     "when": "fz",
+     "tap": [
+      [
+       "",
+       "set fz 0; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "keyhole",
+     "see": "door",
+     "name": "Keyhole",
+     "at": [
+      0,
+      1.05,
+      0.35
+     ],
+     "size": [
+      1.0,
+      1.0
+     ],
+     "tap": [
+      [
+       "",
+       "say A keyhole. The key is with the duck.; snd no"
+      ]
+     ],
+     "uses": {
+      "ice-key": [
+       [
+        "hot",
+        "take ice-key; snd soft; say Oh no, it melted! The stove makes it too warm in here."
+       ],
+       [
+        "",
+        "take ice-key; set open 1; snd click; say Click! It turns, and only drips a little."
+       ]
+      ]
+     }
+    }
+   ],
+   "rules": [
+    [
+     "pot=1 hot",
+     "set pot 2; snd soft; say The ice melts. Something red floats in the water."
+    ],
+    [
+     "in=1 !fz dial=4",
+     "set in 2; snd bell; say Ding! Frozen solid."
+    ]
+   ],
+   "steps": [
+    [
+     "!got-block",
+     "There is something in that block of ice.",
+     "Take the block of ice from the table.",
+     "tap block"
+    ],
+    [
+     "!pot",
+     "Ice melts where it is warm.",
+     "Put the block in the pot on the stove.",
+     "use ice-block pot"
+    ],
+    [
+     "pot=1",
+     "The stove is cold.",
+     "Turn the knob of the stove.",
+     "till hot tap knob"
+    ],
+    [
+     "!got-mold",
+     "What was in the ice?",
+     "Take the key mold out of the pot.",
+     "tap pot"
+    ],
+    [
+     "!got-ladle",
+     "The freezer's handle is frozen. Something should carry warm water there.",
+     "Take the ladle from the shelves.",
+     "tap ladle"
+    ],
+    [
+     "iced !has:ladle-full",
+     "The freezer's handle is frozen.",
+     "Fill the ladle in the pot.",
+     "use ladle pot"
+    ],
+    [
+     "iced",
+     "The freezer's handle is frozen.",
+     "Pour the warm water over the handle of the freezer.",
+     "use ladle-full fdoor"
+    ],
+    [
+     "!in !has:ice-key !has:mold-full",
+     "The recipe says how to make a key.",
+     "Dip the mold in the pot.",
+     "use mold pot"
+    ],
+    [
+     "!in has:mold-full !fz",
+     "Where does water turn into ice?",
+     "Open the freezer.",
+     "tap fdoor"
+    ],
+    [
+     "!in has:mold-full",
+     "Where does water turn into ice?",
+     "Put the full mold in the freezer.",
+     "use mold-full inside"
+    ],
+    [
+     "in=1 fz",
+     "A freezer works with its door closed.",
+     "Close the freezer.",
+     "tap shutit"
+    ],
+    [
+     "in=1",
+     "As cold as there are penguins. How many are there?",
+     "There are four penguins on the shelves. Set the dial to 4.",
+     "till dial=4 tap dial"
+    ],
+    [
+     "in=2 !fz",
+     "It is frozen.",
+     "Open the freezer.",
+     "tap fdoor"
+    ],
+    [
+     "in=2",
+     "It is frozen.",
+     "Take the ice key.",
+     "tap inside"
+    ],
+    [
+     "hot",
+     "\"Keep it far from fire,\" says the recipe.",
+     "Turn off the stove first.",
+     "tap knob"
+    ],
+    [
+     "",
+     "An ice key for an icy door.",
+     "Use the ice key in the keyhole.",
+     "use ice-key keyhole"
+    ]
+   ]
+  },
+  "room8": {
+   "door": "door",
+   "says": "The duck was sliding around the hall. It bumped every mirror, and the door lost its light.",
+   "begin": "set m1 1; set m2 1; set m4 1; set m5 1",
+   "places": [
+    {
+     "id": "light",
+     "name": "The mirrors",
+     "w": 4,
+     "at": [
+      0,
+      0.7,
+      0
+     ],
+     "wide": 4.3,
+     "tilt": 58,
+     "stand": [
+      2.4,
+      1.0
+     ]
+    },
+    {
+     "id": "door",
+     "name": "The door of light",
+     "w": 0,
+     "at": [
+      1.32,
+      1.6,
+      0.2
+     ],
+     "wide": 3.3,
+     "stand": [
+      -0.2,
+      1.2
+     ]
+    },
+    {
+     "id": "cab",
+     "name": "The cabinet",
+     "w": 0,
+     "at": [
+      -1.5,
+      1.4,
+      0.95
+     ],
+     "wide": 2.3,
+     "stand": [
+      0.2,
+      0.9
+     ],
+     "done": "got-knob"
+    },
+    {
+     "id": "chest",
+     "name": "The pink chest",
+     "w": 1,
+     "at": [
+      0.7,
+      0.95,
+      0.7
+     ],
+     "wide": 2.7,
+     "tilt": 22,
+     "stand": [
+      -1.4,
+      0.8
+     ],
+     "done": "got-mirror"
+    },
+    {
+     "id": "carving",
+     "name": "The carving",
+     "w": 2,
+     "at": [
+      0,
+      1.6,
+      0.2
+     ],
+     "wide": 4.2,
+     "stand": [
+      2.2,
+      0.8
+     ],
+     "done": "glow"
+    },
+    {
+     "id": "window",
+     "name": "The window",
+     "w": 3,
+     "at": [
+      -0.1,
+      1.9,
+      0.2
+     ],
+     "wide": 3.4,
+     "stand": [
+      1.8,
+      0.8
+     ],
+     "done": "shutter"
+    }
+   ],
+   "parts": [
+    {
+     "id": "cord",
+     "see": "window",
+     "name": "Cord",
+     "at": [
+      0.75,
+      1.35,
+      0.25
+     ],
+     "size": [
+      0.5,
+      0.8
+     ],
+     "tap": [
+      [
+       "!shutter",
+       "set shutter 1; snd crank; say Hello, sun! Its light falls on the mirrors."
+      ],
+      [
+       "",
+       "say The shutter is up."
+      ]
+     ]
+    },
+    {
+     "id": "shutter",
+     "see": "window",
+     "name": "Shutter",
+     "at": [
+      -0.66,
+      2.0,
+      0.2
+     ],
+     "size": [
+      1.6,
+      1.5
+     ],
+     "when": "!shutter",
+     "tap": [
+      [
+       "",
+       "say The sun is behind this. It must open somehow.; snd no"
+      ]
+     ]
+    },
+    {
+     "id": "m1",
+     "see": "light",
+     "name": "Mirror 1",
+     "at": [
+      0.0,
+      0.8,
+      0.66
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn m1 2; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "m2",
+     "see": "light",
+     "name": "Mirror 2",
+     "at": [
+      0.0,
+      0.8,
+      -0.66
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "turn m2 2; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "m4",
+     "see": "light",
+     "name": "Mirror stand",
+     "at": [
+      0,
+      0.75,
+      1.32
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "!set4",
+       "say A stand with no mirror on it.; snd no"
+      ],
+      [
+       "",
+       "turn m4 2; snd click"
+      ]
+     ],
+     "uses": {
+      "mirror": [
+       [
+        "",
+        "take mirror; set set4 1; snd click; say The mirror sits tight."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "m5",
+     "see": "light",
+     "name": "Corner mirror",
+     "at": [
+      1.32,
+      0.8,
+      1.32
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "!turner",
+       "say This one is frozen to its stand. It needs a knob to turn it.; snd no"
+      ],
+      [
+       "",
+       "turn m5 2; snd click"
+      ]
+     ],
+     "uses": {
+      "knob": [
+       [
+        "",
+        "take knob; set turner 1; snd click; say Crack! Now it turns."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "chest",
+     "see": "chest",
+     "name": "Pink chest",
+     "at": [
+      0.7,
+      0.9,
+      0.8
+     ],
+     "size": [
+      1.7,
+      1.0
+     ],
+     "when": "!chest",
+     "tap": [
+      [
+       "",
+       "say Shut. The pink crystal on it is dark.; snd no"
+      ]
+     ]
+    },
+    {
+     "id": "mirror",
+     "see": "chest",
+     "name": "Mirror",
+     "at": [
+      0.7,
+      1.1,
+      0.75
+     ],
+     "size": [
+      0.8,
+      0.7
+     ],
+     "when": "chest !got-mirror",
+     "tap": [
+      [
+       "",
+       "set got-mirror 1; give mirror; say A mirror on a foot. One stand was empty!"
+      ]
+     ]
+    },
+    {
+     "id": "carving",
+     "see": "carving",
+     "name": "Carving",
+     "at": [
+      0,
+      1.8,
+      0.2
+     ],
+     "size": [
+      3.4,
+      1.2
+     ],
+     "tap": [
+      [
+       "glow",
+       "say The ice glows: leaf, drop, star."
+      ],
+      [
+       "",
+       "say There is something carved in the ice, too dark to be sure. Its yellow crystal has no light."
+      ]
+     ]
+    },
+    {
+     "id": "r1",
+     "see": "cab",
+     "name": "First ring",
+     "at": [
+      -1.83,
+      1.39,
+      1.05
+     ],
+     "size": [
+      0.3,
+      0.44
+     ],
+     "when": "!cab",
+     "tap": [
+      [
+       "",
+       "turn r1 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "r2",
+     "see": "cab",
+     "name": "Second ring",
+     "at": [
+      -1.5,
+      1.39,
+      1.05
+     ],
+     "size": [
+      0.3,
+      0.44
+     ],
+     "when": "!cab",
+     "tap": [
+      [
+       "",
+       "turn r2 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "r3",
+     "see": "cab",
+     "name": "Third ring",
+     "at": [
+      -1.17,
+      1.39,
+      1.05
+     ],
+     "size": [
+      0.3,
+      0.44
+     ],
+     "when": "!cab",
+     "tap": [
+      [
+       "",
+       "turn r3 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "knob",
+     "see": "cab",
+     "name": "Knob",
+     "at": [
+      -1.5,
+      1.35,
+      1.05
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "when": "cab !got-knob",
+     "tap": [
+      [
+       "",
+       "set got-knob 1; give knob; say A knob, for something that will not turn."
+      ]
+     ]
+    },
+    {
+     "id": "door",
+     "see": "door",
+     "name": "Door",
+     "at": [
+      1.32,
+      1.4,
+      0.2
+     ],
+     "size": [
+      1.6,
+      2.0
+     ],
+     "tap": [
+      [
+       "",
+       "say No handle, no keyhole. Only a green crystal, which is dark.; snd no"
+      ]
+     ]
+    }
+   ],
+   "rules": [
+    [
+     "hit=1 !chest",
+     "set chest 1; snd won; say The pink crystal shines, and the chest opens!"
+    ],
+    [
+     "hit=2 !glow",
+     "set glow 1; snd won; say The yellow crystal shines. The carving on the wall lights up!"
+    ],
+    [
+     "!cab r1=3 r2=2 r3=0",
+     "set cab 1; snd open; say Leaf, drop, star. Open!"
+    ],
+    [
+     "hit=3 !open",
+     "set open 1; snd won; say The green crystal shines! The door swings open."
+    ]
+   ],
+   "steps": [
+    [
+     "!shutter",
+     "A hall of mirrors, and no light.",
+     "Pull the cord beside the window.",
+     "tap cord"
+    ],
+    [
+     "!chest",
+     "Tap a mirror to turn it. Three crystals stand around the board.",
+     "Send the light up at the first mirror, and right at the second, to the pink crystal.",
+     "till m1=0 tap m1; till m2=0 tap m2"
+    ],
+    [
+     "!got-mirror",
+     "The pink chest is open.",
+     "Take the mirror from the pink chest.",
+     "tap mirror"
+    ],
+    [
+     "!set4",
+     "One stand on the board has no mirror.",
+     "Put the mirror on the empty stand.",
+     "use mirror m4"
+    ],
+    [
+     "!glow",
+     "Next, the yellow crystal.",
+     "Send the light down at the first mirror, and left at the new one.",
+     "till m4=0 tap m4; till m1=1 tap m1"
+    ],
+    [
+     "!cab",
+     "The carving in the ice glows. Where do its marks fit?",
+     "Leaf, drop, star opens the cabinet.",
+     "till r1=3 tap r1; till r2=2 tap r2; till r3=0 tap r3"
+    ],
+    [
+     "!got-knob",
+     "The cabinet is open.",
+     "Take the knob from the cabinet.",
+     "tap knob"
+    ],
+    [
+     "!turner",
+     "The mirror in the corner is stuck.",
+     "Use the knob on the mirror in the corner.",
+     "use knob m5"
+    ],
+    [
+     "",
+     "Only the green crystal is left.",
+     "Send the light down at the first mirror, right at the next, and up at the corner.",
+     "till m1=1 tap m1; till m4=1 tap m4; till open tap m5"
+    ]
+   ]
+  },
+  "room9": {
+   "door": "door",
+   "says": "The duck leaned on a button, and a crate landed on the lever that opens the door.",
+   "begin": "set k 0; set cx 1; set at 2",
+   "places": [
+    {
+     "id": "crane",
+     "name": "The crane",
+     "w": 0,
+     "at": [
+      0,
+      1.5,
+      0.8
+     ],
+     "wide": 5.0,
+     "stand": [
+      2.2,
+      2.4
+     ],
+     "done": "got-lever plate"
+    },
+    {
+     "id": "panel",
+     "name": "The crane's box",
+     "w": 3,
+     "at": [
+      -0.9,
+      1.65,
+      0.5
+     ],
+     "wide": 2.5,
+     "stand": [
+      1.0,
+      1.8
+     ],
+     "done": "fuse got-lever plate"
+    },
+    {
+     "id": "fridge",
+     "name": "The fridge",
+     "w": 1,
+     "at": [
+      1.2,
+      1.7,
+      1.1
+     ],
+     "wide": 2.6,
+     "stand": [
+      -0.8,
+      2.0
+     ],
+     "done": "got-magnet read"
+    },
+    {
+     "id": "lunch",
+     "name": "The lunch box",
+     "w": 1,
+     "at": [
+      -1.4,
+      1.3,
+      0.6
+     ],
+     "wide": 1.9,
+     "tilt": 18,
+     "stand": [
+      0.4,
+      1.9
+     ],
+     "done": "got-fuse"
+    },
+    {
+     "id": "door",
+     "name": "The way out",
+     "w": 2,
+     "at": [
+      0,
+      1.5,
+      0.2
+     ],
+     "wide": 4.0,
+     "stand": [
+      2.4,
+      1.8
+     ]
+    },
+    {
+     "id": "table",
+     "name": "The ice table",
+     "w": 4,
+     "at": [
+      0,
+      0.9,
+      0.45
+     ],
+     "wide": 2.7,
+     "tilt": 56,
+     "stand": [
+      1.7,
+      0.4
+     ],
+     "done": "got-key"
+    }
+   ],
+   "parts": [
+    {
+     "id": "magnet",
+     "see": "fridge",
+     "name": "Magnet",
+     "at": [
+      1.35,
+      2.42,
+      1.2
+     ],
+     "size": [
+      0.6,
+      0.5
+     ],
+     "when": "!got-magnet",
+     "tap": [
+      [
+       "",
+       "set got-magnet 1; give magnet; snd soft; say The magnet comes off, and the shopping list slides down."
+      ]
+     ]
+    },
+    {
+     "id": "list",
+     "see": "fridge",
+     "name": "Shopping list",
+     "at": [
+      1.35,
+      2.0,
+      1.15
+     ],
+     "size": [
+      0.7,
+      0.6
+     ],
+     "when": "!got-magnet",
+     "tap": [
+      [
+       "",
+       "set read 1; read list"
+      ]
+     ]
+    },
+    {
+     "id": "list2",
+     "see": "fridge",
+     "name": "Shopping list",
+     "at": [
+      1.35,
+      0.45,
+      1.2
+     ],
+     "size": [
+      0.9,
+      0.8
+     ],
+     "when": "got-magnet",
+     "tap": [
+      [
+       "",
+       "set read 1; read list"
+      ]
+     ]
+    },
+    {
+     "id": "d1",
+     "see": "lunch",
+     "name": "Fish number",
+     "at": [
+      -1.7,
+      1.23,
+      0.85
+     ],
+     "size": [
+      0.27,
+      0.38
+     ],
+     "when": "!lunch",
+     "tap": [
+      [
+       "",
+       "turn d1 6; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "d2",
+     "see": "lunch",
+     "name": "Egg number",
+     "at": [
+      -1.4,
+      1.23,
+      0.85
+     ],
+     "size": [
+      0.27,
+      0.38
+     ],
+     "when": "!lunch",
+     "tap": [
+      [
+       "",
+       "turn d2 6; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "d3",
+     "see": "lunch",
+     "name": "Cheese number",
+     "at": [
+      -1.1,
+      1.23,
+      0.85
+     ],
+     "size": [
+      0.27,
+      0.38
+     ],
+     "when": "!lunch",
+     "tap": [
+      [
+       "",
+       "turn d3 6; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "fuse",
+     "see": "lunch",
+     "name": "Fuse",
+     "at": [
+      -1.4,
+      1.66,
+      0.6
+     ],
+     "size": [
+      0.7,
+      0.4
+     ],
+     "when": "lunch !got-fuse",
+     "tap": [
+      [
+       "",
+       "set got-fuse 1; give fuse; say A fuse, between two slices of bread."
+      ]
+     ]
+    },
+    {
+     "id": "ice",
+     "see": "table",
+     "name": "Ice table",
+     "at": [
+      0,
+      0.95,
+      0
+     ],
+     "size": [
+      2.0,
+      2.0
+     ],
+     "when": "!magnet !got-key",
+     "tap": [
+      [
+       "",
+       "say An iron key, under clear ice. My arm does not fit in. Iron, though...; snd no"
+      ]
+     ],
+     "uses": {
+      "magnet": [
+       [
+        "",
+        "take magnet; set magnet 1; snd click; say The key jumps up to the magnet! Now I can drag it along the grooves."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "kup",
+     "see": "table",
+     "name": "Slide up",
+     "flat": [
+      0.42,
+      0.97,
+      0.16,
+      0.12
+     ],
+     "when": "magnet !got-key",
+     "tap": [
+      [
+       "",
+       "slide k 0; snd slide"
+      ]
+     ]
+    },
+    {
+     "id": "kleft",
+     "see": "table",
+     "name": "Slide left",
+     "flat": [
+      0.24,
+      1.09,
+      0.16,
+      0.12
+     ],
+     "when": "magnet !got-key",
+     "tap": [
+      [
+       "",
+       "slide k 3; snd slide"
+      ]
+     ]
+    },
+    {
+     "id": "kright",
+     "see": "table",
+     "name": "Slide right",
+     "flat": [
+      0.6,
+      1.09,
+      0.16,
+      0.12
+     ],
+     "when": "magnet !got-key",
+     "tap": [
+      [
+       "",
+       "slide k 1; snd slide"
+      ]
+     ]
+    },
+    {
+     "id": "kdown",
+     "see": "table",
+     "name": "Slide down",
+     "flat": [
+      0.42,
+      1.21,
+      0.16,
+      0.12
+     ],
+     "when": "magnet !got-key",
+     "tap": [
+      [
+       "",
+       "slide k 2; snd slide"
+      ]
+     ]
+    },
+    {
+     "id": "lid",
+     "see": "panel",
+     "name": "Box",
+     "at": [
+      -0.9,
+      1.65,
+      0.6
+     ],
+     "size": [
+      1.5,
+      1.3
+     ],
+     "when": "!box",
+     "tap": [
+      [
+       "",
+       "say Locked. A lightning bolt says that it is the crane's.; snd no"
+      ]
+     ],
+     "uses": {
+      "iron-key": [
+       [
+        "",
+        "take iron-key; set box 1; snd open; say The iron key fits."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "clip",
+     "see": "panel",
+     "name": "Fuse holder",
+     "at": [
+      -0.9,
+      1.95,
+      0.6
+     ],
+     "size": [
+      1.0,
+      0.4
+     ],
+     "when": "box",
+     "tap": [
+      [
+       "fuse",
+       "say Bzzz. The crane is awake."
+      ],
+      [
+       "",
+       "say Two empty clips. Something goes between them.; snd no"
+      ]
+     ],
+     "uses": {
+      "fuse": [
+       [
+        "",
+        "take fuse; set fuse 1; snd fire; say Bzzz! The crane wakes up."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "cleft",
+     "see": "panel",
+     "name": "Crane left",
+     "at": [
+      -1.4,
+      1.32,
+      0.6
+     ],
+     "size": [
+      0.44,
+      0.44
+     ],
+     "when": "box",
+     "tap": [
+      [
+       "!fuse",
+       "say Nothing. The crane has no power.; snd no"
+      ],
+      [
+       "",
+       "add cx -1 3; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "cright",
+     "see": "panel",
+     "name": "Crane right",
+     "at": [
+      -0.4,
+      1.32,
+      0.6
+     ],
+     "size": [
+      0.44,
+      0.44
+     ],
+     "when": "box",
+     "tap": [
+      [
+       "!fuse",
+       "say Nothing. The crane has no power.; snd no"
+      ],
+      [
+       "",
+       "add cx 1 3; snd crank"
+      ]
+     ]
+    },
+    {
+     "id": "grab",
+     "see": "panel",
+     "name": "Lift or let go",
+     "at": [
+      -0.9,
+      1.32,
+      0.6
+     ],
+     "size": [
+      0.44,
+      0.44
+     ],
+     "when": "box",
+     "tap": [
+      [
+       "!fuse",
+       "say Nothing. The crane has no power.; snd no"
+      ],
+      [
+       "!carry cx=0 at=0",
+       "set carry 1; snd click; say Clang! The magnet holds the iron crate."
+      ],
+      [
+       "!carry cx=1 at=1",
+       "set carry 1; snd click; say Clang! The magnet holds the iron crate."
+      ],
+      [
+       "!carry cx=2 at=2",
+       "set carry 1; snd click; say Clang! The magnet holds the iron crate."
+      ],
+      [
+       "!carry cx=3 at=3",
+       "set carry 1; snd click; say Clang! The magnet holds the iron crate."
+      ],
+      [
+       "!carry cx=1",
+       "say That barrel is made of wood. A magnet only laughs at it.; snd no"
+      ],
+      [
+       "!carry",
+       "say There is nothing to lift here.; snd no"
+      ],
+      [
+       "cx=1",
+       "say The barrel is in the way here.; snd no"
+      ],
+      [
+       "cx=0",
+       "set carry 0; set at 0; snd click; say Clunk! The red plate goes down. Something hums by the door."
+      ],
+      [
+       "cx=2",
+       "set carry 0; set at 2; snd click; say The crate is where it was."
+      ],
+      [
+       "cx=3",
+       "set carry 0; set at 3; snd click; say The crate stands in the corner."
+      ]
+     ]
+    },
+    {
+     "id": "look",
+     "see": "panel",
+     "name": "Look at the crane",
+     "flat": [
+      0.28,
+      1.28,
+      0.44,
+      0.11
+     ],
+     "when": "fuse",
+     "tap": [
+      [
+       "",
+       "see crane"
+      ]
+     ]
+    },
+    {
+     "id": "lever",
+     "see": "crane",
+     "name": "Lever",
+     "at": [
+      0.65,
+      0.32,
+      0.9
+     ],
+     "size": [
+      0.9,
+      0.6
+     ],
+     "when": "fuse !under !got-lever",
+     "tap": [
+      [
+       "",
+       "set got-lever 1; give lever; say There is the lever that opens the door!"
+      ]
+     ]
+    },
+    {
+     "id": "crate",
+     "see": "crane",
+     "name": "Iron crate",
+     "at": [
+      0.65,
+      0.6,
+      1.0
+     ],
+     "size": [
+      1.0,
+      0.9
+     ],
+     "when": "under",
+     "tap": [
+      [
+       "",
+       "say An iron crate. The crane could lift it, with power. Something sticks out below.; snd no"
+      ]
+     ]
+    },
+    {
+     "id": "plate",
+     "see": "crane",
+     "name": "Red plate",
+     "at": [
+      -1.95,
+      0.2,
+      0.9
+     ],
+     "size": [
+      1.0,
+      0.6
+     ],
+     "tap": [
+      [
+       "plate",
+       "say The crate holds the plate down."
+      ],
+      [
+       "",
+       "say A red plate in the floor. I am too light for it."
+      ]
+     ]
+    },
+    {
+     "id": "tobox",
+     "see": "crane",
+     "name": "Back to the box",
+     "flat": [
+      0.28,
+      1.28,
+      0.44,
+      0.11
+     ],
+     "when": "fuse",
+     "tap": [
+      [
+       "",
+       "see panel"
+      ]
+     ]
+    },
+    {
+     "id": "socket",
+     "see": "door",
+     "name": "Lever socket",
+     "at": [
+      -1.5,
+      1.35,
+      0.35
+     ],
+     "size": [
+      1.2,
+      1.1
+     ],
+     "tap": [
+      [
+       "!set-lever",
+       "say An empty socket. The lever is gone.; snd no"
+      ],
+      [
+       "!plate",
+       "say It moves, but the bar stays down. The lamp says the red plate is empty.; snd no"
+      ],
+      [
+       "",
+       "set open 1; snd crank; say Up goes the bar!"
+      ]
+     ],
+     "uses": {
+      "lever": [
+       [
+        "",
+        "take lever; set set-lever 1; snd click; say The lever is back where it belongs."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "door",
+     "see": "door",
+     "name": "Door",
+     "at": [
+      0.9,
+      1.4,
+      0.4
+     ],
+     "size": [
+      1.8,
+      1.8
+     ],
+     "tap": [
+      [
+       "",
+       "say A heavy red bar holds it.; snd no"
+      ]
+     ]
+    }
+   ],
+   "rules": [
+    [
+     "at=2 !carry !under",
+     "set under 1"
+    ],
+    [
+     "under carry",
+     "set under 0"
+    ],
+    [
+     "at=0 under",
+     "set under 0"
+    ],
+    [
+     "at=3 under",
+     "set under 0"
+    ],
+    [
+     "k=35 magnet !got-key",
+     "set got-key 1; set magnet 0; give iron-key; give magnet; snd won; say Out it slides. One iron key!"
+    ],
+    [
+     "!lunch d1=4 d2=2 d3=3",
+     "set lunch 1; snd open; say Four fish, two eggs, three cheeses. Lunch is open."
+    ]
+   ],
+   "steps": [
+    [
+     "!got-magnet",
+     "Look at what holds the shopping list.",
+     "Take the magnet from the fridge.",
+     "tap magnet"
+    ],
+    [
+     "!got-key !magnet",
+     "There is an iron key under the ice. What pulls iron?",
+     "Use the magnet on the ice table.",
+     "use magnet ice"
+    ],
+    [
+     "!got-key",
+     "The key slides until something stops it. The way out is the yellow corner.",
+     "Right, down, right, up, right, down.",
+     "maze ice"
+    ],
+    [
+     "!box",
+     "The key says \"crane\".",
+     "Use the iron key on the crane's box.",
+     "use iron-key lid"
+    ],
+    [
+     "!lunch",
+     "The lunch box shows a fish, an egg, and a cheese. How many of each?",
+     "The shopping list says four fish, two eggs, three cheeses.",
+     "till d1=4 tap d1; till d2=2 tap d2; till d3=3 tap d3"
+    ],
+    [
+     "!got-fuse",
+     "The lunch box is open.",
+     "Take the fuse from the lunch box.",
+     "tap fuse"
+    ],
+    [
+     "!fuse",
+     "The crane has no power.",
+     "Put the fuse in the crane's box.",
+     "use fuse clip"
+    ],
+    [
+     "at=2 !carry",
+     "The lever is under the iron crate.",
+     "Move the crane over the iron crate, and lift it.",
+     "till cx=2 crane cright; tap grab"
+    ],
+    [
+     "at=3 !carry",
+     "The door wants something heavy on the red plate.",
+     "Lift the crate again.",
+     "till cx=3 crane cright; tap grab"
+    ],
+    [
+     "carry",
+     "The red plate is for something heavy.",
+     "Carry the crate all the way to the left, and let it go on the red plate.",
+     "till cx=0 crane cleft; tap grab"
+    ],
+    [
+     "!got-lever",
+     "What was under the crate?",
+     "Take the lever from below the crane.",
+     "tap lever"
+    ],
+    [
+     "!set-lever",
+     "The lever belongs beside the door.",
+     "Put the lever in its socket.",
+     "use lever socket"
+    ],
+    [
+     "",
+     "Everything is ready.",
+     "Pull the lever.",
+     "tap socket"
+    ]
+   ]
+  },
+  "room10": {
+   "door": "door",
+   "says": "The bathroom at last! The duck splashed in ahead of us, and the door locked itself with a bar.",
+   "places": [
+    {
+     "id": "tub",
+     "name": "The bathtub",
+     "w": 0,
+     "at": [
+      -0.9,
+      1.55,
+      0.8
+     ],
+     "wide": 3.4,
+     "tilt": 30,
+     "stand": [
+      0.9,
+      2.0
+     ],
+     "done": "foam"
+    },
+    {
+     "id": "door",
+     "name": "The door",
+     "w": 0,
+     "at": [
+      1.72,
+      1.4,
+      0.2
+     ],
+     "wide": 2.9,
+     "stand": [
+      0.1,
+      2.1
+     ]
+    },
+    {
+     "id": "statue",
+     "name": "The statue",
+     "w": 1,
+     "at": [
+      0.8,
+      1.75,
+      0.7
+     ],
+     "wide": 2.7,
+     "stand": [
+      -0.9,
+      1.9
+     ],
+     "done": "got-plug"
+    },
+    {
+     "id": "chest",
+     "name": "The towel chest",
+     "w": 2,
+     "at": [
+      0.7,
+      0.85,
+      0.8
+     ],
+     "wide": 2.7,
+     "tilt": 22,
+     "stand": [
+      -1.4,
+      1.8
+     ],
+     "done": "got-soap"
+    },
+    {
+     "id": "mirror",
+     "name": "The mirror",
+     "w": 3,
+     "at": [
+      0,
+      2.0,
+      0.1
+     ],
+     "wide": 2.9,
+     "stand": [
+      1.6,
+      1.8
+     ],
+     "done": "steam seen"
+    }
+   ],
+   "parts": [
+    {
+     "id": "plug",
+     "see": "statue",
+     "name": "Statue's hat",
+     "at": [
+      0.8,
+      2.0,
+      0.7
+     ],
+     "size": [
+      0.8,
+      0.6
+     ],
+     "when": "!got-plug",
+     "tap": [
+      [
+       "",
+       "set got-plug 1; give plug; say That is no hat. That is a bath plug!"
+      ]
+     ]
+    },
+    {
+     "id": "statue",
+     "see": "statue",
+     "name": "Statue",
+     "at": [
+      0.8,
+      1.4,
+      0.8
+     ],
+     "size": [
+      0.9,
+      0.8
+     ],
+     "tap": [
+      [
+       "",
+       "say Splashius the First. He invented the second bath.; snd toot"
+      ]
+     ]
+    },
+    {
+     "id": "drain",
+     "see": "tub",
+     "name": "Drain",
+     "at": [
+      -0.9,
+      0.6,
+      1.0
+     ],
+     "size": [
+      0.8,
+      0.4
+     ],
+     "when": "!plug",
+     "tap": [
+      [
+       "",
+       "say The water would run straight out of this hole.; snd no"
+      ]
+     ],
+     "uses": {
+      "plug": [
+       [
+        "",
+        "take plug; set plug 1; snd click; say Pop. The plug sits."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "cold",
+     "see": "tub",
+     "name": "Blue tap",
+     "at": [
+      -0.42,
+      1.86,
+      0.42
+     ],
+     "size": [
+      0.5,
+      0.5
+     ],
+     "tap": [
+      [
+       "!plug",
+       "add turns 1 999; snd soft; say Splash! And all of it runs down the drain."
+      ],
+      [
+       "level=3",
+       "say Full to the brim. Any more, and it is a flood.; snd no"
+      ],
+      [
+       "",
+       "add turns 1 999; add level 1 3; snd slide; say The water rises."
+      ]
+     ]
+    },
+    {
+     "id": "hot",
+     "see": "tub",
+     "name": "Red tap",
+     "at": [
+      -1.38,
+      1.86,
+      0.42
+     ],
+     "size": [
+      0.5,
+      0.5
+     ],
+     "tap": [
+      [
+       "!wheel",
+       "say The wheel of the hot tap is gone.; snd no"
+      ],
+      [
+       "!level",
+       "say There is no water in the tub to warm.; snd no"
+      ],
+      [
+       "!steam",
+       "set steam 1; snd fire; say Ahh, hot! Steam fills the room, and the mirror goes misty."
+      ],
+      [
+       "",
+       "say Nice and hot."
+      ]
+     ],
+     "uses": {
+      "tap-wheel": [
+       [
+        "",
+        "take tap-wheel; set wheel 1; snd click; say The red wheel is back on its tap."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "boat",
+     "see": "tub",
+     "name": "Boat",
+     "at": [
+      -1.7,
+      1.3,
+      0.75
+     ],
+     "size": [
+      0.9,
+      0.9
+     ],
+     "tap": [
+      [
+       "level=3 !got-wheel",
+       "set got-wheel 1; give tap-wheel; say The boat hooked the red wheel from the shelf. Good boat!"
+      ],
+      [
+       "!got-wheel",
+       "say A boat with a hook on its mast. The red wheel hangs from the shelf, much higher up."
+      ],
+      [
+       "",
+       "say A fine boat. It asks for nothing."
+      ]
+     ]
+    },
+    {
+     "id": "chain",
+     "see": "tub",
+     "name": "Chain of the plug",
+     "at": [
+      -1.75,
+      1.0,
+      1.65
+     ],
+     "size": [
+      0.36,
+      0.7
+     ],
+     "when": "plug",
+     "tap": [
+      [
+       "level>0",
+       "add level -1 3; snd slide; say Gurgle. The water goes down a bit."
+      ],
+      [
+       "",
+       "say The tub is empty."
+      ]
+     ]
+    },
+    {
+     "id": "water",
+     "see": "tub",
+     "name": "Water",
+     "at": [
+      -0.7,
+      1.0,
+      1.0
+     ],
+     "size": [
+      1.4,
+      0.4
+     ],
+     "when": "plug level>0",
+     "tap": [
+      [
+       "steam",
+       "say Nice warm water. It could use some bubbles."
+      ],
+      [
+       "",
+       "say Water. Cold."
+      ]
+     ],
+     "uses": {
+      "bubbles": [
+       [
+        "!steam",
+        "say Bubbles need hot water.; snd no"
+       ],
+       [
+        "level=1",
+        "snd soft; say A few bubbles. There is too little water for more."
+       ],
+       [
+        "level=3",
+        "snd soft; say The foam slides over the edge and away. That is too much water!"
+       ],
+       [
+        "",
+        "take bubbles; set foam 1; snd won; say Whoosh! Foam everywhere!"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "glass",
+     "see": "mirror",
+     "name": "Mirror",
+     "at": [
+      0,
+      2.15,
+      0.15
+     ],
+     "size": [
+      1.5,
+      1.3
+     ],
+     "tap": [
+      [
+       "steam",
+       "set seen 1; snd tap; say The mist shows what a wet finger once drew: a heart, a star, a drop."
+      ],
+      [
+       "",
+       "say That is me. Looking good. A mirror tells more when it is misty, they say."
+      ]
+     ]
+    },
+    {
+     "id": "r1",
+     "see": "chest",
+     "name": "First ring",
+     "at": [
+      0.34,
+      0.48,
+      1.2
+     ],
+     "size": [
+      0.34,
+      0.44
+     ],
+     "when": "!chest",
+     "tap": [
+      [
+       "",
+       "turn r1 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "r2",
+     "see": "chest",
+     "name": "Second ring",
+     "at": [
+      0.7,
+      0.48,
+      1.2
+     ],
+     "size": [
+      0.34,
+      0.44
+     ],
+     "when": "!chest",
+     "tap": [
+      [
+       "",
+       "turn r2 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "r3",
+     "see": "chest",
+     "name": "Third ring",
+     "at": [
+      1.06,
+      0.48,
+      1.2
+     ],
+     "size": [
+      0.34,
+      0.44
+     ],
+     "when": "!chest",
+     "tap": [
+      [
+       "",
+       "turn r3 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "soap",
+     "see": "chest",
+     "name": "Bubble bath",
+     "at": [
+      0.7,
+      1.3,
+      0.75
+     ],
+     "size": [
+      0.8,
+      0.7
+     ],
+     "when": "chest !got-soap",
+     "tap": [
+      [
+       "",
+       "set got-soap 1; give bubbles; say Bubble bath! \"Fill the tub to line 2. No more, no less.\""
+      ]
+     ]
+    },
+    {
+     "id": "bar",
+     "see": "door",
+     "name": "Bar",
+     "at": [
+      1.72,
+      1.4,
+      0.4
+     ],
+     "size": [
+      1.6,
+      0.5
+     ],
+     "tap": [
+      [
+       "",
+       "say The bar hangs from two floats beside the tub. If only something in the tub would rise that high!; snd no"
+      ]
+     ]
+    }
+   ],
+   "rules": [
+    [
+     "!chest r1=4 r2=0 r3=2",
+     "set chest 1; snd open; say Heart, star, drop. The chest opens."
+    ],
+    [
+     "!open foam",
+     "set open 1; snd won; say The foam lifts the floats, and the floats lift the bar!"
+    ]
+   ],
+   "steps": [
+    [
+     "!got-plug",
+     "The statue wears an odd hat.",
+     "Take the plug from the statue's head.",
+     "tap plug"
+    ],
+    [
+     "!plug",
+     "A tub needs its plug.",
+     "Put the plug in the drain of the tub.",
+     "use plug drain"
+    ],
+    [
+     "!got-wheel",
+     "The red wheel hangs from a shelf. What could rise up to it?",
+     "Fill the tub to line 3 with the blue tap, and the boat reaches the red wheel.",
+     "till level=3 tap cold; tap boat"
+    ],
+    [
+     "!wheel",
+     "One tap has no wheel.",
+     "Put the red wheel on the other tap.",
+     "use tap-wheel hot"
+    ],
+    [
+     "!steam !level",
+     "It needs water to make steam.",
+     "Turn the blue tap first.",
+     "tap cold"
+    ],
+    [
+     "!steam",
+     "Hot water makes a mirror misty.",
+     "Turn the red tap.",
+     "tap hot"
+    ],
+    [
+     "!chest",
+     "Somebody once drew on the mirror with a wet finger.",
+     "The misty mirror shows a heart, a star, and a drop. That opens the towel chest.",
+     "till r1=4 tap r1; till r2=0 tap r2; till r3=2 tap r3"
+    ],
+    [
+     "!got-soap",
+     "The towel chest is open.",
+     "Take the bubble bath from the chest.",
+     "tap soap"
+    ],
+    [
+     "level=3",
+     "\"To line 2. No more, no less.\"",
+     "Pull the chain, so the water goes down to line 2.",
+     "tap chain"
+    ],
+    [
+     "level<2",
+     "\"To line 2. No more, no less.\"",
+     "Turn the blue tap until the water is at line 2.",
+     "till level=2 tap cold"
+    ],
+    [
+     "",
+     "Hot water, and bubble bath.",
+     "Pour the bubble bath into the water.",
+     "use bubbles water"
+    ]
+   ]
+  },
+  "room11": {
+   "door": "door",
+   "says": "The duck ran through the wizard's sizing machine and squeezed out under the door. We can't!",
+   "places": [
+    {
+     "id": "machine",
+     "name": "The sizing machine",
+     "w": 0,
+     "at": [
+      0.1,
+      1.5,
+      0.9
+     ],
+     "wide": 3.9,
+     "stand": [
+      2.3,
+      2.0
+     ],
+     "done": "pushed shrunk"
+    },
+    {
+     "id": "scales",
+     "name": "The great scales",
+     "w": 1,
+     "at": [
+      0,
+      1.5,
+      0.9
+     ],
+     "wide": 3.7,
+     "stand": [
+      -2.0,
+      1.8
+     ],
+     "done": "pushed"
+    },
+    {
+     "id": "shelf",
+     "name": "The bookshelf",
+     "w": 2,
+     "at": [
+      0.6,
+      1.75,
+      0.3
+     ],
+     "wide": 3.4,
+     "stand": [
+      -1.2,
+      1.8
+     ],
+     "done": "got-book"
+    },
+    {
+     "id": "socket",
+     "name": "The flower pot",
+     "w": 2,
+     "at": [
+      -1.9,
+      1.0,
+      0.4
+     ],
+     "wide": 2.0,
+     "stand": [
+      -0.4,
+      1.7
+     ],
+     "done": "power"
+    },
+    {
+     "id": "drawer",
+     "name": "The drawer",
+     "w": 3,
+     "at": [
+      -1.35,
+      1.1,
+      0.95
+     ],
+     "wide": 2.4,
+     "stand": [
+      0.3,
+      1.9
+     ],
+     "done": "got-pebble"
+    },
+    {
+     "id": "door",
+     "name": "The pink door",
+     "w": 3,
+     "at": [
+      1.3,
+      1.4,
+      0.2
+     ],
+     "wide": 3.0,
+     "stand": [
+      -0.2,
+      1.6
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "id": "pot",
+     "see": "socket",
+     "name": "Flower pot",
+     "at": [
+      -1.95,
+      1.1,
+      0.55
+     ],
+     "size": [
+      0.9,
+      1.0
+     ],
+     "when": "!pot",
+     "tap": [
+      [
+       "",
+       "set pot 1; snd soft; say Behind the flowers: a socket."
+      ]
+     ]
+    },
+    {
+     "id": "plugin",
+     "see": "socket",
+     "name": "Socket and cable",
+     "at": [
+      -1.8,
+      0.9,
+      0.5
+     ],
+     "size": [
+      1.0,
+      1.0
+     ],
+     "when": "pot",
+     "tap": [
+      [
+       "power",
+       "say The machine hums. The flowers hum along."
+      ],
+      [
+       "",
+       "set power 1; snd fire; say Bzzz! The sizing machine wakes up."
+      ]
+     ]
+    },
+    {
+     "id": "book",
+     "see": "shelf",
+     "name": "Tiny book",
+     "at": [
+      0.6,
+      1.36,
+      0.4
+     ],
+     "size": [
+      0.7,
+      0.5
+     ],
+     "when": "!got-book",
+     "tap": [
+      [
+       "",
+       "set got-book 1; give tiny-book; say A book as small as a cracker. I can't read a word of it."
+      ]
+     ]
+    },
+    {
+     "id": "books",
+     "see": "shelf",
+     "name": "Books",
+     "at": [
+      0.2,
+      2.4,
+      0.3
+     ],
+     "size": [
+      1.8,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "say \"Large Spells for Small Goos\". \"Small Spells for Large Goos\". Hmm."
+      ]
+     ]
+    },
+    {
+     "id": "switch",
+     "see": "machine",
+     "name": "Switch",
+     "at": [
+      1.2,
+      1.7,
+      0.65
+     ],
+     "size": [
+      0.6,
+      0.6
+     ],
+     "tap": [
+      [
+       "",
+       "next grow 2; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "button",
+     "see": "machine",
+     "name": "Red button",
+     "at": [
+      1.86,
+      1.5,
+      0.65
+     ],
+     "size": [
+      0.55,
+      0.5
+     ],
+     "tap": [
+      [
+       "!power",
+       "say Nothing. It isn't plugged in.; snd no"
+      ],
+      [
+       "!on",
+       "snd slide; say A pretty light falls on nothing at all."
+      ],
+      [
+       "on=1 !book grow",
+       "set book 1; snd won; say The book grows! Now I can read it."
+      ],
+      [
+       "on=1 !book",
+       "snd slide; say Even smaller? Then we'd never find it again. I set it right.; snd no"
+      ],
+      [
+       "on=1 grow",
+       "say Large enough. It won't fit through the door as it is.; snd no"
+      ],
+      [
+       "on=1",
+       "say I would like to read it first.; snd no"
+      ],
+      [
+       "on=2 grow",
+       "set on 0; set rolled 1; snd roll; say The pebble grows into a boulder! It rolls down the ramp, into the great scales."
+      ],
+      [
+       "on=2",
+       "say A smaller pebble? That is called sand.; snd no"
+      ],
+      [
+       "on=3 !shrunk !grow",
+       "set shrunk 1; snd won; say The giant key shrinks down to a tiny one."
+      ],
+      [
+       "on=3 !shrunk",
+       "say Even bigger? It would not fit in the room.; snd no"
+      ],
+      [
+       "",
+       "say Small enough."
+      ]
+     ]
+    },
+    {
+     "id": "stand",
+     "see": "machine",
+     "name": "Machine's plate",
+     "at": [
+      -0.9,
+      0.8,
+      1.0
+     ],
+     "size": [
+      1.3,
+      1.1
+     ],
+     "tap": [
+      [
+       "on=1 book",
+       "set seen 1; read book"
+      ],
+      [
+       "on=1",
+       "say The tiny book lies on the plate."
+      ],
+      [
+       "on=2",
+       "say The pebble lies on the plate."
+      ],
+      [
+       "on=3 shrunk",
+       "set on 0; set got-gold 1; give gold-key; say A gold key, just right for a tiny lock."
+      ],
+      [
+       "on=3",
+       "say The giant key stands on the plate."
+      ],
+      [
+       "",
+       "say Whatever stands here gets larger, or smaller."
+      ]
+     ],
+     "uses": {
+      "tiny-book": [
+       [
+        "",
+        "take tiny-book; set on 1; snd click; say There it lies."
+       ]
+      ],
+      "pebble": [
+       [
+        "",
+        "take pebble; set on 2; set shelved 1; snd click; say The book makes room for the pebble."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "r1",
+     "see": "drawer",
+     "name": "First ring",
+     "at": [
+      -1.7,
+      1.09,
+      1.05
+     ],
+     "size": [
+      0.32,
+      0.46
+     ],
+     "when": "!drawer",
+     "tap": [
+      [
+       "",
+       "turn r1 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "r2",
+     "see": "drawer",
+     "name": "Second ring",
+     "at": [
+      -1.35,
+      1.09,
+      1.05
+     ],
+     "size": [
+      0.32,
+      0.46
+     ],
+     "when": "!drawer",
+     "tap": [
+      [
+       "",
+       "turn r2 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "r3",
+     "see": "drawer",
+     "name": "Third ring",
+     "at": [
+      -1.0,
+      1.09,
+      1.05
+     ],
+     "size": [
+      0.32,
+      0.46
+     ],
+     "when": "!drawer",
+     "tap": [
+      [
+       "",
+       "turn r3 5; snd click"
+      ]
+     ]
+    },
+    {
+     "id": "pebble",
+     "see": "drawer",
+     "name": "Pebble",
+     "at": [
+      -1.35,
+      1.0,
+      1.3
+     ],
+     "size": [
+      0.8,
+      0.5
+     ],
+     "when": "drawer !got-pebble",
+     "tap": [
+      [
+       "",
+       "set got-pebble 1; give pebble; say A pebble. \"Heavy when large\", says a label."
+      ]
+     ]
+    },
+    {
+     "id": "bowl",
+     "see": "scales",
+     "name": "Empty bowl",
+     "at": [
+      -1.25,
+      1.7,
+      0.9
+     ],
+     "size": [
+      0.9,
+      0.7
+     ],
+     "tap": [
+      [
+       "rolled",
+       "say The boulder is quite comfortable."
+      ],
+      [
+       "",
+       "say An empty bowl. Something really heavy would lift the cage on the other side.; snd no"
+      ]
+     ],
+     "uses": {
+      "pebble": [
+       [
+        "",
+        "say Plink. The scales don't even notice the pebble.; snd no"
+       ]
+      ],
+      "tiny-book": [
+       [
+        "",
+        "say A tiny book weighs next to nothing.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "bigkey",
+     "see": "scales",
+     "name": "Giant key",
+     "at": [
+      1.2,
+      1.0,
+      1.1
+     ],
+     "size": [
+      1.1,
+      1.0
+     ],
+     "when": "!pushed",
+     "tap": [
+      [
+       "!rolled",
+       "say A key as large as me, under a cage. It hangs from the great scales.; snd no"
+      ],
+      [
+       "on=1",
+       "set on 3; set pushed 1; snd roll; say I roll the key over to the machine. Oof!"
+      ],
+      [
+       "",
+       "set on 3; set pushed 1; snd roll; say I roll the key over to the machine. Oof!"
+      ]
+     ]
+    },
+    {
+     "id": "lock",
+     "see": "door",
+     "name": "Lock",
+     "at": [
+      1.9,
+      1.35,
+      0.3
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "tap": [
+      [
+       "",
+       "say The keyhole is tiny. I can just about see the duck's tail through it.; snd no"
+      ]
+     ],
+     "uses": {
+      "gold-key": [
+       [
+        "",
+        "take gold-key; set open 1; snd click; say Click! It fits like a glove."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "leaf",
+     "see": "door",
+     "name": "Pink door",
+     "at": [
+      1.1,
+      1.5,
+      0.25
+     ],
+     "size": [
+      0.9,
+      1.8
+     ],
+     "tap": [
+      [
+       "",
+       "say A large door with a very small lock."
+      ]
+     ]
+    }
+   ],
+   "rules": [
+    [
+     "!drawer r1=1 r2=4 r3=2",
+     "set drawer 1; snd open; say Moon, heart, drop. The drawer opens."
+    ]
+   ],
+   "steps": [
+    [
+     "!pot",
+     "The machine has a cable. Where could it go?",
+     "Move the flower pot.",
+     "tap pot"
+    ],
+    [
+     "!power",
+     "The machine has a cable. Where could it go?",
+     "Plug the cable into the socket.",
+     "tap plugin"
+    ],
+    [
+     "!got-book",
+     "Something here is too small to read.",
+     "Take the tiny book from the shelf.",
+     "tap book"
+    ],
+    [
+     "has:tiny-book",
+     "What would make a tiny book readable?",
+     "Put the tiny book on the machine.",
+     "use tiny-book stand"
+    ],
+    [
+     "on=1 !book",
+     "The switch has a small star and a large star.",
+     "Set the switch to the large star, and press the red button.",
+     "till grow tap switch; tap button"
+    ],
+    [
+     "!drawer",
+     "Read the book, now that it is large.",
+     "The book says moon, heart, drop. That opens the drawer.",
+     "till r1=1 tap r1; till r2=4 tap r2; till r3=2 tap r3"
+    ],
+    [
+     "!got-pebble",
+     "The drawer is open.",
+     "Take the pebble from the drawer.",
+     "tap pebble"
+    ],
+    [
+     "has:pebble",
+     "\"Heavy when large\", says the pebble's label.",
+     "Put the pebble on the machine.",
+     "use pebble stand"
+    ],
+    [
+     "on=2",
+     "\"Heavy when large\", says the pebble's label.",
+     "Set the switch to the large star, and press the red button.",
+     "till grow tap switch; tap button"
+    ],
+    [
+     "!pushed",
+     "The great scales have lifted the cage.",
+     "Roll the giant key to the machine.",
+     "tap bigkey"
+    ],
+    [
+     "!shrunk",
+     "A giant key, and a tiny lock.",
+     "Set the switch to the small star, and press the red button.",
+     "till !grow tap switch; tap button"
+    ],
+    [
+     "!got-gold",
+     "The key is small now.",
+     "Take the gold key from the machine.",
+     "tap stand"
+    ],
+    [
+     "",
+     "A tiny key for a tiny lock.",
+     "Use the gold key in the pink door.",
+     "use gold-key lock"
+    ]
+   ]
+  },
+  "room12": {
+   "door": "door",
+   "says": "No duck anywhere. But something quacks behind that cloth...",
+   "places": [
+    {
+     "id": "glass",
+     "name": "The great mirror",
+     "w": 0,
+     "at": [
+      0,
+      1.65,
+      0.3
+     ],
+     "wide": 3.4,
+     "stand": [
+      1.5,
+      1.6
+     ]
+    },
+    {
+     "id": "fire",
+     "name": "The fireplace",
+     "w": 1,
+     "at": [
+      0,
+      1.2,
+      0.7
+     ],
+     "wide": 3.2,
+     "stand": [
+      -1.7,
+      1.9
+     ],
+     "when": "!m",
+     "done": "has:flame"
+    },
+    {
+     "id": "dark",
+     "name": "The dark wall",
+     "w": 1,
+     "at": [
+      0,
+      1.4,
+      0.3
+     ],
+     "wide": 3.7,
+     "stand": [
+      -1.8,
+      1.8
+     ],
+     "when": "m",
+     "done": "lamp seen"
+    },
+    {
+     "id": "door",
+     "name": "The door home",
+     "w": 2,
+     "at": [
+      0.35,
+      1.5,
+      0.2
+     ],
+     "wide": 4.2,
+     "stand": [
+      2.3,
+      1.6
+     ]
+    },
+    {
+     "id": "table",
+     "name": "The table",
+     "w": 3,
+     "at": [
+      0,
+      1.35,
+      0.6
+     ],
+     "wide": 3.2,
+     "stand": [
+      1.8,
+      1.8
+     ],
+     "when": "!m",
+     "done": "got-key got-bread"
+    },
+    {
+     "id": "chest",
+     "name": "The orange chest",
+     "w": 3,
+     "at": [
+      0,
+      0.9,
+      0.9
+     ],
+     "wide": 2.9,
+     "tilt": 20,
+     "stand": [
+      1.7,
+      1.7
+     ],
+     "when": "m",
+     "done": "got-candle"
+    },
+    {
+     "id": "duck",
+     "name": "The duck",
+     "w": 4,
+     "at": [
+      0,
+      0.4,
+      0.3
+     ],
+     "wide": 1.9,
+     "tilt": 20,
+     "stand": [
+      0.9,
+      0.8
+     ],
+     "when": "m !duck"
+    }
+   ],
+   "parts": [
+    {
+     "id": "cloth",
+     "see": "glass",
+     "name": "Cloth",
+     "at": [
+      0,
+      1.6,
+      0.45
+     ],
+     "size": [
+      2.0,
+      2.4
+     ],
+     "when": "!bare",
+     "tap": [
+      [
+       "",
+       "set bare 1; snd paper; say A mirror! And the duck is in it. How did it get in there?"
+      ]
+     ]
+    },
+    {
+     "id": "through",
+     "see": "glass",
+     "name": "Mirror",
+     "at": [
+      0,
+      1.6,
+      0.35
+     ],
+     "size": [
+      1.8,
+      2.4
+     ],
+     "when": "bare",
+     "tap": [
+      [
+       "has:key-left",
+       "next m 2; take key-left; give key-right; snd slide; say Through we go! Look, the key turned around."
+      ],
+      [
+       "has:key-right",
+       "next m 2; take key-right; give key-left; snd slide; say Back we go. The key turned around again."
+      ],
+      [
+       "!m",
+       "next m 2; snd slide; say Everything is the other way around in here."
+      ],
+      [
+       "",
+       "next m 2; snd slide; say Back on our side."
+      ]
+     ]
+    },
+    {
+     "id": "key",
+     "see": "table",
+     "name": "Pink key",
+     "at": [
+      0.9,
+      1.75,
+      0.3
+     ],
+     "size": [
+      0.7,
+      0.5
+     ],
+     "when": "!got-key",
+     "tap": [
+      [
+       "",
+       "set got-key 1; give key-left; say A pink key. Its teeth are on the right."
+      ]
+     ]
+    },
+    {
+     "id": "bread",
+     "see": "table",
+     "name": "Bread",
+     "at": [
+      -0.8,
+      1.16,
+      0.64
+     ],
+     "size": [
+      0.9,
+      0.5
+     ],
+     "when": "!got-bread",
+     "tap": [
+      [
+       "",
+       "set got-bread 1; give bread; say Fresh bread. The duck would run for this."
+      ]
+     ]
+    },
+    {
+     "id": "flames",
+     "see": "fire",
+     "name": "Fire",
+     "at": [
+      0,
+      0.7,
+      0.9
+     ],
+     "size": [
+      1.4,
+      1.1
+     ],
+     "tap": [
+      [
+       "",
+       "say A cozy fire. It is only on this side of the mirror."
+      ]
+     ],
+     "uses": {
+      "candle": [
+       [
+        "",
+        "take candle; give flame; snd fire; say The candle is lit."
+       ]
+      ],
+      "bread": [
+       [
+        "",
+        "say Toast would be nice. Another time.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "chest",
+     "see": "chest",
+     "name": "Orange chest",
+     "at": [
+      0,
+      0.6,
+      1.3
+     ],
+     "size": [
+      1.2,
+      0.9
+     ],
+     "when": "!chest",
+     "tap": [
+      [
+       "",
+       "say Its keyhole wants a key with teeth on the left.; snd no"
+      ]
+     ],
+     "uses": {
+      "key-right": [
+       [
+        "",
+        "take key-right; set chest 1; snd open; say In here, the key fits!"
+       ]
+      ],
+      "key-left": [
+       [
+        "",
+        "say The teeth are on the wrong side.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "candle",
+     "see": "chest",
+     "name": "Candle",
+     "at": [
+      0,
+      1.2,
+      0.85
+     ],
+     "size": [
+      0.8,
+      0.7
+     ],
+     "when": "chest !got-candle",
+     "tap": [
+      [
+       "",
+       "set got-candle 1; give candle; say A candle. It isn't lit."
+      ]
+     ]
+    },
+    {
+     "id": "holder",
+     "see": "dark",
+     "name": "Candle holder",
+     "at": [
+      0,
+      0.75,
+      0.6
+     ],
+     "size": [
+      0.8,
+      0.6
+     ],
+     "tap": [
+      [
+       "lamp",
+       "say It burns nicely."
+      ],
+      [
+       "",
+       "say A candle holder, with nothing in it.; snd no"
+      ]
+     ],
+     "uses": {
+      "flame": [
+       [
+        "",
+        "take flame; set lamp 1; snd fire; say The wall lights up. There are arrows on it!"
+       ]
+      ],
+      "candle": [
+       [
+        "",
+        "say The candle has to burn first. No fire in this room, though.; snd no"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "wall",
+     "see": "dark",
+     "name": "Dark wall",
+     "at": [
+      0,
+      1.7,
+      0.2
+     ],
+     "size": [
+      2.8,
+      1.1
+     ],
+     "tap": [
+      [
+       "lamp",
+       "set seen 1; snd tap; say Right, up, up, right. Seen from in here, that is."
+      ],
+      [
+       "",
+       "say Something is painted here, but it is too dark to see.; snd no"
+      ]
+     ]
+    },
+    {
+     "id": "padl",
+     "see": "door",
+     "name": "Arrow left",
+     "at": [
+      1.02,
+      1.7,
+      0.3
+     ],
+     "size": [
+      0.42,
+      0.36
+     ],
+     "when": "!m !known",
+     "tap": [
+      [
+       "",
+       "snd click; order code 1 1331"
+      ]
+     ]
+    },
+    {
+     "id": "padr",
+     "see": "door",
+     "name": "Arrow right",
+     "at": [
+      1.78,
+      1.7,
+      0.3
+     ],
+     "size": [
+      0.42,
+      0.36
+     ],
+     "when": "!m !known",
+     "tap": [
+      [
+       "",
+       "snd click; order code 2 1331"
+      ]
+     ]
+    },
+    {
+     "id": "padu",
+     "see": "door",
+     "name": "Arrow up",
+     "at": [
+      1.4,
+      2.04,
+      0.3
+     ],
+     "size": [
+      0.42,
+      0.36
+     ],
+     "when": "!m !known",
+     "tap": [
+      [
+       "",
+       "snd click; order code 3 1331"
+      ]
+     ]
+    },
+    {
+     "id": "padd",
+     "see": "door",
+     "name": "Arrow down",
+     "at": [
+      1.4,
+      1.36,
+      0.3
+     ],
+     "size": [
+      0.42,
+      0.36
+     ],
+     "when": "!m !known",
+     "tap": [
+      [
+       "",
+       "snd click; order code 4 1331"
+      ]
+     ]
+    },
+    {
+     "id": "leaf",
+     "see": "door",
+     "name": "Door",
+     "at": [
+      -1.0,
+      1.4,
+      0.3
+     ],
+     "size": [
+      1.5,
+      2.0
+     ],
+     "tap": [
+      [
+       "m",
+       "say This door is only a reflection. It opens nothing."
+      ],
+      [
+       "known !duck",
+       "say It is unlocked. But I won't leave without the duck!"
+      ],
+      [
+       "",
+       "say Locked. The arrows beside it want pressing, in the right order.; snd no"
+      ]
+     ]
+    },
+    {
+     "id": "duck",
+     "see": "duck",
+     "name": "Duck",
+     "at": [
+      0,
+      0.45,
+      0.4
+     ],
+     "size": [
+      1.0,
+      0.9
+     ],
+     "tap": [
+      [
+       "",
+       "snd toot; say Quack! It hops away each time I reach for it. It looks hungry."
+      ]
+     ],
+     "uses": {
+      "bread": [
+       [
+        "",
+        "take bread; set duck 1; set fed 1; snd toot; say Quack quack! Now it follows me wherever the bread goes."
+       ]
+      ]
+     }
+    }
+   ],
+   "rules": [
+    [
+     "code=4 !known",
+     "set known 1; snd click; say Click! The door is unlocked."
+    ],
+    [
+     "known duck !m !open",
+     "set open 1; snd won; say Home we go, duck!"
+    ]
+   ],
+   "steps": [
+    [
+     "!bare",
+     "What is under the cloth?",
+     "Pull the cloth off.",
+     "tap cloth"
+    ],
+    [
+     "!got-key m",
+     "Something is still on the table, on our side.",
+     "Go back through the mirror.",
+     "tap through"
+    ],
+    [
+     "!got-key",
+     "There is a key on the table.",
+     "Take the pink key.",
+     "tap key"
+    ],
+    [
+     "!chest !m",
+     "There is a chest on the other side of the mirror.",
+     "Take the key through the mirror. It turns around.",
+     "tap through"
+    ],
+    [
+     "!chest",
+     "The teeth of the key are on the left now.",
+     "Use the pink key on the orange chest.",
+     "use key-right chest"
+    ],
+    [
+     "!got-candle !m",
+     "The chest in the mirror is open.",
+     "Go through the mirror.",
+     "tap through"
+    ],
+    [
+     "!got-candle",
+     "The chest is open.",
+     "Take the candle.",
+     "tap candle"
+    ],
+    [
+     "has:candle m",
+     "A candle wants a flame. There is one on our side.",
+     "Go back through the mirror.",
+     "tap through"
+    ],
+    [
+     "has:candle",
+     "A candle wants a flame.",
+     "Light the candle at the fireplace.",
+     "use candle flames"
+    ],
+    [
+     "has:flame !m",
+     "One wall in the mirror is too dark to read.",
+     "Take the light through the mirror.",
+     "tap through"
+    ],
+    [
+     "has:flame",
+     "One wall here is too dark to read.",
+     "Put the candle in the holder by the dark wall.",
+     "use flame holder"
+    ],
+    [
+     "!known m",
+     "The arrows open the door on our side.",
+     "Go back through the mirror. Left and right change places.",
+     "tap through"
+    ],
+    [
+     "!known",
+     "Right becomes left on this side.",
+     "Right, up, up, right in the mirror is left, up, up, left here.",
+     "till known arrows padl"
+    ],
+    [
+     "!got-bread m",
+     "What would a duck like? Look on our side.",
+     "Go back through the mirror.",
+     "tap through"
+    ],
+    [
+     "!got-bread",
+     "What would a duck like?",
+     "Take the bread from the table.",
+     "tap bread"
+    ],
+    [
+     "!duck !m",
+     "The duck is still in the mirror.",
+     "Take the bread through the mirror.",
+     "tap through"
+    ],
+    [
+     "!duck",
+     "The duck looks hungry.",
+     "Give the bread to the duck.",
+     "use bread duck"
+    ],
+    [
+     "",
+     "The door is open, on our side.",
+     "Go back through the mirror.",
+     "tap through"
+    ]
+   ]
+  }
+ },
+ "colors": {
+  "night": "#241a52",
+  "hero": "#38a8ff",
+  "ink": "#2b2340",
+  "light": "#ffffff",
+  "shade": "#1d1538d8",
+  "panel": "#fffdf8",
+  "button": "#2f7de0",
+  "gold": "#ffc83d",
+  "off": "#8a86a0",
+  "good": "#2f9e55",
+  "bad": "#d23c4e",
+  "soft": "#6d6286",
+  "path": "#f3dfae"
+ },
+ "pictures": {},
+ "pieces": [],
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 560,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "no": {
+   "wave": "triangle",
+   "from": 210,
+   "to": 150,
+   "time": 0.14,
+   "volume": 0.2
+  },
+  "take": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 880,
+   "time": 0.16,
+   "volume": 0.26
+  },
+  "hint": {
+   "wave": "sine",
+   "from": 620,
+   "to": 930,
+   "time": 0.2,
+   "volume": 0.24
+  },
+  "open": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 780,
+   "time": 0.4,
+   "volume": 0.3
+  },
+  "won": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.5,
+   "volume": 0.35
+  },
+  "paper": {
+   "wave": "sine",
+   "from": 900,
+   "to": 600,
+   "time": 0.09,
+   "volume": 0.12
+  },
+  "click": {
+   "wave": "square",
+   "from": 900,
+   "to": 500,
+   "time": 0.04,
+   "volume": 0.1
+  },
+  "slide": {
+   "wave": "triangle",
+   "from": 160,
+   "to": 240,
+   "time": 0.22,
+   "volume": 0.22
+  },
+  "crank": {
+   "wave": "triangle",
+   "from": 240,
+   "to": 340,
+   "time": 0.16,
+   "volume": 0.22
+  },
+  "soft": {
+   "wave": "sine",
+   "from": 240,
+   "to": 180,
+   "time": 0.12,
+   "volume": 0.2
+  },
+  "tick": {
+   "wave": "square",
+   "from": 1500,
+   "to": 900,
+   "time": 0.03,
+   "volume": 0.08
+  },
+  "bell": {
+   "wave": "sine",
+   "from": 1250,
+   "to": 1180,
+   "time": 0.6,
+   "volume": 0.26
+  },
+  "roll": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 160,
+   "time": 0.7,
+   "volume": 0.14
+  },
+  "fire": {
+   "wave": "sawtooth",
+   "from": 90,
+   "to": 320,
+   "time": 0.5,
+   "volume": 0.12
+  },
+  "toot": {
+   "wave": "sawtooth",
+   "from": 300,
+   "to": 300,
+   "time": 0.16,
+   "volume": 0.14
+  },
+  "tooot": {
+   "wave": "sawtooth",
+   "from": 300,
+   "to": 296,
+   "time": 0.6,
+   "volume": 0.14
+  }
+ }
+}

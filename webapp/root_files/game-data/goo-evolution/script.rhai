@@ -29,16 +29,6 @@ fn catch_up() {
 
 /* ---- The tale ---- */
 
-fn tell(part) {
-    let lines = content("tale")[part];
-    if lines == () || this.told.contains(part) { return; }
-    this.told.push(part);
-    this.talk = lines; this.said = 0; this.quiet = 0.0;
-}
-fn talking() { this.talk != () && this.talk.len() > 0 }
-fn hush() { this.talk = []; this.said = 0; }
-fn go_on() { if this.quiet < 0.4 { return; } this.said += 1; this.quiet = 0.0; sound("tap"); if this.said >= this.talk.len() { this.hush(); } }
-
 /* ---- Roads ---- */
 
 // The one in `content` this road is, or looks like
@@ -159,37 +149,26 @@ fn on_release(x, y) { this.grab = (); true }
 
 fn on_key(key) {
     this.catch_up();
-    if this.talking() {
-        if key == " " || key == "Enter" { this.go_on(); return true; }
-        if key == "r" || key == "m" || key == "Escape" { sound("tap"); this.hush(); return true; }
-        return false;
-    }
+    if this.talking() { return this.talk_key(key); }
     if key == "m" { return this.on_spot(if this.phase == "map" { "close" } else { "map" }); }
     if this.phase == "won" && this.choice.len() > 0 && this.wait <= 0.0 && ["1", "2", "3"].contains(key) { return this.on_spot("t" + (parse_int(key) - 1)); }
-    this.phase == "run" && ["ArrowLeft", "ArrowRight", "a", "d"].contains(key)
+    // (Space and Enter would press the only button there is, and leave for the map in the middle of a run)
+    this.phase == "clash" || this.phase == "run" && ["ArrowLeft", "ArrowRight", "a", "d", " ", "Enter"].contains(key)
 }
 
-fn map_button() { #{ id: "map", x: 0.85, y: 0.16, w: 0.12, h: 0.12, label: "Map of the roads" } }
 fn can_map() { this.phase != "clash" && this.phase != "map" && this.choice.len() == 0 }
 fn stops() { map_places(10, 0.18, 0.52, 0.64, 0.74) }
 
+fn map_button() { #{ id: "map", x: 0.85, y: 0.16, w: 0.12, h: 0.12, label: "Map of the roads" } }
+fn map() { let names = []; for r in content("roads") { names.push(r.name); } #{ each: "Road", places: stops(), names: names, stars: this.stars, reached: this.reached, now: this.road, far: "Road " + this.reached, far_color: "king", far_says: "Road " + this.reached + ", for practice", back_says: "Back to road " + this.road } }
 fn spots() {
     this.catch_up();
-    if this.talking() { return [#{ id: "next", x: 0.0, y: 0.0, w: 1.0, h: 1.6, label: "Go on" }, #{ id: "skip", x: 0.75, y: 1.47, w: 0.21, h: 0.09, label: "Skip this part of the story" }]; }
+    if this.talking() { return talk_spots(); }
+    if this.phase == "map" { return map_spots(this.map()); }
     let all = [];
-    if this.phase == "map" {
-        let places = stops();
-        for i in 0..min(this.reached, 10) {
-            let n = i + 1;
-            all.push(#{ id: "stop" + n, x: places[i][0] - 0.07, y: places[i][1] - 0.07, w: 0.14, h: 0.14, label: "Road " + n + ", " + content("roads")[i].name + (if n <= this.stars.len() { ", " + this.stars[i] + " of 3 stars" } else { "" }) });
-        }
-        if this.reached > 10 { all.push(#{ id: "far", x: 0.51, y: 1.44, w: 0.45, h: 0.12, label: "Road " + this.reached + ", for practice" }); }
-        all.push(#{ id: "close", x: 0.04, y: 1.44, w: 0.43, h: 0.12, label: "Back to road " + this.road });
-        return all;
-    }
     if this.can_map() { all.push(this.map_button()); }
     if this.wait > 0.0 || this.phase == "run" || this.phase == "clash" { return all; }
-    if this.phase == "lost" { all.push(#{ id: "again", x: 0.2, y: 0.9, w: 0.6, h: 0.13, label: "Try this road again" }); return all; }
+    if this.phase == "lost" { return all + card_spots([["again", "Try again", "Try this road again"]]); }
     if this.choice.len() == 0 { all.push(#{ id: "go", x: 0.2, y: 0.88, w: 0.6, h: 0.13, label: "Road " + (this.road + 1) }); all.push(#{ id: "again", x: 0.2, y: 1.04, w: 0.6, h: 0.11, label: "Run this road again" }); return all; }
     for i in 0..this.choice.len() { all.push(#{ id: "t" + i, x: 0.09, y: 0.6 + i * 0.235, w: 0.82, h: 0.215, label: about(this.choice[i]).name + ". " + about(this.choice[i]).says }); }
     all
@@ -198,12 +177,12 @@ fn spots() {
 fn go_to(n) { this.road = n; this.build(); this.tell("road" + n); }
 
 fn on_spot(id) {
-    if this.talking() { if id == "next" { this.go_on(); } else if id == "skip" { sound("tap"); this.hush(); } else { return false; } return "keep"; }
+    if this.talk_spot(id) { return "keep"; }
     if id == "map" { if !this.can_map() { return false; } sound("tap"); this.before = this.phase; this.phase = "map"; this.grab = (); return "keep"; }
     if this.phase == "map" {
-        let n = if id == "far" { this.reached } else if id.starts_with("stop") { parse_int(id.sub_string(4)) } else { 0 };
         if id == "close" { sound("tap"); this.phase = this.before; return "keep"; }
-        if n < 1 || n > this.reached { return false; }
+        let n = map_choice(this.map(), id);
+        if n < 1 { return false; }
         sound("tap");
         this.go_to(n);
         return "fresh";
@@ -370,7 +349,7 @@ fn scenery(kind, x, y, z, n, land) {
         "windmills" => if n == 1 {
             solid_can(#{ x: x, y: y + 1.2, z: z, w: 1.0, h: 2.8, top: 0.6, color: "light", look: "stone" });
             solid_can(#{ x: x, y: y + 2.9, z: z, w: 0.9, h: 0.7, top: 0, color: land.leaves });
-            for k in 0..4 { let a = k * 90.0 + this.time * 110.0; let r = a * 0.0174533; solid_block(#{ x: x + sin(r) * 0.75, y: y + 2.4 + cos(r) * 0.75, z: z + 0.6, w: 0.28, h: 1.3, d: 0.05, roll: a, color: "trunk", look: "wood" }); }
+            for k in 0..4 { let a = k * 90.0 + this.time * 110.0; let r = a * 0.0174533; solid_block(#{ x: x + sin(r) * 0.75, y: y + 2.4 + cos(r) * 0.75, z: z + 0.6, w: 0.28, h: 1.3, d: 0.05, roll: a, color: "trunk", look: "wood", seed: k + 1 }); }
         } else { solid_can(#{ x: x, y: y + 0.8, z: z, w: 1.4, h: 1.5, top: 0, color: land.leaves }); solid_can(#{ x: x, y: y + 1.6, z: z, w: 1.0, h: 1.2, top: 0, color: "light" }); },
         "ropes" => { solid_block(#{ x: side * 3.25, y: 0.9, z: z, w: 0.24, h: 2.2, d: 0.24, color: "trunk", look: "wood" }); for k in 0..4 { let a = k - 1.5; solid_block(#{ x: side * 3.25, y: 1.35 + a * a * 0.12, z: z + 2.0 + a, w: 0.09, h: 0.09, d: 1.05, color: "spike" }); } },
         "crystals" => for k in 0..3 { solid_can(#{ x: x + (k - 1) * 0.65, y: y + 0.8 + k % 2 * 0.4, z: z + k % 2 * 0.4, w: 0.55, h: 1.9 + (n + k) % 2 * 0.7, top: 0, roll: (k - 1) * -16, color: if (n + k) % 2 == 0 { land.leaves } else { "#d58cff" }, look: "glow" }); },
@@ -439,16 +418,9 @@ fn draw_map() {
     goo(#{ name: "map king", x: x + 0.05, y: 0.255, size: 0.12, color: "king", mood: "angry", eyes: "slits" });
     sign("crown", x + 0.078, 0.222, 0.064, 0.054, "star");
     text("The Way to the Castle", 0.5, 0.08, 0.066, "light");
-    let got = 0;
-    for n in this.stars { got += n; }
-    rect(0.36, 0.13, 0.28, 0.085, 0.042, "shade");
-    sign("star", 0.385, 0.143, 0.058, 0.058, "star");
-    text_left(got + " of 30", 0.46, 0.174, 0.042, "light");
-    level_map(#{ places: places, first: 1, stars: this.stars, open: min(this.reached, 10), now: if this.road > 10 { -1 } else { this.road - 1 }, size: 0.13, path: "path", paint: "button", closed: "closed", star: "star", ink: "light" });
-    for b in this.spots() {
-        if b.id == "far" { rect(b.x, b.y, b.w, b.h, 0.05, "king"); text("Road " + this.reached, b.x + b.w / 2, b.y + b.h / 2, 0.05, "light"); }
-        if b.id == "close" { rect(b.x, b.y, b.w, b.h, 0.05, "button"); text("Back", b.x + b.w / 2, b.y + b.h / 2, 0.05, "light"); }
-    }
+    let map = this.map();
+    draw_map_stars(map, 0.34, 0.13);
+    draw_map_path(map);
 }
 
 fn draw() {
@@ -525,7 +497,7 @@ fn draw() {
             "spikes" => for k in 0..6 { let sx = r.x - 0.75 + (k % 3) * 0.75; solid_can(#{ x: sx, y: 0.36, z: r.z - (k / 3) * 0.55, w: 0.5, h: 0.8, top: 0, color: "spike", look: "stone" }); },
             "ball" => {
                 let x = ball_at(r, this.time);
-                solid_ball(#{ x: x, y: 0.65, z: r.z, size: 1.2, roll: -x * 95.0, color: "ball", look: "stone" });
+                solid_ball(#{ x: x, y: 0.65, z: r.z, size: 1.2, roll: -x * 95.0, color: "ball", look: "stone", seed: 1 });
                 for k in 0..8 { let a = (k * 45.0 - x * 95.0) * 0.0174533; solid_can(#{ x: x + sin(a) * 0.66, y: 0.65 + cos(a) * 0.66, z: r.z, w: 0.3, h: 0.36, top: 0, roll: k * 45.0 - x * 95.0, color: "spike" }); }
             }
             _ => if !r.done {
@@ -572,21 +544,14 @@ fn draw() {
     }
     this.over();
     if this.talking() {
-        let line = this.talk[this.said];
-        let who = content("people")[line[0]];
-        who.name = "talk " + line[0]; who.says = line[1]; who.y = 1.13; who.h = 0.31; who.right = ["smudge", "king", "tumble", "flicker"].contains(line[0]); who.box = "light"; who.ink = "ink";
-        speech(who);
-        rect(0.75, 1.47, 0.21, 0.09, 0.045, "shade");
-        text("Skip", 0.855, 1.517, 0.043, "light");
-        for i in 0..this.talk.len() { plain_oval(0.07 + i * 0.045, 1.502, 0.025, 0.025, if i == this.said { "light" } else { "shade" }); }
+        this.draw_talk();
     }
 }
 
 fn label_of(gate) { switch gate.op { "x" => "×" + gate.n, "/" => "÷" + gate.n, "-" => "-" + gate.n, _ => "+" + gate.n } }
 
 fn over() {
-    rect(0.03, 0.03, 0.26, 0.085, 0.042, "shade");
-    text("Road " + this.road, 0.16, 0.073, 0.05, "light");
+    badge("Road " + this.road, 0.03, 0.03, 0.26);
     // Its power beside the king's
     rect(0.32, 0.03, 0.65, 0.085, 0.042, "shade");
     let part = limit(this.power * 1.0 / this.king, 0.0, 1.0);
@@ -599,24 +564,14 @@ fn over() {
     rect(0.35, 0.128, 0.6, 0.014, 0.007, "shade");
     oval(0.34 + 0.6 * along, 0.122, 0.026, 0.026, "star");
     if this.can_map() {
-        let b = this.map_button();
-        rect(b.x, b.y, b.w, b.h, 0.04, "button");
-        tube([[b.x + 0.03, b.y + 0.09], [b.x + 0.065, b.y + 0.07], [b.x + 0.047, b.y + 0.047], [b.x + 0.09, b.y + 0.03]], 0.012, "path");
-        for i in 0..2 { plain_oval(b.x + [0.017, 0.077][i], b.y + [0.077, 0.017][i], 0.026, 0.026, "star"); }
+        draw_map_button(this.map_button());
     }
     if this.talking() { return; }
     // The road's name, as it begins
     if this.phase == "run" && this.time < 3.0 && this.by_hand() { rect(0.14, 0.2, 0.68, 0.09, 0.045, "shade"); text(this.land().name, 0.48, 0.246, 0.055, "light"); }
-    if this.time < 5.0 && this.phase == "run" && this.road == 1 { rect(0.16, 1.4, 0.68, 0.09, 0.045, "shade"); text("Slide left and right", 0.5, 1.446, 0.05, "light"); }
+    if this.time < 5.0 && this.phase == "run" && this.road == 1 { hint("Slide left and right", 1.445); }
     if this.phase == "lost" && this.wait <= 0.0 {
-        rect(0.09, 0.44, 0.82, 0.62, 0.06, "shade");
-        rect(0.11, 0.46, 0.78, 0.58, 0.05, "panel");
-        let says = this.guard() + " was stronger";
-        text(says, 0.5, 0.54, min(0.052, 1.25 / says.len()), "bad");
-        goo(#{ name: "cheer", x: 0.4, y: 0.595, size: 0.2, color: "hero", mood: "sad" });
-        text(this.power + " against " + this.king, 0.5, 0.85, 0.046, "soft");
-        rect(0.2, 0.9, 0.6, 0.12, 0.05, "button");
-        text("Try again", 0.5, 0.962, 0.056, "light");
+        draw_card(#{ title: this.guard() + " was stronger", good: false, goo: "hero", says: this.power + " against " + this.king }, [["again", "Try again"]]);
     } else if this.phase == "won" && this.wait <= 0.0 {
         let new_one = this.choice.len() > 0;
         rect(0.05, 0.33, 0.9, if new_one { 1.0 } else { 0.86 }, 0.06, "#1d1538f2");

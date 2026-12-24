@@ -54,8 +54,6 @@ fn start(puzzle) {
     }
 }
 
-fn luck(n) { ((n * 7919 + 1301) * (n % 13 + 5) % 997).abs() / 997.0 }
-
 fn lap_long() { this.bends.len() * long() }
 
 // Which way the track points at `d`. It turns evenly along each segment, so nothing jumps where two meet.
@@ -436,7 +434,7 @@ fn draw() {
     text("Lap " + min(this.lap, setting("laps")) + "/" + setting("laps"), 0.5, 0.074, 0.056, "ink");
     rect(0.7, 0.03, 0.27, 0.085, 0.042, "panel");
     let time = this.time.to_int();
-    text("" + time / 60 + ":" + (if time % 60 < 10 { "0" } else { "" }) + time % 60, 0.835, 0.074, 0.056, "ink");
+    text(minutes(time), 0.835, 0.074, 0.056, "ink");
     // How far along everyone is
     let whole = this.lap_long() * setting("laps");
     plain_rect(0.948, 0.2, 0.012, 0.6, "hint");

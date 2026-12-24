@@ -1,0 +1,2129 @@
+{
+ "name": "True or Goo",
+ "category": "Trivia",
+ "order": 3,
+ "icon": "scale-balanced",
+ "one_a_day": true,
+ "description": "Seven goos tell tall tales, and some are pure goo. Swipe right for true and left for goo. 370 facts and a daily ten.",
+ "keywords": "true or false, facts, quiz, swipe, myths, trivia, daily, general knowledge, animals, space, history, science",
+ "how": [
+  "A goo tells you something. Swipe the card right if you think it's true, and left if it's goo.",
+  "Or press **Goo** or **True**. Either way, you then read why.",
+  "A wrong answer gets you a splat of goo, and that's all.",
+  "**Today's ten** are the same for everybody. Play them each day for a streak. One missed day is forgiven.",
+  "Pick a topic to learn it all. The ones you miss come back later, until you know them."
+ ],
+ "tips": [
+  "Look out for words such as all, only, every, and never. Things are rarely that simple.",
+  "A story you've heard many times can still be goo.",
+  "The strangest ones are often true.",
+  "When you miss one, read why. It comes back, and then you'll know."
+ ],
+ "keys": "Press the left arrow for goo and the right arrow for true. Enter goes on to the next, and Escape goes back to the topics.",
+ "pad_how": "Move the stick or D-pad left for goo and right for true. A goes on to the next, and B goes back to the topics. On the first screen, move to a topic and press A.",
+ "pad": {
+  "b": "Escape"
+ },
+ "background": "night",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start again? You'll lose your streak and what you've learned.",
+ "settings": {},
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "night": "#2a2152",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "star": "#ffd34d",
+  "hero": "#2f8bff",
+  "paper": "#fffaf0",
+  "true": "#23925a",
+  "goo": "#8a4fd0",
+  "splat": "#a86cf0",
+  "right": "#23925a",
+  "wrong": "#d23c4e"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.2
+  },
+  "right": {
+   "wave": "triangle",
+   "from": 523,
+   "to": 1046,
+   "time": 0.28,
+   "volume": 0.32
+  },
+  "splat": {
+   "wave": "sine",
+   "from": 330,
+   "to": 70,
+   "time": 0.35,
+   "volume": 0.4
+  },
+  "deal": {
+   "wave": "sine",
+   "from": 300,
+   "to": 520,
+   "time": 0.12,
+   "volume": 0.16
+  },
+  "won": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1180,
+   "time": 0.6,
+   "volume": 0.34
+  }
+ },
+ "content": {
+  "topics": [
+   [
+    "animals",
+    "Animals",
+    "#7ac943",
+    "cat_ears"
+   ],
+   [
+    "space",
+    "Space",
+    "#a06ee0",
+    "antennae"
+   ],
+   [
+    "body",
+    "The Body",
+    "#ff7f9f",
+    "headphones"
+   ],
+   [
+    "earth",
+    "The Earth",
+    "#e8a13a",
+    "straw_hat"
+   ],
+   [
+    "science",
+    "Science",
+    "#35c4c0",
+    "wizard_hat"
+   ],
+   [
+    "past",
+    "The Past",
+    "#e86a5a",
+    "top_hat"
+   ],
+   [
+    "home",
+    "At Home",
+    "#f3c63a",
+    "chef_hat"
+   ]
+  ],
+  "tellers": {
+   "animals": {
+    "who": "Whiska",
+    "wears": [
+     "cat_ears"
+    ],
+    "lines": [
+     "Hiss! You caught me",
+     "Me-ha! It was goo",
+     "See? I never fib. Much",
+     "But that one was true!"
+    ]
+   },
+   "space": {
+    "who": "Zib",
+    "wears": [
+     "antennae"
+    ],
+    "lines": [
+     "Signal lost. You got me",
+     "Ha! All moon dust",
+     "True, all over the galaxy",
+     "That was true! Look up"
+    ]
+   },
+   "body": {
+    "who": "Doc Wobble",
+    "wears": [
+     "glasses",
+     "bow_tie"
+    ],
+    "lines": [
+     "A sharp eye you have",
+     "Ha! I made that up",
+     "Healthy thinking!",
+     "It's true. Trust the doc"
+    ]
+   },
+   "earth": {
+    "who": "Rambler",
+    "wears": [
+     "straw_hat",
+     "backpack"
+    ],
+    "lines": [
+     "You know your way about",
+     "Ha! You took a wrong turn",
+     "I saw it myself",
+     "True! I've been there"
+    ]
+   },
+   "science": {
+    "who": "Professor Fizz",
+    "wears": [
+     "wizard_hat",
+     "glasses"
+    ],
+    "lines": [
+     "Drat. You checked my sums",
+     "Ha! It fizzled out",
+     "Proven!",
+     "True! I can prove it"
+    ]
+   },
+   "past": {
+    "who": "Lord Muddle",
+    "wears": [
+     "top_hat",
+     "monocle"
+    ],
+    "lines": [
+     "Hrmph. Well spotted",
+     "Ha! History is mine",
+     "Quite right, quite right",
+     "It truly happened!"
+    ]
+   },
+   "home": {
+    "who": "Chef Dollop",
+    "wears": [
+     "chef_hat",
+     "moustache"
+    ],
+    "lines": [
+     "You smelled a fib",
+     "Ha! I cooked that up",
+     "Fresh and true",
+     "True! I'd bet my hat"
+    ]
+   }
+  },
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy",
+    "right": false
+   },
+   "fizz": {
+    "who": "Professor Fizz",
+    "color": "#35c4c0",
+    "hat": "star",
+    "hat_color": "star"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "fizz",
+     "My friends know the most amazing things. They also make up a good half of it."
+    ],
+    [
+     "fizz",
+     "So listen well. Is it true, or is it goo?"
+    ]
+   ],
+   "all": [
+    [
+     "fizz",
+     "That's every single one of our stories. You can't be fooled any more!"
+    ],
+    [
+     "you",
+     "Tell me one again. I like them."
+    ]
+   ]
+  },
+  "animals": [
+   [
+    true,
+    "An octopus has three hearts.",
+    "Two pump blood to its gills, and one to the rest of its body."
+   ],
+   [
+    true,
+    "The blue whale is the largest animal alive.",
+    "Nothing else living comes close, on land or in the sea."
+   ],
+   [
+    false,
+    "Spiders are insects.",
+    "Insects have six legs. Spiders have eight, and are arachnids."
+   ],
+   [
+    false,
+    "Bats are blind.",
+    "Every kind of bat can see. Many find their way by sound as well."
+   ],
+   [
+    true,
+    "Penguins lay eggs.",
+    "They're birds, and all birds lay eggs."
+   ],
+   [
+    false,
+    "Polar bears hunt penguins in the wild.",
+    "Polar bears live in the Arctic, where there are no wild penguins."
+   ],
+   [
+    true,
+    "A group of lions is called a pride.",
+    "Lions live together, while most big cats live alone."
+   ],
+   [
+    false,
+    "Dolphins are fish.",
+    "They're mammals. They breathe air and feed their young milk."
+   ],
+   [
+    true,
+    "Seahorse fathers carry the eggs.",
+    "The mother puts them in a pouch on his belly."
+   ],
+   [
+    false,
+    "Ostriches bury their heads in the sand when they're scared.",
+    "They run, or lie low. From far off, a low head only looks buried."
+   ],
+   [
+    true,
+    "A snail can have thousands of tiny teeth.",
+    "They sit on a ribbon in its mouth, and scrape up its food."
+   ],
+   [
+    false,
+    "Camels keep water in their humps.",
+    "The humps are fat, to live on when there's little to eat."
+   ],
+   [
+    true,
+    "Butterflies can taste with their feet.",
+    "That's how they know which leaf they've landed on."
+   ],
+   [
+    false,
+    "A goldfish forgets everything after three seconds.",
+    "Goldfish can learn things and remember them for months."
+   ],
+   [
+    true,
+    "Owls can't roll their eyes.",
+    "Their eyes are fixed in place, so they turn their heads instead."
+   ],
+   [
+    false,
+    "Sharks are mammals.",
+    "They're fish, and breathe through gills."
+   ],
+   [
+    true,
+    "Sharks have no bones.",
+    "Their skeletons are cartilage, like the tip of your nose."
+   ],
+   [
+    true,
+    "Most frogs begin life as tadpoles.",
+    "They hatch in water with tails, and grow legs later."
+   ],
+   [
+    false,
+    "All snakes are venomous.",
+    "Most kinds of snake have no venom that could harm you."
+   ],
+   [
+    true,
+    "A baby kangaroo is called a joey.",
+    "It finishes growing in its mother's pouch."
+   ],
+   [
+    true,
+    "Honeybees dance to tell each other where the flowers are.",
+    "The dance shows which way to fly, and how far."
+   ],
+   [
+    false,
+    "Every kind of bee dies after it stings.",
+    "A honeybee leaves its stinger behind, but a bumblebee can sting again."
+   ],
+   [
+    true,
+    "Flamingos turn pink because of what they eat.",
+    "The color is in their shrimp and algae. Chicks are gray."
+   ],
+   [
+    true,
+    "An elephant's trunk is its nose and its upper lip in one.",
+    "It has no bones in it, only muscle."
+   ],
+   [
+    false,
+    "A koala is a kind of bear.",
+    "It's a marsupial, and a wombat is its closest relative."
+   ],
+   [
+    true,
+    "Reindeer and caribou are the same kind of animal.",
+    "Caribou is what they're called in North America."
+   ],
+   [
+    true,
+    "A giraffe has as many neck bones as you do.",
+    "You both have seven. A giraffe's are only much longer."
+   ],
+   [
+    true,
+    "No two zebras have exactly the same stripes.",
+    "A zebra's stripes are its own, like your fingerprints."
+   ],
+   [
+    false,
+    "Alligator is only another word for crocodile.",
+    "They're two families. An alligator's snout is wider and rounder."
+   ],
+   [
+    true,
+    "The platypus is a mammal that lays eggs.",
+    "Hardly any other mammals do. The echidnas are the rest of them."
+   ],
+   [
+    true,
+    "Hummingbirds can fly backward.",
+    "Their wings turn over as they beat, so they push either way."
+   ],
+   [
+    false,
+    "Penguins can fly for a short way.",
+    "Their wings are flippers, and only good for swimming."
+   ],
+   [
+    true,
+    "A starfish has no brain.",
+    "Nerves all through its body do the work."
+   ],
+   [
+    true,
+    "A starfish can grow back a lost arm.",
+    "It takes months, or longer."
+   ],
+   [
+    false,
+    "Cut an earthworm in half, and you get two worms.",
+    "At best, the half with the head heals and lives on."
+   ],
+   [
+    true,
+    "An octopus has blue blood.",
+    "It carries oxygen with copper. Yours uses iron."
+   ],
+   [
+    false,
+    "The color red makes a bull angry.",
+    "Bulls don't see red well. It's the moving cape they run at."
+   ],
+   [
+    true,
+    "Cats can't taste sweet things.",
+    "They don't have the sense for it that you have."
+   ],
+   [
+    false,
+    "A turtle can climb out of its shell.",
+    "The shell is part of its skeleton, joined to its spine and ribs."
+   ],
+   [
+    true,
+    "Ants have six legs.",
+    "They're insects, and all insects have six."
+   ],
+   [
+    true,
+    "Hermit crabs live in shells that others left behind.",
+    "When one grows, it moves to a bigger shell."
+   ],
+   [
+    false,
+    "Lobsters are bright red all their lives.",
+    "Most are dark brown, green, or blue. Cooking turns them red."
+   ],
+   [
+    true,
+    "A baby swan is called a cygnet.",
+    "It's gray or brown at first, and turns white later."
+   ],
+   [
+    false,
+    "A baby goat is called a calf.",
+    "It's a kid. Calves belong to cows, elephants, and whales."
+   ],
+   [
+    true,
+    "Whales breathe air.",
+    "They come up to breathe through a blowhole on top of the head."
+   ],
+   [
+    false,
+    "A ladybug's spots tell you how old it is.",
+    "The number of spots depends on which kind of ladybug it is."
+   ],
+   [
+    true,
+    "A beaver's front teeth never stop growing.",
+    "Gnawing on wood keeps them short."
+   ],
+   [
+    true,
+    "Cheetahs can't roar.",
+    "They purr, and they chirp a bit like birds."
+   ],
+   [
+    true,
+    "Pandas eat almost nothing but bamboo.",
+    "They spend most of their waking hours at it."
+   ],
+   [
+    false,
+    "Rabbits are rodents.",
+    "They're in a group of their own, with hares and pikas."
+   ],
+   [
+    true,
+    "Some monarch butterflies fly from Canada to Mexico for the winter.",
+    "It's a trip of thousands of kilometers."
+   ],
+   [
+    false,
+    "Fish can't hear, because they have no ears.",
+    "They have ears inside their heads, without an opening."
+   ],
+   [
+    true,
+    "Dogs sweat through their paws.",
+    "Panting does most of the work of cooling them, though."
+   ],
+   [
+    false,
+    "A tarantula is a kind of scorpion.",
+    "It's a spider. Scorpions are its relatives, with claws and a tail."
+   ]
+  ],
+  "space": [
+   [
+    true,
+    "The Sun is a star.",
+    "It looks bigger than the others because it's so much nearer."
+   ],
+   [
+    true,
+    "Venus is hotter than Mercury.",
+    "Mercury is nearer the Sun, but the thick air of Venus holds in the heat."
+   ],
+   [
+    false,
+    "The Moon makes its own light.",
+    "It only shines with the sunlight that falls on it."
+   ],
+   [
+    true,
+    "Sunlight takes about eight minutes to reach us.",
+    "So you see the Sun as it was eight minutes ago."
+   ],
+   [
+    false,
+    "There's no gravity on the Moon.",
+    "There is, about a sixth as strong as ours."
+   ],
+   [
+    true,
+    "Jupiter is the largest planet around the Sun.",
+    "All the others would fit inside it."
+   ],
+   [
+    false,
+    "Saturn is the only planet with rings.",
+    "Jupiter, Uranus, and Neptune have thin, faint ones."
+   ],
+   [
+    true,
+    "A footprint on the Moon can last for millions of years.",
+    "There's no wind or rain there to wear it away."
+   ],
+   [
+    true,
+    "Venus takes longer to turn once than to go around the Sun.",
+    "It takes 243 days to turn, and 225 to go around."
+   ],
+   [
+    false,
+    "The Sun goes around the Earth.",
+    "The Earth goes around the Sun, once a year."
+   ],
+   [
+    true,
+    "There's a volcano on Mars more than twice as high as Mount Everest.",
+    "It's called Olympus Mons, and it's about 22 kilometers high."
+   ],
+   [
+    false,
+    "Mars is red because it's so hot.",
+    "It's rust in the dust. Mars is much colder than the Earth."
+   ],
+   [
+    true,
+    "Sound can't travel through empty space.",
+    "Sound needs something to shake, such as air."
+   ],
+   [
+    false,
+    "You can see the Great Wall of China from the Moon.",
+    "From that far away, you can't see any building at all."
+   ],
+   [
+    true,
+    "The Moon always shows us the same side.",
+    "It turns once in the time it takes to go around us."
+   ],
+   [
+    false,
+    "The far side of the Moon is always dark.",
+    "It gets as much sunlight as the side we see."
+   ],
+   [
+    true,
+    "Shooting stars are bits of rock and dust.",
+    "They glow as they rush into our air. Most are tiny."
+   ],
+   [
+    false,
+    "It's summer when the Earth is nearest to the Sun.",
+    "The Earth leans, and it's summer in the half that leans to the Sun."
+   ],
+   [
+    true,
+    "Neptune is the farthest planet from the Sun.",
+    "It takes about 165 years to go around once."
+   ],
+   [
+    false,
+    "Pluto is bigger than our Moon.",
+    "It's only about two thirds as wide."
+   ],
+   [
+    true,
+    "Uranus spins lying on its side.",
+    "Something may have knocked it over long ago."
+   ],
+   [
+    false,
+    "A light-year is a length of time.",
+    "It's a distance: how far light goes in a year."
+   ],
+   [
+    true,
+    "Our galaxy is called the Milky Way.",
+    "On a dark night, you can see it as a pale band across the sky."
+   ],
+   [
+    false,
+    "There are only a few thousand stars in the Milky Way.",
+    "There are more than a hundred billion."
+   ],
+   [
+    true,
+    "After the Sun, the nearest star is over four light-years away.",
+    "It's Proxima Centauri, too faint to see without a telescope."
+   ],
+   [
+    false,
+    "Astronauts float because there's no gravity just above the Earth.",
+    "There's plenty. They float because they're falling around the Earth."
+   ],
+   [
+    true,
+    "Mercury is the smallest planet around the Sun.",
+    "It's less than half as wide as the Earth."
+   ],
+   [
+    true,
+    "A comet's tail points away from the Sun.",
+    "Sunlight and the Sun's wind push it that way."
+   ],
+   [
+    false,
+    "A black hole is a hole with nothing in it.",
+    "It's a great deal of matter, packed so tight that light can't leave."
+   ],
+   [
+    true,
+    "Neil Armstrong was the first person to walk on the Moon.",
+    "That was in July 1969, with Buzz Aldrin right behind."
+   ],
+   [
+    false,
+    "The first person in space was an American.",
+    "It was Yuri Gagarin, from the Soviet Union, in 1961."
+   ],
+   [
+    true,
+    "A dog circled the Earth in space before any person did.",
+    "Her name was Laika, and it was in 1957."
+   ],
+   [
+    false,
+    "There's a full Moon every week.",
+    "It takes about a month to come around again."
+   ],
+   [
+    true,
+    "In an eclipse of the Sun, the Moon is in front of it.",
+    "Its shadow crosses part of the Earth."
+   ],
+   [
+    false,
+    "You'd weigh more on Mars than on the Earth.",
+    "You'd weigh a bit over a third as much."
+   ],
+   [
+    true,
+    "The Sun is more than 99 percent of all the matter in the solar system.",
+    "The planets are the crumbs left over."
+   ],
+   [
+    false,
+    "You could stand on the surface of Jupiter.",
+    "It's made of gas, with no solid ground to stand on."
+   ],
+   [
+    true,
+    "On the Moon, a hammer and a feather fall equally fast.",
+    "An astronaut tried it in 1971. No air slows the feather."
+   ],
+   [
+    true,
+    "Stars twinkle because of our air.",
+    "It bends their light a little this way and that."
+   ],
+   [
+    false,
+    "The Sun burns the way a campfire does.",
+    "It shines by pressing hydrogen together into helium."
+   ],
+   [
+    true,
+    "The hottest stars look blue.",
+    "The coolest ones look red."
+   ],
+   [
+    false,
+    "The North Star is the brightest star at night.",
+    "Sirius is. The North Star is quite ordinary to look at."
+   ],
+   [
+    true,
+    "The North Star hardly moves in the sky all night.",
+    "It's almost right above the North Pole."
+   ],
+   [
+    false,
+    "The Earth is a perfect ball.",
+    "It's a little wider around the middle."
+   ],
+   [
+    false,
+    "Rocks in the asteroid belt are always bumping into each other.",
+    "They're so far apart that spacecraft fly right through."
+   ],
+   [
+    true,
+    "The Moon does the most to make the tides.",
+    "The Sun helps, but less than half as much."
+   ],
+   [
+    false,
+    "A year on Jupiter is shorter than ours.",
+    "It lasts about twelve of our years."
+   ],
+   [
+    true,
+    "Halley's Comet comes by about every 76 years.",
+    "You could see it twice, if you time it well."
+   ],
+   [
+    false,
+    "The Moon is as wide as the Earth.",
+    "It's only about a quarter as wide."
+   ],
+   [
+    true,
+    "Venus and Mercury have no moons.",
+    "They're the only two of the eight planets without one."
+   ],
+   [
+    false,
+    "Venus is covered in warm oceans.",
+    "It's hot enough there to melt lead."
+   ],
+   [
+    true,
+    "Galileo saw four of Jupiter's moons through a telescope.",
+    "That was in 1610, and they're named after him."
+   ],
+   [
+    false,
+    "On the Moon, the sky is blue in the daytime.",
+    "There's no air to scatter the light, so it's black."
+   ]
+  ],
+  "body": [
+   [
+    true,
+    "The smallest bone in your body is in your ear.",
+    "It's called the stirrup, and it's about 3 millimeters long."
+   ],
+   [
+    false,
+    "You only use ten percent of your brain.",
+    "You use all of it, though not every part at every moment."
+   ],
+   [
+    true,
+    "Babies have more bones than grown-ups.",
+    "Some of them grow together later."
+   ],
+   [
+    true,
+    "A grown-up usually has 206 bones.",
+    "More than half of them are in the hands and feet."
+   ],
+   [
+    false,
+    "The blood in your veins is blue.",
+    "It's dark red. It only looks blue through your skin."
+   ],
+   [
+    true,
+    "Your longest bone is in your thigh.",
+    "It's about a quarter of your height."
+   ],
+   [
+    true,
+    "Your heart is a muscle.",
+    "It beats about a hundred thousand times a day."
+   ],
+   [
+    false,
+    "Your heart is on the right side of your chest.",
+    "It's near the middle, and leans to the left."
+   ],
+   [
+    true,
+    "Your skin is an organ.",
+    "It keeps water in and germs out."
+   ],
+   [
+    false,
+    "Only the tip of your tongue can taste sweet things.",
+    "Every part that tastes can taste sweet, sour, salty, and bitter."
+   ],
+   [
+    true,
+    "Much of what you taste, you really smell.",
+    "That's why food is dull when your nose is blocked."
+   ],
+   [
+    false,
+    "Swallowed chewing gum stays inside you for seven years.",
+    "It leaves in a few days, like everything else."
+   ],
+   [
+    true,
+    "You can't breathe in and swallow at the same moment.",
+    "A flap shuts your windpipe while food goes by."
+   ],
+   [
+    true,
+    "Identical twins have different fingerprints.",
+    "They form before birth, a little differently each time."
+   ],
+   [
+    true,
+    "The picture at the back of your eye is upside down.",
+    "Your brain makes sense of it, and you never notice."
+   ],
+   [
+    false,
+    "Eating carrots lets you see in the dark.",
+    "They help keep eyes healthy, but nobody sees without light."
+   ],
+   [
+    true,
+    "Your skin makes vitamin D in sunlight.",
+    "Your bones need it."
+   ],
+   [
+    false,
+    "Most of your body's heat leaves through your head.",
+    "A bare head loses about its fair share, and no more."
+   ],
+   [
+    true,
+    "There's iron in your blood.",
+    "It carries oxygen, and it's why blood is red."
+   ],
+   [
+    false,
+    "There's no acid in your stomach.",
+    "There's strong acid, and a slimy lining to protect you from it."
+   ],
+   [
+    true,
+    "Your blood cells are made inside your bones.",
+    "That happens in the marrow, millions every second."
+   ],
+   [
+    true,
+    "The left half of your brain moves the right side of your body.",
+    "The nerves cross over on their way down."
+   ],
+   [
+    false,
+    "Your brain can feel it when it's touched.",
+    "It has no sense of pain. Headaches come from around it."
+   ],
+   [
+    true,
+    "The hardest thing in your body is on your teeth.",
+    "It's called enamel, and it's harder than bone."
+   ],
+   [
+    false,
+    "A grown-up has forty teeth.",
+    "A full set is 32, wisdom teeth included."
+   ],
+   [
+    true,
+    "Children have twenty milk teeth.",
+    "They make room for the bigger ones that follow."
+   ],
+   [
+    false,
+    "If you lose a grown-up tooth, another grows in.",
+    "Two sets are all you get."
+   ],
+   [
+    true,
+    "Goosebumps come from tiny muscles in your skin.",
+    "Each one pulls a hair upright."
+   ],
+   [
+    false,
+    "Your two lungs are exactly the same size.",
+    "The left one is smaller, to make room for your heart."
+   ],
+   [
+    true,
+    "You can live with one kidney.",
+    "Most people have two, and one can do the work."
+   ],
+   [
+    true,
+    "Seeing someone yawn can make you yawn.",
+    "Even reading about it can. Sorry."
+   ],
+   [
+    false,
+    "Your heart stops when you sneeze.",
+    "Its rhythm may change for a moment, but it goes on."
+   ],
+   [
+    true,
+    "You blink thousands of times a day.",
+    "It keeps your eyes wet and clean."
+   ],
+   [
+    true,
+    "The funny bone isn't a bone.",
+    "It's a nerve that runs past your elbow."
+   ],
+   [
+    true,
+    "Most of the muscles that bend your fingers are in your arm.",
+    "Long cords pull on the fingers from there."
+   ],
+   [
+    false,
+    "You swallow eight spiders a year in your sleep.",
+    "Nobody has ever shown that. Spiders keep away from noisy sleepers."
+   ],
+   [
+    true,
+    "Your ears help you keep your balance.",
+    "A liquid inside them tells your brain which way is up."
+   ],
+   [
+    false,
+    "Cold weather by itself gives you a cold.",
+    "A virus does. No virus, no cold."
+   ],
+   [
+    true,
+    "You're a little taller in the morning than at night.",
+    "Your spine is pressed together a bit during the day."
+   ],
+   [
+    false,
+    "Shaving makes hair grow back thicker.",
+    "It only feels that way, because the ends are blunt."
+   ],
+   [
+    true,
+    "More than half of a grown-up's body is water.",
+    "Even your bones have some in them."
+   ],
+   [
+    false,
+    "You smile with a single muscle.",
+    "Several work together, around your mouth and your eyes."
+   ],
+   [
+    true,
+    "Eyebrows help keep sweat out of your eyes.",
+    "They also show others how you feel."
+   ],
+   [
+    false,
+    "Your veins carry blood away from your heart.",
+    "Arteries do that. Veins bring it back."
+   ],
+   [
+    true,
+    "The tip of your nose has no bone in it.",
+    "It's cartilage and skin, so it bends when you press it."
+   ],
+   [
+    true,
+    "Your eyes dart about while you dream.",
+    "Most vivid dreams come in that part of your sleep."
+   ],
+   [
+    false,
+    "People stop dreaming when they grow up.",
+    "They go on, though they forget most of it."
+   ],
+   [
+    true,
+    "A newborn baby sees best close up.",
+    "About as far as the face of whoever holds it."
+   ],
+   [
+    true,
+    "Your pupils get bigger in the dark.",
+    "They let in more light that way."
+   ],
+   [
+    false,
+    "You have the same number of ribs as fingers.",
+    "Most people have 24 ribs, in twelve pairs."
+   ],
+   [
+    true,
+    "Your thumb has fewer bones than your other fingers.",
+    "It has two, and each of the others has three."
+   ],
+   [
+    false,
+    "Your bones are dead, like the shell of an egg.",
+    "They're alive, and they grow back together when they break."
+   ],
+   [
+    true,
+    "Your nails are made of the same stuff as your hair.",
+    "It's keratin. Horns, hooves, and feathers have it too."
+   ]
+  ],
+  "earth": [
+   [
+    true,
+    "Water covers most of the Earth.",
+    "It's about 71 percent, nearly all of it sea."
+   ],
+   [
+    false,
+    "Mount Everest is in Africa.",
+    "It's in Asia, between Nepal and China."
+   ],
+   [
+    true,
+    "Antarctica is a desert.",
+    "Hardly any snow falls there. It just never melts."
+   ],
+   [
+    false,
+    "The Sahara is in South America.",
+    "It covers most of the north of Africa."
+   ],
+   [
+    true,
+    "The Nile flows north.",
+    "It ends in the Mediterranean Sea."
+   ],
+   [
+    false,
+    "Lightning never strikes the same place twice.",
+    "Tall buildings are struck many times a year."
+   ],
+   [
+    true,
+    "Lightning is hotter than the surface of the Sun.",
+    "It heats the air around it about five times as much."
+   ],
+   [
+    true,
+    "You see lightning before you hear its thunder.",
+    "Light gets to you at once. Sound takes three seconds a kilometer."
+   ],
+   [
+    false,
+    "Sydney is the capital of Australia.",
+    "Canberra is."
+   ],
+   [
+    true,
+    "Canada has the longest coast of any country.",
+    "It has tens of thousands of islands."
+   ],
+   [
+    true,
+    "It's easy to float in the Dead Sea.",
+    "It's so salty that the water holds you up."
+   ],
+   [
+    false,
+    "The Amazon flows into the Pacific Ocean.",
+    "It crosses South America to the Atlantic."
+   ],
+   [
+    true,
+    "Iceland has volcanoes.",
+    "It sits where two plates of the Earth's crust pull apart."
+   ],
+   [
+    false,
+    "Greenland is larger than Africa.",
+    "Africa is about 14 times larger. Flat maps stretch the north."
+   ],
+   [
+    true,
+    "The equator goes through Brazil.",
+    "It passes near the mouth of the Amazon."
+   ],
+   [
+    false,
+    "There's land under the North Pole's ice.",
+    "Only sea. The ice floats on it."
+   ],
+   [
+    true,
+    "There's land under the South Pole's ice.",
+    "The ice on it is more than 2 kilometers thick."
+   ],
+   [
+    false,
+    "A tsunami is a kind of wind.",
+    "It's a series of huge waves, most often from an earthquake."
+   ],
+   [
+    true,
+    "You can count a tree's rings to learn its age.",
+    "Many trees grow one ring a year."
+   ],
+   [
+    false,
+    "Quicksand pulls you in over your head.",
+    "You'd float at about your waist. Getting out is the hard part."
+   ],
+   [
+    true,
+    "Diamond and the gray in a pencil are both carbon.",
+    "It's only put together differently."
+   ],
+   [
+    true,
+    "There's a kind of rock that floats.",
+    "Pumice is full of bubbles from the volcano it came from."
+   ],
+   [
+    false,
+    "All deserts are hot.",
+    "A desert is dry. The Gobi has freezing winters."
+   ],
+   [
+    true,
+    "To see a rainbow, you need the Sun behind you.",
+    "The raindrops in front of you send its light back."
+   ],
+   [
+    false,
+    "Red is on the inside of a rainbow.",
+    "In the main bow, red is on the outside and violet inside."
+   ],
+   [
+    true,
+    "The middle of the Earth is about as hot as the surface of the Sun.",
+    "That's more than 5,000 degrees Celsius."
+   ],
+   [
+    false,
+    "The continents stay in the same place forever.",
+    "They drift about as fast as your fingernails grow."
+   ],
+   [
+    true,
+    "South America and Africa were once joined.",
+    "Their coasts still look like two puzzle pieces."
+   ],
+   [
+    false,
+    "Coral is a plant.",
+    "It's made by tiny animals that live together."
+   ],
+   [
+    true,
+    "Bamboo is a kind of grass.",
+    "Some kinds grow as high as trees."
+   ],
+   [
+    false,
+    "Mushrooms are plants.",
+    "They're fungi, which are closer to animals than to plants."
+   ],
+   [
+    true,
+    "Snowflakes have six sides, or six arms.",
+    "It comes from the way water freezes."
+   ],
+   [
+    false,
+    "Falling raindrops are shaped like tears.",
+    "Small ones are round, and big ones are flat underneath, like buns."
+   ],
+   [
+    true,
+    "Some white sand has been through a fish.",
+    "Parrotfish bite coral and leave sand behind."
+   ],
+   [
+    false,
+    "The Great Barrier Reef is off the coast of Brazil.",
+    "It's off Australia, and longer than Italy."
+   ],
+   [
+    true,
+    "The deepest lake in the world is in Siberia.",
+    "Lake Baikal is more than 1,600 meters deep."
+   ],
+   [
+    false,
+    "The Pacific is the smallest ocean.",
+    "It's the largest, and the Arctic is the smallest."
+   ],
+   [
+    true,
+    "There are living trees older than the pyramids of Giza.",
+    "Some bristlecone pines are more than 4,600 years old."
+   ],
+   [
+    false,
+    "Moss only grows on the north side of a tree.",
+    "It grows wherever it's damp enough."
+   ],
+   [
+    true,
+    "Venice is built on islands.",
+    "There are more than a hundred, with canals between them."
+   ],
+   [
+    true,
+    "Istanbul is on two continents.",
+    "Part of it is in Europe, and part in Asia."
+   ],
+   [
+    false,
+    "Africa is a country.",
+    "It's a continent, with more than fifty countries."
+   ],
+   [
+    true,
+    "The Andes are the longest chain of mountains on land.",
+    "They run down the whole west of South America."
+   ],
+   [
+    false,
+    "Volcanoes are only found on land.",
+    "Most of the Earth's volcanoes are under the sea."
+   ],
+   [
+    true,
+    "Most of an iceberg is under water.",
+    "Only about a tenth of it shows."
+   ],
+   [
+    false,
+    "Icebergs are made of frozen seawater.",
+    "They break off glaciers, which are made of snow, so they're fresh."
+   ],
+   [
+    false,
+    "There can be thunder without any lightning.",
+    "Thunder is the sound lightning makes, even when you can't see it."
+   ],
+   [
+    true,
+    "A hurricane and a typhoon are the same kind of storm.",
+    "The name depends on which ocean it's in."
+   ],
+   [
+    true,
+    "Hurricanes turn the other way in the southern half of the world.",
+    "It's because the Earth turns."
+   ],
+   [
+    false,
+    "A compass points exactly to the North Pole.",
+    "It points to the magnetic pole, which is some way off and moves."
+   ],
+   [
+    true,
+    "Madagascar is an island.",
+    "It's off the east of Africa."
+   ],
+   [
+    true,
+    "There's salt under the ground in many places far from the sea.",
+    "Old seas dried up there and left it behind."
+   ],
+   [
+    false,
+    "The Moon is why there's day and night.",
+    "There's day and night because the Earth turns."
+   ]
+  ],
+  "science": [
+   [
+    true,
+    "Water takes up more room when it freezes.",
+    "That's why ice floats, and why full bottles burst in a freezer."
+   ],
+   [
+    false,
+    "With no air, a heavy ball falls faster than a light one.",
+    "They fall together. Only air makes the difference."
+   ],
+   [
+    true,
+    "Light is faster than sound.",
+    "It's nearly a million times faster in air."
+   ],
+   [
+    false,
+    "Old windows are thicker at the bottom because glass slowly flows.",
+    "Glass is solid. Old panes were made uneven."
+   ],
+   [
+    true,
+    "Zero is an even number.",
+    "Half of it is a whole number: zero."
+   ],
+   [
+    false,
+    "1 is a prime number.",
+    "A prime has exactly two divisors, and 1 has only one."
+   ],
+   [
+    true,
+    "2 is the only even prime number.",
+    "Every other even number can be divided by 2."
+   ],
+   [
+    false,
+    "A square is not a rectangle.",
+    "A rectangle needs four right angles, and a square has them."
+   ],
+   [
+    true,
+    "The angles of a flat triangle always add up to 180 degrees.",
+    "Tear off its corners, and they make a straight line."
+   ],
+   [
+    true,
+    "111 times 111 is 12,321.",
+    "It reads the same from both ends."
+   ],
+   [
+    false,
+    "A million seconds is about a year.",
+    "It's less than twelve days."
+   ],
+   [
+    true,
+    "A billion seconds is more than 31 years.",
+    "A thousand times a million makes quite a difference."
+   ],
+   [
+    false,
+    "Hot air sinks.",
+    "It rises, since it's lighter than the cool air around it."
+   ],
+   [
+    true,
+    "Gold doesn't rust.",
+    "That's why gold from old tombs still shines."
+   ],
+   [
+    false,
+    "A magnet picks up any metal.",
+    "It leaves copper, silver, gold, and aluminum where they are."
+   ],
+   [
+    true,
+    "There's a metal that's liquid at room temperature.",
+    "It's mercury, which used to be in thermometers."
+   ],
+   [
+    false,
+    "Sound is faster in air than in water.",
+    "It's more than four times faster in water."
+   ],
+   [
+    true,
+    "Helium makes balloons rise because it's lighter than air.",
+    "It's one of the lightest gases there are."
+   ],
+   [
+    false,
+    "A diamond can't burn.",
+    "It's carbon. With enough heat and oxygen, it burns."
+   ],
+   [
+    true,
+    "You can make a weak battery out of a lemon.",
+    "It takes two different metals, such as zinc and copper."
+   ],
+   [
+    false,
+    "An electron is larger than an atom.",
+    "Electrons are parts of atoms."
+   ],
+   [
+    true,
+    "Everything you can touch is made of atoms.",
+    "You are, too, and this phone or computer."
+   ],
+   [
+    false,
+    "Water boils at the same temperature at any height.",
+    "High in the mountains, it boils sooner."
+   ],
+   [
+    true,
+    "A molecule of water has two hydrogen atoms and one oxygen atom.",
+    "That's what H2O says."
+   ],
+   [
+    true,
+    "Table salt is a metal and a gas joined together.",
+    "Sodium and chlorine. Apart, neither is good to eat."
+   ],
+   [
+    false,
+    "People and Tyrannosaurus lived at the same time.",
+    "Tyrannosaurus was gone more than 60 million years before us."
+   ],
+   [
+    true,
+    "Birds come from dinosaurs.",
+    "The chicken has some very grand relatives."
+   ],
+   [
+    false,
+    "Pterodactyls were dinosaurs.",
+    "They were flying reptiles, and cousins of the dinosaurs."
+   ],
+   [
+    false,
+    "Stegosaurus had to look out for Tyrannosaurus.",
+    "Stegosaurus was gone some 80 million years earlier."
+   ],
+   [
+    true,
+    "DNA is shaped like a twisted ladder.",
+    "It's called a double helix."
+   ],
+   [
+    true,
+    "White light has all the colors of the rainbow in it.",
+    "A glass prism spreads them out."
+   ],
+   [
+    false,
+    "In the sun, a black shirt stays cooler than a white one.",
+    "Black takes in more light, and turns it into heat."
+   ],
+   [
+    false,
+    "Marie Curie discovered penicillin.",
+    "Alexander Fleming did, in 1928."
+   ],
+   [
+    true,
+    "Marie Curie won Nobel Prizes in two sciences.",
+    "One in physics, and one in chemistry."
+   ],
+   [
+    true,
+    "Hexagons fit together without any gaps.",
+    "Bees build their honeycombs that way."
+   ],
+   [
+    false,
+    "You can cover a floor with regular pentagons and leave no gaps.",
+    "There's always a gap. Triangles, squares, and hexagons work."
+   ],
+   [
+    true,
+    "The Romans had no numeral for zero.",
+    "Their numerals begin at I, for one."
+   ],
+   [
+    false,
+    "In Roman numerals, L is a hundred.",
+    "L is fifty. C is a hundred."
+   ],
+   [
+    true,
+    "The digits of pi never end.",
+    "They never settle into a repeating pattern, either."
+   ],
+   [
+    false,
+    "Pi is exactly 22 divided by 7.",
+    "That's close, but a little too much."
+   ],
+   [
+    true,
+    "Among 367 people, two must share a birthday.",
+    "There are only 366 to go around, February 29 included."
+   ],
+   [
+    true,
+    "After five heads in a row, a fair coin is still fifty-fifty.",
+    "A coin remembers nothing."
+   ],
+   [
+    true,
+    "You can make a strip of paper that has only one side.",
+    "Give it a half twist and join its ends: a Möbius strip."
+   ],
+   [
+    false,
+    "Oil sinks in water.",
+    "It's lighter, so it floats on top."
+   ],
+   [
+    false,
+    "Water freezes at 32 degrees Celsius.",
+    "It's 0 degrees Celsius, or 32 degrees Fahrenheit."
+   ],
+   [
+    true,
+    "40 below zero is the same in Celsius and Fahrenheit.",
+    "It's the one place where the two scales meet."
+   ],
+   [
+    false,
+    "A kilogram of feathers weighs less than a kilogram of iron.",
+    "A kilogram is a kilogram. The feathers only take more room."
+   ],
+   [
+    true,
+    "A marathon is a little over 42 kilometers.",
+    "That's 26.2 miles."
+   ],
+   [
+    false,
+    "A mile is shorter than a kilometer.",
+    "A mile is about 1.6 kilometers."
+   ],
+   [
+    true,
+    "Computers count with only 0 and 1.",
+    "It's called binary, and it's enough for everything."
+   ],
+   [
+    false,
+    "Half of a half is one third.",
+    "It's a quarter."
+   ],
+   [
+    true,
+    "If you add up the numbers from 1 to 100, you get 5,050.",
+    "Pair 1 with 100, 2 with 99, and so on: fifty times 101."
+   ],
+   [
+    false,
+    "Rust makes iron lighter.",
+    "Rust is heavier. The iron takes oxygen from the air."
+   ]
+  ],
+  "past": [
+   [
+    true,
+    "Cleopatra lived nearer in time to the Moon landing than to the Great Pyramid.",
+    "The pyramid was about 2,500 years old when she was born."
+   ],
+   [
+    false,
+    "Vikings wore helmets with horns.",
+    "No such helmet has been found. An opera made them famous."
+   ],
+   [
+    false,
+    "Napoleon was very short for his time.",
+    "He was about as tall as most men then."
+   ],
+   [
+    true,
+    "Legend says that Romulus founded Rome.",
+    "And that a wolf had looked after him and his brother."
+   ],
+   [
+    false,
+    "Julius Caesar was the first emperor of Rome.",
+    "He never was one. Augustus was the first."
+   ],
+   [
+    true,
+    "The Olympic Games began in ancient Greece.",
+    "That was more than 2,700 years ago."
+   ],
+   [
+    false,
+    "The Eiffel Tower was built in the Middle Ages.",
+    "It opened in 1889."
+   ],
+   [
+    true,
+    "The Eiffel Tower is a little taller on hot days.",
+    "Iron gets longer as it warms up."
+   ],
+   [
+    false,
+    "The Titanic sank on its tenth voyage.",
+    "It was the very first one, in 1912."
+   ],
+   [
+    true,
+    "Beethoven wrote great music when he could hardly hear.",
+    "He was almost deaf when he wrote his Ninth Symphony."
+   ],
+   [
+    false,
+    "Mozart was thirty when he first wrote music.",
+    "He was about five."
+   ],
+   [
+    true,
+    "A full-size piano has 88 keys.",
+    "52 are white, and 36 are black."
+   ],
+   [
+    false,
+    "A violin has six strings.",
+    "It has four. Most guitars have six."
+   ],
+   [
+    true,
+    "Chess came from India.",
+    "An early form of it was played there about 1,500 years ago."
+   ],
+   [
+    true,
+    "Each side in chess has 16 pieces.",
+    "Half of them are pawns."
+   ],
+   [
+    false,
+    "In chess, a bishop moves straight ahead.",
+    "It moves at an angle. The rook goes straight."
+   ],
+   [
+    true,
+    "Shakespeare wrote Hamlet.",
+    "It's his longest play."
+   ],
+   [
+    false,
+    "In the book, Frankenstein is the monster's name.",
+    "It's the name of the man who made him."
+   ],
+   [
+    true,
+    "Sherlock Holmes lives at 221B Baker Street.",
+    "He shares the rooms with Doctor Watson, for a time."
+   ],
+   [
+    false,
+    "Sherlock Holmes was a real detective.",
+    "Arthur Conan Doyle made him up."
+   ],
+   [
+    true,
+    "Paper was invented in China.",
+    "That was about 2,000 years ago."
+   ],
+   [
+    false,
+    "Columbus sailed to America on the Mayflower.",
+    "That ship went in 1620. His were there in 1492."
+   ],
+   [
+    false,
+    "Columbus wanted to prove that the Earth is round.",
+    "Learned people knew that already. He wanted a way to Asia."
+   ],
+   [
+    true,
+    "The Great Fire of London began in a bakery.",
+    "That was in Pudding Lane, in 1666."
+   ],
+   [
+    false,
+    "The Great Wall of China was built all at once.",
+    "It's many walls, built over some 2,000 years."
+   ],
+   [
+    true,
+    "The ancient Egyptians wrote with little pictures.",
+    "They're called hieroglyphs. Many stand for sounds."
+   ],
+   [
+    true,
+    "The ancient Egyptians made mummies of cats.",
+    "They made great numbers of them."
+   ],
+   [
+    true,
+    "An old stone helped people read hieroglyphs again.",
+    "The Rosetta Stone says the same thing in three scripts."
+   ],
+   [
+    false,
+    "The samurai came from ancient Greece.",
+    "They were warriors in Japan."
+   ],
+   [
+    true,
+    "The Inca built Machu Picchu.",
+    "It's high in the Andes, in Peru."
+   ],
+   [
+    true,
+    "The first flight of the Wright brothers' airplane lasted 12 seconds.",
+    "It was in 1903, and shorter than some airplanes are long."
+   ],
+   [
+    false,
+    "Thomas Edison patented the first telephone.",
+    "Alexander Graham Bell did, in 1876."
+   ],
+   [
+    true,
+    "In Morse code, SOS is three dots, three dashes, and three dots.",
+    "It's easy to send, and hard to mistake."
+   ],
+   [
+    false,
+    "SOS was chosen because it stands for \"Save Our Ship\".",
+    "It stands for nothing. It's just easy to hear in Morse code."
+   ],
+   [
+    true,
+    "The Colosseum is in Rome.",
+    "Tens of thousands of people could sit in it."
+   ],
+   [
+    false,
+    "Stonehenge is in France.",
+    "It's in the south of England."
+   ],
+   [
+    true,
+    "Louis Braille was a teenager when he made his alphabet of dots.",
+    "He was blind himself, and it's read with the fingertips."
+   ],
+   [
+    false,
+    "The Hundred Years' War lasted exactly a hundred years.",
+    "It was 116 years, with some long breaks."
+   ],
+   [
+    true,
+    "Vatican City is the smallest country in the world.",
+    "You can walk across it in less than half an hour."
+   ],
+   [
+    true,
+    "Pompeii was buried by a volcano.",
+    "Vesuvius did it, in the year 79."
+   ],
+   [
+    false,
+    "Picasso painted The Starry Night.",
+    "Vincent van Gogh did, in 1889."
+   ],
+   [
+    false,
+    "You mix yellow and green paint to get purple.",
+    "It takes red and blue."
+   ],
+   [
+    false,
+    "Origami is the art of arranging flowers.",
+    "It's folding paper. Arranging flowers is ikebana."
+   ],
+   [
+    true,
+    "A haiku has three lines.",
+    "In English, they often have five, seven, and five syllables."
+   ],
+   [
+    false,
+    "A limerick has ten lines.",
+    "It has five."
+   ],
+   [
+    true,
+    "The saxophone is a woodwind instrument.",
+    "It's made of brass, but it has a reed."
+   ],
+   [
+    true,
+    "The word alphabet comes from the first two Greek letters.",
+    "They're alpha and beta."
+   ],
+   [
+    false,
+    "Q is the letter used most in English.",
+    "It's E. Q is one of the rarest."
+   ],
+   [
+    true,
+    "The dot over an i has a name.",
+    "It's called a tittle."
+   ],
+   [
+    true,
+    "\"The quick brown fox jumps over the lazy dog\" has every letter in it.",
+    "It's used for trying out keyboards and typefaces."
+   ],
+   [
+    false,
+    "The Romans built the pyramids of Giza.",
+    "The Egyptians did, long before there was a Rome."
+   ],
+   [
+    true,
+    "Leonardo da Vinci often wrote backward.",
+    "His notes are easiest to read in a mirror."
+   ]
+  ],
+  "home": [
+   [
+    true,
+    "To a botanist, a tomato is a fruit.",
+    "It grows from a flower and has seeds in it."
+   ],
+   [
+    true,
+    "To a botanist, a banana is a berry.",
+    "And so is a grape."
+   ],
+   [
+    false,
+    "To a botanist, a strawberry is a berry.",
+    "It isn't. What look like its seeds are its real fruits."
+   ],
+   [
+    false,
+    "Peanuts grow on trees.",
+    "They grow under the ground, and are related to beans."
+   ],
+   [
+    true,
+    "Honey can keep for years without going bad.",
+    "It's too sugary for germs to grow in."
+   ],
+   [
+    true,
+    "Chocolate is made from the seeds of a tree.",
+    "They're the beans of the cacao tree."
+   ],
+   [
+    false,
+    "White chocolate is brown chocolate that's been bleached.",
+    "It's made with cocoa butter and none of the brown part."
+   ],
+   [
+    true,
+    "Yeast makes bread rise.",
+    "It's alive, and gives off gas that makes bubbles in the dough."
+   ],
+   [
+    true,
+    "Raisins are dried grapes.",
+    "It takes about four kilograms of grapes to make one of raisins."
+   ],
+   [
+    false,
+    "Prunes are dried figs.",
+    "They're dried plums."
+   ],
+   [
+    true,
+    "Popcorn pops because of the water inside it.",
+    "It turns to steam and bursts the shell."
+   ],
+   [
+    false,
+    "Tofu is made from rice.",
+    "It's made from soybeans."
+   ],
+   [
+    true,
+    "Vanilla comes from an orchid.",
+    "It's in the long pods that follow the flower."
+   ],
+   [
+    false,
+    "Cinnamon is a seed.",
+    "It's the bark of a tree, dried until it curls."
+   ],
+   [
+    true,
+    "Saffron comes from a flower.",
+    "It's three thin threads out of each crocus."
+   ],
+   [
+    false,
+    "Pineapples grow on trees.",
+    "They grow near the ground, one to a plant."
+   ],
+   [
+    false,
+    "A potato is a root, like a carrot.",
+    "It's a thick underground stem, and its eyes are buds."
+   ],
+   [
+    true,
+    "Carrots can be purple.",
+    "They can be yellow, white, and red, too."
+   ],
+   [
+    false,
+    "Green tea and black tea come from different plants.",
+    "It's the same plant. The leaves are treated differently."
+   ],
+   [
+    true,
+    "Coffee beans are the seeds of a fruit.",
+    "The fruit is red when it's ripe, and called a cherry."
+   ],
+   [
+    false,
+    "Butter is made from eggs.",
+    "It's made from cream, shaken or stirred until it thickens."
+   ],
+   [
+    false,
+    "Mayonnaise is mostly milk.",
+    "It's mostly oil, held together with egg."
+   ],
+   [
+    true,
+    "A fresh egg sinks in water.",
+    "An old one floats, since air gets in as it dries out."
+   ],
+   [
+    false,
+    "Brown eggs are healthier than white ones.",
+    "The color depends on the hen, and the inside is the same."
+   ],
+   [
+    true,
+    "A cut onion lets off a gas that makes you cry.",
+    "Your eyes wash it away with tears."
+   ],
+   [
+    false,
+    "The seeds are the hottest part of a chili.",
+    "The pale flesh that holds them is."
+   ],
+   [
+    true,
+    "Milk cools a mouth burned by chili better than water does.",
+    "Water only spreads the heat around."
+   ],
+   [
+    true,
+    "A red bell pepper is a green one that got riper.",
+    "It's sweeter for the wait."
+   ],
+   [
+    false,
+    "Rice grows on trees.",
+    "It's a grass, and often grows in flooded fields."
+   ],
+   [
+    true,
+    "Apples float.",
+    "About a quarter of an apple is air."
+   ],
+   [
+    false,
+    "A microwave oven makes food radioactive.",
+    "It only shakes the water in it, which makes it hot."
+   ],
+   [
+    true,
+    "In hot soup, a metal spoon gets hot sooner than a wooden one.",
+    "Metal carries heat well, and wood doesn't."
+   ],
+   [
+    false,
+    "Cotton comes from sheep.",
+    "It comes from a plant. Sheep give wool."
+   ],
+   [
+    true,
+    "Silk is made by caterpillars.",
+    "They spin it to make their cocoons."
+   ],
+   [
+    false,
+    "There's lead in a pencil.",
+    "It's graphite mixed with clay. It never was lead."
+   ],
+   [
+    true,
+    "Glass is made from sand.",
+    "The sand is melted with a few other things."
+   ],
+   [
+    true,
+    "Rubber can come from a tree.",
+    "It's made from the milky sap of the rubber tree."
+   ],
+   [
+    true,
+    "Cork is the bark of a tree.",
+    "It grows back, so the tree isn't cut down."
+   ],
+   [
+    true,
+    "Steel is mostly iron.",
+    "A little carbon makes it strong."
+   ],
+   [
+    false,
+    "Bronze is a pure metal.",
+    "It's copper mixed with tin."
+   ],
+   [
+    false,
+    "Opposite sides of a die add up to ten.",
+    "They add up to seven: 1 and 6, 2 and 5, 3 and 4."
+   ],
+   [
+    true,
+    "A pack of cards has 52 cards, without the jokers.",
+    "That's thirteen in each of the four suits."
+   ],
+   [
+    true,
+    "QWERTY is named after the first six letters on a keyboard.",
+    "Typewriters had them in that order already."
+   ],
+   [
+    false,
+    "A leap year is a day shorter.",
+    "It's a day longer: 366 days, with a February 29."
+   ],
+   [
+    false,
+    "Every year you can divide by four is a leap year.",
+    "1900 wasn't one. Only every fourth century year is."
+   ],
+   [
+    true,
+    "Every month has at least 28 days.",
+    "February is the only one that ever stops there."
+   ],
+   [
+    false,
+    "A fortnight is ten days.",
+    "It's fourteen, and short for fourteen nights."
+   ],
+   [
+    true,
+    "Maple syrup is boiled tree sap.",
+    "It takes about 40 liters of sap to make one of syrup."
+   ],
+   [
+    true,
+    "A cashew grows on the end of a fruit.",
+    "It hangs under it, in a shell of its own."
+   ],
+   [
+    true,
+    "Vinegar and baking soda make bubbles together.",
+    "The gas is the same as in fizzy drinks."
+   ],
+   [
+    true,
+    "A candle needs air to burn.",
+    "Put a glass over it, and it soon goes out."
+   ],
+   [
+    false,
+    "Sugar can only be made from sugar cane.",
+    "Much of it comes from sugar beets."
+   ],
+   [
+    false,
+    "Ice cubes make a full glass overflow as they melt.",
+    "Floating ice melts into just the room it took up."
+   ]
+  ]
+ }
+}

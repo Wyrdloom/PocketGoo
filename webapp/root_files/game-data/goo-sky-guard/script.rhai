@@ -279,14 +279,12 @@ fn sling(i) {
 }
 
 fn over() {
-    rect(0.03, 0.03, 0.27, 0.08, 0.04, "shade");
-    text("Wave " + this.wave, 0.165, 0.071, 0.046, "light");
-    rect(0.33, 0.03, 0.34, 0.08, 0.04, "shade");
-    text("" + this.score, 0.5, 0.071, 0.05, "light");
+    badge("Wave " + this.wave, 0.03, 0.03, 0.27);
+    badge("" + this.score, 0.33, 0.03, 0.34);
     rect(0.7, 0.03, 0.27, 0.08, 0.04, "shade");
     goo(#{ name: "left", x: 0.722, y: 0.042, size: 0.055, color: "spike", mood: "angry", eyes: "slits" });
     text("" + (this.coming.len() + this.falls.len()), 0.87, 0.071, 0.046, "light");
-    if this.phase == "play" && this.time < 3.5 && this.wave == 1 && this.shots.len() == 0 { rect(0.13, 0.62, 0.74, 0.09, 0.045, "shade"); text("Tap ahead of the falling blobs", 0.5, 0.666, 0.042, "light"); }
+    if this.phase == "play" && this.time < 3.5 && this.wave == 1 && this.shots.len() == 0 { hint("Tap ahead of the falling blobs", 0.665); }
     if this.phase != "play" && this.wait <= 0.0 {
         let won = this.phase == "won";
         rect(0.09, 0.34, 0.82, 0.7, 0.06, "shade");

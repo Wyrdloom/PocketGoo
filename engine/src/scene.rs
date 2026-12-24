@@ -1,6 +1,7 @@
 //! Solid things and the camera that looks at them, for 2.5D and 3D games. X goes right, Y up, and Z towards the player.
 
-use crate::goo::Face;
+use crate::{dark::Dark, goo::Face, land::Land, sea::{Sea, Tints}, shade::Beam, soft::Soft};
+use std::rc::Rc;
 
 pub type Point = [f32; 3];
 
@@ -18,6 +19,13 @@ pub enum Form {
     Star = 4,
     /// The leaves of a tree, in clumps of different sizes.
     Crown = 5,
+    /// A fish, looking towards the player, whose tail swings.
+    Fish = 6,
+    /// A stem that stands on its place, narrower or wider at its tip: a weed, a feeler, or a branch of coral.
+    Stalk = 7,
+    /// A soft shape that a script made. Its `flow` says which of the scene's shapes it is, `top` how far it has walked, and
+    /// `sway` how much its legs and wings move.
+    Shape = 8,
 }
 
 /// What a solid thing is made of.
@@ -38,8 +46,14 @@ pub enum Look {
     Road = 7,
     /// One piece of rough stone, where `Stone` is laid in rows.
     Rock = 8,
+    /// Fine sand, in the ripples that water leaves.
+    Sand = 9,
+    /// A world seen from space, with its own land, clouds, and lights. Only `solid_planet` makes one.
+    Planet = 10,
+    /// A sheet of water that runs to an edge, bends over it, and lands in foam. Only `solid_fall` makes one.
+    Fall = 11,
 }
-pub const LOOKS: [(&str, Look); 9] = [("plain", Look::Plain), ("wood", Look::Wood), ("stone", Look::Stone), ("grass", Look::Grass), ("water", Look::Water), ("jelly", Look::Jelly), ("glow", Look::Glow), ("road", Look::Road), ("rock", Look::Rock)];
+pub const LOOKS: [(&str, Look); 10] = [("plain", Look::Plain), ("wood", Look::Wood), ("stone", Look::Stone), ("grass", Look::Grass), ("water", Look::Water), ("jelly", Look::Jelly), ("glow", Look::Glow), ("road", Look::Road), ("rock", Look::Rock), ("sand", Look::Sand)];
 
 /// One solid thing, around its middle.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -47,7 +61,7 @@ pub struct Solid {
     pub form: Form,
     pub at: Point,
     pub size: Point,
-    /// How round its edges are.
+    /// How round its edges are. For a goo, its marks and glow (see `goo::marked`).
     pub round: f32,
     /// How wide a can's top is beside its bottom.
     pub top: f32,
@@ -57,11 +71,13 @@ pub struct Solid {
     pub roll: f32,
     pub color: [f32; 4],
     /// How far a goo's top leans to its right and front, and its face. For a block, how far each end is turned (as a
-    /// slope) and how much higher the far end is, so pieces of a road meet exactly.
+    /// slope) and how much higher the far end is, so pieces of a road meet exactly. For a can, how many flat sides it has.
     pub lean: [f32; 2],
     pub face: Option<Face>,
     pub look: Look,
     pub flow: f32,
+    /// How far it swings in the wind or the water, for each unit above the height that keeps still, and that height.
+    pub sway: [f32; 2],
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -72,7 +88,12 @@ pub struct Camera {
     pub angle: f32,
     /// How much of the scene fits across the view in 2.5D.
     pub wide: f32,
+    /// Which way is up in the view: `UPRIGHT`, unless the camera is tipped over, as on a ride.
+    pub up: Point,
 }
+
+/// The way up for a camera that stands straight.
+pub const UPRIGHT: Point = [0.0, 1.0, 0.0];
 
 pub fn sub(a: Point, b: Point) -> Point {
     std::array::from_fn(|i| a[i] - b[i])
@@ -93,7 +114,8 @@ impl Camera {
     pub fn axes(&self) -> [Point; 3] {
         let ahead = unit(sub(self.to, self.from));
         // (Straight down has no level side to it, so keep X going right)
-        let right = if ahead[0].hypot(ahead[2]) < 0.001 { [1.0, 0.0, 0.0] } else { unit(cross(ahead, [0.0, 1.0, 0.0])) };
+        let side = cross(ahead, self.up);
+        let right = if dot(side, side) < 1e-6 { [1.0, 0.0, 0.0] } else { unit(side) };
         [right, cross(right, ahead), ahead]
     }
 
@@ -122,22 +144,24 @@ impl Camera {
 
     /// The point `level` high that's seen at a place in the view, unless that's the sky.
     pub fn ground(&self, x: f32, y: f32, height: f32, level: f32) -> Option<Point> {
-        let [right, up, ahead] = self.axes();
-        let (dx, dy) = ((x - 0.5) * self.spread(), (height / 2.0 - y) * self.spread());
-        let side = |i: usize| right[i] * dx + up[i] * dy;
-        let (from, way): (Point, Point) = if self.angle > 0.0 {
-            (self.from, std::array::from_fn(|i| ahead[i] + side(i)))
-        } else {
-            (std::array::from_fn(|i| self.from[i] + side(i)), ahead)
-        };
+        let (from, way) = self.line(x, y, height);
         let far = (level - from[1]) / way[1];
         (far.is_finite() && far > 0.0).then(|| std::array::from_fn(|i| from[i] + way[i] * far))
+    }
+
+    /// The line that's seen as one place in the view: where it begins, and which way it goes.
+    pub fn line(&self, x: f32, y: f32, height: f32) -> (Point, Point) {
+        let [right, up, ahead] = self.axes();
+        let (dx, dy) = ((x - 0.5) * self.spread(), (height / 2.0 - y) * self.spread());
+        let side: Point = std::array::from_fn(|i| right[i] * dx + up[i] * dy);
+        if self.angle > 0.0 { (self.from, std::array::from_fn(|i| ahead[i] + side[i])) } else { (std::array::from_fn(|i| self.from[i] + side[i]), ahead) }
     }
 
     /// Half of what's seen from the middle to the right and to the top, one away, and the way ahead.
     pub fn rays(&self, height: f32) -> [Point; 3] {
         let [right, up, ahead] = self.axes();
-        let half = self.spread() / 2.0;
+        // (In 2.5D every part of the view looks the same way, so its sky is as one seen from afar, however much fits across)
+        let half = if self.angle > 0.0 { self.spread() / 2.0 } else { 0.5 };
         [right.map(|v| v * half), up.map(|v| v * half * height), ahead]
     }
 
@@ -170,6 +194,12 @@ pub struct Air {
     pub sky: Option<([f32; 4], [f32; 4])>,
     /// How much the scene curves to the right and up, by the square of how far away it is.
     pub bend: [f32; 2],
+    /// The way to the sun, one long, and how bright it is, from 0 for night. Without it, it's high on the left.
+    pub sun: Option<(Point, f32)>,
+    /// The sky is space: stars all around, and the sun itself.
+    pub space: bool,
+    /// The water it's all under, if it is.
+    pub sea: Option<Sea>,
 }
 
 impl Air {
@@ -188,4 +218,14 @@ pub struct Scene {
     pub camera: Camera,
     pub solids: Vec<Solid>,
     pub air: Air,
+    /// Where there's color, when the rest is gray.
+    pub tints: Option<Rc<Tints>>,
+    /// The dark it's in, with the light of its lamps.
+    pub dark: Option<Rc<Dark>>,
+    /// The ground, when it's a land.
+    pub land: Option<Rc<Land>>,
+    /// The walls with lamplight on them, and the shadows in it.
+    pub beams: Vec<Beam>,
+    /// The soft shapes that some of its solids are.
+    pub shapes: Vec<Rc<Soft>>,
 }

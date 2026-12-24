@@ -3,7 +3,7 @@
     "order": 1,
     "category": "Cards",
     "icon": "cards",
-    "description": "The classic solitaire. Build every suit up from ace to king, drawing one card or three.",
+    "description": "The game most people just call Solitaire. This classic solitaire builds every suit up from ace to king, drawing one card or three.",
     "keywords": "solitaire, patience, playing cards",
     "how": [
         "Build the four suits at the top right, each from ace to king.",

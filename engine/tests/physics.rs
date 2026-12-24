@@ -1,10 +1,10 @@
 //! Simple physics, as scripts use it.
 
-use fabric_engine_web::{Player, PointerPhase, WEARS, physics::{Body, ground, step, step_on}};
+use fabric_engine_web::{MARKS, Player, PointerPhase, WEARS, physics::{Body, ground, step, step_on}};
 use serde_json::json;
 
 fn body(x: f64, y: f64, w: f64, h: f64) -> Body {
-    Body { at: [x, y], ball: false, half: [w / 2.0, h / 2.0], angle: 0.0, speed: [0.0; 2], spin: 0.0, fixed: false, bounce: 0.1, grip: 0.7, weight: 1.0, touches: Vec::new() }
+    Body { at: [x, y], ball: false, half: [w / 2.0, h / 2.0], angle: 0.0, speed: [0.0; 2], spin: 0.0, fixed: false, bounce: 0.1, grip: 0.7, weight: 1.0, touches: Vec::new(), hit: 0.0 }
 }
 
 fn floor() -> Body {
@@ -124,6 +124,28 @@ fn a_goo_wears_everything_there_is() {
 }
 
 #[test]
+fn a_goo_has_marks_and_glows() {
+    let skin = |more: &str| {
+        let mut game = game(&format!("fn start(p) {{ #{{ }} }} fn draw() {{ camera(0, 1, 4, 0, 0, 0, 40); solid_goo(#{{ {more} }}); }} fn finished() {{ false }}"));
+        game.items(false).map(|_| game.scene().unwrap().solids[0].round)
+    };
+    assert_eq!(skin("size: 1"), Ok(0.0));
+    let mut seen = std::collections::HashSet::new();
+    for marks in MARKS {
+        for color in ["#ffffff", "#ff0000", "#0000ff"] {
+            for glow in [0, 1] {
+                let own = skin(&format!(r##"marks: "{marks}", mark: "{color}", glow: {glow}"##)).unwrap();
+                // (The drawing takes it apart again, so it has to be a whole number an f32 holds exactly)
+                assert!(own.fract() == 0.0 && own < 16_777_216.0, "{marks}: {own}");
+                seen.insert(own.to_bits());
+            }
+        }
+    }
+    assert_eq!(seen.len(), (MARKS.len() - 1) * 6 + 2, "each looks its own way, but for the color of no marks");
+    assert!(skin(r#"marks: "sock""#).unwrap_err().contains("spots"));
+}
+
+#[test]
 fn whole_numbers_work_wherever_others_do() {
     let data = json!({ "name": "Test", "background": "#ffffff", "pieces": [] }).to_string();
     let script = "fn start(p) { #{ a: atan(1, 1) - atan(1.0, 1.0), b: atan(1, 2.0) - atan(1.0, 2), c: sin(0) + cos(0) + sqrt(4), d: 3.floor().to_int() + 3.round().to_int() + 3.ceiling().to_int() } } fn draw() {} fn finished() { false }";
@@ -134,7 +156,7 @@ fn whole_numbers_work_wherever_others_do() {
 #[test]
 fn balls_run_through_a_map_and_stay_out_of_its_ground() {
     let rows: Vec<Vec<bool>> = ["#....#", "#.####", "#.####", "#....#", "######"].iter().map(|r| r.chars().map(|c| c == '#').collect()).collect();
-    let ball = |x: f64, y: f64| Body { at: [x, y], ball: true, half: [0.4, 0.4], angle: 0.0, speed: [0.5, 0.0], spin: 0.0, fixed: false, bounce: 0.1, grip: 0.2, weight: 1.0, touches: Vec::new() };
+    let ball = |x: f64, y: f64| Body { at: [x, y], ball: true, half: [0.4, 0.4], angle: 0.0, speed: [0.5, 0.0], spin: 0.0, fixed: false, bounce: 0.1, grip: 0.2, weight: 1.0, touches: Vec::new(), hit: 0.0 };
     let mut bodies = vec![ball(1.5, 0.5), ball(1.5, 1.5)];
     bodies.extend(ground(&rows, 1.0));
     for _ in 0..400 {
@@ -156,4 +178,17 @@ fn what_a_goo_holds_keeps_its_shape_on_a_tall_goo() {
         heights.iter().copied().fold(f32::MIN, f32::max) - heights.iter().copied().fold(f32::MAX, f32::min)
     };
     assert!((reach(1.0) - reach(2.0)).abs() < 0.01, "{} and {}", reach(1.0), reach(2.0));
+}
+
+#[test]
+fn a_hit_is_felt_by_both_even_when_only_one_can_move() {
+    // Dropped from 1 high onto one that stands on the floor
+    let mut all = vec![floor(), Body { ball: true, ..body(0.0, 0.5, 1.0, 1.0) }, body(0.0, 2.3, 2.0, 0.6)];
+    let mut most = [0.0_f64; 2];
+    for _ in 0..100 {
+        step(&mut all, [0.0, -10.0], 0.02);
+        for i in 0..2 { most[i] = most[i].max(all[i + 1].hit); }
+    }
+    assert!(most.iter().all(|hit| (3.8..5.2).contains(hit)), "{most:?}");
+    assert!(all[1].hit < 0.5, "lying still isn't a hit: {}", all[1].hit);
 }

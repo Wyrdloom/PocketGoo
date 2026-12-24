@@ -1,11 +1,12 @@
 {
     "seed": 1,
     "steps": [
-        {"fresh": true, "do": [["set", {"stage": 0, "phase": "won", "wait": 0}], ["spot", "next"], ["wait", 0.3]], "show": [["aim", 0.5, 0.8, 0.3, 0.9]]},
-        {"fresh": true, "do": [["set", {"stage": 0, "phase": "won", "wait": 0}], ["spot", "next"], ["wait", 0.3], ["pull", 0.5, 0.8, 0.2, 0.88], ["wait", 0.45]], "show": []},
-        {"fresh": true, "do": [["set", {"stage": 1, "phase": "won", "wait": 0}], ["spot", "next"], ["wait", 0.3], ["pull", 0.5, 0.8, 0.2, 0.84], ["wait", 1.0]], "show": []},
-        {"fresh": true, "do": [["set", {"stage": 6, "phase": "won", "wait": 0}], ["spot", "next"], ["wait", 0.3]], "show": [["spot", "a1"]]},
-        {"fresh": true, "do": [["set", {"stage": 1, "phase": "won", "wait": 0}], ["spot", "next"], ["wait", 0.3], ["set", {"phase": "won", "wait": 0.0, "stars": [3, 3]}], ["wait", 0.8]], "show": []}
+        {"fresh": true, "do": [["set", {"stage": 0, "phase": "won", "wait": 0, "talk": [], "told": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "end", "after"]}], ["spot", "on"], ["wait", 0.3]], "show": [["aim", 0.29, 1.02, 0.1, 1.11]]},
+        {"fresh": true, "do": [["set", {"stage": 3, "phase": "won", "wait": 0, "talk": [], "told": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "end", "after"]}], ["spot", "on"], ["wait", 0.3], ["pull", 0.29, 1.02, 0.085, 1.07], ["wait", 1.0]], "show": []},
+        {"fresh": true, "do": [["set", {"stage": 5, "phase": "won", "wait": 0, "talk": [], "told": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "end", "after"]}], ["spot", "on"], ["wait", 0.3], ["spot", "in"], ["wait", 1.5]], "show": [["pull", 0.75, 0.75, 0.35, 0.75]]},
+        {"fresh": true, "do": [["set", {"stage": 11, "phase": "won", "wait": 0, "talk": [], "told": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "end", "after"]}], ["spot", "on"], ["wait", 0.3]], "show": [["spot", "a1"]]},
+        {"fresh": true, "do": [["set", {"stage": 7, "phase": "won", "wait": 0, "talk": [], "told": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "end", "after"]}], ["spot", "on"], ["wait", 0.3], ["pull", 0.29, 1.02, 0.144, 1.157], ["wait", 0.9]], "show": []},
+        {"fresh": true, "do": [["set", {"stage": 1, "phase": "won", "wait": 0, "talk": [], "told": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "end", "after"]}], ["spot", "on"], ["wait", 0.3], ["set", {"phase": "won", "wait": 0.0, "stars": [3, 3]}], ["wait", 0.8]], "show": []}
     ],
-    "preview": [["set", {"stage": 8, "phase": "won", "wait": 0}], ["spot", "next"], ["wait", 0.3], ["pull", 0.5, 0.8, 0.2, 0.86], ["wait", 0.45]]
+    "preview": [["set", {"stage": 23, "phase": "won", "wait": 0, "talk": [], "told": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "end", "after"]}], ["spot", "on"], ["wait", 0.3], ["set", {"chosen": 2}], ["pull", 0.29, 1.02, 0.085, 1.09], ["wait", 0.8]]
 }

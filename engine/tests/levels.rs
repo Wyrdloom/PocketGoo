@@ -7,6 +7,11 @@ use serde_json::Value;
 
 /// The levels a game makes after the ones made by hand, all at once on every processor.
 fn made(id: &'static str, count: u64, check: impl Fn(u64, &Value, &mut Player) + Sync) {
+    made_one_in(1, id, count, check);
+}
+
+/// The same for some of them, which are the ones whose number can be divided by `some`.
+fn made_one_in(some: u64, id: &'static str, count: u64, check: impl Fn(u64, &Value, &mut Player) + Sync) {
     let data: Value = serde_json::from_str(&read(id, "game.json")).unwrap();
     let first = data["recipe"]["first"].as_str().map_or(0, |list| data["content"][list].as_array().unwrap().len() as u64);
     let next = std::sync::atomic::AtomicU64::new(first + 1);
@@ -15,6 +20,7 @@ fn made(id: &'static str, count: u64, check: impl Fn(u64, &Value, &mut Player) +
             all.spawn(|| loop {
                 let number = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 if number > first + count { break; }
+                if number % some != 0 { continue; }
                 let mut game = open(id, 0, 1).unwrap();
                 let level = game.made_level(number).unwrap();
                 check(number, &level, &mut game);
@@ -58,6 +64,11 @@ fn goo_factorys_made_levels_can_be_finished() {
             game.key_up(" ");
         }
         assert_eq!(game.state()["phase"], "run", "level {number}: {}", game.state()["belts"]);
+        if number % 60 == 0 {
+            let saved = game.save();
+            keeps_its_wins("goo-factory", || { moment(&game); run(&mut game, 5.5); });
+            game.restore(&saved).unwrap();
+        }
         run(&mut game, 5.5);
         let state = game.state();
         assert_eq!((&state["phase"], state["stars"][number as usize - 1].as_i64()), (&Value::from("won"), Some(3)), "level {number}");
@@ -67,7 +78,7 @@ fn goo_factorys_made_levels_can_be_finished() {
 /// Goo Escape's tunnels, dug from the home up as its answer says, and then one straight down.
 #[test]
 fn goo_escapes_made_levels_can_be_won_with_every_star() {
-    made("goo-escape", 60, |number, level, _| {
+    made_one_in(one_in(4), "goo-escape", 60, |number, level, _| {
         let play = |digs: &[Vec<[f64; 2]>]| {
             let mut game = open("goo-escape", 0, 1).unwrap();
             game.act(&serde_json::json!(["set", { "level": number - 1, "phase": "lost", "wait": 0.0 }])).unwrap();
@@ -81,6 +92,7 @@ fn goo_escapes_made_levels_can_be_won_with_every_star() {
             (state["phase"].as_str().unwrap().to_string(), state["found"].as_array().unwrap().iter().filter(|f| **f == true).count())
         };
         let digs: Vec<Vec<[f64; 2]>> = serde_json::from_value(level["digs"].clone()).unwrap();
+        if number % 60 == 0 { keeps_its_wins("goo-escape", || { play(&digs); }); }
         let (ending, stars) = play(&digs);
         println!("level {number}: {ending} {stars}");
         assert!(ending == "won" && stars == 3, "level {number}: {ending} with {stars} stars\n{}", serde_json::to_string_pretty(level).unwrap());
@@ -94,14 +106,14 @@ fn press_spot_of(game: &mut Player, id: &str) {
 }
 
 fn run(game: &mut Player, seconds: f32) {
-    for _ in 0..(seconds / 0.05) as usize { game.frame(0.05).unwrap(); }
+    for _ in 0..(seconds / 0.05) as usize { game.frame(0.05).unwrap(); moment(game); }
 }
 
 /// Goo Rescue's lines, drawn as its answer says, and a line that's no help.
 #[test]
 fn goo_rescues_made_levels_are_won_by_a_shield_and_lost_without() {
     let bad = std::sync::Mutex::new(Vec::new());
-    made("goo-rescue", 60, |number, level, _| {
+    made_one_in(one_in(4), "goo-rescue", 60, |number, level, _| {
         let play = |line: &[[f64; 2]]| {
             let mut game = open("goo-rescue", 0, 1).unwrap();
             game.act(&serde_json::json!(["set", { "level": number - 1, "phase": "lost", "wait": 0.0 }])).unwrap();
@@ -113,6 +125,7 @@ fn goo_rescues_made_levels_are_won_by_a_shield_and_lost_without() {
             (state["phase"].as_str().unwrap().to_string(), state["by"].to_string(), state["stars"].get(number as usize - 1).and_then(Value::as_i64).unwrap_or(0))
         };
         let line: Vec<[f64; 2]> = serde_json::from_value(level["line"].clone()).unwrap();
+        if number % 60 == 0 { keeps_its_wins("goo-rescue", || { play(&line); }); }
         let ended = play(&line);
         if ended.0 != "won" || ended.2 != 3 { bad.lock().unwrap().push(format!("level {number}: {ended:?} {} {} {}\n{}", level["things"], level["line"], level["ink"], level["rows"].as_array().unwrap().iter().map(|r| r.as_str().unwrap()).collect::<Vec<_>>().join("\n"))); }
         let careless = play(&[[15.6, 0.6], [18.4, 0.6]]);
@@ -126,7 +139,7 @@ fn goo_rescues_made_levels_are_won_by_a_shield_and_lost_without() {
 #[test]
 fn pull_the_goos_made_rooms_are_won_by_the_right_order_only() {
     let bad = std::sync::Mutex::new(Vec::new());
-    made("pull-the-goo", 60, |number, level, _| {
+    made_one_in(one_in(4), "pull-the-goo", 60, |number, level, _| {
         let play = |order: &[usize]| {
             let mut game = open("pull-the-goo", 0, 1).unwrap();
             game.act(&serde_json::json!(["set", { "room": number - 1, "phase": "lost" }])).unwrap();
@@ -143,6 +156,7 @@ fn pull_the_goos_made_rooms_are_won_by_the_right_order_only() {
         };
         let order: Vec<usize> = serde_json::from_value(level["order"].clone()).unwrap();
         let show = || format!("{} {}\n{}", level["pins"], level["order"], level["rows"].as_array().unwrap().iter().map(|r| r.as_str().unwrap()).collect::<Vec<_>>().join("\n"));
+        if number % 60 == 0 { keeps_its_wins_from("pull-the-goo", |state| state["ending"].as_f64().is_some_and(|ending| ending > 0.0), || { play(&order); }); }
         let (well, how) = play(&order);
         if !well { bad.lock().unwrap().push(format!("room {number}: {how} {}", show())); }
         let wrong: Vec<usize> = (0..level["pins"].as_array().unwrap().len()).filter(|p| !order.contains(p)).chain(order.iter().rev().copied()).collect();

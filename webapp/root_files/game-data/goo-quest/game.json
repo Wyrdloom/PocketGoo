@@ -1,0 +1,2226 @@
+{
+ "name": "Goo Quest",
+ "order": 2,
+ "category": "Arcade",
+ "icon": "map",
+ "description": "A role-playing adventure in six chapters. Walk the gray Goo Lands, make friends, and mix your colors in quick, clever battles.",
+ "keywords": "rpg, role playing, adventure, turn based, battles, party, story, chapters, quest, friends, 3d, puzzles, bosses, tower, colors",
+ "how": ["Slide a finger to walk. The golden arrow shows where to go next, and a button appears when there's something to do.", "Every foe shows what it's about to do, and to whom. Tap a foe to hit it, or pick a skill first. Each goo goes once a turn.", "Hits leave paint. A second color mixes with it: green ties a foe up, orange pops, and purple cheers it up.", "Foes are only sad. Cheer one up all the way, and it turns around and helps you.", "Tap just as a hit lands for a little more. You never need to.", "Open the backpack to choose who comes along, their skills, and what they wear. Change it as often as you like."],
+ "tips": ["Red numbers beside a goo's hearts show what's about to be lost. Bring them down before your turn ends.", "Every foe has a wish, shown in its bubble. Grant it, and it cheers up twice as fast.", "Hits and cheers earn drops, and skills use them up.", "A foe you win over does what it was about to do to its own side. Win over the one with the biggest hit.", "Paint every foe with one skill, then hit them all with another color.", "With six drops, everybody can stick together into one Big Goo.", "You can walk around any foe but the keepers of the colors. They're slower than you."],
+ "keys": "Walk with the arrow keys or W, A, S, D. Space or Enter does what the button says, and B opens the backpack. In a battle, choose with the arrow keys and Enter, or press 1 to 5 for skills, Tab or Q for the next goo, and N to end the turn. Escape skips the story.",
+ "pad_how": "Walk with the stick or D-pad, press A to do what the button says, and X for the backpack. In a battle, choose with the stick and A, Y goes to the next goo, and B goes back.",
+ "pad": {
+  "x": "b",
+  "y": "q",
+  "b": "Backspace"
+ },
+ "background": "dusk",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Begin the whole story again? You'll lose your friends, your charms, and the colors you brought back.",
+ "solved": "The colors are home!",
+ "settings": {
+  "pace": 4.4,
+  "foe_pace": 2.5
+ },
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "recipe": {
+  "first": "",
+  "hardest": 30,
+  "tries": 20,
+  "numbers": [
+   {
+    "name": "count",
+    "from": 2.4,
+    "to": 4,
+    "vary": 0.5
+   },
+   {
+    "name": "power",
+    "from": 3.6,
+    "to": 6.0,
+    "vary": 0.2
+   }
+  ],
+  "choices": [
+   {
+    "name": "twist",
+    "of": ["none", "painted", "cozy", "dry", "grumpy", "none", "shells"]
+   },
+   {
+    "name": "boss",
+    "of": ["snip", "clonk", "soggs", "noonie", "harr", "tired"]
+   },
+   {
+    "name": "look",
+    "of": ["0", "1", "2", "3", "4", "5"]
+   }
+  ],
+  "extras": []
+ },
+ "content": {
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   },
+   "thimble": {
+    "who": "Mayor Thimble",
+    "color": "#7fbf6a",
+    "wears": ["top_hat", "monocle"],
+    "hat": "flower",
+    "hat_color": "light"
+   },
+   "nettie": {
+    "who": "Nettie",
+    "color": "#c98fd8",
+    "wears": ["straw_hat"],
+    "hat": "flower",
+    "hat_color": "gold"
+   },
+   "rustle": {
+    "who": "Old Rustle",
+    "color": "#a8a05a",
+    "wears": ["moustache", "beanie"],
+    "hat": "leaf",
+    "hat_color": "good"
+   },
+   "crumb": {
+    "who": "Crumb",
+    "color": "yellow",
+    "hat": "cloud",
+    "hat_color": "light"
+   },
+   "snip": {
+    "who": "Master Snip",
+    "color": "#4f8f5e",
+    "mood": "angry",
+    "hat": "cross",
+    "hat_color": "light"
+   },
+   "rivet": {
+    "who": "Granny Rivet",
+    "color": "#d98a55",
+    "wears": ["helmet", "glasses"],
+    "hat": "gem",
+    "hat_color": "light"
+   },
+   "swap": {
+    "who": "Swap",
+    "color": "#6fb0a8",
+    "wears": ["bow_tie", "top_hat"],
+    "hat": "diamond",
+    "hat_color": "gold"
+   },
+   "tonk": {
+    "who": "Little Tonk",
+    "color": "#e0b070",
+    "wears": ["helmet"],
+    "hat": "leaf",
+    "hat_color": "good"
+   },
+   "paprika": {
+    "who": "Paprika",
+    "color": "red",
+    "mood": "angry",
+    "hat": "bolt",
+    "hat_color": "gold"
+   },
+   "clonk": {
+    "who": "Clonk",
+    "color": "#a8653f",
+    "mood": "angry",
+    "hat": "shield",
+    "hat_color": "light"
+   },
+   "echo": {
+    "who": "Echo",
+    "color": "#c9b8d8",
+    "mood": "happy"
+   },
+   "kelp": {
+    "who": "Harbormaster Kelp",
+    "color": "#5aa08a",
+    "wears": ["scarf", "moustache"],
+    "hat": "sun",
+    "hat_color": "gold"
+   },
+   "winkle": {
+    "who": "Winkle",
+    "color": "#e0a0b0",
+    "wears": ["shell"],
+    "hat": "heart",
+    "hat_color": "light"
+   },
+   "limpet": {
+    "who": "Limpet",
+    "color": "#8fa8d8",
+    "wears": ["beanie"],
+    "hat": "drop",
+    "hat_color": "light"
+   },
+   "eddy": {
+    "who": "Eddy",
+    "color": "aqua",
+    "mood": "worried",
+    "hat": "drop",
+    "hat_color": "light"
+   },
+   "soggs": {
+    "who": "Admiral Soggs",
+    "color": "#3f6fa8",
+    "mood": "angry",
+    "hat": "star",
+    "hat_color": "gold"
+   },
+   "stamp": {
+    "who": "Postmistress Stamp",
+    "color": "#d8b84a",
+    "wears": ["bow", "glasses"],
+    "hat": "heart",
+    "hat_color": "bad"
+   },
+   "pinch": {
+    "who": "Pinch of Salt",
+    "color": "#e8e0d0",
+    "wears": ["straw_hat", "moustache"],
+    "hat": "sun",
+    "hat_color": "gold"
+   },
+   "tick": {
+    "who": "Tick",
+    "color": "#b89a6a",
+    "wears": ["monocle"],
+    "hat": "moon",
+    "hat_color": "light"
+   },
+   "dilly": {
+    "who": "Dilly",
+    "color": "lime",
+    "mood": "surprised",
+    "hat": "arrow",
+    "hat_color": "light"
+   },
+   "noonie": {
+    "who": "Dame Noonie",
+    "color": "#d8982f",
+    "mood": "sad",
+    "hat": "crown",
+    "hat_color": "light"
+   },
+   "ruffle": {
+    "who": "Madam Ruffle",
+    "color": "#d87fae",
+    "wears": ["flowers", "scarf"],
+    "hat": "flower",
+    "hat_color": "light"
+   },
+   "props": {
+    "who": "Props",
+    "color": "#9a88c8",
+    "wears": ["headphones"],
+    "hat": "star",
+    "hat_color": "gold"
+   },
+   "prompt": {
+    "who": "Whisper the prompter",
+    "color": "#b0a8b8",
+    "wears": ["glasses"],
+    "hat": "moon",
+    "hat_color": "gold"
+   },
+   "fandango": {
+    "who": "Fandango",
+    "color": "pink",
+    "mood": "worried",
+    "hat": "petal",
+    "hat_color": "bad"
+   },
+   "harrumph": {
+    "who": "Harrumph the Critic",
+    "color": "#6a5a78",
+    "mood": "angry",
+    "hat": "cross",
+    "hat_color": "gold"
+   },
+   "pillow": {
+    "who": "Nurse Pillow",
+    "color": "#b8b0e0",
+    "wears": ["beanie", "scarf"],
+    "hat": "moon",
+    "hat_color": "gold"
+   },
+   "wick": {
+    "who": "Tallow",
+    "color": "#e8c890",
+    "wears": ["helmet"],
+    "hat": "sun",
+    "hat_color": "gold"
+   },
+   "nod": {
+    "who": "Nod",
+    "color": "#8890c0",
+    "mood": "sleepy",
+    "wears": ["beanie"],
+    "hat": "moon",
+    "hat_color": "light"
+   },
+   "um": {
+    "who": "Um",
+    "color": "#dfe8f2",
+    "mood": "surprised"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "angry",
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "tired": {
+    "who": "The King",
+    "color": "king",
+    "mood": "sleepy",
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "sign": {
+    "who": "A sign",
+    "color": "#b0a890",
+    "mood": "none"
+   }
+  },
+  "lands": [
+   {
+    "name": "The Whistling Wood",
+    "town": "Dapplewick",
+    "place": "The Humming Hedge",
+    "color": "Green"
+   },
+   {
+    "name": "Copper Canyon",
+    "town": "Kettlebend",
+    "place": "The Rumble Mine",
+    "color": "Orange"
+   },
+   {
+    "name": "Slipstone Bay",
+    "town": "Lower Splosh",
+    "place": "The Slippery Steps",
+    "color": "Blue"
+   },
+   {
+    "name": "The Golden Flats",
+    "town": "Noonday",
+    "place": "The Mirror Court",
+    "color": "Yellow"
+   },
+   {
+    "name": "Blossom Rise",
+    "town": "Encore",
+    "place": "Backstage",
+    "color": "Pink"
+   },
+   {
+    "name": "The Night Garden",
+    "town": "Lullaby's End",
+    "place": "The Dark Halls",
+    "color": "Violet"
+   }
+  ],
+  "folk": [
+   ["thimble", "nettie", "rustle", "crumb", "snip"],
+   ["rivet", "swap", "tonk", "paprika", "clonk"],
+   ["kelp", "winkle", "limpet", "eddy", "soggs"],
+   ["stamp", "pinch", "tick", "dilly", "noonie"],
+   ["ruffle", "props", "prompt", "fandango", "harrumph"],
+   ["pillow", "wick", "nod", "um", "king"]
+  ],
+  "groups": [
+   {
+    "1": ["mope"],
+    "2": ["mope", "prick"],
+    "3": ["muff", "mope"],
+    "4": ["prick", "prick"],
+    "5": ["muff", "prick", "mope"],
+    "b": ["mope", "mope"],
+    "B": ["snip"]
+   },
+   {
+    "1": ["clink", "mope"],
+    "2": ["huff", "rattle"],
+    "3": ["clink", "huff"],
+    "4": ["rattle", "clink", "prick"],
+    "5": ["huff", "muff", "clink"],
+    "b": ["huff", "clink"],
+    "B": ["clonk", "echo"]
+   },
+   {
+    "1": ["barn", "driz"],
+    "2": ["nip", "nip"],
+    "3": ["driz", "clink", "nip"],
+    "4": ["barn", "driz", "huff"],
+    "5": ["nip", "barn", "rattle"],
+    "b": ["driz", "driz"],
+    "B": ["soggs"]
+   },
+   {
+    "1": ["duff", "glare"],
+    "2": ["cact", "cact"],
+    "3": ["glare", "duff", "driz"],
+    "4": ["cact", "barn", "glare"],
+    "5": ["duff", "nip", "cact"],
+    "b": ["glare", "cact", "duff"],
+    "B": ["noonie"]
+   },
+   {
+    "1": ["heck", "under5"],
+    "2": ["hand5", "heck"],
+    "3": ["hand5", "under5", "cact"],
+    "4": ["heck", "duff", "under5"],
+    "5": ["glare", "hand5", "heck"],
+    "b": ["heck", "hand5"],
+    "B": ["harr"]
+   },
+   {
+    "1": ["cap", "lamp6"],
+    "2": ["snuff", "cap"],
+    "3": ["yawn", "lamp6"],
+    "4": ["snuff", "under5", "lamp6"],
+    "5": ["yawn", "snuff", "cap"],
+    "b": ["cap", "snuff"],
+    "B": ["king"]
+   }
+  ],
+  "gifts": [
+   ["jelly", "page you long", "charm scarf", "coins 20"],
+   ["page crumb pin", "jelly", "charm spoon", "coins 20"],
+   ["page paprika warm", "page you lend", "jelly", "charm bunny"],
+   ["page eddy breath", "jelly", "coins 30", "charm wand"],
+   ["page dilly short", "jelly", "page fandango curtain", "charm straw"],
+   ["page um shush", "jelly", "charm wings", "coins 40"]
+  ],
+  "errands": ["whistle", "socks", "shieldc", "glasses", "balloon", "jelly"],
+  "talks": [
+   ["crumb", "bread"],
+   ["paprika", "sparks"],
+   ["eddy", "wave"],
+   ["dilly", "parcel"],
+   ["fandango", "encore"],
+   ["um", "borrow"]
+  ],
+  "shops": [
+   [
+    ["jelly", 30]
+   ],
+   [
+    ["sword", 50],
+    ["jelly", 40]
+   ],
+   [
+    ["jelly", 50]
+   ],
+   [
+    ["jelly", 60]
+   ],
+   [
+    ["jelly", 60]
+   ],
+   [
+    ["jelly", 70]
+   ]
+  ],
+  "foe mope": {
+   "name": "Mopelet",
+   "lv": 1,
+   "hp": 6,
+   "glum": 4,
+   "hit": 3,
+   "color": "#8f93b8",
+   "eyes": "round",
+   "wears": ["floppy_ears"],
+   "size": 0.95,
+   "cycle": ["hit", "hit", "nap"],
+   "wish": "mix",
+   "about": "Sighs a lot."
+  },
+  "foe prick": {
+   "name": "Pricklet",
+   "lv": 1,
+   "hp": 5,
+   "glum": 3,
+   "hit": 3,
+   "color": "#7d8f86",
+   "eyes": "slits",
+   "wears": ["spikes"],
+   "size": 0.85,
+   "cycle": ["hit", "gather", "big"],
+   "wish": "rest",
+   "about": "Gathers itself, then rolls."
+  },
+  "foe muff": {
+   "name": "Muffler",
+   "lv": 1,
+   "hp": 7,
+   "glum": 4,
+   "hit": 2,
+   "color": "#a08fa8",
+   "eyes": "round",
+   "wears": ["scarf", "headphones"],
+   "size": 1.0,
+   "cycle": ["cover", "hit", "hit"],
+   "wish": "brave",
+   "about": "Wraps its friends up in shells."
+  },
+  "foe clink": {
+   "name": "Clinker",
+   "lv": 2,
+   "hp": 9,
+   "glum": 6,
+   "hit": 5,
+   "color": "#8b7f78",
+   "eyes": "one",
+   "wears": ["helmet", "pickaxe"],
+   "size": 1.0,
+   "cycle": ["shell", "hit", "hit"],
+   "wish": "snack",
+   "about": "Has a hard hat, and a soft middle."
+  },
+  "foe huff": {
+   "name": "Huffer",
+   "lv": 2,
+   "hp": 8,
+   "glum": 6,
+   "hit": 5,
+   "color": "#a1786c",
+   "eyes": "round",
+   "wears": ["horns"],
+   "size": 1.05,
+   "cycle": ["all", "nap", "all"],
+   "wish": "blue",
+   "about": "Hot and bothered. Would love some blue."
+  },
+  "foe rattle": {
+   "name": "Rattler",
+   "lv": 2,
+   "hp": 8,
+   "glum": 6,
+   "hit": 3,
+   "color": "#90886a",
+   "eyes": "slits",
+   "wears": ["antennae"],
+   "size": 0.9,
+   "cycle": ["rouse", "hit", "hit"],
+   "wish": "rest",
+   "about": "Winds everybody else up."
+  },
+  "foe barn": {
+   "name": "Barnacle",
+   "lv": 3,
+   "hp": 16,
+   "glum": 13,
+   "hit": 6,
+   "color": "#74879a",
+   "eyes": "one",
+   "wears": ["shell"],
+   "size": 0.95,
+   "cycle": ["shell", "hit", "shell", "big"],
+   "wish": "rest",
+   "about": "Shy, under all that shell."
+  },
+  "foe driz": {
+   "name": "Drizzler",
+   "lv": 3,
+   "hp": 14,
+   "glum": 11,
+   "hit": 6,
+   "color": "#7f9bb5",
+   "eyes": "round",
+   "wears": ["sprout"],
+   "size": 0.95,
+   "cycle": ["all", "mend", "all"],
+   "wish": "mix",
+   "about": "Rains on everyone, and waters its friends."
+  },
+  "foe nip": {
+   "name": "Nipper",
+   "lv": 3,
+   "hp": 14,
+   "glum": 11,
+   "hit": 8,
+   "color": "#8f7488",
+   "eyes": "slits",
+   "wears": ["antlers"],
+   "size": 0.9,
+   "cycle": ["stick", "hit", "hit"],
+   "wish": "red",
+   "about": "Holds on, and won't let go."
+  },
+  "foe duff": {
+   "name": "Duffer",
+   "lv": 4,
+   "hp": 23,
+   "glum": 20,
+   "hit": 9,
+   "color": "#a39a78",
+   "eyes": "round",
+   "wears": ["bear_ears"],
+   "size": 1.1,
+   "cycle": ["weak", "weak", "nap"],
+   "wish": "snack",
+   "about": "Goes for whoever looks the most tired."
+  },
+  "foe glare": {
+   "name": "Glarer",
+   "lv": 4,
+   "hp": 20,
+   "glum": 18,
+   "hit": 8,
+   "color": "#8d8f6e",
+   "eyes": "one",
+   "wears": ["cat_ears"],
+   "size": 0.95,
+   "cycle": ["sip", "hit", "hit"],
+   "wish": "brave",
+   "about": "Drinks up your drops."
+  },
+  "foe cact": {
+   "name": "Hugless",
+   "lv": 4,
+   "hp": 22,
+   "glum": 19,
+   "hit": 8,
+   "color": "#6f8a78",
+   "eyes": "round",
+   "wears": ["spikes", "flowers"],
+   "size": 1.0,
+   "cycle": ["hit", "shell", "hit"],
+   "wish": "hug",
+   "thorns": 1,
+   "about": "So prickly that it stings back. Nobody ever hugs it."
+  },
+  "foe heck": {
+   "name": "Heckler",
+   "lv": 5,
+   "hp": 27,
+   "glum": 25,
+   "hit": 10,
+   "color": "#94749a",
+   "eyes": "slits",
+   "wears": ["top_hat"],
+   "size": 0.95,
+   "cycle": ["fluster", "hit", "hit"],
+   "wish": "mix",
+   "about": "Shouts till a goo forgets its skills."
+  },
+  "foe under5": {
+   "name": "Understudy",
+   "lv": 5,
+   "hp": 25,
+   "glum": 24,
+   "hit": 10,
+   "color": "#a88f9c",
+   "eyes": "round",
+   "wears": ["halo"],
+   "size": 0.95,
+   "cycle": ["copy", "copy", "nap"],
+   "wish": "yellow",
+   "about": "Does whatever its neighbor does. Wants the spotlight."
+  },
+  "foe hand5": {
+   "name": "Stagehand",
+   "lv": 5,
+   "hp": 30,
+   "glum": 28,
+   "hit": 8,
+   "color": "#6f6b88",
+   "eyes": "one",
+   "wears": ["beanie"],
+   "size": 1.1,
+   "cycle": ["cover", "all", "big"],
+   "wish": "hug",
+   "about": "Nobody ever claps for the stagehand."
+  },
+  "foe cap": {
+   "name": "Nightcap",
+   "lv": 6,
+   "hp": 32,
+   "glum": 32,
+   "hit": 12,
+   "color": "#6d70a0",
+   "eyes": "round",
+   "wears": ["wizard_hat"],
+   "size": 1.0,
+   "cycle": ["stick", "hit", "all"],
+   "wish": "rest",
+   "about": "Puts goos to bed whether they like it or not."
+  },
+  "foe lamp6": {
+   "name": "Dimmer",
+   "lv": 6,
+   "hp": 28,
+   "glum": 28,
+   "hit": 10,
+   "color": "#80789a",
+   "eyes": "one",
+   "wears": ["antennae"],
+   "size": 0.95,
+   "cycle": ["rouse", "mend", "hit"],
+   "wish": "red",
+   "about": "Keeps the others going."
+  },
+  "foe snuff": {
+   "name": "Snuffer",
+   "lv": 6,
+   "hp": 30,
+   "glum": 30,
+   "hit": 13,
+   "color": "#5f5a78",
+   "eyes": "slits",
+   "wears": ["top_hat", "cape"],
+   "size": 1.05,
+   "cycle": ["wash", "hit", "hit"],
+   "wish": "yellow",
+   "about": "Wipes off every bit of paint it sees."
+  },
+  "foe yawn": {
+   "name": "Big Yawn",
+   "lv": 6,
+   "hp": 41,
+   "glum": 41,
+   "hit": 12,
+   "color": "#7a6a92",
+   "eyes": "round",
+   "wears": ["bear_ears"],
+   "size": 1.25,
+   "cycle": ["gather", "all2", "nap"],
+   "wish": "brave",
+   "about": "One day somebody will stand up to it, and it'll be so relieved."
+  },
+  "foe snip": {
+   "name": "Master Snip",
+   "lv": 1,
+   "boss": 1,
+   "hp": 28,
+   "glum": 14,
+   "hit": 5,
+   "color": "#4f8f5e",
+   "eyes": "slits",
+   "wears": ["top_hat", "moustache"],
+   "size": 1.7,
+   "cycle": ["hit", "all", "gather", "big", "nap"],
+   "wish": "mix",
+   "about": "Just wants somebody to like his hedges."
+  },
+  "foe clonk": {
+   "name": "Clonk",
+   "lv": 2,
+   "boss": 1,
+   "hp": 36,
+   "glum": 21,
+   "hit": 7,
+   "color": "#a8653f",
+   "eyes": "one",
+   "wears": ["helmet", "pickaxe"],
+   "size": 1.75,
+   "cycle": ["hit", "shell", "gather", "big"],
+   "wish": "hug",
+   "about": "Bangs so that somebody will come."
+  },
+  "foe echo": {
+   "name": "Echo",
+   "lv": 2,
+   "hp": 14,
+   "glum": 10,
+   "hit": 5,
+   "color": "#c9b8d8",
+   "eyes": "round",
+   "wears": ["bunny_ears"],
+   "size": 1.0,
+   "cycle": ["copy"],
+   "wish": "rest",
+   "about": "Does whatever Clonk does. ...does."
+  },
+  "foe soggs": {
+   "name": "Admiral Soggs",
+   "lv": 3,
+   "boss": 1,
+   "hp": 62,
+   "glum": 42,
+   "hit": 11,
+   "color": "#3f6fa8",
+   "eyes": "slits",
+   "wears": ["top_hat", "cape"],
+   "size": 1.6,
+   "cycle": ["all", "hit", "call", "shell", "big"],
+   "calls": "drip",
+   "wish": "brave",
+   "about": "Wants to be told he's brave. Or shown."
+  },
+  "foe drip": {
+   "name": "Drip",
+   "lv": 3,
+   "hp": 8,
+   "glum": 6,
+   "hit": 4,
+   "color": "#7fa8c8",
+   "eyes": "round",
+   "wears": ["party_hat"],
+   "size": 0.7,
+   "cycle": ["hit", "mend"],
+   "wish": "mix",
+   "about": "Crew. Came with the tub."
+  },
+  "foe noonie": {
+   "name": "Dame Noonie",
+   "lv": 4,
+   "boss": 1,
+   "hp": 70,
+   "glum": 52,
+   "hit": 13,
+   "color": "#d8982f",
+   "eyes": "round",
+   "wears": ["crown", "flowers"],
+   "size": 1.7,
+   "cycle": ["all", "sip", "hit", "rouse", "big"],
+   "wish": "snack",
+   "about": "Baked a cake for twelve, and ate it by herself."
+  },
+  "foe harr": {
+   "name": "Harrumph",
+   "lv": 5,
+   "boss": 1,
+   "hp": 94,
+   "glum": 75,
+   "hit": 16,
+   "color": "#6a5a78",
+   "eyes": "slits",
+   "wears": ["monocle", "top_hat", "bow_tie"],
+   "size": 1.7,
+   "cycle": ["fluster", "hit", "all", "wash", "big"],
+   "wish": "red",
+   "about": "Would give anything to be a tree."
+  },
+  "foe king": {
+   "name": "King of Gloom",
+   "lv": 6,
+   "boss": 1,
+   "hp": 87,
+   "glum": 74,
+   "hit": 15,
+   "color": "king",
+   "eyes": "slits",
+   "wears": ["crown", "cape"],
+   "size": 1.9,
+   "cycle": ["hit", "all", "stick", "gather", "big"],
+   "wish": "hug",
+   "then": "tired",
+   "about": "Hasn't slept since he was little."
+  },
+  "foe tired": {
+   "name": "The King, wide awake",
+   "lv": 6,
+   "boss": 1,
+   "hp": 42,
+   "glum": 36,
+   "hit": 17,
+   "color": "king",
+   "eyes": "round",
+   "wears": ["crown"],
+   "size": 1.6,
+   "cycle": ["all", "hit", "nap"],
+   "wish": "rest",
+   "about": "So very tired. Let him be a moment."
+  },
+  "goo you": {
+   "name": "You",
+   "color": "hero",
+   "paint": "blue",
+   "hp": 9,
+   "hit": 1,
+   "wears": ["backpack"],
+   "base": "Slap",
+   "skills": ["bubble", "listen", "long", "lend"],
+   "about": "Stretches to anywhere, and gets friends going again."
+  },
+  "goo crumb": {
+   "name": "Crumb",
+   "color": "yellow",
+   "paint": "yellow",
+   "hp": 12,
+   "hit": 1,
+   "wears": ["chef_hat"],
+   "base": "Bonk",
+   "skills": ["loaf", "butter", "bread", "pin"],
+   "about": "Stands in front, and feeds friends and foes."
+  },
+  "goo paprika": {
+   "name": "Paprika",
+   "color": "red",
+   "paint": "red",
+   "hp": 8,
+   "hit": 2,
+   "wears": ["bow"],
+   "base": "Punch",
+   "skills": ["flare", "count", "sparks", "warm"],
+   "about": "Hits the hardest, but is soon worn out."
+  },
+  "goo eddy": {
+   "name": "Eddy",
+   "color": "aqua",
+   "paint": "blue",
+   "hp": 9,
+   "hit": 1,
+   "wears": ["fish_tail"],
+   "base": "Splash",
+   "skills": ["rinse", "under", "wave", "breath"],
+   "about": "Mends everybody, and washes trouble away."
+  },
+  "goo dilly": {
+   "name": "Dilly",
+   "color": "lime",
+   "paint": "yellow",
+   "hp": 8,
+   "hit": 1,
+   "wears": ["scarf", "sprout"],
+   "base": "Tap",
+   "skills": ["twice", "dazzle", "parcel", "short"],
+   "about": "Quick with two hands. Turns foes around."
+  },
+  "goo fandango": {
+   "name": "Fandango",
+   "color": "pink",
+   "paint": "red",
+   "hp": 9,
+   "hit": 1,
+   "wears": ["flowers", "moustache"],
+   "base": "Jab",
+   "skills": ["song", "scene", "encore", "curtain"],
+   "about": "Sings to sad foes, and steals every scene."
+  },
+  "goo um": {
+   "name": "Um",
+   "color": "um",
+   "paint": "clear",
+   "hp": 10,
+   "hit": 1,
+   "wears": [],
+   "base": "Nudge",
+   "skills": ["peek", "hide", "borrow", "shush"],
+   "about": "Has no paint, but spreads what a foe wears to the rest."
+  },
+  "skill bubble": {
+   "name": "Bubble",
+   "cost": 1,
+   "to": "friend",
+   "bubble": 3,
+   "sign": "shield",
+   "about": "A friend gets a bubble that stops 3."
+  },
+  "skill listen": {
+   "name": "Listen",
+   "cost": 1,
+   "to": "foe",
+   "cheer": 2,
+   "less": 1,
+   "sign": "heart",
+   "about": "Cheers a foe up by {c}, and what it does next does 1 less."
+  },
+  "skill long": {
+   "name": "Long Slap",
+   "cost": 3,
+   "to": "foes",
+   "hit": 1,
+   "sign": "arrow",
+   "about": "Stretches along the whole row: {h} to every foe, with blue."
+  },
+  "skill lend": {
+   "name": "Lend a Hand",
+   "cost": 2,
+   "to": "done",
+   "again": 1,
+   "sign": "cross",
+   "about": "A friend who is done this turn goes again."
+  },
+  "skill loaf": {
+   "name": "Big Loaf",
+   "cost": 1,
+   "to": "self",
+   "front": 1,
+   "bubble": 3,
+   "sign": "shield",
+   "about": "Takes every hit meant for one friend, behind a bubble of 3."
+  },
+  "skill butter": {
+   "name": "Butter Toss",
+   "cost": 1,
+   "to": "foes",
+   "coat": "yellow",
+   "sign": "sun",
+   "about": "Every foe gets a coat of yellow. It doesn't hurt."
+  },
+  "skill bread": {
+   "name": "Fresh Bread",
+   "cost": 2,
+   "to": "any",
+   "heal": 4,
+   "cheer": 2,
+   "snack": 1,
+   "sign": "heart",
+   "about": "Heals a friend by {e}, even a dizzy one. Or feeds a foe: cheers it up by {c}."
+  },
+  "skill pin": {
+   "name": "Rolling Pin",
+   "cost": 3,
+   "to": "foe",
+   "hit": 4,
+   "clean": 1,
+   "sign": "bolt",
+   "about": "{h} to one foe, right through its shell."
+  },
+  "skill flare": {
+   "name": "Flare",
+   "cost": 3,
+   "to": "foe",
+   "hit": 4,
+   "sign": "bolt",
+   "about": "{h} to one foe, all at once."
+  },
+  "skill count": {
+   "name": "Count to Three",
+   "cost": 0,
+   "to": "self",
+   "charge": 4,
+   "sign": "moon",
+   "about": "Waits, and is calm. Next turn, hits for 4 more."
+  },
+  "skill sparks": {
+   "name": "Sparkler",
+   "cost": 3,
+   "to": "foes",
+   "hit": 1,
+   "sign": "sun",
+   "about": "{h} to every foe, with red."
+  },
+  "skill warm": {
+   "name": "Warm Up",
+   "cost": 1,
+   "to": "friends",
+   "warm": 1,
+   "sign": "heart",
+   "about": "Every friend's hits do {w} more for the rest of this turn."
+  },
+  "skill rinse": {
+   "name": "Rinse",
+   "cost": 2,
+   "to": "friends",
+   "heal": 2,
+   "wash": 1,
+   "sign": "drop",
+   "about": "Heals every friend by {e}, and washes off what holds them."
+  },
+  "skill under": {
+   "name": "Undertow",
+   "cost": 1,
+   "to": "foe",
+   "hit": 0,
+   "less": 3,
+   "sign": "drop",
+   "about": "{h} to a foe, and what it does next does 3 less."
+  },
+  "skill wave": {
+   "name": "Big Wave",
+   "cost": 3,
+   "to": "foes",
+   "coat": "blue",
+   "less": 2,
+   "sign": "drop",
+   "about": "Every foe gets a coat of blue, and does 2 less."
+  },
+  "skill breath": {
+   "name": "Deep Breath",
+   "cost": 0,
+   "to": "self",
+   "drops": 2,
+   "heal": 2,
+   "sign": "cloud",
+   "about": "Gives 3 drops in place of 1, and heals Eddy by {e}."
+  },
+  "skill twice": {
+   "name": "Two Hands",
+   "cost": 1,
+   "to": "foe",
+   "hit": 0,
+   "times": 2,
+   "sign": "bolt",
+   "about": "Taps a foe twice, for {h} each time."
+  },
+  "skill dazzle": {
+   "name": "Dazzle",
+   "cost": 2,
+   "to": "foe",
+   "turned": 1,
+   "sign": "sun",
+   "about": "What a foe does lands on another foe. Alone, it does 3 less."
+  },
+  "skill parcel": {
+   "name": "Late Parcel",
+   "cost": 2,
+   "to": "foe",
+   "late": 6,
+   "sign": "gem",
+   "about": "A parcel that bursts after the foes' turn, for {l}."
+  },
+  "skill short": {
+   "name": "Shortcut",
+   "cost": 1,
+   "to": "friend",
+   "dodge": 1,
+   "sign": "arrow",
+   "about": "A friend slips away from the next hit."
+  },
+  "skill song": {
+   "name": "Big Song",
+   "cost": 3,
+   "to": "foes",
+   "cheer": 2,
+   "sign": "heart",
+   "about": "Cheers every foe up by {c}."
+  },
+  "skill scene": {
+   "name": "Make a Scene",
+   "cost": 1,
+   "to": "self",
+   "front": 1,
+   "dodge": 1,
+   "sign": "star",
+   "about": "Every hit meant for one friend comes here, and the first one misses."
+  },
+  "skill encore": {
+   "name": "Encore",
+   "cost": 2,
+   "to": "foe",
+   "encore": 1,
+   "sign": "star",
+   "about": "The last mix there was happens again, to any foe."
+  },
+  "skill curtain": {
+   "name": "Curtain",
+   "cost": 3,
+   "to": "friends",
+   "bubble": 2,
+   "sign": "shield",
+   "about": "Every friend gets a bubble that stops 2."
+  },
+  "skill peek": {
+   "name": "Peekaboo",
+   "cost": 1,
+   "to": "foe",
+   "peek": 1,
+   "cheer": 2,
+   "sign": "heart",
+   "about": "Cheers a foe up by {c}, or by 2 more if it wears paint, which comes off."
+  },
+  "skill hide": {
+   "name": "Hide Us",
+   "cost": 2,
+   "to": "friends",
+   "shade": 1,
+   "sign": "cloud",
+   "about": "Every hit does 1 less to every friend this turn."
+  },
+  "skill borrow": {
+   "name": "Borrow",
+   "cost": 1,
+   "to": "foe",
+   "hit": 2,
+   "borrow": 1,
+   "sign": "gem",
+   "about": "{h} to a foe, and its shell becomes a bubble for the friend who needs it most."
+  },
+  "skill shush": {
+   "name": "Shhh",
+   "cost": 3,
+   "to": "foe",
+   "stop": 1,
+   "sign": "moon",
+   "about": "A foe does nothing this turn, whatever it was up to."
+  },
+  "charm scarf": {
+   "name": "Warm Scarf",
+   "wear": "scarf",
+   "color": "#e85a5a",
+   "hp": 4,
+   "about": "4 more hearts."
+  },
+  "charm spoon": {
+   "name": "Kind Halo",
+   "wear": "halo",
+   "color": "",
+   "cheer": 1,
+   "about": "Cheers foes up by 1 more."
+  },
+  "charm sword": {
+   "name": "Cardboard Sword",
+   "wear": "sword",
+   "color": "",
+   "hit": 1,
+   "about": "Hits for 1 more."
+  },
+  "charm shieldc": {
+   "name": "Pot Lid",
+   "wear": "shield",
+   "color": "",
+   "guard": 1,
+   "about": "Every hit does 1 less."
+  },
+  "charm socks": {
+   "name": "Bubble Pack",
+   "wear": "backpack",
+   "color": "#58b8f0",
+   "start": 3,
+   "about": "Begins each battle in a bubble of 3."
+  },
+  "charm whistle": {
+   "name": "Bow of Drops",
+   "wear": "bow_tie",
+   "color": "#3f8fe8",
+   "drops": 2,
+   "about": "Two more drops as a battle begins."
+  },
+  "charm bunny": {
+   "name": "Bunny Ears",
+   "wear": "bunny_ears",
+   "color": "#ffffff",
+   "quick": 1,
+   "about": "Slips away from the first hit of each battle."
+  },
+  "charm wand": {
+   "name": "Paint Wand",
+   "wear": "wand",
+   "color": "",
+   "mix": 1,
+   "about": "Mixes this goo sets off do 1 more."
+  },
+  "charm glasses": {
+   "name": "Cool Shades",
+   "wear": "sunglasses",
+   "color": "",
+   "calm": 1,
+   "about": "Can't be held or flustered."
+  },
+  "charm straw": {
+   "name": "Picnic Hat",
+   "wear": "straw_hat",
+   "color": "",
+   "mend": 1,
+   "about": "Mends a little each turn."
+  },
+  "charm balloon": {
+   "name": "Party Balloon",
+   "wear": "balloon",
+   "color": "#ff6f9c",
+   "give": 1,
+   "about": "Hits and cheers give 2 drops the first time each turn."
+  },
+  "charm wings": {
+   "name": "Paper Wings",
+   "wear": "wings",
+   "color": "",
+   "last": 1,
+   "about": "Stays up with 1 heart, once in each battle."
+  },
+  "tale0": {
+   "in": [
+    ["thimble", "You're still blue! Everything else went gray last night. My hat. My lawn. My soup."],
+    ["you", "I went to bed blue, and I got up blue."]
+   ],
+   "a": [
+    ["thimble", "The King of Gloom's gardener took our green, and shut it in a jar behind the Humming Hedge."],
+    ["thimble", "Our baker, Crumb, went after him with a rolling pin. That was before breakfast. Please find him."]
+   ],
+   "a2": [
+    ["thimble", "Follow the path north. The golden arrow is there for you. I had it put in."]
+   ],
+   "a3": [
+    ["thimble", "Look at my lawn! I've said good morning to every blade. We're up to four thousand."]
+   ],
+   "b": [
+    ["crumb", "Stay back! These two said my bread looks gray. It IS gray. That's what hurts."],
+    ["crumb", "I'm yellow, and you're blue. Slap one, then I'll bonk the same one. Let's see what color comes out!"]
+   ],
+   "b2": [
+    ["crumb", "Green! We made green! I haven't seen green since... yesterday."],
+    ["crumb", "I'm coming with you. A loaf can wait. That's what makes it a loaf."]
+   ],
+   "trick": [
+    ["crumb", "The hedges hum when you step on a round stone. Some go down, and the others come up."]
+   ],
+   "fire": [
+    ["crumb", "Can I tell you something? I taste every loaf before I sell it. Since the gray, they taste of nothing."],
+    ["you", "What do you do then?"],
+    ["crumb", "I keep baking. Somebody might be hungry. Oh! I could throw it at people, too."]
+   ],
+   "boss": [
+    ["snip", "Halt! You're treading on my masterpiece. I trimmed this hedge into a swan."],
+    ["you", "It's... a cube?"],
+    ["snip", "They're ALL cubes! Everyone laughed! So I took the green, and now nobody has a nice hedge!"]
+   ],
+   "won": [
+    ["snip", "Go on, take the jar. You can't make a swan out of gray leaves, either. I've tried."],
+    ["crumb", "I like the cubes. They look like bread."],
+    ["snip", "...You do?"]
+   ],
+   "color": [
+    ["snip", "Look at it all grow. I'll need bigger scissors."],
+    ["thimble", "Our green! The canyon to the east lost its orange, they say. Go, with all our thanks!"]
+   ],
+   "c": [
+    ["nettie", "Buttons for goodies! I sew everything myself. Badly, but with love."]
+   ],
+   "d": [
+    ["rustle", "I've lost my whistle. The whole wood is named after it, so it's a bit awkward."]
+   ],
+   "d2": [
+    ["rustle", "My whistle! *fweee* The birds will come back now. Or the dog next door. Here, wear this."]
+   ],
+   "d3": [
+    ["rustle", "*fweee* That one's called Tuesday."]
+   ],
+   "u": [
+    ["you", "Hello? I thought I saw somebody. There's only a button here."]
+   ],
+   "n": [
+    ["sign", "THE HUMMING HEDGE. Keep off the round stones. (Everybody steps on the round stones.)"]
+   ]
+  },
+  "tale1": {
+   "in": [
+    ["crumb", "Copper Canyon. It used to be so orange that people had to squint."]
+   ],
+   "a": [
+    ["rivet", "Hear that banging? That's Clonk, down in the mine. He's got our orange. Day and night: CLONK."],
+    ["rivet", "I sent Paprika to talk to him calmly. She's our calmest goo. That should worry you."]
+   ],
+   "a2": [
+    ["rivet", "Paprika is up the canyon somewhere. Listen for shouting."]
+   ],
+   "a3": [
+    ["rivet", "Quiet at last. I can't sleep a wink."]
+   ],
+   "b": [
+    ["paprika", "I'm calm! I count to three when I'm cross. One... two... WHO KICKED MY ROCK?"],
+    ["paprika", "Help me with these! I'm red. Red on yellow goes POP. Red on blue goes all purple and dreamy!"]
+   ],
+   "b2": [
+    ["paprika", "I got to two and a half that time. It's my record."],
+    ["crumb", "Would you like a roll?"],
+    ["paprika", "...Yes. Thank you. I'm coming along."]
+   ],
+   "trick": [
+    ["paprika", "The floor fell in. Push the boulders into the holes! If it all goes wrong, we'll start over. CALMLY."]
+   ],
+   "fire": [
+    ["paprika", "You know why I count? I once shouted at a friend, and they left. I never got to say sorry."],
+    ["you", "You could count now, and we'll wait."],
+    ["paprika", "One. Two... Three. Huh. It's quiet, past three."]
+   ],
+   "boss": [
+    ["clonk", "WHO'S THERE?"],
+    ["echo", "...who's there?"],
+    ["clonk", "Don't mind Echo. Echo's my best friend. My only one. We took the orange to make a lamp, because it's dark down here."]
+   ],
+   "won": [
+    ["paprika", "You were banging so somebody would come?"],
+    ["clonk", "Nobody did. Only Echo."],
+    ["echo", "...only Echo."],
+    ["paprika", "We've got soup in Kettlebend. Bring Echo."]
+   ],
+   "color": [
+    ["rivet", "There's my orange! I'm squinting! Oh, I've missed squinting."],
+    ["rivet", "The sea is next, dears. They've lost the blue down at Lower Splosh. How do you lose a sea?"]
+   ],
+   "c": [
+    ["swap", "I trade everything for buttons, and buttons for nothing. I may have that backward."]
+   ],
+   "d": [
+    ["tonk", "I dropped my lunch box in the canyon. It has a cheese in it. The cheese has a name."]
+   ],
+   "d2": [
+    ["tonk", "My lunch box! Gerald! You've gone a bit soft. Here, take my lucky thing."]
+   ],
+   "d3": [
+    ["tonk", "I couldn't eat Gerald. We play cards now."]
+   ],
+   "u": [
+    ["you", "Who's there? Nobody. But somebody left a button. That's kind."]
+   ],
+   "n": [
+    ["sign", "THE RUMBLE MINE. Days since the floor fell in: 0"]
+   ]
+  },
+  "tale2": {
+   "in": [
+    ["paprika", "Is the sea meant to look like old dishwater?"],
+    ["crumb", "I wouldn't dunk anything in it."]
+   ],
+   "a": [
+    ["kelp", "Admiral Soggs sailed off with our blue. Well, he sat in his tub and pushed off with one foot."],
+    ["kelp", "Our best sailor, Eddy, could guide you. Only... Eddy is afraid of the water. Always was."]
+   ],
+   "a2": [
+    ["kelp", "Eddy's up the coast, on the driest rock they could find."]
+   ],
+   "a3": [
+    ["kelp", "Look at her! Blue as you are. The sea, I mean. She's the sea."]
+   ],
+   "b": [
+    ["eddy", "Don't come closer! You'll splash! And THEY keep dripping on me!"],
+    ["eddy", "I'm sea-blue, so I can wash you clean and mend your bumps. From here. Behind you."]
+   ],
+   "b2": [
+    ["eddy", "You didn't laugh. A sailor who's scared of water, and you didn't laugh."],
+    ["paprika", "I'm scared of quiet Sundays. Come on."]
+   ],
+   "trick": [
+    ["eddy", "Seaweed. You'll slide until something stops you. I've planned a route. It's mostly screaming."]
+   ],
+   "fire": [
+    ["eddy", "I fell in when I was small. Everybody shouted, and nobody jumped in."],
+    ["you", "I'd jump in."],
+    ["eddy", "You can't swim. You'd make it worse. ...Thank you, though."]
+   ],
+   "boss": [
+    ["soggs", "Avast! This is my ship, the Unsinkable! She only leaks from the bottom!"],
+    ["you", "Admiral, that's a bathtub."],
+    ["soggs", "The navy said so, too! They said I was too small for a ship! So I took a sea that fits ME!"]
+   ],
+   "won": [
+    ["eddy", "You went to sea in a bathtub? In the waves? That's the bravest thing I ever heard."],
+    ["soggs", "It is? ...It IS! I was terrified!"],
+    ["eddy", "Me too. Every day."]
+   ],
+   "color": [
+    ["kelp", "There she goes! Blue to the edge of the world. Eddy, are your feet wet?"],
+    ["eddy", "They are! I hate it! It's wonderful!"],
+    ["kelp", "The post hasn't come from the Golden Flats. It's been noon there for a week."]
+   ],
+   "c": [
+    ["winkle", "Everything washed up on this very beach. That's why it's damp."]
+   ],
+   "d": [
+    ["limpet", "I lost my left oar. I've been going round in circles since spring."]
+   ],
+   "d2": [
+    ["limpet", "My oar! Now I can go straight! I've always wondered what's over there. Take this!"]
+   ],
+   "d3": [
+    ["limpet", "It was more beach. But I went STRAIGHT."]
+   ],
+   "u": [
+    ["you", "There's a wave in the air. Not the sea kind. Somebody waved! ...And left a button."]
+   ],
+   "n": [
+    ["sign", "THE SLIPPERY STEPS. No running. No walking, either, as it turns out."]
+   ]
+  },
+  "tale3": {
+   "in": [
+    ["eddy", "The sun hasn't moved since we got here. I've checked it four times."]
+   ],
+   "a": [
+    ["stamp", "It's been noon since Monday! Dame Noonie stopped the clock, and took the yellow out of the sun."],
+    ["stamp", "Dilly is carrying a letter to her. It's rather late. Nine years. Do hurry them along."]
+   ],
+   "a2": [
+    ["stamp", "You'll find Dilly on the road north. Or beside it. Or asleep near it."]
+   ],
+   "a3": [
+    ["stamp", "It's Tuesday! I've waited so long for Tuesday!"]
+   ],
+   "b": [
+    ["dilly", "Oh! Hello! I was just about to go. I've been just about to go since the spring before last."],
+    ["dilly", "Careful, those ones are awake! I'm yellow, like Crumb, but quick. Quick with my hands. Not with letters."]
+   ],
+   "b2": [
+    ["dilly", "The truth is, I read the envelope. It says 'I'm sorry'. What if I'm too late, and it makes her sad?"],
+    ["eddy", "What if it doesn't?"],
+    ["dilly", "...All right. I'm going. I'm really going this time!"]
+   ],
+   "trick": [
+    ["dilly", "The gate opens for sunlight. Turn the mirrors till the light falls on the crystal!"]
+   ],
+   "fire": [
+    ["dilly", "I'm never late on purpose. I stop to look at a beetle, and then it's Thursday."],
+    ["you", "What's the beetle like?"],
+    ["dilly", "Nobody ever asks that! It was GREEN. With little GLOVES."]
+   ],
+   "boss": [
+    ["noonie", "You've come! For my birthday party! ...No. You've come for the yellow."],
+    ["noonie", "Nobody came at noon. So it shall be noon until somebody does!"]
+   ],
+   "won": [
+    ["dilly", "I have a letter for you. It's nine years late. That's my fault. All of it."],
+    ["noonie", "'I'm sorry I can't come at noon. I'll come at four. Save me some cake.' ...They were coming at FOUR?"],
+    ["crumb", "It's nearly four now. I brought cake."]
+   ],
+   "color": [
+    ["noonie", "Let the clock run! Oh, look at that sun. I'd forgotten it moves."],
+    ["stamp", "A card for you, from Encore. 'The show can't go on. All the pink is gone. Send help. Bring roses.'"]
+   ],
+   "c": [
+    ["pinch", "A fine day for shopping. A fine noon, anyhow. Eleven of them in a row."]
+   ],
+   "d": [
+    ["tick", "I mend clocks. I've lost my smallest spring, so everything I mend goes BONG."]
+   ],
+   "d2": [
+    ["tick", "My spring! Now they'll all go TICK. Take this. It stopped going BONG by itself."]
+   ],
+   "d3": [
+    ["tick", "Listen. Tick. Tick. ...Bong. Oh well."]
+   ],
+   "u": [
+    ["you", "I'm sure there's somebody here. The air is smiling. And look, one more button."]
+   ],
+   "n": [
+    ["sign", "THE MIRROR COURT. Visiting hours: noon to noon."]
+   ]
+  },
+  "tale4": {
+   "in": [
+    ["dilly", "Encore! I delivered a rose here once. It was a seed when I set out."]
+   ],
+   "a": [
+    ["ruffle", "Darlings! Disaster! Harrumph the Critic hated our play so much that he took the pink out of the curtain!"],
+    ["ruffle", "And our star, Fandango, has run off with stage fright. The star! On opening night!"]
+   ],
+   "a2": [
+    ["ruffle", "Look for Fandango in the orchard. He'll be practicing where nobody can see."]
+   ],
+   "a3": [
+    ["ruffle", "Sold out! Standing room only! Even the chairs are standing!"]
+   ],
+   "b": [
+    ["fandango", "To pop, or not to pop... Oh no. You HEARD that. An audience! And there's another one behind you!"],
+    ["fandango", "I'm pink, so I paint red. If I pretend it's only a rehearsal, I can do this. It's only a rehearsal!"]
+   ],
+   "b2": [
+    ["fandango", "You clapped. All of you clapped. My knees stopped knocking. I haven't got knees, but still."],
+    ["paprika", "That was good. I'm not even shouting."],
+    ["fandango", "Then I'm with you, until the last curtain!"]
+   ],
+   "trick": [
+    ["fandango", "Backstage is all doors. Each one leads to the other door with the same sign on it."]
+   ],
+   "fire": [
+    ["fandango", "When the lights come on, I can't see any faces. Only dark. It feels like nobody's there."],
+    ["you", "We're there. We'll sit in the front row."],
+    ["fandango", "Then I'll do my bow. I've got eleven of them. The ninth one has a twirl."]
+   ],
+   "boss": [
+    ["harrumph", "Too long. Too loud. Too pink. One star!"],
+    ["fandango", "You've never been on a stage yourself, have you?"],
+    ["harrumph", "I... auditioned. Once. I was to be a tree. They gave it to a REAL TREE."]
+   ],
+   "won": [
+    ["fandango", "We need a tree in the second act. A tall one. With presence."],
+    ["harrumph", "Would it have... lines?"],
+    ["fandango", "One. 'Rustle.'"],
+    ["harrumph", "I have waited my whole life for this."]
+   ],
+   "color": [
+    ["harrumph", "Rustle. RUSTLE. ...Was that too much?"],
+    ["ruffle", "Five stars! Look at my curtain! Look at my orchard!"],
+    ["ruffle", "There's only the Night Garden left, darlings. That's where the King lives. Nobody has ever gone in to applause."]
+   ],
+   "c": [
+    ["props", "It's all from the prop box. That sword's cardboard. That one isn't. I forget which."]
+   ],
+   "d": [
+    ["prompt", "psst. I've lost the last page of the play. Nobody knows how it ends. They just keep going."]
+   ],
+   "d2": [
+    ["prompt", "psst. Thank you! It says 'And they all went home for supper.' I cried. Here."]
+   ],
+   "d3": [
+    ["prompt", "psst. You're doing very well. Your next line is 'Goodbye'."]
+   ],
+   "u": [
+    ["you", "A button, and a rose beside it. Whoever you are, thank you! ...I think I heard a giggle."]
+   ],
+   "n": [
+    ["sign", "BACKSTAGE. Actors only. Trees, please use the side door."]
+   ]
+  },
+  "tale5": {
+   "in": [
+    ["fandango", "It's so dark. Somebody say something."],
+    ["paprika", "One. Two. Three. ...I'm calm. I don't like it."]
+   ],
+   "a": [
+    ["pillow", "Hush, he might be asleep. No. He never is. The King of Gloom hasn't slept since he was little."],
+    ["pillow", "You can't cross the garden without a guide who knows the dark. Someone's been walking behind you, you know."]
+   ],
+   "a2": [
+    ["pillow", "Look up the path, dears. Look very carefully."]
+   ],
+   "a3": [
+    ["pillow", "He's sleeping! Shhh. Eleven hours! I've knitted a whole second blanket."]
+   ],
+   "b": [
+    ["um", "Um."],
+    ["you", "Who said that? What's your name?"],
+    ["um", "Um... You can see me? I've been with you since the wood. I waved. I left you buttons. LOOK OUT!"]
+   ],
+   "b2": [
+    ["crumb", "You were there the whole time? I baked for five! I'd have baked for six!"],
+    ["um", "Nobody ever sees me. I'm clear. There's nothing to see."],
+    ["you", "I see you, Um. Come on. You go in front."]
+   ],
+   "trick": [
+    ["um", "The floor's only there where there's light. Take a light from one lamp, and put it in another."]
+   ],
+   "fire": [
+    ["um", "I know why he took the colors. I've sat in his room. He didn't see me, either."],
+    ["um", "He's afraid of the dark. He keeps the jars lit by his bed. But a color goes dim when it's far from home."],
+    ["you", "So he keeps taking more."]
+   ],
+   "boss": [
+    ["king", "Stay out! Those are MY colors! Five jars, and it's still dark! I need the blue one, too!"],
+    ["you", "I'm not a lamp. But I'll sit with you."],
+    ["king", "NOBODY sits with me! Don't look at me! I'm not crying! It's GLOOM!"]
+   ],
+   "won": [
+    ["tired", "It's just... when it's dark, I can't see if anybody's there."],
+    ["um", "I was there. I waved."],
+    ["tired", "...That was you?"],
+    ["crumb", "Blue and red make purple. That's you! You had a color all along. Night does, too."]
+   ],
+   "color": [
+    ["tired", "It isn't black at all. It's violet. And somebody left the stars on."],
+    ["you", "Good night, King."],
+    ["tired", "I'll build a tower tomorrow. With a lamp on every floor. So nobody else has to... has to..."],
+    ["um", "He's asleep. Shhh."]
+   ],
+   "c": [
+    ["wick", "Lamps, wicks, and warm things. It's always the night before something."]
+   ],
+   "d": [
+    ["nod", "I count sheep for the King. I lost one. I was up to nine thousand and four."]
+   ],
+   "d2": [
+    ["nod", "There you are, nine thousand and five! You can have my... my... zzz. Oh! This."]
+   ],
+   "d3": [
+    ["nod", "Nine thousand and six. Nine thousand and... zzz."]
+   ],
+   "u": [
+    ["um", "I used to stand right here. It's a good spot. Have a button."]
+   ],
+   "n": [
+    ["sign", "THE DARK HALLS. Mind the floor. If you can see it."]
+   ]
+  },
+  "tale": {
+   "down0": [
+    ["crumb", "You're awake! Nothing's broken. I counted everybody twice."]
+   ],
+   "down1": [
+    ["paprika", "We're FINE. Everybody's fine. One, two, three. Again?"]
+   ],
+   "down2": [
+    ["eddy", "I washed all your bumps. You've got a nice campfire hairdo now."]
+   ],
+   "down3": [
+    ["you", "Ow. That's all right. I've got everything I had before, and I know their tricks now."]
+   ],
+   "tower": [
+    ["tired", "You came! Every floor you win gets a lamp. My friends upstairs love a good wrestle. It never ends. Isn't that nice?"]
+   ],
+   "gate": [
+    ["you", "It won't open yet. I need somebody who knows the way."]
+   ]
+  },
+  "map0": {
+   "rows": [
+    "#####################",
+    "########.....########",
+    "#######.......#######",
+    "######....B....######",
+    "######.........######",
+    "#######.......#######",
+    "########F....########",
+    "##########.##########",
+    "##.......A.A.V.#...##",
+    "##.#.#######V#A#.#.##",
+    "##..pA.....#.#.#.#.##",
+    "##.#V#.###A#A###.#.##",
+    "##.#.#.A.V..p....#.##",
+    "##V#A#V#.###.#.#V#.##",
+    "##...#...A.....Vp..##",
+    "##A###A#########V#.##",
+    "##.A.#...#...Vp..#.##",
+    "##.#.#.#A#.#V#A###A##",
+    "##.A.....#.#.V.Ap.C##",
+    "##########.##########",
+    "##########G##########",
+    "#######.......#######",
+    "######....n....######",
+    "#####.....,....*#####",
+    "####..C#..,,..#######",
+    "####..##...,...######",
+    "#####......,,...2..##",
+    "####..3....,,......##",
+    "###.......,,..##..###",
+    "###C...##.,...###C###",
+    "#######..,,.f.#######",
+    "####u..f.,,......####",
+    "####....,,,....4..###",
+    "####.1..,,..#.....###",
+    "###.....,,.##..*..###",
+    "###..#..,,..#...#####",
+    "####.##.,,,......####",
+    "#####....,,...5..####",
+    "####.f...,,......####",
+    "###..b...,,..##.i.###",
+    "####.....,,.####..###",
+    "########.,,.#########",
+    "########.,,.#########",
+    "####HHH..,,..HHH#####",
+    "####HHH..,,..HHH#.###",
+    "###..a..,,,,......###",
+    "###f..,,,,,,,,..*.###",
+    "###...,..TT.,..c..###",
+    "###...,..TT.,.....###",
+    "##HHH.,,,,,,,..HHH###",
+    "##HHH..d.,,....HHH###",
+    "####.....,,.F.f..####",
+    "#####.f..,S......####",
+    "########..,.#########",
+    "#####################"
+   ],
+   "top": 7
+  },
+  "map1": {
+   "rows": [
+    "#####################",
+    "#####C..#####...#####",
+    "#####...........#####",
+    "######....B....######",
+    "#####...........#####",
+    "#####...#...#...#####",
+    "########F....########",
+    "##########.##########",
+    "#####..#....#.#######",
+    "#####.....#.##..#####",
+    "#####___________#####",
+    "#####.#....###..#####",
+    "#####..#........#####",
+    "#####....oo.#...#####",
+    "#####___________#####",
+    "#####....#o.#o.######",
+    "######...##.....#####",
+    "######....o..#..#####",
+    "#####......#....#####",
+    "##########.##########",
+    "##########G##########",
+    "########.....########",
+    "######....n...#######",
+    "####.....,,.....#####",
+    "###..3..,,...##..####",
+    "###.....,,..####..###",
+    "####.#..,,...##C..###",
+    "#####...,,,......####",
+    "###*.....,,,...#.####",
+    "###..##...,,,...4..##",
+    "###u.###...,,......##",
+    "#######.....,,....###",
+    "###C...1....,,..#####",
+    "###.....#..,,.*######",
+    "####...##.,,,.....###",
+    "#####.....,,...2..###",
+    "####..#..,,.......###",
+    "###..5...,,..#..b.###",
+    "###......,,.###...###",
+    "####..i..,,..###C####",
+    "######...,,...#######",
+    "########.,,.#########",
+    "########.,,.#########",
+    "###HHH.#.,,.#.HHH####",
+    "###HHH...,,...HHH####",
+    "###....a.,,.......###",
+    "###.*.,,,,,,,,,.f.###",
+    "####..,.TT...,..c.###",
+    "####..,.TT...,....###",
+    "###HHH,,,,,,,,.HHH###",
+    "###HHH...,,....HHH###",
+    "####..d..,,..F...####",
+    "#####....,S.....#####",
+    "########..,.#########",
+    "#####################"
+   ],
+   "top": 7
+  },
+  "map2": {
+   "rows": [
+    "#~~~~~~~~~~~~~~~~~~~#",
+    "#~~~~~~C....~~~~~~~~#",
+    "#~~~~.........~~~~~~#",
+    "#~~~......B.....~~~~#",
+    "#~~~............~~~~#",
+    "#~~~~~.......~~~~~~~#",
+    "#######.F....########",
+    "##########.##########",
+    "###'''#'#'.''''#''###",
+    "###'''''''#'''''''###",
+    "###''''''''#''''''###",
+    "###''''###'##'#'''###",
+    "#####'''''''''''''###",
+    "###C#''''#''#'''''###",
+    "###''#''##''''#'''###",
+    "###''##''''''''#''###",
+    "###'''''''''#'''''###",
+    "###'#'#'''#''#'#''###",
+    "###'.'''''.''#''''###",
+    "##########.##########",
+    "##########G##########",
+    "#####~~......~~######",
+    "####~~....n...~~#####",
+    "###~~....,,....~~####",
+    "###~.....,,.4...~~###",
+    "##~~..##.,,......~~##",
+    "##~..C##.,,,..#...~##",
+    "##~~......,,.###.C~##",
+    "###~~~~...,,..#..~~##",
+    "####~~~~=,,=~~~~~~###",
+    "###~~~~~=,,=~~~~~~~##",
+    "###~.....,,...~~~~###",
+    "##~..3...,,.....~~###",
+    "##~......,,..2...~###",
+    "##~~.#..,,.......~~##",
+    "###..*..,,..##..u.~##",
+    "###.....,,.####..~~##",
+    "####.1..,,..##..i.~##",
+    "###.....,,,......~###",
+    "###..b...,,..5...~###",
+    "####.....,,.....~~###",
+    "########.,,.#########",
+    "########.,,.#########",
+    "##~~HHH..,,..HHH~~###",
+    "##~~HHH..,,..HHH.~###",
+    "##~......,,.......###",
+    "##~.a.,,,,,,,,..c.###",
+    "##~...,.TT...,....###",
+    "##~~..,.TT...,.*.~###",
+    "##~HHH,,,,,,,,HHH~~##",
+    "##~HHH...,,...HHH~~##",
+    "##~~.....,,..F..~~~##",
+    "##~~~.d..,S....~~~~##",
+    "##~~~~~~..,.~~~~~~~##",
+    "##~~~~~~~==~~~~~~~~##"
+   ],
+   "top": 7
+  },
+  "map3": {
+   "rows": [
+    "#####################",
+    "####C............####",
+    "####..#..###..#..####",
+    "####......B......####",
+    "####..#.......#..####",
+    "####.............####",
+    "########F....########",
+    "##########g##########",
+    "###.........x.....###",
+    "###.....\\.......\\.###",
+    "###...............###",
+    "###.#........./#..###",
+    "###.../...........###",
+    "###.#.............###",
+    "###...............###",
+    "###..#...\\#.......###",
+    "###s....\\....##...###",
+    "###..#..#.../...\\.###",
+    "###...............###",
+    "##########.##########",
+    "##########G##########",
+    "#######.......#######",
+    "#####.....n....######",
+    "###......,,......*###",
+    "###..##.,,,..4...####",
+    "###C.#..,,......#####",
+    "####....,,,..##...###",
+    "#####.2..,,..##....##",
+    "####.....,,,...3...##",
+    "###......,,,.....C.##",
+    "###*.###..,,..#######",
+    "###..#u....,,..f..###",
+    "####.......,,.....###",
+    "####..5...,,,..1..###",
+    "###......,,,......###",
+    "###.....,,....##..###",
+    "####.##.,,..####.i###",
+    "####.##.,,...##..####",
+    "####....,,......#####",
+    "###..b..,,...f..C####",
+    "####....,,,....######",
+    "########.,,.#########",
+    "########.,,.#########",
+    "###HHH...,,...HHH####",
+    "###HHH...,,...HHH####",
+    "###....a.,,.....*.###",
+    "###...,,,,,,,,,...###",
+    "####..,..TT..,..c.###",
+    "####f.,..TT..,....###",
+    "###HHH,,,,,,,,HHH.###",
+    "###HHH...,,...HHH####",
+    "####...F.,,...d..####",
+    "#####....,S......####",
+    "########..,.#########",
+    "#####################"
+   ],
+   "top": 7
+  },
+  "map4": {
+   "rows": [
+    "#####################",
+    "######C........######",
+    "####......B......####",
+    "####.............####",
+    "#####...........#####",
+    "#######.......#######",
+    "########F....########",
+    "##########.##########",
+    "####D#D#D#.#D#D#D#D##",
+    "##.....#.....#.....##",
+    "##.....#.....#.....##",
+    "##..C..#.....#.....##",
+    "##.....#.....#.....##",
+    "#####################",
+    "##D#D#D#D#D#D#D#D#D##",
+    "##.....#.....#.....##",
+    "##.....#.....#.....##",
+    "##.....#.....#.....##",
+    "##.....#.....#.....##",
+    "##########.##########",
+    "##########G##########",
+    "#######.......#######",
+    "######....n....######",
+    "####f....,,....f.####",
+    "###......,,...3...###",
+    "###.1....,,.......###",
+    "####....,,,..##..####",
+    "####C#..,,..####C.###",
+    "#######.,,...##..####",
+    "####....,,.......####",
+    "###..*..,,,...5..####",
+    "###.....~,,~....#####",
+    "###..~~~~==~~~~~~~###",
+    "####~~~~~==~~~~~~####",
+    "###......,,.....u.###",
+    "###..2...,,.......###",
+    "###......,,,..##.####",
+    "####.##...,,..##.####",
+    "####.##...,,.4....###",
+    "###..i#...,,......###",
+    "####.....,,,..b..####",
+    "########.,,.#########",
+    "########.,,.#########",
+    "###HHH...,,..HHH.####",
+    "###HHH...,,..HHH.####",
+    "###..a...,,......####",
+    "###f..,,,,,,,,,..####",
+    "####..,..TT...,.c.###",
+    "####..,..TT...,...###",
+    "##HHH.,,,,,,,,,HHH###",
+    "##HHH....,,...*HHH###",
+    "####..F..,,.d....####",
+    "#####.f..,S....f.####",
+    "########..,.#########",
+    "#####################"
+   ],
+   "top": 7,
+   "doors": [
+    [4, 14, 14, 14],
+    [2, 14, 10, 14],
+    [18, 14, 6, 14],
+    [12, 8, 14, 8],
+    [12, 14, 6, 8],
+    [8, 8, 18, 8],
+    [16, 14, 16, 8],
+    [8, 14, 4, 8]
+   ]
+  },
+  "map5": {
+   "rows": [
+    "#####################",
+    "######C.#####..######",
+    "######....B....######",
+    "######.........######",
+    "######..#...#..######",
+    "######.........######",
+    "########F....########",
+    "##########.##########",
+    "##::::...:.:::::...##",
+    "##::::.l.:::::::.l.##",
+    "##...:...:::::::...##",
+    "##.l.::::::::::::::##",
+    "##...::::::...:::::##",
+    "##:::::::::.L.:::..##",
+    "##:::...:::...:::.l##",
+    "##:::.l.:::::::::..##",
+    "##:::...:...:::::::##",
+    "##:::::::.L.:::::::##",
+    "##:::::::...:::::::##",
+    "##########.##########",
+    "##########G##########",
+    "#######.......#######",
+    "######....n....######",
+    "####.....,,......####",
+    "###..4..,,,.......###",
+    "###.....,,...##.C.###",
+    "####.#..,,...####.###",
+    "####.##.,,,..##..####",
+    "###C..#..,,.....#####",
+    "####.....,,,..2..####",
+    "###......,,,......###",
+    "###..1..,,..#....u###",
+    "###.....,,.###..*.###",
+    "#####..,,,..#...#####",
+    "####...,,.....#######",
+    "###....,,..5....#####",
+    "###.##.,,.......#####",
+    "###i##.,,,...##..####",
+    "####....,,...##.C####",
+    "####.3..,,...b...####",
+    "####....,,,.....#####",
+    "########.,,.#########",
+    "########.,,.#########",
+    "####HHH..,,..HHH#####",
+    "####HHH..,,..HHH..###",
+    "###......,,.....a.###",
+    "###...,,,,,,,,....###",
+    "####..,..TT..,..#####",
+    "###.c.,..TT..,...####",
+    "##HHH.,,,,,,,,.HHH###",
+    "##HHH....,,....HHH###",
+    "####..*..,,..F...####",
+    "#####..d.,S......####",
+    "########..,.#########",
+    "#####################"
+   ],
+   "top": 7
+  }
+ },
+ "colors": {
+  "dusk": "#1d1836",
+  "ink": "#2b2340",
+  "light": "#ffffff",
+  "shade": "#1d1538d8",
+  "panel": "#fffffff2",
+  "hero": "#45a8f5",
+  "aqua": "#35d0c8",
+  "yellow": "#ffc93a",
+  "lime": "#d6e84a",
+  "red": "#f0503f",
+  "pink": "#ff7fb8",
+  "um": "#e6f0fa",
+  "king": "#8b35c9",
+  "blue": "#3f9ff5",
+  "green": "#4fbf55",
+  "orange": "#ff8a2f",
+  "purple": "#a65ae0",
+  "clear": "#dfe8f2",
+  "gold": "#ffc83d",
+  "star": "#ffc83d",
+  "good": "#2f9e55",
+  "bad": "#e0455a",
+  "button": "#2f7de0",
+  "off": "#5d567c",
+  "path": "#f3dfae",
+  "closed": "#8a86a0",
+  "soft": "#6d6286",
+  "heart": "#ff5a72",
+  "glum": "#8c86b8",
+  "gray": "#8f93a3",
+  "slot": "#0f0a22b8",
+  "chip": "#322a58",
+  "chip2": "#453a75",
+  "soft_light": "#c9c0ea",
+  "hedge": "#2f7a34",
+  "gold_dark": "#c97a1a",
+  "backpack": "#231c44",
+  "steelish": "#b8c4d8",
+  "grass": "#6fbf4a",
+  "path1": "#dcc48a",
+  "leaves": "#4fa63f",
+  "leaves2": "#86c94a",
+  "trunk": "#7c5230",
+  "rock": "#9a93a3",
+  "water": "#2f9fe0",
+  "wall1": "#f2e6cf",
+  "roof1": "#d8574a",
+  "canyon": "#e08a4a",
+  "canyon2": "#c9683a",
+  "path2": "#f0c48a",
+  "fall": "#f0702a",
+  "fall2": "#ffb03a",
+  "wall2": "#ffd9a8",
+  "roof2": "#8f4a2f",
+  "shore": "#e8d8a8",
+  "path3": "#c9b58c",
+  "sea": "#1f86d8",
+  "reeds": "#4fae8a",
+  "wall3": "#e8f2f8",
+  "roof3": "#2f6fc0",
+  "rock3": "#7f95a8",
+  "flats": "#f0c850",
+  "path4": "#e8cf8e",
+  "sandrock": "#e0a83f",
+  "cactus": "#5fae5a",
+  "wall4": "#fff2cf",
+  "roof4": "#f0b02a",
+  "bloom": "#8fd07a",
+  "path5": "#efb9cb",
+  "petals": "#ff8fc0",
+  "petals2": "#ffc0dc",
+  "wall5": "#fff0f6",
+  "roof5": "#e8559a",
+  "night": "#5a4a9a",
+  "path6": "#a08fd8",
+  "pines": "#6a4fc0",
+  "pines2": "#9a6fe8",
+  "wall6": "#cfc4f0",
+  "roof6": "#5a3fb0",
+  "crystal": "#c88fff",
+  "marble": "#8f80c8",
+  "sky1": "#6fc4f5",
+  "low1": "#dff4ff",
+  "sky2": "#ffb07a",
+  "low2": "#ffe6c8",
+  "sky3": "#5fb8f0",
+  "low3": "#d8f0ff",
+  "sky4": "#ffd05a",
+  "low4": "#fff6d0",
+  "sky5": "#ffb0d0",
+  "low5": "#ffeaf4",
+  "sky6": "#2f2468",
+  "low6": "#6a58b8",
+  "glow": "#ffe58a",
+  "jar": "#cfe8ff"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 520,
+   "to": 640,
+   "time": 0.05,
+   "volume": 0.12
+  },
+  "hit": {
+   "wave": "sine",
+   "from": 380,
+   "to": 150,
+   "time": 0.12,
+   "volume": 0.32
+  },
+  "pop": {
+   "wave": "sine",
+   "from": 420,
+   "to": 860,
+   "time": 0.14,
+   "volume": 0.3
+  },
+  "ouch": {
+   "wave": "sawtooth",
+   "from": 280,
+   "to": 110,
+   "time": 0.2,
+   "volume": 0.2
+  },
+  "block": {
+   "wave": "triangle",
+   "from": 900,
+   "to": 700,
+   "time": 0.08,
+   "volume": 0.22
+  },
+  "mix": {
+   "wave": "triangle",
+   "from": 500,
+   "to": 1300,
+   "time": 0.28,
+   "volume": 0.3
+  },
+  "nice": {
+   "wave": "sine",
+   "from": 900,
+   "to": 1500,
+   "time": 0.12,
+   "volume": 0.28
+  },
+  "find": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1200,
+   "time": 0.4,
+   "volume": 0.3
+  },
+  "cheer": {
+   "wave": "sine",
+   "from": 600,
+   "to": 1000,
+   "time": 0.2,
+   "volume": 0.25
+  },
+  "boom": {
+   "wave": "sine",
+   "from": 130,
+   "to": 50,
+   "time": 0.4,
+   "volume": 0.45
+  },
+  "lose": {
+   "wave": "sine",
+   "from": 400,
+   "to": 140,
+   "time": 0.6,
+   "volume": 0.3
+  },
+  "bell": {
+   "wave": "triangle",
+   "from": 1200,
+   "to": 900,
+   "time": 0.5,
+   "volume": 0.2
+  },
+  "push": {
+   "wave": "triangle",
+   "from": 160,
+   "to": 110,
+   "time": 0.12,
+   "volume": 0.25
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.6,
+   "volume": 0.32
+  },
+  "step": {
+   "wave": "sine",
+   "from": 240,
+   "to": 320,
+   "time": 0.05,
+   "volume": 0.05
+  }
+ }
+}

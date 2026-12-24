@@ -1,0 +1,2843 @@
+{
+ "name": "Rhyme Time",
+ "category": "Word",
+ "order": 0,
+ "icon": "messages",
+ "one_a_day": true,
+ "description": "Link touching words that rhyme into one chain, and mind the ones that only look alike. Each chain earns a funny little verse.",
+ "keywords": "rhyme game, rhyming words, words that rhyme, word chain, link words, poems, verses, spelling, sounds, vocabulary, daily",
+ "how": [
+  "Slide from word to touching word, corners too, through all the words that rhyme with each other. Say them out loud: it's the sound that counts.",
+  "The sleeping goos under the verse show how many words each chain has. When you have only some of them, the chain stays, and you go on from its end.",
+  "Mind the lookalikes. **Bear** and **hear** end in the same letters, and don't rhyme at all.",
+  "Stuck? Hint wakes two words that go together. Press it again to see the whole chain. Hints and wrong links cost stars, but the first wrong link is free.",
+  "On the Moonlit Stage, one word on every board rhymes with none of the others. Leave it asleep.",
+  "Every chain earns a verse for your book, which you can open from the map."
+ ],
+ "tips": [
+  "Start with a word that has few neighbors, such as one in a corner. Its chain can only go one or two ways.",
+  "Spelling can fool you both ways: **blue**, **shoe**, and **through** rhyme, and **good** and **food** don't.",
+  "A chain can turn at a corner, but it can't use a word twice. When it won't go through all of them, begin at another word.",
+  "When only a few words are left, they mostly belong together."
+ ],
+ "keys": "Move with the arrow keys and press Enter on each word. Backspace takes the last word back. Press 1 for a hint, and Escape for the map.",
+ "pad_how": "Move with the stick or D-pad and press A on each word. B takes the last word back, X gives a hint, and RB goes to the buttons.",
+ "pad": {
+  "x": "1",
+  "b": "Backspace"
+ },
+ "background": "night",
+ "height": 1.62,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start again from the first rhyme? You'll lose your stars and your book of verses.",
+ "settings": {},
+ "levels": [],
+ "pieces": [
+  {
+   "type": "grid",
+   "x": 0.03,
+   "y": 0.51,
+   "w": 0.94,
+   "h": 0.96,
+   "rows": 6,
+   "cols": 4,
+   "near": 0.78
+  }
+ ],
+ "pictures": {},
+ "colors": {
+  "night": "#33265e",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "star": "#ffd34d",
+  "hero": "#2f8bff",
+  "sonnet": "#f08a4a",
+  "word": "#e9e3ff",
+  "linked": "#7cc4ff",
+  "tip": "#ffd34d",
+  "f0": "#7fdc98",
+  "f1": "#ffb07a",
+  "f2": "#ff9fc8",
+  "f3": "#c9a8ff",
+  "f4": "#6fd9dc",
+  "f5": "#ffe07a"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.2
+  },
+  "step": {
+   "wave": "triangle",
+   "from": 480,
+   "to": 540,
+   "time": 0.07,
+   "volume": 0.18
+  },
+  "chain": {
+   "wave": "triangle",
+   "from": 523,
+   "to": 1046,
+   "time": 0.35,
+   "volume": 0.32
+  },
+  "so_far": {
+   "wave": "sine",
+   "from": 520,
+   "to": 700,
+   "time": 0.14,
+   "volume": 0.22
+  },
+  "no": {
+   "wave": "sine",
+   "from": 260,
+   "to": 180,
+   "time": 0.18,
+   "volume": 0.22
+  },
+  "hint": {
+   "wave": "triangle",
+   "from": 660,
+   "to": 990,
+   "time": 0.18,
+   "volume": 0.22
+  },
+  "won": {
+   "wave": "triangle",
+   "from": 523,
+   "to": 1318,
+   "time": 0.7,
+   "volume": 0.3
+  }
+ },
+ "content": {
+  "rhymes": {
+   "at": {
+    "ends": "at",
+    "words": [
+     "cat",
+     "hat",
+     "bat",
+     "mat",
+     "rat",
+     "flat",
+     "chat",
+     "splat"
+    ],
+    "lines": [
+     "I lent my umbrella to a very wet cat,",
+     "and got it back, neatly folded, in a hat."
+    ],
+    "clash": " and atch aft "
+   },
+   "ap": {
+    "ends": "ap",
+    "words": [
+     "cap",
+     "map",
+     "nap",
+     "clap",
+     "snap",
+     "tap",
+     "trap",
+     "wrap"
+    ],
+    "lines": [
+     "The captain unrolled an enormous map,",
+     "lay down on the corner, and took a nap."
+    ],
+    "clash": " amp "
+   },
+   "am": {
+    "ends": "am",
+    "words": [
+     "ham",
+     "jam",
+     "clam",
+     "yam",
+     "swam",
+     "lamb",
+     "gram"
+    ],
+    "lines": [
+     "A clam wrote a letter to a lamb:",
+     "\"Dear friend, please send some jam.\""
+    ],
+    "clash": " an and amp "
+   },
+   "an": {
+    "ends": "an",
+    "words": [
+     "van",
+     "fan",
+     "man",
+     "pan",
+     "ran",
+     "plan",
+     "tan",
+     "began"
+    ],
+    "lines": [
+     "The snowman drove an ice cream van,",
+     "and kept himself cool with a paper fan."
+    ],
+    "clash": " am and amp "
+   },
+   "and": {
+    "ends": "and",
+    "words": [
+     "hand",
+     "sand",
+     "band",
+     "land",
+     "stand",
+     "grand"
+    ],
+    "lines": [
+     "We built a bandstand out of sand,",
+     "and seven crabs turned up as the band."
+    ],
+    "clash": " at am an amp aft "
+   },
+   "ack": {
+    "ends": "ack",
+    "words": [
+     "back",
+     "black",
+     "pack",
+     "snack",
+     "track",
+     "stack",
+     "quack",
+     "yak"
+    ],
+    "lines": [
+     "There's something asleep in my big blue pack.",
+     "It wakes when it hears me open a snack."
+    ],
+    "clash": " "
+   },
+   "ash": {
+    "ends": "ash",
+    "words": [
+     "splash",
+     "crash",
+     "flash",
+     "dash",
+     "cash",
+     "smash"
+    ],
+    "lines": [
+     "A duck in a hurry went by in a flash,",
+     "and into the bath with a terrible splash."
+    ],
+    "clash": " atch "
+   },
+   "amp": {
+    "ends": "amp",
+    "words": [
+     "lamp",
+     "camp",
+     "stamp",
+     "damp",
+     "ramp"
+    ],
+    "lines": [
+     "It rained all night and the tent was damp,",
+     "so we told our stories around one lamp."
+    ],
+    "clash": " ap am an and "
+   },
+   "atch": {
+    "ends": "atch",
+    "words": [
+     "match",
+     "patch",
+     "hatch",
+     "scratch",
+     "batch",
+     "latch"
+    ],
+    "lines": [
+     "The egg looked at me and began to hatch.",
+     "I hope you like cookies. I baked you a batch."
+    ],
+    "clash": " at ash "
+   },
+   "aft": {
+    "ends": "aft",
+    "words": [
+     "raft",
+     "craft",
+     "draft",
+     "laughed"
+    ],
+    "lines": [
+     "I tied up some logs and I called it a raft.",
+     "It sank, and the frogs all sat down and laughed."
+    ],
+    "clash": " at and "
+   },
+   "ed": {
+    "ends": "ed",
+    "words": [
+     "bed",
+     "red",
+     "sled",
+     "bread",
+     "head",
+     "said",
+     "thread"
+    ],
+    "lines": [
+     "\"I'm only a loaf,\" said the slice of bread.",
+     "\"I've lived my whole life in a rising bed.\""
+    ],
+    "clash": " end est et elt edge "
+   },
+   "en": {
+    "ends": "en",
+    "words": [
+     "ten",
+     "hen",
+     "pen",
+     "men",
+     "then",
+     "when"
+    ],
+    "lines": [
+     "I counted the chickens and got up to ten.",
+     "The last one said, \"Count us again,\" said the hen."
+    ],
+    "clash": " end in "
+   },
+   "end": {
+    "ends": "end",
+    "words": [
+     "friend",
+     "bend",
+     "send",
+     "mend",
+     "lend",
+     "spend"
+    ],
+    "lines": [
+     "The river goes on around every bend.",
+     "I'd walk it for hours if I had a friend."
+    ],
+    "clash": " ed en est et elt in "
+   },
+   "ell": {
+    "ends": "ell",
+    "words": [
+     "bell",
+     "well",
+     "smell",
+     "tell",
+     "spell",
+     "yell",
+     "hotel"
+    ],
+    "lines": [
+     "The skunk had a room at the finest hotel.",
+     "They gave him a key, and got used to the smell."
+    ],
+    "clash": " elt ail ellow "
+   },
+   "est": {
+    "ends": "est",
+    "words": [
+     "nest",
+     "best",
+     "west",
+     "vest",
+     "chest",
+     "guest",
+     "dressed"
+    ],
+    "lines": [
+     "A robin moved into the wool of my vest.",
+     "It's drafty for me, but a wonderful nest."
+    ],
+    "clash": " ed end et elt "
+   },
+   "et": {
+    "ends": "et",
+    "words": [
+     "net",
+     "wet",
+     "pet",
+     "jet",
+     "vet",
+     "debt",
+     "sweat"
+    ],
+    "lines": [
+     "I went to the lake with a very small net,",
+     "and all that I caught was completely wet."
+    ],
+    "clash": " ed end est elt "
+   },
+   "elt": {
+    "ends": "elt",
+    "words": [
+     "belt",
+     "felt",
+     "melt",
+     "smelt",
+     "dealt"
+    ],
+    "lines": [
+     "My snowman went out in a leather belt.",
+     "He'll need a smaller one after the melt."
+    ],
+    "clash": " ed end ell est et "
+   },
+   "edge": {
+    "ends": "edge",
+    "words": [
+     "hedge",
+     "ledge",
+     "edge",
+     "wedge",
+     "sledge"
+    ],
+    "lines": [
+     "The snail set out for the top of the ledge.",
+     "By Tuesday he'd made it as far as the hedge."
+    ],
+    "clash": " ed "
+   },
+   "ing": {
+    "ends": "ing",
+    "words": [
+     "ring",
+     "king",
+     "wing",
+     "sing",
+     "string",
+     "swing",
+     "bring"
+    ],
+    "lines": [
+     "The phone in the palace refused to ring,",
+     "so somebody had to go shout for the king."
+    ],
+    "clash": " ink in een itten inner "
+   },
+   "ink": {
+    "ends": "ink",
+    "words": [
+     "pink",
+     "drink",
+     "think",
+     "sink",
+     "wink",
+     "blink"
+    ],
+    "lines": [
+     "I left a flamingo to soak in the sink.",
+     "The towels, the soap, and the cat are all pink."
+    ],
+    "clash": " ing in ig ick itten inner "
+   },
+   "in": {
+    "ends": "in",
+    "words": [
+     "pin",
+     "fin",
+     "win",
+     "chin",
+     "twin",
+     "skin",
+     "grin"
+    ],
+    "lines": [
+     "My shadow and I are a kind of twin.",
+     "I wave when he waves, and he copies my grin."
+    ],
+    "clash": " en end ing ink itten inner "
+   },
+   "ip": {
+    "ends": "ip",
+    "words": [
+     "ship",
+     "trip",
+     "chip",
+     "drip",
+     "skip",
+     "flip",
+     "equip"
+    ],
+    "lines": [
+     "A teabag set off on a trans-ocean trip.",
+     "She steeped all the way in the side of a ship."
+    ],
+    "clash": " "
+   },
+   "ig": {
+    "ends": "ig",
+    "words": [
+     "pig",
+     "big",
+     "wig",
+     "dig",
+     "twig",
+     "jig"
+    ],
+    "lines": [
+     "Whoever sold mirrors and combs to the pig",
+     "has done very well, and has sold him a wig."
+    ],
+    "clash": " ink ick "
+   },
+   "it": {
+    "ends": "it",
+    "words": [
+     "sit",
+     "hit",
+     "fit",
+     "knit",
+     "split",
+     "quit"
+    ],
+    "lines": [
+     "My grandmother's sweaters don't usually fit.",
+     "The sheep say it's hard to stand still while they knit."
+    ],
+    "clash": " ift ist itch "
+   },
+   "ick": {
+    "ends": "ick",
+    "words": [
+     "stick",
+     "brick",
+     "chick",
+     "kick",
+     "quick",
+     "trick",
+     "pick"
+    ],
+    "lines": [
+     "The magpie knows only a single trick:",
+     "he throws it, and then he runs after the stick."
+    ],
+    "clash": " ink ig ickle "
+   },
+   "ill": {
+    "ends": "ill",
+    "words": [
+     "hill",
+     "pill",
+     "grill",
+     "spill",
+     "chill",
+     "fill",
+     "until"
+    ],
+    "lines": [
+     "The water went up and came down the hill,",
+     "and nobody mentioned the terrible spill."
+    ],
+    "clash": " eel ile ickle "
+   },
+   "ish": {
+    "ends": "ish",
+    "words": [
+     "fish",
+     "dish",
+     "wish",
+     "swish",
+     "squish"
+    ],
+    "lines": [
+     "I blew out the candles and made a wish.",
+     "The bowl gave a wiggle. Hello, little fish!"
+    ],
+    "clash": " itch "
+   },
+   "ift": {
+    "ends": "ift",
+    "words": [
+     "gift",
+     "lift",
+     "drift",
+     "shift",
+     "swift",
+     "sniffed"
+    ],
+    "lines": [
+     "The box had a bow and was hard to lift.",
+     "It purred when I shook it. The very best gift."
+    ],
+    "clash": " it ist "
+   },
+   "ist": {
+    "ends": "ist",
+    "words": [
+     "list",
+     "mist",
+     "twist",
+     "fist",
+     "wrist",
+     "kissed"
+    ],
+    "lines": [
+     "I wrote down the things that I couldn't have missed.",
+     "The first thing I lost was, of course, the list."
+    ],
+    "clash": " it ift "
+   },
+   "itch": {
+    "ends": "itch",
+    "words": [
+     "witch",
+     "switch",
+     "ditch",
+     "stitch",
+     "pitch",
+     "twitch",
+     "rich"
+    ],
+    "lines": [
+     "There's only one broom, but it's hard to say which.",
+     "They all look the same in the dark to a witch."
+    ],
+    "clash": " it ish "
+   },
+   "ock": {
+    "ends": "ock",
+    "words": [
+     "rock",
+     "sock",
+     "clock",
+     "lock",
+     "block",
+     "knock"
+    ],
+    "lines": [
+     "The time ran away, so I followed the clock.",
+     "I found it at noon in the toe of a sock."
+    ],
+    "clash": " ark ocket "
+   },
+   "ot": {
+    "ends": "ot",
+    "words": [
+     "hot",
+     "pot",
+     "dot",
+     "cot",
+     "knot",
+     "spot",
+     "yacht",
+     "squat"
+    ],
+    "lines": [
+     "The leopard was missing a single spot.",
+     "He'd lent it to someone to patch up a yacht."
+    ],
+    "clash": " ocket "
+   },
+   "op": {
+    "ends": "op",
+    "words": [
+     "hop",
+     "top",
+     "stop",
+     "shop",
+     "mop",
+     "drop",
+     "pop",
+     "swap"
+    ],
+    "lines": [
+     "The frog went to town for a brand-new mop,",
+     "and home to his lily pad, hop by hop."
+    ],
+    "clash": " "
+   },
+   "uck": {
+    "ends": "uck",
+    "words": [
+     "duck",
+     "truck",
+     "luck",
+     "stuck",
+     "cluck"
+    ],
+    "lines": [
+     "The road was all mud, and the wheels were stuck,",
+     "till somebody honked. It was only a duck."
+    ],
+    "clash": " ug "
+   },
+   "ug": {
+    "ends": "ug",
+    "words": [
+     "bug",
+     "hug",
+     "rug",
+     "mug",
+     "jug",
+     "plug",
+     "tug"
+    ],
+    "lines": [
+     "I hung up my coat by the door on a bug.",
+     "He said it was heavy, and asked for a hug."
+    ],
+    "clash": " uck "
+   },
+   "um": {
+    "ends": "um",
+    "words": [
+     "drum",
+     "gum",
+     "plum",
+     "thumb",
+     "crumb",
+     "come",
+     "some"
+    ],
+    "lines": [
+     "The ants had a party with only a crumb.",
+     "They danced on the lid and they called it a drum."
+    ],
+    "clash": " un ump unch unny umble under "
+   },
+   "un": {
+    "ends": "un",
+    "words": [
+     "sun",
+     "fun",
+     "run",
+     "bun",
+     "ton",
+     "done",
+     "one"
+    ],
+    "lines": [
+     "The shadows went home at the set of the sun.",
+     "They'd followed us all day, and now they were done."
+    ],
+    "clash": " um ump unch unny umble under "
+   },
+   "uff": {
+    "ends": "uff",
+    "words": [
+     "puff",
+     "stuff",
+     "fluff",
+     "cuff",
+     "rough",
+     "tough",
+     "enough"
+    ],
+    "lines": [
+     "The dandelion said that he'd had enough.",
+     "He took a deep breath, and went off in a puff."
+    ],
+    "clash": " uv "
+   },
+   "ump": {
+    "ends": "ump",
+    "words": [
+     "jump",
+     "bump",
+     "lump",
+     "pump",
+     "dump"
+    ],
+    "lines": [
+     "The camel was proud of his only bump.",
+     "It helps, he explained, when he has to jump."
+    ],
+    "clash": " um un unch unny umble under "
+   },
+   "ust": {
+    "ends": "ust",
+    "words": [
+     "dust",
+     "trust",
+     "just",
+     "crust",
+     "rust",
+     "must"
+    ],
+    "lines": [
+     "The pie disappeared, and it left us a crust.",
+     "The dog says he's sorry. He's hard to trust."
+    ],
+    "clash": " "
+   },
+   "unch": {
+    "ends": "unch",
+    "words": [
+     "lunch",
+     "bunch",
+     "crunch",
+     "punch",
+     "munch",
+     "hunch"
+    ],
+    "lines": [
+     "The elephant said that he had a hunch",
+     "that somebody else had been into his lunch."
+    ],
+    "clash": " um un ump udge unny umble under "
+   },
+   "udge": {
+    "ends": "udge",
+    "words": [
+     "judge",
+     "fudge",
+     "budge",
+     "nudge",
+     "smudge"
+    ],
+    "lines": [
+     "The lawyer brought chocolates to give to the judge.",
+     "She frowned, and she wrote down, \"Exhibit A: fudge.\""
+    ],
+    "clash": " unch "
+   },
+   "ake": {
+    "ends": "ake",
+    "words": [
+     "cake",
+     "lake",
+     "snake",
+     "bake",
+     "shake",
+     "steak",
+     "break"
+    ],
+    "lines": [
+     "I can't leave the table for goodness' sake.",
+     "I've promised to look after all of this cake."
+    ],
+    "clash": " ay "
+   },
+   "ay": {
+    "ends": "ay",
+    "words": [
+     "day",
+     "play",
+     "say",
+     "hay",
+     "they",
+     "weigh",
+     "sleigh",
+     "gray"
+    ],
+    "lines": [
+     "The reindeer decided to take a day.",
+     "We walked, and we took it in turns with the sleigh."
+    ],
+    "clash": " ake ail ain ate ace ame ave ade age azy ation able "
+   },
+   "ail": {
+    "ends": "ail",
+    "words": [
+     "tail",
+     "snail",
+     "pail",
+     "sail",
+     "mail",
+     "whale",
+     "scale"
+    ],
+    "lines": [
+     "The postman was told to deliver the whale.",
+     "It took forty stamps, and was put in the mail."
+    ],
+    "clash": " ell ay able "
+   },
+   "ain": {
+    "ends": "ain",
+    "words": [
+     "rain",
+     "train",
+     "brain",
+     "chain",
+     "plane",
+     "crane",
+     "cane"
+    ],
+    "lines": [
+     "I waited all day at the stop for the train.",
+     "It came with a puddle, and left with the rain."
+    ],
+    "clash": " ay ame ation "
+   },
+   "ate": {
+    "ends": "ate",
+    "words": [
+     "late",
+     "skate",
+     "plate",
+     "gate",
+     "eight",
+     "great",
+     "wait"
+    ],
+    "lines": [
+     "The octopus came to the party late.",
+     "He couldn't find shoes, and he needed eight."
+    ],
+    "clash": " ay ade "
+   },
+   "ace": {
+    "ends": "ace",
+    "words": [
+     "face",
+     "race",
+     "space",
+     "place",
+     "lace",
+     "case",
+     "chase"
+    ],
+    "lines": [
+     "The tortoise is still in the middle of the race.",
+     "There's jam on his shell, and a smile on his face."
+    ],
+    "clash": " ay "
+   },
+   "ame": {
+    "ends": "ame",
+    "words": [
+     "game",
+     "name",
+     "same",
+     "flame",
+     "came",
+     "frame",
+     "aim"
+    ],
+    "lines": [
+     "My brothers are twins and they look the same.",
+     "They answer the door to each other's name."
+    ],
+    "clash": " ay ain ation "
+   },
+   "ave": {
+    "ends": "ave",
+    "words": [
+     "cave",
+     "wave",
+     "brave",
+     "save",
+     "shave",
+     "gave"
+    ],
+    "lines": [
+     "A bear with a towel came out of his cave,",
+     "looked into the lake, and he gave it a wave."
+    ],
+    "clash": " ay "
+   },
+   "ade": {
+    "ends": "ade",
+    "words": [
+     "shade",
+     "blade",
+     "made",
+     "trade",
+     "paid",
+     "played",
+     "braid"
+    ],
+    "lines": [
+     "I stood by the road selling cold lemonade.",
+     "The sun drank it all, and it hasn't yet paid."
+    ],
+    "clash": " ay ate age "
+   },
+   "age": {
+    "ends": "age",
+    "words": [
+     "page",
+     "stage",
+     "cage",
+     "age",
+     "gauge"
+    ],
+    "lines": [
+     "The bookworm got up on a tiny stage,",
+     "and bowed, and got lost in the very first page."
+    ],
+    "clash": " ay ade "
+   },
+   "ee": {
+    "ends": "ee",
+    "words": [
+     "tree",
+     "bee",
+     "three",
+     "knee",
+     "free",
+     "key",
+     "sea",
+     "ski"
+    ],
+    "lines": [
+     "There's sand in my shoes and there's salt in my tea.",
+     "I should have stayed farther away from the sea."
+    ],
+    "clash": " eep eet eed een eam eel eek eez each east "
+   },
+   "eep": {
+    "ends": "eep",
+    "words": [
+     "sheep",
+     "sleep",
+     "jeep",
+     "deep",
+     "keep",
+     "leap"
+    ],
+    "lines": [
+     "I started to count, and the last of the sheep",
+     "lay down in the middle, and fell asleep."
+    ],
+    "clash": " ee "
+   },
+   "eet": {
+    "ends": "eet",
+    "words": [
+     "feet",
+     "sweet",
+     "street",
+     "meat",
+     "wheat",
+     "treat"
+    ],
+    "lines": [
+     "The centipede came with a hundred feet,",
+     "and wiped every one when he came off the street."
+    ],
+    "clash": " ee eed each east "
+   },
+   "eed": {
+    "ends": "eed",
+    "words": [
+     "seed",
+     "need",
+     "weed",
+     "speed",
+     "feed",
+     "bead"
+    ],
+    "lines": [
+     "The gardener planted a pumpkin seed,",
+     "and moved out in August. It grew at such speed."
+    ],
+    "clash": " ee eet east "
+   },
+   "een": {
+    "ends": "een",
+    "words": [
+     "green",
+     "queen",
+     "seen",
+     "screen",
+     "bean",
+     "clean",
+     "machine"
+    ],
+    "lines": [
+     "The pea and the leek and the runner bean",
+     "all bow to the cabbage. She's always been queen."
+    ],
+    "clash": " ing ee eam "
+   },
+   "eam": {
+    "ends": "eam",
+    "words": [
+     "dream",
+     "team",
+     "cream",
+     "steam",
+     "theme",
+     "scheme"
+    ],
+    "lines": [
+     "The cat had a job in a wonderful dream.",
+     "He guarded a mountain of cold whipped cream."
+    ],
+    "clash": " ee een "
+   },
+   "eel": {
+    "ends": "eel",
+    "words": [
+     "wheel",
+     "heel",
+     "steel",
+     "meal",
+     "seal",
+     "squeal"
+    ],
+    "lines": [
+     "The baker has rented a room to a seal.",
+     "He balances plates at the end of the meal."
+    ],
+    "clash": " ill ee "
+   },
+   "eek": {
+    "ends": "eek",
+    "words": [
+     "week",
+     "cheek",
+     "peek",
+     "beak",
+     "speak",
+     "unique"
+    ],
+    "lines": [
+     "The parrot was quiet for nearly a week.",
+     "Then all of it came at once out of his beak."
+    ],
+    "clash": " ee "
+   },
+   "eez": {
+    "ends": "ees",
+    "words": [
+     "bees",
+     "trees",
+     "knees",
+     "cheese",
+     "keys",
+     "sneeze",
+     "breeze"
+    ],
+    "lines": [
+     "The moon isn't really a ball of cheese.",
+     "I asked it one night, and it started to sneeze."
+    ],
+    "clash": " ee "
+   },
+   "each": {
+    "ends": "each",
+    "words": [
+     "beach",
+     "peach",
+     "teach",
+     "reach",
+     "speech",
+     "leech"
+    ],
+    "lines": [
+     "The tide wrote a very long, very wet speech,",
+     "and left it for someone to read on the beach."
+    ],
+    "clash": " ee eet "
+   },
+   "east": {
+    "ends": "east",
+    "words": [
+     "feast",
+     "beast",
+     "least",
+     "yeast",
+     "ceased"
+    ],
+    "lines": [
+     "They opened the door to a hungry beast.",
+     "He'd brought his own spoon, and he joined the feast."
+    ],
+    "clash": " ee eet eed "
+   },
+   "ite": {
+    "ends": "ite",
+    "words": [
+     "kite",
+     "bite",
+     "white",
+     "night",
+     "light",
+     "height",
+     "write"
+    ],
+    "lines": [
+     "The lighthouse is somebody's reading light.",
+     "He's halfway through chapter eleven tonight."
+    ],
+    "clash": " ie ide "
+   },
+   "ie": {
+    "ends": "y",
+    "words": [
+     "fly",
+     "sky",
+     "cry",
+     "my",
+     "pie",
+     "high",
+     "eye",
+     "tie"
+    ],
+    "lines": [
+     "A cloud came apart in the wide blue sky.",
+     "I tasted a bit, and it's coconut pie."
+    ],
+    "clash": " ite ine ime ide ice ike ile ize ive "
+   },
+   "ine": {
+    "ends": "ine",
+    "words": [
+     "nine",
+     "line",
+     "pine",
+     "shine",
+     "vine",
+     "sign",
+     "design"
+    ],
+    "lines": [
+     "The penguins had waited an hour in line.",
+     "The movie was full, and they didn't read the sign."
+    ],
+    "clash": " ie ime "
+   },
+   "ime": {
+    "ends": "ime",
+    "words": [
+     "time",
+     "lime",
+     "dime",
+     "chime",
+     "climb",
+     "rhyme"
+    ],
+    "lines": [
+     "The clock isn't lazy, it's taking its time.",
+     "The hands have a very long way to climb."
+    ],
+    "clash": " ie ine "
+   },
+   "ide": {
+    "ends": "ide",
+    "words": [
+     "ride",
+     "slide",
+     "side",
+     "hide",
+     "wide",
+     "cried",
+     "tide"
+    ],
+    "lines": [
+     "I looked for my turtle, who loves to hide.",
+     "He's always at home, so I knocked on the side."
+    ],
+    "clash": " ite ie "
+   },
+   "ice": {
+    "ends": "ice",
+    "words": [
+     "ice",
+     "mice",
+     "rice",
+     "twice",
+     "nice",
+     "dice",
+     "slice"
+    ],
+    "lines": [
+     "I bought a small house, and it came with mice.",
+     "They'd already dusted. They're terribly nice."
+    ],
+    "clash": " ie ize "
+   },
+   "ike": {
+    "ends": "ike",
+    "words": [
+     "bike",
+     "hike",
+     "like",
+     "spike",
+     "strike"
+    ],
+    "lines": [
+     "The mountain and I took a very long hike.",
+     "I came back alone. It had borrowed my bike."
+    ],
+    "clash": " ie "
+   },
+   "ile": {
+    "ends": "ile",
+    "words": [
+     "smile",
+     "mile",
+     "pile",
+     "tile",
+     "while",
+     "aisle",
+     "style"
+    ],
+    "lines": [
+     "The crocodile walked up and down every aisle.",
+     "They haven't a toothbrush as long as his smile."
+    ],
+    "clash": " ill ie "
+   },
+   "ize": {
+    "ends": "ize",
+    "words": [
+     "prize",
+     "size",
+     "pies",
+     "skies",
+     "wise",
+     "surprise"
+    ],
+    "lines": [
+     "The judges could not agree on the prize.",
+     "They've gone to lie down. They ate all of the pies."
+    ],
+    "clash": " ie ice "
+   },
+   "ive": {
+    "ends": "ive",
+    "words": [
+     "five",
+     "dive",
+     "hive",
+     "drive",
+     "arrive"
+    ],
+    "lines": [
+     "The bees had a meeting inside of the hive:",
+     "\"Whose turn is it now?\" And they started to drive."
+    ],
+    "clash": " ie "
+   },
+   "ow": {
+    "ends": "ow",
+    "words": [
+     "cow",
+     "now",
+     "how",
+     "wow",
+     "plow",
+     "bough"
+    ],
+    "lines": [
+     "The meeting was quiet until just now,",
+     "when someone gave all of the floor to the cow."
+    ],
+    "clash": " own out ound "
+   },
+   "oe": {
+    "ends": "ow",
+    "words": [
+     "snow",
+     "blow",
+     "glow",
+     "grow",
+     "go",
+     "toe",
+     "dough",
+     "though"
+    ],
+    "lines": [
+     "I drew you a map, but I drew it in snow.",
+     "It's warm today. Sorry. You'll just have to go."
+    ],
+    "clash": " one ome oat ose oke ole old ope ost "
+   },
+   "own": {
+    "ends": "own",
+    "words": [
+     "brown",
+     "town",
+     "down",
+     "crown",
+     "frown",
+     "clown",
+     "noun"
+    ],
+    "lines": [
+     "The king has a hat and he calls it a crown.",
+     "On weekends he wears it a bit upside down."
+    ],
+    "clash": " ow ound "
+   },
+   "one": {
+    "ends": "one",
+    "words": [
+     "bone",
+     "stone",
+     "cone",
+     "phone",
+     "throne",
+     "loan",
+     "known",
+     "shown"
+    ],
+    "lines": [
+     "A dog left a message. I called back the phone.",
+     "He'd dug up the garden, and wanted a bone."
+    ],
+    "clash": " oe ome "
+   },
+   "ome": {
+    "ends": "ome",
+    "words": [
+     "home",
+     "dome",
+     "gnome",
+     "chrome",
+     "foam",
+     "comb"
+    ],
+    "lines": [
+     "The bathtub is full to the ceiling with foam,",
+     "and somewhere inside it I dropped the comb."
+    ],
+    "clash": " oe one "
+   },
+   "oat": {
+    "ends": "oat",
+    "words": [
+     "boat",
+     "goat",
+     "coat",
+     "float",
+     "note",
+     "vote",
+     "wrote"
+    ],
+    "lines": [
+     "The bottle came in with a very wet note:",
+     "\"I'm fine, but I'd like somewhere drier to float.\""
+    ],
+    "clash": " oe old ost "
+   },
+   "ose": {
+    "ends": "ose",
+    "words": [
+     "nose",
+     "rose",
+     "hose",
+     "those",
+     "toes",
+     "froze",
+     "chose"
+    ],
+    "lines": [
+     "The elephant doesn't need any hose.",
+     "He waters the garden by using his nose."
+    ],
+    "clash": " oe "
+   },
+   "oke": {
+    "ends": "oke",
+    "words": [
+     "joke",
+     "smoke",
+     "broke",
+     "woke",
+     "oak",
+     "soak"
+    ],
+    "lines": [
+     "The dragon is trying to tell us a joke,",
+     "but each time he laughs we can only see smoke."
+    ],
+    "clash": " oe "
+   },
+   "ole": {
+    "ends": "ole",
+    "words": [
+     "hole",
+     "mole",
+     "pole",
+     "bowl",
+     "coal",
+     "goal",
+     "roll"
+    ],
+    "lines": [
+     "There isn't a window at home for the mole.",
+     "He hung up a picture of outside the hole."
+    ],
+    "clash": " oe old ool "
+   },
+   "old": {
+    "ends": "old",
+    "words": [
+     "gold",
+     "cold",
+     "old",
+     "hold",
+     "told",
+     "rolled"
+    ],
+    "lines": [
+     "The dragon lies down on a mountain of gold.",
+     "It's lovely to count, but it's terribly cold."
+    ],
+    "clash": " oe oat ole ost "
+   },
+   "ope": {
+    "ends": "ope",
+    "words": [
+     "rope",
+     "hope",
+     "slope",
+     "soap",
+     "mope"
+    ],
+    "lines": [
+     "The otters slid down on a bar of soap,",
+     "and squeaky clean otters now cover the slope."
+    ],
+    "clash": " oe "
+   },
+   "ost": {
+    "ends": "ost",
+    "words": [
+     "most",
+     "post",
+     "ghost",
+     "toast",
+     "coast",
+     "roast"
+    ],
+    "lines": [
+     "The house has a perfectly friendly ghost.",
+     "He floats into breakfast, and burns the toast."
+    ],
+    "clash": " oe oat old "
+   },
+   "oon": {
+    "ends": "oon",
+    "words": [
+     "moon",
+     "spoon",
+     "balloon",
+     "noon",
+     "raccoon",
+     "tune"
+    ],
+    "lines": [
+     "The cook made a soup out of half of the moon.",
+     "It's gone from the sky, and there's light on my spoon."
+    ],
+    "clash": " oo "
+   },
+   "ool": {
+    "ends": "ool",
+    "words": [
+     "pool",
+     "cool",
+     "school",
+     "fool",
+     "stool",
+     "rule"
+    ],
+    "lines": [
+     "The fish are already all day in a school.",
+     "On weekends they do what they like in the pool."
+    ],
+    "clash": " ole oo "
+   },
+   "oot": {
+    "ends": "oot",
+    "words": [
+     "boot",
+     "hoot",
+     "scoot",
+     "flute",
+     "fruit",
+     "suit"
+    ],
+    "lines": [
+     "The owl bought a hat and a very fine suit.",
+     "He practiced his speech, and it came out a hoot."
+    ],
+    "clash": " oo ood "
+   },
+   "oo": {
+    "ends": "oo",
+    "words": [
+     "zoo",
+     "moo",
+     "boo",
+     "blue",
+     "shoe",
+     "two",
+     "through"
+    ],
+    "lines": [
+     "The monkeys have opened a people zoo.",
+     "They came for my brother, and gave me a shoe."
+    ],
+    "clash": " oon ool oot oose ooz ood oov "
+   },
+   "oose": {
+    "ends": "oose",
+    "words": [
+     "goose",
+     "moose",
+     "loose",
+     "caboose",
+     "juice",
+     "spruce"
+    ],
+    "lines": [
+     "The driver looked back at the last caboose.",
+     "It's meant to be empty. So who let the moose?"
+    ],
+    "clash": " oo ooz "
+   },
+   "ooz": {
+    "ends": "oose",
+    "words": [
+     "choose",
+     "snooze",
+     "lose",
+     "shoes",
+     "whose",
+     "cruise"
+    ],
+    "lines": [
+     "The snail has a hundred new boots to choose.",
+     "It has just one foot, so it's hard to buy shoes."
+    ],
+    "clash": " oo oose "
+   },
+   "ood": {
+    "ends": "ood",
+    "words": [
+     "food",
+     "mood",
+     "rude",
+     "dude",
+     "chewed",
+     "glued"
+    ],
+    "lines": [
+     "The goat ate the menu. He thought it was food.",
+     "He sent back the soup, and he found it quite rude."
+    ],
+    "clash": " oot oo "
+   },
+   "ook": {
+    "ends": "ook",
+    "words": [
+     "book",
+     "look",
+     "cook",
+     "hook",
+     "took"
+    ],
+    "lines": [
+     "The recipe ended with, \"Now take a look.\"",
+     "The cake wasn't there, but it's nice in the book."
+    ],
+    "clash": " "
+   },
+   "uud": {
+    "ends": "ood",
+    "words": [
+     "good",
+     "wood",
+     "hood",
+     "stood",
+     "could",
+     "should"
+    ],
+    "lines": [
+     "The hammer and nail did whatever they could.",
+     "The table still wobbles. It's perfectly good."
+    ],
+    "clash": " "
+   },
+   "uv": {
+    "ends": "ove",
+    "words": [
+     "love",
+     "glove",
+     "above",
+     "shove"
+    ],
+    "lines": [
+     "The mitten looked down on the world from above.",
+     "It fell from a gull who had no other glove."
+    ],
+    "clash": " uff "
+   },
+   "oov": {
+    "ends": "ove",
+    "words": [
+     "move",
+     "groove",
+     "prove",
+     "improve"
+    ],
+    "lines": [
+     "My grandfather clock has a wonderful groove.",
+     "He's tall and he's wooden, but look at him move."
+    ],
+    "clash": " oo "
+   },
+   "out": {
+    "ends": "out",
+    "words": [
+     "shout",
+     "trout",
+     "scout",
+     "spout",
+     "sprout",
+     "doubt"
+    ],
+    "lines": [
+     "The teapot was angry, and started to shout.",
+     "A whistle of steam came right out of her spout."
+    ],
+    "clash": " ow ound "
+   },
+   "ound": {
+    "ends": "ound",
+    "words": [
+     "sound",
+     "round",
+     "ground",
+     "pound",
+     "found",
+     "hound"
+    ],
+    "lines": [
+     "The hole that I lost is the hole that I found.",
+     "It's right where I left it, asleep in the ground."
+    ],
+    "clash": " ow own out "
+   },
+   "ore": {
+    "ends": "ore",
+    "words": [
+     "store",
+     "more",
+     "shore",
+     "core",
+     "door",
+     "four",
+     "floor",
+     "war"
+    ],
+    "lines": [
+     "The sea likes to visit. It knocks at the door,",
+     "and leaves little presents all over the floor."
+    ],
+    "clash": " orn orm ord "
+   },
+   "orn": {
+    "ends": "orn",
+    "words": [
+     "corn",
+     "horn",
+     "thorn",
+     "torn",
+     "born",
+     "warn"
+    ],
+    "lines": [
+     "They gave the young unicorn one more horn.",
+     "He blew it so loudly, he popped all the corn."
+    ],
+    "clash": " ore orm "
+   },
+   "orm": {
+    "ends": "orm",
+    "words": [
+     "storm",
+     "form",
+     "dorm",
+     "warm",
+     "swarm"
+    ],
+    "lines": [
+     "The kettle and I are both waiting for warm.",
+     "It hums me a song through the whole of the storm."
+    ],
+    "clash": " ore orn "
+   },
+   "ord": {
+    "ends": "ord",
+    "words": [
+     "cord",
+     "ford",
+     "lord",
+     "sword",
+     "board",
+     "roared"
+    ],
+    "lines": [
+     "The knight cut his sandwich in half with a sword.",
+     "He split the whole table, the chairs, and the board."
+    ],
+    "clash": " ore "
+   },
+   "ar": {
+    "ends": "ar",
+    "words": [
+     "car",
+     "star",
+     "jar",
+     "far",
+     "guitar"
+    ],
+    "lines": [
+     "I tried to put some of the night in a jar.",
+     "I got a small moth, and it swears it's a star."
+    ],
+    "clash": " ark arm "
+   },
+   "ark": {
+    "ends": "ark",
+    "words": [
+     "park",
+     "dark",
+     "shark",
+     "bark",
+     "spark"
+    ],
+    "lines": [
+     "The swimmers all left when I walked in the park.",
+     "I've nobody here on the slide, said the shark."
+    ],
+    "clash": " ock ar "
+   },
+   "arm": {
+    "ends": "arm",
+    "words": [
+     "farm",
+     "arm",
+     "charm",
+     "alarm",
+     "harm"
+    ],
+    "lines": [
+     "The rooster got tired of life on the farm.",
+     "He sleeps until ten, and he bought an alarm."
+    ],
+    "clash": " ar "
+   },
+   "eer": {
+    "ends": "ear",
+    "words": [
+     "ear",
+     "hear",
+     "year",
+     "near",
+     "deer",
+     "cheer",
+     "steer"
+    ],
+    "lines": [
+     "The road had a sign with a picture of deer.",
+     "They come every evening to look at it here."
+    ],
+    "clash": " "
+   },
+   "air": {
+    "ends": "air",
+    "words": [
+     "chair",
+     "hair",
+     "stair",
+     "bear",
+     "pear",
+     "square",
+     "where"
+    ],
+    "lines": [
+     "Somebody sat in the middle chair.",
+     "It's flat as a rug, and it smells of bear."
+    ],
+    "clash": " "
+   },
+   "erd": {
+    "ends": "erd",
+    "words": [
+     "herd",
+     "bird",
+     "word",
+     "third",
+     "stirred"
+    ],
+    "lines": [
+     "The dictionary dropped, and it squashed a word.",
+     "It used to say \"ostrich.\" It now just says \"bird.\""
+    ],
+    "clash": " ur urt "
+   },
+   "ur": {
+    "ends": "ur",
+    "words": [
+     "fur",
+     "blur",
+     "purr",
+     "her",
+     "stir"
+    ],
+    "lines": [
+     "The cat is a motor all covered in fur.",
+     "You start it by rubbing, and then it goes purr."
+    ],
+    "clash": " erd urt urse "
+   },
+   "urt": {
+    "ends": "irt",
+    "words": [
+     "shirt",
+     "dirt",
+     "skirt",
+     "hurt",
+     "dessert"
+    ],
+    "lines": [
+     "A worm came to dinner in only a shirt.",
+     "He'd eaten already. We offered him dirt."
+    ],
+    "clash": " erd ur "
+   },
+   "urse": {
+    "ends": "urse",
+    "words": [
+     "nurse",
+     "purse",
+     "worse",
+     "verse"
+    ],
+    "lines": [
+     "I'm sorry to say that there's one more verse.",
+     "The next one is longer, and probably worse."
+    ],
+    "clash": " ur "
+   },
+   "oy": {
+    "ends": "oy",
+    "words": [
+     "boy",
+     "toy",
+     "joy",
+     "enjoy",
+     "annoy"
+    ],
+    "lines": [
+     "The robot was given a wind-up toy.",
+     "It clapped, and he learned a new word, which was joy."
+    ],
+    "clash": " "
+   },
+   "unny": {
+    "ends": "unny",
+    "words": [
+     "bunny",
+     "sunny",
+     "funny",
+     "money",
+     "honey"
+    ],
+    "lines": [
+     "The bear has a bank, but he won't take your money.",
+     "He'll open the safe if you pay him in honey."
+    ],
+    "clash": " um un ump unch umble under "
+   },
+   "itten": {
+    "ends": "itten",
+    "words": [
+     "kitten",
+     "mitten",
+     "written",
+     "bitten"
+    ],
+    "lines": [
+     "My scarf disappeared, and I think it's the kitten.",
+     "She sleeps very well on the last of my mitten."
+    ],
+    "clash": " ing ink in inner "
+   },
+   "ickle": {
+    "ends": "ickle",
+    "words": [
+     "pickle",
+     "tickle",
+     "trickle",
+     "fickle"
+    ],
+    "lines": [
+     "A cucumber went for a swim with a pickle.",
+     "He came out all wrinkled, and said, \"What a tickle.\""
+    ],
+    "clash": " ick ill "
+   },
+   "azy": {
+    "ends": "azy",
+    "words": [
+     "lazy",
+     "crazy",
+     "hazy",
+     "daisy"
+    ],
+    "lines": [
+     "The weekend was warm and the river was lazy.",
+     "I floated all day with my nose in a daisy."
+    ],
+    "clash": " ay "
+   },
+   "umble": {
+    "ends": "umble",
+    "words": [
+     "tumble",
+     "mumble",
+     "crumble",
+     "rumble",
+     "stumble"
+    ],
+    "lines": [
+     "The apples went rolling and took quite a tumble.",
+     "We caught what we could, and we made it a crumble."
+    ],
+    "clash": " um un ump unch unny under "
+   },
+   "ation": {
+    "ends": "ation",
+    "words": [
+     "vacation",
+     "station",
+     "nation",
+     "creation"
+    ],
+    "lines": [
+     "My suitcase has gone on a nice long vacation.",
+     "I'm still standing here on the floor of the station."
+    ],
+    "clash": " ay ain ame "
+   },
+   "ocket": {
+    "ends": "ocket",
+    "words": [
+     "rocket",
+     "pocket",
+     "docket",
+     "locket"
+    ],
+    "lines": [
+     "I built out of buttons a very small rocket.",
+     "It flew to the moon and came back to my pocket."
+    ],
+    "clash": " ock ot "
+   },
+   "inner": {
+    "ends": "inner",
+    "words": [
+     "dinner",
+     "winner",
+     "spinner",
+     "beginner"
+    ],
+    "lines": [
+     "They gave a gold cup and a hat to the winner.",
+     "He ate them, and then he sat down to his dinner."
+    ],
+    "clash": " ing ink in itten "
+   },
+   "other": {
+    "ends": "other",
+    "words": [
+     "mother",
+     "brother",
+     "another",
+     "smother"
+    ],
+    "lines": [
+     "The kangaroo asked, \"Can I please have another?\"",
+     "\"There's room in the pocket for one,\" said his mother."
+    ],
+    "clash": " under "
+   },
+   "under": {
+    "ends": "under",
+    "words": [
+     "thunder",
+     "under",
+     "wonder",
+     "blunder"
+    ],
+    "lines": [
+     "The dog doesn't care for the noise of the thunder.",
+     "The bed is quite low, but he always fits under."
+    ],
+    "clash": " um un ump unch unny umble other "
+   },
+   "able": {
+    "ends": "able",
+    "words": [
+     "table",
+     "cable",
+     "able",
+     "stable",
+     "fable"
+    ],
+    "lines": [
+     "The horses have dinner at seven at the stable.",
+     "They don't pass the salt, and they stand at the table."
+    ],
+    "clash": " ay ail "
+   },
+   "ellow": {
+    "ends": "ellow",
+    "words": [
+     "yellow",
+     "fellow",
+     "mellow",
+     "bellow"
+    ],
+    "lines": [
+     "The lemon's a sour and serious fellow.",
+     "He'd like to be friends, and he'd like to be mellow."
+    ],
+    "clash": " ell "
+   }
+  },
+  "order": [
+   "at",
+   "ap",
+   "am",
+   "an",
+   "and",
+   "ack",
+   "ash",
+   "amp",
+   "atch",
+   "aft",
+   "ed",
+   "en",
+   "end",
+   "ell",
+   "est",
+   "et",
+   "elt",
+   "edge",
+   "ing",
+   "ink",
+   "in",
+   "ip",
+   "ig",
+   "it",
+   "ick",
+   "ill",
+   "ish",
+   "ift",
+   "ist",
+   "itch",
+   "ock",
+   "ot",
+   "op",
+   "uck",
+   "ug",
+   "um",
+   "un",
+   "uff",
+   "ump",
+   "ust",
+   "unch",
+   "udge",
+   "ake",
+   "ay",
+   "ail",
+   "ain",
+   "ate",
+   "ace",
+   "ame",
+   "ave",
+   "ade",
+   "age",
+   "ee",
+   "eep",
+   "eet",
+   "eed",
+   "een",
+   "eam",
+   "eel",
+   "eek",
+   "eez",
+   "each",
+   "east",
+   "ite",
+   "ie",
+   "ine",
+   "ime",
+   "ide",
+   "ice",
+   "ike",
+   "ile",
+   "ize",
+   "ive",
+   "ow",
+   "oe",
+   "own",
+   "one",
+   "ome",
+   "oat",
+   "ose",
+   "oke",
+   "ole",
+   "old",
+   "ope",
+   "ost",
+   "oon",
+   "ool",
+   "oot",
+   "oo",
+   "oose",
+   "ooz",
+   "ood",
+   "ook",
+   "uud",
+   "uv",
+   "oov",
+   "out",
+   "ound",
+   "ore",
+   "orn",
+   "orm",
+   "ord",
+   "ar",
+   "ark",
+   "arm",
+   "eer",
+   "air",
+   "erd",
+   "ur",
+   "urt",
+   "urse",
+   "oy",
+   "unny",
+   "itten",
+   "ickle",
+   "azy",
+   "umble",
+   "ation",
+   "ocket",
+   "inner",
+   "other",
+   "under",
+   "able",
+   "ellow"
+  ],
+  "twins": [
+   [
+    "uud",
+    "ood",
+    "ood"
+   ],
+   [
+    "oe",
+    "ow",
+    "ow"
+   ],
+   [
+    "own",
+    "one",
+    "own"
+   ],
+   [
+    "uv",
+    "oov",
+    "ove"
+   ],
+   [
+    "air",
+    "eer",
+    "ear"
+   ],
+   [
+    "um",
+    "ome",
+    "ome"
+   ],
+   [
+    "un",
+    "one",
+    "one"
+   ],
+   [
+    "ord",
+    "erd",
+    "ord"
+   ],
+   [
+    "arm",
+    "orm",
+    "arm"
+   ],
+   [
+    "ar",
+    "ore",
+    "ar"
+   ],
+   [
+    "ose",
+    "ooz",
+    "ose"
+   ],
+   [
+    "ate",
+    "ite",
+    "eight"
+   ],
+   [
+    "ake",
+    "eek",
+    "eak"
+   ],
+   [
+    "ed",
+    "eed",
+    "ead"
+   ],
+   [
+    "uff",
+    "oe",
+    "ough"
+   ],
+   [
+    "eet",
+    "ate",
+    "eat"
+   ]
+  ],
+  "levels": [
+   [
+    "Cat, Hat",
+    3,
+    [
+     "at",
+     "ool",
+     "ink"
+    ],
+    "",
+    false
+   ],
+   [
+    "Knock, Knock",
+    3,
+    [
+     "ock",
+     "ust",
+     "ile"
+    ],
+    "",
+    false
+   ],
+   [
+    "Lucky Duck",
+    3,
+    [
+     "uck",
+     "arm",
+     "ell"
+    ],
+    "",
+    false
+   ],
+   [
+    "Hop to It",
+    3,
+    [
+     "op",
+     "et",
+     "ow"
+    ],
+    "",
+    false
+   ],
+   [
+    "Big Wig",
+    3,
+    [
+     "ig",
+     "ump",
+     "ot"
+    ],
+    "",
+    false
+   ],
+   [
+    "Snug as a Bug",
+    3,
+    [
+     "ug",
+     "ark",
+     "ail"
+    ],
+    "",
+    false
+   ],
+   [
+    "Snack Attack",
+    3,
+    [
+     "ack",
+     "edge",
+     "out"
+    ],
+    "",
+    false
+   ],
+   [
+    "Top of the Hill",
+    3,
+    [
+     "ill",
+     "eed",
+     "end"
+    ],
+    "",
+    false
+   ],
+   [
+    "Do You Hear It?",
+    4,
+    [
+     "eer",
+     "ome",
+     "unny",
+     "ee"
+    ],
+    "",
+    false
+   ],
+   [
+    "Bait and Plate",
+    4,
+    [
+     "ate",
+     "oe",
+     "ooz",
+     "un"
+    ],
+    "",
+    false
+   ],
+   [
+    "Blue Shoe",
+    4,
+    [
+     "oo",
+     "ur",
+     "uff",
+     "ie"
+    ],
+    "",
+    false
+   ],
+   [
+    "Night Light",
+    4,
+    [
+     "ite",
+     "oat",
+     "ade",
+     "ain"
+    ],
+    "",
+    false
+   ],
+   [
+    "Say It Again",
+    4,
+    [
+     "ay",
+     "air",
+     "eam",
+     "oot"
+    ],
+    "",
+    false
+   ],
+   [
+    "Whole Bowl",
+    4,
+    [
+     "ole",
+     "orm",
+     "ace",
+     "eet"
+    ],
+    "",
+    false
+   ],
+   [
+    "Cheese, Please",
+    4,
+    [
+     "eez",
+     "umble",
+     "ost",
+     "ine"
+    ],
+    "",
+    false
+   ],
+   [
+    "Prize Pies",
+    4,
+    [
+     "ize",
+     "itten",
+     "other",
+     "um"
+    ],
+    "",
+    false
+   ],
+   [
+    "Good Food",
+    5,
+    [
+     "uud",
+     "ood",
+     "urse",
+     "itch",
+     "ive"
+    ],
+    "ood",
+    false
+   ],
+   [
+    "Low Cow",
+    5,
+    [
+     "oe",
+     "ow",
+     "and",
+     "in",
+     "unch"
+    ],
+    "ow",
+    false
+   ],
+   [
+    "Love on the Move",
+    5,
+    [
+     "uv",
+     "oov",
+     "ook",
+     "ocket",
+     "ing"
+    ],
+    "ove",
+    false
+   ],
+   [
+    "Bear Ear",
+    5,
+    [
+     "air",
+     "eer",
+     "ift",
+     "ide",
+     "ellow"
+    ],
+    "ear",
+    false
+   ],
+   [
+    "Come Home",
+    5,
+    [
+     "um",
+     "ome",
+     "own",
+     "elt",
+     "amp"
+    ],
+    "ome",
+    false
+   ],
+   [
+    "Sword Word",
+    5,
+    [
+     "ord",
+     "erd",
+     "ist",
+     "eep",
+     "aft"
+    ],
+    "ord",
+    false
+   ],
+   [
+    "Warm Farm",
+    5,
+    [
+     "arm",
+     "orm",
+     "ose",
+     "azy",
+     "east"
+    ],
+    "arm",
+    false
+   ],
+   [
+    "Those Shoes",
+    5,
+    [
+     "ose",
+     "ooz",
+     "urt",
+     "ound",
+     "it"
+    ],
+    "ose",
+    false
+   ],
+   [
+    "One Bone",
+    6,
+    [
+     "un",
+     "one",
+     "orn",
+     "am",
+     "each"
+    ],
+    "one",
+    true
+   ],
+   [
+    "Eight Heights",
+    6,
+    [
+     "ate",
+     "ite",
+     "old",
+     "ame",
+     "ickle"
+    ],
+    "eight",
+    true
+   ],
+   [
+    "Bread and Bead",
+    6,
+    [
+     "ed",
+     "eed",
+     "ash",
+     "ar",
+     "oose"
+    ],
+    "ead",
+    true
+   ],
+   [
+    "Rough Dough",
+    6,
+    [
+     "uff",
+     "oe",
+     "age",
+     "inner",
+     "ip"
+    ],
+    "ough",
+    true
+   ],
+   [
+    "War Car",
+    6,
+    [
+     "ar",
+     "ore",
+     "eel",
+     "able",
+     "oke"
+    ],
+    "ar",
+    true
+   ],
+   [
+    "Brown Throne",
+    6,
+    [
+     "own",
+     "one",
+     "ike",
+     "atch",
+     "ice"
+    ],
+    "own",
+    true
+   ],
+   [
+    "Great Treat",
+    6,
+    [
+     "eet",
+     "ate",
+     "ake",
+     "ation",
+     "en"
+    ],
+    "eat",
+    true
+   ],
+   [
+    "The Last Verse",
+    6,
+    [
+     "ake",
+     "eek",
+     "ish",
+     "ime",
+     "an"
+    ],
+    "eak",
+    true
+   ]
+  ],
+  "loners": [
+   "orange",
+   "silver",
+   "purple",
+   "month",
+   "ninth",
+   "wolf",
+   "angel",
+   "bulb",
+   "wasp",
+   "depth"
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy",
+    "right": false
+   },
+   "sonnet": {
+    "who": "Sonnet",
+    "color": "sonnet",
+    "mood": "worried",
+    "hat": "flower",
+    "hat_color": "star"
+   },
+   "glad": {
+    "who": "Sonnet",
+    "color": "sonnet",
+    "mood": "joy",
+    "hat": "flower",
+    "hat_color": "star"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "sonnet",
+     "I sneezed, and every rhyme fell out of my book!"
+    ],
+    [
+     "sonnet",
+     "Link the words that rhyme, and I'll remember how my verses go."
+    ],
+    [
+     "you",
+     "Bless you. Let's see..."
+    ]
+   ],
+   "land1": [
+    [
+     "glad",
+     "Those are the easy ones back. Listen closely now."
+    ],
+    [
+     "sonnet",
+     "In Echo Canyon, words sound the same and don't look it."
+    ]
+   ],
+   "land2": [
+    [
+     "sonnet",
+     "Careful at Lookalike Lake. Those words look the same and don't sound it!"
+    ]
+   ],
+   "land3": [
+    [
+     "glad",
+     "I'm reading at the Moonlit Stage tonight! One word up there rhymes with no other."
+    ],
+    [
+     "you",
+     "It can sit in the front row."
+    ]
+   ],
+   "end": [
+    [
+     "glad",
+     "That's the very last verse! They clapped until the lamps shook."
+    ],
+    [
+     "glad",
+     "I'll keep a tissue handy from now on."
+    ]
+   ]
+  }
+ },
+ "recipe": {
+  "hardest": 16,
+  "tries": 10,
+  "numbers": [
+   {
+    "name": "rows",
+    "from": 4,
+    "to": 6
+   }
+  ],
+  "choices": [
+   {
+    "name": "look",
+    "of": [
+     "Ditty",
+     "Jingle",
+     "Ballad",
+     "Limerick",
+     "Refrain",
+     "Lullaby",
+     "Chorus",
+     "Ode"
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "name": "twins",
+    "after": 0,
+    "chance": 0.6
+   },
+   {
+    "name": "loner",
+    "after": 2,
+    "chance": 0.5
+   }
+  ]
+ }
+}

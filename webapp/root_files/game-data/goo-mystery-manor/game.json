@@ -1,0 +1,2527 @@
+{
+ "name": "Goo Mystery Manor",
+ "order": 1,
+ "category": "Puzzle",
+ "icon": "key",
+ "description": "A creaky manor to solve room by room. Find clues, open secret doors, catch the fibs, and name who did it. Every mystery is new.",
+ "keywords": "mystery, detective, clues, whodunit, deduction, logic, manor, mansion, ghosts, escape room, secret doors, suspects, case, solve, story, hidden, puzzle",
+ "how": [
+  "Tap what sparkles. Turn things around, dust for prints, and read what you find.",
+  "Ask everybody where they were. A few of them fib about it, once.",
+  "Find something that doesn't fit a goo's story, and show it to them.",
+  "Open the manor's rooms by solving what keeps them shut.",
+  "The case board gathers every clue. Cross out who, where, when, and why, until one of each is left.",
+  "Name who did it, where, and why. A wrong answer costs a star, and never the case."
+ ],
+ "tips": [
+  "Whoever did it was alone in the room at the time. So a room with an innocent goo in it wasn't the one.",
+  "A goo who fibs isn't always guilty. Some of them are only embarrassed.",
+  "Goos only ever fib about where they were. Everything else they say is true.",
+  "Find out when it was done first. After that, everybody's story tells you more.",
+  "On the case board, Help Me marks the clues that can still cross something out.",
+  "Hints come in three steps, and they're free. The third one does it for you.",
+  "A mystery with the same length and number is the same for everybody, so you can solve one with a friend."
+ ],
+ "keys": "Move between things with the arrow keys, and press Enter to tap. W, A, S, and D move the view, M shows the whole manor, C opens the case board, and H gives a hint. Arrow keys turn what you look at. Backspace goes back.",
+ "pad_how": "Move with the stick or D-pad and press A to choose. B goes back, X opens the case board, Y gives a hint, and the right trigger shows the whole manor.",
+ "pad": {
+  "x": "c",
+  "y": "h",
+  "b": "Backspace",
+  "rt": "m"
+ },
+ "background": "night",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start again from the first case? You'll lose your stars and the mystery you're in.",
+ "settings": {},
+ "levels": [],
+ "recipe": {
+  "first": "cases",
+  "hardest": 60,
+  "tries": 60,
+  "seed": 11,
+  "numbers": [],
+  "choices": [
+   {
+    "name": "crime",
+    "of": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13"
+    ]
+   }
+  ],
+  "extras": []
+ },
+ "content": {
+  "cases": [
+   {
+    "size": 0,
+    "crime": 0,
+    "free": 2,
+    "rooms": [
+     4,
+     3,
+     5,
+     0
+    ],
+    "goos": [
+     {
+      "c": 0,
+      "at": [
+       4,
+       5,
+       4
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 4
+     },
+     {
+      "c": 11,
+      "at": [
+       3,
+       3,
+       5
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 3
+     },
+     {
+      "c": 2,
+      "at": [
+       5,
+       -1,
+       4
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 5
+     }
+    ],
+    "who": 2,
+    "where": 0,
+    "when": 1,
+    "reasons": [
+     0,
+     1,
+     2
+    ],
+    "why": 0,
+    "locks": [
+     {
+      "kind": "scales",
+      "to": [
+       5
+      ]
+     },
+     {
+      "kind": "picture",
+      "to": [
+       0
+      ]
+     }
+    ],
+    "clues": [
+     {
+      "k": "mark",
+      "room": 4,
+      "n": 0,
+      "t": "Little prints, all over the silver cake knife."
+     },
+     {
+      "k": "whole",
+      "room": 4,
+      "at": 0,
+      "t": "A photograph of the happy cake. The clock behind it says seven."
+     },
+     {
+      "k": "stuff",
+      "room": 3,
+      "n": 0
+     },
+     {
+      "k": "gone",
+      "room": 3,
+      "at": 2,
+      "t": "A note from the baker: \"Nine o'clock. I came for a slice. There was no slice.\""
+     },
+     {
+      "k": "note",
+      "room": 5,
+      "of": [
+       0,
+       1
+      ],
+      "t": "A page from a diary, half eaten: \"I only did it...\""
+     },
+     {
+      "k": "never",
+      "room": 0,
+      "g": 2,
+      "a": 1
+     }
+    ]
+   },
+   {
+    "size": 0,
+    "crime": 1,
+    "free": 2,
+    "rooms": [
+     4,
+     7,
+     8,
+     6,
+     3
+    ],
+    "goos": [
+     {
+      "c": 8,
+      "at": [
+       8,
+       7,
+       3
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 4
+     },
+     {
+      "c": 6,
+      "at": [
+       6,
+       6,
+       7
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 7
+     },
+     {
+      "c": 3,
+      "at": [
+       7,
+       3,
+       3
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 8
+     },
+     {
+      "c": 1,
+      "at": [
+       4,
+       4,
+       6
+      ],
+      "lie": 2,
+      "real": -1,
+      "stand": 6
+     }
+    ],
+    "who": 3,
+    "where": 8,
+    "when": 2,
+    "reasons": [
+     0,
+     1,
+     2,
+     11
+    ],
+    "why": 1,
+    "locks": [
+     {
+      "kind": "eyes",
+      "to": [
+       8
+      ]
+     },
+     {
+      "kind": "tune",
+      "to": [
+       6
+      ]
+     },
+     {
+      "kind": "light",
+      "to": [
+       3
+      ]
+     }
+    ],
+    "clues": [
+     {
+      "k": "trace",
+      "room": 4,
+      "n": 2
+     },
+     {
+      "k": "whole",
+      "room": 4,
+      "at": 1,
+      "t": "A photograph of the cat, gray and cross. It's eight o'clock, and somebody has just sat on it."
+     },
+     {
+      "k": "storey",
+      "room": 7,
+      "n": 2,
+      "t": "Green paw prints on the carpet, all on one floor."
+     },
+     {
+      "k": "shut",
+      "room": 7,
+      "r": 6,
+      "at": 2,
+      "t": "A sign for the door: \"Library closed at nine. The books are sleeping.\""
+     },
+     {
+      "k": "note",
+      "room": 8,
+      "of": [
+       1,
+       2
+      ],
+      "t": "A page from a diary with green thumbs all over it."
+     },
+     {
+      "k": "never",
+      "room": 3,
+      "g": 3,
+      "a": 2
+     }
+    ]
+   },
+   {
+    "size": 1,
+    "crime": 2,
+    "free": 2,
+    "rooms": [
+     4,
+     5,
+     7,
+     1,
+     0,
+     10
+    ],
+    "goos": [
+     {
+      "c": 4,
+      "at": [
+       7,
+       4,
+       4
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 4
+     },
+     {
+      "c": 7,
+      "at": [
+       4,
+       5,
+       5
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 5
+     },
+     {
+      "c": 5,
+      "at": [
+       10,
+       7,
+       5
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 7
+     },
+     {
+      "c": 10,
+      "at": [
+       7,
+       4,
+       1
+      ],
+      "lie": 0,
+      "real": 0,
+      "stand": 1
+     },
+     {
+      "c": 9,
+      "at": [
+       5,
+       10,
+       7
+      ],
+      "lie": 0,
+      "real": -1,
+      "stand": 10
+     }
+    ],
+    "who": 4,
+    "where": 1,
+    "when": 0,
+    "reasons": [
+     0,
+     1,
+     2,
+     10
+    ],
+    "why": 1,
+    "locks": [
+     {
+      "kind": "light",
+      "to": [
+       7
+      ]
+     },
+     {
+      "kind": "lift",
+      "to": [
+       1
+      ]
+     },
+     {
+      "kind": "gears",
+      "to": [
+       0
+      ]
+     },
+     {
+      "kind": "tune",
+      "to": [
+       10
+      ]
+     }
+    ],
+    "clues": [
+     {
+      "k": "gone",
+      "room": 4,
+      "at": 1,
+      "t": "A ghost has written on a mirror: \"Eight o'clock. Free at last! Lovely curtains.\""
+     },
+     {
+      "k": "mark",
+      "room": 5,
+      "n": 3
+     },
+     {
+      "k": "stuff",
+      "room": 7,
+      "n": 1
+     },
+     {
+      "k": "shut",
+      "room": 4,
+      "r": 5,
+      "at": 0,
+      "t": "A sign for the door: \"Closed at seven. The ferns are having a bath.\""
+     },
+     {
+      "k": "seat",
+      "room": 1,
+      "g": 3,
+      "r": 0,
+      "at": 0,
+      "t": "A photograph of somebody asleep on the jam. The clock says seven."
+     },
+     {
+      "k": "note",
+      "room": 10,
+      "of": [
+       0,
+       1,
+       2
+      ],
+      "t": "A page from a diary. It's cold, and it hums."
+     },
+     {
+      "k": "never",
+      "room": 0,
+      "g": 4,
+      "a": 0
+     },
+     {
+      "k": "never",
+      "room": 7,
+      "g": 4,
+      "a": 2
+     }
+    ]
+   },
+   {
+    "size": 1,
+    "crime": 3,
+    "free": 2,
+    "rooms": [
+     4,
+     3,
+     7,
+     6,
+     8,
+     0,
+     11,
+     10
+    ],
+    "goos": [
+     {
+      "c": 11,
+      "at": [
+       3,
+       3,
+       4
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 3
+     },
+     {
+      "c": 3,
+      "at": [
+       7,
+       10,
+       4
+      ],
+      "lie": 1,
+      "real": 11,
+      "stand": 4
+     },
+     {
+      "c": 1,
+      "at": [
+       7,
+       3,
+       7
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 7
+     },
+     {
+      "c": 6,
+      "at": [
+       8,
+       6,
+       4
+      ],
+      "lie": 1,
+      "real": -1,
+      "stand": 6
+     },
+     {
+      "c": 0,
+      "at": [
+       4,
+       8,
+       8
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 8
+     }
+    ],
+    "who": 3,
+    "where": 0,
+    "when": 1,
+    "reasons": [
+     0,
+     1,
+     2,
+     12
+    ],
+    "why": 2,
+    "locks": [
+     {
+      "kind": "scales",
+      "to": [
+       7
+      ]
+     },
+     {
+      "kind": "picture",
+      "to": [
+       6
+      ]
+     },
+     {
+      "kind": "eyes",
+      "to": [
+       8
+      ]
+     },
+     {
+      "kind": "lift",
+      "to": [
+       0
+      ]
+     },
+     {
+      "kind": "light",
+      "to": [
+       11,
+       10
+      ]
+     }
+    ],
+    "clues": [
+     {
+      "k": "whole",
+      "room": 4,
+      "at": 0,
+      "t": "A photograph of the tuba in fine voice. The clock says seven, and so do the ears of whoever took it."
+     },
+     {
+      "k": "trace",
+      "room": 3,
+      "n": 0
+     },
+     {
+      "k": "stuff",
+      "room": 7,
+      "n": 0
+     },
+     {
+      "k": "gone",
+      "room": 6,
+      "at": 2,
+      "t": "A concert program: \"Nine o'clock. Tuba solo. Canceled. Bring a spoon.\""
+     },
+     {
+      "k": "unmark",
+      "room": 8,
+      "n": 1
+     },
+     {
+      "k": "shut",
+      "room": 8,
+      "r": 6,
+      "at": 1,
+      "t": "A sign for the door: \"Library closed at eight. Somebody is reading very quietly.\""
+     },
+     {
+      "k": "shut",
+      "room": 0,
+      "r": 10,
+      "at": 1
+     },
+     {
+      "k": "note",
+      "room": 11,
+      "of": [
+       2,
+       3
+      ],
+      "t": "A sticky page from a diary: \"I had to do it...\""
+     },
+     {
+      "k": "note",
+      "room": 10,
+      "of": [
+       0,
+       2
+      ],
+      "t": "Another sticky page, with different handwriting. Or is it the jelly?"
+     }
+    ]
+   },
+   {
+    "size": 1,
+    "crime": 4,
+    "free": 2,
+    "rooms": [
+     4,
+     1,
+     2,
+     5,
+     8,
+     7,
+     10,
+     9
+    ],
+    "goos": [
+     {
+      "c": 10,
+      "at": [
+       4,
+       8,
+       1
+      ],
+      "lie": 2,
+      "real": 7,
+      "stand": 4
+     },
+     {
+      "c": 5,
+      "at": [
+       1,
+       10,
+       4
+      ],
+      "lie": 2,
+      "real": 5,
+      "stand": 1
+     },
+     {
+      "c": 7,
+      "at": [
+       5,
+       5,
+       4
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 5
+     },
+     {
+      "c": 4,
+      "at": [
+       9,
+       2,
+       8
+      ],
+      "lie": 2,
+      "real": -1,
+      "stand": 8
+     },
+     {
+      "c": 2,
+      "at": [
+       7,
+       8,
+       2
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 7
+     }
+    ],
+    "who": 3,
+    "where": 9,
+    "when": 2,
+    "reasons": [
+     0,
+     1,
+     2,
+     13
+    ],
+    "why": 0,
+    "locks": [
+     {
+      "kind": "gears",
+      "to": [
+       2
+      ]
+     },
+     {
+      "kind": "tune",
+      "to": [
+       5
+      ]
+     },
+     {
+      "kind": "picture",
+      "to": [
+       8
+      ]
+     },
+     {
+      "kind": "lift",
+      "to": [
+       7,
+       10
+      ]
+     },
+     {
+      "kind": "eyes",
+      "to": [
+       9
+      ]
+     }
+    ],
+    "clues": [
+     {
+      "k": "whole",
+      "room": 4,
+      "at": 1,
+      "t": "A photograph of the big clock at eight. It's smiling. It's got a face, after all."
+     },
+     {
+      "k": "mark",
+      "room": 1,
+      "n": 1
+     },
+     {
+      "k": "storey",
+      "room": 2,
+      "n": 3,
+      "t": "A bill from a mouse: \"For being kept awake by unscrewing at the top of the house: one cheese.\""
+     },
+     {
+      "k": "shut",
+      "room": 5,
+      "r": 10,
+      "at": 2,
+      "t": "A sign for the door: \"Clock Tower closed at nine. Please don't ask what time that is.\""
+     },
+     {
+      "k": "seat",
+      "room": 2,
+      "g": 1,
+      "r": 5,
+      "at": 2,
+      "t": "A photograph of somebody asking a cabbage for directions. The clock says nine."
+     },
+     {
+      "k": "seat",
+      "room": 10,
+      "g": 0,
+      "r": 7,
+      "at": 2
+     },
+     {
+      "k": "shut",
+      "room": 7,
+      "r": 8,
+      "at": 2
+     },
+     {
+      "k": "note",
+      "room": 8,
+      "of": [
+       0,
+       1,
+       2
+      ],
+      "t": "A page from a diary, with tiny gears stuck to it."
+     },
+     {
+      "k": "never",
+      "room": 10,
+      "g": 3,
+      "a": 1
+     },
+     {
+      "k": "never",
+      "room": 9,
+      "g": 3,
+      "a": 2
+     }
+    ]
+   },
+   {
+    "size": 2,
+    "crime": 5,
+    "free": 3,
+    "rooms": [
+     4,
+     3,
+     5,
+     7,
+     6,
+     1,
+     0,
+     8,
+     10,
+     9,
+     11,
+     2
+    ],
+    "goos": [
+     {
+      "c": 3,
+      "at": [
+       1,
+       4,
+       4
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 4
+     },
+     {
+      "c": 0,
+      "at": [
+       8,
+       8,
+       4
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 8
+     },
+     {
+      "c": 1,
+      "at": [
+       7,
+       11,
+       3
+      ],
+      "lie": 1,
+      "real": 7,
+      "stand": 7
+     },
+     {
+      "c": 6,
+      "at": [
+       6,
+       6,
+       5
+      ],
+      "lie": -1,
+      "real": -1,
+      "stand": 6
+     },
+     {
+      "c": 2,
+      "at": [
+       5,
+       5,
+       9
+      ],
+      "lie": 1,
+      "real": 9,
+      "stand": 9
+     },
+     {
+      "c": 10,
+      "at": [
+       3,
+       3,
+       4
+      ],
+      "lie": 1,
+      "real": -1,
+      "stand": 3
+     }
+    ],
+    "who": 5,
+    "where": 2,
+    "when": 1,
+    "reasons": [
+     0,
+     1,
+     2,
+     11,
+     14
+    ],
+    "why": 0,
+    "locks": [
+     {
+      "kind": "picture",
+      "to": [
+       7
+      ]
+     },
+     {
+      "kind": "tune",
+      "to": [
+       6
+      ]
+     },
+     {
+      "kind": "gears",
+      "to": [
+       1
+      ]
+     },
+     {
+      "kind": "lift",
+      "to": [
+       0
+      ]
+     },
+     {
+      "kind": "eyes",
+      "to": [
+       8
+      ]
+     },
+     {
+      "kind": "light",
+      "to": [
+       10,
+       9
+      ]
+     },
+     {
+      "kind": "scales",
+      "to": [
+       11
+      ]
+     },
+     {
+      "kind": "light",
+      "to": [
+       2
+      ]
+     }
+    ],
+    "clues": [
+     {
+      "k": "trace",
+      "room": 4,
+      "n": 2,
+      "t": "The feather duster is as long as a giraffe. Something is caught in it."
+     },
+     {
+      "k": "whole",
+      "room": 3,
+      "at": 0
+     },
+     {
+      "k": "stuff",
+      "room": 5,
+      "n": 2
+     },
+     {
+      "k": "gone",
+      "room": 7,
+      "at": 2,
+      "t": "A note, in very shaky writing: \"Nine o'clock. The stairs laughed. I'm going home.\""
+     },
+     {
+      "k": "shut",
+      "room": 6,
+      "r": 3,
+      "at": 1,
+      "t": "A sign for the door: \"Kitchen closed at eight. The soup needs to think.\""
+     },
+     {
+      "k": "unmark",
+      "room": 1,
+      "n": 2
+     },
+     {
+      "k": "seat",
+      "room": 8,
+      "g": 2,
+      "r": 7,
+      "at": 1,
+      "t": "A photograph of somebody singing to a bucket. The clock says eight."
+     },
+     {
+      "k": "shut",
+      "room": 0,
+      "r": 5,
+      "at": 1,
+      "t": "A sign for the door: \"Closed at eight. Kevin the cabbage has visitors.\""
+     },
+     {
+      "k": "seat",
+      "room": 10,
+      "g": 0,
+      "r": 1,
+      "at": 0
+     },
+     {
+      "k": "note",
+      "room": 11,
+      "of": [
+       0,
+       1,
+       2
+      ],
+      "t": "A page from a diary. The paper purrs when you hold it."
+     },
+     {
+      "k": "never",
+      "room": 9,
+      "g": 5,
+      "a": 1
+     },
+     {
+      "k": "never",
+      "room": 2,
+      "g": 5,
+      "a": 2
+     }
+    ]
+   }
+  ],
+  "cast": [
+   {
+    "id": "duke",
+    "name": "Duke Wobblesworth",
+    "color": "#8a5bd6",
+    "ink": "#e9d8ff",
+    "mark": 0,
+    "trace": 3,
+    "wears": [
+     "cape",
+     "crown"
+    ],
+    "eyes": "slits",
+    "hi": "Ah, the detective! You may admire my crown. Briefly.",
+    "shrug": "A fascinating object. I own three.",
+    "secret": "Very well. I was talking to my own reflection. He's a good listener. But I won't say where!",
+    "guilty": "It was I! And I did it with tremendous style.",
+    "no": "Me? I've never done anything myself in my life. I have staff.",
+    "hum": "Somebody common, I expect."
+   },
+   {
+    "id": "trill",
+    "name": "Madame Trill",
+    "color": "#ef6fa6",
+    "ink": "#ffffff",
+    "mark": 0,
+    "trace": 2,
+    "wears": [
+     "bow"
+    ],
+    "eyes": "round",
+    "hi": "Daaarling! Ask me anything. In any key you like!",
+    "shrug": "Lovely, darling. It doesn't rhyme with anything, though.",
+    "secret": "Oh, all right! I was singing to a bucket. It has such an echo! But I won't say where!",
+    "guilty": "I confess! In B flat!",
+    "no": "Me? I've been singing all evening! Ask anybody with ears. Ask the ears!",
+    "hum": "For the applause, darling. It's always the applause."
+   },
+   {
+    "id": "pip",
+    "name": "Little Pip",
+    "color": "#ffcf3a",
+    "ink": "#b5651d",
+    "mark": 0,
+    "trace": 0,
+    "wears": [
+     "scarf"
+    ],
+    "eyes": "round",
+    "hi": "Are you a real detective? Can I hold your magnifying glass? Why not?",
+    "shrug": "Is that a clue? Can I lick it?",
+    "secret": "I was building a fort. It had a drawbridge! But I won't say where!",
+    "guilty": "It was me! Was I sneaky? I was SO sneaky.",
+    "no": "It wasn't me! I'd have told everybody by now!",
+    "hum": "I don't know. Why does anybody do anything?"
+   },
+   {
+    "id": "bilge",
+    "name": "Captain Bilge",
+    "color": "#2fb3a5",
+    "ink": "#0d5a55",
+    "mark": 1,
+    "trace": 0,
+    "wears": [
+     "scarf",
+     "moustache"
+    ],
+    "eyes": "one",
+    "hi": "Ahoy! Mind the wet floor. I bring it with me.",
+    "shrug": "I've seen bigger. I've seen it in a storm!",
+    "secret": "Aye, all right. I was being seasick. On land. Tell no one! But I won't say where!",
+    "guilty": "Aye, 'twas me. I'd do it again in a gale!",
+    "no": "Me? I was at sea! In my mind.",
+    "hum": "Mutiny, most likely."
+   },
+   {
+    "id": "flutter",
+    "name": "Count Flutter",
+    "color": "#6b4a8c",
+    "ink": "#d9b3ff",
+    "mark": 1,
+    "trace": 3,
+    "wears": [
+     "cape",
+     "bat_wings"
+    ],
+    "eyes": "slits",
+    "hi": "Good eeevening. I'm not a vampire. I just like the cape.",
+    "shrug": "Is it tomato? No? Then take it away.",
+    "secret": "I admit it. I was afraid of the dark. It's very dark in there! But I won't say where!",
+    "guilty": "Yes! It vas me! I even did the laugh.",
+    "no": "I vould never! I faint if I step on a biscuit.",
+    "hum": "Because it vas a full moon. It's alvays that."
+   },
+   {
+    "id": "cog",
+    "name": "Tilly Cog",
+    "color": "#e8854a",
+    "ink": "#6b2f12",
+    "mark": 1,
+    "trace": 1,
+    "wears": [
+     "glasses",
+     "headphones"
+    ],
+    "eyes": "one",
+    "hi": "Hold this screw. Thanks. What did you want?",
+    "shrug": "Needs oil. Everything needs oil.",
+    "secret": "Fine. I was taking the doorbell apart. It works now. Mostly. But I won't say where!",
+    "guilty": "It was me. I kept the leftover screws.",
+    "no": "If I'd done it, there'd be a lever.",
+    "hum": "Somebody wanted to see how it worked. I always do."
+   },
+   {
+    "id": "knit",
+    "name": "Granny Knit",
+    "color": "#c79be8",
+    "ink": "#6a3f96",
+    "mark": 2,
+    "trace": 0,
+    "wears": [
+     "scarf",
+     "puff_tail"
+    ],
+    "eyes": "one",
+    "hi": "Hello, dear. You look cold. I'll knit you a detective.",
+    "shrug": "That's nice, dear. Would you like it in wool?",
+    "secret": "Oh, bother. I was reading a book about pirates. With rude words! But I won't say where!",
+    "guilty": "It was me, dear. I had such a lovely time.",
+    "no": "Me, dear? I drop a stitch if a spoon falls over.",
+    "hum": "They were hungry, I should think. Everybody looks thin."
+   },
+   {
+    "id": "fern",
+    "name": "Miss Fern",
+    "color": "#5fbf5a",
+    "ink": "#1f6a35",
+    "mark": 2,
+    "trace": 1,
+    "wears": [
+     "glasses",
+     "straw_hat"
+    ],
+    "eyes": "round",
+    "hi": "Shh. The ferns are asleep.",
+    "shrug": "Will it grow if I water it?",
+    "secret": "I was telling a cactus my secrets. It never told anyone. Until now. But I won't say where!",
+    "guilty": "It was me. The daisies put me up to it.",
+    "no": "I was with my plants! They'd all speak up for me. Slowly.",
+    "hum": "Too much sun. Or not enough."
+   },
+   {
+    "id": "smudge",
+    "name": "Signor Smudge",
+    "color": "#4fa3e8",
+    "ink": "#ffffff",
+    "mark": 2,
+    "trace": 2,
+    "wears": [
+     "bow_tie",
+     "beanie"
+    ],
+    "eyes": "slits",
+    "hi": "Do not move! The light on you is perfect. Now move. It's gone.",
+    "shrug": "I'd paint it blue. I'd paint everything blue.",
+    "secret": "I was painting by numbers. Never tell the museum! But I won't say where!",
+    "guilty": "Yes, it was me. I call it my finest work!",
+    "no": "If I had done it, I'd have signed it!",
+    "hum": "For art! Everything is for art. Except lunch."
+   },
+   {
+    "id": "fizz",
+    "name": "Professor Fizz",
+    "color": "#7ddc9a",
+    "ink": "#167a4a",
+    "mark": 3,
+    "trace": 1,
+    "wears": [
+     "glasses",
+     "antennae"
+    ],
+    "eyes": "round",
+    "hi": "Careful! That puddle is an experiment. So is that one. So are you.",
+    "shrug": "Interesting! No. Wait. No.",
+    "secret": "Ah. I was being a teapot. For science! I poured rather well. But I won't say where!",
+    "guilty": "It was me! The results were wonderful.",
+    "no": "I couldn't have! I've got a chart that proves it. It's upside down.",
+    "hum": "Chemistry! It's always chemistry."
+   },
+   {
+    "id": "mumble",
+    "name": "Mr. Mumble",
+    "color": "#8fa1b8",
+    "ink": "#2c3b52",
+    "mark": 3,
+    "trace": 2,
+    "wears": [
+     "bow_tie",
+     "moustache"
+    ],
+    "eyes": "slits",
+    "hi": "You rang? No? Somebody always rings.",
+    "shrug": "Shall I put that somewhere, or simply hold it for ever?",
+    "secret": "I was sliding down the banister. I regret nothing. But I won't say where!",
+    "guilty": "It was the butler. It's always the butler. I'm the butler.",
+    "no": "I was polishing. I am always polishing.",
+    "hum": "It isn't my place to say. It was probably boredom."
+   },
+   {
+    "id": "crumpet",
+    "name": "Cook Crumpet",
+    "color": "#ffb0a0",
+    "ink": "#a8432e",
+    "mark": 3,
+    "trace": 0,
+    "wears": [
+     "scarf",
+     "chef_hat"
+    ],
+    "eyes": "one",
+    "hi": "Taste this! No? Taste this, then!",
+    "shrug": "You can't eat that. I've tried.",
+    "secret": "I was eating somebody else's cooking. Don't tell my soup! But I won't say where!",
+    "guilty": "It was me! And it needed more salt.",
+    "no": "I've had both hands in dough since breakfast!",
+    "hum": "Not enough butter. That's behind most crimes."
+   }
+  ],
+  "crimes": [
+   {
+    "t": "Who Ate the Wedding Cake?",
+    "did": "ate the wedding cake",
+    "thing": "the wedding cake",
+    "turn": "the empty cake stand",
+    "obj": "stand",
+    "dust": "the silver cake knife",
+    "fine": "still five floors high",
+    "gone": "Only crumbs left!",
+    "why": [
+     [
+      "to see what was in the middle",
+      "{n} asked the baker, and knew all along that the middle was more cake."
+     ],
+     [
+      "to save the tiny bride and groom",
+      "{n} thinks the bride and groom are made of soap."
+     ],
+     [
+      "because it was looking at them",
+      "{n} was facing the other way all evening."
+     ]
+    ],
+    "end": "Everybody had toast instead, with a tiny bride and groom on it.",
+    "first": "Somebody ate the wedding cake. All five floors of it!"
+   },
+   {
+    "t": "Who Painted the Cat?",
+    "did": "painted the manor's cat",
+    "thing": "the cat",
+    "turn": "the paint pot",
+    "obj": "pot",
+    "dust": "the cat's food bowl",
+    "fine": "still gray and cross",
+    "gone": "The cat is green!",
+    "why": [
+     [
+      "to match the curtains",
+      "{n} wants to throw those curtains out."
+     ],
+     [
+      "because the cat asked",
+      "{n} doesn't speak Cat. Not even a little."
+     ],
+     [
+      "to win the prettiest pet contest",
+      "{n} is the judge of that contest."
+     ]
+    ],
+    "end": "The cat has seen a mirror, and won't be washed. It's thrilled.",
+    "first": "The manor's cat has been painted green. It won't say by whom."
+   },
+   {
+    "t": "Who Let the Ghosts Out?",
+    "did": "let the ghosts out",
+    "thing": "the ghosts",
+    "turn": "the empty ghost jar",
+    "obj": "jar",
+    "dust": "the lid of the jar",
+    "fine": "still in their jar, humming",
+    "gone": "Ghosts everywhere!",
+    "why": [
+     [
+      "because they only knew one song",
+      "{n} loves that song, and asked for it twice."
+     ],
+     [
+      "to have enough for two teams",
+      "{n} was picked last once, and has never played a game since."
+     ],
+     [
+      "to give them some air",
+      "{n} says ghosts don't breathe, and has written a book about it."
+     ]
+    ],
+    "end": "The ghosts are staying. They've asked for smaller sheets.",
+    "first": "The ghosts are out of their jar! They've made all the beds."
+   },
+   {
+    "t": "Who Put Jelly in the Tuba?",
+    "did": "put jelly in the tuba",
+    "thing": "the tuba",
+    "turn": "the jelly mold",
+    "obj": "mold",
+    "dust": "the tuba's shiny bell",
+    "fine": "still going oom",
+    "gone": "It goes bloop!",
+    "why": [
+     [
+      "to make it sound softer",
+      "{n} had wool in both ears, and couldn't hear the tuba at all."
+     ],
+     [
+      "because every bowl was dirty",
+      "{n} washed all the bowls before supper."
+     ],
+     [
+      "to hide the jelly from a hungry dog",
+      "{n} thinks that dog is a cushion."
+     ]
+    ],
+    "end": "The concert went ahead. The tuba solo came with custard.",
+    "first": "Somebody filled the tuba with jelly. It goes bloop!"
+   },
+   {
+    "t": "Who Took the Hands Off the Clocks?",
+    "did": "took the hands off all the clocks",
+    "thing": "the clocks",
+    "turn": "the clockmaker's bell",
+    "obj": "clock",
+    "dust": "the big clock's glass",
+    "fine": "still ticking, more or less",
+    "gone": "No clock has any hands!",
+    "why": [
+     [
+      "so that the evening would never end",
+      "{n} was in pajamas already, and hoping for an early night."
+     ],
+     [
+      "to knit the clocks some gloves",
+      "{n} thinks gloves on a clock look silly."
+     ],
+     [
+      "to stop the cuckoo",
+      "{n} feeds that cuckoo, and calls it Susan."
+     ]
+    ],
+    "end": "The hands are back. Two of them are on the wrong clocks, so it's always teatime somewhere.",
+    "first": "Every clock in the manor has lost its hands. Nobody knows when!"
+   },
+   {
+    "t": "Who Tickled the Manor?",
+    "did": "tickled the manor awake",
+    "thing": "the manor",
+    "turn": "the long feather duster",
+    "obj": "duster",
+    "dust": "the shiny brass bed knob",
+    "fine": "still fast asleep",
+    "gone": "The stairs are laughing!",
+    "why": [
+     [
+      "to ask what it dreams about",
+      "{n} knows already. It talks in its sleep, about carpets."
+     ],
+     [
+      "to make it move its foot",
+      "{n} says the manor hasn't got feet. Only a cellar."
+     ],
+     [
+      "because it snored",
+      "{n} sleeps through anything, and didn't hear a thing."
+     ]
+    ],
+    "end": "The manor yawned, stretched two chimneys, and asked everybody to stay for breakfast.",
+    "first": "The whole manor shook, and then it giggled. Somebody woke it up!"
+   },
+   {
+    "t": "Who Hid the Big Teapot?",
+    "did": "hid the big teapot",
+    "thing": "the big teapot",
+    "turn": "the teapot's lid",
+    "obj": "teapot",
+    "dust": "the tea tray",
+    "fine": "still full, and still hot",
+    "gone": "No teapot! No tea!",
+    "why": [
+     [
+      "to stop the kettle from singing",
+      "{n} sings along with the kettle, and knows all the verses."
+     ],
+     [
+      "to use it as a hat",
+      "{n} tried it on last year, and it didn't fit."
+     ],
+     [
+      "to save the last cup for later",
+      "{n} only drinks cocoa."
+     ]
+    ],
+    "end": "The teapot is back on the table, and it's wearing a hat of its own.",
+    "first": "The big teapot is gone, and it's nearly time for tea!"
+   }
+  ],
+  "crimes2": [
+   {
+    "t": "Who Knotted the Socks?",
+    "did": "tied all the socks together",
+    "thing": "the socks",
+    "turn": "a very long sock",
+    "obj": "boot",
+    "dust": "the brass clothes peg",
+    "fine": "still in pairs",
+    "gone": "One sock, forty feet long!",
+    "why": [
+     [
+      "to climb out of the window",
+      "{n} is scared of ladders, and of things like ladders."
+     ],
+     [
+      "so that no sock would be lonely",
+      "{n} says socks like a bit of time alone."
+     ],
+     [
+      "to make a scarf for a giraffe",
+      "{n} has met the giraffe, and it doesn't get cold."
+     ]
+    ],
+    "end": "Nobody could undo the knots, so it's a hammock now.",
+    "first": "Every sock in the manor is tied to the next one. There are ninety!"
+   },
+   {
+    "t": "Who Swapped the Sugar and the Salt?",
+    "did": "swapped the sugar and the salt",
+    "thing": "the sugar",
+    "turn": "the sugar bowl",
+    "obj": "pot",
+    "dust": "the sugar spoon",
+    "fine": "still sweet",
+    "gone": "Salty tea! Salty buns!",
+    "why": [
+     [
+      "to find out who'd be too polite to say so",
+      "{n} never notices what anything tastes like."
+     ],
+     [
+      "because the labels fell off",
+      "{n} wrote the labels, and used three kinds of glue."
+     ],
+     [
+      "to make the porridge interesting",
+      "{n} thinks porridge is far too interesting already."
+     ]
+    ],
+    "end": "The salty buns won a prize. Nobody knows what for.",
+    "first": "Somebody swapped the sugar and the salt. The piano tuner's face is still stuck like that."
+   },
+   {
+    "t": "Who Filled the Bath with Lemonade?",
+    "did": "filled the bath with lemonade",
+    "thing": "the bath",
+    "turn": "an empty lemon crate",
+    "obj": "crate",
+    "dust": "the bath's gold tap",
+    "fine": "still full of plain water",
+    "gone": "It fizzes!",
+    "why": [
+     [
+      "to wash a very sticky dog",
+      "{n} is certain that the dog was clean."
+     ],
+     [
+      "because the glasses were too small",
+      "{n} drinks from a thimble."
+     ],
+     [
+      "to make the rubber duck float higher",
+      "{n} doesn't believe in ducks."
+     ]
+    ],
+    "end": "Bath night has been moved to every night.",
+    "first": "Somebody filled the bath with lemonade. The rubber duck has gone quiet."
+   },
+   {
+    "t": "Who Taught the Parrot to Burp?",
+    "did": "taught the parrot to burp",
+    "thing": "the parrot",
+    "turn": "the parrot's brass perch",
+    "obj": "trophy",
+    "dust": "the parrot's mirror",
+    "fine": "still saying \"good evening\"",
+    "gone": "It burped the whole anthem!",
+    "why": [
+     [
+      "to have somebody to blame",
+      "{n} always owns up, and does it loudly."
+     ],
+     [
+      "because it knew every other word",
+      "{n} thinks the parrot is stuffed."
+     ],
+     [
+      "to scare off the tax collector",
+      "{n} is the tax collector's best friend."
+     ]
+    ],
+    "end": "The parrot has been asked to sing at the palace.",
+    "first": "The manor's parrot has learned to burp. During the speeches!"
+   },
+   {
+    "t": "Who Made It Snow Indoors?",
+    "did": "made it snow indoors",
+    "thing": "the pillows",
+    "turn": "a pillow with a zip",
+    "obj": "crate",
+    "dust": "the ceiling fan's switch",
+    "fine": "still full of feathers",
+    "gone": "Snow! Indoors!",
+    "why": [
+     [
+      "to use the new sledge",
+      "{n} gave the sledge away at lunch."
+     ],
+     [
+      "to cool down the soup",
+      "{n} likes soup so hot that it glows."
+     ],
+     [
+      "because it was nearly the holidays",
+      "{n} thinks the holidays were last week."
+     ]
+    ],
+    "end": "It all got swept up into one very soft snowman.",
+    "first": "It snowed in the dining room. It was warm snow, and it was mostly pillow."
+   },
+   {
+    "t": "Who Put a Ball Gown on the Armor?",
+    "did": "dressed up the suit of armor",
+    "thing": "the armor",
+    "turn": "the armor's helmet",
+    "obj": "trophy",
+    "dust": "the armor's shiny knee",
+    "fine": "still in its plain old iron",
+    "gone": "It's in pink silk!",
+    "why": [
+     [
+      "so it could come to the dance",
+      "{n} asked it to dance last year, and it said nothing."
+     ],
+     [
+      "to hide the rust",
+      "{n} polished the rust, and is proud of it."
+     ],
+     [
+      "because the gown was too heavy to carry",
+      "{n} can lift a piano."
+     ]
+    ],
+    "end": "The armor danced all night, and it was the best dancer there.",
+    "first": "The suit of armor is wearing a ball gown. It does suit it."
+   },
+   {
+    "t": "Who Borrowed the Moon?",
+    "did": "took the glass moon off the roof",
+    "thing": "the glass moon",
+    "turn": "the moon's velvet box",
+    "obj": "crate",
+    "dust": "the brass moon stand",
+    "fine": "still shining on the roof",
+    "gone": "No moon! It's very dark up here!",
+    "why": [
+     [
+      "to read in bed by it",
+      "{n} can't read lying down. The letters fall over."
+     ],
+     [
+      "to keep it out of the rain",
+      "{n} left an umbrella out in the rain, and felt nothing."
+     ],
+     [
+      "to play the biggest game of marbles",
+      "{n} lost every marble years ago."
+     ]
+    ],
+    "end": "The moon is back on the roof, and it's never been so clean.",
+    "first": "The glass moon has gone from the roof. The owls are bumping into things."
+   }
+  ],
+  "pool": [
+   [
+    "to win a bet",
+    "{n} gave up betting, and won a bet by doing it."
+   ],
+   [
+    "for a surprise party",
+    "{n} can't stand surprises, and fainted at the last one."
+   ],
+   [
+    "to impress a seagull",
+    "{n} and the seagull aren't speaking."
+   ],
+   [
+    "because a fortune cookie said so",
+    "{n} has never opened a fortune cookie. The crunch is too loud."
+   ],
+   [
+    "to cure the hiccups",
+    "{n} has never had the hiccups. The doctor checked, twice."
+   ],
+   [
+    "to get out of the dancing",
+    "{n} loves dancing, and has a badge for it."
+   ],
+   [
+    "to be in the newspaper",
+    "{n} owns the newspaper, and can be in it any day."
+   ],
+   [
+    "to beat a world record",
+    "{n} holds every record there is, and is tired of it."
+   ],
+   [
+    "for the last line of a poem",
+    "{n} only writes shopping lists."
+   ]
+  ],
+  "rooms": [
+   [
+    "Jam Cellar",
+    "#5b4a86",
+    "#8d78c4",
+    "#6f6a92",
+    [
+     [
+      "the jam barrel",
+      "It hums a little. Jam does that."
+     ],
+     [
+      "the crate of jars",
+      "Strawberry, plum, and one that only says NO."
+     ],
+     [
+      "the old brick wall",
+      "A spider waves. All eight at once."
+     ]
+    ]
+   ],
+   [
+    "Boiler Room",
+    "#3f5a73",
+    "#6f93ad",
+    "#5b6b80",
+    [
+     [
+      "the coal box",
+      "It's full of coal, and one very dirty sock."
+     ],
+     [
+      "the big boiler",
+      "It gurgles in what may be French."
+     ],
+     [
+      "the pipes",
+      "Something knocks. You knock back."
+     ]
+    ]
+   ],
+   [
+    "Treasure Vault",
+    "#6d4a7d",
+    "#d8a840",
+    "#5f5a86",
+    [
+     [
+      "the treasure chest",
+      "Chocolate coins. Somebody has checked every one."
+     ],
+     [
+      "the golden goose",
+      "It's only painted. It still looks smug."
+     ],
+     [
+      "the vault wall",
+      "It's very thick. Your echo comes back late."
+     ]
+    ]
+   ],
+   [
+    "Kitchen",
+    "#3f8f92",
+    "#bfe8dc",
+    "#4f7f94",
+    [
+     [
+      "the oven",
+      "It's warm. Something inside says bloop."
+     ],
+     [
+      "the big table",
+      "Flour everywhere, in the shape of an elbow."
+     ],
+     [
+      "the shelf of pans",
+      "They swing together, like a very slow band."
+     ]
+    ]
+   ],
+   [
+    "Great Hall",
+    "#8c3f5f",
+    "#e0a95a",
+    "#7a4a86",
+    [
+     [
+      "the hall table",
+      "A bowl of keys. None of them fit anything."
+     ],
+     [
+      "the umbrella stand",
+      "Four umbrellas, and a flamingo made of tin."
+     ],
+     [
+      "the fireplace",
+      "The fire crackles. It's telling a long story."
+     ]
+    ]
+   ],
+   [
+    "Greenhouse",
+    "#2f7d6a",
+    "#a6e3b0",
+    "#4a8a6c",
+    [
+     [
+      "the potting bench",
+      "A row of tiny pots. One of them sneezes."
+     ],
+     [
+      "the giant cabbage",
+      "It has a name tag. Its name is Kevin."
+     ],
+     [
+      "the climbing vine",
+      "It lets go of the wall to have a look at you."
+     ]
+    ]
+   ],
+   [
+    "Library",
+    "#3f4f96",
+    "#c79a5a",
+    "#6a4f86",
+    [
+     [
+      "the reading desk",
+      "Every bookmark is a slice of ham."
+     ],
+     [
+      "the globe",
+      "You spin it. Somewhere, somebody feels dizzy."
+     ],
+     [
+      "the tall bookshelf",
+      "One book is upside down. It's called Upside Down."
+     ]
+    ]
+   ],
+   [
+    "Music Room",
+    "#7a3f8f",
+    "#f0b7dc",
+    "#58427f",
+    [
+     [
+      "the piano",
+      "Plink. It wants to be asked nicely."
+     ],
+     [
+      "the drum",
+      "It goes boom when you look away."
+     ],
+     [
+      "the sheet music",
+      "It's all rests. A very quiet song."
+     ]
+    ]
+   ],
+   [
+    "Portrait Gallery",
+    "#93473f",
+    "#f0c060",
+    "#6b4470",
+    [
+     [
+      "the marble bench",
+      "It's cold. It's also slightly offended."
+     ],
+     [
+      "the marble goo",
+      "Nobody knows who it is. It won't say."
+     ],
+     [
+      "the portraits",
+      "They look at you. All of them. Move, and they look at you there."
+     ]
+    ]
+   ],
+   [
+    "Attic",
+    "#6a5a4f",
+    "#b9a0e0",
+    "#5f5470",
+    [
+     [
+      "the old trunk",
+      "Hats, all the way down."
+     ],
+     [
+      "the rocking horse",
+      "It rocks by itself. It's only showing off."
+     ],
+     [
+      "the cobwebs",
+      "Very neat work. The spider bows."
+     ]
+    ]
+   ],
+   [
+    "Clock Tower",
+    "#46548c",
+    "#ffcf6a",
+    "#5c5f8a",
+    [
+     [
+      "the box of springs",
+      "Boing. Boing. You could do this all day."
+     ],
+     [
+      "the bell",
+      "It's far too big to miss, and far too heavy to ring."
+     ],
+     [
+      "the clock face",
+      "From behind, it's always getting earlier."
+     ]
+    ]
+   ],
+   [
+    "Observatory",
+    "#2f3f7d",
+    "#a9c6ff",
+    "#4a4f8f",
+    [
+     [
+      "the star chart",
+      "Somebody has drawn a moustache on the Great Bear."
+     ],
+     [
+      "the telescope",
+      "You see a very large eye. It's yours."
+     ],
+     [
+      "the open roof",
+      "A cloud goes by, and pretends not to look."
+     ]
+    ]
+   ]
+  ],
+  "room_names": [
+   "Jam Cellar",
+   "Boiler Room",
+   "Treasure Vault",
+   "Kitchen",
+   "Great Hall",
+   "Greenhouse",
+   "Library",
+   "Music Room",
+   "Portrait Gallery",
+   "Attic",
+   "Clock Tower",
+   "Observatory"
+  ],
+  "stuff": [
+   [
+    "jam",
+    "#d23c5e",
+    [
+     0,
+     3
+    ]
+   ],
+   [
+    "black oil",
+    "#3a3550",
+    [
+     1,
+     10
+    ]
+   ],
+   [
+    "flakes of gold paint",
+    "#ffc83d",
+    [
+     2,
+     8
+    ]
+   ],
+   [
+    "blue pollen",
+    "#6fa8ff",
+    [
+     5,
+     11
+    ]
+   ],
+   [
+    "old book dust",
+    "#c9b48a",
+    [
+     6,
+     9
+    ]
+   ],
+   [
+    "red carpet fluff",
+    "#e0455c",
+    [
+     4,
+     7
+    ]
+   ]
+  ],
+  "marks": [
+   "spots",
+   "stripes",
+   "patches",
+   "swirls"
+  ],
+  "trace": [
+   [
+    "a curl of wool",
+    "a scarf",
+    "scarves"
+   ],
+   [
+    "a tiny screw from a pair of glasses",
+    "glasses",
+    "glasses"
+   ],
+   [
+    "a snip of ribbon",
+    "a bow or a bow tie",
+    "bows"
+   ],
+   [
+    "a big shiny cape button",
+    "a cape",
+    "capes"
+   ]
+  ],
+  "puzzles": {
+   "gears": {
+    "name": "The Clockwork Door",
+    "how": "Tap a peg to change its wheel, until each wheel touches the next.",
+    "hints": [
+     "Start at the wheel that turns by itself, on the left.",
+     "The first peg that isn't right yet is number {a}, counting from the left."
+    ]
+   },
+   "picture": {
+    "name": "The Painting in Pieces",
+    "how": "Tap two pieces to swap them.",
+    "hints": [
+     "Start with the corners.",
+     "The piece in row {a}, number {b} isn't home yet."
+    ]
+   },
+   "tune": {
+    "name": "The Musical Lock",
+    "how": "Play all three scraps of music, the one with one crown first.",
+    "hints": [
+     "The crowns say which scrap comes first, second, and third.",
+     "You're on the scrap with {b}. The next note is the {a}."
+    ]
+   },
+   "scales": {
+    "name": "The Scales",
+    "how": "Put weights on the right until both sides are level.",
+    "hints": [
+     "The numbers are how heavy they are. Find out what's too much, and what's too little.",
+     "The box weighs {a}."
+    ]
+   },
+   "light": {
+    "name": "Moonlight and Mirrors",
+    "how": "Tap the mirrors to turn them, to lead the moonlight to the gem.",
+    "hints": [
+     "Follow the light. Only a mirror that it touches can help.",
+     "Mirror number {a} on its way is turned wrong."
+    ]
+   },
+   "lift": {
+    "name": "The Dumbwaiter",
+    "how": "Pull the cords until the lift stops at the star.",
+    "hints": [
+     "Going too far up, and then down again, is often the way.",
+     "It can be done in {a} from here."
+    ]
+   },
+   "eyes": {
+    "name": "The Sleepless Portraits",
+    "how": "Get them all to sleep. A tap changes a portrait and the ones beside it.",
+    "hints": [
+     "Tapping one twice changes nothing, so no portrait needs more than one tap.",
+     "{a} taps will do it, and one of them is in row {b}."
+    ]
+   }
+  },
+  "tale": {
+   "case 1": [
+    [
+     "otto",
+     "Psst! Up here, in the frame. I'm Great-Aunt Ottoline. I used to live here. Now I hang here."
+    ],
+    [
+     "otto",
+     "Somebody ate the wedding cake. All five floors of it!"
+    ],
+    [
+     "you",
+     "A real mystery! I'll look at everything that sparkles."
+    ]
+   ],
+   "won 1": [
+    [
+     "otto",
+     "Well done! Did you hear that? The stairs giggled. They've never done that before."
+    ]
+   ],
+   "case 2": [
+    [
+     "otto",
+     "You're back! So is trouble. The manor's cat has been painted green."
+    ],
+    [
+     "otto",
+     "One goo isn't telling the truth about where they were. Find what doesn't fit, and show it to them."
+    ]
+   ],
+   "won 2": [
+    [
+     "otto",
+     "The rooms have moved again, by the way. They do that at night. Mind the stairs."
+    ]
+   ],
+   "case 3": [
+    [
+     "otto",
+     "The ghosts are out of their jar! They've made all the beds."
+    ],
+    [
+     "otto",
+     "Careful. A goo can fib and still be innocent. Some things are only embarrassing."
+    ]
+   ],
+   "won 3": [
+    [
+     "otto",
+     "The ghosts say they didn't come for the haunting. They came because the manor asked them to."
+    ],
+    [
+     "you",
+     "The manor asked them?"
+    ]
+   ],
+   "case 4": [
+    [
+     "otto",
+     "There's jelly in the tuba. The concert is ruined, or much better. Nobody can decide."
+    ]
+   ],
+   "won 4": [
+    [
+     "otto",
+     "Listen. The pipes are humming the tuba's tune. The manor remembers every song it hears."
+    ]
+   ],
+   "case 5": [
+    [
+     "otto",
+     "Every clock has lost its hands, so nobody can go home. They don't know when!"
+    ],
+    [
+     "you",
+     "Somebody wants this evening to go on and on."
+    ]
+   ],
+   "won 5": [
+    [
+     "otto",
+     "I've lived here a hundred years, and hung here for fifty. I think the house gets lonely."
+    ]
+   ],
+   "case 6": [
+    [
+     "otto",
+     "Did you feel that? The whole manor shook, and then it giggled!"
+    ],
+    [
+     "you",
+     "Houses don't giggle."
+    ],
+    [
+     "otto",
+     "This one does. It isn't a house, dear. It's a goo. A very big, very old one."
+    ]
+   ],
+   "won 6": [
+    [
+     "manor",
+     "Hello, small one. I'm the manor. I've been making mysteries, so that somebody would stay."
+    ],
+    [
+     "you",
+     "You only had to ask!"
+    ],
+    [
+     "manor",
+     "Then stay a little longer. I've thought of another one. I've thought of thousands."
+    ]
+   ]
+  },
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero"
+   },
+   "otto": {
+    "who": "Great-Aunt Ottoline",
+    "color": "#b06ad8",
+    "eyes": "one",
+    "hat": "flower",
+    "hat_color": "#ffb3d1"
+   },
+   "manor": {
+    "who": "The Manor",
+    "color": "#7a5fc0",
+    "mood": "joy",
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "duke": {
+    "who": "Duke Wobblesworth",
+    "color": "#8a5bd6",
+    "eyes": "slits"
+   },
+   "trill": {
+    "who": "Madame Trill",
+    "color": "#ef6fa6",
+    "eyes": "round"
+   },
+   "pip": {
+    "who": "Little Pip",
+    "color": "#ffcf3a",
+    "eyes": "round"
+   },
+   "bilge": {
+    "who": "Captain Bilge",
+    "color": "#2fb3a5",
+    "eyes": "one"
+   },
+   "flutter": {
+    "who": "Count Flutter",
+    "color": "#6b4a8c",
+    "eyes": "slits"
+   },
+   "cog": {
+    "who": "Tilly Cog",
+    "color": "#e8854a",
+    "eyes": "one"
+   },
+   "knit": {
+    "who": "Granny Knit",
+    "color": "#c79be8",
+    "eyes": "one"
+   },
+   "fern": {
+    "who": "Miss Fern",
+    "color": "#5fbf5a",
+    "eyes": "round"
+   },
+   "smudge": {
+    "who": "Signor Smudge",
+    "color": "#4fa3e8",
+    "eyes": "slits"
+   },
+   "fizz": {
+    "who": "Professor Fizz",
+    "color": "#7ddc9a",
+    "eyes": "round"
+   },
+   "mumble": {
+    "who": "Mr. Mumble",
+    "color": "#8fa1b8",
+    "eyes": "slits"
+   },
+   "crumpet": {
+    "who": "Cook Crumpet",
+    "color": "#ffb0a0",
+    "eyes": "one"
+   }
+  },
+  "talk": {
+   "stuff": [
+    "There's {a} on {turn}."
+   ],
+   "storey": [
+    "Drops lead away from {dust}, and all of them are on one floor.",
+    "The mice heard it through the floor, and they always tell the truth."
+   ],
+   "side": [
+    "Somebody out in the garden saw a light on that side of the manor.",
+    "The owl saw it from the garden, and drew a map on a leaf."
+   ],
+   "shut": [
+    "The key hung on its hook the whole evening, and there's a cobweb on it.",
+    "The door was stuck fast the whole evening. It took four goos to open it."
+   ],
+   "shut_at": [
+    "A sign for the door: \"Closed at {h} for dusting.\"",
+    "A page from the housekeeper's book: \"{H} o'clock. Locked the {r} and counted the spoons.\"",
+    "A sign for the door: \"Closed at {h}. The floor is having a nap.\""
+   ],
+   "mark": [
+    "A goo print on {dust}!",
+    "Somebody touched {dust}, and left their print."
+   ],
+   "unmark": [
+    "The print on {dust} is smudged, but one thing is sure."
+   ],
+   "trace": [
+    "Something is caught on {turn}: {a}.",
+    "{Turn} has {a} stuck to it."
+   ],
+   "untrace": [
+    "They got away through the cat flap. Nobody with {a} would fit.",
+    "A mouse saw them run. It's sure about one thing: no {b}."
+   ],
+   "whole": [
+    "A photograph. The clock in it says {h}, and {thing} looks fine: {fine}.",
+    "A diary: \"{H} o'clock. Went to see {thing}. {Fine}.\""
+   ],
+   "gone": [
+    "A note, written at {h}: \"{gone}\"",
+    "A postcard that was never sent: \"It's {h} o'clock. {gone} Wish you were here.\""
+   ],
+   "seat": [
+    "A photograph of {n} waving. The clock says {h}.",
+    "The visitors' book in the {r}: \"{n}, {h} o'clock. Lovely room.\""
+   ],
+   "note": [
+    "A torn page from a diary: \"I only did it...\" The rest is smudged.",
+    "A page from a diary, in a hurry: \"Nobody must know that I did it...\""
+   ],
+   "other": [
+    "Nice try! But {right}.",
+    "The portraits all shake their heads. {Right}.",
+    "Somewhere, the piano goes wah-wah. {Right}."
+   ]
+  }
+ },
+ "pictures": {},
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 520,
+   "time": 0.06,
+   "volume": 0.16
+  },
+  "no": {
+   "wave": "sine",
+   "from": 260,
+   "to": 180,
+   "time": 0.14,
+   "volume": 0.2
+  },
+  "click": {
+   "wave": "square",
+   "from": 240,
+   "to": 180,
+   "time": 0.05,
+   "volume": 0.08
+  },
+  "door": {
+   "wave": "sine",
+   "from": 140,
+   "to": 320,
+   "time": 0.45,
+   "volume": 0.24
+  },
+  "creak": {
+   "wave": "sawtooth",
+   "from": 90,
+   "to": 140,
+   "time": 0.35,
+   "volume": 0.06
+  },
+  "clue": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.3,
+   "volume": 0.24
+  },
+  "dust": {
+   "wave": "sine",
+   "from": 900,
+   "to": 700,
+   "time": 0.05,
+   "volume": 0.05
+  },
+  "turn": {
+   "wave": "sine",
+   "from": 300,
+   "to": 330,
+   "time": 0.04,
+   "volume": 0.05
+  },
+  "cross": {
+   "wave": "triangle",
+   "from": 360,
+   "to": 250,
+   "time": 0.07,
+   "volume": 0.18
+  },
+  "back": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 420,
+   "time": 0.07,
+   "volume": 0.18
+  },
+  "caught": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 1400,
+   "time": 0.25,
+   "volume": 0.24
+  },
+  "wrong": {
+   "wave": "sawtooth",
+   "from": 300,
+   "to": 140,
+   "time": 0.5,
+   "volume": 0.12
+  },
+  "won": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.8,
+   "volume": 0.28
+  },
+  "solved": {
+   "wave": "triangle",
+   "from": 600,
+   "to": 1200,
+   "time": 0.4,
+   "volume": 0.26
+  },
+  "voice0": {
+   "wave": "sine",
+   "from": 330,
+   "to": 390,
+   "time": 0.09,
+   "volume": 0.16
+  },
+  "voice1": {
+   "wave": "sine",
+   "from": 480,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.16
+  },
+  "voice2": {
+   "wave": "sine",
+   "from": 240,
+   "to": 210,
+   "time": 0.1,
+   "volume": 0.18
+  },
+  "note0": {
+   "wave": "triangle",
+   "from": 523,
+   "to": 523,
+   "time": 0.35,
+   "volume": 0.24
+  },
+  "note1": {
+   "wave": "triangle",
+   "from": 587,
+   "to": 587,
+   "time": 0.35,
+   "volume": 0.24
+  },
+  "note2": {
+   "wave": "triangle",
+   "from": 659,
+   "to": 659,
+   "time": 0.35,
+   "volume": 0.24
+  },
+  "note3": {
+   "wave": "triangle",
+   "from": 698,
+   "to": 698,
+   "time": 0.35,
+   "volume": 0.24
+  },
+  "note4": {
+   "wave": "triangle",
+   "from": 784,
+   "to": 784,
+   "time": 0.35,
+   "volume": 0.24
+  },
+  "note5": {
+   "wave": "triangle",
+   "from": 880,
+   "to": 880,
+   "time": 0.35,
+   "volume": 0.24
+  }
+ },
+ "colors": {
+  "night": "#171238",
+  "hero": "#38a8ff",
+  "ink": "#2b2340",
+  "light": "#ffffff",
+  "shade": "#171035e0",
+  "panel": "#f3efff",
+  "glass": "#2a2058e6",
+  "tile": "#e2daf8",
+  "tile2": "#cbbff0",
+  "button": "#8a5cf0",
+  "button_ink": "#ffffff",
+  "gold": "#ffc83d",
+  "good": "#2f9e55",
+  "bad": "#d23c4e",
+  "soft": "#6d6286",
+  "off": "#8a86a0",
+  "paper": "#fff8ea",
+  "lamp": "#ffb868",
+  "moon": "#cfe0ff",
+  "dim": "#4a3f7a"
+ },
+ "pieces": [],
+ "words": false
+}

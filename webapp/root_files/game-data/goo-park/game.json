@@ -1,0 +1,1626 @@
+{
+ "name": "Goo Park",
+ "order": 4,
+ "category": "Strategy",
+ "icon": "ticket",
+ "description": "Run a theme park. Build coasters and slides out of goo, one piece at a time, then sit in front and ride them.",
+ "keywords": "theme park, roller coaster, rollercoaster, tycoon, builder, amusement, ride, slide, sim, simulation, manage, idle, first person, 3d",
+ "how": [
+  "Build a coaster one piece at a time. The view stays behind the end of the track, so left is always left.",
+  "Press Join and goo stretches back to the station. Hills only work if the car is fast enough to climb them.",
+  "Ride it from the front seat, or watch from beside it if you'd rather keep still.",
+  "Press Build for paths, food, benches, and more rides. Goos only walk on paths.",
+  "Tap a ride that stopped to mend it, and spilled goo to clean it up. Helpers do both for you.",
+  "Reach each goal to earn stars, which open new land, track pieces, and rides."
+ ],
+ "tips": [
+  "The first climb pulls the car up. After that it only has the speed it got from falling, so each hill has to be lower than the last, unless you add a boost.",
+  "Different pieces make a ride more thrilling than a lot of the same one. A long drop does the most.",
+  "Goos who scare easily stay away from scary rides, so keep something gentle too.",
+  "Look at the bubbles over their heads. They show what goos wish for.",
+  "Nothing you build is ever lost, and the park goes on earning while you're away, for up to a day."
+ ],
+ "keys": "Drag to look around. With the keyboard, move the frame with the arrow keys and press Enter to choose. B builds, R opens the rides, H hires helpers, F makes time go faster, and Backspace closes. While building track, the arrow keys add pieces, Enter goes straight, Backspace takes one off, J joins, and 1 to 5 add the special pieces.",
+ "pad_how": "Move the frame with the stick or D-pad and press A to choose. RB goes to the buttons and back, X builds, Y opens the rides, and B closes. While building track, the D-pad adds pieces, A goes straight, and B takes one off.",
+ "pad": {
+  "x": "b",
+  "y": "r"
+ },
+ "background": "sky2",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start a new park? You'll lose this one, with its rides and stars.",
+ "settings": {
+  "coins": 620,
+  "day_seconds": 200,
+  "crowd": 40,
+  "away_days_an_hour": 0.25
+ },
+ "levels": [],
+ "content": {
+  "path": {
+   "name": "Path",
+   "cost": 4,
+   "star": 0,
+   "sort": "path",
+   "w": 1,
+   "d": 1,
+   "icon": "path",
+   "about": "Goos only walk on paths. Drag to lay a long one."
+  },
+  "bench": {
+   "name": "Bench",
+   "cost": 20,
+   "star": 0,
+   "sort": "rest",
+   "w": 1,
+   "d": 1,
+   "icon": "bench",
+   "about": "Tired goos sit here and cheer up."
+  },
+  "buns": {
+   "name": "Bun Cart",
+   "cost": 70,
+   "star": 0,
+   "sort": "shop",
+   "w": 1,
+   "d": 1,
+   "icon": "bun",
+   "price": 4,
+   "wish": "food",
+   "about": "Warm buns for hungry goos."
+  },
+  "flowers": {
+   "name": "Flowers",
+   "cost": 15,
+   "star": 0,
+   "sort": "deco",
+   "w": 1,
+   "d": 1,
+   "icon": "flower",
+   "about": "Goos smile when they walk by."
+  },
+  "tree": {
+   "name": "Tree",
+   "cost": 18,
+   "star": 0,
+   "sort": "deco",
+   "w": 1,
+   "d": 1,
+   "icon": "leaf",
+   "about": "Shade, and something nice to look at."
+  },
+  "round": {
+   "name": "Goo-Go-Round",
+   "cost": 190,
+   "star": 0,
+   "sort": "ride",
+   "w": 2,
+   "d": 2,
+   "icon": "round",
+   "price": 4,
+   "thrill": 2.2,
+   "scare": 1.0,
+   "seats": 6,
+   "about": "Round and round, for everyone."
+  },
+  "cups": {
+   "name": "Dizzy Cups",
+   "cost": 280,
+   "star": 1,
+   "sort": "ride",
+   "w": 2,
+   "d": 2,
+   "icon": "cup",
+   "price": 5,
+   "thrill": 4.2,
+   "scare": 3.2,
+   "seats": 6,
+   "about": "They spin, and so does your head."
+  },
+  "slush": {
+   "name": "Slush Stand",
+   "cost": 110,
+   "star": 1,
+   "sort": "shop",
+   "w": 1,
+   "d": 1,
+   "icon": "slush",
+   "price": 5,
+   "wish": "drink",
+   "about": "Something cold for thirsty goos."
+  },
+  "lamp": {
+   "name": "Lamp",
+   "cost": 25,
+   "star": 1,
+   "sort": "deco",
+   "w": 1,
+   "d": 1,
+   "icon": "sun",
+   "about": "Lights the way in the evening."
+  },
+  "wheel": {
+   "name": "Big Wheel",
+   "cost": 520,
+   "star": 2,
+   "sort": "ride",
+   "w": 3,
+   "d": 2,
+   "icon": "wheel",
+   "price": 7,
+   "thrill": 4.6,
+   "scare": 2.0,
+   "seats": 8,
+   "about": "Slow and high. You can see the whole park."
+  },
+  "balloons": {
+   "name": "Balloon Stand",
+   "cost": 180,
+   "star": 2,
+   "sort": "shop",
+   "w": 1,
+   "d": 1,
+   "icon": "balloon",
+   "price": 6,
+   "wish": "fun",
+   "about": "Nobody is ever sad with a balloon."
+  },
+  "fountain": {
+   "name": "Fountain",
+   "cost": 240,
+   "star": 2,
+   "sort": "deco",
+   "w": 1,
+   "d": 1,
+   "icon": "drop",
+   "about": "Cheers up everyone near it, more than flowers do."
+  },
+  "plop": {
+   "name": "The Plop",
+   "cost": 780,
+   "star": 3,
+   "sort": "ride",
+   "w": 2,
+   "d": 2,
+   "icon": "plop",
+   "price": 9,
+   "thrill": 7.0,
+   "scare": 7.4,
+   "seats": 6,
+   "about": "Up slowly. Down not slowly."
+  },
+  "ice": {
+   "name": "Ice Cream",
+   "cost": 260,
+   "star": 3,
+   "sort": "shop",
+   "w": 1,
+   "d": 1,
+   "icon": "cone",
+   "price": 7,
+   "wish": "food",
+   "about": "Even goos who aren't hungry want one."
+  },
+  "kinds": [
+   "path",
+   "bench",
+   "buns",
+   "flowers",
+   "tree",
+   "round",
+   "cups",
+   "slush",
+   "lamp",
+   "wheel",
+   "balloons",
+   "fountain",
+   "plop",
+   "ice"
+  ],
+  "coaster": {
+   "name": "Goo Coaster",
+   "cost": 120,
+   "star": 0,
+   "sort": "ride",
+   "price": 5,
+   "seats": 2,
+   "about": "Goes around and comes back to its station."
+  },
+  "slide": {
+   "name": "Goo Slide",
+   "cost": 100,
+   "star": 2,
+   "sort": "ride",
+   "price": 4,
+   "seats": 1,
+   "about": "From the top of a tower into a pool of goo."
+  },
+  "track": {
+   "l": {
+    "name": "Left",
+    "cost": 12,
+    "star": 0
+   },
+   "u": {
+    "name": "Up",
+    "cost": 14,
+    "star": 0
+   },
+   "s": {
+    "name": "Straight",
+    "cost": 10,
+    "star": 0
+   },
+   "d": {
+    "name": "Down",
+    "cost": 12,
+    "star": 0
+   },
+   "r": {
+    "name": "Right",
+    "cost": 12,
+    "star": 0
+   },
+   "o": {
+    "name": "Loop",
+    "cost": 90,
+    "star": 1
+   },
+   "f": {
+    "name": "Boost",
+    "cost": 45,
+    "star": 1
+   },
+   "b": {
+    "name": "Bounce",
+    "cost": 60,
+    "star": 2
+   },
+   "w": {
+    "name": "Splash",
+    "cost": 110,
+    "star": 3
+   },
+   "x": {
+    "name": "Twist",
+    "cost": 120,
+    "star": 3
+   }
+  },
+  "tall": [
+   5.6,
+   7.0,
+   9.4,
+   10.6,
+   12.4,
+   14.0
+  ],
+  "names": [
+   "The Wobbler",
+   "Slimeline",
+   "The Big Drip",
+   "Gloopster",
+   "Goo Comet",
+   "The Jiggle",
+   "Splat Express",
+   "Wibble Wave",
+   "The Gulp",
+   "Green Thunder",
+   "Squish Hill",
+   "The Long Blob"
+  ],
+  "paints": [
+   [
+    "#ff5c7a",
+    "#ffd6de",
+    "#f3f0ff"
+   ],
+   [
+    "#2f8bff",
+    "#cfe6ff",
+    "#fff3d6"
+   ],
+   [
+    "#36c96b",
+    "#d3f7dd",
+    "#fff0f6"
+   ],
+   [
+    "#ffa21f",
+    "#ffe9c4",
+    "#e9f0ff"
+   ],
+   [
+    "#9a5cf5",
+    "#e6d8ff",
+    "#fff3d6"
+   ]
+  ],
+  "crew": [
+   {
+    "id": "sweep",
+    "name": "Sweeper",
+    "cost": 90,
+    "star": 1,
+    "about": "Cleans up spilled goo."
+   },
+   {
+    "id": "mend",
+    "name": "Mender",
+    "cost": 160,
+    "star": 2,
+    "about": "Fixes rides that stop."
+   }
+  ],
+  "plans": {
+   "coaster": [
+    {
+     "star": 0,
+     "code": "uuuslllld"
+    },
+    {
+     "star": 1,
+     "code": "uuusllllddsol"
+    },
+    {
+     "star": 2,
+     "code": "uuullllddsolld"
+    },
+    {
+     "star": 3,
+     "code": "uuuullllddsxs"
+    },
+    {
+     "star": 4,
+     "code": "uuuulllluddsollld"
+    }
+   ],
+   "slide": [
+    {
+     "star": 2,
+     "code": "slrrf"
+    },
+    {
+     "star": 2,
+     "code": "rdsrldf"
+    },
+    {
+     "star": 2,
+     "code": "ddsrurfddrsl"
+    },
+    {
+     "star": 4,
+     "code": "ddsurrfdrddull"
+    }
+   ]
+  },
+  "goals": [
+   {
+    "star": 0,
+    "what": "open",
+    "n": 1,
+    "says": "Build a goo coaster and open it",
+    "pay": 80
+   },
+   {
+    "star": 0,
+    "what": "rode",
+    "n": 1,
+    "says": "Ride your coaster yourself",
+    "pay": 60
+   },
+   {
+    "star": 0,
+    "what": "have",
+    "k": "buns",
+    "n": 1,
+    "says": "Hungry goos want a bun cart",
+    "pay": 40
+   },
+   {
+    "star": 0,
+    "what": "have",
+    "k": "round",
+    "n": 1,
+    "says": "Build a Goo-Go-Round",
+    "pay": 60
+   },
+   {
+    "star": 0,
+    "what": "have",
+    "k": "bench",
+    "n": 2,
+    "says": "Put out 2 benches for tired goos",
+    "pay": 40
+   },
+   {
+    "star": 0,
+    "what": "all",
+    "n": 40,
+    "says": "Welcome 40 visitors",
+    "pay": 120
+   },
+   {
+    "star": 1,
+    "what": "part",
+    "k": "o",
+    "n": 1,
+    "says": "Put a loop in a coaster",
+    "pay": 120
+   },
+   {
+    "star": 1,
+    "what": "have",
+    "k": "cups",
+    "n": 1,
+    "says": "Build the Dizzy Cups",
+    "pay": 80
+   },
+   {
+    "star": 1,
+    "what": "crew",
+    "n": 1,
+    "says": "Hire a sweeper to clean up",
+    "pay": 60
+   },
+   {
+    "star": 1,
+    "what": "thrill",
+    "n": 5,
+    "says": "Build a ride with a thrill of 5",
+    "pay": 150
+   },
+   {
+    "star": 1,
+    "what": "here",
+    "n": 20,
+    "says": "Have 20 goos in the park at once",
+    "pay": 150
+   },
+   {
+    "star": 2,
+    "what": "slide",
+    "n": 1,
+    "says": "Open a goo slide",
+    "pay": 150
+   },
+   {
+    "star": 2,
+    "what": "have",
+    "k": "balloons",
+    "n": 1,
+    "says": "Set up a balloon stand",
+    "pay": 100
+   },
+   {
+    "star": 2,
+    "what": "have",
+    "k": "wheel",
+    "n": 1,
+    "says": "Build the Big Wheel",
+    "pay": 200
+   },
+   {
+    "star": 2,
+    "what": "earn",
+    "n": 1100,
+    "says": "Earn 1100 coins in a day",
+    "pay": 250
+   },
+   {
+    "star": 2,
+    "what": "mood",
+    "n": 70,
+    "says": "Bring the park's cheer up to 70",
+    "pay": 250
+   },
+   {
+    "star": 3,
+    "what": "part",
+    "k": "x",
+    "n": 1,
+    "says": "Put a twist in a coaster",
+    "pay": 200
+   },
+   {
+    "star": 3,
+    "what": "have",
+    "k": "plop",
+    "n": 1,
+    "says": "Build The Plop",
+    "pay": 250
+   },
+   {
+    "star": 3,
+    "what": "thrill",
+    "n": 7,
+    "says": "Build a ride with a thrill of 7",
+    "pay": 300
+   },
+   {
+    "star": 3,
+    "what": "earn",
+    "n": 1500,
+    "says": "Earn 1500 coins in a day",
+    "pay": 400
+   },
+   {
+    "star": 4,
+    "what": "open",
+    "n": 3,
+    "says": "Have 3 coasters and slides open",
+    "pay": 400
+   },
+   {
+    "star": 4,
+    "what": "scare",
+    "n": 8,
+    "says": "Build a ride scary enough for the King",
+    "pay": 500
+   },
+   {
+    "star": 4,
+    "what": "mood",
+    "n": 85,
+    "says": "Bring the park's cheer up to 85",
+    "pay": 500
+   },
+   {
+    "star": 4,
+    "what": "earn",
+    "n": 1600,
+    "says": "Earn 1600 coins in a day",
+    "pay": 1000
+   }
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   },
+   "dot": {
+    "who": "Dot",
+    "color": "dot",
+    "mood": "joy",
+    "hat": "flower",
+    "hat_color": "gold"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "angry",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "glad": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "joy",
+    "hat": "crown",
+    "hat_color": "gold"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "dot",
+     "This field is so flat. I wish it went up, and down, and WHEEE!"
+    ],
+    [
+     "you",
+     "Give me some goo. I'll see what I can do."
+    ]
+   ],
+   "star1": [
+    [
+     "dot",
+     "Again! Again! Can the next one go upside down?"
+    ]
+   ],
+   "star2": [
+    [
+     "dot",
+     "There's room next door now. And goo makes a really good slide."
+    ]
+   ],
+   "star3": [
+    [
+     "dot",
+     "My tummy did a flip. Now I want to do a flip with the rest of me."
+    ]
+   ],
+   "star4": [
+    [
+     "king",
+     "A park? How noisy. I bet none of these could scare ME."
+    ],
+    [
+     "you",
+     "Is that so?"
+    ]
+   ],
+   "star5": [
+    [
+     "glad",
+     "AAAAH! ...I mean, it was fine. May I go again?"
+    ],
+    [
+     "dot",
+     "Get in line, Your Majesty!"
+    ]
+   ]
+  }
+ },
+ "colors": {
+  "sky1": "#4aa8f5",
+  "sky2": "#cdeeff",
+  "grass": "#69c24b",
+  "grass2": "#8a9a86",
+  "hedge": "#4da844",
+  "stone": "#d9d2ee",
+  "stone2": "#a99fd0",
+  "leaves": "#4fb04a",
+  "leaves2": "#7cc44a",
+  "trunk": "#84604f",
+  "bench": "#ff9f6b",
+  "steel": "#aab4d2",
+  "trim": "#7a5cd6",
+  "trim2": "#b49cf6",
+  "gold": "#ffc83d",
+  "rose": "#ff6f9f",
+  "cream": "#fff4dc",
+  "bun": "#f0a850",
+  "water": "#4fc9f2",
+  "pool": "#8be04e",
+  "mess": "#a7d84a",
+  "wood": "#c98a6a",
+  "lampglow": "#ffe9a3",
+  "g0": "#45a8f5",
+  "g1": "#ff6f91",
+  "g2": "#5fce5a",
+  "g3": "#ffa53d",
+  "g4": "#a873f0",
+  "g5": "#36cdb8",
+  "g6": "#f0d23a",
+  "g7": "#ef5d5d",
+  "hero": "#2f8bff",
+  "dot": "#ffb13d",
+  "king": "#8a3fd0",
+  "sweep": "#36cdb8",
+  "mend": "#ffa53d",
+  "ink": "#2b2340",
+  "light": "#ffffff",
+  "shade": "#1a1440c8",
+  "panel": "#fffffff4",
+  "good": "#2f9e55",
+  "bad": "#d23c4e",
+  "button": "#2f7de0",
+  "build": "#ff7a3d",
+  "ridec": "#7a55e0",
+  "off": "#8a86a0",
+  "faint": "#e6e2f5",
+  "line": "#d3cdea",
+  "coin": "#ffc928",
+  "coin2": "#e09a17",
+  "night": "#101542"
+ },
+ "pictures": {
+  "coin": [
+   {
+    "kind": "oval",
+    "x": 0.04,
+    "y": 0.04,
+    "w": 0.92,
+    "h": 0.92,
+    "color": "coin2"
+   },
+   {
+    "kind": "oval",
+    "x": 0.14,
+    "y": 0.14,
+    "w": 0.72,
+    "h": 0.72,
+    "color": "coin"
+   },
+   {
+    "kind": "rect",
+    "x": 0.44,
+    "y": 0.3,
+    "w": 0.12,
+    "h": 0.4,
+    "color": "coin2",
+    "round": 0.05,
+    "plain": true
+   }
+  ],
+  "path": [
+   {
+    "kind": "rect",
+    "x": 0.02,
+    "y": 0.36,
+    "w": 0.3,
+    "h": 0.26,
+    "color": "stone",
+    "round": 0.06
+   },
+   {
+    "kind": "rect",
+    "x": 0.35,
+    "y": 0.36,
+    "w": 0.3,
+    "h": 0.26,
+    "color": "stone",
+    "round": 0.06
+   },
+   {
+    "kind": "rect",
+    "x": 0.68,
+    "y": 0.36,
+    "w": 0.3,
+    "h": 0.26,
+    "color": "stone",
+    "round": 0.06
+   },
+   {
+    "kind": "rect",
+    "x": 0.02,
+    "y": 0.66,
+    "w": 0.44,
+    "h": 0.26,
+    "color": "stone",
+    "round": 0.06
+   },
+   {
+    "kind": "rect",
+    "x": 0.5,
+    "y": 0.66,
+    "w": 0.48,
+    "h": 0.26,
+    "color": "stone",
+    "round": 0.06
+   },
+   {
+    "kind": "rect",
+    "x": 0.02,
+    "y": 0.06,
+    "w": 0.44,
+    "h": 0.26,
+    "color": "stone",
+    "round": 0.06
+   },
+   {
+    "kind": "rect",
+    "x": 0.5,
+    "y": 0.06,
+    "w": 0.48,
+    "h": 0.26,
+    "color": "stone",
+    "round": 0.06
+   }
+  ],
+  "bench": [
+   {
+    "kind": "rect",
+    "x": 0.06,
+    "y": 0.2,
+    "w": 0.88,
+    "h": 0.14,
+    "color": "bench",
+    "round": 0.05
+   },
+   {
+    "kind": "rect",
+    "x": 0.06,
+    "y": 0.38,
+    "w": 0.88,
+    "h": 0.14,
+    "color": "bench",
+    "round": 0.05
+   },
+   {
+    "kind": "rect",
+    "x": 0.02,
+    "y": 0.58,
+    "w": 0.96,
+    "h": 0.13,
+    "color": "bench",
+    "round": 0.05
+   },
+   {
+    "kind": "rect",
+    "x": 0.12,
+    "y": 0.68,
+    "w": 0.1,
+    "h": 0.26,
+    "color": "steel",
+    "round": 0.03
+   },
+   {
+    "kind": "rect",
+    "x": 0.78,
+    "y": 0.68,
+    "w": 0.1,
+    "h": 0.26,
+    "color": "steel",
+    "round": 0.03
+   }
+  ],
+  "bun": [
+   {
+    "kind": "oval",
+    "x": 0.08,
+    "y": 0.12,
+    "w": 0.84,
+    "h": 0.62,
+    "color": "bun"
+   },
+   {
+    "kind": "rect",
+    "x": 0.06,
+    "y": 0.46,
+    "w": 0.88,
+    "h": 0.12,
+    "color": "leaves",
+    "round": 0.05
+   },
+   {
+    "kind": "rect",
+    "x": 0.06,
+    "y": 0.54,
+    "w": 0.88,
+    "h": 0.1,
+    "color": "g7",
+    "round": 0.05
+   },
+   {
+    "kind": "rect",
+    "x": 0.1,
+    "y": 0.62,
+    "w": 0.8,
+    "h": 0.24,
+    "color": "bun",
+    "round": 0.1
+   },
+   {
+    "kind": "oval",
+    "x": 0.3,
+    "y": 0.24,
+    "w": 0.08,
+    "h": 0.05,
+    "color": "cream"
+   },
+   {
+    "kind": "oval",
+    "x": 0.5,
+    "y": 0.19,
+    "w": 0.08,
+    "h": 0.05,
+    "color": "cream"
+   },
+   {
+    "kind": "oval",
+    "x": 0.66,
+    "y": 0.28,
+    "w": 0.08,
+    "h": 0.05,
+    "color": "cream"
+   }
+  ],
+  "slush": [
+   {
+    "kind": "polygon",
+    "color": "g0",
+    "points": [
+     [
+      0.22,
+      0.36
+     ],
+     [
+      0.78,
+      0.36
+     ],
+     [
+      0.68,
+      0.96
+     ],
+     [
+      0.32,
+      0.96
+     ]
+    ]
+   },
+   {
+    "kind": "oval",
+    "x": 0.2,
+    "y": 0.18,
+    "w": 0.6,
+    "h": 0.38,
+    "color": "g0"
+   },
+   {
+    "kind": "rect",
+    "x": 0.54,
+    "y": 0.0,
+    "w": 0.07,
+    "h": 0.42,
+    "color": "rose",
+    "round": 0.03,
+    "angle": 14
+   },
+   {
+    "kind": "rect",
+    "x": 0.16,
+    "y": 0.36,
+    "w": 0.68,
+    "h": 0.09,
+    "color": "light",
+    "round": 0.04
+   }
+  ],
+  "cone": [
+   {
+    "kind": "polygon",
+    "color": "bun",
+    "points": [
+     [
+      0.28,
+      0.5
+     ],
+     [
+      0.72,
+      0.5
+     ],
+     [
+      0.5,
+      1.0
+     ]
+    ]
+   },
+   {
+    "kind": "oval",
+    "x": 0.24,
+    "y": 0.24,
+    "w": 0.52,
+    "h": 0.4,
+    "color": "rose"
+   },
+   {
+    "kind": "oval",
+    "x": 0.31,
+    "y": 0.04,
+    "w": 0.38,
+    "h": 0.36,
+    "color": "cream"
+   },
+   {
+    "kind": "oval",
+    "x": 0.45,
+    "y": 0.0,
+    "w": 0.1,
+    "h": 0.1,
+    "color": "g7"
+   }
+  ],
+  "balloon": [
+   {
+    "kind": "rect",
+    "x": 0.485,
+    "y": 0.6,
+    "w": 0.03,
+    "h": 0.38,
+    "color": "ink",
+    "round": 0
+   },
+   {
+    "kind": "oval",
+    "x": 0.2,
+    "y": 0.02,
+    "w": 0.6,
+    "h": 0.66,
+    "color": "g7"
+   },
+   {
+    "kind": "triangle",
+    "x": 0.43,
+    "y": 0.63,
+    "w": 0.14,
+    "h": 0.1,
+    "color": "g7"
+   }
+  ],
+  "cup": [
+   {
+    "kind": "oval",
+    "x": 0.62,
+    "y": 0.36,
+    "w": 0.34,
+    "h": 0.36,
+    "color": "rose",
+    "line": 0.09
+   },
+   {
+    "kind": "rect",
+    "x": 0.1,
+    "y": 0.3,
+    "w": 0.62,
+    "h": 0.56,
+    "color": "rose",
+    "round": 0.2
+   },
+   {
+    "kind": "oval",
+    "x": 0.12,
+    "y": 0.2,
+    "w": 0.58,
+    "h": 0.24,
+    "color": "light"
+   },
+   {
+    "kind": "rect",
+    "x": 0.02,
+    "y": 0.86,
+    "w": 0.8,
+    "h": 0.1,
+    "color": "trim2",
+    "round": 0.05
+   }
+  ],
+  "round": [
+   {
+    "kind": "polygon",
+    "color": "rose",
+    "points": [
+     [
+      0.04,
+      0.38
+     ],
+     [
+      0.5,
+      0.02
+     ],
+     [
+      0.96,
+      0.38
+     ]
+    ]
+   },
+   {
+    "kind": "rect",
+    "x": 0.06,
+    "y": 0.36,
+    "w": 0.88,
+    "h": 0.08,
+    "color": "gold",
+    "round": 0.03
+   },
+   {
+    "kind": "rect",
+    "x": 0.46,
+    "y": 0.4,
+    "w": 0.08,
+    "h": 0.5,
+    "color": "steel",
+    "round": 0
+   },
+   {
+    "kind": "oval",
+    "x": 0.12,
+    "y": 0.54,
+    "w": 0.26,
+    "h": 0.24,
+    "color": "g0"
+   },
+   {
+    "kind": "oval",
+    "x": 0.62,
+    "y": 0.54,
+    "w": 0.26,
+    "h": 0.24,
+    "color": "g2"
+   },
+   {
+    "kind": "rect",
+    "x": 0.02,
+    "y": 0.86,
+    "w": 0.96,
+    "h": 0.12,
+    "color": "trim",
+    "round": 0.05
+   }
+  ],
+  "wheel": [
+   {
+    "kind": "polygon",
+    "color": "steel",
+    "points": [
+     [
+      0.46,
+      0.45
+     ],
+     [
+      0.54,
+      0.45
+     ],
+     [
+      0.82,
+      0.98
+     ],
+     [
+      0.18,
+      0.98
+     ]
+    ]
+   },
+   {
+    "kind": "oval",
+    "x": 0.08,
+    "y": 0.02,
+    "w": 0.84,
+    "h": 0.84,
+    "color": "trim",
+    "line": 0.07
+   },
+   {
+    "kind": "rect",
+    "x": 0.47,
+    "y": 0.06,
+    "w": 0.06,
+    "h": 0.76,
+    "color": "trim2",
+    "round": 0
+   },
+   {
+    "kind": "rect",
+    "x": 0.12,
+    "y": 0.41,
+    "w": 0.76,
+    "h": 0.06,
+    "color": "trim2",
+    "round": 0
+   },
+   {
+    "kind": "oval",
+    "x": 0.4,
+    "y": -0.02,
+    "w": 0.2,
+    "h": 0.2,
+    "color": "g7"
+   },
+   {
+    "kind": "oval",
+    "x": 0.4,
+    "y": 0.7,
+    "w": 0.2,
+    "h": 0.2,
+    "color": "g2"
+   },
+   {
+    "kind": "oval",
+    "x": 0.02,
+    "y": 0.34,
+    "w": 0.2,
+    "h": 0.2,
+    "color": "g3"
+   },
+   {
+    "kind": "oval",
+    "x": 0.78,
+    "y": 0.34,
+    "w": 0.2,
+    "h": 0.2,
+    "color": "g0"
+   }
+  ],
+  "plop": [
+   {
+    "kind": "rect",
+    "x": 0.38,
+    "y": 0.02,
+    "w": 0.24,
+    "h": 0.96,
+    "color": "trim",
+    "round": 0.05
+   },
+   {
+    "kind": "rect",
+    "x": 0.42,
+    "y": 0.1,
+    "w": 0.16,
+    "h": 0.1,
+    "color": "gold",
+    "round": 0
+   },
+   {
+    "kind": "rect",
+    "x": 0.42,
+    "y": 0.6,
+    "w": 0.16,
+    "h": 0.1,
+    "color": "gold",
+    "round": 0
+   },
+   {
+    "kind": "rect",
+    "x": 0.12,
+    "y": 0.34,
+    "w": 0.76,
+    "h": 0.16,
+    "color": "g7",
+    "round": 0.07
+   },
+   {
+    "kind": "oval",
+    "x": 0.14,
+    "y": 0.22,
+    "w": 0.2,
+    "h": 0.2,
+    "color": "g0"
+   },
+   {
+    "kind": "oval",
+    "x": 0.66,
+    "y": 0.22,
+    "w": 0.2,
+    "h": 0.2,
+    "color": "g2"
+   }
+  ],
+  "coaster": [
+   {
+    "kind": "rect",
+    "x": 0.08,
+    "y": 0.62,
+    "w": 0.05,
+    "h": 0.36,
+    "color": "steel",
+    "round": 0
+   },
+   {
+    "kind": "rect",
+    "x": 0.33,
+    "y": 0.28,
+    "w": 0.05,
+    "h": 0.7,
+    "color": "steel",
+    "round": 0
+   },
+   {
+    "kind": "rect",
+    "x": 0.6,
+    "y": 0.66,
+    "w": 0.05,
+    "h": 0.32,
+    "color": "steel",
+    "round": 0
+   },
+   {
+    "kind": "rect",
+    "x": 0.86,
+    "y": 0.42,
+    "w": 0.05,
+    "h": 0.56,
+    "color": "steel",
+    "round": 0
+   },
+   {
+    "kind": "rect",
+    "x": 0.0,
+    "y": 0.44,
+    "w": 0.44,
+    "h": 0.09,
+    "color": "rose",
+    "round": 0.04,
+    "angle": -52
+   },
+   {
+    "kind": "rect",
+    "x": 0.3,
+    "y": 0.42,
+    "w": 0.44,
+    "h": 0.09,
+    "color": "rose",
+    "round": 0.04,
+    "angle": 54
+   },
+   {
+    "kind": "rect",
+    "x": 0.58,
+    "y": 0.5,
+    "w": 0.42,
+    "h": 0.09,
+    "color": "rose",
+    "round": 0.04,
+    "angle": -38
+   },
+   {
+    "kind": "oval",
+    "x": 0.24,
+    "y": 0.02,
+    "w": 0.28,
+    "h": 0.26,
+    "color": "g0"
+   }
+  ],
+  "slide": [
+   {
+    "kind": "rect",
+    "x": 0.06,
+    "y": 0.1,
+    "w": 0.09,
+    "h": 0.88,
+    "color": "trim",
+    "round": 0.03
+   },
+   {
+    "kind": "rect",
+    "x": 0.26,
+    "y": 0.1,
+    "w": 0.09,
+    "h": 0.88,
+    "color": "trim",
+    "round": 0.03
+   },
+   {
+    "kind": "rect",
+    "x": 0.06,
+    "y": 0.3,
+    "w": 0.28,
+    "h": 0.06,
+    "color": "trim2",
+    "round": 0
+   },
+   {
+    "kind": "rect",
+    "x": 0.06,
+    "y": 0.55,
+    "w": 0.28,
+    "h": 0.06,
+    "color": "trim2",
+    "round": 0
+   },
+   {
+    "kind": "rect",
+    "x": 0.2,
+    "y": 0.38,
+    "w": 0.74,
+    "h": 0.13,
+    "color": "g0",
+    "round": 0.06,
+    "angle": 43
+   },
+   {
+    "kind": "oval",
+    "x": 0.56,
+    "y": 0.74,
+    "w": 0.44,
+    "h": 0.22,
+    "color": "g2"
+   },
+   {
+    "kind": "oval",
+    "x": 0.08,
+    "y": 0.0,
+    "w": 0.26,
+    "h": 0.24,
+    "color": "rose"
+   }
+  ],
+  "broom": [
+   {
+    "kind": "rect",
+    "x": 0.46,
+    "y": 0.0,
+    "w": 0.08,
+    "h": 0.62,
+    "color": "bench",
+    "round": 0.03
+   },
+   {
+    "kind": "rect",
+    "x": 0.28,
+    "y": 0.56,
+    "w": 0.44,
+    "h": 0.12,
+    "color": "g7",
+    "round": 0.04
+   },
+   {
+    "kind": "polygon",
+    "color": "bun",
+    "points": [
+     [
+      0.26,
+      0.68
+     ],
+     [
+      0.74,
+      0.68
+     ],
+     [
+      0.86,
+      0.98
+     ],
+     [
+      0.14,
+      0.98
+     ]
+    ]
+   }
+  ],
+  "wrench": [
+   {
+    "kind": "rect",
+    "x": 0.42,
+    "y": 0.34,
+    "w": 0.16,
+    "h": 0.62,
+    "color": "steel",
+    "round": 0.08
+   },
+   {
+    "kind": "oval",
+    "x": 0.24,
+    "y": 0.02,
+    "w": 0.52,
+    "h": 0.46,
+    "color": "steel"
+   },
+   {
+    "kind": "rect",
+    "x": 0.41,
+    "y": 0.0,
+    "w": 0.18,
+    "h": 0.24,
+    "color": "faint",
+    "round": 0.02
+   }
+  ],
+  "eye": [
+   {
+    "kind": "oval",
+    "x": 0.02,
+    "y": 0.22,
+    "w": 0.96,
+    "h": 0.56,
+    "color": "light"
+   },
+   {
+    "kind": "oval",
+    "x": 0.32,
+    "y": 0.24,
+    "w": 0.36,
+    "h": 0.52,
+    "color": "g0"
+   },
+   {
+    "kind": "oval",
+    "x": 0.42,
+    "y": 0.36,
+    "w": 0.16,
+    "h": 0.26,
+    "color": "ink"
+   }
+  ]
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 520,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "build": {
+   "wave": "triangle",
+   "from": 240,
+   "to": 560,
+   "time": 0.22,
+   "volume": 0.3
+  },
+  "piece": {
+   "wave": "triangle",
+   "from": 330,
+   "to": 480,
+   "time": 0.1,
+   "volume": 0.26
+  },
+  "off": {
+   "wave": "sine",
+   "from": 420,
+   "to": 260,
+   "time": 0.1,
+   "volume": 0.2
+  },
+  "coins": {
+   "wave": "triangle",
+   "from": 880,
+   "to": 1400,
+   "time": 0.22,
+   "volume": 0.2
+  },
+  "no": {
+   "wave": "sine",
+   "from": 260,
+   "to": 180,
+   "time": 0.14,
+   "volume": 0.25
+  },
+  "star": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1300,
+   "time": 0.7,
+   "volume": 0.35
+  },
+  "goal": {
+   "wave": "triangle",
+   "from": 620,
+   "to": 1040,
+   "time": 0.35,
+   "volume": 0.3
+  },
+  "click": {
+   "wave": "square",
+   "from": 150,
+   "to": 120,
+   "time": 0.04,
+   "volume": 0.07
+  },
+  "drop": {
+   "wave": "sine",
+   "from": 300,
+   "to": 1100,
+   "time": 0.55,
+   "volume": 0.22
+  },
+  "whoosh": {
+   "wave": "sine",
+   "from": 700,
+   "to": 240,
+   "time": 0.5,
+   "volume": 0.2
+  },
+  "wee": {
+   "wave": "triangle",
+   "from": 560,
+   "to": 980,
+   "time": 0.3,
+   "volume": 0.24
+  },
+  "splash": {
+   "wave": "sawtooth",
+   "from": 500,
+   "to": 90,
+   "time": 0.35,
+   "volume": 0.12
+  },
+  "broke": {
+   "wave": "sawtooth",
+   "from": 220,
+   "to": 90,
+   "time": 0.3,
+   "volume": 0.14
+  },
+  "mend": {
+   "wave": "triangle",
+   "from": 400,
+   "to": 800,
+   "time": 0.25,
+   "volume": 0.25
+  },
+  "boing": {
+   "wave": "sine",
+   "from": 180,
+   "to": 620,
+   "time": 0.22,
+   "volume": 0.28
+  }
+ },
+ "pieces": []
+}

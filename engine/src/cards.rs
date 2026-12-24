@@ -1,5 +1,6 @@
 //! Playing cards for scripts. A card is a number from 0 to 51: 13 spades, hearts, clubs, and then diamonds, each from the
-//! ace to the king.
+//! ace to the king. Those from 52 on are the same cards of a second deck, and so on up to eight, so games with several decks can
+//! tell two of the same card apart.
 
 use crate::script::{Made, World};
 use crate::shape::{Align, Item, Kind, Shape};
@@ -8,6 +9,8 @@ use rhai::Map;
 const RANKS: [&str; 13] = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 const NAMES: [&str; 13] = ["Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King"];
 const SUITS: [&str; 4] = ["spades", "hearts", "clubs", "diamonds"];
+/// The most decks a game can have.
+const DECKS: usize = 8;
 const RED: &str = "#c4202c";
 const BLACK: &str = "#2b2433";
 
@@ -17,7 +20,7 @@ pub fn name(card: i64) -> Made<String> {
 }
 
 fn check(card: i64) -> Made<usize> {
-    usize::try_from(card).ok().filter(|c| *c < 52).ok_or_else(|| format!("{card} isn't a card, which is a number from 0 to 51").into())
+    usize::try_from(card).ok().filter(|c| *c < 52 * DECKS).map(|c| c % 52).ok_or_else(|| format!("{card} isn't a card, which is a number from 0 to 51, or 52 more for each deck after the first").into())
 }
 
 /// A suit's sign, filling a square.

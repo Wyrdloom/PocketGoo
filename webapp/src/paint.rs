@@ -226,3 +226,46 @@ pub fn boards() -> Vec<u8> {
         [line * 0.24 + fiber * 0.2 - knot * 0.10, (0.36 + 0.34 * line + 0.42 * (fiber - 0.5) + 0.12 * bend.at(v, u) - knot * 0.28).max(0.0)]
     })
 }
+
+/// How many dots wide and high each digit's picture is.
+pub const DIGIT: (usize, usize) = (48, 64);
+
+/// The digits 0 to 9 side by side, each dot telling how far it is from the digit's edge, so they're sharp at any size.
+pub fn digits() -> Vec<u8> {
+    type Line = Vec<[f32; 2]>;
+    // (Part of an egg, by its middle, its half widths, and from which angle to which, in degrees, clockwise from the right)
+    let egg = |x: f32, y: f32, w: f32, h: f32, from: f32, to: f32| -> Line {
+        (0..=24).map(|i| { let (sin, cos) = (from + (to - from) * i as f32 / 24.0).to_radians().sin_cos(); [x + cos * w, y + sin * h] }).collect()
+    };
+    let shapes: [Vec<Line>; 10] = [
+        vec![egg(0.5, 0.5, 0.27, 0.36, 0.0, 360.0)],
+        vec![vec![[0.33, 0.28], [0.54, 0.14], [0.54, 0.86]]],
+        vec![[egg(0.5, 0.35, 0.24, 0.21, 190.0, 395.0), vec![[0.25, 0.86], [0.77, 0.86]]].concat()],
+        vec![egg(0.47, 0.32, 0.23, 0.18, 205.0, 450.0), egg(0.47, 0.675, 0.27, 0.185, 270.0, 510.0)],
+        vec![vec![[0.58, 0.14], [0.2, 0.65], [0.82, 0.65]], vec![[0.62, 0.42], [0.62, 0.86]]],
+        vec![[vec![[0.73, 0.14], [0.32, 0.14], [0.28, 0.47]], egg(0.48, 0.63, 0.27, 0.23, 225.0, 505.0)].concat()],
+        vec![vec![[0.62, 0.13], [0.42, 0.28], [0.29, 0.46], [0.235, 0.62]], egg(0.5, 0.65, 0.265, 0.21, 0.0, 360.0)],
+        vec![vec![[0.24, 0.14], [0.76, 0.14], [0.43, 0.86]]],
+        vec![egg(0.5, 0.31, 0.215, 0.17, 0.0, 360.0), egg(0.5, 0.67, 0.265, 0.19, 0.0, 360.0)],
+        vec![egg(0.5, 0.35, 0.265, 0.21, 0.0, 360.0), vec![[0.765, 0.38], [0.71, 0.54], [0.58, 0.72], [0.38, 0.87]]],
+    ];
+    let (wide, high) = DIGIT;
+    let mut dots = vec![0; wide * 10 * high];
+    // (Taller than it's wide, so distances across count for less)
+    let across = wide as f32 / high as f32;
+    for (n, lines) in shapes.iter().enumerate() {
+        for row in 0..high {
+            for col in 0..wide {
+                let (x, y) = ((col as f32 + 0.5) / wide as f32 * across, (row as f32 + 0.5) / high as f32);
+                let far = lines.iter().flat_map(|line| line.windows(2)).map(|pair| {
+                    let ([ax, ay], [bx, by]) = ([pair[0][0] * across, pair[0][1]], [pair[1][0] * across, pair[1][1]]);
+                    let (dx, dy) = (bx - ax, by - ay);
+                    let t = (((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy).max(1e-9)).clamp(0.0, 1.0);
+                    (x - ax - dx * t).hypot(y - ay - dy * t)
+                }).fold(f32::MAX, f32::min);
+                dots[row * wide * 10 + n * wide + col] = ((0.5 + (0.068 - far) * 4.0).clamp(0.0, 1.0) * 255.0) as u8;
+            }
+        }
+    }
+    dots
+}

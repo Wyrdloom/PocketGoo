@@ -24,7 +24,12 @@ fn check(id: &str) -> Result<(), String> {
     if steps.len() != lines {
         return Err(format!("it has {} steps for {lines} lines of how to play", steps.len()));
     }
-    let new = || open(id, guide["level"].as_u64().unwrap_or(0) as usize, guide["seed"].as_u64().unwrap_or(1)).unwrap();
+    // (Daily games look back at the days before, so it can't be the first day there is)
+    let new = || {
+        let mut player = open(id, guide["level"].as_u64().unwrap_or(0) as usize, guide["seed"].as_u64().unwrap_or(1)).unwrap();
+        player.set_today(20_800);
+        player
+    };
     let mut player = new();
     for (i, step) in steps.iter().enumerate() {
         // (Each goes on from the one before, unless it asks for a fresh game)
@@ -32,6 +37,10 @@ fn check(id: &str) -> Result<(), String> {
             player = new();
         }
         for part in ["do", "show"] {
+            // (The picture points out all its moves before any of them is made)
+            for action in step[part].as_array().into_iter().flatten().filter(|_| part == "show") {
+                player.mark(action).map_err(|error| format!("step {}: {error}", i + 1))?;
+            }
             play(&mut player, &step[part]).map_err(|error| format!("step {}: {error}", i + 1))?;
         }
     }

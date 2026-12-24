@@ -1,0 +1,592 @@
+{
+    "name": "What Changed?",
+    "order": 0,
+    "icon": "eye",
+    "category": "Memory",
+    "one_a_day": true,
+    "description": "Look at the room, blink, and find what a cheeky goo has moved, swapped, or taken. 30 rooms, then new ones without end.",
+    "keywords": "spot the difference, find the difference, memory, observation, change blindness, hidden change, rooms, daily",
+    "how": [
+        "Look around the room. Press Blink when you're ready, or wait until your eyes shut by themselves.",
+        "When they open again, something is different. Tap it.",
+        "A thing can be gone, new, swapped for another, moved, or changed, such as a chest that's open now.",
+        "If something is gone, tap the place where it was.",
+        "Can't find it? The eye shows the room as it was for a moment. That counts as a slip, like a wrong tap. No slips wins three stars.",
+        "Later on, two things change at once, and there's more in every room."
+    ],
+    "tips": [
+        "Go along each shelf in order, and name what you see under your breath.",
+        "Count the things in each row. A row with one more or one less gives it away.",
+        "Look at empty places too. That's where new things turn up.",
+        "After the first blink you know the room, so only check the row that changed last."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose. Space blinks, H shows the room as it was, and M opens the map.",
+    "pad_how": "Move with the stick or D-pad and press A to choose. B blinks, X shows the room as it was, and Y opens the map.",
+    "pad": {
+        "b": " ",
+        "x": "h",
+        "y": "m"
+    },
+    "background": "dusk",
+    "height": 1.65,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first room? You'll lose your stars.",
+    "settings": {},
+    "levels": [],
+    "pieces": [],
+    "pictures": {},
+    "colors": {
+        "dusk": "#3b2a5c",
+        "light": "#ffffff",
+        "ink": "#2e2342",
+        "star": "#ffd34d",
+        "hero": "#2f8bff",
+        "borrow": "#ff9a3d"
+    },
+    "sounds": {
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.2
+        },
+        "blink": {
+            "wave": "sine",
+            "from": 240,
+            "to": 150,
+            "time": 0.2,
+            "volume": 0.2
+        },
+        "open": {
+            "wave": "sine",
+            "from": 150,
+            "to": 260,
+            "time": 0.2,
+            "volume": 0.16
+        },
+        "right": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1100,
+            "time": 0.3,
+            "volume": 0.26
+        },
+        "wrong": {
+            "wave": "sine",
+            "from": 250,
+            "to": 180,
+            "time": 0.2,
+            "volume": 0.2
+        },
+        "won": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1240,
+            "time": 0.45,
+            "volume": 0.28
+        }
+    },
+    "content": {
+        "people": {
+            "you": {
+                "who": "You",
+                "color": "hero",
+                "mood": "happy",
+                "right": false
+            },
+            "borrow": {
+                "who": "Borrow",
+                "color": "borrow",
+                "mood": "joy",
+                "eyes": "slits"
+            },
+            "sorry": {
+                "who": "Borrow",
+                "color": "borrow",
+                "mood": "worried",
+                "eyes": "slits"
+            }
+        },
+        "tale": {
+            "start": [
+                [
+                    "you",
+                    "My lamp! It was right there a moment ago."
+                ],
+                [
+                    "borrow",
+                    "I only borrowed it. I always put something back."
+                ],
+                [
+                    "borrow",
+                    "Blink, and see if you can tell what I did!"
+                ]
+            ],
+            "land1": [
+                [
+                    "borrow",
+                    "The kitchen! There's so much here to borrow."
+                ],
+                [
+                    "you",
+                    "Not the cake, please."
+                ]
+            ],
+            "land2": [
+                [
+                    "sorry",
+                    "This is where I keep it all. I never remember whose is whose."
+                ],
+                [
+                    "you",
+                    "Then let's look at it together, one blink at a time."
+                ]
+            ],
+            "end": [
+                [
+                    "borrow",
+                    "You found everything! Take your lamp. I kept it warm."
+                ],
+                [
+                    "you",
+                    "Keep it. But come over for cake, and use the door."
+                ]
+            ]
+        },
+        "things": {
+            "books": [
+                "small",
+                "The pile of books",
+                "is lower now",
+                "is higher now"
+            ],
+            "vase": [
+                "small",
+                "The vase",
+                "has no flowers now",
+                "has flowers now"
+            ],
+            "cake": [
+                "small",
+                "The cake",
+                "is whole again",
+                "was eaten, all but a slice"
+            ],
+            "gift": [
+                "small",
+                "The gift",
+                "is shut now",
+                "is open now"
+            ],
+            "cactus": [
+                "small",
+                "The cactus",
+                "has no arms now",
+                "has arms and a flower now"
+            ],
+            "boat": [
+                "small",
+                "The boat",
+                "has no sail now",
+                "has a sail now"
+            ],
+            "robot": [
+                "small",
+                "The robot",
+                "has its arms down now",
+                "has its arms up now"
+            ],
+            "cups": [
+                "small",
+                "The cups",
+                "were taken down to one",
+                "are in a tower now"
+            ],
+            "pet": [
+                "small",
+                "The little goo",
+                "lost its hat",
+                "has a hat now"
+            ],
+            "teapot": [
+                "small",
+                "The teapot"
+            ],
+            "globe": [
+                "small",
+                "The globe"
+            ],
+            "drum": [
+                "small",
+                "The drum"
+            ],
+            "trophy": [
+                "small",
+                "The trophy"
+            ],
+            "mushroom": [
+                "small",
+                "The mushroom lamp"
+            ],
+            "chair": [
+                "big",
+                "The chair",
+                "stands up now",
+                "fell over"
+            ],
+            "plant": [
+                "big",
+                "The plant",
+                "is small now",
+                "is a tree now"
+            ],
+            "chest": [
+                "big",
+                "The chest",
+                "is shut now",
+                "is open now"
+            ],
+            "boxes": [
+                "big",
+                "The boxes",
+                "are down to one",
+                "are in a stack now"
+            ],
+            "umbrella": [
+                "big",
+                "The umbrella",
+                "is shut now",
+                "is open now"
+            ],
+            "lamp": [
+                "big",
+                "The lamp",
+                "stands up now",
+                "leans over now"
+            ],
+            "guitar": [
+                "big",
+                "The guitar"
+            ],
+            "bucket": [
+                "big",
+                "The bucket and mop"
+            ],
+            "telescope": [
+                "big",
+                "The telescope"
+            ],
+            "star picture": [
+                "wall",
+                "The picture of a star",
+                "hangs straight now",
+                "hangs crooked now"
+            ],
+            "moon picture": [
+                "wall",
+                "The picture of the moon",
+                "hangs straight now",
+                "hangs crooked now"
+            ],
+            "window": [
+                "wall",
+                "The window",
+                "has its curtains open now",
+                "has its curtains shut now"
+            ],
+            "clock": [
+                "wall",
+                "The clock"
+            ],
+            "hook": [
+                "wall",
+                "The hook",
+                "has a hat on it now",
+                "has a coat on it now"
+            ],
+            "kite": [
+                "wall",
+                "The kite"
+            ],
+            "flags": [
+                "wall",
+                "The string of flags"
+            ]
+        },
+        "rooms0": [
+            [
+                "Only a Few Things",
+                5,
+                9,
+                1,
+                "gone new"
+            ],
+            [
+                "Here and Gone",
+                6,
+                9,
+                1,
+                "gone new"
+            ],
+            [
+                "In Its Place",
+                6,
+                9,
+                1,
+                "other gone"
+            ],
+            [
+                "Look Up",
+                7,
+                9,
+                1,
+                "other new gone"
+            ],
+            [
+                "Open and Shut",
+                7,
+                9,
+                1,
+                "state"
+            ],
+            [
+                "Tidy Shelves",
+                8,
+                9,
+                1,
+                "state other gone"
+            ],
+            [
+                "Musical Chairs",
+                7,
+                9,
+                1,
+                "move"
+            ],
+            [
+                "A Long Blink",
+                8,
+                9,
+                1,
+                "move new gone"
+            ],
+            [
+                "Sunday Room",
+                9,
+                9,
+                1,
+                "state other move"
+            ],
+            [
+                "Everything at Home",
+                9,
+                8.5,
+                1,
+                "gone new other move state"
+            ]
+        ],
+        "rooms1": [
+            [
+                "Breakfast",
+                9,
+                9,
+                1,
+                "gone other state"
+            ],
+            [
+                "The Good Teapot",
+                9,
+                8.5,
+                1,
+                "move other"
+            ],
+            [
+                "Two at Once",
+                7,
+                10,
+                2,
+                "gone new"
+            ],
+            [
+                "Baking Day",
+                10,
+                9,
+                1,
+                "state move new"
+            ],
+            [
+                "Who Ate the Cake?",
+                10,
+                8.5,
+                1,
+                "state gone other"
+            ],
+            [
+                "Double Trouble",
+                8,
+                10,
+                2,
+                "other gone new"
+            ],
+            [
+                "Full Cupboards",
+                11,
+                9,
+                1,
+                "move state other"
+            ],
+            [
+                "Washing Up",
+                9,
+                10,
+                2,
+                "move state gone"
+            ],
+            [
+                "Ten Minutes to Tea",
+                11,
+                8.5,
+                1,
+                "gone new other move state"
+            ],
+            [
+                "The Whole Kitchen",
+                10,
+                10,
+                2,
+                "gone new other move state"
+            ]
+        ],
+        "rooms2": [
+            [
+                "Up the Ladder",
+                11,
+                9,
+                1,
+                "other state move"
+            ],
+            [
+                "Dusty Corners",
+                10,
+                10,
+                2,
+                "gone other state"
+            ],
+            [
+                "Lost and Found",
+                12,
+                10,
+                2,
+                "new gone move"
+            ],
+            [
+                "Old Friends",
+                11,
+                10,
+                2,
+                "state move new"
+            ],
+            [
+                "Rainy Afternoon",
+                12,
+                10,
+                2,
+                "state other"
+            ],
+            [
+                "A Heap of Treasure",
+                12,
+                10,
+                2,
+                "gone new other"
+            ],
+            [
+                "Moth and Moonlight",
+                13,
+                9,
+                1,
+                "move state other"
+            ],
+            [
+                "What Was Where?",
+                12,
+                10,
+                2,
+                "move other"
+            ],
+            [
+                "Nearly Everything",
+                13,
+                10,
+                2,
+                "state move gone new"
+            ],
+            [
+                "All of It Goes Home",
+                13,
+                10,
+                2,
+                "gone new other move state"
+            ]
+        ]
+    },
+    "recipe": {
+        "hardest": 30,
+        "tries": 4,
+        "numbers": [
+            {
+                "name": "things",
+                "from": 9,
+                "to": 13,
+                "vary": 1
+            },
+            {
+                "name": "seconds",
+                "from": 9,
+                "to": 7,
+                "vary": 0.5
+            }
+        ],
+        "choices": [
+            {
+                "name": "room",
+                "of": [
+                    "0",
+                    "1",
+                    "2"
+                ]
+            }
+        ],
+        "extras": [
+            {
+                "name": "two",
+                "after": 2,
+                "chance": 0.5
+            },
+            {
+                "name": "other",
+                "after": 1,
+                "chance": 0.6
+            },
+            {
+                "name": "move",
+                "after": 1,
+                "chance": 0.6
+            },
+            {
+                "name": "state",
+                "after": 1,
+                "chance": 0.7
+            },
+            {
+                "name": "gone",
+                "after": 1,
+                "chance": 0.6
+            }
+        ]
+    }
+}

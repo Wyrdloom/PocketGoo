@@ -1,0 +1,1237 @@
+{
+ "name": "Goo League",
+ "order": 3,
+ "category": "Strategy",
+ "icon": "trophy",
+ "description": "Coach a goo sports team: train, pick five, and shout to them as they fling a sticky ball through the hoop.",
+ "keywords": "sports, manager, team, coach, league, season, cup, football, basketball, tactics, training, friends, story, 3d",
+ "how": [
+  "Your goos fling the sticky ball through the other team's hoop. Every goal counts one, and a match lasts 90 seconds.",
+  "Shout one of three things: Push Up, Hold, or Pass Around. Watch what the other team shouts too, since each beats another.",
+  "Goos get tired. You have one swap a match, and the game waits while you choose.",
+  "Your big move fills up as you pass, steal, and wait. Use it at the right moment: some need the ball, and one guards your hoop.",
+  "Before a match, pick five goos. Look at their skills, how rested they are, and what makes each one special.",
+  "After it, choose one thing to train. Goos who are friends pass better to each other.",
+  "The top two of eight teams go up. If you don't, you keep everything and have another season."
+ ],
+ "tips": [
+  "Hold stops a team that pushes up. Pass Around pulls a holding team apart. Push Up catches a team that passes around.",
+  "Pushing up is tiring. Hold for a while when you're ahead and everybody looks sleepy.",
+  "Save Goo Wall for when they're near your hoop, and Slingshot for when you have the ball.",
+  "A tired star is often worse than somebody rested. Let goos take turns.",
+  "Look for hearts between goos. Two good friends beside each other are hard to stop.",
+  "Doze wakes up in the last 30 seconds, so that's the time to swap Doze in.",
+  "Nothing is lost when a season goes badly. Your goos keep all they learned."
+ ],
+ "keys": "Arrow keys and Enter choose anything. In a match, 1, 2, and 3 shout Push Up, Hold, and Pass Around, Q swaps a goo, E uses your big move, and F makes time go faster. Escape skips the story.",
+ "pad_how": "Choose with the stick or D-pad and press A. In a match, X shouts Push Up, Y shouts Hold, RB shouts Pass Around, LB swaps a goo, and B uses your big move. B also skips the story.",
+ "pad": {
+  "x": "1",
+  "y": "2",
+  "rb": "3",
+  "lb": "q",
+  "b": "e"
+ },
+ "background": "dusk",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start with a new team? You'll lose your goos' training, your clubhouse, and your cups.",
+ "settings": {
+  "match_seconds": 90
+ },
+ "levels": [],
+ "pieces": [],
+ "colors": {
+  "dusk": "#2a1f52",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "soft": "#6d6286",
+  "panel": "#fffffff2",
+  "shade": "#1d1538d8",
+  "deep": "#120c2ae0",
+  "hero": "#2f8bff",
+  "good": "#2f9e55",
+  "bad": "#d23c4e",
+  "star": "#ffc83d",
+  "gold": "#ffc83d",
+  "button": "#2f7de0",
+  "off": "#77728c",
+  "push": "#e8562f",
+  "hold": "#2f7de0",
+  "pass": "#7a4fd8",
+  "ball": "#fff04a",
+  "heart": "#ff4d7a",
+  "steel": "#c9d0dc",
+  "mint": "#8ff0c0",
+  "card": "#ffffff",
+  "path": "#f3dfae"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 520,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "shout": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 620,
+   "time": 0.18,
+   "volume": 0.28
+  },
+  "fling": {
+   "wave": "sine",
+   "from": 300,
+   "to": 760,
+   "time": 0.16,
+   "volume": 0.26
+  },
+  "catch": {
+   "wave": "sine",
+   "from": 520,
+   "to": 380,
+   "time": 0.08,
+   "volume": 0.2
+  },
+  "steal": {
+   "wave": "triangle",
+   "from": 480,
+   "to": 200,
+   "time": 0.13,
+   "volume": 0.28
+  },
+  "rim": {
+   "wave": "triangle",
+   "from": 900,
+   "to": 500,
+   "time": 0.12,
+   "volume": 0.26
+  },
+  "goal": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 1260,
+   "time": 0.7,
+   "volume": 0.36
+  },
+  "gulp": {
+   "wave": "sine",
+   "from": 420,
+   "to": 180,
+   "time": 0.45,
+   "volume": 0.24
+  },
+  "whistle": {
+   "wave": "square",
+   "from": 1500,
+   "to": 1700,
+   "time": 0.28,
+   "volume": 0.08
+  },
+  "big": {
+   "wave": "sawtooth",
+   "from": 120,
+   "to": 480,
+   "time": 0.45,
+   "volume": 0.16
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1300,
+   "time": 0.7,
+   "volume": 0.35
+  },
+  "lose": {
+   "wave": "sine",
+   "from": 420,
+   "to": 240,
+   "time": 0.5,
+   "volume": 0.24
+  },
+  "grow": {
+   "wave": "triangle",
+   "from": 400,
+   "to": 1200,
+   "time": 0.4,
+   "volume": 0.3
+  },
+  "no": {
+   "wave": "sine",
+   "from": 260,
+   "to": 180,
+   "time": 0.14,
+   "volume": 0.25
+  }
+ },
+ "content": {
+  "goos": {
+   "noodle": {
+    "name": "Noodle",
+    "q": "reach",
+    "quirk": "Stretchy",
+    "about": "Stretches further to catch, block, and steal.",
+    "s": [
+     3,
+     3,
+     3
+    ],
+    "color": "#ff9a3d",
+    "w": 0.66,
+    "h": 1.0,
+    "wears": [
+     "bow_tie"
+    ],
+    "sign": "bolt"
+   },
+   "bop": {
+    "name": "Bop",
+    "q": "hop",
+    "quirk": "Bouncy",
+    "about": "Hops right over a tackle, then needs a breather.",
+    "s": [
+     3,
+     4,
+     2
+    ],
+    "color": "#ff5f8f",
+    "w": 0.78,
+    "h": 0.78,
+    "wears": [
+     "bunny_ears"
+    ],
+    "sign": "flower"
+   },
+   "gumdrop": {
+    "name": "Gumdrop",
+    "q": "stick",
+    "quirk": "Sticky",
+    "about": "Hardly ever lets go of the ball.",
+    "s": [
+     2,
+     3,
+     4
+    ],
+    "color": "#46c25a",
+    "w": 0.8,
+    "h": 0.84,
+    "wears": [
+     "sprout"
+    ],
+    "sign": "leaf"
+   },
+   "dumpling": {
+    "name": "Dumpling",
+    "q": "big",
+    "quirk": "Hefty",
+    "about": "Bumps tacklers off their feet.",
+    "s": [
+     2,
+     2,
+     5
+    ],
+    "color": "#f2d9c0",
+    "w": 1.0,
+    "h": 0.86,
+    "wears": [
+     "chef_hat"
+    ],
+    "sign": "cloud"
+   },
+   "tock": {
+    "name": "Tock",
+    "q": "steady",
+    "quirk": "Tireless",
+    "about": "Gets tired half as fast as anybody.",
+    "s": [
+     3,
+     3,
+     3
+    ],
+    "color": "#36b5c8",
+    "w": 0.76,
+    "h": 0.86,
+    "wears": [
+     "headphones"
+    ],
+    "sign": "check"
+   },
+   "sunny": {
+    "name": "Sunny",
+    "q": "cheer",
+    "quirk": "Cheery",
+    "about": "Everybody plays better beside a friend like this.",
+    "s": [
+     3,
+     3,
+     2
+    ],
+    "color": "#ffd23d",
+    "w": 0.8,
+    "h": 0.8,
+    "wears": [
+     "flowers"
+    ],
+    "sign": "sun"
+   },
+   "swerve": {
+    "name": "Swerve",
+    "q": "curve",
+    "quirk": "Curvy",
+    "about": "Flings bend around whoever is in the way.",
+    "s": [
+     4,
+     3,
+     2
+    ],
+    "color": "#9a63e8",
+    "w": 0.72,
+    "h": 0.88,
+    "wears": [
+     "beanie"
+    ],
+    "sign": "moon"
+   },
+   "twosie": {
+    "name": "Twosie",
+    "q": "split",
+    "quirk": "Splits",
+    "about": "Tackle this one and only half of it stops.",
+    "s": [
+     3,
+     3,
+     3
+    ],
+    "color": "#7ad0ff",
+    "w": 0.82,
+    "h": 0.8,
+    "wears": [
+     "antennae"
+    ],
+    "sign": "diamond"
+   },
+   "doze": {
+    "name": "Doze",
+    "q": "late",
+    "quirk": "Dreamy",
+    "about": "Half asleep at first, and wonderful in the last 30 seconds.",
+    "s": [
+     4,
+     3,
+     4
+    ],
+    "color": "#8f9be8",
+    "w": 0.84,
+    "h": 0.76,
+    "wears": [
+     "wizard_hat"
+    ],
+    "sign": "star"
+   },
+   "razzle": {
+    "name": "Razzle",
+    "q": "show",
+    "quirk": "Show-off",
+    "about": "After your team scores, nobody flings better.",
+    "s": [
+     4,
+     3,
+     2
+    ],
+    "color": "#ff6a55",
+    "w": 0.74,
+    "h": 0.9,
+    "wears": [
+     "sunglasses"
+    ],
+    "sign": "gem"
+   },
+   "snag": {
+    "name": "Snag",
+    "q": "snag",
+    "quirk": "Magnet",
+    "about": "Loose balls and bounces roll this way.",
+    "s": [
+     2,
+     4,
+     3
+    ],
+    "color": "#5a6fd8",
+    "w": 0.76,
+    "h": 0.8,
+    "wears": [
+     "cat_ears"
+    ],
+    "sign": "heart"
+   },
+   "shush": {
+    "name": "Shush",
+    "q": "sneak",
+    "quirk": "Sneaky",
+    "about": "Turns up in the way of passes nobody meant for it.",
+    "s": [
+     3,
+     4,
+     3
+    ],
+    "color": "#6f7a94",
+    "w": 0.7,
+    "h": 0.84,
+    "wears": [
+     "fox_ears",
+     "scarf"
+    ],
+    "sign": "petal"
+   }
+  },
+  "order": [
+   "noodle",
+   "bop",
+   "gumdrop",
+   "dumpling",
+   "tock",
+   "sunny",
+   "swerve",
+   "twosie",
+   "doze",
+   "razzle",
+   "snag",
+   "shush"
+  ],
+  "clubs": {
+   "socks": {
+    "name": "Soggy Socks",
+    "c1": "#6f9fe8",
+    "c2": "#ffffff",
+    "wears": [
+     "puff_tail"
+    ],
+    "marks": "stripes",
+    "eyes": "one",
+    "style": "pass",
+    "move": "sling",
+    "qs": [
+     "cheer"
+    ],
+    "badge": [
+     "drop",
+     "cloud"
+    ],
+    "line": "Left in the rain, and proud of it.",
+    "lean": [
+     0.4,
+     -0.2,
+     -0.4
+    ],
+    "coach": "Mop"
+   },
+   "dough": {
+    "name": "Dough United",
+    "c1": "#f0a868",
+    "c2": "#7a3b2a",
+    "wears": [
+     "chef_hat"
+    ],
+    "marks": "spots",
+    "eyes": "slits",
+    "style": "hold",
+    "move": "wall",
+    "qs": [
+     "big"
+    ],
+    "badge": [
+     "sun",
+     "heart"
+    ],
+    "line": "They rise slowly. Then they sit in front of their hoop.",
+    "lean": [
+     -0.3,
+     -0.6,
+     0.8
+    ],
+    "coach": "Crumb"
+   },
+   "turnip": {
+    "name": "Turnip Town",
+    "c1": "#d873c8",
+    "c2": "#5fae4a",
+    "wears": [
+     "sprout"
+    ],
+    "marks": "dipped",
+    "eyes": "one",
+    "style": "push",
+    "move": "big",
+    "qs": [
+     "stick"
+    ],
+    "badge": [
+     "leaf",
+     "drop"
+    ],
+    "line": "Everybody runs at the ball. Everybody.",
+    "lean": [
+     -0.2,
+     0.4,
+     0
+    ],
+    "coach": "Root"
+   },
+   "nap": {
+    "name": "Nap City",
+    "c1": "#7f86d8",
+    "c2": "#ffe08a",
+    "wears": [
+     "beanie"
+    ],
+    "marks": "belly",
+    "eyes": "slits",
+    "style": "hold",
+    "move": "wall",
+    "qs": [
+     "late"
+    ],
+    "badge": [
+     "moon",
+     "star"
+    ],
+    "line": "Yawning now. Wide awake at the end.",
+    "lean": [
+     0,
+     -0.4,
+     0.4
+    ],
+    "coach": "Pillow"
+   },
+   "wobble": {
+    "name": "The Wobblers",
+    "c1": "#ffb02e",
+    "c2": "#e8436f",
+    "wears": [
+     "party_hat"
+    ],
+    "marks": "patches",
+    "eyes": "one",
+    "style": "pass",
+    "move": "big",
+    "qs": [
+     "hop"
+    ],
+    "badge": [
+     "star",
+     "sun"
+    ],
+    "line": "Nobody knows where the ball goes, least of all them.",
+    "lean": [
+     -0.2,
+     0.4,
+     -0.2
+    ],
+    "coach": "Whoops"
+   },
+   "bats": {
+    "name": "Bogside Bats",
+    "c1": "#6a5a94",
+    "c2": "#9be04a",
+    "wears": [
+     "bat_wings"
+    ],
+    "marks": "belly",
+    "eyes": "slits",
+    "style": "push",
+    "move": "sling",
+    "qs": [
+     "sneak"
+    ],
+    "badge": [
+     "gem",
+     "moon"
+    ],
+    "line": "They swoop on every pass.",
+    "lean": [
+     0,
+     0.6,
+     -0.4
+    ],
+    "coach": "Flap"
+   },
+   "button": {
+    "name": "Button & Sons",
+    "c1": "#2f8f8a",
+    "c2": "#ffffff",
+    "wears": [
+     "bow_tie",
+     "top_hat"
+    ],
+    "marks": "spots",
+    "eyes": "one",
+    "style": "pass",
+    "move": "wall",
+    "qs": [
+     "steady"
+    ],
+    "badge": [
+     "flower",
+     "check"
+    ],
+    "line": "Neat little passes, buttoned up tight.",
+    "lean": [
+     0.4,
+     -0.2,
+     0
+    ],
+    "coach": "Old Button"
+   },
+   "gulls": {
+    "name": "Harbor Gulls",
+    "c1": "#5fc0e8",
+    "c2": "#ff8a3d",
+    "wears": [
+     "wings"
+    ],
+    "marks": "dipped",
+    "eyes": "slits",
+    "style": "push",
+    "move": "sling",
+    "qs": [
+     "snag"
+    ],
+    "badge": [
+     "cloud",
+     "petal"
+    ],
+    "line": "Leave a ball lying about and it is theirs.",
+    "lean": [
+     0,
+     0.6,
+     -0.3
+    ],
+    "coach": "Squawk"
+   },
+   "brick": {
+    "name": "Brickyard",
+    "c1": "#d8643c",
+    "c2": "#ffd9a0",
+    "wears": [
+     "helmet"
+    ],
+    "marks": "stripes",
+    "eyes": "one",
+    "style": "hold",
+    "move": "wall",
+    "qs": [
+     "big",
+     "stick"
+    ],
+    "badge": [
+     "shield",
+     "diamond"
+    ],
+    "line": "A wall with faces on it.",
+    "lean": [
+     -0.4,
+     -0.4,
+     1.0
+    ],
+    "coach": "Mortar"
+   },
+   "circus": {
+    "name": "Circus Loop",
+    "c1": "#e8436f",
+    "c2": "#ffe14a",
+    "wears": [
+     "top_hat"
+    ],
+    "marks": "swirl",
+    "eyes": "slits",
+    "style": "pass",
+    "move": "sling",
+    "qs": [
+     "curve",
+     "hop"
+    ],
+    "badge": [
+     "star",
+     "flower"
+    ],
+    "line": "They would rather juggle than score. They do both.",
+    "lean": [
+     0.6,
+     0.2,
+     -0.6
+    ],
+    "coach": "Tada"
+   },
+   "thistle": {
+    "name": "Thistle Rovers",
+    "c1": "#8f5ac8",
+    "c2": "#7ed957",
+    "wears": [
+     "spikes"
+    ],
+    "marks": "freckles",
+    "eyes": "one",
+    "style": "push",
+    "move": "big",
+    "qs": [
+     "stick",
+     "reach"
+    ],
+    "badge": [
+     "flower",
+     "leaf"
+    ],
+    "line": "Prickly. Always in your way.",
+    "lean": [
+     -0.2,
+     0.2,
+     0.4
+    ],
+    "coach": "Burr"
+   },
+   "owls": {
+    "name": "Night Owls",
+    "c1": "#46507e",
+    "c2": "#ffd23d",
+    "wears": [
+     "glasses",
+     "antennae"
+    ],
+    "marks": "belly",
+    "eyes": "slits",
+    "style": "hold",
+    "move": "wall",
+    "qs": [
+     "sneak",
+     "late"
+    ],
+    "badge": [
+     "moon",
+     "gem"
+    ],
+    "line": "They have watched every match you ever played.",
+    "lean": [
+     0.2,
+     -0.4,
+     0.5
+    ],
+    "coach": "Hoot"
+   },
+   "fox": {
+    "name": "Foxglove",
+    "c1": "#ff7a3d",
+    "c2": "#ffffff",
+    "wears": [
+     "fox_ears",
+     "fox_tail"
+    ],
+    "marks": "belly",
+    "eyes": "slits",
+    "style": "pass",
+    "move": "sling",
+    "qs": [
+     "curve",
+     "sneak"
+    ],
+    "badge": [
+     "petal",
+     "heart"
+    ],
+    "line": "Clever feet, for goos without any.",
+    "lean": [
+     0.6,
+     0.2,
+     -0.4
+    ],
+    "coach": "Russet"
+   },
+   "thunder": {
+    "name": "Thunder Mill",
+    "c1": "#3f6fd8",
+    "c2": "#ffe14a",
+    "wears": [
+     "horns"
+    ],
+    "marks": "stripes",
+    "eyes": "one",
+    "style": "push",
+    "move": "big",
+    "qs": [
+     "big",
+     "snag"
+    ],
+    "badge": [
+     "bolt",
+     "cloud"
+    ],
+    "line": "You hear them before you see them.",
+    "lean": [
+     -0.2,
+     0.5,
+     0.4
+    ],
+    "coach": "Rumble"
+   },
+   "glimmer": {
+    "name": "Glimmer Court",
+    "c1": "#ff9ad8",
+    "c2": "#8ff0ff",
+    "wears": [
+     "unicorn_horn"
+    ],
+    "marks": "swirl",
+    "eyes": "slits",
+    "style": "pass",
+    "move": "sling",
+    "qs": [
+     "curve",
+     "show"
+    ],
+    "badge": [
+     "gem",
+     "star"
+    ],
+    "line": "Every pass has a ribbon on it.",
+    "lean": [
+     0.8,
+     0,
+     -0.4
+    ],
+    "coach": "Lady Lustre"
+   },
+   "masters": {
+    "name": "The Old Masters",
+    "c1": "#9aa3ae",
+    "c2": "#d23c4e",
+    "wears": [
+     "moustache"
+    ],
+    "marks": "patches",
+    "eyes": "one",
+    "style": "hold",
+    "move": "wall",
+    "qs": [
+     "steady",
+     "reach"
+    ],
+    "badge": [
+     "shield",
+     "crown"
+    ],
+    "line": "Slow, wise, and always standing in the right place.",
+    "lean": [
+     0.2,
+     -0.7,
+     0.9
+    ],
+    "coach": "Grandgoo"
+   },
+   "royals": {
+    "name": "The Gloom Royals",
+    "c1": "#5b2a86",
+    "c2": "#ffc83d",
+    "wears": [
+     "crown",
+     "cape"
+    ],
+    "marks": "dipped",
+    "eyes": "slits",
+    "style": "push",
+    "move": "big",
+    "qs": [
+     "reach",
+     "show",
+     "late"
+    ],
+    "badge": [
+     "crown",
+     "diamond"
+    ],
+    "line": "The King of Gloom's own team. The King claps very quietly.",
+    "lean": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "coach": "King of Gloom"
+   }
+  },
+  "divisions": [
+   {
+    "name": "Puddle League",
+    "short": "Puddle",
+    "clubs": [
+     "socks",
+     "wobble",
+     "dough",
+     "turnip",
+     "nap",
+     "button",
+     "bats"
+    ],
+    "power": 3.8,
+    "sky": "#6fc0ff",
+    "sky2": "#e2f6ff",
+    "grass": "#5fb84a",
+    "turf": "#58c06a",
+    "turf2": "#4db25f",
+    "line": "#eafff0",
+    "stand": "#8a7fd0",
+    "stand2": "#b9b0f0",
+    "night": false,
+    "rows": 2
+   },
+   {
+    "name": "Pond League",
+    "short": "Pond",
+    "clubs": [
+     "turnip",
+     "button",
+     "bats",
+     "gulls",
+     "thistle",
+     "brick",
+     "circus"
+    ],
+    "power": 5.6,
+    "sky": "#ffb27a",
+    "sky2": "#ffe9c9",
+    "grass": "#4aa88a",
+    "turf": "#3fb8a0",
+    "turf2": "#36a992",
+    "line": "#effff8",
+    "stand": "#d8709a",
+    "stand2": "#f4a8c4",
+    "night": false,
+    "rows": 3
+   },
+   {
+    "name": "River League",
+    "short": "River",
+    "clubs": [
+     "gulls",
+     "thistle",
+     "brick",
+     "circus",
+     "thunder",
+     "owls",
+     "fox"
+    ],
+    "power": 7.3,
+    "sky": "#7a5ad0",
+    "sky2": "#ff9fb0",
+    "grass": "#5a6fb8",
+    "turf": "#6f86e0",
+    "turf2": "#637ad4",
+    "line": "#f2f0ff",
+    "stand": "#4a3f94",
+    "stand2": "#7a6ad0",
+    "night": false,
+    "rows": 3
+   },
+   {
+    "name": "Sea League",
+    "short": "Sea",
+    "clubs": [
+     "circus",
+     "thunder",
+     "owls",
+     "fox",
+     "masters",
+     "glimmer",
+     "royals"
+    ],
+    "power": 8.7,
+    "sky": "#1a1a4a",
+    "sky2": "#4a5ab8",
+    "grass": "#24507a",
+    "turf": "#2f7fae",
+    "turf2": "#28729f",
+    "line": "#c9f6ff",
+    "stand": "#3a3f86",
+    "stand2": "#5f6ad0",
+    "night": true,
+    "rows": 4
+   },
+   {
+    "name": "Open League",
+    "short": "Open",
+    "clubs": [],
+    "power": 9.1,
+    "sky": "#3a1a5a",
+    "sky2": "#ff7fa0",
+    "grass": "#6a4a94",
+    "turf": "#8a5fd0",
+    "turf2": "#7d54c2",
+    "line": "#fff0ff",
+    "stand": "#5a2f7a",
+    "stand2": "#a05fc0",
+    "night": true,
+    "rows": 4
+   }
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   },
+   "bram": {
+    "who": "Old Bramble",
+    "color": "#8fae5a",
+    "mood": "happy",
+    "hat": "leaf",
+    "hat_color": "#4f9a3f"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "#5b2a86",
+    "mood": "angry",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "glad": {
+    "who": "King of Gloom",
+    "color": "#5b2a86",
+    "mood": "joy",
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "sunny": {
+    "who": "Sunny",
+    "color": "#ffd23d",
+    "mood": "joy",
+    "hat": "flower",
+    "hat_color": "#ff6f9f"
+   },
+   "bop": {
+    "who": "Bop",
+    "color": "#ff5f8f",
+    "mood": "joy",
+    "hat": "petal",
+    "hat_color": "#ffffff"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "bram",
+     "I coached this team for forty years. Then the King of Gloom took the color, and the crowd went home."
+    ],
+    [
+     "you",
+     "I have a whistle and seven goos."
+    ],
+    [
+     "bram",
+     "Then you have a team. Fling the sticky ball through their hoop, and the crowd will come back."
+    ]
+   ],
+   "first": [
+    [
+     "bop",
+     "Somebody cheered! I heard somebody cheer!"
+    ],
+    [
+     "bram",
+     "That was me. But it is a start."
+    ]
+   ],
+   "up1": [
+    [
+     "sunny",
+     "We are going up! The Pond League has seats. With people on them!"
+    ],
+    [
+     "bram",
+     "Bigger pond, bigger splash. Off you go."
+    ]
+   ],
+   "up2": [
+    [
+     "bop",
+     "They painted our badge on a boat!"
+    ],
+    [
+     "bram",
+     "The river towns kept their color hidden. You are bringing it out again."
+    ]
+   ],
+   "up3": [
+    [
+     "king",
+     "So. The noisy ones. My Royals have never lost. Nobody dares."
+    ],
+    [
+     "you",
+     "Do they like playing?"
+    ],
+    [
+     "king",
+     "... Nobody ever asked them."
+    ]
+   ],
+   "cup": [
+    [
+     "bram",
+     "Top of the Sea! That puts you in the Color Cup. Three matches, and the winner lights every lamp in the Goo Lands."
+    ],
+    [
+     "king",
+     "I shall be watching. Quietly."
+    ]
+   ],
+   "end": [
+    [
+     "king",
+     "They sang for you. All of them. How do you get them to sing?"
+    ],
+    [
+     "you",
+     "You could start by cheering for somebody."
+    ],
+    [
+     "glad",
+     "... Hooray? Oh. Oh, that is much nicer than gloom."
+    ],
+    [
+     "bram",
+     "The Open League starts next week. No last season. No last cup. Just goo and a ball."
+    ]
+   ]
+  },
+  "joins": [
+   [
+    1,
+    "twosie"
+   ],
+   [
+    3,
+    "doze"
+   ],
+   [
+    6,
+    "razzle"
+   ],
+   [
+    9,
+    "snag"
+   ],
+   [
+    13,
+    "shush"
+   ]
+  ],
+  "kits": [
+   "#2f8bff",
+   "#ff5f3d",
+   "#35b85a",
+   "#ffc62e",
+   "#a45cf0",
+   "#ff6fae",
+   "#22b8b0",
+   "#f4f4ff",
+   "#3a3f6a",
+   "#ff9a2e"
+  ],
+  "firsts": [
+   "Little",
+   "Mighty",
+   "Bouncy",
+   "Sticky",
+   "Royal",
+   "Wild",
+   "Merry",
+   "Lucky"
+  ],
+  "seconds": [
+   "Splats",
+   "Drops",
+   "Rovers",
+   "Blobs",
+   "Comets",
+   "Puddles",
+   "Jumpers",
+   "Jellies"
+  ],
+  "marks": [
+   "none",
+   "stripes",
+   "spots",
+   "belly",
+   "dipped",
+   "swirl",
+   "patches"
+  ],
+  "shapes": [
+   "shield",
+   "drop",
+   "heart",
+   "gem",
+   "sun",
+   "flower",
+   "star",
+   "moon"
+  ],
+  "signs": [
+   "star",
+   "bolt",
+   "crown",
+   "leaf",
+   "diamond",
+   "petal",
+   "check",
+   "heart"
+  ],
+  "rooms": [
+   {
+    "id": "gym",
+    "name": "Practice Yard",
+    "about": "Training teaches one goo more.",
+    "sign": "bolt",
+    "color": "#ff8a3d"
+   },
+   {
+    "id": "nap",
+    "name": "Nap Nook",
+    "about": "Everybody rests up faster between matches.",
+    "sign": "moon",
+    "color": "#8f9be8"
+   },
+   {
+    "id": "snack",
+    "name": "Snack Bar",
+    "about": "Moods never drop below happy.",
+    "sign": "heart",
+    "color": "#ff6f9f"
+   },
+   {
+    "id": "drums",
+    "name": "Drum Stand",
+    "about": "Your big move fills up quicker.",
+    "sign": "sun",
+    "color": "#ffc83d"
+   },
+   {
+    "id": "bench",
+    "name": "Friends' Bench",
+    "about": "Friendships grow twice as fast.",
+    "sign": "flower",
+    "color": "#46c25a"
+   },
+   {
+    "id": "tower",
+    "name": "Lookout Tower",
+    "about": "Warns you what they'll shout next.",
+    "sign": "star",
+    "color": "#38b0e8"
+   }
+  ]
+ }
+}

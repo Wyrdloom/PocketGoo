@@ -162,8 +162,9 @@ fn left_in() { let left = []; for p in this.plates { left.push(0); } for s in th
 
 /* ---- Playing ---- */
 
+fn buttons() { [["on", if this.phase == "won" { "Board " + (this.stage + 1) } else { "Start again" }]] }
 fn spots() {
-    if this.phase != "play" { return if this.wait > 0.0 { [] } else { [#{ id: "on", x: 0.2, y: 0.87, w: 0.6, h: 0.13, label: if this.phase == "won" { "Board " + (this.stage + 1) } else { "Start this board again" } }] }; }
+    if this.phase != "play" { return if this.wait > 0.0 { [] } else { card_spots(this.buttons()) }; }
     look();
     let left = this.left_in();
     let all = [];
@@ -204,7 +205,7 @@ fn on_spot(id) {
     if this.taken == this.screws.len() {
         this.phase = "won"; this.wait = 1.1;
         sound("win");
-        for k in 0..4 { burst(0.2 + k * 0.2, 0.5, "s" + (k + 1), 20); }
+        fireworks(["s1", "s2", "s3", "s4"], 0.5);
     }
     true
 }
@@ -317,8 +318,7 @@ fn screw(x, y, z, c, turn, name, mood) {
 }
 
 fn over() {
-    rect(0.03, 0.035, 0.3, 0.085, 0.042, "shade");
-    text("Board " + this.stage, 0.18, 0.079, 0.05, "light");
+    badge("Board " + this.stage, 0.03, 0.035, 0.3);
     // The colors that come next
     let left = this.boxes.len() - this.came;
     if left > 0 {
@@ -330,11 +330,6 @@ fn over() {
     }
     if this.phase != "play" && this.wait <= 0.0 {
         let won = this.phase == "won";
-        rect(0.09, 0.45, 0.82, 0.58, 0.06, "shade");
-        rect(0.11, 0.47, 0.78, 0.54, 0.05, "panel");
-        text(if won { "All taken apart!" } else { "No spare hole left" }, 0.5, 0.56, 0.068, if won { "button" } else { "bad" });
-        goo(#{ name: "cheer", x: 0.4, y: 0.62, size: 0.2, color: "hero", mood: if won { "joy" } else { "sad" } });
-        rect(0.2, 0.87, 0.6, 0.12, 0.045, "button");
-        text(if won { "Board " + (this.stage + 1) } else { "Start again" }, 0.5, 0.932, 0.052, "light");
+        draw_card(#{ title: if won { "All taken apart!" } else { "No spare hole left" }, good: won, goo: "hero" }, this.buttons());
     }
 }

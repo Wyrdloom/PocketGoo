@@ -1,0 +1,572 @@
+{
+ "seed": 3,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "maze1",
+     "maze3",
+     "maze4",
+     "maze5",
+     "maze6",
+     "maze9",
+     "maze13",
+     "maze16",
+     "end"
+    ],
+    "trek": {
+     "screen": "map",
+     "page": 0,
+     "level": 1,
+     "reached": 20,
+     "stars": [
+      3,
+      2,
+      3,
+      1,
+      3,
+      2,
+      3,
+      1,
+      3,
+      1,
+      1,
+      2,
+      3,
+      1,
+      1,
+      2
+     ],
+     "day": 0
+    }
+   }
+  ],
+  [
+   "spot",
+   "after"
+  ],
+  [
+   "spot",
+   "stop7"
+  ],
+  [
+   "wait",
+   0.6
+  ],
+  [
+   "set",
+   {
+    "ball": {
+     "x": -1.5,
+     "y": 0.41,
+     "z": 7.5,
+     "vx": 1,
+     "vy": 0,
+     "vz": 0,
+     "size": 0.8,
+     "name": "goo"
+    },
+    "view": [
+     -1.5,
+     0.41,
+     7.5
+    ],
+    "tip": [
+     0.6,
+     -0.4
+    ]
+   }
+  ],
+  [
+   "wait",
+   0.05
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "maze1",
+       "maze3",
+       "maze4",
+       "maze5",
+       "maze6",
+       "maze9",
+       "maze13",
+       "maze16",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 20,
+       "stars": [
+        3,
+        2,
+        3,
+        1,
+        3,
+        2,
+        3,
+        1,
+        3,
+        1,
+        1,
+        2,
+        3,
+        1,
+        1,
+        2
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "stop1"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "set",
+     {
+      "ball": {
+       "x": -1.5,
+       "y": 0.41,
+       "z": 9.0,
+       "vx": 0,
+       "vy": 0,
+       "vz": 0,
+       "size": 0.8,
+       "name": "goo"
+      },
+      "view": [
+       -1.5,
+       0.41,
+       9.0
+      ],
+      "tip": [
+       -0.9,
+       -0.2
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "keep",
+     0.35,
+     1.05
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "maze1",
+       "maze3",
+       "maze4",
+       "maze5",
+       "maze6",
+       "maze9",
+       "maze13",
+       "maze16",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 20,
+       "stars": [
+        3,
+        2,
+        3,
+        1,
+        3,
+        2,
+        3,
+        1,
+        3,
+        1,
+        1,
+        2,
+        3,
+        1,
+        1,
+        2
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "stop1"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "set",
+     {
+      "ball": {
+       "x": 0.0,
+       "y": 0.41,
+       "z": 4.5,
+       "vx": 0,
+       "vy": 0,
+       "vz": 0,
+       "size": 0.8,
+       "name": "goo"
+      },
+      "view": [
+       0.0,
+       0.41,
+       4.5
+      ],
+      "tip": [
+       0,
+       -0.6
+      ]
+     }
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "maze1",
+       "maze3",
+       "maze4",
+       "maze5",
+       "maze6",
+       "maze9",
+       "maze13",
+       "maze16",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 20,
+       "stars": [
+        3,
+        2,
+        3,
+        1,
+        3,
+        2,
+        3,
+        1,
+        3,
+        1,
+        1,
+        2,
+        3,
+        1,
+        1,
+        2
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "stop4"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "set",
+     {
+      "ball": {
+       "x": -1.5,
+       "y": 0.41,
+       "z": 4.5,
+       "vx": 0,
+       "vy": 0,
+       "vz": 0,
+       "size": 0.8,
+       "name": "goo"
+      },
+      "view": [
+       -1.5,
+       0.41,
+       4.5
+      ],
+      "tip": [
+       0,
+       0
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.2
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "maze1",
+       "maze3",
+       "maze4",
+       "maze5",
+       "maze6",
+       "maze9",
+       "maze13",
+       "maze16",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 20,
+       "stars": [
+        3,
+        2,
+        3,
+        1,
+        3,
+        2,
+        3,
+        1,
+        3,
+        1,
+        1,
+        2,
+        3,
+        1,
+        1,
+        2
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "after"
+    ],
+    [
+     "spot",
+     "stop6"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "set",
+     {
+      "ball": {
+       "x": 0.0,
+       "y": 0.41,
+       "z": 7.5,
+       "vx": 0,
+       "vy": 0,
+       "vz": 0,
+       "size": 0.8,
+       "name": "goo"
+      },
+      "view": [
+       0.0,
+       0.41,
+       7.5
+      ],
+      "tip": [
+       0,
+       -0.3
+      ]
+     }
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "maze1",
+       "maze3",
+       "maze4",
+       "maze5",
+       "maze6",
+       "maze9",
+       "maze13",
+       "maze16",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 20,
+       "stars": [
+        3,
+        2,
+        3,
+        1,
+        3,
+        2,
+        3,
+        1,
+        3,
+        1,
+        1,
+        2,
+        3,
+        1,
+        1,
+        2
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "after"
+    ],
+    [
+     "spot",
+     "after"
+    ],
+    [
+     "spot",
+     "after"
+    ],
+    [
+     "spot",
+     "stop14"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "set",
+     {
+      "ball": {
+       "x": 1.5,
+       "y": 0.41,
+       "z": 6.0,
+       "vx": 0,
+       "vy": 0,
+       "vz": 0,
+       "size": 0.8,
+       "name": "goo"
+      },
+      "view": [
+       1.5,
+       0.41,
+       6.0
+      ],
+      "tip": [
+       0.4,
+       0
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.05
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "maze1",
+       "maze3",
+       "maze4",
+       "maze5",
+       "maze6",
+       "maze9",
+       "maze13",
+       "maze16",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 20,
+       "stars": [
+        3,
+        2,
+        3,
+        1,
+        3,
+        2,
+        3,
+        1,
+        3,
+        1,
+        1,
+        2,
+        3,
+        1,
+        1,
+        2
+       ],
+       "day": 0
+      }
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "play"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1613 @@
+{
+ "name": "Goo Fishing",
+ "order": 0,
+ "icon": "droplet",
+ "category": "Relax",
+ "description": "Cast near a shadow, wait for the float, and bring a goo in for its picture. Forty to meet, all year round.",
+ "keywords": "fishing, relaxing, collection, cozy, seasons, lake, book, 3D",
+ "how": [
+  "Press the water near a shadow, slide to aim, and let go to cast. Landing right on somebody scares them.",
+  "Wait while the float bobs. When it goes under, press.",
+  "Hold to bring the goo in, and let go while it tugs, before the line turns red.",
+  "Each goo has its picture taken and swims off again. The book gives stars for meeting it, for a big one, and for a calm visit.",
+  "Nap to go on to the evening, the night, or the next season. Others come out then.",
+  "Meet more goos to open new waters, floats, and hats."
+ ],
+ "tips": [
+  "Look up somebody you haven't met in the book. It says where and when they swim.",
+  "Large shadows are large goos. They tug harder, too.",
+  "For a calm visit, let go as soon as the line shakes, just before a tug.",
+  "Shadows far out come only to casts far out."
+ ],
+ "keys": "Arrow keys move the mark, and Space casts. Press Space when the float goes under, then hold it to bring the goo in. N naps, B opens your book, and Esc the map.",
+ "pad_how": "The stick or D-pad moves the mark, and A casts. Press A when the float goes under, then hold it. X opens your book, Y naps, and B opens the map.",
+ "pad": {
+  "a": " ",
+  "b": "Escape",
+  "x": "b",
+  "y": "n"
+ },
+ "background": "low",
+ "height": 1.55,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start a new book? You'll lose everybody you've met.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#cfe9ff",
+  "hero": "#2f8bff",
+  "good": "#2f9e55",
+  "bad": "#ff5f4f",
+  "star": "#ffc83d",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "shade": "#221c3acc",
+  "off": "#8f8aa5",
+  "page": "#eef4ff",
+  "seat": "#ff8a5c"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.22
+  },
+  "cast": {
+   "wave": "sine",
+   "from": 700,
+   "to": 240,
+   "time": 0.35,
+   "volume": 0.18
+  },
+  "plop": {
+   "wave": "sine",
+   "from": 420,
+   "to": 130,
+   "time": 0.16,
+   "volume": 0.28
+  },
+  "nibble": {
+   "wave": "sine",
+   "from": 620,
+   "to": 520,
+   "time": 0.07,
+   "volume": 0.16
+  },
+  "bite": {
+   "wave": "sine",
+   "from": 300,
+   "to": 900,
+   "time": 0.2,
+   "volume": 0.34
+  },
+  "hold": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 840,
+   "time": 0.18,
+   "volume": 0.26
+  },
+  "tick": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 240,
+   "time": 0.06,
+   "volume": 0.14
+  },
+  "tug": {
+   "wave": "triangle",
+   "from": 200,
+   "to": 120,
+   "time": 0.22,
+   "volume": 0.26
+  },
+  "slip": {
+   "wave": "sine",
+   "from": 520,
+   "to": 180,
+   "time": 0.4,
+   "volume": 0.22
+  },
+  "photo": {
+   "wave": "square",
+   "from": 1400,
+   "to": 900,
+   "time": 0.06,
+   "volume": 0.09
+  },
+  "new": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1320,
+   "time": 0.55,
+   "volume": 0.28
+  },
+  "nap": {
+   "wave": "sine",
+   "from": 360,
+   "to": 220,
+   "time": 0.7,
+   "volume": 0.2
+  }
+ },
+ "content": {
+  "fish": [
+   {
+    "id": "pip",
+    "name": "Pip",
+    "color": "#5fc9ff",
+    "mark": "#ffffff",
+    "marks": "belly",
+    "waters": [
+     0
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 0,
+    "long": [
+     8,
+     18
+    ],
+    "pull": 0.1,
+    "rare": false,
+    "says": "Says hello twice, to be sure."
+   },
+   {
+    "id": "dapple",
+    "name": "Dapple",
+    "color": "#8fd66a",
+    "mark": "#eaffd0",
+    "marks": "spots",
+    "waters": [
+     0
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     14,
+     30
+    ],
+    "pull": 0.35,
+    "rare": false,
+    "says": "Counts its spots every morning. Gets a new number."
+   },
+   {
+    "id": "lilymop",
+    "name": "Lilymop",
+    "color": "#58b368",
+    "mark": "#ffd6ea",
+    "marks": "belly",
+    "waters": [
+     0
+    ],
+    "seasons": [
+     0,
+     1
+    ],
+    "hours": [
+     0,
+     1
+    ],
+    "deep": 0,
+    "long": [
+     12,
+     24
+    ],
+    "pull": 0.2,
+    "rare": false,
+    "says": "Wears a lily. Will tell you about it.",
+    "wears": [
+     "flowers"
+    ]
+   },
+   {
+    "id": "buttercup",
+    "name": "Buttercup",
+    "color": "#ffd34f",
+    "mark": "#ff9d3a",
+    "marks": "stripes",
+    "waters": [
+     0
+    ],
+    "seasons": [
+     0
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     10,
+     22
+    ],
+    "pull": 0.3,
+    "rare": false,
+    "says": "Only comes up when the meadow is yellow too."
+   },
+   {
+    "id": "duskin",
+    "name": "Duskin",
+    "color": "#8a6fe0",
+    "mark": "#ffd9a0",
+    "marks": "dipped",
+    "waters": [
+     0
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     18,
+     34
+    ],
+    "pull": 0.5,
+    "rare": false,
+    "says": "Up late. Always up late."
+   },
+   {
+    "id": "leafy",
+    "name": "Old Leafy",
+    "color": "#e0793c",
+    "mark": "#ffd27a",
+    "marks": "patches",
+    "waters": [
+     0
+    ],
+    "seasons": [
+     2
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 2,
+    "long": [
+     26,
+     46
+    ],
+    "pull": 0.7,
+    "rare": false,
+    "says": "Keeps every leaf that falls in. Has a system.",
+    "wears": [
+     "moustache"
+    ]
+   },
+   {
+    "id": "skate",
+    "name": "Skater",
+    "color": "#a9dcf5",
+    "mark": "#ffffff",
+    "marks": "stripes",
+    "waters": [
+     0
+    ],
+    "seasons": [
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2
+    ],
+    "deep": 1,
+    "long": [
+     14,
+     28
+    ],
+    "pull": 0.5,
+    "rare": false,
+    "says": "Does loops under the ice.",
+    "wears": [
+     "scarf"
+    ]
+   },
+   {
+    "id": "mayor",
+    "name": "The Mayor",
+    "color": "#3f7fd8",
+    "mark": "#ffe38a",
+    "marks": "belly",
+    "waters": [
+     0
+    ],
+    "seasons": [
+     1,
+     2
+    ],
+    "hours": [
+     1
+    ],
+    "deep": 2,
+    "long": [
+     40,
+     62
+    ],
+    "pull": 1.0,
+    "rare": true,
+    "says": "Runs the pond. Nobody asked.",
+    "wears": [
+     "top_hat",
+     "monocle"
+    ]
+   },
+   {
+    "id": "rusty",
+    "name": "Rusty",
+    "color": "#e2603f",
+    "mark": "#ffd0a0",
+    "marks": "spots",
+    "waters": [
+     1
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 0,
+    "long": [
+     10,
+     22
+    ],
+    "pull": 0.2,
+    "rare": false,
+    "says": "Same color as the rocks. Wins every hide and seek."
+   },
+   {
+    "id": "pebble",
+    "name": "Pebble",
+    "color": "#b9a7a0",
+    "mark": "#7c6a68",
+    "marks": "freckles",
+    "waters": [
+     1
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     12,
+     26
+    ],
+    "pull": 0.35,
+    "rare": false,
+    "says": "Pretends to be a stone. Giggles."
+   },
+   {
+    "id": "siesta",
+    "name": "Siesta",
+    "color": "#ffb14a",
+    "mark": "#c5542f",
+    "marks": "stripes",
+    "waters": [
+     1
+    ],
+    "seasons": [
+     0,
+     1
+    ],
+    "hours": [
+     1
+    ],
+    "deep": 0,
+    "long": [
+     16,
+     30
+    ],
+    "pull": 0.15,
+    "rare": false,
+    "says": "Asleep since noon. Holds on anyway.",
+    "wears": [
+     "straw_hat"
+    ]
+   },
+   {
+    "id": "zip",
+    "name": "Zip",
+    "color": "#ffe04a",
+    "mark": "#2b2340",
+    "marks": "stripes",
+    "waters": [
+     1
+    ],
+    "seasons": [
+     1,
+     2
+    ],
+    "hours": [
+     0,
+     1
+    ],
+    "deep": 2,
+    "long": [
+     12,
+     24
+    ],
+    "pull": 1.0,
+    "rare": false,
+    "says": "Was here. Is there. Was there."
+   },
+   {
+    "id": "ember",
+    "name": "Ember",
+    "color": "#ff6a3c",
+    "mark": "#ffe08a",
+    "marks": "dipped",
+    "waters": [
+     1
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     2
+    ],
+    "deep": 1,
+    "long": [
+     18,
+     32
+    ],
+    "pull": 0.5,
+    "rare": false,
+    "says": "Glows a bit when the sun goes down."
+   },
+   {
+    "id": "coyo",
+    "name": "Coyo",
+    "color": "#9a7ac0",
+    "mark": "#ffe6b8",
+    "marks": "belly",
+    "waters": [
+     1
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     3
+    ],
+    "deep": 1,
+    "long": [
+     24,
+     42
+    ],
+    "pull": 0.7,
+    "rare": false,
+    "says": "Sings to the moon. The moon has asked it to stop.",
+    "wears": [
+     "fox_ears"
+    ]
+   },
+   {
+    "id": "dusty",
+    "name": "Dusty",
+    "color": "#d9b382",
+    "mark": "#ffffff",
+    "marks": "patches",
+    "waters": [
+     1
+    ],
+    "seasons": [
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 2,
+    "long": [
+     22,
+     40
+    ],
+    "pull": 0.6,
+    "rare": false,
+    "says": "Has a map to treasure. It's a map of itself.",
+    "wears": [
+     "scarf"
+    ]
+   },
+   {
+    "id": "nugget",
+    "name": "Nugget",
+    "color": "#ffc933",
+    "mark": "#fff3b0",
+    "marks": "swirl",
+    "waters": [
+     1
+    ],
+    "seasons": [
+     1,
+     3
+    ],
+    "hours": [
+     0,
+     2
+    ],
+    "deep": 2,
+    "long": [
+     34,
+     55
+    ],
+    "pull": 1.1,
+    "rare": true,
+    "says": "All the diggers walked right past.",
+    "wears": [
+     "crown"
+    ]
+   },
+   {
+    "id": "flake",
+    "name": "Flake",
+    "color": "#dff4ff",
+    "mark": "#8fc9f0",
+    "marks": "freckles",
+    "waters": [
+     2
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 0,
+    "long": [
+     8,
+     18
+    ],
+    "pull": 0.2,
+    "rare": false,
+    "says": "No two alike. There's only one."
+   },
+   {
+    "id": "brr",
+    "name": "Brr",
+    "color": "#7fb6ff",
+    "mark": "#ffffff",
+    "marks": "belly",
+    "waters": [
+     2
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     14,
+     28
+    ],
+    "pull": 0.4,
+    "rare": false,
+    "says": "Never cold. Just likes saying it.",
+    "wears": [
+     "beanie"
+    ]
+   },
+   {
+    "id": "minty",
+    "name": "Minty",
+    "color": "#7fe3c4",
+    "mark": "#ffffff",
+    "marks": "stripes",
+    "waters": [
+     2
+    ],
+    "seasons": [
+     0,
+     1
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     14,
+     26
+    ],
+    "pull": 0.4,
+    "rare": false,
+    "says": "Fresh. A little too fresh."
+   },
+   {
+    "id": "tusk",
+    "name": "Tusk",
+    "color": "#6c87b8",
+    "mark": "#e8f1ff",
+    "marks": "belly",
+    "waters": [
+     2
+    ],
+    "seasons": [
+     3
+    ],
+    "hours": [
+     0,
+     1
+    ],
+    "deep": 2,
+    "long": [
+     45,
+     70
+    ],
+    "pull": 1.1,
+    "rare": false,
+    "says": "Makes its own holes in the ice, and doors for them.",
+    "wears": [
+     "moustache"
+    ]
+   },
+   {
+    "id": "aurora",
+    "name": "Aurora",
+    "color": "#6fe0b0",
+    "mark": "#c79bff",
+    "marks": "swirl",
+    "waters": [
+     2
+    ],
+    "seasons": [
+     2,
+     3
+    ],
+    "hours": [
+     3
+    ],
+    "deep": 2,
+    "long": [
+     30,
+     50
+    ],
+    "pull": 0.8,
+    "rare": true,
+    "says": "The lights in the sky are following it.",
+    "wears": [
+     "halo"
+    ]
+   },
+   {
+    "id": "cocoa",
+    "name": "Cocoa",
+    "color": "#8a5a48",
+    "mark": "#ffe9d0",
+    "marks": "dipped",
+    "waters": [
+     2
+    ],
+    "seasons": [
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     2
+    ],
+    "deep": 0,
+    "long": [
+     16,
+     30
+    ],
+    "pull": 0.2,
+    "rare": false,
+    "says": "Warmest hug in the lake.",
+    "wears": [
+     "headphones"
+    ]
+   },
+   {
+    "id": "jangle",
+    "name": "Jangle",
+    "color": "#ff7f9a",
+    "mark": "#ffe27a",
+    "marks": "spots",
+    "waters": [
+     2
+    ],
+    "seasons": [
+     3
+    ],
+    "hours": [
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     18,
+     32
+    ],
+    "pull": 0.6,
+    "rare": false,
+    "says": "You hear it before you see it.",
+    "wears": [
+     "bow"
+    ]
+   },
+   {
+    "id": "thaw",
+    "name": "Thaw",
+    "color": "#9fe08a",
+    "mark": "#ffffff",
+    "marks": "patches",
+    "waters": [
+     2
+    ],
+    "seasons": [
+     0
+    ],
+    "hours": [
+     0,
+     1,
+     2
+    ],
+    "deep": 0,
+    "long": [
+     16,
+     28
+    ],
+    "pull": 0.35,
+    "rare": false,
+    "says": "First one up in spring. Tells everybody.",
+    "wears": [
+     "sprout"
+    ]
+   },
+   {
+    "id": "murk",
+    "name": "Murk",
+    "color": "#6b5a94",
+    "mark": "#b79bff",
+    "marks": "spots",
+    "waters": [
+     3
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 0,
+    "long": [
+     12,
+     26
+    ],
+    "pull": 0.3,
+    "rare": false,
+    "says": "Moody. Loves it when you visit, though."
+   },
+   {
+    "id": "drip",
+    "name": "Drip",
+    "color": "#4fae8a",
+    "mark": "#c8ffdf",
+    "marks": "dipped",
+    "waters": [
+     3
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     14,
+     28
+    ],
+    "pull": 0.4,
+    "rare": false,
+    "says": "Drip. Drip. Drip. Sorry."
+   },
+   {
+    "id": "spook",
+    "name": "Spook",
+    "color": "#e9e4ff",
+    "mark": "#a48be0",
+    "marks": "belly",
+    "waters": [
+     3
+    ],
+    "seasons": [
+     2
+    ],
+    "hours": [
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     18,
+     36
+    ],
+    "pull": 0.6,
+    "rare": false,
+    "says": "Says boo, then checks you're all right.",
+    "wears": [
+     "wizard_hat"
+    ]
+   },
+   {
+    "id": "moth",
+    "name": "Mothwing",
+    "color": "#c9a0e8",
+    "mark": "#ffe9a8",
+    "marks": "spots",
+    "waters": [
+     3
+    ],
+    "seasons": [
+     1,
+     2
+    ],
+    "hours": [
+     3
+    ],
+    "deep": 0,
+    "long": [
+     16,
+     30
+    ],
+    "pull": 0.4,
+    "rare": false,
+    "says": "Bumps into the lamp. Every night.",
+    "wears": [
+     "antennae"
+    ]
+   },
+   {
+    "id": "guard",
+    "name": "Sir Clank",
+    "color": "#9aa6b8",
+    "mark": "#dfe8f5",
+    "marks": "stripes",
+    "waters": [
+     3
+    ],
+    "seasons": [
+     0,
+     1,
+     3
+    ],
+    "hours": [
+     0,
+     1
+    ],
+    "deep": 2,
+    "long": [
+     34,
+     54
+    ],
+    "pull": 1.0,
+    "rare": false,
+    "says": "Has guarded this moat for years. From what, it forgets.",
+    "wears": [
+     "helmet"
+    ]
+   },
+   {
+    "id": "candle",
+    "name": "Wick",
+    "color": "#ffb85a",
+    "mark": "#fff2c8",
+    "marks": "dipped",
+    "waters": [
+     3
+    ],
+    "seasons": [
+     0,
+     3
+    ],
+    "hours": [
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     14,
+     26
+    ],
+    "pull": 0.5,
+    "rare": false,
+    "says": "Afraid of the dark, so it brought a light."
+   },
+   {
+    "id": "prince",
+    "name": "The Prince",
+    "color": "#c2388a",
+    "mark": "#ffc8e8",
+    "marks": "belly",
+    "waters": [
+     3
+    ],
+    "seasons": [
+     0,
+     1
+    ],
+    "hours": [
+     1,
+     2
+    ],
+    "deep": 2,
+    "long": [
+     36,
+     58
+    ],
+    "pull": 1.1,
+    "rare": true,
+    "says": "The King's cousin. Came for a swim, and stayed.",
+    "wears": [
+     "crown",
+     "cape"
+    ]
+   },
+   {
+    "id": "gloop",
+    "name": "Gloop",
+    "color": "#5fa04a",
+    "mark": "#caff8a",
+    "marks": "patches",
+    "waters": [
+     3
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1
+    ],
+    "deep": 1,
+    "long": [
+     24,
+     44
+    ],
+    "pull": 0.7,
+    "rare": false,
+    "says": "Bigger every time it tells you."
+   },
+   {
+    "id": "sandy",
+    "name": "Sandy",
+    "color": "#f2cf8c",
+    "mark": "#ffffff",
+    "marks": "freckles",
+    "waters": [
+     4
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 0,
+    "long": [
+     10,
+     22
+    ],
+    "pull": 0.2,
+    "rare": false,
+    "says": "Gets everywhere."
+   },
+   {
+    "id": "marlo",
+    "name": "Marlo",
+    "color": "#2f8fe0",
+    "mark": "#cfeaff",
+    "marks": "belly",
+    "waters": [
+     4
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 2,
+    "long": [
+     30,
+     60
+    ],
+    "pull": 0.9,
+    "rare": false,
+    "says": "Has swum round the world. Took a wrong turn."
+   },
+   {
+    "id": "coral",
+    "name": "Coral",
+    "color": "#ff7a6a",
+    "mark": "#ffe0d0",
+    "marks": "stripes",
+    "waters": [
+     4
+    ],
+    "seasons": [
+     0,
+     1
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     16,
+     30
+    ],
+    "pull": 0.4,
+    "rare": false,
+    "says": "Decorates the whole bay. Twice a week.",
+    "wears": [
+     "flowers"
+    ]
+   },
+   {
+    "id": "patch",
+    "name": "Patch",
+    "color": "#4a5f86",
+    "mark": "#ffd84a",
+    "marks": "patches",
+    "waters": [
+     4
+    ],
+    "seasons": [
+     1,
+     2
+    ],
+    "hours": [
+     2,
+     3
+    ],
+    "deep": 1,
+    "long": [
+     24,
+     44
+    ],
+    "pull": 0.8,
+    "rare": false,
+    "says": "A pirate. Mostly borrows spoons.",
+    "wears": [
+     "sunglasses"
+    ]
+   },
+   {
+    "id": "lantern",
+    "name": "Lumen",
+    "color": "#3b4a9a",
+    "mark": "#8affea",
+    "marks": "spots",
+    "waters": [
+     4
+    ],
+    "seasons": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hours": [
+     3
+    ],
+    "deep": 2,
+    "long": [
+     26,
+     46
+    ],
+    "pull": 0.8,
+    "rare": false,
+    "says": "Reads in bed. Everyone can tell.",
+    "wears": [
+     "antennae"
+    ]
+   },
+   {
+    "id": "foam",
+    "name": "Foam",
+    "color": "#e6fbff",
+    "mark": "#7fd0e8",
+    "marks": "swirl",
+    "waters": [
+     4
+    ],
+    "seasons": [
+     2,
+     3
+    ],
+    "hours": [
+     0,
+     1
+    ],
+    "deep": 0,
+    "long": [
+     14,
+     28
+    ],
+    "pull": 0.4,
+    "rare": false,
+    "says": "Tickles."
+   },
+   {
+    "id": "storm",
+    "name": "Squall",
+    "color": "#5a7fa0",
+    "mark": "#ffffff",
+    "marks": "stripes",
+    "waters": [
+     4
+    ],
+    "seasons": [
+     3
+    ],
+    "hours": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "deep": 2,
+    "long": [
+     40,
+     64
+    ],
+    "pull": 1.2,
+    "rare": false,
+    "says": "All thunder. Very soft in the middle.",
+    "wears": [
+     "horns"
+    ]
+   },
+   {
+    "id": "pearl",
+    "name": "Grandma Pearl",
+    "color": "#ffeef8",
+    "mark": "#e8b8ff",
+    "marks": "belly",
+    "waters": [
+     4
+    ],
+    "seasons": [
+     0,
+     2
+    ],
+    "hours": [
+     0,
+     2
+    ],
+    "deep": 2,
+    "long": [
+     60,
+     95
+    ],
+    "pull": 1.2,
+    "rare": true,
+    "says": "Knew the sea when it was a puddle.",
+    "wears": [
+     "glasses",
+     "bow"
+    ]
+   }
+  ],
+  "waters": [
+   {
+    "name": "Willow Pond",
+    "opens": 0,
+    "says": "Windmill Meadow",
+    "ground": [
+     "#6cc24a",
+     "#5fb52f",
+     "#c99a3a",
+     "#f1f7ff"
+    ],
+    "water": "#2f9fc0",
+    "deep": "#14506e",
+    "kind": "meadow"
+   },
+   {
+    "name": "Amber Creek",
+    "opens": 3,
+    "says": "Copper Canyon",
+    "ground": [
+     "#e8a25c",
+     "#eda04e",
+     "#d98444",
+     "#e9c9a8"
+    ],
+    "water": "#2fa79a",
+    "deep": "#145a5c",
+    "kind": "canyon"
+   },
+   {
+    "name": "Mirror Tarn",
+    "opens": 7,
+    "says": "Frostbell Peak",
+    "ground": [
+     "#a8d8a0",
+     "#7fc48a",
+     "#c8b890",
+     "#f5faff"
+    ],
+    "water": "#4a90d8",
+    "deep": "#1c3f86",
+    "kind": "peak"
+   },
+   {
+    "name": "The Moat",
+    "opens": 12,
+    "says": "Castle of Gloom",
+    "ground": [
+     "#7a64a8",
+     "#6c5a9c",
+     "#7c5688",
+     "#a79cc8"
+    ],
+    "water": "#5a52b8",
+    "deep": "#251c5c",
+    "kind": "gloom"
+   },
+   {
+    "name": "Pearl Bay",
+    "opens": 18,
+    "says": "The sea at last",
+    "ground": [
+     "#f5dfa4",
+     "#f8dc94",
+     "#eecb8a",
+     "#efe9dc"
+    ],
+    "water": "#1fa6d0",
+    "deep": "#0d4a86",
+    "kind": "bay"
+   }
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero"
+   },
+   "moss": {
+    "who": "Moss",
+    "color": "#6fae6a",
+    "wears": [
+     "straw_hat"
+    ],
+    "hat": "leaf",
+    "mood": "sleepy"
+   },
+   "crumble": {
+    "who": "Crumble",
+    "color": "#ffb36b",
+    "wears": [
+     "chef_hat"
+    ],
+    "hat": "cloud",
+    "hat_color": "light"
+   },
+   "dawdle": {
+    "who": "Dawdle",
+    "color": "#7fae5a",
+    "wears": [
+     "shell"
+    ],
+    "mood": "sleepy",
+    "hat": "leaf"
+   },
+   "jingle": {
+    "who": "Jingle",
+    "color": "#ff8fb0",
+    "wears": [
+     "beanie"
+    ],
+    "hat": "heart",
+    "hat_color": "light"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "#c22f7f",
+    "mood": "angry",
+    "eyes": "slits",
+    "hat": "crown"
+   }
+  },
+  "tale": {
+   "first": [
+    [
+     "moss",
+     "Shh. They like it quiet. Well, they like it. Nobody told them about quiet."
+    ],
+    [
+     "moss",
+     "Cast near a shadow. When the float goes under, press. They hold on, you bring them in, snap, and off they swim."
+    ]
+   ],
+   "one": [
+    [
+     "moss",
+     "Look at that face! That goes in the book. Forty goos live around here, and I never met them all."
+    ]
+   ],
+   "water1": [
+    [
+     "dawdle",
+     "Mm. You made it. I was going to show you around, but I sat down first."
+    ]
+   ],
+   "water2": [
+    [
+     "jingle",
+     "Mirror Tarn! In winter somebody dances on it. In spring somebody announces it."
+    ]
+   ],
+   "water3": [
+    [
+     "king",
+     "This is MY moat. It keeps everybody out. Except them. And I suppose you."
+    ],
+    [
+     "you",
+     "They like you, you know."
+    ],
+    [
+     "king",
+     "...Which ones?"
+    ]
+   ],
+   "water4": [
+    [
+     "moss",
+     "The sea. I always meant to come. My chair is heavy."
+    ],
+    [
+     "moss",
+     "Say hello to Pearl for me. She taught me to fish."
+    ]
+   ],
+   "half": [
+    [
+     "crumble",
+     "Twenty! I put the pictures up in the bakery. People stopped buying bread and just looked."
+    ]
+   ],
+   "all": [
+    [
+     "moss",
+     "All forty. Every one. Oh, look, Pearl kept the hat I gave her."
+    ],
+    [
+     "moss",
+     "The book is yours now. They still like being visited, you know."
+    ]
+   ]
+  },
+  "wishers": [
+   "crumble",
+   "dawdle",
+   "jingle",
+   "king",
+   "moss"
+  ],
+  "thanks": [
+   "Oh, look at that! Thank you!",
+   "That one goes on my wall.",
+   "Ha! Lovely. Just lovely.",
+   "I knew it. Thank you!"
+  ],
+  "slips": [
+   "Off it goes! Let go when it tugs.",
+   "Too tight! It waves and swims off.",
+   "It slipped. It thinks this is a game."
+  ],
+  "floats": [
+   {
+    "name": "Cork",
+    "opens": 0,
+    "says": "A good plain float",
+    "does": ""
+   },
+   {
+    "name": "Duck",
+    "opens": 6,
+    "says": "Seen from further off",
+    "does": "far"
+   },
+   {
+    "name": "Bell",
+    "opens": 12,
+    "says": "More time to press",
+    "does": "slow"
+   },
+   {
+    "name": "Star",
+    "opens": 20,
+    "says": "Rare goos like it",
+    "does": "rare"
+   },
+   {
+    "name": "Lantern",
+    "opens": 30,
+    "says": "Just pretty",
+    "does": ""
+   },
+   {
+    "name": "Crown",
+    "opens": 40,
+    "says": "For somebody who met them all",
+    "does": ""
+   }
+  ],
+  "hats": [
+   "none",
+   "straw_hat",
+   "sprout",
+   "cat_ears",
+   "sunglasses",
+   "flowers",
+   "top_hat",
+   "halo"
+  ],
+  "skies": [
+   [
+    [
+     "#6fb4f0",
+     "#ffd9c4"
+    ],
+    [
+     -0.75,
+     0.42,
+     0.3,
+     0.95
+    ]
+   ],
+   [
+    [
+     "#3f9df2",
+     "#dff3ff"
+    ],
+    [
+     -0.35,
+     0.9,
+     0.4,
+     1.0
+    ]
+   ],
+   [
+    [
+     "#6a5fc0",
+     "#ffab6e"
+    ],
+    [
+     0.8,
+     0.34,
+     0.2,
+     0.85
+    ]
+   ],
+   [
+    [
+     "#0d1440",
+     "#36458c"
+    ],
+    [
+     0.3,
+     0.8,
+     0.3,
+     0.24
+    ]
+   ]
+  ]
+ }
+}

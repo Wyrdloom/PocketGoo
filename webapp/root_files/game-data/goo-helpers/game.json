@@ -1,0 +1,799 @@
+{
+ "name": "Goo Helpers",
+ "category": "Puzzle",
+ "order": 13,
+ "icon": "users",
+ "description": "Little goos walk wherever their feet go. Give some of them jobs, such as bridge, digger, or cushion, to get the rest home safely.",
+ "keywords": "jobs, rescue, crowd, walkers, bridge, dig, ladder, save them all, caves, levels, story, map, physics, puzzle, endless",
+ "how": ["Little goos come out of the pipe and keep walking. Get enough of them home to win.", "Choose a job, then tap a goo to give it to them. Time slows down while your finger is looking for one.", "Bridges, Ladders, Munchers, and Cushions wait for the next gap, wall, or long fall. The other jobs begin where the goo is.", "Tap a goo that's staying in one place to let it go. It walks on, and you get its job back.", "Gloom and long falls send a goo back in a bubble, and it doesn't count. The back arrows undo the last few seconds as often as you like.", "Pause to give jobs while everyone stands still. The more goos you get home, the more stars you earn."],
+ "tips": ["Look for the first thing that could go wrong, and give the first goo the job for it.", "Give a job early. A goo with a Bridge waits for the next gap, however far it is.", "A goo that puffs up as a Cushion on its way down lands safely too.", "When only goos with jobs are left, they let go by themselves, one after another, and walk home.", "After the last level there's always another, made just for you, and harder as you go."],
+ "keys": "Move the ring with the arrow keys, and press Enter to give a job. J or 1 to 8 picks a job, P pauses, F goes faster, R goes back a few seconds, M opens the map, and R skips the story.",
+ "pad_how": "Move the ring with the stick or D-pad, and press A to give a job. X picks the next job, Y pauses, B goes back a few seconds, LB goes faster, and RB goes to the buttons and back.",
+ "pad": {"x": "j", "y": "p", "b": "r", "lb": "f"},
+ "background": "sky",
+ "backdrop": "meadow",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Go back to the first level? You'll lose your stars.",
+ "settings": {"pace": 5.5, "fall": 11},
+ "recipe": {
+  "first": "levels",
+  "hardest": 24,
+  "tries": 20,
+  "numbers": [
+   {"name": "obstacles", "from": 2, "to": 5, "vary": 0},
+   {"name": "count", "from": 8, "to": 28, "vary": 3},
+   {"name": "wide", "from": 5, "to": 10, "vary": 1}
+  ],
+  "choices": [
+   {
+    "name": "land",
+    "of": ["0", "1", "2", "3"]
+   }
+  ],
+  "extras": [
+   {"name": "falls", "after": 1, "chance": 0.6},
+   {"name": "spare", "after": 1, "chance": 0.5}
+  ]
+ },
+ "colors": {"sky": "#a9dcf7", "hero": "#2f8bff", "plum": "#a45bd0", "little0": "#ffcf3f", "little1": "#ff7fa8", "little2": "#ff9447", "little3": "#5fd8a0", "little4": "#7cc4ff", "gloom": "#5a2f96", "gloomy": "#b58af0", "pipe": "#3fae6a", "steel": "#8b93ad", "stem": "#fff1dc", "cap": "#e8483f", "door": "#7a3f52", "stalk": "#4f8f3a", "leaf": "#5cc244", "soil": "#a8703f", "light": "#ffffff", "shade": "#1d1538d0", "panel": "#fffffff2", "ink": "#2b2340", "star": "#ffc83d", "good": "#2f9e55", "done": "#8df0a8", "bad": "#e0455a", "button": "#2f7de0", "tile": "#4a4080", "chosen": "#6a58c8", "off": "#8a86a0", "path": "#f3dfae"},
+ "content": {
+  "lands": [
+   {"name": "Clover Hills", "soil": "#b0713f", "top": "#72c83c", "stone": "#8f95b5", "wall": "#6d4634", "grows": "grass", "dark": 0.0, "light": "#ffe2a0"},
+   {"name": "Mushroom Hollow", "soil": "#4c7f74", "top": "#c4e35c", "stone": "#8a93b8", "wall": "#29504f", "grows": "moss", "dark": 0.72, "light": "#ffdc8c"},
+   {"name": "Frostfall Caves", "soil": "#5e94cc", "top": "#f4faff", "stone": "#aebfe0", "wall": "#34568f", "grows": "snow", "dark": 0.55, "light": "#ffe6b8"},
+   {"name": "Ember Deep", "soil": "#9c4a3c", "top": "#ffb03a", "stone": "#8d7f9c", "wall": "#5a2833", "grows": "moss", "dark": 0.72, "light": "#ffb066"}
+  ],
+  "levels": [
+   {
+    "name": "First Steps",
+    "land": 0,
+    "door": [5, 22],
+    "home": [44, 29],
+    "count": 6,
+    "need": 4,
+    "every": 10,
+    "jobs": {"bridge": 2},
+    "ground": [
+     ["#", 0, 30, 21, 22],
+     ["#", 31, 30, 19, 22],
+     [".", 21, 30, 10, 17],
+     ["#", 20, 47, 12, 5]
+    ],
+    "answer": [
+     ["bridge", 12, 29]
+    ],
+    "tip": "Tap a goo, and it stretches over the next gap for the others",
+    "gloom": [
+     [21, 43, 10, 4]
+    ]
+   },
+   {
+    "name": "A Good Lunch",
+    "land": 0,
+    "door": [5, 24],
+    "home": [44, 31],
+    "count": 8,
+    "need": 5,
+    "every": 10,
+    "jobs": {"munch": 2},
+    "ground": [
+     ["#", 0, 32, 50, 20],
+     ["/", 20, 16, 8, 16],
+     ["#", 24, 13, 10, 19]
+    ],
+    "answer": [
+     ["munch", 12, 31]
+    ],
+    "tip": "A Muncher eats a tunnel through the next wall"
+   },
+   {
+    "name": "Down We Go",
+    "land": 0,
+    "door": [5, 12],
+    "home": [36, 30],
+    "count": 8,
+    "need": 5,
+    "every": 10,
+    "jobs": {"dig": 2},
+    "ground": [
+     ["#", 0, 20, 50, 32],
+     [".", 8, 25, 34, 6],
+     [".", 42, 20, 8, 18]
+    ],
+    "answer": [
+     ["dig", 22, 19]
+    ],
+    "tip": "Tap a goo where you want a hole",
+    "gloom": [
+     [42, 34, 8, 4]
+    ]
+   },
+   {
+    "name": "Hold the Line",
+    "land": 0,
+    "door": [24, 20],
+    "home": [8, 29],
+    "count": 10,
+    "need": 7,
+    "every": 9,
+    "jobs": {"stop": 1},
+    "ground": [
+     ["#", 0, 30, 41, 22],
+     ["#", 41, 46, 9, 6]
+    ],
+    "answer": [
+     ["stop", 34, 29]
+    ],
+    "tip": "A Stopper turns the rest around. Tap it again to let it go",
+    "gloom": [
+     [41, 41, 9, 5]
+    ]
+   },
+   {
+    "name": "Soft Landing",
+    "land": 0,
+    "door": [5, 9],
+    "home": [44, 35],
+    "count": 8,
+    "need": 6,
+    "every": 9,
+    "jobs": {"cushion": 2},
+    "ground": [
+     ["#", 0, 16, 22, 36],
+     ["#", 22, 36, 28, 16]
+    ],
+    "answer": [
+     ["cushion", 12, 15]
+    ],
+    "tip": "A Cushion puffs up where it lands, and saves the rest"
+   },
+   {
+    "name": "Picnic Hill",
+    "land": 0,
+    "door": [4, 6],
+    "home": [4, 24],
+    "count": 10,
+    "need": 6,
+    "every": 9,
+    "jobs": {"bridge": 2, "munch": 1, "dig": 1},
+    "ground": [
+     ["#", 0, 14, 14, 38],
+     ["#", 21, 14, 29, 38],
+     [".", 21, 19, 26, 6],
+     ["s", 47, 4, 3, 21],
+     [".", 10, 18, 4, 7],
+     [".", 2, 18, 6, 7],
+     ["#", 14, 42, 7, 10],
+     [".", 14, 14, 7, 28]
+    ],
+    "answer": [
+     ["bridge", 8, 13],
+     ["dig", 32, 13],
+     ["bridge", 26, 24, -1],
+     ["munch", 24, 24, -1]
+    ],
+    "tip": "Give a job early, and the goo waits for the right spot",
+    "gloom": [
+     [14, 37, 7, 5]
+    ]
+   },
+   {
+    "name": "Up the Wall",
+    "land": 1,
+    "door": [6, 26],
+    "home": [43, 19],
+    "count": 8,
+    "need": 6,
+    "every": 9,
+    "jobs": {"ladder": 1},
+    "ground": [
+     [".", 2, 20, 22, 14],
+     [".", 16, 9, 32, 11]
+    ],
+    "answer": [
+     ["ladder", 12, 33]
+    ],
+    "tip": "A Ladder sticks to the next wall, and everyone climbs it",
+    "solid": true,
+    "lamps": [
+     [12, 22],
+     [32, 11]
+    ]
+   },
+   {
+    "name": "Falling Leaves",
+    "land": 1,
+    "door": [5, 9],
+    "home": [43, 41],
+    "count": 5,
+    "need": 4,
+    "every": 11,
+    "jobs": {"leaf": 5},
+    "ground": [
+     [".", 2, 8, 16, 8],
+     [".", 18, 8, 10, 34],
+     [".", 28, 32, 20, 10]
+    ],
+    "answer": [
+     ["leaf", 8, 15],
+     ["leaf", 8, 15],
+     ["leaf", 8, 15],
+     ["leaf", 8, 15],
+     ["leaf", 8, 15]
+    ],
+    "tip": "With a Leaf, a goo floats down from any height",
+    "solid": true,
+    "lamps": [
+     [23, 18],
+     [36, 34]
+    ]
+   },
+   {
+    "name": "One After Another",
+    "land": 1,
+    "door": [5, 7],
+    "home": [46, 35],
+    "count": 12,
+    "need": 8,
+    "every": 8,
+    "jobs": {"cushion": 1, "bridge": 1},
+    "ground": [
+     [".", 2, 6, 14, 8],
+     [".", 16, 6, 6, 30],
+     [".", 20, 26, 14, 10],
+     [".", 34, 24, 8, 18],
+     [".", 42, 26, 6, 10]
+    ],
+    "answer": [
+     ["cushion", 8, 13],
+     ["bridge", 27, 35]
+    ],
+    "tip": "The first goo can't do it all",
+    "solid": true,
+    "gloom": [
+     [34, 39, 8, 3]
+    ],
+    "lamps": [
+     [19, 14],
+     [29, 28]
+    ]
+   },
+   {
+    "name": "The Way Back",
+    "land": 1,
+    "door": [22, 30],
+    "home": [7, 27],
+    "count": 12,
+    "need": 8,
+    "every": 8,
+    "jobs": {"stop": 1, "ladder": 1},
+    "ground": [
+     [".", 13, 28, 33, 12],
+     [".", 4, 16, 18, 12],
+     [".", 38, 40, 8, 4]
+    ],
+    "answer": [
+     ["stop", 33, 39],
+     ["ladder", 20, 39, -1]
+    ],
+    "tip": "Home is behind them, and up",
+    "solid": true,
+    "gloom": [
+     [38, 41, 8, 3]
+    ],
+    "lamps": [
+     [30, 30],
+     [13, 18]
+    ]
+   },
+   {
+    "name": "Two Floors Down",
+    "land": 1,
+    "door": [5, 8],
+    "home": [24, 36],
+    "count": 14,
+    "need": 9,
+    "every": 7,
+    "jobs": {"dig": 2, "stop": 1},
+    "ground": [
+     [".", 2, 7, 46, 8],
+     ["s", 2, 15, 27, 5],
+     [".", 2, 20, 46, 6],
+     ["s", 20, 26, 28, 5],
+     [".", 40, 26, 6, 4],
+     [".", 2, 31, 46, 6]
+    ],
+    "answer": [
+     ["dig", 34, 14, 1],
+     ["stop", 37, 25],
+     ["dig", 12, 25, -1]
+    ],
+    "tip": "Nobody can dig through stone",
+    "solid": true,
+    "gloom": [
+     [40, 27, 6, 3]
+    ],
+    "lamps": [
+     [24, 9],
+     [24, 22],
+     [24, 33]
+    ]
+   },
+   {
+    "name": "Mushroom Lights",
+    "land": 1,
+    "door": [5, 7],
+    "home": [43, 27],
+    "count": 16,
+    "need": 11,
+    "every": 7,
+    "jobs": {"munch": 1, "leaf": 1, "cushion": 1, "ladder": 1},
+    "ground": [
+     [".", 2, 6, 14, 8],
+     [".", 21, 6, 10, 34],
+     [".", 31, 16, 17, 12]
+    ],
+    "answer": [
+     ["leaf", 6, 13],
+     ["munch", 9, 13],
+     ["cushion", 7, 13],
+     ["ladder", 25, 39]
+    ],
+    "tip": "A Muncher can wear a Leaf too",
+    "solid": true,
+    "lamps": [
+     [9, 8],
+     [26, 16],
+     [38, 18]
+    ]
+   },
+   {
+    "name": "Boing!",
+    "land": 2,
+    "door": [6, 26],
+    "home": [43, 23],
+    "count": 10,
+    "need": 7,
+    "every": 8,
+    "jobs": {"spring": 1},
+    "ground": [
+     [".", 2, 20, 20, 14],
+     [".", 12, 9, 36, 15]
+    ],
+    "answer": [
+     ["spring", 19, 33]
+    ],
+    "tip": "A Springy one bounces the rest up. Put it close to the wall",
+    "solid": true,
+    "spare": 1,
+    "lamps": [
+     [10, 22],
+     [34, 11]
+    ]
+   },
+   {
+    "name": "Up, Up, and Away",
+    "land": 2,
+    "door": [5, 32],
+    "home": [43, 15],
+    "count": 6,
+    "need": 4,
+    "every": 11,
+    "jobs": {"leaf": 6},
+    "ground": [
+     [".", 2, 30, 18, 10],
+     [".", 20, 6, 6, 34],
+     [".", 26, 6, 22, 10]
+    ],
+    "answer": [
+     ["leaf", 10, 39],
+     ["leaf", 10, 39],
+     ["leaf", 10, 39],
+     ["leaf", 10, 39],
+     ["leaf", 10, 39],
+     ["leaf", 10, 39]
+    ],
+    "tip": "Wind lifts whoever has a Leaf",
+    "solid": true,
+    "wind": [
+     [20, 13, 6, 27]
+    ],
+    "lamps": [
+     [10, 32],
+     [36, 8]
+    ]
+   },
+   {
+    "name": "One Bridge, Two Gaps",
+    "land": 2,
+    "door": [5, 22],
+    "home": [45, 34],
+    "count": 6,
+    "need": 4,
+    "every": 8,
+    "jobs": {"bridge": 1, "munch": 1},
+    "ground": [
+     [".", 2, 20, 21, 10],
+     [".", 14, 30, 6, 12],
+     [".", 23, 20, 6, 15],
+     [".", 29, 20, 2, 11],
+     [".", 31, 20, 3, 15],
+     [".", 34, 20, 6, 24],
+     [".", 40, 26, 8, 9]
+    ],
+    "answer": [
+     ["bridge", 8, 29],
+     ["past", 5, 23],
+     ["free", 17, 30],
+     ["past", 6, 23],
+     ["munch", 25, 34, 1],
+     ["bridge", 32, 34]
+    ],
+    "tip": "Tap a Bridge once all are over, and you can use it again",
+    "solid": true,
+    "gloom": [
+     [14, 39, 6, 3],
+     [34, 41, 6, 3]
+    ],
+    "lamps": [
+     [9, 22],
+     [26, 22],
+     [44, 28]
+    ]
+   },
+   {
+    "name": "Over and Under",
+    "land": 2,
+    "door": [6, 26],
+    "home": [44, 45],
+    "count": 14,
+    "need": 9,
+    "every": 8,
+    "jobs": {"spring": 1, "cushion": 1},
+    "ground": [
+     [".", 2, 14, 20, 20],
+     [".", 22, 14, 7, 10],
+     [".", 29, 14, 19, 32]
+    ],
+    "answer": [
+     ["spring", 19, 33],
+     ["cushion", 12, 33]
+    ],
+    "tip": "What goes up has to come down",
+    "solid": true,
+    "spare": 1,
+    "lamps": [
+     [10, 18],
+     [38, 20],
+     [38, 38]
+    ]
+   },
+   {
+    "name": "The Star Button",
+    "land": 2,
+    "door": [5, 32],
+    "home": [44, 39],
+    "count": 10,
+    "need": 7,
+    "every": 8,
+    "jobs": {"munch": 1, "leaf": 1},
+    "ground": [
+     [".", 2, 30, 30, 10],
+     ["#", 12, 30, 3, 10],
+     [".", 23, 6, 6, 34],
+     [".", 29, 6, 8, 8],
+     [".", 37, 6, 4, 34],
+     [".", 34, 30, 14, 10]
+    ],
+    "answer": [
+     ["munch", 6, 39],
+     ["leaf", 20, 39]
+    ],
+    "tip": "A button with a star opens the gate with a star",
+    "solid": true,
+    "wind": [
+     [23, 12, 6, 28]
+    ],
+    "button": [34, 13],
+    "gate": [32, 30, 2, 10],
+    "lamps": [
+     [8, 32],
+     [33, 8],
+     [44, 32]
+    ]
+   },
+   {
+    "name": "There and Back Again",
+    "land": 2,
+    "door": [5, 36],
+    "home": [8, 31],
+    "count": 16,
+    "need": 11,
+    "every": 7,
+    "jobs": {"ladder": 1, "bridge": 1, "cushion": 1},
+    "ground": [
+     [".", 2, 35, 30, 9],
+     [".", 28, 22, 20, 13],
+     ["#", 32, 32, 16, 3],
+     [".", 4, 22, 24, 10],
+     [".", 28, 22, 4, 13]
+    ],
+    "answer": [
+     ["ladder", 12, 43],
+     ["bridge", 40, 31, -1]
+    ],
+    "tip": "The first one back has to be a Bridge",
+    "solid": true,
+    "lamps": [
+     [14, 37],
+     [38, 24],
+     [14, 24]
+    ]
+   },
+   {
+    "name": "Warm Welcome",
+    "land": 3,
+    "door": [5, 7],
+    "home": [27, 37],
+    "count": 12,
+    "need": 8,
+    "every": 8,
+    "jobs": {"dig": 1, "leaf": 1, "cushion": 1},
+    "ground": [
+     [".", 2, 6, 46, 8],
+     ["s", 28, 14, 20, 8],
+     [".", 2, 22, 46, 16],
+     [".", 2, 38, 13, 4],
+     [".", 33, 38, 15, 4],
+     ["s", 15, 33, 2, 5]
+    ],
+    "answer": [
+     ["leaf", 10, 13],
+     ["dig", 21, 13],
+     ["cushion", 14, 13]
+    ],
+    "tip": "Pick the spot to dig with care",
+    "solid": true,
+    "gloom": [
+     [2, 39, 13, 3],
+     [33, 39, 15, 3]
+    ],
+    "lamps": [
+     [14, 8],
+     [38, 8],
+     [24, 25]
+    ]
+   },
+   {
+    "name": "Someone Has to Go",
+    "land": 3,
+    "door": [5, 13],
+    "home": [44, 19],
+    "count": 14,
+    "need": 9,
+    "every": 7,
+    "jobs": {"cushion": 1, "ladder": 1},
+    "ground": [
+     [".", 2, 12, 28, 8],
+     [".", 2, 28, 28, 8],
+     [".", 26, 20, 4, 8],
+     [".", 32, 12, 16, 8]
+    ],
+    "answer": [
+     ["cushion", 10, 19],
+     ["opened"],
+     ["ladder", 10, 35, 1]
+    ],
+    "tip": "The button is downstairs, and the gate is upstairs",
+    "solid": true,
+    "button": [6, 35],
+    "gate": [30, 12, 2, 8],
+    "lamps": [
+     [14, 14],
+     [14, 30],
+     [40, 14]
+    ]
+   },
+   {
+    "name": "Stepping Stones",
+    "land": 3,
+    "door": [4, 18],
+    "home": [46, 36],
+    "count": 12,
+    "need": 8,
+    "every": 9,
+    "jobs": {"bridge": 2, "dig": 1, "munch": 1},
+    "ground": [
+     [".", 2, 16, 40, 10],
+     [".", 13, 26, 13, 18],
+     [".", 29, 26, 8, 18],
+     ["s", 42, 8, 2, 25],
+     [".", 44, 28, 4, 9]
+    ],
+    "answer": [
+     ["bridge", 8, 25],
+     ["bridge", 9, 25],
+     ["dig", 39, 25],
+     ["munch", 39, 36]
+    ],
+    "tip": "A Digger can turn into a Muncher on the way down",
+    "solid": true,
+    "gloom": [
+     [13, 41, 13, 3],
+     [29, 41, 8, 3]
+    ],
+    "lamps": [
+     [8, 18],
+     [27, 18],
+     [38, 18],
+     [46, 29]
+    ]
+   },
+   {
+    "name": "The Big Walk",
+    "land": 3,
+    "door": [6, 10],
+    "home": [45, 35],
+    "count": 60,
+    "need": 40,
+    "every": 3,
+    "jobs": {"cushion": 1, "bridge": 1, "stop": 1},
+    "ground": [
+     [".", 2, 8, 20, 10],
+     [".", 22, 8, 12, 28],
+     [".", 34, 8, 7, 36],
+     [".", 41, 24, 7, 12]
+    ],
+    "answer": [
+     ["cushion", 9, 17],
+     ["bridge", 11, 17]
+    ],
+    "tip": "Sixty of them! Pause while you think",
+    "solid": true,
+    "gloom": [
+     [34, 41, 7, 3]
+    ],
+    "lamps": [
+     [12, 10],
+     [28, 14],
+     [28, 28]
+    ]
+   },
+   {
+    "name": "Mind the Gap",
+    "land": 3,
+    "door": [20, 28],
+    "home": [46, 35],
+    "count": 16,
+    "need": 10,
+    "every": 8,
+    "jobs": {"ladder": 1, "cushion": 1, "bridge": 1},
+    "ground": [
+     [".", 8, 24, 26, 12],
+     [".", 2, 13, 12, 11],
+     [".", 36, 24, 3, 12],
+     [".", 39, 24, 5, 20],
+     [".", 44, 24, 4, 12]
+    ],
+    "answer": [
+     ["ladder", 16, 35, -1],
+     ["cushion", 12, 35, -1],
+     ["opened"],
+     ["bridge", 33, 35, 1],
+     ["home", 13],
+     ["free", 8, 35],
+     ["home", 14],
+     ["free", 14, 35]
+    ],
+    "tip": "Up for the button, and down again without a splat",
+    "solid": true,
+    "button": [4, 23],
+    "gate": [34, 24, 2, 12],
+    "gloom": [
+     [39, 41, 5, 3]
+    ],
+    "lamps": [
+     [8, 15],
+     [22, 26],
+     [42, 26]
+    ]
+   },
+   {
+    "name": "Home at Last",
+    "land": 3,
+    "door": [4, 7],
+    "home": [9, 47],
+    "count": 30,
+    "need": 20,
+    "every": 6,
+    "jobs": {"bridge": 2, "munch": 1, "dig": 1, "stop": 1, "cushion": 2, "ladder": 1, "leaf": 1, "spring": 1},
+    "ground": [
+     [".", 2, 6, 14, 8],
+     [".", 19, 6, 10, 22],
+     [".", 29, 12, 6, 26],
+     [".", 35, 14, 13, 14],
+     ["s", 41, 28, 7, 12],
+     [".", 4, 40, 44, 8],
+     [".", 20, 48, 7, 3]
+    ],
+    "answer": [
+     ["leaf", 6, 13],
+     ["munch", 8, 13],
+     ["cushion", 7, 13],
+     ["bridge", 9, 13],
+     ["cushion", 12, 13],
+     ["dig", 37, 27],
+     ["bridge", 34, 47, -1]
+    ],
+    "tip": "Everything you've learned, once more",
+    "solid": true,
+    "gloom": [
+     [29, 35, 6, 3],
+     [20, 48, 7, 3]
+    ],
+    "lamps": [
+     [9, 8],
+     [24, 14],
+     [42, 16],
+     [34, 42],
+     [12, 42]
+    ]
+   }
+  ],
+  "tale": {
+   "land0": [
+    ["plum", "The storm took our path home, and the little ones just walk wherever their feet go!"],
+    ["you", "Then we'll help. They can stretch, dig, and puff up, can't they?"]
+   ],
+   "land1": [
+    ["plum", "Mushroom Hollow! It's dark in here. Follow the lamps, little ones."],
+    ["you", "The gloom only makes them sleepy. A bubble brings them back to you."]
+   ],
+   "land2": [
+    ["plum", "Brrr. I knitted sixty tiny scarves, and they ate them all."],
+    ["you", "Then we'd better be quick. I can feel a wind coming up from below."]
+   ],
+   "land3": [
+    ["plum", "It's warm down here. Our village is just past the last cave!"],
+    ["you", "Everybody together, then. Mind your feet!"]
+   ],
+   "endless": [
+    ["plum", "Everyone's home, and now they all want to go for walks!"],
+    ["you", "There's always another cave. After you, little ones."]
+   ]
+  },
+  "people": {
+   "you": {"who": "You", "color": "hero", "mood": "happy"},
+   "plum": {"right": false, "who": "Auntie Plum", "color": "plum", "mood": "happy", "hat": "flower", "hat_color": "star"}
+  }
+ },
+ "sounds": {
+  "tap": {"wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.25},
+  "drop": {"wave": "sine", "from": 620, "to": 380, "time": 0.08, "volume": 0.12},
+  "job": {"wave": "triangle", "from": 420, "to": 840, "time": 0.12, "volume": 0.26},
+  "no": {"wave": "square", "from": 230, "to": 150, "time": 0.12, "volume": 0.12},
+  "home": {"wave": "triangle", "from": 660, "to": 1240, "time": 0.16, "volume": 0.26},
+  "splat": {"wave": "sine", "from": 300, "to": 80, "time": 0.22, "volume": 0.28},
+  "gloom": {"wave": "sine", "from": 240, "to": 110, "time": 0.4, "volume": 0.24},
+  "dig": {"wave": "triangle", "from": 180, "to": 110, "time": 0.05, "volume": 0.12},
+  "bridge": {"wave": "sine", "from": 260, "to": 620, "time": 0.25, "volume": 0.26},
+  "ladder": {"wave": "sine", "from": 300, "to": 760, "time": 0.25, "volume": 0.26},
+  "stop": {"wave": "square", "from": 220, "to": 300, "time": 0.1, "volume": 0.14},
+  "cushion": {"wave": "sine", "from": 200, "to": 420, "time": 0.3, "volume": 0.28},
+  "spring": {"wave": "sine", "from": 300, "to": 900, "time": 0.18, "volume": 0.22},
+  "leaf": {"wave": "triangle", "from": 760, "to": 1100, "time": 0.12, "volume": 0.22},
+  "puff": {"wave": "sine", "from": 240, "to": 170, "time": 0.1, "volume": 0.16},
+  "free": {"wave": "triangle", "from": 700, "to": 420, "time": 0.12, "volume": 0.22},
+  "gate": {"wave": "triangle", "from": 200, "to": 520, "time": 0.35, "volume": 0.28},
+  "back": {"wave": "sine", "from": 900, "to": 300, "time": 0.3, "volume": 0.22},
+  "win": {"wave": "triangle", "from": 440, "to": 1320, "time": 0.5, "volume": 0.35},
+  "lose": {"wave": "sawtooth", "from": 260, "to": 45, "time": 0.6, "volume": 0.25}
+ },
+ "pictures": {},
+ "levels": [],
+ "pieces": []
+}

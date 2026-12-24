@@ -1,0 +1,65 @@
+{
+ "name": "Goo Hockey",
+ "category": "Arcade",
+ "two_players": true,
+ "order": 24,
+ "icon": "table-columns",
+ "description": "Air hockey with a goo puck, for two players on one phone or alone against the computer. Eight tables and a small cup.",
+ "keywords": "air hockey, two players, multiplayer, same phone, versus, computer, puck, paddle, sports, cup, story, 3d",
+ "how": ["Put a finger on your half of the table, and your paddle follows it.", "Hit the goo puck into the goal at the other end. The first to 4 goals wins a game, and two games win the match.", "For two players, put the phone between you. Each of you plays with one finger on your own half.", "Now and then a surprise changes play for ten seconds, the same for both of you: two pucks, wide goals, sticky spots, or a giant puck.", "Eight tables each have an idea of their own, such as bumpers, wind, and holes that lead across.", "Win the Bubble Cup from four other goos. You keep every match you've won."],
+ "tips": ["Go back to your goal after each hit. Most goals come from being too far forward.", "A shot off the side wall is harder to stop than a straight one.", "Move into the puck as you hit it. A still paddle only bounces it back gently.", "After half a minute, both goals begin to grow, so a close game ends soon.", "The computer sees a little late, as a person does. A quick change of side gets past it."],
+ "keys": "Move with the arrow keys. For two players, the one at the top uses W, A, S, and D. Press Escape or P to stop for a moment, and R to skip the story.",
+ "pad_how": "Move with the stick or D-pad. With two controllers, the second one plays the top. Y stops for a moment, and skips the story while somebody talks.",
+ "pad": {"y": "r", "b": "p", "rb": "Jump"},
+ "two_pads": true,
+ "background": "deep",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start the Bubble Cup over? You'll lose your stars and hats.",
+ "settings": {"goals": 4, "slow_after": 30},
+ "colors": {"deep": "#1b2350", "blue": "#2f8bff", "red": "#ff5a4f", "puck": "#ffd23e", "puck2": "#ff8fd0", "sprout": "#5cc24a", "bram": "#b06a3c", "zuzu": "#ffb02e", "king": "#8a4fd8", "whistle": "#ff8f4a", "light": "#ffffff", "ink": "#2b2340", "shade": "#141a40d0", "panel": "#fffffff2", "star": "#ffc83d", "good": "#2f9e55", "bad": "#e0455a", "button": "#2f7de0", "off": "#7c7a9c", "path": "#dfe8ff", "leaves0": "#4fa83c", "tile": "#ffffff1c", "chosen": "#ffffff52", "sticky": "#a04fd0", "honey": "#f2a51f"},
+ "sounds": {"tap": {"wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.25}, "hit": {"wave": "sine", "from": 330, "to": 150, "time": 0.09, "volume": 0.4}, "smack": {"wave": "triangle", "from": 520, "to": 170, "time": 0.12, "volume": 0.5}, "wall": {"wave": "sine", "from": 220, "to": 140, "time": 0.06, "volume": 0.2}, "boing": {"wave": "triangle", "from": 300, "to": 720, "time": 0.14, "volume": 0.3}, "goal": {"wave": "triangle", "from": 392, "to": 1180, "time": 0.45, "volume": 0.4}, "missed": {"wave": "sine", "from": 300, "to": 120, "time": 0.4, "volume": 0.3}, "count": {"wave": "sine", "from": 520, "to": 520, "time": 0.12, "volume": 0.3}, "start": {"wave": "triangle", "from": 700, "to": 1050, "time": 0.25, "volume": 0.35}, "surprise": {"wave": "triangle", "from": 600, "to": 1500, "time": 0.35, "volume": 0.3}, "whoosh": {"wave": "sine", "from": 900, "to": 260, "time": 0.22, "volume": 0.25}, "win": {"wave": "triangle", "from": 440, "to": 1320, "time": 0.7, "volume": 0.4}, "lose": {"wave": "sine", "from": 360, "to": 170, "time": 0.6, "volume": 0.3}},
+ "pieces": [],
+ "content": {
+  "tables": [
+   {"name": "Clover Field", "says": "Flat and simple", "sign": "leaf", "ground": "#6cbf45", "look": "grass", "floor": "#a5d98c", "floor2": "#8ccb75", "line": "#f4ffe9", "rail": "#3f9a55"},
+   {"name": "Bumper Bog", "says": "Bouncy mushrooms", "sign": "flower", "ground": "#4c7f5a", "look": "grass", "floor": "#9fd6c4", "floor2": "#86c4b2", "line": "#eefff9", "rail": "#b0568f"},
+   {"name": "Frozen Pond", "says": "Nothing slows down", "sign": "gem", "ground": "#e8f4ff", "look": "plain", "floor": "#a5d3f2", "floor2": "#8cc3ec", "line": "#f3fbff", "rail": "#4d8fd6"},
+   {"name": "Honey Pools", "says": "Slow, sticky pools", "sign": "drop", "ground": "#e8b04a", "look": "sand", "floor": "#f2cd85", "floor2": "#e8b964", "line": "#fff6dd", "rail": "#c9762a"},
+   {"name": "Windy Pier", "says": "Wind from the side", "sign": "cloud", "ground": "#3fa6d8", "look": "water", "floor": "#a8cfdb", "floor2": "#8fbfd0", "line": "#f3fcff", "rail": "#2f7fa8"},
+   {"name": "The Whirlpool", "says": "It turns the puck", "sign": "sun", "ground": "#2a74c0", "look": "water", "floor": "#8fd0da", "floor2": "#74bccb", "line": "#eefcff", "rail": "#276a9c"},
+   {"name": "Sliding Gate", "says": "Shoot past the gate", "sign": "shield", "ground": "#c98a5a", "look": "rock", "floor": "#edb79a", "floor2": "#e0a080", "line": "#fff3ec", "rail": "#b0503f"},
+   {"name": "Gloom Court", "says": "Holes that lead across", "sign": "moon", "ground": "#3a2a6a", "look": "rock", "floor": "#a493dc", "floor2": "#8c79cc", "line": "#efe9ff", "rail": "#4e379c"}
+  ],
+  "foes": [
+   {"who": "Pip", "says": "Easy", "color": "sprout", "wears": ["sprout"], "eyes": "round", "react": 0.42, "pace": 1.25, "quick": 7.0, "off": 0.38, "rest": 0.55, "bank": 0.0, "home": 1.18},
+   {"who": "Bram", "says": "Medium", "color": "bram", "wears": ["bear_ears"], "eyes": "round", "react": 0.32, "pace": 1.8, "quick": 11.0, "off": 0.3, "rest": 0.3, "bank": 0.12, "home": 1.15},
+   {"who": "Zuzu", "says": "Hard", "color": "zuzu", "wears": ["antennae"], "eyes": "slits", "react": 0.24, "pace": 2.5, "quick": 17.0, "off": 0.22, "rest": 0.12, "bank": 0.3, "home": 1.12},
+   {"who": "King of Gloom", "says": "Very hard", "color": "king", "wears": ["crown"], "eyes": "slits", "react": 0.17, "pace": 3.4, "quick": 26.0, "off": 0.15, "rest": 0.0, "bank": 0.42, "home": 1.1}
+  ],
+  "cup": [[0, 0, "bow"], [0, 3, "sprout"], [1, 1, "bear_ears"], [1, 6, "beanie"], [2, 4, "antennae"], [2, 2, "headphones"], [3, 5, "wizard_hat"], [3, 7, "crown"]],
+  "surprises": {"two": ["Two pucks!", "gem"], "wide": ["Wide goals!", "arrow"], "sticky": ["Sticky spots!", "drop"], "giant": ["Giant puck!", "sun"]},
+  "people": {
+   "you": {"who": "You", "color": "blue", "mood": "happy"},
+   "whistle": {"who": "Whistle", "color": "whistle", "mood": "happy", "right": true, "wears": ["bow_tie"]},
+   "pip": {"who": "Pip", "color": "sprout", "mood": "joy"},
+   "bram": {"who": "Bram", "color": "bram", "mood": "happy"},
+   "zuzu": {"who": "Zuzu", "color": "zuzu", "mood": "happy", "eyes": "slits"},
+   "king": {"who": "King of Gloom", "color": "king", "mood": "worried", "eyes": "slits", "hat": "crown", "hat_color": "star"}
+  },
+  "tale": {
+   "c1": [["whistle", "Welcome to the Bubble Cup! I'm Whistle. I keep the score, and I never blink. Well, hardly ever."], ["pip", "I've been practicing all week! Mostly falling over."]],
+   "c2": [["pip", "Again, again! This time with honey."]],
+   "c3": [["bram", "I'm Bram. I go slowly, but I'm very hard to get around."]],
+   "c4": [["whistle", "Mind the gate. It was a door once, and it misses being opened."]],
+   "c5": [["zuzu", "Catch me if you can! Oh, wait. You're the one in the way."]],
+   "c6": [["zuzu", "No friction, no brakes. My favorite!"]],
+   "c7": [["whistle", "The King of Gloom put his name down for the cup. Nobody knew he could play."], ["king", "I practice alone. It's hard to be both ends of the table."]],
+   "c8": [["king", "The final, at my place. I polished the holes."], ["you", "Good luck! May the best goo win."]],
+   "end": [["king", "You won! And nobody has ever wished me good luck before."], ["you", "Same time next week?"], ["king", "I'll bring the puck."]]
+  }
+ }
+}

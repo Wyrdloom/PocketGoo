@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-MX8W9VYZ4J"></script>
+	<script>
+		// Pages opened on this machine or another device on the home network load Web UI from the local MyFiCDN server and skip analytics.
+		window.webuiLocal = /^(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[\w-]+\.local)$/.test(location.hostname);
+		if (!webuiLocal) {
+			window.dataLayer = window.dataLayer || [];
+			function gtag() { dataLayer.push(arguments); }
+			gtag('js', new Date());
+			gtag('config', 'G-MX8W9VYZ4J');
+		}
+	</script>
+	<title>Goo Keep</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="index, follow">
+	<base href="/" />
+	<script type="text/javascript">
+		navigator.serviceWorker?.register('service-worker.min.js');
+	</script>
+
+	<link rel="dns-prefetch" href="https://cdn.myfi.ws" />
+	<link rel="dns-prefetch" href="https://api.myfi.ws" />
+	<link rel="preconnect" href="https://cdn.myfi.ws">
+	<link rel="preconnect" href="https://api.myfi.ws">
+
+	<link href="Logo.svg?v=c231b21e82" rel="icon" type="image/svg+xml" sizes="any" />
+	<link rel="manifest" href="app.webmanifest?v=e6147efdba">
+
+	<script>
+		// Web UI loads from the local MyFiCDN server (MyFiCDN/PowerShell/RunLocal.ps1) when the site runs locally (through /webui-cdn/ on
+		// another device, which RunLocal.ps1 -Network passes on to it),
+		// so framework changes show before they are published, and from cdn.myfi.ws everywhere else.
+		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
+		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
+	</script>
+	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
+	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
+
+	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
+
+	<!--Web Worker-->
+	<script type="module" src="main.js?v=4a8842ce09"></script>
+	<!--End Web Worker-->
+
+	<meta name="theme-color" content="#FF2E46" />
+
+	<meta name="author" content="Erik Gassler">
+	<meta name="description" content="Play Goo Keep free. You're the villain! Dig a lair, let grumpy goos move in, and lay silly traps for pompous heroes, in a story and then lairs without end.">
+
+	<meta property="og:image" content="https://www.pocketgoo.com/img/games/goo-keep/share.jpg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Goo Keep, a game on Pocket Goo">
+	<meta property="og:title" content="Goo Keep">
+	<meta property="og:url" content="https://www.pocketgoo.com/games/goo-keep">
+	<meta property="og:description" content="Play Goo Keep free. You're the villain! Dig a lair, let grumpy goos move in, and lay silly traps for pompous heroes, in a story and then lairs without end.">
+
+	<meta name="twitter:title" content="Goo Keep">
+	<meta name="twitter:url" content="https://www.pocketgoo.com/games/goo-keep">
+	<meta name="twitter:description" content="Play Goo Keep free. You're the villain! Dig a lair, let grumpy goos move in, and lay silly traps for pompous heroes, in a story and then lairs without end.">
+	<meta name="twitter:image" content="https://www.pocketgoo.com/img/games/goo-keep/share.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<link rel="canonical" href="https://www.pocketgoo.com/games/goo-keep" />
+	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/favorite.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app-config.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/button.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/content.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/data.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/drawer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/feedback.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/flex.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/icon.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/link.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/myfi-info.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/nav.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/newsletter.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/next-page.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-footer.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/page-help.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/paper.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/share.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/tabs.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
+	<meta name="webui-prerender" content="0dee1dba0f">
+</head>
+
+<body>
+	<webui-app-config src="appConfig.json"></webui-app-config>
+	<webui-app data-removeclass=".nav|open;.shared|open">
+		<div data-prerendered>
+<p>You're the villain! Dig a lair, let grumpy goos move in, and lay silly traps for pompous heroes, in a story and then lairs without end.</p>
+<p><em>Strategy game: dungeon, lair, villain, keeper, dig, underground, traps, monsters, heroes, treasure, base building, management, simulation, defense, funny, story, king of gloom, 3d, strategy</em></p>
+
+
+<p>How to Play</p>
+
+<h2>How to Play</h2>
+
+
+<p>Tap rock beside the floor, and your Nubs dig it out. Rock with gold in it pays shinies. Press Dig to mark a lot at once by sliding.</p>
+
+
+<p>Press Rooms, choose one, and slide over the floor to lay it. A Nest square is a bed, and grumpy goos move in by themselves when they like what they see.</p>
+
+
+<p>Press Goos to see who would come, what each kind likes, and who can't stand whom.</p>
+
+
+<p>Press Traps, choose one, and tap a bare square on the heroes' way to your treasure. Each hero is good at getting past one kind, so mix them.</p>
+
+
+<p>Tap a goo to pick it up, then tap where to put it. A poke makes it hurry, but too many make it sulk.</p>
+
+
+<p>Scare heroes until their pluck runs out, and they run home and drop shinies. If one gets to the heap, it takes a little treasure and leaves.</p>
+
+
+<p>Finish the goals for a star. The others are for losing hardly any treasure, and for goos in a good mood.</p>
+
+
+<p>Press <strong>New Game</strong> whenever you'd like a fresh start.</p>
+
+<p>Controls</p>
+
+<h2>Controls</h2>
+<p>On a keyboard: drag to look around, or use W, A, S, D. The arrow keys move a square, and Enter taps there. 1 digs, 2 is rooms, 3 traps, 4 goos, and 5 the bell. Z to L choose what's below. G picks up a goo, K pokes it, P pauses, F is faster, and M is the map. Hold a goo, or press it with the right mouse button, to poke it.</p>
+<p>With a controller, on a phone or a computer: the stick moves a square, and A taps there. X opens rooms, Y traps, LB goes on to the next one, and B puts it away. RB goes to the buttons and back. Start pauses.</p>
+
+<p>Tips</p>
+
+<h2>Tips</h2>
+<ul>
+<li>Lay traps where the hall is narrow, so nobody can walk around them.</li>
+<li>Traps get themselves ready again, but Fidgets in a Workshop make it much quicker.</li>
+<li>Springs and Gusts send heroes back over the traps they've just passed, once those are ready again.</li>
+<li>Scouts hop over slime but are terribly ticklish. Knights slip badly. Wizards never fall for a Fake Chest.</li>
+<li>Keep the Library far from the Workshop, and Snickers away from Lumps.</li>
+<li>A Grumbling Room cheers everybody up, and those who grumble there get scarier.</li>
+<li>Every lair has a lost chest in the rock, worth 60 shinies.</li>
+<li>Feeling brave? Ring the bell, and the next heroes come at once.</li>
+</ul>
+
+
+
+<p>Want to change how it looks or plays? <a href="/create?game=goo-keep">Open Goo Keep in Fabric Creator Web</a> and make it your own.</p>
+<p>More to play: <a href="/3d-games">3D games</a>, <a href="/strategy-games">strategy games</a>, <a href="/daily-puzzles">daily puzzles</a>, or <a href="/">every game</a>.</p>
+		</div>
+		<webui-drawer slot="left" class="nav elevation-20" docked="true" data-state="slot|docked" data-moveable data-dockable>
+			<webui-flex justify="center" slot="header">
+				<img src="/Logo_Name.svg" alt="Pocket Goo" width="170" height="143" />
+			</webui-flex>
+			<webui-nav routes="/nav.json" data-subscribe="app-nav-routes:setNavRoutes"></webui-nav>
+		</webui-drawer>
+		<webui-drawer slot="right" class="shared elevation-20" data-stopclick data-moveable data-state="slot">
+		</webui-drawer>
+		<header slot="header">
+			<button aria-label="open navigation menu" type="button" data-toggleclass=".nav|open" class="elevation-10 pa-1 mx-1">
+				<webui-icon icon="hamburger"></webui-icon>
+			</button>
+			<h1 data-subscribe="page-title:innerHTML">Goo Keep</h1>
+			<h2 data-subscribe="page-subtitle:innerHTML"></h2>
+			<webui-flex grow></webui-flex>
+			<webui-feedback title="Provide us your feedback" data-post="https://api.myfi.ws/feedback/new" data-json-name="message">
+				<p>You can also come <a href="https://discord.gg/YBMgQgYvtb">chat with us on the Wyrdloom Studios Discord server.</a></p>
+			</webui-feedback>
+			<span class="help-place" aria-hidden="true"></span>
+			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
+			<webui-myfi-info sign-in-label="Sign In">
+				<template slot="panel-content">
+					<webui-alert show variant="info">Example Account Panel</webui-alert>
+				</template>
+			</webui-myfi-info>
+			<webui-site-search placeholder="Search for a game"></webui-site-search>
+		</header>
+		<noscript>Javascript is required to view this site</noscript>
+		<webui-page-footer copyright="2026" company="Wyrdloom Studios">
+			<webui-next-page theme="tertiary" data-subscribe="page-next-page"></webui-next-page>
+			<webui-newsletter key="6f2954c2-620b-4769-af14-8de42724e02e"></webui-newsletter>
+			<webui-flex class="my-3" justify="center" wrap>
+				<webui-link href="/about" icon="circle_exclamation|backing|bordered">About Pocket Goo</webui-link>
+				<webui-link href="/contact" icon="messages|fill|shade:tri">Contact Wyrdloom Studios</webui-link>
+				<webui-link href="/privacy" icon="shield_exclamation|backing|bordered">Privacy</webui-link>
+				<webui-link href="/terms" icon="handshake|fill|shade:tri">Terms & Conditions</webui-link>
+			</webui-flex>
+			<app-social-links class="mb-2"></app-social-links>
+		</webui-page-footer>
+	</webui-app>
+</body>
+
+</html>

@@ -22,19 +22,9 @@ fn begin_tale() {
 
 /* ---- The tale ---- */
 
-fn tell(part) {
-    let lines = content("tale")[part];
-    // (Nobody says it again when you try a realm again)
-    if lines == () || this.told.contains(part) { return; }
-    this.told.push(part);
-    this.talk = lines; this.said = 0; this.quiet = 0.0;
-    this.stick = (); this.pull = [0.0, 0.0]; this.note_time = 0.0;
-}
-
-fn talking() { this.talk != () && this.talk.len() > 0 }
+fn say_lines(lines) { this.talk = lines; this.said = 0; line_begins(); this.stick_up(); this.note_time = 0.0; }
 
 // (A moment has to pass first, so that somebody busy fighting doesn't tap a line away)
-fn go_on() { if this.quiet < 0.4 { return; } this.said += 1; this.quiet = 0.0; sound("page"); if this.said >= this.talk.len() { this.hush(); } }
 
 fn hush() {
     this.talk = [];
@@ -85,8 +75,7 @@ fn enter_area() {
         z += 1;
     }
     this.way = [0.0, -1.0];
-    this.stick = ();
-    this.pull = [0.0, 0.0];
+    this.stick_up();
     this.say(a.name);
     // (What you had when you came in, to try again with)
     this.was = #{ level: this.level, points: this.points, blade: this.blade, potions: max(this.potions, 1), most: this.most };
@@ -111,21 +100,14 @@ fn is_open(x, z, half) {
 fn on_press(x, y) {
     if this.talking() { this.go_on(); return true; }
     if this.down { this.try_again(); return true; }
-    this.stick = [x, y];
-    this.pull = [0.0, 0.0];
+    this.stick_down(x, y);
     true
 }
 fn on_move(x, y) {
-    if this.stick == () { return true; }
-    let dx = x - this.stick[0];
-    let dy = y - this.stick[1];
-    let far = distance(0, 0, dx, dy);
-    // (The stick follows a finger that goes further than it reaches)
-    if far > 0.13 { this.stick = [x - dx / far * 0.13, y - dy / far * 0.13]; dx = dx / far * 0.13; dy = dy / far * 0.13; }
-    this.pull = if far < 0.012 { [0.0, 0.0] } else { [dx / 0.1, dy / 0.1] };
+    this.stick_move(x, y);
     true
 }
-fn on_release(x, y) { this.stick = (); this.pull = [0.0, 0.0]; true }
+fn on_release(x, y) { this.stick_up(); true }
 
 fn on_button(id) {
     if this.talking() { this.go_on(); return true; }
@@ -314,7 +296,7 @@ fn hurt_me(much, x, z, can_block) {
         let nz = this.z + (this.z - z) / far * 0.15;
         if this.is_open(nx, nz, 0.3) { this.x = nx; this.z = nz; }
     }
-    if this.hearts <= 0 { this.hearts = 0; this.down = true; this.stick = (); this.pull = [0.0, 0.0]; sound("lose"); }
+    if this.hearts <= 0 { this.hearts = 0; this.down = true; this.stick_up(); sound("lose"); }
 }
 
 /* ---- Each moment ---- */
@@ -325,7 +307,7 @@ fn on_frame(seconds) {
     seconds = min(seconds, 0.05);
     this.time += seconds;
     if this.freed || this.ending { this.color = min(this.color + seconds * 0.45, 1.0); }
-    if this.talking() { this.quiet += seconds; return true; }
+    if this.talk_frame(seconds) { return true; }
     this.lever = max(this.lever - seconds, 0.0);
     this.swing = max(this.swing - seconds, 0.0);
     this.safe = max(this.safe - seconds, 0.0);
@@ -334,12 +316,9 @@ fn on_frame(seconds) {
     this.magic = min(this.magic + seconds / 5.0, 3.0);
     this.block = pressing("shield") || held("f");
 
-    let dx = this.pull[0];
-    let dz = this.pull[1];
-    if held("ArrowLeft") || held("a") { dx -= 1.0; }
-    if held("ArrowRight") || held("d") { dx += 1.0; }
-    if held("ArrowUp") || held("w") { dz -= 1.0; }
-    if held("ArrowDown") || held("s") { dz += 1.0; }
+    let push = this.steer();
+    let dx = push[0];
+    let dz = push[1];
     let much = distance(0, 0, dx, dz);
     this.going = if much > 0.05 { [dx / much, dz / much] } else { () };
     if much > 0.05 {
@@ -634,6 +613,7 @@ fn draw_guard(f, turn) {
     }
 }
 
+fn theme() { #{ button_ink: "ink" } }
 fn draw() {
     if this.color == () { this.begin_tale(); }
     // (For the numbers on the buttons)
@@ -875,29 +855,14 @@ fn draw() {
     }
     if this.note_time > 0.0 { rect(0.12, 0.34, 0.76, 0.095, 0.045, "shade"); text(this.note, 0.5, 0.389, 0.05, "light"); }
     if this.stick != () {
-        ring(this.stick[0] - 0.12, this.stick[1] - 0.12, 0.24, 0.24, 0.012, "stick");
-        plain_oval(this.stick[0] + this.pull[0] * 0.07 - 0.05, this.stick[1] + this.pull[1] * 0.07 - 0.05, 0.1, 0.1, "stick");
+        this.draw_stick();
     } else if this.area == 0 && this.time < 60.0 && this.z > 27.0 && !this.talking() {
-        ring(0.12, 1.28, 0.24, 0.24, 0.012, "stick");
-        plain_oval(0.19, 1.35, 0.1, 0.1, "stick");
+        draw_stick_hint(0.24, 1.4);
     }
     if this.down {
-        rect(0.09, 0.45, 0.82, 0.56, 0.06, "shade");
-        rect(0.11, 0.47, 0.78, 0.52, 0.05, "panel");
-        text("Out of hearts", 0.5, 0.56, 0.085, "heart");
-        goo(#{ name: "cheer", x: 0.4, y: 0.62, size: 0.2, color: "hero", mood: "sad" });
-        rect(0.2, 0.85, 0.6, 0.12, 0.05, "button");
-        text("Try this realm again", 0.5, 0.912, 0.052, "ink");
+        draw_card(#{ title: "Out of hearts", good: false, goo: "hero" }, [["", "Try this realm again"]]);
     }
     if this.talking() {
-        let line = this.talk[this.said];
-        let p = content("people")[line[0]];
-        let who = p;
-        who.name = "talk " + line[0]; who.says = line[1]; who.y = 1.1; who.h = 0.31; who.right = line[0] != "you" && line[0] != "moss"; who.box = "light";
-        if who.mood == () { who.mood = "happy"; }
-        speech(who);
-        rect(0.75, 1.45, 0.21, 0.09, 0.045, "shade");
-        text("Skip", 0.855, 1.497, 0.043, "light");
-        for i in 0..this.talk.len() { plain_oval(0.07 + i * 0.045, 1.482, 0.025, 0.025, if i == this.said { "light" } else { "stick" }); }
+        this.draw_talk();
     }
 }

@@ -1,0 +1,554 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "land1",
+     "land2",
+     "land3",
+     "land4",
+     "end",
+     "wild"
+    ],
+    "trek": {
+     "screen": "map",
+     "page": 0,
+     "level": 38,
+     "reached": 38,
+     "stars": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+     ],
+     "day": 0
+    }
+   }
+  ],
+  [
+   "spot",
+   "play"
+  ],
+  [
+   "wait",
+   0.6
+  ],
+  [
+   "key",
+   " "
+  ],
+  [
+   "wait",
+   3.2
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 1,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     1.2
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     1.2
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 7,
+       "reached": 7,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     1.6
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     0.7
+    ],
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     0.7
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 13,
+       "reached": 13,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     2.4
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     1.5
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 22,
+       "reached": 22,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     4.4
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     1.5
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 30,
+       "reached": 30,
+       "stars": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     2.2
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     1.5
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 5,
+       "reached": 5,
+       "stars": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     1.2
+    ],
+    [
+     "spot",
+     "rest"
+    ],
+    [
+     "wait",
+     0.6
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "speed"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "spot",
+     "shut"
+    ],
+    [
+     "wait",
+     0.6
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 3,
+       "reached": 3,
+       "stars": [
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     0.8
+    ]
+   ]
+  }
+ ]
+}

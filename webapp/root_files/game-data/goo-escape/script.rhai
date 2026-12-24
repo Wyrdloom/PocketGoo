@@ -151,13 +151,13 @@ fn dig(x, y) {
     burst(x * one(), top() + y * one(), "dirt3", 4);
 }
 
-fn on_key(key) { if key == "r" { this.build(); return true; } false }
+// (Space and Enter would press the only button there is while it plays out, and start a level over that's about to be won)
+fn on_key(key) { if key == "r" { this.build(); return true; } this.phase == "play" && (key == " " || key == "Enter") }
 
+fn buttons() { if this.phase == "won" { [["next", "Next", "Next level"], ["again", "Again", "Play this level again"]] } else { [["again", "Try again"]] } }
 fn spots() {
-    if this.phase == "play" { return if this.dug > 0 { [#{ id: "again", x: 0.36, y: 0.035, w: 0.28, h: 0.075, label: "Start this level again" }] } else { [] }; }
-    if this.wait > 0.0 { return []; }
-    if this.phase == "lost" { return [#{ id: "again", x: 0.13, y: 0.86, w: 0.74, h: 0.12, label: "Try again" }]; }
-    [#{ id: "next", x: 0.52, y: 0.86, w: 0.35, h: 0.12, label: "Next level" }, #{ id: "again", x: 0.13, y: 0.86, w: 0.35, h: 0.12, label: "Play this level again" }]
+    if this.phase == "play" { return if this.dug > 0 { [again_button("Start this level again")] } else { [] }; }
+    if this.wait > 0.0 { [] } else { card_spots(this.buttons()) }
 }
 
 fn on_spot(id) {
@@ -238,7 +238,7 @@ fn step() {
         while this.stars.len() <= this.level { this.stars.push(0); }
         this.stars[this.level] = max(this.stars[this.level], this.earned());
         sound("win");
-        for k in 0..4 { burst(0.2 + k * 0.2, 0.5, ["hero", "star", "home", "flag"][k], 20); }
+        fireworks(["hero", "star", "home", "flag"], 0.5);
     } else if this.saved + this.drops.len() < need {
         this.phase = "lost"; this.wait = 0.7; this.last = ();
         sound("lose");
@@ -251,37 +251,8 @@ fn status() { "Level " + (this.level + 1) + ". " + min(this.saved, this.need()) 
 
 /* ---- Drawing ---- */
 
-// Every stretch of squares holding `what`, along and down, as [x, y, w, h], so ground is drawn in a few smooth pieces
-fn stretches(rows, what) {
-    let list = [];
-    let high = rows.len();
-    let wide = rows[0].len();
-    let open = [];
-    open.pad(wide, -1);
-    for y in 0..high {
-        let row = rows[y];
-        let from = -1;
-        for x in 0..wide {
-            if row[x] == what {
-                if from < 0 { from = x; }
-                if open[x] < 0 { open[x] = y; }
-            } else {
-                if from >= 0 { list.push([from, y, x - from, 1]); from = -1; }
-                if open[x] >= 0 { if y - open[x] > 1 { list.push([x, open[x], 1, y - open[x]]); } open[x] = -1; }
-            }
-        }
-        if from >= 0 { list.push([from, y, wide - from, 1]); }
-    }
-    for x in 0..wide { if open[x] >= 0 && high - open[x] > 1 { list.push([x, open[x], 1, high - open[x]]); } }
-    list
-}
-
 // Draws stretches `more` squares larger all round than they are, with round ends
-fn lay(list, more, down, color) {
-    let u = one();
-    let t = top();
-    for s in list { plain_rect((s[0] - more) * u, t + (s[1] - more + down) * u, (s[2] + more * 2) * u, (s[3] + more * 2) * u, (0.5 + more) * u, color); }
-}
+fn lay(list, more, down, color) { let u = one(); draw_stretches(list, 0.0, top() + down * u, u, more, 0.5 + more, color); }
 
 fn draw() {
     let u = one();
@@ -296,7 +267,7 @@ fn draw() {
         if i % 4 == 0 { oval(x, y, s * 1.1, s * 0.8, "dirt3"); } else { plain_oval(x, y, s * 1.5, s, if i % 3 == 0 { "dirt3" } else { "dirt2" }); }
     }
     // Tunnels, with round ends: their edges, then inside, a little lower so the roof is in shadow
-    let caves = stretches(this.ground, 0);
+    let caves = stretches(this.ground, 0, 0);
     lay(caves, 0.31, 0.0, "rim");
     lay(caves, 0.17, 0.08, "cave");
     for l in this.lava {
@@ -306,7 +277,7 @@ fn draw() {
     if this.lava.len() > 0 { for l in this.lava { if (l[0] + l[1] * 2) % 3 == 0 { let b = (this.time * 0.7 + l[0] * 0.37) % 1.0; plain_oval((l[0] + 0.5) * u - 0.012 * b, t + (l[1] + 0.6 - b * 0.7) * u - 0.012 * b, 0.024 * b, 0.024 * b, "lava2"); } } }
     this.draw_home(u, t);
     // Rock: a dark edge, a body, a lit top, and boulders in it
-    let rocks = stretches(this.ground, 2);
+    let rocks = stretches(this.ground, 2, 2);
     lay(rocks, 0.35, 0.0, "rockedge");
     lay(rocks, 0.23, 0.0, "rock");
     for y in 0..high {
@@ -359,22 +330,12 @@ fn draw_home(u, t) {
 }
 
 fn over() {
-    rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
-    text("Level " + (this.level + 1), 0.165, 0.073, 0.05, "light");
-    rect(0.71, 0.03, 0.26, 0.085, 0.042, "shade");
-    for i in 0..3 { picture("star", 0.727 + i * 0.076, 0.037, 0.07, 0.07, if i < this.earned() { "star" } else { "ink" }); }
-    if this.phase == "play" && this.dug > 0 { rect(0.36, 0.035, 0.28, 0.075, 0.035, "button"); text("Try again", 0.5, 0.074, 0.04, "light"); }
-    if this.phase == "play" && this.dug == 0 && this.level == 0 { rect(0.16, 0.62, 0.68, 0.09, 0.045, "shade"); text("Slide to dig a tunnel", 0.5, 0.666, 0.052, "light"); }
+    badge("Level " + (this.level + 1), 0.03, 0.03, 0.27);
+    star_badge(this.earned(), 0.71, 0.03, 0.26);
+    if this.phase == "play" && this.dug > 0 { draw_button(again_button(""), "Try again"); }
+    if this.phase == "play" && this.dug == 0 && this.level == 0 { hint("Slide to dig a tunnel", 0.665); }
     if this.phase != "play" && this.wait <= 0.0 {
         let won = this.phase == "won";
-        rect(0.07, 0.42, 0.86, 0.6, 0.06, "shade");
-        rect(0.09, 0.44, 0.82, 0.56, 0.05, "panel");
-        text(if won { "Home at last!" } else { "Too much goo was lost" }, 0.5, 0.53, if won { 0.074 } else { 0.056 }, if won { "button" } else { "bad" });
-        if won { for i in 0..3 { let g = grow("star" + this.level + i); picture("star", 0.5 + (i - 1) * 0.2 - 0.09 * g, 0.7 - 0.09 * g, 0.18 * g, 0.18 * g, if i < this.earned() { "star" } else { "faint" }); } }
-        else { goo(#{ name: "cheer", x: 0.4, y: 0.6, size: 0.2, color: "hero", mood: "sad" }); }
-        if won {
-            rect(0.13, 0.86, 0.35, 0.12, 0.045, "button"); text("Again", 0.305, 0.92, 0.048, "light");
-            rect(0.52, 0.86, 0.35, 0.12, 0.045, "button"); text("Next", 0.695, 0.92, 0.048, "light");
-        } else { rect(0.13, 0.86, 0.74, 0.12, 0.045, "button"); text("Try again", 0.5, 0.92, 0.052, "light"); }
+        draw_card(#{ title: if won { "Home at last!" } else { "Too much goo was lost" }, good: won, stars: if won { this.earned() }, goo: "hero" }, this.buttons());
     }
 }

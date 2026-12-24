@@ -53,7 +53,7 @@
 	<meta name="theme-color" content="#FF2E46" />
 
 	<meta name="author" content="Erik Gassler">
-	<meta name="description" content="Play Goo Siege free in your browser. Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone.">
+	<meta name="description" content="Play Goo Siege free in your browser. Pull back the sling and launch goos, spike balls, and boulders at castles in four lands until every red goo has popped.">
 
 	<meta property="og:image" content="https://www.pocketgoo.com/img/games/goo-siege/share.jpg">
 	<meta property="og:image:width" content="1200">
@@ -61,15 +61,16 @@
 	<meta property="og:image:alt" content="Goo Siege, a game on Pocket Goo">
 	<meta property="og:title" content="Goo Siege">
 	<meta property="og:url" content="https://www.pocketgoo.com/games/goo-siege">
-	<meta property="og:description" content="Play Goo Siege free in your browser. Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone.">
+	<meta property="og:description" content="Play Goo Siege free in your browser. Pull back the sling and launch goos, spike balls, and boulders at castles in four lands until every red goo has popped.">
 
 	<meta name="twitter:title" content="Goo Siege">
 	<meta name="twitter:url" content="https://www.pocketgoo.com/games/goo-siege">
-	<meta name="twitter:description" content="Play Goo Siege free in your browser. Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone.">
+	<meta name="twitter:description" content="Play Goo Siege free in your browser. Pull back the sling and launch goos, spike balls, and boulders at castles in four lands until every red goo has popped.">
 	<meta name="twitter:image" content="https://www.pocketgoo.com/img/games/goo-siege/share.jpg">
 	<meta name="twitter:card" content="summary_large_image">
 	<link rel="canonical" href="https://www.pocketgoo.com/games/goo-siege" />
 	<link rel="modulepreload" href="https://cdn.myfi.ws/js/mdparse.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/favorite.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
@@ -96,15 +97,15 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/tabs.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="4fe7e739c8">
+	<meta name="webui-prerender" content="db22bb75f0">
 </head>
 
 <body>
 	<webui-app-config src="appConfig.json"></webui-app-config>
 	<webui-app data-removeclass=".nav|open;.shared|open">
 		<div data-prerendered>
-<p>Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone.</p>
-<p><em>Strategy game: catapult, slingshot, castle, launch, physics, knock down, aim, 3d</em></p>
+<p>Pull back the sling and launch goos, spike balls, and boulders at castles in four lands until every red goo has popped.</p>
+<p><em>Strategy game: catapult, slingshot, castle, launch, physics, knock down, aim, levels, story, 3d</em></p>
 
 
 <p>How to Play</p>
@@ -112,16 +113,19 @@
 <h2>How to Play</h2>
 
 
-<p>Press anywhere and pull back, as with a slingshot. The dots show which way it will go.</p>
+<p>Pull back the goo in the sling. The dots show the way it will go, and a longer pull is stronger.</p>
 
 
-<p>Pull further for a stronger shot, and let go to launch.</p>
+<p>Let go to launch it. Hit the red goos, or drop their castle on them. Pop them all to win the stage.</p>
 
 
-<p>Knock down the castle, or hit the red goos. Beat them all to win the stage.</p>
+<p>Drag anywhere else to look around. The buttons on the right come closer, show the whole stage, and go back to the sling.</p>
 
 
 <p>Choose what to launch at the bottom. A spike ball bursts where it lands, and a boulder smashes stone.</p>
+
+
+<p>Cut ropes, burst crates of fizz, and pop balloons to let the castle do the work.</p>
 
 
 <p>You have only so many shots. The more you have left, the more stars you earn.</p>
@@ -132,17 +136,19 @@
 <p>Controls</p>
 
 <h2>Controls</h2>
-<p>On a keyboard: aim with the up and down arrow keys, set the strength with left and right, and press Space to launch. 1, 2, and 3 choose what to launch.</p>
-<p>With a controller, on a phone or a computer: aim up and down with the stick or D-pad, and set the strength with left and right. A launches. X, Y, and B choose what to launch. Start pauses.</p>
+<p>On a keyboard: aim with the up and down arrow keys, set the strength with left and right, and press Space to launch. 1 to 5 or E choose what to launch. Look around with W, A, S, and D, press Z to come closer or see the whole stage, and C to go back to the sling.</p>
+<p>With a controller, on a phone or a computer: aim up and down with the stick or D-pad, and set the strength with left and right. A launches, and X chooses what to launch. Hold LB to look around with the stick. Y comes closer or shows the whole stage, and B goes back to the sling. RB goes to the buttons and back. Start pauses.</p>
 
 <p>Tips</p>
 
 <h2>Tips</h2>
 <ul>
-<li>Pillars hold everything up. Knock one out near the ground, and the rest comes down.</li>
-<li>Wood breaks more easily than stone.</li>
-<li>A high, slow shot can drop onto a roof.</li>
-<li>Save boulders for castles made of stone.</li>
+<li>Look over the whole stage first. There's often one spot that brings most of it down.</li>
+<li>Pillars hold everything up. Knock one out near the ground, and the rest falls.</li>
+<li>A high, slow shot drops behind a wall.</li>
+<li>A bouncy goo goes under a low roof if you send it along the ground.</li>
+<li>A goo with a helmet takes two hits. A burst of fizz is a good first one.</li>
+<li>Lost twice? You can get a spike ball and a boulder more, for one star.</li>
 </ul>
 
 

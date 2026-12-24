@@ -2,10 +2,12 @@
 /* One game in an app-games list: its picture, then its icon and name, and what it's about where there's room. Its link is its
    own content, `<a slot="name" href="/games/gloop">Gloop</a>`, so search engines read it, and covers the whole tile. */
 webui.define('app-game-tile', {
-    attr: ['image', 'icon', 'theme'],
+    preload: 'app:favorite',
+    attr: ['game', 'image', 'icon', 'theme'],
     constructor() {
         const t = this;
         t._image = t.template.querySelector('img');
+        t._favorite = t.template.querySelector('app-favorite');
         [t._alone, t._icon] = t.template.querySelectorAll('webui-icon');
         t._image.addEventListener('error', () => { t._image.hidden = true; });
     },
@@ -16,6 +18,8 @@ webui.define('app-game-tile', {
     attrChanged() { this.show(); },
     show() {
         const t = this;
+        const game = t.getAttribute('game') || '';
+        if (t._favorite.getAttribute('game') !== game) t._favorite.setAttribute('game', game);
         const [image, icon] = [t.getAttribute('image') || '', t.getAttribute('icon') || ''];
         if (t._image.getAttribute('src') !== image) {
             t._image.hidden = !image;
@@ -26,6 +30,7 @@ webui.define('app-game-tile', {
     },
     shadowTemplate: `
 <div class="picture"><webui-icon class="alone" aria-hidden="true"></webui-icon><img alt="" loading="lazy" hidden></div>
+<app-favorite></app-favorite>
 <div class="name"><webui-icon hidden></webui-icon><slot name="name"></slot></div>
 <div class="about"><slot></slot></div>
 <style type="text/css">
@@ -37,6 +42,8 @@ webui.define('app-game-tile', {
 img { position:relative; display:block; width:100%; height:100%; object-fit:cover; transition:transform 0.35s ease-out; }
 .name { display:flex; align-items:center; gap:8px; min-height:44px; padding:4px 12px; font-size:1.1em; font-weight:bold; line-height:1.15; color:var(--theme-color-offset, #fff); background:var(--theme-color, #555); }
 webui-icon { flex:none; }
+/* (Over the link, which covers the tile) */
+app-favorite { position:absolute; top:6px; right:6px; z-index:1; min-height:44px; border-radius:22px; color:#fff; background:rgb(0 0 0 / 62%); }
 /* (Over the page's own link styles: the name is on a bar, and the whole tile is the link) */
 ::slotted(a) { min-width:0; color:inherit !important; text-decoration:none !important; outline:none; }
 ::slotted(a)::after { content:""; position:absolute; inset:0; }

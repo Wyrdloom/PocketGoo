@@ -2,6 +2,7 @@
 
 mod areas;
 pub mod boards;
+pub mod chess;
 mod counts;
 mod jars;
 mod merge;
@@ -12,6 +13,7 @@ mod pipes;
 mod rectangles;
 mod stones;
 mod sudoku;
+pub mod sums;
 mod words;
 
 use crate::Random;
@@ -26,9 +28,10 @@ pub use rectangles::solutions as rectangle_solutions;
 pub use sudoku::solutions as sudoku_solutions;
 
 /// Every puzzle maker, and what it makes, for Fabric Creator Web to list.
-pub const MAKERS: [(&str, &str); 15] = [
+pub const MAKERS: [(&str, &str); 16] = [
     ("areas", "A square board in colored areas, with one place in each row, column, and area. Level: rows (5 to 10)."),
     ("sudoku", "A Sudoku with one solution. Level: rows (9 or 6), clues (how many digits are given), hard (true to need more than singles)."),
+    ("sums", "Numbers from 1 to 9 whose rows and columns each add up to a sum that's given, with none twice in a line and one answer without guessing. Level: rows and cols (3 to 6), hard (true for steps that take two lines at once), tries (more leave fewer numbers given)."),
     ("mines", "A field that can be cleared without guessing. Level: rows, cols, mines."),
     ("rectangles", "A board to split into rectangles, each with its size given. Level: rows, cols, most (the largest rectangle)."),
     ("path", "One path through every cell, with stops and walls. Level: rows, cols, stops."),
@@ -66,6 +69,10 @@ pub fn make(maker: &str, level: &Value, content: &Value, words: &str, seed: u64)
             let hard = level.get("hard").and_then(Value::as_bool) == Some(true);
             let (givens, solution) = sudoku::make(size, number("clues", 32, 8, 80), hard, &mut random);
             Ok(json!({ "rows": size, "cols": size, "givens": givens, "solution": solution }))
+        }
+        "sums" => {
+            let hard = level.get("hard").and_then(Value::as_bool) == Some(true);
+            sums::make(number("rows", 4, 3, 6), number("cols", 4, 3, 6), number("tries", 4, 1, 12), if hard { sums::Why::Fit } else { sums::Why::Only }, &mut random)
         }
         "mines" => {
             let (rows, cols) = (number("rows", 9, 4, 30), number("cols", 9, 4, 30));

@@ -27,7 +27,9 @@ void main() {
         at = a_box.xy + corner * a_box.zw;
         v_from = corner;
     } else if (a_how.y > 3.5 && a_how.y < 4.5) { // a letter: v_from is its place in the texture
-        at = a_box.xy + corner * a_box.zw;
+        vec2 off = (corner - 0.5) * a_box.zw;
+        float s = sin(a_more.x), c = cos(a_more.x);
+        at = middle + vec2(off.x * c - off.y * s, off.x * s + off.y * c);
         v_from = a_more.zw + corner * u_square;
     } else if (a_how.y > 2.5 && a_how.y < 3.5) { // three corners of any kind
         middle = (a_box.xy + a_box.zw + a_more.zw) / 3.0;
@@ -50,7 +52,7 @@ void main() {
 }";
 
 /// Light, shine, and hollows in one pass over each shape, which costs a phone far less than passes over the whole screen.
-pub const FRAGMENT: [&str; 5] = [r"#version 300 es
+pub const FRAGMENT: [&str; 6] = [r"#version 300 es
 precision highp float;
 in vec2 v_at;
 in vec2 v_from;
@@ -100,10 +102,11 @@ float goo_edge(vec2 at, float lean, float foot, float seed) {
 FACE,
 LIGHT,
 SIGNS,
+EARTH,
 r"
 void main() {
     if (v_how.y > 19.5) {
-        o_color = v_how.y > 52.5 ? piece() : wet_or_sign();
+        o_color = v_how.y > 54.5 ? earth(int(v_how.x + 0.5)) : v_how.y > 53.5 ? veil() : v_how.y > 52.5 ? piece() : wet_or_sign();
         if (o_color.a <= 0.003) discard;
         return;
     }
@@ -632,6 +635,14 @@ vec4 piece() {
     color *= 1.0 - 0.45 * smoothstep(-u_pixel * 1.6, 0.0, edge);
     return vec4(color * cover, cover);
 }
+// Darkness that runs smoothly from corner to corner of a map's square, so a whole map of them has no seams.
+vec4 veil() {
+    vec2 at = v_from / v_box.zw + 0.5;
+    if (at.x < 0.0 || at.y < 0.0 || at.x >= 1.0 || at.y >= 1.0) return vec4(0.0);
+    vec4 dark = vec4(mod(v_how.x, 256.0), floor(v_how.x / 256.0), mod(v_more.y, 256.0), floor(v_more.y / 256.0)) / 255.0;
+    float here = mix(mix(dark.x, dark.y, at.x), mix(dark.z, dark.w, at.x), at.y) * v_color.a;
+    return vec4(v_color.rgb * here, here);
+}
 vec4 wet_or_sign() {
     vec2 half_size = v_box.zw * 0.5, p = v_from, way;
     float smallest = min(half_size.x, half_size.y), edge, slope;
@@ -732,3 +743,174 @@ vec4 wet_or_sign() {
     return vec4(clamp(color, 0.0, 1.0) * cover, cover);
 }
 ";
+
+/// Ground made of small squares: smooth hills and caves from a small texture that says which squares are solid, how deep each
+/// lies, and what it's made of (`Earth::texture` in the engine). `u_ground` has its corner, columns, and rows, and `u_earthy`
+/// a square's size, what grows on it, how dark it is, and how many lamps there are.
+pub const EARTH: &str = r"
+uniform sampler2D u_earth;
+uniform vec4 u_ground;
+uniform vec4 u_earthy;
+uniform vec4 u_top;
+uniform vec4 u_stone;
+uniform vec4 u_slime;
+uniform vec4 u_wall;
+uniform vec4 u_light;
+uniform vec3 u_lamps[8];
+// Colors from one row of squares down to the next
+uniform int u_layers;
+uniform float u_layer_from[4];
+uniform vec4 u_layer_soil[4];
+uniform vec4 u_layer_wall[4];
+uniform vec4 u_layer_top[4];
+// The map at a place counted in squares. Past its edges, the last squares go on. `half_of` is 1 for the wall behind.
+vec4 squares(vec2 q, float half_of) {
+    q = clamp(q, vec2(0.5), u_ground.zw - 0.5);
+    return texture(u_earth, vec2(q.x / u_ground.z, (q.y + half_of * u_ground.w) / (u_ground.w * 2.0)));
+}
+// How solid it is, with every corner rounded off: a smooth curve through the squares around, by four looks between them.
+float solid_at(vec2 q, float half_of) {
+    q -= 0.5;
+    vec2 f = fract(q), base = q - f;
+    vec2 f2 = f * f, f3 = f2 * f;
+    vec2 a = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, b = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0, d = f3 / 6.0, c = 1.0 - a - b - d;
+    vec2 low = a + b, high = c + d;
+    vec2 from = base + b / low - 0.5, to = base + d / high + 1.5;
+    return mix(mix(squares(to, half_of).r, squares(vec2(from.x, to.y), half_of).r, low.x),
+        mix(squares(vec2(to.x, from.y), half_of).r, squares(from, half_of).r, low.x), low.y);
+}
+vec3 lamplight(vec2 p, float dark) {
+    float got = 0.0;
+    for (int i = 0; i < int(u_earthy.w + 0.5); i++) {
+        float reach = u_lamps[i].z * (1.0 + 0.035 * sin(u_time * 5.0 + float(i) * 2.1) * sin(u_time * 3.1 + float(i)));
+        float near = clamp(1.0 - length(p - u_lamps[i].xy) / reach, 0.0, 1.0);
+        got += near * near * (1.6 - 0.6 * near);
+    }
+    got = min(got, 1.25);
+    return mix(vec3(1.0), mix(vec3(0.34, 0.33, 0.44), mix(vec3(1.0), u_light.rgb * 1.32, 0.55), got), dark);
+}
+vec4 earth(int part) {
+    vec2 p = v_at;
+    float size = u_earthy.x;
+    vec2 q = (p - u_ground.xy) / size;
+    // (Its edge is never quite straight)
+    vec2 bent = q + 0.34 * (vec2(noise(q * 1.9 + 7.0), noise(q * 1.9 + 31.0)) - 0.5);
+    float inside = solid_at(bent, 0.0);
+    vec4 here = squares(bent, 0.0);
+    float deep = (here.g * 255.0 - 128.0) / 127.0 * 12.0;
+    vec4 seen = vec4(0.0);
+    float pixel = u_pixel / size;
+    const vec2 STEP = vec2(0.45, 0.0);
+    vec2 slope = vec2(solid_at(bent + STEP, 0.0) - solid_at(bent - STEP, 0.0), solid_at(bent + STEP.yx, 0.0) - solid_at(bent - STEP.yx, 0.0)) / 0.9;
+    float steep = length(slope);
+    // How many squares inside its edge this is, close to the edge
+    float rim = (inside - 0.5) / max(steep, 0.18);
+    float cover = smoothstep(-pixel * 0.6, pixel * 0.6, rim);
+    vec3 light = lamplight(p, u_earthy.z);
+    vec3 ground = v_color.rgb, behind = u_wall.rgb, growth = u_top.rgb;
+    if (u_layers > 0) {
+        // (Where they meet is a wavy line, not a straight one)
+        float low = q.y + 5.0 * (noise(vec2(q.x * 0.13, 21.0)) - 0.5) + 1.6 * (noise(q * 0.7 + 51.0) - 0.5);
+        for (int i = 0; i < u_layers; i++) {
+            float into = smoothstep(-0.9, 0.9, low - u_layer_from[i]);
+            ground = mix(ground, u_layer_soil[i].rgb, into);
+            behind = mix(behind, u_layer_wall[i].rgb, into);
+            growth = mix(growth, u_layer_top[i].rgb, into);
+        }
+    }
+    if (part != 2 && u_wall.a > 0.0) {
+        float back = solid_at(q + 0.5 * (vec2(noise(q * 1.1 + 3.0), noise(q * 1.1 + 13.0)) - 0.5), 1.0);
+        float held = smoothstep(0.5 - pixel, 0.5 + pixel, back);
+        if (held > 0.0 && cover < 1.0) {
+            // The back of a cave: worn rock in soft folds, in the shade of what's in front of it
+            float fold = noise(q * vec2(0.42, 0.62)) * 0.6 + noise(q * vec2(1.3, 1.9) + 5.0) * 0.4;
+            float ridge = noise(q * vec2(0.42, 0.62) + vec2(-0.16, -0.22)) * 0.6 + noise(q * vec2(1.3, 1.9) + 5.0 + vec2(-0.3, -0.4)) * 0.4;
+            vec3 color = behind * (0.86 + 0.34 * fold) + (fold - ridge) * vec3(1.0, 0.96, 0.9) * 0.55;
+            float far = max(-deep, 0.0);
+            color *= mix(0.62, 1.0, smoothstep(0.0, 3.4, far));
+            color *= 1.0 - 0.42 * smoothstep(0.12, 0.8, solid_at(bent - vec2(0.8, 1.7), 0.0));
+            color *= 1.0 - 0.3 * smoothstep(0.62, 0.5, back);
+            color = max(color, 0.0) * light;
+            seen = vec4(min(color, 1.0) * held * u_wall.a, held * u_wall.a);
+        }
+    }
+    if (part == 1) return seen;
+    float stone = smoothstep(0.42, 0.58, here.b), slime = smoothstep(0.42, 0.58, here.a);
+    float kind = u_earthy.y;
+    // Blades stand above the ground, each as tall as its own place says, and the turf hangs a little way down over the soil
+    float turf = 0.0, blades = 0.0;
+    float sway = 0.35 * sin(u_time * 1.3 + q.x * 0.35) + 0.15 * sin(u_time * 2.9 + q.x * 0.9);
+    bool snow = kind > 1.5 && kind < 2.5, grass = kind < 1.5;
+    if (kind > 0.5) {
+        float tuft = noise(vec2(q.x * 0.7, 3.0));
+        float hang = snow ? 1.1 + 0.9 * noise(vec2(q.x * 0.8, 9.0)) : (grass ? 0.75 : 0.5) + 1.0 * noise(vec2(q.x * 2.3, 9.0)) * noise(vec2(q.x * 0.9, 17.0));
+        turf = smoothstep(0.55, 0.42, solid_at(bent - vec2(0.0, hang), 0.0)) * (1.0 - slime) * (snow ? 1.0 : 1.0 - stone);
+        if (cover < 1.0) {
+            float tall = snow ? 0.28 + 0.3 * tuft : grass ? 0.25 + 0.95 * tuft : 0.2 + 0.3 * tuft;
+            float up = clamp(-rim / tall, 0.0, 1.0);
+            float across = snow ? 0.0 : (q.x + sway * up * up) * (grass ? 2.7 : 4.1);
+            float blade = snow ? 1.0 : pow(abs(sin(across * 3.14159)), 0.6) * (0.55 + 0.45 * hash(vec2(floor(across), 4.0)));
+            vec2 foot = bent + vec2(sway * up * 0.4, tall * max(blade, 0.02));
+            vec4 under = squares(foot, 0.0);
+            blades = smoothstep(0.5 - pixel * 0.5, 0.5 + pixel * 0.5, solid_at(foot, 0.0)) * (1.0 - smoothstep(0.4, 0.6, under.a)) * (snow ? 1.0 : 1.0 - smoothstep(0.4, 0.6, under.b));
+            // (None on a wall's side, or under a ceiling)
+            blades *= smoothstep(0.2, 0.6, solid_at(foot + vec2(0.0, 0.7), 0.0));
+        }
+    }
+    vec3 color = growth;
+    float whole = cover;
+    if (cover > 0.0) {
+        // Soil in layers, with darker ones between and pebbles held in it, darker the deeper it lies
+        float wander = noise(vec2(q.x * 0.21, q.y * 0.12)) * 5.0;
+        float layer = noise(vec2(q.x * 0.07, (q.y + wander) * 0.52));
+        float grain = noise(q * 3.1) * 0.6 + noise(q * 7.7) * 0.4;
+        vec3 soil = ground * (0.80 + 0.30 * layer) * (0.90 + 0.20 * grain);
+        soil = mix(soil, soil * ground * 1.15, 0.5 * smoothstep(0.55, 0.7, layer));
+        vec2 lump = q * 0.42, cell_of = floor(lump);
+        vec2 off = fract(lump) - 0.5 - 0.42 * (vec2(hash(cell_of + 11.0), hash(cell_of + 23.0)) - 0.5);
+        float pebble = length(off * vec2(0.8, 1.15)) - (0.09 + 0.12 * hash(cell_of + 41.0));
+        if (hash(cell_of + 3.0) > 0.52) {
+            vec3 pale = mix(ground, vec3(0.92, 0.88, 0.86), 0.42) * (1.08 - 1.5 * (off.y + off.x * 0.5));
+            soil = mix(soil * (1.0 - 0.3 * smoothstep(0.09, 0.0, pebble)), pale * 0.86, smoothstep(0.035, -0.02, pebble));
+        }
+        soil *= mix(1.10, 0.50, smoothstep(0.0, 9.5, deep));
+        color = soil;
+        if (stone > 0.0) {
+            // Stone laid in blocks that don't line up, plainly harder than soil
+            vec2 brick = vec2(q.x / 4.0, q.y / 2.5);
+            brick.x += 0.5 * mod(floor(brick.y), 2.0) + 0.23 * floor(brick.y);
+            vec2 part_of = fract(brick) - 0.5;
+            float seam = from_box(part_of * vec2(4.0, 2.5), vec2(1.86, 1.11), 0.42), side = smoothstep(-0.5, -0.05, seam);
+            vec3 rock = u_stone.rgb * (0.82 + 0.26 * hash(floor(brick))) * (0.84 + 0.32 * grain);
+            float tip = part_of.y + part_of.x * 0.4;
+            rock += 0.17 * side * smoothstep(0.4, -0.9, tip) - 0.16 * side * smoothstep(-0.2, 0.9, tip);
+            rock = mix(max(rock, 0.0), u_stone.rgb * 0.30, smoothstep(-0.03, 0.09, seam));
+            color = mix(soil, rock * mix(1.08, 0.62, smoothstep(0.0, 9.5, deep)), stone);
+        }
+        // Its edge is rolled over and catches the light
+        float lean = 1.0 - clamp(rim / 1.15, 0.0, 1.0);
+        lean = lean * lean * 0.86;
+        vec3 facing = vec3(-slope / max(steep, 0.001) * lean, sqrt(1.0 - lean * lean));
+        color = lit(color, facing, 0.12 + 0.22 * stone);
+        color = mix(color, color * 0.42, smoothstep(0.24, 0.0, rim) * 0.75);
+        if (slime > 0.0) {
+            vec3 jelly = lit(mix(u_slime.rgb * 0.92, u_slime.rgb + (1.0 - u_slime.rgb) * 0.3, smoothstep(0.2, 2.0, rim)), facing, 1.0);
+            vec2 at = q * 0.8;
+            float bubble = length(fract(at) - 0.5 - 0.3 * (vec2(hash(floor(at)), hash(floor(at) + 9.0)) - 0.5)) - 0.14;
+            jelly += (1.0 - jelly) * 0.35 * smoothstep(0.07, 0.0, abs(bubble));
+            color = mix(color, jelly, slime);
+        }
+    }
+    float green = max(turf * cover, blades * (1.0 - cover));
+    if (green > 0.0) {
+        float fleck = noise(vec2(q.x * 5.2 + sway * 0.5, q.y * 1.4));
+        float down = clamp(rim / 1.6, -0.6, 1.0);
+        vec3 leaf = snow ? mix(growth, growth * vec3(0.66, 0.78, 0.96), smoothstep(0.1, 0.9, down)) * (0.97 + 0.06 * fleck) : growth * (0.78 + 0.5 * fleck) * mix(1.22, 0.62, smoothstep(-0.5, 1.0, down));
+        if (!snow) leaf += vec3(0.16, 0.17, 0.02) * smoothstep(0.0, -0.6, down);
+        color = mix(color, leaf, smoothstep(0.35, 0.65, green));
+        whole = max(cover, blades);
+    }
+    if (whole <= 0.0) return seen;
+    color = clamp(color * light, 0.0, 1.0);
+    return vec4(color * whole + seen.rgb * (1.0 - whole), whole + seen.a * (1.0 - whole));
+}";

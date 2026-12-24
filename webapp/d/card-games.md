@@ -9,28 +9,58 @@ Classic solitaire with large, clear cards that work on a phone. Each game has a 
 <!-- games: Cards -->
 
 <app-games>
-<app-game-tile icon="cards" image="/img/games/klondike/preview.webp" theme="danger">
+<app-game-tile game="klondike" icon="cards" image="/img/games/klondike/preview.webp" theme="danger">
 <a slot="name" href="/games/klondike">Klondike</a>
 
-The classic solitaire. Build every suit up from ace to king, drawing one card or three.
+The game most people just call Solitaire. This classic solitaire builds every suit up from ace to king, drawing one card or three.
 
 </app-game-tile>
-<app-game-tile icon="layers" image="/img/games/freecell/preview.webp" theme="danger">
+<app-game-tile game="freecell" icon="layers" image="/img/games/freecell/preview.webp" theme="danger">
 <a slot="name" href="/games/freecell">FreeCell</a>
 
 A solitaire with nothing hidden. Almost every deal can be won with a good plan.
 
 </app-game-tile>
-<app-game-tile icon="triangle" image="/img/games/pyramid/preview.webp" theme="danger">
+<app-game-tile game="pyramid" icon="triangle" image="/img/games/pyramid/preview.webp" theme="danger">
 <a slot="name" href="/games/pyramid">Pyramid</a>
 
 Clear a pyramid of cards by pairing up ones that add to 13.
 
 </app-game-tile>
-<app-game-tile icon="stacked-squares" image="/img/games/tile-pairs/preview.webp" theme="danger">
+<app-game-tile game="spider" icon="cards" image="/img/games/spider/preview.webp" theme="danger">
+<a slot="name" href="/games/spider">Spider</a>
+
+Spider solitaire with one, two, or four suits. Every deal can be won, with hints and undo all the way.
+
+</app-game-tile>
+<app-game-tile game="tile-pairs" icon="stacked-squares" image="/img/games/tile-pairs/preview.webp" theme="danger">
 <a slot="name" href="/games/tile-pairs">Tile Pairs</a>
 
 Match pairs of tiles from a stack until none are left.
+
+</app-game-tile>
+<app-game-tile game="goo-dice" icon="dice" image="/img/games/goo-dice/preview.webp" theme="danger">
+<a slot="name" href="/games/goo-dice">Goo Dice</a>
+
+Roll five dice, keep the ones you like, and fill your score sheet. Play alone, against the computer, or with a friend.
+
+</app-game-tile>
+<app-game-tile game="peaks" icon="mountain" image="/img/games/peaks/preview.webp" theme="danger">
+<a slot="name" href="/games/peaks">Peaks</a>
+
+A quick solitaire. Play cards one higher or one lower, clear the scene, and climb through 32 peaks and more.
+
+</app-game-tile>
+<app-game-tile game="last-card" icon="cards" image="/img/games/last-card/preview.webp" theme="danger">
+<a slot="name" href="/games/last-card">Last Card</a>
+
+Match the family or the number, and be first to empty your hand against one to three goos. Don't forget to say it!
+
+</app-game-tile>
+<app-game-tile game="deck-of-goos" icon="castle" image="/img/games/deck-of-goos/preview.webp" theme="danger">
+<a slot="name" href="/games/deck-of-goos">Deck of Goos</a>
+
+Climb the King's castle floor by floor. Win cards, squish two alike into one big one, and build a better deck each climb.
 
 </app-game-tile>
 </app-games>

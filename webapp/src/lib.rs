@@ -1,10 +1,12 @@
 use crate::prelude::*;
 
+mod ground;
 mod letters;
 mod paint;
 mod prelude;
 mod renderer;
 mod shaders;
+mod skins;
 mod solids;
 mod stage;
 

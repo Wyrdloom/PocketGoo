@@ -1,0 +1,569 @@
+{
+ "seed": 3,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "first",
+     "foe1",
+     "foe2",
+     "foe3",
+     "beat1",
+     "beat2",
+     "beat3",
+     "map",
+     "lane2",
+     "lane3",
+     "lane4",
+     "lane6",
+     "lane7",
+     "lane12",
+     "end"
+    ],
+    "reached": 20,
+    "stars": [
+     3,
+     2,
+     3,
+     1,
+     3,
+     2,
+     3,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "best": 142,
+    "beaten": 1,
+    "thrown": 9
+   }
+  ],
+  [
+   "spot",
+   "alone"
+  ],
+  [
+   "wait",
+   0.1
+  ],
+  [
+   "set",
+   {
+    "x": 0.7,
+    "aim": -0.036,
+    "power": 0.8,
+    "charging": true,
+    "trick": ""
+   }
+  ],
+  [
+   "key",
+   " "
+  ],
+  [
+   "wait",
+   1.12
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "foe1",
+       "foe2",
+       "foe3",
+       "beat1",
+       "beat2",
+       "beat3",
+       "map",
+       "lane2",
+       "lane3",
+       "lane4",
+       "lane6",
+       "lane7",
+       "lane12",
+       "end"
+      ],
+      "reached": 20,
+      "stars": [
+       3,
+       2,
+       3,
+       1,
+       3,
+       2,
+       3,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "best": 142,
+      "beaten": 1,
+      "thrown": 9
+     }
+    ],
+    [
+     "spot",
+     "alone"
+    ],
+    [
+     "wait",
+     0.1
+    ],
+    [
+     "set",
+     {
+      "x": 0.8,
+      "sling": {
+       "x": 0.5,
+       "y": 1.2,
+       "at": 0,
+       "way": "side",
+       "dx": 0.15,
+       "dy": 0
+      }
+     }
+    ]
+   ],
+   "show": [
+    [
+     "keep",
+     0.72,
+     1.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "foe1",
+       "foe2",
+       "foe3",
+       "beat1",
+       "beat2",
+       "beat3",
+       "map",
+       "lane2",
+       "lane3",
+       "lane4",
+       "lane6",
+       "lane7",
+       "lane12",
+       "end"
+      ],
+      "reached": 20,
+      "stars": [
+       3,
+       2,
+       3,
+       1,
+       3,
+       2,
+       3,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "best": 142,
+      "beaten": 1,
+      "thrown": 9
+     }
+    ],
+    [
+     "spot",
+     "alone"
+    ],
+    [
+     "wait",
+     0.1
+    ],
+    [
+     "set",
+     {
+      "x": 0.5,
+      "aim": -0.03,
+      "power": 0.7,
+      "sling": {
+       "x": 0.5,
+       "y": 1.2,
+       "at": 0,
+       "way": "up",
+       "dx": -0.03,
+       "dy": 0.33
+      }
+     }
+    ]
+   ],
+   "show": [
+    [
+     "keep",
+     0.5,
+     0.85
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "foe1",
+       "foe2",
+       "foe3",
+       "beat1",
+       "beat2",
+       "beat3",
+       "map",
+       "lane2",
+       "lane3",
+       "lane4",
+       "lane6",
+       "lane7",
+       "lane12",
+       "end"
+      ],
+      "reached": 20,
+      "stars": [
+       3,
+       2,
+       3,
+       1,
+       3,
+       2,
+       3,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "best": 142,
+      "beaten": 1,
+      "thrown": 9
+     }
+    ],
+    [
+     "spot",
+     "lanes"
+    ],
+    [
+     "spot",
+     "before"
+    ],
+    [
+     "spot",
+     "stop3"
+    ],
+    [
+     "wait",
+     0.1
+    ],
+    [
+     "set",
+     {
+      "thrown": 5
+     }
+    ],
+    [
+     "set",
+     {
+      "x": 1.2,
+      "aim": 0,
+      "power": 0.5,
+      "charging": true,
+      "trick": ""
+     }
+    ],
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     0.7
+    ]
+   ],
+   "show": [
+    [
+     "keep",
+     0.2,
+     1.0
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "foe1",
+       "foe2",
+       "foe3",
+       "beat1",
+       "beat2",
+       "beat3",
+       "map",
+       "lane2",
+       "lane3",
+       "lane4",
+       "lane6",
+       "lane7",
+       "lane12",
+       "end"
+      ],
+      "reached": 20,
+      "stars": [
+       3,
+       2,
+       3,
+       1,
+       3,
+       2,
+       3,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "best": 142,
+      "beaten": 1,
+      "thrown": 9
+     }
+    ],
+    [
+     "spot",
+     "lanes"
+    ],
+    [
+     "spot",
+     "before"
+    ],
+    [
+     "spot",
+     "stop2"
+    ],
+    [
+     "wait",
+     0.1
+    ],
+    [
+     "set",
+     {
+      "x": 0,
+      "aim": 0,
+      "power": 0.7,
+      "charging": true,
+      "trick": "split"
+     }
+    ],
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     0.8
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "foe1",
+       "foe2",
+       "foe3",
+       "beat1",
+       "beat2",
+       "beat3",
+       "map",
+       "lane2",
+       "lane3",
+       "lane4",
+       "lane6",
+       "lane7",
+       "lane12",
+       "end"
+      ],
+      "reached": 20,
+      "stars": [
+       3,
+       2,
+       3,
+       1,
+       3,
+       2,
+       3,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "best": 142,
+      "beaten": 1,
+      "thrown": 9
+     }
+    ],
+    [
+     "spot",
+     "alone"
+    ],
+    [
+     "wait",
+     0.1
+    ],
+    [
+     "set",
+     {
+      "players": [
+       {
+        "name": "You",
+        "color": "hero",
+        "eyes": "round",
+        "foe": -1,
+        "rolls": [
+         10,
+         7,
+         3,
+         9,
+         0,
+         10,
+         0,
+         8,
+         8,
+         2
+        ],
+        "tricks": [
+         "big",
+         "split",
+         "sticky"
+        ]
+       }
+      ],
+      "frame": 6
+     }
+    ]
+   ],
+   "show": [
+    [
+     "keep",
+     0.55,
+     0.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "first",
+       "foe1",
+       "foe2",
+       "foe3",
+       "beat1",
+       "beat2",
+       "beat3",
+       "map",
+       "lane2",
+       "lane3",
+       "lane4",
+       "lane6",
+       "lane7",
+       "lane12",
+       "end"
+      ],
+      "reached": 20,
+      "stars": [
+       3,
+       2,
+       3,
+       1,
+       3,
+       2,
+       3,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "best": 142,
+      "beaten": 1,
+      "thrown": 9
+     }
+    ],
+    [
+     "spot",
+     "lanes"
+    ],
+    [
+     "spot",
+     "stop11"
+    ],
+    [
+     "wait",
+     0.1
+    ],
+    [
+     "set",
+     {
+      "x": 0.2,
+      "aim": 0,
+      "power": 0.7,
+      "charging": true,
+      "trick": "big"
+     }
+    ],
+    [
+     "key",
+     " "
+    ],
+    [
+     "wait",
+     0.75
+    ]
+   ],
+   "show": []
+  }
+ ]
+}

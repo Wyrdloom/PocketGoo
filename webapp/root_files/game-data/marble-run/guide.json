@@ -1,0 +1,58 @@
+{
+ "level": 0,
+ "seed": 1,
+ "preview": [["set", {"talk": [], "told": ["start", "build", "end", "land0", "land1", "land2", "land3", "level2", "race", "wild"]}], ["spot", "build"], ["spot", "idea0"], ["key", " "], ["wait", 4.5]],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [["set", {"talk": [], "told": ["start", "build", "end", "land0", "land1", "land2", "land3", "level2", "race", "wild"]}], ["spot", "build"], ["spot", "slot0"], ["key", "Enter"]],
+   "show": [["spot", "piece2"]]
+  },
+  {
+   "fresh": true,
+   "do": [["set", {"talk": [], "told": ["start", "build", "end", "land0", "land1", "land2", "land3", "level2", "race", "wild"]}], ["spot", "build"], ["spot", "idea0"]],
+   "show": [["spot", "closer"]]
+  },
+  {
+   "fresh": true,
+   "do": [["set", {"talk": [], "told": ["start", "build", "end", "land0", "land1", "land2", "land3", "level2", "race", "wild"]}], ["spot", "build"], ["spot", "idea0"], ["set", {"chosen": 4}]],
+   "show": [["spot", "turn"]]
+  },
+  {
+   "fresh": true,
+   "do": [["set", {"talk": [], "told": ["start", "build", "end", "land0", "land1", "land2", "land3", "level2", "race", "wild"]}], ["spot", "build"], ["spot", "idea0"], ["spot", "roll"], ["wait", 3]],
+   "show": [["spot", "ride"], ["wait", 2]]
+  },
+  {
+   "fresh": true,
+   "do": [["set", {"talk": [], "told": ["start", "build", "end", "land0", "land1", "land2", "land3", "level2", "race", "wild"]}], ["spot", "map"], ["spot", "play"], ["wait", 1]],
+   "show": [["spot", "piece0"]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": ["start", "build", "end", "land0", "land1", "land2", "land3", "level2", "race", "wild"],
+      "trek": {"screen": "map", "page": 0, "level": 3, "reached": 4, "stars": [], "day": 0}
+     }
+    ],
+    ["spot", "play"],
+    ["key", "h"],
+    ["key", "h"],
+    ["key", "h"],
+    ["key", "h"],
+    ["key", "h"],
+    ["key", "h"]
+   ],
+   "show": [["spot", "roll"], ["wait", 2.5]]
+  },
+  {
+   "fresh": true,
+   "do": [["set", {"talk": [], "told": ["start", "build", "end", "land0", "land1", "land2", "land3", "level2", "race", "wild"]}], ["spot", "build"], ["spot", "idea2"]],
+   "show": [["spot", "roll"], ["wait", 4]]
+  }
+ ]
+}

@@ -82,7 +82,7 @@
             {"name": "The Castle Road", "theme": "All of it together", "sky": "#4b2f6b", "low": "#c9707f", "sea": "#3a2a5c", "road": "#6f6680", "edge": "#43394f", "rock": "#4b4260", "leaves": "#7a3f63", "beside": "banners", "guard": "Sergeant Smudge", "guard_color": "#4b4f8f", "wears": ["horns", "bat_wings"], "king": 2460, "rows": ["drops -1.3 -1.3 4", "swap +30 | +5", "hole 1 8 & drops -1.4 -1.4 4", "foe 1.3 60 & big -1.3 300", "+50 | x2", "wind -1 26 & drops 1.6 1.6 6", "spikes -1.75 & spikes 0", "x2 | +90", "ball 1.2 1.7", "foe -1.3 300 & big 1.3 1700", "swap /2 | +160", "hole -1 8 & drops 1.4 1.4 10", "ball 0 1.9", "x2 | +250", "foe 1.3 800 & big -1.3 6000", "swap +300 | -200", "wind 1 24 & drops -1.6 -1.6 15", "hole 1 8 & foe -1.3 1500", "+200 | +450"]}
         ],
         "people": {
-            "fizz": {"who": "Professor Fizz", "color": "#7fc8b8", "mood": "happy", "hat": "flower", "hat_color": "petal"},
+            "fizz": {"right": false, "who": "Professor Fizz", "color": "#7fc8b8", "mood": "happy", "hat": "flower", "hat_color": "petal"},
             "you": {"who": "You", "color": "hero", "mood": "happy"},
             "tumble": {"who": "Tumble", "color": "#e8934a", "mood": "joy", "hat": "leaf", "hat_color": "leaves"},
             "flicker": {"who": "Flicker", "color": "#f0d040", "mood": "joy", "hat": "bolt", "hat_color": "star"},

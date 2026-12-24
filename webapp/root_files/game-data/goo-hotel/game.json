@@ -1,0 +1,466 @@
+{
+ "name": "Goo Hotel",
+ "category": "Puzzle",
+ "order": 0,
+ "icon": "bed",
+ "description": "Give every guest the room it wants. Brr can't sleep beside Ember, and the King is picky. 40 nights, and a new one each day.",
+ "keywords": "logic puzzle, logic grid, seating puzzle, deduction, who sleeps where, zebra puzzle, hotel, rooms, no guessing, brain teaser, daily puzzle, hints",
+ "how": [
+  "Tap a guest to hear what it wants and what it can't stand. Then tap a room, or carry the guest there with your finger.",
+  "A heart means a guest has all it wished for. A cross means one of its wishes isn't met.",
+  "There's one right room for everybody, and you never have to guess. Start with a guest who can only go in one room.",
+  "Maybe marks rooms a guest might take: pick the guest, press Maybe, and tap the rooms.",
+  "Hint shows the next room that's certain, and says why. Press it again to send the guest there.",
+  "Carry a guest back to the street if it's in the wrong room. Fewer moves and hints earn more stars."
+ ],
+ "tips": [
+  "Read everybody's wishes before you hand out the first key.",
+  "When two guests can't sleep beside each other, a corner room settles it for a lot of others.",
+  "Look at it the other way around too: which room can only one guest take?",
+  "A wish about somebody else helps most once that guest has a room.",
+  "The number in each room's corner is what the hints call it."
+ ],
+ "keys": "Go between guests and rooms with the arrow keys, and press Enter to pick a guest and then its room. Z sends the picked guest back out, N marks rooms, H shows a hint, R empties the hotel, and M opens the map.",
+ "pad_how": "Go between guests and rooms with the D-pad or stick. A picks a guest and then its room, B sends the picked guest back out, X shows a hint, and Y marks rooms.",
+ "pad": {
+  "b": "z",
+  "x": "h",
+  "y": "n"
+ },
+ "background": "low",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "one_a_day": true,
+ "timer": false,
+ "keep": true,
+ "start_over": "Go back to the first night? You'll lose your stars.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#3f4fa8",
+  "hero": "#2f8bff",
+  "star": "#ffc83d",
+  "gold": "#ffc83d",
+  "good": "#2f9e55",
+  "bad": "#ff4f5f",
+  "button": "#e2557f",
+  "light": "#ffffff",
+  "ink": "#2b2340"
+ },
+ "sounds": {
+  "door": {
+   "wave": "triangle",
+   "from": 240,
+   "to": 190,
+   "time": 0.09,
+   "volume": 0.25
+  },
+  "glad": {
+   "wave": "sine",
+   "from": 620,
+   "to": 980,
+   "time": 0.18,
+   "volume": 0.25
+  },
+  "oh": {
+   "wave": "sine",
+   "from": 330,
+   "to": 200,
+   "time": 0.28,
+   "volume": 0.2
+  },
+  "tap": {
+   "wave": "sine",
+   "from": 500,
+   "to": 620,
+   "time": 0.06,
+   "volume": 0.2
+  },
+  "back": {
+   "wave": "sine",
+   "from": 420,
+   "to": 300,
+   "time": 0.08,
+   "volume": 0.18
+  },
+  "idea": {
+   "wave": "sine",
+   "from": 620,
+   "to": 1040,
+   "time": 0.18,
+   "volume": 0.25
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1100,
+   "time": 0.5,
+   "volume": 0.3
+  }
+ },
+ "recipe": {
+  "hardest": 60,
+  "tries": 60,
+  "numbers": [],
+  "choices": [],
+  "extras": []
+ },
+ "content": {
+  "guests": [
+   {
+    "name": "Brr",
+    "color": "#9fe4ff",
+    "does": "snow",
+    "wears": [
+     "beanie"
+    ],
+    "mood": "worried",
+    "settled": "joy"
+   },
+   {
+    "name": "Ember",
+    "color": "#ff6a2a",
+    "does": "spark",
+    "wears": [
+     "horns"
+    ],
+    "mood": "happy",
+    "settled": "joy",
+    "glow": 0.45
+   },
+   {
+    "name": "Toot",
+    "color": "#ffc92e",
+    "does": "notes",
+    "wears": [
+     "headphones"
+    ],
+    "mood": "joy",
+    "settled": "joy"
+   },
+   {
+    "name": "Snooze",
+    "color": "#a88cf0",
+    "does": "zzz",
+    "wears": [
+     "scarf"
+    ],
+    "mood": "sleepy",
+    "settled": "asleep"
+   },
+   {
+    "name": "Fern",
+    "color": "#5fc860",
+    "does": "leaves",
+    "wears": [
+     "sprout"
+    ],
+    "mood": "happy",
+    "settled": "joy"
+   },
+   {
+    "name": "Duchess",
+    "color": "#ff7fb8",
+    "does": "hearts",
+    "wears": [
+     "flowers"
+    ],
+    "mood": "happy",
+    "settled": "joy"
+   },
+   {
+    "name": "Captain Suds",
+    "color": "#2fb8b0",
+    "does": "bubbles",
+    "wears": [
+     "top_hat"
+    ],
+    "mood": "happy",
+    "settled": "joy"
+   },
+   {
+    "name": "Boo",
+    "color": "#f2f0ff",
+    "does": "clouds",
+    "wears": [],
+    "mood": "surprised",
+    "settled": "happy",
+    "eyes": "one",
+    "clear": 0.9
+   },
+   {
+    "name": "Professor",
+    "color": "#4f6fe0",
+    "does": "stars",
+    "wears": [
+     "glasses"
+    ],
+    "mood": "happy",
+    "settled": "happy"
+   },
+   {
+    "name": "Pip",
+    "color": "#c8e84a",
+    "does": "hearts",
+    "wears": [
+     "bow"
+    ],
+    "mood": "worried",
+    "settled": "joy"
+   },
+   {
+    "name": "Chef Gloop",
+    "color": "#ff9f6a",
+    "does": "bubbles",
+    "wears": [
+     "chef_hat"
+    ],
+    "mood": "happy",
+    "settled": "joy",
+    "marks": "belly",
+    "mark": "#fff1dc"
+   },
+   {
+    "name": "The King",
+    "color": "#b0308f",
+    "does": "clouds",
+    "wears": [
+     "crown",
+     "cape"
+    ],
+    "mood": "angry",
+    "settled": "happy",
+    "eyes": "slits"
+   }
+  ],
+  "foes": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    7,
+    9
+   ],
+   [
+    5,
+    10
+   ],
+   [
+    4,
+    8
+   ],
+   [
+    6,
+    11
+   ]
+  ],
+  "feats": [
+   "a bathtub",
+   "a fireplace",
+   "a piano",
+   "a telescope",
+   "a fish tank",
+   "a big plant"
+  ],
+  "never": [
+   [
+    1
+   ],
+   [
+    0,
+    4
+   ],
+   [],
+   [
+    2
+   ],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "wishes": {
+   "floor": "wants the *",
+   "nofloor": "won't stay on the *",
+   "end": "wants a room at the end of the hall",
+   "noend": "wants a room between two others",
+   "has": "wants a room with *",
+   "hasnt": "can't stand *",
+   "next": "wants to be right beside *",
+   "apart": "can't sleep beside *",
+   "over": "wants the room right above *",
+   "higher": "wants a higher floor than *",
+   "same": "wants the same floor as *",
+   "other": "won't share a floor with *"
+  },
+  "hotels": [
+   {
+    "name": "The Pudding Inn",
+    "sky": [
+     "#3f4fa8",
+     "#ff9fb0"
+    ],
+    "street": "#8f86b8",
+    "grass": "#4fa060",
+    "tree": "#5fc070",
+    "wall": "#ffc0d0",
+    "roof": "#d8436f",
+    "papers": [
+     "#ff9fb8",
+     "#8fd0f0",
+     "#ffd27a",
+     "#a8e08a"
+    ]
+   },
+   {
+    "name": "Hotel Splash",
+    "sky": [
+     "#1f6fb0",
+     "#ffd0a0"
+    ],
+    "street": "#7fa0c0",
+    "grass": "#3fa890",
+    "tree": "#4fc08a",
+    "wall": "#bfeef5",
+    "roof": "#ff7a4f",
+    "papers": [
+     "#5fd0d8",
+     "#ffe08a",
+     "#ff9f8f",
+     "#8fb8ff"
+    ]
+   },
+   {
+    "name": "The Snowy Slipper",
+    "sky": [
+     "#2f3f90",
+     "#b8d8ff"
+    ],
+    "street": "#93a4d0",
+    "grass": "#dfeeff",
+    "tree": "#3f8a7a",
+    "wall": "#c8b8f0",
+    "roof": "#5f6fd0",
+    "papers": [
+     "#8fb0ff",
+     "#c89fff",
+     "#7fd8e8",
+     "#ffa8c8"
+    ]
+   },
+   {
+    "name": "The Gloom Grand",
+    "sky": [
+     "#1f1450",
+     "#c060b0"
+    ],
+    "street": "#6a5a98",
+    "grass": "#4a3f80",
+    "tree": "#7a4fb0",
+    "wall": "#8f6fd8",
+    "roof": "#ffc83d",
+    "papers": [
+     "#c060c8",
+     "#6f7fe8",
+     "#e8708f",
+     "#4fb0c8"
+    ]
+   }
+  ],
+  "tale": {
+   "start": [
+    [
+     "bell",
+     "Welcome to the Pudding Inn! I'm Bell, and it's my first night."
+    ],
+    [
+     "bell",
+     "Everybody wants a room. Nobody wants just any room. Help!"
+    ]
+   ],
+   "land1": [
+    [
+     "bell",
+     "The seaside! Now some want to be right beside a friend."
+    ],
+    [
+     "you",
+     "And some still don't."
+    ]
+   ],
+   "land2": [
+    [
+     "bell",
+     "Mind the snow. Up here they care who sleeps above them."
+    ],
+    [
+     "you",
+     "Ember melts the ceiling. I see."
+    ]
+   ],
+   "land3": [
+    [
+     "bell",
+     "The Grand! And there's... oh no. The King is on the list."
+    ],
+    [
+     "king",
+     "I won't share a floor with just anybody."
+    ],
+    [
+     "you",
+     "He booked it under Smith."
+    ]
+   ],
+   "end": [
+    [
+     "king",
+     "I slept. All night. Nobody bothered me."
+    ],
+    [
+     "bell",
+     "That's the nicest thing he's ever said."
+    ]
+   ],
+   "wild": [
+    [
+     "bell",
+     "Late guests at the door! Do you ever sleep?"
+    ]
+   ]
+  },
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   },
+   "bell": {
+    "who": "Bell",
+    "color": "#ff5f4f",
+    "mood": "happy",
+    "eyes": "round"
+   },
+   "king": {
+    "who": "The King",
+    "color": "#b0308f",
+    "mood": "angry",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "star"
+   }
+  }
+ }
+}

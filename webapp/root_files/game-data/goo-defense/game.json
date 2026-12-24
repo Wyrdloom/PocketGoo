@@ -884,28 +884,28 @@
         ],
         "people": {
             "boom": {
-                "who": "Boom",
+                "right": false, "who": "Boom",
                 "color": "cannon",
                 "mood": "happy",
                 "hat": "bolt",
                 "hat_color": "gold"
             },
             "dew": {
-                "who": "Dew",
+                "right": false, "who": "Dew",
                 "color": "slimer",
                 "mood": "happy",
                 "hat": "leaf",
                 "hat_color": "leaves"
             },
             "merle": {
-                "who": "Merle",
+                "right": false, "who": "Merle",
                 "color": "wizard",
                 "mood": "happy",
                 "hat": "star",
                 "hat_color": "gold"
             },
             "sunny": {
-                "who": "Sunny",
+                "right": false, "who": "Sunny",
                 "color": "lamp",
                 "mood": "happy",
                 "hat": "sun",

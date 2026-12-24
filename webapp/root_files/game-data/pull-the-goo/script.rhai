@@ -80,10 +80,6 @@ fn make(plan) {
     #{ rows: as_text(rows), pins: pins, slopes: slopes, order: order }
 }
 
-// The rows with a box of one letter in them
-fn fill(rows, x, y, w, h, c) { for r in y..y + h { for i in x..x + w { rows[r][i] = c; } } rows }
-fn as_text(rows) { let all = []; for row in rows { let line = ""; for c in row { line += c; } all.push(line); } all }
-
 fn build() {
     let plan = make_level(this.room + 1);
     this.pins = plan.pins;
@@ -92,24 +88,7 @@ fn build() {
     let wide = plan.rows[0].len();
     let high = plan.rows.len();
     // The stone, in as few boxes as it takes
-    let used = [];
-    for y in 0..high { let row = []; for x in 0..wide { row.push(plan.rows[y].sub_string(x, 1) != "#"); } used.push(row); }
-    for y in 0..high {
-        for x in 0..wide {
-            if used[y][x] { continue; }
-            let w = 1;
-            while x + w < wide && !used[y][x + w] { w += 1; }
-            let h = 1;
-            while y + h < high {
-                let whole = true;
-                for i in x..x + w { if used[y + h][i] { whole = false; break; } }
-                if !whole { break; }
-                h += 1;
-            }
-            for a in y..y + h { for b in x..x + w { used[a][b] = true; } }
-            this.things.push(#{ kind: "wall", x: x + w / 2.0, y: y + h / 2.0, w: w * 1.0, h: h * 1.0, fixed: true, grip: 0.1 });
-        }
-    }
+    for b in big_boxes(plan.rows, "#") { this.things.push(#{ kind: "wall", x: b[0] + b[2] / 2.0, y: b[1] + b[3] / 2.0, w: b[2] * 1.0, h: b[3] * 1.0, fixed: true, grip: 0.1 }); }
     for p in plan.slopes {
         let long = distance(p[0], p[1], p[2], p[3]);
         let angle = atan((p[3] - p[1]) * 1.0 / (p[2] - p[0])).to_degrees();
@@ -141,9 +120,9 @@ fn build() {
 
 /* ---- Playing ---- */
 
+fn buttons() { if this.phase == "won" { [["next", "Next", "Next room"], ["again", "Again", "Play this room again"]] } else { [["again", "Try again"]] } }
 fn spots() {
-    if this.phase == "lost" { return [#{ id: "again", x: 0.13, y: 0.81, w: 0.74, h: 0.12, label: "Try again" }]; }
-    if this.phase == "won" { return [#{ id: "next", x: 0.52, y: 0.81, w: 0.35, h: 0.12, label: "Next room" }, #{ id: "again", x: 0.13, y: 0.81, w: 0.35, h: 0.12, label: "Play this room again" }]; }
+    if this.phase != "play" { return card_spots(this.buttons()); }
     let all = [];
     if this.pulled > 0 { all.push(#{ id: "again", x: 0.33, y: 1.385, w: 0.34, h: 0.095, label: "Start this room again" }); }
     for t in this.things {
@@ -165,6 +144,8 @@ fn knob(p) { if p[1] == p[3] { [p[0] + (if p[0] > p[2] { 0.55 } else { -0.55 }),
 fn on_spot(id) {
     if id == "again" { sound("tap"); this.build(); return true; }
     if id == "next" { sound("tap"); this.room += 1; this.build(); return true; }
+    // (Won already, a moment before the card: one more pin could only spoil it)
+    if this.is_sure() { return "keep"; }
     let pin = parse_int(id.sub_string(3));
     for i in 0..this.things.len() {
         if this.things[i].kind == "pin" && this.things[i].pin == pin {
@@ -265,7 +246,7 @@ fn end_well() {
     while this.stars.len() <= this.room { this.stars.push(0); }
     this.stars[this.room] = max(this.stars[this.room], this.earned());
     sound("win");
-    for k in 0..4 { burst(0.2 + k * 0.2, 0.5, ["gem1", "gem2", "gem3", "hero"][k], 22); }
+    fireworks(["gem1", "gem2", "gem3", "hero"], 0.5);
 }
 
 fn end_badly(by) {
@@ -277,7 +258,12 @@ fn end_badly(by) {
     if by != "gems" { burst(at[0], at[1], "hero", 26); }
 }
 
-fn on_key(key) { if key != "r" { return false; } this.build(); true }
+fn is_sure() { this.phase == "play" && this.ending > 0.0 && this.saved * 4 >= this.gems }
+fn on_key(key) {
+    if key == "r" { this.build(); return true; }
+    // (Space and Enter would press the only button left, and start over a room that's about to be won)
+    (key == " " || key == "Enter") && this.is_sure()
+}
 
 fn finished() { false }
 
@@ -324,23 +310,12 @@ fn draw() {
     let lost = this.phase == "lost";
     solid_goo(#{ name: "hero", x: hero.x, y: up(hero.y + 0.5), z: 0.2, w: 1.0, h: 0.95, turn: if hero.x < 4 { 18 } else { -10 }, color: "hero", mood: if lost { "dizzy" } else if this.phase == "won" || changed("saved", this.saved) > 0.0 { "joy" } else { "happy" } });
 
-    rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
-    text("Room " + (this.room + 1), 0.165, 0.073, 0.05, "light");
-    rect(0.64, 0.03, 0.33, 0.085, 0.042, "shade");
-    text(this.saved + "/" + this.gems + " gems", 0.805, 0.073, 0.046, "light");
+    badge("Room " + (this.room + 1), 0.03, 0.03, 0.27);
+    badge(this.saved + "/" + this.gems + " gems", 0.64, 0.03, 0.33);
     if this.phase == "play" && this.pulled > 0 { rect(0.33, 1.385, 0.34, 0.095, 0.045, "button"); text("Try again", 0.5, 1.433, 0.044, "light"); }
     if this.phase == "won" || lost {
-        rect(0.07, 0.4, 0.86, 0.57, 0.06, "shade");
-        rect(0.09, 0.42, 0.82, 0.53, 0.05, "panel");
         let says = if !lost { "Treasure!" } else { switch this.by { "lava" => "The lava got through", "spike" => "It reached your goo", "rock" => "Mind the rock!", _ => "Too few gems left" } };
-        text(says, 0.5, 0.505, 0.068, if lost { "bad" } else { "button" });
-        if lost { goo(#{ name: "cheer", x: 0.4, y: 0.57, size: 0.2, color: "hero", mood: "sad" }); }
-        else { for i in 0..3 { let g = grow("star" + this.room + i); picture("star", 0.5 + (i - 1) * 0.2 - 0.09 * g, 0.66 - 0.09 * g, 0.18 * g, 0.18 * g, if i < this.earned() { "gold" } else { "faint" }); } }
-        if lost { rect(0.13, 0.81, 0.74, 0.12, 0.045, "button"); text("Try again", 0.5, 0.87, 0.052, "light"); }
-        else {
-            rect(0.13, 0.81, 0.35, 0.12, 0.045, "button"); text("Again", 0.305, 0.87, 0.048, "light");
-            rect(0.52, 0.81, 0.35, 0.12, 0.045, "button"); text("Next", 0.695, 0.87, 0.048, "light");
-        }
+        draw_card(#{ title: says, good: !lost, stars: if !lost { this.earned() }, goo: "hero" }, this.buttons());
     }
 }
 

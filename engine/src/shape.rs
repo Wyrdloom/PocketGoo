@@ -1,4 +1,4 @@
-use crate::goo::Face;
+use crate::{earth::Earth, goo::Face};
 
 /// What a shape's outline is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -26,6 +26,9 @@ pub enum Kind {
     /// part of the painting it shows, as left, top, width, and height, and `round` its four sides in threes, from the top
     /// clockwise: 0 for straight, 1 for a tab, and 2 for a hollow.
     Piece = 53,
+    /// Darkness over a square of a map. `round` has how dark its top left and top right corners are, and `line` its bottom ones,
+    /// each pair as two numbers up to 255 in one.
+    Veil = 54,
 }
 
 /// The signs there are. The renderer shapes them, by their places here.
@@ -66,7 +69,7 @@ impl Shape {
     /// The shadow it casts, if it has one.
     pub fn shadow(&self) -> Option<Self> {
         // (A tube's pieces share one, which `World::tube` draws first)
-        if matches!(self.kind, Kind::Corners | Kind::Frame | Kind::Tube | Kind::Bend) || self.sunk || self.soft > 0.0 || self.line > 0.0 || (self.color[3] < 0.95 && self.kind != Kind::Piece) {
+        if matches!(self.kind, Kind::Corners | Kind::Frame | Kind::Tube | Kind::Bend | Kind::Veil) || self.sunk || self.soft > 0.0 || self.line > 0.0 || (self.color[3] < 0.95 && self.kind != Kind::Piece) {
             return None;
         }
         // (Square corners are a board's cells, which lie flat side by side)
@@ -119,6 +122,8 @@ pub struct Text {
     /// When above 0, the text wraps to this width, and shrinks to fit this height, around `x` and `y`.
     pub max_w: f32,
     pub max_h: f32,
+    /// Turned around its place, in radians.
+    pub angle: f32,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -127,6 +132,8 @@ pub enum Item {
     Text(Text),
     /// A goo's face, over a body in the same box and color.
     Face(Shape, Face),
+    /// Ground made of small squares. One drawing can have one map of it, in two parts.
+    Earth(Box<Earth>),
 }
 
 /// `#rrggbb` or `#rrggbbaa` as a color.

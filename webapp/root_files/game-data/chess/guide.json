@@ -1,0 +1,14 @@
+{
+    "level": 0,
+    "seed": 3,
+    "steps": [
+        {"do": [["wait", 0.5], ["spot", "skip"]], "show": [["spot", "foe1"]]},
+        {"do": [["spot", "home"], ["set", {"games": {"g1": {"moves": "e2e4 e7e5", "mine": 1}}}], ["spot", "foe1"], ["spot", "go_on"], ["spot", "g1"], ["wait", 0.3]], "show": [["spot", "f3"]]},
+        {"do": [["spot", "home"], ["set", {"games": {"g1": {"moves": "e2e4 e7e5 f1c4 b8c6 d1h5 g8f6", "mine": 1}}}], ["spot", "foe1"], ["spot", "go_on"], ["spot", "h5"], ["wait", 0.3]], "show": [["spot", "f7"]]},
+        {"do": [["spot", "home"], ["set", {"games": {"g1": {"moves": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5", "mine": 1}}}], ["spot", "foe1"], ["spot", "go_on"], ["spot", "e1"], ["wait", 0.3]], "show": [["spot", "g1"]]},
+        {"do": [["wait", 2.0]], "show": [["spot", "undo"], ["spot", "hint"]]},
+        {"do": [["spot", "home"], ["set", {"games": {"g1": {"moves": "e2e4 e7e5 f1c4 b8c6 d1h5 g8f6", "mine": 1}}}], ["spot", "foe1"], ["spot", "go_on"], ["spot", "h5"], ["spot", "f7"], ["wait", 1.0]], "show": [["spot", "back_over"]]},
+        {"do": [["spot", "home"], ["spot", "home"]], "show": [["spot", "today"]]}
+    ],
+    "preview": [["wait", 0.5], ["spot", "skip"], ["set", {"games": {"g6": {"moves": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3 d7d6 c1g5 h7h6 g5h4 c8g4 b1c3 c6d4", "mine": 1}}}], ["spot", "foe6"], ["spot", "go_on"], ["wait", 0.5], ["spot", "f3"], ["wait", 0.5]]
+}

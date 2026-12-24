@@ -160,7 +160,7 @@ fn on_frame(seconds) {
             this.things.remove(0);
             this.fight = 0.0;
             if this.army <= 0 { this.lose(); return true; }
-            if first.kind == "king" { this.phase = "won"; this.wait = 0.7; sound("win"); shake(0.5); for i in 0..4 { burst(0.2 + i * 0.2, 0.4, ["goo", "gold", "king", "good"][i], 24); } }
+            if first.kind == "king" { this.phase = "won"; this.wait = 0.7; sound("win"); shake(0.5); fireworks(["goo", "gold", "king", "good"], 0.4); }
         } else if this.army <= 0 { this.lose(); }
         return true;
     }
@@ -179,8 +179,6 @@ fn look() {
     camera(this.x * 0.35, 4.9, -this.far + 5.6, this.x * 0.45, 0.4, -this.far - 5.2, 56);
     bend(sin(this.far * 0.008) * 0.0016, -0.0011);
 }
-
-fn luck(n) { ((n * 7919 + 1301) * (n % 13 + 5) % 997).abs() / 997.0 }
 
 fn scenery() {
     solid_block(#{ x: 0, y: -3.0, z: -this.far - 26.0, w: 80, h: 0.4, d: 90, color: "sea", look: "water", flow: this.time * 0.15 });
@@ -289,17 +287,11 @@ fn draw() {
     }
     if this.army > 0 { this.tag(this.army, this.x, 0.35, this.far - 2.0, "button"); }
 
-    rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
-    text("Stage " + this.stage, 0.165, 0.073, 0.05, "light");
+    badge("Stage " + this.stage, 0.03, 0.03, 0.27);
     rect(0.34, 0.052, 0.62, 0.042, 0.021, "shade");
     plain_rect(0.348, 0.06, 0.604 * limit(this.far * 1.0 / this.end, 0.0, 1.0), 0.026, "gold");
     if this.phase != "run" {
-        rect(0.09, 0.42, 0.82, 0.56, 0.06, "shade");
-        rect(0.11, 0.44, 0.78, 0.52, 0.05, "panel");
         let won = this.phase == "won";
-        text(if won { "The king is beaten!" } else { "Not enough goo" }, 0.5, 0.53, 0.07, if won { "king" } else { "foe" });
-        goo(#{ name: "cheer", x: 0.4, y: 0.59, size: 0.2, color: "goo", mood: if won { "joy" } else { "sad" } });
-        rect(0.2, 0.82, 0.6, 0.12, 0.05, "button");
-        text(if won { "Stage " + (this.stage + 1) } else { "Try this stage again" }, 0.5, 0.882, 0.052, "light");
+        draw_card(#{ title: if won { "The king is beaten!" } else { "Not enough goo" }, good: won, goo: "goo" }, [["", if won { "Stage " + (this.stage + 1) } else { "Try this stage again" }]]);
     }
 }

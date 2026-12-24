@@ -1,506 +1,1402 @@
 [
     {
+        "id": "bridges",
+        "name": "Bridges",
+        "category": "Puzzle",
+        "description": "Join the islands with one or two bridges each way, until everyone has enough. 40 lagoons, one a day, and no guessing.",
+        "icon": "nodes",
+        "theme": "primary"
+    },
+    {
+        "id": "cage-sums",
+        "name": "Cage Sums",
+        "category": "Puzzle",
+        "description": "Sudoku meets arithmetic: fill the grid so every cage adds up. 40 boards in three sizes, one a day, and no guessing.",
+        "icon": "calculator",
+        "theme": "primary"
+    },
+    {
+        "id": "daily-path",
+        "name": "Daily Path",
+        "category": "Puzzle",
+        "description": "Cross a small field in the fewest steps, over ice, falling planks, and a sleepy cow. A new one each day, the same for everybody.",
+        "icon": "map",
+        "theme": "primary"
+    },
+    {
+        "id": "fence-me-in",
+        "name": "Fence Me In",
+        "category": "Puzzle",
+        "description": "Draw one loop of fence, with only a few numbers as clues. 40 fields, one a day, and more without end. No guessing.",
+        "icon": "spool",
+        "theme": "primary"
+    },
+    {
+        "id": "flip-world",
+        "name": "Flip World",
+        "category": "Puzzle",
+        "description": "Turn the whole room, and everything loose falls the new way: you, stones, balloons, and keys. 40 rooms, then more.",
+        "icon": "refresh",
+        "theme": "primary"
+    },
+    {
+        "id": "goo-carve",
+        "name": "Goo Carve",
+        "category": "Puzzle",
+        "description": "Chip a stone block away by its numbers until the goo statue inside wakes up. 40 statues to carve, then more without end.",
+        "icon": "cube",
+        "theme": "primary"
+    },
+    {
+        "id": "goo-hotel",
+        "name": "Goo Hotel",
+        "category": "Puzzle",
+        "description": "Give every guest the room it wants. Brr can't sleep beside Ember, and the King is picky. 40 nights, and a new one each day.",
+        "icon": "bed",
+        "theme": "primary"
+    },
+    {
+        "id": "goo-of-the-day",
+        "name": "Goo of the Day",
+        "category": "Puzzle",
+        "description": "One tiny challenge a day, the same for everybody: a shadow, a word, a bridge, and more. Build a streak and meet a new goo daily.",
+        "icon": "sun",
+        "theme": "primary"
+    },
+    {
+        "id": "goo-post",
+        "name": "Goo Post",
+        "category": "Puzzle",
+        "description": "Plan your delivery round before dark. The roads find themselves, so it's all about the order. 40 rounds, 4 villages, and one a day.",
+        "icon": "mail",
+        "theme": "primary"
+    },
+    {
+        "id": "goo-pusher",
+        "name": "Goo Pusher",
+        "category": "Puzzle",
+        "description": "Push sleepy goo crates home to bed. Some slide, some stick together, and some split in two, in 40 levels and then more.",
+        "icon": "cube",
+        "theme": "primary"
+    },
+    {
+        "id": "goo-train",
+        "name": "Goo Train",
+        "category": "Puzzle",
+        "description": "Lay the missing track, turn the points in time, and bring every little goo train home to its own station.",
+        "icon": "train",
+        "theme": "primary"
+    },
+    {
+        "id": "lighthouses",
+        "name": "Lighthouses",
+        "category": "Puzzle",
+        "description": "Put up lighthouses until every wave is lit, and no two shine on each other. 40 bays, one a day, and no guessing.",
+        "icon": "anchor",
+        "theme": "primary"
+    },
+    {
+        "id": "mirror-light",
+        "name": "Mirror Light",
+        "category": "Puzzle",
+        "description": "Turn mirrors to send colored light to sleepy crystals. Beams bend, split, and mix. 40 caves, then deeper ones without end.",
+        "icon": "lightbulb",
+        "theme": "primary"
+    },
+    {
+        "id": "rule-breaker",
+        "name": "Rule Breaker",
+        "category": "Puzzle",
+        "description": "The rules are blocks on the board. Push them apart or together and change how the game works, in 46 levels and then more.",
+        "icon": "puzzle-piece",
+        "theme": "primary"
+    },
+    {
+        "id": "shadow-goo",
+        "name": "Shadow Goo",
+        "category": "Puzzle",
+        "description": "Turn a pile of odd things in the lamplight until its shadow makes a picture, and watch the picture wake up. 40 shadows, then more.",
+        "icon": "lightbulb",
+        "theme": "primary"
+    },
+    {
+        "id": "time-twin",
+        "name": "Time Twin",
+        "category": "Puzzle",
+        "description": "Walk, rewind time, and play beside your past self to open doors together. 40 rooms, and more without end.",
+        "icon": "history",
+        "theme": "primary"
+    },
+    {
+        "id": "two-goos",
+        "name": "Two Goos",
+        "category": "Puzzle",
+        "description": "Two goos, tied by taffy: one swipe moves them both, and both must get home at once. 40 islands, then more without end.",
+        "icon": "users",
+        "theme": "primary"
+    },
+    {
+        "id": "goo-detective",
+        "name": "Goo Detective",
+        "category": "Puzzle",
+        "description": "Somebody's fibbing! Compare what the goos say, mark who's honest, and pick who did it. Forty cases, a new one daily, and more.",
+        "icon": "magnifying-glass",
+        "theme": "primary"
+    },
+    {
+        "id": "goo-mystery-manor",
+        "name": "Goo Mystery Manor",
+        "category": "Puzzle",
+        "description": "A creaky manor to solve room by room. Find clues, open secret doors, catch the fibs, and name who did it. Every mystery is new.",
+        "icon": "key",
+        "theme": "primary"
+    },
+    {
+        "id": "king-for-a-day",
+        "name": "King for a Day",
+        "category": "Puzzle",
+        "description": "The King of Gloom is napping, so you mind the castle. Say yes or no to a goose, a moth, and a sleepless monster.",
+        "icon": "crown",
+        "theme": "primary"
+    },
+    {
+        "id": "locked-in",
+        "name": "Locked In",
+        "category": "Puzzle",
+        "description": "Search a small 3D room, find the clues, and work its contraptions until the door opens. Twelve rooms, and one runaway duck.",
+        "icon": "key",
+        "theme": "primary"
+    },
+    {
+        "id": "lost-in-the-goo-lands",
+        "name": "Lost in the Goo Lands",
+        "category": "Puzzle",
+        "description": "A point-and-click adventure: wake up in Lost Property, poke everything, and talk your way to a king who can't sleep.",
+        "icon": "map",
+        "theme": "primary"
+    },
+    {
+        "id": "sum-squares",
+        "name": "Sum Squares",
+        "category": "Puzzle",
+        "description": "Fill the squares so every row and column adds up. A new puzzle every day in four sizes, and never a need to guess.",
+        "icon": "plus",
+        "theme": "primary"
+    },
+    {
         "id": "gloop",
         "name": "Gloop",
         "category": "Puzzle",
         "description": "Merge matching number blobs, two at a time, until only one is left.",
-        "icon": "droplet"
+        "icon": "droplet",
+        "theme": "primary"
     },
     {
         "id": "puddles",
         "name": "Puddles",
         "category": "Puzzle",
         "description": "Spread each goo into a puddle of its own size until goo fills the board.",
-        "icon": "rain"
+        "icon": "rain",
+        "theme": "primary"
     },
     {
         "id": "slime-trail",
         "name": "Slime Trail",
         "category": "Puzzle",
         "description": "Draw one trail through every cell, passing the numbered stops in order.",
-        "icon": "location"
+        "icon": "location",
+        "theme": "primary"
     },
     {
         "id": "goo-mines",
         "name": "Goo Mines",
         "category": "Puzzle",
         "description": "Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.",
-        "icon": "flag"
+        "icon": "flag",
+        "theme": "primary"
     },
     {
         "id": "picture-grid",
         "name": "Picture Grid",
         "category": "Puzzle",
         "description": "Use the counts beside each row and column to fill in cells and uncover a hidden picture.",
-        "icon": "image"
+        "icon": "image",
+        "theme": "primary"
     },
     {
         "id": "pipe-goo",
         "name": "Pipe Goo",
         "category": "Puzzle",
         "description": "Turn the pipes until the goo flows from the tank to every last one.",
-        "icon": "gear"
+        "icon": "gear",
+        "theme": "primary"
     },
     {
         "id": "sinking-stones",
         "name": "Sinking Stones",
         "category": "Puzzle",
         "description": "Hop across a pond of stones that sink behind you, until only one is left.",
-        "icon": "layers"
+        "icon": "layers",
+        "theme": "primary"
     },
     {
         "id": "goo-match",
         "name": "Goo Match",
         "category": "Puzzle",
         "description": "Swap goos to line up three or more, set off rockets and bombs, and meet each level's goals before your moves run out.",
-        "icon": "stacked-squares"
+        "icon": "stacked-squares",
+        "theme": "primary"
     },
     {
         "id": "goo-tower",
         "name": "Goo Tower",
         "category": "Puzzle",
         "description": "Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall.",
-        "icon": "layers"
+        "icon": "layers",
+        "theme": "primary"
+    },
+    {
+        "id": "goo-helpers",
+        "name": "Goo Helpers",
+        "category": "Puzzle",
+        "description": "Little goos walk wherever their feet go. Give some of them jobs, such as bridge, digger, or cushion, to get the rest home safely.",
+        "icon": "users",
+        "theme": "primary"
     },
     {
         "id": "goo-knight",
         "name": "Goo Knight",
         "category": "Puzzle",
         "description": "Three friends are locked in the King of Gloom's towers. Climb each one by beating weaker goos first, until you can face its guard.",
-        "icon": "sword"
+        "icon": "sword",
+        "theme": "primary"
     },
     {
         "id": "pull-the-goo",
         "name": "Pull the Goo",
         "category": "Puzzle",
         "description": "Pull the pins in the right order to send the gems to your goo, and keep lava and spiky goos away. The rooms never run out.",
-        "icon": "key"
+        "icon": "key",
+        "theme": "primary"
     },
     {
         "id": "goo-escape",
         "name": "Goo Escape",
         "category": "Puzzle",
         "description": "Dig tunnels through the ground so the goo can flow home. Steer it past lava and rock, and pick up all three stars. Levels never run out.",
-        "icon": "hourglass"
+        "icon": "hourglass",
+        "theme": "primary"
     },
     {
         "id": "goo-traffic",
         "name": "Goo Traffic",
         "category": "Puzzle",
         "description": "The parking lot is packed. Slide cars and trucks out of the way until the blue goo can drive out.",
-        "icon": "car"
+        "icon": "car",
+        "theme": "primary"
     },
     {
         "id": "goo-rescue",
         "name": "Goo Rescue",
         "category": "Puzzle",
         "description": "Rocks, lava rain, and bugs are on their way. Draw one line to keep the little goos safe, in levels that never run out.",
-        "icon": "pencil"
+        "icon": "pencil",
+        "theme": "primary"
     },
     {
         "id": "goo-screw",
         "name": "Goo Screw",
         "category": "Puzzle",
         "description": "A goo sits on every screw. Take the screws out in the right order, sort them into boxes, and let every plate fall.",
-        "icon": "wrench"
+        "icon": "wrench",
+        "theme": "primary"
     },
     {
         "id": "goo-factory",
         "name": "Goo Factory",
         "category": "Puzzle",
         "description": "Lay conveyor belts from the crystal chutes to the goo machines to the packing crates, without letting any two belts cross.",
-        "icon": "gear"
+        "icon": "gear",
+        "theme": "primary"
     },
     {
         "id": "pattern-grid",
         "name": "Pattern Grid",
         "category": "Puzzle",
         "description": "Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there.",
-        "icon": "grid"
+        "icon": "grid",
+        "theme": "primary"
     },
     {
         "id": "what-comes-next",
         "name": "What Comes Next",
         "category": "Puzzle",
         "description": "Six goos stand in line, each with a number. Find the rule, and choose the number that comes next.",
-        "icon": "list-ol"
+        "icon": "list-ol",
+        "theme": "primary"
     },
     {
         "id": "turned-around",
         "name": "Turned Around",
         "category": "Puzzle",
         "description": "One of four block figures is the same as the one at the top, only turned another way. Can you tell which?",
-        "icon": "refresh"
+        "icon": "refresh",
+        "theme": "primary"
     },
     {
         "id": "block-count",
         "name": "Block Count",
         "category": "Puzzle",
         "description": "How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason.",
-        "icon": "cube"
+        "icon": "cube",
+        "theme": "primary"
     },
     {
         "id": "fold-and-punch",
         "name": "Fold and Punch",
         "category": "Puzzle",
         "description": "A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?",
-        "icon": "file"
+        "icon": "file",
+        "theme": "primary"
+    },
+    {
+        "id": "goo-split",
+        "name": "Goo Split",
+        "category": "Puzzle",
+        "description": "Cut your goo in two to fit through cracks and hold doors open, then join up again. 40 rooms by hand, and more after them.",
+        "icon": "scissors",
+        "theme": "primary"
     },
     {
         "id": "loners",
         "name": "Loners",
         "category": "Puzzle",
         "description": "Place one loner in every row, column, and color, with no two touching.",
-        "icon": "grid"
+        "icon": "grid",
+        "theme": "primary"
     },
     {
         "id": "pocket-sudoku",
         "name": "Pocket Sudoku",
         "category": "Puzzle",
         "description": "A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes.",
-        "icon": "hashtag"
+        "icon": "hashtag",
+        "theme": "primary"
     },
     {
         "id": "sudoku",
         "name": "Sudoku",
         "category": "Puzzle",
         "description": "Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert.",
-        "icon": "hashtag"
+        "icon": "hashtag",
+        "theme": "primary"
+    },
+    {
+        "id": "goo-speller",
+        "name": "Goo Speller",
+        "category": "Word",
+        "description": "Link letters into words and throw them at a grumpy goo until it cheers up. Longer words hit harder. 32 goos, then more without end.",
+        "icon": "comment",
+        "theme": "info"
+    },
+    {
+        "id": "goo-typist",
+        "name": "Goo Typist",
+        "category": "Word",
+        "description": "Type words to pop the bubbles goos drift down in, before they land on the flowers. Learn to type at a speed that suits you.",
+        "icon": "keyboard",
+        "theme": "info"
+    },
+    {
+        "id": "rhyme-time",
+        "name": "Rhyme Time",
+        "category": "Word",
+        "description": "Link touching words that rhyme into one chain, and mind the ones that only look alike. Each chain earns a funny little verse.",
+        "icon": "messages",
+        "theme": "info"
+    },
+    {
+        "id": "word-search",
+        "name": "Word Search",
+        "category": "Word",
+        "description": "Slide over the words of a theme, then read the secret note in the letters that are left. 32 puzzles, one a day, and more without end.",
+        "icon": "search",
+        "theme": "info"
     },
     {
         "id": "letter-trail",
         "name": "Letter Trail",
         "category": "Word",
         "description": "Find the theme's words as they wind through the letters. Every letter is part of one.",
-        "icon": "letter-case"
+        "icon": "letter-case",
+        "theme": "info"
     },
     {
         "id": "word-ladder",
         "name": "Word Ladder",
         "category": "Word",
         "description": "Turn one word into another, changing one letter at a time and making a word at every step.",
-        "icon": "level-up"
+        "icon": "level-up",
+        "theme": "info"
+    },
+    {
+        "id": "five-letters",
+        "name": "Five Letters",
+        "category": "Word",
+        "description": "Find the hidden word in six tries. Goos show how close each letter is, with a new word for everybody each day.",
+        "icon": "font",
+        "theme": "info"
     },
     {
         "id": "tiny-crossword",
         "name": "Tiny Crossword",
         "category": "Word",
         "description": "A five by five crossword to finish over a cup of tea. Every row and column is a word.",
-        "icon": "table"
+        "icon": "table",
+        "theme": "info"
+    },
+    {
+        "id": "four-groups",
+        "name": "Four Groups",
+        "category": "Word",
+        "description": "Sort 16 words into four hidden groups of four. A new puzzle for everybody each day, and earlier days to play freely.",
+        "icon": "layers",
+        "theme": "info"
     },
     {
         "id": "unscramble",
         "name": "Unscramble",
         "category": "Word",
         "description": "See how many words you can make from a handful of letters.",
-        "icon": "shuffle"
+        "icon": "shuffle",
+        "theme": "info"
     },
     {
         "id": "codebreaker",
         "name": "Codebreaker",
         "category": "Word",
         "description": "Crack a famous line where every letter has been swapped for another.",
-        "icon": "key"
+        "icon": "key",
+        "theme": "info"
+    },
+    {
+        "id": "goo-bowling",
+        "name": "Goo Bowling",
+        "category": "Arcade",
+        "description": "Ten-pin bowling with a goo that squashes, splits, and sticks. Play alone, with friends, or on trick lanes.",
+        "icon": "circle",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-dungeon",
+        "name": "Goo Dungeon",
+        "category": "Arcade",
+        "description": "A small dungeon a day, one turn at a time. See what every foe does next, dodge it, and bring a lost thing back up.",
+        "icon": "door-open",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-golf",
+        "name": "Goo Golf",
+        "category": "Arcade",
+        "description": "Mini golf with a goo for a ball. Pull back, let go, then hop, cling, split, or puff up through 18 holes in four lands.",
+        "icon": "flag",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-marble",
+        "name": "Goo Marble",
+        "category": "Arcade",
+        "description": "Tip a maze in the sky and roll your goo to the way out. Sixteen mazes in four skies, then lost ones without end.",
+        "icon": "globe",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-pinball",
+        "name": "Goo Pinball",
+        "category": "Arcade",
+        "description": "Pinball where the ball is a goo. Four tables with a tale each, then three goos for your best score.",
+        "icon": "joystick",
+        "theme": "warning"
     },
     {
         "id": "goo-racing",
         "name": "Goo Racing",
         "category": "Arcade",
         "description": "Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals.",
-        "icon": "flag"
+        "icon": "flag",
+        "theme": "warning"
     },
     {
         "id": "goo-riders",
         "name": "Goo Riders",
         "category": "Arcade",
         "description": "Race along a bridge high above the goo falls in 3D. Dodge, jump, duck, and grab every star.",
-        "icon": "star"
+        "icon": "star",
+        "theme": "warning"
+    },
+    {
+        "id": "mud-goo-racing",
+        "name": "Mud & Goo Racing",
+        "category": "Arcade",
+        "description": "Race on mud, water, ice, and bridges, fling goo at your rivals, and build your own vehicle from parts. Two can play on one screen.",
+        "icon": "flag",
+        "theme": "warning"
+    },
+    {
+        "id": "one-button-maze",
+        "name": "One Button Maze",
+        "category": "Arcade",
+        "description": "You're sleepwalking, and you only choose when to turn. Get home to bed with one button, menus and all, at your own speed.",
+        "icon": "bed",
+        "theme": "warning"
     },
     {
         "id": "goo-hopper",
         "name": "Goo Hopper",
         "category": "Arcade",
         "description": "Hop from ledge to ledge as the ground speeds up. How far can you get?",
-        "icon": "arrow"
+        "icon": "arrow",
+        "theme": "warning"
     },
     {
         "id": "goo-realms",
         "name": "Goo Realms",
         "category": "Arcade",
         "description": "A 3D adventure. The King of Gloom is taking the color out of the Goo Lands. Save three friends, beat his guards, and bring the color back.",
-        "icon": "shield"
+        "icon": "shield",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-quest",
+        "name": "Goo Quest",
+        "category": "Arcade",
+        "description": "A role-playing adventure in six chapters. Walk the gray Goo Lands, make friends, and mix your colors in quick, clever battles.",
+        "icon": "map",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-submarine",
+        "name": "Goo Submarine",
+        "category": "Arcade",
+        "description": "Steer a small yellow submarine through the dark. Send out sonar rings, find lost friends, and tow them home past jellies.",
+        "icon": "anchor",
+        "theme": "warning"
     },
     {
         "id": "stack-up",
         "name": "Stack Up",
         "category": "Arcade",
         "description": "Drop each sliding block onto the tower. Whatever hangs over is cut off.",
-        "icon": "layers"
+        "icon": "layers",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-airport",
+        "name": "Goo Airport",
+        "category": "Arcade",
+        "description": "Draw a way down for every plane, seaplane, and copter without a close call, at five airports that each play differently.",
+        "icon": "plane",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-elevator",
+        "name": "Goo Elevator",
+        "category": "Arcade",
+        "description": "Run the lift in three tall houses. Take every goo to their floor before they get bored, and make small wishes come true.",
+        "icon": "door-open",
+        "theme": "warning"
     },
     {
         "id": "goo-multiplier",
         "name": "Goo Multiplier",
         "category": "Arcade",
         "description": "Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.",
-        "icon": "close"
+        "icon": "close",
+        "theme": "warning"
     },
     {
         "id": "slime-snake",
         "name": "Slime Snake",
         "category": "Arcade",
         "description": "Eat berries and grow without running into the walls or yourself.",
-        "icon": "spool"
+        "icon": "spool",
+        "theme": "warning"
     },
     {
         "id": "goo-popper",
         "name": "Goo Popper",
         "category": "Arcade",
         "description": "Aim and shoot goo to pop groups of three or more of the same color.",
-        "icon": "crosshairs"
+        "icon": "crosshairs",
+        "theme": "warning"
+    },
+    {
+        "id": "sticky-climb",
+        "name": "Sticky Climb",
+        "category": "Arcade",
+        "description": "Pull back, let go, and stick. Fling a stretchy goo from wall to wall, up a tower with 20 floors and a sky without end.",
+        "icon": "arrows-move",
+        "theme": "warning"
     },
     {
         "id": "brick-splat",
         "name": "Brick Splat",
         "category": "Arcade",
         "description": "Bounce a ball of goo off your paddle to break every brick.",
-        "icon": "table"
+        "icon": "table",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-bounce",
+        "name": "Goo Bounce",
+        "category": "Arcade",
+        "description": "Bedtime! Draw short trampolines and bounce sleepy goos into their beds, past pillows, toy trains, and grumpy dreams.",
+        "icon": "moon",
+        "theme": "warning"
     },
     {
         "id": "goo-vacuum",
         "name": "Goo Vacuum",
         "category": "Arcade",
         "description": "Start small and absorb everything smaller than you. Grow until bushes, trees, and whole houses fit, before time runs out.",
-        "icon": "spinner"
+        "icon": "spinner",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-hoops",
+        "name": "Goo Hoops",
+        "category": "Arcade",
+        "description": "Toss acrobat goos through moving hoops, over walls and around a very big goo, with a swipe for distance and a curve for spin.",
+        "icon": "bullseye",
+        "theme": "warning"
     },
     {
         "id": "goo-sky-guard",
         "name": "Goo Sky Guard",
         "category": "Arcade",
         "description": "Spiky blobs are falling on the goo village. Tap the sky to launch splats that burst and catch them before they land.",
-        "icon": "rocket"
+        "icon": "rocket",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-beat",
+        "name": "Goo Beat",
+        "category": "Arcade",
+        "description": "Raindrops fall in time with the music. Tap each goo as its drop lands, over a dozen tunes, three speeds, and new ones without end.",
+        "icon": "headphones",
+        "theme": "warning"
     },
     {
         "id": "goo-excavator",
         "name": "Goo Excavator",
         "category": "Arcade",
         "description": "Drive a digging machine deep into the ground, dodge falling stones, water, and gas, and bring up the pieces of something very old.",
-        "icon": "gear"
+        "icon": "gear",
+        "theme": "warning"
+    },
+    {
+        "id": "sneaky-goo",
+        "name": "Sneaky Goo",
+        "category": "Arcade",
+        "description": "Slip past the King's guards by looking like a puddle or a potted plant, and bring back every pillow. 20 levels, and nights without end.",
+        "icon": "eye",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-grapple",
+        "name": "Goo Grapple",
+        "category": "Arcade",
+        "description": "Hold to throw a sticky arm, swing, and let go to fly. Find your lost echo through 20 caves, and a deep that goes on without end.",
+        "icon": "spool",
+        "theme": "warning"
     },
     {
         "id": "goo-survivor",
         "name": "Goo Survivor",
         "category": "Arcade",
         "description": "Goos come from every side. Keep moving while your goo fires by itself, choose upgrades, and last until the King of Dusk comes.",
-        "icon": "crosshairs"
+        "icon": "crosshairs",
+        "theme": "warning"
     },
     {
         "id": "goo-bridge",
         "name": "Goo Bridge",
         "category": "Arcade",
         "description": "Gather planks in your color, build bridges from island to island, and get to the flag before the other goos.",
-        "icon": "flag"
+        "icon": "flag",
+        "theme": "warning"
     },
     {
         "id": "goo-evolution",
         "name": "Goo Evolution",
         "category": "Arcade",
         "description": "The King of Gloom's rain washed you down to a drop. Swallow smaller goos, pick the better gates, and grow until you can face him.",
-        "icon": "seedling"
+        "icon": "seedling",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-hockey",
+        "name": "Goo Hockey",
+        "category": "Arcade",
+        "description": "Air hockey with a goo puck, for two players on one phone or alone against the computer. Eight tables and a small cup.",
+        "icon": "table-columns",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-curling",
+        "name": "Goo Curling",
+        "category": "Arcade",
+        "description": "Slide goos over the ice to the target, knock the others away, and sweep to help yours along. A cup, or two on one phone.",
+        "icon": "snowflake",
+        "theme": "warning"
+    },
+    {
+        "id": "paint-fight",
+        "name": "Paint Fight",
+        "category": "Arcade",
+        "description": "Cover more of the floor in your color in 60 seconds. Eight arenas and a cup, alone or for two on one phone.",
+        "icon": "paintbrush",
+        "theme": "warning"
+    },
+    {
+        "id": "goo-tug",
+        "name": "Goo Tug",
+        "category": "Arcade",
+        "description": "A tug of war you win with rhythm and a good read, never by tapping fast. Eight ropes and a cup, alone or for two on one phone.",
+        "icon": "arrows-left-right",
+        "theme": "warning"
     },
     {
         "id": "klondike",
         "name": "Klondike",
         "category": "Cards",
-        "description": "The classic solitaire. Build every suit up from ace to king, drawing one card or three.",
-        "icon": "cards"
+        "description": "The game most people just call Solitaire. This classic solitaire builds every suit up from ace to king, drawing one card or three.",
+        "icon": "cards",
+        "theme": "danger"
     },
     {
         "id": "freecell",
         "name": "FreeCell",
         "category": "Cards",
         "description": "A solitaire with nothing hidden. Almost every deal can be won with a good plan.",
-        "icon": "layers"
+        "icon": "layers",
+        "theme": "danger"
     },
     {
         "id": "pyramid",
         "name": "Pyramid",
         "category": "Cards",
         "description": "Clear a pyramid of cards by pairing up ones that add to 13.",
-        "icon": "triangle"
+        "icon": "triangle",
+        "theme": "danger"
+    },
+    {
+        "id": "spider",
+        "name": "Spider",
+        "category": "Cards",
+        "description": "Spider solitaire with one, two, or four suits. Every deal can be won, with hints and undo all the way.",
+        "icon": "cards",
+        "theme": "danger"
     },
     {
         "id": "tile-pairs",
         "name": "Tile Pairs",
         "category": "Cards",
         "description": "Match pairs of tiles from a stack until none are left.",
-        "icon": "stacked-squares"
+        "icon": "stacked-squares",
+        "theme": "danger"
+    },
+    {
+        "id": "goo-dice",
+        "name": "Goo Dice",
+        "category": "Cards",
+        "description": "Roll five dice, keep the ones you like, and fill your score sheet. Play alone, against the computer, or with a friend.",
+        "icon": "dice",
+        "theme": "danger"
+    },
+    {
+        "id": "peaks",
+        "name": "Peaks",
+        "category": "Cards",
+        "description": "A quick solitaire. Play cards one higher or one lower, clear the scene, and climb through 32 peaks and more.",
+        "icon": "mountain",
+        "theme": "danger"
+    },
+    {
+        "id": "last-card",
+        "name": "Last Card",
+        "category": "Cards",
+        "description": "Match the family or the number, and be first to empty your hand against one to three goos. Don't forget to say it!",
+        "icon": "cards",
+        "theme": "danger"
+    },
+    {
+        "id": "deck-of-goos",
+        "name": "Deck of Goos",
+        "category": "Cards",
+        "description": "Climb the King's castle floor by floor. Win cards, squish two alike into one big one, and build a better deck each climb.",
+        "icon": "castle",
+        "theme": "danger"
+    },
+    {
+        "id": "goo-ages",
+        "name": "Goo Ages",
+        "category": "Strategy",
+        "description": "Lead a small goo tribe from huts to the stars, one quick turn at a time, on a wide map with three funny rivals.",
+        "icon": "rocket",
+        "theme": "secondary"
     },
     {
         "id": "goo-defense",
         "name": "Goo Defense",
         "category": "Strategy",
         "description": "Guard the last crystals from the King of Gloom in 3D. Place goo towers beside the path and hold eight maps, then new ones without end.",
-        "icon": "crosshairs"
+        "icon": "crosshairs",
+        "theme": "secondary"
     },
     {
         "id": "four-in-a-line",
         "name": "Four in a Line",
         "category": "Strategy",
         "description": "Drop your pieces and be first to get four in a line. Play the computer or a friend.",
-        "icon": "circle"
+        "icon": "circle",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-city",
+        "name": "Goo City",
+        "category": "Strategy",
+        "description": "Mark out homes and shops by the river, and watch a town of goos grow into towers. Keep the lights on and the slime out.",
+        "icon": "landmark",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-explorers",
+        "name": "Goo Explorers",
+        "category": "Strategy",
+        "description": "Run a cozy camp of goo explorers. Pick a team, pack what the place asks for, send them off, and unpack what they bring home.",
+        "icon": "tent",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-heights",
+        "name": "Goo Heights",
+        "category": "Strategy",
+        "description": "Build a tower full of goos, floor by floor. Give them homes, cafés, and lifts that don't keep them waiting, all the way up to the stars.",
+        "icon": "building",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-islands",
+        "name": "Goo Islands",
+        "category": "Strategy",
+        "description": "Sail a little boat through the fog, settle the islands you find, and lay out trade routes so everyone gets what they need.",
+        "icon": "anchor",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-lords",
+        "name": "Goo Lords",
+        "category": "Strategy",
+        "description": "Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Six story missions, seen from both sides.",
+        "icon": "flag",
+        "theme": "secondary"
     },
     {
         "id": "flip",
         "name": "Flip",
         "category": "Strategy",
         "description": "Trap the other side's pieces to flip them to yours. Most pieces at the end wins.",
-        "icon": "contrast"
+        "icon": "contrast",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-kingdom",
+        "name": "Goo Kingdom",
+        "category": "Strategy",
+        "description": "The King of Gloom has gone home, and the Goo Lands need mending. Send out friends, choose the laws, and answer whoever comes to ask.",
+        "icon": "crown",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-trader",
+        "name": "Goo Trader",
+        "category": "Strategy",
+        "description": "Run a wandering cart between towns: buy where a thing is cheap, pack it well, and sell it where it's wanted.",
+        "icon": "store",
+        "theme": "secondary"
     },
     {
         "id": "checkers",
         "name": "Checkers",
         "category": "Strategy",
         "description": "Jump your way across the board. Play the computer at three levels, or a friend.",
-        "icon": "crown"
+        "icon": "crown",
+        "theme": "secondary"
+    },
+    {
+        "id": "chess",
+        "name": "Chess",
+        "category": "Strategy",
+        "description": "Play chess with goo pieces against six goos, from first game to hard, or a friend. A new win-in-two puzzle every day.",
+        "icon": "chess-pawn",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-league",
+        "name": "Goo League",
+        "category": "Strategy",
+        "description": "Coach a goo sports team: train, pick five, and shout to them as they fling a sticky ball through the hoop.",
+        "icon": "trophy",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-tactics",
+        "name": "Goo Tactics",
+        "category": "Strategy",
+        "description": "Lead a small squad of goos, turn by turn. See what every foe will do next, then stretch, stick, bounce, and split your way out of it.",
+        "icon": "chess-pawn",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-park",
+        "name": "Goo Park",
+        "category": "Strategy",
+        "description": "Run a theme park. Build coasters and slides out of goo, one piece at a time, then sit in front and ride them.",
+        "icon": "ticket",
+        "theme": "secondary"
     },
     {
         "id": "goo-spread",
         "name": "Goo Spread",
         "category": "Strategy",
         "description": "Spread your goo across the board and turn the other side's to yours.",
-        "icon": "virus"
+        "icon": "virus",
+        "theme": "secondary"
     },
     {
         "id": "goo-merge",
         "name": "Goo Merge",
         "category": "Strategy",
         "description": "Merge matching goos into stronger ones, line them up, and send them into battle. How far can your team go?",
-        "icon": "swords"
+        "icon": "swords",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-railways",
+        "name": "Goo Railways",
+        "category": "Strategy",
+        "description": "Drag track between towns, mines, and farms, put trains on it, and keep the goos of the Goo Lands moving.",
+        "icon": "train",
+        "theme": "secondary"
     },
     {
         "id": "goo-siege",
         "name": "Goo Siege",
         "category": "Strategy",
-        "description": "Fling goos, spike balls, and boulders at grumpy castles until every red goo is gone.",
-        "icon": "castle"
+        "description": "Pull back the sling and launch goos, spike balls, and boulders at castles in four lands until every red goo has popped.",
+        "icon": "castle",
+        "theme": "secondary"
     },
     {
         "id": "goo-outpost",
         "name": "Goo Outpost",
         "category": "Strategy",
         "description": "Hold the last lighthouse for ten nights, until the ship comes. Gather wood and stone by day, build towers, and keep its light burning.",
-        "icon": "house"
+        "icon": "house",
+        "theme": "secondary"
     },
     {
         "id": "goo-miner",
         "name": "Goo Miner",
         "category": "Strategy",
         "description": "Dig down to the great crystal with only so many swings of your pick. Choose your way, grab gems, and buy a better pick.",
-        "icon": "hammer"
+        "icon": "hammer",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-colony",
+        "name": "Goo Colony",
+        "category": "Strategy",
+        "description": "Dig a cozy home under the hill for goos you know by name, keep them fed and warm, and find out what sleeps far below.",
+        "icon": "campfire",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-keep",
+        "name": "Goo Keep",
+        "category": "Strategy",
+        "description": "You're the villain! Dig a lair, let grumpy goos move in, and lay silly traps for pompous heroes, in a story and then lairs without end.",
+        "icon": "crown",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-station",
+        "name": "Goo Station",
+        "category": "Strategy",
+        "description": "Build a space station in 3D, piece by piece, high over a turning planet, and welcome odd visitors in their own little ships.",
+        "icon": "rocket",
+        "theme": "secondary"
+    },
+    {
+        "id": "five-in-a-row",
+        "name": "Five in a Row",
+        "category": "Strategy",
+        "description": "Take turns putting goos on a glass board, and be first to line up five. Play three rivals, or a friend on the same screen.",
+        "icon": "hashtag",
+        "theme": "secondary"
+    },
+    {
+        "id": "mancala",
+        "name": "Mancala",
+        "category": "Strategy",
+        "description": "Scoop up a bowl of little goos and drop them one by one around the board. Bring home the most, against a rival or a friend.",
+        "icon": "seedling",
+        "theme": "secondary"
+    },
+    {
+        "id": "dots-and-fences",
+        "name": "Dots and Fences",
+        "category": "Strategy",
+        "description": "Take turns building fences. Close a garden and a goo of yours moves in. Fence in the most, against a rival or a friend.",
+        "icon": "square",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-fleet",
+        "name": "Goo Fleet",
+        "category": "Strategy",
+        "description": "Hide five boats, then throw water balloons at a sea you can't see into. Splash every boat before the other side finds yours.",
+        "icon": "crosshairs",
+        "theme": "secondary"
+    },
+    {
+        "id": "dominoes",
+        "name": "Dominoes",
+        "category": "Strategy",
+        "description": "Match the ends of a winding line of tiles and empty your hand first, against one goo, three goos, or a friend on the same screen.",
+        "icon": "equals",
+        "theme": "secondary"
+    },
+    {
+        "id": "backgammon",
+        "name": "Backgammon",
+        "category": "Strategy",
+        "description": "Race fifteen goos home around the night garden, block the way, and send stragglers back, against three rivals or a friend.",
+        "icon": "sort",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-duel",
+        "name": "Goo Duel",
+        "category": "Strategy",
+        "description": "Choose three moves in secret, then watch both sides play at once. Eight courts and a cup, alone or for two on one phone.",
+        "icon": "swords",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-workshop",
+        "name": "Goo Workshop",
+        "category": "Strategy",
+        "description": "Lay belts from goo springs to mixers, presses, and painters on one floor that keeps growing, until machines are building machines.",
+        "icon": "gear",
+        "theme": "secondary"
+    },
+    {
+        "id": "copy-the-goo",
+        "name": "Copy the Goo",
+        "category": "Memory",
+        "description": "See a goo in its costume for a few seconds, then dress another just like it from memory. 30 guests, then a ball without end.",
+        "icon": "face-laugh",
+        "theme": "success"
+    },
+    {
+        "id": "goo-shuffle",
+        "name": "Goo Shuffle",
+        "category": "Memory",
+        "description": "Keep your eye on the goo under the moving cups. The moves get faster, and Fumble learns new tricks. 30 shows, then encores.",
+        "icon": "shuffle",
+        "theme": "success"
+    },
+    {
+        "id": "night-watch",
+        "name": "Night Watch",
+        "category": "Memory",
+        "description": "Find the little goos hiding in the dark by lantern light, then remember where each one is. 30 cozy nights, and more without end.",
+        "icon": "moon",
+        "theme": "success"
+    },
+    {
+        "id": "what-changed",
+        "name": "What Changed?",
+        "category": "Memory",
+        "description": "Look at the room, blink, and find what a cheeky goo has moved, swapped, or taken. 30 rooms, then new ones without end.",
+        "icon": "eye",
+        "theme": "success"
     },
     {
         "id": "pairs",
         "name": "Pairs",
         "category": "Memory",
         "description": "Turn over cards two at a time and find every pair.",
-        "icon": "cards"
+        "icon": "cards",
+        "theme": "success"
     },
     {
         "id": "echo",
         "name": "Echo",
         "category": "Memory",
         "description": "Watch and listen, then repeat the pattern. It grows by one every round.",
-        "icon": "broadcast"
+        "icon": "broadcast",
+        "theme": "success"
     },
     {
         "id": "odd-one-out",
         "name": "Odd One Out",
         "category": "Memory",
         "description": "One blob isn't like the others. Find it before the time runs out, again and again.",
-        "icon": "magnifying-glass"
+        "icon": "magnifying-glass",
+        "theme": "success"
     },
     {
         "id": "quick-tap",
         "name": "Quick Tap",
         "category": "Memory",
         "description": "Tap the numbers in order as fast as you can.",
-        "icon": "stopwatch"
+        "icon": "stopwatch",
+        "theme": "success"
     },
     {
         "id": "timeline",
         "name": "Timeline",
         "category": "Trivia",
         "description": "Put moments from history in order, one card at a time.",
-        "icon": "calendar"
+        "icon": "calendar",
+        "theme": "tertiary"
     },
     {
         "id": "higher-or-lower",
         "name": "Higher or Lower",
         "category": "Trivia",
         "description": "Which is taller, wider, or larger? Ten quick questions.",
-        "icon": "scale-balanced"
+        "icon": "scale-balanced",
+        "theme": "tertiary"
+    },
+    {
+        "id": "true-or-goo",
+        "name": "True or Goo",
+        "category": "Trivia",
+        "description": "Seven goos tell tall tales, and some are pure goo. Swipe right for true and left for goo. 370 facts and a daily ten.",
+        "icon": "scale-balanced",
+        "theme": "tertiary"
     },
     {
         "id": "where-is-it",
         "name": "Where Is It?",
         "category": "Trivia",
         "description": "Drop a pin on the map where you think each city is, and see how close you got.",
-        "icon": "globe"
+        "icon": "globe",
+        "theme": "tertiary"
+    },
+    {
+        "id": "close-enough",
+        "name": "Close Enough",
+        "category": "Trivia",
+        "description": "How long, how old, how many? Slide to your best guess and beat three goos who guess too. 210 questions and a daily seven.",
+        "icon": "ruler",
+        "theme": "tertiary"
     },
     {
         "id": "five-a-day",
         "name": "Five a Day",
         "category": "Trivia",
         "description": "Five quick questions, new every day.",
-        "icon": "lightbulb"
+        "icon": "lightbulb",
+        "theme": "tertiary"
+    },
+    {
+        "id": "goo-fishing",
+        "name": "Goo Fishing",
+        "category": "Relax",
+        "description": "Cast near a shadow, wait for the float, and bring a goo in for its picture. Forty to meet, all year round.",
+        "icon": "droplet",
+        "theme": "success"
+    },
+    {
+        "id": "marble-run",
+        "name": "Marble Run",
+        "category": "Relax",
+        "description": "Build a marble run in 3D with loops, swirls, springs, and bells, let little goos roll down it, and share it by link.",
+        "icon": "joystick",
+        "theme": "success"
     },
     {
         "id": "color-sort",
         "name": "Color Sort",
         "category": "Relax",
         "description": "Pour goo from jar to jar until every jar holds one color.",
-        "icon": "potion"
+        "icon": "potion",
+        "theme": "success"
+    },
+    {
+        "id": "goo-reef",
+        "name": "Goo Reef",
+        "category": "Relax",
+        "description": "Bring color back to a gray ocean. Plant corals and weeds, and find out who needs whom, until the whole reef is alive.",
+        "icon": "anchor",
+        "theme": "success"
     },
     {
         "id": "goo-studio",
         "name": "Goo Studio",
         "category": "Relax",
         "description": "Dress up your own goo in 3D. Mix hats, glasses, wings, and colors, then save your favorite looks.",
-        "icon": "paintbrush"
+        "icon": "paintbrush",
+        "theme": "success"
+    },
+    {
+        "id": "goo-zoo",
+        "name": "Goo Zoo",
+        "category": "Relax",
+        "description": "Hatch strange goo creatures that mix the looks of their parents, build each one the home it dreams of, and welcome visitors.",
+        "icon": "paw",
+        "theme": "success"
+    },
+    {
+        "id": "goo-castaway",
+        "name": "Goo Castaway",
+        "category": "Relax",
+        "description": "Washed up on an island: gather, craft by picture, build a camp, befriend shy animals, and light the dark lighthouse.",
+        "icon": "campfire",
+        "theme": "success"
     },
     {
         "id": "goo-valley",
         "name": "Goo Valley",
         "category": "Relax",
         "description": "Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neighbors' orders at your own pace.",
-        "icon": "house"
+        "icon": "house",
+        "theme": "success"
     },
     {
         "id": "jigsaw",
         "name": "Jigsaw",
         "category": "Relax",
         "description": "Put a picture back together, with 16, 36, or 64 pieces. There is a new goo picture nearly every time.",
-        "icon": "puzzle-piece"
+        "icon": "puzzle-piece",
+        "theme": "success"
     },
     {
         "id": "goo-garden",
         "name": "Goo Garden",
         "category": "Relax",
         "description": "Mix two colors of goo to grow a plant, and collect all 21.",
-        "icon": "seedling"
+        "icon": "seedling",
+        "theme": "success"
+    },
+    {
+        "id": "goo-lab",
+        "name": "Goo Lab",
+        "category": "Relax",
+        "description": "Mix two goos and see who pops out. Fire and water make steam, and there are 215 to find, each with a face of its own.",
+        "icon": "potion",
+        "theme": "success"
     },
     {
         "id": "color-by-number",
         "name": "Color by Number",
         "category": "Relax",
         "description": "Fill in a picture one numbered color at a time.",
-        "icon": "paintbrush"
+        "icon": "paintbrush",
+        "theme": "success"
+    },
+    {
+        "id": "goo-band",
+        "name": "Goo Band",
+        "category": "Relax",
+        "description": "Put goos on a stage, each with a loop of its own, and build a song. It's always in time and in tune, whoever plays.",
+        "icon": "music",
+        "theme": "success"
+    },
+    {
+        "id": "goo-cafe",
+        "name": "Goo Café",
+        "category": "Relax",
+        "description": "Run a small café in 3D. Keep each order in your head, hear your regulars' stories a visit at a time, and fit the place out.",
+        "icon": "mug-hot",
+        "theme": "success"
+    },
+    {
+        "id": "tidy-up",
+        "name": "Tidy Up",
+        "category": "Relax",
+        "description": "Pack odd-shaped things neatly into boxes and shelves, room by room, and find out who lives there. No timer, and nothing breaks.",
+        "icon": "box-archive",
+        "theme": "success"
+    },
+    {
+        "id": "domino-day",
+        "name": "Domino Day",
+        "category": "Relax",
+        "description": "Draw long lines of dominoes with your finger, push the first one, and watch them all fall, past bells, steps, pools, and machines.",
+        "icon": "chevrons-right",
+        "theme": "success"
+    },
+    {
+        "id": "goo-aquarium",
+        "name": "Goo Aquarium",
+        "category": "Relax",
+        "description": "Raise small sea goos in a tank of their own. Feed them, decorate, and find out what each one loves most.",
+        "icon": "heart",
+        "theme": "success"
+    },
+    {
+        "id": "mirror-paint",
+        "name": "Mirror Paint",
+        "category": "Relax",
+        "description": "Paint one line, and it blooms all around. Eight kinds of mirrors, goo that drips and glows, and a gallery to fill.",
+        "icon": "snowflake",
+        "theme": "success"
+    },
+    {
+        "id": "tiny-quest",
+        "name": "Tiny Quest",
+        "category": "Relax",
+        "description": "Six short, funny tales told by goos, where you choose what happens next. Collect all 47 endings, and never a sad one.",
+        "icon": "scroll",
+        "theme": "success"
+    },
+    {
+        "id": "goo-mold",
+        "name": "Goo Mold",
+        "category": "Relax",
+        "description": "Pour goo into a mold and stop at the line. Some goo is quick, some keeps growing, and every mold wakes up at the end.",
+        "icon": "droplet",
+        "theme": "success"
+    },
+    {
+        "id": "finish-the-picture",
+        "name": "Finish the Picture",
+        "category": "Relax",
+        "description": "One squiggle a day, the same for everybody. What do you see in it? Draw the rest, and three goos guess what it is.",
+        "icon": "pencil",
+        "theme": "success"
     },
     {
         "id": "goo-harvest",
         "name": "Goo Harvest",
         "category": "Relax",
         "description": "Walk through the fields to cut wheat, corn, and pumpkins, sell them at the barn, and grow a small patch into a large farm.",
-        "icon": "leaf"
+        "icon": "leaf",
+        "theme": "success"
+    },
+    {
+        "id": "goo-doodle",
+        "name": "Goo Doodle",
+        "category": "Relax",
+        "description": "Draw anybody you like, and watch your drawing puff up into a living 3D goo who moves in with all the others.",
+        "icon": "pencil",
+        "theme": "success"
     }
 ]

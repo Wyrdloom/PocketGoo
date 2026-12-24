@@ -9,7 +9,7 @@ fn start(puzzle) {
 
 fn begin() {
     this.phase = "play"; this.time = 0.0; this.wait = 0.0; this.x = 0.0; this.z = 0.0; this.way = [0.3, 1.0]; this.size = 1.0; this.zoom = 1.0; this.safe = 0.0;
-    this.stick = (); this.pull = [0.0, 0.0]; this.got = 0.0; this.things = []; this.goos = []; this.eaten = 0; this.turn = 0;
+    this.stick_up(); this.got = 0.0; this.things = []; this.goos = []; this.eaten = 0; this.turn = 0;
     let out = this.edge();
     // Gardens of small things, then the larger ones wherever there's room
     for g in 0..9 {
@@ -54,23 +54,19 @@ fn part() { min(this.got / this.all, 1.0) }
 
 fn on_press(x, y) {
     if this.phase != "play" { return false; }
-    this.stick = [x, y]; this.pull = [0.0, 0.0];
+    this.stick_down(x, y);
     true
 }
 
 fn on_move(x, y) {
-    if this.stick == () { return true; }
-    let dx = x - this.stick[0];
-    let dy = y - this.stick[1];
-    let far = distance(0, 0, dx, dy);
-    if far > 0.13 { this.stick = [x - dx / far * 0.13, y - dy / far * 0.13]; dx = dx / far * 0.13; dy = dy / far * 0.13; }
-    this.pull = if far < 0.012 { [0.0, 0.0] } else { [dx / 0.1, dy / 0.1] };
+    this.stick_move(x, y);
     true
 }
 
-fn on_release(x, y) { this.stick = (); this.pull = [0.0, 0.0]; true }
+fn on_release(x, y) { this.stick_up(); true }
 
-fn spots() { if this.phase == "play" || this.wait > 0.0 { [] } else { [#{ id: "on", x: 0.2, y: 0.88, w: 0.6, h: 0.13, label: if this.phase == "won" { "Stage " + (this.stage + 1) } else { "Try this stage again" } }] } }
+fn buttons() { [["on", if this.phase == "won" { "Stage " + (this.stage + 1) } else { "Try this stage again" }]] }
+fn spots() { if this.phase == "play" || this.wait > 0.0 { [] } else { card_spots(this.buttons()) } }
 
 fn on_spot(id) {
     sound("tap");
@@ -93,23 +89,20 @@ fn on_frame(seconds) {
     this.pull_in(seconds);
     this.move_goos(seconds);
     if this.part() >= this.goal() {
-        this.phase = "won"; this.wait = 0.9; this.stick = (); this.pull = [0.0, 0.0];
+        this.phase = "won"; this.wait = 0.9; this.stick_up();
         sound("win");
-        for k in 0..4 { burst(0.2 + k * 0.2, 0.5, ["hero", "yellow", "good", "foe"][k], 22); }
+        fireworks(["hero", "yellow", "good", "foe"], 0.5);
     } else if this.time >= setting("seconds") {
-        this.phase = "lost"; this.wait = 0.6; this.stick = (); this.pull = [0.0, 0.0];
+        this.phase = "lost"; this.wait = 0.6; this.stick_up();
         sound("lose");
     }
     true
 }
 
 fn walk(seconds) {
-    let dx = this.pull[0];
-    let dz = this.pull[1];
-    if held("ArrowLeft") || held("a") { dx -= 1.0; }
-    if held("ArrowRight") || held("d") { dx += 1.0; }
-    if held("ArrowUp") || held("w") { dz -= 1.0; }
-    if held("ArrowDown") || held("s") { dz += 1.0; }
+    let push = this.steer();
+    let dx = push[0];
+    let dz = push[1];
     let much = distance(0, 0, dx, dz);
     if much < 0.05 { return; }
     this.way = [dx / much, dz / much];
@@ -272,27 +265,19 @@ fn thing(t, time) {
 }
 
 fn over() {
-    rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
-    text("Stage " + this.stage, 0.165, 0.073, 0.05, "light");
+    badge("Stage " + this.stage, 0.03, 0.03, 0.27);
     let left = this.left();
     rect(0.74, 0.03, 0.23, 0.085, 0.042, if left <= 10 && this.phase == "play" { "warn" } else { "shade" });
-    text((left / 60) + ":" + (if left % 60 < 10 { "0" } else { "" }) + (left % 60), 0.855, 0.073, 0.05, "light");
+    text(minutes(left), 0.855, 0.073, 0.05, "light");
     rect(0.1, 0.135, 0.8, 0.066, 0.033, "shade");
     let full = min(this.part() / this.goal(), 1.0);
     if full > 0.05 { rect(0.108, 0.143, 0.784 * full, 0.05, 0.025, "good"); }
     text((this.part() * 100.0).to_int() + "% of " + (this.goal() * 100.0).round().to_int() + "%", 0.5, 0.169, 0.042, "light");
     if this.stick != () {
-        ring(this.stick[0] - 0.12, this.stick[1] - 0.12, 0.24, 0.24, 0.012, "stick");
-        plain_oval(this.stick[0] + this.pull[0] * 0.07 - 0.05, this.stick[1] + this.pull[1] * 0.07 - 0.05, 0.1, 0.1, "stick");
-    } else if this.time < 6.0 && this.phase == "play" { ring(0.38, 1.26, 0.24, 0.24, 0.012, "stick"); plain_oval(0.45, 1.33, 0.1, 0.1, "stick"); }
+        this.draw_stick();
+    } else if this.time < 6.0 && this.phase == "play" { draw_stick_hint(0.5, 1.38); }
     if this.phase != "play" && this.wait <= 0.0 {
         let won = this.phase == "won";
-        rect(0.09, 0.44, 0.82, 0.61, 0.06, "shade");
-        rect(0.11, 0.46, 0.78, 0.57, 0.05, "panel");
-        text(if won { "All cleaned up!" } else { "Out of time" }, 0.5, 0.55, 0.074, if won { "button" } else { "heart" });
-        goo(#{ name: "cheer", x: 0.4, y: 0.6, size: 0.19, color: "hero", mood: if won { "joy" } else { "sad" } });
-        text(this.eaten + " things absorbed", 0.5, 0.835, 0.045, "soft");
-        rect(0.2, 0.88, 0.6, 0.13, 0.05, "button");
-        text(if won { "Stage " + (this.stage + 1) } else { "Try this stage again" }, 0.5, 0.945, 0.052, "light");
+        draw_card(#{ title: if won { "All cleaned up!" } else { "Out of time" }, good: won, goo: "hero", says: this.eaten + " things absorbed" }, this.buttons());
     }
 }

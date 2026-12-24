@@ -1,0 +1,221 @@
+{
+ "name": "Dots and Fences",
+ "category": "Strategy",
+ "order": 32,
+ "icon": "square",
+ "description": "Take turns building fences. Close a garden and a goo of yours moves in. Fence in the most, against a rival or a friend.",
+ "keywords": "dots and boxes, squares, lines, paper and pencil game, two players, same phone, computer, fences, gardens",
+ "how": [
+  "Tap between two posts to build a fence there. You can slide to another place before you let go.",
+  "Build a garden's fourth fence, and one of your goos moves in. Then you build again.",
+  "A garden with three fences is a gift to whoever goes next, so take care with the third.",
+  "When every garden is taken, the side with the most goos wins.",
+  "Play Sprig, Granny Marl, or the King of Gloom, or pick **Two players** to share the screen."
+ ],
+ "tips": [
+  "Early on, never build a garden's third fence. Look for places where both sides still have two open.",
+  "Later, every fence gives something away. Then open the shortest row of gardens first.",
+  "Before you take the last two gardens of a long row, stop and think. Leaving them can make the other side open the next row for you.",
+  "Count the long rows. Who has to open the first one usually loses."
+ ],
+ "keys": "Move with the arrow keys and press Enter to build a fence.",
+ "background": "back",
+ "backdrop": "meadow",
+ "height": 1.26,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "solved": "You win!",
+ "levels": [
+  {
+   "name": "Easy",
+   "rival": 0,
+   "skill": 1,
+   "size": 4
+  },
+  {
+   "name": "Medium",
+   "rival": 1,
+   "skill": 2,
+   "size": 5
+  },
+  {
+   "name": "Hard",
+   "rival": 2,
+   "skill": 3,
+   "size": 5
+  },
+  {
+   "name": "Two players",
+   "skill": 0,
+   "size": 5
+  }
+ ],
+ "colors": {
+  "back": "#8fd0f0",
+  "frame": "#4f6fd8a6",
+  "floor": "#e8f6ffb8",
+  "grass": "#8fd672",
+  "grass2": "#7fcb64",
+  "post": "#ffffff",
+  "gap": "#3f5a8f38",
+  "blue": "#2f8bff",
+  "red": "#e5483f",
+  "sprig": "#3faa38",
+  "marl": "#e0568f",
+  "king": "#8a35c9",
+  "shade": "#181d4ad8",
+  "panel": "#ffffff",
+  "ink": "#2b2340",
+  "light": "#ffffff",
+  "gold": "#ffc928",
+  "leaf": "#2f8f35",
+  "petal": "#ff9ac0"
+ },
+ "sounds": {
+  "build": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 190,
+   "time": 0.07,
+   "volume": 0.45
+  },
+  "theirs": {
+   "wave": "triangle",
+   "from": 210,
+   "to": 150,
+   "time": 0.08,
+   "volume": 0.45
+  },
+  "claim": {
+   "wave": "sine",
+   "from": 420,
+   "to": 840,
+   "time": 0.16,
+   "volume": 0.4
+  },
+  "lost": {
+   "wave": "sine",
+   "from": 340,
+   "to": 250,
+   "time": 0.14,
+   "volume": 0.35
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.6,
+   "volume": 0.4
+  },
+  "lose": {
+   "wave": "sine",
+   "from": 360,
+   "to": 180,
+   "time": 0.5,
+   "volume": 0.3
+  }
+ },
+ "pieces": [],
+ "content": {
+  "rivals": [
+   {
+    "who": "Sprig",
+    "color": "sprig",
+    "eyes": "slits",
+    "hat": "leaf",
+    "hat_color": "leaf",
+    "lines": {
+     "start": [
+      "I'll build the best fence. Watch!",
+      "Every goo needs a garden.",
+      "Does this one need a gate?"
+     ],
+     "claim": [
+      "My garden! With a view!",
+      "Move in, move in!"
+     ],
+     "many": [
+      "They're all moving in at once!"
+     ],
+     "ouch": [
+      "Oh no, I left the gate open!",
+      "You're quick with a fence!"
+     ],
+     "win": [
+      "Look at my whole village!"
+     ],
+     "lose": [
+      "Can I visit your gardens?",
+      "So many neighbors!"
+     ]
+    }
+   },
+   {
+    "who": "Granny Marl",
+    "color": "marl",
+    "eyes": "slits",
+    "hat": "cloud",
+    "hat_color": "#ffffff",
+    "lines": {
+     "start": [
+      "Good fences make good neighbors, dear.",
+      "I've measured it. Twice.",
+      "Mind the flower beds, dear."
+     ],
+     "claim": [
+      "Such a tidy little plot.",
+      "Curtains up, dear."
+     ],
+     "many": [
+      "I do love a whole street, dear."
+     ],
+     "ouch": [
+      "Well! In front of my begonias.",
+      "You did that on purpose, dear."
+     ],
+     "win": [
+      "Tea in the garden, then?"
+     ],
+     "lose": [
+      "Beautiful work, dear. Straight posts.",
+      "I'll bring you some seedlings."
+     ]
+    }
+   },
+   {
+    "who": "King of Gloom",
+    "color": "king",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "gold",
+    "lines": {
+     "start": [
+      "Gardens. Where the sun gets in. Ugh.",
+      "I shall fence off the shade.",
+      "I plan long streets. Very long."
+     ],
+     "claim": [
+      "The crown claims this shade.",
+      "Mine. Plant something gloomy."
+     ],
+     "many": [
+      "Behold. An entire gloomy street."
+     ],
+     "ouch": [
+      "You planned that. I respect it.",
+      "My shade! Sunlit! Horrible!"
+     ],
+     "win": [
+      "The kingdom is well fenced."
+     ],
+     "lose": [
+      "So much sunshine. I'll need a hat.",
+      "Fine fences. I almost smiled."
+     ]
+    }
+   }
+  ]
+ },
+ "settings": {}
+}

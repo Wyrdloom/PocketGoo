@@ -1,0 +1,404 @@
+{
+ "name": "Daily Path",
+ "order": 0,
+ "icon": "map",
+ "description": "Cross a small field in the fewest steps, over ice, falling planks, and a sleepy cow. A new one each day, the same for everybody.",
+ "keywords": "daily puzzle, path puzzle, shortest path, fewest moves, sliding puzzle, ice puzzle, logic, daily challenge, 3d",
+ "how": [
+  "Fetch the parcels, then bring them to the goo who's waiting. Slide a finger to walk, one square a step.",
+  "On ice you slide until something stops you, and it's only one step. Mushrooms bounce you over a square, and a turtle takes you right across.",
+  "Planks fall once you've crossed them. Posy the cow sleeps in the way, and shuffles on when you nudge her, if she has room.",
+  "Take steps back as often as you like, and start again whenever you want. They don't count.",
+  "At the end you see the fewest steps there are. A best way without help is worth three stars, and you can try again."
+ ],
+ "tips": [
+  "Look at where the post goes last, and think backwards from there.",
+  "A slide or a ride is one step however far it goes, so a detour to the ice can pay.",
+  "Fetch what's behind the planks in one go, since they won't carry you back.",
+  "The closest parcel first is often the long way round. Weekends have three of them.",
+  "If there's no way on any more, the game says so. Just undo."
+ ],
+ "keys": "Walk with the arrow keys. Z takes a step back, R starts the field again, H shows the next step, and Escape goes home.",
+ "pad_how": "Walk with the D-pad or stick. B takes a step back, X shows the next one, and Y goes home.",
+ "pad": {
+  "b": "z",
+  "x": "h",
+  "y": "Escape"
+ },
+ "background": "low",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start over? Your streak and your practice fields will be gone.",
+ "settings": {},
+ "category": "Puzzle",
+ "one_a_day": true,
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#bfe4ff",
+  "hero": "#2f8bff",
+  "good": "#3fae5a",
+  "bad": "#e8485c",
+  "star": "#ffc83d",
+  "pink": "#ff8fb4",
+  "goo": "#59e07a",
+  "yellow": "#ffc83d",
+  "purple": "#a873f0",
+  "orange": "#ff9142",
+  "teal": "#3fc9c0",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "post": "#e8485c",
+  "cow": "#f59a52"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.22
+  },
+  "step": {
+   "wave": "sine",
+   "from": 280,
+   "to": 330,
+   "time": 0.05,
+   "volume": 0.12
+  },
+  "bump": {
+   "wave": "sine",
+   "from": 190,
+   "to": 150,
+   "time": 0.1,
+   "volume": 0.2
+  },
+  "back": {
+   "wave": "sine",
+   "from": 420,
+   "to": 260,
+   "time": 0.1,
+   "volume": 0.2
+  },
+  "idea": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 1050,
+   "time": 0.2,
+   "volume": 0.25
+  },
+  "no": {
+   "wave": "sine",
+   "from": 330,
+   "to": 210,
+   "time": 0.28,
+   "volume": 0.22
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.55,
+   "volume": 0.3
+  },
+  "take": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 880,
+   "time": 0.14,
+   "volume": 0.26
+  },
+  "slide": {
+   "wave": "sine",
+   "from": 700,
+   "to": 420,
+   "time": 0.24,
+   "volume": 0.16
+  },
+  "bounce": {
+   "wave": "sine",
+   "from": 260,
+   "to": 820,
+   "time": 0.26,
+   "volume": 0.28
+  },
+  "ride": {
+   "wave": "sine",
+   "from": 240,
+   "to": 360,
+   "time": 0.4,
+   "volume": 0.2
+  },
+  "crack": {
+   "wave": "square",
+   "from": 240,
+   "to": 70,
+   "time": 0.16,
+   "volume": 0.1
+  },
+  "moo": {
+   "wave": "sawtooth",
+   "from": 170,
+   "to": 120,
+   "time": 0.5,
+   "volume": 0.14
+  }
+ },
+ "content": {
+  "known": {
+   "days": [ 55, 265, 958, 573, 161, 14, 122, 31, 33, 825, 775, 26, 234, 102, 117, 686, 837, 3149, 212, 56, 208, 4, 73, 187, 147, 77, 130, 128, 161, 1174, 2253, 651, 160, 3, 8, 40, 4, 847, 2351, 19, 277, 11, 54, 1460, 1683, 100, 1, 10, 16, 64, 126, 107, 1440, 90, 22, 93, 47, 237, 761, 1145, 163, 31, 87, 5, 76, 481, 903, 61, 676, 28, 82, 399, 55, 20625, 69, 12, 6, 9, 206, 193, 266, 29, 64, 6, 11, 226, 1113, 1036, 62, 47, 70, 62, 40, 201, 231, 1, 29, 3, 8, 62, 2357, 1423, 87, 175, 84, 27, 87, 2691, 862, 21, 342, 368, 3, 140, 642, 319, 5, 97, 27, 11, 130, 1123, 5240, 23, 194, 141, 18, 699, 74, 600, 172, 51, 90, 30, 5, 5365, 18, 35, 173, 32, 95, 119, 265, 525, 34, 5, 56, 59, 63, 599, 3039, 18, 150, 393, 35, 120, 369, 3501, 9, 51, 104, 20, 6, 304, 1429, 10, 185, 147, 151, 1041, 1716, 22, 15, 79, 74, 57, 15, 1666, 3445, 15, 613, 120, 35, 71, 615, 102, 100, 50, 41, 49, 44, 76, 1817, 14, 352, 658, 212, 544, 16, 583, 28, 72, 141, 1, 9, 870, 162, 8, 41, 105, 158, 321, 955, 203, 37, 29, 90, 75, 163, 125, 149, 14, 81, 312, 30, 854, 753, 2078, 122, 2, 75, 2, 134, 766, 2444, 6, 55, 32, 64, 478, 122, 1555, 45, 35, 20, 40, 92, 508, 1021, 114, 458, 66, 154, 111, 475, 204, 151, 22, 32, 45, 6, 157, 5175, 18, 133, 12, 57, 71, 120, 606, 61, 54, 12, 13, 16, 8331, 1334, 15, 20, 75, 81, 1030, 2343, 6399, 45, 129, 91, 94, 68, 626, 835, 18, 278, 62, 19, 241, 288, 5446, 195, 19, 46, 36, 15, 138, 4743, 30, 397, 64, 34, 1424, 519, 510, 48, 3, 93, 70, 280, 311, 1328, 1, 57, 7, 158, 34, 1040, 667, 94, 148, 59, 58, 78, 324, 843, 71, 67, 57, 10, 526, 144, 1589, 217, 1, 285, 80, 158, 1644, 535, 24, 126, 72, 28, 300, 481, 8850, 32, 4, 45, 1, 26, 744, 200, 22, 371, 50, 185, 316, 550, 4872, 150, 83, 93, 19, 82, 640, 3392, 12, 177, 73, 65, 227, 1043, 565, 48, 3, 363, 18, 449, 16, 2374, 87, 80, 43, 26, 118, 625, 640, 165, 47, 225, 18, 231, 278, 1726, 17, 336, 44, 190, 210, 451, 551, 67, 5, 113, 7, 156, 3539, 1404, 1, 224, 536, 5, 402, 2177, 1622, 25, 82, 217, 44, 86, 68, 58, 5, 125, 43, 92, 212, 28, 8104, 192, 64, 118, 13, 8, 240, 2837, 24, 309, 386, 136, 351, 222, 345, 108, 142, 78, 54, 26, 528, 5130, 19, 51, 40, 143, 786, 1312, 737, 56, 31, 311, 39, 114, 94, 4954, 9, 77, 18, 82, 1527, 34, 1835, 228, 25, 5, 88, 94, 3214, 166, 14, 23, 71, 229, 579, 1664, 7859, 84, 216, 96, 9, 75, 703, 107, 8, 657, 354, 226, 233, 115, 6742, 53, 96, 602, 44, 272, 1156, 535, 17, 41, 404, 320, 558, 811, 466, 17, 4, 130, 28, 29, 79, 4337, 60, 185, 261, 73, 612, 2152, 1243, 267, 28, 193, 58, 12, 218, 477, 1, 161, 211, 164, 53, 853, 881, 104, 23, 59, 81, 22, 994, 2321, 26, 150, 18, 117, 345, 40, 2744, 56, 71, 205, 110, 61, 158, 263, 21, 375, 14, 340, 367, 99, 2870, 49, 25, 42, 41, 133, 1308, 308, 37, 176, 60, 80, 187, 261, 209, 79, 37, 24, 102, 6, 598, 2362, 39, 42, 97, 17, 639, 643, 65, 2, 13, 31, 22, 17, 884, 3336, 63, 123, 478, 248, 737, 860, 429, 181, 50, 8, 3, 47, 141, 110, 60, 34, 156, 2, 94, 989, 785, 17, 53, 80, 14, 181, 1122, 3190, 20, 23, 40, 8, 565, 607, 3065, 137, 13, 495, 25, 387, 733, 1437, 39, 25, 120, 43, 136, 176, 26, 262, 7, 120, 67, 85, 619, 2778, 53, 504, 40, 175, 359, 1011, 48, 188, 29, 7, 21, 89, 732, 1439, 74, 105, 352, 93, 125, 67, 2855, 290, 16, 170, 25, 201, 2023, 211, 42, 39, 188, 7, 183, 2500, 4073, 119, 9, 131, 28, 82, 780, 132, 21, 168, 37, 412, 222, 270, 2922, 171, 14, 34, 13, 194, 28, 3460, 12, 28, 22, 107, 425, 371, 334, 27, 75, 285, 9, 123, 93, 2520, 10, 208, 63, 18, 453, 974, 675, 149, 47, 26, 5, 50, 5, 1735, 8, 147, 282, 176, 913, 23, 3093, 80, 34, 648, 45, 287, 1170, 1201, 31, 382, 110, 362, 308, 189, 413, 183, 77, 145, 2, 95, 582, 190, 1, 50, 614, 112, 338, 309, 1415, 78, 16, 31, 16, 160, 235, 592, 20, 349, 212, 205, 580 ],
+   "first": 20811,
+   "more": [ 2, 2, 4, 5, 3, 2, 1, 11, 1, 6, 1, 242, 4, 136, 61, 82, 119, 35, 20, 41, 3473, 46, 7, 619, 245, 80, 1290, 44, 30, 92, 10, 75, 37, 58, 98, 3260, 197, 72, 263, 84, 81, 109, 71, 931, 100, 128, 107, 2061, 5, 14, 1336, 105, 51, 836, 179, 27, 661, 5, 137, 154, 93, 32, 528, 392, 44, 337, 53, 2, 812, 3, 305, 937, 105, 1663, 3, 30, 48, 478, 158, 25, 1701, 130, 295, 421, 11, 2, 278, 34, 767, 4, 399, 131, 366, 66, 408, 1370, 384, 21, 4401, 7, 78, 1536, 64, 22, 55, 26, 406, 329, 61, 45, 2605, 24, 90, 38, 90, 35, 472, 7, 231, 244, 587, 359, 2156, 132, 58, 3298, 229, 80, 1316, 32, 88, 547, 334, 30, 1, 48, 62, 734, 28, 7, 4361, 167, 1, 681, 5, 59, 457, 16, 3, 164 ]
+  },
+  "themes": [
+   {
+    "name": "meadow",
+    "sky": [
+     "#4fa8f0",
+     "#dff4ff"
+    ],
+    "sun": [ -0.45, 0.8, 0.5, 1 ],
+    "ground": "#58b03c",
+    "ground_look": "grass",
+    "grass": [
+     "#7fd05a",
+     "#69bf48"
+    ],
+    "grass_look": "plain",
+    "edge": "#a99bc4",
+    "edge_look": "stone",
+    "bush": "#3f9a4a",
+    "leaf": "#4f9a3f",
+    "flowers": [
+     "#ff9fc4",
+     "#ffd35f",
+     "#ffffff"
+    ]
+   },
+   {
+    "name": "blossom",
+    "sky": [
+     "#8f9cf0",
+     "#ffe4f0"
+    ],
+    "sun": [ -0.5, 0.75, 0.45, 1 ],
+    "ground": "#7cc46a",
+    "ground_look": "grass",
+    "grass": [
+     "#a8e08a",
+     "#92d078"
+    ],
+    "grass_look": "plain",
+    "edge": "#c79bd8",
+    "edge_look": "stone",
+    "bush": "#ff7fb4",
+    "leaf": "#ff4f9c",
+    "flowers": [
+     "#ffffff",
+     "#ffd35f",
+     "#ff6f9f"
+    ]
+   },
+   {
+    "name": "snow",
+    "sky": [
+     "#5fa8e8",
+     "#f2f8ff"
+    ],
+    "sun": [ -0.4, 0.75, 0.55, 1 ],
+    "ground": "#eaf3fb",
+    "ground_look": "sand",
+    "grass": [
+     "#ffffff",
+     "#dce8f6"
+    ],
+    "grass_look": "plain",
+    "edge": "#8fa8cc",
+    "edge_look": "stone",
+    "bush": "#8aa0b8",
+    "leaf": "#3f8a6a",
+    "flowers": [
+     "#ff9fc4",
+     "#7fdcf0",
+     "#ffd35f"
+    ]
+   },
+   {
+    "name": "autumn",
+    "sky": [
+     "#e08a5a",
+     "#ffe8c0"
+    ],
+    "sun": [ -0.6, 0.6, 0.5, 1 ],
+    "ground": "#c9b040",
+    "ground_look": "grass",
+    "grass": [
+     "#e0cf62",
+     "#d0bb4c"
+    ],
+    "grass_look": "plain",
+    "edge": "#a9785f",
+    "edge_look": "stone",
+    "bush": "#e07a3a",
+    "leaf": "#e8843a",
+    "flowers": [
+     "#ff6f5a",
+     "#ffd35f",
+     "#ffffff"
+    ]
+   }
+  ],
+  "friends": [
+   {
+    "name": "Hopkin",
+    "color": "goo",
+    "wears": [
+     "glasses"
+    ],
+    "eyes": "round"
+   },
+   {
+    "name": "Penny",
+    "color": "pink",
+    "wears": [
+     "bow"
+    ],
+    "eyes": "round"
+   },
+   {
+    "name": "Myrtle",
+    "color": "purple",
+    "wears": [
+     "straw_hat"
+    ],
+    "eyes": "round"
+   },
+   {
+    "name": "Olaf Dew",
+    "color": "orange",
+    "wears": [
+     "beanie"
+    ],
+    "eyes": "round"
+   },
+   {
+    "name": "Tilly Moss",
+    "color": "good",
+    "wears": [
+     "sprout"
+    ],
+    "eyes": "round"
+   },
+   {
+    "name": "Grandma Plop",
+    "color": "yellow",
+    "wears": [
+     "glasses",
+     "flowers"
+    ],
+    "eyes": "round"
+   },
+   {
+    "name": "Captain Drip",
+    "color": "bad",
+    "wears": [
+     "top_hat"
+    ],
+    "eyes": "round"
+   },
+   {
+    "name": "Wink",
+    "color": "teal",
+    "wears": [
+     "cat_ears"
+    ],
+    "eyes": "one"
+   }
+  ],
+  "people": {
+   "parsley": {
+    "who": "Parsley",
+    "color": "post",
+    "mood": "happy",
+    "wears": [
+     "helmet"
+    ]
+   },
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy",
+    "wears": [
+     "scarf"
+    ],
+    "right": true
+   },
+   "cow": {
+    "who": "Posy",
+    "color": "cow",
+    "mood": "sleepy",
+    "wears": [
+     "horns"
+    ],
+    "right": true
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "parsley",
+     "I'm Parsley, from the goo post. One field a day, please, parcel and all."
+    ],
+    [
+     "parsley",
+     "The short way, if you can find it. I've counted, and I'll tell you after."
+    ]
+   ],
+   "ice": [
+    [
+     "parsley",
+     "Mind the ice! You'll slide till something stops you. It's still only one step."
+    ]
+   ],
+   "planks": [
+    [
+     "parsley",
+     "Those planks are old. They'll hold you once, and then, plop."
+    ]
+   ],
+   "turtle": [
+    [
+     "parsley",
+     "Hop on Shelby. He swims to the other post, and he waits for you there."
+    ]
+   ],
+   "mushroom": [
+    [
+     "parsley",
+     "Step into a mushroom and you'll fly right over the next square."
+    ]
+   ],
+   "cow": [
+    [
+     "parsley",
+     "That's Posy. Give her a nudge and she'll shuffle on, if there's grass behind her."
+    ],
+    [
+     "cow",
+     "Zzz… five more minutes… zzz."
+    ]
+   ]
+  }
+ },
+ "recipe": {
+  "hardest": 1,
+  "tries": 100,
+  "numbers": [],
+  "choices": [],
+  "extras": []
+ }
+}

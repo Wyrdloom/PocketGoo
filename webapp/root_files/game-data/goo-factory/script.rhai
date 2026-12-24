@@ -224,10 +224,8 @@ fn on_key(key) {
     "keep"
 }
 
-fn spots() {
-    if this.phase != "won" || this.wait > 0.0 { return []; }
-    [#{ id: "again", x: 0.13, y: 0.9, w: 0.35, h: 0.12, label: "Do this one again" }, #{ id: "next", x: 0.52, y: 0.9, w: 0.35, h: 0.12, label: "Next factory" }]
-}
+fn buttons() { [["next", "Next", "Next factory"], ["again", "Again", "Do this one again"]] }
+fn spots() { if this.phase != "won" || this.wait > 0.0 { [] } else { card_spots(this.buttons()) } }
 
 fn on_spot(id) { sound("tap"); if id == "next" { this.stage += 1; } this.build(); true }
 
@@ -242,7 +240,7 @@ fn on_frame(seconds) {
             this.phase = "won"; this.wait = 0.6; sound("win");
             while this.stars.len() < this.stage { this.stars.push(0); }
             this.stars[this.stage - 1] = max(this.stars[this.stage - 1], this.earned());
-            for k in 0..4 { burst(0.2 + k * 0.2, 0.45, ["blue", "yellow", "pink", "green"][k], 20); }
+            fireworks(["blue", "yellow", "pink", "green"], 0.45);
         }
     }
     true
@@ -378,21 +376,12 @@ fn draw_node(i, x, z) {
 }
 
 fn over() {
-    rect(0.03, 0.03, 0.31, 0.085, 0.042, "shade");
-    text("Factory " + this.stage, 0.185, 0.073, 0.047, "light");
-    rect(0.38, 0.03, 0.3, 0.085, 0.042, "shade");
-    text("Belts " + this.used() + " / " + this.best, 0.53, 0.073, 0.043, "light");
-    rect(0.71, 0.03, 0.26, 0.085, 0.042, "shade");
+    badge("Factory " + this.stage, 0.03, 0.03, 0.31);
+    badge("Belts " + this.used() + " / " + this.best, 0.38, 0.03, 0.3);
     let now = this.earned();
-    for i in 0..3 { sign("star", 0.73 + i * 0.075, 0.041, 0.066, 0.064, if i < now { "star" } else { "ink" }); }
-    if this.stage == 1 && this.phase == "play" && this.used() == 0 && this.draft == () { rect(0.1, 1.38, 0.8, 0.085, 0.042, "shade"); text("Slide from the crystals to the machine", 0.5, 1.424, 0.039, "light"); }
+    star_badge(now, 0.71, 0.03, 0.26);
+    if this.stage == 1 && this.phase == "play" && this.used() == 0 && this.draft == () { hint("Slide from the crystals to the machine", 1.422); }
     if this.phase == "won" && this.wait <= 0.0 {
-        rect(0.07, 0.42, 0.86, 0.65, 0.06, "shade");
-        rect(0.09, 0.44, 0.82, 0.61, 0.05, "panel");
-        text("The factory runs!", 0.5, 0.53, 0.068, "button");
-        for i in 0..3 { let g = grow("star" + this.stage + i); sign("star", 0.5 + (i - 1) * 0.2 - 0.09 * g, 0.69 - 0.09 * g, 0.18 * g, 0.18 * g, if i < now { "star" } else { "faint" }); }
-        text(if now == 3 { "Not one belt too many" } else { "Try it with " + this.best + " pieces of belt" }, 0.5, 0.835, 0.04, "soft");
-        rect(0.13, 0.9, 0.35, 0.12, 0.045, "button"); text("Again", 0.305, 0.962, 0.048, "light");
-        rect(0.52, 0.9, 0.35, 0.12, 0.045, "button"); text("Next", 0.695, 0.962, 0.048, "light");
+        draw_card(#{ title: "The factory runs!", good: true, stars: now, goo: "blue", says: if now == 3 { "Not one belt too many" } else { "Try it with " + this.best + " pieces of belt" } }, this.buttons());
     }
 }

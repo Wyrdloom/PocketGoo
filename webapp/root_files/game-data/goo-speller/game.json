@@ -1,0 +1,820 @@
+{
+ "name": "Goo Speller",
+ "category": "Word",
+ "order": 0,
+ "icon": "comment",
+ "one_a_day": true,
+ "description": "Link letters into words and throw them at a grumpy goo until it cheers up. Longer words hit harder. 32 goos, then more without end.",
+ "keywords": "word battle, link letters, spelling, word search, word builder, vocabulary, story, levels, frozen letters, daily, 3d",
+ "how": [
+  "Drag from letter to letter, corners too, to spell a word of three to seven letters. Let go, and you throw it at the grumpy goo.",
+  "Longer words hit much harder: three letters hit for 3, five for 8, and seven for 18. A word of six or more also gives you a heart back.",
+  "A word of five or more leaves a golden letter. It doubles the next word you use it in.",
+  "The dots over the goo say how many words you have until it does something. A splat costs you a heart.",
+  "Every land has its own trouble: a letter that a goo can't stand, letters that hop, letters frozen in ice, and gloom that counts down.",
+  "Out of hearts? You take a nap, and go on right where you were. It only costs a star."
+ ],
+ "tips": [
+  "Save a golden letter for a long word. A long word with two golden letters is hard to beat.",
+  "When a goo can't stand a letter, every word with that letter in it hits twice as hard.",
+  "A word made beside a frozen letter thaws it.",
+  "A gloomy letter is an ordinary letter. Use it in a word before its number reaches 0, and the gloom is gone.",
+  "Look for endings such as ER, ED, and ING, and put them after a word you've already seen.",
+  "**Mix** gives all the letters new places, but the goo takes that as a word."
+ ],
+ "keys": "Type a word and press Enter to throw it. Backspace takes a letter back. Or move with the arrow keys and press Enter on each letter, and once more on the last. Press 1 for a hint, 2 to mix the letters, and Escape for the map.",
+ "pad_how": "Move with the stick or D-pad and press A on each letter, and once more on the last to throw the word. B takes a letter back, X shows a hint, and Y mixes the letters. RB goes to the buttons.",
+ "pad": {
+  "x": "1",
+  "y": "2",
+  "b": "Backspace"
+ },
+ "background": "night",
+ "height": 1.62,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "words": true,
+ "start_over": "Start again from the first goo? You'll lose your stars.",
+ "settings": {},
+ "levels": [],
+ "pieces": [
+  {
+   "type": "grid",
+   "x": 0.07,
+   "y": 0.735,
+   "w": 0.86,
+   "h": 0.86,
+   "rows": 5,
+   "cols": 5,
+   "near": 0.74
+  }
+ ],
+ "pictures": {},
+ "colors": {
+  "night": "#2a2152",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "star": "#ffd34d",
+  "hero": "#2f8bff",
+  "dot": "#ff7f9f",
+  "bean": "#ffc62e",
+  "mutter": "#e8a13a",
+  "skitter": "#7ac943",
+  "brrt": "#8fd8f5",
+  "murk": "#a06ee0",
+  "king": "#6d4bb8",
+  "tile": "#fff7ea",
+  "linked": "#6fb8ff",
+  "gold": "#ffc83d",
+  "ice": "#a8e2ff",
+  "gloom": "#6a4aa8",
+  "hop": "#a8e08a",
+  "heart": "#ff4f6d"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.2
+  },
+  "step": {
+   "wave": "sine",
+   "from": 420,
+   "to": 470,
+   "time": 0.05,
+   "volume": 0.18
+  },
+  "throw": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 760,
+   "time": 0.25,
+   "volume": 0.26
+  },
+  "hit": {
+   "wave": "triangle",
+   "from": 240,
+   "to": 90,
+   "time": 0.2,
+   "volume": 0.4
+  },
+  "big": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1180,
+   "time": 0.4,
+   "volume": 0.34
+  },
+  "no": {
+   "wave": "sine",
+   "from": 260,
+   "to": 180,
+   "time": 0.16,
+   "volume": 0.2
+  },
+  "splat": {
+   "wave": "sine",
+   "from": 330,
+   "to": 70,
+   "time": 0.3,
+   "volume": 0.36
+  },
+  "hop": {
+   "wave": "sine",
+   "from": 300,
+   "to": 620,
+   "time": 0.18,
+   "volume": 0.18
+  },
+  "ice": {
+   "wave": "triangle",
+   "from": 1300,
+   "to": 900,
+   "time": 0.3,
+   "volume": 0.16
+  },
+  "gloom": {
+   "wave": "sine",
+   "from": 170,
+   "to": 90,
+   "time": 0.5,
+   "volume": 0.26
+  },
+  "nap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 210,
+   "time": 0.7,
+   "volume": 0.22
+  },
+  "won": {
+   "wave": "triangle",
+   "from": 523,
+   "to": 1046,
+   "time": 0.6,
+   "volume": 0.3
+  }
+ },
+ "content": {
+  "hushed": [
+   "GVDL",
+   "TIJU",
+   "DVOU",
+   "DPDL",
+   "EJDL",
+   "QJTT",
+   "UXBU",
+   "XBOL",
+   "TMVU",
+   "XIPSF",
+   "GBH",
+   "OJH",
+   "UJU",
+   "BTT",
+   "BSTF",
+   "BOBM",
+   "BOVT",
+   "DVN",
+   "KJAA",
+   "QPSO",
+   "SBQF",
+   "TFY",
+   "CPPC",
+   "DSBQ",
+   "EBNO",
+   "IFMM",
+   "OBAJ",
+   "LLL",
+   "DPPO",
+   "TQJD",
+   "HPPL",
+   "LJLF",
+   "DIJOL",
+   "XPH",
+   "QBLJ",
+   "EZLF",
+   "IPNP",
+   "UBSE",
+   "QVCF",
+   "QFSW",
+   "IPF",
+   "TFNFO",
+   "QFOJT",
+   "WBHJOB",
+   "QVTTZ",
+   "QSJDL",
+   "CJUDI",
+   "CBTUBSE",
+   "TMBH",
+   "UVSE",
+   "QPP",
+   "QFF"
+  ],
+  "quiet": [
+   "BTTFTT",
+   "CFFS",
+   "CFFST",
+   "CPPAF",
+   "CPPAFT",
+   "CSB",
+   "CSBT",
+   "CSFBTU",
+   "CSFBTUT",
+   "CVN",
+   "CVNT",
+   "CVUU",
+   "CVUUT",
+   "DSPUDI",
+   "EFBE",
+   "EFBUI",
+   "EFBUIT",
+   "EJF",
+   "EJFE",
+   "EJFT",
+   "EZJOH",
+   "ESVH",
+   "ESVHT",
+   "ESVOL",
+   "ESVOLT",
+   "GBU",
+   "GBUT",
+   "HBZ",
+   "HBZT",
+   "HPEEBNO",
+   "HSPJO",
+   "HSPJOT",
+   "HVO",
+   "HVOT",
+   "JEJPU",
+   "JEJPUT",
+   "KFSL",
+   "KFSLT",
+   "LJMM",
+   "LJMMT",
+   "LJMMFE",
+   "LJMMFS",
+   "LJOLZ",
+   "MFTCJBO",
+   "MVTU",
+   "MVTUT",
+   "NPSPO",
+   "NPSPOT",
+   "NVSEFS",
+   "NVSEFST",
+   "OBLFE",
+   "OJQQMF",
+   "OJQQMFT",
+   "QPU",
+   "QPUT",
+   "TDSFX",
+   "TDSFXT",
+   "TUVQJE",
+   "TVDL",
+   "TVDLT",
+   "TVDLFE",
+   "TVDLFS",
+   "UBSU",
+   "UBSUT",
+   "UIPOH",
+   "UIPOHT",
+   "VHMZ",
+   "WJSHJO",
+   "WJSHJOT",
+   "XFF",
+   "XFFE",
+   "XFFET",
+   "IBUF",
+   "IBUFE",
+   "IBUFT",
+   "DPSQTF",
+   "DPGGJO",
+   "CMPPEZ",
+   "CMPPE",
+   "HPSF",
+   "TUBC",
+   "TUBCT",
+   "TMBZ",
+   "TMBJO",
+   "UPJMFU",
+   "OVEF",
+   "OVEFT",
+   "OVEJTU",
+   "IPPLFS",
+   "CSPUIFM",
+   "IBSFN",
+   "FVOVDI",
+   "CJHPU",
+   "SBDJTU",
+   "TMBWF",
+   "TMBWFT"
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy",
+    "right": false
+   },
+   "dot": {
+    "who": "Dot",
+    "color": "dot",
+    "mood": "happy",
+    "hat": "flower",
+    "hat_color": "star"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "angry",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "star"
+   },
+   "glad": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "worried",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "star"
+   },
+   "skitter": {
+    "who": "Skitter",
+    "color": "skitter",
+    "mood": "joy"
+   },
+   "brrt": {
+    "who": "Brrt",
+    "color": "brrt",
+    "mood": "worried",
+    "eyes": "one"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "dot",
+     "The King of Gloom told everyone to hush. Nobody has said a word for days!"
+    ],
+    [
+     "dot",
+     "All those swallowed words make a goo terribly grumpy."
+    ],
+    [
+     "you",
+     "Then I'll throw them some new ones."
+    ]
+   ],
+   "land1": [
+    [
+     "skitter",
+     "You can't spell if they won't sit still!"
+    ],
+    [
+     "dot",
+     "Skitter's letters hop about. The ones with feet are next to go."
+    ]
+   ],
+   "land2": [
+    [
+     "brrt",
+     "W-w-words f-freeze up here. S-sorry."
+    ],
+    [
+     "dot",
+     "Spell something beside the ice, and it melts."
+    ]
+   ],
+   "land3": [
+    [
+     "king",
+     "I said HUSH. Words are loud, and long ones go on forever."
+    ],
+    [
+     "dot",
+     "Mind the gloom! Use those letters before they count down."
+    ]
+   ],
+   "end": [
+    [
+     "glad",
+     "That last word. It was... rather lovely."
+    ],
+    [
+     "glad",
+     "Would you say it again? Quietly?"
+    ],
+    [
+     "dot",
+     "He's got a library card now. He's read everything twice."
+    ]
+   ]
+  },
+  "foes": {
+   "mutter": {
+    "who": "Mutter",
+    "color": "mutter",
+    "eyes": "round",
+    "size": 1.5,
+    "wears": {
+     "straw_hat": ""
+    }
+   },
+   "mumble": {
+    "who": "Madam Mumble",
+    "color": "#d9634a",
+    "eyes": "slits",
+    "size": 1.8,
+    "wears": {
+     "bow": "#7a4ad0",
+     "scarf": "#ffd34d"
+    }
+   },
+   "skitter": {
+    "who": "Skitter",
+    "color": "skitter",
+    "eyes": "round",
+    "size": 1.45,
+    "wears": {
+     "antennae": ""
+    }
+   },
+   "bounder": {
+    "who": "Bounder",
+    "color": "#3aa88a",
+    "eyes": "slits",
+    "size": 1.8,
+    "wears": {
+     "bunny_ears": "",
+     "bow_tie": "#ff8a5c"
+    }
+   },
+   "brrt": {
+    "who": "Brrt",
+    "color": "brrt",
+    "eyes": "one",
+    "size": 1.5,
+    "wears": {
+     "beanie": "#e2574c",
+     "scarf": "#e2574c"
+    }
+   },
+   "icicle": {
+    "who": "Old Icicle",
+    "color": "#6fa8e8",
+    "eyes": "slits",
+    "size": 1.8,
+    "wears": {
+     "moustache": "#ffffff",
+     "antlers": "#c9a06a"
+    }
+   },
+   "murk": {
+    "who": "Murk",
+    "color": "murk",
+    "eyes": "slits",
+    "size": 1.55,
+    "wears": {
+     "horns": "#ffd9a0",
+     "bat_wings": ""
+    }
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "eyes": "slits",
+    "size": 1.85,
+    "wears": {
+     "crown": "",
+     "cape": "#c23a6a"
+    }
+   }
+  },
+  "levels": [
+   [
+    "Good Morning",
+    "mutter",
+    14,
+    5,
+    "splat",
+    "S"
+   ],
+   [
+    "Not a Word",
+    "mutter",
+    20,
+    4,
+    "splat",
+    "T"
+   ],
+   [
+    "Under the Hat",
+    "mutter",
+    27,
+    4,
+    "splat",
+    "N"
+   ],
+   [
+    "Tut",
+    "mutter",
+    32,
+    4,
+    "splat",
+    "R"
+   ],
+   [
+    "Hmpf",
+    "mutter",
+    36,
+    3,
+    "splat",
+    "L"
+   ],
+   [
+    "No Comment",
+    "mutter",
+    41,
+    3,
+    "splat",
+    "D"
+   ],
+   [
+    "Grumble Hill",
+    "mutter",
+    47,
+    3,
+    "splat",
+    "P"
+   ],
+   [
+    "Madam Mumble",
+    "mumble",
+    61,
+    3,
+    "splat",
+    "M"
+   ],
+   [
+    "Wet Feet",
+    "skitter",
+    37,
+    3,
+    "hop splat",
+    ""
+   ],
+   [
+    "Here and There",
+    "skitter",
+    42,
+    3,
+    "hop splat",
+    ""
+   ],
+   [
+    "Lily Pads",
+    "skitter",
+    47,
+    3,
+    "hop splat",
+    ""
+   ],
+   [
+    "Fidget",
+    "skitter",
+    53,
+    2,
+    "hop hop splat",
+    ""
+   ],
+   [
+    "Leapfrog",
+    "skitter",
+    58,
+    2,
+    "hop hop splat",
+    ""
+   ],
+   [
+    "All Change",
+    "skitter",
+    62,
+    2,
+    "hop splat",
+    ""
+   ],
+   [
+    "Musical Chairs",
+    "skitter",
+    68,
+    2,
+    "hop hop splat",
+    ""
+   ],
+   [
+    "Bounder",
+    "bounder",
+    86,
+    2,
+    "hop splat hop",
+    ""
+   ],
+   [
+    "Nippy",
+    "brrt",
+    52,
+    3,
+    "ice splat",
+    ""
+   ],
+   [
+    "Cold Snap",
+    "brrt",
+    57,
+    3,
+    "ice splat",
+    ""
+   ],
+   [
+    "Snowed In",
+    "brrt",
+    64,
+    3,
+    "ice splat",
+    ""
+   ],
+   [
+    "Thin Ice",
+    "brrt",
+    70,
+    2,
+    "ice hop splat",
+    ""
+   ],
+   [
+    "Chattering Teeth",
+    "brrt",
+    76,
+    2,
+    "ice ice splat",
+    ""
+   ],
+   [
+    "Whiteout",
+    "brrt",
+    80,
+    2,
+    "ice splat",
+    ""
+   ],
+   [
+    "Frostbitten Words",
+    "brrt",
+    87,
+    2,
+    "ice ice splat",
+    ""
+   ],
+   [
+    "Old Icicle",
+    "icicle",
+    110,
+    2,
+    "ice splat ice",
+    ""
+   ],
+   [
+    "The Drawbridge",
+    "murk",
+    72,
+    3,
+    "gloom splat",
+    ""
+   ],
+   [
+    "Lights Out",
+    "murk",
+    77,
+    3,
+    "gloom splat",
+    ""
+   ],
+   [
+    "Whispers",
+    "murk",
+    83,
+    3,
+    "gloom hop splat",
+    ""
+   ],
+   [
+    "The Long Hall",
+    "murk",
+    89,
+    2,
+    "gloom ice splat",
+    ""
+   ],
+   [
+    "Creaky Stairs",
+    "murk",
+    95,
+    2,
+    "gloom gloom splat",
+    ""
+   ],
+   [
+    "Cold Kitchen",
+    "murk",
+    100,
+    2,
+    "gloom ice splat",
+    ""
+   ],
+   [
+    "At the Door",
+    "murk",
+    106,
+    2,
+    "gloom hop splat",
+    ""
+   ],
+   [
+    "The King of Gloom",
+    "king",
+    143,
+    2,
+    "gloom splat ice hop",
+    ""
+   ]
+  ]
+ },
+ "recipe": {
+  "hardest": 24,
+  "tries": 3,
+  "numbers": [
+   {
+    "name": "grump",
+    "from": 62,
+    "to": 170,
+    "vary": 8
+   }
+  ],
+  "choices": [
+   {
+    "name": "foe",
+    "of": [
+     "mutter",
+     "mumble",
+     "skitter",
+     "bounder",
+     "brrt",
+     "icicle",
+     "murk",
+     "king"
+    ]
+   },
+   {
+    "name": "letter",
+    "of": [
+     "S",
+     "T",
+     "N",
+     "R",
+     "L",
+     "D",
+     "P",
+     "M",
+     "C",
+     "G"
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "name": "hop",
+    "after": 0,
+    "chance": 0.5
+   },
+   {
+    "name": "ice",
+    "after": 0,
+    "chance": 0.5
+   },
+   {
+    "name": "gloom",
+    "after": 1,
+    "chance": 0.6
+   },
+   {
+    "name": "hates",
+    "after": 0,
+    "chance": 0.4
+   }
+  ]
+ }
+}

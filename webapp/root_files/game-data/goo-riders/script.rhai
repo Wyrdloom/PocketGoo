@@ -13,9 +13,6 @@ fn start(puzzle) {
 
 fn wide() { 1.35 }
 
-// A number from 0 to 1 that's always the same for the same place, for scenery.
-fn luck(n) { ((n * 7919 + 1301) * (n % 13 + 5) % 997).abs() / 997.0 }
-
 /* ---- What's ahead ---- */
 
 fn put(kind, at, lane) { this.things.push(#{ kind: kind, at: at, lane: lane }); }

@@ -1,0 +1,774 @@
+{
+ "name": "Goo Marble",
+ "order": 0,
+ "icon": "globe",
+ "category": "Arcade",
+ "description": "Tip a maze in the sky and roll your goo to the way out. Sixteen mazes in four skies, then lost ones without end.",
+ "keywords": "marble, maze, tilt, labyrinth, roll, balance, ball, 3D",
+ "how": [
+  "Press anywhere and slide to tip the maze. Slide further to tip it more, and let go to level it.",
+  "Roll over the three sparks, and then to the glowing way out.",
+  "Falling puts you back at the last flag at once, with everything you found.",
+  "Buttons open doors, ferries carry you over gaps, and holes may lead to a floor below.",
+  "Ice barely slows you, mud does, and arrows push.",
+  "A star for getting out, one for all three sparks, and one for falling once at most."
+ ],
+ "tips": [
+  "Tip the other way a little before a corner, to slow down.",
+  "Let your goo lean on a rail or a wall around a corner.",
+  "Roll slowly onto a ferry, and it takes you along by itself.",
+  "Rails run along the sides, and most stop at the corners. Slow down before each one."
+ ],
+ "keys": "Arrow keys tip the maze. R starts it again, and Esc opens the map.",
+ "pad_how": "The stick or D-pad tips the maze. Y starts it again, and B opens the map.",
+ "pad": {
+  "a": " ",
+  "b": "Escape",
+  "y": "r"
+ },
+ "background": "low",
+ "height": 1.55,
+ "undo": false,
+ "daily": true,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start again with the first maze? You'll lose your stars.",
+ "recipe": {
+  "first": "mazes",
+  "hardest": 24,
+  "tries": 40,
+  "numbers": [
+   {
+    "name": "high",
+    "from": 4,
+    "to": 6,
+    "vary": 0.3
+   },
+   {
+    "name": "across",
+    "from": 3,
+    "to": 4,
+    "vary": 0.2
+   }
+  ],
+  "choices": [
+   {
+    "name": "land",
+    "of": [
+     "meadow",
+     "canyon",
+     "frost",
+     "gloom"
+    ]
+   },
+   {
+    "name": "trouble",
+    "of": [
+     "i",
+     "m",
+     "i"
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "name": "door",
+    "after": 1,
+    "chance": 0.6
+   }
+  ]
+ },
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#cfe9ff",
+  "hero": "#2f8bff",
+  "good": "#2f9e55",
+  "bad": "#ff5f4f",
+  "star": "#ffc83d",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "shade": "#221c3acc",
+  "off": "#8f8aa5"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.22
+  },
+  "knock": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 190,
+   "time": 0.05,
+   "volume": 0.12
+  },
+  "bumper": {
+   "wave": "sine",
+   "from": 320,
+   "to": 780,
+   "time": 0.13,
+   "volume": 0.26
+  },
+  "spark": {
+   "wave": "sine",
+   "from": 820,
+   "to": 1320,
+   "time": 0.16,
+   "volume": 0.24
+  },
+  "flag": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 900,
+   "time": 0.22,
+   "volume": 0.24
+  },
+  "door": {
+   "wave": "triangle",
+   "from": 220,
+   "to": 520,
+   "time": 0.35,
+   "volume": 0.26
+  },
+  "fall": {
+   "wave": "sine",
+   "from": 520,
+   "to": 150,
+   "time": 0.45,
+   "volume": 0.2
+  },
+  "back": {
+   "wave": "sine",
+   "from": 260,
+   "to": 520,
+   "time": 0.16,
+   "volume": 0.18
+  },
+  "out": {
+   "wave": "sine",
+   "from": 300,
+   "to": 1400,
+   "time": 0.8,
+   "volume": 0.26
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1400,
+   "time": 0.7,
+   "volume": 0.3
+  }
+ },
+ "content": {
+  "mazes": [
+   {
+    "name": "First Tip",
+    "land": "meadow",
+    "floors": [
+     [
+      "..G..",
+      ".   .",
+      "*...*",
+      "  .  ",
+      "..*..",
+      ".   .",
+      "..S.."
+     ]
+    ],
+    "rails": 1,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "Around the Bend",
+    "land": "meadow",
+    "floors": [
+     [
+      "G...*",
+      "    .",
+      ".....",
+      ".#   ",
+      ".....",
+      "*   .",
+      "..F..",
+      ".    ",
+      ".S..*"
+     ]
+    ],
+    "rails": 1,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "The Little Gate",
+    "land": "meadow",
+    "floors": [
+     [
+      "  G   ",
+      "  .   ",
+      "*.D.B ",
+      "  . . ",
+      "..... ",
+      ".  #  ",
+      "*.F.* ",
+      "  .   ",
+      "  S   "
+     ]
+    ],
+    "rails": 2,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "Mind the Hole",
+    "land": "meadow",
+    "floors": [
+     [
+      "*...G",
+      ".   .",
+      ".. ..",
+      ".F...",
+      ".. ..",
+      ".   .",
+      "..*..",
+      ". S .",
+      "...*."
+     ]
+    ],
+    "rails": 0,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "Two Storeys",
+    "land": "canyon",
+    "floors": [
+     [
+      "S...*",
+      ".   .",
+      ".....",
+      ".   =",
+      "*    "
+     ],
+     [
+      "G.*..",
+      ".   .",
+      ".   .",
+      ".   .",
+      "..F.."
+     ]
+    ],
+    "rails": 2,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "Ferry",
+    "land": "canyon",
+    "floors": [
+     [
+      " *.G ",
+      " ... ",
+      "     ",
+      "     ",
+      "     ",
+      ".....",
+      ".F#.*",
+      ".....",
+      "     ",
+      "     ",
+      " ... ",
+      "*.S. "
+     ]
+    ],
+    "rails": 1,
+    "moves": [
+     [
+      0,
+      2,
+      1,
+      2,
+      1,
+      4,
+      1,
+      7
+     ],
+     [
+      0,
+      8,
+      1,
+      2,
+      2,
+      8,
+      3,
+      7
+     ]
+    ],
+    "arms": []
+   },
+   {
+    "name": "Merry Go Round",
+    "land": "canyon",
+    "floors": [
+     [
+      " .G. ",
+      "  .  ",
+      "*...*",
+      ".....",
+      ".....",
+      ".....",
+      ".....",
+      "  .  ",
+      "  F  ",
+      "  .  ",
+      "*.S.."
+     ]
+    ],
+    "rails": 1,
+    "moves": [],
+    "arms": [
+     [
+      0,
+      4,
+      2,
+      3.4,
+      40
+     ]
+    ]
+   },
+   {
+    "name": "The Long Drop",
+    "land": "canyon",
+    "floors": [
+     [
+      "S..  ",
+      "  .  ",
+      "*..  ",
+      "  =  "
+     ],
+     [
+      "     ",
+      "     ",
+      "     ",
+      "  ..*",
+      "  .  ",
+      "  F.="
+     ],
+     [
+      "G...*",
+      ".   .",
+      ".   .",
+      "... .",
+      "    .",
+      "    ."
+     ]
+    ],
+    "rails": 1,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "Thin Ice",
+    "land": "frost",
+    "floors": [
+     [
+      " .G. ",
+      "  i  ",
+      ".iii*",
+      "i   i",
+      ".iF..",
+      "i    ",
+      "iii.*",
+      "   i ",
+      "*i.S."
+     ]
+    ],
+    "rails": 2,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "Slide and Stop",
+    "land": "frost",
+    "floors": [
+     [
+      "*iiii.",
+      "     i",
+      "*iiiF.",
+      "i     ",
+      "i.iii*",
+      "i i   ",
+      "G ...S"
+     ]
+    ],
+    "rails": 2,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "Snowball Pins",
+    "land": "frost",
+    "floors": [
+     [
+      "  .G.  ",
+      "  ...  ",
+      ".o...o.",
+      "...o...",
+      "*o...o*",
+      "...F...",
+      ".o...o.",
+      "...o...",
+      "  ...  ",
+      " *.S.  "
+     ]
+    ],
+    "rails": 2,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "The Frozen Stair",
+    "land": "frost",
+    "floors": [
+     [
+      "S.ii.",
+      "    i",
+      "*...i",
+      "=    "
+     ],
+     [
+      "     ",
+      "     ",
+      "     ",
+      ".iii.",
+      "    i",
+      "*.iiF",
+      "=    "
+     ],
+     [
+      "     ",
+      "     ",
+      "     ",
+      "     ",
+      "     ",
+      "     ",
+      ".iii*",
+      "    i",
+      "G.iii"
+     ]
+    ],
+    "rails": 2,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "No Rails Tonight",
+    "land": "gloom",
+    "floors": [
+     [
+      "*..G",
+      ".   ",
+      "....",
+      "   .",
+      "F...",
+      ".   ",
+      "...*",
+      "  . ",
+      "*.S "
+     ]
+    ],
+    "rails": 0,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "Wind Tunnel",
+    "land": "gloom",
+    "floors": [
+     [
+      "G.<<.",
+      "    ^",
+      "*...^",
+      ".    ",
+      ".<<.*",
+      "    ^",
+      "F...^",
+      ".    ",
+      ".S..*"
+     ]
+    ],
+    "rails": 0,
+    "moves": [],
+    "arms": []
+   },
+   {
+    "name": "Two Ferries",
+    "land": "gloom",
+    "floors": [
+     [
+      "*.G.",
+      "....",
+      "    ",
+      "    ",
+      ".F..",
+      "...*",
+      "    ",
+      "    ",
+      "..S.",
+      "*..."
+     ]
+    ],
+    "rails": 0,
+    "moves": [
+     [
+      0,
+      2,
+      0,
+      2,
+      2,
+      2,
+      2,
+      7
+     ],
+     [
+      0,
+      6,
+      2,
+      2,
+      2,
+      6,
+      0,
+      7
+     ]
+    ],
+    "arms": []
+   },
+   {
+    "name": "The King's Marble Run",
+    "land": "gloom",
+    "floors": [
+     [
+      "S.....*",
+      ".  .  .",
+      "..B.F..",
+      "      .",
+      " *....D",
+      "      .",
+      "      ."
+     ],
+     [
+      "G.....*",
+      ". ... .",
+      ". ... .",
+      ".......",
+      "     . ",
+      "  F... "
+     ]
+    ],
+    "rails": 0,
+    "moves": [],
+    "arms": [
+     [
+      1,
+      2,
+      3,
+      2.6,
+      45
+     ]
+    ]
+   }
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero"
+   },
+   "puff": {
+    "who": "Puff",
+    "color": "#9cc4f5",
+    "hat": "cloud",
+    "hat_color": "light",
+    "mood": "happy"
+   },
+   "dawdle": {
+    "who": "Dawdle",
+    "color": "#7fae5a",
+    "wears": [
+     "shell"
+    ],
+    "mood": "sleepy",
+    "hat": "leaf"
+   },
+   "jingle": {
+    "who": "Jingle",
+    "color": "#ff8fb0",
+    "wears": [
+     "beanie"
+    ],
+    "hat": "heart",
+    "hat_color": "light"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "#c22f7f",
+    "mood": "angry",
+    "eyes": "slits",
+    "hat": "crown"
+   }
+  },
+  "tale": {
+   "maze1": [
+    [
+     "puff",
+     "Hello up here! The wind took everybody's gardens and hung them in the sky."
+    ],
+    [
+     "puff",
+     "Tip the whole thing and roll. If you fall, I'll catch you. I'm mostly pillow."
+    ]
+   ],
+   "maze3": [
+    [
+     "puff",
+     "A door! Somebody lost the key, so they used a button instead."
+    ],
+    [
+     "puff",
+     "And the rails stop at the corners now. Slow down before each one."
+    ]
+   ],
+   "maze4": [
+    [
+     "puff",
+     "No rails here. Tip it a little, then a little back."
+    ]
+   ],
+   "maze5": [
+    [
+     "dawdle",
+     "There's a floor below this one. I found it slowly."
+    ]
+   ],
+   "maze6": [
+    [
+     "dawdle",
+     "The ferry comes when it comes. I've been waiting since breakfast."
+    ]
+   ],
+   "maze9": [
+    [
+     "jingle",
+     "Ice! Lean the other way before you want to stop. Then a bit before that."
+    ]
+   ],
+   "maze13": [
+    [
+     "king",
+     "Who took the rails? I did. They were cheerful."
+    ]
+   ],
+   "maze16": [
+    [
+     "king",
+     "MY maze. Nobody has ever reached the end. I haven't. I just live here."
+    ]
+   ],
+   "end": [
+    [
+     "king",
+     "You got out! Which way? No, don't tell me. ...Left?"
+    ],
+    [
+     "puff",
+     "There are more, further up. Nobody's mapped them. I keep bumping into them."
+    ]
+   ]
+  },
+  "lost": [
+   "Cloud Nine and a Half",
+   "The Drifting One",
+   "Somebody's Garden",
+   "High Corner",
+   "The Long Way Up",
+   "Loose Ends",
+   "Windy Rooms",
+   "The Knot"
+  ],
+  "lands": {
+   "meadow": {
+    "sky": [
+     "#3f9cf5",
+     "#9fd6ff"
+    ],
+    "sun": [
+     -0.45,
+     0.85,
+     0.4,
+     1.0
+    ],
+    "floor": "#7fd05a",
+    "side": "#a8744a",
+    "wall": "#3f9e4a",
+    "rail": "#fff3d0",
+    "trim": "#ffd84a"
+   },
+   "canyon": {
+    "sky": [
+     "#f08a4a",
+     "#ffe9c0"
+    ],
+    "sun": [
+     0.45,
+     0.75,
+     0.4,
+     1.0
+    ],
+    "floor": "#f0b26a",
+    "side": "#c9633a",
+    "wall": "#d9743c",
+    "rail": "#7fe0d0",
+    "trim": "#ffe08a"
+   },
+   "frost": {
+    "sky": [
+     "#3f7fd8",
+     "#a4c8f6"
+    ],
+    "sun": [
+     -0.35,
+     0.8,
+     0.5,
+     0.95
+    ],
+    "floor": "#c4e4f8",
+    "side": "#6f9ad0",
+    "wall": "#5a8fe0",
+    "rail": "#ffffff",
+    "trim": "#ff8fb0"
+   },
+   "gloom": {
+    "sky": [
+     "#1c1240",
+     "#6a42a8"
+    ],
+    "sun": [
+     0.35,
+     0.8,
+     0.45,
+     0.75
+    ],
+    "floor": "#8a6cd0",
+    "side": "#4a3580",
+    "wall": "#c2459a",
+    "rail": "#c8b0ff",
+    "trim": "#ffb84a"
+   }
+  }
+ }
+}

@@ -1,0 +1,389 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "page1",
+     "page2",
+     "page3",
+     "end"
+    ],
+    "trek": {
+     "screen": "map",
+     "page": 2,
+     "level": 13,
+     "reached": 13,
+     "stars": [
+      3,
+      2,
+      3,
+      3,
+      1,
+      3,
+      3,
+      2,
+      3,
+      3,
+      1,
+      3
+     ],
+     "day": 0
+    }
+   }
+  ],
+  [
+   "spot",
+   "play"
+  ],
+  [
+   "wait",
+   0.3
+  ],
+  [
+   "pull",
+   0.107,
+   0.614,
+   0.285,
+   0.694
+  ],
+  [
+   "spot",
+   "drop"
+  ],
+  [
+   "wait",
+   1.2
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "page3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 1,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "show": [
+    [
+     "aim",
+     0.238,
+     0.685,
+     0.341,
+     0.61
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "page3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 2,
+       "reached": 2,
+       "stars": [
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.3
+    ],
+    [
+     "pull",
+     0.107,
+     0.614,
+     0.285,
+     0.694
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "drop"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "page3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 5,
+       "reached": 5,
+       "stars": [
+        3,
+        2,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.3
+    ],
+    [
+     "pull",
+     0.313,
+     0.951,
+     0.5,
+     0.857
+    ],
+    [
+     "spot",
+     "drop"
+    ],
+    [
+     "wait",
+     4
+    ]
+   ],
+   "show": [
+    [
+     "aim",
+     0.407,
+     0.904,
+     0.724,
+     0.68
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "page3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 1,
+       "level": 8,
+       "reached": 8,
+       "stars": [
+        3,
+        2,
+        3,
+        3,
+        1,
+        3,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "show": [
+    [
+     "aim",
+     0.701,
+     0.937,
+     0.925,
+     0.773
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "page3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 3,
+       "level": 19,
+       "reached": 19,
+       "stars": [
+        3,
+        2,
+        3,
+        3,
+        1,
+        3,
+        3,
+        2,
+        3,
+        3,
+        1,
+        3,
+        3,
+        2,
+        3,
+        3,
+        1,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.3
+    ],
+    [
+     "pull",
+     0.178,
+     0.54,
+     0.364,
+     0.741
+    ],
+    [
+     "pull",
+     0.664,
+     0.923,
+     0.794,
+     0.778
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "drop"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "page3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 6,
+       "reached": 6,
+       "stars": [
+        3,
+        2,
+        3,
+        3,
+        1
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "bulb"
+    ]
+   ]
+  }
+ ]
+}

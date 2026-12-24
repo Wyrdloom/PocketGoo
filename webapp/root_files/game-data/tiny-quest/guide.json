@@ -1,0 +1,277 @@
+{
+ "level": 0,
+ "seed": 1,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start"
+    ]
+   }
+  ],
+  [
+   "set",
+   {
+    "screen": "page",
+    "tale": 0,
+    "page": "ants",
+    "came": 0,
+    "way": [
+     [
+      "start",
+      []
+     ]
+    ]
+   }
+  ],
+  [
+   "wait",
+   2.0
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "found": [
+       "0 E1",
+       "3 E1",
+       "3 E2"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "book5"
+    ],
+    [
+     "wait",
+     1
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "read"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "screen": "page",
+      "tale": 0,
+      "page": "start",
+      "came": 0
+     }
+    ],
+    [
+     "wait",
+     1.5
+    ],
+    [
+     "spot",
+     "pick1"
+    ],
+    [
+     "wait",
+     1.6
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "pick0"
+    ],
+    [
+     "spot",
+     "pick1"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "screen": "page",
+      "tale": 5,
+      "page": "sign",
+      "came": 0,
+      "way": [
+       [
+        "start",
+        []
+       ],
+       [
+        "bell",
+        []
+       ]
+      ],
+      "has": [
+       "bell"
+      ]
+     }
+    ],
+    [
+     "wait",
+     1.2
+    ],
+    [
+     "spot",
+     "pick0"
+    ],
+    [
+     "wait",
+     1.8
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "back"
+    ]
+   ]
+  },
+  {
+   "do": [
+    [
+     "wait",
+     1.6
+    ],
+    [
+     "spot",
+     "hint"
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "pick1"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "screen": "page",
+      "tale": 2,
+      "page": "whale",
+      "came": 0,
+      "way": [
+       [
+        "start",
+        []
+       ],
+       [
+        "deep",
+        []
+       ]
+      ],
+      "has": [
+       "fish"
+      ]
+     }
+    ],
+    [
+     "wait",
+     1.8
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "pick1"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "screen": "page",
+      "tale": 4,
+      "page": "parade",
+      "came": 0,
+      "way": [
+       [
+        "start",
+        []
+       ]
+      ],
+      "has": []
+     }
+    ],
+    [
+     "wait",
+     1.8
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "snail"
+    ]
+   ]
+  }
+ ]
+}

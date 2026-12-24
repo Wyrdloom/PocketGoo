@@ -1,0 +1,257 @@
+{
+ "name": "Goo Fleet",
+ "category": "Strategy",
+ "order": 33,
+ "icon": "crosshairs",
+ "description": "Hide five boats, then throw water balloons at a sea you can't see into. Splash every boat before the other side finds yours.",
+ "keywords": "sea battle, battleships, boats, hidden ships, guess the grid, two players, same phone, computer, water balloons",
+ "how": [
+  "Drag your boats where you want them, and tap one to turn it. **Shuffle** hides them all again somewhere new.",
+  "Press **Ready**, then tap a square of the other sea to throw a water balloon there.",
+  "A ring is a miss. A goo looking up is a hit, so try the squares beside it.",
+  "Splash every goo aboard and the whole boat turns up, soaked. The list shows which are still hiding.",
+  "Splash all five boats before yours are found. Play Sprig, Skipper Tansy, or Captain Murk, or pick **Two players** and pass the phone."
+ ],
+ "tips": [
+  "The smallest boat left takes two squares, so there's no need to try every one. Go in steps, like a checkerboard.",
+  "Two hits side by side show which way the boat lies. Go on along the line.",
+  "The middle has more room for long boats than the corners do.",
+  "Don't put all your boats at the edge. A good captain looks there too."
+ ],
+ "keys": "Move with the arrow keys and press Enter to throw. While you hide, Enter turns a boat, and Enter on a square moves it there. S shuffles and R is Ready.",
+ "pad": {
+  "x": "s",
+  "y": "r"
+ },
+ "pad_how": "Move with the stick or D-pad and press A to throw, to turn a boat, or to move it to a square. X shuffles your boats, and Y is Ready.",
+ "background": "back",
+ "backdrop": "goo",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "solved": "You win!",
+ "levels": [
+  {
+   "name": "Easy",
+   "rival": 0,
+   "skill": 1
+  },
+  {
+   "name": "Medium",
+   "rival": 1,
+   "skill": 2
+  },
+  {
+   "name": "Hard",
+   "rival": 2,
+   "skill": 3
+  },
+  {
+   "name": "Two players",
+   "skill": 0
+  }
+ ],
+ "colors": {
+  "back": "#12689a",
+  "frame": "#bfeaffa6",
+  "water": "#28b4ea",
+  "line": "#e8faff90",
+  "foam": "#ffffff",
+  "blue": "#2f8bff",
+  "red": "#e5483f",
+  "sprig": "#46b83f",
+  "tansy": "#ef8a2e",
+  "murk": "#a04a86",
+  "hull": "#ffffff",
+  "panel": "#ffffff",
+  "ink": "#12304f",
+  "light": "#ffffff",
+  "gold": "#ffc928",
+  "leaf": "#2f8f35",
+  "good": "#2a9d55",
+  "button": "#e0681c",
+  "off": "#5b7f9c",
+  "bed": "#f6e3ae",
+  "rock": "#93a0c8",
+  "weed": "#3fae6a",
+  "coral": "#f2789a",
+  "float": "#ff7a3d",
+  "ball": "#58d0f5",
+  "chart": "#12538a",
+  "shade": "#0d3f6ee6"
+ },
+ "sounds": {
+  "throw": {
+   "wave": "sine",
+   "from": 300,
+   "to": 700,
+   "time": 0.35,
+   "volume": 0.25
+  },
+  "miss": {
+   "wave": "sine",
+   "from": 260,
+   "to": 120,
+   "time": 0.18,
+   "volume": 0.4
+  },
+  "hit": {
+   "wave": "triangle",
+   "from": 380,
+   "to": 760,
+   "time": 0.16,
+   "volume": 0.45
+  },
+  "ouch": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 210,
+   "time": 0.18,
+   "volume": 0.4
+  },
+  "sunk": {
+   "wave": "triangle",
+   "from": 330,
+   "to": 1100,
+   "time": 0.4,
+   "volume": 0.45
+  },
+  "turn": {
+   "wave": "sine",
+   "from": 420,
+   "to": 520,
+   "time": 0.07,
+   "volume": 0.3
+  },
+  "no": {
+   "wave": "sine",
+   "from": 240,
+   "to": 190,
+   "time": 0.1,
+   "volume": 0.3
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.6,
+   "volume": 0.4
+  },
+  "lose": {
+   "wave": "sine",
+   "from": 360,
+   "to": 180,
+   "time": 0.5,
+   "volume": 0.3
+  }
+ },
+ "pieces": [],
+ "content": {
+  "rivals": [
+   {
+    "who": "Sprig",
+    "color": "sprig",
+    "eyes": "slits",
+    "hat": "leaf",
+    "hat_color": "leaf",
+    "lines": {
+     "start": [
+      "I hid my boats REALLY well. Don't look!",
+      "I'm the captain! What does a captain do?"
+     ],
+     "hit": [
+      "Splat! Got you!",
+      "I aimed! I really aimed!"
+     ],
+     "sunk": [
+      "A whole boat! Wow!"
+     ],
+     "ouch": [
+      "Hey! That was my snack boat!",
+      "Eek! Soggy!"
+     ],
+     "win": [
+      "I'm captain of everything!"
+     ],
+     "lose": [
+      "All wet. That was fun!",
+      "Next time I'll hide them under a rock."
+     ]
+    }
+   },
+   {
+    "who": "Skipper Tansy",
+    "color": "tansy",
+    "eyes": "slits",
+    "hat": "flower",
+    "hat_color": "gold",
+    "lines": {
+     "start": [
+      "Wind's from the west. Balloons are full.",
+      "Nobody finds my boats. I can't, half the time."
+     ],
+     "hit": [
+      "There you are, sailor!",
+      "Right on the bow!"
+     ],
+     "sunk": [
+      "Boat's down! Towels, everyone!"
+     ],
+     "ouch": [
+      "Barnacles! Bail, bail!",
+      "That one was freshly painted."
+     ],
+     "win": [
+      "Dry decks and a fair win."
+     ],
+     "lose": [
+      "You've got sea eyes, sailor.",
+      "Well splashed. Drinks are on me. Water, mostly."
+     ]
+    }
+   },
+   {
+    "who": "Captain Murk",
+    "color": "murk",
+    "eyes": "slits",
+    "hat": "moon",
+    "hat_color": "#e9e4ff",
+    "lines": {
+     "start": [
+      "The fog is mine. You are merely in it.",
+      "I count the waves. I notice the odd ones."
+     ],
+     "hit": [
+      "As the chart foretold.",
+      "I heard a giggle there."
+     ],
+     "sunk": [
+      "Another one for the fog.",
+      "Down she goes. Do hold your nose."
+     ],
+     "ouch": [
+      "Who told you? Was it the gulls?",
+      "My good boots!"
+     ],
+     "win": [
+      "The sea keeps quiet about you now."
+     ],
+     "lose": [
+      "The fog has lifted. How embarrassing.",
+      "You read the water. Few can."
+     ]
+    }
+   }
+  ],
+  "boats": [
+   4,
+   3,
+   3,
+   2,
+   2
+  ]
+ },
+ "settings": {}
+}

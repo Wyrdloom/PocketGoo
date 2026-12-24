@@ -101,10 +101,6 @@ fn make(plan) {
     #{ rows: as_text(rows), things: things, ink: (long * (1.6 - plan.hard * 0.3)).ceiling().to_int(), best: long + 0.8, line: line }
 }
 
-// The rows with a box of one letter in them
-fn fill(rows, x, y, w, h, c) { for r in y..y + h { for i in x..x + w { rows[r][i] = c; } } rows }
-fn as_text(rows) { let all = []; for row in rows { let line = ""; for c in row { line += c; } all.push(line); } all }
-
 fn build() {
     let plan = make_level(this.level + 1);
     this.phase = "draw"; this.time = 0.0; this.left = 0.0; this.wait = 0.0; this.line = []; this.used = 0.0; this.drawing = false; this.ink = plan.ink; this.best = plan.best;
@@ -199,14 +195,14 @@ fn let_go() {
     if fell { sound("crumble"); shake(0.25); }
 }
 
-fn on_key(key) { if key == "r" { this.build(); return true; } false }
+// (Space and Enter would press the only button there is while it plays out, and start a level over that's about to be won)
+fn on_key(key) { if key == "r" { this.build(); return true; } this.phase == "watch" && (key == " " || key == "Enter") }
 
+fn buttons() { if this.phase == "won" { [["next", "Next", "Next level"], ["again", "Again", "Play this level again"]] } else { [["again", "Try again"]] } }
 fn spots() {
     if this.phase == "draw" { return []; }
-    if this.phase == "watch" { return [#{ id: "again", x: 0.36, y: 0.035, w: 0.28, h: 0.075, label: "Start this level again" }]; }
-    if this.wait > 0.0 { return []; }
-    if this.phase == "lost" { return [#{ id: "again", x: 0.13, y: 0.86, w: 0.74, h: 0.12, label: "Try again" }]; }
-    [#{ id: "next", x: 0.52, y: 0.86, w: 0.35, h: 0.12, label: "Next level" }, #{ id: "again", x: 0.13, y: 0.86, w: 0.35, h: 0.12, label: "Play this level again" }]
+    if this.phase == "watch" { return [again_button("Start this level again")]; }
+    if this.wait > 0.0 { [] } else { card_spots(this.buttons()) }
 }
 
 fn on_spot(id) {
@@ -290,7 +286,7 @@ fn step() {
         while this.stars.len() <= this.level { this.stars.push(0); }
         this.stars[this.level] = max(this.stars[this.level], this.earned());
         sound("win");
-        for k in 0..4 { burst(0.2 + k * 0.2, 0.5, ["hero", "star", "grass", "bug"][k], 20); }
+        fireworks(["hero", "star", "grass", "bug"], 0.5);
     }
 }
 
@@ -306,37 +302,8 @@ fn status() { "Level " + (this.level + 1) + ". " + switch this.phase { "draw" =>
 
 /* ---- Pictures ---- */
 
-// Every stretch of squares holding `what`, along and down, as [x, y, w, h], so ground is drawn in a few smooth pieces
-fn stretches(rows, what) {
-    let list = [];
-    let high = rows.len();
-    let wide = rows[0].len();
-    let open = [];
-    open.pad(wide, -1);
-    for y in 0..high {
-        let row = rows[y];
-        let from = -1;
-        for x in 0..wide {
-            if row[x] == what {
-                if from < 0 { from = x; }
-                if open[x] < 0 { open[x] = y; }
-            } else {
-                if from >= 0 { list.push([from, y, x - from, 1]); from = -1; }
-                if open[x] >= 0 { if y - open[x] > 1 { list.push([x, open[x], 1, y - open[x]]); } open[x] = -1; }
-            }
-        }
-        if from >= 0 { list.push([from, y, wide - from, 1]); }
-    }
-    for x in 0..wide { if open[x] >= 0 && high - open[x] > 1 { list.push([x, open[x], 1, high - open[x]]); } }
-    list
-}
-
 // Draws stretches `more` squares larger all round than they are, with round ends
-fn lay(list, more, down, color) {
-    let u = one();
-    let t = top();
-    for s in list { plain_rect((s[0] - more) * u, t + (s[1] - more + down) * u, (s[2] + more * 2) * u, (s[3] + more * 2) * u, (0.5 + more) * u, color); }
-}
+fn lay(list, more, down, color) { let u = one(); draw_stretches(list, 0.0, top() + down * u, u, more, 0.5 + more, color); }
 
 fn draw() {
     let u = one();
@@ -361,8 +328,8 @@ fn draw() {
         for c in this.look[y] { if row[x] != 0 { row[x] = if c == 'c' { 2 } else { 1 }; } x += 1; }
         kinds.push(row);
     }
-    let stone = stretches(kinds, 1);
-    let soft = stretches(kinds, 2);
+    let stone = stretches(kinds, 1, 1);
+    let soft = stretches(kinds, 2, 2);
     lay(stone, 0.31, 0.0, "edge");
     lay(soft, 0.2, 0.0, "edge");
     lay(stone, 0.19, 0.0, "stone");
@@ -421,20 +388,18 @@ fn draw_line(u, t) {
 }
 
 fn over() {
-    rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
-    text("Level " + (this.level + 1), 0.165, 0.073, 0.05, "light");
-    rect(0.71, 0.03, 0.26, 0.085, 0.042, "shade");
+    badge("Level " + (this.level + 1), 0.03, 0.03, 0.27);
     let now = this.earned();
-    for i in 0..3 { picture("star", 0.727 + i * 0.076, 0.037, 0.07, 0.07, if i < now { "star" } else { "ink" }); }
+    star_badge(now, 0.71, 0.03, 0.26);
     // How much goo is left for the line, or how long until it's over
     if this.phase == "draw" {
         let part = max(1.0 - this.used / this.ink, 0.0);
         rect(0.2, 0.128, 0.6, 0.042, 0.021, "shade");
         if part > 0.04 { rect(0.206, 0.134, 0.588 * part, 0.03, 0.015, "line"); }
         for m in [this.best, this.best * 1.35] { if m < this.ink { let x = 0.206 + 0.588 * (1.0 - m / this.ink); plain_rect(x - 0.003, 0.13, 0.006, 0.038, "star"); } }
-        if this.level == 0 && this.line.len() == 0 { rect(0.13, 0.475, 0.74, 0.085, 0.042, "shade"); text("Draw a line over the goos", 0.5, 0.519, 0.05, "light"); }
+        if this.level == 0 && this.line.len() == 0 { hint("Draw a line over the goos", 0.517); }
     } else {
-        rect(0.36, 0.035, 0.28, 0.075, 0.035, "button"); text("Try again", 0.5, 0.074, 0.04, "light");
+        draw_button(again_button(""), "Try again");
         if this.phase == "watch" {
             let part = limit(1.0 - this.went / setting("seconds"), 0.0, 1.0);
             rect(0.2, 0.128, 0.6, 0.042, 0.021, "shade");
@@ -443,14 +408,7 @@ fn over() {
     }
     if (this.phase == "won" || this.phase == "lost") && this.wait <= 0.0 {
         let won = this.phase == "won";
-        rect(0.07, 0.42, 0.86, 0.6, 0.06, "shade");
-        rect(0.09, 0.44, 0.82, 0.56, 0.05, "panel");
-        text(if won { "Everyone is safe!" } else { switch this.by { "rock" => "Hit by a rock", "lava" => "Burned by lava", "bug" => "The bugs got in", _ => "Onto the spikes" } }, 0.5, 0.53, 0.068, if won { "button" } else { "bad" });
-        if won { for i in 0..3 { let g = grow("star" + this.level + i); picture("star", 0.5 + (i - 1) * 0.2 - 0.09 * g, 0.7 - 0.09 * g, 0.18 * g, 0.18 * g, if i < now { "star" } else { "faint" }); } }
-        else { goo(#{ name: "cheer", x: 0.4, y: 0.6, size: 0.2, color: "hero", mood: "sad" }); }
-        if won {
-            rect(0.13, 0.86, 0.35, 0.12, 0.045, "button"); text("Again", 0.305, 0.92, 0.048, "light");
-            rect(0.52, 0.86, 0.35, 0.12, 0.045, "button"); text("Next", 0.695, 0.92, 0.048, "light");
-        } else { rect(0.13, 0.86, 0.74, 0.12, 0.045, "button"); text("Try again", 0.5, 0.92, 0.052, "light"); }
+        let title = if won { "Everyone is safe!" } else { switch this.by { "rock" => "Hit by a rock", "lava" => "Burned by lava", "bug" => "The bugs got in", _ => "Onto the spikes" } };
+        draw_card(#{ title: title, good: won, stars: if won { now }, goo: "hero" }, this.buttons());
     }
 }

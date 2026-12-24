@@ -1,15 +1,17 @@
 //! Things a solid goo can wear. Each is made of solid pieces placed on a goo 1 wide and 1 high that stands at 0 and looks
 //! towards the player, and they stretch, lean, and turn with it.
 
-use crate::scene::{Form, Look, Point};
+use crate::scene::{Form, Look, Point, Solid};
 
 /// Everything there is to wear, and where it goes. Two things in one place would cover each other.
-pub const WEARS: [(&str, &str); 30] = [
+pub const WEARS: [(&str, &str); 46] = [
     ("party_hat", "head"), ("top_hat", "head"), ("crown", "head"), ("straw_hat", "head"), ("wizard_hat", "head"), ("beanie", "head"), ("chef_hat", "head"),
     ("bow", "head"), ("flowers", "head"), ("halo", "head"), ("horns", "head"), ("headphones", "head"), ("sprout", "head"), ("helmet", "head"),
     ("glasses", "face"), ("sunglasses", "face"), ("monocle", "face"), ("moustache", "face"),
+    ("bunny_ears", "ears"), ("cat_ears", "ears"), ("bear_ears", "ears"), ("floppy_ears", "ears"), ("fox_ears", "ears"), ("antennae", "ears"), ("antlers", "ears"), ("unicorn_horn", "ears"),
     ("scarf", "neck"), ("bow_tie", "neck"),
-    ("wings", "back"), ("bat_wings", "back"), ("cape", "back"), ("backpack", "back"),
+    ("wings", "back"), ("bat_wings", "back"), ("butterfly_wings", "back"), ("spikes", "back"), ("shell", "back"), ("cape", "back"), ("backpack", "back"),
+    ("puff_tail", "tail"), ("lizard_tail", "tail"), ("fox_tail", "tail"), ("curly_tail", "tail"), ("fish_tail", "tail"),
     ("sword", "hand"), ("wand", "hand"), ("shield", "hand"), ("balloon", "hand"), ("flower", "hand"), ("pickaxe", "hand"),
 ];
 
@@ -228,6 +230,104 @@ pub fn bits(name: &str, flap: f32) -> Option<(Vec<Bit>, [f32; 4])> {
             }),
             0x6b4bb0,
         ),
+        // Ears stand behind where horns do, so a creature can have both
+        "bunny_ears" => (
+            both(&|side| vec![bit(Ball, [side * 0.21, 1.2, -0.1], [0.2, 0.66, 0.14]).turned(0.0, 0.0, side * 13.0), bit(Ball, [side * 0.212, 1.2, -0.055], [0.105, 0.48, 0.09]).turned(0.0, 0.0, side * 13.0).is(0xffb7c9)]),
+            0xf7f1ff,
+        ),
+        "cat_ears" => (
+            both(&|side| vec![bit(Can, [side * 0.28, 0.99, -0.06], [0.3, 0.34, 0.17]).top(0.05).turned(0.0, 0.0, side * 26.0), bit(Can, [side * 0.277, 0.975, -0.01], [0.17, 0.22, 0.13]).top(0.05).turned(0.0, 0.0, side * 26.0).is(0xffb7c9)]),
+            0xffa94d,
+        ),
+        "bear_ears" => (both(&|side| vec![bit(Ball, [side * 0.32, 0.95, -0.05], [0.29, 0.29, 0.18]), bit(Ball, [side * 0.315, 0.945, 0.01], [0.17, 0.17, 0.13]).is(0xffd9b0)]), 0xb87a45),
+        "floppy_ears" => (both(&|side| vec![bit(Ball, [side * 0.36, 0.89, -0.02], [0.28, 0.2, 0.2]).turned(0.0, 0.0, side * 30.0), bit(Ball, [side * 0.5, 0.67, 0.0], [0.17, 0.54, 0.26]).turned(0.0, 0.0, side * -14.0)]), 0xc98a5a),
+        "fox_ears" => (
+            both(&|side| vec![
+                bit(Can, [side * 0.29, 1.06, -0.06], [0.33, 0.52, 0.17]).top(0.04).turned(0.0, 0.0, side * 17.0),
+                bit(Can, [side * 0.282, 1.03, -0.005], [0.19, 0.33, 0.12]).top(0.04).turned(0.0, 0.0, side * 17.0).is(0xfff3e4),
+            ]),
+            0xff8a3d,
+        ),
+        "antennae" => (both(&|side| vec![bit(Can, [side * 0.14, 1.12, 0.08], [0.04, 0.36, 0.04]).turned(0.0, 0.0, side * 18.0).is(0x5a4a78), bit(Ball, [side * 0.2, 1.31, 0.08], [0.14; 3]).looks(Look::Glow)]), 0xffe27a),
+        "antlers" => (
+            both(&|side| vec![
+                bit(Can, [side * 0.23, 1.1, 0.02], [0.085, 0.4, 0.085]).top(0.7).turned(0.0, 0.0, side * 24.0),
+                bit(Can, [side * 0.385, 1.2, 0.02], [0.06, 0.24, 0.06]).top(0.6).turned(0.0, 0.0, side * 68.0),
+                bit(Can, [side * 0.3, 1.36, 0.02], [0.055, 0.24, 0.055]).top(0.6).turned(0.0, 0.0, side * -6.0),
+                bit(Can, [side * 0.41, 1.33, 0.02], [0.055, 0.2, 0.055]).top(0.6).turned(0.0, 0.0, side * 38.0),
+            ]),
+            0xc79a68,
+        ),
+        "unicorn_horn" => (
+            (0..4).map(|i| {
+                let i = i as f32;
+                bit(Can, [0.0, 0.99 + i * 0.115, 0.13 + i * 0.037], [0.17 - i * 0.037, 0.125, 0.17 - i * 0.037]).top(if i > 2.0 { 0.1 } else { 0.7 }).turned(0.0, 18.0, 0.0)
+            }).collect(),
+            0xfff0a8,
+        ),
+        // Tails sweep out to one side, so they're seen from the front too
+        "puff_tail" => (vec![bit(Ball, [0.46, 0.34, -0.46], [0.4; 3]), bit(Ball, [0.62, 0.42, -0.44], [0.24; 3]), bit(Ball, [0.46, 0.53, -0.5], [0.25; 3])], 0xffffff),
+        "lizard_tail" => {
+            let mut all: Vec<Bit> = (0..7).map(|i| {
+                let i = i as f32;
+                bit(Ball, [0.36 + i * 0.105, 0.17 + 0.0075 * i * i, -0.46 - 0.05 * i + 0.012 * i * i], [0.37 - i * 0.042; 3])
+            }).collect();
+            all.extend((1..6).map(|i| {
+                let i = i as f32;
+                bit(Can, [0.36 + i * 0.105, 0.36 + 0.0075 * i * i - i * 0.021, -0.46 - 0.05 * i + 0.012 * i * i], [0.12, 0.17 - i * 0.012, 0.07]).top(0.05).turned(0.0, 0.0, 14.0).is(0xffd84a)
+            }));
+            (all, 0x62c264)
+        }
+        "fox_tail" => (
+            vec![
+                bit(Ball, [0.42, 0.2, -0.46], [0.3, 0.24, 0.24]),
+                bit(Ball, [0.62, 0.3, -0.48], [0.36, 0.34, 0.32]),
+                bit(Ball, [0.76, 0.5, -0.48], [0.38, 0.44, 0.36]),
+                bit(Ball, [0.78, 0.74, -0.46], [0.3, 0.38, 0.3]),
+                bit(Ball, [0.72, 0.92, -0.44], [0.2, 0.3, 0.2]).turned(0.0, 0.0, -24.0).is(0xffffff),
+            ],
+            0xff8a3d,
+        ),
+        "curly_tail" => (
+            (0..15).map(|i| {
+                let i = i as f32;
+                let (angle, far) = (i * 0.62, 0.2 - i * 0.0095);
+                bit(Ball, [0.66 + angle.sin() * far, 0.42 - angle.cos() * far, -0.5], [0.125 - i * 0.0025; 3])
+            }).collect(),
+            0xff9ec4,
+        ),
+        "fish_tail" => (
+            vec![
+                bit(Ball, [0.5, 0.26, -0.44], [0.42, 0.22, 0.18]).turned(0.0, 0.0, -14.0),
+                bit(Ball, [0.84, 0.5, -0.44], [0.2, 0.46, 0.09]).turned(0.0, 0.0, 24.0),
+                bit(Ball, [0.9, 0.24, -0.44], [0.2, 0.42, 0.09]).turned(0.0, 0.0, 104.0),
+            ],
+            0x3fc3e8,
+        ),
+        "butterfly_wings" => (
+            both(&|side| {
+                let lift = flap * 0.4;
+                vec![
+                    bit(Ball, [side * 0.56, 0.9, -0.3], [0.56, 0.68, 0.07]).turned(side * -18.0, 0.0, side * (34.0 - lift)),
+                    bit(Ball, [side * 0.52, 0.44, -0.3], [0.42, 0.46, 0.07]).turned(side * -18.0, 0.0, side * (116.0 - lift)),
+                    bit(Ball, [side * 0.62, 0.98, -0.275], [0.24, 0.3, 0.07]).turned(side * -18.0, 0.0, side * 34.0).is(0xfff3c4),
+                    bit(Ball, [side * 0.56, 0.42, -0.275], [0.17, 0.19, 0.07]).turned(side * -18.0, 0.0, 0.0).is(0xfff3c4),
+                ]
+            }),
+            0xb06bf0,
+        ),
+        "spikes" => (
+            (0..5).map(|i| {
+                let i = i as f32;
+                bit(Can, [0.0, 1.12 - i * i * 0.05, -0.1 - i * 0.13], [0.22, 0.32 - i * 0.02, 0.13]).top(0.05).turned(0.0, -8.0 - i * 19.0, 0.0)
+            }).collect(),
+            0xffc83d,
+        ),
+        "shell" => {
+            let mut all = vec![bit(Ball, [0.0, 0.52, -0.3], [1.14, 1.0, 0.74]), bit(Can, [0.0, 0.5, -0.22], [1.2, 0.12, 1.02]).round(0.05).turned(0.0, 90.0, 0.0).is(0xf3dfae)];
+            all.extend([[0.0, 0.56], [-0.3, 0.72], [0.3, 0.72], [-0.3, 0.36], [0.3, 0.36], [0.0, 0.9]].map(|[x, y]| bit(Ball, [x, y, -0.6 + (x * x + (y - 0.52) * (y - 0.52)) * 0.62], [0.27, 0.27, 0.12]).is(0xf3dfae)));
+            (all, 0x5bb28a)
+        }
         "cape" => (
             vec![
                 bit(Can, [0.0, 0.32, -0.16], [1.22, 0.62, 1.04]).top(0.6).round(0.03),
@@ -299,22 +399,53 @@ pub fn bits(name: &str, flap: f32) -> Option<(Vec<Bit>, [f32; 4])> {
     Some((bits, rgb(own).unwrap_or_default()))
 }
 
-type Turn = [Point; 3];
+pub(crate) type Turn = [Point; 3];
 
 /// The turn a solid's three angles make, row by row, as the drawing makes it.
-fn matrix([turn, tilt, roll]: Point) -> Turn {
+pub(crate) fn matrix([turn, tilt, roll]: Point) -> Turn {
     let ((sy, cy), (sx, cx), (sz, cz)) = (turn.sin_cos(), tilt.sin_cos(), (-roll).sin_cos());
     [[cy * cz + sy * sx * sz, -cy * sz + sy * sx * cz, sy * cx], [cx * sz, cx * cz, -sx], [-sy * cz + cy * sx * sz, sy * sz + cy * sx * cz, cy * cx]]
 }
 
-fn turned(m: &Turn, v: Point) -> Point {
+pub(crate) fn turned(m: &Turn, v: Point) -> Point {
     std::array::from_fn(|i| m[i][0] * v[0] + m[i][1] * v[1] + m[i][2] * v[2])
+}
+
+pub(crate) fn times(a: &Turn, b: &Turn) -> Turn {
+    std::array::from_fn(|i| std::array::from_fn(|j| (0..3).map(|k| a[i][k] * b[k][j]).sum()))
+}
+
+/// The three angles that make a turn.
+pub(crate) fn angles_of(turn: &Turn) -> Point {
+    // Tipped straight over, turning and rolling are the same thing, so it's all said as turning
+    if turn[1][2].abs() > 0.9999 {
+        return [(-turn[2][0]).atan2(turn[0][0]), (-turn[1][2]).clamp(-1.0, 1.0).asin(), 0.0];
+    }
+    [turn[0][2].atan2(turn[2][2]), (-turn[1][2]).clamp(-1.0, 1.0).asin(), -turn[1][0].atan2(turn[1][1])]
+}
+
+/// A piece of something larger, once that stands at `at`, turned by `angles` and `size` times as large.
+pub fn set_down(piece: &Solid, at: Point, angles: Point, size: f32) -> Solid {
+    let whole = matrix(angles);
+    let moved = turned(&whole, piece.at.map(|v| v * size));
+    let [turn, tilt, roll] = if angles == [0.0; 3] { [piece.turn, piece.tilt, piece.roll] } else { angles_of(&times(&whole, &matrix([piece.turn, piece.tilt, piece.roll]))) };
+    // (A goo's `round` holds its marks, which don't grow.) (How much higher a road piece's far end is grows with it, and a goo's lean is by its own size already)
+    let lean = if piece.form == Form::Block { [piece.lean[0], piece.lean[1] * size] } else { piece.lean };
+    Solid { at: std::array::from_fn(|i| at[i] + moved[i]), size: piece.size.map(|v| v * size), round: if piece.form == Form::Goo { piece.round } else { piece.round * size }, turn, tilt, roll, lean, sway: [piece.sway[0], at[1] + piece.sway[1] * size], ..*piece }
+}
+
+/// Where a piece lies in its model, along its own sides and in eighths, as one number over 2048, for a pattern that runs on
+/// from piece to piece and still goes wherever the model does.
+pub fn laid_at(piece: &Solid, size: f32) -> f32 {
+    let own = matrix([piece.turn, piece.tilt, piece.roll]);
+    let along = |i: usize, most: f32| ((0..3).map(|j| own[j][i] * piece.at[j]).sum::<f32>() * size * 8.0).round().rem_euclid(most);
+    2048.0 + along(0, 256.0) + along(1, 256.0) * 256.0 + along(2, 64.0) * 65536.0
 }
 
 /// How high on a goo a thing is held on. Its pieces keep their places around there however tall or wide the goo is.
 pub fn held_at(name: &str) -> f32 {
     match WEARS.iter().find(|(known, _)| *known == name).map(|(_, place)| *place) {
-        Some("head") => 0.9,
+        Some("head" | "ears") => 0.9,
         Some("face") => 0.72,
         Some("neck") => 0.4,
         _ => 0.42,
@@ -330,9 +461,7 @@ pub fn place(bit: &Bit, held: f32, at: Point, [wide, tall]: [f32; 2], angles: Po
     let own = [bit.at[0] * wide + lean[0] * far, (held - 0.5) * tall + (bit.at[1] - held) * wide, bit.at[2] * wide + lean[1] * far];
     let slope = 1.6 * up.min(1.0) * wide / tall.max(0.0001);
     let (body, bow, piece) = (matrix(angles), matrix([0.0, (lean[1] * slope).atan(), (lean[0] * slope).atan()]), matrix(bit.turn.map(f32::to_radians)));
-    let times = |a: &Turn, b: &Turn| -> Turn { std::array::from_fn(|i| std::array::from_fn(|j| (0..3).map(|k| a[i][k] * b[k][j]).sum())) };
-    let all = times(&times(&body, &bow), &piece);
+    let angles = angles_of(&times(&times(&body, &bow), &piece));
     let moved = turned(&body, own);
-    let angles = [all[0][2].atan2(all[2][2]), (-all[1][2]).clamp(-1.0, 1.0).asin(), -all[1][0].atan2(all[1][1])];
     ([at[0] + moved[0], at[1] + moved[1], at[2] + moved[2]], [bit.size[0] * wide, bit.size[1] * wide, bit.size[2] * wide], angles)
 }

@@ -2,13 +2,6 @@
 
 fn start(puzzle) { #{ board: table(6, 7, 0), turn: 1, wait: 0.0, line: [], fall: (), over: false } }
 
-// Whether the computer plays the side whose turn it is.
-fn computers() { level().ahead > 0 && this.turn == 2 }
-
-fn name_of(player) { if level().ahead > 0 { if player == 1 { "You" } else { "The computer" } } else if player == 1 { "Red" } else { "Blue" } }
-
-fn whose() { if this.computers() { "The computer is thinking" } else if level().ahead > 0 { "Your turn" } else { name_of(this.turn) + "'s turn" } }
-
 fn drop(col) {
     let options = moves("line", this.board, this.turn).filter(|m| m.col == col);
     if options.len() == 0 { return false; }
@@ -51,12 +44,12 @@ fn on_frame(seconds) {
 fn finished() {
     if !this.over || this.fall != () { return false; }
     if this.line.len() == 0 { return "A draw. The board is full."; }
-    if level().ahead > 0 && this.turn == 2 { "The computer made four in a line." } else { #{ won: true, text: name_of(this.turn) + (if level().ahead > 0 { " win!" } else { " wins!" }) } }
+    if level().ahead > 0 && this.turn == 2 { "The computer made four in a line." } else { #{ won: true, text: side_name(this.turn) + (if level().ahead > 0 { " win!" } else { " wins!" }) } }
 }
 
-fn status() { if this.over { "" } else { this.whose() } }
+fn status() { if this.over { "" } else { this.whose_turn() } }
 
-fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => name_of(1), _ => name_of(2) } }
+fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => side_name(1), _ => side_name(2) } }
 
 fn draw() {
     let size = cell(0, 0).w;

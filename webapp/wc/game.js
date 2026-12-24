@@ -58,7 +58,8 @@
         pen.fillStyle = '#fff';
         pen.textAlign = 'center';
         write(name, 116, 84);
-        write(words, 946, 50);
+        // (Only the first line, since the rest may be a pattern, which has no room)
+        write(words.split('\n')[0], 946, 50);
         write('pocketgoo.com', 1022, 42);
         pen.drawImage(logo, 40, 940, 100, 100);
         const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.9));
@@ -75,53 +76,162 @@
     };
 
     /* A controller's buttons by their places in the standard layout, and the keys they press unless a game's `pad` says
-       otherwise. `Jump` goes between a board and its buttons, and `undo` is the Undo button. */
+       otherwise. `Jump` goes between a board and its buttons, and `undo` is the Undo button. In a game with `two_pads`, the
+       second controller presses the same keys with `2:` in front, such as `2:ArrowLeft`. */
     const PAD = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'select', 'start', '', '', 'up', 'down', 'left', 'right'];
     const PAD_KEYS = { a: 'Enter', b: 'Backspace', lb: 'undo', rb: 'Jump', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
     const WAYS = ['up', 'down', 'left', 'right'];
-    const padPressed = () => {
+    const SECOND = '2:';
+    // A letter is the same key with Shift or Caps Lock on, or one let go after Shift was pressed would seem held down for good
+    const keyOf = ev => ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+    const padsThere = () => [...navigator.getGamepads?.() ?? []].filter(pad => pad?.connected);
+    const padThere = () => padsThere().length > 0;
+    const padPressed = two => {
         const pressed = new Set();
-        for (const pad of navigator.getGamepads?.() ?? []) {
-            if (!pad?.connected) continue;
-            for (const [i, button] of pad.buttons.entries()) if (PAD[i] && (button.pressed || button.value > 0.5)) pressed.add(PAD[i]);
+        for (const [n, pad] of padsThere().entries()) {
+            const add = button => pressed.add(two && n === 1 ? SECOND + button : button);
+            for (const [i, button] of pad.buttons.entries()) if (PAD[i] && (button.pressed || button.value > 0.5)) add(PAD[i]);
             const [x = 0, y = 0] = pad.axes;
             // (Both at once is a slant, so a stick that's only a little off goes straight)
-            if (Math.abs(x) > 0.45 && Math.abs(x) > Math.abs(y) * 0.45) pressed.add(x < 0 ? 'left' : 'right');
-            if (Math.abs(y) > 0.45 && Math.abs(y) > Math.abs(x) * 0.45) pressed.add(y < 0 ? 'up' : 'down');
+            if (Math.abs(x) > 0.45 && Math.abs(x) > Math.abs(y) * 0.45) add(x < 0 ? 'left' : 'right');
+            if (Math.abs(y) > 0.45 && Math.abs(y) > Math.abs(x) * 0.45) add(y < 0 ? 'up' : 'down');
         }
         return pressed;
     };
-    const padThere = () => [...navigator.getGamepads?.() ?? []].some(pad => pad?.connected);
 
     /* Plays a game's sounds, which are only a few numbers each. */
     let audio;
-    const playSound = sound => {
-        if (!sound || !window.AudioContext) return;
+    let mixed;
+    let echoes;
+    let hiss;
+    // Browsers only let a page make a sound once it's been pressed, and Safari only from inside that press.
+    const wakeAudio = () => {
+        if (!window.AudioContext) return false;
         audio ??= new AudioContext();
-        if (audio.state === 'suspended') audio.resume().catch(() => { });
-        const { wave = 'sine', from = 440, to = from, time = 0.12, volume = 0.3 } = sound;
-        const [start, end] = [audio.currentTime, audio.currentTime + Math.min(Math.max(time, 0.02), 2)];
-        const tone = audio.createOscillator();
-        const loud = audio.createGain();
-        tone.type = ['sine', 'square', 'sawtooth', 'triangle'].includes(wave) ? wave : 'sine';
-        tone.frequency.setValueAtTime(Math.max(from, 20), start);
-        tone.frequency.exponentialRampToValueAtTime(Math.max(to, 20), end);
-        loud.gain.setValueAtTime(Math.min(volume, 1) * 0.5, start);
-        loud.gain.exponentialRampToValueAtTime(0.001, end);
-        tone.connect(loud).connect(audio.destination);
-        tone.start(start);
-        tone.stop(end);
+        if (audio.state !== 'running') audio.resume().catch(() => { });
+        return true;
+    };
+    // What many notes at once go through, so they never crackle, and the echo some of them have.
+    const mixer = () => {
+        if (mixed) return mixed;
+        mixed = audio.createDynamicsCompressor();
+        mixed.threshold.value = -14;
+        mixed.ratio.value = 5;
+        mixed.connect(audio.destination);
+        return mixed;
+    };
+    const echo = () => {
+        if (echoes) return echoes;
+        echoes = audio.createDelay(1);
+        echoes.delayTime.value = 0.29;
+        const back = audio.createGain();
+        back.gain.value = 0.36;
+        echoes.connect(back).connect(echoes);
+        echoes.connect(mixer());
+        return echoes;
+    };
+    const noise = () => {
+        if (!hiss) {
+            hiss = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+            const all = hiss.getChannelData(0);
+            for (let i = 0; i < all.length; i++) all[i] = Math.random() * 2 - 1;
+        }
+        const one = audio.createBufferSource();
+        one.buffer = hiss;
+        one.loop = true;
+        return one;
+    };
+    // The second part is when it starts, and how it differs from the sound itself.
+    const playTone = (sound, { start = audio.currentTime, up = 0, time: long, loud = 1, to: out = audio.destination } = {}) => {
+        const { wave = 'sine', from = 440, to = from, time = 0.12, volume = 0.3, rise = 0, hold = 0, muffle = 0, thick = 0, wobble = 0, echo: far = 0 } = sound;
+        const length = Math.min(Math.max(long ?? time, 0.02), long ? 6 : 2);
+        const end = start + length;
+        const higher = 2 ** (up / 12);
+        const level = audio.createGain();
+        const full = Math.max(Math.min(volume * loud, 1) * 0.5, 0.0011);
+        const risen = Math.min(rise, length * 0.8);
+        if (risen > 0) {
+            level.gain.setValueAtTime(0.0001, start);
+            level.gain.linearRampToValueAtTime(full, start + risen);
+        } else level.gain.setValueAtTime(full, start);
+        if (hold > 0) level.gain.setValueAtTime(full, start + risen + (length - risen) * Math.min(hold, 0.95));
+        level.gain.exponentialRampToValueAtTime(0.001, end);
+        const slide = pitch => {
+            pitch.setValueAtTime(Math.min(Math.max(from * higher, 20), 20000), start);
+            pitch.exponentialRampToValueAtTime(Math.min(Math.max(to * higher, 20), 20000), end);
+        };
+        // (Muffled a little less as it goes higher, or high notes would be lost)
+        let into = level;
+        if (muffle > 0) {
+            into = audio.createBiquadFilter();
+            into.type = 'lowpass';
+            into.frequency.value = Math.min(muffle * Math.max(higher, 0.5), 20000);
+            into.connect(level);
+        }
+        const voices = [];
+        if (wave === 'noise') {
+            const band = audio.createBiquadFilter();
+            band.type = 'bandpass';
+            band.Q.value = 0.8;
+            slide(band.frequency);
+            const hissing = noise();
+            hissing.connect(band).connect(into);
+            voices.push(hissing);
+        } else {
+            for (const apart of thick > 0 ? [-thick / 2, thick / 2] : [0]) {
+                const tone = audio.createOscillator();
+                tone.type = ['sine', 'square', 'sawtooth', 'triangle'].includes(wave) ? wave : 'sine';
+                slide(tone.frequency);
+                if (apart) tone.detune.setValueAtTime(apart, start);
+                tone.connect(into);
+                voices.push(tone);
+            }
+            if (wobble > 0) {
+                const sway = audio.createOscillator();
+                const much = audio.createGain();
+                sway.frequency.value = 5.5;
+                much.gain.value = wobble * 100;
+                sway.connect(much);
+                for (const tone of voices) much.connect(tone.detune);
+                voices.push(sway);
+            }
+        }
+        level.connect(out);
+        if (far > 0) {
+            const part = audio.createGain();
+            part.gain.value = Math.min(far, 1);
+            level.connect(part).connect(echo());
+        }
+        for (const voice of voices) {
+            voice.start(start);
+            voice.stop(end);
+        }
+    };
+    const playSound = sound => {
+        if (sound && wakeAudio()) playTone(sound);
+    };
+    /* Plays notes on their moments. `beat.zero` is when the game's time was 0 by the clock that sounds are played by, which
+       never waits for a frame as messages do. It follows slowly, and starts over when the game stood still for a while. */
+    const playNotes = ({ now, notes }, sounds, beat) => {
+        if (!wakeAudio() || audio.state !== 'running') return;
+        const zero = audio.currentTime - now - Math.min(audio.outputLatency || 0, 0.2);
+        beat.zero = Math.abs(zero - (beat.zero ?? Infinity)) > 0.12 ? zero : beat.zero + (zero - beat.zero) * 0.02;
+        for (const { sound, at, up, time, loud } of notes) {
+            const start = beat.zero + at;
+            // (One that's far too late is left out, rather than heard out of time)
+            if (sounds?.[sound] && start > audio.currentTime - 0.15) playTone(sounds[sound], { start: Math.max(start, audio.currentTime), up, time: time ?? undefined, loud, to: mixer() });
+        }
     };
 
     // Longer than any puzzle takes to make on a slow phone.
-    const LONGEST_WAIT = 30000;
+    const LONGEST_WAIT = 120000;
     const HOLD = 450;
 
     /* Plays a game made for Fabric Engine Web. `src` is the folder with its game.json and script.rhai, or call
        `playGame({ data, script, like })`, where `like` is the game of ours whose picture shows until Start.
        The game runs in a worker of its own, and this shows what's around it. */
     webui.define("app-game", {
-        preload: 'icon toggle-icon',
+        preload: 'icon toggle-icon app:favorite',
         attr: ['src'],
         constructor() {
             const t = this;
@@ -143,10 +253,12 @@
             t._levels = find('[name="level"]');
             t._sound = find('.sound');
             t._full = find('.full');
+            t._favorite = find('app-favorite');
             t._shares = [...t.template.querySelectorAll('webui-share')];
             t._onEscape = ev => { if (ev.key === 'Escape' && !ev.defaultPrevented && !document.querySelector('dialog[open]')) t.setFull(false); };
             t._pads = new Map();
             t._onPad = () => t.watchPad();
+            t._onHash = () => { if (location.hash.startsWith('#made=') && location.hash.slice(6) !== t._seen) t.open(true); };
             t._onVisibility = () => { t.runTimer(); if (document.hidden) t.keep(); };
             // Time played is only counted while the board can be seen: `_played` up to `_since`, when it's running.
             t._played = 0;
@@ -163,6 +275,7 @@
             t._preview.addEventListener('error', () => { t._preview.hidden = true; });
             t._start.addEventListener('click', () => t._again ? t.open(false, true) : t.begin());
             t._pause.addEventListener('click', () => t.pause());
+            for (const press of ['click', 'keydown']) t.addEventListener(press, () => { if (!t._sound.hidden && t._sound.value) wakeAudio(); });
             t._undo.addEventListener('click', () => t.send('undo'));
             t._reset.addEventListener('click', () => t.send('reset'));
             t._new.addEventListener('click', () => t.startOver());
@@ -177,17 +290,22 @@
             t._sound.value = !webui.getData('session-game-quiet');
             t._sound.addEventListener('change', () => webui.setData('session-game-quiet', !t._sound.value));
             document.addEventListener('visibilitychange', t._onVisibility);
+            window.addEventListener('hashchange', t._onHash);
             window.addEventListener('gamepadconnected', t._onPad);
             t.watchPad();
+            t.setAttribute('data-subscribe', 'session-user-role:setRole');
             t._sizes = new ResizeObserver(() => t.resize());
             t._sizes.observe(t._board);
             t.open(true);
         },
+        /* Signing in shows whether it's a favorite of the player's. */
+        setRole() { document.dispatchEvent(new CustomEvent('favorites-load')); },
         disconnected() {
             const t = this;
             t.setFull(false);
             t._sizes?.disconnect();
             document.removeEventListener('visibilitychange', t._onVisibility);
+            window.removeEventListener('hashchange', t._onHash);
             window.removeEventListener('gamepadconnected', t._onPad);
             t.keep();
             t.runTimer();
@@ -200,6 +318,7 @@
             clearTimeout(t._leaving);
             t._sizes?.observe(t._board);
             document.addEventListener('visibilitychange', t._onVisibility);
+            window.addEventListener('hashchange', t._onHash);
             window.addEventListener('gamepadconnected', t._onPad);
             t.watchPad();
             if (!t._worker && t._game) t.open(t._daily);
@@ -211,6 +330,7 @@
             return this.open(true);
         },
         playSound(sound) { playSound(sound); },
+        playNotes(music, sounds) { playNotes(music, sounds, this._beat ??= {}); },
         /* Ends the game's worker, and everything the game was doing with it. */
         stop() {
             const t = this;
@@ -302,9 +422,9 @@
                 // Whether the game uses a key is known too late to stop the page scrolling, so stop it for keys that would.
                 if (ev.key.startsWith('Arrow') || ev.key === ' ' || ev.key === 'Backspace' || ev.key === '\'' || ev.key === '/') ev.preventDefault();
                 t._keys = true;
-                t.send('key', { key: ev.key });
+                t.send('key', { key: keyOf(ev) });
             });
-            canvas.addEventListener('keyup', ev => t.send('keyUp', { key: ev.key }));
+            canvas.addEventListener('keyup', ev => t.send('keyUp', { key: keyOf(ev) }));
             canvas.addEventListener('focus', () => t.send('focus', { on: canvas.matches(':focus-visible') }));
             canvas.addEventListener('blur', () => t.send('focus', { on: false }));
         },
@@ -315,7 +435,7 @@
             t._watching = true;
             const look = now => {
                 t._watching = t.isConnected && padThere();
-                t.usePad(t._watching && t._board.clientWidth && !document.querySelector('dialog[open]') ? padPressed() : new Set(), now);
+                t.usePad(t._watching && t._board.clientWidth && !document.querySelector('dialog[open]') ? padPressed(t._game?.two_pads) : new Set(), now);
                 if (t._watching) requestAnimationFrame(look);
                 // (A controller that ran out of power leaves nobody steering)
                 else if (t._last?.moving) t.pause();
@@ -334,15 +454,17 @@
             for (const button of pressed) {
                 const held = t._pads.get(button);
                 if (!held) t._pads.set(button, { key: t.pressPad(button), next: now + 400 });
-                else if (held.key && t._ready && WAYS.includes(button) && now >= held.next) {
+                else if (held.key && t._ready && WAYS.includes(button.replace(SECOND, '')) && now >= held.next) {
                     held.next = now + 90;
                     t.send('key', { key: held.key });
                 }
             }
         },
         /* What a controller's button does. Gives the key it holds down, if it's one. */
-        pressPad(button) {
+        pressPad(pressed) {
             const t = this;
+            const second = pressed.startsWith(SECOND);
+            const button = second ? pressed.slice(SECOND.length) : pressed;
             if (button === 'select') {
                 t.setFull(!t.hasAttribute('full'));
                 return '';
@@ -365,12 +487,13 @@
                 t.pause();
                 return '';
             }
-            const key = { ...PAD_KEYS, ...t._game?.pad }[button];
-            if (key === 'undo') {
+            const own = { ...PAD_KEYS, ...t._game?.pad }[button];
+            if (own === 'undo') {
                 if (!t._undo.hidden && !t._undo.disabled) t._undo.click();
                 return '';
             }
-            if (!key) return '';
+            if (!own) return '';
+            const key = second ? SECOND + own : own;
             t._keys = true;
             t.send('key', { key });
             return key;
@@ -386,8 +509,8 @@
                 // Only opening a game can take long, since it makes the puzzle. A game in play is never closed for a slow
                 // answer, such as to a save sent just before a phone went to sleep.
                 const late = act !== 'open' ? 0 : setTimeout(() => {
-                    t.stop();
                     failed(new Error('The game took too long to answer.'));
+                    t.stop();
                 }, LONGEST_WAIT);
                 t._waiting.set(id, {
                     done: value => { clearTimeout(late); done(value); },
@@ -434,6 +557,7 @@
             t._ready = false;
             t.runTimer();
             t._paused = t._again = false;
+            t._told = t._made = '';
             for (const flag of ['started', 'finished', 'over', 'won']) t.removeAttribute(flag);
             t._start.disabled = true;
             t.setAttribute('aria-busy', 'true');
@@ -445,6 +569,8 @@
                 if (load !== t._load) return;
                 t._id = t._given ? '' : src.split('/').pop();
                 t.setUp(game);
+                // (A game being made in the Creator has nobody's favorites)
+                t._favorite.setAttribute('game', t._id);
                 t.offerShare(`Play ${game.name} free in your browser`);
                 const level = Math.max(t._levels.selectedIndex, 0);
                 t._daily = game.daily !== false && daily;
@@ -459,7 +585,7 @@
                 const seed = t._daily ? todaysSeed() : goOn ? saved.seed : randomSeed();
                 const kept = saved?.seed === seed ? saved : null;
                 t.wake();
-                await t.ask('open', { data, script, level, seed, words, saved: kept?.solved ? '' : kept?.board });
+                const shown = await t.ask('open', { data, script, level, seed, words, saved: kept?.solved ? '' : kept?.board, made: daily ? t.madeHere() : '' });
                 if (load !== t._load) return;
                 t._which.innerText = game.daily === false ? '' : t._daily
                     ? `Daily ${kindOf(game)} for ${new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`
@@ -468,7 +594,7 @@
                 t._seed = seed;
                 t._played = kept?.played || 0;
                 t._solvedBefore = !!kept?.solved;
-                t.offer(t._solvedBefore ? 'Play Again' : t._played ? 'Continue' : 'Start');
+                t.offer(shown ? 'Watch' : t._solvedBefore ? 'Play Again' : t._played ? 'Continue' : 'Start');
                 t._start.disabled = false;
                 t.removeAttribute('aria-busy');
                 t.say(!t._solvedBefore ? '' : game.timer === false ? 'You\'ve already finished this one. You can play it again.' : `You solved this one in ${timeText(t._played)}. It won't be timed again.`);
@@ -480,6 +606,15 @@
                 t.removeAttribute('aria-busy');
                 t.fail(error);
             }
+        },
+        /* What somebody made in this game and sent in its address, such as a track. It's shown once, so New Game and coming
+           back from another game are the player's own. The part after # never reaches a server. */
+        madeHere() {
+            const t = this;
+            const made = t._id && location.hash.match(/^#made=([\w-]{1,2000})$/)?.[1] || '';
+            if (!made || made === t._seen) return '';
+            t._seen = made;
+            return made;
         },
         /* What the game looks like in play, behind its Start button. screenshots/guides.shots.mjs takes these pictures. */
         showPreview(id) {
@@ -523,7 +658,10 @@
             const started = t.hasAttribute('started');
             t._last = status;
             if (!status.finished) t.toggleAttribute('drags', status.grabs.some(([, , w, h]) => w > 0.8 && h > 0.5));
-            if (!t._sound.hidden && t._sound.value) for (const name of status.sounds) playSound(game.sounds[name]);
+            if (!t._sound.hidden && t._sound.value) {
+                for (const name of status.sounds) playSound(game.sounds[name]);
+                if (status.music) t.playNotes(status.music, game.sounds);
+            }
             t._undo.disabled = t._reset.disabled = !status.undo || !started;
             t._pause.disabled = !t._ready;
             t._pause.hidden = t.hasAttribute('over');
@@ -531,6 +669,13 @@
             const score = status.score ?? null;
             t._score.innerText = [status.status, score === null ? '' : `Score ${score}`, score !== null && best ? `Best ${best}` : ''].filter(part => part).join(' · ');
             t.toggleAttribute('finished', status.finished && started);
+            // A game that goes on, such as one with a word for each day, can have a result to share without coming to an end.
+            t.toggleAttribute('tells', !!status.share && started);
+            if (status.share !== t._told || (status.link || '') !== t._made) {
+                t._told = status.share;
+                t._made = status.link || '';
+                t.offerShare(status.share || `Play ${game.name} free in your browser`);
+            }
             if (!started) return;
             if (!status.finished) {
                 if (!t._keys) t.say('');
@@ -560,7 +705,7 @@
                 if (best) result += ' That\'s your best yet!';
             }
             const what = t._daily ? `today's ${game.name}` : game.name;
-            t.offerShare(score !== null ? `I scored ${score} in ${what}. Can you beat it?`
+            t.offerShare(status.share ? status.share : score !== null ? `I scored ${score} in ${what}. Can you beat it?`
                 : status.won && timed ? `I finished ${what} in ${timeText(t._played)}. Can you beat it?`
                     : status.won ? `I finished ${what}. Can you?` : `${game.name} beat me this time. Can you do better?`);
             t._pause.disabled = true;
@@ -579,7 +724,7 @@
             for (const share of t._shares) {
                 share.hidden = !t._id;
                 if (!t._id) continue;
-                for (const [name, value] of [['url', `/games/${t._id}`], ['heading', t._game.name], ['text', words]]) share.setAttribute(name, value);
+                for (const [name, value] of [['url', `/games/${t._id}${t._made ? `#made=${t._made}` : ''}`], ['heading', t._game.name], ['text', words]]) share.setAttribute(name, value);
                 share.getPicture = () => sharePicture(t._id, t._game.name, words);
             }
         },
@@ -744,6 +889,7 @@
 <div class="bar choices">
 <label hidden><span>Level</span><select name="level"></select></label>
 <webui-toggle-icon class="sound" hidden icon-on="volume" icon-off="volume-xmark" title-on="Turn sound off" title-off="Turn sound on"></webui-toggle-icon>
+<app-favorite></app-favorite>
 <webui-share class="share" compact hidden></webui-share>
 <webui-toggle-icon class="full" icon-on="compress" icon-off="expand" title-on="Leave full screen" title-off="Play in full screen"></webui-toggle-icon>
 </div>
@@ -803,7 +949,7 @@ webui-toggle-icon { font-size:1.4em; }
 /* (As quiet as the buttons on either side of it) */
 .share::part(button) { font-size:1.4em; color:inherit; background:none; }
 .tell { display:none; }
-:host([finished]) .tell { display:block; }
+:host([finished]) .tell, :host([tells]) .tell { display:block; }
 .board { position:relative; display:grid; place-items:center; aspect-ratio:var(--ratio, 1); border-radius:var(--corners, 8px); background:var(--color-shade, rgba(125, 125, 125, 0.2)); }
 .board > * { grid-area:1 / 1; }
 /* Room beside a board that's dragged on, so a thumb always has somewhere to scroll the page from. */

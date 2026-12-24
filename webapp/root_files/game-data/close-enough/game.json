@@ -1,0 +1,2216 @@
+{
+ "name": "Close Enough",
+ "category": "Trivia",
+ "order": 4,
+ "icon": "ruler",
+ "one_a_day": true,
+ "description": "How long, how old, how many? Slide to your best guess and beat three goos who guess too. 210 questions and a daily seven.",
+ "keywords": "guess the number, estimate, trivia, quiz, slider, how many, how old, years, daily, general knowledge, numbers",
+ "how": [
+  "Read the question, and slide your goo along the line to the number you'd guess.",
+  "The small buttons move it one step at a time. Press **Guess** when you're happy with it.",
+  "Then the others show their guesses, and the light runs to the answer. You get 100 points for the very number, and fewer the farther off you are.",
+  "After seven questions, the most points win.",
+  "**Today's seven** are the same for everybody. Play them each day for a streak. One missed day is forgiven."
+ ],
+ "tips": [
+  "You don't have to know it. Think of something you do know, and go up or down from there.",
+  "The ends of the line tell you a little, but the answer can be anywhere on it.",
+  "Old Slosh always guesses low, Pip is careful, and Dash is off by a mile or right on it.",
+  "Questions you were far off on come back later."
+ ],
+ "keys": "Move with the left and right arrow keys, and hold one to go faster. Up and down take bigger steps. Enter makes your guess and goes on, and Escape goes back to the topics.",
+ "pad_how": "Move with the stick or D-pad, and hold it to go faster. Up and down take bigger steps. A makes your guess and goes on, and B goes back to the topics.",
+ "pad": {
+  "b": "Escape"
+ },
+ "background": "night",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start again? You'll lose your streak and what you've learned.",
+ "settings": {},
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "night": "#173a5e",
+  "light": "#ffffff",
+  "ink": "#1f2a4a",
+  "star": "#ffd34d",
+  "hero": "#2f8bff",
+  "paper": "#fffaf0",
+  "good": "#23925a",
+  "lane": "#2c5f96"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.2
+  },
+  "step": {
+   "wave": "sine",
+   "from": 520,
+   "to": 540,
+   "time": 0.025,
+   "volume": 0.1
+  },
+  "lock": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 620,
+   "time": 0.16,
+   "volume": 0.3
+  },
+  "pop": {
+   "wave": "sine",
+   "from": 300,
+   "to": 480,
+   "time": 0.1,
+   "volume": 0.22
+  },
+  "run": {
+   "wave": "sine",
+   "from": 300,
+   "to": 900,
+   "time": 1.0,
+   "volume": 0.16
+  },
+  "land": {
+   "wave": "triangle",
+   "from": 523,
+   "to": 1046,
+   "time": 0.3,
+   "volume": 0.34
+  },
+  "far": {
+   "wave": "sine",
+   "from": 300,
+   "to": 200,
+   "time": 0.25,
+   "volume": 0.24
+  },
+  "won": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1180,
+   "time": 0.6,
+   "volume": 0.34
+  }
+ },
+ "content": {
+  "topics": [
+   [
+    "animals",
+    "Animals",
+    "#7ac943",
+    "cat_ears"
+   ],
+   [
+    "space",
+    "Space",
+    "#a06ee0",
+    "antennae"
+   ],
+   [
+    "body",
+    "The Body",
+    "#ff7f9f",
+    "headphones"
+   ],
+   [
+    "earth",
+    "The Earth",
+    "#e8a13a",
+    "straw_hat"
+   ],
+   [
+    "science",
+    "Science",
+    "#35c4c0",
+    "wizard_hat"
+   ],
+   [
+    "past",
+    "The Past",
+    "#e86a5a",
+    "top_hat"
+   ],
+   [
+    "home",
+    "At Home",
+    "#f3c63a",
+    "chef_hat"
+   ]
+  ],
+  "rivals": [
+   {
+    "who": "Pip",
+    "color": "#ff9f43",
+    "wears": [
+     "glasses",
+     "bow_tie"
+    ],
+    "eyes": "round",
+    "wins": [
+     "I measured it twice",
+     "Careful does it",
+     "I read that once"
+    ],
+    "far": [
+     "Hm. I must read more"
+    ]
+   },
+   {
+    "who": "Dash",
+    "color": "#57d08a",
+    "wears": [
+     "headphones",
+     "cape"
+    ],
+    "eyes": "one",
+    "wins": [
+     "First and best!",
+     "Quick as a blink!",
+     "I didn't even look!"
+    ],
+    "far": [
+     "Whoosh! Too fast",
+     "Next one! Next one!"
+    ]
+   },
+   {
+    "who": "Old Slosh",
+    "color": "#b98af2",
+    "wears": [
+     "top_hat",
+     "moustache"
+    ],
+    "eyes": "slits",
+    "wins": [
+     "In my day, it was less",
+     "Ha! The old goo wins",
+     "Low and slow"
+    ],
+    "far": [
+     "Everything's so big now",
+     "That much? Never!"
+    ]
+   }
+  ],
+  "people": {
+   "slosh": {
+    "who": "Old Slosh",
+    "color": "#b98af2",
+    "eyes": "slits"
+   },
+   "pip": {
+    "who": "Pip",
+    "color": "#ff9f43"
+   },
+   "dash": {
+    "who": "Dash",
+    "color": "#57d08a",
+    "eyes": "one"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "dash",
+     "Nobody knows all of this. So we guess! The nearest gets the most."
+    ],
+    [
+     "slosh",
+     "I always go a little low. It's safer down there."
+    ]
+   ],
+   "all": [
+    [
+     "pip",
+     "You've come close on every question we have. I'll need a new notebook!"
+    ]
+   ]
+  },
+  "animals": [
+   [
+    "How many legs does a crab have, claws included?",
+    10,
+    2,
+    24,
+    1,
+    "",
+    "Eight to walk on, and two with claws."
+   ],
+   [
+    "How many hearts does an octopus have?",
+    3,
+    1,
+    12,
+    1,
+    "",
+    "Two are only for its gills."
+   ],
+   [
+    "How many bones are there in a giraffe's neck?",
+    7,
+    2,
+    60,
+    1,
+    "",
+    "As many as in yours. They're only much longer."
+   ],
+   [
+    "How many eyes do most spiders have?",
+    8,
+    2,
+    20,
+    1,
+    "",
+    "Most of them still don't see very well."
+   ],
+   [
+    "How many teeth does a grown dog have?",
+    42,
+    10,
+    100,
+    1,
+    "",
+    "Puppies have 28 to begin with."
+   ],
+   [
+    "How many teeth does a grown cat have?",
+    30,
+    8,
+    60,
+    1,
+    "",
+    "That's twelve fewer than a dog has."
+   ],
+   [
+    "How many days does a hen's egg take to hatch?",
+    21,
+    5,
+    60,
+    1,
+    "days",
+    "Three weeks, if it's kept warm all the while."
+   ],
+   [
+    "About how many months does an elephant carry her baby?",
+    22,
+    2,
+    36,
+    1,
+    "months",
+    "Hardly any animal carries its young for longer."
+   ],
+   [
+    "About how many weeks does a cat carry her kittens?",
+    9,
+    2,
+    30,
+    1,
+    "weeks",
+    "It's about the same for a dog and her puppies."
+   ],
+   [
+    "How many arms and tentacles does a squid have in all?",
+    10,
+    2,
+    24,
+    1,
+    "",
+    "Eight arms, and two long tentacles for catching."
+   ],
+   [
+    "How many wings does a honeybee have?",
+    4,
+    1,
+    12,
+    1,
+    "",
+    "Two on each side, which hook together to fly."
+   ],
+   [
+    "How many toes does a cat have, on all its paws together?",
+    18,
+    4,
+    40,
+    1,
+    "",
+    "Five on each front paw, and four on each back one."
+   ],
+   [
+    "How many rooms are there in a cow's stomach?",
+    4,
+    1,
+    12,
+    1,
+    "",
+    "Grass takes a lot of work."
+   ],
+   [
+    "About how long can a blue whale get?",
+    30,
+    5,
+    80,
+    1,
+    "meters",
+    "No heavier animal is known to have lived."
+   ],
+   [
+    "About how many hen's eggs would fill one ostrich egg?",
+    24,
+    2,
+    70,
+    1,
+    "",
+    "It weighs well over a kilogram."
+   ],
+   [
+    "How many toes does an ostrich have on each foot?",
+    2,
+    1,
+    10,
+    1,
+    "",
+    "The big one works a bit like a hoof."
+   ],
+   [
+    "How many arms do most starfish have?",
+    5,
+    2,
+    20,
+    1,
+    "",
+    "Some kinds have many more."
+   ],
+   [
+    "How many chromosomes are in a dog's cells?",
+    78,
+    10,
+    170,
+    1,
+    "",
+    "You have 46. It isn't a contest."
+   ],
+   [
+    "About how many months does a horse carry her foal?",
+    11,
+    2,
+    24,
+    1,
+    "months",
+    "The foal can stand within about an hour."
+   ],
+   [
+    "About how many hours a day does a koala rest and sleep?",
+    20,
+    2,
+    24,
+    1,
+    "hours",
+    "The leaves it eats give it very little strength."
+   ],
+   [
+    "About how high up is the head of a tall giraffe?",
+    5.5,
+    1,
+    12,
+    0.5,
+    "meters",
+    "It could look in at an upstairs window."
+   ],
+   [
+    "How many bones are there in a shark?",
+    0,
+    0,
+    300,
+    1,
+    "",
+    "None! Its skeleton is cartilage."
+   ],
+   [
+    "How many feet does a snail have?",
+    1,
+    0,
+    20,
+    1,
+    "",
+    "One, and it slides along on it."
+   ],
+   [
+    "How many eyes does a honeybee have?",
+    5,
+    1,
+    20,
+    1,
+    "",
+    "Two big ones, and three tiny ones on top."
+   ],
+   [
+    "How many legs does a scorpion have, not counting its claws?",
+    8,
+    2,
+    20,
+    1,
+    "",
+    "Eight, like its relatives, the spiders."
+   ],
+   [
+    "How many real legs does a caterpillar have?",
+    6,
+    0,
+    30,
+    1,
+    "",
+    "It has six, near its head. The stubby ones aren't true legs."
+   ],
+   [
+    "About how wide are a wandering albatross's wings?",
+    3,
+    0.5,
+    8,
+    0.1,
+    "meters",
+    "It can glide for hours and hardly beat them."
+   ],
+   [
+    "How many sides does each cell of a honeycomb have?",
+    6,
+    3,
+    12,
+    1,
+    "",
+    "Six sides fit together with no gaps."
+   ],
+   [
+    "About how many days does an emperor penguin's egg take to hatch?",
+    65,
+    10,
+    140,
+    1,
+    "days",
+    "The father keeps it on his feet all that time."
+   ],
+   [
+    "How many stingers does a bumblebee worker have?",
+    1,
+    0,
+    12,
+    1,
+    "",
+    "One is plenty."
+   ]
+  ],
+  "space": [
+   [
+    "How many planets go around the Sun?",
+    8,
+    3,
+    20,
+    1,
+    "",
+    "Pluto has been called a dwarf planet since 2006."
+   ],
+   [
+    "About how many minutes does sunlight take to reach us?",
+    8,
+    1,
+    60,
+    1,
+    "minutes",
+    "It's a trip of 150 million kilometers."
+   ],
+   [
+    "How many days does Mercury take to go around the Sun?",
+    88,
+    10,
+    400,
+    1,
+    "days",
+    "It's the fastest of the planets."
+   ],
+   [
+    "How many days does Venus take to go around the Sun?",
+    225,
+    40,
+    700,
+    1,
+    "days",
+    "You'd have a birthday every seven and a half months."
+   ],
+   [
+    "How many days does Mars take to go around the Sun?",
+    687,
+    100,
+    1500,
+    1,
+    "days",
+    "Nearly two of our years."
+   ],
+   [
+    "About how many hours does Jupiter take to turn around once?",
+    10,
+    1,
+    72,
+    1,
+    "hours",
+    "It's the largest planet, and it turns the fastest."
+   ],
+   [
+    "About how many hours long is a day on Mars?",
+    25,
+    4,
+    72,
+    1,
+    "hours",
+    "It's 24 hours and 40 minutes, almost like ours."
+   ],
+   [
+    "About how many years does Jupiter take to go around the Sun?",
+    12,
+    2,
+    60,
+    1,
+    "years",
+    "It's five times as far from the Sun as we are."
+   ],
+   [
+    "About how many years does Saturn take to go around the Sun?",
+    29,
+    4,
+    120,
+    1,
+    "years",
+    "You'd be one year old at 29."
+   ],
+   [
+    "About how many years does Uranus take to go around the Sun?",
+    84,
+    10,
+    300,
+    1,
+    "years",
+    "Each pole has about 42 years of light, and then 42 of dark."
+   ],
+   [
+    "About how many years does Neptune take to go around the Sun?",
+    165,
+    20,
+    500,
+    1,
+    "years",
+    "It has only gone around once since it was discovered in 1846."
+   ],
+   [
+    "In which year did people first walk on the Moon?",
+    1969,
+    1930,
+    2000,
+    1,
+    "year",
+    "Neil Armstrong and Buzz Aldrin did, in July."
+   ],
+   [
+    "How many people walked on the Moon in the Apollo missions?",
+    12,
+    1,
+    40,
+    1,
+    "",
+    "Six missions landed, with two on the ground each time."
+   ],
+   [
+    "In which year was the first satellite launched?",
+    1957,
+    1920,
+    2005,
+    1,
+    "year",
+    "Sputnik went up in October, and beeped."
+   ],
+   [
+    "In which year did a person first go into space?",
+    1961,
+    1930,
+    2000,
+    1,
+    "year",
+    "Yuri Gagarin went once around the Earth."
+   ],
+   [
+    "About how many years go by between visits of Halley's Comet?",
+    76,
+    5,
+    300,
+    1,
+    "years",
+    "It last came by in 1986."
+   ],
+   [
+    "About how far away is the Moon?",
+    384,
+    50,
+    1000,
+    1,
+    "thousand km",
+    "All the other planets would nearly fit in between, side by side."
+   ],
+   [
+    "About how wide is the Moon?",
+    3470,
+    500,
+    12000,
+    10,
+    "km",
+    "That's about a quarter of the Earth's width."
+   ],
+   [
+    "About how wide is the Earth?",
+    12700,
+    2000,
+    40000,
+    100,
+    "km",
+    "It's a little more around the middle."
+   ],
+   [
+    "About how hot is the surface of the Sun?",
+    5500,
+    500,
+    20000,
+    100,
+    "°C",
+    "Its middle is millions of degrees hotter."
+   ],
+   [
+    "About how many Earths would fit side by side across the Sun?",
+    109,
+    5,
+    400,
+    1,
+    "",
+    "And over a million would fit inside it."
+   ],
+   [
+    "About how many Earths would fit side by side across Jupiter?",
+    11,
+    2,
+    60,
+    1,
+    "",
+    "No other planet comes close to it."
+   ],
+   [
+    "About how many days are there from one full Moon to the next?",
+    29.5,
+    5,
+    60,
+    0.5,
+    "days",
+    "That's where months come from."
+   ],
+   [
+    "You weigh 60 kilograms. What would the same scale show on the Moon?",
+    10,
+    1,
+    90,
+    1,
+    "kg",
+    "The Moon pulls about a sixth as hard."
+   ],
+   [
+    "You weigh 60 kilograms. What would the same scale show on Mars?",
+    23,
+    1,
+    90,
+    1,
+    "kg",
+    "Mars pulls a bit over a third as hard."
+   ],
+   [
+    "About how hot is it on Venus?",
+    465,
+    0,
+    1200,
+    5,
+    "°C",
+    "That's hot enough to melt lead."
+   ],
+   [
+    "About how many degrees does the Earth lean?",
+    23,
+    0,
+    90,
+    1,
+    "degrees",
+    "That's why there are summers and winters."
+   ],
+   [
+    "How many astronauts flew on each Apollo mission to the Moon?",
+    3,
+    1,
+    12,
+    1,
+    "",
+    "Two landed, and one stayed in orbit."
+   ],
+   [
+    "About how many seconds does light take to reach the Moon?",
+    1.3,
+    0.1,
+    10,
+    0.1,
+    "seconds",
+    "So a chat with an astronaut there has pauses in it."
+   ],
+   [
+    "In which year did Galileo see moons around Jupiter?",
+    1610,
+    1150,
+    1900,
+    1,
+    "year",
+    "He'd built the telescope himself."
+   ],
+   [
+    "In which year was the Hubble Space Telescope launched?",
+    1990,
+    1950,
+    2015,
+    1,
+    "year",
+    "A space shuttle carried it up in April."
+   ]
+  ],
+  "body": [
+   [
+    "How many bones does a grown-up usually have?",
+    206,
+    40,
+    500,
+    1,
+    "",
+    "Babies have more, and some grow together."
+   ],
+   [
+    "How many teeth are in a full set, wisdom teeth included?",
+    32,
+    8,
+    70,
+    1,
+    "",
+    "Many people have fewer than that."
+   ],
+   [
+    "How many milk teeth do children have?",
+    20,
+    4,
+    40,
+    1,
+    "",
+    "Ten above, and ten below."
+   ],
+   [
+    "How many ribs do most people have?",
+    24,
+    4,
+    60,
+    1,
+    "",
+    "Twelve on each side."
+   ],
+   [
+    "How many rooms are there in your heart?",
+    4,
+    1,
+    12,
+    1,
+    "",
+    "Two take blood in, and two push it out."
+   ],
+   [
+    "How many bones are there in one hand, with the wrist?",
+    27,
+    5,
+    80,
+    1,
+    "",
+    "Eight of them are in your wrist."
+   ],
+   [
+    "How many bones are there in one foot, with the ankle?",
+    26,
+    5,
+    80,
+    1,
+    "",
+    "Your two feet hold a quarter of all your bones."
+   ],
+   [
+    "How many bones are there in your neck?",
+    7,
+    1,
+    30,
+    1,
+    "",
+    "Exactly as many as in a giraffe's."
+   ],
+   [
+    "About how warm are you inside?",
+    37,
+    20,
+    60,
+    1,
+    "°C",
+    "It goes up and down a little through the day."
+   ],
+   [
+    "How many chromosomes are in most of your cells?",
+    46,
+    4,
+    120,
+    1,
+    "",
+    "23 from each parent."
+   ],
+   [
+    "About how many times does your heart beat in a day?",
+    100000,
+    10000,
+    10000000,
+    0,
+    "beats",
+    "That's around 70 a minute, awake and asleep."
+   ],
+   [
+    "About how much blood does a grown-up have?",
+    5,
+    1,
+    20,
+    0.5,
+    "liters",
+    "Your heart moves all of it around in about a minute."
+   ],
+   [
+    "About how much of a grown-up's body is water?",
+    60,
+    5,
+    95,
+    1,
+    "percent",
+    "It's more in babies."
+   ],
+   [
+    "How many bones is a grown-up's skull made of?",
+    22,
+    1,
+    60,
+    1,
+    "",
+    "Only the lower jaw can move."
+   ],
+   [
+    "How many tiny bones are there in your two ears together?",
+    6,
+    1,
+    24,
+    1,
+    "",
+    "Hammer, anvil, and stirrup, twice."
+   ],
+   [
+    "How many tastes can your tongue tell apart?",
+    5,
+    1,
+    20,
+    1,
+    "",
+    "Sweet, sour, salty, bitter, and savory."
+   ],
+   [
+    "About how long is a grown-up's small intestine?",
+    6,
+    0.5,
+    20,
+    0.5,
+    "meters",
+    "It's folded up very neatly."
+   ],
+   [
+    "About how many muscles do you have for moving your bones?",
+    600,
+    50,
+    2000,
+    10,
+    "",
+    "That's about three for every bone."
+   ],
+   [
+    "About how far do your fingernails grow in a month?",
+    3,
+    0.5,
+    20,
+    0.5,
+    "millimeters",
+    "Toenails are slower."
+   ],
+   [
+    "About how many hairs are there on a head full of hair?",
+    100000,
+    1000,
+    1000000,
+    0,
+    "hairs",
+    "A hundred of them fall out on an ordinary day."
+   ],
+   [
+    "About how many breaths do you take in a day?",
+    20000,
+    1000,
+    1000000,
+    0,
+    "breaths",
+    "You hardly notice any of them."
+   ],
+   [
+    "How many wisdom teeth are in a full set?",
+    4,
+    1,
+    16,
+    1,
+    "",
+    "Some people never get any."
+   ],
+   [
+    "How many bones are there in the fingers and thumb of one hand?",
+    14,
+    5,
+    40,
+    1,
+    "",
+    "Three in each finger, and two in the thumb."
+   ],
+   [
+    "How many main layers does your skin have?",
+    3,
+    1,
+    12,
+    1,
+    "",
+    "The thinnest one is on the outside."
+   ],
+   [
+    "About how much does a grown-up's brain weigh?",
+    1.4,
+    0.2,
+    6,
+    0.1,
+    "kg",
+    "It uses about a fifth of your energy."
+   ],
+   [
+    "About how many days does a red blood cell last?",
+    120,
+    5,
+    400,
+    1,
+    "days",
+    "New ones are made in your bones all the time."
+   ],
+   [
+    "How many parts, called lobes, do your two lungs have together?",
+    5,
+    1,
+    16,
+    1,
+    "",
+    "Three on the right, and two on the left."
+   ],
+   [
+    "How many pointed teeth, called canines, does a full set have?",
+    4,
+    1,
+    16,
+    1,
+    "",
+    "Two above, and two below."
+   ]
+  ],
+  "earth": [
+   [
+    "How much of the air is oxygen?",
+    21,
+    1,
+    95,
+    1,
+    "percent",
+    "Most of the rest is nitrogen."
+   ],
+   [
+    "How much of the air is nitrogen?",
+    78,
+    1,
+    99,
+    1,
+    "percent",
+    "You breathe it in and right back out again."
+   ],
+   [
+    "About how much of the Earth is covered by water?",
+    71,
+    10,
+    98,
+    1,
+    "percent",
+    "Nearly all of that is sea."
+   ],
+   [
+    "How high is Mount Everest?",
+    8849,
+    1000,
+    20000,
+    1,
+    "meters",
+    "Airliners fly only a little higher."
+   ],
+   [
+    "About how deep is the deepest place in the sea?",
+    10900,
+    1000,
+    25000,
+    100,
+    "meters",
+    "Mount Everest would fit in it, with water on top."
+   ],
+   [
+    "About how far is it around the Earth?",
+    40000,
+    4000,
+    120000,
+    500,
+    "km",
+    "The meter was first chosen so that it came out like this."
+   ],
+   [
+    "About how many seconds does thunder take for one kilometer?",
+    3,
+    0.5,
+    20,
+    0.5,
+    "seconds",
+    "So count the seconds after the flash, and divide by three."
+   ],
+   [
+    "About how deep is Lake Baikal, the deepest lake?",
+    1640,
+    100,
+    5000,
+    10,
+    "meters",
+    "About a fifth of the world's fresh liquid water is in it."
+   ],
+   [
+    "About how long is the Nile?",
+    6650,
+    500,
+    15000,
+    50,
+    "km",
+    "It ends in the Mediterranean Sea."
+   ],
+   [
+    "How high is Kilimanjaro?",
+    5895,
+    1000,
+    12000,
+    5,
+    "meters",
+    "There's ice at the top, close to the equator."
+   ],
+   [
+    "In which year did Krakatoa blow up?",
+    1883,
+    1600,
+    2000,
+    1,
+    "year",
+    "People heard it almost 5,000 kilometers away."
+   ],
+   [
+    "In which year did Vesuvius bury Pompeii?",
+    79,
+    1,
+    600,
+    1,
+    "year",
+    "It was a busy town, with bakeries and a theater."
+   ],
+   [
+    "How high is Angel Falls, the highest waterfall?",
+    979,
+    50,
+    2500,
+    1,
+    "meters",
+    "It's in Venezuela, and much of it turns to mist."
+   ],
+   [
+    "How many sides does a snowflake have?",
+    6,
+    3,
+    16,
+    1,
+    "",
+    "Six sides, or six arms."
+   ],
+   [
+    "How many colors is a rainbow said to have?",
+    7,
+    2,
+    20,
+    1,
+    "",
+    "Newton picked seven. The colors really flow together."
+   ],
+   [
+    "About how old is the Earth?",
+    4.5,
+    0.1,
+    14,
+    0.1,
+    "billion years",
+    "The Moon is only a little younger."
+   ],
+   [
+    "About how long ago did the great dinosaurs die out?",
+    66,
+    1,
+    400,
+    1,
+    "million years",
+    "Birds are the ones that made it."
+   ],
+   [
+    "About how fast is sound in air?",
+    340,
+    20,
+    1500,
+    5,
+    "meters a second",
+    "It's faster in warm air than in cold."
+   ],
+   [
+    "About how much of the Earth's water is fresh?",
+    3,
+    1,
+    70,
+    1,
+    "percent",
+    "And most of that is ice."
+   ],
+   [
+    "About how much salt is there in a liter of seawater?",
+    35,
+    1,
+    200,
+    1,
+    "grams",
+    "That's about six teaspoons."
+   ],
+   [
+    "About how thick is the ice on Antarctica?",
+    2,
+    0.1,
+    10,
+    0.1,
+    "km",
+    "There's land under it, with mountains and valleys."
+   ],
+   [
+    "About how long is the Great Barrier Reef?",
+    2300,
+    100,
+    7000,
+    50,
+    "km",
+    "It isn't one reef, but nearly 3,000 of them."
+   ],
+   [
+    "About how tall can the tallest trees get?",
+    115,
+    15,
+    300,
+    1,
+    "meters",
+    "They're the coast redwoods of California."
+   ],
+   [
+    "How far is it from the equator to the North Pole?",
+    10000,
+    1000,
+    30000,
+    100,
+    "km",
+    "That's a quarter of the way around."
+   ],
+   [
+    "At how many degrees Fahrenheit does water freeze?",
+    32,
+    0,
+    120,
+    1,
+    "°F",
+    "It's 0 in Celsius, which is easier to remember."
+   ],
+   [
+    "At how many degrees Fahrenheit does water boil?",
+    212,
+    60,
+    500,
+    1,
+    "°F",
+    "That's at sea level. High up, it takes less."
+   ],
+   [
+    "How many degrees north is the North Pole?",
+    90,
+    10,
+    360,
+    1,
+    "degrees",
+    "The equator is at 0."
+   ],
+   [
+    "How many oceans are there, with the Southern Ocean?",
+    5,
+    1,
+    16,
+    1,
+    "",
+    "Pacific, Atlantic, Indian, Southern, and Arctic."
+   ],
+   [
+    "About how deep does an iceberg go, for each meter that shows?",
+    9,
+    1,
+    40,
+    1,
+    "meters",
+    "If it's shaped like a block. Only a tenth is above water."
+   ],
+   [
+    "How many hours apart are two high tides, about?",
+    12,
+    1,
+    48,
+    1,
+    "hours",
+    "A little over twelve, on most coasts."
+   ]
+  ],
+  "science": [
+   [
+    "How many sides does a dodecagon have?",
+    12,
+    3,
+    30,
+    1,
+    "",
+    "Dodeka is Greek for twelve."
+   ],
+   [
+    "What do the angles of a flat triangle add up to?",
+    180,
+    45,
+    720,
+    5,
+    "degrees",
+    "Always, whatever its shape."
+   ],
+   [
+    "How wide is each corner of a regular hexagon?",
+    120,
+    40,
+    180,
+    1,
+    "degrees",
+    "Three of them make a full turn, so hexagons fit together."
+   ],
+   [
+    "What is 12 times 12?",
+    144,
+    40,
+    300,
+    1,
+    "",
+    "It's also called a gross."
+   ],
+   [
+    "What do the numbers from 1 to 100 add up to?",
+    5050,
+    500,
+    20000,
+    10,
+    "",
+    "Fifty pairs, and each adds up to 101."
+   ],
+   [
+    "What do the numbers from 1 to 10 add up to?",
+    55,
+    10,
+    200,
+    1,
+    "",
+    "Five pairs, and each adds up to 11."
+   ],
+   [
+    "How many minutes are there in a day?",
+    1440,
+    200,
+    5000,
+    10,
+    "minutes",
+    "24 times 60."
+   ],
+   [
+    "How many seconds are there in an hour?",
+    3600,
+    400,
+    12000,
+    20,
+    "seconds",
+    "60 times 60."
+   ],
+   [
+    "How many hours are there in a week?",
+    168,
+    30,
+    500,
+    1,
+    "hours",
+    "And about 56 of them are for sleeping."
+   ],
+   [
+    "How many seconds are there in a day?",
+    86400,
+    5000,
+    250000,
+    100,
+    "seconds",
+    "24 times 60 times 60."
+   ],
+   [
+    "How many feet are there in a mile?",
+    5280,
+    500,
+    15000,
+    10,
+    "feet",
+    "A thousand Roman double steps weren't quite enough."
+   ],
+   [
+    "How many centimeters are there in an inch?",
+    2.5,
+    0.5,
+    12,
+    0.1,
+    "cm",
+    "2.54, to be exact."
+   ],
+   [
+    "How many kilometers are there in a mile?",
+    1.6,
+    0.2,
+    6,
+    0.1,
+    "km",
+    "Five miles are about eight kilometers."
+   ],
+   [
+    "About how many kilometers long is a marathon?",
+    42,
+    5,
+    120,
+    1,
+    "km",
+    "And 195 meters more."
+   ],
+   [
+    "How many pounds are there in a kilogram?",
+    2.2,
+    0.2,
+    8,
+    0.1,
+    "pounds",
+    "A bag of sugar is close to that."
+   ],
+   [
+    "How many squares are there on a chessboard?",
+    64,
+    16,
+    200,
+    1,
+    "",
+    "Eight rows of eight."
+   ],
+   [
+    "How many squares of every size are there on a chessboard?",
+    204,
+    64,
+    600,
+    1,
+    "",
+    "64 small ones, 49 of two by two, and so on up to one."
+   ],
+   [
+    "How many prime numbers are there below 100?",
+    25,
+    4,
+    70,
+    1,
+    "",
+    "The first is 2, and the last is 97."
+   ],
+   [
+    "What is the coldest anything can be?",
+    -273,
+    -1000,
+    0,
+    1,
+    "°C",
+    "It's called absolute zero."
+   ],
+   [
+    "How many protons does an atom of gold have?",
+    79,
+    1,
+    118,
+    1,
+    "",
+    "One more, and it would be mercury."
+   ],
+   [
+    "How many protons does an atom of iron have?",
+    26,
+    1,
+    118,
+    1,
+    "",
+    "Its sign is Fe, from the Latin ferrum."
+   ],
+   [
+    "How many edges does a cube have?",
+    12,
+    4,
+    30,
+    1,
+    "",
+    "Four above, four below, and four between."
+   ],
+   [
+    "What do all the dots on a die add up to?",
+    21,
+    6,
+    60,
+    1,
+    "",
+    "1, 2, 3, 4, 5, and 6."
+   ],
+   [
+    "How many tiles are in a double-six domino set?",
+    28,
+    6,
+    80,
+    1,
+    "",
+    "Each pair of numbers comes once, doubles too."
+   ],
+   [
+    "In how many ways can you put five books in a row?",
+    120,
+    5,
+    500,
+    1,
+    "ways",
+    "5 times 4 times 3 times 2."
+   ],
+   [
+    "How many people make a shared birthday more likely than not?",
+    23,
+    2,
+    250,
+    1,
+    "people",
+    "There are 253 pairs among them, and any pair will do."
+   ],
+   [
+    "About how fast is light?",
+    300,
+    10,
+    1200,
+    5,
+    "thousand km a second",
+    "It could go around the Earth seven times in a second."
+   ],
+   [
+    "In which year was penicillin discovered?",
+    1928,
+    1750,
+    2000,
+    1,
+    "year",
+    "Alexander Fleming came back from vacation to a moldy dish."
+   ],
+   [
+    "About how many days are a million seconds?",
+    12,
+    1,
+    400,
+    1,
+    "days",
+    "And a billion seconds are more than 31 years."
+   ],
+   [
+    "How many straight lines join corners across a hexagon?",
+    9,
+    1,
+    30,
+    1,
+    "lines",
+    "Those are its diagonals, long and short."
+   ],
+   [
+    "What is XL in Roman numerals?",
+    40,
+    5,
+    200,
+    1,
+    "",
+    "Ten taken from fifty."
+   ],
+   [
+    "What is 1111 in binary?",
+    15,
+    1,
+    80,
+    1,
+    "",
+    "8 and 4 and 2 and 1."
+   ],
+   [
+    "How many zeros are there in a billion?",
+    9,
+    2,
+    24,
+    1,
+    "zeros",
+    "That's a thousand millions."
+   ]
+  ],
+  "past": [
+   [
+    "How many keys does a full-size piano have?",
+    88,
+    20,
+    180,
+    1,
+    "keys",
+    "Older ones often had fewer."
+   ],
+   [
+    "How many black keys does a full-size piano have?",
+    36,
+    5,
+    100,
+    1,
+    "keys",
+    "And 52 white ones."
+   ],
+   [
+    "About how many strings does a concert harp have?",
+    47,
+    6,
+    120,
+    1,
+    "strings",
+    "The C strings are red, so players find their way."
+   ],
+   [
+    "How many lines does a sonnet have?",
+    14,
+    3,
+    40,
+    1,
+    "lines",
+    "Shakespeare's end with two that rhyme."
+   ],
+   [
+    "How many sonnets are there in Shakespeare's famous book of them?",
+    154,
+    10,
+    400,
+    1,
+    "sonnets",
+    "It came out in 1609."
+   ],
+   [
+    "How many stripes are there on the flag of the United States?",
+    13,
+    3,
+    40,
+    1,
+    "stripes",
+    "One for each of the first colonies."
+   ],
+   [
+    "How many letters are there in the Greek alphabet?",
+    24,
+    8,
+    50,
+    1,
+    "letters",
+    "From alpha to omega."
+   ],
+   [
+    "How many letters are there in the Russian alphabet?",
+    33,
+    10,
+    70,
+    1,
+    "letters",
+    "Two of them make no sound of their own."
+   ],
+   [
+    "In which year did Columbus first reach the Americas?",
+    1492,
+    1200,
+    1950,
+    1,
+    "year",
+    "He thought he'd come to Asia."
+   ],
+   [
+    "In which year did the Eiffel Tower open?",
+    1889,
+    1650,
+    1980,
+    1,
+    "year",
+    "It was meant to stand for only twenty years."
+   ],
+   [
+    "In which year did the Titanic sink?",
+    1912,
+    1820,
+    1970,
+    1,
+    "year",
+    "It was on its very first voyage."
+   ],
+   [
+    "In which year did the French Revolution begin?",
+    1789,
+    1500,
+    1950,
+    1,
+    "year",
+    "The Bastille was stormed on July 14."
+   ],
+   [
+    "In which year did King John agree to the Magna Carta?",
+    1215,
+    800,
+    1900,
+    1,
+    "year",
+    "It said that even a king must keep the law."
+   ],
+   [
+    "In which year was the Battle of Hastings?",
+    1066,
+    700,
+    1700,
+    1,
+    "year",
+    "A famous embroidery tells the story, 70 meters long."
+   ],
+   [
+    "In which year was the Great Fire of London?",
+    1666,
+    1300,
+    1950,
+    1,
+    "year",
+    "It began in a bakery."
+   ],
+   [
+    "In which year did the Wright brothers first fly?",
+    1903,
+    1800,
+    1960,
+    1,
+    "year",
+    "They took turns. Four flights that day."
+   ],
+   [
+    "How many seconds did the Wright brothers' first flight last?",
+    12,
+    1,
+    200,
+    1,
+    "seconds",
+    "It went 37 meters."
+   ],
+   [
+    "In which year did Bell patent the telephone?",
+    1876,
+    1700,
+    1960,
+    1,
+    "year",
+    "Another inventor came to the patent office that same day."
+   ],
+   [
+    "In which year did the Berlin Wall open?",
+    1989,
+    1945,
+    2015,
+    1,
+    "year",
+    "It had stood for 28 years."
+   ],
+   [
+    "In which year did the First World War begin?",
+    1914,
+    1800,
+    1960,
+    1,
+    "year",
+    "It lasted more than four years."
+   ],
+   [
+    "How many years did the Hundred Years' War last?",
+    116,
+    50,
+    250,
+    1,
+    "years",
+    "With some long breaks."
+   ],
+   [
+    "How many wonders were there in the ancient world?",
+    7,
+    2,
+    30,
+    1,
+    "wonders",
+    "Only the Great Pyramid still stands."
+   ],
+   [
+    "About how high was the Great Pyramid when it was new?",
+    147,
+    20,
+    500,
+    1,
+    "meters",
+    "It has lost a few meters at the top since then."
+   ],
+   [
+    "About how old is the Great Pyramid?",
+    4500,
+    500,
+    12000,
+    100,
+    "years",
+    "It was already ancient when Cleopatra was born."
+   ],
+   [
+    "How many symphonies did Beethoven finish?",
+    9,
+    1,
+    60,
+    1,
+    "symphonies",
+    "He could hardly hear when he wrote the last one."
+   ],
+   [
+    "About how old was Mozart when he wrote his first pieces?",
+    5,
+    2,
+    40,
+    1,
+    "years",
+    "His father wrote them down for him."
+   ],
+   [
+    "How many pieces are on a chessboard at the start?",
+    32,
+    8,
+    80,
+    1,
+    "pieces",
+    "Sixteen on each side."
+   ],
+   [
+    "How many cards are there in a tarot deck?",
+    78,
+    20,
+    200,
+    1,
+    "cards",
+    "It was first made for playing games."
+   ],
+   [
+    "How many syllables are there in a classic haiku?",
+    17,
+    5,
+    60,
+    1,
+    "syllables",
+    "Five, seven, and five."
+   ],
+   [
+    "How high is the Mona Lisa?",
+    77,
+    10,
+    400,
+    1,
+    "cm",
+    "Many people expect her to be bigger."
+   ],
+   [
+    "How many scripts are there on the Rosetta Stone?",
+    3,
+    1,
+    12,
+    1,
+    "scripts",
+    "Hieroglyphs, a simpler Egyptian script, and Greek."
+   ],
+   [
+    "In which year was Tutankhamun's tomb found?",
+    1922,
+    1750,
+    2000,
+    1,
+    "year",
+    "A step was found first, under the sand."
+   ],
+   [
+    "About when did Gutenberg start printing books in Europe?",
+    1450,
+    1100,
+    2000,
+    10,
+    "year",
+    "He cast each letter in metal, to use again and again."
+   ],
+   [
+    "How many days does the trip in Jules Verne's most famous race take?",
+    80,
+    10,
+    300,
+    1,
+    "days",
+    "It's Around the World in Eighty Days."
+   ],
+   [
+    "How many players does each soccer team have on the field?",
+    11,
+    3,
+    30,
+    1,
+    "players",
+    "One of them may use their hands."
+   ],
+   [
+    "How many holes are there in a full round of golf?",
+    18,
+    3,
+    50,
+    1,
+    "holes",
+    "The oldest course once had 22."
+   ]
+  ],
+  "home": [
+   [
+    "How much does a teaspoon hold?",
+    5,
+    1,
+    40,
+    1,
+    "milliliters",
+    "Three of them make a tablespoon in most kitchens."
+   ],
+   [
+    "About how much sap makes one liter of maple syrup?",
+    40,
+    2,
+    150,
+    1,
+    "liters",
+    "It's boiled for hours until it's thick."
+   ],
+   [
+    "About how much of an apple is air?",
+    25,
+    1,
+    90,
+    1,
+    "percent",
+    "That's why apples float."
+   ],
+   [
+    "About how much of a cucumber is water?",
+    95,
+    20,
+    100,
+    1,
+    "percent",
+    "It's more like a crunchy drink."
+   ],
+   [
+    "About how much of a watermelon is water?",
+    92,
+    20,
+    100,
+    1,
+    "percent",
+    "The name is well chosen."
+   ],
+   [
+    "About how much milk does it take to make a kilogram of hard cheese?",
+    10,
+    1,
+    50,
+    1,
+    "liters",
+    "Most of it runs off as whey."
+   ],
+   [
+    "How many letters are in the top row of an English keyboard?",
+    10,
+    4,
+    26,
+    1,
+    "letters",
+    "From Q to P."
+   ],
+   [
+    "How many colored squares are on a 3 by 3 by 3 puzzle cube?",
+    54,
+    9,
+    150,
+    1,
+    "squares",
+    "Nine on each of its six sides."
+   ],
+   [
+    "About how much does a tennis ball weigh?",
+    58,
+    5,
+    250,
+    1,
+    "grams",
+    "As much as a large hen's egg."
+   ],
+   [
+    "How much does a table tennis ball weigh?",
+    2.7,
+    0.5,
+    30,
+    0.1,
+    "grams",
+    "Less than a teaspoon of water."
+   ],
+   [
+    "How high is a basketball hoop?",
+    3.05,
+    1,
+    7,
+    0.05,
+    "meters",
+    "That's ten feet exactly."
+   ],
+   [
+    "How many pins stand at the end of a bowling lane?",
+    10,
+    3,
+    30,
+    1,
+    "pins",
+    "They stand in a triangle: 1, 2, 3, and 4."
+   ],
+   [
+    "How much can you score with a single dart?",
+    60,
+    10,
+    200,
+    1,
+    "points",
+    "That's three times twenty, and not the middle."
+   ],
+   [
+    "About how much does a golf ball weigh?",
+    46,
+    5,
+    250,
+    1,
+    "grams",
+    "It has a few hundred dimples."
+   ],
+   [
+    "How wide is a sheet of A4 paper?",
+    210,
+    50,
+    600,
+    1,
+    "millimeters",
+    "Two of them side by side make the next size up."
+   ],
+   [
+    "How tall is a sheet of A4 paper?",
+    297,
+    60,
+    800,
+    1,
+    "millimeters",
+    "Cut in half, it keeps its shape."
+   ],
+   [
+    "An oven is at 350 degrees Fahrenheit. What is that in Celsius?",
+    177,
+    40,
+    500,
+    1,
+    "°C",
+    "A good heat for cookies."
+   ],
+   [
+    "About how many crocuses does it take for a gram of dry saffron?",
+    150,
+    3,
+    1000,
+    1,
+    "flowers",
+    "Three thin threads are picked from each, by hand."
+   ],
+   [
+    "How cold should a freezer be?",
+    -18,
+    -60,
+    5,
+    1,
+    "°C",
+    "That's 0 in Fahrenheit."
+   ],
+   [
+    "Fold a sheet of paper in half seven times. How many layers is that?",
+    128,
+    7,
+    600,
+    1,
+    "layers",
+    "It doubles each time, so it's very hard to do."
+   ],
+   [
+    "How much does a liter of water weigh?",
+    1,
+    0.1,
+    10,
+    0.1,
+    "kg",
+    "The kilogram was first made to match it."
+   ],
+   [
+    "How many months have 31 days?",
+    7,
+    1,
+    12,
+    1,
+    "months",
+    "Count them on your knuckles."
+   ],
+   [
+    "How many liters are there in a US gallon?",
+    3.8,
+    0.5,
+    15,
+    0.1,
+    "liters",
+    "The British gallon is larger, at about 4.5."
+   ],
+   [
+    "How much is a pint of milk in Britain?",
+    568,
+    80,
+    2000,
+    2,
+    "milliliters",
+    "A US pint is smaller, at 473."
+   ],
+   [
+    "How many are in a baker's dozen?",
+    13,
+    4,
+    40,
+    1,
+    "",
+    "One extra, to be on the safe side."
+   ],
+   [
+    "How many sheets are there in a ream of paper?",
+    500,
+    20,
+    2000,
+    10,
+    "sheets",
+    "A thick pack for a printer is one ream."
+   ],
+   [
+    "How many cards are in a pack, without the jokers?",
+    52,
+    12,
+    120,
+    1,
+    "cards",
+    "Four suits of thirteen."
+   ],
+   [
+    "How many days are there in a leap year?",
+    366,
+    300,
+    400,
+    1,
+    "days",
+    "The extra one is February 29."
+   ],
+   [
+    "How many grams are there in a pound?",
+    454,
+    50,
+    1500,
+    2,
+    "grams",
+    "A little less than half a kilogram."
+   ],
+   [
+    "How many bottles of three quarters of a liter fill nine liters?",
+    12,
+    2,
+    40,
+    1,
+    "bottles",
+    "That's one full case."
+   ]
+  ]
+ }
+}

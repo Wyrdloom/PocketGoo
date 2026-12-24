@@ -1,0 +1,575 @@
+{
+    "name": "Goo Shuffle",
+    "order": 0,
+    "icon": "shuffle",
+    "category": "Memory",
+    "one_a_day": true,
+    "description": "Keep your eye on the goo under the moving cups. The moves get faster, and Fumble learns new tricks. 30 shows, then encores.",
+    "keywords": "cup game, shell game, follow the ball, three cups, memory, attention, focus, eye tracking, 3d, daily",
+    "how": [
+        "Watch which cup the goo hides under. The cups come down, and then they move.",
+        "Keep your eye on that cup until everything stands still.",
+        "Tap the cup you think it's under. Each show has a few rounds.",
+        "Later on there are two goos to follow, and both have to be found.",
+        "Lost it? The round button shows the same moves again, slower. That costs a star, and so does a wrong cup.",
+        "A new trick is always shown with glass cups first, and that one doesn't count."
+    ],
+    "tips": [
+        "Look at the cup and not at the goo you remember. Let your eyes move with it.",
+        "With two goos, look at the space between them, and see both from the corners of your eyes.",
+        "Nothing is hidden: every move can be seen, and a goo only leaves its cup when you see it hop.",
+        "When a cup passes behind another, it always comes out the other side.",
+        "Say left, middle, or right to yourself each time the cup stops."
+    ],
+    "keys": "Pick a cup with the arrow keys and Enter, or press its number, from the left. S shows the moves again, and M opens the map.",
+    "pad_how": "Pick a cup with the stick or D-pad and press A. X shows the moves again, and Y opens the map.",
+    "pad": {
+        "x": "s",
+        "y": "m"
+    },
+    "background": "dusk",
+    "height": 1.5,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first show? You'll lose your stars.",
+    "settings": {},
+    "levels": [],
+    "pieces": [],
+    "pictures": {},
+    "colors": {
+        "dusk": "#2b2150",
+        "light": "#ffffff",
+        "ink": "#2b2340",
+        "star": "#ffd34d",
+        "hero": "#2f8bff",
+        "bean": "#ffc62e",
+        "pea": "#5fd06a",
+        "fumble": "#b98cff",
+        "cup": "#e8415f",
+        "band": "#fff1d6",
+        "glass": "#bfe6ff50"
+    },
+    "sounds": {
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.2
+        },
+        "slide": {
+            "wave": "sine",
+            "from": 210,
+            "to": 260,
+            "time": 0.1,
+            "volume": 0.1
+        },
+        "hop": {
+            "wave": "sine",
+            "from": 300,
+            "to": 620,
+            "time": 0.18,
+            "volume": 0.18
+        },
+        "down": {
+            "wave": "triangle",
+            "from": 300,
+            "to": 170,
+            "time": 0.1,
+            "volume": 0.25
+        },
+        "found": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1180,
+            "time": 0.35,
+            "volume": 0.28
+        },
+        "empty": {
+            "wave": "sine",
+            "from": 300,
+            "to": 170,
+            "time": 0.3,
+            "volume": 0.24
+        },
+        "trick": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 880,
+            "time": 0.3,
+            "volume": 0.22
+        },
+        "turn": {
+            "wave": "sine",
+            "from": 160,
+            "to": 240,
+            "time": 0.5,
+            "volume": 0.16
+        }
+    },
+    "content": {
+        "people": {
+            "you": {
+                "who": "You",
+                "color": "hero",
+                "mood": "happy",
+                "right": false
+            },
+            "fumble": {
+                "who": "Fumble",
+                "color": "fumble",
+                "mood": "happy",
+                "eyes": "round",
+                "hat": "star",
+                "hat_color": "star"
+            },
+            "oops": {
+                "who": "Fumble",
+                "color": "fumble",
+                "mood": "worried",
+                "hat": "star",
+                "hat_color": "star"
+            },
+            "bean": {
+                "who": "Bean",
+                "color": "bean",
+                "mood": "joy"
+            },
+            "pea": {
+                "who": "Pea",
+                "color": "pea",
+                "mood": "happy",
+                "eyes": "one"
+            }
+        },
+        "tale": {
+            "start": [
+                [
+                    "fumble",
+                    "Behold! I make Bean vanish under a cup!"
+                ],
+                [
+                    "oops",
+                    "Only, I keep forgetting which one."
+                ],
+                [
+                    "you",
+                    "I'll watch Bean. You move the cups."
+                ]
+            ],
+            "land1": [
+                [
+                    "fumble",
+                    "The village wants a show, so I need a second goo."
+                ],
+                [
+                    "pea",
+                    "I'm Pea. I'm very good at sitting still."
+                ],
+                [
+                    "bean",
+                    "You giggled all through breakfast."
+                ]
+            ],
+            "land2": [
+                [
+                    "oops",
+                    "The Moon Fair! And I've never dropped so few cups."
+                ],
+                [
+                    "bean",
+                    "We'll hop when you nod."
+                ],
+                [
+                    "you",
+                    "And I won't blink."
+                ]
+            ],
+            "end": [
+                [
+                    "fumble",
+                    "They're all on their feet! I didn't lose a single goo!"
+                ],
+                [
+                    "you",
+                    "You didn't. I counted."
+                ],
+                [
+                    "pea",
+                    "Encore?"
+                ]
+            ]
+        },
+        "tricks": {
+            "circle": [
+                "All Around",
+                "Every cup moves along by one."
+            ],
+            "hop": [
+                "The Hop",
+                "A cup hops right over another."
+            ],
+            "pair": [
+                "Two at Once",
+                "Two swaps at the same time."
+            ],
+            "feint": [
+                "Only Joking",
+                "They start to swap, and go back."
+            ],
+            "leap": [
+                "The Leap",
+                "The goo itself hops to another cup."
+            ],
+            "turn": [
+                "The Table Turns",
+                "The table takes every cup around."
+            ]
+        },
+        "shows0": [
+            [
+                "Three Cups",
+                3,
+                "row",
+                1,
+                3,
+                1.0,
+                ""
+            ],
+            [
+                "Back and Forth",
+                3,
+                "row",
+                1,
+                4,
+                0.92,
+                ""
+            ],
+            [
+                "Along It Goes",
+                3,
+                "row",
+                1,
+                4,
+                0.9,
+                "circle"
+            ],
+            [
+                "Four Cups",
+                4,
+                "row",
+                1,
+                5,
+                0.86,
+                "circle"
+            ],
+            [
+                "Up and Over",
+                3,
+                "row",
+                1,
+                5,
+                0.82,
+                "hop"
+            ],
+            [
+                "A Bigger Hop",
+                4,
+                "row",
+                1,
+                5,
+                0.8,
+                "hop"
+            ],
+            [
+                "Two by Two",
+                4,
+                "row",
+                1,
+                5,
+                0.8,
+                "pair"
+            ],
+            [
+                "Ring of Five",
+                5,
+                "ring",
+                1,
+                5,
+                0.78,
+                "circle hop"
+            ],
+            [
+                "Five in a Row",
+                5,
+                "row",
+                1,
+                6,
+                0.74,
+                "circle hop pair"
+            ],
+            [
+                "The Back Yard Show",
+                5,
+                "row",
+                1,
+                7,
+                0.68,
+                "circle hop pair"
+            ]
+        ],
+        "shows1": [
+            [
+                "Here's Pea",
+                3,
+                "row",
+                2,
+                4,
+                0.83,
+                ""
+            ],
+            [
+                "One Each Side",
+                4,
+                "row",
+                2,
+                5,
+                0.77,
+                "circle"
+            ],
+            [
+                "Only Joking",
+                4,
+                "row",
+                1,
+                7,
+                0.61,
+                "feint pair"
+            ],
+            [
+                "Pea's Ring",
+                5,
+                "ring",
+                2,
+                5,
+                0.7,
+                "circle hop"
+            ],
+            [
+                "A Change of Place",
+                4,
+                "row",
+                1,
+                6,
+                0.64,
+                "leap"
+            ],
+            [
+                "Jumping Beans",
+                4,
+                "row",
+                2,
+                6,
+                0.68,
+                "leap hop"
+            ],
+            [
+                "Six Cups",
+                6,
+                "block",
+                1,
+                7,
+                0.59,
+                "circle hop"
+            ],
+            [
+                "Two and Two",
+                6,
+                "block",
+                2,
+                6,
+                0.64,
+                "pair circle"
+            ],
+            [
+                "Busy Hands",
+                5,
+                "row",
+                2,
+                7,
+                0.61,
+                "hop pair feint"
+            ],
+            [
+                "The Village Show",
+                5,
+                "row",
+                2,
+                8,
+                0.57,
+                "circle hop pair leap"
+            ]
+        ],
+        "shows2": [
+            [
+                "The Table Turns",
+                4,
+                "row",
+                1,
+                7,
+                0.68,
+                "turn"
+            ],
+            [
+                "Half a Moon",
+                5,
+                "row",
+                1,
+                8,
+                0.63,
+                "turn pair"
+            ],
+            [
+                "Around and Around",
+                6,
+                "ring",
+                1,
+                8,
+                0.62,
+                "turn circle"
+            ],
+            [
+                "Two on the Turn",
+                5,
+                "ring",
+                2,
+                7,
+                0.68,
+                "turn hop"
+            ],
+            [
+                "Quick Fingers",
+                4,
+                "row",
+                1,
+                10,
+                0.51,
+                "circle feint pair"
+            ],
+            [
+                "Leap Night",
+                6,
+                "block",
+                2,
+                7,
+                0.64,
+                "leap turn"
+            ],
+            [
+                "Six in a Ring",
+                6,
+                "ring",
+                2,
+                8,
+                0.61,
+                "hop circle pair"
+            ],
+            [
+                "No Blinking",
+                5,
+                "row",
+                1,
+                11,
+                0.47,
+                "hop pair feint circle"
+            ],
+            [
+                "Before the Bow",
+                6,
+                "block",
+                2,
+                9,
+                0.57,
+                "leap hop pair turn"
+            ],
+            [
+                "The Moon Fair",
+                6,
+                "ring",
+                2,
+                10,
+                0.53,
+                "circle hop pair feint leap turn"
+            ]
+        ]
+    },
+    "recipe": {
+        "hardest": 30,
+        "tries": 4,
+        "numbers": [
+            {
+                "name": "moves",
+                "from": 6,
+                "to": 12,
+                "vary": 1
+            },
+            {
+                "name": "pace",
+                "from": 0.7,
+                "to": 0.43,
+                "vary": 0.03
+            }
+        ],
+        "choices": [
+            {
+                "name": "shape",
+                "of": [
+                    "4 row",
+                    "5 row",
+                    "5 ring",
+                    "6 block",
+                    "6 ring"
+                ]
+            }
+        ],
+        "extras": [
+            {
+                "name": "two",
+                "after": 2,
+                "chance": 0.5
+            },
+            {
+                "name": "circle",
+                "after": 1,
+                "chance": 0.5
+            },
+            {
+                "name": "hop",
+                "after": 1,
+                "chance": 0.6
+            },
+            {
+                "name": "pair",
+                "after": 1,
+                "chance": 0.5
+            },
+            {
+                "name": "feint",
+                "after": 2,
+                "chance": 0.4
+            },
+            {
+                "name": "leap",
+                "after": 3,
+                "chance": 0.4
+            },
+            {
+                "name": "turn",
+                "after": 4,
+                "chance": 0.4
+            }
+        ]
+    }
+}

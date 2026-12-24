@@ -1,0 +1,1099 @@
+{
+    "name": "Goo Reef",
+    "order": 1,
+    "category": "Relax",
+    "icon": "anchor",
+    "description": "Bring color back to a gray ocean. Plant corals and weeds, and find out who needs whom, until the whole reef is alive.",
+    "keywords": "reef, coral, ocean, sea, underwater, fish, turtle, whale, aquarium, ecosystem, relaxing, calm, cozy, garden, puzzle, nature",
+    "how": [
+        "Pick a plant, then tap a bright circle on the reef. Color spreads from everything that lives.",
+        "Creatures come by themselves. The bubble over one shows what it still needs close by.",
+        "Tap a creature or a plant to see who it needs, and how far that reaches.",
+        "Open the web to see who needs whom. It fills in as you meet them.",
+        "Plants show what's wrong when they fade. Lift one to get all of its light back, and plant it somewhere better."
+    ],
+    "tips": [
+        "Nothing is ever lost. Whoever drifts off comes back when things are right.",
+        "Plant close together. One coral can help several neighbors, and there's room for only so many plants.",
+        "Little fish hide from a Grump. Give them one more coral before it moves in.",
+        "A bloom stings corals, fans, and sponges right beside it, even across a corner. Weeds don't mind.",
+        "Three stars ask for a reef with not a plant too many. Even when it's alive already, lift what nobody needs and see who stays.",
+        "Your reefs go on growing while you're away."
+    ],
+    "keys": "Move with the arrow keys and press Enter to plant or to look at what's there. Q and E pick a plant, X lifts one, W opens the web, C the chart of reefs, and Z looks from farther away. Backspace closes.",
+    "pad_how": "Move with the stick or D-pad, and press A to plant or to look at what's there. LT and RT pick a plant, X lifts one, Y opens the web, B closes, and RB goes to the buttons and back.",
+    "pad": {
+        "x": "x",
+        "y": "w",
+        "lt": "q",
+        "rt": "e"
+    },
+    "background": "deepblue",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Start on a gray ocean again? You'll lose all of your reefs.",
+    "settings": {
+        "reach": 3.6,
+        "near": 1.6,
+        "heat": 3.2
+    },
+    "levels": [],
+    "recipe": {
+        "first": "reefs",
+        "hardest": 20,
+        "tries": 40,
+        "seed": 5,
+        "numbers": [
+            {
+                "name": "many",
+                "from": 2,
+                "to": 4,
+                "vary": 1
+            },
+            {
+                "name": "spare",
+                "from": 3,
+                "to": 1,
+                "vary": 0
+            }
+        ],
+        "choices": [
+            {
+                "name": "look",
+                "of": [
+                    "stream",
+                    "stairs",
+                    "cold",
+                    "wreck",
+                    "vents",
+                    "open"
+                ]
+            },
+            {
+                "name": "second",
+                "of": [
+                    "none",
+                    "stream",
+                    "stairs",
+                    "vents"
+                ]
+            }
+        ],
+        "extras": []
+    },
+    "content": {
+        "reefs": [
+            {
+                "name": "The Gray Shallows",
+                "look": "stream",
+                "rows": [
+                    "xx....~~...xxx",
+                    "x..##..~~...xx",
+                    "..###..~~=...x",
+                    "...##...==~...",
+                    "........==~...",
+                    ".##......~~...",
+                    ".###..#..~~...",
+                    "..#...##..~~..",
+                    "......#...=~..",
+                    "....#....==~..",
+                    "...###...~~...",
+                    "...##...~~....",
+                    "x......~~..##.",
+                    "x.....~~...##x",
+                    "xx...~~.....xx",
+                    "xxx.~~....xxxx"
+                ],
+                "plants": [
+                    "weed",
+                    "twig",
+                    "cup",
+                    "fan"
+                ],
+                "guests": [
+                    [
+                        "dart",
+                        2
+                    ],
+                    [
+                        "nib",
+                        1
+                    ],
+                    [
+                        "dab",
+                        1
+                    ],
+                    [
+                        "curl",
+                        1
+                    ],
+                    [
+                        "turtle",
+                        1
+                    ]
+                ],
+                "room": 9,
+                "light": 16,
+                "flow": [
+                    -0.3,
+                    1
+                ]
+            },
+            {
+                "name": "The Stairs of Light",
+                "look": "stairs",
+                "rows": [
+                    "xx.....,,,,xxx",
+                    "x..##..,,,,,xx",
+                    "..###..,,%%,,x",
+                    "...#...#,%%,,,",
+                    ".......##,,,,,",
+                    ".##...##,,,%,,",
+                    ".##...#,,,%%,,",
+                    "......,,,,,,,,",
+                    "...##.#,,,,,,,",
+                    "..###.##%,,%,,",
+                    "..##...#%,,%%,",
+                    ".......#,,,,,,",
+                    "x...#..,,,%%,,",
+                    "x..##..,,,%%,x",
+                    "xx.....,,,,,xx",
+                    "xxx...,,,,xxxx"
+                ],
+                "plants": [
+                    "weed",
+                    "twig",
+                    "cup",
+                    "bloom",
+                    "lamp"
+                ],
+                "guests": [
+                    [
+                        "dart",
+                        2
+                    ],
+                    [
+                        "nib",
+                        1
+                    ],
+                    [
+                        "pip",
+                        1
+                    ],
+                    [
+                        "moon",
+                        1
+                    ],
+                    [
+                        "ray",
+                        1
+                    ]
+                ],
+                "room": 9,
+                "light": 16,
+                "flow": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "name": "The Cold Sound",
+                "look": "cold",
+                "rows": [
+                    "xxkkcccccckxxx",
+                    "xkkccckkccccxx",
+                    "xcccckkkccccxx",
+                    "cccccckccckkcc",
+                    "ccckkcccccckcc",
+                    "cccckccccccccc",
+                    ".cccccckkccc..",
+                    "...ccckkccc...",
+                    ".#...ccc....#.",
+                    ".##.......###.",
+                    "..#..##...##..",
+                    "....###.......",
+                    "x....#....#..x",
+                    "x.........##.x",
+                    "xx...##....xxx",
+                    "xxx..#...xxxxx"
+                ],
+                "plants": [
+                    "weed",
+                    "twig",
+                    "cup",
+                    "kelp"
+                ],
+                "guests": [
+                    [
+                        "dart",
+                        2
+                    ],
+                    [
+                        "nib",
+                        1
+                    ],
+                    [
+                        "dab",
+                        1
+                    ],
+                    [
+                        "puff",
+                        2
+                    ],
+                    [
+                        "flip",
+                        1
+                    ]
+                ],
+                "room": 10,
+                "light": 16,
+                "flow": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "name": "The Old Wreck",
+                "look": "wreck",
+                "rows": [
+                    "xx..........xx",
+                    "x...##.......x",
+                    "...###....#...",
+                    "....#....###..",
+                    "..........#...",
+                    "....wwwwww....",
+                    "...wwwwwwww...",
+                    "..#wwwwwwww...",
+                    "....wwwwww.#..",
+                    ".##..#..#..##.",
+                    ".###...##...#.",
+                    "..#...###.....",
+                    "......##......",
+                    "x...........#x",
+                    "xx...##...###x",
+                    "xxx..##..xxxxx"
+                ],
+                "plants": [
+                    "weed",
+                    "twig",
+                    "cup",
+                    "bloom",
+                    "button"
+                ],
+                "guests": [
+                    [
+                        "dart",
+                        2
+                    ],
+                    [
+                        "nib",
+                        1
+                    ],
+                    [
+                        "pip",
+                        1
+                    ],
+                    [
+                        "crab",
+                        2
+                    ],
+                    [
+                        "grump",
+                        1
+                    ],
+                    [
+                        "inky",
+                        1
+                    ]
+                ],
+                "room": 13,
+                "light": 16,
+                "flow": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "name": "The Warm Vents",
+                "look": "vents",
+                "rows": [
+                    "xx....##....xx",
+                    "x.....##.....x",
+                    "..#.........#.",
+                    ".##..#...#..##",
+                    "....O#..##....",
+                    "....##...#....",
+                    "..#.....#.....",
+                    "..##...##..#..",
+                    "...#....#O.##.",
+                    "......#..##...",
+                    "x....##.......",
+                    "x...#O.......x",
+                    ".....#...##...",
+                    "..#......##...",
+                    "xx.......#..xx",
+                    "xxx........xxx"
+                ],
+                "plants": [
+                    "weed",
+                    "twig",
+                    "cup",
+                    "bloom",
+                    "tube"
+                ],
+                "guests": [
+                    [
+                        "dart",
+                        2
+                    ],
+                    [
+                        "nib",
+                        1
+                    ],
+                    [
+                        "pip",
+                        1
+                    ],
+                    [
+                        "spark",
+                        2
+                    ],
+                    [
+                        "dab",
+                        1
+                    ],
+                    [
+                        "smolder",
+                        1
+                    ]
+                ],
+                "room": 11,
+                "light": 16,
+                "flow": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "name": "The Open Blue",
+                "look": "open",
+                "rows": [
+                    "oooooooooooooo",
+                    "oooo...ooooooo",
+                    "ooo.##..oooooo",
+                    "oo..###..ooooo",
+                    "oo...##..ooooo",
+                    "ooo......ooooo",
+                    "oooo...ooooo.o",
+                    "oooooooooo....",
+                    "ooooooooo..##.",
+                    "oo.oooooo.###.",
+                    "o...ooooo..#..",
+                    "o.##.ooooo...o",
+                    "o.##..oooooooo",
+                    "oo...ooooooooo",
+                    "ooo.oooooooooo",
+                    "oooooooooooooo"
+                ],
+                "plants": [
+                    "weed",
+                    "twig",
+                    "cup",
+                    "raft"
+                ],
+                "guests": [
+                    [
+                        "dart",
+                        2
+                    ],
+                    [
+                        "nib",
+                        1
+                    ],
+                    [
+                        "dab",
+                        1
+                    ],
+                    [
+                        "grump",
+                        1
+                    ],
+                    [
+                        "skip",
+                        2
+                    ],
+                    [
+                        "turtle",
+                        1
+                    ],
+                    [
+                        "whale",
+                        1
+                    ]
+                ],
+                "room": 13,
+                "light": 16,
+                "flow": [
+                    0,
+                    1
+                ]
+            }
+        ],
+        "plants": {
+            "weed": {
+                "name": "Ribbon Weed",
+                "cost": 3,
+                "on": [
+                    "sand"
+                ],
+                "about": "Food for grazers. It grows on sand, in calm water with light.",
+                "sun": true,
+                "calm": true
+            },
+            "twig": {
+                "name": "Twig Coral",
+                "cost": 5,
+                "on": [
+                    "rock"
+                ],
+                "about": "Little fish hide in it. It grows on rock, where there's light.",
+                "sun": true,
+                "soft": true
+            },
+            "cup": {
+                "name": "Cup Sponge",
+                "cost": 5,
+                "on": [
+                    "sand",
+                    "rock"
+                ],
+                "about": "It keeps the water clean, and grows on sand or rock, in light or dark.",
+                "soft": true
+            },
+            "fan": {
+                "name": "Sea Fan",
+                "cost": 6,
+                "on": [
+                    "rock"
+                ],
+                "about": "It catches food that drifts by, so it needs rock in the current.",
+                "flow": true,
+                "soft": true
+            },
+            "bloom": {
+                "name": "Waving Bloom",
+                "cost": 6,
+                "on": [
+                    "sand",
+                    "rock"
+                ],
+                "about": "A home for Pips. It stings corals, fans, and sponges right beside it.",
+                "sun": true
+            },
+            "lamp": {
+                "name": "Lantern Weed",
+                "cost": 5,
+                "on": [
+                    "sand",
+                    "rock"
+                ],
+                "about": "It grows only in the deep, and lights the squares around it.",
+                "deep": true
+            },
+            "kelp": {
+                "name": "Frost Kelp",
+                "cost": 4,
+                "on": [
+                    "sand",
+                    "rock"
+                ],
+                "about": "It grows only in cold water, where plants keep each other warm.",
+                "cold": true
+            },
+            "button": {
+                "name": "Button Coral",
+                "cost": 5,
+                "on": [
+                    "wood"
+                ],
+                "about": "It grows only on old wood.",
+                "wood": true
+            },
+            "tube": {
+                "name": "Ember Tube",
+                "cost": 6,
+                "on": [
+                    "sand",
+                    "rock"
+                ],
+                "about": "It grows only by a vent, and drinks the heat from the squares around it.",
+                "warm": true
+            },
+            "raft": {
+                "name": "Float Weed",
+                "cost": 5,
+                "on": [
+                    "open"
+                ],
+                "about": "It floats on open water. Corals and sponges can hang on beside it.",
+                "open": true
+            }
+        },
+        "folk": {
+            "dart": {
+                "name": "Darts",
+                "home": "twig",
+                "needs": [
+                    [
+                        "twig",
+                        2
+                    ]
+                ],
+                "gift": 8,
+                "says": "A shy school. With a Grump about, they want one more coral to hide in."
+            },
+            "nib": {
+                "name": "Nibbler",
+                "home": "weed",
+                "needs": [
+                    [
+                        "weed",
+                        2
+                    ]
+                ],
+                "gift": 6,
+                "says": "It grazes all day, and keeps everything tidy."
+            },
+            "dab": {
+                "name": "Dabber",
+                "home": "cup",
+                "needs": [
+                    [
+                        "cup",
+                        1
+                    ],
+                    [
+                        "dart",
+                        1
+                    ]
+                ],
+                "gift": 9,
+                "says": "It cleans the little fish, one by one."
+            },
+            "curl": {
+                "name": "Curl",
+                "home": "weed",
+                "needs": [
+                    [
+                        "weed",
+                        2
+                    ],
+                    [
+                        "fan",
+                        1
+                    ]
+                ],
+                "gift": 9,
+                "says": "It holds on to a weed and waits for the fan to share."
+            },
+            "turtle": {
+                "name": "Old Dapple",
+                "home": "weed",
+                "needs": [
+                    [
+                        "weed",
+                        3
+                    ],
+                    [
+                        "nib",
+                        1
+                    ],
+                    [
+                        "dab",
+                        1
+                    ]
+                ],
+                "gift": 14,
+                "says": "Slow, old, and glad of a good scrub."
+            },
+            "pip": {
+                "name": "Pips",
+                "home": "bloom",
+                "needs": [
+                    [
+                        "bloom",
+                        1
+                    ],
+                    [
+                        "nib",
+                        1
+                    ]
+                ],
+                "gift": 9,
+                "says": "They live in a bloom that somebody keeps tidy."
+            },
+            "moon": {
+                "name": "Moon Drifter",
+                "home": "lamp",
+                "needs": [
+                    [
+                        "lamp",
+                        2
+                    ],
+                    [
+                        "cup",
+                        1
+                    ]
+                ],
+                "gift": 9,
+                "says": "It follows soft lights in the dark."
+            },
+            "ray": {
+                "name": "Glider",
+                "home": "lamp",
+                "needs": [
+                    [
+                        "moon",
+                        1
+                    ],
+                    [
+                        "dart",
+                        1
+                    ],
+                    [
+                        "pip",
+                        1
+                    ]
+                ],
+                "gift": 16,
+                "says": "It comes up from the deep to see who's there."
+            },
+            "puff": {
+                "name": "Snowpuff",
+                "home": "kelp",
+                "needs": [
+                    [
+                        "kelp",
+                        2
+                    ]
+                ],
+                "gift": 7,
+                "says": "Round, soft, and never cold."
+            },
+            "grump": {
+                "name": "Grump",
+                "home": "cup",
+                "needs": [
+                    [
+                        "cup",
+                        2
+                    ],
+                    [
+                        "dart",
+                        2
+                    ]
+                ],
+                "gift": 11,
+                "says": "It chases, and never catches anybody."
+            },
+            "flip": {
+                "name": "Flapper",
+                "home": "kelp",
+                "needs": [
+                    [
+                        "kelp",
+                        3
+                    ],
+                    [
+                        "puff",
+                        1
+                    ],
+                    [
+                        "dart",
+                        1
+                    ]
+                ],
+                "gift": 16,
+                "says": "It slides, it rolls, and it likes company."
+            },
+            "crab": {
+                "name": "Pincher",
+                "home": "button",
+                "needs": [
+                    [
+                        "button",
+                        1
+                    ],
+                    [
+                        "weed",
+                        1
+                    ]
+                ],
+                "gift": 8,
+                "says": "It walks sideways, even when it's in a hurry."
+            },
+            "inky": {
+                "name": "Aunt Inky",
+                "home": "button",
+                "needs": [
+                    [
+                        "button",
+                        3
+                    ],
+                    [
+                        "crab",
+                        2
+                    ],
+                    [
+                        "grump",
+                        1
+                    ]
+                ],
+                "gift": 18,
+                "says": "Eight arms, and a hug for everybody."
+            },
+            "spark": {
+                "name": "Sparks",
+                "home": "tube",
+                "needs": [
+                    [
+                        "tube",
+                        2
+                    ]
+                ],
+                "gift": 8,
+                "says": "They glow like embers, and never go out."
+            },
+            "smolder": {
+                "name": "Smolder",
+                "home": "tube",
+                "needs": [
+                    [
+                        "tube",
+                        3
+                    ],
+                    [
+                        "spark",
+                        1
+                    ],
+                    [
+                        "dab",
+                        1
+                    ]
+                ],
+                "gift": 18,
+                "says": "It only looks fierce. It was cold, that's all."
+            },
+            "skip": {
+                "name": "Skippers",
+                "home": "raft",
+                "needs": [
+                    [
+                        "raft",
+                        2
+                    ]
+                ],
+                "gift": 8,
+                "says": "They leap from wave to wave."
+            },
+            "whale": {
+                "name": "The Big Blue",
+                "home": "raft",
+                "needs": [
+                    [
+                        "raft",
+                        3
+                    ],
+                    [
+                        "skip",
+                        1
+                    ],
+                    [
+                        "turtle",
+                        1
+                    ]
+                ],
+                "gift": 24,
+                "says": "The largest goo in the sea. It hums."
+            }
+        },
+        "people": {
+            "you": {
+                "who": "You",
+                "color": "hero",
+                "mood": "happy"
+            },
+            "dapple": {
+                "who": "Old Dapple",
+                "color": "dapple",
+                "mood": "happy",
+                "hat": "leaf",
+                "hat_color": "weed"
+            },
+            "moon": {
+                "who": "Moon Drifter",
+                "color": "moon",
+                "mood": "sleepy"
+            },
+            "flip": {
+                "who": "Flapper",
+                "color": "flip",
+                "mood": "joy"
+            },
+            "inky": {
+                "who": "Aunt Inky",
+                "color": "inky",
+                "mood": "happy",
+                "hat": "flower",
+                "hat_color": "bloom"
+            },
+            "smolder": {
+                "who": "Smolder",
+                "color": "smolder",
+                "mood": "worried"
+            },
+            "whale": {
+                "who": "The Big Blue",
+                "color": "whale",
+                "mood": "happy"
+            },
+            "pip": {
+                "who": "Pip",
+                "color": "pip",
+                "mood": "happy"
+            }
+        },
+        "tale": {
+            "reef1": [
+                [
+                    "dapple",
+                    "The King of Gloom took the color from the whole sea. Then everybody drifted off."
+                ],
+                [
+                    "you",
+                    "Would they come back?"
+                ],
+                [
+                    "dapple",
+                    "Plant something. Somebody always comes."
+                ]
+            ],
+            "home1": [
+                [
+                    "dapple",
+                    "Look at that. One coral, and then the whole street moved in."
+                ]
+            ],
+            "reef2": [
+                [
+                    "pip",
+                    "The light stops at the stairs. Nobody goes down there."
+                ],
+                [
+                    "you",
+                    "Then we'll bring a light."
+                ]
+            ],
+            "home2": [
+                [
+                    "moon",
+                    "Mmm. It's bright enough to dream down here now."
+                ]
+            ],
+            "reef3": [
+                [
+                    "flip",
+                    "Brr! Nothing grows alone up here. It has to huddle."
+                ]
+            ],
+            "home3": [
+                [
+                    "flip",
+                    "Warm toes! Well, warm flippers."
+                ]
+            ],
+            "reef4": [
+                [
+                    "you",
+                    "A ship! Is anybody in there?"
+                ],
+                [
+                    "inky",
+                    "Only me, dear. I do miss the neighbors."
+                ]
+            ],
+            "home4": [
+                [
+                    "inky",
+                    "A full house! Who wants a hug? I have plenty of arms."
+                ]
+            ],
+            "reef5": [
+                [
+                    "smolder",
+                    "Go away. Everything I sit by gets too hot."
+                ],
+                [
+                    "you",
+                    "Maybe something here likes it hot."
+                ]
+            ],
+            "home5": [
+                [
+                    "smolder",
+                    "They stayed. They really stayed."
+                ]
+            ],
+            "reef6": [
+                [
+                    "dapple",
+                    "Past here there's no floor at all. And no one has heard the Big Blue hum in years."
+                ],
+                [
+                    "you",
+                    "Then we'll grow a reef that floats."
+                ]
+            ],
+            "home6": [
+                [
+                    "whale",
+                    "Hmmmmm. I could see your colors from the other side of the world."
+                ],
+                [
+                    "dapple",
+                    "There are always more gray reefs. Shall we?"
+                ]
+            ]
+        }
+    },
+    "colors": {
+        "hero": "#38a8ff",
+        "deepblue": "#0b3a5c",
+        "ink": "#1d2a4a",
+        "light": "#ffffff",
+        "gold": "#ffd45a",
+        "good": "#1fae7a",
+        "bad": "#e0566a",
+        "panel": "#f4fbfff0",
+        "glass": "#0c3350d8",
+        "cardbg": "#ffffff26",
+        "chosen": "#ffffffe8",
+        "off": "#6d8798",
+        "weed": "#3fc06a",
+        "twig": "#ff6f61",
+        "cup": "#c06cf0",
+        "fan": "#ff4f8b",
+        "bloom": "#ff9fd0",
+        "bloombase": "#8a4fd0",
+        "lamp": "#b6ff6a",
+        "lampglow": "#f6ff9a",
+        "kelp": "#5fd6d8",
+        "button": "#ffb13d",
+        "tube": "#ff5a3c",
+        "tubebase": "#f3e6d2",
+        "raft": "#a9c93a",
+        "dart": "#ffc928",
+        "dartmark": "#2f6df0",
+        "nib": "#8edb4a",
+        "dab": "#ff7fa6",
+        "curl": "#f79a2e",
+        "dapple": "#5fb56a",
+        "pip": "#ff7a2a",
+        "moon": "#b9a8ff",
+        "ray": "#4f7be8",
+        "puff": "#dff3ff",
+        "grump": "#7a5fc0",
+        "flip": "#8fa6bf",
+        "crab": "#f0503c",
+        "inky": "#a24fd8",
+        "spark": "#ff8a1f",
+        "smolder": "#e2503a",
+        "skip": "#6fd0ff",
+        "whale": "#2f63c9",
+        "sand": "#ffdcb0",
+        "sanddeep": "#a9b6c4",
+        "sandcold": "#d8ecf7",
+        "sandwarm": "#c99a7c",
+        "rock": "#dcb3a4",
+        "rockdeep": "#8f9ad0",
+        "rockcold": "#c4e2f2",
+        "rockwarm": "#a8705f",
+        "wood": "#8a6248",
+        "wood2": "#6b4a3a",
+        "gray": "#8b9cab"
+    },
+    "pictures": {
+        "wedge": [
+            {
+                "kind": "triangle",
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1,
+                "color": "tint"
+            }
+        ]
+    },
+    "sounds": {
+        "tap": {
+            "wave": "sine",
+            "from": 420,
+            "to": 520,
+            "time": 0.07,
+            "volume": 0.18
+        },
+        "no": {
+            "wave": "sine",
+            "from": 260,
+            "to": 190,
+            "time": 0.14,
+            "volume": 0.2
+        },
+        "plant": {
+            "wave": "sine",
+            "from": 300,
+            "to": 620,
+            "time": 0.28,
+            "volume": 0.25
+        },
+        "lift": {
+            "wave": "sine",
+            "from": 560,
+            "to": 300,
+            "time": 0.22,
+            "volume": 0.2
+        },
+        "home": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1040,
+            "time": 0.5,
+            "volume": 0.22
+        },
+        "peek": {
+            "wave": "sine",
+            "from": 700,
+            "to": 880,
+            "time": 0.16,
+            "volume": 0.14
+        },
+        "off": {
+            "wave": "sine",
+            "from": 440,
+            "to": 240,
+            "time": 0.5,
+            "volume": 0.16
+        },
+        "bright": {
+            "wave": "triangle",
+            "from": 392,
+            "to": 1176,
+            "time": 1.1,
+            "volume": 0.26
+        }
+    },
+    "pieces": []
+}

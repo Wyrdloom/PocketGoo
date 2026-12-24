@@ -241,6 +241,7 @@ fn draw_base(i, t) {
     }
 }
 
+fn theme() { #{ button_ink: "ink" } }
 fn draw() {
     camera_flat(0, 0, 10, 0, 0, 0, 1);
     sky("sky", "haze");
@@ -318,12 +319,7 @@ fn draw() {
     for i in 0..3 { picture("heart", 0.04 + i * 0.075, 0.215, 0.066, 0.066, if i < this.hearts { "heart" } else { "slot" }, 0); }
 
     if this.phase != "play" {
-        rect(0.09, 0.5, 0.82, 0.6, 0.06, "shade");
-        rect(0.11, 0.52, 0.78, 0.56, 0.05, "panel");
         let won = this.phase == "won";
-        text(if won { "Level " + this.stage + " done!" } else { "It fell down" }, 0.5, 0.61, 0.09, if won { "done" } else { "heart" });
-        goo(#{ name: "cheer", x: 0.39, y: 0.67, size: 0.22, color: if won { "k0" } else { "k1" }, mood: if won { "joy" } else { "sad" } });
-        rect(0.24, 0.93, 0.52, 0.12, 0.05, "button");
-        text(if won { "Next level" } else { "Try again" }, 0.5, 0.992, 0.062, "ink");
+        draw_card(#{ title: if won { "Level " + this.stage + " done!" } else { "It fell down" }, good: won, goo: if won { "k0" } else { "k1" } }, [["", if won { "Next level" } else { "Try again" }]]);
     }
 }

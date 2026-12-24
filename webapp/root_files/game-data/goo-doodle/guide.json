@@ -1,0 +1,589 @@
+{
+    "level": 0,
+    "seed": 3,
+    "steps": [
+        {
+            "do": [
+                [
+                    "wait",
+                    0.6
+                ],
+                [
+                    "spot",
+                    "skip"
+                ],
+                [
+                    "spot",
+                    "draw"
+                ],
+                [
+                    "spot",
+                    "color1"
+                ],
+                [
+                    "set",
+                    {
+                        "lines": [
+                            "le3rcAq0io1BltYh9keFkaVYXNBVMiUkAVLdXK-aSneCbh6blqnoy-qzdrb_"
+                        ]
+                    }
+                ]
+            ],
+            "show": [
+                [
+                    "pull",
+                    0.455,
+                    0.772,
+                    0.445,
+                    0.899,
+                    0.4,
+                    0.918
+                ]
+            ]
+        },
+        {
+            "do": [
+                [
+                    "set",
+                    {
+                        "lines": [
+                            "le3rcAq0io1BltYh9keFkaVYXNBVMiUkAVLdXK-aSneCbh6blqnoy-qzdrb_"
+                        ]
+                    }
+                ],
+                [
+                    "spot",
+                    "color7"
+                ]
+            ],
+            "show": [
+                [
+                    "spot",
+                    "fill"
+                ],
+                [
+                    "spot",
+                    "mirror"
+                ]
+            ]
+        },
+        {
+            "do": [
+                [
+                    "set",
+                    {
+                        "lines": [
+                            "le3rcAq0io1BltYh9keFkaVYXNBVMiUkAVLdXK-aSneCbh6blqnoy-qzdrb_",
+                            "Fh2VzmMyZDSkHrXD8AM0eWce",
+                            "Lb1c1mcOtY-3",
+                            "la3daZa5c",
+                            "la3gCUgBN",
+                            "la3iiZlBc"
+                        ]
+                    }
+                ],
+                [
+                    "spot",
+                    "stamps"
+                ]
+            ],
+            "show": [
+                [
+                    "spot",
+                    "stamp_face0"
+                ]
+            ]
+        },
+        {
+            "do": [
+                [
+                    "wait",
+                    0.2
+                ]
+            ],
+            "show": [
+                [
+                    "spot",
+                    "wake"
+                ]
+            ]
+        },
+        {
+            "do": [
+                [
+                    "wait",
+                    2.4
+                ],
+                [
+                    "spot",
+                    "on"
+                ],
+                [
+                    "set",
+                    {
+                        "goos": [
+                            {
+                                "id": 1,
+                                "version": 1,
+                                "name": "Wobbin",
+                                "face": {
+                                    "x": 0.5,
+                                    "y": 0.42,
+                                    "size": 0.28,
+                                    "eyes": "round"
+                                },
+                                "look": {
+                                    "color": 1,
+                                    "face_x": 0.5052083333333334,
+                                    "face_y": 0.3802083333333333,
+                                    "full": 0.2750650942325592,
+                                    "h": 0.8333333134651184,
+                                    "leg": 0.1041666641831398,
+                                    "legs": 2,
+                                    "room": 0.41247889399528503,
+                                    "w": 0.5833333134651184,
+                                    "wing": 0.0,
+                                    "wings": 0,
+                                    "x": 0.28125,
+                                    "y": 0.1145833358168602
+                                },
+                                "home": 0,
+                                "friend": -1
+                            },
+                            {
+                                "id": 2,
+                                "version": 1,
+                                "name": "Tuppy",
+                                "face": {
+                                    "x": 0.5,
+                                    "y": 0.47,
+                                    "size": 0.24,
+                                    "eyes": "round"
+                                },
+                                "look": {
+                                    "color": 7,
+                                    "face_x": 0.5052083333333334,
+                                    "face_y": 0.4427083333333333,
+                                    "full": 0.3009982705116272,
+                                    "h": 0.75,
+                                    "leg": 0.1979166716337204,
+                                    "legs": 2,
+                                    "room": 0.42468276619911194,
+                                    "w": 0.9375,
+                                    "wing": 0.3541666567325592,
+                                    "wings": 2,
+                                    "x": 0.03125,
+                                    "y": 0.125
+                                },
+                                "home": 0,
+                                "friend": -1
+                            },
+                            {
+                                "id": 3,
+                                "version": 1,
+                                "name": "Biscuit",
+                                "face": {
+                                    "x": 0.2,
+                                    "y": 0.6,
+                                    "size": 0.2,
+                                    "eyes": "round"
+                                },
+                                "look": {
+                                    "color": 3,
+                                    "face_x": 0.5052083333333334,
+                                    "face_y": 0.5677083333333334,
+                                    "full": 0.2603081464767456,
+                                    "h": 0.5,
+                                    "leg": 0.0625,
+                                    "legs": 5,
+                                    "room": 0.3333333432674408,
+                                    "w": 0.875,
+                                    "wing": 0.0,
+                                    "wings": 0,
+                                    "x": 0.0729166641831398,
+                                    "y": 0.3229166567325592
+                                },
+                                "home": 0,
+                                "friend": -1
+                            },
+                            {
+                                "id": 4,
+                                "version": 1,
+                                "name": "Noodle",
+                                "face": {
+                                    "x": 0.5,
+                                    "y": 0.25,
+                                    "size": 0.2,
+                                    "eyes": "one"
+                                },
+                                "look": {
+                                    "color": 6,
+                                    "face_x": 0.5052083333333334,
+                                    "face_y": 0.21354166169961294,
+                                    "full": 0.1451822966337204,
+                                    "h": 0.9583333134651184,
+                                    "leg": 0.2683333456516266,
+                                    "legs": 2,
+                                    "room": 0.3333333432674408,
+                                    "w": 0.5416666865348816,
+                                    "wing": 0.1666666716337204,
+                                    "wings": 2,
+                                    "x": 0.2291666716337204,
+                                    "y": 0.02083333395421505
+                                },
+                                "home": 0,
+                                "friend": -1
+                            },
+                            {
+                                "id": 5,
+                                "version": 1,
+                                "name": "Plum",
+                                "face": {
+                                    "x": 0.5,
+                                    "y": 0.42,
+                                    "size": 0.34,
+                                    "eyes": "slits"
+                                },
+                                "look": {
+                                    "color": 5,
+                                    "face_x": 0.5052083333333334,
+                                    "face_y": 0.4218749900658925,
+                                    "full": 0.5355902910232544,
+                                    "h": 0.9270833134651184,
+                                    "leg": 0.15625,
+                                    "legs": 2,
+                                    "room": 0.75,
+                                    "w": 0.8333333134651184,
+                                    "wing": 0.0,
+                                    "wings": 0,
+                                    "x": 0.0833333358168602,
+                                    "y": 0.0520833320915699
+                                },
+                                "home": 0,
+                                "friend": -1
+                            }
+                        ],
+                        "art0": {
+                            "1": "fb1szXsD4p0VmcriM2d02ZkrWMVT74TLXT61WKYZiDdx3iJ3maDpyYsC1szX fb1q1bqN5oWTlenh-xeGxamnXuTV15VNbV0-XskakQeEGh8GlcQoUkqM-q1b Fb1Ui4VJCdaF Lb4a-PaXW lb3qN6zNm1sZyj1 Li1YUzc1C Li1XtbcNm fc1kdwj2HiOYgGed2YcOHblwcNZd1IgFCiNIj1Zkdw",
+                            "2": "le3rcAq0io1BltYh9keFkaVYXNBVMiUkAVLdXK-aSneCbh6blqnoy-qzdrb_ Fh2VzmMyZDSkHrXD8AM0eWce Lb1c1mcOtY-3 la3daZa5c la3gCUgBN la3iiZlBc",
+                            "3": "fd4Gc9M0AgDw2UA60z2VwJtw lf3M1mM2Z lf3WdmWeZ lf3gFmgGZ lf3plmpmZ lf3zNmzOZ lc3WcAWdm lc3jL1jNm lc3v8Av9m lf1KUAGa4 lf1Pb1R6u",
+                            "4": "lg4o57oaRmylka0hi8ea8bi0ZKlXiRXB7XhkZJQbhBeY5hg5kZBmxQoZko57 lg4gDCgEe Lg1esea-Ea_r Lg1gDXUi4PaF Lf1cw9ZgP",
+                            "5": "lf828A1k3xlpreNj-hcGhUmNOdpKc3JEAKbIOaWUhycBej5erZyxiW1jI27_ fg1s09sFVp1rmd7iODd2DZl7WNrT9VTM9T8kWMPZj_dz2iL2mb_p0PsEks09 Lf8TOZR_W Lc4TJmPYp lj1a5wa5w Lh4OCzOC4 Lh4K8AK8F",
+                            "6": "lh2M2ZOEzWbmgDMpjmx8zzOZs23meZgG9ZmZTO3M2Z",
+                            "7": "ld3gEZgHW Fd1gGZYVmUl6YWj fg1wizvjOsrfpDfmLOlCzmKYpCHsqHviYwiz fa1rL-qEZnMqjsqg0Zfr-gzjjrSnLSqDjrL- fg1gT-fMZcUqY0qV8ZUz-V7jYzScTSfLjgT- fa1a6zZzOW7fTTfQbOPazQaYTSHW6HZyYa6z fg1gRofKDcSTYyTV6DUxoV5NYw8cQ8fJNgRo fa1rJoqCDnKTjqTgyDfpogxNjo8nI8qBNrJo fc1nqzm7NkzjhrveTvbLjZDNYSzZCYbKDeR3hp3kyDm6Ynqz",
+                            "8": "fc1tcAscdpk3lFLftVZ9VUlLQE3NMdMMANLiQDIUi0Z6qfqqlC0pjIsbitb_ fb1rcA4Su29R fb1ZizgBmjy4 lb2gC4eEAgFH lb2mbMkcAmcz"
+                        },
+                        "drawn": 5,
+                        "next_id": 6,
+                        "opened": 2
+                    }
+                ],
+                [
+                    "spot",
+                    "homes"
+                ],
+                [
+                    "spot",
+                    "go0"
+                ],
+                [
+                    "wait",
+                    2.0
+                ]
+            ],
+            "show": [
+                [
+                    "spot",
+                    "goo5"
+                ]
+            ]
+        },
+        {
+            "do": [
+                [
+                    "set",
+                    {
+                        "picked": -1
+                    }
+                ],
+                [
+                    "wait",
+                    1.0
+                ]
+            ],
+            "show": [
+                [
+                    "press",
+                    0.62,
+                    0.9
+                ]
+            ]
+        }
+    ],
+    "preview": [
+        [
+            "wait",
+            0.6
+        ],
+        [
+            "spot",
+            "skip"
+        ],
+        [
+            "set",
+            {
+                "goos": [
+                    {
+                        "id": 1,
+                        "version": 1,
+                        "name": "Wobbin",
+                        "face": {
+                            "x": 0.5,
+                            "y": 0.42,
+                            "size": 0.28,
+                            "eyes": "round"
+                        },
+                        "look": {
+                            "color": 1,
+                            "face_x": 0.5052083333333334,
+                            "face_y": 0.3802083333333333,
+                            "full": 0.2750650942325592,
+                            "h": 0.8333333134651184,
+                            "leg": 0.1041666641831398,
+                            "legs": 2,
+                            "room": 0.41247889399528503,
+                            "w": 0.5833333134651184,
+                            "wing": 0.0,
+                            "wings": 0,
+                            "x": 0.28125,
+                            "y": 0.1145833358168602
+                        },
+                        "home": 0,
+                        "friend": -1
+                    },
+                    {
+                        "id": 2,
+                        "version": 1,
+                        "name": "Tuppy",
+                        "face": {
+                            "x": 0.5,
+                            "y": 0.47,
+                            "size": 0.24,
+                            "eyes": "round"
+                        },
+                        "look": {
+                            "color": 7,
+                            "face_x": 0.5052083333333334,
+                            "face_y": 0.4427083333333333,
+                            "full": 0.3009982705116272,
+                            "h": 0.75,
+                            "leg": 0.1979166716337204,
+                            "legs": 2,
+                            "room": 0.42468276619911194,
+                            "w": 0.9375,
+                            "wing": 0.3541666567325592,
+                            "wings": 2,
+                            "x": 0.03125,
+                            "y": 0.125
+                        },
+                        "home": 0,
+                        "friend": -1
+                    },
+                    {
+                        "id": 3,
+                        "version": 1,
+                        "name": "Biscuit",
+                        "face": {
+                            "x": 0.2,
+                            "y": 0.6,
+                            "size": 0.2,
+                            "eyes": "round"
+                        },
+                        "look": {
+                            "color": 3,
+                            "face_x": 0.5052083333333334,
+                            "face_y": 0.5677083333333334,
+                            "full": 0.2603081464767456,
+                            "h": 0.5,
+                            "leg": 0.0625,
+                            "legs": 5,
+                            "room": 0.3333333432674408,
+                            "w": 0.875,
+                            "wing": 0.0,
+                            "wings": 0,
+                            "x": 0.0729166641831398,
+                            "y": 0.3229166567325592
+                        },
+                        "home": 0,
+                        "friend": -1
+                    },
+                    {
+                        "id": 4,
+                        "version": 1,
+                        "name": "Noodle",
+                        "face": {
+                            "x": 0.5,
+                            "y": 0.25,
+                            "size": 0.2,
+                            "eyes": "one"
+                        },
+                        "look": {
+                            "color": 6,
+                            "face_x": 0.5052083333333334,
+                            "face_y": 0.21354166169961294,
+                            "full": 0.1451822966337204,
+                            "h": 0.9583333134651184,
+                            "leg": 0.2683333456516266,
+                            "legs": 2,
+                            "room": 0.3333333432674408,
+                            "w": 0.5416666865348816,
+                            "wing": 0.1666666716337204,
+                            "wings": 2,
+                            "x": 0.2291666716337204,
+                            "y": 0.02083333395421505
+                        },
+                        "home": 0,
+                        "friend": -1
+                    },
+                    {
+                        "id": 5,
+                        "version": 1,
+                        "name": "Plum",
+                        "face": {
+                            "x": 0.5,
+                            "y": 0.42,
+                            "size": 0.34,
+                            "eyes": "slits"
+                        },
+                        "look": {
+                            "color": 5,
+                            "face_x": 0.5052083333333334,
+                            "face_y": 0.4218749900658925,
+                            "full": 0.5355902910232544,
+                            "h": 0.9270833134651184,
+                            "leg": 0.15625,
+                            "legs": 2,
+                            "room": 0.75,
+                            "w": 0.8333333134651184,
+                            "wing": 0.0,
+                            "wings": 0,
+                            "x": 0.0833333358168602,
+                            "y": 0.0520833320915699
+                        },
+                        "home": 0,
+                        "friend": -1
+                    },
+                    {
+                        "id": 6,
+                        "version": 1,
+                        "name": "Fidget",
+                        "face": {
+                            "x": 0.5,
+                            "y": 0.6,
+                            "size": 0.26,
+                            "eyes": "round"
+                        },
+                        "look": {
+                            "color": 7,
+                            "face_x": 0.5052083333333334,
+                            "face_y": 0.578125019868215,
+                            "full": 0.2435980886220932,
+                            "h": 0.5104166865348816,
+                            "leg": 0.0,
+                            "legs": 0,
+                            "room": 0.4842216670513153,
+                            "w": 0.6458333134651184,
+                            "wing": 0.0,
+                            "wings": 0,
+                            "x": 0.1770833283662796,
+                            "y": 0.375
+                        },
+                        "home": 0,
+                        "friend": -1
+                    },
+                    {
+                        "id": 7,
+                        "version": 1,
+                        "name": "Dot",
+                        "face": {
+                            "x": 0.5,
+                            "y": 0.35,
+                            "size": 0.2,
+                            "eyes": "round"
+                        },
+                        "look": {
+                            "color": 0,
+                            "face_x": 0.5052083333333334,
+                            "face_y": 0.3072916766007741,
+                            "full": 0.2453342080116272,
+                            "h": 0.84375,
+                            "leg": 0.3229166567325592,
+                            "legs": 1,
+                            "room": 0.4375,
+                            "w": 0.5416666865348816,
+                            "wing": 0.0,
+                            "wings": 0,
+                            "x": 0.2291666716337204,
+                            "y": 0.1041666641831398
+                        },
+                        "home": 0,
+                        "friend": -1
+                    },
+                    {
+                        "id": 8,
+                        "version": 1,
+                        "name": "Wisp",
+                        "face": {
+                            "x": 0.33,
+                            "y": 0.48,
+                            "size": 0.2,
+                            "eyes": "round"
+                        },
+                        "look": {
+                            "color": 2,
+                            "face_x": 0.4739583333333333,
+                            "face_y": 0.4531249900658925,
+                            "full": 0.2037760466337204,
+                            "h": 0.4895833432674408,
+                            "leg": 0.0,
+                            "legs": 0,
+                            "room": 0.3851099908351898,
+                            "w": 0.71875,
+                            "wing": 0.2916666567325592,
+                            "wings": 1,
+                            "x": 0.1770833283662796,
+                            "y": 0.1875
+                        },
+                        "home": 0,
+                        "friend": -1
+                    }
+                ],
+                "art0": {
+                    "1": "fb1szXsD4p0VmcriM2d02ZkrWMVT74TLXT61WKYZiDdx3iJ3maDpyYsC1szX fb1q1bqN5oWTlenh-xeGxamnXuTV15VNbV0-XskakQeEGh8GlcQoUkqM-q1b Fb1Ui4VJCdaF Lb4a-PaXW lb3qN6zNm1sZyj1 Li1YUzc1C Li1XtbcNm fc1kdwj2HiOYgGed2YcOHblwcNZd1IgFCiNIj1Zkdw",
+                    "2": "le3rcAq0io1BltYh9keFkaVYXNBVMiUkAVLdXK-aSneCbh6blqnoy-qzdrb_ Fh2VzmMyZDSkHrXD8AM0eWce Lb1c1mcOtY-3 la3daZa5c la3gCUgBN la3iiZlBc",
+                    "3": "fd4Gc9M0AgDw2UA60z2VwJtw lf3M1mM2Z lf3WdmWeZ lf3gFmgGZ lf3plmpmZ lf3zNmzOZ lc3WcAWdm lc3jL1jNm lc3v8Av9m lf1KUAGa4 lf1Pb1R6u",
+                    "4": "lg4o57oaRmylka0hi8ea8bi0ZKlXiRXB7XhkZJQbhBeY5hg5kZBmxQoZko57 lg4gDCgEe Lg1esea-Ea_r Lg1gDXUi4PaF Lf1cw9ZgP",
+                    "5": "lf828A1k3xlpreNj-hcGhUmNOdpKc3JEAKbIOaWUhycBej5erZyxiW1jI27_ fg1s09sFVp1rmd7iODd2DZl7WNrT9VTM9T8kWMPZj_dz2iL2mb_p0PsEks09 Lf8TOZR_W Lc4TJmPYp lj1a5wa5w Lh4OCzOC4 Lh4K8AK8F",
+                    "6": "lh2M2ZOEzWbmgDMpjmx8zzOZs23meZgG9ZmZTO3M2Z",
+                    "7": "ld3gEZgHW Fd1gGZYVmUl6YWj fg1wizvjOsrfpDfmLOlCzmKYpCHsqHviYwiz fa1rL-qEZnMqjsqg0Zfr-gzjjrSnLSqDjrL- fg1gT-fMZcUqY0qV8ZUz-V7jYzScTSfLjgT- fa1a6zZzOW7fTTfQbOPazQaYTSHW6HZyYa6z fg1gRofKDcSTYyTV6DUxoV5NYw8cQ8fJNgRo fa1rJoqCDnKTjqTgyDfpogxNjo8nI8qBNrJo fc1nqzm7NkzjhrveTvbLjZDNYSzZCYbKDeR3hp3kyDm6Ynqz",
+                    "8": "fc1tcAscdpk3lFLftVZ9VUlLQE3NMdMMANLiQDIUi0Z6qfqqlC0pjIsbitb_ fb1rcA4Su29R fb1ZizgBmjy4 lb2gC4eEAgFH lb2mbMkcAmcz"
+                },
+                "drawn": 8,
+                "next_id": 9,
+                "opened": 4
+            }
+        ],
+        [
+            "spot",
+            "homes"
+        ],
+        [
+            "spot",
+            "go0"
+        ],
+        [
+            "wait",
+            2.5
+        ]
+    ]
+}

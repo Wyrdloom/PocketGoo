@@ -1,0 +1,1525 @@
+{
+ "name": "Shadow Goo",
+ "order": 0,
+ "icon": "lightbulb",
+ "category": "Puzzle",
+ "description": "Turn a pile of odd things in the lamplight until its shadow makes a picture, and watch the picture wake up. 40 shadows, then more.",
+ "keywords": "shadow puzzle, shadow matching, silhouette, rotate objects, 3d puzzle, light and shadow, relaxing, perspective",
+ "how": [
+  "Slide a finger over the pile to turn it. Its shadow on the wall turns with it.",
+  "Slide along the wheel at the bottom, or twist with two fingers, to roll it.",
+  "Look for a picture. The nearer you are, the more the shadow wakes up. Let go when it's close, and it settles by itself.",
+  "Later on there are two things to turn, one on each side. Press a side to turn that one.",
+  "A goo in the pile can be squeezed with the slider, and a lamp on wheels rolls along it.",
+  "In the theater, two lamps throw two shadows from one pile, and both have to be right."
+ ],
+ "tips": [
+  "Turn it all the way around once before you look for anything.",
+  "Find one part you're sure of, such as an ear or a wheel, and turn the rest into place around it.",
+  "A shadow that's much too thin is seen from its side. Turn it a quarter of the way around.",
+  "If a picture is backward, you're looking at it from behind.",
+  "The light button shows the outline first. Press it again, and it turns the pile part of the way."
+ ],
+ "keys": "Turn it with the arrow keys, and roll it with Q and E. A and D move the slider, Space picks the other thing, H gives a hint, and M opens the map.",
+ "pad_how": "Turn it with the stick, and roll it with LB and RB. LT and RT move the slider, A picks the other thing, X gives a hint, and Y opens the map.",
+ "pad": {
+  "a": " ",
+  "x": "h",
+  "y": "m",
+  "b": "m",
+  "lb": "q",
+  "rb": "e",
+  "lt": "a",
+  "rt": "d"
+ },
+ "background": "night",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Go back to the first shadow? You'll lose your stars.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "night": "#1c1638",
+  "hero": "#2f8bff",
+  "mote": "#a596d8",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "star": "#ffd34d"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.2
+  },
+  "click": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 780,
+   "time": 0.1,
+   "volume": 0.25
+  },
+  "snap": {
+   "wave": "sine",
+   "from": 330,
+   "to": 660,
+   "time": 0.3,
+   "volume": 0.28
+  },
+  "alive": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.6,
+   "volume": 0.28
+  },
+  "idea": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 1050,
+   "time": 0.2,
+   "volume": 0.22
+  },
+  "warm": {
+   "wave": "sine",
+   "from": 300,
+   "to": 360,
+   "time": 0.16,
+   "volume": 0.13
+  },
+  "warmer": {
+   "wave": "sine",
+   "from": 380,
+   "to": 460,
+   "time": 0.18,
+   "volume": 0.15
+  },
+  "warmest": {
+   "wave": "sine",
+   "from": 480,
+   "to": 600,
+   "time": 0.22,
+   "volume": 0.17
+  }
+ },
+ "recipe": {
+  "hardest": 30,
+  "tries": 20,
+  "choices": [
+   {
+    "name": "kind",
+    "of": [
+     "beast",
+     "bird",
+     "tower",
+     "ship",
+     "fish",
+     "bloom",
+     "somebody"
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "name": "two",
+    "after": 2,
+    "chance": 0.55
+   },
+   {
+    "name": "goo",
+    "after": 1,
+    "chance": 0.4
+   },
+   {
+    "name": "moves",
+    "after": 4,
+    "chance": 0.5
+   }
+  ]
+ },
+ "content": {
+  "lands": [
+   {
+    "name": "The Bedroom",
+    "wall": "#9a9dd2",
+    "trim": "#e9e0ff",
+    "floor": "#4a3f8a",
+    "floor_look": "plain",
+    "paper": "stripes",
+    "dusk": "#7c7cb4"
+   },
+   {
+    "name": "The Attic",
+    "wall": "#b3a0ca",
+    "trim": "#4c3d70",
+    "floor": "#54467c",
+    "floor_look": "wood",
+    "paper": "boards",
+    "dusk": "#8078ac"
+   },
+   {
+    "name": "The Garden Shed",
+    "wall": "#9fc4b0",
+    "trim": "#d8efe0",
+    "floor": "#4a6a5e",
+    "floor_look": "rock",
+    "paper": "boards",
+    "dusk": "#6f90a0"
+   },
+   {
+    "name": "The Little Theater",
+    "wall": "#bf8aa8",
+    "trim": "#f2c14e",
+    "floor": "#6a3a56",
+    "floor_look": "wood",
+    "paper": "stripes",
+    "dusk": "#84649c"
+   }
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy",
+    "right": false
+   },
+   "mote": {
+    "who": "Mote",
+    "color": "mote",
+    "mood": "worried",
+    "eyes": "one"
+   },
+   "glad": {
+    "who": "Mote",
+    "color": "mote",
+    "mood": "joy",
+    "eyes": "one"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "mote",
+     "The lights went out, and there are monsters on the wall!"
+    ],
+    [
+     "you",
+     "That one? It's only the shadow of our toys."
+    ],
+    [
+     "mote",
+     "It has a terrible shape."
+    ],
+    [
+     "you",
+     "Then let's turn them until it has a better one."
+    ]
+   ],
+   "land1": [
+    [
+     "glad",
+     "Now I want to know what's in the attic."
+    ],
+    [
+     "you",
+     "Things from the sea. Bring the lamp."
+    ]
+   ],
+   "land2": [
+    [
+     "mote",
+     "These shadows are in two pieces."
+    ],
+    [
+     "you",
+     "Look closer. Some of the pieces are goos, asleep. They don't mind a squeeze."
+    ]
+   ],
+   "land3": [
+    [
+     "glad",
+     "A theater! And its lamp has wheels."
+    ],
+    [
+     "you",
+     "Later there are two lamps. One pile can tell two stories at once."
+    ]
+   ],
+   "end": [
+    [
+     "glad",
+     "They were never monsters. They were only seen from the wrong side."
+    ],
+    [
+     "you",
+     "Most monsters are."
+    ],
+    [
+     "glad",
+     "Can we leave the lamp on anyway?"
+    ]
+   ],
+   "wild": [
+    [
+     "you",
+     "Some shadows got loose. Nobody has seen these before."
+    ]
+   ]
+  },
+  "rooms0": [
+   {
+    "name": "Home",
+    "color": "#ff9f4a",
+    "turns": 1,
+    "things": [
+     "b 0 -.45 1.5 1.1; c 0 .5 2.1 .85; b .5 .62 .24 .7; b -1.05 -.88 .7 .24; e -1.15 -.6 .5 .5"
+    ],
+    "eye": [
+     0,
+     -0.3,
+     0.34
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "smoke",
+      0.62,
+      1.45,
+      0.5
+     ],
+     [
+      "star",
+      -1.1,
+      1.15,
+      0.3
+     ]
+    ]
+   },
+   {
+    "name": "The Tall Tree",
+    "color": "#6fcf6a",
+    "turns": 1,
+    "things": [
+     "c 0 .85 1.1 .9; c 0 .35 1.6 1; c 0 -.2 2 1.1; b 0 -.95 .34 .6"
+    ],
+    "eye": [
+     0,
+     -0.25,
+     0.34
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "star",
+      0.95,
+      1.1,
+      0.35
+     ],
+     [
+      "grass",
+      -1.2,
+      -1.15,
+      0.45
+     ],
+     [
+      "grass",
+      1.2,
+      -1.15,
+      0.55
+     ]
+    ]
+   },
+   {
+    "name": "Who Lives There",
+    "color": "#b48cff",
+    "turns": 1,
+    "things": [
+     "e 0 -.2 1.35 1.75; e 0 .55 1.2 .85; c -.42 1 .36 .5 -16; c .42 1 .36 .5 16; e -.7 -.3 .4 1.1 10; e .7 -.3 .4 1.1 -10; b 0 -1.12 2 .18"
+    ],
+    "eye": [
+     0,
+     0.55,
+     0.46
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "star",
+      -1.35,
+      1.1,
+      0.3
+     ],
+     [
+      "star",
+      1.3,
+      0.7,
+      0.24
+     ]
+    ]
+   },
+   {
+    "name": "The Night Watch",
+    "color": "#ff7a6b",
+    "turns": 2,
+    "things": [
+     "e .15 -.55 1.15 1.3; e -.25 .45 .95 .8; c -.55 .88 .34 .5 -14; c .05 .88 .34 .5 14; b .85 -.95 .8 .2 -12; b 1.2 -.62 .2 .75 10; e 1.27 -.25 .24 .3; b -.35 -1.05 .5 .24"
+    ],
+    "eye": [
+     -0.27,
+     0.45,
+     0.3
+    ],
+    "move": "wag",
+    "joins": [
+     [
+      "mouse",
+      -1.1,
+      -1.15,
+      0.6
+     ],
+     [
+      "star",
+      1.2,
+      1.1,
+      0.3
+     ]
+    ]
+   },
+   {
+    "name": "Something Quick",
+    "color": "#ff9fc0",
+    "turns": 2,
+    "things": [
+     "e .1 -.45 1.5 1; e -.75 -.35 .8 .6 14; e -.45 .2 .62 .62; e 0 .28 .5 .5; b 1.15 -.75 .75 .13 -14; b 1.5 -.45 .13 .6 18; b -.25 -.95 .4 .16; b .5 -.95 .4 .16"
+    ],
+    "eye": [
+     -0.72,
+     -0.25,
+     0.2
+    ],
+    "move": "run",
+    "joins": [
+     [
+      "star",
+      1.0,
+      1.0,
+      0.3
+     ],
+     [
+      "grass",
+      -1.35,
+      -0.9,
+      0.4
+     ]
+    ]
+   },
+   {
+    "name": "A Light Left On",
+    "color": "#ffc83d",
+    "turns": 2,
+    "things": [
+     "c 0 .55 1.6 .9 0 .5; b 0 -.3 .18 1.2; c 0 -1 1.1 .3 0 .5; e 0 -.55 .4 .4; b .4 -.05 .07 .5; e .4 -.3 .16 .16"
+    ],
+    "eye": [
+     0,
+     0.5,
+     0.34
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "ball",
+      -1.0,
+      0.7,
+      0.12
+     ],
+     [
+      "ball",
+      1.1,
+      0.95,
+      0.14
+     ],
+     [
+      "ball",
+      1.25,
+      0.3,
+      0.1
+     ]
+    ]
+   },
+   {
+    "name": "The First Star",
+    "color": "#ffc83d",
+    "turns": 3,
+    "things": [
+     "s 0 .1 2.3 2.3"
+    ],
+    "eye": [
+     0,
+     0.05,
+     0.4
+    ],
+    "move": "spin",
+    "joins": [
+     [
+      "star",
+      -1.45,
+      1.2,
+      0.24
+     ],
+     [
+      "star",
+      1.45,
+      -0.9,
+      0.28
+     ],
+     [
+      "star",
+      1.4,
+      1.25,
+      0.2
+     ]
+    ]
+   },
+   {
+    "name": "Going to See It",
+    "color": "#ff7a6b",
+    "turns": 3,
+    "things": [
+     "e 0 .5 1.6 1.7; c 0 -.45 .7 .5 180 .45; b 0 -1 .6 .5; b 0 -.7 .5 .3"
+    ],
+    "eye": [
+     0,
+     0.5,
+     0.4
+    ],
+    "move": "fly",
+    "joins": [
+     [
+      "cloud",
+      -1.2,
+      -0.6,
+      0.7
+     ],
+     [
+      "cloud",
+      1.25,
+      0.9,
+      0.6
+     ]
+    ]
+   },
+   {
+    "name": "Going Faster",
+    "color": "#58b8f0",
+    "turns": 3,
+    "things": [
+     "b 0 -.1 .75 1.5; c 0 .98 .75 .75; c -.5 -.68 .55 .75 -14; c .5 -.68 .55 .75 14; c 0 -1 .5 .35 0 .6; e 0 -1.28 .34 .4"
+    ],
+    "eye": [
+     0,
+     0.25,
+     0.3
+    ],
+    "move": "fly",
+    "joins": [
+     [
+      "star",
+      -1.2,
+      0.9,
+      0.3
+     ],
+     [
+      "star",
+      1.15,
+      -0.2,
+      0.26
+     ],
+     [
+      "smoke",
+      0,
+      -1.6,
+      0.5
+     ]
+    ]
+   },
+   {
+    "name": "Home by Bedtime",
+    "color": "#b48cff",
+    "turns": 3,
+    "things": [
+     "b 0 -.45 2.4 .4; b -1.2 -.25 .2 1.3; b 1.2 -.5 .2 .8; b 0 -.75 2.4 .3; e -.75 -.1 .7 .45; e .35 -.15 1.6 .55; e -.62 .1 .5 .5"
+    ],
+    "eye": [
+     -0.62,
+     0.12,
+     0.18
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "star",
+      0.4,
+      1.1,
+      0.4
+     ],
+     [
+      "heart",
+      -0.6,
+      0.75,
+      0.3
+     ]
+    ]
+   }
+  ],
+  "rooms1": [
+   {
+    "name": "Setting Out",
+    "color": "#58b8f0",
+    "turns": 3,
+    "things": [
+     "c 0 -.7 2.2 .55 180 1.45; b .05 .3 .12 1.6; c .5 .35 .9 1.35; c -.38 .2 .7 1; b .25 1.05 .45 .2"
+    ],
+    "eye": [
+     0,
+     -0.68,
+     0.26
+    ],
+    "move": "sail",
+    "joins": [
+     [
+      "wave",
+      -0.8,
+      -1.1,
+      0.9
+     ],
+     [
+      "wave",
+      0.75,
+      -1.15,
+      0.9
+     ],
+     [
+      "gull",
+      1.3,
+      1.2,
+      0.45
+     ]
+    ]
+   },
+   {
+    "name": "Under the Boat",
+    "color": "#ff9f4a",
+    "turns": 3,
+    "things": [
+     "e -.15 0 1.8 1.1; c .98 0 .95 .7 -90 .2; c -.1 .55 .7 .5 10 .2; c 0 -.5 .4 .4 170 .2"
+    ],
+    "eye": [
+     -0.65,
+     0.12,
+     0.22
+    ],
+    "move": "swim",
+    "joins": [
+     [
+      "ball",
+      -1.35,
+      0.7,
+      0.14
+     ],
+     [
+      "ball",
+      -1.25,
+      1.05,
+      0.2
+     ],
+     [
+      "grass",
+      1.1,
+      -1.15,
+      0.7
+     ]
+    ]
+   },
+   {
+    "name": "The Slow One",
+    "color": "#6fcf6a",
+    "turns": 3,
+    "things": [
+     "e .15 -.1 1.7 1.15; b .15 -.45 1.8 .3; e -.95 0 .65 .5; b -.75 -.25 .5 .28 -35; e -.4 -.68 .4 .5; e .65 -.68 .4 .5; c 1.12 -.45 .22 .4 100"
+    ],
+    "eye": [
+     -1.02,
+     0.08,
+     0.2
+    ],
+    "move": "run",
+    "joins": [
+     [
+      "ball",
+      -1.4,
+      0.9,
+      0.16
+     ],
+     [
+      "fish",
+      0.9,
+      1.05,
+      0.5
+     ]
+    ]
+   },
+   {
+    "name": "A Lot of Hands",
+    "color": "#f0607f",
+    "turns": 3,
+    "things": [
+     "e 0 .5 1.4 1.4; b -.35 -.25 .24 .8 14; b .35 -.25 .24 .8 -14; b -.1 -.35 .22 .9 3; b .14 -.35 .22 .9 -3; b -.8 -.35 .7 .22 -25; b .8 -.35 .7 .22 25; e -1.15 -.35 .3 .5 -20; e 1.15 -.35 .3 .5 20; e -.5 -.72 .5 .22; e .5 -.72 .5 .22"
+    ],
+    "eye": [
+     0,
+     0.45,
+     0.42
+    ],
+    "move": "swim",
+    "joins": [
+     [
+      "ball",
+      0.95,
+      1.1,
+      0.2
+     ],
+     [
+      "ball",
+      1.15,
+      0.8,
+      0.12
+     ],
+     [
+      "fish",
+      -1.25,
+      0.9,
+      0.4
+     ]
+    ]
+   },
+   {
+    "name": "A Grumpy Neighbor",
+    "color": "#ff7a6b",
+    "turns": 3,
+    "things": [
+     "e 0 -.25 1.5 .85; b -.8 .05 .5 .16 40; b .8 .05 .5 .16 -40; e -1.02 .5 .6 .5 -30; e 1.02 .5 .6 .5 30; c -.98 .82 .22 .35 -10; c 1 .82 .22 .35 10; b -.62 -.72 .5 .14 -35; b .62 -.72 .5 .14 35; b -.3 -.8 .16 .4 12; b .3 -.8 .16 .4 -12; b -.25 .25 .1 .4; b .25 .25 .1 .4; e -.25 .48 .24 .24; e .25 .48 .24 .24"
+    ],
+    "eye": [
+     0,
+     -0.1,
+     0.3
+    ],
+    "move": "run",
+    "joins": [
+     [
+      "ball",
+      0,
+      1.15,
+      0.2
+     ],
+     [
+      "grass",
+      -1.45,
+      -0.8,
+      0.4
+     ]
+    ]
+   },
+   {
+    "name": "The Large One",
+    "color": "#58b8f0",
+    "turns": 3,
+    "things": [
+     "e -.2 -.3 2 1.2; e -.62 -.38 1.2 1.1; b .85 -.05 .7 .34 -40; e 1.02 .42 .6 .28 40; e 1.32 .25 .6 .28 -40; b -.45 .5 .12 .5; e -.68 .8 .5 .2 -25; e -.22 .8 .5 .2 25"
+    ],
+    "eye": [
+     -0.75,
+     -0.25,
+     0.22
+    ],
+    "move": "swim",
+    "joins": [
+     [
+      "wave",
+      -0.9,
+      -1.05,
+      0.9
+     ],
+     [
+      "wave",
+      0.7,
+      -1.1,
+      0.9
+     ],
+     [
+      "gull",
+      0.55,
+      1.35,
+      0.4
+     ]
+    ]
+   },
+   {
+    "name": "A Place to Stop",
+    "color": "#4fd0c0",
+    "turns": 3,
+    "things": [
+     "b 0 .1 .22 1.8; b 0 .62 1 .2; e 0 1.12 .5 .5; e 0 -.88 .8 .42; b -.5 -.72 .8 .22 38; b .5 -.72 .8 .22 -38; c -.86 -.42 .45 .5 -25; c .86 -.42 .45 .5 25"
+    ],
+    "eye": null,
+    "move": "sway",
+    "joins": [
+     [
+      "fish",
+      1.15,
+      0.2,
+      0.5
+     ],
+     [
+      "ball",
+      -1.1,
+      0.4,
+      0.16
+     ]
+    ]
+   },
+   {
+    "name": "This Way, Please",
+    "color": "#ffc83d",
+    "turns": 3,
+    "things": [
+     "c 0 -.2 .9 1.5 0 .62; b 0 .65 .78 .14; b 0 .88 .42 .4; c 0 1.22 .66 .36; e 0 -1.02 2 .5; e .6 -.88 .6 .4"
+    ],
+    "eye": [
+     0,
+     0.1,
+     0.24
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "wave",
+      -1.2,
+      -1.35,
+      0.7
+     ],
+     [
+      "wave",
+      1.2,
+      -1.35,
+      0.7
+     ],
+     [
+      "gull",
+      -1.1,
+      0.9,
+      0.5
+     ]
+    ]
+   },
+   {
+    "name": "Land",
+    "color": "#6fcf6a",
+    "turns": 3,
+    "things": [
+     "e .1 -.95 2.2 .55; b .1 -.25 .2 1.3 8; e -.28 .55 .95 .28 -28; e .62 .6 .95 .28 26; e -.15 .85 .8 .26 28; e .5 .9 .7 .26 -30; e .1 .3 .24 .24; e .3 .3 .24 .24; e -.6 -.72 .4 .3"
+    ],
+    "eye": null,
+    "move": "sway",
+    "joins": [
+     [
+      "wave",
+      -1.3,
+      -1.25,
+      0.6
+     ],
+     [
+      "wave",
+      1.35,
+      -1.25,
+      0.6
+     ],
+     [
+      "moon",
+      -1.25,
+      1.1,
+      0.4
+     ]
+    ]
+   },
+   {
+    "name": "What Was Buried There",
+    "color": "#ffc83d",
+    "turns": 3,
+    "things": [
+     "b 0 -.55 1.9 .4; c -.7 .1 .6 1.2 -8; c 0 .2 .7 1.4; c .7 .1 .6 1.2 8; e -.8 .72 .26 .26; e 0 .92 .28 .28; e .8 .72 .26 .26"
+    ],
+    "eye": [
+     0,
+     -0.5,
+     0.3
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "star",
+      -1.35,
+      1.1,
+      0.3
+     ],
+     [
+      "star",
+      1.35,
+      1.15,
+      0.26
+     ],
+     [
+      "star",
+      0.35,
+      1.4,
+      0.2
+     ]
+    ]
+   }
+  ],
+  "rooms2": [
+   {
+    "name": "No Hurry",
+    "color": "#4fd0c0",
+    "turns": 3,
+    "things": [
+     "e .25 -.05 1.4 1.3; e .25 -.1 .7 .7",
+     "b -.1 -.8 2.1 .3; e -1 -.45 .5 .8; b -1.15 .05 .09 .6 -14; b -.88 .05 .09 .6 10; e -1.22 .36 .2 .2; e -.82 .36 .2 .2"
+    ],
+    "eye": [
+     -1.02,
+     -0.3,
+     0.2
+    ],
+    "move": "run",
+    "joins": [
+     [
+      "flower",
+      1.35,
+      -0.5,
+      0.7
+     ],
+     [
+      "cloud",
+      -0.3,
+      1.2,
+      0.6
+     ]
+    ]
+   },
+   {
+    "name": "Worth the Walk",
+    "color": "#ff9fc0",
+    "turns": 3,
+    "things": [
+     "e 0 .55 .55 .55; e 0 1 .5 .55; e .42 .68 .5 .5; e .27 .2 .5 .5; e -.27 .2 .5 .5; e -.42 .68 .5 .5",
+     "b 0 -.55 .13 1.6; e -.38 -.6 .75 .28 30; e .38 -.4 .75 .28 -30; e 0 -1.15 1.4 .3"
+    ],
+    "eye": [
+     0,
+     0.56,
+     0.26
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "gull",
+      1.1,
+      0.95,
+      0.3
+     ],
+     [
+      "grass",
+      -1.15,
+      -1.05,
+      0.5
+     ],
+     [
+      "grass",
+      1.2,
+      -1.05,
+      0.45
+     ]
+    ]
+   },
+   {
+    "name": "Also Worth the Walk",
+    "color": "#ff9f4a",
+    "turns": 3,
+    "things": [
+     "e 0 0 .24 1.3; e 0 .62 .32 .32; b -.16 .95 .06 .5 -20; b .16 .95 .06 .5 20",
+     "e -.6 .38 1 .85 25; e .6 .38 1 .85 -25; e -.48 -.4 .75 .75 -25; e .48 -.4 .75 .75 25"
+    ],
+    "eye": [
+     0,
+     0.64,
+     0.18
+    ],
+    "move": "fly",
+    "joins": [
+     [
+      "flower",
+      -1.3,
+      -1.0,
+      0.7
+     ],
+     [
+      "flower",
+      1.3,
+      -1.05,
+      0.6
+     ]
+    ]
+   },
+   {
+    "name": "Off to the Pond",
+    "color": "#ffc83d",
+    "turns": 3,
+    "things": [
+     "e .2 -.45 1.5 .95; c .92 -.05 .5 .6 50; e -.1 -.3 .9 .5 -10",
+     "e -.55 .4 .75 .75; c -1 .32 .32 .5 -90 .3; b -.42 -.05 .4 .6 -8"
+    ],
+    "eye": [
+     -0.6,
+     0.48,
+     0.2
+    ],
+    "move": "swim",
+    "joins": [
+     [
+      "wave",
+      -0.6,
+      -1.1,
+      0.9
+     ],
+     [
+      "wave",
+      0.8,
+      -1.1,
+      0.9
+     ],
+     [
+      "cloud",
+      0.9,
+      1.15,
+      0.7
+     ]
+    ]
+   },
+   {
+    "name": "Rain Came",
+    "color": "#ff7a6b",
+    "turns": 3,
+    "things": [
+     "g 0 .45 2 1.15; e -.75 .05 .4 .24; e .75 .05 .4 .24",
+     "c 0 -.45 .75 1 0 .7; e 0 -.95 1 .4; e .85 -.75 .55 .4; b .85 -.98 .2 .4"
+    ],
+    "eye": [
+     0,
+     -0.4,
+     0.26
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "ball",
+      -1.35,
+      1.1,
+      0.12
+     ],
+     [
+      "ball",
+      1.35,
+      1.0,
+      0.12
+     ],
+     [
+      "ball",
+      0.1,
+      1.4,
+      0.12
+     ]
+    ]
+   },
+   {
+    "name": "Then Snow",
+    "color": "#58b8f0",
+    "turns": 3,
+    "things": [
+     "g 0 -.65 1.3 1; e 0 .15 .85 .8",
+     "e 0 .7 .6 .56; b 0 .95 .85 .1; b 0 1.18 .5 .45; b -.65 .3 .8 .09 35; b .65 .3 .8 .09 -35"
+    ],
+    "eye": [
+     0,
+     0.72,
+     0.22
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "ball",
+      -1.2,
+      1.1,
+      0.14
+     ],
+     [
+      "ball",
+      1.2,
+      0.9,
+      0.14
+     ],
+     [
+      "ball",
+      -1.25,
+      -0.2,
+      0.12
+     ]
+    ]
+   },
+   {
+    "name": "Tracks in It",
+    "color": "#b48cff",
+    "turns": 3,
+    "things": [
+     "e 0 .05 .95 .85; e -.24 .85 .28 1 -8; e .24 .85 .28 1 8",
+     "e 0 -.65 1.2 1.1; e -.4 -1.08 .55 .28; e .4 -1.08 .55 .28; e .66 -.7 .36 .36"
+    ],
+    "eye": [
+     0,
+     0.1,
+     0.32
+    ],
+    "move": "hop",
+    "joins": [
+     [
+      "ball",
+      -1.1,
+      -1.1,
+      0.16
+     ],
+     [
+      "ball",
+      -1.4,
+      -1.05,
+      0.14
+     ],
+     [
+      "cloud",
+      1.1,
+      1.1,
+      0.6
+     ]
+    ]
+   },
+   {
+    "name": "Come In, You Must Be Cold",
+    "color": "#4fd0c0",
+    "turns": 3,
+    "things": [
+     "e 0 -.2 1.45 1.25; b 0 .42 .6 .14; e 0 .56 .24 .24; b 0 -.85 .8 .16",
+     "b .82 .15 .5 .16 -10; b 1.02 -.12 .16 .6; b .78 -.42 .5 .16 20; b -.85 -.05 .7 .24 40; c -1.12 .22 .34 .3 -30 1.5"
+    ],
+    "eye": [
+     0,
+     -0.2,
+     0.34
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "smoke",
+      -1.35,
+      0.95,
+      0.55
+     ],
+     [
+      "heart",
+      0.9,
+      1.1,
+      0.34
+     ]
+    ]
+   },
+   {
+    "name": "A Guest Who Barely Fits",
+    "color": "#ffc83d",
+    "turns": 3,
+    "things": [
+     "e .35 -.3 1.2 .7; b -.05 -.85 .16 .8; b .2 -.85 .16 .8; b .62 -.85 .16 .8; b .85 -.85 .16 .8; b .97 -.35 .1 .7 -20",
+     "b -.32 .35 .3 1.4 -14; e -.62 1.02 .72 .36 -14; b -.42 1.3 .08 .3; e -.2 1.12 .3 .16 -20"
+    ],
+    "eye": [
+     -0.6,
+     1.07,
+     0.16
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "cloud",
+      0.7,
+      1.1,
+      0.7
+     ],
+     [
+      "grass",
+      -1.1,
+      -1.05,
+      0.5
+     ]
+    ]
+   },
+   {
+    "name": "A Guest Who Doesn't",
+    "color": "#b48cff",
+    "turns": 3,
+    "things": [
+     "e .3 -.05 1.6 1.2; b -.1 -.75 .36 .7; b .8 -.75 .36 .7; b 1.1 -.1 .1 .7 -14",
+     "e -.6 .2 .85 .85; e -.3 .25 .6 .85; b -1 -.2 .24 .8 6; b -1.12 -.62 .4 .2 -20"
+    ],
+    "eye": [
+     -0.72,
+     0.32,
+     0.2
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "heart",
+      -0.9,
+      1.15,
+      0.32
+     ],
+     [
+      "mouse",
+      0.4,
+      0.95,
+      0.5
+     ]
+    ]
+   }
+  ],
+  "rooms3": [
+   {
+    "name": "The Curtain Rises",
+    "color": "#b48cff",
+    "turns": 3,
+    "things": [
+     "b 0 -.55 1.6 .9; b -.55 0 .22 .3; b 0 0 .22 .3; b .55 0 .22 .3",
+     "b -.95 -.3 .5 1.4; c -.95 .7 .7 .65; b .95 -.3 .5 1.4; c .95 .7 .7 .65; b .95 1.05 .06 .5; b 1.1 1.2 .3 .16"
+    ],
+    "eye": [
+     0,
+     -0.5,
+     0.34
+    ],
+    "move": "sway",
+    "lamp": 0.25,
+    "joins": [
+     [
+      "star",
+      0,
+      1.2,
+      0.36
+     ],
+     [
+      "cloud",
+      -0.2,
+      0.75,
+      0.5
+     ]
+    ]
+   },
+   {
+    "name": "A Brave Entrance",
+    "color": "#58b8f0",
+    "turns": 3,
+    "things": [
+     "e .1 -.4 1.3 .6; b -.3 -.85 .15 .7; b -.1 -.85 .15 .7; b .4 -.85 .15 .7; b .6 -.85 .15 .7; b -.6 -.02 .3 .8 -28; e -.85 .3 .6 .3 -20; b .8 -.5 .12 .6 -20",
+     "b .1 .2 .42 .7; e .1 .72 .45 .45; c .1 1.05 .2 .4; b -.45 .25 1.9 .08 -8"
+    ],
+    "eye": [
+     0.05,
+     0.74,
+     0.14
+    ],
+    "move": "run",
+    "lamp": -0.28,
+    "joins": [
+     [
+      "star",
+      -1.2,
+      1.15,
+      0.3
+     ],
+     [
+      "grass",
+      1.4,
+      -1.05,
+      0.5
+     ]
+    ]
+   },
+   {
+    "name": "A Braver One",
+    "color": "#6fcf6a",
+    "turns": 3,
+    "things": [
+     "e .1 -.35 1.3 .9; b -.5 .15 .3 .9 -25; e -.82 .6 .75 .42 8; c -.55 .85 .16 .35 30; b -.1 -.9 .26 .5; b .5 -.9 .26 .5; c .95 -.55 .4 1 105",
+     "c .3 .4 .9 1.1 20; c .75 .35 .8 1 50"
+    ],
+    "eye": [
+     -0.82,
+     0.66,
+     0.17
+    ],
+    "move": "fly",
+    "lamp": 0.3,
+    "joins": [
+     [
+      "smoke",
+      -1.35,
+      0.95,
+      0.4
+     ],
+     [
+      "star",
+      0.2,
+      1.35,
+      0.24
+     ]
+    ]
+   },
+   {
+    "name": "They Left It at That",
+    "color": "#ffc83d",
+    "turns": 3,
+    "things": [
+     "c 0 -.75 2 .5 180 1.5; b 0 0 .1 1.3; c .35 .1 .6 1; e -.45 -.4 .4 .45",
+     "e -.72 .8 .85 .85; e -1.05 .5 .7 .3; e -.6 .42 .9 .3"
+    ],
+    "eye": [
+     -0.72,
+     0.9,
+     0.24
+    ],
+    "move": "sail",
+    "lamp": -0.22,
+    "joins": [
+     [
+      "wave",
+      -0.8,
+      -1.15,
+      0.9
+     ],
+     [
+      "wave",
+      0.8,
+      -1.15,
+      0.9
+     ],
+     [
+      "star",
+      0.95,
+      1.15,
+      0.3
+     ]
+    ]
+   },
+   {
+    "name": "And Danced",
+    "color": "#f0607f",
+    "turns": 3,
+    "things": [
+     "c -.55 -.45 .9 1.2 0 .2; e -.55 .4 .48 .48; b -.95 .2 .6 .1 40; b -.62 -1.05 .1 .3",
+     "b .55 -.15 .45 .8; e .55 .5 .48 .48; b .42 -.8 .14 .7; b .68 -.8 .14 .7; b .05 .2 .9 .1 -14; b .55 .82 .5 .3"
+    ],
+    "eye": [
+     0.55,
+     0.52,
+     0.18
+    ],
+    "move": "dance",
+    "lamp": 0.18,
+    "joins": [
+     [
+      "note",
+      -1.35,
+      0.9,
+      0.45
+     ],
+     [
+      "note",
+      0,
+      1.15,
+      0.4
+     ],
+     [
+      "note",
+      1.35,
+      0.9,
+      0.45
+     ]
+    ]
+   },
+   {
+    "name": "A Light in the Woods",
+    "color": "#ffc83d",
+    "turns": 3,
+    "things": [
+     "c 0 .55 1.6 .9 0 .5 0 .7 0; b 0 -.3 .18 1.2 0 0 0 .49 0; c 0 -1 1.1 .3 0 .5 0 .63 0; e 0 -.55 .4 .4 0 0 0 .55 0; b .4 -.05 .07 .5 0 0 0 .49 0; e .4 -.3 .16 .16 0 0 0 .52 0; g 0 .45 2 1.15 0 0 0 .17 1; e -.75 .05 .4 .24 0 0 0 .17 1; e .75 .05 .4 .24 0 0 0 .17 1; c 0 -.45 .75 1 0 .7 0 .17 1; e 0 -.95 1 .4 0 0 0 .17 1; e .85 -.75 .55 .4 0 0 0 .17 1; b .85 -.98 .2 .4 0 0 0 .17 1"
+    ],
+    "pair": true,
+    "eye": [
+     0,
+     0.5,
+     0.34
+    ],
+    "eye2": [
+     0,
+     -0.4,
+     0.26
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "star",
+      1.2,
+      1.1,
+      0.24
+     ]
+    ]
+   },
+   {
+    "name": "Who Still Lives There",
+    "color": "#6fcf6a",
+    "turns": 3,
+    "things": [
+     "c 0 .85 1.1 .9 0 0 .44 .13 0; c 0 .35 1.6 1 0 0 0 .7 0; c 0 -.2 2 1.1 0 0 0 .7 0; b 0 -.95 .34 .6 0 0 0 .43 0; e 0 -.2 1.35 1.75 0 0 0 .32 1; e 0 .55 1.2 .85 0 0 .01 .39 1; c -.42 1 .36 .5 -16 0 .01 .13 1; c .42 1 .36 .5 16 0 .01 .13 1; e -.7 -.3 .4 1.1 10 0 0 .32 1; e .7 -.3 .4 1.1 -10 0 0 .32 1; b 0 -1.12 2 .18 0 0 0 .32 1"
+    ],
+    "pair": true,
+    "eye": [
+     0,
+     -0.25,
+     0.34
+    ],
+    "eye2": [
+     0,
+     0.55,
+     0.46
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "star",
+      1.2,
+      1.1,
+      0.24
+     ]
+    ]
+   },
+   {
+    "name": "One Went Up",
+    "color": "#ff7a6b",
+    "turns": 3,
+    "things": [
+     "e 0 .5 1.6 1.7 0 0 .18 .12 0; c 0 -.45 .7 .5 180 .45 0 .7 0; b 0 -1 .6 .5 0 0 .38 .24 0; b 0 -.7 .5 .3 0 0 -.12 .7 0; e 0 .05 .95 .85 0 0 .01 .56 1; e -.24 .85 .28 1 -8 0 0 .49 1; e .24 .85 .28 1 8 0 0 .49 1; e 0 -.65 1.2 1.1 0 0 0 .4 1; e -.4 -1.08 .55 .28 0 0 .01 .53 1; e .4 -1.08 .55 .28 0 0 .01 .53 1; e .66 -.7 .36 .36 0 0 .01 .44 1"
+    ],
+    "pair": true,
+    "eye": [
+     0,
+     0.5,
+     0.4
+    ],
+    "eye2": [
+     0,
+     0.1,
+     0.32
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "cloud",
+      1.2,
+      -0.4,
+      0.5
+     ]
+    ]
+   },
+   {
+    "name": "One Stayed for Tea",
+    "color": "#4fd0c0",
+    "turns": 3,
+    "things": [
+     "e .25 -.05 1.4 1.3 0 0 0 .2 0; e .25 -.1 .7 .7 0 0 -.05 .7 0; b -.1 -.8 2.1 .3 0 0 0 .57 0; e -1 -.45 .5 .8 0 0 0 .57 0; b -1.15 .05 .09 .6 -14 0 0 .7 0; b -.88 .05 .09 .6 10 0 0 .7 0; e -1.22 .36 .2 .2 0 0 -.01 .53 0; e -.82 .36 .2 .2 0 0 -.01 .53 0; e 0 -.2 1.45 1.25 0 0 .25 .52 1; b 0 .42 .6 .14 0 0 .25 .7 1; e 0 .56 .24 .24 0 0 .25 .37 1; b 0 -.85 .8 .16 0 0 -.1 .7 1; b .82 .15 .5 .16 -10 0 .25 .7 1; b 1.02 -.12 .16 .6 0 0 .25 .7 1; b .78 -.42 .5 .16 20 0 .25 .7 1; b -.85 -.05 .7 .24 40 0 .25 .7 1; c -1.12 .22 .34 .3 -30 1.5 .25 .7 1"
+    ],
+    "pair": true,
+    "eye": [
+     -1.02,
+     -0.3,
+     0.2
+    ],
+    "eye2": [
+     0,
+     -0.2,
+     0.34
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "heart",
+      -1.0,
+      1.05,
+      0.3
+     ]
+    ]
+   },
+   {
+    "name": "The Last Shadow",
+    "color": "#f0607f",
+    "turns": 3,
+    "things": [
+     "e -.46 .42 1.05 1.05 0 0 -.01 .13 0; e .46 .42 1.05 1.05 0 0 -.01 .13 0; b 0 -.08 1.06 1.06 45 0 -.01 .19 0; g 0 -.4 1.7 1.15 0 0 .01 .13 1; b 0 .3 .8 .34 0 0 0 .7 1; c -.29 .66 .26 .5 -8 0 -.46 .5 1; c 0 .7 .3 .56 0 0 -.46 .3 1; c .29 .66 .26 .5 8 0 -.46 .5 1"
+    ],
+    "pair": true,
+    "eye": [
+     0,
+     0.3,
+     0.4
+    ],
+    "eye2": [
+     0,
+     -0.3,
+     0.4
+    ],
+    "move": "sway",
+    "joins": [
+     [
+      "star",
+      -1.2,
+      1.1,
+      0.26
+     ]
+    ]
+   }
+  ]
+ }
+}

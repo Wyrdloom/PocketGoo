@@ -1,0 +1,12 @@
+{
+ "seed": 3,
+ "preview": [["spot", "two"], ["spot", "t1"], ["spot", "play"], ["wait", 3.2], ["set", {"upright": true, "score": [3, 2], "games": [1, 0], "pads": [{"x": 0.18, "z": 0.82, "vx": 0, "vz": 0, "tx": 0.18, "tz": 0.82, "kx": 0, "kz": 0, "level": -1, "finger": -1, "hit": 0, "joy": 1.5, "aim": 0, "bank": 0, "wait": 0, "off": 0, "think": 0}, {"x": -0.3, "z": -1.05, "vx": 0, "vz": 0, "tx": -0.3, "tz": -1.05, "kx": 0, "kz": 0, "level": -1, "finger": -1, "hit": 0, "joy": 0, "aim": 0, "bank": 0, "wait": 0, "off": 0, "think": 0}], "pucks": [{"x": 0.6, "z": 0.95, "vx": -1.6, "vz": -2.4, "name": "a", "giant": false, "hole": 0, "wall": 0, "trail": [], "born": 0}]}], ["wait", 0.26]],
+ "steps": [
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "f1"], ["spot", "play"], ["wait", 3.2]], "show": [["aim", 0.5, 1.33, 0.32, 1.08]]},
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "f2"], ["spot", "play"], ["wait", 3.2], ["set", {"score": [4, 3], "pucks": [{"x": 0.05, "z": -0.6, "vx": 0.1, "vz": -2.6, "name": "a", "giant": false, "hole": 0, "wall": 0, "trail": [], "born": 0}]}], ["wait", 0.2]], "show": []},
+  {"fresh": true, "do": [["spot", "two"]], "show": [["spot", "play"]]},
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "f1"], ["spot", "play"], ["wait", 3.2], ["set", {"power": {"kind": "sticky", "left": 8}}], ["wait", 0.4]], "show": []},
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "t7"], ["spot", "play"], ["wait", 3.2], ["set", {"pucks": [{"x": 0.2, "z": 0.4, "vx": 1.4, "vz": -1.1, "name": "a", "giant": false, "hole": 0, "wall": 0, "trail": [], "born": 0}]}], ["wait", 0.2]], "show": []},
+  {"fresh": true, "do": [["set", {"stars": [3, 2, 3], "hats": ["", "bow", "sprout", "bear_ears"], "hat": "bear_ears"}], ["spot", "cup"]], "show": [["spot", "stop4"]]}
+ ]
+}

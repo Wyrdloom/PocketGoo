@@ -1347,9 +1347,9 @@ fn goo_defense_tells_its_story_and_keeps_its_stars() {
     let mut game = open("goo-defense", 0, 3).unwrap();
     for _ in 0..40 { game.frame(0.05).unwrap(); }
     assert_eq!(game.state()["rest"].as_f64(), Some(20.0));
-    press_spot(&mut game, "say");
+    press_spot(&mut game, "next");
     for _ in 0..10 { game.frame(0.05).unwrap(); }
-    press_spot(&mut game, "say");
+    press_spot(&mut game, "next");
     assert_eq!(game.state()["talk"], json!([]));
     let joined = |game: &Player| ["cannon", "slimer", "wizard", "lamp"].iter().filter(|kind| game.spots().iter().any(|spot| spot.id == **kind)).count();
     assert_eq!([1, 2, 3, 4, 5, 8].map(|stage| joined(&defense_at(stage))), [1, 2, 3, 3, 4, 4]);

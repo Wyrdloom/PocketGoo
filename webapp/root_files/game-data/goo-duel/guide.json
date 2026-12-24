@@ -1,0 +1,12 @@
+{
+ "seed": 5,
+ "preview": [["spot", "solo"], ["spot", "arena7"], ["spot", "foe2"], ["spot", "play"], ["set", {"world": {"at": [[4, 1], [3, 2]], "hearts": [3, 2], "gift": false}}], ["key", "4"], ["key", "5"], ["key", "ArrowRight"], ["wait", 1], ["set", {"mind": {"done": true, "plan": [["jet", 0], ["step", 1], ["shield", 0]]}}], ["key", "Enter"], ["wait", 1.2]],
+ "steps": [
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "play"], ["spot", "way3"]], "show": [["spot", "way3"]]},
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "arena1"], ["spot", "play"]], "show": [["spot", "do leap"]]},
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "play"], ["set", {"world": {"at": [[4, 1], [4, 2]], "hearts": [3, 2], "gift": false}, "plans": [[["ring", 0], ["shield", 0], ["step", 1]], []], "mind": {"done": true, "plan": [["step", 0], ["step", 1], ["shield", 0]]}}], ["spot", "go"], ["wait", 1.15]], "show": []},
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "play"], ["set", {"world": {"at": [[4, 2], [4, 4]], "hearts": [3, 2], "gift": false}, "plans": [[["shield", 0], ["ring", 0], ["step", 1]], []], "mind": {"done": true, "plan": [["jet", 3], ["step", 1], ["shield", 0]]}}], ["spot", "go"], ["wait", 1.25]], "show": []},
+  {"fresh": true, "do": [["spot", "solo"], ["spot", "play"], ["spot", "way3"], ["spot", "do jet"], ["spot", "way1"], ["spot", "do shield"]], "show": [["spot", "go"]]},
+  {"fresh": true, "do": [["set", {"vs": {"screen": "map", "mode": "cup", "arena": 0, "foe": 0, "round": 0, "stars": [3, 2, 3], "hats": ["", "bow", "flowers", "scarf"], "hat": "scarf", "winner": 0, "won_stars": 0, "says": "", "wait": 0, "prize": ""}}]], "show": [["spot", "stop4"]]}
+ ]
+}

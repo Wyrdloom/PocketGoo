@@ -17,7 +17,7 @@ fn reach() { 0.85 + this.cut * 0.17 }
 fn pace() { 3.3 + this.feet * 0.4 }
 
 fn build() {
-    this.phase = "play"; this.time = 0.0; this.wait = 0.0; this.x = 0.0; this.z = 1.6; this.way = 0.0; this.held = [0, 0, 0, 0]; this.stick = (); this.pull = [0.0, 0.0]; this.swing = 0.0; this.told = 0.0; this.sold = [0, 0, 0, 0]; this.spent = 0.0;
+    this.phase = "play"; this.time = 0.0; this.wait = 0.0; this.x = 0.0; this.z = 1.6; this.way = 0.0; this.held = [0, 0, 0, 0]; this.stick_up(); this.swing = 0.0; this.told = 0.0; this.sold = [0, 0, 0, 0]; this.spent = 0.0;
     this.fields = [];
     // The first field is always open. The others cost more on later farms
     let kinds = [0, 1, 2, 3];
@@ -35,24 +35,20 @@ fn build() {
 
 /* ---- Steering ---- */
 
-fn on_press(x, y) { if this.phase != "play" { return false; } this.stick = [x, y]; this.pull = [0.0, 0.0]; true }
+fn on_press(x, y) { if this.phase != "play" { return false; } this.stick_down(x, y); true }
 fn on_move(x, y) {
-    if this.stick == () { return true; }
-    let dx = x - this.stick[0];
-    let dy = y - this.stick[1];
-    let far = distance(0, 0, dx, dy);
-    if far > 0.13 { this.stick = [x - dx / far * 0.13, y - dy / far * 0.13]; dx = dx / far * 0.13; dy = dy / far * 0.13; }
-    this.pull = if far < 0.012 { [0.0, 0.0] } else { [dx / 0.1, dy / 0.1] };
+    this.stick_move(x, y);
     true
 }
-fn on_release(x, y) { this.stick = (); this.pull = [0.0, 0.0]; true }
+fn on_release(x, y) { this.stick_up(); true }
 
 fn upgrades() { ["cut", "basket", "feet"] }
 fn named(id) { switch id { "cut" => "Wider cut", "basket" => "Basket", _ => "Faster feet" } }
-fn price(id) { if this[id] >= 8 { 0 } else { let first = switch id { "cut" => 45, "basket" => 30, _ => 40 }; first * (this[id] + 1) * (this[id] + 2) / 2 } }
+fn price(id) { if this[id] >= 8 { 0 } else { let first = switch id { "cut" => 45, "basket" => 30, _ => 40 }; price_by_steps(first, this[id]) } }
 
+fn buttons() { [["on", "Farm " + (this.farm + 1)]] }
 fn spots() {
-    if this.phase == "won" { return if this.wait > 0.0 { [] } else { [#{ id: "on", x: 0.2, y: 0.9, w: 0.6, h: 0.13, label: "Farm " + (this.farm + 1) }] }; }
+    if this.phase == "won" { return if this.wait > 0.0 { [] } else { card_spots(this.buttons()) }; }
     let all = [];
     for i in 0..3 { let id = upgrades()[i]; all.push(#{ id: id, x: 0.05 + i * 0.31, y: 1.31, w: 0.28, h: 0.2, label: named(id) + ", " + this.price(id) + " coins" }); }
     all
@@ -83,12 +79,9 @@ fn on_frame(seconds) {
     if this.phase != "play" { return true; }
     this.swing = max(this.swing - seconds * 3.0, 0.0);
     this.told = max(this.told - seconds, 0.0);
-    let dx = this.pull[0];
-    let dz = this.pull[1];
-    if held("ArrowLeft") || held("a") { dx -= 1.0; }
-    if held("ArrowRight") || held("d") { dx += 1.0; }
-    if held("ArrowUp") || held("w") { dz -= 1.0; }
-    if held("ArrowDown") || held("s") { dz += 1.0; }
+    let push = this.steer();
+    let dx = push[0];
+    let dz = push[1];
     let far = distance(0, 0, dx, dz);
     if far > 0.15 {
         if far > 1.0 { dx /= far; dz /= far; }
@@ -133,7 +126,7 @@ fn harvest() {
     }
 }
 
-fn say(words, color) { this.look(); let at = on_screen(this.x, 1.5, this.z); if at != () { rise(words, limit(at.x, 0.25, 0.75), at.y, 0.065, color); } }
+fn say(words, color) { this.look(); rise_at(words, this.x, 1.5, this.z, 0.065, color); }
 
 fn sell() {
     if this.carried() == 0 || distance(this.x, this.z, 0.0, 1.5) > 1.15 { return; }
@@ -150,9 +143,9 @@ fn sell() {
 fn check() {
     for f in this.fields { if !f.open { return; } }
     for c in 0..4 { if this.sold[c] < this.order[c] { return; } }
-    this.phase = "won"; this.wait = 1.0; this.stick = (); this.pull = [0.0, 0.0]; this.coins += 200 * this.farm;
+    this.phase = "won"; this.wait = 1.0; this.stick_up(); this.coins += 200 * this.farm;
     sound("win");
-    for k in 0..4 { burst(0.2 + k * 0.2, 0.45, crops()[k], 24); }
+    fireworks(crops(), 0.45);
 }
 
 fn sign_at(f) { [f.x - (if f.x > 0.0 { 2.0 } else { -2.0 }), f.z - (if f.z > 0.0 { 2.6 } else { -2.6 })] }
@@ -256,7 +249,7 @@ fn basket_on() {
     let a = this.way * 0.0174533;
     let x = this.x - sin(a) * 0.58;
     let z = this.z - cos(a) * 0.58;
-    solid_can(#{ x: x, y: 0.42, z: z, w: 0.52, h: 0.42, top: 1.25, color: "basket", look: "wood" });
+    solid_can(#{ x: x, y: 0.42, z: z, w: 0.52, h: 0.42, top: 1.25, color: "basket", look: "wood", seed: 1 });
     let part = this.carried() * 1.0 / this.room();
     let shown = (part * 12.0).ceiling().to_int();
     let k = 0;
@@ -306,9 +299,7 @@ fn crop_icon(c, x, y, s) {
 }
 
 fn over() {
-    rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
-    oval(0.046, 0.046, 0.054, 0.054, "gold");
-    text("" + this.coins, 0.19, 0.073, 0.05, "light");
+    coin_badge("" + this.coins, 0.03, 0.03, 0.27);
     let full = this.carried() >= this.room();
     rect(0.03, 0.13, 0.27, 0.065, 0.032, if full { "warn" } else { "shade" });
     text(this.carried() + " / " + this.room(), 0.165, 0.164, 0.04, "light");
@@ -344,16 +335,9 @@ fn over() {
             if cost == 0 { text("Full", x + 0.14, 1.452, 0.042, "light"); } else { oval(x + 0.05, 1.432, 0.038, 0.038, "gold"); text("" + cost, x + 0.155, 1.452, 0.044, "light"); }
         }
         if this.stick != () {
-            ring(this.stick[0] - 0.12, this.stick[1] - 0.12, 0.24, 0.24, 0.012, "stick");
-            plain_oval(this.stick[0] + this.pull[0] * 0.07 - 0.05, this.stick[1] + this.pull[1] * 0.07 - 0.05, 0.1, 0.1, "stick");
-        } else if this.time < 6.0 && this.farm == 1 { rect(0.13, 1.18, 0.74, 0.085, 0.042, "shade"); text("Slide to walk into the wheat", 0.5, 1.223, 0.042, "light"); }
+            this.draw_stick();
+        } else if this.time < 6.0 && this.farm == 1 { hint("Slide to walk into the wheat", 1.222); }
     } else if this.wait <= 0.0 {
-        rect(0.09, 0.44, 0.82, 0.62, 0.06, "shade");
-        rect(0.11, 0.46, 0.78, 0.58, 0.05, "panel");
-        text("The order is ready!", 0.5, 0.54, 0.068, "good");
-        goo(#{ name: "cheer", x: 0.39, y: 0.595, size: 0.22, color: "hero", mood: "joy", wears: ["sprout"] });
-        text("+" + 200 * this.farm + " coins", 0.5, 0.86, 0.048, "soft");
-        rect(0.2, 0.9, 0.6, 0.12, 0.05, "button");
-        text("Farm " + (this.farm + 1), 0.5, 0.962, 0.056, "light");
+        draw_card(#{ title: "The order is ready!", good: true, goo: "hero", wears: ["sprout"], says: "+" + 200 * this.farm + " coins" }, this.buttons());
     }
 }

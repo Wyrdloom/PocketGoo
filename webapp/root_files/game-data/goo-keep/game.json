@@ -1,0 +1,2293 @@
+{
+ "name": "Goo Keep",
+ "category": "Strategy",
+ "order": 15,
+ "icon": "crown",
+ "description": "You're the villain! Dig a lair, let grumpy goos move in, and lay silly traps for pompous heroes, in a story and then lairs without end.",
+ "keywords": "dungeon, lair, villain, keeper, dig, underground, traps, monsters, heroes, treasure, base building, management, simulation, defense, funny, story, king of gloom, 3d, strategy",
+ "how": [
+  "Tap rock beside the floor, and your Nubs dig it out. Rock with gold in it pays shinies. Press Dig to mark a lot at once by sliding.",
+  "Press Rooms, choose one, and slide over the floor to lay it. A Nest square is a bed, and grumpy goos move in by themselves when they like what they see.",
+  "Press Goos to see who would come, what each kind likes, and who can't stand whom.",
+  "Press Traps, choose one, and tap a bare square on the heroes' way to your treasure. Each hero is good at getting past one kind, so mix them.",
+  "Tap a goo to pick it up, then tap where to put it. A poke makes it hurry, but too many make it sulk.",
+  "Scare heroes until their pluck runs out, and they run home and drop shinies. If one gets to the heap, it takes a little treasure and leaves.",
+  "Finish the goals for a star. The others are for losing hardly any treasure, and for goos in a good mood."
+ ],
+ "tips": [
+  "Lay traps where the hall is narrow, so nobody can walk around them.",
+  "Traps get themselves ready again, but Fidgets in a Workshop make it much quicker.",
+  "Springs and Gusts send heroes back over the traps they've just passed, once those are ready again.",
+  "Scouts hop over slime but are terribly ticklish. Knights slip badly. Wizards never fall for a Fake Chest.",
+  "Keep the Library far from the Workshop, and Snickers away from Lumps.",
+  "A Grumbling Room cheers everybody up, and those who grumble there get scarier.",
+  "Every lair has a lost chest in the rock, worth 60 shinies.",
+  "Feeling brave? Ring the bell, and the next heroes come at once."
+ ],
+ "keys": "Drag to look around, or use W, A, S, D. The arrow keys move a square, and Enter taps there. 1 digs, 2 is rooms, 3 traps, 4 goos, and 5 the bell. Z to L choose what's below. G picks up a goo, K pokes it, P pauses, F is faster, and M is the map. Hold a goo, or press it with the right mouse button, to poke it.",
+ "pad_how": "The stick moves a square, and A taps there. X opens rooms, Y traps, LB goes on to the next one, and B puts it away. RB goes to the buttons and back.",
+ "pad": {
+  "x": "2",
+  "y": "3",
+  "lb": "e"
+ },
+ "background": "night",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start over from the first lair? You'll lose your stars.",
+ "settings": {},
+ "levels": [],
+ "colors": {
+  "night": "#0c0a18",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "ink2": "#655a86",
+  "soft": "#b9b0d8",
+  "shade": "#171030dc",
+  "panel": "#f3eefc",
+  "here": "#cdebd0",
+  "nothere": "#ddd6ee",
+  "tab": "#4a3a86",
+  "card": "#54459a",
+  "cardlow": "#453f5e",
+  "button": "#7a4fd0",
+  "off": "#6d688a",
+  "good": "#2f9e55",
+  "bad": "#ee4b58",
+  "warn": "#ff9aa2",
+  "bubble": "#fffaf0",
+  "mark": "#ffd23c",
+  "cloud": "#8f86a8",
+  "closed": "#6d688a",
+  "path": "#d8b88a",
+  "gold": "#ffc928",
+  "gold2": "#ff9d1c",
+  "star": "#ffc928",
+  "ruby": "#ff3d6e",
+  "steel": "#c3cbe0",
+  "iron": "#5a5872",
+  "iron2": "#77769a",
+  "brass": "#e0a03c",
+  "wood": "#9a6238",
+  "wood2": "#b9804f",
+  "straw": "#e8c56a",
+  "straw2": "#b98d3c",
+  "stem": "#f3e3c8",
+  "cream": "#fff3cf",
+  "sack": "#c79a62",
+  "bone": "#eee6d2",
+  "moss": "#7dbb4a",
+  "lily": "#5fae5a",
+  "step": "#a79fc0",
+  "rug": "#7a2f58",
+  "throne": "#8d84b8",
+  "velvet": "#33459c",
+  "cushion": "#d8508a",
+  "cushion2": "#6f62d8",
+  "hole": "#140e22",
+  "crumb": "#a07a70",
+  "minifloor": "#8a7fa8",
+  "deepwater": "#2f7fb8",
+  "pillow": "#efe6ff",
+  "bed0": "#d8508a",
+  "bed1": "#4f8fe0",
+  "cap0": "#ee4b58",
+  "cap1": "#ff8f3c",
+  "soup": "#ffb03c",
+  "soup2": "#ffe08a",
+  "book0": "#c8404f",
+  "book1": "#3f8fd0",
+  "book2": "#4fae6a",
+  "capglow": "#7fe8d0",
+  "floor n": "#9a6a4a",
+  "floor s": "#a88a5c",
+  "floor g": "#7d4f8f",
+  "floor w": "#8a6a4a",
+  "floor l": "#4f6f8a",
+  "floor h": "#6f5a4a",
+  "lamp n": "#b8683c",
+  "lamp s": "#a87a48",
+  "lamp g": "#d86ae8",
+  "lamp w": "#a87430",
+  "lamp l": "#6ab8ff",
+  "lamp h": "#a8803c",
+  "lamp x": "#ffffff",
+  "torch": "#ff9a48",
+  "flame": "#ff9a2c",
+  "flame2": "#fff0a0",
+  "daylight": "#fff4cc",
+  "burrow": "#a8d86a",
+  "chairlight": "#b85a94",
+  "crystal": "#45e0f0",
+  "crystal2": "#a284ff",
+  "slime": "#7fe04a",
+  "slime2": "#4f8f3c",
+  "trap slime": "#7fe04a",
+  "trap tickle": "#ff7ac0",
+  "trap spring": "#ff7a3c",
+  "trap gust": "#8fe0ff",
+  "trap chest": "#ffc928",
+  "scowl": "#e04fe0",
+  "nub": "#ffb52e",
+  "grumbler": "#8a4fe0",
+  "snicker": "#3fcf6a",
+  "fidget": "#ff8a3c",
+  "mope": "#4f8ff0",
+  "tut": "#2fc0b0",
+  "lump": "#d8406a",
+  "snorer": "#7f9a5c",
+  "king": "#7a35c4",
+  "squire": "#f2f4ff",
+  "scout": "#a8f0ff",
+  "knight": "#cfd6ea",
+  "wizard": "#ffe98a",
+  "bard": "#ffb8e0",
+  "digger": "#ffd0a0",
+  "baron": "#fff0a8",
+  "baron2": "#c98a1c",
+  "hero bar": "#ff5a68"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 560,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "mark": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 380,
+   "time": 0.06,
+   "volume": 0.18
+  },
+  "dug": {
+   "wave": "triangle",
+   "from": 170,
+   "to": 80,
+   "time": 0.13,
+   "volume": 0.18
+  },
+  "build": {
+   "wave": "triangle",
+   "from": 240,
+   "to": 520,
+   "time": 0.2,
+   "volume": 0.26
+  },
+  "coin": {
+   "wave": "sine",
+   "from": 900,
+   "to": 1300,
+   "time": 0.09,
+   "volume": 0.16
+  },
+  "no": {
+   "wave": "square",
+   "from": 190,
+   "to": 130,
+   "time": 0.13,
+   "volume": 0.1
+  },
+  "hello": {
+   "wave": "sine",
+   "from": 260,
+   "to": 420,
+   "time": 0.28,
+   "volume": 0.24
+  },
+  "goal": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.35,
+   "volume": 0.28
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.55,
+   "volume": 0.32
+  },
+  "lose": {
+   "wave": "sawtooth",
+   "from": 240,
+   "to": 90,
+   "time": 0.4,
+   "volume": 0.16
+  },
+  "horn": {
+   "wave": "sawtooth",
+   "from": 300,
+   "to": 460,
+   "time": 0.5,
+   "volume": 0.14
+  },
+  "bell": {
+   "wave": "sine",
+   "from": 1200,
+   "to": 1160,
+   "time": 0.5,
+   "volume": 0.22
+  },
+  "lift": {
+   "wave": "sine",
+   "from": 300,
+   "to": 640,
+   "time": 0.12,
+   "volume": 0.2
+  },
+  "drop": {
+   "wave": "sine",
+   "from": 500,
+   "to": 220,
+   "time": 0.12,
+   "volume": 0.2
+  },
+  "poke": {
+   "wave": "square",
+   "from": 340,
+   "to": 520,
+   "time": 0.06,
+   "volume": 0.1
+  },
+  "boo": {
+   "wave": "sawtooth",
+   "from": 170,
+   "to": 110,
+   "time": 0.16,
+   "volume": 0.1
+  },
+  "bonk": {
+   "wave": "triangle",
+   "from": 220,
+   "to": 90,
+   "time": 0.12,
+   "volume": 0.2
+  },
+  "row": {
+   "wave": "square",
+   "from": 260,
+   "to": 340,
+   "time": 0.22,
+   "volume": 0.08
+  },
+  "flee": {
+   "wave": "sine",
+   "from": 700,
+   "to": 1500,
+   "time": 0.35,
+   "volume": 0.18
+  },
+  "slip": {
+   "wave": "sine",
+   "from": 900,
+   "to": 240,
+   "time": 0.4,
+   "volume": 0.2
+  },
+  "giggle": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 900,
+   "time": 0.3,
+   "volume": 0.18
+  },
+  "boing": {
+   "wave": "sine",
+   "from": 160,
+   "to": 760,
+   "time": 0.32,
+   "volume": 0.26
+  },
+  "whoosh": {
+   "wave": "sawtooth",
+   "from": 120,
+   "to": 520,
+   "time": 0.5,
+   "volume": 0.1
+  },
+  "splat": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 60,
+   "time": 0.2,
+   "volume": 0.26
+  },
+  "roar": {
+   "wave": "sawtooth",
+   "from": 110,
+   "to": 50,
+   "time": 0.9,
+   "volume": 0.26
+  }
+ },
+ "pieces": [],
+ "pictures": {
+  "play": [
+   {
+    "kind": "triangle",
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1,
+    "color": "light",
+    "plain": true,
+    "angle": 90
+   }
+  ],
+  "tail": [
+   {
+    "kind": "triangle",
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1,
+    "color": "bubble",
+    "plain": true,
+    "angle": 180
+   }
+  ],
+  "coin": [
+   {
+    "kind": "oval",
+    "x": 0.04,
+    "y": 0.04,
+    "w": 0.92,
+    "h": 0.92,
+    "color": "gold2"
+   },
+   {
+    "kind": "oval",
+    "x": 0.14,
+    "y": 0.12,
+    "w": 0.72,
+    "h": 0.72,
+    "color": "gold"
+   },
+   {
+    "kind": "star",
+    "x": 0.29,
+    "y": 0.26,
+    "w": 0.42,
+    "h": 0.42,
+    "color": "gold2"
+   }
+  ],
+  "pick": [
+   {
+    "kind": "rect",
+    "x": 0.12,
+    "y": 0.47,
+    "w": 0.8,
+    "h": 0.12,
+    "color": "wood",
+    "round": 0.05,
+    "angle": -45
+   },
+   {
+    "kind": "rect",
+    "x": 0.36,
+    "y": 0.2,
+    "w": 0.62,
+    "h": 0.14,
+    "color": "steel",
+    "round": 0.07,
+    "angle": 45
+   },
+   {
+    "kind": "triangle",
+    "x": 0.24,
+    "y": 0.02,
+    "w": 0.2,
+    "h": 0.18,
+    "color": "steel",
+    "angle": -60
+   },
+   {
+    "kind": "triangle",
+    "x": 0.8,
+    "y": 0.56,
+    "w": 0.2,
+    "h": 0.18,
+    "color": "steel",
+    "angle": 150
+   }
+  ],
+  "nest": [
+   {
+    "kind": "oval",
+    "x": 0.02,
+    "y": 0.36,
+    "w": 0.96,
+    "h": 0.56,
+    "color": "straw2"
+   },
+   {
+    "kind": "oval",
+    "x": 0.12,
+    "y": 0.38,
+    "w": 0.76,
+    "h": 0.38,
+    "color": "straw"
+   },
+   {
+    "kind": "oval",
+    "x": 0.2,
+    "y": 0.42,
+    "w": 0.6,
+    "h": 0.3,
+    "color": "bed0"
+   },
+   {
+    "kind": "oval",
+    "x": 0.3,
+    "y": 0.3,
+    "w": 0.4,
+    "h": 0.24,
+    "color": "light"
+   },
+   {
+    "kind": "moon",
+    "x": 0.62,
+    "y": 0.02,
+    "w": 0.3,
+    "h": 0.3,
+    "color": "gold"
+   }
+  ],
+  "snack": [
+   {
+    "kind": "rect",
+    "x": 0.36,
+    "y": 0.46,
+    "w": 0.28,
+    "h": 0.48,
+    "color": "stem",
+    "round": 0.1
+   },
+   {
+    "kind": "oval",
+    "x": 0.04,
+    "y": 0.08,
+    "w": 0.92,
+    "h": 0.56,
+    "color": "cap0"
+   },
+   {
+    "kind": "oval",
+    "x": 0.2,
+    "y": 0.2,
+    "w": 0.18,
+    "h": 0.15,
+    "color": "light"
+   },
+   {
+    "kind": "oval",
+    "x": 0.52,
+    "y": 0.14,
+    "w": 0.2,
+    "h": 0.17,
+    "color": "light"
+   },
+   {
+    "kind": "oval",
+    "x": 0.68,
+    "y": 0.36,
+    "w": 0.14,
+    "h": 0.12,
+    "color": "light"
+   }
+  ],
+  "grumble": [
+   {
+    "kind": "cloud",
+    "x": 0.02,
+    "y": 0.06,
+    "w": 0.96,
+    "h": 0.62,
+    "color": "cloud"
+   },
+   {
+    "kind": "bolt",
+    "x": 0.36,
+    "y": 0.42,
+    "w": 0.32,
+    "h": 0.54,
+    "color": "gold"
+   }
+  ],
+  "gear": [
+   {
+    "kind": "rect",
+    "x": 0.42,
+    "y": 0.02,
+    "w": 0.16,
+    "h": 0.96,
+    "color": "brass",
+    "round": 0.04
+   },
+   {
+    "kind": "rect",
+    "x": 0.42,
+    "y": 0.02,
+    "w": 0.16,
+    "h": 0.96,
+    "color": "brass",
+    "round": 0.04,
+    "angle": 60
+   },
+   {
+    "kind": "rect",
+    "x": 0.42,
+    "y": 0.02,
+    "w": 0.16,
+    "h": 0.96,
+    "color": "brass",
+    "round": 0.04,
+    "angle": 120
+   },
+   {
+    "kind": "oval",
+    "x": 0.16,
+    "y": 0.16,
+    "w": 0.68,
+    "h": 0.68,
+    "color": "brass"
+   },
+   {
+    "kind": "oval",
+    "x": 0.36,
+    "y": 0.36,
+    "w": 0.28,
+    "h": 0.28,
+    "color": "ink"
+   }
+  ],
+  "book": [
+   {
+    "kind": "rect",
+    "x": 0.04,
+    "y": 0.18,
+    "w": 0.92,
+    "h": 0.68,
+    "color": "book0",
+    "round": 0.06
+   },
+   {
+    "kind": "rect",
+    "x": 0.1,
+    "y": 0.14,
+    "w": 0.39,
+    "h": 0.64,
+    "color": "light",
+    "round": 0.04
+   },
+   {
+    "kind": "rect",
+    "x": 0.51,
+    "y": 0.14,
+    "w": 0.39,
+    "h": 0.64,
+    "color": "light",
+    "round": 0.04
+   },
+   {
+    "kind": "rect",
+    "x": 0.16,
+    "y": 0.26,
+    "w": 0.27,
+    "h": 0.045,
+    "color": "soft",
+    "plain": true
+   },
+   {
+    "kind": "rect",
+    "x": 0.16,
+    "y": 0.4,
+    "w": 0.27,
+    "h": 0.045,
+    "color": "soft",
+    "plain": true
+   },
+   {
+    "kind": "rect",
+    "x": 0.16,
+    "y": 0.54,
+    "w": 0.27,
+    "h": 0.045,
+    "color": "soft",
+    "plain": true
+   },
+   {
+    "kind": "rect",
+    "x": 0.57,
+    "y": 0.26,
+    "w": 0.27,
+    "h": 0.045,
+    "color": "soft",
+    "plain": true
+   },
+   {
+    "kind": "rect",
+    "x": 0.57,
+    "y": 0.4,
+    "w": 0.27,
+    "h": 0.045,
+    "color": "soft",
+    "plain": true
+   },
+   {
+    "kind": "rect",
+    "x": 0.57,
+    "y": 0.54,
+    "w": 0.27,
+    "h": 0.045,
+    "color": "soft",
+    "plain": true
+   }
+  ],
+  "heap": [
+   {
+    "kind": "oval",
+    "x": 0.04,
+    "y": 0.5,
+    "w": 0.92,
+    "h": 0.44,
+    "color": "gold2"
+   },
+   {
+    "kind": "oval",
+    "x": 0.16,
+    "y": 0.32,
+    "w": 0.68,
+    "h": 0.5,
+    "color": "gold"
+   },
+   {
+    "kind": "gem",
+    "x": 0.36,
+    "y": 0.08,
+    "w": 0.3,
+    "h": 0.34,
+    "color": "crystal"
+   },
+   {
+    "kind": "oval",
+    "x": 0.12,
+    "y": 0.6,
+    "w": 0.2,
+    "h": 0.16,
+    "color": "gold"
+   },
+   {
+    "kind": "oval",
+    "x": 0.66,
+    "y": 0.62,
+    "w": 0.2,
+    "h": 0.16,
+    "color": "gold"
+   }
+  ],
+  "broom": [
+   {
+    "kind": "rect",
+    "x": 0.44,
+    "y": 0.02,
+    "w": 0.12,
+    "h": 0.6,
+    "color": "wood",
+    "round": 0.04
+   },
+   {
+    "kind": "triangle",
+    "x": 0.18,
+    "y": 0.44,
+    "w": 0.64,
+    "h": 0.5,
+    "color": "straw"
+   },
+   {
+    "kind": "rect",
+    "x": 0.32,
+    "y": 0.52,
+    "w": 0.36,
+    "h": 0.09,
+    "color": "bad",
+    "round": 0.03
+   }
+  ],
+  "slime": [
+   {
+    "kind": "oval",
+    "x": 0.02,
+    "y": 0.42,
+    "w": 0.96,
+    "h": 0.5,
+    "color": "slime2"
+   },
+   {
+    "kind": "oval",
+    "x": 0.1,
+    "y": 0.42,
+    "w": 0.8,
+    "h": 0.38,
+    "color": "slime"
+   },
+   {
+    "kind": "drop",
+    "x": 0.36,
+    "y": 0.04,
+    "w": 0.28,
+    "h": 0.36,
+    "color": "slime"
+   },
+   {
+    "kind": "oval",
+    "x": 0.26,
+    "y": 0.5,
+    "w": 0.18,
+    "h": 0.09,
+    "color": "light"
+   }
+  ],
+  "tickle": [
+   {
+    "kind": "leaf",
+    "x": 0.1,
+    "y": 0.02,
+    "w": 0.8,
+    "h": 0.8,
+    "color": "trap tickle"
+   },
+   {
+    "kind": "rect",
+    "x": 0.1,
+    "y": 0.62,
+    "w": 0.5,
+    "h": 0.07,
+    "color": "light",
+    "round": 0.03,
+    "angle": -45
+   }
+  ],
+  "spring": [
+   {
+    "kind": "rect",
+    "x": 0.1,
+    "y": 0.06,
+    "w": 0.8,
+    "h": 0.18,
+    "color": "trap spring",
+    "round": 0.06
+   },
+   {
+    "kind": "rect",
+    "x": 0.2,
+    "y": 0.32,
+    "w": 0.6,
+    "h": 0.09,
+    "color": "steel",
+    "round": 0.04,
+    "angle": 10
+   },
+   {
+    "kind": "rect",
+    "x": 0.2,
+    "y": 0.47,
+    "w": 0.6,
+    "h": 0.09,
+    "color": "steel",
+    "round": 0.04,
+    "angle": -10
+   },
+   {
+    "kind": "rect",
+    "x": 0.2,
+    "y": 0.62,
+    "w": 0.6,
+    "h": 0.09,
+    "color": "steel",
+    "round": 0.04,
+    "angle": 10
+   },
+   {
+    "kind": "rect",
+    "x": 0.14,
+    "y": 0.8,
+    "w": 0.72,
+    "h": 0.14,
+    "color": "iron2",
+    "round": 0.05
+   }
+  ],
+  "gust": [
+   {
+    "kind": "cloud",
+    "x": 0.0,
+    "y": 0.12,
+    "w": 0.62,
+    "h": 0.5,
+    "color": "light"
+   },
+   {
+    "kind": "rect",
+    "x": 0.5,
+    "y": 0.22,
+    "w": 0.46,
+    "h": 0.09,
+    "color": "trap gust",
+    "round": 0.045
+   },
+   {
+    "kind": "rect",
+    "x": 0.42,
+    "y": 0.45,
+    "w": 0.58,
+    "h": 0.09,
+    "color": "trap gust",
+    "round": 0.045
+   },
+   {
+    "kind": "rect",
+    "x": 0.3,
+    "y": 0.68,
+    "w": 0.56,
+    "h": 0.09,
+    "color": "trap gust",
+    "round": 0.045
+   }
+  ],
+  "chest": [
+   {
+    "kind": "rect",
+    "x": 0.06,
+    "y": 0.42,
+    "w": 0.88,
+    "h": 0.5,
+    "color": "wood",
+    "round": 0.06
+   },
+   {
+    "kind": "rect",
+    "x": 0.06,
+    "y": 0.14,
+    "w": 0.88,
+    "h": 0.36,
+    "color": "wood2",
+    "round": 0.14
+   },
+   {
+    "kind": "rect",
+    "x": 0.06,
+    "y": 0.42,
+    "w": 0.88,
+    "h": 0.09,
+    "color": "gold",
+    "round": 0.02
+   },
+   {
+    "kind": "rect",
+    "x": 0.4,
+    "y": 0.38,
+    "w": 0.2,
+    "h": 0.24,
+    "color": "gold2",
+    "round": 0.05
+   },
+   {
+    "kind": "oval",
+    "x": 0.22,
+    "y": 0.24,
+    "w": 0.12,
+    "h": 0.12,
+    "color": "light"
+   },
+   {
+    "kind": "oval",
+    "x": 0.66,
+    "y": 0.24,
+    "w": 0.12,
+    "h": 0.12,
+    "color": "light"
+   },
+   {
+    "kind": "oval",
+    "x": 0.26,
+    "y": 0.27,
+    "w": 0.06,
+    "h": 0.06,
+    "color": "ink"
+   },
+   {
+    "kind": "oval",
+    "x": 0.7,
+    "y": 0.27,
+    "w": 0.06,
+    "h": 0.06,
+    "color": "ink"
+   }
+  ],
+  "bell": [
+   {
+    "kind": "oval",
+    "x": 0.38,
+    "y": 0.76,
+    "w": 0.24,
+    "h": 0.2,
+    "color": "gold2"
+   },
+   {
+    "kind": "rect",
+    "x": 0.2,
+    "y": 0.12,
+    "w": 0.6,
+    "h": 0.6,
+    "color": "gold",
+    "round": 0.28
+   },
+   {
+    "kind": "rect",
+    "x": 0.08,
+    "y": 0.62,
+    "w": 0.84,
+    "h": 0.18,
+    "color": "gold",
+    "round": 0.08
+   },
+   {
+    "kind": "rect",
+    "x": 0.43,
+    "y": 0.0,
+    "w": 0.14,
+    "h": 0.16,
+    "color": "gold2",
+    "round": 0.05
+   }
+  ]
+ },
+ "recipe": {
+  "first": "lairs",
+  "hardest": 20,
+  "tries": 60,
+  "seed": 3,
+  "numbers": [
+   {
+    "name": "long",
+    "from": 3,
+    "to": 12,
+    "vary": 3
+   },
+   {
+    "name": "shinies",
+    "from": 9,
+    "to": 8,
+    "vary": 1
+   },
+   {
+    "name": "crystals",
+    "from": 4,
+    "to": 6,
+    "vary": 2
+   },
+   {
+    "name": "visits",
+    "from": 5,
+    "to": 7,
+    "vary": 1
+   },
+   {
+    "name": "heroes",
+    "from": 10,
+    "to": 18,
+    "vary": 2
+   }
+  ],
+  "choices": [
+   {
+    "name": "land",
+    "of": [
+     "cellar",
+     "caves",
+     "holes",
+     "castle"
+    ]
+   },
+   {
+    "name": "cast",
+    "of": [
+     "armor",
+     "tricky",
+     "band",
+     "shovels"
+    ]
+   },
+   {
+    "name": "wish",
+    "of": [
+     "smart",
+     "kinds",
+     "coins",
+     "traps"
+    ]
+   }
+  ]
+ },
+ "content": {
+  "lairs": [
+   {
+    "name": "The Damp Cellar",
+    "land": "cellar",
+    "rows": [
+     "######D#################",
+     "#eeeee.eeeeeeeeeeeeeeee#",
+     "#eeeee.eeeeeeeeeeeeegge#",
+     "#eeeee.eeeeeeeeeeeeegee#",
+     "#eeeee............eeeee#",
+     "#eeeeeeeeeeeeeeee.eeeee#",
+     "#eeeeeeeeeee##eee.eeeee#",
+     "#eeeeggeeeee#eeee.eeeee#",
+     "#eeeeeeeeeeeeeeee.eeeee#",
+     "#eeeeeee..........eeeee#",
+     "#eeeeeee.eeeeeeeeeeeeee#",
+     "#ee##eee.eeeeeeeeeeeeee#",
+     "#eeeeeee.eeeggeeeeeeeee#",
+     "#eeee........eeeeeeeeee#",
+     "#eeee....T...eeeeeeggee#",
+     "#eeee........eeeeeegeee#",
+     "#eeb......hh.eeeeeeeeee#",
+     "#eeee.....hh.eeee#eeeee#",
+     "#eeee........eeee#eeeee#",
+     "#eeeeeeeeeeeeeggeeeeeee#",
+     "#eeeeeeggeeeeegeeeeewwe#",
+     "#eexeeegeeeeeeeeeeeewwe#",
+     "#eeeeeeeeeeeeeeeeggeeee#",
+     "#eeeeeeeeee#eeeeegeeeee#",
+     "#eeeeeeeeeeeeeeeeeeeeee#",
+     "#eeeeeeeeeeeeeeeeeeeeee#",
+     "########################"
+    ],
+    "coins": 70,
+    "first": 30.0,
+    "every": 32.0,
+    "nubs": 3,
+    "most": 5,
+    "spare": 1,
+    "brave": 1.0,
+    "after": 4,
+    "rooms": [
+     "n",
+     "s",
+     "h"
+    ],
+    "traps": [
+     "slime"
+    ],
+    "kinds": [
+     "grumbler"
+    ],
+    "visits": [
+     "s",
+     "s",
+     "ss",
+     "ss"
+    ],
+    "goals": [
+     {
+      "kind": "dig",
+      "n": 4,
+      "says": "Tap rock by the floor to dig it"
+     },
+     {
+      "kind": "room",
+      "n": 2,
+      "says": "Rooms: lay a Nest of 2 squares",
+      "what": "n"
+     },
+     {
+      "kind": "goos",
+      "n": 2,
+      "says": "Somebody moves in"
+     },
+     {
+      "kind": "room",
+      "n": 2,
+      "says": "Make a Snack Hall of 2 squares",
+      "what": "s"
+     },
+     {
+      "kind": "traps",
+      "n": 2,
+      "says": "Lay 2 Slime Floors in the hall"
+     },
+     {
+      "kind": "home",
+      "n": 4,
+      "says": "Send heroes home"
+     }
+    ]
+   },
+   {
+    "name": "Ticklish Toes",
+    "land": "cellar",
+    "rows": [
+     "#################D######",
+     "#eeeeeeeeeeeeeeee.eeeww#",
+     "#eeeeeeeeeeeeeeee.eeeee#",
+     "#eeee.............eeeee#",
+     "#eeee.eeeeeeeeeeeeeeeee#",
+     "#eeee.eeeeggee#eeeeeeee#",
+     "#eeee.eeeegeee##eeeegge#",
+     "#eeee.eeeeeeeeeeeeeeeee#",
+     "#eeee..............eeee#",
+     "#eeeeeeeeeeeeeeeee.eeee#",
+     "#eggeeeeewweeeeeee.eeee#",
+     "#egeeeeeeweeeeeeee.eeee#",
+     "#eeeeeeeeee........eeee#",
+     "#eeeeeggeee.eeeeeeeeeee#",
+     "#eee#egeeee.eeeeeeeeeee#",
+     "#eee#eee........eeeeeee#",
+     "#eeeeeee...T....eeeeeee#",
+     "#eeeeeee..........beeee#",
+     "#eeeeeee.....hh.eeeeeee#",
+     "#eeggeee.....hh.eeeeeee#",
+     "#eegeeee........ee#eeee#",
+     "#eeeeeeeeeeeeeeeee#eeee#",
+     "#eeeeeeeeggeeeeeeeggeee#",
+     "#eeeeeeeegeeeeeeeegeeee#",
+     "#eeee##eeeeeeeeeeeeeeee#",
+     "#eeeeeeeeeeeeeeeeeeeexe#",
+     "#eeeeeeeeeeeeeeeeeeeeee#",
+     "########################"
+    ],
+    "coins": 100,
+    "first": 30.0,
+    "every": 38.0,
+    "nubs": 3,
+    "most": 7,
+    "spare": 1,
+    "brave": 1.6,
+    "after": 1,
+    "rooms": [
+     "n",
+     "s",
+     "w",
+     "h"
+    ],
+    "traps": [
+     "slime",
+     "tickle",
+     "spring"
+    ],
+    "kinds": [
+     "grumbler",
+     "fidget",
+     "snicker"
+    ],
+    "visits": [
+     "s",
+     "t",
+     "st",
+     "ss",
+     "tt"
+    ],
+    "goals": [
+     {
+      "kind": "goos",
+      "n": 2,
+      "says": "2 goos living here"
+     },
+     {
+      "kind": "traps",
+      "n": 1,
+      "says": "Lay a Tickler",
+      "what": "tickle"
+     },
+     {
+      "kind": "goos",
+      "n": 1,
+      "says": "A Fidget moves in. See Goos",
+      "what": "fidget"
+     },
+     {
+      "kind": "home",
+      "n": 7,
+      "says": "Send heroes home"
+     }
+    ]
+   },
+   {
+    "name": "Two Front Doors",
+    "land": "caves",
+    "rows": [
+     "####D################D####",
+     "#eee.eeeeeeeeeeeeeeee.eee#",
+     "#eee.eecceeggeeeeeeee.eee#",
+     "#eee.eeeeeegeee.......eee#",
+     "#eee.eeeeeeeeee.eeeeeeeee#",
+     "#eee.......eeee.eeeeeeeee#",
+     "#eeeeeeeee.ewwe.eeceeeeee#",
+     "#eceeeeeee.ewwe.eeeeeeeee#",
+     "#eeeeeeeee.ewee.......eee#",
+     "#eeeeeeeee.eeeeeeeeee.eee#",
+     "#eeee......eeeeeeeeee.egg#",
+     "#eeee.eeeeeeeeeeeecee.ege#",
+     "#egge.e#eeeecceeeeeee.eee#",
+     "#egee.eeeeeeeeeeeeeee.eee#",
+     "#eeee.................eee#",
+     "#eeeeeeee...T....eeeeeeee#",
+     "#eeeeeeee........eggee#ee#",
+     "#eeecceee.....hh.eeeee#ee#",
+     "#eeeeeeee.....hh.eeeceeee#",
+     "#eeeeeeee........eeeceeee#",
+     "#ewweeeeeeee.eeeeeeeeeeee#",
+     "#eweeeeeeeee.eeeeeeggeeee#",
+     "#eeeggeeeeeebeeeeeegeeeee#",
+     "#eeegeeeeeeeeeeeeceeeeeee#",
+     "#eeeeeeeceeeeeeeeeee##eee#",
+     "#eeeeeeeeeeeeeggeeeeeeeee#",
+     "#eeeeeeeeeeeeegeeeeeeeexe#",
+     "#eeeeeeeeeeeeeeeeeeeeeeee#",
+     "##########################"
+    ],
+    "coins": 120,
+    "first": 30.0,
+    "every": 38.0,
+    "nubs": 3,
+    "most": 8,
+    "spare": 1,
+    "brave": 2.4,
+    "after": 1,
+    "rooms": [
+     "n",
+     "s",
+     "g",
+     "w",
+     "h"
+    ],
+    "traps": [
+     "slime",
+     "tickle",
+     "spring"
+    ],
+    "kinds": [
+     "grumbler",
+     "fidget",
+     "snicker",
+     "mope"
+    ],
+    "visits": [
+     "s",
+     "t",
+     "ss",
+     "k",
+     "st",
+     "ks"
+    ],
+    "goals": [
+     {
+      "kind": "goos",
+      "n": 3,
+      "says": "3 goos living here"
+     },
+     {
+      "kind": "room",
+      "n": 3,
+      "says": "Make a Grumbling Room of 3 squares",
+      "what": "g"
+     },
+     {
+      "kind": "goos",
+      "n": 1,
+      "says": "A Mope moves in",
+      "what": "mope"
+     },
+     {
+      "kind": "home",
+      "n": 9,
+      "says": "Send heroes home"
+     }
+    ]
+   },
+   {
+    "name": "Shhh",
+    "land": "caves",
+    "rows": [
+     "############D#############",
+     "#eeeeeeeeeee.eeeeeceeeeee#",
+     "#eeeeeeeeeee.eeeeeceeegge#",
+     "#ee..........eeeeeeeeegee#",
+     "#ee.eeeeeeeeeeeeeeeeeeeee#",
+     "#ee.eecceeeeeeeeeeeeeeeee#",
+     "#ee.eeceeeeee.........eee#",
+     "#ee.eeee#eeee.eeeeeee.eee#",
+     "#ee.eeee#eeee.eeeeeee.eee#",
+     "#ee...........eeeeeee.ece#",
+     "#eeeeeeeeeeeeeeeeeeee.eee#",
+     "#eeeeggeeeeeeeeeeccee.eee#",
+     "#eeeegeee.......eeeee.eee#",
+     "#ewweeeee...T.........eee#",
+     "#ewweeeee.......eeeeeeeee#",
+     "#eeeeb.......hh.eeeeeeeee#",
+     "#eeeeeeee....hh.e#eeeeeee#",
+     "#eeeeeeee.......e#eeggeee#",
+     "#eeceeeee.......eeeegeeee#",
+     "#eeceeeeeeeeeeeeeeeeeee#e#",
+     "#eeeeeeggeeeeeeeeeeeeee#e#",
+     "#eeeeeegeeeeeeggeeeeceeee#",
+     "#eee#eeeeeceeegeeeeeeeeee#",
+     "#eee#eeeeeeeeeeeeeeeeeeee#",
+     "#eeggeeeeeeewweeeeeggeeee#",
+     "#eegeeeeeeeewweeeeegeeeex#",
+     "#eeeeeeeeeeeeeeeeeeeeeeee#",
+     "##########################"
+    ],
+    "coins": 130,
+    "first": 30.0,
+    "every": 38.0,
+    "nubs": 3,
+    "most": 9,
+    "spare": 1,
+    "brave": 2.1,
+    "after": 1,
+    "rooms": [
+     "n",
+     "s",
+     "g",
+     "w",
+     "l",
+     "h"
+    ],
+    "traps": [
+     "slime",
+     "tickle",
+     "spring"
+    ],
+    "kinds": [
+     "grumbler",
+     "fidget",
+     "snicker",
+     "mope",
+     "tut"
+    ],
+    "visits": [
+     "ss",
+     "w",
+     "kt",
+     "ws",
+     "kk",
+     "wt"
+    ],
+    "goals": [
+     {
+      "kind": "goos",
+      "n": 1,
+      "says": "A Tut moves in. See Goos",
+      "what": "tut"
+     },
+     {
+      "kind": "goos",
+      "n": 1,
+      "says": "A Fidget too, far from the Tuts",
+      "what": "fidget"
+     },
+     {
+      "kind": "smart",
+      "n": 2,
+      "says": "The Tuts read up 2 bright ideas"
+     },
+     {
+      "kind": "home",
+      "n": 10,
+      "says": "Send heroes home"
+     }
+    ]
+   },
+   {
+    "name": "The Howling Hall",
+    "land": "holes",
+    "rows": [
+     "###########D############",
+     "#eeeeeeeeee.eeeeeeeeeee#",
+     "#eeceeeeeee.eeeeeeeeeee#",
+     "#eeeeeeeeee.e#eeeeeeeee#",
+     "#eeeeeggeee.e#eeeeeeeee#",
+     "#eeeeegee#e.eeeeggeeeee#",
+     "#eeeeeeee#e.eeeegeeeeee#",
+     "#eeeeeewwee.eeeeeeeeeee#",
+     "#eeeeeewwee.eeceeeeeeee#",
+     "#eeeeeeeeee.eeeeeeeeeee#",
+     "#eee........eeeeeeeeeee#",
+     "#eee.eeeeeeeeeeeeeeeeee#",
+     "#eee.eeeeeeeewweeeeeegg#",
+     "#eee.eeeeggeewweeeeeege#",
+     "#eee.eeeegeeeeeeeeeeeee#",
+     "#eee...............eeee#",
+     "#eeeeeeeeeeeeeeeee.eeee#",
+     "#eeeeeeeeeeeee##ee.eece#",
+     "#eeeeeeeggeeeeeeee.eeee#",
+     "#eeeeeeegeee.......eeee#",
+     "#eeeeeeeeeee.eeeeeee#ee#",
+     "#ee#eeeee.......eeee#ee#",
+     "#ee#eeeee...T...eeeeeee#",
+     "#eeeeeb.........eeeeeee#",
+     "#eeeeeeee....hh.eeeeeee#",
+     "#eeeeeeee....hh.eeggeee#",
+     "#eeeeeeee.......eegeeee#",
+     "#eeeceeeeeeeeeeeeeeeeee#",
+     "#eeeeeeeeeggeeeeeceeeee#",
+     "#eeggeeeeegeeeeeeeeeeee#",
+     "#eegeeeeeeeeeeeeeeeeexe#",
+     "#eeeeeeeeeeeeeeeeeeeeee#",
+     "########################"
+    ],
+    "coins": 130,
+    "first": 30.0,
+    "every": 38.0,
+    "nubs": 3,
+    "most": 9,
+    "spare": 1,
+    "brave": 2.9,
+    "after": 1,
+    "rooms": [
+     "n",
+     "s",
+     "g",
+     "w",
+     "l",
+     "h"
+    ],
+    "traps": [
+     "slime",
+     "tickle",
+     "spring",
+     "gust"
+    ],
+    "kinds": [
+     "grumbler",
+     "fidget",
+     "snicker",
+     "mope",
+     "tut",
+     "lump"
+    ],
+    "visits": [
+     "ss",
+     "b",
+     "tb",
+     "kb",
+     "kk",
+     "ksb"
+    ],
+    "goals": [
+     {
+      "kind": "goos",
+      "n": 3,
+      "says": "3 goos living here"
+     },
+     {
+      "kind": "traps",
+      "n": 1,
+      "says": "Lay a Gust",
+      "what": "gust"
+     },
+     {
+      "kind": "goos",
+      "n": 1,
+      "says": "A Lump moves in. See Goos",
+      "what": "lump"
+     },
+     {
+      "kind": "home",
+      "n": 11,
+      "says": "Send heroes home"
+     }
+    ]
+   },
+   {
+    "name": "Old Snorer",
+    "land": "holes",
+    "rows": [
+     "####################D#####",
+     "#eeeeeeeeeeeeeeeeeee.eeee#",
+     "#eeeeeeeeeeeeeeceeee.eeee#",
+     "#eeeeeggeeeeeeeeeeee.eeee#",
+     "#eeeeegeeeee.........eeee#",
+     "#eeeeeeeeeee.eeeeeeeeeeee#",
+     "#eeeeeee##ee.eeeeeeeeeeee#",
+     "#eeeeggeeeee.eeeeeeeeggee#",
+     "#eeeegeeeeee.eeeeeeeegeee#",
+     "#eeeeeeee........eeeceeee#",
+     "#eeeeeeee........eeeeewwe#",
+     "#eeeeeeee...ZZ...eeeeewwe#",
+     "#eee........ZZ...eeeeeeee#",
+     "#eee.eeee........eeeeeeee#",
+     "#gge.eeee........eeeeeeee#",
+     "#gee.ee#eeeeeeeeeeeeggeee#",
+     "#eee.ee#eeeecceeeeeegeeee#",
+     "#eee.eeeeeeeeeeeeeee##eee#",
+     "#eee.............eeeeeeee#",
+     "#eeeeeeee...T....eeeeeeee#",
+     "#eeeeeeee...........beeee#",
+     "#eeeewwee.....hh.eeeeeeee#",
+     "#eeeewwee.....hh.eeeeeeee#",
+     "#eeggeeee........eeeeceee#",
+     "#eegeeeeeeee##eeeeeeeeeee#",
+     "#eeeeeeeggeeeeeeeggeeeeee#",
+     "#eeceeeegeeeeeeeegeeeeeee#",
+     "#eeeeeeeeeeeeeeeeeeeeeeex#",
+     "#eeeeeeeeeeeeeeeeeeeeeeee#",
+     "##########################"
+    ],
+    "coins": 140,
+    "first": 30.0,
+    "every": 38.0,
+    "nubs": 3,
+    "most": 9,
+    "spare": 1,
+    "brave": 2.3,
+    "after": 1,
+    "rooms": [
+     "n",
+     "s",
+     "g",
+     "w",
+     "l",
+     "h"
+    ],
+    "traps": [
+     "slime",
+     "tickle",
+     "spring",
+     "gust"
+    ],
+    "kinds": [
+     "grumbler",
+     "fidget",
+     "snicker",
+     "mope",
+     "tut",
+     "lump"
+    ],
+    "visits": [
+     "ss",
+     "k",
+     "kk",
+     "wk",
+     "kbs",
+     "kk"
+    ],
+    "goals": [
+     {
+      "kind": "goos",
+      "n": 4,
+      "says": "4 goos living here"
+     },
+     {
+      "kind": "woke",
+      "n": 1,
+      "says": "Wake Old Snorer with Springs"
+     },
+     {
+      "kind": "home",
+      "n": 12,
+      "says": "Send heroes home"
+     }
+    ]
+   },
+   {
+    "name": "Under the Castle",
+    "land": "castle",
+    "rows": [
+     "#####D####################",
+     "#eeee.eeeeeeceeeeeeeeeeee#",
+     "#eeee.eeeeeeeeeeeeeeeeeee#",
+     "#eeee...............eeeee#",
+     "#eeeeeeeeeeeeeeeeee.eeeee#",
+     "#eeeeeeeeeeggee##ee.eeeee#",
+     "#eeeeeeeeeegeeeeeee.eeeee#",
+     "#eeeeee.............eeeee#",
+     "#eeeeee.eeeeeeeeeeeeeeeee#",
+     "#eee#ee.ewweeeeeeeeeeegge#",
+     "#eee#ee.ewweggeee#eeeegee#",
+     "#eeeeee.eeeegeeeeeeeeeeee#",
+     "#eeeeee..............eeee#",
+     "#eeeeeeeeeeeeeeeeeee.eeee#",
+     "#eeggeeeeeeee##eeeee.eeee#",
+     "#eegeeeeeeeeeeeeecee.eeee#",
+     "#eeeeeeee.......eeee.eeee#",
+     "#eeeeeeee...T........eeee#",
+     "#eeeeeeee.......eeeeeeece#",
+     "#eeeeb..........eeeeeeeee#",
+     "#eeeeeeee....hh.eeeeeeeee#",
+     "#eeeeeeee....hh.ee#eeeeee#",
+     "#eeeeeeee.......ee#eeggee#",
+     "#eeeeeceeeeeeeeeeeeeegeee#",
+     "#ee#eeeeeeeeeeeeeggeeeeee#",
+     "#eeeeeeeggeeeeeeegeeeeeee#",
+     "#eeee#eegeeeeeeeeeeeeeeee#",
+     "#eeeeeeeeeeeggeeeeeeeeeee#",
+     "#eeggeeeeeeegeeeeeeeeeexe#",
+     "#eegeeeeeeeeeeeeeeceeeeee#",
+     "##########################"
+    ],
+    "coins": 150,
+    "first": 30.0,
+    "every": 38.0,
+    "nubs": 3,
+    "most": 10,
+    "spare": 1,
+    "brave": 2.6,
+    "after": 1,
+    "rooms": [
+     "n",
+     "s",
+     "g",
+     "w",
+     "l",
+     "h"
+    ],
+    "traps": [
+     "slime",
+     "tickle",
+     "spring",
+     "gust",
+     "chest"
+    ],
+    "kinds": [
+     "grumbler",
+     "fidget",
+     "snicker",
+     "mope",
+     "tut",
+     "lump"
+    ],
+    "visits": [
+     "s",
+     "d",
+     "ds",
+     "kt",
+     "dt",
+     "dk",
+     "dd"
+    ],
+    "goals": [
+     {
+      "kind": "goos",
+      "n": 4,
+      "says": "4 goos living here"
+     },
+     {
+      "kind": "traps",
+      "n": 2,
+      "says": "Lay 2 Fake Chests",
+      "what": "chest"
+     },
+     {
+      "kind": "home",
+      "n": 13,
+      "says": "Send heroes home"
+     }
+    ]
+   },
+   {
+    "name": "The King's Own Treasure",
+    "land": "castle",
+    "rows": [
+     "########D#############D###",
+     "#eeeeeee.eeeeeeeceeeee.ee#",
+     "#eee##ee.eeeeggeeeeeee.ee#",
+     "#eeeeeee.eeeegeeeeeeee.ee#",
+     "#e.......eeeeeeee......ee#",
+     "#e.eeeeeeeeeeeeee.eeeeeee#",
+     "#e.eeeeeecee......eeeeeee#",
+     "#e.eeeggeeee.eeee.eeeeeee#",
+     "#e.eeegeeeee.eeee.ee##eee#",
+     "#e...........eeee.eeeeeee#",
+     "#eeeeeeeeeee.eeee.eeeeeee#",
+     "#eeeeeee##ee.ewwe......ee#",
+     "#eeeeeeeeeee.ewweeeeee.ee#",
+     "#eeee........eeeeeeeee.gg#",
+     "#eeee.eeeggeeeeeeeecee.ge#",
+     "#ecee.eeegeeeeeeeeeeee.ee#",
+     "#eeee.eee..............ee#",
+     "#eeee.eee...T....eeeeeeee#",
+     "#eeee............eee#eeee#",
+     "#eeeeeeee........eee#eeee#",
+     "#eeggeeee.....hh.eeeeeeee#",
+     "#eegeeeee.....hh.eeeggeee#",
+     "#eeeee#ee........eeegeeee#",
+     "#eeeee#eeeee.eeeeeeeeeece#",
+     "#eeceeeeeeee.eeeeeeeeeeee#",
+     "#eeeeeeeeeeebeeeeeeeeeeee#",
+     "#eeeeeggeeeeeeeeggeeeeeee#",
+     "#eeeeegeeeeee#eegeeeee#ee#",
+     "#eeewweeeeeeeeeeeeeeeeeee#",
+     "#eeewweeeeggeeeeeeeeggeee#",
+     "#exeeeeeeegeeeeceeeegeeee#",
+     "#eeeeeeeeeeeeeeeeeeeeeeee#",
+     "##########################"
+    ],
+    "coins": 170,
+    "first": 30.0,
+    "every": 38.0,
+    "nubs": 3,
+    "most": 12,
+    "spare": 2,
+    "brave": 2.5,
+    "after": 1,
+    "rooms": [
+     "n",
+     "s",
+     "g",
+     "w",
+     "l",
+     "h"
+    ],
+    "traps": [
+     "slime",
+     "tickle",
+     "spring",
+     "gust",
+     "chest"
+    ],
+    "kinds": [
+     "grumbler",
+     "fidget",
+     "snicker",
+     "mope",
+     "tut",
+     "lump"
+    ],
+    "visits": [
+     "ss",
+     "kb",
+     "dw",
+     "kt",
+     "dkb",
+     "Bs",
+     "kkb",
+     "Bsb"
+    ],
+    "goals": [
+     {
+      "kind": "kinds",
+      "n": 4,
+      "says": "4 kinds of goo living here"
+     },
+     {
+      "kind": "home",
+      "n": 10,
+      "says": "Send heroes home"
+     },
+     {
+      "kind": "boss",
+      "n": 1,
+      "says": "Send Baron Brightbuckle home"
+     }
+    ]
+   }
+  ],
+  "looks": {
+   "cellar": {
+    "dark": "#645a94",
+    "floor": "#6f5a63",
+    "flag": "#8f7680",
+    "earth": "#8a5f56",
+    "earth2": "#74506a",
+    "hard": "#7b7494",
+    "puddle": "#2f3f5c",
+    "grows": "mushroom"
+   },
+   "caves": {
+    "dark": "#4c6a9e",
+    "floor": "#50667f",
+    "flag": "#6d86a0",
+    "earth": "#4f7690",
+    "earth2": "#5a6ba0",
+    "hard": "#7f8cae",
+    "puddle": "#2c6a90",
+    "grows": "crystal"
+   },
+   "holes": {
+    "dark": "#5f738c",
+    "floor": "#6b7466",
+    "flag": "#8b9484",
+    "earth": "#7f8a5f",
+    "earth2": "#6d7d6a",
+    "hard": "#8d9099",
+    "puddle": "#3a5a66",
+    "grows": "moss"
+   },
+   "castle": {
+    "dark": "#674f9c",
+    "floor": "#5e4a78",
+    "flag": "#7c66a0",
+    "earth": "#7d4d8c",
+    "earth2": "#623f86",
+    "hard": "#7f73ac",
+    "puddle": "#4a2f78",
+    "grows": "bones"
+   }
+  },
+  "names": {
+   "grumbler": [
+    "Gertrude",
+    "Humph",
+    "Harold",
+    "Bert"
+   ],
+   "snicker": [
+    "Titch",
+    "Nix",
+    "Tee-Hee",
+    "Smirk"
+   ],
+   "fidget": [
+    "Rattle",
+    "Cog",
+    "Twitch",
+    "Sprocket"
+   ],
+   "mope": [
+    "Sigh",
+    "Drip",
+    "Nevermind",
+    "Woe"
+   ],
+   "tut": [
+    "Ahem",
+    "Page",
+    "Actually",
+    "Quill"
+   ],
+   "lump": [
+    "Tiny",
+    "Thud",
+    "Doris",
+    "Boulder"
+   ]
+  },
+  "mutters": {
+   "arrive": [
+    "Hmph. Smaller than I hoped.",
+    "Which bed is worst? I'll take it.",
+    "I'm not staying. Is that soup?",
+    "It's damp. I like damp."
+   ],
+   "held": [
+    "Unhand me!",
+    "Is this about the soup?",
+    "I can see the dust from here!",
+    "Put me DOWN. Gently."
+   ],
+   "poke": [
+    "Ow! Fine, fine!",
+    "I was GOING to.",
+    "Going, going!"
+   ],
+   "sulk": [
+    "I'm not talking to you.",
+    "No. Not until you say sorry.",
+    "Hmph!"
+   ],
+   "grumble": [
+    "And another thing!",
+    "Nobody asks MY opinion.",
+    "Soup used to be hotter.",
+    "In my day, rock was harder.",
+    "Ooh, that feels better."
+   ],
+   "hungry": [
+    "I'm wasting away!",
+    "Is there a snack? A crumb?",
+    "My tummy is grumbling without me."
+   ],
+   "quarrel": [
+    "You started it!",
+    "Your FACE is noisy!",
+    "That's MY side!"
+   ],
+   "fidget": [
+    "Nearly got it!",
+    "What does this bit do?",
+    "Spring's sprung!"
+   ],
+   "tut": [
+    "Tut, tut.",
+    "Fascinating. Feet are ticklish.",
+    "Shhh!"
+   ]
+  },
+  "heroes": {
+   "squire": [
+    [
+     "Percival the Punctual",
+     "I have arrived, exactly on time! Tremble at eight o'clock!"
+    ],
+    [
+     "Squire Dudley",
+     "My mother knows I'm here, and she is VERY proud!"
+    ],
+    [
+     "Osbert the Almost Brave",
+     "I would like some treasure, please! I mean, HA HA!"
+    ]
+   ],
+   "scout": [
+    [
+     "Lady Tiptoe",
+     "Nobody has ever heard me coming! ESPECIALLY NOT NOW!"
+    ],
+    [
+     "Swift Simone",
+     "I shall be in and out before you can say Simone!"
+    ],
+    [
+     "Fleet Freddie",
+     "I've already left! That's how quick I am!"
+    ]
+   ],
+   "knight": [
+    [
+     "Sir Boastworth",
+     "Behold my armor! It took two hours to put on!"
+    ],
+    [
+     "Dame Clatterby",
+     "I have a song about myself! It has forty verses!"
+    ],
+    [
+     "Sir Reginald the Loud",
+     "I DON'T NEED A TRUMPET! I AM THE TRUMPET!"
+    ]
+   ],
+   "wizard": [
+    [
+     "Magnus the Modest",
+     "I am the greatest at being humble, in the whole world!"
+    ],
+    [
+     "Zelda-Lou the Wise",
+     "I foresee treasure! And a sandwich, about noon!"
+    ],
+    [
+     "Old Fizzbeard",
+     "Fear my magic! It works nearly every Tuesday!"
+    ]
+   ],
+   "bard": [
+    [
+     "Lorenzo the Loud Lute",
+     "I shall sing until you hand it over! La la LAAA!"
+    ],
+    [
+     "Melody Maplethorpe",
+     "This next one is called Me, Winning!"
+    ]
+   ],
+   "digger": [
+    [
+     "Doug the Direct",
+     "Corridors are for people with no shovel!"
+    ],
+    [
+     "Miss Trowelby",
+     "I shall make my own front door, thank you!"
+    ]
+   ],
+   "baron": [
+    [
+     "Baron Brightbuckle",
+     "I am very rich, and I would like to be richer! Stand aside!"
+    ]
+   ]
+  },
+  "flees": [
+   "I left the oven on!",
+   "Mummy!",
+   "I meant to go this way!",
+   "You'll hear from my poet!",
+   "It's past my bedtime!",
+   "I'll say I won!",
+   "My good trousers!"
+  ],
+  "boos": [
+   "BOO!",
+   "BLEH!",
+   "GRRR!",
+   "WOOO!"
+  ],
+  "ideas": [
+   "Bright idea! All traps work better now",
+   "Bright idea! Feathers, but MORE of them",
+   "Bright idea! Slipperier slime",
+   "Bright idea! Boingier springs",
+   "Bright idea! They've read every book"
+  ],
+  "chests": [
+   "It says: \"Do not open.\"",
+   "It was somebody's sock money.",
+   "And a very old sandwich.",
+   "It was behind the rock all along!"
+  ],
+  "people": {
+   "scowl": {
+    "who": "Scowl",
+    "color": "scowl",
+    "mood": "happy",
+    "eyes": "slits",
+    "right": false,
+    "hat": "crown",
+    "hat_color": "off"
+   },
+   "cross": {
+    "who": "Scowl",
+    "color": "scowl",
+    "mood": "angry",
+    "eyes": "slits",
+    "right": false,
+    "hat": "crown",
+    "hat_color": "off"
+   },
+   "glad": {
+    "who": "Scowl",
+    "color": "scowl",
+    "mood": "joy",
+    "eyes": "slits",
+    "right": false,
+    "hat": "crown",
+    "hat_color": "off"
+   },
+   "grit": {
+    "who": "Grit, head Nub",
+    "color": "nub",
+    "mood": "happy",
+    "right": true,
+    "hat": "shield",
+    "hat_color": "gold"
+   },
+   "letter": {
+    "who": "A letter from the King",
+    "color": "king",
+    "mood": "angry",
+    "right": true,
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "worried",
+    "right": true,
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "kingglad": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "happy",
+    "right": true,
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "baron": {
+    "who": "Baron Brightbuckle",
+    "color": "baron2",
+    "mood": "joy",
+    "right": true,
+    "hat": "crown",
+    "hat_color": "light"
+   }
+  },
+  "tale": {
+   "lair1": [
+    [
+     "scowl",
+     "A lair of my very own! The King of Gloom put me in charge. I don't think he knows how small I am."
+    ],
+    [
+     "grit",
+     "I'm Grit. You point, we dig. Tap some rock by the floor, and we're off, boss."
+    ]
+   ],
+   "lair1 goal1": [
+    [
+     "grit",
+     "Lovely hole! Now press Rooms and lay a Nest. Grumpy goos can smell a free bed for miles."
+    ]
+   ],
+   "lair1 goal4": [
+    [
+     "grit",
+     "Heroes on the way, boss! They always come for the treasure. Put some slime in the hall, on their way to it."
+    ]
+   ],
+   "done1": [
+    [
+     "glad",
+     "They RAN! I said boo and everything!"
+    ],
+    [
+     "letter",
+     "\"Your lair is too damp, and not gloomy enough. Carry on.\""
+    ]
+   ],
+   "lair2": [
+    [
+     "grit",
+     "Know what heroes have, boss? Feet. Know what feet are? Ticklish."
+    ],
+    [
+     "scowl",
+     "That's not very evil, is it? ...Let's do it anyway."
+    ]
+   ],
+   "done2": [
+    [
+     "letter",
+     "\"I am told there was LAUGHING. There is to be no laughing in my lairs.\""
+    ],
+    [
+     "cross",
+     "Sorry, Your Gloominess. It was only the heroes. Mostly."
+    ]
+   ],
+   "lair3": [
+    [
+     "grit",
+     "This one's got two front doors. Whoever built it can't have liked us much."
+    ],
+    [
+     "scowl",
+     "Then we'd better have a room to grumble about it in."
+    ]
+   ],
+   "done3": [
+    [
+     "letter",
+     "\"You have a room just for GRUMBLING? Together? ...How many chairs?\""
+    ]
+   ],
+   "lair4": [
+    [
+     "scowl",
+     "A proper villain reads. We're having a library!"
+    ],
+    [
+     "grit",
+     "Mind out, boss. Tuts like quiet, and Fidgets ARE noise. Keep their rooms well apart."
+    ]
+   ],
+   "done4": [
+    [
+     "letter",
+     "\"Nobody grumbles with me here. They bow, and then they go home. I only mention it.\""
+    ]
+   ],
+   "lair5": [
+    [
+     "grit",
+     "Feel that draft? We can bottle that. One whoosh, and they're back at the front door."
+    ]
+   ],
+   "done5": [
+    [
+     "letter",
+     "\"It is very quiet at the castle. That is how I like it. Write back soon.\""
+    ],
+    [
+     "scowl",
+     "He's put a kiss at the end. And then crossed it out."
+    ]
+   ],
+   "lair6": [
+    [
+     "grit",
+     "Shhh! That's Old Snorer. He was here before the rock was."
+    ],
+    [
+     "scowl",
+     "So if somebody woke him up just as the heroes were walking past..."
+    ],
+    [
+     "grit",
+     "Boss, that's the first properly evil idea you've had. I'm so proud."
+    ]
+   ],
+   "done6": [
+    [
+     "letter",
+     "\"Your next lair is right under my castle. This is NOT so that I can hear you through the floor.\""
+    ]
+   ],
+   "lair7": [
+    [
+     "grit",
+     "Some heroes bring their own shovels now. Traps in the hall won't stop those, so guard the treasure itself."
+    ],
+    [
+     "scowl",
+     "And if the treasure they find is full of pie?"
+    ]
+   ],
+   "done7": [
+    [
+     "king",
+     "Hello? It's your King. I'm not visiting. I'm only shouting down the drain."
+    ],
+    [
+     "king",
+     "Baron Brightbuckle is coming for my treasure. Would you mind it for me? Please?"
+    ]
+   ],
+   "lair8": [
+    [
+     "baron",
+     "I have eleven castles, and I'd like that treasure too! I've brought my own trumpet!"
+    ],
+    [
+     "cross",
+     "Nobody robs our King. He's horrid, but he's OURS."
+    ]
+   ],
+   "done8": [
+    [
+     "king",
+     "I came down to complain about the noise. Is... is that chair taken?"
+    ],
+    [
+     "scowl",
+     "It's Grumbling Night, Your Gloominess. You can go first."
+    ],
+    [
+     "king",
+     "Everybody leaves when I grumble."
+    ],
+    [
+     "grit",
+     "Not here, boss. Here you get soup."
+    ],
+    [
+     "kingglad",
+     "I still have to be horrid on Monday."
+    ],
+    [
+     "glad",
+     "Then we'll see you on Thursday."
+    ]
+   ],
+   "lairmore": [
+    [
+     "grit",
+     "The King wants more lairs, boss. He says each one needs a Grumbling Room, with a good chair in it. No reason."
+    ]
+   ]
+  }
+ }
+}

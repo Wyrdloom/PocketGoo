@@ -1,0 +1,481 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "zone1",
+     "zone2",
+     "zone3",
+     "end"
+    ],
+    "trek": {
+     "screen": "map",
+     "page": 3,
+     "level": 16,
+     "reached": 16,
+     "stars": [
+      3,
+      2,
+      3,
+      3,
+      1,
+      3,
+      2,
+      3,
+      3,
+      1,
+      3,
+      2,
+      3,
+      3,
+      1
+     ],
+     "day": 0
+    }
+   }
+  ],
+  [
+   "spot",
+   "play"
+  ],
+  [
+   "wait",
+   0.8
+  ],
+  [
+   "set",
+   {
+    "ball": {
+     "x": 9,
+     "y": 6.4,
+     "z": 0.0,
+     "vx": 4,
+     "vy": 1,
+     "vz": 0.0,
+     "size": 0.82,
+     "on": false,
+     "rest": false,
+     "hit": 0.0,
+     "touch": "",
+     "thing": -1,
+     "held": null,
+     "nx": 0.0,
+     "ny": 1.0
+    },
+    "cam": [
+     11.5,
+     6.3
+    ]
+   }
+  ],
+  [
+   "wait",
+   0.04
+  ],
+  [
+   "keep",
+   0.5,
+   1.2
+  ],
+  [
+   "wait",
+   0.35
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "zone1",
+       "zone2",
+       "zone3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 1,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.5
+    ]
+   ],
+   "show": [
+    [
+     "keep",
+     0.5,
+     1.2
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "zone1",
+       "zone2",
+       "zone3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 1,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.3
+    ],
+    [
+     "keep",
+     0.5,
+     1.2
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "zone1",
+       "zone2",
+       "zone3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 2,
+       "reached": 2,
+       "stars": [
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "ball": {
+       "x": 18.4,
+       "y": 5.6,
+       "z": 0.0,
+       "vx": 1,
+       "vy": 0,
+       "vz": 0.0,
+       "size": 0.82,
+       "on": false,
+       "rest": false,
+       "hit": 0.0,
+       "touch": "",
+       "thing": -1,
+       "held": null,
+       "nx": 0.0,
+       "ny": 1.0
+      },
+      "cam": [
+       20.0,
+       6.3
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.04
+    ],
+    [
+     "wait",
+     0.5
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "zone1",
+       "zone2",
+       "zone3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 2,
+       "level": 14,
+       "reached": 14,
+       "stars": [
+        3,
+        2,
+        3,
+        3,
+        1,
+        3,
+        2,
+        3,
+        3,
+        1,
+        3,
+        2,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     1.5
+    ],
+    [
+     "set",
+     {
+      "ball": {
+       "x": 9,
+       "y": 6,
+       "z": 0.0,
+       "vx": 4,
+       "vy": 1,
+       "vz": 0.0,
+       "size": 0.82,
+       "on": false,
+       "rest": false,
+       "hit": 0.0,
+       "touch": "",
+       "thing": -1,
+       "held": null,
+       "nx": 0.0,
+       "ny": 1.0
+      },
+      "cam": [
+       11,
+       6.3
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.04
+    ],
+    [
+     "keep",
+     0.5,
+     1.2
+    ],
+    [
+     "wait",
+     0.35
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "zone1",
+       "zone2",
+       "zone3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 2,
+       "reached": 2,
+       "stars": [
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "ball": {
+       "x": 18.6,
+       "y": 6.6,
+       "z": 0.0,
+       "vx": 4,
+       "vy": 2,
+       "vz": 0.0,
+       "size": 0.82,
+       "on": false,
+       "rest": false,
+       "hit": 0.0,
+       "touch": "",
+       "thing": -1,
+       "held": null,
+       "nx": 0.0,
+       "ny": 1.0
+      },
+      "cam": [
+       19.5,
+       6.3
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.04
+    ]
+   ],
+   "show": [
+    [
+     "keep",
+     0.5,
+     1.2
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "zone1",
+       "zone2",
+       "zone3",
+       "end"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 3,
+       "level": 16,
+       "reached": 16,
+       "stars": [
+        3,
+        2,
+        3,
+        3,
+        1,
+        3,
+        2,
+        3,
+        3,
+        1,
+        3,
+        2,
+        3,
+        3,
+        1
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "ball": {
+       "x": 57.0,
+       "y": 6.4,
+       "z": 0.0,
+       "vx": 5,
+       "vy": 1,
+       "vz": 0.0,
+       "size": 0.82,
+       "on": false,
+       "rest": false,
+       "hit": 0.0,
+       "touch": "",
+       "thing": -1,
+       "held": null,
+       "nx": 0.0,
+       "ny": 1.0
+      },
+      "cam": [
+       60,
+       6.3
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.04
+    ],
+    [
+     "wait",
+     3.4
+    ]
+   ],
+   "show": []
+  }
+ ]
+}

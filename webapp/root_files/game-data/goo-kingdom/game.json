@@ -1,0 +1,5420 @@
+{
+ "name": "Goo Kingdom",
+ "order": 2,
+ "category": "Strategy",
+ "icon": "crown",
+ "description": "The King of Gloom has gone home, and the Goo Lands need mending. Send out friends, choose the laws, and answer whoever comes to ask.",
+ "keywords": "kingdom, choices, story, decisions, simulation, management, laws, rebuild, king of gloom, characters, relaxing, seasons, endings, 2.5d",
+ "how": [
+  "Each season, two goos come to ask you something. Every answer shows what it does to your food, cheer, stone, and color.",
+  "Then send out your friends. Tap a land to choose what your friend does there.",
+  "Mending a land takes stone and color. As its color spreads, people move back in, and the next land opens.",
+  "Choose a law for each land. It does something every season, until you change it in the book.",
+  "When you run out of something, one land asks for help, and it costs some cheer until you send somebody.",
+  "The book shows who remembers what, your laws, and what people think of you. That decides how the story can end."
+ ],
+ "tips": [
+  "The small numbers at the top show what this season will do, so look at them before you end it.",
+  "Send each friend to do what they're best at. Pebble mends the most, and Sprig finds the most food.",
+  "With 70 cheer or more, everybody works better.",
+  "An answer with a clock has something more to come, in a later season.",
+  "A friend who stays at home cheers everyone up a little.",
+  "There are four endings. After one, you can go on for as many seasons as you like, or tell the story again."
+ ],
+ "keys": "Move with the arrow keys, and choose with Enter. B opens the book, E ends the season, and Escape skips a story.",
+ "pad_how": "Move with the stick or D-pad, and choose with A. X ends the season, Y opens the book, and B goes back or skips a story.",
+ "pad": {
+  "x": "e",
+  "y": "b",
+  "b": "Escape"
+ },
+ "background": "haze",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start a new kingdom? You'll lose this one, and the endings you've found.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "colors": {
+  "sky": "#4fa8ee",
+  "haze": "#d9efff",
+  "graysky": "#9aa0b4",
+  "grayhaze": "#d3d5de",
+  "hero": "#45a8f5",
+  "ink": "#2b2340",
+  "light": "#ffffff",
+  "shade": "#1d1538d0",
+  "panel": "#fffffff2",
+  "gold": "#ffc83d",
+  "star": "#ffc83d",
+  "good": "#2f9e55",
+  "bad": "#d23c4e",
+  "button": "#2f7de0",
+  "off": "#8a86a0",
+  "bark": "#5a3f86",
+  "gray": "#8e90b4",
+  "stonegray": "#b9b7c6",
+  "dimgray": "#8b899a",
+  "grass": "#6cc04a",
+  "dunes": "#ecd28a",
+  "moss": "#3fa588",
+  "heather": "#a47be0",
+  "sand": "#f0dca0",
+  "mud": "#7f9a78",
+  "slate": "#8d82b8",
+  "sea": "#2f9be8",
+  "graysea": "#7f8fa8",
+  "wood": "#a06a3a",
+  "cream": "#fff1d8",
+  "redcap": "#ef5a5f",
+  "orangecap": "#ff9a4a",
+  "pinkcap": "#ff7fb8",
+  "teal": "#2fb6b0",
+  "purple": "#8b4fd8",
+  "darkpurple": "#5d3aa8",
+  "glowy": "#ffe27a",
+  "pie": "#e8554f",
+  "leafy": "#4f9a3f"
+ },
+ "pictures": {
+  "food": [
+   {
+    "kind": "oval",
+    "x": 0.06,
+    "y": 0.24,
+    "w": 0.56,
+    "h": 0.7,
+    "color": "pie"
+   },
+   {
+    "kind": "oval",
+    "x": 0.38,
+    "y": 0.24,
+    "w": 0.56,
+    "h": 0.7,
+    "color": "pie"
+   },
+   {
+    "kind": "rect",
+    "x": 0.46,
+    "y": 0.06,
+    "w": 0.08,
+    "h": 0.26,
+    "round": 0.04,
+    "color": "wood"
+   },
+   {
+    "kind": "leaf",
+    "x": 0.52,
+    "y": 0.0,
+    "w": 0.36,
+    "h": 0.28,
+    "color": "leafy"
+   }
+  ],
+  "cheer": [
+   {
+    "kind": "oval",
+    "x": 0.03,
+    "y": 0.03,
+    "w": 0.94,
+    "h": 0.94,
+    "color": "gold"
+   },
+   {
+    "kind": "oval",
+    "x": 0.27,
+    "y": 0.27,
+    "w": 0.13,
+    "h": 0.2,
+    "color": "ink"
+   },
+   {
+    "kind": "oval",
+    "x": 0.6,
+    "y": 0.27,
+    "w": 0.13,
+    "h": 0.2,
+    "color": "ink"
+   },
+   {
+    "kind": "polygon",
+    "color": "ink",
+    "points": [
+     [
+      0.22,
+      0.56
+     ],
+     [
+      0.78,
+      0.56
+     ],
+     [
+      0.7,
+      0.72
+     ],
+     [
+      0.58,
+      0.81
+     ],
+     [
+      0.42,
+      0.81
+     ],
+     [
+      0.3,
+      0.72
+     ]
+    ]
+   }
+  ],
+  "stone": [
+   {
+    "kind": "polygon",
+    "color": "#8f97ad",
+    "points": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.62,
+      0.1
+     ],
+     [
+      0.94,
+      0.42
+     ],
+     [
+      0.9,
+      0.82
+     ],
+     [
+      0.5,
+      0.94
+     ],
+     [
+      0.1,
+      0.84
+     ],
+     [
+      0.05,
+      0.5
+     ]
+    ]
+   },
+   {
+    "kind": "polygon",
+    "color": "#c6ccdb",
+    "points": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.62,
+      0.1
+     ],
+     [
+      0.7,
+      0.42
+     ],
+     [
+      0.34,
+      0.54
+     ]
+    ]
+   },
+   {
+    "kind": "polygon",
+    "color": "#aab1c5",
+    "points": [
+     [
+      0.62,
+      0.1
+     ],
+     [
+      0.94,
+      0.42
+     ],
+     [
+      0.9,
+      0.82
+     ],
+     [
+      0.7,
+      0.42
+     ]
+    ]
+   }
+  ],
+  "color": [
+   {
+    "kind": "drop",
+    "x": 0.12,
+    "y": 0.02,
+    "w": 0.76,
+    "h": 0.96,
+    "color": "#ff5fa8"
+   },
+   {
+    "kind": "oval",
+    "x": 0.3,
+    "y": 0.5,
+    "w": 0.26,
+    "h": 0.26,
+    "color": "gold"
+   },
+   {
+    "kind": "oval",
+    "x": 0.5,
+    "y": 0.62,
+    "w": 0.24,
+    "h": 0.24,
+    "color": "#4fc3ff"
+   }
+  ]
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 560,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "page": {
+   "wave": "sine",
+   "from": 520,
+   "to": 640,
+   "time": 0.05,
+   "volume": 0.12
+  },
+  "yes": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 880,
+   "time": 0.18,
+   "volume": 0.25
+  },
+  "no": {
+   "wave": "sine",
+   "from": 260,
+   "to": 180,
+   "time": 0.14,
+   "volume": 0.22
+  },
+  "come": {
+   "wave": "triangle",
+   "from": 380,
+   "to": 620,
+   "time": 0.16,
+   "volume": 0.18
+  },
+  "send": {
+   "wave": "sine",
+   "from": 300,
+   "to": 720,
+   "time": 0.14,
+   "volume": 0.2
+  },
+  "mend": {
+   "wave": "triangle",
+   "from": 330,
+   "to": 990,
+   "time": 0.4,
+   "volume": 0.28
+  },
+  "law": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 520,
+   "time": 0.35,
+   "volume": 0.28
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1300,
+   "time": 0.8,
+   "volume": 0.35
+  },
+  "sad": {
+   "wave": "sine",
+   "from": 420,
+   "to": 240,
+   "time": 0.35,
+   "volume": 0.2
+  },
+  "turn": {
+   "wave": "sine",
+   "from": 240,
+   "to": 480,
+   "time": 0.4,
+   "volume": 0.2
+  }
+ },
+ "content": {
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "right": false,
+    "wears": [
+     "backpack"
+    ]
+   },
+   "moss": {
+    "who": "Old Moss",
+    "color": "#6fb04a",
+    "hat": "flower",
+    "hat_color": "#ff6f9f",
+    "wears": [
+     "glasses",
+     "straw_hat"
+    ],
+    "right": false
+   },
+   "sprig": {
+    "who": "Sprig",
+    "color": "#5fce5a",
+    "hat": "leaf",
+    "hat_color": "#4f9a3f",
+    "wears": [
+     "sprout"
+    ]
+   },
+   "pebble": {
+    "who": "Pebble",
+    "color": "#ff9a4a",
+    "hat": "diamond",
+    "hat_color": "#45a8f5",
+    "wears": [
+     "beanie"
+    ]
+   },
+   "glim": {
+    "who": "Glim",
+    "color": "#ffd23f",
+    "hat": "star",
+    "hat_color": "#8a63c9",
+    "wears": [
+     "wizard_hat"
+    ]
+   },
+   "thorn": {
+    "who": "Thorn",
+    "color": "#6f9a2f",
+    "hat": "bolt",
+    "hat_color": "#ef4d63",
+    "wears": [
+     "horns"
+    ]
+   },
+   "spout": {
+    "who": "Old Spout",
+    "color": "#1fa7b8",
+    "eyes": "one",
+    "hat": "drop",
+    "hat_color": "#ffffff",
+    "wears": [],
+    "mood": "angry"
+   },
+   "bog": {
+    "who": "Bog",
+    "color": "#5a8f7a",
+    "hat": "flower",
+    "hat_color": "#ff5f8f",
+    "wears": [
+     "flowers"
+    ]
+   },
+   "king": {
+    "who": "The King",
+    "color": "#9a45dc",
+    "hat": "moon",
+    "hat_color": "#ffc928",
+    "wears": [
+     "cape",
+     "bow_tie"
+    ]
+   },
+   "pip": {
+    "who": "Pip",
+    "color": "#ffb52e",
+    "hat": "shield",
+    "hat_color": "#c9d3e2",
+    "wears": [
+     "helmet",
+     "shield"
+    ],
+    "right": false
+   },
+   "fern": {
+    "who": "Fern",
+    "color": "#5fce5a",
+    "hat": "leaf",
+    "hat_color": "#4f9a3f",
+    "wears": [
+     "flowers"
+    ]
+   },
+   "cobble": {
+    "who": "Cobble",
+    "color": "#ff9a4a",
+    "hat": "sun",
+    "hat_color": "#ffc928",
+    "wears": [
+     "helmet"
+    ]
+   },
+   "wisp": {
+    "who": "Wisp",
+    "color": "#b98cff",
+    "hat": "moon",
+    "hat_color": "#ffc928",
+    "wears": [
+     "halo"
+    ]
+   },
+   "grumble": {
+    "who": "Sir Grumble",
+    "color": "#5a8f3a",
+    "hat": "shield",
+    "hat_color": "#c9d3e2",
+    "wears": [
+     "helmet",
+     "moustache"
+    ],
+    "mood": "angry"
+   },
+   "baron": {
+    "who": "Baron Dune",
+    "color": "#c9702a",
+    "hat": "sun",
+    "hat_color": "#ffc928",
+    "wears": [
+     "sunglasses",
+     "bow_tie"
+    ]
+   },
+   "boom": {
+    "who": "Boom",
+    "color": "#4a9ff0",
+    "hat": "bolt",
+    "hat_color": "#ffc928",
+    "wears": [
+     "helmet"
+    ],
+    "right": false
+   },
+   "dew": {
+    "who": "Dew",
+    "color": "#63cf52",
+    "hat": "leaf",
+    "hat_color": "#4f9a3f",
+    "wears": [
+     "sprout"
+    ],
+    "right": false
+   },
+   "merle": {
+    "who": "Merle",
+    "color": "#a56bf0",
+    "hat": "star",
+    "hat_color": "#ffc928",
+    "wears": [
+     "wizard_hat",
+     "wand"
+    ],
+    "right": false
+   },
+   "sunny": {
+    "who": "Sunny",
+    "color": "#ffb84d",
+    "hat": "sun",
+    "hat_color": "#ffc928",
+    "wears": [
+     "halo"
+    ],
+    "right": false
+   },
+   "murk": {
+    "who": "Captain Murk",
+    "color": "#8a4a6a",
+    "hat": "shield",
+    "hat_color": "#8f88b0",
+    "wears": [
+     "top_hat"
+    ]
+   },
+   "grub": {
+    "who": "Big Grub",
+    "color": "#a8743a",
+    "hat": "cross",
+    "hat_color": "#8f88b0",
+    "wears": [
+     "chef_hat"
+    ]
+   },
+   "drizzle": {
+    "who": "Lady Drizzle",
+    "color": "#3a86b0",
+    "hat": "drop",
+    "hat_color": "#b5f3ff",
+    "wears": [
+     "bow",
+     "cape"
+    ]
+   },
+   "wick": {
+    "who": "Wick",
+    "color": "#7d6fc9",
+    "hat": "sun",
+    "hat_color": "#ffc928",
+    "wears": [
+     "beanie",
+     "scarf"
+    ],
+    "right": false
+   },
+   "snuff": {
+    "who": "Captain Snuff",
+    "color": "#5b2a86",
+    "eyes": "slits",
+    "hat": "moon",
+    "hat_color": "#ffc928",
+    "wears": [
+     "top_hat"
+    ]
+   },
+   "tansy": {
+    "who": "Skipper Tansy",
+    "color": "#27b39a",
+    "hat": "flower",
+    "hat_color": "#ffc928",
+    "wears": [
+     "top_hat",
+     "scarf"
+    ],
+    "right": false
+   },
+   "digby": {
+    "who": "Digby",
+    "color": "#ff8a3d",
+    "hat": "gem",
+    "hat_color": "#ffc928",
+    "wears": [
+     "helmet",
+     "pickaxe"
+    ],
+    "right": false
+   },
+   "marl": {
+    "who": "Granny Marl",
+    "color": "#e58fb0",
+    "hat": "cloud",
+    "hat_color": "#ffffff",
+    "wears": [
+     "glasses",
+     "bow"
+    ]
+   },
+   "fizz": {
+    "who": "Professor Fizz",
+    "color": "#7fc8b8",
+    "hat": "flower",
+    "hat_color": "#ffe0f0",
+    "wears": [
+     "glasses"
+    ],
+    "right": false
+   },
+   "tumble": {
+    "who": "Tumble",
+    "color": "#e8934a",
+    "hat": "leaf",
+    "hat_color": "#4f9a3f",
+    "wears": [
+     "scarf"
+    ]
+   },
+   "flicker": {
+    "who": "Flicker",
+    "color": "#f0d040",
+    "hat": "bolt",
+    "hat_color": "#ff9a2f",
+    "wears": [
+     "halo"
+    ]
+   },
+   "smudge": {
+    "who": "Sergeant Smudge",
+    "color": "#4b4f8f",
+    "eyes": "slits",
+    "hat": "shield",
+    "hat_color": "#b9c2d6",
+    "wears": [
+     "helmet"
+    ]
+   },
+   "plum": {
+    "who": "Auntie Plum",
+    "color": "#a45bd0",
+    "hat": "flower",
+    "hat_color": "#ffc83d",
+    "wears": [
+     "straw_hat",
+     "scarf"
+    ],
+    "right": false
+   },
+   "frost": {
+    "who": "Frosty",
+    "color": "#a9ecff",
+    "hat": "gem",
+    "hat_color": "#ffffff",
+    "wears": [
+     "scarf"
+    ]
+   },
+   "tack": {
+    "who": "Tack",
+    "color": "#46c25a",
+    "hat": "leaf",
+    "hat_color": "#2f9e55",
+    "wears": [
+     "sprout"
+    ]
+   },
+   "boing": {
+    "who": "Boing",
+    "color": "#ff8a2b",
+    "hat": "bolt",
+    "hat_color": "#ffc83d",
+    "wears": [
+     "headphones"
+    ]
+   },
+   "pud": {
+    "who": "Pud",
+    "color": "#ffcf33",
+    "hat": "shield",
+    "hat_color": "#c9d0dc",
+    "wears": [
+     "helmet"
+    ]
+   },
+   "dither": {
+    "who": "Dither",
+    "color": "#a566f0",
+    "hat": "flower",
+    "hat_color": "#ffffff",
+    "wears": [
+     "bow_tie"
+    ],
+    "mood": "worried"
+   },
+   "squint": {
+    "who": "Squint",
+    "color": "#1fb5a8",
+    "hat": "moon",
+    "hat_color": "#ffc83d",
+    "wears": [
+     "beanie",
+     "monocle"
+    ]
+   },
+   "soot": {
+    "who": "Sergeant Soot",
+    "color": "#7a6d8c",
+    "hat": "shield",
+    "hat_color": "#d23c4e",
+    "wears": [
+     "top_hat",
+     "cape"
+    ],
+    "mood": "angry"
+   },
+   "clank": {
+    "who": "Old Clank",
+    "color": "#a8784c",
+    "eyes": "one",
+    "hat": "sun",
+    "hat_color": "#c9d0dc",
+    "wears": [
+     "helmet",
+     "pickaxe"
+    ]
+   },
+   "hush": {
+    "who": "Madam Hush",
+    "color": "#6a5fc8",
+    "hat": "moon",
+    "hat_color": "#ffc83d",
+    "wears": [
+     "wizard_hat",
+     "scarf"
+    ],
+    "mood": "sleepy"
+   }
+  },
+  "lands": [
+   {
+    "name": "Whispering Woods",
+    "short": "Woods",
+    "x": -2.35,
+    "z": 2.25,
+    "r": 2.05,
+    "ground": "grass",
+    "shore": "sand",
+    "good": 0,
+    "second": 3,
+    "gather": "Gather food"
+   },
+   {
+    "name": "Sunken Ruins",
+    "short": "Ruins",
+    "x": 2.4,
+    "z": 2.0,
+    "r": 2.0,
+    "ground": "dunes",
+    "shore": "sand",
+    "good": 2,
+    "second": 3,
+    "gather": "Gather stone"
+   },
+   {
+    "name": "Glowing Swamp",
+    "short": "Swamp",
+    "x": -2.4,
+    "z": -2.45,
+    "r": 2.05,
+    "ground": "moss",
+    "shore": "mud",
+    "good": 3,
+    "second": 0,
+    "gather": "Gather color"
+   },
+   {
+    "name": "Castle of Gloom",
+    "short": "Castle",
+    "x": 2.35,
+    "z": -2.75,
+    "r": 2.1,
+    "ground": "heather",
+    "shore": "slate",
+    "good": 1,
+    "second": 2,
+    "gather": "Put on a show"
+   }
+  ],
+  "helpers": {
+   "sprig": {
+    "best": "food",
+    "about": "Gathers more food"
+   },
+   "pebble": {
+    "best": "mend",
+    "about": "Mends the most"
+   },
+   "glim": {
+    "best": "color",
+    "about": "Gathers more color"
+   },
+   "tumble": {
+    "best": "stone",
+    "about": "Gathers more stone"
+   },
+   "dither": {
+    "best": "both",
+    "about": "Splits in two, to mend and gather at once"
+   },
+   "king": {
+    "best": "cheer",
+    "about": "Cheers up any land he visits"
+   }
+  },
+  "ask_king": [
+   {
+    "id": "king1",
+    "who": "king",
+    "says": "I came home with you, and I said sorry. But nobody has sat next to me yet. What do I do?",
+    "answers": [
+     {
+      "says": "Come and sit next to me.",
+      "does": [
+       0,
+       3,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "Oh. It's warm here. I'll be very quiet. ...Is that a snail? May I pat it?",
+      "like": 1,
+      "sets": [
+       "king_sat"
+      ],
+      "later": [
+       4,
+       "king2"
+      ]
+     },
+     {
+      "says": "Say sorry to each of them.",
+      "does": [
+       0,
+       7,
+       0,
+       2
+      ],
+      "lean": "all",
+      "then": "All of them? Right. I'll make a list. It's quite a long list.",
+      "like": 1,
+      "sets": [
+       "king_sorry"
+      ],
+      "later": [
+       4,
+       "king2"
+      ]
+     },
+     {
+      "says": "Carry stones with the others.",
+      "does": [
+       0,
+       -2,
+       9,
+       0
+      ],
+      "lean": "you",
+      "then": "I've never carried anything. Is it always this heavy? ...I rather like it.",
+      "like": 1,
+      "sets": [
+       "king_work"
+      ],
+      "later": [
+       4,
+       "king2"
+      ]
+     }
+    ],
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "king2",
+    "who": "king",
+    "says": "I have to tell you something. I kept back one small jar of color. It's here. It's yellow.",
+    "answers": [
+     {
+      "says": "Thank you for telling me.",
+      "does": [
+       0,
+       3,
+       0,
+       7
+      ],
+      "lean": "king",
+      "then": "You're not angry? I practiced for angry. I had a whole speech.",
+      "like": 1,
+      "sets": [
+       "king_told"
+      ]
+     },
+     {
+      "says": "Give it back to everybody.",
+      "does": [
+       0,
+       -2,
+       0,
+       11
+      ],
+      "lean": "all",
+      "then": "There. All of it. I'm still purple! I thought I'd need it to stay purple.",
+      "like": 1
+     },
+     {
+      "says": "Keep it. You may need it.",
+      "does": [
+       0,
+       2,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "For me? Then I'll look after it. I'm good at that part.",
+      "like": 1,
+      "sets": [
+       "king_jar"
+      ],
+      "later": [
+       3,
+       "n_jar"
+      ]
+     }
+    ],
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "glim_king",
+    "who": "glim",
+    "says": "The King's sitting by the pond, going gray at the edges. He won't say why.",
+    "answers": [
+     {
+      "says": "I'll go and sit with him.",
+      "does": [
+       -3,
+       5,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "You both sat there until dark, and nobody said a thing. He's purple again.",
+      "like": 1,
+      "sets": [
+       "king_pond"
+      ]
+     },
+     {
+      "says": "Let's all lend him a bit.",
+      "does": [
+       0,
+       9,
+       0,
+       -6
+      ],
+      "lean": "all",
+      "then": "He's got a green ear now, and one orange foot. He won't let anyone fix it.",
+      "like": 1
+     },
+     {
+      "says": "Has anyone tried tickling?",
+      "does": [
+       0,
+       6,
+       0,
+       -2
+      ],
+      "lean": "merry",
+      "then": "He laughed so hard that he rolled into the pond. The frogs clapped.",
+      "like": 1
+     }
+    ],
+    "from": 3,
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "king3",
+    "who": "king",
+    "says": "That's my castle. It's cold, and it echoes. I'd rather somebody used it for something.",
+    "answers": [
+     {
+      "says": "Anyone may live in it.",
+      "does": [
+       0,
+       9,
+       -4,
+       0
+      ],
+      "lean": "all",
+      "then": "There are socks on my throne! Whose socks are these? ...They're nice socks.",
+      "like": 1,
+      "sets": [
+       "castle_open"
+      ]
+     },
+     {
+      "says": "It's yours. Let's warm it up.",
+      "does": [
+       0,
+       7,
+       -7,
+       0
+      ],
+      "lean": "king",
+      "then": "A fire! And a rug! I always had room for a rug. I never thought of a rug.",
+      "like": 1,
+      "sets": [
+       "castle_king"
+      ]
+     },
+     {
+      "says": "A slide from every window.",
+      "does": [
+       0,
+       10,
+       -8,
+       0
+      ],
+      "lean": "merry",
+      "then": "Wheee! I mean, yes. Very useful. I'll test them all again tomorrow.",
+      "like": 1,
+      "sets": [
+       "castle_slides"
+      ]
+     }
+    ],
+    "from": 4,
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "king_join",
+    "who": "king",
+    "says": "Could you send me somewhere too, to help? I'd say please to everyone. I've been practicing.",
+    "answers": [
+     {
+      "says": "Yes. Welcome to the helpers.",
+      "does": [
+       0,
+       4,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "Please! Thank you! After you! ...That was all of them. How did I do?",
+      "like": 1,
+      "joins": "king"
+     },
+     {
+      "says": "Practice on me a bit longer.",
+      "does": [
+       2,
+       3,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "Please may I please? No? I'll keep at it, please.",
+      "like": 1,
+      "sets": [
+       "king_waits"
+      ],
+      "later": [
+       3,
+       "king_join"
+      ]
+     }
+    ],
+    "from": 4,
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "king4",
+    "who": "king",
+    "says": "I found my crown in a drawer. It's heavy, and it itches. What's it even for?",
+    "answers": [
+     {
+      "says": "For looking after people.",
+      "does": [
+       0,
+       5,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "Nobody ever told me that part. I thought it was for keeping your hat on.",
+      "like": 1,
+      "sets": [
+       "crown_care"
+      ]
+     },
+     {
+      "says": "Leave it here with me.",
+      "does": [
+       0,
+       2,
+       3,
+       0
+      ],
+      "lean": "you",
+      "then": "Gladly. Mind the pointy bits. They're pointier on the inside.",
+      "like": 1,
+      "sets": [
+       "crown_you"
+      ]
+     },
+     {
+      "says": "It cuts lovely biscuits.",
+      "does": [
+       6,
+       4,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "It does! Look at that! They're all crown-shaped. Everyone gets one.",
+      "like": 1,
+      "sets": [
+       "crown_biscuit"
+      ]
+     }
+    ],
+    "from": 4,
+    "led": true,
+    "once": true
+   }
+  ],
+  "ask_woods": [
+   {
+    "id": "pie",
+    "who": "moss",
+    "says": "Everyone's home, and there's exactly one pie. How do we share it?",
+    "answers": [
+     {
+      "says": "Cut it very, very thin.",
+      "does": [
+       -3,
+       6,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Everybody got one crumb. They all say theirs was the best one.",
+      "like": 1
+     },
+     {
+      "says": "The baker decides.",
+      "does": [
+       3,
+       2,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "The baker ate it, and then baked four more to say sorry.",
+      "like": 1
+     },
+     {
+      "says": "A race! First one there.",
+      "does": [
+       -4,
+       8,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "Thorn won. He also went through the pie, the table, and a hedge.",
+      "like": 1
+     }
+    ]
+   },
+   {
+    "id": "thorn1",
+    "who": "thorn",
+    "says": "I can run, but I can't stop. There must be a job for somebody like that!",
+    "answers": [
+     {
+      "says": "Carry the post.",
+      "does": [
+       0,
+       5,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "Letters! Yes! Stand well back from your door in the mornings.",
+      "like": 1,
+      "sets": [
+       "thorn_post"
+      ],
+      "later": [
+       3,
+       "thorn2"
+      ]
+     },
+     {
+      "says": "Pull the plow.",
+      "does": [
+       9,
+       0,
+       0,
+       -2
+      ],
+      "lean": "all",
+      "then": "One field, very long and very straight. It ends somewhere in the next land.",
+      "like": 1
+     },
+     {
+      "says": "Run races for us all.",
+      "does": [
+       -4,
+       9,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "I won! I won again! I'm the only one in it, but still, I WON!",
+      "like": 1
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "thorn2",
+    "who": "thorn",
+    "says": "My post round is going well. It ends at a wall. The same wall, every time.",
+    "answers": [
+     {
+      "says": "Hang a cushion on it.",
+      "does": [
+       0,
+       6,
+       -2,
+       0
+      ],
+      "lean": "merry",
+      "then": "Boff! That's so much better. I went round twice, just for the boff.",
+      "like": 1
+     },
+     {
+      "says": "Move the wall.",
+      "does": [
+       0,
+       5,
+       -7,
+       0
+      ],
+      "lean": "all",
+      "then": "Now it ends in a pond. I like the pond. The letters don't.",
+      "like": 1
+     },
+     {
+      "says": "Teach him to turn left.",
+      "does": [
+       -2,
+       2,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "Left! I can turn LEFT! I'm home every day now, from the other side.",
+      "like": 1,
+      "later": [
+       3,
+       "n_left"
+      ]
+     }
+    ],
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "ponds",
+    "who": "plum",
+    "says": "The little ones walked into the pond again, dear. In a nice straight line. What shall we do?",
+    "answers": [
+     {
+      "says": "Put a fence around it.",
+      "does": [
+       0,
+       3,
+       -5,
+       0
+      ],
+      "lean": "you",
+      "then": "Now they walk around and around the fence. At least they're dry.",
+      "like": 1
+     },
+     {
+      "says": "Paint a path to follow.",
+      "does": [
+       0,
+       7,
+       0,
+       -5
+      ],
+      "lean": "all",
+      "then": "They love it! They've followed it to the bakery, and they won't come back.",
+      "like": 1
+     },
+     {
+      "says": "Let them. They're swimming.",
+      "does": [
+       -3,
+       7,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "So they are! And there I was, holding forty tiny towels.",
+      "like": 1
+     }
+    ]
+   },
+   {
+    "id": "scarves",
+    "who": "plum",
+    "says": "I knitted sixty tiny scarves, and they ate them all. Shall I knit sixty more?",
+    "answers": [
+     {
+      "says": "Yes, out of noodles.",
+      "does": [
+       -5,
+       9,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "They're the best-dressed supper I ever saw.",
+      "like": 1
+     },
+     {
+      "says": "One big blanket instead.",
+      "does": [
+       0,
+       6,
+       0,
+       -3
+      ],
+      "lean": "all",
+      "then": "Sixty little ones under one blanket. It walked past the window just now.",
+      "like": 1
+     },
+     {
+      "says": "Knit something for yourself.",
+      "does": [
+       1,
+       4,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "For me? Well. I have always wanted a hat with a smaller hat on it.",
+      "like": 1,
+      "later": [
+       4,
+       "n_hat"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "bell1",
+    "who": "digby",
+    "says": "I dug up a giant's teacup! It's upside down, and somebody hung a spoon in it.",
+    "answers": [
+     {
+      "says": "Let's ask Granny Marl.",
+      "does": [
+       0,
+       4,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "She says it's a BELL. I was very close. A bell is a cup for noise.",
+      "like": 1,
+      "sets": [
+       "bell"
+      ],
+      "later": [
+       2,
+       "bell2"
+      ]
+     },
+     {
+      "says": "Melt it down for tools.",
+      "does": [
+       0,
+       -3,
+       10,
+       0
+      ],
+      "lean": "you",
+      "then": "Twelve good shovels! They hum a little when it's windy.",
+      "like": 1
+     },
+     {
+      "says": "Fill it with soup.",
+      "does": [
+       5,
+       4,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "It holds enough for everyone, and it goes DONG when you stir it.",
+      "like": 1
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "bell2",
+    "who": "marl",
+    "says": "That bell used to ring for supper, dear, when I was small. Shall it ring again?",
+    "answers": [
+     {
+      "says": "Yes, every single evening.",
+      "does": [
+       -3,
+       8,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Listen to that. There, now it's supper all over the Goo Lands.",
+      "like": 1
+     },
+     {
+      "says": "Only when it matters.",
+      "does": [
+       0,
+       3,
+       2,
+       0
+      ],
+      "lean": "you",
+      "then": "Then we'll all look up when it does. That's how it should be.",
+      "like": 1,
+      "sets": [
+       "bell_quiet"
+      ]
+     },
+     {
+      "says": "Let the little ones ring it.",
+      "does": [
+       0,
+       8,
+       0,
+       -3
+      ],
+      "lean": "merry",
+      "then": "Dong. Dong. Dong. It's been a lovely morning. Dong.",
+      "like": 1,
+      "later": [
+       2,
+       "n_dong"
+      ]
+     }
+    ],
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "pip1",
+    "who": "pip",
+    "says": "I'd like to be a real knight, please. I've brought my own bucket to kneel on.",
+    "answers": [
+     {
+      "says": "Rise, Sir Pip!",
+      "does": [
+       0,
+       6,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "I'm a KNIGHT! May I sit down? My knees are knocking.",
+      "like": 1,
+      "sets": [
+       "sir_pip"
+      ],
+      "later": [
+       3,
+       "pip2"
+      ]
+     },
+     {
+      "says": "Let's ask who agrees.",
+      "does": [
+       -1,
+       5,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Everyone put a hand up! Even Bog, and he put up nine.",
+      "like": 1,
+      "sets": [
+       "sir_pip"
+      ],
+      "later": [
+       3,
+       "pip2"
+      ]
+     },
+     {
+      "says": "Knight the bucket first.",
+      "does": [
+       0,
+       7,
+       -1,
+       0
+      ],
+      "lean": "merry",
+      "then": "Arise, Sir Bucket! It's my turn now. ...Isn't it?",
+      "like": 1,
+      "sets": [
+       "sir_pip"
+      ],
+      "later": [
+       3,
+       "pip2"
+      ]
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "pip2",
+    "who": "pip",
+    "says": "A knight needs a quest! Is there one that's far away, but not very scary?",
+    "answers": [
+     {
+      "says": "Count all the trees.",
+      "does": [
+       4,
+       0,
+       0,
+       3
+      ],
+      "lean": "you",
+      "then": "Four hundred and six! One of them was Sprig, so four hundred and five.",
+      "like": 1
+     },
+     {
+      "says": "Go and sit with the King.",
+      "does": [
+       -2,
+       6,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "I guarded him all afternoon. He showed me his button collection.",
+      "like": 1,
+      "sets": [
+       "pip_king"
+      ]
+     },
+     {
+      "says": "Find the very best puddle.",
+      "does": [
+       0,
+       7,
+       -2,
+       0
+      ],
+      "lean": "merry",
+      "then": "Found it! It's on the bakery floor. I may have made it myself.",
+      "like": 1
+     }
+    ],
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "oak",
+    "who": "sprig",
+    "says": "The oldest oak is leaning on somebody's roof. Do we move the tree, or the house?",
+    "answers": [
+     {
+      "says": "Move the house.",
+      "does": [
+       0,
+       7,
+       -7,
+       0
+      ],
+      "lean": "all",
+      "then": "It took all of us. The house has a better view now, and so does the oak.",
+      "like": 1
+     },
+     {
+      "says": "Cut it, and plant ten more.",
+      "does": [
+       2,
+       0,
+       6,
+       -3
+      ],
+      "lean": "you",
+      "then": "I planted them in a ring. Come back when they're taller than I am.",
+      "like": 1,
+      "later": [
+       5,
+       "n_oaks"
+      ]
+     },
+     {
+      "says": "Prop it up, with a swing.",
+      "does": [
+       0,
+       8,
+       -4,
+       0
+      ],
+      "lean": "merry",
+      "then": "There's a line for the swing already. The oak looks ten years younger.",
+      "like": 1
+     }
+    ]
+   },
+   {
+    "id": "garden",
+    "who": "fern",
+    "says": "I was in a small tower for a long time. I'd like a garden I can get lost in.",
+    "answers": [
+     {
+      "says": "Take the whole meadow.",
+      "does": [
+       5,
+       2,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "I walked all day, and I never saw a wall. Thank you. I grew you some beans.",
+      "like": 1
+     },
+     {
+      "says": "Grow it for all of us.",
+      "does": [
+       9,
+       0,
+       0,
+       -2
+      ],
+      "lean": "all",
+      "then": "We each have a row. Mine's the untidy one with the frog in it.",
+      "like": 1
+     },
+     {
+      "says": "Make it a maze.",
+      "does": [
+       -3,
+       8,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "I got lost for two hours! It was wonderful. Digby's still in there.",
+      "like": 1
+     }
+    ]
+   },
+   {
+    "id": "moonseat",
+    "who": "marl",
+    "says": "One seat on the Goo-Go-Round has never been used. It was saved for somebody. Who gets it?",
+    "answers": [
+     {
+      "says": "I think I know who.",
+      "does": [
+       0,
+       4,
+       0,
+       -1
+      ],
+      "lean": "king",
+      "then": "The little moon? Oh. OH. Of course it was him. I remember now.",
+      "like": 1,
+      "sets": [
+       "moon_king"
+      ]
+     },
+     {
+      "says": "We'll all take turns.",
+      "does": [
+       0,
+       7,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "That's fair, dear. I've put my name down for every Tuesday.",
+      "like": 1
+     },
+     {
+      "says": "Whoever fits in it best!",
+      "does": [
+       0,
+       6,
+       -1,
+       0
+      ],
+      "lean": "merry",
+      "then": "Bog tried. It took six of us, and some butter.",
+      "like": 1
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "frost",
+    "who": "frost",
+    "says": "Brrr, what a lovely morning! It'll be warm by noon, and I'll be a puddle. Any ideas?",
+    "answers": [
+     {
+      "says": "Dig a very cold cellar.",
+      "does": [
+       9,
+       0,
+       -5,
+       0
+      ],
+      "lean": "you",
+      "then": "It's freezing in here! Everyone keeps their butter with me. I love visitors.",
+      "like": 1
+     },
+     {
+      "says": "A shelf in every larder.",
+      "does": [
+       5,
+       3,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "I stay with a new family each week. I know what everyone has for pudding.",
+      "like": 1
+     },
+     {
+      "says": "One field of winter, always.",
+      "does": [
+       0,
+       9,
+       0,
+       -5
+      ],
+      "lean": "merry",
+      "then": "Snowballs in July! I got the baker right between the hats.",
+      "like": 1
+     }
+    ]
+   },
+   {
+    "id": "tack",
+    "who": "tack",
+    "says": "I'm the same green as the grass, so everyone steps on me. I don't mind much. It's just every day.",
+    "answers": [
+     {
+      "says": "Wear a little flag.",
+      "does": [
+       0,
+       4,
+       0,
+       -1
+      ],
+      "lean": "you",
+      "then": "Now they salute me first, and THEN they step on me.",
+      "like": 1
+     },
+     {
+      "says": "Everyone, please look down!",
+      "does": [
+       -2,
+       7,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "They do! They've found eleven buttons, a ring, and somebody's grandpa.",
+      "like": 1
+     },
+     {
+      "says": "Paint that bit of grass pink.",
+      "does": [
+       0,
+       9,
+       0,
+       -6
+      ],
+      "lean": "merry",
+      "then": "I can be seen from the hills! I've never been so easy to find.",
+      "like": 1
+     }
+    ]
+   },
+   {
+    "id": "tumble",
+    "who": "tumble",
+    "says": "I rolled here all the way from Goo Valley to help! I just can't promise to stay in one place.",
+    "answers": [
+     {
+      "says": "Welcome to the helpers!",
+      "does": [
+       -2,
+       3,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Hooray! Point me at something. Downhill, if there is any.",
+      "like": 1,
+      "joins": "tumble"
+     },
+     {
+      "says": "The valley needs you more.",
+      "does": [
+       0,
+       3,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "Then I'll roll home and send you something nice. Mind out below!",
+      "like": 1,
+      "later": [
+       2,
+       "n_valley"
+      ]
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ladder",
+    "who": "sprig",
+    "says": "There's honey at the top of the tallest tree. The bees say we may have it, if we ask nicely.",
+    "answers": [
+     {
+      "says": "Ask nicely, all together.",
+      "does": [
+       7,
+       3,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Sixty of us said please at once. The bees were so surprised that they said yes.",
+      "like": 1
+     },
+     {
+      "says": "Leave it to the bees.",
+      "does": [
+       0,
+       0,
+       0,
+       7
+      ],
+      "lean": "you",
+      "then": "They were so pleased that there are flowers everywhere now.",
+      "like": 1
+     },
+     {
+      "says": "Sing it down.",
+      "does": [
+       4,
+       6,
+       0,
+       -2
+      ],
+      "lean": "merry",
+      "then": "It didn't come down. But three of the bees now sing the low part.",
+      "like": 1
+     }
+    ]
+   },
+   {
+    "id": "sleepy",
+    "who": "moss",
+    "says": "I only sat down for a minute, and a robin has built a nest on my hat. What now?",
+    "answers": [
+     {
+      "says": "Then you'd better sit still.",
+      "does": [
+       0,
+       5,
+       0,
+       3
+      ],
+      "lean": "you",
+      "then": "I've been told to do nothing until June. I've waited my whole life for this.",
+      "like": 1
+     },
+     {
+      "says": "We'll carry you, with the chair.",
+      "does": [
+       0,
+       7,
+       -3,
+       0
+      ],
+      "lean": "all",
+      "then": "I've seen more of the woods this week than in sixty years of walking.",
+      "like": 1
+     },
+     {
+      "says": "Build a hat for the robin.",
+      "does": [
+       -2,
+       6,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "She wears it on Sundays. It's got a very small nest on it.",
+      "like": 1
+     }
+    ]
+   }
+  ],
+  "ask_ruins": [
+   {
+    "id": "bath1",
+    "who": "spout",
+    "says": "There are PEOPLE in my bath! With DUCKS! It's MY bath!",
+    "answers": [
+     {
+      "says": "Share it. Take the deep end.",
+      "does": [
+       0,
+       7,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Hmph. The deep end IS mine. ...One of the ducks may stay.",
+      "like": 1,
+      "sets": [
+       "bath_shared"
+      ],
+      "later": [
+       4,
+       "n_duck"
+      ]
+     },
+     {
+      "says": "It's yours. We'll dig another.",
+      "does": [
+       0,
+       6,
+       -8,
+       2
+      ],
+      "lean": "king",
+      "then": "My own bath, with a door! I shall leave the door open. A bit.",
+      "like": 1,
+      "sets": [
+       "bath_own"
+      ]
+     },
+     {
+      "says": "Make waves! They'll love it.",
+      "does": [
+       -4,
+       9,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "They CHEERED. I did a big one, and they cheered AGAIN. Is this what I'm for?",
+      "like": 1,
+      "sets": [
+       "bath_waves"
+      ],
+      "later": [
+       3,
+       "n_waves"
+      ]
+     }
+    ],
+    "from": 2,
+    "once": true
+   },
+   {
+    "id": "clank1",
+    "who": "clank",
+    "says": "Forty years I dug gray rocks for the King. I've still got them all. Do you want them?",
+    "answers": [
+     {
+      "says": "Yes, every last one!",
+      "does": [
+       0,
+       0,
+       12,
+       -3
+      ],
+      "lean": "you",
+      "then": "Somebody WANTS them? Stand back. There's a big one with a name.",
+      "like": 1,
+      "later": [
+       5,
+       "clank2"
+      ]
+     },
+     {
+      "says": "Paint them first, all of us.",
+      "does": [
+       0,
+       6,
+       7,
+       -5
+      ],
+      "lean": "all",
+      "then": "I did a flower on mine. I've seen one done before.",
+      "like": 1,
+      "later": [
+       5,
+       "clank2"
+      ]
+     },
+     {
+      "says": "You've dug enough. Sit down.",
+      "does": [
+       -1,
+       6,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "Sit? In the daytime? ...I'll try it. Somebody show me how it goes.",
+      "like": 1,
+      "later": [
+       5,
+       "clank2"
+      ]
+     }
+    ],
+    "from": 2,
+    "once": true
+   },
+   {
+    "id": "clank2",
+    "who": "clank",
+    "says": "I sat down for a whole season. Dreadful. There's a flower growing on my helmet. Let me dig something!",
+    "answers": [
+     {
+      "says": "Dig a pond for the frogs.",
+      "does": [
+       0,
+       6,
+       0,
+       2
+      ],
+      "lean": "all",
+      "then": "Forty years, and nobody ever croaked at me to say thank you.",
+      "like": 1
+     },
+     {
+      "says": "Dig up some turnips.",
+      "does": [
+       9,
+       0,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "They come out of the ground, and you can EAT them? Why did we do rocks?",
+      "like": 1
+     },
+     {
+      "says": "Dig a hole. Just for fun.",
+      "does": [
+       0,
+       7,
+       2,
+       0
+      ],
+      "lean": "merry",
+      "then": "It's a good one. People come and stand in it. Mind the edge.",
+      "like": 1
+     }
+    ],
+    "from": 2,
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "grub1",
+    "who": "grub",
+    "says": "I used to eat crystals for BREAKFAST. Now it's porridge. PORRIDGE!",
+    "answers": [
+     {
+      "says": "Then you do the cooking.",
+      "does": [
+       6,
+       3,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Me, a cook? But I've already got the hat! I've ALWAYS had the hat!",
+      "like": 1,
+      "sets": [
+       "grub_cook"
+      ],
+      "later": [
+       3,
+       "grub2"
+      ]
+     },
+     {
+      "says": "Try some rock candy.",
+      "does": [
+       -4,
+       7,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "It crunches! It's PINK! I'm not crying, I bit my cheek.",
+      "like": 1
+     },
+     {
+      "says": "Porridge is good for you.",
+      "does": [
+       4,
+       -2,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "Hmph. ...Is there any more of it? No reason.",
+      "like": 1
+     }
+    ],
+    "from": 2,
+    "once": true
+   },
+   {
+    "id": "grub2",
+    "who": "grub",
+    "says": "My kitchen's open! They like the soup, but they ask about the lumps. The lumps are stones.",
+    "answers": [
+     {
+      "says": "Fewer stones, please.",
+      "does": [
+       5,
+       0,
+       2,
+       0
+      ],
+      "lean": "you",
+      "then": "No stones at all? You people and your fancy cooking.",
+      "like": 1
+     },
+     {
+      "says": "Call it Crunchy Soup.",
+      "does": [
+       0,
+       8,
+       -4,
+       0
+      ],
+      "lean": "merry",
+      "then": "There's a line out of the door! Bring your own spoon. And your own teeth.",
+      "like": 1
+     },
+     {
+      "says": "Ask them for recipes.",
+      "does": [
+       4,
+       5,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "I've got two hundred, and they're all somebody's grandma's. I'll cook every one.",
+      "like": 1
+     }
+    ],
+    "from": 2,
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "scope",
+    "who": "merle",
+    "says": "My hat is mostly for show, and so is my tower. May I put a very large telescope on it?",
+    "answers": [
+     {
+      "says": "Yes, if we all get a look.",
+      "does": [
+       0,
+       8,
+       -6,
+       0
+      ],
+      "lean": "all",
+      "then": "The line goes twice around the hill. Everyone wants to see the moon's other sock.",
+      "like": 1,
+      "later": [
+       4,
+       "n_star"
+      ]
+     },
+     {
+      "says": "Look for good weather, too.",
+      "does": [
+       7,
+       0,
+       -5,
+       0
+      ],
+      "lean": "you",
+      "then": "Rain on Tuesday! I can see it coming from here. It's carrying a bag.",
+      "like": 1
+     },
+     {
+      "says": "Point it at your own hat.",
+      "does": [
+       0,
+       6,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "Remarkable. There's a hole in it, and somebody lives there.",
+      "like": 1
+     }
+    ],
+    "from": 2
+   },
+   {
+    "id": "road",
+    "who": "cobble",
+    "says": "I'm mending the old road. It can be straight and quick, or it can have bends and a view.",
+    "answers": [
+     {
+      "says": "Straight and quick.",
+      "does": [
+       8,
+       0,
+       -6,
+       0
+      ],
+      "lean": "you",
+      "then": "You can smell the bread from here now, and get there while it's hot.",
+      "like": 1
+     },
+     {
+      "says": "Bends, and a view.",
+      "does": [
+       0,
+       10,
+       -7,
+       0
+      ],
+      "lean": "merry",
+      "then": "Nobody's on time any more, and nobody minds. There's a bench at every bend.",
+      "like": 1
+     },
+     {
+      "says": "Ask those who walk on it.",
+      "does": [
+       2,
+       5,
+       -5,
+       0
+      ],
+      "lean": "all",
+      "then": "They want it to go past the bakery. Twice. So it does.",
+      "like": 1
+     }
+    ],
+    "from": 2
+   },
+   {
+    "id": "sand1",
+    "who": "baron",
+    "says": "That sand is mine. So is that sand. I've counted it all. Somebody has moved one!",
+    "answers": [
+     {
+      "says": "Be Baron of the Beach.",
+      "does": [
+       -1,
+       7,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "A beach? With a title? I'll allow it. Bare feet only. I insist.",
+      "like": 1,
+      "sets": [
+       "beach"
+      ],
+      "later": [
+       4,
+       "sand2"
+      ]
+     },
+     {
+      "says": "Lend us some, for bricks.",
+      "does": [
+       0,
+       -2,
+       10,
+       0
+      ],
+      "lean": "you",
+      "then": "LEND. I shall want it back. All nine million, in the same order.",
+      "like": 1
+     },
+     {
+      "says": "Then please sweep it up.",
+      "does": [
+       0,
+       6,
+       1,
+       0
+      ],
+      "lean": "merry",
+      "then": "I've swept a very good pile. It's mostly a hill. I'm Baron of a hill!",
+      "like": 1
+     }
+    ],
+    "from": 2,
+    "once": true
+   },
+   {
+    "id": "sand2",
+    "who": "baron",
+    "says": "They build castles out of MY sand, and theirs are better than mine. What shall I do about it?",
+    "answers": [
+     {
+      "says": "Ask them to teach you.",
+      "does": [
+       0,
+       7,
+       0,
+       1
+      ],
+      "lean": "all",
+      "then": "The secret's water. WATER! I've been building it dry for thirty years.",
+      "like": 1
+     },
+     {
+      "says": "Hold a grand contest.",
+      "does": [
+       -4,
+       9,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "I came fourth! Out of four! They gave me a shell with my name on it.",
+      "like": 1
+     },
+     {
+      "says": "Charge one stone a castle.",
+      "does": [
+       0,
+       -2,
+       7,
+       0
+      ],
+      "lean": "you",
+      "then": "A pile of stones, and hardly any castles. Hm. I've gone wrong somewhere.",
+      "like": 1
+     }
+    ],
+    "from": 2,
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "statue",
+    "who": "pebble",
+    "says": "We found an old statue with no face. It needs one. Whose should it be?",
+    "answers": [
+     {
+      "says": "The King's, but smiling.",
+      "does": [
+       0,
+       5,
+       2,
+       -4
+      ],
+      "lean": "king",
+      "then": "I carved it from memory. I had to ask him to smile. It took all day.",
+      "like": 1,
+      "sets": [
+       "statue_king"
+      ]
+     },
+     {
+      "says": "A new one each week, in chalk.",
+      "does": [
+       0,
+       8,
+       0,
+       -3
+      ],
+      "lean": "merry",
+      "then": "This week it's Bog. We ran out of chalk, but he says it's a good likeness.",
+      "like": 1
+     },
+     {
+      "says": "Leave it. It's anyone.",
+      "does": [
+       0,
+       4,
+       3,
+       0
+      ],
+      "lean": "all",
+      "then": "You're right. Everyone who walks past says it looks like somebody they know.",
+      "like": 1
+     }
+    ],
+    "from": 2
+   },
+   {
+    "id": "cannons",
+    "who": "boom",
+    "says": "My cousins and I have nothing left to guard. It's awfully quiet. Could we go BOOM, just a bit?",
+    "answers": [
+     {
+      "says": "Fireworks!",
+      "does": [
+       0,
+       11,
+       0,
+       -6
+      ],
+      "lean": "merry",
+      "then": "BOOM! Did you see the green one? That was cousin Bim! BOOM!",
+      "like": 1
+     },
+     {
+      "says": "Shoot seeds at the fields.",
+      "does": [
+       10,
+       0,
+       0,
+       -2
+      ],
+      "lean": "all",
+      "then": "The whole hill's planted, and so are two of the farmers. Sorry, farmers!",
+      "like": 1
+     },
+     {
+      "says": "Guard the larder, quietly.",
+      "does": [
+       5,
+       -1,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "boom. Was that quiet enough? It's harder than it looks.",
+      "like": 1
+     }
+    ],
+    "from": 2
+   },
+   {
+    "id": "crystal",
+    "who": "drizzle",
+    "says": "I've come to give back the crystal. I did only borrow it. It looks so WELL on my hat.",
+    "answers": [
+     {
+      "says": "Thank you. It goes home.",
+      "does": [
+       0,
+       -1,
+       0,
+       10
+      ],
+      "lean": "you",
+      "then": "There. My hat feels very plain. ...People keep saying they can see my face.",
+      "like": 1
+     },
+     {
+      "says": "Wear it on feast days.",
+      "does": [
+       0,
+       6,
+       0,
+       5
+      ],
+      "lean": "all",
+      "then": "I'll twirl, so everyone gets some sparkle. Splish, splash!",
+      "like": 1
+     },
+     {
+      "says": "Everyone gets a silly hat!",
+      "does": [
+       0,
+       10,
+       0,
+       -3
+      ],
+      "lean": "merry",
+      "then": "Mine has a fish on it now. So does the fish.",
+      "like": 1
+     }
+    ],
+    "from": 2
+   },
+   {
+    "id": "slippers",
+    "who": "grumble",
+    "says": "I want MY tower back! It's got MY slippers in it! They're the warm ones!",
+    "answers": [
+     {
+      "says": "It's yours. Go on up.",
+      "does": [
+       0,
+       5,
+       -2,
+       0
+      ],
+      "lean": "king",
+      "then": "All mine. All quiet. ...You could come up, if you like. There's a second slipper.",
+      "like": 1
+     },
+     {
+      "says": "Let Fern keep books in it.",
+      "does": [
+       0,
+       6,
+       0,
+       2
+      ],
+      "lean": "all",
+      "then": "Fern reads out loud, and I listen from the stairs. I'm NOT listening. Shh.",
+      "like": 1
+     },
+     {
+      "says": "Here are your slippers.",
+      "does": [
+       0,
+       7,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "Oh. That's all it was, really. My feet were cold. Good night.",
+      "like": 1
+     }
+    ],
+    "from": 2
+   },
+   {
+    "id": "dither",
+    "who": "dither",
+    "says": "I'd like to help you. Or stay at home and be useful there. Or help! Oh, I can't decide.",
+    "answers": [
+     {
+      "says": "Do both. You're good at it.",
+      "does": [
+       -2,
+       4,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "I'll come with you! And I'll come too! We've never agreed so quickly.",
+      "like": 1,
+      "joins": "dither"
+     },
+     {
+      "says": "Write it all down for us.",
+      "does": [
+       0,
+       5,
+       0,
+       2
+      ],
+      "lean": "all",
+      "then": "A book of everything! I've done the first page. Both of the first pages.",
+      "like": 1,
+      "sets": [
+       "dither_book"
+      ]
+     }
+    ],
+    "from": 2,
+    "once": true
+   },
+   {
+    "id": "murk",
+    "who": "murk",
+    "says": "Captain Murk, reporting. My crew's bored. They're good at carrying things off. Um. Carrying things.",
+    "answers": [
+     {
+      "says": "Carry stones to the ruins.",
+      "does": [
+       -4,
+       0,
+       11,
+       0
+      ],
+      "lean": "you",
+      "then": "Heave! We've brought them all back to where we... found them.",
+      "like": 1
+     },
+     {
+      "says": "Carry people over the river.",
+      "does": [
+       -2,
+       8,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Mind the step, madam! They wave at us now. Nobody's ever waved at a captain.",
+      "like": 1
+     },
+     {
+      "says": "Carry each other. A race!",
+      "does": [
+       0,
+       9,
+       -3,
+       0
+      ],
+      "lean": "merry",
+      "then": "We came in first, second, and upside down!",
+      "like": 1
+     }
+    ],
+    "from": 2
+   },
+   {
+    "id": "frogs",
+    "who": "pebble",
+    "says": "The big pool's full of frogs, and they sing all night. Half of us love it. The other half can't sleep.",
+    "answers": [
+     {
+      "says": "Frog songs until ten.",
+      "does": [
+       0,
+       6,
+       0,
+       1
+      ],
+      "lean": "all",
+      "then": "I told them. They looked at me for a while. Now they stop at ten. ALL at ten.",
+      "like": 1
+     },
+     {
+      "says": "Build them their own pool.",
+      "does": [
+       1,
+       7,
+       -6,
+       0
+      ],
+      "lean": "you",
+      "then": "They've moved, and somebody has put up a tiny sign. I think it was the frogs.",
+      "like": 1
+     },
+     {
+      "says": "Give everyone a drum.",
+      "does": [
+       -3,
+       8,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "Now nobody can sleep, so nobody's cross about it.",
+      "like": 1
+     }
+    ],
+    "from": 2
+   }
+  ],
+  "ask_swamp": [
+   {
+    "id": "beds",
+    "who": "bog",
+    "says": "There's MORE of me than there used to be. Nine, last time we looked. And only one bed.",
+    "answers": [
+     {
+      "says": "Build nine beds.",
+      "does": [
+       0,
+       9,
+       -7,
+       0
+      ],
+      "lean": "all",
+      "then": "Nine beds! We still all sleep in the one. But we LIKE having the others.",
+      "like": 1
+     },
+     {
+      "says": "Nine of you could farm.",
+      "does": [
+       10,
+       -1,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "One digs, one plants, and seven of us argue about carrots.",
+      "like": 1
+     },
+     {
+      "says": "Pull yourself together!",
+      "does": [
+       2,
+       5,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "Schloop! There. All one. ...It's a bit crowded in here.",
+      "like": 1
+     }
+    ],
+    "from": 3
+   },
+   {
+    "id": "hush1",
+    "who": "hush",
+    "says": "It's so loud now. So loud now. Could there be an hour that's quiet? That's quiet?",
+    "answers": [
+     {
+      "says": "Yes. Right after lunch.",
+      "does": [
+       1,
+       6,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Shhh. Thank you. Listen, you can hear the grass. The grass.",
+      "like": 1
+     },
+     {
+      "says": "Build you a quiet corner.",
+      "does": [
+       0,
+       7,
+       -5,
+       0
+      ],
+      "lean": "you",
+      "then": "It has one chair. People come to sit in it, and they whisper thank you. Thank you.",
+      "like": 1
+     },
+     {
+      "says": "Humming's nearly quiet.",
+      "does": [
+       0,
+       7,
+       0,
+       -1
+      ],
+      "lean": "merry",
+      "then": "Hmm. Hmm hm. Oh, that's nice. I'd forgotten that I do the high part. High part.",
+      "like": 1,
+      "sets": [
+       "hum"
+      ],
+      "later": [
+       3,
+       "hush2"
+      ]
+     }
+    ],
+    "from": 3,
+    "once": true
+   },
+   {
+    "id": "hush2",
+    "who": "hush",
+    "says": "They hum with me now. With me. We'd like to do it on a stage, just once. Just once.",
+    "answers": [
+     {
+      "says": "On the Goo-Go-Round!",
+      "does": [
+       0,
+       10,
+       0,
+       -3
+      ],
+      "lean": "all",
+      "then": "Round and round we hummed. Even the snail knew it. The snail knew it.",
+      "like": 1
+     },
+     {
+      "says": "In the dark, by the pond.",
+      "does": [
+       0,
+       7,
+       0,
+       4
+      ],
+      "lean": "king",
+      "then": "The King sat right at the front. He hummed along. A bit flat. A bit flat.",
+      "like": 1
+     },
+     {
+      "says": "On stilts!",
+      "does": [
+       0,
+       9,
+       -4,
+       0
+      ],
+      "lean": "merry",
+      "then": "The high part has never been so high. So high.",
+      "like": 1
+     }
+    ],
+    "from": 3,
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "slime",
+    "who": "dew",
+    "says": "My slime slows everybody down. They say it's in the way. I say it's scenery.",
+    "answers": [
+     {
+      "says": "Make it a slide!",
+      "does": [
+       0,
+       9,
+       0,
+       -2
+      ],
+      "lean": "merry",
+      "then": "Wheee! Now they say it's too FAST. There's no pleasing people. Wheee!",
+      "like": 1
+     },
+     {
+      "says": "Only on the steep hills.",
+      "does": [
+       0,
+       4,
+       4,
+       0
+      ],
+      "lean": "you",
+      "then": "Nobody's rolled into the river all week. You're welcome, everybody.",
+      "like": 1
+     },
+     {
+      "says": "We could all slow down.",
+      "does": [
+       -3,
+       7,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "See? You never noticed the snails had such nice faces.",
+      "like": 1
+     }
+    ],
+    "from": 3
+   },
+   {
+    "id": "flies",
+    "who": "sunny",
+    "says": "I light up the marsh all night long, and the fireflies feel a bit left out.",
+    "answers": [
+     {
+      "says": "Take turns, night by night.",
+      "does": [
+       0,
+       5,
+       0,
+       4
+      ],
+      "lean": "all",
+      "then": "On my night off I looked up. Did you know there are STARS?",
+      "like": 1
+     },
+     {
+      "says": "Put on a show together!",
+      "does": [
+       0,
+       9,
+       0,
+       -4
+      ],
+      "lean": "merry",
+      "then": "They did a duck! In lights! Then I did the sun. It's my best one.",
+      "like": 1
+     },
+     {
+      "says": "The marsh needs your light.",
+      "does": [
+       5,
+       1,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "Then I'll stay on. But I've got them doing the corners.",
+      "like": 1
+     }
+    ],
+    "from": 3
+   },
+   {
+    "id": "lamp1",
+    "who": "wick",
+    "says": "The ships can find us again! But Captain Snuff keeps blowing out my lamp. He says it's just habit.",
+    "answers": [
+     {
+      "says": "Give Snuff his own lamp.",
+      "does": [
+       0,
+       6,
+       0,
+       -3
+      ],
+      "lean": "king",
+      "then": "He looked at it for a long time. Then he asked if it had a name.",
+      "like": 1,
+      "sets": [
+       "snuff_lamp"
+      ],
+      "later": [
+       3,
+       "lamp2"
+      ]
+     },
+     {
+      "says": "Build the lighthouse higher.",
+      "does": [
+       7,
+       0,
+       -8,
+       0
+      ],
+      "lean": "you",
+      "then": "He can't puff that far! Two ships came in today, with bread.",
+      "like": 1
+     },
+     {
+      "says": "Bake cakes with candles on.",
+      "does": [
+       -5,
+       10,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "He blew out six hundred. He's never been so happy. He's asleep in the icing.",
+      "like": 1
+     }
+    ],
+    "from": 3,
+    "once": true
+   },
+   {
+    "id": "lamp2",
+    "who": "snuff",
+    "says": "I've kept that lamp lit for nine nights. I nearly blew it out on the fourth. But I DIDN'T.",
+    "answers": [
+     {
+      "says": "I'm proud of you.",
+      "does": [
+       0,
+       8,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "Nobody's ever... It's just smoke. In my eye. From the lamp. That I kept LIT.",
+      "like": 1,
+      "sets": [
+       "snuff_keeper"
+      ]
+     },
+     {
+      "says": "There's a second lighthouse.",
+      "does": [
+       8,
+       0,
+       -3,
+       0
+      ],
+      "lean": "you",
+      "then": "MINE? A whole one? The King's going to hear about this! He'll be so pleased!",
+      "like": 1,
+      "sets": [
+       "snuff_keeper"
+      ]
+     },
+     {
+      "says": "You may blow out just one.",
+      "does": [
+       0,
+       9,
+       0,
+       -3
+      ],
+      "lean": "merry",
+      "then": "Pffff! ...That was the best one of my life. Right. Back to work.",
+      "like": 1
+     }
+    ],
+    "from": 3,
+    "led": true,
+    "once": true
+   },
+   {
+    "id": "ship",
+    "who": "tansy",
+    "says": "Ahoy! I've room to land one thing before the tide goes out. What'll it be?",
+    "answers": [
+     {
+      "says": "Melons!",
+      "does": [
+       11,
+       0,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "Melons away! That one rolled off by itself. I think it has plans.",
+      "like": 1
+     },
+     {
+      "says": "Paints from far away.",
+      "does": [
+       0,
+       0,
+       0,
+       10
+      ],
+      "lean": "all",
+      "then": "There's one in here that nobody has a name for yet. Be careful with it.",
+      "like": 1
+     },
+     {
+      "says": "Whatever's making that noise.",
+      "does": [
+       -2,
+       9,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "It's a parrot! It only knows one word, and it's 'melons'.",
+      "like": 1
+     }
+    ],
+    "from": 3
+   },
+   {
+    "id": "lookout",
+    "who": "squint",
+    "says": "I'm the lookout, but there's nothing to look out for. So I waved at a rainbow again.",
+    "answers": [
+     {
+      "says": "Wave at everyone who comes.",
+      "does": [
+       0,
+       8,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "I've waved at two hundred people and one gate. The gate was a mistake.",
+      "like": 1
+     },
+     {
+      "says": "Look out for rain.",
+      "does": [
+       8,
+       0,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "Rain at three o'clock! Everybody bring in the washing! ...It was a bee.",
+      "like": 1
+     },
+     {
+      "says": "Let's paint one that stays.",
+      "does": [
+       0,
+       11,
+       0,
+       -7
+      ],
+      "lean": "merry",
+      "then": "It goes from the bakery to the pond. I wave at it every morning. It's very good.",
+      "like": 1
+     }
+    ],
+    "from": 3
+   },
+   {
+    "id": "walk",
+    "who": "wisp",
+    "says": "The swamp's lovely at night, but nobody comes. They're afraid of getting lost. I could guide them.",
+    "answers": [
+     {
+      "says": "Hang up little lanterns.",
+      "does": [
+       0,
+       8,
+       0,
+       -4
+      ],
+      "lean": "you",
+      "then": "They follow the lights, and I follow them, and nobody's scared at all.",
+      "like": 1
+     },
+     {
+      "says": "Hold hands, all of you.",
+      "does": [
+       1,
+       7,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Forty of us, all in a row. We lost one, but we'd got one too many.",
+      "like": 1
+     },
+     {
+      "says": "Get lost on purpose!",
+      "does": [
+       -3,
+       9,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "We found a hill nobody knew about. We don't know where it is, either.",
+      "like": 1
+     }
+    ],
+    "from": 3
+   },
+   {
+    "id": "gates",
+    "who": "flicker",
+    "says": "The old gates down here still change places all day long. Should we stop them?",
+    "answers": [
+     {
+      "says": "Yes. People are late.",
+      "does": [
+       5,
+       0,
+       3,
+       0
+      ],
+      "lean": "you",
+      "then": "They've all stopped. It's a bit quiet. One of them still wiggles when you're not looking.",
+      "like": 1
+     },
+     {
+      "says": "Leave just one, for fun.",
+      "does": [
+       0,
+       7,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Nobody knows where it'll take them, and there's always somebody waiting to find out.",
+      "like": 1
+     },
+     {
+      "says": "Put up signs that move too.",
+      "does": [
+       0,
+       9,
+       -4,
+       0
+      ],
+      "lean": "merry",
+      "then": "This way! No, this way! I haven't laughed so much since I was in a cave.",
+      "like": 1
+     }
+    ],
+    "from": 3
+   },
+   {
+    "id": "soup",
+    "who": "pud",
+    "says": "The King's guards gave me soup once. One of them asked me what yellow tastes like. I'd like to go back.",
+    "answers": [
+     {
+      "says": "Take them a whole pot.",
+      "does": [
+       -6,
+       9,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "It was pumpkin. They all went very quiet. Then they asked for more.",
+      "like": 1
+     },
+     {
+      "says": "Bring them all here.",
+      "does": [
+       -8,
+       8,
+       4,
+       0
+      ],
+      "lean": "all",
+      "then": "They came in a line, with their own spoons. They've done the washing up, and the wall.",
+      "like": 1
+     },
+     {
+      "says": "Tell them it tastes of Glim.",
+      "does": [
+       0,
+       5,
+       0,
+       1
+      ],
+      "lean": "merry",
+      "then": "Now they all want to lick Glim. I think I've made things worse.",
+      "like": 1
+     }
+    ],
+    "from": 3
+   },
+   {
+    "id": "mist",
+    "who": "bog",
+    "says": "The mist's back this morning. We rather like it, but someone just said good day to a tree.",
+    "answers": [
+     {
+      "says": "Ring a bell in the mist.",
+      "does": [
+       0,
+       5,
+       -2,
+       0
+      ],
+      "lean": "all",
+      "then": "Ding! Now they say good day to the bell. It's a start.",
+      "like": 1
+     },
+     {
+      "says": "Paint the paths white.",
+      "does": [
+       4,
+       4,
+       0,
+       -5
+      ],
+      "lean": "you",
+      "then": "We can see the way! One of us has a white foot. All right, six of us.",
+      "like": 1
+     },
+     {
+      "says": "Hide and seek!",
+      "does": [
+       -2,
+       9,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "We're still looking for the last one. It might be us.",
+      "like": 1
+     }
+    ],
+    "from": 3
+   }
+  ],
+  "ask_castle": [
+   {
+    "id": "soot",
+    "who": "soot",
+    "says": "NOBODY STANDS IN A LINE ANY MORE! What's a SERGEANT for, if there's NO LINE?",
+    "answers": [
+     {
+      "says": "A dance. That's a line.",
+      "does": [
+       -3,
+       10,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "LEFT FOOT! RIGHT FOOT! WIGGLE! I SAID WIGGLE! ...This is WONDERFUL.",
+      "like": 1
+     },
+     {
+      "says": "Look after the lunch line.",
+      "does": [
+       7,
+       1,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "ONE BUN EACH! NO PUSHING! ...You there. You look hungry. Two buns.",
+      "like": 1
+     },
+     {
+      "says": "Say it softly. They'll listen.",
+      "does": [
+       0,
+       6,
+       0,
+       2
+      ],
+      "lean": "all",
+      "then": "Like this? ...They heard me. They ALL heard me. My throat feels lovely.",
+      "like": 1
+     }
+    ],
+    "from": 4
+   },
+   {
+    "id": "smudge",
+    "who": "smudge",
+    "says": "I still guard the road, but everybody's allowed on it now. It's all WRONG.",
+    "answers": [
+     {
+      "says": "Say hello in place of halt.",
+      "does": [
+       0,
+       8,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "HAL... lo. Hallo! Hallo, there! They stop anyway, just to talk to me!",
+      "like": 1
+     },
+     {
+      "says": "Count who goes past.",
+      "does": [
+       4,
+       0,
+       3,
+       0
+      ],
+      "lean": "you",
+      "then": "Three hundred and twelve, and a drop. I waved the drop through.",
+      "like": 1
+     },
+     {
+      "says": "Ask each one for a joke.",
+      "does": [
+       0,
+       9,
+       -2,
+       0
+      ],
+      "lean": "merry",
+      "then": "NOBODY gets past me without one! There's a very good one about a duck.",
+      "like": 1
+     }
+    ],
+    "from": 4
+   },
+   {
+    "id": "bounce",
+    "who": "boing",
+    "says": "Have you noticed how BOUNCY the castle's floors are? May I? May everybody?",
+    "answers": [
+     {
+      "says": "Everybody bounce!",
+      "does": [
+       0,
+       12,
+       -6,
+       0
+      ],
+      "lean": "merry",
+      "then": "BOING! We've got a skylight now! We didn't before! BOING!",
+      "like": 1
+     },
+     {
+      "says": "Outside, please.",
+      "does": [
+       0,
+       3,
+       3,
+       0
+      ],
+      "lean": "you",
+      "then": "The moat's bouncy as well! Once.",
+      "like": 1
+     },
+     {
+      "says": "After breakfast, by turns.",
+      "does": [
+       -1,
+       7,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "There's a list. I'm on it six times, under different hats.",
+      "like": 1
+     }
+    ],
+    "from": 4
+   },
+   {
+    "id": "looking",
+    "who": "fizz",
+    "says": "Fascinating! Color comes back faster wherever somebody's looking at it. What shall we do about it?",
+    "answers": [
+     {
+      "says": "Go and look, all of us.",
+      "does": [
+       -4,
+       0,
+       0,
+       10
+      ],
+      "lean": "all",
+      "then": "We looked at one gray hill until supper, and it blushed!",
+      "like": 1
+     },
+     {
+      "says": "Measure it, Professor.",
+      "does": [
+       0,
+       1,
+       -1,
+       7
+      ],
+      "lean": "you",
+      "then": "I've drawn a graph! It was gray. I looked at it, and now it isn't.",
+      "like": 1
+     },
+     {
+      "says": "Then look at the King more.",
+      "does": [
+       0,
+       5,
+       0,
+       5
+      ],
+      "lean": "king",
+      "then": "He pretends not to notice. But he's gone the purple of a really good plum.",
+      "like": 1
+     }
+    ],
+    "from": 4
+   },
+   {
+    "id": "captains",
+    "who": "murk",
+    "says": "We captains had a chat. If the King isn't King any more, then who are we?",
+    "answers": [
+     {
+      "says": "You're our neighbors.",
+      "does": [
+       -1,
+       8,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Neighbors! Grub has already borrowed a cup of sugar, and the cup.",
+      "like": 1
+     },
+     {
+      "says": "You're his friends.",
+      "does": [
+       0,
+       7,
+       0,
+       2
+      ],
+      "lean": "king",
+      "then": "I'll tell him that. He'll say hmph. It's his happy hmph.",
+      "like": 1
+     },
+     {
+      "says": "You're a marching band.",
+      "does": [
+       0,
+       10,
+       -3,
+       0
+      ],
+      "lean": "merry",
+      "then": "Grub's on the pots, Drizzle's on the gong, and I've got a TROMBONE!",
+      "like": 1
+     }
+    ],
+    "from": 4
+   },
+   {
+    "id": "graywall",
+    "who": "squint",
+    "says": "I found out who paints the castle wall gray at night. It's a guard who never heard that it's over.",
+    "answers": [
+     {
+      "says": "Tell him, over some cake.",
+      "does": [
+       -4,
+       9,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "He put down his brush and said, 'So I can go home?' He'd already packed.",
+      "like": 1
+     },
+     {
+      "says": "Swap his paint for pink.",
+      "does": [
+       0,
+       9,
+       0,
+       -3
+      ],
+      "lean": "merry",
+      "then": "He painted all night, and he never noticed! The wall's gorgeous.",
+      "like": 1
+     },
+     {
+      "says": "Wash it off each morning.",
+      "does": [
+       0,
+       0,
+       -2,
+       6
+      ],
+      "lean": "you",
+      "then": "He paints it, and we wash it. He says good morning now. It's a start.",
+      "like": 1
+     }
+    ],
+    "from": 4
+   },
+   {
+    "id": "sword",
+    "who": "moss",
+    "says": "I gave you my old sword once, for a hard job. The job's done. What becomes of the sword?",
+    "answers": [
+     {
+      "says": "Make a plow out of it.",
+      "does": [
+       9,
+       0,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "It never liked fighting. It sings when it turns the ground. Listen.",
+      "like": 1
+     },
+     {
+      "says": "Hang it up, to remember.",
+      "does": [
+       0,
+       5,
+       2,
+       0
+      ],
+      "lean": "you",
+      "then": "High on the wall, where it can see everybody. Good. Good old thing.",
+      "like": 1
+     },
+     {
+      "says": "It'll cut an enormous cake.",
+      "does": [
+       -6,
+       12,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "One slice each, and the biggest for the sword. It's earned it.",
+      "like": 1
+     }
+    ],
+    "from": 4
+   },
+   {
+    "id": "names",
+    "who": "dither",
+    "says": "The map still says 'Castle of Gloom'. Nobody likes it. Or do they? I made a list of names!",
+    "answers": [
+     {
+      "says": "Let everyone vote.",
+      "does": [
+       0,
+       8,
+       0,
+       -1
+      ],
+      "lean": "all",
+      "then": "'Castle of Room' won, because there's so much of it. I voted for all of them.",
+      "like": 1,
+      "sets": [
+       "room_name"
+      ]
+     },
+     {
+      "says": "The King should choose.",
+      "does": [
+       0,
+       6,
+       0,
+       2
+      ],
+      "lean": "king",
+      "then": "He thought for three days. He'd like 'Home'. Then he went and hid.",
+      "like": 1,
+      "sets": [
+       "home_name"
+      ]
+     },
+     {
+      "says": "The Wobbly Castle!",
+      "does": [
+       0,
+       9,
+       -2,
+       0
+      ],
+      "lean": "merry",
+      "then": "It didn't use to wobble! It does now. I think it heard you.",
+      "like": 1,
+      "sets": [
+       "wobbly_name"
+      ]
+     }
+    ],
+    "from": 4,
+    "once": true
+   },
+   {
+    "id": "party",
+    "who": "drizzle",
+    "says": "The last feast here had gray cake, and nobody was asked to dance. Shall we have another?",
+    "answers": [
+     {
+      "says": "Yes, and everybody dances.",
+      "does": [
+       -7,
+       12,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "I danced with a guard, a frog, and the King. The frog led.",
+      "like": 1
+     },
+     {
+      "says": "A quiet supper will do.",
+      "does": [
+       -2,
+       5,
+       0,
+       2
+      ],
+      "lean": "you",
+      "then": "Candles, and soup, and nobody shouting. Do you know, I took off my hat.",
+      "like": 1
+     },
+     {
+      "says": "Come as somebody else!",
+      "does": [
+       -5,
+       13,
+       0,
+       -3
+      ],
+      "lean": "merry",
+      "then": "Everyone came as the King. He came as you. He had a little backpack.",
+      "like": 1
+     }
+    ],
+    "from": 4
+   },
+   {
+    "id": "letters",
+    "who": "snuff",
+    "says": "There's a room full of letters. The King never opened them. They're all from people asking to play.",
+    "answers": [
+     {
+      "says": "Read them to him.",
+      "does": [
+       0,
+       9,
+       0,
+       1
+      ],
+      "lean": "king",
+      "then": "We read until the candle went out by itself. He wants to answer every one.",
+      "like": 1
+     },
+     {
+      "says": "Answer them, all of us.",
+      "does": [
+       -2,
+       8,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "'Dear Fern, yes. Sorry it's so late.' That's four hundred down.",
+      "like": 1
+     },
+     {
+      "says": "Fold them into birds!",
+      "does": [
+       0,
+       8,
+       0,
+       2
+      ],
+      "lean": "merry",
+      "then": "He laughed! Then he unfolded one, to read it. Then he read them all.",
+      "like": 1
+     }
+    ],
+    "from": 4,
+    "once": true
+   }
+  ],
+  "ask_laws": [
+   {
+    "id": "l_table",
+    "who": "moss",
+    "says": "The long table's so long that the soup is cold by the time it gets to the far end.",
+    "answers": [
+     {
+      "says": "A pot at each end.",
+      "does": [
+       -4,
+       7,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Now both ends are warm, and the middle has two spoons.",
+      "like": 1
+     },
+     {
+      "says": "Slide the bowls, fast!",
+      "does": [
+       -3,
+       8,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "It's quick, and it's exciting. Do wear a coat.",
+      "like": 1
+     },
+     {
+      "says": "Eat in two sittings.",
+      "does": [
+       4,
+       -1,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "First sitting, and second sitting. I've joined both.",
+      "like": 1
+     }
+    ],
+    "needs": [
+     "law_table"
+    ],
+    "once": true
+   },
+   {
+    "id": "l_plant",
+    "who": "fern",
+    "says": "We've planted two for every one we picked, as the law says. Now I can't find my house.",
+    "answers": [
+     {
+      "says": "Climb up and look for it.",
+      "does": [
+       3,
+       4,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "There it is! And there's Digby's hat, and there's Digby!",
+      "like": 1
+     },
+     {
+      "says": "Live in the trees, then.",
+      "does": [
+       0,
+       8,
+       -4,
+       0
+      ],
+      "lean": "merry",
+      "then": "Mornings are lovely up here. The squirrels bring round a paper.",
+      "like": 1
+     },
+     {
+      "says": "Cut one path, no more.",
+      "does": [
+       3,
+       0,
+       4,
+       -2
+      ],
+      "lean": "you",
+      "then": "It goes from my door to the jam. That's really all I need.",
+      "like": 1
+     }
+    ],
+    "needs": [
+     "law_plant"
+    ],
+    "once": true
+   },
+   {
+    "id": "l_nap",
+    "who": "thorn",
+    "says": "I had my nap, as the law says. I had it while I was running. Where AM I?",
+    "answers": [
+     {
+      "says": "Home. You ran in a circle.",
+      "does": [
+       0,
+       6,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "So I did! That's the best nap I ever had. Which way's lunch?",
+      "like": 1
+     },
+     {
+      "says": "Naps are for lying down.",
+      "does": [
+       3,
+       3,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "Lying DOWN? ...Oh. OH. Why did nobody say?",
+      "like": 1
+     },
+     {
+      "says": "Do it again, with a map!",
+      "does": [
+       -3,
+       8,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "I've been to the sea and back, and I dreamed about a hedge.",
+      "like": 1
+     }
+    ],
+    "needs": [
+     "law_nap"
+    ],
+    "once": true
+   },
+   {
+    "id": "l_carry",
+    "who": "plum",
+    "says": "Everybody brings home a stone, as the law says. The little ones bring one each. There are sixty of them.",
+    "answers": [
+     {
+      "says": "Build them a tiny castle.",
+      "does": [
+       0,
+       9,
+       -3,
+       0
+      ],
+      "lean": "merry",
+      "then": "It has sixty rooms. Each is just big enough to be cross in.",
+      "like": 1
+     },
+     {
+      "says": "Pave the way to school.",
+      "does": [
+       0,
+       4,
+       4,
+       0
+      ],
+      "lean": "all",
+      "then": "They hop from their own stone to the next. They've never been so early.",
+      "like": 1
+     },
+     {
+      "says": "Good. We need them.",
+      "does": [
+       0,
+       -1,
+       9,
+       0
+      ],
+      "lean": "you",
+      "then": "They're very proud, dear. One of them brought a potato.",
+      "like": 1
+     }
+    ],
+    "from": 2,
+    "needs": [
+     "law_carry"
+    ],
+    "once": true
+   },
+   {
+    "id": "l_mend",
+    "who": "clank",
+    "says": "The law says a wall is yours if you mend it. I've mended eleven. What do I do with eleven walls?",
+    "answers": [
+     {
+      "says": "Give them to newcomers.",
+      "does": [
+       0,
+       9,
+       -1,
+       0
+      ],
+      "lean": "all",
+      "then": "They cried. I cried. It's a lot of crying, for walls.",
+      "like": 1
+     },
+     {
+      "says": "Put a roof on four.",
+      "does": [
+       0,
+       7,
+       -4,
+       0
+      ],
+      "lean": "you",
+      "then": "That's a HOUSE! I've made a house by accident!",
+      "like": 1
+     },
+     {
+      "says": "A maze for the ducks.",
+      "does": [
+       -2,
+       8,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "Duck number three's the clever one. Duck number five lives there now.",
+      "like": 1
+     }
+    ],
+    "from": 2,
+    "needs": [
+     "law_mend"
+    ],
+    "once": true
+   },
+   {
+    "id": "l_faces",
+    "who": "merle",
+    "says": "The law says each wall needs a silly face. Somebody has drawn mine. It looks just like me.",
+    "answers": [
+     {
+      "says": "Then it's a good wall.",
+      "does": [
+       0,
+       6,
+       0,
+       1
+      ],
+      "lean": "you",
+      "then": "It IS rather handsome. I've started saying good morning to it.",
+      "like": 1
+     },
+     {
+      "says": "Draw one back!",
+      "does": [
+       0,
+       10,
+       0,
+       -4
+      ],
+      "lean": "merry",
+      "then": "I gave Pebble enormous ears. It's a war now, and it's the best one yet.",
+      "like": 1
+     },
+     {
+      "says": "Everyone, add a hat.",
+      "does": [
+       0,
+       8,
+       0,
+       -2
+      ],
+      "lean": "all",
+      "then": "It has forty hats now, and mine's on top. As it should be.",
+      "like": 1
+     }
+    ],
+    "from": 2,
+    "needs": [
+     "law_faces"
+    ],
+    "once": true
+   },
+   {
+    "id": "l_lamps",
+    "who": "wisp",
+    "says": "The lanterns burn all night, as the law says. The moon has asked if we still need it.",
+    "answers": [
+     {
+      "says": "Tell the moon we do.",
+      "does": [
+       0,
+       7,
+       0,
+       2
+      ],
+      "lean": "all",
+      "then": "I shouted it from the hill. It came out from behind a cloud!",
+      "like": 1
+     },
+     {
+      "says": "Put half of them out.",
+      "does": [
+       0,
+       1,
+       0,
+       6
+      ],
+      "lean": "you",
+      "then": "Better. There's room for the dark again, between the lights.",
+      "like": 1
+     },
+     {
+      "says": "Hang one on the moon.",
+      "does": [
+       0,
+       9,
+       0,
+       -4
+      ],
+      "lean": "merry",
+      "then": "We nearly reached it! We've got a very tall ladder now.",
+      "like": 1
+     }
+    ],
+    "from": 3,
+    "needs": [
+     "law_lamps"
+    ],
+    "once": true
+   },
+   {
+    "id": "l_dark",
+    "who": "sunny",
+    "says": "The dark hours are lovely. But I'm a LAMP, and I don't know what to do with my evenings.",
+    "answers": [
+     {
+      "says": "Come and tell stories.",
+      "does": [
+       0,
+       8,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "I did the one about the sun. It's about me, really. They asked for it twice.",
+      "like": 1
+     },
+     {
+      "says": "Sleep. You've earned it.",
+      "does": [
+       0,
+       4,
+       0,
+       4
+      ],
+      "lean": "king",
+      "then": "So that's what it looks like when you close your eyes! It's so DETAILED.",
+      "like": 1
+     },
+     {
+      "says": "Be a very bright surprise.",
+      "does": [
+       0,
+       8,
+       0,
+       -3
+      ],
+      "lean": "merry",
+      "then": "BOO! They screamed, and then they clapped. I'm booked until spring.",
+      "like": 1
+     }
+    ],
+    "from": 3,
+    "needs": [
+     "law_dark"
+    ],
+    "once": true
+   },
+   {
+    "id": "l_bright",
+    "who": "hush",
+    "says": "Everybody wears something bright, by law. By law. I've only got gray. Only gray.",
+    "answers": [
+     {
+      "says": "Here. Have my scarf.",
+      "does": [
+       0,
+       8,
+       0,
+       -1
+      ],
+      "lean": "king",
+      "then": "It's so orange. So orange. I can hear it from here. I love it. Love it.",
+      "like": 1
+     },
+     {
+      "says": "Gray with one bright button.",
+      "does": [
+       0,
+       6,
+       0,
+       1
+      ],
+      "lean": "you",
+      "then": "One small button. One. People lean in to look. They lean in.",
+      "like": 1
+     },
+     {
+      "says": "Let the little ones paint you.",
+      "does": [
+       0,
+       9,
+       0,
+       -3
+      ],
+      "lean": "merry",
+      "then": "I'm spotted now. Spotted now. Even the echo sounds spotted.",
+      "like": 1
+     }
+    ],
+    "from": 3,
+    "needs": [
+     "law_bright"
+    ],
+    "once": true
+   },
+   {
+    "id": "l_open",
+    "who": "smudge",
+    "says": "The gates stay open now, by law. A cow came in. It's in the throne room. It seems happy.",
+    "answers": [
+     {
+      "says": "Then the cow may stay.",
+      "does": [
+       6,
+       4,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "It gave milk, and it said moo to the King. He said it was good advice.",
+      "like": 1
+     },
+     {
+      "says": "Show it out, politely.",
+      "does": [
+       0,
+       3,
+       2,
+       0
+      ],
+      "lean": "you",
+      "then": "I said, 'After you, madam.' She went. Then she came back with a friend.",
+      "like": 1
+     },
+     {
+      "says": "All hail the cow!",
+      "does": [
+       -3,
+       10,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "She held court all afternoon. Her answer was always moo, and everyone felt better.",
+      "like": 1
+     }
+    ],
+    "from": 4,
+    "needs": [
+     "law_open"
+    ],
+    "once": true
+   },
+   {
+    "id": "l_night",
+    "who": "king",
+    "says": "I say good night to everybody now. It takes until morning. Then I have to start again.",
+    "answers": [
+     {
+      "says": "We'll come and say it to you.",
+      "does": [
+       -1,
+       10,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "They stood outside my window. All of them. 'Good night, King.' I didn't sleep a wink.",
+      "like": 1
+     },
+     {
+      "says": "Do one street a night.",
+      "does": [
+       0,
+       6,
+       0,
+       2
+      ],
+      "lean": "you",
+      "then": "Tonight it's Bakery Lane. They've started leaving me buns.",
+      "like": 1
+     },
+     {
+      "says": "Shout it off the roof!",
+      "does": [
+       0,
+       9,
+       -1,
+       0
+      ],
+      "lean": "merry",
+      "then": "GOOD NIGHT! ...And they all shouted back! And THEN a cow did!",
+      "like": 1
+     }
+    ],
+    "from": 4,
+    "needs": [
+     "law_night"
+    ],
+    "once": true
+   },
+   {
+    "id": "l_off",
+    "who": "soot",
+    "says": "It's my DAY OFF, by law, and I don't know HOW! Is there a DRILL for it?",
+    "answers": [
+     {
+      "says": "Lie down. Look at clouds.",
+      "does": [
+       0,
+       7,
+       0,
+       1
+      ],
+      "lean": "all",
+      "then": "THAT ONE'S A BUN! ...that one's a bun as well. ...zzz.",
+      "like": 1
+     },
+     {
+      "says": "Try fishing.",
+      "does": [
+       8,
+       2,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "I told them to line up, and they DID. Eleven fish! In order of SIZE!",
+      "like": 1
+     },
+     {
+      "says": "Shout at the sea.",
+      "does": [
+       -1,
+       8,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "AND THE SEA SHOUTED BACK! We're going again on Thursday!",
+      "like": 1
+     }
+    ],
+    "from": 4,
+    "needs": [
+     "law_off"
+    ],
+    "once": true
+   }
+  ],
+  "ask_after": [
+   {
+    "id": "babygoo",
+    "who": "plum",
+    "says": "There's a new little one! It's every color at once. Whatever shall we call it?",
+    "answers": [
+     {
+      "says": "Ask its big sisters.",
+      "does": [
+       0,
+       8,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "They said 'Blob'. All fifty-nine of them. So it's Blob.",
+      "like": 1
+     },
+     {
+      "says": "Wait, and let it tell us.",
+      "does": [
+       0,
+       6,
+       0,
+       3
+      ],
+      "lean": "king",
+      "then": "It said its first word today! It was 'Tuesday'. Well, it's a pretty name.",
+      "like": 1
+     },
+     {
+      "says": "Sir Sparkle von Puddle.",
+      "does": [
+       -2,
+       9,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "It answers to it, too. It takes a while to call it in for supper.",
+      "like": 1
+     }
+    ],
+    "from": 5
+   },
+   {
+    "id": "island",
+    "who": "tansy",
+    "says": "There's an island past the last wave. They've heard of you! They've got no orange at all.",
+    "answers": [
+     {
+      "says": "Take them plenty of ours.",
+      "does": [
+       0,
+       9,
+       0,
+       -7
+      ],
+      "lean": "all",
+      "then": "They cried orange tears! They've sent you a drum, and a very small horse.",
+      "like": 1
+     },
+     {
+      "says": "Swap it for their fish.",
+      "does": [
+       11,
+       0,
+       0,
+       -5
+      ],
+      "lean": "you",
+      "then": "A fair trade. Two of the fish asked to stay on as crew.",
+      "like": 1
+     },
+     {
+      "says": "Send them Digby.",
+      "does": [
+       0,
+       7,
+       2,
+       0
+      ],
+      "lean": "merry",
+      "then": "He told them oranges are small suns. They've made him mayor.",
+      "like": 1
+     }
+    ],
+    "from": 5
+   },
+   {
+    "id": "snowday",
+    "who": "frost",
+    "says": "I've got enough snow saved up for one really good day. When shall I let it out?",
+    "answers": [
+     {
+      "says": "On the hottest day.",
+      "does": [
+       -2,
+       10,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "Every hill was full of tea trays. I got the King, right on the crown.",
+      "like": 1
+     },
+     {
+      "says": "On the fields, in spring.",
+      "does": [
+       9,
+       0,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "It melted down to the roots. I've never been so useful as a puddle.",
+      "like": 1
+     },
+     {
+      "says": "Ask who'd like some.",
+      "does": [
+       1,
+       7,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Everyone took one cup. They each made one very small friend.",
+      "like": 1
+     }
+    ],
+    "from": 5
+   },
+   {
+    "id": "mapfind",
+    "who": "digby",
+    "says": "I've found an ancient map! There's an X on it, and it smells of jam.",
+    "answers": [
+     {
+      "says": "Follow it, all together.",
+      "does": [
+       6,
+       5,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "It led us to a table, with a loaf! It's somebody's lunch. It was delicious.",
+      "like": 1
+     },
+     {
+      "says": "Give it back. It's a napkin.",
+      "does": [
+       0,
+       4,
+       0,
+       2
+      ],
+      "lean": "you",
+      "then": "They were very glad to have it. It's their GOOD napkin.",
+      "like": 1
+     },
+     {
+      "says": "Dig at the X!",
+      "does": [
+       0,
+       3,
+       8,
+       0
+      ],
+      "lean": "merry",
+      "then": "I've dug right through the table. But LOOK at all these stones!",
+      "like": 1
+     }
+    ],
+    "from": 5
+   },
+   {
+    "id": "tune",
+    "who": "marl",
+    "says": "I've remembered the last bit of that old tune, dear. The horn never had it right.",
+    "answers": [
+     {
+      "says": "Teach it to everybody.",
+      "does": [
+       0,
+       9,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "There. Now it can't be lost again. Even the wind has it.",
+      "like": 1
+     },
+     {
+      "says": "Play it on the Goo-Go-Round.",
+      "does": [
+       0,
+       7,
+       0,
+       3
+      ],
+      "lean": "king",
+      "then": "The King knew the words. He used to hear it, you know, from his window.",
+      "like": 1
+     },
+     {
+      "says": "Play it very fast!",
+      "does": [
+       -2,
+       9,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "Goodness! I haven't danced like that since I had knees.",
+      "like": 1
+     }
+    ],
+    "from": 5
+   },
+   {
+    "id": "picnic",
+    "who": "grub",
+    "says": "I'm planning a picnic for EVERYBODY. All of them. On one blanket. How big should it be?",
+    "answers": [
+     {
+      "says": "From the woods to the castle.",
+      "does": [
+       -7,
+       13,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "You could see it from the hills! Everybody sat next to somebody new.",
+      "like": 1
+     },
+     {
+      "says": "Bring your own sandwich.",
+      "does": [
+       5,
+       4,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "I tried one of each. That's four hundred. I need to lie down.",
+      "like": 1
+     },
+     {
+      "says": "It's a FLYING picnic.",
+      "does": [
+       -5,
+       13,
+       -3,
+       0
+      ],
+      "lean": "merry",
+      "then": "Boing did the serving. The soup was a mistake. A lovely, lovely mistake.",
+      "like": 1
+     }
+    ],
+    "from": 5
+   },
+   {
+    "id": "contest",
+    "who": "baron",
+    "says": "I've made a list of all the best things here, in order. Now everybody's cross with me.",
+    "answers": [
+     {
+      "says": "Tear it up. Have some tea.",
+      "does": [
+       -1,
+       7,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "In the end the tea was the best thing. I shan't write that down.",
+      "like": 1
+     },
+     {
+      "says": "Put everything first.",
+      "does": [
+       0,
+       8,
+       0,
+       0
+      ],
+      "lean": "merry",
+      "then": "Four hundred first places! I ran out of ribbon, and then I came first too.",
+      "like": 1
+     },
+     {
+      "says": "Lists are useful. Keep it.",
+      "does": [
+       4,
+       0,
+       4,
+       0
+      ],
+      "lean": "you",
+      "then": "Number nine is 'being told I'm useful'. It's going up.",
+      "like": 1
+     }
+    ],
+    "from": 5
+   },
+   {
+    "id": "oldwall",
+    "who": "cobble",
+    "says": "The first wall we ever mended is cracked again. It's nothing much. But everyone's name is on it.",
+    "answers": [
+     {
+      "says": "Mend it with gold paint.",
+      "does": [
+       0,
+       9,
+       0,
+       -5
+      ],
+      "lean": "king",
+      "then": "Now the crack's the best bit. The King comes to look at it on Sundays.",
+      "like": 1
+     },
+     {
+      "says": "Build it again, stronger.",
+      "does": [
+       0,
+       6,
+       -6,
+       0
+      ],
+      "lean": "you",
+      "then": "It'll last a hundred years. I put all the names back. I left a gap for new ones.",
+      "like": 1
+     },
+     {
+      "says": "Everyone, bring a stone.",
+      "does": [
+       0,
+       5,
+       5,
+       0
+      ],
+      "lean": "all",
+      "then": "It's twice as long now! It had to be. There are more of us.",
+      "like": 1
+     }
+    ],
+    "from": 5
+   },
+   {
+    "id": "clouds",
+    "who": "fizz",
+    "says": "I've built a machine that makes clouds. I didn't think about where they'd go. What now?",
+    "answers": [
+     {
+      "says": "Over the fields, please.",
+      "does": [
+       9,
+       0,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "One gentle shower each, on Mondays! The turnips send their thanks.",
+      "like": 1
+     },
+     {
+      "says": "Make them into shapes.",
+      "does": [
+       0,
+       9,
+       0,
+       -2
+      ],
+      "lean": "merry",
+      "then": "A duck! A boat! A bigger duck! That last one was just a duck.",
+      "like": 1
+     },
+     {
+      "says": "Let the wind decide.",
+      "does": [
+       0,
+       5,
+       0,
+       4
+      ],
+      "lean": "all",
+      "then": "Quite right. It's had more practice than I have.",
+      "like": 1
+     }
+    ],
+    "from": 5
+   },
+   {
+    "id": "nothing",
+    "who": "dither",
+    "says": "I came to ask you for something. But everything's fine. So I don't have anything. Is that allowed?",
+    "answers": [
+     {
+      "says": "It's the best kind of visit.",
+      "does": [
+       0,
+       9,
+       0,
+       0
+      ],
+      "lean": "king",
+      "then": "Then I'll come again tomorrow, with nothing. And also with cake.",
+      "like": 1
+     },
+     {
+      "says": "Sit down. Have a bun.",
+      "does": [
+       -1,
+       8,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "I had half. And I had the other half. It was a perfect afternoon.",
+      "like": 1
+     },
+     {
+      "says": "Then I'LL ask YOU something.",
+      "does": [
+       0,
+       9,
+       0,
+       1
+      ],
+      "lean": "merry",
+      "then": "Me? Oh! Um. Yes! No! Yes and no! ...What was the question?",
+      "like": 1
+     }
+    ],
+    "from": 5
+   }
+  ],
+  "news": {
+   "n_jar": {
+    "who": "glim",
+    "says": "You know the jar the King kept? He gave it to a little one who had gone pale. All of it.",
+    "does": [
+     0,
+     9,
+     0,
+     4
+    ]
+   },
+   "n_left": {
+    "who": "plum",
+    "says": "Thorn has learned to turn right as well! He was so proud that he ran past his own party.",
+    "does": [
+     0,
+     5,
+     0,
+     0
+    ]
+   },
+   "n_hat": {
+    "who": "plum",
+    "says": "My hat's finished, dear! It has a smaller hat on it, with a pompom. Now everybody wants one.",
+    "does": [
+     0,
+     7,
+     0,
+     0
+    ]
+   },
+   "n_dong": {
+    "who": "moss",
+    "says": "They're still ringing that bell. Dong. I've put a scarf around it. Dong. A quieter dong, at least.",
+    "does": [
+     2,
+     -4,
+     0,
+     0
+    ]
+   },
+   "n_oaks": {
+    "who": "sprig",
+    "says": "The ten little oaks are taller than I am! There are birds in them already, and one Digby.",
+    "does": [
+     5,
+     0,
+     0,
+     7
+    ]
+   },
+   "n_valley": {
+    "who": "tumble",
+    "says": "Special delivery from Goo Valley! I'd have knocked, but I was going too fast.",
+    "does": [
+     12,
+     0,
+     0,
+     4
+    ]
+   },
+   "n_duck": {
+    "who": "spout",
+    "says": "The duck's name is Gerald. He's MY duck. Everybody may pat him. ONE at a time.",
+    "does": [
+     0,
+     6,
+     0,
+     0
+    ]
+   },
+   "n_waves": {
+    "who": "spout",
+    "says": "They come from all over to get splashed! By ME! Somebody brought me a towel with my name on it.",
+    "does": [
+     0,
+     6,
+     2,
+     0
+    ]
+   },
+   "n_star": {
+    "who": "merle",
+    "says": "Tonight a star waved back at us. I looked again, and it may have been Squint, on a roof.",
+    "does": [
+     0,
+     6,
+     0,
+     2
+    ]
+   }
+  },
+  "laws": [
+   {
+    "who": "sprig",
+    "says": "People are moving back in! We need a law for the woods. It lasts until you change it.",
+    "laws": [
+     {
+      "id": "table",
+      "says": "We all eat at one long table.",
+      "does": [
+       -2,
+       4,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "I'll find some tablecloth. Rather a lot of tablecloth."
+     },
+     {
+      "id": "plant",
+      "says": "Pick one, plant two.",
+      "does": [
+       4,
+       -1,
+       0,
+       0
+      ],
+      "lean": "you",
+      "then": "One for us, and two for later. I like later."
+     },
+     {
+      "id": "nap",
+      "says": "Nobody works before a nap.",
+      "does": [
+       0,
+       4,
+       -1,
+       -1
+      ],
+      "lean": "merry",
+      "then": "Best law ever! I'll start right n... zzz."
+     }
+    ]
+   },
+   {
+    "who": "pebble",
+    "says": "The ruins are nearly a town again. What's the law going to be here?",
+    "laws": [
+     {
+      "id": "carry",
+      "says": "Everyone brings home a stone.",
+      "does": [
+       0,
+       -1,
+       4,
+       0
+      ],
+      "lean": "you",
+      "then": "A small one counts. I'll start the pile."
+     },
+     {
+      "id": "mend",
+      "says": "Mend a wall, and it's yours.",
+      "does": [
+       -1,
+       2,
+       2,
+       0
+      ],
+      "lean": "all",
+      "then": "That's fair. I've got my eye on a wall already."
+     },
+     {
+      "id": "faces",
+      "says": "Every wall gets a silly face.",
+      "does": [
+       0,
+       4,
+       0,
+       -1
+      ],
+      "lean": "merry",
+      "then": "I've drawn yours first. Don't look yet. ...Now look."
+     }
+    ]
+   },
+   {
+    "who": "glim",
+    "says": "The swamp's glowing again. How shall we look after it? Your law, your choice.",
+    "laws": [
+     {
+      "id": "lamps",
+      "says": "Lanterns burn all night.",
+      "does": [
+       0,
+       4,
+       0,
+       -1
+      ],
+      "lean": "all",
+      "then": "Then nobody will be lost here again. I'll light the first one."
+     },
+     {
+      "id": "dark",
+      "says": "Dark hours, so it can glow.",
+      "does": [
+       0,
+       -1,
+       0,
+       4
+      ],
+      "lean": "you",
+      "then": "Shh. Wait a moment. ...There. Can you see it?"
+     },
+     {
+      "id": "bright",
+      "says": "All wear something bright.",
+      "does": [
+       -1,
+       2,
+       0,
+       2
+      ],
+      "lean": "merry",
+      "then": "I'm wearing all of mine at once!"
+     }
+    ]
+   },
+   {
+    "who": "king",
+    "says": "A law for my castle. For THE castle. I made the last ones, and they weren't good. You do it.",
+    "laws": [
+     {
+      "id": "open",
+      "says": "The gates are never shut.",
+      "does": [
+       -1,
+       4,
+       0,
+       0
+      ],
+      "lean": "all",
+      "then": "Never? What if somebody comes in? ...Oh. That's the idea."
+     },
+     {
+      "id": "night",
+      "says": "The King says good night to all.",
+      "does": [
+       0,
+       3,
+       0,
+       1
+      ],
+      "lean": "king",
+      "then": "To everyone? By name? I'd better learn the names."
+     },
+     {
+      "id": "off",
+      "says": "Every guard gets a day off.",
+      "does": [
+       0,
+       5,
+       -2,
+       0
+      ],
+      "lean": "merry",
+      "then": "You should have seen their faces. One of them HUGGED me. In ARMOR."
+     }
+    ]
+   }
+  ],
+  "crown": {
+   "id": "crown",
+   "who": "king",
+   "says": "So. Who should wear it, and what should they do with it?",
+   "answers": {
+    "king": {
+     "says": "You should. You've learned how.",
+     "then": "Me? Again? ...Then I'll do it properly this time. With please."
+    },
+    "all": {
+     "says": "Nobody. We'll decide together.",
+     "then": "Everybody? All at once? That will be so LOUD. ...I like it."
+    },
+    "you": {
+     "says": "I will. I'll look after it.",
+     "then": "It suits you. It never suited me. Mind the itchy bit, on the left."
+    },
+    "merry": {
+     "says": "Whoever's birthday it is!",
+     "then": "A birthday crown? Is it... could it be my turn, one day?"
+    }
+   }
+  },
+  "ends": {
+   "king": {
+    "name": "A King Again",
+    "line": "The King of Gloom became the King of Good Mornings.",
+    "scene": [
+     [
+      "king",
+      "I'd like to thank everybody. By name. It's four hundred names. Get comfortable."
+     ],
+     [
+      "sprig",
+      "You were kind to him {n} times. I think he kept count."
+     ],
+     [
+      "marl",
+      "And look who's in the little moon, dear. It fits him. It always would have."
+     ]
+    ]
+   },
+   "all": {
+    "name": "The Round Table",
+    "line": "The crown hangs on the Goo-Go-Round, and everyone decides.",
+    "scene": [
+     [
+      "pebble",
+      "We've put the crown on top of the Goo-Go-Round. It belongs to all of us up there."
+     ],
+     [
+      "moss",
+      "You asked them all {n} times, when you could have just said. That's why they know how."
+     ],
+     [
+      "king",
+      "I get one vote, the same as a duck. The duck and I usually agree."
+     ]
+    ]
+   },
+   "you": {
+    "name": "The Blue Crown",
+    "line": "The Goo Lands asked you to stay, and you did.",
+    "scene": [
+     [
+      "pip",
+      "Three cheers for the... what do we call you? You never did say!"
+     ],
+     [
+      "moss",
+      "You made up your mind {n} times, and you stood by it. They trust you with it now."
+     ],
+     [
+      "king",
+      "If you need to know what NOT to do, ask me. I have a very long list."
+     ]
+    ]
+   },
+   "merry": {
+    "name": "The Birthday Crown",
+    "line": "Whoever has a birthday is in charge until bedtime.",
+    "scene": [
+     [
+      "boing",
+      "Today it's MINE! I hereby order everybody to BOUNCE!"
+     ],
+     [
+      "glim",
+      "You chose the silly way {n} times. It's the most sensible thing anyone's ever done here."
+     ],
+     [
+      "king",
+      "My turn came. They sang to me. Nobody ever did that. I ordered cake for all of you."
+     ]
+    ]
+   }
+  },
+  "after": [
+   [
+    [
+     "moon_king"
+    ],
+    "marl",
+    "I saved that moon seat for a very long time. You knew who it was for before I did."
+   ],
+   [
+    [
+     "snuff_keeper"
+    ],
+    "snuff",
+    "I keep a light now. ME. Ships steer by it. I haven't blown it out since you know when."
+   ],
+   [
+    [
+     "king_jar"
+    ],
+    "glim",
+    "The King's jar is empty, and he's never been a better purple."
+   ],
+   [
+    [
+     "bath_waves"
+    ],
+    "spout",
+    "Waves at ten, two, and four! Bring a towel, and bring your duck!"
+   ],
+   [
+    [
+     "bath_shared"
+    ],
+    "spout",
+    "Gerald and I have come. We've brought the deep end's best wishes."
+   ],
+   [
+    [
+     "dither_book"
+    ],
+    "dither",
+    "I wrote it all down. It's a good story! I've done two endings, just in case."
+   ],
+   [
+    [
+     "sir_pip"
+    ],
+    "pip",
+    "Sir Pip, at your service! I still have the bucket. It got a medal."
+   ],
+   [
+    [
+     "grub_cook"
+    ],
+    "grub",
+    "Soup for everyone! It's got no stones in it. ...Hardly any."
+   ],
+   [
+    [
+     "beach"
+    ],
+    "baron",
+    "The beach is open. Bare feet only. It's still MY sand, but you may all stand on it."
+   ],
+   [
+    [
+     "castle_slides"
+    ],
+    "boing",
+    "The third window's the fastest slide! I've done it nine hundred times!"
+   ],
+   [
+    [
+     "castle_open"
+    ],
+    "dither",
+    "There are forty families in the castle, and a cow. It's never been so warm. Or so moo."
+   ],
+   [
+    [
+     "castle_king"
+    ],
+    "king",
+    "I've bought a second rug. For visitors. I have VISITORS."
+   ],
+   [
+    [
+     "king_pond"
+    ],
+    "glim",
+    "He still goes to the pond some evenings. But now there are two chairs."
+   ],
+   [
+    [
+     "statue_king"
+    ],
+    "pebble",
+    "Everybody pats the statue's nose on the way past. He says it tickles."
+   ],
+   [
+    [
+     "bell_quiet"
+    ],
+    "marl",
+    "We rang the bell for you today, dear. It matters today."
+   ]
+  ],
+  "wishes": [
+   {
+    "kind": "have",
+    "good": 0,
+    "n": 70,
+    "says": "By winter's end: 70 food"
+   },
+   {
+    "kind": "have",
+    "good": 1,
+    "n": 75,
+    "says": "By winter's end: 75 cheer"
+   },
+   {
+    "kind": "deco",
+    "n": 2,
+    "says": "Decorate two times this year"
+   },
+   {
+    "kind": "have",
+    "good": 2,
+    "n": 70,
+    "says": "By winter's end: 70 stone"
+   },
+   {
+    "kind": "calm",
+    "n": 0,
+    "says": "By winter's end: nobody needs help"
+   },
+   {
+    "kind": "have",
+    "good": 3,
+    "n": 70,
+    "says": "By winter's end: 70 color"
+   },
+   {
+    "kind": "deco",
+    "n": 3,
+    "says": "Decorate three times this year"
+   },
+   {
+    "kind": "all",
+    "n": 45,
+    "says": "By winter's end: 45 of each"
+   }
+  ],
+  "tale": {
+   "start": [
+    [
+     "moss",
+     "The King came home with us, and he's sorry. But look around. The lands are fading again."
+    ],
+    [
+     "moss",
+     "Color stays where somebody looks at it, and nobody has lived out here for a long while."
+    ],
+    [
+     "sprig",
+     "So let's bring them back, one land at a time! You choose, and we'll do the carrying."
+    ],
+    [
+     "you",
+     "Then we'll meet right here, by the Goo-Go-Round. Anybody can come and ask."
+    ]
+   ],
+   "send": [
+    [
+     "sprig",
+     "Now send us out! Tap a land, and say what we should do there. Mending brings back its color."
+    ]
+   ],
+   "open1": [
+    [
+     "pebble",
+     "People are coming back to the woods! Now the ruins. I've got a list, and it's mostly walls."
+    ]
+   ],
+   "open2": [
+    [
+     "glim",
+     "I kept a few lanterns lit in the swamp, in case anybody came. I'll help you, too."
+    ]
+   ],
+   "open3": [
+    [
+     "king",
+     "There's my castle. I left in a hurry. It's... rather a mess."
+    ],
+    [
+     "you",
+     "Then we'll tidy up together."
+    ]
+   ],
+   "done0": [
+    [
+     "sprig",
+     "That's the last tree! Listen. The Whispering Woods are whispering again. They say thank you."
+    ]
+   ],
+   "done1": [
+    [
+     "pebble",
+     "Every wall is up, and most of them are straight. I'd call that a town!"
+    ]
+   ],
+   "done2": [
+    [
+     "glim",
+     "Look at it glow. I don't think I'll ever need to be brave here again."
+    ]
+   ],
+   "done3": [
+    [
+     "king",
+     "It isn't gray. My castle isn't GRAY. There's somebody in every window."
+    ]
+   ],
+   "crown": [
+    [
+     "moss",
+     "All four lands are home again. There's one thing left to settle."
+    ],
+    [
+     "king",
+     "This. My crown. I don't think I should be the one to decide. Not by myself."
+    ]
+   ],
+   "on": [
+    [
+     "moss",
+     "Well, that's the end of the story. But not of the seasons! People will always have something to ask."
+    ],
+    [
+     "sprig",
+     "Each year there's a wish now. And I've got SO many ideas for decorations!"
+    ]
+   ],
+   "sad0": [
+    [
+     "plum",
+     "The cupboards are nearly bare, dear, and some of us are hungry. Could you send somebody over?"
+    ]
+   ],
+   "sad1": [
+    [
+     "dither",
+     "Everybody's a bit glum in one of the lands. I sat with them, and then I was glum too. Could you visit?"
+    ]
+   ],
+   "sad2": [
+    [
+     "cobble",
+     "We've run out of stone, and a roof has come down. Nobody's hurt, but it's drafty. Send help?"
+    ]
+   ],
+   "sad3": [
+    [
+     "wisp",
+     "One of the lands is going pale. It only needs somebody to go and be there for a while."
+    ]
+   ]
+  }
+ }
+}

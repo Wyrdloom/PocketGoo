@@ -1,0 +1,620 @@
+{
+ "name": "Goo Workshop",
+ "category": "Strategy",
+ "order": 91,
+ "icon": "gear",
+ "description": "Lay belts from goo springs to mixers, presses, and painters on one floor that keeps growing, until machines are building machines.",
+ "keywords": "factory, automation, conveyor belts, machines, workshop, builder, idle, production line, splitter, 2.5d",
+ "how": [
+  "Goo comes out of the springs. Slide from a spring to the goo at the counter to lay a belt, and it goes along by itself.",
+  "Tap a machine at the bottom, then tap the floor to put it down. A mixer makes a new color out of two.",
+  "Slide from a machine to say where what it makes should go. A belt laid across another goes over it on a bridge.",
+  "Tap what's asked for at the top to see every step it takes. A check mark means your floor makes that already.",
+  "Tap a machine to turn it, move it, or have it make something else. Sell it, and you get back all it cost.",
+  "A bubble shows what a machine is waiting for, or what's stuck on a belt. Tap the belt to sweep it clean.",
+  "Coins pay for machines, faster belts, and more floor. Slide over empty floor to look around."
+ ],
+ "tips": [
+  "Nothing is ever lost. What you sweep off a belt is sold, and a machine sells for what you paid.",
+  "A machine put down on a belt joins that line at once.",
+  "When one machine is too slow, use a splitter and a second one.",
+  "The counter buys anything, so leave a line running while you build the next.",
+  "A store fills up while nobody asks, and gives out its goods as soon as somebody does.",
+  "Your workshop earns while you're away, for up to a day."
+ ],
+ "keys": "Move with the arrow keys. Hold Space on a spring, a machine, or a belt while you move to lay a belt, and press Space to tap. Z looks from further away, and Escape closes. Tab goes to the buttons.",
+ "pad_how": "Move with the stick or D-pad. Hold A while you move to lay a belt, and press A to tap. RB goes to the buttons and back, B closes, and Y looks from further away.",
+ "pad": { "a": " ", "b": "Escape", "y": "z" },
+ "background": "sky",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start again with an empty floor? Your workshop, machines, and coins will be gone.",
+ "settings": { "coins": 40, "away_part": 0.1, "land_from": 8 },
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "recipe": {
+  "first": "orders",
+  "hardest": 60,
+  "tries": 40,
+  "seed": 91,
+  "numbers": [
+   { "name": "kinds", "from": 1, "to": 3, "vary": 1 },
+   { "name": "many", "from": 10, "to": 24, "vary": 4 }
+  ]
+ },
+ "colors": {
+  "sky": "#5a4fb0",
+  "sea": "#41379a",
+  "land": "#b9a8ff",
+  "tile": "#a9b3ea",
+  "tile2": "#98a3df",
+  "edge": "#6a62bd",
+  "belt": "#3b3f63",
+  "rail": "#aab4dc",
+  "mark": "#ffd34d",
+  "bridge": "#4a4f7c",
+  "steel": "#7f88b4",
+  "steel2": "#c6cfea",
+  "shell": "#f4f6ff",
+  "glass": "#dff4ff",
+  "blue": "#2b9dff",
+  "yellow": "#ffc81f",
+  "pink": "#ff4a94",
+  "green": "#35bd55",
+  "purple": "#9b4ce6",
+  "orange": "#ff8426",
+  "cog": "#9fb0c9",
+  "mixer": "#17a9a0",
+  "press": "#e0486a",
+  "painter": "#f08a24",
+  "builder": "#3f74e8",
+  "maker": "#8a48d8",
+  "splitter": "#2f9e6a",
+  "store": "#c0509e",
+  "counter": "#4b67c8",
+  "leafy": "#58c96a",
+  "berry": "#e0508a",
+  "sun_goo": "#ffb52e",
+  "violet": "#9a6bf0",
+  "mint": "#4fd0b4",
+  "coral": "#ff7d5c",
+  "slate": "#6f8fb8",
+  "sky_goo": "#4fb4ff",
+  "light": "#ffffff",
+  "ink": "#2b2850",
+  "soft": "#6a6496",
+  "panel": "#fbfbfff5",
+  "shade": "#1c1846d0",
+  "button": "#3b66d6",
+  "off": "#7d7aa0",
+  "gold": "#ffc83d",
+  "good": "#2fa85c",
+  "bad": "#df3f55",
+  "ask": "#ff7a2e",
+  "slot": "#2b285018"
+ },
+ "sounds": {
+  "lay": { "wave": "square", "from": 190, "to": 230, "time": 0.03, "volume": 0.05 },
+  "join": { "wave": "triangle", "from": 420, "to": 840, "time": 0.18, "volume": 0.24 },
+  "build": { "wave": "triangle", "from": 200, "to": 520, "time": 0.16, "volume": 0.28 },
+  "lift": { "wave": "triangle", "from": 420, "to": 240, "time": 0.12, "volume": 0.2 },
+  "sweep": { "wave": "sawtooth", "from": 500, "to": 160, "time": 0.22, "volume": 0.09 },
+  "made": { "wave": "sine", "from": 320, "to": 460, "time": 0.05, "volume": 0.05 },
+  "coin": { "wave": "sine", "from": 760, "to": 1080, "time": 0.08, "volume": 0.12 },
+  "coins": { "wave": "triangle", "from": 520, "to": 1400, "time": 0.4, "volume": 0.3 },
+  "win": { "wave": "triangle", "from": 440, "to": 1320, "time": 0.5, "volume": 0.34 },
+  "tap": { "wave": "sine", "from": 400, "to": 560, "time": 0.07, "volume": 0.2 },
+  "no": { "wave": "square", "from": 190, "to": 140, "time": 0.12, "volume": 0.12 }
+ },
+ "content": {
+  "chapters": { "1": "Chapter 1: One Belt", "6": "Chapter 2: Pressing Matters", "11": "Chapter 3: A Lick of Paint", "16": "Chapter 4: Toy Town", "21": "Chapter 5: Machines Make Machines", "26": "Orders without end" },
+  "swimmers": [[14.6, 18.6, "blue", "coral", "bow"], [10.4, 20.5, "orange", "sky_goo", "beanie"], [-2.6, 13.5, "gold", "violet", "party_hat"], [26.4, 17.0, "purple", "sun_goo", "sunglasses"], [5.0, 14.0, "blue", "mint", "chef_hat"], [19.0, 12.5, "gold", "slate", "headphones"], [12.0, 35.0, "pink", "violet", "flowers"]],
+  "good blue": { "name": "blue goo", "worth": 1, "from": 1, "color": "blue", "sign": "drop", "sort": "goo" },
+  "good yellow": { "name": "yellow goo", "worth": 1, "from": 1, "color": "yellow", "sign": "star", "sort": "goo" },
+  "good pink": { "name": "pink goo", "worth": 1, "from": 1, "color": "pink", "sign": "heart", "sort": "goo" },
+  "good green": {
+   "name": "green goo",
+   "worth": 4,
+   "from": 3,
+   "color": "green",
+   "sign": "leaf",
+   "sort": "goo",
+   "by": "mixer",
+   "needs": { "blue": 1, "yellow": 1 },
+   "time": 1.4
+  },
+  "good purple": {
+   "name": "purple goo",
+   "worth": 4,
+   "from": 8,
+   "color": "purple",
+   "sign": "moon",
+   "sort": "goo",
+   "by": "mixer",
+   "needs": { "blue": 1, "pink": 1 },
+   "time": 1.4
+  },
+  "good orange": {
+   "name": "orange goo",
+   "worth": 4,
+   "from": 8,
+   "color": "orange",
+   "sign": "sun",
+   "sort": "goo",
+   "by": "mixer",
+   "needs": { "pink": 1, "yellow": 1 },
+   "time": 1.4
+  },
+  "good drop": {
+   "name": "drop gummies",
+   "worth": 4,
+   "from": 6,
+   "color": "blue",
+   "sign": "drop",
+   "sort": "gummy",
+   "by": "press",
+   "needs": { "blue": 1 },
+   "time": 1.6
+  },
+  "good star": {
+   "name": "star gummies",
+   "worth": 4,
+   "from": 6,
+   "color": "yellow",
+   "sign": "star",
+   "sort": "gummy",
+   "by": "press",
+   "needs": { "yellow": 1 },
+   "time": 1.6
+  },
+  "good heart": {
+   "name": "heart gummies",
+   "worth": 4,
+   "from": 6,
+   "color": "pink",
+   "sign": "heart",
+   "sort": "gummy",
+   "by": "press",
+   "needs": { "pink": 1 },
+   "time": 1.6
+  },
+  "good leaf": {
+   "name": "leaf gummies",
+   "worth": 8,
+   "from": 10,
+   "color": "green",
+   "sign": "leaf",
+   "sort": "gummy",
+   "by": "press",
+   "needs": { "green": 1 },
+   "time": 1.6
+  },
+  "good moon": {
+   "name": "moon gummies",
+   "worth": 8,
+   "from": 10,
+   "color": "purple",
+   "sign": "moon",
+   "sort": "gummy",
+   "by": "press",
+   "needs": { "purple": 1 },
+   "time": 1.6
+  },
+  "good sun": {
+   "name": "sun gummies",
+   "worth": 8,
+   "from": 10,
+   "color": "orange",
+   "sign": "sun",
+   "sort": "gummy",
+   "by": "press",
+   "needs": { "orange": 1 },
+   "time": 1.6
+  },
+  "good cog": {
+   "name": "cogs",
+   "worth": 12,
+   "from": 19,
+   "color": "cog",
+   "sort": "toy",
+   "by": "press",
+   "needs": { "orange": 2 },
+   "time": 1.9
+  },
+  "good ball": {
+   "name": "bouncy balls",
+   "worth": 9,
+   "from": 11,
+   "color": "blue",
+   "sort": "toy",
+   "by": "painter",
+   "needs": { "drop": 1, "pink": 1 },
+   "time": 1.8
+  },
+  "good planet": {
+   "name": "planets",
+   "worth": 13,
+   "from": 13,
+   "color": "purple",
+   "sort": "toy",
+   "by": "painter",
+   "needs": { "moon": 1, "yellow": 1 },
+   "time": 1.8
+  },
+  "good bug": {
+   "name": "ladybugs",
+   "worth": 13,
+   "from": 14,
+   "color": "pink",
+   "sort": "toy",
+   "by": "painter",
+   "needs": { "heart": 1, "green": 1 },
+   "time": 1.8
+  },
+  "good fish": {
+   "name": "fish",
+   "worth": 16,
+   "from": 15,
+   "color": "green",
+   "sort": "toy",
+   "by": "painter",
+   "needs": { "leaf": 1, "orange": 1 },
+   "time": 1.8
+  },
+  "good boat": {
+   "name": "boats",
+   "worth": 12,
+   "from": 16,
+   "color": "blue",
+   "sort": "toy",
+   "by": "builder",
+   "needs": { "drop": 1, "heart": 1 },
+   "time": 2.2
+  },
+  "good flower": {
+   "name": "flowers",
+   "worth": 20,
+   "from": 17,
+   "color": "orange",
+   "sort": "toy",
+   "by": "builder",
+   "needs": { "sun": 1, "leaf": 1 },
+   "time": 2.2
+  },
+  "good robot": {
+   "name": "robots",
+   "worth": 26,
+   "from": 20,
+   "color": "cog",
+   "sort": "toy",
+   "by": "builder",
+   "needs": { "cog": 1, "ball": 1 },
+   "time": 2.2
+  },
+  "good rocket": {
+   "name": "rockets",
+   "worth": 22,
+   "from": 22,
+   "color": "yellow",
+   "sort": "toy",
+   "by": "builder",
+   "needs": { "star": 1, "planet": 1 },
+   "time": 2.2
+  },
+  "good kit_press": {
+   "name": "press kits",
+   "worth": 40,
+   "from": 21,
+   "color": "press",
+   "sort": "kit",
+   "by": "maker",
+   "needs": { "cog": 2, "star": 1 },
+   "time": 4.5,
+   "kit": "press"
+  },
+  "good kit_mixer": {
+   "name": "mixer kits",
+   "worth": 40,
+   "from": 23,
+   "color": "mixer",
+   "sort": "kit",
+   "by": "maker",
+   "needs": { "cog": 2, "heart": 1 },
+   "time": 4.5,
+   "kit": "mixer"
+  },
+  "good kit_painter": {
+   "name": "painter kits",
+   "worth": 50,
+   "from": 24,
+   "color": "painter",
+   "sort": "kit",
+   "by": "maker",
+   "needs": { "cog": 2, "ball": 1 },
+   "time": 4.5,
+   "kit": "painter"
+  },
+  "good kit_builder": {
+   "name": "builder kits",
+   "worth": 60,
+   "from": 25,
+   "color": "builder",
+   "sort": "kit",
+   "by": "maker",
+   "needs": { "cog": 2, "flower": 1 },
+   "time": 4.5,
+   "kit": "builder"
+  },
+  "in_order": [
+   "blue",
+   "yellow",
+   "pink",
+   "green",
+   "purple",
+   "orange",
+   "drop",
+   "star",
+   "heart",
+   "leaf",
+   "moon",
+   "sun",
+   "cog",
+   "ball",
+   "planet",
+   "bug",
+   "fish",
+   "boat",
+   "flower",
+   "robot",
+   "rocket",
+   "kit_press",
+   "kit_mixer",
+   "kit_painter",
+   "kit_builder"
+  ],
+  "machine mixer": { "name": "Mixer", "price": 30, "from": 3, "does": "makes", "color": "mixer" },
+  "machine press": { "name": "Press", "price": 40, "from": 6, "does": "makes", "color": "press" },
+  "machine painter": { "name": "Painter", "price": 70, "from": 11, "does": "makes", "color": "painter" },
+  "machine builder": { "name": "Builder", "price": 110, "from": 16, "does": "makes", "color": "builder" },
+  "machine maker": { "name": "Goo Maker", "price": 240, "from": 21, "does": "makes", "color": "maker" },
+  "machine splitter": { "name": "Splitter", "price": 10, "from": 8, "does": "splits", "color": "splitter" },
+  "machine store": { "name": "Store", "price": 40, "from": 12, "does": "keeps", "color": "store" },
+  "machine counter": { "name": "Counter", "price": 60, "from": 10, "does": "takes", "color": "counter" },
+  "shelf": [ "mixer", "press", "painter", "builder", "maker", "splitter", "store", "counter" ],
+  "upgrades": [
+   { "id": "belts", "name": "Belts", "sign": "arrow", "color": "gold", "price": 70, "most": 8 },
+   { "id": "makes", "name": "Machines", "sign": "bolt", "color": "orange", "price": 90, "most": 8 },
+   { "id": "gives", "name": "Springs", "sign": "drop", "color": "blue", "price": 60, "most": 6 },
+   { "id": "keeps", "name": "Stores", "sign": "heart", "color": "pink", "price": 50, "most": 6 }
+  ],
+  "springs": [
+   [ 10, 9, "blue" ],
+   [ 9, 13, "yellow" ],
+   [ 10, 18, "pink" ],
+   [ 13, 21, "blue" ],
+   [ 18, 10, "yellow" ],
+   [ 20, 14, "pink" ],
+   [ 18, 19, "blue" ],
+   [ 21, 22, "yellow" ],
+   [ 10, 5, "pink" ],
+   [ 13, 2, "yellow" ],
+   [ 19, 4, "blue" ],
+   [ 21, 1, "pink" ],
+   [ 3, 3, "yellow" ],
+   [ 5, 6, "pink" ],
+   [ 3, 10, "pink" ],
+   [ 5, 13, "blue" ],
+   [ 2, 19, "blue" ],
+   [ 5, 20, "yellow" ],
+   [ 27, 3, "blue" ],
+   [ 29, 6, "yellow" ],
+   [ 27, 11, "pink" ],
+   [ 29, 14, "blue" ],
+   [ 26, 18, "yellow" ],
+   [ 29, 21, "pink" ]
+  ],
+  "gifts": { "7": 5, "12": 7, "17": 8, "21": 3 },
+  "folk": [
+   {
+    "name": "Nib",
+    "color": "leafy",
+    "eyes": "round",
+    "wears": [ "beanie" ]
+   },
+   {
+    "name": "Pudge",
+    "color": "berry",
+    "eyes": "one",
+    "wears": [ "bow" ]
+   },
+   {
+    "name": "Zuzu",
+    "color": "sun_goo",
+    "eyes": "round",
+    "wears": [ "flowers" ]
+   },
+   {
+    "name": "Olm",
+    "color": "violet",
+    "eyes": "slits",
+    "wears": [ "monocle", "top_hat" ]
+   },
+   {
+    "name": "Biscuit",
+    "color": "mint",
+    "eyes": "round",
+    "wears": [ "chef_hat" ]
+   },
+   {
+    "name": "Tally",
+    "color": "coral",
+    "eyes": "round",
+    "wears": [ "glasses" ]
+   },
+   {
+    "name": "Grumble",
+    "color": "slate",
+    "eyes": "one",
+    "wears": [ "party_hat" ]
+   },
+   {
+    "name": "Fizz",
+    "color": "sky_goo",
+    "eyes": "round",
+    "wears": [ "headphones" ]
+   }
+  ],
+  "orders": [
+   {
+    "who": 0,
+    "goods": { "blue": 4 }
+   },
+   {
+    "who": 1,
+    "goods": { "yellow": 6 }
+   },
+   {
+    "who": 2,
+    "goods": { "green": 6 }
+   },
+   {
+    "who": 3,
+    "goods": { "green": 8, "blue": 6 }
+   },
+   {
+    "who": 4,
+    "goods": { "green": 14 }
+   },
+   {
+    "who": 5,
+    "goods": { "drop": 6 }
+   },
+   {
+    "who": 6,
+    "goods": { "star": 6, "pink": 6 }
+   },
+   {
+    "who": 7,
+    "goods": { "orange": 8 }
+   },
+   {
+    "who": 0,
+    "goods": { "purple": 8, "heart": 6 }
+   },
+   {
+    "who": 1,
+    "goods": { "leaf": 8 }
+   },
+   {
+    "who": 2,
+    "goods": { "ball": 8 }
+   },
+   {
+    "who": 3,
+    "goods": { "sun": 10 }
+   },
+   {
+    "who": 4,
+    "goods": { "planet": 8 }
+   },
+   {
+    "who": 5,
+    "goods": { "bug": 10 }
+   },
+   {
+    "who": 6,
+    "goods": { "fish": 8 }
+   },
+   {
+    "who": 7,
+    "goods": { "boat": 8 }
+   },
+   {
+    "who": 0,
+    "goods": { "flower": 8 }
+   },
+   {
+    "who": 1,
+    "goods": { "ball": 8, "boat": 8 }
+   },
+   {
+    "who": 2,
+    "goods": { "cog": 8 }
+   },
+   {
+    "who": 3,
+    "goods": { "robot": 8 }
+   },
+   {
+    "who": 4,
+    "goods": { "kit_press": 3 }
+   },
+   {
+    "who": 5,
+    "goods": { "rocket": 8 }
+   },
+   {
+    "who": 6,
+    "goods": { "kit_mixer": 3, "flower": 8 }
+   },
+   {
+    "who": 7,
+    "goods": { "kit_painter": 3, "fish": 8 }
+   },
+   {
+    "who": 0,
+    "goods": { "kit_builder": 2, "rocket": 6, "robot": 6 }
+   }
+  ],
+  "people": {
+   "you": { "who": "You", "color": "blue" },
+   "tinka": { "who": "Tinka", "color": "orange", "hat": "flower", "hat_color": "yellow" }
+  },
+  "tale": {
+   "1": [
+    [ "tinka", "An empty floor, two springs, and you. That's how every great workshop begins!" ]
+   ],
+   "3": [
+    [ "tinka", "Green goo? Here's a mixer. Give it blue and yellow." ]
+   ],
+   "6": [
+    [ "tinka", "This press squeezes goo into gummies. Try not to eat the stock." ]
+   ],
+   "7": [
+    [ "tinka", "You need pink, so I've opened up the floor next door. Slide over the floor to look." ]
+   ],
+   "8": [
+    [ "tinka", "One belt too few? A splitter shares one between two." ],
+    [ "you", "And belts can hop over each other!" ]
+   ],
+   "11": [
+    [ "tinka", "A painter! It takes a gummy and some goo to paint it with." ]
+   ],
+   "12": [
+    [ "tinka", "More floor, and a store. It saves up goods until somebody asks." ]
+   ],
+   "16": [
+    [ "tinka", "Now it gets good. A builder puts two things together into a toy." ]
+   ],
+   "19": [
+    [ "you", "What are all the cogs for?" ],
+    [ "tinka", "Oh, you'll see. Press two orange goos into each one." ]
+   ],
+   "21": [
+    [ "tinka", "The Goo Maker! A machine that makes machines." ],
+    [ "you", "So the workshop can build itself?" ]
+   ],
+   "25": [
+    [ "tinka", "The Great Goo Fair is tomorrow, and everybody wants something. This is the big one!" ]
+   ],
+   "26": [
+    [ "you", "We did it! What now?" ],
+    [ "tinka", "Now everybody knows us. The orders will never end!" ]
+   ]
+  }
+ }
+}

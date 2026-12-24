@@ -1,0 +1,86 @@
+{
+    "name": "Five in a Row",
+    "category": "Strategy",
+    "order": 30,
+    "icon": "hashtag",
+    "description": "Take turns putting goos on a glass board, and be first to line up five. Play three rivals, or a friend on the same screen.",
+    "keywords": "gomoku, five in a line, connect five, renju, two players, same phone, computer, board game",
+    "how": [
+        "Tap a square to put one of your goos there, or slide to another square before you let go. Then the other side puts one.",
+        "Be first to get five of your own in a row, across, down, or corner to corner.",
+        "Watch for three in a row with both ends open. Left alone, it becomes a four that can be finished at either end.",
+        "Play Sprig, Granny Marl, or the King of Gloom, or pick **Two players** to share the screen."
+    ],
+    "tips": [
+        "Start near the middle, where lines can grow in every direction.",
+        "Make two threats at once, such as a four and an open three. Only one of them can be stopped.",
+        "Block an open three right away, at one of its ends. Waiting for the four is too late.",
+        "A row with a gap counts too. Two, a gap, and two more are finished by the square between them."
+    ],
+    "keys": "Move with the arrow keys and press Enter to put a goo there.",
+    "background": "back",
+    "backdrop": "goo",
+    "height": 1.24,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "solved": "You win!",
+    "levels": [
+        { "name": "Easy", "rival": 0, "skill": 1 },
+        { "name": "Medium", "rival": 1, "skill": 2 },
+        { "name": "Hard", "rival": 2, "skill": 3 },
+        { "name": "Two players", "skill": 0 }
+    ],
+    "colors": {
+        "back": "#2f3f86",
+        "frame": "#8fa4ffa6",
+        "floor": "#eef2ffd0",
+        "line": "#5a66a83a",
+        "blue": "#2f8bff",
+        "red": "#e5483f",
+        "sprig": "#46b83f",
+        "marl": "#e0568f",
+        "king": "#8a35c9",
+        "shade": "#181d4ad8",
+        "panel": "#ffffff",
+        "ink": "#2b2340",
+        "light": "#ffffff",
+        "gold": "#ffc928",
+        "leaf": "#2f8f35",
+        "dots": "#4c5aa8"
+    },
+    "sounds": {
+        "place": { "wave": "sine", "from": 420, "to": 260, "time": 0.09, "volume": 0.4 },
+        "theirs": { "wave": "sine", "from": 300, "to": 190, "time": 0.1, "volume": 0.4 },
+        "careful": { "wave": "triangle", "from": 520, "to": 700, "time": 0.14, "volume": 0.3 },
+        "win": { "wave": "triangle", "from": 440, "to": 1320, "time": 0.6, "volume": 0.4 },
+        "lose": { "wave": "sine", "from": 360, "to": 180, "time": 0.5, "volume": 0.3 }
+    },
+    "pieces": [{ "type": "grid", "aim": true, "frame": "frame", "floor": "floor", "x": 0.025, "y": 0.27, "w": 0.95, "h": 0.95, "rows": 11, "cols": 11, "line": "line" }],
+    "content": {
+        "rivals": [
+            { "who": "Sprig", "color": "sprig", "eyes": "slits", "hat": "leaf", "hat_color": "leaf", "lines": {
+                "start": ["Five in a row! I can count to five.", "I like the corners. They're cozy.", "Hello! Which one is my color again?"],
+                "block": ["Not so fast!", "I saw that one!", "Excuse me, coming through."],
+                "four": ["Ooh, look! Nearly!", "One, two, three, four…"],
+                "win": ["I did it! Did you see? I did it!"],
+                "lose": ["Five! You made five! Show me how?", "Good game! Again?"]
+            } },
+            { "who": "Granny Marl", "color": "marl", "eyes": "slits", "hat": "cloud", "hat_color": "#ffffff", "lines": {
+                "start": ["I learned this before you had eyes, dear.", "Sit up straight, dear. Slimes slump.", "Mind the glass. I just polished it."],
+                "block": ["No, no, dear.", "I raised nine. I notice things."],
+                "four": ["Are you watching, dear?", "Eyes on the board, dear."],
+                "win": ["There we are, dear. Have a biscuit."],
+                "lose": ["Well! Somebody taught you nicely.", "Lovely, dear. I'm nearly cross."]
+            } },
+            { "who": "King of Gloom", "color": "king", "eyes": "slits", "hat": "crown", "hat_color": "gold", "lines": {
+                "start": ["I play this alone, most nights. I know my tricks.", "Rows. Finally, something orderly.", "Do sit. The gloom doesn't bite."],
+                "block": ["How predictable.", "I gloomily object.", "Denied, by royal decree."],
+                "four": ["It darkens…", "Do you feel a draft?"],
+                "win": ["Victory. It's lonelier than it looks."],
+                "lose": ["Beaten! How… refreshing.", "Again tomorrow? I mean, if you must."]
+            } }
+        ]
+    },
+    "settings": {}
+}

@@ -3,7 +3,10 @@
 webui.define('app-games', {
     connected() {
         if (!this.hasAttribute('role')) this.setAttribute('role', 'list');
+        this.setAttribute('data-subscribe', 'session-user-role:setRole');
     },
+    /* Signing in shows which are the player's favorites. */
+    setRole() { document.dispatchEvent(new CustomEvent('favorites-load')); },
     shadowTemplate: `
 <slot></slot>
 <style type="text/css">

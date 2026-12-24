@@ -13,7 +13,7 @@ fn begin() {
     this.foes = []; this.shots = []; this.drops = []; this.next_id = 1; this.beaten = 0; this.gap = 0.0; this.fire = 0.0; this.turn = 0; this.wait = 0.0;
     this.level = 1; this.points = 0; this.choice = []; this.king = false;
     this.powers = #{ rate: 0, many: 0, power: 0, pierce: 0, orbit: 0, swift: 0, reach: 0, heart: 0 };
-    this.stick = (); this.pull = [0.0, 0.0];
+    this.stick_up();
 }
 
 fn edge() { 15.0 }
@@ -23,25 +23,20 @@ fn needed() { 3 + this.level * 3 }
 
 fn on_press(x, y) {
     if this.phase != "play" || this.choice.len() > 0 { return false; }
-    this.stick = [x, y]; this.pull = [0.0, 0.0];
+    this.stick_down(x, y);
     true
 }
 
 fn on_move(x, y) {
-    if this.stick == () { return true; }
-    let dx = x - this.stick[0];
-    let dy = y - this.stick[1];
-    let far = distance(0, 0, dx, dy);
-    // (The stick follows a finger that goes further than it reaches)
-    if far > 0.13 { this.stick = [x - dx / far * 0.13, y - dy / far * 0.13]; dx = dx / far * 0.13; dy = dy / far * 0.13; }
-    this.pull = if far < 0.012 { [0.0, 0.0] } else { [dx / 0.1, dy / 0.1] };
+    this.stick_move(x, y);
     true
 }
 
-fn on_release(x, y) { this.stick = (); this.pull = [0.0, 0.0]; true }
+fn on_release(x, y) { this.stick_up(); true }
 
+fn buttons() { [["go", if this.phase == "won" { "Night " + (this.night + 1) } else { "Try this night again" }]] }
 fn spots() {
-    if this.phase != "play" { return if this.wait > 0.0 { [] } else { [#{ id: "go", x: 0.2, y: 0.88, w: 0.6, h: 0.13, label: if this.phase == "won" { "Night " + (this.night + 1) } else { "Try this night again" } }] }; }
+    if this.phase != "play" { return if this.wait > 0.0 { [] } else { card_spots(this.buttons()) }; }
     let all = [];
     for i in 0..this.choice.len() { let p = about(this.choice[i]); all.push(#{ id: "pick" + i, x: 0.09, y: 0.48 + i * 0.25, w: 0.82, h: 0.22, label: p.name + ". " + p.says }); }
     all
@@ -93,12 +88,9 @@ fn on_frame(seconds) {
 }
 
 fn walk(seconds) {
-    let dx = this.pull[0];
-    let dz = this.pull[1];
-    if held("ArrowLeft") || held("a") { dx -= 1.0; }
-    if held("ArrowRight") || held("d") { dx += 1.0; }
-    if held("ArrowUp") || held("w") { dz -= 1.0; }
-    if held("ArrowDown") || held("s") { dz += 1.0; }
+    let push = this.steer();
+    let dx = push[0];
+    let dz = push[1];
     let much = distance(0, 0, dx, dz);
     if much < 0.05 { return; }
     this.way = [dx / much, dz / much];
@@ -192,7 +184,7 @@ fn hit() {
     rise("-1", at.x, at.y - 0.05, 0.09, "warn");
     shake(0.5);
     if this.hearts > 0 { sound("ouch"); return; }
-    this.phase = "lost"; this.wait = 0.7; this.stick = (); this.pull = [0.0, 0.0];
+    this.phase = "lost"; this.wait = 0.7; this.stick_up();
     sound("lose");
 }
 
@@ -213,7 +205,7 @@ fn clear() {
         if at.x > -0.1 && at.x < 1.1 { burst(at.x, at.y, color_of(f.kind), if f.kind == "K" { 60 } else { 9 }); }
         sound("pop");
         if f.kind == "K" {
-            this.phase = "won"; this.wait = 0.9; this.stick = (); this.pull = [0.0, 0.0];
+            this.phase = "won"; this.wait = 0.9; this.stick_up();
             sound("win"); shake(0.8);
             return;
         }
@@ -284,7 +276,7 @@ fn gather(seconds) {
     open = shuffled(open);
     this.choice = [];
     for i in 0..min(3, open.len()) { this.choice.push(open[i]); }
-    this.stick = (); this.pull = [0.0, 0.0];
+    this.stick_up();
     sound("level");
 }
 
@@ -292,7 +284,7 @@ fn finished() { false }
 
 fn status() {
     let left = max(setting("night") - this.time, 0.0).ceiling().to_int();
-    "Night " + this.night + ". " + this.hearts + (if this.hearts == 1 { " heart" } else { " hearts" }) + ". " + (if this.phase == "won" { "The king is beaten" } else if this.phase == "lost" { "Out of hearts" } else if this.king { "The king is here" } else { (left / 60) + ":" + (if left % 60 < 10 { "0" } else { "" }) + (left % 60) + " until the king" })
+    "Night " + this.night + ". " + this.hearts + (if this.hearts == 1 { " heart" } else { " hearts" }) + ". " + (if this.phase == "won" { "The king is beaten" } else if this.phase == "lost" { "Out of hearts" } else if this.king { "The king is here" } else { minutes(left) + " until the king" })
 }
 
 /* ---- Drawing ---- */
@@ -387,7 +379,7 @@ fn over() {
     for i in 0..this.most { picture("heart", 0.045 + i * 0.062, 0.106, 0.056, 0.056, if i < this.hearts { "heart" } else { "faint" }, 0); }
     let left = max(setting("night") - this.time, 0.0).ceiling().to_int();
     rect(0.76, 0.095, 0.21, 0.078, 0.036, "shade");
-    text(if this.king { "King!" } else { (left / 60) + ":" + (if left % 60 < 10 { "0" } else { "" }) + (left % 60) }, 0.865, 0.135, 0.05, "light");
+    text(if this.king { "King!" } else { minutes(left) }, 0.865, 0.135, 0.05, "light");
     for f in this.foes {
         if f.kind == "K" {
             text("King of Dusk", 0.5, 0.215, 0.05, "light");
@@ -397,11 +389,9 @@ fn over() {
     }
     if this.time < 5.0 && this.phase == "play" && this.choice.len() == 0 { rect(0.3, 0.3, 0.4, 0.1, 0.05, "shade"); text("Night " + this.night, 0.5, 0.352, 0.06, "light"); }
     if this.stick != () {
-        ring(this.stick[0] - 0.12, this.stick[1] - 0.12, 0.24, 0.24, 0.012, "stick");
-        plain_oval(this.stick[0] + this.pull[0] * 0.07 - 0.05, this.stick[1] + this.pull[1] * 0.07 - 0.05, 0.1, 0.1, "stick");
+        this.draw_stick();
     } else if this.time < 6.0 && this.phase == "play" {
-        ring(0.38, 1.26, 0.24, 0.24, 0.012, "stick");
-        plain_oval(0.45, 1.33, 0.1, 0.1, "stick");
+        draw_stick_hint(0.5, 1.38);
     }
     if this.choice.len() > 0 {
         rect(0.04, 0.33, 0.92, 0.92, 0.06, "shade");
@@ -420,13 +410,7 @@ fn over() {
     }
     if this.phase != "play" && this.wait <= 0.0 {
         let won = this.phase == "won";
-        rect(0.09, 0.44, 0.82, 0.61, 0.06, "shade");
-        rect(0.11, 0.46, 0.78, 0.57, 0.05, "panel");
-        text(if won { "The night is over!" } else { "Out of hearts" }, 0.5, 0.55, 0.07, if won { "king" } else { "heart" });
-        goo(#{ name: "cheer", x: 0.4, y: 0.6, size: 0.19, color: "hero", mood: if won { "joy" } else { "sad" } });
-        text(this.beaten + " goos beaten", 0.5, 0.835, 0.045, "soft");
-        rect(0.2, 0.88, 0.6, 0.13, 0.05, "button");
-        text(if won { "Night " + (this.night + 1) } else { "Try this night again" }, 0.5, 0.945, 0.052, "light");
+        draw_card(#{ title: if won { "The night is over!" } else { "Out of hearts" }, good: won, goo: "hero", says: this.beaten + " goos beaten" }, this.buttons());
     }
 }
 

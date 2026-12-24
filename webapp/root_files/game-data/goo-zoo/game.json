@@ -1,0 +1,536 @@
+{
+ "name": "Goo Zoo",
+ "order": 1,
+ "category": "Relax",
+ "icon": "paw",
+ "description": "Hatch strange goo creatures that mix the looks of their parents, build each one the home it dreams of, and welcome visitors.",
+ "keywords": "zoo, animals, creatures, pets, breeding, hatch, eggs, collect, collection, monster, farm, park, sim, simulation, tycoon, idle, cute, 3d, relaxing",
+ "how": [
+  "Tap an egg three times to hatch it, and see who comes out.",
+  "Guests wait at the gate. Tap the green button, and invite one to stay.",
+  "A bubble shows what a goo is missing. Tap its home, paint the ground it likes, and add its favorite thing.",
+  "Tap a goo in its home to see what it likes, give it a treat, or move it.",
+  "Tap Eggs, and choose two happy goos. Their baby mixes both, and sometimes has something new.",
+  "An unhappy goo may slip out. Offer its favorite food, hold to wave it, and keep still while it looks up."
+ ],
+ "tips": [
+  "Five squares of the right ground are enough, so two goos who like different grounds can share a home.",
+  "Bouncy goos can't live with sleepy ones, floaty with diggy, or shy with cheeky. Bouncy and cheeky goos love each other.",
+  "A part wins over no part more often than not, so parents with many parts have babies with even more.",
+  "Colors mix as paint does: a red goo and a gold one often have an orange baby.",
+  "The Rare page of the book shows what each rare goo looks for. Make a home like that, leave room in it, and wait a moment.",
+  "Visitors pay for the goo they like best in each home. More parts and more joy both help.",
+  "The zoo goes on earning while you're away, for up to a day, and the eggs stay warm."
+ ],
+ "keys": "Move with the arrow keys and press Enter to choose, or to crack an egg. E opens the eggs, M the meadow, H the helpers, B the book, and G sees who's at the gate. Q and R go to the land before and after. Hold Space to wave food. Backspace goes back.",
+ "pad_how": "Move with the stick or D-pad and press A to choose, or hold it to wave food. X opens the eggs, Y the book, B goes back, LT and RT go to the land before and after, and RB goes to the buttons and back.",
+ "pad": {
+  "x": "e",
+  "y": "b",
+  "lt": "q",
+  "rt": "r"
+ },
+ "background": "#bfe6ff",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start a new zoo? You'll lose your goos, homes, and coins.",
+ "settings": {
+  "coins": 120,
+  "day_seconds": 240,
+  "away_hours_a_day": 0.2,
+  "crowd": 22,
+  "guest_seconds": 50,
+  "pay": 0.8
+ },
+ "levels": [],
+ "content": {
+  "lands": [
+   {
+    "name": "Meadow Gate",
+    "kinds": 0,
+    "cost": 0,
+    "about": "",
+    "sky": ["#6cc0f7", "#dff3ff"]
+   },
+   {
+    "name": "Sunny Shore",
+    "kinds": 9,
+    "cost": 500,
+    "about": "Water, sand, and salty air",
+    "sky": ["#4fb6f5", "#fff0cf"]
+   },
+   {
+    "name": "Snowy Rise",
+    "kinds": 24,
+    "cost": 2800,
+    "about": "Snow, pines, and a warm spring",
+    "sky": ["#8fbdf0", "#f1f7ff"]
+   },
+   {
+    "name": "Moonlit Hollow",
+    "kinds": 42,
+    "cost": 9000,
+    "about": "Dark moss, and things that glow",
+    "sky": ["#3b3a8c", "#a58be0"]
+   }
+  ],
+  "homes": [0, 120, 300, 0, 500, 900, 0, 1600, 2400, 0, 4000, 6000],
+  "things": {
+   "grass": 2,
+   "sand": 2,
+   "water": 3,
+   "snow": 3,
+   "moss": 3,
+   "bush": 15,
+   "tree": 25,
+   "rock": 20,
+   "ball": 20,
+   "cactus": 25,
+   "cave": 45,
+   "pine": 40,
+   "bell": 50,
+   "glowcap": 60,
+   "lamp": 60
+  },
+  "crew": [
+   {
+    "name": "Fern",
+    "color": "c4",
+    "eyes": "round",
+    "price": 150,
+    "about": "Shows people around,|so more of them come"
+   },
+   {
+    "name": "Bo",
+    "color": "c2",
+    "eyes": "one",
+    "price": 200,
+    "about": "Hands out treats|all day long"
+   },
+   {
+    "name": "Tansy",
+    "color": "c11",
+    "eyes": "round",
+    "price": 250,
+    "about": "Keeps eggs warm, so|they hatch sooner"
+   },
+   {
+    "name": "Rook",
+    "color": "c8",
+    "eyes": "slits",
+    "price": 180,
+    "about": "Brings back whoever|slips out"
+   }
+  ],
+  "goals": [
+   { "what": "guest", "n": 1, "pays": 40, "says": "Invite a goo waiting at the gate" },
+   { "what": "happy", "n": 1, "pays": 40, "says": "Make a goo happy. Its bubble shows how" },
+   { "what": "happy", "n": 2, "pays": 60, "says": "Make two goos happy" },
+   { "what": "hatch", "n": 2, "pays": 60, "says": "Tap Eggs, and choose two happy goos" },
+   { "what": "treat", "n": 2, "pays": 40, "says": "Give two treats. Tap a goo in its home" },
+   { "what": "homes", "n": 2, "pays": 80, "says": "Open another home" },
+   { "what": "kinds", "n": 5, "pays": 80, "says": "Meet 5 kinds of goo" },
+   { "what": "crew", "n": 1, "pays": 100, "says": "Hire a helper" },
+   { "what": "hatch", "n": 4, "pays": 100, "says": "Hatch 4 eggs" },
+   { "what": "happy", "n": 4, "pays": 120, "says": "Make 4 goos happy" },
+   { "what": "kinds", "n": 9, "pays": 150, "says": "Meet 9 kinds of goo" },
+   { "what": "land", "n": 2, "pays": 200, "says": "Open the Sunny Shore, to the right" },
+   { "what": "rare", "n": 1, "pays": 200, "says": "Welcome a rare goo. The book shows how" },
+   { "what": "homes", "n": 5, "pays": 200, "says": "Open 5 homes" },
+   { "what": "kinds", "n": 16, "pays": 250, "says": "Meet 16 kinds of goo" },
+   { "what": "happy", "n": 7, "pays": 300, "says": "Make 7 goos happy" },
+   { "what": "hatch", "n": 14, "pays": 300, "says": "Hatch 14 eggs" },
+   { "what": "kinds", "n": 24, "pays": 350, "says": "Meet 24 kinds of goo" },
+   { "what": "land", "n": 3, "pays": 500, "says": "Open the Snowy Rise" },
+   { "what": "rare", "n": 3, "pays": 500, "says": "Welcome 3 rare goos" },
+   { "what": "looks", "n": 32, "pays": 500, "says": "Find 32 looks. They're in the book" },
+   { "what": "homes", "n": 8, "pays": 500, "says": "Open 8 homes" },
+   { "what": "happy", "n": 12, "pays": 700, "says": "Make 12 goos happy" },
+   { "what": "kinds", "n": 42, "pays": 800, "says": "Meet 42 kinds of goo" },
+   { "what": "land", "n": 4, "pays": 1200, "says": "Open the Moonlit Hollow" },
+   { "what": "rare", "n": 6, "pays": 1200, "says": "Welcome 6 rare goos" },
+   { "what": "happy", "n": 18, "pays": 1500, "says": "Make 18 goos happy" },
+   { "what": "kinds", "n": 60, "pays": 1500, "says": "Meet 60 kinds of goo" },
+   { "what": "looks", "n": 44, "pays": 2000, "says": "Find every look" },
+   { "what": "rare", "n": 12, "pays": 3000, "says": "Welcome all 12 rare goos" },
+   { "what": "kinds", "n": 110, "pays": 3000, "says": "Meet 110 kinds of goo" },
+   { "what": "kinds", "n": 160, "pays": 5000, "says": "Meet 160 kinds of goo" },
+   { "what": "kinds", "n": 216, "pays": 9999, "says": "Meet every kind there is" }
+  ],
+  "rares": [
+   {
+    "name": "Dewdrop",
+    "land": 0,
+    "g": [3, 12, 7, 4, 1, 0, 1, 3, 0, 2, 0, 0, 0, 0],
+    "land_of": [
+     [0, 8]
+    ],
+    "has": ["bush", "tree"],
+    "about": "It sips the morning from the leaves"
+   },
+   {
+    "name": "Old Mossback",
+    "land": 0,
+    "g": [4, 5, 14, 5, 0, 0, 3, 5, 0, 4, 0, 2, 0, 3],
+    "land_of": [
+     [0, 6],
+     [1, 4]
+    ],
+    "has": ["rock", "tree"],
+    "about": "Slow, kind, and older than the hills"
+   },
+   {
+    "name": "Honeyhum",
+    "land": 0,
+    "g": [2, 14, 13, 2, 0, 2, 0, 3, 0, 0, 0, 0, 0, 2],
+    "land_of": [
+     [0, 10]
+    ],
+    "has": ["bush", "tree", "ball"],
+    "about": "It hums all day and never the same tune"
+   },
+   {
+    "name": "Sunny Jim",
+    "land": 1,
+    "g": [1, 14, 12, 3, 2, 0, 4, 1, 0, 5, 1, 4, 0, 1],
+    "land_of": [
+     [1, 8]
+    ],
+    "has": ["cactus", "ball"],
+    "about": "Always the last one to leave the beach"
+   },
+   {
+    "name": "Captain Splash",
+    "land": 1,
+    "g": [2, 8, 12, 5, 0, 1, 5, 2, 0, 0, 2, 2, 1, 4],
+    "land_of": [
+     [2, 9]
+    ],
+    "has": ["rock", "ball"],
+    "about": "Says it once sank a very small ship"
+   },
+   {
+    "name": "Duneling",
+    "land": 1,
+    "g": [3, 13, 14, 1, 5, 0, 4, 0, 0, 1, 1, 5, 2, 1],
+    "land_of": [
+     [1, 8],
+     [2, 3]
+    ],
+    "has": ["cave", "cactus"],
+    "about": "Only its ears stick out of the sand"
+   },
+   {
+    "name": "Snowsong",
+    "land": 2,
+    "g": [0, 12, 8, 6, 1, 4, 1, 1, 0, 3, 3, 6, 0, 0],
+    "land_of": [
+     [3, 9]
+    ],
+    "has": ["pine", "bell"],
+    "about": "It rings the bell when nobody looks"
+   },
+   {
+    "name": "Frostbeard",
+    "land": 2,
+    "g": [4, 7, 12, 7, 3, 3, 1, 0, 0, 4, 3, 5, 0, 4],
+    "land_of": [
+     [3, 7],
+     [2, 4]
+    ],
+    "has": ["cave", "pine"],
+    "about": "Gives the warmest hugs in the snow"
+   },
+   {
+    "name": "Jinglecap",
+    "land": 2,
+    "g": [1, 1, 12, 2, 4, 2, 2, 3, 0, 5, 3, 7, 0, 1],
+    "land_of": [
+     [3, 6],
+     [0, 5]
+    ],
+    "has": ["bell", "ball"],
+    "about": "Laughs before it has told the joke"
+   },
+   {
+    "name": "Moonwing",
+    "land": 3,
+    "g": [1, 13, 14, 4, 2, 2, 4, 4, 1, 2, 4, 8, 0, 3],
+    "land_of": [
+     [4, 9]
+    ],
+    "has": ["glowcap", "lamp"],
+    "about": "It carries a little of the night around"
+   },
+   {
+    "name": "Starlit Nan",
+    "land": 3,
+    "g": [4, 9, 14, 4, 4, 4, 1, 3, 1, 4, 4, 9, 0, 2],
+    "land_of": [
+     [4, 7],
+     [3, 4]
+    ],
+    "has": ["lamp", "rock"],
+    "about": "Knows a bedtime story for every star"
+   },
+   {
+    "name": "The Golden Glop",
+    "land": 3,
+    "g": [2, 14, 12, 6, 5, 4, 3, 1, 1, 0, 4, 8, 0, 2],
+    "land_of": [
+     [4, 5],
+     [2, 4],
+     [0, 4]
+    ],
+    "has": ["glowcap", "lamp", "bell"],
+    "about": "Nobody believed in it until today"
+   }
+  ],
+  "names": ["Pip", "Moss", "Dot", "Biscuit", "Waffle", "Juno", "Pebble", "Olive", "Tumble", "Fizz", "Noodle", "Clover", "Bean", "Sprout", "Marble", "Ziggy", "Plum", "Button", "Dumpling", "Echo", "Figgy", "Gumbo", "Hazel", "Inky", "Jelly", "Kiki", "Lolly", "Mango", "Nutmeg", "Otto", "Peach", "Quill", "Rumba", "Sunny", "Toffee", "Umi", "Velvet", "Wobble", "Yoyo", "Zest", "Acorn", "Bubbles", "Comet", "Daisy", "Ember", "Flip", "Ginger", "Hopper", "Iris", "Jasper", "Kettle", "Lemon", "Muffin", "Nova", "Opal", "Pudding", "Radish", "Snug", "Tater", "Twig"],
+  "people": {
+   "you": { "who": "You", "color": "#48bdf2" },
+   "fern": { "who": "Fern", "color": "#a5d63f", "hat": "leaf", "hat_color": "#ffc83d" },
+   "bo": { "who": "Bo", "color": "#ff8d3a", "eyes": "one" },
+   "rook": { "who": "Rook", "color": "#4f7df0", "eyes": "slits" }
+  },
+  "tale": {
+   "start": [
+    ["fern", "You did it! That egg hummed for a week."],
+    ["fern", "Word gets around. Look, somebody's at the gate already!"]
+   ],
+   "land2": [
+    ["bo", "Sand between my toes! Well, if I had toes."],
+    ["fern", "Goos who love water will want to live here."]
+   ],
+   "land3": [
+    ["rook", "Snow. Good. Easy to follow footprints in."],
+    ["fern", "And there's a warm spring. Everyone will be cozier now."]
+   ],
+   "land4": [
+    ["fern", "The old hollow. They say things glow here at night."],
+    ["you", "Then let's leave a lamp on for them."]
+   ],
+   "all": [
+    ["fern", "All twelve rare goos, in one zoo. Nobody has ever done that."],
+    ["you", "They chose to come. I only made the beds."]
+   ]
+  }
+ },
+ "colors": {
+  "c0": "#ff6fa5",
+  "c1": "#f4504f",
+  "c2": "#ff8d3a",
+  "c3": "#ffc62e",
+  "c4": "#a5d63f",
+  "c5": "#4fc25a",
+  "c6": "#3fcfa8",
+  "c7": "#48bdf2",
+  "c8": "#4f7df0",
+  "c9": "#9269f0",
+  "c10": "#c25be0",
+  "c11": "#f25fc4",
+  "c12": "#f8f5ff",
+  "c13": "#4a4478",
+  "c14": "#ffd75e",
+  "grass": "#7fd04c",
+  "lawn": "#8fd858",
+  "sand": "#f6d59a",
+  "sand2": "#eec079",
+  "water": "#38b6ea",
+  "snow": "#f3f8ff",
+  "moss": "#3f8f86",
+  "leaves": "#58b848",
+  "blossom": "#e85fa6",
+  "pine": "#3d9468",
+  "cactus": "#4fb56a",
+  "hedge": "#5fbf55",
+  "bark": "#9a6644",
+  "rock": "#a9a3bd",
+  "soil": "#b98a68",
+  "straw": "#f5cf6b",
+  "straw2": "#e0ac48",
+  "mist": "#f4f0ff",
+  "shell1": "#fff3df",
+  "page1": "#463a80",
+  "page2": "#ffffff",
+  "page3": "#b9b0d6",
+  "ink": "#33294f",
+  "soft": "#6d6286",
+  "light": "#ffffff",
+  "panel": "#fffffff2",
+  "shade": "#2a1f55c8",
+  "button": "#5a6ff0",
+  "good": "#2f9e55",
+  "bad": "#dc3f5a",
+  "gold": "#ffc83d",
+  "off": "#8a82a8"
+ },
+ "pictures": {
+  "grass": [
+   { "kind": "rect", "x": 0, "y": 0, "w": 1, "h": 1, "color": "grass", "round": 0.26 },
+   { "kind": "leaf", "x": 0.12, "y": 0.22, "w": 0.24, "h": 0.46, "color": "#ffffffb0", "plain": true },
+   { "kind": "leaf", "x": 0.38, "y": 0.38, "w": 0.24, "h": 0.46, "color": "#ffffffb0", "plain": true },
+   { "kind": "leaf", "x": 0.64, "y": 0.22, "w": 0.24, "h": 0.46, "color": "#ffffffb0", "plain": true }
+  ],
+  "sand": [
+   { "kind": "rect", "x": 0, "y": 0, "w": 1, "h": 1, "color": "sand", "round": 0.26 },
+   { "kind": "oval", "x": 0.2, "y": 0.24, "w": 0.12, "h": 0.12, "color": "#a8662ab0", "plain": true },
+   { "kind": "oval", "x": 0.5, "y": 0.38, "w": 0.12, "h": 0.12, "color": "#a8662ab0", "plain": true },
+   { "kind": "oval", "x": 0.74, "y": 0.2, "w": 0.12, "h": 0.12, "color": "#a8662ab0", "plain": true },
+   { "kind": "oval", "x": 0.34, "y": 0.62, "w": 0.12, "h": 0.12, "color": "#a8662ab0", "plain": true },
+   { "kind": "oval", "x": 0.62, "y": 0.68, "w": 0.12, "h": 0.12, "color": "#a8662ab0", "plain": true }
+  ],
+  "water": [
+   { "kind": "rect", "x": 0, "y": 0, "w": 1, "h": 1, "color": "water", "round": 0.26 },
+   { "kind": "rect", "x": 0.1064, "y": 0.31, "w": 0.2772, "h": 0.08, "color": "light", "round": 0.04, "angle": -30.4655, "plain": true },
+   { "kind": "rect", "x": 0.2764, "y": 0.31, "w": 0.2772, "h": 0.08, "color": "light", "round": 0.04, "angle": 30.4655, "plain": true },
+   { "kind": "rect", "x": 0.4464, "y": 0.31, "w": 0.2772, "h": 0.08, "color": "light", "round": 0.04, "angle": -30.4655, "plain": true },
+   { "kind": "rect", "x": 0.6164, "y": 0.31, "w": 0.2772, "h": 0.08, "color": "light", "round": 0.04, "angle": 30.4655, "plain": true },
+   { "kind": "rect", "x": 0.1064, "y": 0.59, "w": 0.2772, "h": 0.08, "color": "light", "round": 0.04, "angle": -30.4655, "plain": true },
+   { "kind": "rect", "x": 0.2764, "y": 0.59, "w": 0.2772, "h": 0.08, "color": "light", "round": 0.04, "angle": 30.4655, "plain": true },
+   { "kind": "rect", "x": 0.4464, "y": 0.59, "w": 0.2772, "h": 0.08, "color": "light", "round": 0.04, "angle": -30.4655, "plain": true },
+   { "kind": "rect", "x": 0.6164, "y": 0.59, "w": 0.2772, "h": 0.08, "color": "light", "round": 0.04, "angle": 30.4655, "plain": true }
+  ],
+  "snow": [
+   { "kind": "rect", "x": 0, "y": 0, "w": 1, "h": 1, "color": "#8fb8e8", "round": 0.26 },
+   { "kind": "rect", "x": 0.14, "y": 0.46, "w": 0.72, "h": 0.08, "color": "light", "round": 0.04, "plain": true },
+   { "kind": "rect", "x": 0.14, "y": 0.46, "w": 0.72, "h": 0.08, "color": "light", "round": 0.04, "angle": 60.0001, "plain": true },
+   { "kind": "rect", "x": 0.14, "y": 0.46, "w": 0.72, "h": 0.08, "color": "light", "round": 0.04, "angle": 120.0003, "plain": true }
+  ],
+  "moss": [
+   { "kind": "rect", "x": 0, "y": 0, "w": 1, "h": 1, "color": "moss", "round": 0.26 },
+   { "kind": "moon", "x": 0.26, "y": 0.2, "w": 0.5, "h": 0.6, "color": "#ffe9a8", "plain": true }
+  ],
+  "bush": [
+   { "kind": "oval", "x": 0.02, "y": 0.38, "w": 0.54, "h": 0.54, "color": "leaves" },
+   { "kind": "oval", "x": 0.44, "y": 0.38, "w": 0.54, "h": 0.54, "color": "leaves" },
+   { "kind": "oval", "x": 0.2, "y": 0.12, "w": 0.6, "h": 0.6, "color": "leaves" },
+   { "kind": "oval", "x": 0.3, "y": 0.34, "w": 0.13, "h": 0.13, "color": "c0", "plain": true },
+   { "kind": "oval", "x": 0.62, "y": 0.56, "w": 0.13, "h": 0.13, "color": "c0", "plain": true },
+   { "kind": "oval", "x": 0.2, "y": 0.64, "w": 0.13, "h": 0.13, "color": "c0", "plain": true }
+  ],
+  "tree": [
+   { "kind": "rect", "x": 0.42, "y": 0.55, "w": 0.17, "h": 0.43, "color": "bark", "round": 0.05 },
+   { "kind": "oval", "x": 0.05, "y": 0.26, "w": 0.5, "h": 0.5, "color": "leaves" },
+   { "kind": "oval", "x": 0.45, "y": 0.26, "w": 0.5, "h": 0.5, "color": "leaves" },
+   { "kind": "oval", "x": 0.22, "y": 0.02, "w": 0.56, "h": 0.56, "color": "leaves" }
+  ],
+  "pine": [
+   { "kind": "rect", "x": 0.43, "y": 0.72, "w": 0.14, "h": 0.26, "color": "bark", "round": 0.04 },
+   { "kind": "triangle", "x": 0.12, "y": 0.34, "w": 0.76, "h": 0.48, "color": "pine" },
+   { "kind": "triangle", "x": 0.2, "y": 0.02, "w": 0.6, "h": 0.48, "color": "pine" }
+  ],
+  "rock": [
+   { "kind": "oval", "x": 0.04, "y": 0.26, "w": 0.66, "h": 0.62, "color": "rock" },
+   { "kind": "oval", "x": 0.44, "y": 0.46, "w": 0.52, "h": 0.44, "color": "rock" }
+  ],
+  "cave": [
+   { "kind": "oval", "x": 0.03, "y": 0.1, "w": 0.94, "h": 0.88, "color": "rock" },
+   { "kind": "oval", "x": 0.28, "y": 0.4, "w": 0.44, "h": 0.56, "color": "ink", "plain": true }
+  ],
+  "ball": [
+   { "kind": "oval", "x": 0.08, "y": 0.08, "w": 0.84, "h": 0.84, "color": "c0" },
+   { "kind": "oval", "x": 0.36, "y": 0.09, "w": 0.28, "h": 0.82, "color": "light", "plain": true }
+  ],
+  "cactus": [
+   { "kind": "rect", "x": 0.36, "y": 0.04, "w": 0.28, "h": 0.94, "color": "cactus", "round": 0.13 },
+   { "kind": "rect", "x": 0.06, "y": 0.52, "w": 0.42, "h": 0.16, "color": "cactus", "round": 0.08, "angle": 180.0 },
+   { "kind": "rect", "x": -0.07, "y": 0.39, "w": 0.42, "h": 0.16, "color": "cactus", "round": 0.08, "angle": -90.0 },
+   { "kind": "rect", "x": 0.52, "y": 0.42, "w": 0.42, "h": 0.16, "color": "cactus", "round": 0.08 },
+   { "kind": "rect", "x": 0.65, "y": 0.29, "w": 0.42, "h": 0.16, "color": "cactus", "round": 0.08, "angle": -90.0 }
+  ],
+  "bell": [
+   { "kind": "oval", "x": 0.4, "y": 0.76, "w": 0.2, "h": 0.2, "color": "bark" },
+   { "kind": "oval", "x": 0.18, "y": 0.08, "w": 0.64, "h": 0.7, "color": "gold" },
+   { "kind": "rect", "x": 0.08, "y": 0.62, "w": 0.84, "h": 0.18, "color": "gold", "round": 0.09 }
+  ],
+  "glowcap": [
+   { "kind": "rect", "x": 0.36, "y": 0.46, "w": 0.28, "h": 0.5, "color": "#f3ead8", "round": 0.1 },
+   { "kind": "oval", "x": 0.06, "y": 0.1, "w": 0.88, "h": 0.56, "color": "c9" },
+   { "kind": "oval", "x": 0.24, "y": 0.26, "w": 0.14, "h": 0.12, "color": "#fff2b0", "plain": true },
+   { "kind": "oval", "x": 0.5, "y": 0.18, "w": 0.14, "h": 0.12, "color": "#fff2b0", "plain": true },
+   { "kind": "oval", "x": 0.66, "y": 0.38, "w": 0.14, "h": 0.12, "color": "#fff2b0", "plain": true }
+  ],
+  "lamp": [
+   { "kind": "rect", "x": 0.44, "y": 0.44, "w": 0.12, "h": 0.54, "color": "bark", "round": 0.04 },
+   { "kind": "rect", "x": 0.28, "y": 0.88, "w": 0.44, "h": 0.1, "color": "bark", "round": 0.05 },
+   { "kind": "oval", "x": 0.08, "y": -0.06, "w": 0.84, "h": 0.84, "color": "#ffd24a50", "plain": true },
+   { "kind": "oval", "x": 0.24, "y": 0.08, "w": 0.52, "h": 0.52, "color": "#ffe27a" }
+  ],
+  "berry": [
+   { "kind": "oval", "x": 0.06, "y": 0.4, "w": 0.46, "h": 0.46, "color": "c10" },
+   { "kind": "oval", "x": 0.46, "y": 0.44, "w": 0.46, "h": 0.46, "color": "c10" },
+   { "kind": "oval", "x": 0.27, "y": 0.18, "w": 0.46, "h": 0.46, "color": "c10" },
+   { "kind": "leaf", "x": 0.5, "y": 0, "w": 0.26, "h": 0.36, "color": "leaves", "angle": 40, "plain": true }
+  ],
+  "cookie": [
+   { "kind": "oval", "x": 0.06, "y": 0.06, "w": 0.88, "h": 0.88, "color": "#e0a050" },
+   { "kind": "oval", "x": 0.26, "y": 0.28, "w": 0.13, "h": 0.13, "color": "#6b3f22", "plain": true },
+   { "kind": "oval", "x": 0.56, "y": 0.24, "w": 0.13, "h": 0.13, "color": "#6b3f22", "plain": true },
+   { "kind": "oval", "x": 0.42, "y": 0.52, "w": 0.13, "h": 0.13, "color": "#6b3f22", "plain": true },
+   { "kind": "oval", "x": 0.66, "y": 0.56, "w": 0.13, "h": 0.13, "color": "#6b3f22", "plain": true },
+   { "kind": "oval", "x": 0.24, "y": 0.62, "w": 0.13, "h": 0.13, "color": "#6b3f22", "plain": true }
+  ],
+  "honey": [
+   { "kind": "rect", "x": 0.14, "y": 0.26, "w": 0.72, "h": 0.7, "color": "#ffb52e", "round": 0.2 },
+   { "kind": "rect", "x": 0.18, "y": 0.08, "w": 0.64, "h": 0.2, "color": "light", "round": 0.07 },
+   { "kind": "drop", "x": 0.36, "y": 0.4, "w": 0.28, "h": 0.4, "color": "#fff2c0", "plain": true }
+  ],
+  "mushroom": [
+   { "kind": "rect", "x": 0.35, "y": 0.46, "w": 0.3, "h": 0.5, "color": "#f3ead8", "round": 0.1 },
+   { "kind": "oval", "x": 0.05, "y": 0.1, "w": 0.9, "h": 0.58, "color": "c0" },
+   { "kind": "oval", "x": 0.22, "y": 0.28, "w": 0.15, "h": 0.13, "color": "light", "plain": true },
+   { "kind": "oval", "x": 0.5, "y": 0.2, "w": 0.15, "h": 0.13, "color": "light", "plain": true },
+   { "kind": "oval", "x": 0.66, "y": 0.4, "w": 0.15, "h": 0.13, "color": "light", "plain": true }
+  ],
+  "melon": [
+   { "kind": "oval", "x": 0.04, "y": 0.08, "w": 0.92, "h": 0.86, "color": "c4" },
+   { "kind": "oval", "x": 0.13, "y": 0.16, "w": 0.74, "h": 0.7, "color": "#ff6b7d", "plain": true },
+   { "kind": "drop", "x": 0.32, "y": 0.36, "w": 0.09, "h": 0.14, "color": "ink", "plain": true },
+   { "kind": "drop", "x": 0.58, "y": 0.34, "w": 0.09, "h": 0.14, "color": "ink", "plain": true },
+   { "kind": "drop", "x": 0.45, "y": 0.58, "w": 0.09, "h": 0.14, "color": "ink", "plain": true }
+  ],
+  "remove": [
+   { "kind": "cross", "x": 0.1, "y": 0.1, "w": 0.8, "h": 0.8, "color": "bad" }
+  ],
+  "Bouncy": [
+   { "kind": "arrow", "x": 0.06, "y": 0.06, "w": 0.88, "h": 0.88, "color": "c1", "angle": -90 }
+  ],
+  "Diggy": [
+   { "kind": "arrow", "x": 0.06, "y": 0.06, "w": 0.88, "h": 0.88, "color": "c2", "angle": 90 }
+  ],
+  "Floaty": [
+   { "kind": "cloud", "x": 0.06, "y": 0.06, "w": 0.88, "h": 0.88, "color": "c7" }
+  ],
+  "Shy": [
+   { "kind": "leaf", "x": 0.06, "y": 0.06, "w": 0.88, "h": 0.88, "color": "c5" }
+  ],
+  "Sleepy": [
+   { "kind": "moon", "x": 0.06, "y": 0.06, "w": 0.88, "h": 0.88, "color": "c9" }
+  ],
+  "Cheeky": [
+   { "kind": "bolt", "x": 0.06, "y": 0.06, "w": 0.88, "h": 0.88, "color": "c3" }
+  ]
+ },
+ "sounds": {
+  "tap": { "wave": "sine", "from": 420, "to": 560, "time": 0.07, "volume": 0.2 },
+  "no": { "wave": "triangle", "from": 240, "to": 170, "time": 0.14, "volume": 0.2 },
+  "paint": { "wave": "sine", "from": 300, "to": 380, "time": 0.05, "volume": 0.14 },
+  "build": { "wave": "triangle", "from": 320, "to": 620, "time": 0.16, "volume": 0.25 },
+  "off": { "wave": "sine", "from": 460, "to": 260, "time": 0.1, "volume": 0.2 },
+  "egg": { "wave": "sine", "from": 380, "to": 760, "time": 0.25, "volume": 0.28 },
+  "crack": { "wave": "square", "from": 900, "to": 300, "time": 0.06, "volume": 0.12 },
+  "hatch": { "wave": "triangle", "from": 440, "to": 1320, "time": 0.45, "volume": 0.32 },
+  "bell": { "wave": "sine", "from": 880, "to": 860, "time": 0.4, "volume": 0.22 },
+  "goal": { "wave": "triangle", "from": 560, "to": 1120, "time": 0.3, "volume": 0.28 },
+  "win": { "wave": "triangle", "from": 480, "to": 1200, "time": 0.4, "volume": 0.3 },
+  "coins": { "wave": "sine", "from": 900, "to": 1400, "time": 0.18, "volume": 0.22 },
+  "slip": { "wave": "sawtooth", "from": 500, "to": 200, "time": 0.25, "volume": 0.12 },
+  "peek": { "wave": "square", "from": 620, "to": 840, "time": 0.07, "volume": 0.08 },
+  "eat": { "wave": "sine", "from": 300, "to": 620, "time": 0.14, "volume": 0.26 }
+ },
+ "pieces": []
+}

@@ -1,0 +1,294 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "king",
+     "week"
+    ]
+   }
+  ],
+  [
+   "wait",
+   0.4
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "king",
+       "week"
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "today"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "king",
+       "week"
+      ],
+      "screen": "list",
+      "done": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "tries": [
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3
+      ]
+     }
+    ],
+    [
+     "spot",
+     "more6"
+    ],
+    [
+     "wait",
+     0.5
+    ]
+   ],
+   "show": [
+    [
+     "wait",
+     0.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "king",
+       "week"
+      ],
+      "screen": "list",
+      "done": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "tries": [
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3
+      ]
+     }
+    ],
+    [
+     "spot",
+     "more3"
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "spot",
+     "help"
+    ],
+    [
+     "wait",
+     0.4
+    ],
+    [
+     "spot",
+     "help"
+    ],
+    [
+     "wait",
+     0.4
+    ],
+    [
+     "spot",
+     "help"
+    ],
+    [
+     "wait",
+     0.4
+    ],
+    [
+     "spot",
+     "help"
+    ],
+    [
+     "wait",
+     0.4
+    ],
+    [
+     "spot",
+     "help"
+    ],
+    [
+     "wait",
+     0.4
+    ],
+    [
+     "spot",
+     "help"
+    ],
+    [
+     "wait",
+     0.4
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "help"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "king",
+       "week"
+      ]
+     }
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "day3"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "king",
+       "week"
+      ],
+      "done": [
+       1,
+       2,
+       0,
+       4,
+       0,
+       3,
+       0,
+       1,
+       0,
+       2,
+       1,
+       0,
+       0,
+       2
+      ]
+     }
+    ],
+    [
+     "spot",
+     "list"
+    ],
+    [
+     "wait",
+     0.2
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "more7"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,13 +1,14 @@
-<webui-data data-page-title="Which Solitaire Should You Play?" data-page-subtitle="" data-page-description="Klondike, FreeCell, or Pyramid? How each solitaire works, how much is luck, how long it takes, and tips to win more, with free games to play."></webui-data>
+<webui-data data-page-title="Which Solitaire Should You Play?" data-page-subtitle="" data-page-description="Klondike, FreeCell, Pyramid, Spider, or Peaks? How each solitaire works, how much is luck, and tips to win more, with free games to play."></webui-data>
 
-Solitaire is a family of card games for one. These three are the best known, and they feel quite different to play.
+Solitaire is a family of card games for one. Here are five of the best known, and they feel quite different to play.
 
-| | [Klondike](/games/klondike) | [FreeCell](/games/freecell) | [Pyramid](/games/pyramid) |
-|:---|:---|:---|:---|
-| **The goal** | Build four suits from ace to king | Build four suits from ace to king | Clear the pyramid with pairs that add to 13 |
-| **Hidden cards** | Many | None | Only the pile |
-| **Can every deal be won?** | No | Almost every one | No |
-| **Mostly about** | Luck and judgment | Planning | Quick choices |
+| | The goal | Hidden cards | Can every deal be won? | Mostly about |
+|:---|:---|:---|:---|:---|
+| [**Klondike**](/games/klondike) | Build four suits from ace to king | Many | No | Luck and judgment |
+| [**FreeCell**](/games/freecell) | Build four suits from ace to king | None | Almost every one | Planning |
+| [**Pyramid**](/games/pyramid) | Clear the pyramid with pairs that add to 13 | Only the pile | No | Quick choices |
+| [**Spider**](/games/spider) | Build eight runs from king to ace | Many | In ours, yes | Patience and tidying up |
+| [**Peaks**](/games/peaks) | Clear the cards, one higher or one lower each time | The pile, and more in some scenes | In ours, yes | Long runs |
 
 <app-guide large>
 <app-guide-step image="/img/games/klondike/preview.webp" ratio="0.735">
@@ -23,6 +24,16 @@ FreeCell
 <app-guide-step image="/img/games/pyramid/preview.webp" ratio="1">
 
 Pyramid
+
+</app-guide-step>
+<app-guide-step image="/img/games/spider/preview.webp" ratio="0.714">
+
+Spider
+
+</app-guide-step>
+<app-guide-step image="/img/games/peaks/preview.webp" ratio="0.667">
+
+Peaks
 
 </app-guide-step>
 </app-guide>
@@ -75,10 +86,44 @@ Two open cards that add up to 13.
 </app-guide-step>
 </app-guide>
 
+## Spider
+
+Spider has ten columns and two decks. Any card goes on one that's one higher, but only cards of the same suit move together. A whole run of one suit, from king to ace, goes home by itself.
+
+- Put cards on their own suit whenever you can.
+- Work on short columns first, since an empty column takes any card.
+- Make every good move before you deal ten more cards, which land on top of everything.
+- Begin with one suit. With four, it's one of the hardest solitaires there is.
+
+<app-guide large>
+<app-guide-step image="/img/games/spider/3.webp" ratio="0.714">
+
+With this ace, the run is whole and goes home.
+
+</app-guide-step>
+</app-guide>
+
+## Peaks
+
+Play open cards that are one higher or one lower than the one in your hand, of any suit, for as long as you can. When nothing fits, turn over a new card.
+
+- Look for runs that go up and down again, such as 7, 8, 9, 8, 7.
+- Take cards that hold others down first.
+- Save your wild goos to keep a long run going.
+
+<app-guide large>
+<app-guide-step image="/img/games/peaks/1.webp" ratio="0.667">
+
+A 6 goes on the 5 in your hand.
+
+</app-guide-step>
+</app-guide>
+
 ## So, Which One?
 
 - **To unwind,** play [Klondike](/games/klondike).
 - **To think,** play [FreeCell](/games/freecell). When you lose, you can usually see why.
-- **For a short break,** play [Pyramid](/games/pyramid).
+- **For a short break,** play [Pyramid](/games/pyramid), or a scene of [Peaks](/games/peaks).
+- **For a long, quiet evening,** play [Spider](/games/spider). Every deal we give can be won, and the hints know how.
 
 For matching without playing cards, [Tile Pairs](/games/tile-pairs) has stacks that can always be cleared. All of them have a new [daily deal](/daily-puzzles).

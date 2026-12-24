@@ -253,6 +253,19 @@ test('a game whose files are missing says it can\'t be played', async ({ page })
     await expect(status(page)).toContainText('can\'t be played right now');
 });
 
+test('a game that never opens says it took too long, not that it was closed', async ({ page }) => {
+    await page.route('**/game-worker.js*', route => route.fulfill({ contentType: 'text/javascript', body: 'postMessage({}); onmessage = () => { };' }));
+    await page.clock.install();
+    const asked = page.waitForEvent('worker');
+    await openPage(page, '/games/loners');
+    await asked;
+    await expect(page.locator('app-game')).toHaveAttribute('aria-busy', 'true');
+    await expect(async () => {
+        await page.clock.runFor(130000);
+        await expect(page.locator('app-game [role="status"]')).toContainText('The game took too long to answer.', { timeout: 100 });
+    }).toPass();
+});
+
 test('a game asks whether its saved files are still the newest', async ({ page }) => {
     await page.addInitScript(() => {
         window.asked = {};
@@ -557,6 +570,55 @@ test('sharing sends the game, then how it went, and saves a picture with neither
     expect(picture).toEqual({ name: 'pocket-goo-loners.jpg', type: 'image/jpeg', width: 1080, height: 1080 });
 });
 
+test('what somebody made in a game is sent in its address, and opens from there once', async ({ page }) => {
+    // Loners, whose first square is what's made: 1 crosses it out
+    await page.route('**/game-data/loners/script.rhai', async route => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: `${await response.text()}
+            fn link() { "mark-" + this.marks[0][0] }
+            fn open_link(code) { if code != "mark-1" { return false; } this.marks[0][0] = 1; "fresh" }` });
+    });
+    const share = page.locator('app-game .share');
+    await page.clock.setFixedTime(new Date(TODAY));
+    await openPage(page, '/games/loners#made=mark-1');
+    await begin(page, 'Watch');
+    await expect(share).toHaveAttribute('url', '/games/loners#made=mark-1');
+    // Another address on the same page opens too, and one the game can't read, or that isn't plain letters, is let be
+    for (const made of ['mark-7', '%3Cb%3E']) {
+        await page.evaluate(made => { location.hash = `made=${made}`; }, made);
+        await expect(button(page, 'Watch')).toBeHidden();
+        await expect(share).toHaveAttribute('url', /^\/games\/loners#made=mark-\d$/);
+    }
+    await expect(page.locator('app-game')).not.toContainText('mark-');
+});
+
+test('a game that goes on can share how it went, in words of its own that never tell the answer', async ({ page }) => {
+    await openPage(page, '/games/five-letters');
+    await begin(page);
+    const share = page.locator('app-game .share');
+    const result = page.locator('app-game .tell webui-share');
+    await expect(share).toHaveAttribute('text', 'Play Five Letters free in your browser');
+    await expect(result).toBeHidden();
+    const canvas = board(page);
+    // (The first button is the word of the day)
+    await canvas.press('ArrowDown');
+    await canvas.press('ArrowUp');
+    await canvas.press('Enter');
+    await expect(told(page)).toHaveText('Try 1 of 6');
+    // The day comes from the game's worker, whose clock can't be set, so today's word is read from what it keeps
+    const word = () => page.evaluate(() => {
+        const kept = webui.getData('session-keep-five-letters')?.board;
+        return kept ? JSON.parse(kept).state.today.word : '';
+    });
+    await expect.poll(word).toMatch(/^[A-Z]{5}$/);
+    // (One try, since each turns over slowly where drawing is slow)
+    for (const key of [...(await word()).toLowerCase(), 'Enter']) await canvas.press(key);
+    await expect(told(page)).toContainText('You found it');
+    await expect(result).toHaveAttribute('text', /^Five Letters, [A-Z][a-z]+ \d+: 1 of 6\n★★★★★$/);
+    await expect(result).toBeVisible();
+    await expect(share).toHaveAttribute('text', await result.getAttribute('text'));
+});
+
 for (const [where, width, height] of [['a phone', 390, 780], ['a computer', 1280, 900]]) test(`on ${where}, the Help bubble covers neither the game nor the header's buttons, and shows its help in tabs`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openPage(page, '/games/goo-mines');
@@ -614,4 +676,41 @@ test('a game moved on the page before it was ready still opens, and stays open',
     await expect(button(page, 'Start')).toBeEnabled();
     await begin(page);
     expect((await solutionToday(page)).length).toBe(7);
+});
+
+test('letters drawn before the site\'s font had come are drawn again in it', async ({ page }) => {
+    let send;
+    const held = new Promise(resolve => { send = resolve; });
+    await page.route('**/fonts/nunito/*.woff2', async route => { await held; await route.fallback(); });
+    // The game's worker tells how wide some words are in the font it draws each letter with
+    await page.route('**/game-worker.js', async route => {
+        const script = await readFile(new URL('../../webapp/src-js/game-worker.js', import.meta.url), 'utf8');
+        await route.fulfill({ contentType: 'text/javascript', body: `
+            const told = new BroadcastChannel('letters');
+            const { fillText } = OffscreenCanvasRenderingContext2D.prototype;
+            OffscreenCanvasRenderingContext2D.prototype.fillText = function (...all) {
+                told.postMessage(this.measureText('Marble Run').width / parseFloat(this.font.match(/([\\d.]+)px/)[1]));
+                return fillText.apply(this, all);
+            };
+            ${script}` });
+    });
+    await page.addInitScript(() => {
+        new BroadcastChannel('letters').onmessage = ({ data }) => { window.lettersWidth = data; };
+    });
+    const width = () => page.evaluate(() => window.lettersWidth ?? 0);
+    await openPage(page, '/games/five-letters');
+    await begin(page);
+    await expect.poll(width).toBeGreaterThan(0);
+    const before = await width();
+    send();
+    // (The same font under another name, which nobody has asked for before)
+    const nunito = await page.evaluate(async () => {
+        const file = `${webui.cdnRoot}fonts/nunito/5.woff2`;
+        document.fonts.add(await new FontFace('Come Late', `url(${file})`, { weight: '800' }).load());
+        const context = document.createElement('canvas').getContext('2d');
+        context.font = '800 100px "Come Late"';
+        return context.measureText('Marble Run').width / 100;
+    });
+    expect(Math.abs(before - nunito)).toBeGreaterThan(0.05);
+    await expect.poll(async () => Math.abs(await width() - nunito)).toBeLessThan(0.05);
 });

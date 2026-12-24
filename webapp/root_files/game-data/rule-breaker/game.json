@@ -1,0 +1,1586 @@
+{
+ "name": "Rule Breaker",
+ "category": "Puzzle",
+ "order": 0,
+ "icon": "puzzle-piece",
+ "description": "The rules are blocks on the board. Push them apart or together and change how the game works, in 46 levels and then more.",
+ "keywords": "rules, change the rules, push blocks, logic puzzle, word blocks, sokoban, brain teaser, thinking game, undo, hints, daily puzzle, levels",
+ "how": [
+  "Slide a finger anywhere to walk, and hold it there to go on. Touch what has the star.",
+  "Blocks in a row, or going down, make a rule: a picture of a thing, then what it does. Gold dots show which rules work now.",
+  "Push a block out of its rule, and the rule is broken. A thing without a rule turns faint, and you can walk right over it.",
+  "Push blocks together to make a rule of your own. Blocks with screws in their corners never move.",
+  "Rules shows them all in words. Hold a finger on a block or a thing, and it says what it means.",
+  "Undo as many turns as you like. Hint shows a good turn, and counts as one."
+ ],
+ "tips": [
+  "Read the board before you walk. What stops you is only a rule.",
+  "A block against the edge can't come away from it again, so look before you push.",
+  "One block can be in two rules at once: one to the right, and one going down.",
+  "The star doesn't have to be on the lamp. Anything can be the end of a level.",
+  "Whatever stands beside the eyes is what you move. Make sure somebody always does.",
+  "A pool takes anything, a block of a rule too. Give it one you're done with."
+ ],
+ "keys": "Walk with the arrow keys. Z takes back a turn, R starts the level again, H shows a good turn, W waits, B shows the rules, and M opens the map.",
+ "pad_how": "Walk with the D-pad or stick. B takes back a turn, X shows a good turn, A waits or shows the rules, and Y opens the map.",
+ "pad": {
+  "a": " ",
+  "b": "z",
+  "x": "h",
+  "y": "m"
+ },
+ "background": "low",
+ "height": 1.5,
+ "undo": false,
+ "daily": false,
+ "one_a_day": true,
+ "timer": false,
+ "keep": true,
+ "start_over": "Go back to the first level? You'll lose your stars.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#3f9fd8",
+  "hero": "#2f8bff",
+  "inky": "#8f5bff",
+  "king": "#c22f7f",
+  "rock": "#8f97b3",
+  "rock2": "#b9c0d8",
+  "thorn": "#c2286f",
+  "thorn2": "#e2488f",
+  "pool": "#2fa8e0",
+  "cap": "#ff5a4f",
+  "shell": "#e25aa8",
+  "star": "#ffc83d",
+  "gold": "#ffc83d",
+  "good": "#2f9e55",
+  "bad": "#ff4f4f",
+  "light": "#ffffff",
+  "ink": "#2b2340"
+ },
+ "sounds": {
+  "step": {
+   "wave": "sine",
+   "from": 300,
+   "to": 350,
+   "time": 0.04,
+   "volume": 0.07
+  },
+  "push": {
+   "wave": "triangle",
+   "from": 190,
+   "to": 150,
+   "time": 0.08,
+   "volume": 0.22
+  },
+  "no": {
+   "wave": "sine",
+   "from": 200,
+   "to": 150,
+   "time": 0.1,
+   "volume": 0.16
+  },
+  "click": {
+   "wave": "triangle",
+   "from": 620,
+   "to": 1240,
+   "time": 0.2,
+   "volume": 0.26
+  },
+  "snap": {
+   "wave": "square",
+   "from": 420,
+   "to": 130,
+   "time": 0.14,
+   "volume": 0.12
+  },
+  "gulp": {
+   "wave": "sine",
+   "from": 420,
+   "to": 90,
+   "time": 0.26,
+   "volume": 0.3
+  },
+  "sting": {
+   "wave": "sawtooth",
+   "from": 700,
+   "to": 220,
+   "time": 0.2,
+   "volume": 0.12
+  },
+  "back": {
+   "wave": "sine",
+   "from": 420,
+   "to": 300,
+   "time": 0.08,
+   "volume": 0.18
+  },
+  "tap": {
+   "wave": "sine",
+   "from": 500,
+   "to": 620,
+   "time": 0.06,
+   "volume": 0.2
+  },
+  "idea": {
+   "wave": "sine",
+   "from": 620,
+   "to": 1040,
+   "time": 0.18,
+   "volume": 0.25
+  },
+  "oh": {
+   "wave": "sine",
+   "from": 330,
+   "to": 200,
+   "time": 0.3,
+   "volume": 0.2
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1100,
+   "time": 0.5,
+   "volume": 0.3
+  }
+ },
+ "content": {
+  "names": {
+   "g": "Goos",
+   "r": "Rocks",
+   "t": "Thorns",
+   "w": "Pools",
+   "l": "Lamps",
+   "m": "Mushrooms",
+   "s": "Snails"
+  },
+  "acts": {
+   "1": "move when you do",
+   "2": "have the star",
+   "3": "are solid",
+   "4": "sting",
+   "5": "swallow things",
+   "6": "walk by themselves",
+   "7": "can be pushed"
+  },
+  "undone": {
+   "1": " don't move with you anymore.",
+   "2": " lost the star.",
+   "3": " aren't solid anymore.",
+   "4": " don't sting anymore.",
+   "5": " don't swallow anymore.",
+   "6": " stopped walking.",
+   "7": " can't be pushed anymore."
+  },
+  "means": {
+   "1": "Eyes: you move it",
+   "2": "The star: touch it to win",
+   "3": "A wall: nobody gets through",
+   "4": "A bolt: it stings, and you're gone",
+   "5": "A hole: it swallows one thing, and closes",
+   "6": "Feet: it walks, and turns around",
+   "7": "A shove: it can be pushed",
+   "0": "No: the rule doesn't count"
+  },
+  "tints": {
+   "1": "#2f6fe0",
+   "2": "#7a3fd0",
+   "3": "#d8662f",
+   "4": "#d02f4a",
+   "5": "#1f7f9f",
+   "6": "#3f9a3f",
+   "7": "#e08a1f",
+   "0": "#f3e9ee"
+  },
+  "words": [
+   [
+    "Muddled",
+    "Upside-Down",
+    "Borrowed",
+    "Crooked",
+    "Sneaky",
+    "Wobbly",
+    "Backward",
+    "Loose",
+    "Curious",
+    "Tangled",
+    "Bent"
+   ],
+   [
+    "Rules",
+    "Orders",
+    "Letters",
+    "Lines",
+    "Laws",
+    "Words",
+    "Signs",
+    "Notes"
+   ]
+  ],
+  "lands": [
+   {
+    "name": "Loose Letters",
+    "back": "#3f9fd8",
+    "glow": "#bdf0ff",
+    "floor": "#1f5f8fb8",
+    "edge": "#7fd6ffb0",
+    "cliff": "#3f9a4a",
+    "tuft": "#7fd46a",
+    "sign": "#ffffff",
+    "signs": [
+     "leaf",
+     "flower"
+    ],
+    "many": 6
+   },
+   {
+    "name": "Thorn Alley",
+    "back": "#8a3f8f",
+    "glow": "#ffa8d8",
+    "floor": "#4d1f5cb8",
+    "edge": "#ff9fd8a8",
+    "cliff": "#6b2f74",
+    "tuft": "#c86ad0",
+    "sign": "#ffd0f0",
+    "signs": [
+     "petal",
+     "leaf"
+    ],
+    "many": 6
+   },
+   {
+    "name": "Heave Harbor",
+    "back": "#d9823a",
+    "glow": "#ffe3a0",
+    "floor": "#7a3d1cb0",
+    "edge": "#ffd08ab0",
+    "cliff": "#a3522a",
+    "tuft": "#ffb75a",
+    "sign": "#fff0cf",
+    "signs": [
+     "sun",
+     "cloud"
+    ],
+    "many": 6
+   },
+   {
+    "name": "Gulp Marsh",
+    "back": "#1f8f7f",
+    "glow": "#a4ffdc",
+    "floor": "#0d4c4cb8",
+    "edge": "#7ff0d0a8",
+    "cliff": "#1d6a4f",
+    "tuft": "#5fd39a",
+    "sign": "#d2ffef",
+    "signs": [
+     "drop",
+     "leaf"
+    ],
+    "many": 5
+   },
+   {
+    "name": "Eye Street",
+    "back": "#3a4fb8",
+    "glow": "#a9c0ff",
+    "floor": "#1c2870b8",
+    "edge": "#9fb4ffa8",
+    "cliff": "#33409a",
+    "tuft": "#8fa2ff",
+    "sign": "#dfe6ff",
+    "signs": [
+     "moon",
+     "cloud"
+    ],
+    "many": 6
+   },
+   {
+    "name": "The Shape Shop",
+    "back": "#c24a62",
+    "glow": "#ffc2b0",
+    "floor": "#6a1f38b8",
+    "edge": "#ffb0b8a8",
+    "cliff": "#8f2d49",
+    "tuft": "#ff8f9f",
+    "sign": "#ffe0dc",
+    "signs": [
+     "gem",
+     "diamond"
+    ],
+    "many": 6
+   },
+   {
+    "name": "Snail Crossing",
+    "back": "#6f9a2f",
+    "glow": "#f1ffa8",
+    "floor": "#355216b8",
+    "edge": "#dcf58fa8",
+    "cliff": "#4f7a22",
+    "tuft": "#b7e05a",
+    "sign": "#f6ffd6",
+    "signs": [
+     "flower",
+     "sun"
+    ],
+    "many": 6
+   },
+   {
+    "name": "The King's Desk",
+    "back": "#34246a",
+    "glow": "#b48cff",
+    "floor": "#170d3ab8",
+    "edge": "#b494ffa8",
+    "cliff": "#4a2f86",
+    "tuft": "#ffc83d",
+    "sign": "#d9c6ff",
+    "signs": [
+     "crown",
+     "gem"
+    ],
+    "many": 5
+   }
+  ],
+  "levels": [
+   {
+    "name": "The Loose One",
+    "rows": [
+     "G! 1! . . . . L! 2!",
+     ". . . . . . . .",
+     ". . R! 3 . . . .",
+     ". . . . . . . .",
+     ". g . . . . . .",
+     "r r r r r r r r",
+     ". . . . . . l ."
+    ],
+    "way": "urrurrrdddd"
+   },
+   {
+    "name": "A Star for the Lamp",
+    "rows": [
+     "G! 1! . . . . .",
+     ". . . . . . .",
+     ". L! . . . . .",
+     ". . . . 2 . .",
+     ". . . . . . .",
+     ". g . . . l .",
+     ". . . . . . ."
+    ],
+    "way": "urrrurullrrddd"
+   },
+   {
+    "name": "The Rule in the Door",
+    "rows": [
+     "G! 1! . # . . . .",
+     ". . . # . . . .",
+     ". . . R 3 . . .",
+     ". . . # . . . .",
+     ". . . # r r r r",
+     "g . . # . l L! 2!"
+    ],
+    "way": "uuurrrrurddd"
+   },
+   {
+    "name": "Shut In",
+    "rows": [
+     "G! 1! . R . # l",
+     ". . . . . # #",
+     ". . . . . . 2!",
+     ". L . . . . .",
+     ". g . . . r ."
+    ],
+    "way": "uulurrurdldrrdrd"
+   },
+   {
+    "name": "One Star, Two Jobs",
+    "rows": [
+     "G! 1! # . . . #",
+     ". . # . . . #",
+     ". 2 r . . . #",
+     ". g # . . . .",
+     ". . # . . . .",
+     ". . . 3! . . .",
+     ". . . . . R ."
+    ],
+    "way": "lurrrurddldrrurdduululll"
+   },
+   {
+    "name": "Tight Quarters",
+    "rows": [
+     "G! 1! . . R! 3 . .",
+     ". . . . . . # .",
+     ". # . . 2 L r l",
+     ". . . . . . # .",
+     ". . . . g . # #",
+     "# . # . . . . .",
+     ". . . . . . . ."
+    ],
+    "way": "uluurrdlrddlddrruldluuuurulrdr"
+   },
+   {
+    "name": "Mind the Thorns",
+    "rows": [
+     "G! 1! . . . L! 2!",
+     ". . . . . 4 .",
+     ". T! . . . . .",
+     ". . . . . . .",
+     ". . . . . . .",
+     "t t t t t t t",
+     "g . . . . l ."
+    ],
+    "way": "uuuuurrrrrddddd"
+   },
+   {
+    "name": "A Narrow Way",
+    "rows": [
+     "G! 1! t . . . t",
+     "g . t . . T 4",
+     ". . t . . . t",
+     ". . . . . t t",
+     ". . t t t t #",
+     "L! 2! t l . . ."
+    ],
+    "way": "rddrrurruddddll"
+   },
+   {
+    "name": "Pretty but Sharp",
+    "rows": [
+     "G! 1! . . . . .",
+     ". . . . . 2 .",
+     ". . . . . . .",
+     ". . . . . . .",
+     ". . . . . . 4!",
+     "g t . . . . .",
+     "T . . . . . ."
+    ],
+    "way": "uuuurrurrrdrdlllluldddd"
+   },
+   {
+    "name": "The Garden Gate",
+    "rows": [
+     "G! 1! . . t . . #",
+     ". . . L t . . .",
+     "T! 4 . . t . . .",
+     ". . . . r . . .",
+     "R! 3! . . t . . .",
+     ". 2 . . t . . .",
+     ". g # # # # # l"
+    ],
+    "way": "lurruuluruurdddurrrrdddd"
+   },
+   {
+    "name": "Thorny Star",
+    "rows": [
+     "G! 1! . # T! . . .",
+     ". . . # . 4 . g",
+     ". . . 2 . . . .",
+     ". . . # . . . .",
+     "# # # # t # # #"
+    ],
+    "way": "ullddlllulldrrrrdruuddld"
+   },
+   {
+    "name": "One or the Other",
+    "rows": [
+     "G! 1! . . . L! 2!",
+     ". . . . . R .",
+     ". T . . . . 3!",
+     "g . . . . . .",
+     ". . . . . . 4!",
+     "r r r r r r r",
+     "t t t t t t t",
+     ". . . l . . ."
+    ],
+    "way": "urrrrurddddrdldluuuuuudddd"
+   },
+   {
+    "name": "Now It Moves",
+    "rows": [
+     "G! 1! . . L! 2!",
+     ". . . . 7 .",
+     "R! 3! . . . g",
+     ". . . . . .",
+     ". . . . . .",
+     "# # r # # #",
+     ". . . . . .",
+     ". . . . l ."
+    ],
+    "way": "ulluldrdddlddrrd"
+   },
+   {
+    "name": "Heavy Thorns",
+    "rows": [
+     "G! 1! . g t . .",
+     ". . 7 . t . .",
+     ". . . . t l L!",
+     ". . . . t . 2!",
+     ". . . . t . .",
+     ". . T! 4! # . .",
+     ". . . . . # ."
+    ],
+    "way": "ldrdlulddddldruurrrruu"
+   },
+   {
+    "name": "The Runaway Lamp",
+    "rows": [
+     "G! 1! . . . 3 l",
+     ". . . L! R . .",
+     ". . . 2! 7 . .",
+     ". . . . . . .",
+     "g . . . . . .",
+     ". . . . . . ."
+    ],
+    "way": "uuurrurrddrdlldlurruurru"
+   },
+   {
+    "name": "Moving House",
+    "rows": [
+     "G! 1! . # . . L!",
+     ". . . # . . .",
+     "R! 3! . r 2 . .",
+     ". g . # . . .",
+     ". . . # # r #",
+     ". 7 . # . . .",
+     ". . . # . l ."
+    ],
+    "way": "rdddluurulrurrdrrudlddrdl"
+   },
+   {
+    "name": "Two Deep",
+    "rows": [
+     "G! 1! . . . L! 2!",
+     ". . . . . 7 .",
+     "R! 3! . . . . .",
+     ". . . . . . .",
+     ". g . . . T! 4!",
+     "r # t # r # r",
+     ". . r . . t .",
+     ". . . . . . l"
+    ],
+    "way": "ururrrrulluldrdlddlllddrrrrdrr"
+   },
+   {
+    "name": "Bring It With You",
+    "rows": [
+     "G! 1! . # T! 4! .",
+     ". . . r . . .",
+     ". 7 . # . . .",
+     "R! 3! . # . . .",
+     ". . . # t t t",
+     ". g . # . l .",
+     "R! . . # . L! 2!"
+    ],
+    "way": "uruuulldrurdurrrdrulllldddlddruuuulurrrdrrulddlddr"
+   },
+   {
+    "name": "Fill It In",
+    "rows": [
+     "G! 1! . . L! 2!",
+     ". . 7 . . .",
+     "W! 5! . . R! r",
+     ". . . . . .",
+     ". g . . . .",
+     "w w w w w w",
+     ". . . . l ."
+    ],
+    "way": "ururuulddddddrr"
+   },
+   {
+    "name": "Something to Spare",
+    "rows": [
+     "G! 1! . w . . .",
+     ". . . w . . .",
+     "W! 5! # w . . .",
+     ". # g w . l .",
+     ". M . w . . .",
+     ". . . w . L! 2!"
+    ],
+    "way": "ddllurrrrur"
+   },
+   {
+    "name": "Twice Over",
+    "rows": [
+     "G! 1! w . . w .",
+     ". . w . . w .",
+     "W! 5! w . . w .",
+     ". g w . . w l",
+     "M . w . . w .",
+     ". L w . . # .",
+     ". . w . . 2! ."
+    ],
+    "way": "ddluddrrruuurrr"
+   },
+   {
+    "name": "Hungry Thorns",
+    "rows": [
+     "G! 1! . . t . .",
+     "g . . . t . .",
+     "R! 7! . . t . l",
+     ". r . . t . .",
+     ". 5 . . t . .",
+     ". . . . t . .",
+     "T! 4! . . t L! 2!"
+    ],
+    "way": "rrddddllurlurrdduurrrur"
+   },
+   {
+    "name": "A Pool That Goes Along",
+    "rows": [
+     "G! 1! g . t . .",
+     ". . w . t t .",
+     "W! 5! . . t t l",
+     ". . . . t t .",
+     "7 . . . t . .",
+     ". . . . t . .",
+     "T! 4! . . t L! 2!"
+    ],
+    "way": "rdddddlllurururuuldddldrrrrruu"
+   },
+   {
+    "name": "The Mushroom Wakes",
+    "rows": [
+     ". . . . # . L! 2!",
+     ". . G . # . . .",
+     ". . 1 . # . . .",
+     ". M! . . # m . .",
+     ". . . . # . . .",
+     ". g . . # . l ."
+    ],
+    "way": "ururuuuldrdd"
+   },
+   {
+    "name": "Lend Me Your Eyes",
+    "rows": [
+     ". . . # # M! . .",
+     ". . . r . . . .",
+     "g G . # . m . .",
+     "R! 3! . # . . . .",
+     ". 1 . # . . . .",
+     ". . . # L! 2! l ."
+    ],
+    "way": "urrdddlrrrdddd"
+   },
+   {
+    "name": "Rocks With Eyes",
+    "rows": [
+     "g . . . # l . .",
+     ". . . . # . r .",
+     ". R! . . # # . .",
+     ". . . . # r . .",
+     ". . . . # . . #",
+     "T! 4! . . # t t t",
+     ". G 1 . # L! 2! ."
+    ],
+    "way": "rrrddddddluuuuul"
+   },
+   {
+    "name": "Together",
+    "rows": [
+     "G! 1! . . g # . l",
+     ". . . . . # . .",
+     ". . . . 1! # . .",
+     ". . . . . # . #",
+     ". M . . . # m .",
+     ". . . . . # L! 2!"
+    ],
+    "way": "dlddddlluulurruuuur"
+   },
+   {
+    "name": "Come Home, Lamp",
+    "rows": [
+     ". . . . # . l",
+     ". G 1 g # . .",
+     ". L . . # . #",
+     ". . . . . . .",
+     ". . . . # # #",
+     ". . . . . G! 2!"
+    ],
+    "way": "lddllurdruuruldldrdrrr"
+   },
+   {
+    "name": "Everybody Up",
+    "rows": [
+     ". . . . R! 3! .",
+     "g G . . . . .",
+     ". 1 . . . . .",
+     ". . . . . M .",
+     "# # r # # # #",
+     ". . . . m . .",
+     ". . l # . L! 2!"
+    ],
+    "way": "urrrdrrrddlllllruuuldlld"
+   },
+   {
+    "name": "From Rock to Lamp",
+    "rows": [
+     "G! 1! . . L! 2!",
+     ". . . . L .",
+     ". R! . . . .",
+     ". . . . . .",
+     ". g . . . .",
+     "r . . . . ."
+    ],
+    "way": "ururrrullulddddldl"
+   },
+   {
+    "name": "New Names",
+    "rows": [
+     "G! 1! . # . . .",
+     ". . . r . . .",
+     ". M . # . . .",
+     "R! . . # r # #",
+     ". . . # . . .",
+     "g . . # . l .",
+     "R! 3! # # . L! 2!"
+    ],
+    "way": "ururuuldurrrdddrd"
+   },
+   {
+    "name": "Thorns Into Lamps",
+    "rows": [
+     "G! 1! . . t . .",
+     ". T . . t . .",
+     ". . . . t t t",
+     ". . . . . . L!",
+     ". . . . . . 2!",
+     ". . . 4! . . g"
+    ],
+    "way": "luuulllllurrrrurdd"
+   },
+   {
+    "name": "Who Am I Now?",
+    "rows": [
+     "G! 1! . . # . .",
+     ". . . . # . .",
+     ". M! . . . . 2",
+     ". . . . # . .",
+     ". G . . # m .",
+     ". g . . # . .",
+     ". . . . # L! l"
+    ],
+    "way": "ulurrdrulurrlr"
+   },
+   {
+    "name": "A Star Is a Rock",
+    "rows": [
+     "G! 1! . . . . .",
+     ". . . R . . .",
+     ". T! . . 4 . .",
+     ". . . . . . .",
+     ". . . g . . .",
+     ". . . . . R! 2!",
+     "# # # t # # #"
+    ],
+    "way": "uuruuldrdldddd"
+   },
+   {
+    "name": "Pool Party",
+    "rows": [
+     "G! 1! . . w . .",
+     ". . L . w . .",
+     "W! 5! . . w . .",
+     ". . . . w . .",
+     ". . . . w . .",
+     ". . . . w . .",
+     "g . . . w L! 2!"
+    ],
+    "way": "uuurruruulddrdllrrr"
+   },
+   {
+    "name": "Catch a Snail",
+    "rows": [
+     "G! 1! . . . . .",
+     ". . . 2 . S! 6!",
+     ". . . . . . .",
+     ". . S! . . . .",
+     ". . . . . . .",
+     ". g . . . . .",
+     "s . . . . . ."
+    ],
+    "way": "uuuururddrddddl"
+   },
+   {
+    "name": "The Wall Goes for a Walk",
+    "rows": [
+     "G! 1! . . . #",
+     ". . . 6 . #",
+     "R! 3! . . . #",
+     ". . . . . #",
+     ". . . g . #",
+     "# # . # # #",
+     "# # r . . .",
+     "# # . # # #",
+     ". l . . L! 2!"
+    ],
+    "way": "uuruuldrdlddlddddl"
+   },
+   {
+    "name": "Special Delivery",
+    "rows": [
+     "G! 1! . . . S! 6!",
+     ". . . . . . .",
+     ". L! . . . . .",
+     ". . . . . . .",
+     ". . . . . . .",
+     "# # # # # . #",
+     "s . 2 . . g .",
+     "# # # # . . l"
+    ],
+    "way": "urdduuuuuddddll"
+   },
+   {
+    "name": "A Brave Snail",
+    "rows": [
+     "G! 1! . g . w . .",
+     ". . . . . w . .",
+     "S! . . . . w . .",
+     ". . 6 . . w . l",
+     "W! 5! . . . w . .",
+     ". . . . . w . .",
+     "s . . . . w L! 2!"
+    ],
+    "way": "ddlldrrrrrr"
+   },
+   {
+    "name": "The Snail Knows",
+    "rows": [
+     "G! 1! . . . . .",
+     ". 6 . . . . .",
+     ". . . . . . .",
+     ". . g . . . S",
+     ". . . . . . .",
+     "r r r r r r r",
+     ". . . . . . l",
+     "# # R! # # # L!",
+     "s . 3 . . . 2!"
+    ],
+    "way": "ullurrurdddldrrruddrd"
+   },
+   {
+    "name": "Rush Hour",
+    "rows": [
+     "G! 1! . . . S! 6!",
+     "g . . . . . s",
+     ". . s< . . s< .",
+     ". . s . . . .",
+     ". . . 2 . . .",
+     ". . . L! . . .",
+     ". . . . . S! 4!",
+     "l . . . . . ."
+    ],
+    "way": "rddrdrdurdlldddll"
+   },
+   {
+    "name": "The Little Word No",
+    "rows": [
+     "G! 1! . . L! 2!",
+     ". . . g . .",
+     ". . . 0 R! 3!",
+     ". . . . . .",
+     "R! . 3! . . .",
+     ". . . . . .",
+     "r r r r r r",
+     ". . . l . ."
+    ],
+    "way": "ddrddlurulluldrrdddd"
+   },
+   {
+    "name": "Hold Still",
+    "rows": [
+     "G! 1! . . L! 2!",
+     ". . . . . .",
+     "L! 7! . . . .",
+     ". . . . . .",
+     ". 0 . . . .",
+     ". . 7 . . .",
+     ". L! . . . .",
+     ". . g l . ."
+    ],
+    "way": "uuudlulurdrudrudddd"
+   },
+   {
+    "name": "No Swimming",
+    "rows": [
+     "G! 1! . . w . .",
+     "g . . . w . .",
+     "W! 5! # . w . .",
+     "5 . . . w . l",
+     "W 0 . . w . .",
+     ". . . . w . .",
+     ". . . . w L! 2!"
+    ],
+    "way": "rrrddlldrddllurrrrruur"
+   },
+   {
+    "name": "Yes and No",
+    "rows": [
+     "G! 1! . T! 4!",
+     ". . 0 . .",
+     ". T! 4 . .",
+     ". . . . .",
+     ". . . g .",
+     ". . . . .",
+     "# t # # #",
+     ". . . l .",
+     ". # # L! 2!"
+    ],
+    "way": "ullluurrddldrdruuddllddrr"
+   },
+   {
+    "name": "One No for Two",
+    "rows": [
+     "G! 1! . . . # # # #",
+     ". . . g . r 2 . .",
+     "R! . 3! 0 . # . . .",
+     ". . . . . # # # #",
+     "W! . 5! . . . . . .",
+     ". . . L! . . . . .",
+     "w w w w w w w w w",
+     "R! 3! # . l . # W! 5!"
+    ],
+    "way": "drdllruullddrrrdddlluluurruurrrdrrulllluldrr"
+   }
+  ],
+  "bank": [
+   {
+    "rows": [
+     "G! 1! . . . . L! 2!",
+     ". . . . . . . .",
+     ". . R! 3 . . . .",
+     ". . . . . . . .",
+     ". . . . . . . g",
+     "r r r r r r r r",
+     ". . . . . . l ."
+    ],
+    "way": "ullllurrrdddd",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . R . # l",
+     ". . . . . # #",
+     ". . . . . . 2!",
+     ". L . . . . g",
+     ". . . . . r ."
+    ],
+    "way": "dllllluulurrurdldrrdrd",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . L! 2!",
+     ". . . . 7 .",
+     "R! 3! . . . .",
+     ". . . . . .",
+     "g . . . . .",
+     "# # r # # #",
+     ". . . . . .",
+     ". . . . l ."
+    ],
+    "way": "urrurrrulluldrdddlddrrd",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . # . . L!",
+     "g . . # . . .",
+     "R! 3! . r 2 . .",
+     ". . . # . . .",
+     ". . . # # r #",
+     ". 7 . # . . .",
+     ". . . # . l ."
+    ],
+    "way": "rrdddddluurulrurrdrrudlddrdl",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . L! 2!",
+     ". L . . . g",
+     ". R! . . . .",
+     ". . . . . .",
+     ". . . . . .",
+     "r . . . . ."
+    ],
+    "way": "ddllllluurrurdrdldddlll",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . . .",
+     ". . . . 2 S! 6!",
+     ". . . . . . .",
+     ". . S! . . . .",
+     ". . . . . . .",
+     "g . . . . . .",
+     "s . . . . . ."
+    ],
+    "way": "uuuuurrurrddrdlrddd",
+    "over": false
+   },
+   {
+    "rows": [
+     "G! 1! . . g w . .",
+     ". . . . . w . .",
+     "S! . . . . w . .",
+     ". . . . . w . l",
+     "W! 5! . . . w . .",
+     ". 6 . . . w . .",
+     "s . . . . w L! 2!"
+    ],
+    "way": "ddddddllllurrrrrruur",
+    "over": false
+   },
+   {
+    "rows": [
+     "G! 1! . T! 4!",
+     ". 0 . . g",
+     ". T! . . .",
+     ". . . . .",
+     ". 4 . . .",
+     ". . . . .",
+     "# t # # #",
+     ". . . l .",
+     ". # # L! 2!"
+    ],
+    "way": "ddlllluurrddlldrrdruuddllddrr",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . . .",
+     ". 2 . . . . .",
+     ". L! . . . . .",
+     ". . . . . . .",
+     ". . . . . . .",
+     ". . . . . l .",
+     ". . . . . . g"
+    ],
+    "way": "uuulllllluurrurdrdlrrddd",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! # . . . #",
+     ". . # . . . #",
+     ". 2 r . . . #",
+     ". . # . . . .",
+     ". . # . g . .",
+     ". . . 3! . . R",
+     ". . . . . . ."
+    ],
+    "way": "ddlluluuluurddddldrrrrruuuulll",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . t . . #",
+     ". . . L t . . .",
+     "T! 4 . . t . . .",
+     ". . . . r . . .",
+     "R! 3! . . t . . .",
+     ". . . . t . . .",
+     "2 g # # # # # l"
+    ],
+    "way": "uruuluruurddddrdlllruurr",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . 7 . 3 l",
+     ". . . L! R . .",
+     ". . . 2! . . .",
+     ". . . . . . .",
+     "g . . . . . .",
+     ". . . . . . ."
+    ],
+    "way": "urrrrururullddrdlldlurruuurr",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . . .",
+     ". . . . 2 S! 6!",
+     ". . . . . . .",
+     ". . S! . . . .",
+     ". . . . . . .",
+     ". . g . . . .",
+     "s . . . . . ."
+    ],
+    "way": "uuruuuurddrdlddd",
+    "over": false
+   },
+   {
+    "rows": [
+     "G! 1! . . . . .",
+     ". . . . . 2 .",
+     ". L! . . . . .",
+     ". . . . . . .",
+     ". . . . . . .",
+     ". g . . . l .",
+     ". . . . . . ."
+    ],
+    "way": "uuruuurrrdrdlllrrddd",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! # . . . #",
+     ". . # . . . #",
+     ". 2 r . g . #",
+     ". . # . . . .",
+     ". . # . . . .",
+     ". . . 3! . . R",
+     ". . . . . . ."
+    ],
+    "way": "ddddlluluuluurddddldrrrrruuuulll",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . t . .",
+     ". . 7 . t . .",
+     ". . . . t l L!",
+     ". . . . t . 2!",
+     ". . . . t . .",
+     "g . T! 4! # . .",
+     ". . . . . # ."
+    ],
+    "way": "uuurrruuldrdlulddddldruurrrruu",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . L! 2!",
+     "g . . . 7 .",
+     "W! 5! . . R! r",
+     ". . . . . .",
+     ". . . . . .",
+     "w w w w w w",
+     ". . . . l ."
+    ],
+    "way": "rrrddrruullulddddddrr",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . # . .",
+     ". . . G # . .",
+     ". M! . . . . .",
+     "2 . . . # g .",
+     ". . . . # m .",
+     ". . . . # . .",
+     ". . . . # L! l"
+    ],
+    "way": "ullddllluudrruuurdldrrrurddddud",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . #",
+     ". . . 6 . #",
+     "R! 3! . . . #",
+     ". . . . . #",
+     "g . . . . #",
+     "# # . # # #",
+     "# # r . . .",
+     "# # . # # #",
+     ". l . . L! 2!"
+    ],
+    "way": "urruuurdrdlddlddddl",
+    "over": false
+   },
+   {
+    "rows": [
+     "G! 1! . . . . .",
+     ". 6 . . . . .",
+     ". . . . . . .",
+     "S . . . . . .",
+     ". . . . g . .",
+     "r r r r r r r",
+     ". . . . . . l",
+     "# # R! # # # L!",
+     "s . 3 . . . 2!"
+    ],
+    "way": "uullllurrurddrdllrrrrddd",
+    "over": false
+   },
+   {
+    "rows": [
+     "G! 1! . . . # # # #",
+     ". . . . . r 2 . .",
+     "R! . 3! . . # . . .",
+     ". . . g . # # # #",
+     "W! 0 5! . . . . . .",
+     ". . . L! . . . . .",
+     "w w w w w w w w w",
+     "R! 3! # . l . # W! 5!"
+    ],
+    "way": "rdddlluluurruurrrdrrulllluldrr",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . # . . R .",
+     ". . . # . . 3 .",
+     ". . . . . . . .",
+     ". . . # . . . .",
+     ". . . # r r r r",
+     "g . . # . l L! 2!"
+    ],
+    "way": "uuurrrrurrdddld",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . R! 3 . .",
+     ". . . . . . # .",
+     ". # . . . L r l",
+     ". . . . 2 . # .",
+     ". . . . g . # #",
+     "# . # . . . . .",
+     ". . . . . . . ."
+    ],
+    "way": "uluurrdlrddlddrruldluuuurulrdr",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . L! 2!",
+     ". . . . . R .",
+     ". . . . . g 3!",
+     ". . . T . . .",
+     ". . . . . . 4!",
+     "r r r r r r r",
+     "t t t t t t t",
+     ". . . l . . ."
+    ],
+    "way": "ddllulurrurddddrdldluuuuuudddd",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . # . .",
+     ". . . . # . .",
+     ". M! . . . g 2",
+     ". . . . # . .",
+     ". G . . # m .",
+     ". . . . # . .",
+     ". . . . # L! l"
+    ],
+    "way": "lldddllulurrdrulurrlr",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . S! 6!",
+     ". . . . . . .",
+     ". L! . . . . .",
+     ". . . . . . .",
+     ". . . . . g .",
+     "# # # # # . #",
+     "s 2 . . . . .",
+     "# # # # . . l"
+    ],
+    "way": "drdduuuuuddddll",
+    "over": false
+   },
+   {
+    "rows": [
+     "G! 1! . # . . . .",
+     ". . . # . . R 3",
+     ". . . . . . . .",
+     ". . . # . . . .",
+     ". . . # r r r r",
+     "g . . # . l L! 2!"
+    ],
+    "way": "uuurrrrrrudddld",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . L! 2!",
+     ". . . T . R .",
+     ". . . . . . 3!",
+     "g . . . . . .",
+     ". . . . . . 4!",
+     "r r r r r r r",
+     "t t t t t t t",
+     ". . . l . . ."
+    ],
+    "way": "uurrurdldrrurddddrdldluuuuuudddd",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . 3 . l",
+     ". . . L! R . .",
+     ". . . 2! 7 . .",
+     ". . . . . . .",
+     "g . . . . . .",
+     ". . . . . . ."
+    ],
+    "way": "uuurrurrddrdlldlurruurru",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! w . . w .",
+     ". . w . . w .",
+     "W! 5! w . . w .",
+     "g . w . . w l",
+     "M L w . . w .",
+     ". . w . . # .",
+     ". . w . . 2! ."
+    ],
+    "way": "rddluddrrruuurrr",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . . .",
+     ". . . . R . .",
+     "g T! . 4 . . .",
+     ". . . . . . .",
+     ". . . . . . .",
+     ". . . . . R! 2!",
+     "# # # t # # #"
+    ],
+    "way": "urrurrddrdlllrddd",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . S! 6!",
+     ". . . . . . .",
+     ". L! . . . . .",
+     ". . . . . . .",
+     ". . . . . . .",
+     "# # # # # . #",
+     "s 2 . . . g .",
+     "# # # # . . l"
+    ],
+    "way": "urdduuuuuddddll",
+    "over": false
+   },
+   {
+    "rows": [
+     "G! 1! . . L! 2!",
+     ". . . 0 . .",
+     ". . . . R! 3!",
+     ". . . . . .",
+     "R! . 3! . . .",
+     ". . . . . g",
+     "r r r r r r",
+     ". . . l . ."
+    ],
+    "way": "uulluluurdddrddlurulluldrrdddd",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . . L! 2!",
+     ". . . . . . . g",
+     ". . R! . . . . .",
+     ". . 3 . . . . .",
+     ". . . . . . . .",
+     "r r r r r r r r",
+     ". . . . . . l ."
+    ],
+    "way": "ddlllllrrrrddd",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . # l",
+     ". L . . . # #",
+     ". . . . . . 2!",
+     "R . . . . . g",
+     ". . . . . r ."
+    ],
+    "way": "lulllllurrurdrdlluldldrrrrdrud",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . . .",
+     ". 2 . . . . g",
+     ". . . . . . .",
+     ". . . . . . .",
+     ". . . . . . 4!",
+     ". t . . . . .",
+     ". . . . . T ."
+    ],
+    "way": "ddlddrdllluuuulllurrurdddddll",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . t . .",
+     ". 7 . . t . .",
+     ". g . . t l L!",
+     ". . . . t . 2!",
+     ". . . . t . .",
+     ". . T! 4! # . .",
+     ". . . . . # ."
+    ],
+    "way": "lurdrruuldrdlulddddldruurrrruu",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . . . . .",
+     ". . . . . . .",
+     ". T! . . . . .",
+     ". . . 4 . . .",
+     ". . . . . R .",
+     "g . . . . R! 2!",
+     "# # # t # # #"
+    ],
+    "way": "urrrurrrdlllldlurrdd",
+    "over": true
+   },
+   {
+    "rows": [
+     "G! 1! . T! 4!",
+     ". 0 . . g",
+     ". T! . . .",
+     ". 4 . . .",
+     ". . . . .",
+     ". . . . .",
+     "# t # # #",
+     ". . . l .",
+     ". # # L! 2!"
+    ],
+    "way": "dddlllluuurrllddrrdruddllddrr",
+    "over": true
+   }
+  ],
+  "tale": {
+   "start": [
+    [
+     "inky",
+     "I'm Inky. I carve the rules for the King of Gloom."
+    ],
+    [
+     "inky",
+     "He never asked me to glue them down. Go on, push one!"
+    ]
+   ],
+   "land1": [
+    [
+     "inky",
+     "Thorns sting. That's the King's rule, mind you, not theirs."
+    ],
+    [
+     "you",
+     "Then let's have a word with it."
+    ]
+   ],
+   "land2": [
+    [
+     "inky",
+     "The orange arrow means a thing can be shoved."
+    ],
+    [
+     "you",
+     "Heave!"
+    ]
+   ],
+   "land3": [
+    [
+     "inky",
+     "The pools are hungry. One thing in, and both are gone."
+    ],
+    [
+     "you",
+     "Something small, then. Not me."
+    ]
+   ],
+   "land4": [
+    [
+     "inky",
+     "Whatever stands beside the eyes is who you are."
+    ],
+    [
+     "you",
+     "I've always wondered how it feels to be a mushroom."
+    ]
+   ],
+   "land5": [
+    [
+     "inky",
+     "Two pictures in a row, and the first turns into the second."
+    ],
+    [
+     "you",
+     "That's not a rule. That's magic."
+    ]
+   ],
+   "land6": [
+    [
+     "king",
+     "Who gave the snails a rule of their own?"
+    ],
+    [
+     "inky",
+     "They've never been so fast."
+    ]
+   ],
+   "land7": [
+    [
+     "inky",
+     "The red cross means no. The King's favorite word."
+    ],
+    [
+     "king",
+     "NO!"
+    ],
+    [
+     "inky",
+     "See?"
+    ]
+   ],
+   "end": [
+    [
+     "king",
+     "Every rule I had is in the wrong place!"
+    ],
+    [
+     "inky",
+     "Nobody could break them, you said. So we moved them."
+    ],
+    [
+     "you",
+     "The lamps look better this way."
+    ]
+   ],
+   "wild": [
+    [
+     "inky",
+     "I mixed up all the pictures. Read before you walk!"
+    ]
+   ]
+  },
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   },
+   "inky": {
+    "who": "Inky",
+    "color": "inky",
+    "mood": "happy",
+    "eyes": "one"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "angry",
+    "hat": "crown",
+    "hat_color": "gold"
+   }
+  }
+ }
+}

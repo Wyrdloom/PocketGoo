@@ -1,0 +1,3265 @@
+{
+ "name": "Goo Detective",
+ "order": 1,
+ "category": "Puzzle",
+ "one_a_day": true,
+ "icon": "magnifying-glass",
+ "description": "Somebody's fibbing! Compare what the goos say, mark who's honest, and pick who did it. Forty cases, a new one daily, and more.",
+ "keywords": "logic puzzle, liars, truth tellers, knights and knaves, deduction, detective, mystery, whodunit, daily puzzle, clues, reasoning, suspects",
+ "how": [
+  "Read what each goo says. Honest goos say only true things, and fibbing goos say only false things.",
+  "Tap a goo's bubble to mark it: once for honest, twice for fibbing.",
+  "Tap a goo's face to say who did it. Tap it again to note who didn't.",
+  "What's in the yellow line is always true, so start there.",
+  "Stuck? The light bulb works out the next step with you, and says why.",
+  "Close the case when everybody is marked. Then **Why?** shows how it all fits together."
+ ],
+ "tips": [
+  "Try a what-if: suppose that one goo is honest, and see whether anything can't be.",
+  "When one goo calls another a fibber, exactly one of them is fibbing.",
+  "When one goo calls another honest, the two are the same kind.",
+  "If you know that a goo is fibbing, turn around everything it says.",
+  "Up to one hint still earns three stars. A wrong answer costs one star, and says what doesn't fit.",
+  "Today's case is the same for everybody. Missing one day doesn't end your streak."
+ ],
+ "keys": "Move between goos with the arrow keys, and press Enter to mark one. The numbers 1 to 6 mark a goo's bubble too. H gives a hint, C closes the case, X clears your notes, and Backspace goes back.",
+ "pad_how": "Move with the stick or D-pad and press A to mark. Y gives a hint, X closes the case, and B goes back.",
+ "pad": {
+  "x": "c",
+  "y": "h",
+  "b": "Backspace"
+ },
+ "background": "night",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start again from the first case? You'll lose your stars and your streak.",
+ "settings": {},
+ "levels": [],
+ "colors": {
+  "night": "#58352c",
+  "hero": "#38a8ff",
+  "ink": "#2b2340",
+  "soft": "#5d5676",
+  "light": "#ffffff",
+  "shade": "#2a1f4ae6",
+  "panel": "#fffdf8",
+  "paper": "#fffdf6",
+  "button": "#2f7de0",
+  "case": "#8a4fd0",
+  "plum": "#8a4fd0",
+  "gold": "#ffc83d",
+  "off": "#6f6a88",
+  "good": "#24864a",
+  "bad": "#d23c4e",
+  "path": "#fff3d0"
+ },
+ "pictures": {},
+ "pieces": [],
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 560,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "yes": {
+   "wave": "sine",
+   "from": 520,
+   "to": 780,
+   "time": 0.1,
+   "volume": 0.24
+  },
+  "fib": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 280,
+   "time": 0.12,
+   "volume": 0.24
+  },
+  "half": {
+   "wave": "triangle",
+   "from": 340,
+   "to": 480,
+   "time": 0.12,
+   "volume": 0.22
+  },
+  "rub": {
+   "wave": "sine",
+   "from": 300,
+   "to": 220,
+   "time": 0.08,
+   "volume": 0.16
+  },
+  "pick": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 660,
+   "time": 0.14,
+   "volume": 0.26
+  },
+  "no": {
+   "wave": "triangle",
+   "from": 230,
+   "to": 180,
+   "time": 0.12,
+   "volume": 0.18
+  },
+  "miss": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 130,
+   "time": 0.3,
+   "volume": 0.26
+  },
+  "hint": {
+   "wave": "sine",
+   "from": 620,
+   "to": 930,
+   "time": 0.2,
+   "volume": 0.24
+  },
+  "won": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.5,
+   "volume": 0.35
+  }
+ },
+ "content": {
+  "goos": [
+   {
+    "who": "Bibi",
+    "color": "#ff7fa8",
+    "dark": "#b8305f",
+    "how": 2,
+    "first": [
+     "Ooh, gossip!",
+     "Psst!",
+     "Guess what?"
+    ]
+   },
+   {
+    "who": "Dot",
+    "color": "#58b8f0",
+    "dark": "#1f6fa8",
+    "how": 0,
+    "first": [
+     "Short answer:",
+     "Hello.",
+     "Right."
+    ]
+   },
+   {
+    "who": "Mumbo",
+    "color": "#a06ad6",
+    "dark": "#6a35a5",
+    "how": 1,
+    "first": [
+     "Ahem!",
+     "Dear detective!",
+     "Allow me."
+    ]
+   },
+   {
+    "who": "Pip",
+    "color": "#ffc83d",
+    "dark": "#94650a",
+    "how": 0,
+    "first": [
+     "Um...",
+     "Eek!",
+     "Oh dear."
+    ]
+   },
+   {
+    "who": "Tulla",
+    "color": "#4fc9b0",
+    "dark": "#167a66",
+    "how": 2,
+    "first": [
+     "La la laaa!",
+     "Tra-la!",
+     "Do re mi!"
+    ]
+   },
+   {
+    "who": "Grumbo",
+    "color": "#8a93a8",
+    "dark": "#4c566e",
+    "how": 0,
+    "first": [
+     "Hmph.",
+     "Bah.",
+     "Grrr."
+    ]
+   },
+   {
+    "who": "Zaza",
+    "color": "#9a8cf0",
+    "dark": "#5545b8",
+    "how": 0,
+    "first": [
+     "Zzz... huh?",
+     "Yaaawn.",
+     "Five more minutes."
+    ]
+   },
+   {
+    "who": "Ollo",
+    "color": "#f2925a",
+    "dark": "#a84c17",
+    "how": 1,
+    "first": [
+     "Beep.",
+     "Bloop.",
+     "Bzzt."
+    ]
+   },
+   {
+    "who": "Fizz",
+    "color": "#8fd160",
+    "dark": "#437f1a",
+    "how": 2,
+    "first": [
+     "Quick quick!",
+     "Zoom!",
+     "Whee!"
+    ]
+   },
+   {
+    "who": "Nana",
+    "color": "#e6a0dc",
+    "dark": "#96418a",
+    "how": 0,
+    "first": [
+     "Well, dearie.",
+     "Goodness me.",
+     "Sit down, dear."
+    ]
+   },
+   {
+    "who": "Wobb",
+    "color": "#5fd0e6",
+    "dark": "#137386",
+    "how": 0,
+    "first": [
+     "Wibble.",
+     "Wobble.",
+     "Bloo-bloop."
+    ]
+   },
+   {
+    "who": "Kiki",
+    "color": "#ff6f61",
+    "dark": "#b02c20",
+    "how": 2,
+    "first": [
+     "Oh, the drama!",
+     "Gasp!",
+     "I faint!"
+    ]
+   },
+   {
+    "who": "Duff",
+    "color": "#d49a5a",
+    "dark": "#7f4d17",
+    "how": 0,
+    "first": [
+     "Munch, munch.",
+     "Crumbs!",
+     "Mmm."
+    ]
+   },
+   {
+    "who": "Lumi",
+    "color": "#e9d25f",
+    "dark": "#80690a",
+    "how": 1,
+    "first": [
+     "Hark!",
+     "O moon!",
+     "Behold!"
+    ]
+   },
+   {
+    "who": "Rolo",
+    "color": "#e0584f",
+    "dark": "#a02820",
+    "how": 2,
+    "first": [
+     "Arr!",
+     "Ahoy!",
+     "Yo ho!"
+    ]
+   },
+   {
+    "who": "Snib",
+    "color": "#6b8f7a",
+    "dark": "#335c45",
+    "how": 1,
+    "first": [
+     "Heh heh.",
+     "Psst, over here.",
+     "Shhh."
+    ]
+   }
+  ],
+  "people": {
+   "chief": {
+    "who": "The Chief",
+    "color": "#e0584f",
+    "hat": "star",
+    "hat_color": "#ffc83d",
+    "mood": "happy"
+   },
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   },
+   "gloom": {
+    "who": "The King of Gloom",
+    "color": "#5a5470",
+    "hat": "crown",
+    "hat_color": "#ffc83d",
+    "mood": "sad"
+   },
+   "glad": {
+    "who": "The King of Gloom",
+    "color": "#5a5470",
+    "hat": "crown",
+    "hat_color": "#ffc83d",
+    "mood": "joy"
+   }
+  },
+  "things": [
+   [
+    "top_hat",
+    "a top hat",
+    "#3a2c66"
+   ],
+   [
+    "sunglasses",
+    "sunglasses",
+    ""
+   ],
+   [
+    "balloon",
+    "a balloon",
+    "#ef4d4d"
+   ],
+   [
+    "flower",
+    "a flower",
+    "#ff77ae"
+   ],
+   [
+    "crown",
+    "a crown",
+    "#ffc928"
+   ],
+   [
+    "bow_tie",
+    "a bow tie",
+    "#3f7fe0"
+   ],
+   [
+    "party_hat",
+    "a party hat",
+    ""
+   ],
+   [
+    "wand",
+    "a wand",
+    "#a873f0"
+   ]
+  ],
+  "lands": [
+   "Crumb Street",
+   "Gull Harbor",
+   "The Curtain Theater",
+   "The Palace of Gloom"
+  ],
+  "crimes": [
+   [
+    "The Vanished Pie",
+    "A pie went missing while it was still too hot to eat.",
+    "{c} has a very sore tongue."
+   ],
+   [
+    "The Singing Mailbox",
+    "Somebody taught the mailbox a rude song.",
+    "{c} wrote all nine verses."
+   ],
+   [
+    "The Buttered Stairs",
+    "Somebody buttered the stairs.",
+    "{c} just wanted to go down faster."
+   ],
+   [
+    "The Borrowed Bathtub",
+    "A bathtub has gone, with the bather still in it.",
+    "{c} sends a postcard from the river."
+   ],
+   [
+    "The Hiccup Powder",
+    "The whole choir has the hiccups.",
+    "{c} calls it modern music."
+   ],
+   [
+    "Hats on the Cows",
+    "Every cow in the field wears a hat.",
+    "{c} thinks that they look much more serious now."
+   ],
+   [
+    "The Swapped Shoes",
+    "All the shoes at the pool have changed places.",
+    "{c} was looking for a pair that matches."
+   ],
+   [
+    "The Melted Snowman",
+    "Somebody gave the snowman a hot bath.",
+    "{c} says that it looked cold."
+   ],
+   [
+    "The Loud Library",
+    "Somebody put a parrot in the library.",
+    "{c} says that it only came to return a book."
+   ],
+   [
+    "The Square Wheels",
+    "The bus has square wheels today.",
+    "{c} was tired of it rolling away."
+   ],
+   [
+    "The Backward Clock",
+    "The town clock runs backward.",
+    "{c} wants to be six years old again."
+   ],
+   [
+    "The Pickled Umbrella",
+    "There is an umbrella in the pickle jar.",
+    "{c} says that it was raining pickles."
+   ],
+   [
+    "Pepper in the Pillow",
+    "Nobody slept, and everybody sneezed.",
+    "{c} calls it a prank. The others call it Tuesday."
+   ],
+   [
+    "The Polished Potatoes",
+    "The market sells very shiny potatoes.",
+    "{c} uses only the best shoe polish."
+   ],
+   [
+    "The Secret Slide",
+    "Somebody turned the town hall stairs into a slide.",
+    "{c} has never been late to a meeting since."
+   ],
+   [
+    "The Yodeling Goat",
+    "The goat next door has learned to yodel.",
+    "{c} gives it lessons, and gets milk for them."
+   ],
+   [
+    "The Knitted Bridge",
+    "Somebody knitted a cover for the bridge.",
+    "{c} ran out of wool at the last inch."
+   ],
+   [
+    "The Lost Trumpet",
+    "The trumpet was found in the sponge cake.",
+    "{c} wanted the cake to rise."
+   ],
+   [
+    "The Whipped Cream Cloud",
+    "There is a cloud over the dairy. It tastes sweet.",
+    "{c} pressed the button for only a second. Or an hour."
+   ],
+   [
+    "The Garden Gnomes",
+    "All the garden gnomes have moved to the roof.",
+    "{c} says that they asked for the view."
+   ],
+   [
+    "The Bent Spoons",
+    "There is not a straight spoon left in town.",
+    "{c} was practicing to be a wizard."
+   ],
+   [
+    "The Giggling Drain",
+    "The drain giggles whenever somebody walks by.",
+    "{c} dropped a joke book down there."
+   ],
+   [
+    "The Extra Penguin",
+    "The zoo has one penguin too many.",
+    "{c} gives the penguin suit back on Monday."
+   ],
+   [
+    "The Sleepy Rooster",
+    "Somebody gave the rooster earmuffs.",
+    "{c} finally slept until noon."
+   ],
+   [
+    "The Rainbow Laundry",
+    "All the white washing is now striped.",
+    "{c} says that white was so last year."
+   ],
+   [
+    "The Bouncing Bank",
+    "Somebody filled the bank with rubber balls.",
+    "{c} heard that money should bounce back."
+   ],
+   [
+    "The Missing Letter",
+    "The letter E has gone from ev ry sign.",
+    "{c} wears it as a comb."
+   ],
+   [
+    "The Tiny Parade",
+    "A parade of ants went through the bakery.",
+    "{c} played the drum for them."
+   ]
+  ],
+  "tale": {
+   "land1": [
+    [
+     "chief",
+     "You're the new detective? Splendid! On Crumb Street, somebody is always fibbing."
+    ],
+    [
+     "you",
+     "Then somebody else is telling the truth. I'll start there."
+    ]
+   ],
+   "land2": [
+    [
+     "chief",
+     "Gull Harbor needs you. Look closely at what they carry down there."
+    ]
+   ],
+   "land3": [
+    [
+     "chief",
+     "The theater called. Everybody there is acting, so do watch your step."
+    ]
+   ],
+   "land4": [
+    [
+     "chief",
+     "The King of Gloom has a problem. Somebody is making his palace cheerful."
+    ],
+    [
+     "gloom",
+     "It must stop at once. Probably."
+    ]
+   ],
+   "end": [
+    [
+     "chief",
+     "So it was the king himself who wrote the invitations?"
+    ],
+    [
+     "glad",
+     "It's my birthday. I didn't know how to say so."
+    ],
+    [
+     "you",
+     "Case closed. Is there cake?"
+    ]
+   ]
+  },
+  "cases1": [
+   {
+    "title": "The Mayor's Cake",
+    "what": "Somebody ate the mayor's cake, plate and all.",
+    "end": "{c} thought the plate was a cookie.",
+    "g": {
+     "c": 0,
+     "cast": [
+      7,
+      12,
+      1
+     ],
+     "items": [
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      2,
+      1
+     ],
+     "mix": false,
+     "n": 3,
+     "notes": [
+      [
+       "count",
+       1
+      ]
+     ],
+     "says": [
+      [
+       [
+        "not",
+        1
+       ]
+      ],
+      [
+       [
+        "did",
+        1
+       ]
+      ],
+      [
+       [
+        "did",
+        0
+       ]
+      ]
+     ]
+    },
+    "twist": "An honest goo says only true things. A fibbing goo says only false things. Tap a bubble to mark which it is, and a face for who did it."
+   },
+   {
+    "title": "The Left Socks",
+    "what": "Every left sock on the street is gone.",
+    "end": "{c} has only left feet.",
+    "g": {
+     "c": 2,
+     "cast": [
+      1,
+      12,
+      6
+     ],
+     "items": [
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      1,
+      2
+     ],
+     "mix": false,
+     "n": 3,
+     "notes": [
+      [
+       "count",
+       1
+      ]
+     ],
+     "says": [
+      [
+       [
+        "not",
+        1
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        1
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Flour in the Fountain",
+    "what": "The town fountain is full of dough.",
+    "end": "{c} wanted to bake a very large bun.",
+    "g": {
+     "c": 0,
+     "cast": [
+      4,
+      5,
+      12
+     ],
+     "items": [
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      2,
+      2,
+      1
+     ],
+     "mix": false,
+     "n": 3,
+     "notes": [
+      [
+       "count",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "did",
+        1
+       ]
+      ],
+      [
+       [
+        "two",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        2
+       ]
+      ]
+     ]
+    },
+    "twist": "This time, two of them are fibbing."
+   },
+   {
+    "title": "The Tickled Statue",
+    "what": "Somebody tickled the statue, and it won't stop giggling.",
+    "end": "{c} only wanted to see its teeth.",
+    "g": {
+     "c": 0,
+     "cast": [
+      5,
+      14,
+      9
+     ],
+     "items": [
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      1,
+      2
+     ],
+     "mix": false,
+     "n": 3,
+     "notes": [
+      [
+       "count",
+       1
+      ]
+     ],
+     "says": [
+      [
+       [
+        "not",
+        1
+       ]
+      ],
+      [
+       [
+        "hon",
+        0
+       ]
+      ],
+      [
+       [
+        "two",
+        1,
+        2
+       ]
+      ]
+     ]
+    },
+    "twist": "Goos talk about each other now. If a fibber says that Pip is fibbing, then Pip is honest!"
+   },
+   {
+    "title": "Jam on the Doorbells",
+    "what": "All the doorbells on the street are sticky.",
+    "end": "{c} rang, and then had breakfast. Every time.",
+    "g": {
+     "c": 1,
+     "cast": [
+      11,
+      4,
+      6
+     ],
+     "items": [
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      2,
+      2
+     ],
+     "mix": false,
+     "n": 3,
+     "notes": [
+      [
+       "count",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "fib",
+        2
+       ]
+      ],
+      [
+       [
+        "hon",
+        2
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        2
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Missing Moustache",
+    "what": "The barber's best moustache walked off.",
+    "end": "{c} looks very grown-up in it.",
+    "g": {
+     "c": 0,
+     "cast": [
+      13,
+      7,
+      12,
+      0
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      1,
+      1,
+      2
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "count",
+       1
+      ]
+     ],
+     "says": [
+      [
+       [
+        "not",
+        3
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        3
+       ]
+      ],
+      [
+       [
+        "hon",
+        0
+       ]
+      ],
+      [
+       [
+        "fib",
+        2
+       ]
+      ]
+     ]
+    },
+    "twist": "Four goos, but only one of them fibs."
+   },
+   {
+    "title": "Who Woke the Baker?",
+    "what": "Somebody played the tuba at four in the morning.",
+    "end": "{c} says that it was four in the afternoon somewhere.",
+    "g": {
+     "c": 2,
+     "cast": [
+      9,
+      3,
+      13
+     ],
+     "items": [
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      2,
+      1,
+      1
+     ],
+     "mix": false,
+     "n": 3,
+     "notes": [
+      [
+       "chon"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "fib",
+        2
+       ]
+      ],
+      [
+       [
+        "not",
+        1
+       ]
+      ],
+      [
+       [
+        "hon",
+        1
+       ]
+      ]
+     ]
+    },
+    "twist": "Nobody counted the fibbers this time. But you do know something about who did it."
+   },
+   {
+    "title": "The Upside-Down Sign",
+    "what": "The bakery is now called the YREKAB.",
+    "end": "{c} was hanging from the lamp at the time.",
+    "g": {
+     "c": 3,
+     "cast": [
+      12,
+      7,
+      11,
+      9
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      1,
+      2,
+      2
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "count",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "fib",
+        3
+       ]
+      ],
+      [
+       [
+        "not",
+        0
+       ]
+      ],
+      [
+       [
+        "two",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        1
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Bubbles in the Tea",
+    "what": "Somebody put soap in the teapot.",
+    "end": "{c} likes tea to be clean.",
+    "g": {
+     "c": 0,
+     "cast": [
+      0,
+      11,
+      9,
+      10
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      2,
+      1,
+      1
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "chon"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "hon",
+        3
+       ]
+      ],
+      [
+       [
+        "fib",
+        0
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        3
+       ]
+      ],
+      [
+       [
+        "not",
+        3
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Great Bun Robbery",
+    "what": "A hundred buns are gone, and one goo is very round.",
+    "end": "{c} was only keeping them warm.",
+    "g": {
+     "c": 2,
+     "cast": [
+      3,
+      7,
+      6,
+      8
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      2,
+      2,
+      1
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "count",
+       2
+      ],
+      [
+       "cfib"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "fib",
+        1
+       ]
+      ],
+      [
+       [
+        "fib",
+        3
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        "not",
+        3
+       ]
+      ]
+     ]
+    }
+   }
+  ],
+  "cases2": [
+   {
+    "title": "The Painted Gull",
+    "what": "A gull has been painted with pink spots.",
+    "end": "{c} says that it asked for stripes.",
+    "g": {
+     "c": 0,
+     "cast": [
+      10,
+      0,
+      3
+     ],
+     "items": [
+      3,
+      7,
+      0
+     ],
+     "k": [
+      1,
+      2,
+      1
+     ],
+     "mix": false,
+     "n": 3,
+     "notes": [
+      [
+       "count",
+       1
+      ]
+     ],
+     "says": [
+      [
+       [
+        "hasnt",
+        0
+       ]
+      ],
+      [
+       [
+        "has",
+        7
+       ]
+      ],
+      [
+       [
+        "not",
+        2
+       ]
+      ]
+     ]
+    },
+    "twist": "Look at what each goo has. The sentences are about that, too."
+   },
+   {
+    "title": "Knots, Knots, Knots",
+    "what": "All the ropes are tied to all the other ropes.",
+    "end": "{c} only knows the one knot.",
+    "g": {
+     "c": 0,
+     "cast": [
+      1,
+      10,
+      6,
+      11
+     ],
+     "items": [
+      4,
+      3,
+      1,
+      1
+     ],
+     "k": [
+      1,
+      1,
+      1,
+      2
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "count",
+       1
+      ]
+     ],
+     "says": [
+      [
+       [
+        "hon",
+        1
+       ]
+      ],
+      [
+       [
+        "hon",
+        2
+       ]
+      ],
+      [
+       [
+        "not",
+        2
+       ]
+      ],
+      [
+       [
+        "hasnt",
+        4
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Whistling Fish",
+    "what": "Somebody taught the fish to whistle.",
+    "end": "{c} is already teaching them to clap.",
+    "g": {
+     "c": 1,
+     "cast": [
+      10,
+      14,
+      15
+     ],
+     "items": [
+      3,
+      1,
+      4
+     ],
+     "k": [
+      1,
+      2,
+      2
+     ],
+     "mix": false,
+     "n": 3,
+     "notes": [
+      [
+       "hasnt",
+       3
+      ],
+      [
+       "count",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "fib",
+        1
+       ]
+      ],
+      [
+       [
+        "has",
+        4
+       ]
+      ],
+      [
+       [
+        "not",
+        1
+       ]
+      ]
+     ]
+    },
+    "twist": "A clue was found! What's in the yellow line is always true."
+   },
+   {
+    "title": "A Hole in the Boat",
+    "what": "Somebody drilled a hole in the boat, to let the water out.",
+    "end": "{c} means well.",
+    "g": {
+     "c": 1,
+     "cast": [
+      14,
+      13,
+      11,
+      9
+     ],
+     "items": [
+      2,
+      5,
+      7,
+      2
+     ],
+     "k": [
+      1,
+      2,
+      1,
+      1
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "hasnt",
+       7
+      ],
+      [
+       "count",
+       1
+      ]
+     ],
+     "says": [
+      [
+       [
+        "not",
+        0
+       ]
+      ],
+      [
+       [
+        "fib",
+        2
+       ]
+      ],
+      [
+       [
+        "has",
+        5
+       ]
+      ],
+      [
+       [
+        "hon",
+        2
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Captain's Hat",
+    "what": "The captain's hat now has a nest in it.",
+    "end": "{c} and the gull are very happy there.",
+    "g": {
+     "c": 1,
+     "cast": [
+      0,
+      6,
+      7,
+      12
+     ],
+     "items": [
+      1,
+      0,
+      5,
+      5
+     ],
+     "k": [
+      1,
+      2,
+      1,
+      2
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "count",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "hasnt",
+        5
+       ]
+      ],
+      [
+       [
+        "fib",
+        0
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        "has",
+        1
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Salt in the Sugar",
+    "what": "The harbor cafe has sold forty salty muffins.",
+    "end": "{c} can't read, but labels things anyway.",
+    "g": {
+     "c": 2,
+     "cast": [
+      13,
+      14,
+      7,
+      3
+     ],
+     "items": [
+      2,
+      7,
+      0,
+      2
+     ],
+     "k": [
+      1,
+      2,
+      1,
+      1
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "chon"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "has",
+        0
+       ]
+      ],
+      [
+       [
+        "has",
+        2
+       ]
+      ],
+      [
+       [
+        "hasnt",
+        7
+       ]
+      ],
+      [
+       [
+        "fib",
+        1
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Lighthouse Disco",
+    "what": "The lighthouse flashes pink and plays music.",
+    "end": "{c} asks everybody to come at eight.",
+    "g": {
+     "c": 2,
+     "cast": [
+      8,
+      10,
+      11,
+      12,
+      7
+     ],
+     "items": [
+      4,
+      3,
+      2,
+      2,
+      4
+     ],
+     "k": [
+      1,
+      1,
+      1,
+      2,
+      2
+     ],
+     "mix": false,
+     "n": 5,
+     "notes": [
+      [
+       "count",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "hon",
+        1
+       ]
+      ],
+      [
+       [
+        "two",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "hasnt",
+        4
+       ]
+      ],
+      [
+       [
+        "not",
+        2
+       ]
+      ],
+      [
+       [
+        "fib",
+        2
+       ]
+      ]
+     ]
+    },
+    "twist": "Five goos. Take your time."
+   },
+   {
+    "title": "Anchors Away",
+    "what": "Somebody took the anchor for a walk.",
+    "end": "{c} got as far as the first puddle.",
+    "g": {
+     "c": 2,
+     "cast": [
+      1,
+      9,
+      14,
+      15
+     ],
+     "items": [
+      2,
+      3,
+      7,
+      7
+     ],
+     "k": [
+      1,
+      1,
+      2,
+      2
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "has",
+       7
+      ],
+      [
+       "cfib"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "fib",
+        3
+       ]
+      ],
+      [
+       [
+        "not",
+        3
+       ]
+      ],
+      [
+       [
+        "has",
+        3
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        3
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Message in the Bottle",
+    "what": "It says \"HA HA\", and nothing else.",
+    "end": "{c} still thinks it is the best joke ever.",
+    "g": {
+     "c": 1,
+     "cast": [
+      11,
+      13,
+      5,
+      14,
+      9
+     ],
+     "items": [
+      3,
+      0,
+      4,
+      4,
+      4
+     ],
+     "k": [
+      1,
+      2,
+      1,
+      2,
+      1
+     ],
+     "mix": false,
+     "n": 5,
+     "notes": [
+      [
+       "hasnt",
+       4
+      ],
+      [
+       "count",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "has",
+        0
+       ]
+      ],
+      [
+       [
+        "fib",
+        0
+       ]
+      ],
+      [
+       [
+        "not",
+        3
+       ]
+      ],
+      [
+       [
+        "two",
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        "hon",
+        0
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Who Pulled the Plug?",
+    "what": "The harbor is empty, and there is a very large plug.",
+    "end": "{c} promised to fill it up again. With a cup.",
+    "g": {
+     "c": 1,
+     "cast": [
+      4,
+      9,
+      11,
+      7,
+      1
+     ],
+     "items": [
+      1,
+      6,
+      0,
+      6,
+      1
+     ],
+     "k": [
+      2,
+      1,
+      1,
+      2,
+      2
+     ],
+     "mix": false,
+     "n": 5,
+     "notes": [
+      [
+       "count",
+       3
+      ],
+      [
+       "chon"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "two",
+        0,
+        4
+       ]
+      ],
+      [
+       [
+        "not",
+        4
+       ]
+      ],
+      [
+       [
+        "not",
+        2
+       ]
+      ],
+      [
+       [
+        "two",
+        3,
+        4
+       ]
+      ],
+      [
+       [
+        "hasnt",
+        6
+       ]
+      ]
+     ]
+    }
+   }
+  ],
+  "cases3": [
+   {
+    "title": "The Itchy Costume",
+    "what": "Somebody put feathers in the king's costume.",
+    "end": "{c} was saving them for a pillow.",
+    "g": {
+     "c": 1,
+     "cast": [
+      12,
+      1,
+      5,
+      2
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      1,
+      2,
+      1
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "count",
+       1
+      ]
+     ],
+     "says": [
+      [
+       [
+        "above",
+        2
+       ]
+      ],
+      [
+       [
+        "not",
+        2
+       ]
+      ],
+      [
+       [
+        "next",
+        3
+       ]
+      ],
+      [
+       [
+        "below",
+        0
+       ]
+      ]
+     ]
+    },
+    "twist": "Now it matters where they stand. The top one is higher up than all the others."
+   },
+   {
+    "title": "The Squeaky Stage",
+    "what": "The stage squeaks, but only in the sad parts.",
+    "end": "{c} is down there with a rubber duck.",
+    "g": {
+     "c": 3,
+     "cast": [
+      10,
+      9,
+      3,
+      13
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      1,
+      2,
+      2
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "count",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "below",
+        1
+       ]
+      ],
+      [
+       [
+        "fib",
+        2
+       ]
+      ],
+      [
+       [
+        "above",
+        1
+       ]
+      ],
+      [
+       [
+        "next",
+        3
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Trombone Soup",
+    "what": "There is soup in the trombone.",
+    "end": "{c} couldn't find a bowl.",
+    "g": {
+     "c": 2,
+     "cast": [
+      4,
+      9,
+      11,
+      3
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      1,
+      1,
+      2
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "above",
+       3
+      ],
+      [
+       "count",
+       1
+      ]
+     ],
+     "says": [
+      [
+       [
+        "next",
+        3
+       ]
+      ],
+      [
+       [
+        "hon",
+        0
+       ]
+      ],
+      [
+       [
+        "fib",
+        3
+       ]
+      ],
+      [
+       [
+        "not",
+        2
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Curtain Trouble",
+    "what": "Somebody sewed the curtains together.",
+    "end": "{c} did it beautifully, too.",
+    "g": {
+     "c": 3,
+     "cast": [
+      14,
+      8,
+      4,
+      0
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      2,
+      2,
+      1
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "count",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "two",
+        1,
+        3
+       ]
+      ],
+      [
+       [
+        "not",
+        3
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        "same",
+        0,
+        3
+       ]
+      ]
+     ]
+    },
+    "twist": "Two goos can be the same: both honest, or both fibbing. Then again, a fibber may be the one who says so."
+   },
+   {
+    "title": "The Runaway Moon",
+    "what": "The paper moon rolled out of the theater.",
+    "end": "{c} only gave it a little push.",
+    "g": {
+     "c": 1,
+     "cast": [
+      5,
+      12,
+      4,
+      2
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      2,
+      2,
+      1,
+      1
+     ],
+     "mix": false,
+     "n": 4,
+     "notes": [
+      [
+       "cfib"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "two",
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        "same",
+        1,
+        3
+       ]
+      ],
+      [
+       [
+        "hon",
+        3
+       ]
+      ],
+      [
+       [
+        "diff",
+        0,
+        3
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "One Clap Too Many",
+    "what": "Somebody always claps at the wrong time.",
+    "end": "{c} was catching a fly.",
+    "g": {
+     "c": 3,
+     "cast": [
+      12,
+      14,
+      8,
+      10,
+      3
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      1,
+      1,
+      2,
+      2
+     ],
+     "mix": false,
+     "n": 5,
+     "notes": [
+      [
+       "count",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "below",
+        1
+       ]
+      ],
+      [
+       [
+        "next",
+        4
+       ]
+      ],
+      [
+       [
+        "above",
+        4
+       ]
+      ],
+      [
+       [
+        "diff",
+        3,
+        4
+       ]
+      ],
+      [
+       [
+        "same",
+        0,
+        3
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Whispering Wig",
+    "what": "The wig says the actor's lines before the actor does.",
+    "end": "{c} is inside it, and knows them all by heart.",
+    "g": {
+     "c": 0,
+     "cast": [
+      1,
+      10,
+      8,
+      7,
+      12
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "mix": false,
+     "n": 5,
+     "notes": [
+      [
+       "chon"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "not",
+        3
+       ]
+      ],
+      [
+       [
+        "hon",
+        3
+       ]
+      ],
+      [
+       [
+        "next",
+        2
+       ]
+      ],
+      [
+       [
+        "end"
+       ]
+      ],
+      [
+       [
+        "fib",
+        1
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Glue on the Seats",
+    "what": "The whole front row stayed for a second show.",
+    "end": "{c} wanted them to see the ending.",
+    "g": {
+     "c": 3,
+     "cast": [
+      5,
+      15,
+      2,
+      7,
+      12
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      2,
+      1,
+      1,
+      1,
+      2
+     ],
+     "mix": false,
+     "n": 5,
+     "notes": [
+      [
+       "chon"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "fib",
+        2
+       ]
+      ],
+      [
+       [
+        "two",
+        3,
+        4
+       ]
+      ],
+      [
+       [
+        "not",
+        2
+       ]
+      ],
+      [
+       [
+        "diff",
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        "same",
+        0,
+        3
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Thunder Machine",
+    "what": "It thundered in the love scene.",
+    "end": "{c} fell asleep on the lever.",
+    "g": {
+     "c": 3,
+     "cast": [
+      12,
+      6,
+      14,
+      13,
+      7
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      2,
+      1,
+      1,
+      2,
+      1
+     ],
+     "mix": false,
+     "n": 5,
+     "notes": [
+      [
+       "next",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "count",
+        3
+       ]
+      ],
+      [
+       [
+        "next",
+        4
+       ]
+      ],
+      [
+       [
+        "same",
+        1,
+        4
+       ]
+      ],
+      [
+       [
+        "diff",
+        1,
+        4
+       ]
+      ],
+      [
+       [
+        "above",
+        4
+       ]
+      ]
+     ]
+    },
+    "twist": "Now some goos say how many of them are fibbing. That can be a fib as well!"
+   },
+   {
+    "title": "Bravo, Bravo, Bravo",
+    "what": "Somebody threw flowers, with the pots still on.",
+    "end": "{c} is a very big fan.",
+    "g": {
+     "c": 0,
+     "cast": [
+      12,
+      4,
+      2,
+      14,
+      11,
+      15
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "mix": false,
+     "n": 6,
+     "notes": [
+      [
+       "count",
+       2
+      ]
+     ],
+     "says": [
+      [
+       [
+        "next",
+        5
+       ]
+      ],
+      [
+       [
+        "above",
+        1
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        4
+       ]
+      ],
+      [
+       [
+        "fib",
+        0
+       ]
+      ],
+      [
+       [
+        "above",
+        3
+       ]
+      ],
+      [
+       [
+        "below",
+        0
+       ]
+      ]
+     ]
+    },
+    "twist": "Six goos on the stairs!"
+   }
+  ],
+  "cases4": [
+   {
+    "title": "The Glum Pudding",
+    "what": "Somebody put a smile on the king's pudding, in cream.",
+    "end": "{c} says that it looked lonely.",
+    "g": {
+     "c": 2,
+     "cast": [
+      14,
+      9,
+      11
+     ],
+     "items": [
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      4,
+      1,
+      2
+     ],
+     "mix": true,
+     "n": 3,
+     "notes": [
+      [
+       "mix"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "fib",
+        2
+       ],
+       [
+        "not",
+        2
+       ]
+      ],
+      [
+       [
+        "two",
+        1,
+        2
+       ],
+       [
+        "not",
+        1
+       ]
+      ],
+      [
+       [
+        "hon",
+        0
+       ]
+      ]
+     ]
+    },
+    "twist": "One goo here is muddled. Of the two things it says, one is true and one is false, in any order. Tap a bubble three times to mark it."
+   },
+   {
+    "title": "Slippers on the Throne",
+    "what": "The throne is wearing slippers.",
+    "end": "{c} thought that its feet looked cold.",
+    "g": {
+     "c": 0,
+     "cast": [
+      4,
+      14,
+      12,
+      3
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      1,
+      4,
+      2
+     ],
+     "mix": true,
+     "n": 4,
+     "notes": [
+      [
+       "mix"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "not",
+        3
+       ],
+       [
+        "two",
+        0,
+        3
+       ]
+      ],
+      [
+       [
+        "not",
+        1
+       ],
+       [
+        "fib",
+        3
+       ]
+      ],
+      [
+       [
+        "hon",
+        1
+       ],
+       [
+        "two",
+        1,
+        3
+       ]
+      ],
+      [
+       [
+        "not",
+        0
+       ],
+       [
+        "two",
+        1,
+        2
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Cheerful Bell",
+    "what": "The palace bell goes \"ding dong hooray\".",
+    "end": "{c} stands inside it and does the hooray.",
+    "g": {
+     "c": 2,
+     "cast": [
+      0,
+      4,
+      13,
+      14
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      2,
+      2,
+      4
+     ],
+     "mix": true,
+     "n": 4,
+     "notes": [
+      [
+       "mix"
+      ],
+      [
+       "cfib"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "not",
+        0
+       ]
+      ],
+      [
+       [
+        "two",
+        1,
+        3
+       ],
+       [
+        "hon",
+        3
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        1
+       ],
+       [
+        "fib",
+        3
+       ]
+      ],
+      [
+       [
+        "fib",
+        1
+       ],
+       [
+        "hon",
+        2
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Confetti in the Cannon",
+    "what": "The cannon went off, and now everything is pretty.",
+    "end": "{c} had been told to load it. Nobody said with what.",
+    "g": {
+     "c": 2,
+     "cast": [
+      15,
+      5,
+      11,
+      9,
+      3
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      2,
+      1,
+      2,
+      2
+     ],
+     "mix": false,
+     "n": 5,
+     "notes": [
+      [
+       "chon"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "diff",
+        0,
+        3
+       ]
+      ],
+      [
+       [
+        "not",
+        2
+       ]
+      ],
+      [
+       [
+        "not",
+        4
+       ]
+      ],
+      [
+       [
+        "diff",
+        1,
+        3
+       ]
+      ],
+      [
+       [
+        "count",
+        4
+       ]
+      ]
+     ]
+    },
+    "twist": "No muddled goo in this one. Phew!"
+   },
+   {
+    "title": "The Tickly Carpet",
+    "what": "The royal carpet has been combed the wrong way.",
+    "end": "{c} did all ninety yards of it.",
+    "g": {
+     "c": 0,
+     "cast": [
+      0,
+      3,
+      9,
+      5,
+      4
+     ],
+     "items": [
+      6,
+      7,
+      1,
+      1,
+      1
+     ],
+     "k": [
+      1,
+      2,
+      2,
+      4,
+      1
+     ],
+     "mix": true,
+     "n": 5,
+     "notes": [
+      [
+       "mix"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "not",
+        4
+       ],
+       [
+        "hasnt",
+        1
+       ]
+      ],
+      [
+       [
+        "fib",
+        0
+       ],
+       [
+        "has",
+        1
+       ]
+      ],
+      [
+       [
+        "hon",
+        1
+       ],
+       [
+        "hon",
+        3
+       ]
+      ],
+      [
+       [
+        "has",
+        6
+       ],
+       [
+        "not",
+        0
+       ]
+      ],
+      [
+       [
+        "not",
+        1
+       ],
+       [
+        "hon",
+        0
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "A Kite from the Tower",
+    "what": "Somebody made a kite out of the royal flag.",
+    "end": "{c} says that it always wanted to fly higher.",
+    "g": {
+     "c": 1,
+     "cast": [
+      15,
+      12,
+      4,
+      5,
+      13
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      1,
+      1,
+      2,
+      4,
+      2
+     ],
+     "mix": true,
+     "n": 5,
+     "notes": [
+      [
+       "mix"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "next",
+        2
+       ],
+       [
+        "next",
+        0
+       ]
+      ],
+      [
+       [
+        "fib",
+        4
+       ],
+       [
+        "fib",
+        2
+       ]
+      ],
+      [
+       [
+        "next",
+        3
+       ],
+       [
+        "hon",
+        4
+       ]
+      ],
+      [
+       [
+        "below",
+        1
+       ],
+       [
+        "above",
+        2
+       ]
+      ],
+      [
+       [
+        "next",
+        1
+       ],
+       [
+        "hon",
+        3
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Second Moon",
+    "what": "There are two moons over the palace tonight.",
+    "end": "{c} is up there with a lamp and some cheese.",
+    "g": {
+     "c": 3,
+     "cast": [
+      3,
+      9,
+      10,
+      4,
+      14,
+      0
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      2,
+      2,
+      2,
+      2,
+      1,
+      1
+     ],
+     "mix": false,
+     "n": 6,
+     "notes": [
+      [
+       "count",
+       4
+      ]
+     ],
+     "says": [
+      [
+       [
+        "not",
+        3
+       ]
+      ],
+      [
+       [
+        "above",
+        2
+       ]
+      ],
+      [
+       [
+        "two",
+        0,
+        4
+       ]
+      ],
+      [
+       [
+        "next",
+        1
+       ]
+      ],
+      [
+       [
+        "not",
+        2
+       ]
+      ],
+      [
+       [
+        "below",
+        0
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Portrait's Nose",
+    "what": "The king's portrait has a red nose.",
+    "end": "{c} says that it was always there, under the gray.",
+    "g": {
+     "c": 1,
+     "cast": [
+      4,
+      13,
+      6,
+      7,
+      11
+     ],
+     "items": [
+      5,
+      7,
+      1,
+      5,
+      1
+     ],
+     "k": [
+      1,
+      2,
+      1,
+      4,
+      1
+     ],
+     "mix": true,
+     "n": 5,
+     "notes": [
+      [
+       "mix"
+      ],
+      [
+       "hasnt",
+       1
+      ]
+     ],
+     "says": [
+      [
+       [
+        "fib",
+        1
+       ]
+      ],
+      [
+       [
+        "fib",
+        4
+       ],
+       [
+        "hon",
+        3
+       ]
+      ],
+      [
+       [
+        "hasnt",
+        5
+       ]
+      ],
+      [
+       [
+        "has",
+        5
+       ],
+       [
+        "has",
+        7
+       ]
+      ],
+      [
+       [
+        "hon",
+        2
+       ],
+       [
+        "two",
+        0,
+        1
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "The Locked Party Room",
+    "what": "Somebody hides balloons in the east wing. Hundreds of them.",
+    "end": "{c} says \"Shhh!\" and points at the calendar.",
+    "g": {
+     "c": 4,
+     "cast": [
+      13,
+      10,
+      11,
+      3,
+      15,
+      7
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      2,
+      2,
+      1,
+      1,
+      1,
+      1
+     ],
+     "mix": false,
+     "n": 6,
+     "notes": [
+      [
+       "chon"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "hon",
+        1
+       ]
+      ],
+      [
+       [
+        "count",
+        5
+       ]
+      ],
+      [
+       [
+        "not",
+        2
+       ]
+      ],
+      [
+       [
+        "same",
+        2,
+        4
+       ]
+      ],
+      [
+       [
+        "two",
+        2,
+        4
+       ]
+      ],
+      [
+       [
+        "hon",
+        4
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Who Invited Everybody?",
+    "what": "Letters went out: \"Come to the palace on Friday!\"",
+    "end": "{c} mailed them. But the king wrote them, every one!",
+    "g": {
+     "c": 1,
+     "cast": [
+      0,
+      7,
+      12,
+      1,
+      8,
+      2
+     ],
+     "items": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "k": [
+      4,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "mix": true,
+     "n": 6,
+     "notes": [
+      [
+       "mix"
+      ],
+      [
+       "chon"
+      ]
+     ],
+     "says": [
+      [
+       [
+        "two",
+        3,
+        5
+       ],
+       [
+        "above",
+        4
+       ]
+      ],
+      [
+       [
+        "not",
+        0
+       ]
+      ],
+      [
+       [
+        "fib",
+        5
+       ],
+       [
+        "hon",
+        4
+       ]
+      ],
+      [
+       [
+        "below",
+        4
+       ],
+       [
+        "next",
+        4
+       ]
+      ],
+      [
+       [
+        "two",
+        1,
+        5
+       ],
+       [
+        "two",
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        "below",
+        1
+       ],
+       [
+        "two",
+        0,
+        3
+       ]
+      ]
+     ]
+    }
+   }
+  ]
+ }
+}

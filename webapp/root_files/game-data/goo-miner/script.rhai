@@ -75,7 +75,7 @@ fn spots() {
         all.push(#{ id: "on", x: 0.2, y: 1.15, w: 0.6, h: 0.13, label: "Mine " + this.mine });
         return all;
     }
-    if this.phase != "dig" { return if this.wait > 0.0 { [] } else { [#{ id: "shop", x: 0.2, y: 0.9, w: 0.6, h: 0.13, label: "Go on" }] }; }
+    if this.phase != "dig" { return if this.wait > 0.0 { [] } else { card_spots([["shop", "Go on"]]) }; }
     look();
     let all = [];
     let wide = 0.127;
@@ -137,7 +137,7 @@ fn broke(r, c) {
         // Swings that are left are worth a gem each
         this.phase = "won"; this.wait = 1.0; this.found += this.swings + 10 + this.mine * 2; this.gems += this.found; this.mine += 1;
         sound("win");
-        for k in 0..4 { burst(0.2 + k * 0.2, 0.6, ["crystal", "gem1", "gem2", "gem3"][k], 22); }
+        fireworks(["crystal", "gem1", "gem2", "gem3"], 0.6);
         return;
     }
     if b.bomb {
@@ -151,7 +151,7 @@ fn broke(r, c) {
 /* ---- Upgrades ---- */
 
 fn most(id) { switch id { "pick" => 5, "arm" => 8, _ => 6 } }
-fn price(id) { if this[id] >= most(id) { 0 } else { let first = switch id { "pick" => 60, "arm" => 35, _ => 40 }; first * (this[id] + 1) * (this[id] + 2) / 2 } }
+fn price(id) { if this[id] >= most(id) { 0 } else { let first = switch id { "pick" => 60, "arm" => 35, _ => 40 }; price_by_steps(first, this[id]) } }
 fn named(id) { switch id { "pick" => "Sharper pick", "arm" => "Stronger arm", _ => "Brighter lamp" } }
 fn says(id) { switch id { "pick" => "One swing less for hard blocks", "arm" => "2 more swings in every mine", _ => "Finds more gems in the rock" } }
 
@@ -249,12 +249,6 @@ fn over() {
         text("Dig!", 0.5, 1.212, 0.06, "light");
     } else if this.phase != "dig" && this.wait <= 0.0 {
         let won = this.phase == "won";
-        rect(0.09, 0.45, 0.82, 0.62, 0.06, "shade");
-        rect(0.11, 0.47, 0.78, 0.58, 0.05, "panel");
-        text(if won { "You found it!" } else { "Out of swings" }, 0.5, 0.56, 0.076, if won { "button" } else { "bad" });
-        goo(#{ name: "cheer", x: 0.41, y: 0.62, size: 0.18, color: "hero", mood: if won { "joy" } else { "sad" } });
-        text("+" + this.found + " gems", 0.5, 0.845, 0.055, "ink");
-        rect(0.2, 0.9, 0.6, 0.12, 0.05, "button");
-        text("Go on", 0.5, 0.962, 0.056, "light");
+        draw_card(#{ title: if won { "You found it!" } else { "Out of swings" }, good: won, goo: "hero", says: "+" + this.found + " gems" }, [["shop", "Go on"]]);
     }
 }

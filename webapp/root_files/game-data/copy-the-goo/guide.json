@@ -1,0 +1,348 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "told": [
+     "start",
+     "land1",
+     "land2",
+     "end"
+    ],
+    "talk": [],
+    "tries": 4,
+    "trek": {
+     "screen": "map",
+     "page": 2,
+     "level": 27,
+     "reached": 27,
+     "stars": [],
+     "day": 0
+    }
+   }
+  ],
+  [
+   "spot",
+   "play"
+  ],
+  [
+   "wait",
+   3.0
+  ]
+ ],
+ "steps": [
+  {
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 4,
+      "trek": {
+       "screen": "map",
+       "page": 1,
+       "level": 16,
+       "reached": 16,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     3.2
+    ]
+   ],
+   "show": [
+    [
+     "wait",
+     0.4
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 4,
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 10,
+       "reached": 10,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "phase": "dress",
+      "shut": 0.0,
+      "mine": {
+       "mood": "surprised"
+      },
+      "part": 2
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "part1"
+    ],
+    [
+     "spot",
+     "wear0"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 4,
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 7,
+       "reached": 7,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "phase": "dress",
+      "shut": 0.0,
+      "mine": {
+       "ears": "fox_ears",
+       "neck": "scarf",
+       "tail": "fox_tail",
+       "marks": "dipped"
+      }
+     }
+    ]
+   ],
+   "show": [
+    [
+     "aim",
+     0.35,
+     0.7,
+     0.75,
+     0.7
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 4,
+      "trek": {
+       "screen": "map",
+       "page": 1,
+       "level": 20,
+       "reached": 20,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "phase": "dress",
+      "shut": 0.0,
+      "mine": {
+       "shape": "tall",
+       "head": "crown",
+       "face": "monocle",
+       "back": "cape",
+       "hand": "sword"
+      }
+     }
+    ],
+    [
+     "spot",
+     "done"
+    ],
+    [
+     "wait",
+     2.4
+    ]
+   ],
+   "show": [
+    [
+     "wait",
+     0.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 4,
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 7,
+       "reached": 7,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "phase": "dress",
+      "shut": 0.0,
+      "mine": {
+       "ears": "fox_ears",
+       "neck": "scarf",
+       "tail": "fox_tail",
+       "marks": "dipped"
+      }
+     }
+    ],
+    [
+     "spot",
+     "done"
+    ],
+    [
+     "wait",
+     3.4
+    ]
+   ],
+   "show": [
+    [
+     "wait",
+     0.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "talk": [],
+      "tries": 4,
+      "trek": {
+       "screen": "map",
+       "page": 1,
+       "level": 19,
+       "reached": 19,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "set",
+     {
+      "phase": "dress",
+      "shut": 0.0,
+      "mine": {
+       "shape": "wide"
+      },
+      "part": 1
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "peek"
+    ],
+    [
+     "wait",
+     0.1
+    ]
+   ]
+  }
+ ]
+}

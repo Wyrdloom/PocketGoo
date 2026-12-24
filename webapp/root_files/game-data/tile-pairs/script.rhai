@@ -153,6 +153,9 @@ fn draw() {
         lift(0.004 + up);
         plain_rect(b.x + 0.004, b.y + 0.008, b.w, b.h, 0.014, "edge");
         rect(b.x + 0.002, b.y + 0.002, b.w - 0.004, b.h - 0.004, 0.014, if this.picked == i || this.hint.contains(i) { "glow" } else { "face" });
+        // (What another tile covers is only drawn when that one is lifted)
+        let over = if t.z < 2 { there[t.z + 1][t.row][t.col] } else { -1 };
+        if over >= 0 && over != this.picked { plain_rect(b.x + 0.002, b.y + 0.002, b.w - 0.004, b.h - 0.004, 0.014, "shade"); continue; }
         if t.face < 11 && names[t.face] == "goo" { goo(#{ name: "tile" + i, x: b.x + 0.017, y: b.y + 0.032, w: 0.085, h: 0.084, color: "green" }); } else if t.face < 11 { 
             // The ones you can take stir: the sun turns, the heart beats, and the fish swims
             let what = names[t.face];

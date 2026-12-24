@@ -1,0 +1,541 @@
+{
+    "name": "Copy the Goo",
+    "order": 0,
+    "icon": "face-laugh",
+    "category": "Memory",
+    "one_a_day": true,
+    "description": "See a goo in its costume for a few seconds, then dress another just like it from memory. 30 guests, then a ball without end.",
+    "keywords": "memory game, dress up, copy, remember, costume, outfit, matching, observation, 3d, daily",
+    "how": [
+        "The curtain opens on a guest in costume. Look closely before it closes.",
+        "Dress your goo the same way. Tap a part at the top of the shelf, then tap what the guest had there.",
+        "Slide a finger over your goo to turn it around and see its back.",
+        "Press Done, and the two stand side by side. Every part that matches is checked.",
+        "Three stars are for getting everything right the first time.",
+        "Forgot something? The eye opens the curtain for another short look, which costs a star."
+    ],
+    "tips": [
+        "Go from top to bottom: hat, face, neck, hands. The same way every time.",
+        "Give the guest a story, such as a chef who's off to a party. Stories are easier to keep than lists.",
+        "When a guest turns around, look for a tail, a cape, or wings.",
+        "A part can also be bare. Remember what wasn't there too.",
+        "With two guests, look at what's different between them."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose. Q and E turn your goo, H opens the curtain again, and M opens the map.",
+    "pad_how": "Move with the stick or D-pad and press A to choose. LT and RT turn your goo, X opens the curtain again, and Y opens the map.",
+    "pad": {
+        "x": "h",
+        "y": "m",
+        "lt": "q",
+        "rt": "e"
+    },
+    "background": "rose",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Go back to the first guest? You'll lose your stars.",
+    "settings": {},
+    "levels": [],
+    "pieces": [],
+    "pictures": {},
+    "colors": {
+        "rose": "#5a2a5e",
+        "light": "#ffffff",
+        "ink": "#33243f",
+        "star": "#ffd34d",
+        "hero": "#2f8bff",
+        "velour": "#4fc4b4",
+        "pink": "#ff77ae",
+        "red": "#ef4d4d",
+        "orange": "#ff9142",
+        "yellow": "#ffc928",
+        "green": "#62cf55",
+        "mint": "#4fd6b8",
+        "blue": "#45a8f5",
+        "violet": "#a873f0",
+        "white": "#f4f1fa",
+        "night": "#6a64a0"
+    },
+    "sounds": {
+        "tap": {
+            "wave": "sine",
+            "from": 400,
+            "to": 560,
+            "time": 0.08,
+            "volume": 0.2
+        },
+        "on": {
+            "wave": "sine",
+            "from": 420,
+            "to": 780,
+            "time": 0.12,
+            "volume": 0.26
+        },
+        "off": {
+            "wave": "sine",
+            "from": 560,
+            "to": 320,
+            "time": 0.1,
+            "volume": 0.2
+        },
+        "curtain": {
+            "wave": "sine",
+            "from": 180,
+            "to": 300,
+            "time": 0.45,
+            "volume": 0.2
+        },
+        "right": {
+            "wave": "triangle",
+            "from": 560,
+            "to": 900,
+            "time": 0.14,
+            "volume": 0.24
+        },
+        "wrong": {
+            "wave": "sine",
+            "from": 260,
+            "to": 190,
+            "time": 0.16,
+            "volume": 0.2
+        },
+        "won": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1240,
+            "time": 0.45,
+            "volume": 0.28
+        }
+    },
+    "content": {
+        "people": {
+            "you": {
+                "who": "You",
+                "color": "hero",
+                "mood": "happy",
+                "right": false
+            },
+            "velour": {
+                "who": "Velour",
+                "color": "velour",
+                "mood": "worried",
+                "hat": "flower",
+                "hat_color": "pink"
+            },
+            "glad": {
+                "who": "Velour",
+                "color": "velour",
+                "mood": "joy",
+                "hat": "flower",
+                "hat_color": "pink"
+            }
+        },
+        "tale": {
+            "start": [
+                [
+                    "velour",
+                    "My mirror has gone to be mended, and tonight is the ball!"
+                ],
+                [
+                    "you",
+                    "I could be your mirror."
+                ],
+                [
+                    "glad",
+                    "Then look closely. When the curtain falls, show my guests how they looked."
+                ]
+            ],
+            "land1": [
+                [
+                    "glad",
+                    "Word got around. Now the whole costume shop wants a mirror like you."
+                ],
+                [
+                    "velour",
+                    "They try on rather a lot."
+                ]
+            ],
+            "land2": [
+                [
+                    "velour",
+                    "The ball! Two guests at a time, and everyone wants to look their best."
+                ],
+                [
+                    "you",
+                    "One at a time, or all at once. I'm ready."
+                ]
+            ],
+            "end": [
+                [
+                    "glad",
+                    "The mirror is back, and do you know what? It's not half as good."
+                ],
+                [
+                    "you",
+                    "It can't tell them they look wonderful."
+                ]
+            ]
+        },
+        "parts": {
+            "shape": [
+                "Shape",
+                "small",
+                "tall",
+                "wide"
+            ],
+            "mood": [
+                "Mood",
+                "happy",
+                "joy",
+                "sleepy",
+                "surprised",
+                "angry",
+                "sad",
+                "worried"
+            ],
+            "eyes": [
+                "Eyes",
+                "round",
+                "one",
+                "slits"
+            ],
+            "marks": [
+                "Marks",
+                "spots",
+                "stripes",
+                "belly",
+                "freckles",
+                "dipped",
+                "swirl",
+                "patches"
+            ],
+            "head": [
+                "Head",
+                "party_hat",
+                "top_hat",
+                "crown",
+                "straw_hat",
+                "wizard_hat",
+                "beanie",
+                "chef_hat",
+                "bow",
+                "flowers",
+                "halo",
+                "horns",
+                "headphones",
+                "sprout",
+                "helmet"
+            ],
+            "ears": [
+                "Ears",
+                "bunny_ears",
+                "cat_ears",
+                "bear_ears",
+                "floppy_ears",
+                "fox_ears",
+                "antennae",
+                "antlers",
+                "unicorn_horn"
+            ],
+            "face": [
+                "Face",
+                "glasses",
+                "sunglasses",
+                "monocle",
+                "moustache"
+            ],
+            "neck": [
+                "Neck",
+                "scarf",
+                "bow_tie"
+            ],
+            "back": [
+                "Back",
+                "wings",
+                "bat_wings",
+                "butterfly_wings",
+                "spikes",
+                "shell",
+                "cape",
+                "backpack"
+            ],
+            "tail": [
+                "Tail",
+                "puff_tail",
+                "lizard_tail",
+                "fox_tail",
+                "curly_tail",
+                "fish_tail"
+            ],
+            "hand": [
+                "Hand",
+                "sword",
+                "wand",
+                "shield",
+                "balloon",
+                "flower",
+                "pickaxe"
+            ]
+        },
+        "guests0": [
+            [
+                "The First Guest",
+                "pink",
+                6,
+                3,
+                "head:party_hat hand:balloon"
+            ],
+            [
+                "The Baker",
+                "orange",
+                6.5,
+                3,
+                "head:chef_hat face:moustache hand:flower"
+            ],
+            [
+                "The Rabbit",
+                "mint",
+                7,
+                3,
+                "ears:bunny_ears neck:bow_tie tail:puff_tail"
+            ],
+            [
+                "The Knight",
+                "blue",
+                7,
+                3,
+                "head:helmet hand:sword back:cape"
+            ],
+            [
+                "The Professor",
+                "violet",
+                6.5,
+                4,
+                "head:top_hat face:monocle neck:bow_tie"
+            ],
+            [
+                "The Bumblebee",
+                "yellow",
+                7,
+                4,
+                "ears:antennae marks:stripes back:wings"
+            ],
+            [
+                "The Fox",
+                "orange",
+                7.5,
+                4,
+                "ears:fox_ears neck:scarf tail:fox_tail marks:dipped"
+            ],
+            [
+                "The Drummer",
+                "green",
+                7,
+                4,
+                "head:headphones mood:joy marks:swirl hand:none"
+            ],
+            [
+                "The Gardener",
+                "mint",
+                7.5,
+                4,
+                "head:straw_hat hand:flower back:backpack mood:happy"
+            ],
+            [
+                "The Birthday Goo",
+                "pink",
+                7.5,
+                4,
+                "head:party_hat mood:surprised neck:bow_tie hand:balloon"
+            ]
+        ],
+        "guests1": [
+            [
+                "The Wizard",
+                "violet",
+                7.5,
+                5,
+                "head:wizard_hat hand:wand marks:spots back:none"
+            ],
+            [
+                "The Miner",
+                "yellow",
+                7.5,
+                5,
+                "head:helmet hand:pickaxe back:backpack face:moustache"
+            ],
+            [
+                "The Dragon",
+                "green",
+                8,
+                5,
+                "head:horns back:spikes tail:lizard_tail mood:angry"
+            ],
+            [
+                "The Fairy",
+                "pink",
+                7.5,
+                5,
+                "head:flowers back:butterfly_wings hand:wand marks:freckles"
+            ],
+            [
+                "The Night Owl",
+                "night",
+                7.5,
+                5,
+                "ears:cat_ears face:glasses back:bat_wings mood:sleepy tail:none"
+            ],
+            [
+                "The Mermaid",
+                "mint",
+                8,
+                5,
+                "head:flowers marks:belly tail:fish_tail hand:shield mood:happy"
+            ],
+            [
+                "The Film Star",
+                "red",
+                7.5,
+                5,
+                "head:none face:sunglasses neck:scarf hand:flower marks:patches"
+            ],
+            [
+                "The Reindeer",
+                "orange",
+                8,
+                6,
+                "ears:antlers neck:scarf mood:joy tail:puff_tail marks:belly"
+            ],
+            [
+                "The Turtle",
+                "green",
+                8,
+                6,
+                "face:glasses back:shell neck:bow_tie shape:wide hand:balloon"
+            ],
+            [
+                "The Royal Cousin",
+                "violet",
+                8,
+                6,
+                "head:crown back:cape hand:sword face:moustache shape:tall"
+            ]
+        ],
+        "guests2": [
+            [
+                "The Two Bakers",
+                "orange",
+                8,
+                5,
+                "head:chef_hat neck:scarf hand:flower",
+                "mint",
+                "head:straw_hat neck:bow_tie hand:balloon"
+            ],
+            [
+                "The Unicorn",
+                "pink",
+                8,
+                6,
+                "ears:unicorn_horn marks:swirl tail:curly_tail mood:joy neck:none"
+            ],
+            [
+                "The Angel and the Imp",
+                "yellow",
+                8.5,
+                5,
+                "head:halo back:wings mood:happy",
+                "red",
+                "head:horns back:bat_wings mood:angry"
+            ],
+            [
+                "The Snowman",
+                "white",
+                8,
+                6,
+                "head:top_hat neck:scarf hand:none marks:spots shape:tall eyes:round"
+            ],
+            [
+                "The Twins",
+                "blue",
+                8.5,
+                6,
+                "head:beanie face:glasses marks:stripes",
+                "blue",
+                "head:beanie face:monocle marks:spots"
+            ],
+            [
+                "The Butterfly Catcher",
+                "green",
+                8.5,
+                6,
+                "head:straw_hat face:monocle back:butterfly_wings marks:dipped neck:bow_tie hand:none"
+            ],
+            [
+                "Cat and Bear",
+                "violet",
+                9,
+                6,
+                "ears:cat_ears neck:bow_tie tail:curly_tail mood:sleepy",
+                "orange",
+                "ears:bear_ears neck:none tail:puff_tail mood:surprised"
+            ],
+            [
+                "The Sleepy Beetle",
+                "night",
+                8.5,
+                7,
+                "ears:antennae back:shell mood:sleepy marks:patches hand:flower shape:wide"
+            ],
+            [
+                "The Rival Kings",
+                "red",
+                9.5,
+                7,
+                "head:crown hand:sword back:cape marks:belly",
+                "blue",
+                "head:crown hand:shield back:none marks:dipped"
+            ],
+            [
+                "The Belle of the Ball",
+                "pink",
+                9,
+                7,
+                "head:bow face:none neck:scarf hand:balloon back:wings marks:freckles shape:tall"
+            ]
+        ]
+    },
+    "recipe": {
+        "hardest": 30,
+        "tries": 10,
+        "numbers": [
+            {
+                "name": "parts",
+                "from": 4,
+                "to": 7,
+                "vary": 0
+            },
+            {
+                "name": "choices",
+                "from": 5,
+                "to": 7,
+                "vary": 0
+            },
+            {
+                "name": "seconds",
+                "from": 1.7,
+                "to": 1.15,
+                "vary": 0.05
+            }
+        ],
+        "choices": [],
+        "extras": [
+            {
+                "name": "two",
+                "after": 3,
+                "chance": 0.35
+            }
+        ]
+    }
+}

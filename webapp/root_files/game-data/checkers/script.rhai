@@ -7,31 +7,11 @@ fn start(puzzle) {
     #{ board: board, turn: 1, wait: 0.0, from: (), last: (), slide: 0.0, over: false }
 }
 
-// Whether the computer plays the side whose turn it is.
-fn computers() { level().ahead > 0 && this.turn == 2 }
-
-fn name_of(player) { if level().ahead > 0 { if player == 1 { "You" } else { "The computer" } } else if player == 1 { "Red" } else { "Blue" } }
-
-fn whose() { if this.computers() { "The computer is thinking" } else if level().ahead > 0 { "Your turn" } else { name_of(this.turn) + "'s turn" } }
-
-fn on_tap(row, col) {
-    if this.computers() || this.over { return false; }
-    let options = moves("checkers", this.board, this.turn);
-    for step in options {
-        if this.from != () && step.from == this.from && step.row == row && step.col == col { this.play(step); return true; }
-    }
-    let here = #{ row: row, col: col };
-    this.from = if this.from != here && options.some(|step| step.from == here) { here } else { () };
-    if this.from != () { sound("place"); }
-    "keep"
-}
+fn on_tap(row, col) { this.choose_move("checkers", row, col) }
 
 fn on_frame(seconds) {
     if this.slide > 0.0 { this.slide = max(this.slide - seconds * 5.0, 0.0); return true; }
-    if this.over || !this.computers() { return false; }
-    this.wait -= seconds;
-    if this.wait <= 0.0 { this.play(best_move("checkers", this.board, 2, level().ahead)); }
-    true
+    this.computer_plays("checkers", seconds)
 }
 
 fn play(step) {
@@ -54,16 +34,16 @@ fn play(step) {
 fn finished() {
     if !this.over || this.slide > 0.0 { return false; }
     let won = 3 - this.turn;
-    #{ won: won == 1 || level().ahead == 0, text: name_of(won) + (if won == 1 && level().ahead > 0 { " win!" } else { " wins!" }) }
+    #{ won: won == 1 || level().ahead == 0, text: side_name(won) + (if won == 1 && level().ahead > 0 { " win!" } else { " wins!" }) }
 }
 
 fn status() {
     if this.over { return ""; }
     let options = moves("checkers", this.board, this.turn);
-    this.whose() + (if !this.computers() && options.len() > 0 && abs(options[0].from.row - options[0].path[0].row) > 1 { ". You have to jump" } else { "" })
+    this.whose_turn() + (if !this.computers() && options.len() > 0 && abs(options[0].from.row - options[0].path[0].row) > 1 { ". You have to jump" } else { "" })
 }
 
-fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => name_of(1), 2 => name_of(2), 3 => name_of(1) + ", king", _ => name_of(2) + ", king" } }
+fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => side_name(1), 2 => side_name(2), 3 => side_name(1) + ", king", _ => side_name(2) + ", king" } }
 
 // How a side feels: glad when it won, sad when it lost.
 fn mood_of(side) { if !this.over { "" } else { let won = 3 - this.turn; if won == 0 { "" } else if won == side { "joy" } else { "sad" } } }

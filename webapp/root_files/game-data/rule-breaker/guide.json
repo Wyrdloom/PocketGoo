@@ -1,0 +1,711 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "land1",
+     "land2",
+     "land3",
+     "land4",
+     "land5",
+     "land6",
+     "land7",
+     "end",
+     "wild"
+    ],
+    "trek": {
+     "screen": "map",
+     "page": 0,
+     "level": 22,
+     "reached": 22,
+     "stars": [
+      3,
+      2,
+      3,
+      1,
+      2,
+      3,
+      2,
+      2,
+      3
+     ],
+     "day": 0
+    }
+   }
+  ],
+  [
+   "spot",
+   "play"
+  ],
+  [
+   "wait",
+   0.6
+  ],
+  [
+   "key",
+   "ArrowRight"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowRight"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowDown"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowDown"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowDown"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowDown"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowLeft"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowLeft"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowUp"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowRight"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowLeft"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowUp"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowRight"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowRight"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowDown"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowDown"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "key",
+   "ArrowUp"
+  ],
+  [
+   "wait",
+   0.12
+  ],
+  [
+   "wait",
+   3
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "land5",
+       "land6",
+       "land7",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 1,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "pull",
+     0.3,
+     0.88,
+     0.44,
+     0.88
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "land5",
+       "land6",
+       "land7",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 2,
+       "reached": 2,
+       "stars": [
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowRight"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowRight"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowRight"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowRight"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     "ArrowLeft"
+    ],
+    [
+     "wait",
+     0.3
+    ],
+    [
+     "key",
+     "ArrowLeft"
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "land5",
+       "land6",
+       "land7",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 1,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowRight"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowRight"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "land5",
+       "land6",
+       "land7",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 4,
+       "reached": 4,
+       "stars": [
+        3,
+        2,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowLeft"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowRight"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowRight"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowRight"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowDown"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowLeft"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "key",
+     "ArrowDown"
+    ],
+    [
+     "wait",
+     0.3
+    ],
+    [
+     "key",
+     "ArrowRight"
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "land5",
+       "land6",
+       "land7",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 6,
+       "reached": 6,
+       "stars": [
+        3,
+        2,
+        3,
+        1,
+        2
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "book"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "land3",
+       "land4",
+       "land5",
+       "land6",
+       "land7",
+       "end",
+       "wild"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 3,
+       "reached": 3,
+       "stars": [
+        3,
+        2
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     0.6
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "key",
+     "ArrowUp"
+    ],
+    [
+     "wait",
+     0.12
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "hint"
+    ],
+    [
+     "wait",
+     0.4
+    ]
+   ]
+  }
+ ]
+}

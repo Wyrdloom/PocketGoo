@@ -1,12 +1,13 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test, expect, openPage, mount } from './support/site.mjs';
+import { readGames } from '../../tools/games.mjs';
 
 // app-guide and app-guide-step, which show how to play a game, and the pictures they and app-game's Start screen need.
 
 const DATA = new URL('../../webapp/root_files/game-data/', import.meta.url);
 const PICTURES = new URL('../../webapp/root_files/img/games/', import.meta.url);
 const read = (id, name) => JSON.parse(readFileSync(new URL(`${id}/${name}`, DATA), 'utf8'));
-const games = readdirSync(DATA).filter(id => existsSync(new URL(`${id}/game.json`, DATA)));
+const games = readGames().map(game => game.id);
 
 test('every game has a guide with a step for each line of how to play it, and all its pictures', () => {
     const wrong = [];

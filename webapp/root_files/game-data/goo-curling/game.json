@@ -1,0 +1,77 @@
+{
+ "name": "Goo Curling",
+ "category": "Arcade",
+ "two_players": true,
+ "order": 41,
+ "icon": "snowflake",
+ "description": "Slide goos over the ice to the target, knock the others away, and sweep to help yours along. A cup, or two on one phone.",
+ "keywords": "curling, ice, stones, sweep, two players, multiplayer, same phone, versus, computer, winter, sports, bowls, shuffleboard, cup, story, 3d",
+ "how": [
+  "Pull back anywhere on the ice, and let go to slide your goo. The further you pull, the faster it goes, and it slides away from where you pull.",
+  "While it slides, hold a finger on the ice to **sweep** in front of it. It goes further, and leans to the side you sweep on. Your sweepers get tired, so choose when.",
+  "Knock the other side's goos away, or leave yours in front as a guard.",
+  "After four goos each, the side closest to the middle scores a point for every goo that's closer than the other side's best one.",
+  "The match has two rounds, and each of you goes last in one of them. If it's even, two goos each decide it.",
+  "Eight rinks each have an idea of their own, such as mushrooms, wind, and a target that moves. Win the Frosty Cup on all of them."
+ ],
+ "tips": [
+  "The gauge on the left has a small target on it. Pull that far, and your goo stops close to the middle.",
+  "Slide a little too softly rather than too hard. Sweeping can help a slow goo, but nothing stops a fast one.",
+  "A goo in front of the target is worth having. Sweep the next one around it, and it's hard to knock away.",
+  "When the other side is closest, slide faster than usual and straight at it.",
+  "On a windy rink, look at the flags before each goo. The wind turns every time."
+ ],
+ "keys": "Aim with the left and right arrow keys, set how hard with up and down, and press Enter to slide. Then hold Enter or Space to sweep, with left or right to lean. Press Escape or P to stop for a moment, and R to skip the story.",
+ "pad": {"y": "r", "b": "p"},
+ "pad_how": "Aim with the stick or D-pad, and press A to slide. Then hold A to sweep, with left or right to lean. With two controllers, each of you has one. Y skips the story.",
+ "two_pads": true,
+ "background": "deep",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start the Frosty Cup over? You'll lose your stars and what you won to wear.",
+ "settings": {"goos": 4, "breath": 3.2},
+ "colors": {"deep": "#16305c", "night": "#12284f", "blue": "#2f8bff", "red": "#ff5a4f", "nib": "#3fc9a0", "drizzle": "#a873f0", "frostine": "#ff8fc4", "king": "#8a4fd8", "whistle": "#ff8f4a", "light": "#ffffff", "ink": "#1f2b4d", "shade": "#10224ad8", "panel": "#fffffff2", "star": "#ffc83d", "good": "#2f9e55", "bad": "#e0455a", "button": "#2f7de0", "off": "#7282a6", "path": "#dfeeff", "leaves": "#3f8f6a", "wood": "#7a4a34", "snow": "#dce9f8"},
+ "sounds": {"tap": {"wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.25}, "slide": {"wave": "noise", "from": 900, "to": 400, "time": 0.7, "volume": 0.22}, "sweep": {"wave": "noise", "from": 2600, "to": 1800, "time": 0.09, "volume": 0.13}, "knock": {"wave": "triangle", "from": 340, "to": 150, "time": 0.12, "volume": 0.5}, "boing": {"wave": "triangle", "from": 300, "to": 720, "time": 0.14, "volume": 0.3}, "out": {"wave": "sine", "from": 420, "to": 160, "time": 0.35, "volume": 0.3}, "splash": {"wave": "noise", "from": 700, "to": 220, "time": 0.4, "volume": 0.35}, "rest": {"wave": "sine", "from": 500, "to": 620, "time": 0.12, "volume": 0.2}, "point": {"wave": "triangle", "from": 660, "to": 990, "time": 0.2, "volume": 0.35}, "move": {"wave": "sine", "from": 260, "to": 420, "time": 0.4, "volume": 0.2}, "win": {"wave": "triangle", "from": 440, "to": 1320, "time": 0.7, "volume": 0.4}, "lose": {"wave": "sine", "from": 360, "to": 170, "time": 0.6, "volume": 0.3}},
+ "pieces": [],
+ "content": {
+  "arenas": [
+   {"name": "Lantern Pond", "says": "Flat, quiet ice", "sign": "star", "color": "#3f7fd8", "sky": ["#4f8fe0", "#d8ecff"], "ice": "#8fc4ea", "ring": "#2f7de0", "core": "#ff6a5a"},
+   {"name": "Mushroom Bend", "says": "Springy mushrooms and walls", "sign": "flower", "color": "#c0508f", "sky": ["#7fb8e8", "#ffe6ef"], "ice": "#93d0c8", "ring": "#c0508f", "core": "#ffb02e", "walls": true, "posts": [[-1.55, -10.4, 0.7], [1.55, -10.4, 0.7], [0, -17.4, 0.8]]},
+   {"name": "Syrup Falls", "says": "Slow syrup, fast ice", "sign": "drop", "color": "#d98324", "sky": ["#f0a860", "#fff0d6"], "ice": "#a8c8de", "ring": "#d9772a", "core": "#3f9a55", "patches": [[-0.95, -8.4, 0.95, 1.5, 0.75], [1.0, -11.4, 0.85, 1.0, 0.75], [1.2, -6.2, 0.8, 1.9, -0.45]]},
+   {"name": "Flag Fjord", "says": "The wind turns each time", "sign": "cloud", "color": "#2f9fb8", "sky": ["#3f8fb8", "#e2f7ff"], "ice": "#86cbd8", "ring": "#1f8fa8", "core": "#ff8f4a", "windy": 0.075},
+   {"name": "Snowball Gate", "says": "Slide past at the right time", "sign": "shield", "color": "#5a6fe0", "sky": ["#5f6fd0", "#ffd9e6"], "ice": "#9db4ee", "ring": "#5a6fe0", "core": "#ffc83d", "gate": true},
+   {"name": "Two Moons", "says": "Two targets, both count", "sign": "moon", "color": "#6a55c8", "sky": ["#2a2f6a", "#9a8fe0"], "ice": "#8f98dc", "ring": "#6a55c8", "core": "#ffe27a", "sun": 0.55, "targets": [[-1.2, -13.4, 0.62], [1.2, -15.4, 0.62]]},
+   {"name": "Thin Ice", "says": "Mind the open water", "sign": "gem", "color": "#1f8fd0", "sky": ["#ff9f8a", "#ffe9d0"], "ice": "#8ccfe0", "ring": "#e0556a", "core": "#2f8bff", "pools": [[-0.75, -9.6, 0.62], [1.35, -11.8, 0.55], [-2.0, -13.4, 0.5]]},
+   {"name": "The Royal Rink", "says": "The target moves each time", "sign": "crown", "color": "#7a3fc8", "sky": ["#241848", "#7a4fb8"], "ice": "#9a8ad8", "ring": "#7a3fc8", "core": "#ff7fd0", "sun": 0.5, "moves": [[0, -15], [-1.1, -13.8], [1.1, -14.6], [0, -13.2], [-1.1, -15.4], [1.1, -13.4]]}
+  ],
+  "foes": [
+   {"who": "Nib", "says": "Easy", "color": "nib", "eyes": "round", "wears": ["beanie"], "off": 1.05, "pace": 0.09, "tries": 6, "sweeps": false},
+   {"who": "Drizzle", "says": "Medium", "color": "drizzle", "eyes": "one", "wears": ["headphones"], "off": 0.38, "pace": 0.036, "tries": 22, "sweeps": false},
+   {"who": "Frostine", "says": "Hard", "color": "frostine", "eyes": "slits", "wears": ["antlers"], "off": 0.1, "pace": 0.012, "tries": 46, "sweeps": true},
+   {"who": "King of Gloom", "says": "Very hard", "color": "king", "eyes": "slits", "wears": ["crown"], "off": 0.06, "pace": 0.008, "tries": 60, "sweeps": true}
+  ],
+  "cup": [[0, 0, "scarf"], [0, 1, "beanie"], [1, 2, "headphones"], [1, 3, "helmet"], [1, 4, "bunny_ears"], [2, 5, "halo"], [2, 6, "antlers"], [3, 7, "crown"]],
+  "people": {
+   "you": {"who": "You", "color": "blue", "mood": "happy"},
+   "whistle": {"who": "Whistle", "color": "whistle", "mood": "happy", "right": true, "wears": ["scarf"]},
+   "nib": {"who": "Nib", "color": "nib", "mood": "joy"},
+   "drizzle": {"who": "Drizzle", "color": "drizzle", "mood": "sleepy", "eyes": "one"},
+   "frostine": {"who": "Frostine", "color": "frostine", "mood": "happy", "eyes": "slits"},
+   "king": {"who": "King of Gloom", "color": "king", "mood": "worried", "eyes": "slits", "hat": "crown", "hat_color": "star"}
+  },
+  "tale": {
+   "c1": [["whistle", "Welcome to the Frosty Cup! We used to slide stones, but goos kept climbing on for the ride."], ["nib", "I'm not even a stone! I just like it."]],
+   "c2": [["nib", "These mushrooms bounce. I checked with my face."]],
+   "c3": [["drizzle", "I listen to the ice. It mostly says shhh."]],
+   "c4": [["drizzle", "The wind can't make up its mind. We have that in common."]],
+   "c5": [["whistle", "That snowball rolled in years ago. It never asks who's playing."]],
+   "c6": [["frostine", "I polish my own rink, every night. Try not to breathe on it."]],
+   "c7": [["frostine", "Beat me here, and I'll tell you who has the cup."]],
+   "c8": [["frostine", "The King of Gloom has it. He keeps soup in it."], ["king", "It's a very good cup! And the target follows me about. I think it's lonely."]],
+   "end": [["king", "You won it fairly. Shall I take the soup out first?"], ["you", "Bring the soup. We'll all have some."], ["king", "All of us? Nobody has ever said that."]]
+  }
+ }
+}

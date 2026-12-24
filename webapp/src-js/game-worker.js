@@ -8,6 +8,8 @@ let stage = null;
 // Why there's no stage, when it couldn't be made, so nothing after it hides the real reason.
 let broken = null;
 let playing = false;
+// Nunito has come.
+let lettered = false;
 // Always in full detail, for taking pictures of a game.
 let fine = false;
 let focused = false;
@@ -123,8 +125,9 @@ const actions = {
             const file = new URL(face.match(/url\(["']?([^"')]+)/)[1], css);
             self.fonts.add(await new FontFace('Nunito', `url(${file}) format('woff2')`, { weight: '800' }).load());
         } catch { return; }
+        lettered = true;
         if (!stage) return;
-        stage.forget_letters();
+        stage.letters_in_nunito();
         show();
     },
     canvas({ canvas }) {
@@ -137,16 +140,22 @@ const actions = {
         }
         canvas.addEventListener('contextlost', ev => ev.preventDefault());
         canvas.addEventListener('webglcontextlost', ev => ev.preventDefault());
-        canvas.addEventListener('webglcontextrestored', () => attempt(() => { stage.restore_graphics(); show(); }));
+        canvas.addEventListener('webglcontextrestored', () => attempt(() => {
+            stage.restore_graphics();
+            if (lettered) stage.letters_in_nunito();
+            show();
+        }));
     },
-    open({ data, script, level, seed, words, saved }) {
+    // Gives whether `made`, somebody else's track or picture from the game's address, is there to be seen.
+    open({ data, script, level, seed, words, saved, made }) {
         playing = false;
         const status = stage.open(data, script, level, seed, words || '', saved || '');
-        tell(status);
+        const shown = !!made && stage.open_link(made);
+        tell(shown ? stage.status() : status);
         stage.prepare();
         dirty = true;
         unseen = true;
-        return true;
+        return shown;
     },
     // Playing is when the board can be seen: after Start, and not paused.
     play({ on, calm, fine: full }) {

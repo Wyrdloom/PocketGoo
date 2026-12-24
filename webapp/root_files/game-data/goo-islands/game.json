@@ -1,0 +1,1105 @@
+{
+    "name": "Goo Islands",
+    "order": 1,
+    "category": "Strategy",
+    "icon": "anchor",
+    "description": "Sail a little boat through the fog, settle the islands you find, and lay out trade routes so everyone gets what they need.",
+    "keywords": "island, sailing, boat, ship, trade, trading, ocean, sea, explore, settle, sim, simulation, idle, tycoon, routes, relaxing",
+    "how": [
+        "Slide a thumb to steer, or tap the water or an island to sail there by yourself.",
+        "Come ashore, and tap the crates to load what the island makes.",
+        "New islands need a few things before they can settle. Pictures show what.",
+        "Tap a hut or a workshop to build it up. More goos want more things, and pay more.",
+        "Open the chart to give your other boats a round trip. Pictures show what each part of it carries.",
+        "An island that runs short only works slower until a boat brings what's missing."
+    ],
+    "tips": [
+        "Three islands in a round trip are often better than two: a boat with an empty hold earns nothing.",
+        "Rope makes cloth, cloth makes lanterns, and lanterns light the crystal caves. Look for the next one along.",
+        "Watch the little cloud over an island. It shows what it's out of.",
+        "The wind turns slowly. With it behind you, you sail a good deal faster.",
+        "Your boats go on earning while you're away, for up to a day."
+    ],
+    "keys": "Steer with the arrow keys or W, A, S, D. Press E to go ashore or set sail, C for the chart, B for your boats, and G to sail to your goal. On an island and the chart, move with the arrow keys and press Enter to choose. Backspace closes.",
+    "pad_how": "Steer with the stick or D-pad. X goes ashore or sets sail, Y opens the chart, B closes, RT sails to your goal, and RB goes to the buttons and back. On an island and the chart, move with the stick and press A to choose.",
+    "pad": {
+        "x": "e",
+        "y": "c",
+        "rt": "g"
+    },
+    "background": "chart1",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Start on a new sea? You'll lose your islands, boats, and coins.",
+    "settings": {
+        "coins": 40,
+        "day_seconds": 240,
+        "away_hours_a_day": 2.0,
+        "speed": 6.2,
+        "crew_speed": 5.0
+    },
+    "levels": [],
+    "recipe": {
+        "first": "isles",
+        "hardest": 16,
+        "tries": 20,
+        "seed": 9,
+        "numbers": [
+            {
+                "name": "many",
+                "from": 12,
+                "to": 34,
+                "vary": 3
+            },
+            {
+                "name": "cost",
+                "from": 2400,
+                "to": 9000,
+                "vary": 200
+            }
+        ],
+        "choices": [
+            {
+                "name": "look",
+                "of": [
+                    "meadow",
+                    "wool",
+                    "wax",
+                    "hollow",
+                    "ember",
+                    "frost",
+                    "reef"
+                ]
+            }
+        ],
+        "extras": [
+            {
+                "name": "third",
+                "after": 4,
+                "chance": 0.5
+            }
+        ]
+    },
+    "content": {
+        "goods": {
+            "fruit": {
+                "name": "Fruit",
+                "price": 3,
+                "needs": "",
+                "shop": "Fruit Grove"
+            },
+            "rope": {
+                "name": "Rope",
+                "price": 4,
+                "needs": "",
+                "shop": "Rope Walk"
+            },
+            "wool": {
+                "name": "Wool",
+                "price": 4,
+                "needs": "",
+                "shop": "Wool Bushes"
+            },
+            "cloth": {
+                "name": "Cloth",
+                "price": 8,
+                "needs": "rope",
+                "shop": "Loom"
+            },
+            "honey": {
+                "name": "Honey",
+                "price": 5,
+                "needs": "",
+                "shop": "Hives"
+            },
+            "lantern": {
+                "name": "Lanterns",
+                "price": 14,
+                "needs": "cloth",
+                "shop": "Lantern Works"
+            },
+            "mushroom": {
+                "name": "Mushrooms",
+                "price": 6,
+                "needs": "",
+                "shop": "Mushroom Dell"
+            },
+            "crystal": {
+                "name": "Crystals",
+                "price": 22,
+                "needs": "lantern",
+                "shop": "Crystal Cave"
+            },
+            "pepper": {
+                "name": "Peppers",
+                "price": 7,
+                "needs": "",
+                "shop": "Pepper Patch"
+            },
+            "glass": {
+                "name": "Glass",
+                "price": 30,
+                "needs": "crystal",
+                "shop": "Glass Kiln"
+            },
+            "ice": {
+                "name": "Ice",
+                "price": 8,
+                "needs": "",
+                "shop": "Ice Pond"
+            },
+            "treat": {
+                "name": "Frozen Treats",
+                "price": 18,
+                "needs": "honey",
+                "shop": "Treat Kitchen"
+            },
+            "pearl": {
+                "name": "Pearls",
+                "price": 10,
+                "needs": "",
+                "shop": "Pearl Beds"
+            },
+            "bell": {
+                "name": "Bells",
+                "price": 44,
+                "needs": "glass",
+                "shop": "Bell Foundry"
+            },
+            "soup": {
+                "name": "Soup",
+                "price": 20,
+                "needs": "mushroom",
+                "shop": "Soup Pot"
+            },
+            "star": {
+                "name": "Star Lamps",
+                "price": 40,
+                "needs": "pearl",
+                "shop": "Star Workshop"
+            },
+            "kite": {
+                "name": "Kites",
+                "price": 26,
+                "needs": "cloth",
+                "shop": "Kite Loft"
+            },
+            "tea": {
+                "name": "Tea",
+                "price": 24,
+                "needs": "honey",
+                "shop": "Tea House"
+            },
+            "drum": {
+                "name": "Drums",
+                "price": 24,
+                "needs": "wool",
+                "shop": "Drum Hut"
+            },
+            "cake": {
+                "name": "Cake",
+                "price": 22,
+                "needs": "fruit",
+                "shop": "Bakery"
+            }
+        },
+        "isles": [
+            {
+                "name": "Puddle Cay",
+                "x": 0,
+                "z": 0,
+                "look": "meadow",
+                "who": "tansy",
+                "makes": [
+                    "fruit",
+                    "rope"
+                ],
+                "wants": [
+                    "wool",
+                    "lantern",
+                    "treat"
+                ],
+                "due": {},
+                "cost": 45,
+                "pride": "Fountain",
+                "pdue": {
+                    "cloth": 6,
+                    "lantern": 4
+                }
+            },
+            {
+                "name": "Woolly Rock",
+                "x": 34,
+                "z": -30,
+                "look": "wool",
+                "who": "bobbin",
+                "makes": [
+                    "wool",
+                    "cloth"
+                ],
+                "wants": [
+                    "fruit",
+                    "honey",
+                    "pearl"
+                ],
+                "due": {
+                    "fruit": 6
+                },
+                "cost": 70,
+                "pride": "Yarn Tower",
+                "pdue": {
+                    "honey": 8,
+                    "lantern": 6
+                }
+            },
+            {
+                "name": "Wick Isle",
+                "x": -26,
+                "z": -46,
+                "look": "wax",
+                "who": "ember",
+                "makes": [
+                    "honey",
+                    "lantern"
+                ],
+                "wants": [
+                    "fruit",
+                    "mushroom",
+                    "soup"
+                ],
+                "due": {
+                    "cloth": 4,
+                    "fruit": 6
+                },
+                "cost": 130,
+                "pride": "Lantern Tree",
+                "pdue": {
+                    "mushroom": 10,
+                    "crystal": 6
+                }
+            },
+            {
+                "name": "Hush Hollow",
+                "x": 20,
+                "z": -78,
+                "look": "hollow",
+                "who": "murmur",
+                "makes": [
+                    "mushroom",
+                    "crystal"
+                ],
+                "wants": [
+                    "honey",
+                    "wool",
+                    "ice"
+                ],
+                "due": {
+                    "lantern": 6,
+                    "rope": 6
+                },
+                "cost": 240,
+                "pride": "Singing Stone",
+                "pdue": {
+                    "cloth": 10,
+                    "glass": 6
+                }
+            },
+            {
+                "name": "Clinker",
+                "x": 66,
+                "z": -66,
+                "look": "ember",
+                "who": "cinder",
+                "makes": [
+                    "pepper",
+                    "glass"
+                ],
+                "wants": [
+                    "rope",
+                    "mushroom",
+                    "treat"
+                ],
+                "due": {
+                    "crystal": 6,
+                    "mushroom": 8
+                },
+                "cost": 420,
+                "pride": "Hot Springs",
+                "pdue": {
+                    "ice": 10,
+                    "rope": 12
+                }
+            },
+            {
+                "name": "Frostcap",
+                "x": -14,
+                "z": -116,
+                "look": "frost",
+                "who": "shiver",
+                "makes": [
+                    "ice",
+                    "treat"
+                ],
+                "wants": [
+                    "wool",
+                    "pepper",
+                    "lantern"
+                ],
+                "due": {
+                    "glass": 6,
+                    "wool": 10
+                },
+                "cost": 700,
+                "pride": "Ice Slide",
+                "pdue": {
+                    "pepper": 12,
+                    "glass": 8
+                }
+            },
+            {
+                "name": "Bell Reef",
+                "x": -64,
+                "z": -88,
+                "look": "reef",
+                "who": "coral",
+                "makes": [
+                    "pearl",
+                    "bell"
+                ],
+                "wants": [
+                    "cloth",
+                    "treat",
+                    "crystal"
+                ],
+                "due": {
+                    "treat": 8,
+                    "glass": 8
+                },
+                "cost": 1100,
+                "pride": "Shell Stage",
+                "pdue": {
+                    "crystal": 10,
+                    "lantern": 12
+                }
+            },
+            {
+                "name": "Last Light",
+                "x": 36,
+                "z": -128,
+                "look": "light",
+                "who": "keeper",
+                "makes": [
+                    "soup",
+                    "star"
+                ],
+                "wants": [
+                    "pepper",
+                    "glass",
+                    "bell"
+                ],
+                "due": {
+                    "bell": 8,
+                    "lantern": 10,
+                    "pepper": 10
+                },
+                "cost": 1700,
+                "pride": "Great Light",
+                "pdue": {
+                    "star": 10,
+                    "glass": 12,
+                    "crystal": 12
+                }
+            }
+        ],
+        "goals": [
+            {
+                "what": "hold",
+                "says": "Load some fruit from the crates",
+                "pay": 10,
+                "g": "fruit",
+                "n": 4,
+                "i": 0
+            },
+            {
+                "what": "settle",
+                "says": "Take fruit to Woolly Rock",
+                "pay": 50,
+                "i": 1
+            },
+            {
+                "what": "shop",
+                "says": "Build the Rope Walk on Puddle Cay",
+                "pay": 40,
+                "i": 0,
+                "s": 1,
+                "n": 1
+            },
+            {
+                "what": "shop",
+                "says": "Build the Loom on Woolly Rock",
+                "pay": 60,
+                "i": 1,
+                "s": 1,
+                "n": 1
+            },
+            {
+                "what": "boats",
+                "says": "Hire a boat, so trade goes on by itself",
+                "pay": 60,
+                "n": 1
+            },
+            {
+                "what": "route",
+                "says": "Open the chart and give it a round trip",
+                "pay": 80,
+                "n": 1
+            },
+            {
+                "what": "settle",
+                "says": "Settle Wick Isle",
+                "pay": 120,
+                "i": 2
+            },
+            {
+                "what": "huts",
+                "says": "Build a second hut on Puddle Cay",
+                "pay": 60,
+                "i": 0,
+                "n": 2
+            },
+            {
+                "what": "shop",
+                "says": "Build the Lantern Works on Wick Isle",
+                "pay": 120,
+                "i": 2,
+                "s": 1,
+                "n": 1
+            },
+            {
+                "what": "route",
+                "says": "Have 2 boats at work",
+                "pay": 150,
+                "n": 2
+            },
+            {
+                "what": "settle",
+                "says": "Settle Hush Hollow",
+                "pay": 220,
+                "i": 3
+            },
+            {
+                "what": "finds",
+                "says": "Find something odd out at sea",
+                "pay": 150,
+                "n": 1
+            },
+            {
+                "what": "shop",
+                "says": "Light the Crystal Cave in Hush Hollow",
+                "pay": 240,
+                "i": 3,
+                "s": 1,
+                "n": 1
+            },
+            {
+                "what": "settle",
+                "says": "Settle Clinker",
+                "pay": 400,
+                "i": 4
+            },
+            {
+                "what": "pride",
+                "says": "Build the Fountain on Puddle Cay",
+                "pay": 300,
+                "i": 0
+            },
+            {
+                "what": "shop",
+                "says": "Build the Glass Kiln on Clinker",
+                "pay": 420,
+                "i": 4,
+                "s": 1,
+                "n": 1
+            },
+            {
+                "what": "route",
+                "says": "Have 4 boats at work",
+                "pay": 400,
+                "n": 4
+            },
+            {
+                "what": "settle",
+                "says": "Settle Frostcap",
+                "pay": 700,
+                "i": 5
+            },
+            {
+                "what": "shop",
+                "says": "Build the Treat Kitchen on Frostcap",
+                "pay": 600,
+                "i": 5,
+                "s": 1,
+                "n": 1
+            },
+            {
+                "what": "settle",
+                "says": "Settle Bell Reef",
+                "pay": 1000,
+                "i": 6
+            },
+            {
+                "what": "shop",
+                "says": "Build the Bell Foundry on Bell Reef",
+                "pay": 900,
+                "i": 6,
+                "s": 1,
+                "n": 1
+            },
+            {
+                "what": "finds",
+                "says": "Find 4 odd things out at sea",
+                "pay": 900,
+                "n": 4
+            },
+            {
+                "what": "settle",
+                "says": "Reach Last Light and settle it",
+                "pay": 1800,
+                "i": 7
+            },
+            {
+                "what": "shop",
+                "says": "Build the Star Workshop on Last Light",
+                "pay": 1500,
+                "i": 7,
+                "s": 1,
+                "n": 1
+            },
+            {
+                "what": "pride",
+                "says": "Light the Great Light again",
+                "pay": 5000,
+                "i": 7
+            }
+        ],
+        "finds": [
+            {
+                "name": "The Napping Whale",
+                "kind": "whale",
+                "x": -32,
+                "z": -14,
+                "says": "It snores bubbles. Best not to wake it.",
+                "pay": 60
+            },
+            {
+                "name": "Stone Arch",
+                "kind": "arch",
+                "x": 58,
+                "z": -8,
+                "says": "Sail through it and make a wish.",
+                "pay": 80
+            },
+            {
+                "name": "The Giant Duck",
+                "kind": "duck",
+                "x": -70,
+                "z": -44,
+                "says": "Somebody's bath must be very empty.",
+                "pay": 140
+            },
+            {
+                "name": "Sunken Tower",
+                "kind": "tower",
+                "x": 54,
+                "z": -100,
+                "says": "Only the attic is still dry.",
+                "pay": 240
+            },
+            {
+                "name": "The Teapot",
+                "kind": "teapot",
+                "x": -40,
+                "z": -120,
+                "says": "It's still warm. Nobody knows why.",
+                "pay": 360
+            },
+            {
+                "name": "Old Stormy",
+                "kind": "wreck",
+                "x": 2,
+                "z": -30,
+                "says": "A ship that ran aground on a sunny day.",
+                "pay": 60
+            },
+            {
+                "name": "The Big Shell",
+                "kind": "shell",
+                "x": -92,
+                "z": -108,
+                "says": "Hold your ear to it and you hear a goo.",
+                "pay": 500
+            },
+            {
+                "name": "Lonely Door",
+                "kind": "door",
+                "x": 8,
+                "z": -150,
+                "says": "You knock. Somebody says \"Come in!\"",
+                "pay": 700
+            }
+        ],
+        "people": {
+            "you": {
+                "who": "You",
+                "color": "hero",
+                "mood": "happy"
+            },
+            "tansy": {
+                "who": "Nan Tansy",
+                "color": "g_tansy",
+                "mood": "happy",
+                "hat": "flower",
+                "hat_color": "rose",
+                "wears": [
+                    "straw_hat"
+                ]
+            },
+            "bobbin": {
+                "who": "Bobbin",
+                "color": "g_bobbin",
+                "mood": "happy",
+                "wears": [
+                    "bow",
+                    "scarf"
+                ]
+            },
+            "ember": {
+                "who": "Ember",
+                "color": "g_ember",
+                "mood": "happy",
+                "wears": [
+                    "helmet"
+                ]
+            },
+            "murmur": {
+                "who": "Murmur",
+                "color": "g_murmur",
+                "mood": "worried",
+                "eyes": "slits",
+                "wears": [
+                    "headphones"
+                ]
+            },
+            "cinder": {
+                "who": "Cinder",
+                "color": "g_cinder",
+                "mood": "happy",
+                "eyes": "one",
+                "wears": [
+                    "horns"
+                ]
+            },
+            "shiver": {
+                "who": "Shiver",
+                "color": "g_shiver",
+                "mood": "happy",
+                "wears": [
+                    "beanie",
+                    "scarf"
+                ]
+            },
+            "coral": {
+                "who": "Coral",
+                "color": "g_coral",
+                "mood": "joy",
+                "wears": [
+                    "crown"
+                ]
+            },
+            "keeper": {
+                "who": "Old Beam",
+                "color": "g_keeper",
+                "mood": "sleepy",
+                "wears": [
+                    "glasses",
+                    "wizard_hat"
+                ]
+            },
+            "far0": {
+                "who": "Dot",
+                "color": "g_bobbin",
+                "mood": "happy",
+                "wears": [
+                    "flowers"
+                ]
+            },
+            "far1": {
+                "who": "Fig",
+                "color": "g_murmur",
+                "mood": "happy",
+                "eyes": "one",
+                "wears": [
+                    "bow_tie"
+                ]
+            },
+            "far2": {
+                "who": "Tock",
+                "color": "g_keeper",
+                "mood": "happy",
+                "wears": [
+                    "monocle",
+                    "top_hat"
+                ]
+            },
+            "far3": {
+                "who": "Pim",
+                "color": "g_tansy",
+                "mood": "joy",
+                "wears": [
+                    "party_hat"
+                ]
+            },
+            "far4": {
+                "who": "Bramble",
+                "color": "g_cinder",
+                "mood": "happy",
+                "wears": [
+                    "moustache"
+                ]
+            },
+            "far5": {
+                "who": "Mizzle",
+                "color": "g_shiver",
+                "mood": "sleepy",
+                "wears": [
+                    "halo"
+                ]
+            }
+        },
+        "tale": {
+            "start": [
+                [
+                    "tansy",
+                    "The Great Light went out, and fog rolled in. Nobody has sailed since."
+                ],
+                [
+                    "you",
+                    "I have a boat. Who's out there?"
+                ],
+                [
+                    "tansy",
+                    "Woolly Rock was the closest. Take them some fruit!"
+                ]
+            ],
+            "isle1": [
+                [
+                    "bobbin",
+                    "A boat! We've had nothing but wool for supper."
+                ]
+            ],
+            "set1": [
+                [
+                    "bobbin",
+                    "Rope for our looms, please, and we'll make cloth for everyone."
+                ]
+            ],
+            "isle2": [
+                [
+                    "ember",
+                    "Who's there? I can't light a lantern without a wick."
+                ]
+            ],
+            "set2": [
+                [
+                    "ember",
+                    "Bring cloth for wicks, and no boat will be lost in the dark again."
+                ]
+            ],
+            "isle3": [
+                [
+                    "murmur",
+                    "Shh. The cave is so dark that we've lost the way in."
+                ]
+            ],
+            "set3": [
+                [
+                    "murmur",
+                    "With lanterns we can see the crystals. They hum, you know."
+                ]
+            ],
+            "isle4": [
+                [
+                    "cinder",
+                    "The kiln went cold! No crystals, no glass. It's a boring volcano."
+                ]
+            ],
+            "set4": [
+                [
+                    "cinder",
+                    "Ha! Hot again. The Great Light had glass from here, once."
+                ]
+            ],
+            "isle5": [
+                [
+                    "shiver",
+                    "Our windows blew out. It's cold, even for us."
+                ]
+            ],
+            "set5": [
+                [
+                    "shiver",
+                    "Honey and ice make frozen treats. You'll want a big spoon."
+                ]
+            ],
+            "isle6": [
+                [
+                    "coral",
+                    "We rang our bells for years, and nobody came. Now you have!"
+                ]
+            ],
+            "set6": [
+                [
+                    "coral",
+                    "Every boat should hear a bell in fog. Take some north."
+                ]
+            ],
+            "isle7": [
+                [
+                    "keeper",
+                    "Hm? A visitor? I only closed my eyes for a moment."
+                ],
+                [
+                    "you",
+                    "It's been years. Your light went out!"
+                ]
+            ],
+            "set7": [
+                [
+                    "keeper",
+                    "Then let's light it again: star lamps, glass, and crystals."
+                ]
+            ],
+            "light": [
+                [
+                    "keeper",
+                    "There it is. You can see it from every shore."
+                ],
+                [
+                    "tansy",
+                    "The fog's lifting! There are more islands than anybody knew."
+                ],
+                [
+                    "you",
+                    "Then I'd better hoist the sail."
+                ]
+            ]
+        },
+        "hellos": [
+            "We thought we were the only island left!",
+            "Is that the Great Light over there? So it's true!",
+            "A boat! Quick, everyone look busy.",
+            "You're just in time for supper. Did you bring any?",
+            "We've been waving at clouds all year.",
+            "Mind the jetty. It's younger than it looks."
+        ]
+    },
+    "colors": {
+        "hero": "#38a8ff",
+        "sea1": "#1c86c8",
+        "sea2": "#1f6fb0",
+        "sea3": "#2a5f9e",
+        "sea4": "#16305f",
+        "day1": "#3f9bf0",
+        "day2": "#cfeeff",
+        "dusk1": "#5a4bb4",
+        "dusk2": "#ffa978",
+        "night1": "#0b1236",
+        "night2": "#2d3a7c",
+        "dawn1": "#6f8fe0",
+        "dawn2": "#ffd6b8",
+        "shallow": "#5fd8dc",
+        "foam": "#f2fdff",
+        "fog": "#e4ecf6",
+        "sand": "#f3dca6",
+        "sandy": "#e8cf98",
+        "snowsand": "#dfeaf6",
+        "rock": "#8d8fa6",
+        "darkrock": "#565068",
+        "meadow": "#74cc4e",
+        "woolg": "#a8dc7a",
+        "waxg": "#c5cf52",
+        "hollowg": "#6e9c86",
+        "emberg": "#7a6a72",
+        "frostg": "#dcebf9",
+        "reefg": "#63cfa0",
+        "lightg": "#8fd07a",
+        "leaves": "#3fae58",
+        "leaves2": "#8fd46a",
+        "leaves3": "#f0a53a",
+        "leaves4": "#6d62b8",
+        "leaves5": "#c25a34",
+        "leaves6": "#7fb8c8",
+        "leaves7": "#35c49a",
+        "trunk": "#8a6350",
+        "plank": "#b98a5e",
+        "plank2": "#9a6d49",
+        "crate": "#cf9d63",
+        "dark": "#2c2844",
+        "light": "#ffffff",
+        "iron": "#6d7390",
+        "cream": "#fff4e0",
+        "gold": "#ffc83d",
+        "glowy": "#ffd873",
+        "fire": "#ff8a3c",
+        "lava": "#ff6a2a",
+        "gem": "#8f7bff",
+        "ice": "#bfeaff",
+        "wood": "#a9774e",
+        "roof0": "#ff7f8c",
+        "roof1": "#58b8f0",
+        "roof2": "#ffb347",
+        "roof3": "#a78bfa",
+        "roof4": "#ff7043",
+        "roof5": "#7fd0f0",
+        "roof6": "#ff8fb8",
+        "roof7": "#5fc3a0",
+        "wall": "#fff1dc",
+        "hull": "#ff6f61",
+        "hull1": "#ffb347",
+        "hull2": "#8fd160",
+        "hull3": "#b78bff",
+        "hull4": "#ff8fc0",
+        "hull5": "#4fd0c0",
+        "sail": "#fffaf0",
+        "mastc": "#8a6350",
+        "g_tansy": "#6ed35c",
+        "g_bobbin": "#ff9fd0",
+        "g_ember": "#ffb02e",
+        "g_murmur": "#9b7bff",
+        "g_cinder": "#ff5f45",
+        "g_shiver": "#8fdcff",
+        "g_coral": "#ff7f9f",
+        "g_keeper": "#ffe07a",
+        "rose": "#ff5f8a",
+        "red": "#f0443e",
+        "orange": "#ff9330",
+        "green": "#55b948",
+        "leaf": "#3f9d4c",
+        "ropec": "#e2b877",
+        "wooly": "#fff7ee",
+        "clothc": "#5aa9f0",
+        "honeyc": "#ffb81f",
+        "pepperc": "#e8332c",
+        "glassc": "#8fe3e8",
+        "pearlc": "#fdeefa",
+        "bellc": "#ffc940",
+        "soupc": "#e08a3c",
+        "teac": "#b06a34",
+        "cakec": "#ffc9d8",
+        "brown": "#8a5a3c",
+        "violet": "#8a5cf0",
+        "button": "#ff7a3d",
+        "ink": "#22304f",
+        "soft": "#5d6b8c",
+        "shade": "#122448d0",
+        "panel": "#fafdfff4",
+        "tile": "#e2eefb",
+        "chart1": "#0f4f86",
+        "chart2": "#1a6aa8",
+        "chartline": "#ffffff18",
+        "good": "#239a5c",
+        "bad": "#d23c4e",
+        "off": "#8592ad"
+    },
+    "pictures": {},
+    "sounds": {
+        "tap": {
+            "wave": "sine",
+            "from": 420,
+            "to": 520,
+            "time": 0.07,
+            "volume": 0.2
+        },
+        "no": {
+            "wave": "sine",
+            "from": 260,
+            "to": 180,
+            "time": 0.14,
+            "volume": 0.25
+        },
+        "build": {
+            "wave": "triangle",
+            "from": 240,
+            "to": 560,
+            "time": 0.24,
+            "volume": 0.25
+        },
+        "coins": {
+            "wave": "triangle",
+            "from": 880,
+            "to": 1400,
+            "time": 0.22,
+            "volume": 0.2
+        },
+        "goal": {
+            "wave": "triangle",
+            "from": 620,
+            "to": 1040,
+            "time": 0.35,
+            "volume": 0.25
+        },
+        "star": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1300,
+            "time": 0.7,
+            "volume": 0.33
+        },
+        "load": {
+            "wave": "triangle",
+            "from": 300,
+            "to": 420,
+            "time": 0.09,
+            "volume": 0.24
+        },
+        "splash": {
+            "wave": "sawtooth",
+            "from": 500,
+            "to": 120,
+            "time": 0.3,
+            "volume": 0.08
+        },
+        "found": {
+            "wave": "sine",
+            "from": 392,
+            "to": 1175,
+            "time": 0.8,
+            "volume": 0.3
+        },
+        "scoop": {
+            "wave": "triangle",
+            "from": 700,
+            "to": 1250,
+            "time": 0.14,
+            "volume": 0.2
+        },
+        "bell": {
+            "wave": "sine",
+            "from": 880,
+            "to": 870,
+            "time": 0.7,
+            "volume": 0.2
+        },
+        "sail": {
+            "wave": "sine",
+            "from": 220,
+            "to": 520,
+            "time": 0.4,
+            "volume": 0.2
+        }
+    },
+    "pieces": []
+}

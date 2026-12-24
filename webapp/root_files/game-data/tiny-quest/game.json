@@ -1,0 +1,7368 @@
+{
+ "name": "Tiny Quest",
+ "order": 6,
+ "icon": "scroll",
+ "category": "Relax",
+ "description": "Six short, funny tales told by goos, where you choose what happens next. Collect all 47 endings, and never a sad one.",
+ "keywords": "story, choose your own adventure, choices, endings, tales, reading, bedtime story, kids, funny, branching story",
+ "how": [
+  "Pick a book from the shelf. Each one is a short tale about you.",
+  "Read the page, then tap what you'd like to do. Every choice leads somewhere.",
+  "Every ending is a good one, and goes into its book as a sticker.",
+  "From an ending, go back to your last choice and try another way, or start the tale again.",
+  "Some choices need something from earlier in the tale. They say what you're missing.",
+  "A tiny snail hides in every place. Tap it when you see it."
+ ],
+ "tips": [
+  "The light bulb puts a spark on choices that can still lead to an ending you haven't found.",
+  "A small tick marks what you've already tried.",
+  "Tap anybody in the picture. Most of them have something to say.",
+  "The arrow turns back a page. You keep every ending and snail you've found."
+ ],
+ "keys": "Choose with 1 to 4, or with the arrow keys and Enter. H shows which choices lead to new endings, B turns back a page, and M closes the book.",
+ "pad_how": "Choose with the D-pad and A. LB turns back a page, X shows which choices lead to new endings, and B closes the book.",
+ "pad": {
+  "b": "m",
+  "x": "h",
+  "lb": "b"
+ },
+ "background": "low",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start over? You'll lose every ending and snail you've found.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#2a2050",
+  "hero": "#2f8bff",
+  "ink": "#2b2340",
+  "soft": "#5b5278",
+  "light": "#ffffff",
+  "panel": "#fbf8ff",
+  "star": "#ffc83d",
+  "good": "#1f8f5a",
+  "bad": "#e0485a",
+  "button": "#6a45e8",
+  "teal": "#12857d",
+  "quiet": "#e6defc"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 580,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "turn": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 520,
+   "time": 0.16,
+   "volume": 0.2
+  },
+  "pick": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 780,
+   "time": 0.12,
+   "volume": 0.24
+  },
+  "boing": {
+   "wave": "sine",
+   "from": 300,
+   "to": 620,
+   "time": 0.16,
+   "volume": 0.24
+  },
+  "no": {
+   "wave": "triangle",
+   "from": 250,
+   "to": 190,
+   "time": 0.12,
+   "volume": 0.18
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 523,
+   "to": 1046,
+   "time": 0.5,
+   "volume": 0.28
+  },
+  "fresh": {
+   "wave": "triangle",
+   "from": 784,
+   "to": 1568,
+   "time": 0.6,
+   "volume": 0.3
+  },
+  "snail": {
+   "wave": "sine",
+   "from": 880,
+   "to": 1318,
+   "time": 0.3,
+   "volume": 0.26
+  },
+  "hint": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 1050,
+   "time": 0.2,
+   "volume": 0.2
+  }
+ },
+ "content": {
+  "tales": [
+   {
+    "name": "The Last Cookie",
+    "color": "#ff9a4a",
+    "pic": "cookie",
+    "sub": "One cookie, one note, and nobody to ask.",
+    "ends": [
+     [
+      "E1",
+      "Tea for Nine Hundred",
+      "leaf"
+     ],
+     [
+      "E2",
+      "Cookie Day",
+      "star"
+     ],
+     [
+      "E3",
+      "Two in a Jar",
+      "moon"
+     ],
+     [
+      "E4",
+      "The Crumble Twins",
+      "star"
+     ],
+     [
+      "E5",
+      "The Room Under the Sofa",
+      "drop"
+     ],
+     [
+      "E3b",
+      "The King Comes Home",
+      "shield"
+     ],
+     [
+      "E6",
+      "Not Milk",
+      "drop"
+     ],
+     [
+      "E2b",
+      "The Milky Sea",
+      "moon"
+     ]
+    ],
+    "carry": [
+     "ants"
+    ]
+   },
+   {
+    "name": "A Cloud Came In",
+    "color": "#5aa8ff",
+    "pic": "cloud",
+    "sub": "You left the window open, and something soft climbed in.",
+    "ends": [
+     [
+      "E1",
+      "Laundry Day",
+      "drop"
+     ],
+     [
+      "E2",
+      "The Pillow That Rained",
+      "moon"
+     ],
+     [
+      "E3",
+      "Snow in July",
+      "star"
+     ],
+     [
+      "E4",
+      "The Carrot Tower",
+      "leaf"
+     ],
+     [
+      "E5",
+      "Every Tuesday",
+      "drop"
+     ],
+     [
+      "E6",
+      "Lunch With a Storm",
+      "shield"
+     ],
+     [
+      "E7",
+      "Professor of Rain",
+      "leaf"
+     ]
+    ],
+    "carry": [
+     "rain",
+     "towel"
+    ]
+   },
+   {
+    "name": "Captain Until Tea",
+    "color": "#21b5a5",
+    "pic": "boat",
+    "sub": "The real captain has gone for a nap. The hat fits you.",
+    "ends": [
+     [
+      "E1",
+      "Mayor of the Deep",
+      "shield"
+     ],
+     [
+      "E2",
+      "Captain Bucket",
+      "drop"
+     ],
+     [
+      "E3",
+      "Buried Captain",
+      "star"
+     ],
+     [
+      "E4",
+      "X Marks the Nap",
+      "moon"
+     ],
+     [
+      "E5",
+      "Home for Tea",
+      "leaf"
+     ],
+     [
+      "E5b",
+      "A Very Large Guest",
+      "star"
+     ],
+     [
+      "E6",
+      "The Island That Purred",
+      "leaf"
+     ],
+     [
+      "E7",
+      "Express Island",
+      "star"
+     ]
+    ],
+    "carry": [
+     "fish",
+     "hats"
+    ]
+   },
+   {
+    "name": "The Slowest Race",
+    "color": "#7ac943",
+    "pic": "flag",
+    "sub": "The last one over the line wins. It's harder than it sounds.",
+    "ends": [
+     [
+      "E1",
+      "The Fastest Loser",
+      "star"
+     ],
+     [
+      "E2",
+      "And Then, and Then",
+      "moon"
+     ],
+     [
+      "E3",
+      "Number Four",
+      "leaf"
+     ],
+     [
+      "E4",
+      "The Long Way Round",
+      "drop"
+     ],
+     [
+      "E5",
+      "Everybody Stops",
+      "leaf"
+     ],
+     [
+      "E6",
+      "Better Late",
+      "star"
+     ],
+     [
+      "E7",
+      "The Slow Cake",
+      "drop"
+     ],
+     [
+      "E8",
+      "Hello",
+      "moon"
+     ]
+    ],
+    "carry": [
+     "cake",
+     "chair",
+     "trundle"
+    ]
+   },
+   {
+    "name": "Who Turned Off the Stars?",
+    "color": "#7a6cf0",
+    "pic": "star",
+    "sub": "Click. And then it was very, very dark.",
+    "ends": [
+     [
+      "E1",
+      "The Label Makers",
+      "shield"
+     ],
+     [
+      "E2",
+      "Your Own Star",
+      "star"
+     ],
+     [
+      "E3",
+      "Star Tag",
+      "star"
+     ],
+     [
+      "E4",
+      "The Wish Down Here",
+      "moon"
+     ],
+     [
+      "E5",
+      "A Little Competition",
+      "leaf"
+     ],
+     [
+      "E6",
+      "Good Night, Dark",
+      "moon"
+     ],
+     [
+      "E7",
+      "Still Counting",
+      "star"
+     ]
+    ],
+    "carry": [
+     "lantern"
+    ]
+   },
+   {
+    "name": "The Door in the Tree",
+    "color": "#ff6fa0",
+    "pic": "door",
+    "sub": "It's a very small door. The sign says: DON'T KNOCK.",
+    "ends": [
+     [
+      "E1",
+      "Neither of Us Is In",
+      "leaf"
+     ],
+     [
+      "E2",
+      "Two Acorn Cups",
+      "drop"
+     ],
+     [
+      "E3",
+      "A House That Wags",
+      "star"
+     ],
+     [
+      "E4",
+      "Small for the Summer",
+      "leaf"
+     ],
+     [
+      "E5",
+      "A Tiny Bit Shorter",
+      "moon"
+     ],
+     [
+      "E6",
+      "The Ocean of You",
+      "drop"
+     ],
+     [
+      "E7",
+      "Knock, Knock",
+      "moon"
+     ],
+     [
+      "E8",
+      "The Swing",
+      "star"
+     ],
+     [
+      "E9",
+      "The Whole Forest Is In",
+      "shield"
+     ]
+    ],
+    "carry": [
+     "bell",
+     "key"
+    ]
+   }
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero"
+   },
+   "pom": {
+    "who": "Pom",
+    "color": "#ff6f9f",
+    "eyes": "round",
+    "wears": [
+     "bow"
+    ]
+   }
+  },
+  "cast": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "pokes": [
+     "You wave at yourself. You wave back.",
+     "Still you.",
+     "Boing."
+    ]
+   },
+   "whisk": {
+    "who": "Whisk",
+    "color": "#ffb3c7",
+    "wears": [
+     "chef_hat"
+    ],
+    "eyes": "round",
+    "pokes": [
+     "Mind the flour.",
+     "I'm mostly butter."
+    ]
+   },
+   "scuttle": {
+    "who": "An ant",
+    "color": "#5a3a7a",
+    "wears": [
+     "antennae"
+    ],
+    "eyes": "round",
+    "size": 0.42,
+    "pokes": [
+     "Hup!",
+     "Hup, hup!"
+    ]
+   },
+   "gully": {
+    "who": "Gully",
+    "color": "#ff8a3d",
+    "wears": [
+     "straw_hat"
+    ],
+    "eyes": "round",
+    "pokes": [
+     "Squeak.",
+     "That was a carrot."
+    ]
+   },
+   "pom": {
+    "who": "Pom",
+    "color": "#ff6f9f",
+    "wears": [
+     "bow"
+    ],
+    "eyes": "round",
+    "size": 0.85,
+    "pokes": [
+     "Hee!",
+     "Do it again!"
+    ]
+   },
+   "flump": {
+    "who": "Flump",
+    "color": "#8fd14f",
+    "wears": [
+     "sprout"
+    ],
+    "eyes": "one",
+    "size": 0.9,
+    "pokes": [
+     "Oh!",
+     "I wasn't scared."
+    ]
+   },
+   "kipper": {
+    "who": "Kipper",
+    "color": "#ff5f5f",
+    "wears": [
+     "beanie"
+    ],
+    "eyes": "round",
+    "pokes": [
+     "Aye!",
+     "Aye, aye, aye!"
+    ]
+   },
+   "hollis": {
+    "who": "Hollis",
+    "color": "#ffc531",
+    "wears": [
+     "glasses"
+    ],
+    "eyes": "round",
+    "pokes": [
+     "It isn't on the map.",
+     "I made the map."
+    ]
+   },
+   "trundle": {
+    "who": "Trundle",
+    "color": "#5fcf9a",
+    "wears": [
+     "shell",
+     "antennae"
+    ],
+    "eyes": "round",
+    "pokes": [
+     "Wait for it...",
+     "...there."
+    ]
+   },
+   "tootle": {
+    "who": "Tootle",
+    "color": "#c08bff",
+    "wears": [
+     "party_hat"
+    ],
+    "eyes": "round",
+    "pokes": [
+     "Shh. I'm racing."
+    ]
+   },
+   "hobb": {
+    "who": "Hobb",
+    "color": "#4f9f5a",
+    "wears": [
+     "antlers"
+    ],
+    "eyes": "round",
+    "size": 1.45,
+    "pokes": [
+     "You can't see me.",
+     "I'm a tree."
+    ]
+   },
+   "gribble": {
+    "who": "Gribble",
+    "color": "#ff9f5a",
+    "wears": [
+     "helmet"
+    ],
+    "eyes": "round",
+    "pokes": [
+     "Don't touch that one.",
+     "Or that one."
+    ]
+   },
+   "bobkin": {
+    "who": "Bobkin",
+    "color": "#ff77c8",
+    "wears": [
+     "top_hat"
+    ],
+    "eyes": "round",
+    "size": 0.62,
+    "pokes": [
+     "Careful! I'm small!",
+     "And I bite. Gently."
+    ]
+   }
+  },
+  "sets": [
+   "kitchen",
+   "garden",
+   "street",
+   "cellar",
+   "beach",
+   "sea",
+   "hill",
+   "sky",
+   "ship",
+   "island",
+   "deepsea",
+   "track",
+   "forest",
+   "treehouse",
+   "treetop"
+  ],
+  "tale": {
+   "start": [
+    [
+     "pom",
+     "These books are short, and they're all about you."
+    ],
+    [
+     "you",
+     "How do they end?"
+    ],
+    [
+     "pom",
+     "That's up to you. That's the best part!"
+    ]
+   ],
+   "all": [
+    [
+     "pom",
+     "You've found every ending there is!"
+    ],
+    [
+     "you",
+     "So it's over?"
+    ],
+    [
+     "pom",
+     "No! Now you can read them to somebody else."
+    ]
+   ]
+  },
+  "0 start": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.5,
+     1.2,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.7,
+     0.6,
+     1.6
+    ]
+   ],
+   "text": "There's one cookie left on the table. Somebody has written on it in icing: PLEASE DON'T EAT ME.",
+   "picks": [
+    {
+     "w": "Ask it why",
+     "to": "talk",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "ants": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Nibble one crumb",
+     "to": "bite",
+     "leads": {
+      "": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "ants": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Fetch the baker",
+     "to": "baker",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       5
+      ],
+      "ants": [
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  "0 talk": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.2,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.7,
+     0.6,
+     1.6
+    ]
+   ],
+   "text": "The cookie clears its throat. It has been waiting all week for somebody polite.",
+   "picks": [
+    {
+     "w": "I'll show you the sea",
+     "to": "beach",
+     "leads": {
+      "": [
+       6,
+       7
+      ],
+      "ants": [
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Is it lonely in there?",
+     "to": "lonely",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "ants": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Mostly bigger jars",
+     "to": "street",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "ants": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Cookie",
+    "I'm Oatie. I've lived in a jar all my life. What's outside of a jar?",
+    "#e09a4a"
+   ]
+  },
+  "0 bite": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.2,
+     "worried"
+    ],
+    [
+     "scuttle",
+     1.9,
+     1.7,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.7,
+     0.6,
+     1.6
+    ]
+   ],
+   "text": "It giggles. \"That tickles! But it was my best crumb.\" An ant at your feet is staring at the crumb with enormous eyes.",
+   "picks": [
+    {
+     "w": "Say sorry to the cookie",
+     "to": "talk",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "ants": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Give the ant the crumb",
+     "to": "ants",
+     "gives": "ants",
+     "leads": {
+      "": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "ants": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "0 baker": {
+   "set": "garden",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "happy"
+    ],
+    [
+     "whisk",
+     1.2,
+     0.8,
+     "surprised"
+    ]
+   ],
+   "props": [],
+   "text": "Whisk the baker is watering the flour. You tell the whole story, quite fast.",
+   "picks": [
+    {
+     "w": "A key to what?",
+     "to": "door",
+     "leads": {
+      "": [
+       4,
+       5
+      ],
+      "ants": [
+       4,
+       5
+      ]
+     }
+    },
+    {
+     "w": "Could you bake it a friend?",
+     "to": "bake",
+     "leads": {
+      "": [
+       2,
+       3
+      ],
+      "ants": [
+       2,
+       3
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Whisk",
+    "Don't eat that one! That's not a snack. That's a KEY.",
+    "#ffb3c7"
+   ]
+  },
+  "0 ants": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.5,
+     1.0,
+     "surprised"
+    ],
+    [
+     "scuttle",
+     0.4,
+     1.7,
+     "joy"
+    ],
+    [
+     "scuttle",
+     1.3,
+     1.3,
+     "joy"
+    ],
+    [
+     "scuttle",
+     2.1,
+     1.8,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.4,
+     0.4,
+     1.3
+    ]
+   ],
+   "text": "The ant salutes you, and whistles. Nine hundred ants march out from under the stove. They've brought their own tiny plates.",
+   "picks": [
+    {
+     "w": "Ask them all to tea",
+     "to": "E1",
+     "leads": {
+      "": [
+       0
+      ],
+      "ants": [
+       0
+      ]
+     }
+    },
+    {
+     "w": "Ask them for a lift",
+     "to": "parade",
+     "leads": {
+      "": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "ants": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "0 parade": {
+   "set": "street",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.8,
+     1.2,
+     "joy"
+    ],
+    [
+     "scuttle",
+     -0.3,
+     1.7,
+     "joy"
+    ],
+    [
+     "scuttle",
+     0.7,
+     1.8,
+     "joy"
+    ],
+    [
+     "scuttle",
+     1.7,
+     1.7,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.7,
+     1.2,
+     1.4
+    ]
+   ],
+   "text": "Nine hundred ants carry the cookie down the street. People come out to wave. Somebody has found a trumpet.",
+   "picks": [
+    {
+     "w": "Yes! Happy birthday!",
+     "to": "E2",
+     "leads": {
+      "": [
+       1
+      ],
+      "ants": [
+       1
+      ]
+     }
+    },
+    {
+     "w": "Once more round the houses!",
+     "to": "street",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "ants": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Oatie",
+    "Is it my birthday? It FEELS like my birthday!",
+    "#e09a4a"
+   ]
+  },
+  "0 lonely": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "sad"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.7,
+     0.6,
+     1.6
+    ]
+   ],
+   "text": "\"There used to be twelve of us,\" says Oatie. \"Then there was a party. I wasn't invited. I was very nearly the food.\"",
+   "picks": [
+    {
+     "w": "Let's bake you a friend",
+     "to": "bake",
+     "leads": {
+      "": [
+       2,
+       3
+      ],
+      "ants": [
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "w": "Come and live in my pocket",
+     "to": "street",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "ants": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "0 bake": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.8,
+     1.2,
+     "joy"
+    ],
+    [
+     "whisk",
+     1.9,
+     0.9,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     -0.4,
+     0.6,
+     1.3
+    ],
+    [
+     "star_cookie",
+     0.8,
+     0.6,
+     1.3
+    ]
+   ],
+   "text": "Out of the oven comes a second cookie. It's shaped like a star, and so shy that it hides behind its own icing.",
+   "picks": [
+    {
+     "w": "Put them in one big jar",
+     "to": "E3",
+     "leads": {
+      "": [
+       2
+      ],
+      "ants": [
+       2
+      ]
+     }
+    },
+    {
+     "w": "Teach them both to dance",
+     "to": "E4",
+     "leads": {
+      "": [
+       3
+      ],
+      "ants": [
+       3
+      ]
+     }
+    }
+   ]
+  },
+  "0 door": {
+   "set": "cellar",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.6,
+     1.2,
+     "surprised"
+    ],
+    [
+     "whisk",
+     -2.4,
+     0.4,
+     "worried"
+    ]
+   ],
+   "props": [
+    [
+     "round_door",
+     1.2,
+     -0.6,
+     2.6
+    ],
+    [
+     "cookie",
+     -0.4,
+     0.9,
+     0.9
+    ]
+   ],
+   "text": "Behind the oven there's a round door that nobody ever mentions. Oatie fits into the lock. Click. Crumble. Click.",
+   "picks": [
+    {
+     "w": "Tiptoe in",
+     "to": "E5",
+     "leads": {
+      "": [
+       4
+      ],
+      "ants": [
+       4
+      ]
+     }
+    },
+    {
+     "w": "Let the cookie go first",
+     "to": "E3b",
+     "leads": {
+      "": [
+       5
+      ],
+      "ants": [
+       5
+      ]
+     }
+    }
+   ]
+  },
+  "0 street": {
+   "set": "street",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -0.9,
+     1.2,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.7,
+     0.7,
+     1.3
+    ]
+   ],
+   "text": "You take Oatie for a walk. It says good morning to a lamp, a cat, and a wheel of cheese. The cheese says it back.",
+   "picks": [
+    {
+     "w": "Carry on to the sea",
+     "to": "beach",
+     "leads": {
+      "": [
+       6,
+       7
+      ],
+      "ants": [
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Go home for tea",
+     "to": "E1",
+     "needs": "ants",
+     "hint": "If only you knew somebody with tiny plates",
+     "leads": {
+      "": [
+       0
+      ],
+      "ants": [
+       0
+      ]
+     }
+    },
+    {
+     "w": "Visit the baker",
+     "to": "baker",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       5
+      ],
+      "ants": [
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  "0 beach": {
+   "set": "beach",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.1,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.8,
+     0.5,
+     1.3
+    ]
+   ],
+   "text": "Oatie looks at the sea for a long, long time.",
+   "picks": [
+    {
+     "w": "It's not milk, I'm afraid",
+     "to": "E6",
+     "leads": {
+      "": [
+       6
+      ],
+      "ants": [
+       6
+      ]
+     }
+    },
+    {
+     "w": "Let's sail it and see",
+     "to": "E2b",
+     "leads": {
+      "": [
+       7
+      ],
+      "ants": [
+       7
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Oatie",
+    "It's so BIG. Is it milk?",
+    "#e09a4a"
+   ]
+  },
+  "0 E1": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.9,
+     0.9,
+     "joy"
+    ],
+    [
+     "scuttle",
+     -0.6,
+     1.7,
+     "joy"
+    ],
+    [
+     "scuttle",
+     0.4,
+     1.8,
+     "joy"
+    ],
+    [
+     "scuttle",
+     1.4,
+     1.7,
+     "joy"
+    ],
+    [
+     "scuttle",
+     2.2,
+     1.4,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cake",
+     0.2,
+     0.4,
+     1.7
+    ]
+   ],
+   "text": "There's tea for nine hundred, out of a thimble. Oatie sits at the head of the table, as a guest. It has never been so proud.",
+   "picks": [],
+   "end": [
+    "Tea for Nine Hundred",
+    "leaf"
+   ]
+  },
+  "0 E2": {
+   "set": "street",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.7,
+     1.2,
+     "joy"
+    ],
+    [
+     "scuttle",
+     -0.5,
+     1.7,
+     "joy"
+    ],
+    [
+     "scuttle",
+     1.8,
+     1.7,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.6,
+     1.0,
+     1.6
+    ],
+    [
+     "cake",
+     2.0,
+     -0.3,
+     1.5
+    ]
+   ],
+   "text": "The whole street sings. Every year now, on this day, everybody waves at a cookie. Nobody remembers why. It's the best day of the year.",
+   "picks": [],
+   "end": [
+    "Cookie Day",
+    "star"
+   ]
+  },
+  "0 E3": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.7,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.1,
+     0.6,
+     1.3
+    ],
+    [
+     "star_cookie",
+     1.4,
+     0.6,
+     1.3
+    ]
+   ],
+   "text": "They talk all night. In the morning there's a new note on the jar: PLEASE DON'T EAT US. WE'RE IN THE MIDDLE OF SOMETHING.",
+   "picks": [],
+   "end": [
+    "Two in a Jar",
+    "moon"
+   ]
+  },
+  "0 E4": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.9,
+     1.3,
+     "joy"
+    ],
+    [
+     "whisk",
+     2.0,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     -0.4,
+     1.1,
+     1.3
+    ],
+    [
+     "star_cookie",
+     0.8,
+     0.9,
+     1.3
+    ]
+   ],
+   "text": "They tap, they twirl, they shed a few raisins. The show is sold out until spring. You get to hold the tiny curtain.",
+   "picks": [],
+   "end": [
+    "The Crumble Twins",
+    "star"
+   ]
+  },
+  "0 E5": {
+   "set": "cellar",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.7,
+     1.3,
+     "joy"
+    ],
+    [
+     "whisk",
+     1.9,
+     1.0,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     -0.4,
+     0.6,
+     1.1
+    ],
+    [
+     "star_cookie",
+     0.7,
+     0.6,
+     1.1
+    ],
+    [
+     "cake",
+     0.2,
+     -1.0,
+     1.8
+    ]
+   ],
+   "text": "It's a room with every cookie that ever rolled under a sofa. They've got a piano. They've saved you a seat.",
+   "picks": [],
+   "end": [
+    "The Room Under the Sofa",
+    "drop"
+   ]
+  },
+  "0 E3b": {
+   "set": "cellar",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.2,
+     "surprised"
+    ],
+    [
+     "whisk",
+     -2.4,
+     0.5,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.9,
+     0.8,
+     1.5
+    ],
+    [
+     "round_door",
+     1.7,
+     -0.8,
+     2.6
+    ]
+   ],
+   "text": "\"Oh!\" says a voice from inside. \"It's the KING of the COOKIES! He's back!\" Oatie looks at you. \"I'd forgotten I was that,\" it says.",
+   "picks": [],
+   "end": [
+    "The King Comes Home",
+    "shield"
+   ]
+  },
+  "0 E6": {
+   "set": "beach",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -0.8,
+     1.2,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.6,
+     0.5,
+     1.3
+    ],
+    [
+     "umbrella",
+     2.0,
+     -0.3,
+     1.8
+    ]
+   ],
+   "text": "\"Good,\" says Oatie. \"I'd have had to jump in.\" So you both just sit and look. That turns out to be plenty.",
+   "picks": [],
+   "end": [
+    "Not Milk",
+    "drop"
+   ]
+  },
+  "0 E2b": {
+   "set": "sea",
+   "time": "milk",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     0.3,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.7,
+     1.0,
+     1.4
+    ]
+   ],
+   "text": "You sail until the sea turns white. It IS milk, out here. Oatie dips one toe in. \"Just a toe,\" it says. \"I'm no fool.\"",
+   "picks": [],
+   "end": [
+    "The Milky Sea",
+    "moon"
+   ]
+  },
+  "1 start": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.6,
+     1.2,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.9,
+     2.2,
+     1.9
+    ]
+   ],
+   "text": "A small cloud has come in through the window. It drips on the floor, and then it looks sorry about it.",
+   "picks": [
+    {
+     "w": "Give it a towel",
+     "to": "towel",
+     "gives": "towel",
+     "leads": {
+      "": [
+       0,
+       1,
+       2,
+       4,
+       5
+      ],
+      "rain": [
+       0,
+       1,
+       2,
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       0,
+       1,
+       2,
+       4,
+       5
+      ],
+      "rain+towel": [
+       0,
+       1,
+       2,
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    {
+     "w": "Ask where it came from",
+     "to": "lost",
+     "leads": {
+      "": [
+       0,
+       2,
+       4,
+       5
+      ],
+      "rain": [
+       0,
+       2,
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       0,
+       1,
+       2,
+       4,
+       5
+      ],
+      "rain+towel": [
+       0,
+       1,
+       2,
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    {
+     "w": "Open the window wider",
+     "to": "window",
+     "leads": {
+      "": [
+       3,
+       4,
+       5,
+       6
+      ],
+      "rain": [
+       3,
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       3,
+       4,
+       5,
+       6
+      ],
+      "rain+towel": [
+       3,
+       4,
+       5,
+       6
+      ]
+     }
+    }
+   ]
+  },
+  "1 towel": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.9,
+     1.7,
+     1.9
+    ]
+   ],
+   "text": "The cloud wraps up in the towel. Now it's a warm cloud. It hums, and the kettle starts humming too.",
+   "picks": [
+    {
+     "w": "You could stay here",
+     "to": "stay",
+     "leads": {
+      "": [
+       0,
+       2,
+       4,
+       5
+      ],
+      "rain": [
+       0,
+       2,
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       0,
+       1,
+       2,
+       4,
+       5
+      ],
+      "rain+towel": [
+       0,
+       1,
+       2,
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    {
+     "w": "Don't the others miss you?",
+     "to": "lost",
+     "leads": {
+      "": [
+       0,
+       2,
+       4,
+       5
+      ],
+      "rain": [
+       0,
+       2,
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       0,
+       1,
+       2,
+       4,
+       5
+      ],
+      "rain+towel": [
+       0,
+       1,
+       2,
+       4,
+       5,
+       6
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Cloud",
+    "Nobody ever gave me a towel before. They always run indoors.",
+    "#5aa0e8"
+   ]
+  },
+  "1 lost": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.2,
+     "worried"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.9,
+     2.0,
+     1.7
+    ]
+   ],
+   "text": "\"I went left,\" it says, very small, \"and everybody else went right.\" It rains a little, but only on the spoons.",
+   "picks": [
+    {
+     "w": "Let's go and find them",
+     "to": "hill",
+     "leads": {
+      "": [
+       4,
+       5
+      ],
+      "rain": [
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       4,
+       5
+      ],
+      "rain+towel": [
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    {
+     "w": "Then stay for the night",
+     "to": "stay",
+     "leads": {
+      "": [
+       0,
+       2,
+       4,
+       5
+      ],
+      "rain": [
+       0,
+       2,
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       0,
+       1,
+       2,
+       4,
+       5
+      ],
+      "rain+towel": [
+       0,
+       1,
+       2,
+       4,
+       5,
+       6
+      ]
+     }
+    }
+   ]
+  },
+  "1 window": {
+   "set": "garden",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.2,
+     "surprised"
+    ],
+    [
+     "gully",
+     2.0,
+     1.0,
+     "worried"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.7,
+     2.5,
+     1.7
+    ]
+   ],
+   "text": "It doesn't leave. It only wanted the garden to come in as well. Over the fence, your neighbor is having trouble.",
+   "picks": [
+    {
+     "w": "Ask the cloud to rain here",
+     "to": "rain",
+     "leads": {
+      "": [
+       3,
+       4,
+       5,
+       6
+      ],
+      "rain": [
+       3,
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       3,
+       4,
+       5,
+       6
+      ],
+      "rain+towel": [
+       3,
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    {
+     "w": "Climb the hill with it",
+     "to": "hill",
+     "leads": {
+      "": [
+       4,
+       5
+      ],
+      "rain": [
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       4,
+       5
+      ],
+      "rain+towel": [
+       4,
+       5,
+       6
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Gully",
+    "My carrots are so dry that they squeak!",
+    "#ff8a3d"
+   ]
+  },
+  "1 stay": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.2,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.9,
+     2.0,
+     2.1
+    ]
+   ],
+   "text": "The cloud sleeps on top of the cupboard. In the morning the cupboard has a rainbow, and all your socks are wet.",
+   "picks": [
+    {
+     "w": "Wash everything in the house!",
+     "to": "E1",
+     "leads": {
+      "": [
+       0
+      ],
+      "rain": [
+       0
+      ],
+      "towel": [
+       0
+      ],
+      "rain+towel": [
+       0
+      ]
+     }
+    },
+    {
+     "w": "Take it to school",
+     "to": "school",
+     "leads": {
+      "": [
+       2,
+       4,
+       5
+      ],
+      "rain": [
+       2,
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       2,
+       4,
+       5
+      ],
+      "rain+towel": [
+       2,
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    {
+     "w": "Tuck it in again",
+     "to": "E2",
+     "needs": "towel",
+     "hint": "It would like something warm around it",
+     "leads": {
+      "": [
+       1
+      ],
+      "rain": [
+       1
+      ],
+      "towel": [
+       1
+      ],
+      "rain+towel": [
+       1
+      ]
+     }
+    }
+   ]
+  },
+  "1 school": {
+   "set": "street",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.7,
+     1.2,
+     "joy"
+    ],
+    [
+     "pom",
+     -0.3,
+     1.6,
+     "joy"
+    ],
+    [
+     "flump",
+     1.0,
+     1.6,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     1.6,
+     2.4,
+     1.7
+    ]
+   ],
+   "text": "Everybody wants to pet it. It gets so excited that it starts to snow, but only over the teacher.",
+   "picks": [
+    {
+     "w": "More snow, please!",
+     "to": "E3",
+     "leads": {
+      "": [
+       2
+      ],
+      "rain": [
+       2
+      ],
+      "towel": [
+       2
+      ],
+      "rain+towel": [
+       2
+      ]
+     }
+    },
+    {
+     "w": "Let's calm it down",
+     "to": "hill",
+     "leads": {
+      "": [
+       4,
+       5
+      ],
+      "rain": [
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       4,
+       5
+      ],
+      "rain+towel": [
+       4,
+       5,
+       6
+      ]
+     }
+    }
+   ]
+  },
+  "1 rain": {
+   "set": "garden",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.6,
+     1.2,
+     "joy"
+    ],
+    [
+     "gully",
+     1.6,
+     1.0,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.3,
+     2.7,
+     1.9
+    ]
+   ],
+   "text": "It has never rained on purpose before. It closes its eyes, and squeezes. Three drops! Then all of them.",
+   "picks": [
+    {
+     "w": "Dance in it",
+     "to": "E4",
+     "leads": {
+      "": [
+       3
+      ],
+      "rain": [
+       3
+      ],
+      "towel": [
+       3
+      ],
+      "rain+towel": [
+       3
+      ]
+     }
+    },
+    {
+     "w": "Ask what it wants most",
+     "to": "hill",
+     "gives": "rain",
+     "leads": {
+      "": [
+       4,
+       5,
+       6
+      ],
+      "rain": [
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       4,
+       5,
+       6
+      ],
+      "rain+towel": [
+       4,
+       5,
+       6
+      ]
+     }
+    }
+   ]
+  },
+  "1 hill": {
+   "set": "hill",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.9,
+     2.1,
+     1.8
+    ]
+   ],
+   "text": "From the top of the hill you can see all the sky there is. Far off, something large and white is looking for something small.",
+   "picks": [
+    {
+     "w": "Shout as loud as you can",
+     "to": "shout",
+     "leads": {
+      "": [
+       4,
+       5
+      ],
+      "rain": [
+       4,
+       5
+      ],
+      "towel": [
+       4,
+       5
+      ],
+      "rain+towel": [
+       4,
+       5
+      ]
+     }
+    },
+    {
+     "w": "Fly up and tell them",
+     "to": "sky",
+     "leads": {
+      "": [
+       4,
+       5
+      ],
+      "rain": [
+       4,
+       5,
+       6
+      ],
+      "towel": [
+       4,
+       5
+      ],
+      "rain+towel": [
+       4,
+       5,
+       6
+      ]
+     }
+    }
+   ]
+  },
+  "1 shout": {
+   "set": "hill",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.9,
+     2.3,
+     1.6
+    ]
+   ],
+   "text": "You shout. The hill shouts back. Then the sky shouts too, with thunder in it. It says: THERE YOU ARE.",
+   "picks": [
+    {
+     "w": "Wave goodbye",
+     "to": "E5",
+     "leads": {
+      "": [
+       4
+      ],
+      "rain": [
+       4
+      ],
+      "towel": [
+       4
+      ],
+      "rain+towel": [
+       4
+      ]
+     }
+    },
+    {
+     "w": "Hide behind the cloud",
+     "to": "E6",
+     "leads": {
+      "": [
+       5
+      ],
+      "rain": [
+       5
+      ],
+      "towel": [
+       5
+      ],
+      "rain+towel": [
+       5
+      ]
+     }
+    }
+   ]
+  },
+  "1 sky": {
+   "set": "sky",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.1,
+     1.3,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.9,
+     0.6,
+     2.0
+    ]
+   ],
+   "text": "You hold on tight. The cloud holds on too. Up here, there are clouds as big as towns, and they're all asking for you both.",
+   "picks": [
+    {
+     "w": "Meet its mother",
+     "to": "E6",
+     "leads": {
+      "": [
+       5
+      ],
+      "rain": [
+       5
+      ],
+      "towel": [
+       5
+      ],
+      "rain+towel": [
+       5
+      ]
+     }
+    },
+    {
+     "w": "Show them how to rain properly",
+     "to": "E7",
+     "needs": "rain",
+     "hint": "You'd both need some practice with carrots",
+     "leads": {
+      "": [
+       6
+      ],
+      "rain": [
+       6
+      ],
+      "towel": [
+       6
+      ],
+      "rain+towel": [
+       6
+      ]
+     }
+    },
+    {
+     "w": "Slide back down",
+     "to": "E5",
+     "leads": {
+      "": [
+       4
+      ],
+      "rain": [
+       4
+      ],
+      "towel": [
+       4
+      ],
+      "rain+towel": [
+       4
+      ]
+     }
+    }
+   ]
+  },
+  "1 E1": {
+   "set": "garden",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.7,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.6,
+     2.6,
+     1.9
+    ],
+    [
+     "washing",
+     0.9,
+     -0.4,
+     3.2
+    ]
+   ],
+   "text": "You hang the cloud over the washing line. Shirts, socks, curtains, one very surprised cat. You're the cleanest street in the land.",
+   "picks": [],
+   "end": [
+    "Laundry Day",
+    "drop"
+   ]
+  },
+  "1 E2": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "asleep"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.9,
+     1.4,
+     2.1
+    ]
+   ],
+   "text": "It asks for one story, then one more. Then it's a quiet night with the softest pillow in the world. Nobody mentions the socks.",
+   "picks": [],
+   "end": [
+    "The Pillow That Rained",
+    "moon"
+   ]
+  },
+  "1 E3": {
+   "set": "street",
+   "time": "snow",
+   "goos": [
+    [
+     "you",
+     -1.7,
+     1.2,
+     "joy"
+    ],
+    [
+     "pom",
+     -0.3,
+     1.6,
+     "joy"
+    ],
+    [
+     "flump",
+     1.0,
+     1.6,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     1.7,
+     2.5,
+     1.7
+    ]
+   ],
+   "text": "School is closed. It's July. The teacher makes the first snow goo, and it looks just like the teacher.",
+   "picks": [],
+   "end": [
+    "Snow in July",
+    "star"
+   ]
+  },
+  "1 E4": {
+   "set": "garden",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.5,
+     1.4,
+     "joy"
+    ],
+    [
+     "gully",
+     1.4,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.2,
+     2.8,
+     2.0
+    ]
+   ],
+   "text": "You dance until you're all mud. In the morning the carrots are as tall as trees. Gully has moved into one.",
+   "picks": [],
+   "end": [
+    "The Carrot Tower",
+    "leaf"
+   ]
+  },
+  "1 E5": {
+   "set": "hill",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     1.2,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     1.0,
+     2.8,
+     1.3
+    ]
+   ],
+   "text": "It goes small, and then smaller. But every Tuesday it rains on your garden, just a little, in the shape of a wave.",
+   "picks": [],
+   "end": [
+    "Every Tuesday",
+    "drop"
+   ]
+  },
+  "1 E6": {
+   "set": "sky",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.3,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.3,
+     0.9,
+     1.4
+    ],
+    [
+     "cloud",
+     1.5,
+     1.6,
+     3.0
+    ]
+   ],
+   "text": "Its mother is the size of a storm. She looks you over. She nods. Then she packs you a lunch, and it's thunder. It's delicious.",
+   "picks": [],
+   "end": [
+    "Lunch With a Storm",
+    "shield"
+   ]
+  },
+  "1 E7": {
+   "set": "sky",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.3,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cloud",
+     0.2,
+     1.5,
+     1.8
+    ],
+    [
+     "cloud",
+     1.6,
+     0.8,
+     1.8
+    ],
+    [
+     "cloud",
+     0.4,
+     -0.4,
+     2.2
+    ]
+   ],
+   "text": "\"On PURPOSE?\" say the clouds. You teach them all: close your eyes, think of a carrot, and squeeze. You're the first goo professor of rain.",
+   "picks": [],
+   "end": [
+    "Professor of Rain",
+    "leaf"
+   ]
+  },
+  "2 start": {
+   "set": "ship",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.1,
+     "surprised"
+    ],
+    [
+     "kipper",
+     1.3,
+     0.9,
+     "happy"
+    ]
+   ],
+   "props": [],
+   "text": "You were only looking at the ship. Now you're wearing the captain's hat, and everybody is saluting.",
+   "picks": [
+    {
+     "w": "To the treasure!",
+     "to": "map",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       6
+      ],
+      "fish": [
+       2,
+       3,
+       4,
+       6,
+       7
+      ],
+      "hats": [
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "fish+hats": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Where the fish are",
+     "to": "deep",
+     "leads": {
+      "": [
+       0,
+       1,
+       4,
+       6,
+       7
+      ],
+      "fish": [
+       0,
+       1,
+       4,
+       6,
+       7
+      ],
+      "hats": [
+       0,
+       1,
+       4,
+       5,
+       6,
+       7
+      ],
+      "fish+hats": [
+       0,
+       1,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Hats for everybody!",
+     "to": "hats",
+     "gives": "hats",
+     "leads": {
+      "": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "fish": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "hats": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "fish+hats": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Kipper",
+    "He's gone for a nap. It's you until tea. Where to, Captain?",
+    "#ff5f5f"
+   ]
+  },
+  "2 hats": {
+   "set": "ship",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.1,
+     "joy"
+    ],
+    [
+     "kipper",
+     1.0,
+     0.7,
+     "joy"
+    ],
+    [
+     "hollis",
+     2.0,
+     1.4,
+     "joy"
+    ]
+   ],
+   "props": [],
+   "text": "Now everyone's a captain. Eleven orders come at once. The ship turns in a small, happy circle.",
+   "picks": [
+    {
+     "w": "One at a time, please!",
+     "to": "map",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       6
+      ],
+      "fish": [
+       2,
+       3,
+       4,
+       6,
+       7
+      ],
+      "hats": [
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "fish+hats": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Keep going round",
+     "to": "whirl",
+     "leads": {
+      "": [
+       0,
+       2,
+       3,
+       4,
+       6
+      ],
+      "fish": [
+       0,
+       2,
+       3,
+       4,
+       6,
+       7
+      ],
+      "hats": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "fish+hats": [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "2 map": {
+   "set": "ship",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.1,
+     "happy"
+    ],
+    [
+     "hollis",
+     1.2,
+     1.0,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "map",
+     0.1,
+     1.5,
+     1.3
+    ]
+   ],
+   "text": "The map has a big red X on it, and a small note: \"Mind the island. It moves.\"",
+   "picks": [
+    {
+     "w": "Sail for the X",
+     "to": "island",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       6
+      ],
+      "fish": [
+       2,
+       3,
+       4,
+       6,
+       7
+      ],
+      "hats": [
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "fish+hats": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Follow the island",
+     "to": "whale",
+     "leads": {
+      "": [
+       4,
+       6
+      ],
+      "fish": [
+       4,
+       6,
+       7
+      ],
+      "hats": [
+       4,
+       5,
+       6
+      ],
+      "fish+hats": [
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Hollis",
+    "Islands don't move, Captain. I'd have noticed.",
+    "#ffc531"
+   ]
+  },
+  "2 deep": {
+   "set": "sea",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     0.3,
+     "surprised"
+    ],
+    [
+     "kipper",
+     0.8,
+     0.3,
+     "surprised"
+    ]
+   ],
+   "props": [],
+   "text": "The fish aren't scared at all. They swim beside you, in rows. One of them is holding a sign: SLOW DOWN. SCHOOL.",
+   "picks": [
+    {
+     "w": "Slow down",
+     "to": "school",
+     "leads": {
+      "": [
+       0,
+       1
+      ],
+      "fish": [
+       0,
+       1
+      ],
+      "hats": [
+       0,
+       1
+      ],
+      "fish+hats": [
+       0,
+       1
+      ]
+     }
+    },
+    {
+     "w": "Ask them the way",
+     "to": "whale",
+     "gives": "fish",
+     "leads": {
+      "": [
+       4,
+       6,
+       7
+      ],
+      "fish": [
+       4,
+       6,
+       7
+      ],
+      "hats": [
+       4,
+       5,
+       6,
+       7
+      ],
+      "fish+hats": [
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "2 whirl": {
+   "set": "sea",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     0.3,
+     "dizzy"
+    ],
+    [
+     "kipper",
+     0.8,
+     0.3,
+     "dizzy"
+    ]
+   ],
+   "props": [],
+   "text": "You go round so well that the sea starts going round too. In the middle there's a hole. There's light at the bottom of it.",
+   "picks": [
+    {
+     "w": "Dive in!",
+     "to": "E1",
+     "leads": {
+      "": [
+       0
+      ],
+      "fish": [
+       0
+      ],
+      "hats": [
+       0
+      ],
+      "fish+hats": [
+       0
+      ]
+     }
+    },
+    {
+     "w": "Paddle, everybody!",
+     "to": "island",
+     "leads": {
+      "": [
+       2,
+       3,
+       4,
+       6
+      ],
+      "fish": [
+       2,
+       3,
+       4,
+       6,
+       7
+      ],
+      "hats": [
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "fish+hats": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "2 school": {
+   "set": "sea",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     0.3,
+     "happy"
+    ],
+    [
+     "kipper",
+     0.8,
+     0.3,
+     "joy"
+    ]
+   ],
+   "props": [],
+   "text": "You wait, and the small fish cross in front of the ship, two by two. The teacher tips her hat. She's wearing yours.",
+   "picks": [
+    {
+     "w": "Let her keep it",
+     "to": "E2",
+     "leads": {
+      "": [
+       1
+      ],
+      "fish": [
+       1
+      ],
+      "hats": [
+       1
+      ],
+      "fish+hats": [
+       1
+      ]
+     }
+    },
+    {
+     "w": "Follow them to class",
+     "to": "E1",
+     "leads": {
+      "": [
+       0
+      ],
+      "fish": [
+       0
+      ],
+      "hats": [
+       0
+      ],
+      "fish+hats": [
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "2 island": {
+   "set": "beach",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.2,
+     "joy"
+    ],
+    [
+     "kipper",
+     1.7,
+     0.9,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "chest",
+     0.4,
+     0.7,
+     1.5
+    ]
+   ],
+   "text": "X marks the spot. You dig. Clunk! It's a chest, and it's snoring.",
+   "picks": [
+    {
+     "w": "Open it, very gently",
+     "to": "E3",
+     "leads": {
+      "": [
+       2
+      ],
+      "fish": [
+       2
+      ],
+      "hats": [
+       2
+      ],
+      "fish+hats": [
+       2
+      ]
+     }
+    },
+    {
+     "w": "Let it sleep",
+     "to": "nap",
+     "leads": {
+      "": [
+       3,
+       4
+      ],
+      "fish": [
+       3,
+       4
+      ],
+      "hats": [
+       3,
+       4
+      ],
+      "fish+hats": [
+       3,
+       4
+      ]
+     }
+    },
+    {
+     "w": "Dig deeper",
+     "to": "whale",
+     "leads": {
+      "": [
+       4,
+       6
+      ],
+      "fish": [
+       4,
+       6,
+       7
+      ],
+      "hats": [
+       4,
+       5,
+       6
+      ],
+      "fish+hats": [
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "2 nap": {
+   "set": "beach",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "sleepy"
+    ],
+    [
+     "kipper",
+     1.4,
+     1.0,
+     "sleepy"
+    ]
+   ],
+   "props": [
+    [
+     "chest",
+     0.2,
+     0.6,
+     1.4
+    ]
+   ],
+   "text": "It's a nice sort of snore. Kipper yawns. Then you yawn. Then the palm tree does.",
+   "picks": [
+    {
+     "w": "Have a lie-down",
+     "to": "E4",
+     "leads": {
+      "": [
+       3
+      ],
+      "fish": [
+       3
+      ],
+      "hats": [
+       3
+      ],
+      "fish+hats": [
+       3
+      ]
+     }
+    },
+    {
+     "w": "Stay awake for tea",
+     "to": "E5",
+     "leads": {
+      "": [
+       4
+      ],
+      "fish": [
+       4
+      ],
+      "hats": [
+       4
+      ],
+      "fish+hats": [
+       4
+      ]
+     }
+    }
+   ]
+  },
+  "2 whale": {
+   "set": "island",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.4,
+     "surprised"
+    ],
+    [
+     "hollis",
+     1.3,
+     1.3,
+     "worried"
+    ]
+   ],
+   "props": [],
+   "text": "Under your feet, the island opens one eye. It's as big as a door.",
+   "picks": [
+    {
+     "w": "Scratch its back",
+     "to": "E6",
+     "leads": {
+      "": [
+       6
+      ],
+      "fish": [
+       6
+      ],
+      "hats": [
+       6
+      ],
+      "fish+hats": [
+       6
+      ]
+     }
+    },
+    {
+     "w": "Ask it to come to tea",
+     "to": "E5b",
+     "needs": "hats",
+     "hint": "It would never go anywhere without a hat",
+     "leads": {
+      "": [
+       5
+      ],
+      "fish": [
+       5
+      ],
+      "hats": [
+       5
+      ],
+      "fish+hats": [
+       5
+      ]
+     }
+    },
+    {
+     "w": "Ask it for a lift",
+     "to": "E7",
+     "needs": "fish",
+     "hint": "The fish would have to put in a good word",
+     "leads": {
+      "": [
+       7
+      ],
+      "fish": [
+       7
+      ],
+      "hats": [
+       7
+      ],
+      "fish+hats": [
+       7
+      ]
+     }
+    },
+    {
+     "w": "Tiptoe back to the ship",
+     "to": "E5",
+     "leads": {
+      "": [
+       4
+      ],
+      "fish": [
+       4
+      ],
+      "hats": [
+       4
+      ],
+      "fish+hats": [
+       4
+      ]
+     }
+    }
+   ],
+   "say": [
+    "The Island",
+    "Good morning. Is somebody walking on me? It's lovely. Left a bit.",
+    "#3f9f6a"
+   ]
+  },
+  "2 E1": {
+   "set": "deepsea",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "joy"
+    ],
+    [
+     "kipper",
+     1.2,
+     1.0,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "lantern",
+     0.1,
+     0.3,
+     1.4
+    ]
+   ],
+   "text": "Under the sea there's a town with no captain at all. They've been waiting for one with a nice hat. You'll be back by tea. Probably.",
+   "picks": [],
+   "end": [
+    "Mayor of the Deep",
+    "shield"
+   ]
+  },
+  "2 E2": {
+   "set": "ship",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.1,
+     "happy"
+    ],
+    [
+     "kipper",
+     1.2,
+     0.9,
+     "joy"
+    ]
+   ],
+   "props": [],
+   "text": "A captain without a hat is just a goo on a boat. It's a very good thing to be, you find. You fish out a bucket. It fits.",
+   "picks": [],
+   "end": [
+    "Captain Bucket",
+    "drop"
+   ]
+  },
+  "2 E3": {
+   "set": "beach",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "surprised"
+    ],
+    [
+     "kipper",
+     1.8,
+     0.9,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "chest",
+     0.4,
+     0.5,
+     1.6
+    ]
+   ],
+   "text": "Inside is the real captain, in striped pajamas. \"Is it tea?\" he says. So that's where he goes for his naps!",
+   "picks": [],
+   "end": [
+    "Buried Captain",
+    "star"
+   ]
+  },
+  "2 E4": {
+   "set": "beach",
+   "time": "night",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     1.2,
+     "asleep"
+    ],
+    [
+     "kipper",
+     1.2,
+     1.0,
+     "asleep"
+    ]
+   ],
+   "props": [
+    [
+     "chest",
+     0.1,
+     0.4,
+     1.4
+    ]
+   ],
+   "text": "You wake up under a hundred stars. That was the treasure all along, says the map. It's written on the back, very small.",
+   "picks": [],
+   "end": [
+    "X Marks the Nap",
+    "moon"
+   ]
+  },
+  "2 E5": {
+   "set": "ship",
+   "time": "dusk",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.1,
+     "joy"
+    ],
+    [
+     "kipper",
+     0.6,
+     1.3,
+     "joy"
+    ],
+    [
+     "hollis",
+     1.8,
+     0.9,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cake",
+     0.0,
+     0.0,
+     1.3
+    ]
+   ],
+   "text": "You're home at four, exactly. \"Anything happen?\" yawns the captain. You look at Kipper. Kipper looks at you. \"No,\" you both say.",
+   "picks": [],
+   "end": [
+    "Home for Tea",
+    "leaf"
+   ]
+  },
+  "2 E5b": {
+   "set": "beach",
+   "time": "dusk",
+   "goos": [
+    [
+     "you",
+     -1.6,
+     1.1,
+     "joy"
+    ],
+    [
+     "kipper",
+     1.7,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cake",
+     0.1,
+     0.6,
+     1.5
+    ],
+    [
+     "island_guest",
+     0.3,
+     -4.4,
+     2.2
+    ]
+   ],
+   "text": "The island comes to tea, in a hat the size of a tent. It brings its own beach. Everybody has to move their chair.",
+   "picks": [],
+   "end": [
+    "A Very Large Guest",
+    "star"
+   ]
+  },
+  "2 E6": {
+   "set": "island",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -0.9,
+     1.5,
+     "joy"
+    ],
+    [
+     "hollis",
+     1.3,
+     1.4,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "flowers",
+     -2.0,
+     0.6,
+     1.3
+    ]
+   ],
+   "text": "It hums so low that the sea hums too. Trees come up all over its back, with pears on them. \"Any time,\" it says. \"ANY time.\"",
+   "picks": [],
+   "end": [
+    "The Island That Purred",
+    "leaf"
+   ]
+  },
+  "2 E7": {
+   "set": "island",
+   "time": "dusk",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.4,
+     "joy"
+    ],
+    [
+     "hollis",
+     1.3,
+     1.3,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "lantern",
+     0.0,
+     0.9,
+     1.2
+    ]
+   ],
+   "text": "You go round the world by island. You're faster than every ship there is, and you've got a hammock. The fish hold up signs all the way.",
+   "picks": [],
+   "end": [
+    "Express Island",
+    "star"
+   ]
+  },
+  "3 start": {
+   "set": "track",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.5,
+     1.2,
+     "happy"
+    ],
+    [
+     "trundle",
+     0.3,
+     1.2,
+     "happy"
+    ],
+    [
+     "tootle",
+     1.7,
+     1.1,
+     "happy"
+    ]
+   ],
+   "props": [],
+   "text": "Today is the Slow Race. The LAST one over the line wins the golden cushion. Trundle has won it nine times. Trundle is a snail.",
+   "picks": [
+    {
+     "w": "Ready, steady... stand still",
+     "to": "still",
+     "leads": {
+      "": [
+       1,
+       2,
+       3,
+       5,
+       7
+      ],
+      "cake": [
+       1,
+       2,
+       3,
+       5,
+       6,
+       7
+      ],
+      "chair": [
+       1,
+       2,
+       3,
+       5,
+       7
+      ],
+      "trundle": [
+       1,
+       2,
+       3,
+       5,
+       7
+      ],
+      "cake+chair": [
+       1,
+       2,
+       3,
+       5,
+       6,
+       7
+      ],
+      "cake+trundle": [
+       1,
+       2,
+       3,
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       1,
+       2,
+       3,
+       5,
+       7
+      ],
+      "cake+chair+trundle": [
+       1,
+       2,
+       3,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Run, by mistake",
+     "to": "run",
+     "leads": {
+      "": [
+       0,
+       3,
+       5
+      ],
+      "cake": [
+       0,
+       3,
+       5,
+       6
+      ],
+      "chair": [
+       0,
+       3,
+       5
+      ],
+      "trundle": [
+       0,
+       3,
+       5,
+       7
+      ],
+      "cake+chair": [
+       0,
+       3,
+       5,
+       6
+      ],
+      "cake+trundle": [
+       0,
+       3,
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       0,
+       3,
+       5,
+       7
+      ],
+      "cake+chair+trundle": [
+       0,
+       3,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Bring a chair",
+     "to": "chair",
+     "gives": "chair",
+     "leads": {
+      "": [
+       1,
+       4,
+       5,
+       6,
+       7
+      ],
+      "cake": [
+       1,
+       4,
+       5,
+       6,
+       7
+      ],
+      "chair": [
+       1,
+       4,
+       5,
+       6,
+       7
+      ],
+      "trundle": [
+       1,
+       4,
+       5,
+       6,
+       7
+      ],
+      "cake+chair": [
+       1,
+       4,
+       5,
+       6,
+       7
+      ],
+      "cake+trundle": [
+       1,
+       4,
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       1,
+       4,
+       5,
+       6,
+       7
+      ],
+      "cake+chair+trundle": [
+       1,
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "3 still": {
+   "set": "track",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "worried"
+    ],
+    [
+     "trundle",
+     0.6,
+     1.2,
+     "happy"
+    ],
+    [
+     "tootle",
+     1.8,
+     1.0,
+     "asleep"
+    ]
+   ],
+   "props": [],
+   "text": "Nobody moves. A leaf overtakes everybody. The crowd goes wild, but slowly.",
+   "picks": [
+    {
+     "w": "Ask Trundle for advice",
+     "to": "advice",
+     "leads": {
+      "": [
+       1,
+       5,
+       7
+      ],
+      "cake": [
+       1,
+       5,
+       6,
+       7
+      ],
+      "chair": [
+       1,
+       5,
+       7
+      ],
+      "trundle": [
+       1,
+       5,
+       7
+      ],
+      "cake+chair": [
+       1,
+       5,
+       6,
+       7
+      ],
+      "cake+trundle": [
+       1,
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       1,
+       5,
+       7
+      ],
+      "cake+chair+trundle": [
+       1,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Stop to smell a flower",
+     "to": "flower",
+     "leads": {
+      "": [
+       2,
+       3,
+       5
+      ],
+      "cake": [
+       2,
+       3,
+       5,
+       6
+      ],
+      "chair": [
+       2,
+       3,
+       5
+      ],
+      "trundle": [
+       2,
+       3,
+       5,
+       7
+      ],
+      "cake+chair": [
+       2,
+       3,
+       5,
+       6
+      ],
+      "cake+trundle": [
+       2,
+       3,
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       2,
+       3,
+       5,
+       7
+      ],
+      "cake+chair+trundle": [
+       2,
+       3,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Trundle",
+    "You're good. I once stood still for so long that somebody painted me.",
+    "#5fcf9a"
+   ]
+  },
+  "3 run": {
+   "set": "track",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -0.6,
+     1.4,
+     "surprised"
+    ],
+    [
+     "tootle",
+     1.6,
+     0.9,
+     "surprised"
+    ]
+   ],
+   "props": [],
+   "text": "You got excited. Now you're out in front, which is a disaster. The line is just ahead!",
+   "picks": [
+    {
+     "w": "Turn round and run back",
+     "to": "back",
+     "leads": {
+      "": [
+       3,
+       5
+      ],
+      "cake": [
+       3,
+       5,
+       6
+      ],
+      "chair": [
+       3,
+       5
+      ],
+      "trundle": [
+       3,
+       5,
+       7
+      ],
+      "cake+chair": [
+       3,
+       5,
+       6
+      ],
+      "cake+trundle": [
+       3,
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       3,
+       5,
+       7
+      ],
+      "cake+chair+trundle": [
+       3,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Go round the line",
+     "to": "woods",
+     "leads": {
+      "": [
+       5
+      ],
+      "cake": [
+       5,
+       6
+      ],
+      "chair": [
+       5
+      ],
+      "trundle": [
+       5,
+       7
+      ],
+      "cake+chair": [
+       5,
+       6
+      ],
+      "cake+trundle": [
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       5,
+       7
+      ],
+      "cake+chair+trundle": [
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Oh well. Cross it!",
+     "to": "E1",
+     "leads": {
+      "": [
+       0
+      ],
+      "cake": [
+       0
+      ],
+      "chair": [
+       0
+      ],
+      "trundle": [
+       0
+      ],
+      "cake+chair": [
+       0
+      ],
+      "cake+trundle": [
+       0
+      ],
+      "chair+trundle": [
+       0
+      ],
+      "cake+chair+trundle": [
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "3 chair": {
+   "set": "track",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "joy"
+    ],
+    [
+     "trundle",
+     0.8,
+     1.2,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "chair",
+     -1.2,
+     0.6,
+     1.4
+    ]
+   ],
+   "text": "You sit down in the middle of the race. The crowd gasps. Nobody has ever thought of a chair.",
+   "picks": [
+    {
+     "w": "Have a picnic, too",
+     "to": "picnic",
+     "leads": {
+      "": [
+       4,
+       5,
+       6
+      ],
+      "cake": [
+       4,
+       5,
+       6
+      ],
+      "chair": [
+       4,
+       5,
+       6
+      ],
+      "trundle": [
+       4,
+       5,
+       6,
+       7
+      ],
+      "cake+chair": [
+       4,
+       5,
+       6
+      ],
+      "cake+trundle": [
+       4,
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       4,
+       5,
+       6,
+       7
+      ],
+      "cake+chair+trundle": [
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Offer Trundle a seat",
+     "to": "advice",
+     "leads": {
+      "": [
+       1,
+       5,
+       7
+      ],
+      "cake": [
+       1,
+       5,
+       6,
+       7
+      ],
+      "chair": [
+       1,
+       5,
+       7
+      ],
+      "trundle": [
+       1,
+       5,
+       7
+      ],
+      "cake+chair": [
+       1,
+       5,
+       6,
+       7
+      ],
+      "cake+trundle": [
+       1,
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       1,
+       5,
+       7
+      ],
+      "cake+chair+trundle": [
+       1,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "3 advice": {
+   "set": "track",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.1,
+     1.2,
+     "happy"
+    ],
+    [
+     "trundle",
+     0.7,
+     1.2,
+     "happy"
+    ]
+   ],
+   "props": [],
+   "text": "Trundle leans in close. It takes a while.",
+   "picks": [
+    {
+     "w": "Let's go together",
+     "to": "woods",
+     "gives": "trundle",
+     "leads": {
+      "": [
+       5,
+       7
+      ],
+      "cake": [
+       5,
+       6,
+       7
+      ],
+      "chair": [
+       5,
+       7
+      ],
+      "trundle": [
+       5,
+       7
+      ],
+      "cake+chair": [
+       5,
+       6,
+       7
+      ],
+      "cake+trundle": [
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       5,
+       7
+      ],
+      "cake+chair+trundle": [
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "w": "Tell Trundle a long story",
+     "to": "E2",
+     "leads": {
+      "": [
+       1
+      ],
+      "cake": [
+       1
+      ],
+      "chair": [
+       1
+      ],
+      "trundle": [
+       1
+      ],
+      "cake+chair": [
+       1
+      ],
+      "cake+trundle": [
+       1
+      ],
+      "chair+trundle": [
+       1
+      ],
+      "cake+chair+trundle": [
+       1
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Trundle",
+    "The secret is to go somewhere ELSE. And I've never seen what's in those woods.",
+    "#5fcf9a"
+   ]
+  },
+  "3 flower": {
+   "set": "garden",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "flowers",
+     0.6,
+     0.9,
+     1.5
+    ]
+   ],
+   "text": "It smells of oranges and Sundays. There's a bee asleep in it, wearing number 4. So THAT'S where number 4 went.",
+   "picks": [
+    {
+     "w": "Don't wake the bee",
+     "to": "E3",
+     "leads": {
+      "": [
+       2
+      ],
+      "cake": [
+       2
+      ],
+      "chair": [
+       2
+      ],
+      "trundle": [
+       2
+      ],
+      "cake+chair": [
+       2
+      ],
+      "cake+trundle": [
+       2
+      ],
+      "chair+trundle": [
+       2
+      ],
+      "cake+chair+trundle": [
+       2
+      ]
+     }
+    },
+    {
+     "w": "Pick up the bee, gently",
+     "to": "back",
+     "leads": {
+      "": [
+       3,
+       5
+      ],
+      "cake": [
+       3,
+       5,
+       6
+      ],
+      "chair": [
+       3,
+       5
+      ],
+      "trundle": [
+       3,
+       5,
+       7
+      ],
+      "cake+chair": [
+       3,
+       5,
+       6
+      ],
+      "cake+trundle": [
+       3,
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       3,
+       5,
+       7
+      ],
+      "cake+chair+trundle": [
+       3,
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "3 back": {
+   "set": "track",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     0.4,
+     1.2,
+     "worried"
+    ],
+    [
+     "trundle",
+     -1.0,
+     1.2,
+     "surprised"
+    ],
+    [
+     "tootle",
+     1.8,
+     1.0,
+     "surprised"
+    ]
+   ],
+   "props": [],
+   "text": "Now you're running the wrong way through a slow race. A judge looks it up in the book. There's no rule against it.",
+   "picks": [
+    {
+     "w": "Go all the way home",
+     "to": "E4",
+     "leads": {
+      "": [
+       3
+      ],
+      "cake": [
+       3
+      ],
+      "chair": [
+       3
+      ],
+      "trundle": [
+       3
+      ],
+      "cake+chair": [
+       3
+      ],
+      "cake+trundle": [
+       3
+      ],
+      "chair+trundle": [
+       3
+      ],
+      "cake+chair+trundle": [
+       3
+      ]
+     }
+    },
+    {
+     "w": "Hide in the woods",
+     "to": "woods",
+     "leads": {
+      "": [
+       5
+      ],
+      "cake": [
+       5,
+       6
+      ],
+      "chair": [
+       5
+      ],
+      "trundle": [
+       5,
+       7
+      ],
+      "cake+chair": [
+       5,
+       6
+      ],
+      "cake+trundle": [
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       5,
+       7
+      ],
+      "cake+chair+trundle": [
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "3 picnic": {
+   "set": "track",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "joy"
+    ],
+    [
+     "trundle",
+     0.7,
+     1.3,
+     "joy"
+    ],
+    [
+     "tootle",
+     1.9,
+     1.0,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cake",
+     -0.2,
+     1.6,
+     1.2
+    ]
+   ],
+   "text": "You unpack. One by one, the others come over to see if there's cake. There is. Now nobody is racing at all.",
+   "picks": [
+    {
+     "w": "Cut the cake in very thin slices",
+     "to": "E5",
+     "leads": {
+      "": [
+       4
+      ],
+      "cake": [
+       4
+      ],
+      "chair": [
+       4
+      ],
+      "trundle": [
+       4
+      ],
+      "cake+chair": [
+       4
+      ],
+      "cake+trundle": [
+       4
+      ],
+      "chair+trundle": [
+       4
+      ],
+      "cake+chair+trundle": [
+       4
+      ]
+     }
+    },
+    {
+     "w": "Save a slice for the woods",
+     "to": "woods",
+     "gives": "cake",
+     "leads": {
+      "": [
+       5,
+       6
+      ],
+      "cake": [
+       5,
+       6
+      ],
+      "chair": [
+       5,
+       6
+      ],
+      "trundle": [
+       5,
+       6,
+       7
+      ],
+      "cake+chair": [
+       5,
+       6
+      ],
+      "cake+trundle": [
+       5,
+       6,
+       7
+      ],
+      "chair+trundle": [
+       5,
+       6,
+       7
+      ],
+      "cake+chair+trundle": [
+       5,
+       6,
+       7
+      ]
+     }
+    }
+   ]
+  },
+  "3 woods": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.1,
+     1.2,
+     "surprised"
+    ],
+    [
+     "hobb",
+     1.3,
+     0.9,
+     "worried"
+    ]
+   ],
+   "props": [],
+   "text": "It's quiet in here. A large, mossy somebody is behind a small, thin tree. It thinks you can't see it.",
+   "picks": [
+    {
+     "w": "Walk with Hobb",
+     "to": "E6",
+     "leads": {
+      "": [
+       5
+      ],
+      "cake": [
+       5
+      ],
+      "chair": [
+       5
+      ],
+      "trundle": [
+       5
+      ],
+      "cake+chair": [
+       5
+      ],
+      "cake+trundle": [
+       5
+      ],
+      "chair+trundle": [
+       5
+      ],
+      "cake+chair+trundle": [
+       5
+      ]
+     }
+    },
+    {
+     "w": "Give Hobb some cake",
+     "to": "E7",
+     "needs": "cake",
+     "hint": "Hobb is looking for your picnic basket",
+     "leads": {
+      "": [
+       6
+      ],
+      "cake": [
+       6
+      ],
+      "chair": [
+       6
+      ],
+      "trundle": [
+       6
+      ],
+      "cake+chair": [
+       6
+      ],
+      "cake+trundle": [
+       6
+      ],
+      "chair+trundle": [
+       6
+      ],
+      "cake+chair+trundle": [
+       6
+      ]
+     }
+    },
+    {
+     "w": "Hobb, meet Trundle",
+     "to": "E8",
+     "needs": "trundle",
+     "hint": "You came here all on your own",
+     "leads": {
+      "": [
+       7
+      ],
+      "cake": [
+       7
+      ],
+      "chair": [
+       7
+      ],
+      "trundle": [
+       7
+      ],
+      "cake+chair": [
+       7
+      ],
+      "cake+trundle": [
+       7
+      ],
+      "chair+trundle": [
+       7
+      ],
+      "cake+chair+trundle": [
+       7
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Hobb",
+    "I heard that there's a race for slow people. I've been on my way to it since Tuesday.",
+    "#4f9f5a"
+   ]
+  },
+  "3 E1": {
+   "set": "track",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -0.2,
+     1.6,
+     "joy"
+    ],
+    [
+     "tootle",
+     1.6,
+     1.0,
+     "joy"
+    ]
+   ],
+   "props": [],
+   "text": "You're first, so you've lost. But you're so good at losing that they make a cup for it. It's bigger than the cushion.",
+   "picks": [],
+   "end": [
+    "The Fastest Loser",
+    "star"
+   ]
+  },
+  "3 E2": {
+   "set": "track",
+   "time": "dusk",
+   "goos": [
+    [
+     "you",
+     -0.9,
+     1.3,
+     "joy"
+    ],
+    [
+     "trundle",
+     0.8,
+     1.3,
+     "asleep"
+    ]
+   ],
+   "props": [],
+   "text": "\"...and THEN,\" you say. The sun goes down. It comes up. When you get to the end, the line has been put away. You both win.",
+   "picks": [],
+   "end": [
+    "And Then, and Then",
+    "moon"
+   ]
+  },
+  "3 E3": {
+   "set": "garden",
+   "time": "dusk",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     1.2,
+     "sleepy"
+    ]
+   ],
+   "props": [
+    [
+     "flowers",
+     0.6,
+     0.8,
+     1.6
+    ]
+   ],
+   "text": "You hold the flower still for the whole afternoon. The bee wins the race, asleep. It thanks you in its dreams. You can tell.",
+   "picks": [],
+   "end": [
+    "Number Four",
+    "leaf"
+   ]
+  },
+  "3 E4": {
+   "set": "kitchen",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.1,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cookie",
+     0.7,
+     0.7,
+     1.4
+    ]
+   ],
+   "text": "You have a bath, a sandwich, and a good night's sleep. Next day you cross the line. \"The winner!\" yell the judges, who are very tired.",
+   "picks": [],
+   "end": [
+    "The Long Way Round",
+    "drop"
+   ]
+  },
+  "3 E5": {
+   "set": "track",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.6,
+     1.3,
+     "joy"
+    ],
+    [
+     "trundle",
+     0.3,
+     1.5,
+     "joy"
+    ],
+    [
+     "tootle",
+     1.7,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cake",
+     -0.6,
+     1.9,
+     1.3
+    ]
+   ],
+   "text": "Nobody ever crosses the line. Next year there's no race, only the picnic. It's three days long. The cushion gets jam on it.",
+   "picks": [],
+   "end": [
+    "Everybody Stops",
+    "leaf"
+   ]
+  },
+  "3 E6": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -0.8,
+     1.2,
+     "joy"
+    ],
+    [
+     "hobb",
+     1.1,
+     1.0,
+     "joy"
+    ]
+   ],
+   "props": [],
+   "text": "You get there in the spring. The crowd has gone, but somebody left the golden cushion, and a note: WE KNEW YOU'D COME.",
+   "picks": [],
+   "end": [
+    "Better Late",
+    "star"
+   ]
+  },
+  "3 E7": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -0.9,
+     1.2,
+     "joy"
+    ],
+    [
+     "hobb",
+     1.2,
+     1.0,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "cake",
+     0.2,
+     1.6,
+     1.2
+    ]
+   ],
+   "text": "Hobb has never had cake. Hobb eats it for two hours, with its eyes closed. That's the slowest anybody has ever done anything.",
+   "picks": [],
+   "end": [
+    "The Slow Cake",
+    "drop"
+   ]
+  },
+  "3 E8": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.7,
+     1.1,
+     "joy"
+    ],
+    [
+     "trundle",
+     0.0,
+     1.4,
+     "joy"
+    ],
+    [
+     "hobb",
+     1.6,
+     1.0,
+     "joy"
+    ]
+   ],
+   "props": [],
+   "text": "They look at each other for a whole day. Then Trundle says, \"Hello.\" By winter they're best friends. You're asked to the party, in ten years.",
+   "picks": [],
+   "end": [
+    "Hello",
+    "moon"
+   ]
+  },
+  "4 start": {
+   "set": "hill",
+   "time": "night",
+   "goos": [
+    [
+     "you",
+     -1.1,
+     1.2,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "telescope",
+     1.1,
+     0.6,
+     1.7
+    ]
+   ],
+   "text": "You're counting stars. Four hundred and one, four hundred and two... Click. They're all gone.",
+   "picks": [
+    {
+     "w": "Look for a switch",
+     "to": "switch",
+     "leads": {
+      "": [
+       0,
+       1,
+       2,
+       3,
+       5
+      ],
+      "lantern": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    {
+     "w": "Light a lantern",
+     "to": "lantern",
+     "gives": "lantern",
+     "leads": {
+      "": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "lantern": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    {
+     "w": "Shout \"HEY!\"",
+     "to": "hey",
+     "leads": {
+      "": [
+       2,
+       5,
+       6
+      ],
+      "lantern": [
+       2,
+       5,
+       6
+      ]
+     }
+    }
+   ]
+  },
+  "4 switch": {
+   "set": "cellar",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "switch",
+     0.9,
+     0.2,
+     2.2
+    ]
+   ],
+   "text": "Behind a bush there's a door, and behind the door is a wall with a switch. It says: STARS. Under it: LAST ONE OUT, PLEASE TURN OFF.",
+   "picks": [
+    {
+     "w": "Turn it on",
+     "to": "flick",
+     "leads": {
+      "": [
+       0,
+       1,
+       2,
+       3,
+       5
+      ],
+      "lantern": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    {
+     "w": "See who's \"out\"",
+     "to": "tunnel",
+     "leads": {
+      "": [
+       1,
+       2,
+       3,
+       5
+      ],
+      "lantern": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  "4 lantern": {
+   "set": "hill",
+   "time": "night",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     1.2,
+     "happy"
+    ],
+    [
+     "flump",
+     2.0,
+     0.8,
+     "worried"
+    ]
+   ],
+   "props": [
+    [
+     "lantern",
+     0.7,
+     0.9,
+     1.4
+    ]
+   ],
+   "text": "Your lantern is the only light there is. Moths come, then an owl, and then somebody small, who was a bit scared.",
+   "picks": [
+    {
+     "w": "Of course you can",
+     "to": "parade",
+     "leads": {
+      "": [
+       2,
+       3,
+       5
+      ],
+      "lantern": [
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    {
+     "w": "Let's find the switch",
+     "to": "switch",
+     "leads": {
+      "": [
+       0,
+       1,
+       2,
+       3,
+       5
+      ],
+      "lantern": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Flump",
+    "Is that a star? Can I stand next to it?",
+    "#8fd14f"
+   ]
+  },
+  "4 hey": {
+   "set": "hill",
+   "time": "night",
+   "goos": [
+    [
+     "you",
+     -1.1,
+     1.2,
+     "surprised"
+    ]
+   ],
+   "props": [],
+   "text": "\"HEY!\" The dark says, \"What?\" It sounds surprised. Nobody ever talks to the dark.",
+   "picks": [
+    {
+     "w": "That's very kind of you",
+     "to": "dark",
+     "leads": {
+      "": [
+       2,
+       5
+      ],
+      "lantern": [
+       2,
+       5
+      ]
+     }
+    },
+    {
+     "w": "But I was counting!",
+     "to": "bargain",
+     "leads": {
+      "": [
+       2,
+       5,
+       6
+      ],
+      "lantern": [
+       2,
+       5,
+       6
+      ]
+     }
+    }
+   ],
+   "say": [
+    "The Dark",
+    "I only wanted them to rest. They've been on every night since the beginning.",
+    "#6a5cd0"
+   ]
+  },
+  "4 flick": {
+   "set": "cellar",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.1,
+     1.2,
+     "joy"
+    ],
+    [
+     "gribble",
+     2.2,
+     1.0,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "switch",
+     0.9,
+     0.2,
+     2.2
+    ]
+   ],
+   "text": "Click! Now the stars are on, and so are the birds, the bakers, and one very confused rooster. A goo in overalls comes running.",
+   "picks": [
+    {
+     "w": "Turn it off again, quickly",
+     "to": "tunnel",
+     "leads": {
+      "": [
+       1,
+       2,
+       3,
+       5
+      ],
+      "lantern": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    {
+     "w": "Help Gribble sort them out",
+     "to": "E1",
+     "leads": {
+      "": [
+       0
+      ],
+      "lantern": [
+       0
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Gribble",
+    "Not that one! That one's EVERYTHING!",
+    "#ff9f5a"
+   ]
+  },
+  "4 tunnel": {
+   "set": "cellar",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.2,
+     "happy"
+    ],
+    [
+     "gribble",
+     1.3,
+     0.9,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "star_lamp",
+     0.0,
+     0.4,
+     1.3
+    ]
+   ],
+   "text": "It's a workshop, down here. All the stars are on shelves, being polished. Gribble has done nine. There are a lot more than nine.",
+   "picks": [
+    {
+     "w": "Take a cloth, and help",
+     "to": "E2",
+     "leads": {
+      "": [
+       1
+      ],
+      "lantern": [
+       1
+      ]
+     }
+    },
+    {
+     "w": "Try one on for size",
+     "to": "E3",
+     "leads": {
+      "": [
+       2
+      ],
+      "lantern": [
+       2
+      ]
+     }
+    },
+    {
+     "w": "Fetch everybody with a light",
+     "to": "parade",
+     "leads": {
+      "": [
+       2,
+       3,
+       5
+      ],
+      "lantern": [
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  "4 parade": {
+   "set": "hill",
+   "time": "night",
+   "goos": [
+    [
+     "you",
+     -1.8,
+     1.2,
+     "joy"
+    ],
+    [
+     "flump",
+     -0.6,
+     1.5,
+     "joy"
+    ],
+    [
+     "pom",
+     0.6,
+     1.6,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "lantern",
+     1.6,
+     1.0,
+     1.3
+    ]
+   ],
+   "text": "Doors open. One lamp comes up the hill, then ten, then the whole town. From above, it must look like a sky.",
+   "picks": [
+    {
+     "w": "Stand in the shape of a bear",
+     "to": "E4",
+     "leads": {
+      "": [
+       3
+      ],
+      "lantern": [
+       3
+      ]
+     }
+    },
+    {
+     "w": "Sing to the dark",
+     "to": "dark",
+     "leads": {
+      "": [
+       2,
+       5
+      ],
+      "lantern": [
+       2,
+       5
+      ]
+     }
+    },
+    {
+     "w": "Hang the lanterns up high",
+     "to": "E5",
+     "needs": "lantern",
+     "hint": "You'd need a lantern of your own",
+     "leads": {
+      "": [
+       4
+      ],
+      "lantern": [
+       4
+      ]
+     }
+    }
+   ]
+  },
+  "4 dark": {
+   "set": "hill",
+   "time": "night",
+   "goos": [
+    [
+     "you",
+     -0.9,
+     1.2,
+     "happy"
+    ]
+   ],
+   "props": [],
+   "text": "The dark comes and sits by you. It's soft, and it's a little bit shy. It smells of warm blankets.",
+   "picks": [
+    {
+     "w": "Tell it a bedtime story",
+     "to": "E6",
+     "leads": {
+      "": [
+       5
+      ],
+      "lantern": [
+       5
+      ]
+     }
+    },
+    {
+     "w": "Ask what it dreams of",
+     "to": "sky",
+     "leads": {
+      "": [
+       2,
+       5
+      ],
+      "lantern": [
+       2,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  "4 bargain": {
+   "set": "hill",
+   "time": "night",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     1.2,
+     "worried"
+    ]
+   ],
+   "props": [],
+   "text": "\"Counting?\" says the dark. \"How many are there? I've always wondered. I can never see them. They go off when I look.\"",
+   "picks": [
+    {
+     "w": "Four hundred and two, so far",
+     "to": "E7",
+     "leads": {
+      "": [
+       6
+      ],
+      "lantern": [
+       6
+      ]
+     }
+    },
+    {
+     "w": "Come up and count with me",
+     "to": "sky",
+     "leads": {
+      "": [
+       2,
+       5
+      ],
+      "lantern": [
+       2,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  "4 sky": {
+   "set": "sky",
+   "time": "night",
+   "goos": [
+    [
+     "you",
+     -1.1,
+     1.3,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "star_lamp",
+     0.9,
+     0.9,
+     1.5
+    ]
+   ],
+   "text": "You float up on the dark. All the stars are here, tucked in, and snoring in tiny silver puffs. One of them is still awake.",
+   "picks": [
+    {
+     "w": "Sing it to sleep",
+     "to": "E6",
+     "leads": {
+      "": [
+       5
+      ],
+      "lantern": [
+       5
+      ]
+     }
+    },
+    {
+     "w": "Ask it to play",
+     "to": "E3",
+     "leads": {
+      "": [
+       2
+      ],
+      "lantern": [
+       2
+      ]
+     }
+    }
+   ]
+  },
+  "4 E1": {
+   "set": "cellar",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.4,
+     1.2,
+     "joy"
+    ],
+    [
+     "gribble",
+     1.3,
+     1.0,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "switch",
+     0.1,
+     -0.2,
+     2.0
+    ]
+   ],
+   "text": "You put a label on every switch. Stars, birds, bakers, Tuesdays. The last one says YOU. You both decide not to touch it.",
+   "picks": [],
+   "end": [
+    "The Label Makers",
+    "shield"
+   ]
+  },
+  "4 E2": {
+   "set": "hill",
+   "time": "stars",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "joy"
+    ],
+    [
+     "gribble",
+     1.2,
+     1.0,
+     "joy"
+    ]
+   ],
+   "props": [],
+   "text": "By midnight they're all back up, and so shiny that people wear sunglasses. One's a bit crooked. That one's yours.",
+   "picks": [],
+   "end": [
+    "Your Own Star",
+    "star"
+   ]
+  },
+  "4 E3": {
+   "set": "sky",
+   "time": "night",
+   "goos": [
+    [
+     "you",
+     -0.9,
+     1.3,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "star_lamp",
+     0.9,
+     0.9,
+     1.6
+    ],
+    [
+     "star_lamp",
+     1.9,
+     1.9,
+     0.9
+    ]
+   ],
+   "text": "You play tag until the morning. If you ever see a star that runs across the sky: it's \"it\".",
+   "picks": [],
+   "end": [
+    "Star Tag",
+    "star"
+   ]
+  },
+  "4 E4": {
+   "set": "hill",
+   "time": "night",
+   "goos": [
+    [
+     "you",
+     -1.7,
+     1.3,
+     "joy"
+    ],
+    [
+     "flump",
+     -0.5,
+     1.6,
+     "joy"
+    ],
+    [
+     "pom",
+     0.7,
+     1.6,
+     "joy"
+    ],
+    [
+     "gribble",
+     1.9,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [],
+   "text": "Somewhere far away, a small star looks down and says, \"Look, Mom! A bear!\" It makes a wish on you.",
+   "picks": [],
+   "end": [
+    "The Wish Down Here",
+    "moon"
+   ]
+  },
+  "4 E5": {
+   "set": "hill",
+   "time": "lanterns",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "joy"
+    ],
+    [
+     "flump",
+     0.4,
+     1.5,
+     "joy"
+    ],
+    [
+     "pom",
+     1.7,
+     1.3,
+     "joy"
+    ]
+   ],
+   "props": [],
+   "text": "You hang them in every tree. The stars peep out to see who's so bright. \"We'd better get back to work,\" they say.",
+   "picks": [],
+   "end": [
+    "A Little Competition",
+    "leaf"
+   ]
+  },
+  "4 E6": {
+   "set": "hill",
+   "time": "stars",
+   "goos": [
+    [
+     "you",
+     -0.9,
+     1.2,
+     "sleepy"
+    ]
+   ],
+   "props": [],
+   "text": "You tell the one about the last cookie. The dark laughs so softly that the grass moves. Then, one by one, the stars tiptoe back on.",
+   "picks": [],
+   "end": [
+    "Good Night, Dark",
+    "moon"
+   ]
+  },
+  "4 E7": {
+   "set": "hill",
+   "time": "stars",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "telescope",
+     1.0,
+     0.6,
+     1.7
+    ]
+   ],
+   "text": "\"That's a lot,\" says the dark, proudly. From then on it keeps them on for you, until you've finished counting. You're at nine million.",
+   "picks": [],
+   "end": [
+    "Still Counting",
+    "star"
+   ]
+  },
+  "5 start": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "tree_door",
+     1.1,
+     -0.2,
+     2.6
+    ]
+   ],
+   "text": "There's a tiny door in a big tree. A sign says DON'T KNOCK. Under it is a smaller sign: PLEASE.",
+   "picks": [
+    {
+     "w": "Knock",
+     "to": "knock",
+     "leads": {
+      "": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell+key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    },
+    {
+     "w": "Ring the bell instead",
+     "to": "bell",
+     "gives": "bell",
+     "leads": {
+      "": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "bell": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "bell+key": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    },
+    {
+     "w": "Leave a note",
+     "to": "note",
+     "leads": {
+      "": [
+       0,
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell": [
+       0,
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       0,
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell+key": [
+       0,
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "5 knock": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "worried"
+    ]
+   ],
+   "props": [
+    [
+     "tree_door",
+     1.1,
+     -0.2,
+     2.6
+    ]
+   ],
+   "text": "Knock, knock. Something falls over inside. Then something else does. Then, after a while, a teapot.",
+   "picks": [
+    {
+     "w": "Only me",
+     "to": "meet",
+     "leads": {
+      "": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell+key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    },
+    {
+     "w": "A teacup seller!",
+     "to": "cups",
+     "leads": {
+      "": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell+key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   ],
+   "say": [
+    "A voice",
+    "That was the LAST teacup! Who's there?",
+    "#ff77c8"
+   ]
+  },
+  "5 bell": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "tree_door",
+     1.1,
+     -0.2,
+     2.6
+    ]
+   ],
+   "text": "Ding! The door opens at once. \"At LAST,\" says somebody very small. \"Somebody who can READ!\"",
+   "picks": [
+    {
+     "w": "Say how do you do",
+     "to": "meet",
+     "leads": {
+      "": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell+key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    },
+    {
+     "w": "Ask about the sign",
+     "to": "sign",
+     "leads": {
+      "": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell+key": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "5 note": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "letter",
+     0.4,
+     0.8,
+     1.1
+    ],
+    [
+     "tree_door",
+     1.6,
+     -0.4,
+     2.4
+    ]
+   ],
+   "text": "You write \"Hello\" and push it under the door. A note comes back: \"Hello. I'm not in.\" You write: \"Who's writing this, then?\" There's a long pause.",
+   "picks": [
+    {
+     "w": "Wait for an answer",
+     "to": "meet",
+     "leads": {
+      "": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell+key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    },
+    {
+     "w": "Write \"Me neither\"",
+     "to": "E1",
+     "leads": {
+      "": [
+       0
+      ],
+      "bell": [
+       0
+      ],
+      "key": [
+       0
+      ],
+      "bell+key": [
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "5 meet": {
+   "set": "treehouse",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "surprised"
+    ],
+    [
+     "bobkin",
+     1.3,
+     1.1,
+     "happy"
+    ]
+   ],
+   "props": [],
+   "text": "Inside, it's much bigger than the tree. There are stairs, and a pond, and a library. A goo no bigger than a thumb is sweeping up china.",
+   "picks": [
+    {
+     "w": "Help to sweep",
+     "to": "sweep",
+     "leads": {
+      "": [
+       3,
+       4,
+       6,
+       7
+      ],
+      "bell": [
+       3,
+       4,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       3,
+       4,
+       6,
+       7
+      ],
+      "bell+key": [
+       3,
+       4,
+       6,
+       7,
+       8
+      ]
+     }
+    },
+    {
+     "w": "Look at the pond",
+     "to": "pond",
+     "leads": {
+      "": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell+key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    },
+    {
+     "w": "Climb the stairs",
+     "to": "top",
+     "leads": {
+      "": [
+       6
+      ],
+      "bell": [
+       6,
+       8
+      ],
+      "key": [
+       6,
+       7
+      ],
+      "bell+key": [
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   ],
+   "say": [
+    "Bobkin",
+    "Wipe your feet. You're standing in the ocean.",
+    "#ff77c8"
+   ]
+  },
+  "5 cups": {
+   "set": "street",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.1,
+     1.2,
+     "worried"
+    ]
+   ],
+   "props": [
+    [
+     "teapot",
+     0.9,
+     0.7,
+     1.5
+    ]
+   ],
+   "text": "Now you need some very small teacups. You ask in every shop. All you can find is one acorn.",
+   "picks": [
+    {
+     "w": "Cut it in half",
+     "to": "E2",
+     "leads": {
+      "": [
+       1
+      ],
+      "bell": [
+       1
+      ],
+      "key": [
+       1
+      ],
+      "bell+key": [
+       1
+      ]
+     }
+    },
+    {
+     "w": "Go back and own up",
+     "to": "meet",
+     "leads": {
+      "": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell+key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "5 sign": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.0,
+     1.2,
+     "happy"
+    ],
+    [
+     "bobkin",
+     1.0,
+     1.3,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "tree_door",
+     2.0,
+     -0.6,
+     2.2
+    ]
+   ],
+   "text": "\"It isn't that I don't like visitors,\" says Bobkin. \"It's that the house does. When somebody knocks, it gets up to look.\"",
+   "picks": [
+    {
+     "w": "Knock, to see that",
+     "to": "E3",
+     "leads": {
+      "": [
+       2
+      ],
+      "bell": [
+       2
+      ],
+      "key": [
+       2
+      ],
+      "bell+key": [
+       2
+      ]
+     }
+    },
+    {
+     "w": "Come in quietly",
+     "to": "meet",
+     "leads": {
+      "": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell+key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "5 sweep": {
+   "set": "treehouse",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "happy"
+    ],
+    [
+     "bobkin",
+     1.2,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "teapot",
+     0.1,
+     0.6,
+     1.2
+    ]
+   ],
+   "text": "Under the last piece there's a tiny golden key. Bobkin goes pink. \"I've been looking for that since I was tall.\"",
+   "picks": [
+    {
+     "w": "Since you were TALL?",
+     "to": "tall",
+     "leads": {
+      "": [
+       3,
+       4
+      ],
+      "bell": [
+       3,
+       4
+      ],
+      "key": [
+       3,
+       4
+      ],
+      "bell+key": [
+       3,
+       4
+      ]
+     }
+    },
+    {
+     "w": "What does it open?",
+     "to": "top",
+     "gives": "key",
+     "leads": {
+      "": [
+       6,
+       7
+      ],
+      "bell": [
+       6,
+       7,
+       8
+      ],
+      "key": [
+       6,
+       7
+      ],
+      "bell+key": [
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "5 tall": {
+   "set": "treehouse",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "surprised"
+    ],
+    [
+     "bobkin",
+     1.2,
+     1.2,
+     "worried"
+    ]
+   ],
+   "props": [],
+   "text": "\"It's this house,\" says Bobkin. \"Everybody fits in it, in the end. It's very thoughtful.\" You look down. The floor is closer than it was.",
+   "picks": [
+    {
+     "w": "Enjoy it",
+     "to": "E4",
+     "leads": {
+      "": [
+       3
+      ],
+      "bell": [
+       3
+      ],
+      "key": [
+       3
+      ],
+      "bell+key": [
+       3
+      ]
+     }
+    },
+    {
+     "w": "Run for the door!",
+     "to": "E5",
+     "leads": {
+      "": [
+       4
+      ],
+      "bell": [
+       4
+      ],
+      "key": [
+       4
+      ],
+      "bell+key": [
+       4
+      ]
+     }
+    }
+   ]
+  },
+  "5 pond": {
+   "set": "treehouse",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "surprised"
+    ],
+    [
+     "bobkin",
+     1.4,
+     1.0,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "tiny_ship",
+     0.2,
+     0.8,
+     1.4
+    ]
+   ],
+   "text": "In the pond there's a ship, and on the ship there's a crew. They're looking at you through a very small telescope.",
+   "picks": [
+    {
+     "w": "Blow, very softly",
+     "to": "E6",
+     "leads": {
+      "": [
+       5
+      ],
+      "bell": [
+       5
+      ],
+      "key": [
+       5
+      ],
+      "bell+key": [
+       5
+      ]
+     }
+    },
+    {
+     "w": "Ask if they need anything",
+     "to": "cups",
+     "leads": {
+      "": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "bell+key": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "5 top": {
+   "set": "treetop",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "joy"
+    ],
+    [
+     "bobkin",
+     1.3,
+     1.1,
+     "happy"
+    ]
+   ],
+   "props": [
+    [
+     "round_door",
+     0.2,
+     -0.9,
+     2.3
+    ]
+   ],
+   "text": "At the very top there's one more door. There's a sign on this one, too. It says: ALL RIGHT, THEN. KNOCK.",
+   "picks": [
+    {
+     "w": "Knock",
+     "to": "E7",
+     "leads": {
+      "": [
+       6
+      ],
+      "bell": [
+       6
+      ],
+      "key": [
+       6
+      ],
+      "bell+key": [
+       6
+      ]
+     }
+    },
+    {
+     "w": "Use the golden key",
+     "to": "E8",
+     "needs": "key",
+     "hint": "It has a very small, golden keyhole",
+     "leads": {
+      "": [
+       7
+      ],
+      "bell": [
+       7
+      ],
+      "key": [
+       7
+      ],
+      "bell+key": [
+       7
+      ]
+     }
+    },
+    {
+     "w": "Ring the bell",
+     "to": "E9",
+     "needs": "bell",
+     "hint": "If only you'd shown you're good with bells",
+     "leads": {
+      "": [
+       8
+      ],
+      "bell": [
+       8
+      ],
+      "key": [
+       8
+      ],
+      "bell+key": [
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "5 E1": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.1,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "tree_door",
+     1.2,
+     -0.3,
+     2.5
+    ],
+    [
+     "letter",
+     0.2,
+     0.9,
+     1.1
+    ]
+   ],
+   "text": "You write to each other every day, and never once meet, because neither of you is in. It's the best friendship in the forest.",
+   "picks": [],
+   "end": [
+    "Neither of Us Is In",
+    "leaf"
+   ]
+  },
+  "5 E2": {
+   "set": "treehouse",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "joy"
+    ],
+    [
+     "bobkin",
+     1.2,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "teapot",
+     0.1,
+     0.6,
+     1.4
+    ]
+   ],
+   "text": "Half an acorn each. Bobkin says that it's the finest cup in the house. It's now also the only one, but still.",
+   "picks": [],
+   "end": [
+    "Two Acorn Cups",
+    "drop"
+   ]
+  },
+  "5 E3": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.6,
+     1.3,
+     "surprised"
+    ],
+    [
+     "bobkin",
+     -0.3,
+     1.6,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "walking_tree",
+     1.6,
+     -0.6,
+     2.8
+    ]
+   ],
+   "text": "Knock, knock. The tree stands up, has a good look at you, and wags. You take it for a walk every morning now. It chases birds.",
+   "picks": [],
+   "end": [
+    "A House That Wags",
+    "star"
+   ]
+  },
+  "5 E4": {
+   "set": "treehouse",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -0.7,
+     1.3,
+     "joy"
+    ],
+    [
+     "bobkin",
+     0.8,
+     1.3,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "giant_flower",
+     2.2,
+     -0.4,
+     2.6
+    ]
+   ],
+   "text": "You're as small as a button by supper. One pea is a feast. A flower is a palace. On Sundays you're allowed to be tall again.",
+   "picks": [],
+   "end": [
+    "Small for the Summer",
+    "leaf"
+   ]
+  },
+  "5 E5": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -0.9,
+     1.3,
+     "surprised"
+    ]
+   ],
+   "props": [
+    [
+     "tree_door",
+     1.6,
+     -0.4,
+     2.5
+    ],
+    [
+     "giant_flower",
+     -2.4,
+     -0.6,
+     1.6
+    ]
+   ],
+   "text": "You get out just in time, only a tiny bit shorter. Nobody notices at home. But your bed has never felt so nice and big.",
+   "picks": [],
+   "end": [
+    "A Tiny Bit Shorter",
+    "moon"
+   ]
+  },
+  "5 E6": {
+   "set": "treehouse",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.2,
+     "joy"
+    ],
+    [
+     "bobkin",
+     1.5,
+     1.0,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "tiny_ship",
+     0.2,
+     0.8,
+     1.6
+    ]
+   ],
+   "text": "The sails fill. A tiny cheer goes up. They name an ocean after you. It's four feet wide, and it's magnificent.",
+   "picks": [],
+   "end": [
+    "The Ocean of You",
+    "drop"
+   ]
+  },
+  "5 E7": {
+   "set": "forest",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.3,
+     1.2,
+     "surprised"
+    ],
+    [
+     "bobkin",
+     2.3,
+     1.3,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "tree_door",
+     1.1,
+     -0.2,
+     2.6
+    ]
+   ],
+   "text": "It opens, and you're outside again, in front of a tiny door in a big tree. \"Who is it?\" calls somebody. It's your own voice.",
+   "picks": [],
+   "end": [
+    "Knock, Knock",
+    "moon"
+   ]
+  },
+  "5 E8": {
+   "set": "sky",
+   "time": "day",
+   "goos": [
+    [
+     "you",
+     -1.2,
+     1.3,
+     "joy"
+    ],
+    [
+     "bobkin",
+     1.2,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [
+    [
+     "round_door",
+     0.2,
+     -0.6,
+     2.0
+    ]
+   ],
+   "text": "Behind it is the sky, all of it, with a small swing. Bobkin gets on. \"Push me,\" it says. \"I've waited two hundred years.\"",
+   "picks": [],
+   "end": [
+    "The Swing",
+    "star"
+   ]
+  },
+  "5 E9": {
+   "set": "treetop",
+   "time": "dusk",
+   "goos": [
+    [
+     "you",
+     -1.6,
+     1.2,
+     "joy"
+    ],
+    [
+     "bobkin",
+     0.0,
+     1.5,
+     "joy"
+    ],
+    [
+     "pom",
+     1.2,
+     1.4,
+     "joy"
+    ],
+    [
+     "flump",
+     2.2,
+     1.2,
+     "joy"
+    ]
+   ],
+   "props": [],
+   "text": "Ding! Doors open in every tree in the forest, and everybody looks out. They'd all put up a sign. They'd all been hoping for a bell.",
+   "picks": [],
+   "end": [
+    "The Whole Forest Is In",
+    "shield"
+   ]
+  }
+ }
+}

@@ -1,13 +1,16 @@
 use crate::{
     cards,
+    crowd,
     Random,
     data::GameData,
+    earth::{self, Earth, Part},
     effects::Effects,
-    goo::{self, Eyes, Face, MOODS, Pose},
+    goo::{self, Eyes, Face, MARKS, MOODS, Pose},
     kit::boards,
     physics,
     recipe::{self, Recipe},
-    scene::{Air, Camera, Form, LOOKS, Scene, Solid},
+    sea,
+    scene::{Air, Camera, Form, LOOKS, Look, Point, Scene, Solid, UPRIGHT, unit},
     shape::{Align, Item, Kind, SIGNS, Shape, Text, color, hex, outer_sides, triangles},
     wear::{self, WEARS},
 };
@@ -26,25 +29,73 @@ pub type Made<T> = Result<T, Failure>;
 const MOST_ITEMS: usize = 8000;
 /// The most solid things one drawing may hold.
 const MOST_SOLIDS: usize = 3000;
+/// The most models a game keeps. The rest are made again when they're needed.
+const MOST_MODELS: usize = 160;
 
 /// What scripts can read and add to while they run.
 #[derive(Default)]
 pub struct World {
     pub items: RefCell<Vec<Item>>,
     pub sounds: RefCell<Vec<String>>,
+    pub music: RefCell<Option<crate::notes::Music>>,
     pub held: RefCell<HashSet<String>>,
     /// The buttons and spots under a finger.
     pub pressing: RefCell<Vec<String>>,
+    /// The cell or spot a finger aims at.
+    pub aimed: RefCell<Option<crate::input::Focus>>,
+    /// The fingers on nothing in particular: each one's number, place, and where it came down.
+    pub fingers: RefCell<Vec<(u32, (f32, f32), (f32, f32))>>,
     /// Seconds since the start of 1970 where the player is.
     pub clock: Cell<INT>,
+    /// The seconds of play that have passed, and when the line somebody is saying began. Neither is part of what's saved.
+    pub passed: Cell<f64>,
+    line: Cell<Option<f64>>,
+    /// The day it is where the player is, counted from the start of 1970, or 0 to go by `clock`.
+    pub today: Cell<INT>,
     pub drag: RefCell<Dynamic>,
     /// The grid's box, then its rows and columns.
     pub grid: Cell<([f32; 4], usize, usize)>,
     pub random: RefCell<Option<Random>>,
     pub effects: RefCell<Effects>,
     pub solids: RefCell<Vec<Solid>>,
+    /// Things made of several solids, by name, to set down as one.
+    models: RefCell<BTreeMap<String, (INT, Vec<Solid>)>>,
+    /// What was made by name before the game was started over, which is made again when it's asked for: its version may be the
+    /// same number as before, but for something else.
+    outdated: RefCell<HashSet<(&'static str, String)>>,
+    /// How many times the game was started over, so that a search begun before then isn't mistaken for a new one.
+    pub(crate) round: Cell<INT>,
+    /// The model being made, and what was drawn before it.
+    making: RefCell<Option<(String, INT, Vec<Solid>)>>,
+    /// Ways through the scene, by name, and the one being made.
+    pub(crate) tracks: RefCell<BTreeMap<String, crate::track::Track>>,
+    pub(crate) laying: RefCell<Option<(String, Vec<(Point, Point)>)>>,
     pub camera: Cell<Option<Camera>>,
     pub air: Cell<Air>,
+    /// Where there's color, when the rest of the scene is gray.
+    pub(crate) tints: RefCell<Option<Rc<sea::Tints>>>,
+    /// The dark the scene is in, and what that was made from.
+    pub(crate) dark: RefCell<Option<Rc<crate::dark::Dark>>>,
+    pub(crate) dark_made: RefCell<Option<(crate::dark::Asked, Rc<crate::dark::Dark>)>>,
+    /// Shadows to measure, by name, and the walls that show one.
+    pub(crate) shades: RefCell<BTreeMap<String, Rc<crate::shade::Shade>>>,
+    pub(crate) beams: RefCell<Vec<crate::shade::Beam>>,
+    /// Hills and beaches to walk on, by name, and the one that's drawn.
+    pub(crate) lands: RefCell<BTreeMap<String, Rc<crate::land::Land>>>,
+    pub(crate) land: RefCell<Option<Rc<crate::land::Land>>>,
+    /// Soft shapes, by name, and those in the scene being drawn.
+    pub(crate) shapes: RefCell<BTreeMap<String, Rc<crate::soft::Soft>>>,
+    pub(crate) used_shapes: RefCell<Vec<Rc<crate::soft::Soft>>>,
+    /// Chess players that are thinking.
+    pub(crate) minds: RefCell<crate::kit::chess::Minds>,
+    pub(crate) courses: RefCell<BTreeMap<String, Rc<crate::roll::Course>>>,
+    /// The way home that `crates_way` is looking for.
+    pub(crate) search: RefCell<Option<(crate::crates::Stand, crate::crates::Search)>>,
+    /// Schools of fish, by name.
+    pub(crate) schools: RefCell<BTreeMap<String, sea::School>>,
+    /// The map things walked on last, with the ways it has worked out.
+    pub ground: RefCell<crowd::Ground>,
+    pub veil: RefCell<crowd::Veil>,
     /// How tall the view is.
     pub height: f32,
     /// How far above the board what's drawn next is.
@@ -58,7 +109,7 @@ pub struct World {
     made: RefCell<Option<((u64, Option<u64>), Dynamic)>>,
     colors: BTreeMap<String, [f32; 4]>,
     pictures: BTreeMap<String, Vec<Drawn>>,
-    words: HashSet<String>,
+    pub(crate) words: Rc<HashSet<String>>,
     /// The grid's line color, and after how many rows and columns there's a thick one.
     lines: (String, usize, usize),
 }
@@ -75,18 +126,22 @@ struct Drawn {
 pub struct Script {
     engine: Engine,
     ast: AST,
+    /// What its functions are named, since each frame asks for a dozen that a game may have.
+    functions: HashSet<String>,
     pub world: Rc<World>,
+    /// Whether it begins one stage after another, with `"fresh"`.
+    pub stages: bool,
 }
 
 /// Whole numbers and ones with a point are the same to every function here.
-fn num(value: &Dynamic) -> Made<f32> {
+pub(crate) fn num(value: &Dynamic) -> Made<f32> {
     if let Ok(v) = value.as_float() {
         return if v.is_finite() { Ok(v as f32) } else { Err("A place or size isn't a number".into()) };
     }
     value.as_int().map(|v| v as f32).map_err(|kind| format!("A number was expected, not {kind}").into())
 }
 
-fn nums<const N: usize>(values: [Dynamic; N]) -> Made<[f32; N]> {
+pub(crate) fn nums<const N: usize>(values: [Dynamic; N]) -> Made<[f32; N]> {
     let mut out = [0.0; N];
     for (to, from) in out.iter_mut().zip(&values) {
         *to = num(from)?;
@@ -94,7 +149,7 @@ fn nums<const N: usize>(values: [Dynamic; N]) -> Made<[f32; N]> {
     Ok(out)
 }
 
-fn along(points: Array) -> Made<Vec<[f32; 2]>> {
+pub(crate) fn along(points: Array) -> Made<Vec<[f32; 2]>> {
     points
         .into_iter()
         .map(|point| match point.into_array().ok().and_then(|p| <[Dynamic; 2]>::try_from(p).ok()) {
@@ -160,7 +215,13 @@ impl World {
                 (name.clone(), drawn)
             })
             .collect();
-        let words = words.lines().map(|w| w.trim().to_lowercase()).filter(|w| !w.is_empty()).collect();
+        let words = LAST_WORDS.with_borrow_mut(|(text, set)| {
+            if text != words {
+                *set = Rc::new(words.lines().map(|w| w.trim().to_lowercase()).filter(|w| !w.is_empty()).collect());
+                *text = words.to_string();
+            }
+            set.clone()
+        });
         let lines = data.grid().map(|g| (g.line.clone(), g.thick_rows, g.thick_cols)).unwrap_or_default();
         let by_hand = data.recipe.as_ref().and_then(|r| data.content.get(&r.first)?.as_array()).map(|l| l.iter().map(from_json).collect()).unwrap_or_default();
         Self { colors, pictures, words, lines, by_hand, recipe: data.recipe.clone(), height: data.height, ..Self::default() }
@@ -236,6 +297,23 @@ impl World {
         self.add(Item::Shape(Shape { kind, x, y, w, h, round, line, plain, color: self.color(fill)?, ..Shape::default() }))
     }
 
+    /// A line with round ends.
+    pub(crate) fn flat_line(&self, [x1, y1]: [f32; 2], [x2, y2]: [f32; 2], wide: f32, fill: &str) -> Made<()> {
+        let (dx, dy) = (x2 - x1, y2 - y1);
+        let w = dx.hypot(dy) + wide;
+        self.add(Item::Shape(Shape {
+            x: f32::midpoint(x1, x2) - w / 2.0,
+            y: f32::midpoint(y1, y2) - wide / 2.0,
+            w,
+            h: wide,
+            round: wide / 2.0,
+            angle: dy.atan2(dx),
+            color: self.color(fill)?,
+            plain: true,
+            ..Shape::default()
+        }))
+    }
+
     /// One of `SIGNS`, filling a box.
     pub fn sign(&self, name: &str, plain: bool, [x, y, w, h, degrees]: [f32; 5], fill: &str) -> Made<()> {
         let which = SIGNS.iter().position(|sign| *sign == name).ok_or_else(|| Failure::from(format!("There is no sign named {name}. There's {}", SIGNS.join(", "))))?;
@@ -306,9 +384,14 @@ impl World {
     }
 
     pub fn text(&self, text: &str, at: [f32; 3], align: Align, limit: [f32; 2], fill: &str) -> Made<()> {
+        self.turned_text(text, at, align, limit, fill, 0.0)
+    }
+
+    /// The same, turned around its place.
+    fn turned_text(&self, text: &str, at: [f32; 3], align: Align, limit: [f32; 2], fill: &str, degrees: f32) -> Made<()> {
         let [x, y, size] = at;
         let color = self.color(fill)?;
-        self.add(Item::Text(Text { text: text.to_string(), x, y, size, align, color, max_w: limit[0], max_h: limit[1] }))
+        self.add(Item::Text(Text { text: text.to_string(), x, y, size, align, color, max_w: limit[0], max_h: limit[1], angle: degrees.to_radians() }))
     }
 
     pub fn picture(&self, name: &str, place: [f32; 4], tint: &str, degrees: f32) -> Made<()> {
@@ -401,13 +484,28 @@ impl World {
         self.colors.values().copied().filter(strong).collect()
     }
 
+    /// What a map says something is made of.
+    pub(crate) fn look_named(&self, map: &Map) -> Made<Look> {
+        match map.get("look").map(Dynamic::to_string) {
+            None => Ok(Look::default()),
+            Some(name) => LOOKS.iter().find(|(known, _)| *known == name).map(|(_, look)| *look).ok_or_else(|| format!("There is no look named {name}. The looks are {}", LOOKS.map(|(known, _)| known).join(", ")).into()),
+        }
+    }
+
+    /// Puts some solid things in the scene, or in the model being made.
+    pub(crate) fn add_solids(&self, made: Vec<Solid>) -> Made<()> {
+        let mut solids = self.solids.borrow_mut();
+        if solids.len() + made.len() > MOST_SOLIDS {
+            return Err(format!("A game can draw {MOST_SOLIDS} solid things at most").into());
+        }
+        solids.extend(made);
+        Ok(())
+    }
+
     fn solid(&self, form: Form, map: &Map) -> Made<()> {
         let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
         let size = one("size", 1.0)?;
-        let look = match map.get("look").map(Dynamic::to_string) {
-            None => Default::default(),
-            Some(name) => LOOKS.iter().find(|(known, _)| *known == name).map(|(_, look)| *look).ok_or_else(|| format!("There is no look named {name}. The looks are {}", LOOKS.map(|(known, _)| known).join(", ")))?,
-        };
+        let look = if form == Form::Fish && !map.contains_key("look") { Look::Jelly } else { self.look_named(map)? };
         let mut solids = self.solids.borrow_mut();
         if solids.len() >= MOST_SOLIDS {
             return Err(format!("A game can draw {MOST_SOLIDS} solid things at most").into());
@@ -415,20 +513,135 @@ impl World {
         solids.push(Solid {
             form,
             at: [one("x", 0.0)?, one("y", 0.0)?, one("z", 0.0)?],
-            size: [one("w", size)?, one("h", size)?, one("d", one("w", size)?)?].map(|v| v.max(0.0)),
+            // (A fish is long, thin, and not quite so high)
+            size: if form == Form::Fish { [one("w", size * 0.3)?, one("h", size * 0.46)?, one("d", size)?] } else { [one("w", size)?, one("h", size)?, one("d", one("w", size)?)?] }.map(|v| v.max(0.0)),
             round: one("round", 0.0)?.max(0.0),
-            top: one("top", 1.0)?.clamp(0.0, 4.0),
+            // (A block has no top of its own, so the numbers on its sides go there)
+            top: if form == Form::Fish { sea::pattern(map)? } else if let Some(numbers) = if form == Form::Block { crate::cubes::numbered(map)? } else { None } { numbers } else { one("top", if form == Form::Stalk { 0.4 } else { 1.0 })?.clamp(0.0, 4.0) },
             turn: one("turn", 0.0)?.to_radians(),
             tilt: one("tilt", 0.0)?.to_radians(),
             roll: one("roll", 0.0)?.to_radians(),
             color: self.color(&map.get("color").map_or_else(|| "#cccccc".to_string(), Dynamic::to_string))?,
             // (A road piece: how far it turns along the way, and how much it climbs)
-            lean: if form == Form::Block { [(one("fan", 0.0)?.to_radians() / 2.0).tan(), one("rise", 0.0)?] } else { [0.0; 2] },
+            lean: match form {
+                Form::Block => [(one("fan", 0.0)?.to_radians() / 2.0).tan(), one("rise", 0.0)?],
+                // (How far its tip is to the right and to the front, by how tall it is)
+                Form::Stalk => [one("lean_x", 0.0)?, one("lean_z", 0.0)?],
+                // (How many flat sides it has, or 0 for a round one)
+                Form::Can => match one("sides", 0.0)? {
+                    0.0 => [0.0; 2],
+                    6.0 => [6.0, 0.0],
+                    _ => return Err("A can is round, or has 6 sides".into()),
+                },
+                Form::Fish => [sea::one_number(self.color(&map.get("mark").map_or_else(|| "#ffffff".to_string(), Dynamic::to_string))?), one("swim", 0.0)?],
+                _ => [0.0; 2],
+            },
             face: None,
             look,
-            flow: one("flow", 0.0)?,
+            flow: match map.get("seed") {
+                Some(seed) if matches!(look, Look::Wood | Look::Stone | Look::Rock) => own_pattern(num(seed)?),
+                _ => one("flow", 0.0)?,
+            },
+            sway: [one("sway", 0.0)?, one("y", 0.0)? - if matches!(form, Form::Stalk | Form::Fish) { 0.0 } else { one("h", size)? / 2.0 }],
         });
         Ok(())
+    }
+
+    /// A waterfall: a sheet `w` wide that runs `d` toward an edge, falls `h` to its place, and lands `out` in front of the edge.
+    fn fall(&self, map: &Map) -> Made<()> {
+        let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
+        let (tall, color) = (one("h", 2.0)?.max(0.01), self.color(&map.get("color").map_or_else(|| "#a4e6ff".to_string(), Dynamic::to_string))?);
+        let mut solids = self.solids.borrow_mut();
+        if solids.len() >= MOST_SOLIDS {
+            return Err(format!("A game can draw {MOST_SOLIDS} solid things at most").into());
+        }
+        // (It's always a little see-through, so it's drawn after what's behind it)
+        solids.push(Solid {
+            form: Form::Stalk, at: [one("x", 0.0)?, one("y", 0.0)?, one("z", 0.0)?], size: [one("w", 2.0)?.max(0.01), tall, one("d", 1.0)?.max(0.01)], round: 0.0, top: 1.0,
+            turn: one("turn", 0.0)?.to_radians(), tilt: 0.0, roll: 0.0, color: [color[0], color[1], color[2], color[3].min(0.98)], lean: [one("out", tall * 0.25)?.max(0.0), 0.0], face: None, look: Look::Fall,
+            flow: one("flow", 0.0)?, sway: [0.0; 2],
+        });
+        Ok(())
+    }
+
+    /// A world seen from space: a ball of `sea` and `land`, with `clouds` from 0 to 1, `lights` on its night side, `bands` for one
+    /// made of gas, `fine` for how many times smaller its land and clouds are, and `air`, the color of the glow around it.
+    fn planet(&self, map: &Map) -> Made<()> {
+        let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
+        let color = |name: &str, or: &str| map.get(name).map_or_else(|| self.color(or), |v| self.color(&v.to_string()));
+        let is = |name: &str| map.get(name).is_some_and(|v| v.as_bool().unwrap_or(false));
+        let ([sea, land], size) = ([color("sea", "#2f7fd0")?, color("land", "#5fae4e")?], one("size", 1.0)?.max(0.0));
+        // (Its land's color goes along as one number)
+        let [r, g, b, _] = land.map(|v| (v.clamp(0.0, 1.0) * 255.0).round());
+        let kind = one("clouds", 0.5)?.clamp(0.0, 0.99) + f32::from(u8::from(is("bands"))) + 2.0 * f32::from(u8::from(is("lights"))) + 4.0 * one("fine", 1.0)?.round().clamp(1.0, 16.0);
+        let ball = Solid {
+            form: Form::Ball, at: [one("x", 0.0)?, one("y", 0.0)?, one("z", 0.0)?], size: [size; 3], round: 0.0, top: 1.0,
+            turn: one("turn", 0.0)?.to_radians(), tilt: one("tilt", 0.0)?.to_radians(), roll: one("roll", 0.0)?.to_radians(),
+            color: [sea[0], sea[1], sea[2], 1.0], lean: [r * 65536.0 + g * 256.0 + b, kind], face: None, look: Look::Planet, flow: own_pattern(one("seed", 1.0)?), sway: [0.0; 2],
+        };
+        let mut made = vec![ball];
+        if map.contains_key("air") {
+            let air = color("air", "#8fd0ff")?;
+            made.push(Solid { size: [size * 1.045; 3], color: [air[0], air[1], air[2], 0.4], ..ball });
+        }
+        self.add_solids(made)
+    }
+
+    /// Ground made of small squares, from rows of numbers: 1 is soil, 2 stone, 3 goo, -1 what was dug out, and the rest air.
+    fn earth(&self, rows: &Array, map: &Map) -> Made<()> {
+        let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
+        let color = |name: &str, or: &str| map.get(name).map_or_else(|| self.color(or), |v| self.color(&v.to_string()));
+        let cols = rows.first().and_then(|row| row.read_lock::<Array>().map(|row| row.len())).unwrap_or(0);
+        if cols == 0 || cols > earth::MOST || rows.len() > earth::MOST {
+            return Err(format!("Ground is from 1 to {} rows of as many numbers at most", earth::MOST).into());
+        }
+        let mut cells = Vec::with_capacity(rows.len() * cols);
+        for row in rows {
+            let row = row.read_lock::<Array>().filter(|row| row.len() == cols).ok_or_else(|| Failure::from("Each row of the ground is a list, all as long"))?;
+            cells.extend(row.iter().map(|cell| cell.as_int().unwrap_or(0).clamp(-128, 127) as i8));
+        }
+        let word = |name: &str, or: &str| map.get(name).map_or_else(|| or.to_string(), Dynamic::to_string);
+        let grows = word("grows", "grass");
+        let grows = earth::TOPS.iter().position(|top| *top == grows).ok_or_else(|| Failure::from(format!("Nothing named {grows} grows on ground. There's {}", earth::TOPS.join(", "))))?;
+        let part = match word("part", "both").as_str() {
+            "both" => Part::Both,
+            "back" => Part::Back,
+            "front" => Part::Front,
+            other => return Err(format!("Ground has no part named {other}. There's back, front, and both").into()),
+        };
+        let lamps = match map.get("lamps") {
+            None => Vec::new(),
+            Some(lamps) => lamps.clone().into_array().map_err(|_| Failure::from("Lamps are a list of [x, y, reach]"))?.into_iter().take(earth::LAMPS).map(|lamp| {
+                nums(lamp.into_array().ok().and_then(|lamp| <[Dynamic; 3]>::try_from(lamp).ok()).ok_or_else(|| Failure::from("Each lamp is [x, y, reach]"))?)
+            }).collect::<Made<_>>()?,
+        };
+        let layers = match map.get("layers") {
+            None => Vec::new(),
+            Some(layers) => {
+                let wrong = || Failure::from("Layers are a list of [row, soil, wall, top], the last three colors");
+                layers.clone().into_array().map_err(|_| wrong())?.into_iter().take(earth::LAYERS).map(|layer| {
+                    let [from, soil, wall, top] = layer.into_array().ok().and_then(|layer| <[Dynamic; 4]>::try_from(layer).ok()).ok_or_else(wrong)?;
+                    Ok(earth::Layer { from: num(&from)?, soil: self.color(&soil.to_string())?, wall: self.color(&wall.to_string())?, top: self.color(&top.to_string())? })
+                }).collect::<Made<_>>()?
+            }
+        };
+        self.add(Item::Earth(Box::new(Earth {
+            at: [one("x", 0.0)?, one("y", 0.0)?],
+            size: one("size", 0.02)?.max(0.001),
+            cols,
+            cells,
+            part,
+            soil: color("soil", "#a8703f")?,
+            top: color("top", "#6fbf3f")?,
+            stone: color("stone", "#8b8fa8")?,
+            goo: color("goo", "#4fc3ff")?,
+            wall: color("wall", "#5a3d3a")?,
+            light: color("light", "#ffd98a")?,
+            grows,
+            dark: one("dark", 0.0)?.clamp(0.0, 1.5),
+            lamps,
+            layers,
+        })))
     }
 
     /// A tree standing at `y`: a trunk with roots and branches, and leaves in clumps. Trees with the same `seed` are alike.
@@ -481,7 +694,7 @@ impl World {
     }
 
     /// How a goo is now, from its map: its name, mood, and where it looks. `at` is where it stands and `size` how big it is.
-    fn pose(&self, map: &Map, at: [f32; 3], size: f32) -> Made<Pose> {
+    pub(crate) fn pose(&self, map: &Map, at: [f32; 3], size: f32) -> Made<Pose> {
         let mut effects = self.effects.borrow_mut();
         let said = map.get("mood").map_or_else(String::new, Dynamic::to_string);
         let mood = if !said.is_empty() { said.as_str() } else if effects.won { "joy" } else { "happy" };
@@ -514,7 +727,7 @@ impl World {
                 // (Ones with no name breathe as one, so none of them stands out)
                 effects.alive = true;
                 let (stretch, lean) = if effects.calm { (0.0, 0.0) } else { goo::breath(face.as_ref(), effects.time, 0.0) };
-                Pose { hop: 0.0, stretch: stretch * loose, lean: [lean * loose, 0.0], face: face.map(|f| Face { look: look.unwrap_or_default(), ..f }) }
+                Pose { hop: 0.0, stretch: stretch * loose, lean: [lean * loose, 0.0], face: face.map(|f| Face { look: look.unwrap_or_default(), ..f }), stride: 0.0, gait: 0.0 }
             }
         })
     }
@@ -570,7 +783,9 @@ impl World {
             look.insert(name.into(), Dynamic::from_float(value.into()));
         }
         look.entry("name".into()).or_insert_with(|| Dynamic::from(words("who", "")));
-        self.goo(&look)?;
+        if is("goo", true) {
+            self.goo(&look)?;
+        }
         // (Something on its head tells it from the others, as a flat goo wears nothing)
         let hat = words("hat", "");
         if !hat.is_empty() {
@@ -657,8 +872,12 @@ impl World {
             map.insert(name.into(), Dynamic::from_float(value.into()));
         }
         self.solid(Form::Goo, &map)?;
+        let marks = map.get("marks").map_or_else(String::new, Dynamic::to_string);
+        let marks = if marks.is_empty() { 0 } else { MARKS.iter().position(|known| *known == marks).ok_or_else(|| Failure::from(format!("There are no marks named {marks}. There's {}", MARKS.join(", "))))? };
+        let ink = self.color(&map.get("mark").map_or_else(|| "#ffffff".to_string(), Dynamic::to_string))?;
+        let skin = goo::marked(marks, one("glow", 0.0)?, ink);
         if let Some(solid) = self.solids.borrow_mut().last_mut() {
-            (solid.lean, solid.face, solid.top) = (lean, pose.face, seed(&map));
+            (solid.lean, solid.face, solid.top, solid.round) = (lean, pose.face, seed(&map), skin);
             // (One whose color is see-through already stays as it is)
             if solid.color[3] > 0.99 {
                 solid.color[3] = 1.0 - 0.36 * self.clear(&map)?;
@@ -679,12 +898,91 @@ impl World {
             let mut solids = self.solids.borrow_mut();
             for bit in bits {
                 let (at, size, [turn, tilt, roll]) = wear::place(&bit, wear::held_at(&name), [x, y + pose.hop * h + tall / 2.0, z], [wide, tall], angles, lean);
-                solids.push(Solid { form: bit.form, at, size, round: bit.round * wide, top: bit.top, turn, tilt, roll, color: bit.color.unwrap_or(own), lean: [0.0; 2], face: None, look: bit.look, flow: 0.0 });
+                solids.push(Solid { form: bit.form, at, size, round: bit.round * wide, top: bit.top, turn, tilt, roll, color: bit.color.unwrap_or(own), lean: [0.0; 2], face: None, look: bit.look, flow: if bit.look == Look::Wood { 1.0 } else { 0.0 }, sway: [0.0; 2] });
             }
             if solids.len() >= MOST_SOLIDS {
                 return Err(format!("A game can draw {MOST_SOLIDS} solid things at most").into());
             }
         }
+        Ok(())
+    }
+
+    /// The game begins again, or goes on from what was saved: what it made by name so far may not fit anymore.
+    pub(crate) fn start_over(&self) {
+        self.line.set(None);
+        self.round.set(self.round.get() + 1);
+        let mut old = self.outdated.borrow_mut();
+        old.extend(self.models.borrow().keys().map(|name| ("model", name.clone())));
+        old.extend(self.lands.borrow().keys().map(|name| ("land", name.clone())));
+        old.extend(self.courses.borrow().keys().map(|name| ("course", name.clone())));
+        old.extend(self.shapes.borrow().keys().map(|name| ("shape", name.clone())));
+    }
+
+    pub(crate) fn is_outdated(&self, kind: &'static str, name: &str) -> bool {
+        let old = self.outdated.borrow();
+        !old.is_empty() && old.contains(&(kind, name.to_string()))
+    }
+
+    pub(crate) fn is_made(&self, kind: &'static str, name: &str) {
+        let mut old = self.outdated.borrow_mut();
+        if !old.is_empty() {
+            old.remove(&(kind, name.to_string()));
+        }
+    }
+
+    /// The models there are, each with its version.
+    pub(crate) fn models(&self) -> std::cell::Ref<'_, BTreeMap<String, (INT, Vec<Solid>)>> {
+        self.models.borrow()
+    }
+
+    /// Begins a model, and answers true, unless it has been made already. One with another version is made again.
+    fn model(&self, name: &str, version: INT) -> Made<bool> {
+        if let Some((other, ..)) = &*self.making.borrow() {
+            return Err(format!("End the model {other} with end_model() before the next").into());
+        }
+        if self.models.borrow().get(name).is_some_and(|(made, _)| *made == version) && !self.is_outdated("model", name) {
+            return Ok(false);
+        }
+        *self.making.borrow_mut() = Some((name.to_string(), version, self.solids.take()));
+        Ok(true)
+    }
+
+    /// Keeps the solid things drawn since `model` as one, and draws none of them.
+    fn end_model(&self) -> Made<()> {
+        let (name, version, before) = self.making.take().ok_or_else(|| Failure::from("There's no model to end. Begin one with model(\"name\")"))?;
+        let mut models = self.models.borrow_mut();
+        if models.len() >= MOST_MODELS && !models.contains_key(&name) {
+            models.clear();
+        }
+        let mut made = self.solids.replace(before);
+        // (Models move, so the grain in their wood and rock goes with them)
+        for (i, piece) in made.iter_mut().enumerate().filter(|(_, piece)| piece.flow == 0.0 && matches!(piece.look, Look::Wood | Look::Rock)) {
+            piece.flow = own_pattern(i as f32);
+        }
+        self.is_made("model", &name);
+        models.insert(name, (version, made));
+        Ok(())
+    }
+
+    /// Sets a model down, as a map says: `x`, `y`, `z`, `turn`, `tilt`, `roll`, and `size`.
+    fn solid_model(&self, name: &str, map: &Map) -> Made<()> {
+        let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
+        let (at, angles, size) = ([one("x", 0.0)?, one("y", 0.0)?, one("z", 0.0)?], [one("turn", 0.0)?, one("tilt", 0.0)?, one("roll", 0.0)?].map(f32::to_radians), one("size", 1.0)?.max(0.0));
+        let models = self.models.borrow();
+        let (_, model) = models.get(name).ok_or_else(|| format!("There is no model named {name}. Make it with model(\"{name}\") first"))?;
+        let mut solids = self.solids.borrow_mut();
+        if solids.len() + model.len() > MOST_SOLIDS {
+            return Err(format!("A game can draw {MOST_SOLIDS} solid things at most").into());
+        }
+        // (All of it can swing as one, from where it stands)
+        let sway = map.get("sway").map(num).transpose()?;
+        solids.extend(model.iter().map(|piece| {
+            // (Stone is laid in rows that run on from one block to the next, so each has its place in the model for its pattern)
+            let laid = piece.flow == 0.0 && piece.look == Look::Stone && matches!(piece.form, Form::Block | Form::Can);
+            let flow = if laid { wear::laid_at(piece, size) } else { piece.flow };
+            let piece = Solid { flow, ..wear::set_down(piece, at, angles, size) };
+            sway.map_or(piece, |sway| Solid { sway: [sway, at[1]], ..piece })
+        }));
         Ok(())
     }
 
@@ -694,8 +992,12 @@ impl World {
 
     /// The solid things drawn, if there are any.
     pub fn scene(&self) -> Option<Scene> {
+        // (A script that stopped halfway through a model starts it again)
+        self.making.take();
+        self.laying.take();
         let solids = self.solids.take();
-        self.camera.get().filter(|_| !solids.is_empty()).map(|camera| Scene { camera, solids, air: self.air.get() })
+        let shapes = self.used_shapes.take();
+        self.camera.get().filter(|_| !solids.is_empty()).map(|camera| Scene { camera, solids, air: self.air.get(), tints: self.tints.borrow().clone(), dark: self.dark.borrow().clone(), land: self.land.borrow().clone(), beams: self.beams.borrow().clone(), shapes })
     }
 
     fn cell(&self, row: f32, col: f32) -> [f32; 4] {
@@ -747,6 +1049,58 @@ pub fn to_json(value: &Dynamic) -> Value {
     }
 }
 
+/// A day counted from the start of 1970 as a date, with its name, such as "December 24", and its day of the week.
+fn date_of(day: INT) -> Map {
+    const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const DAYS: [&str; 7] = ["Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday"];
+    // (Counted in years that begin in March, so a leap day comes last. Kept within what a date can be)
+    let from = day.clamp(-719_468, 100_000_000) + 719_468;
+    let (era, of_era) = (from / 146_097, from % 146_097);
+    let year = (of_era - of_era / 1460 + of_era / 36_524 - of_era / 146_096) / 365;
+    let of_year = of_era - (365 * year + year / 4 - year / 100);
+    let part = (5 * of_year + 2) / 153;
+    let date = of_year - (153 * part + 2) / 5 + 1;
+    let month = if part < 10 { part + 3 } else { part - 9 };
+    let mut map = Map::new();
+    map.insert("year".into(), (year + era * 400 + INT::from(month <= 2)).into());
+    map.insert("month".into(), month.into());
+    map.insert("day".into(), date.into());
+    map.insert("name".into(), format!("{} {date}", MONTHS[month as usize - 1]).into());
+    map.insert("weekday".into(), DAYS[day.rem_euclid(7) as usize].into());
+    map
+}
+
+/// What every script can use without writing it again.
+const SHARED: &str = concat!(
+    include_str!("shared/parts.rhai"),
+    include_str!("shared/story.rhai"),
+    include_str!("shared/steer.rhai"),
+    include_str!("shared/map.rhai"),
+    include_str!("shared/quiz.rhai"),
+    include_str!("shared/players.rhai"),
+    include_str!("shared/rivals.rhai"),
+    include_str!("shared/versus.rhai"),
+    include_str!("shared/digits.rhai"),
+    include_str!("shared/cards.rhai"),
+    include_str!("shared/money.rhai"),
+    include_str!("shared/days.rhai"),
+    include_str!("shared/trek.rhai"),
+    include_str!("shared/topics.rhai"),
+    include_str!("shared/shapes.rhai"),
+    include_str!("shared/goals.rhai"),
+    include_str!("shared/wear.rhai"),
+    include_str!("shared/riddle.rhai"),
+    include_str!("shared/sketch.rhai"),
+);
+thread_local! {
+    /// Read once, since it's the same for every game.
+    static SHARED_AST: std::cell::OnceCell<AST> = const { std::cell::OnceCell::new() };
+    /// The game read last, since it's opened again for each new level and puzzle: its script, and that with the shared ones.
+    static LAST_AST: RefCell<Option<(String, AST)>> = const { RefCell::new(None) };
+    /// The list of words read last, which is the same for every game.
+    static LAST_WORDS: RefCell<(String, Rc<HashSet<String>>)> = RefCell::default();
+}
+
 impl Script {
     /// `level` is what `level()` gives scripts, and `words` has a word on each line for `is_word`.
     pub fn new(source: &str, data: &GameData, level: &Value, words: &str) -> Result<Self, String> {
@@ -755,7 +1109,7 @@ impl Script {
             .set_max_operations(5_000_000)
             .set_max_call_levels(48)
             .set_max_expr_depths(64, 64)
-            .set_max_string_size(20_000)
+            .set_max_string_size(100_000)
             .set_max_array_size(20_000)
             .set_max_map_size(10_000);
         engine.disable_symbol("eval");
@@ -766,6 +1120,27 @@ impl Script {
         Self::helpers(&mut engine, &world);
         Self::effects(&mut engine, &world);
         Self::solids(&mut engine, &world);
+        crowd::register(&mut engine, &world);
+        crate::track::register(&mut engine, &world);
+        crate::squares::register(&mut engine);
+        crate::vessel::register(&mut engine);
+        crate::search::register(&mut engine, &world);
+        crate::ahead::register(&mut engine, &world);
+        crate::hexes::register(&mut engine);
+        crate::belts::register(&mut engine, &world);
+        sea::register(&mut engine, &world);
+        crate::dark::register(&mut engine, &world);
+        crate::land::register(&mut engine, &world);
+        crate::shade::register(&mut engine, &world);
+        crate::cubes::register(&mut engine, &world);
+        crate::roll::register(&mut engine, &world);
+        crate::tumble::register(&mut engine, &world);
+        crate::soft::register(&mut engine, &world);
+        crate::doodle::register(&mut engine, &world);
+        crate::kit::chess::register(&mut engine, &world);
+        crate::crates::register(&mut engine, &world);
+        crate::letters::register(&mut engine, &world);
+        crate::kit::sums::register(&mut engine);
         let level = from_json(level);
         engine.register_fn("level", move || level.clone());
         let settings = from_json(&Value::Object(data.settings.clone())).cast::<Map>();
@@ -776,8 +1151,33 @@ impl Script {
         engine.register_fn("content", move |name: &str| {
             content.get(name).cloned().ok_or_else(|| Failure::from(format!("There is no content named {name}")))
         });
-        let ast = engine.compile(source).map_err(|e| format!("The script has a mistake: {e}"))?;
-        Ok(Self { engine, ast, world })
+        let high = FLOAT::from(data.height);
+        engine.register_fn("view_height", move || high);
+        let ast = Self::read(&engine, source)?;
+        // (Rhai keeps each short text a script makes, and once it has 1,024 it goes through them all for every new one. It
+        // only saves memory, so it's just for reading scripts)
+        engine.set_max_strings_interned(0);
+        let stages = source.contains("\"fresh\"");
+        let functions = ast.iter_functions().map(|f| f.name.to_string()).collect();
+        Ok(Self { engine, ast, functions, world, stages })
+    }
+
+    /// A game's script with the shared ones, ready to run. Every engine here has the same functions, so what one read suits
+    /// the next.
+    fn read(engine: &Engine, source: &str) -> Result<AST, String> {
+        if let Some(ast) = LAST_AST.with_borrow(|last| last.as_ref().filter(|(text, _)| text == source).map(|(_, ast)| ast.clone())) {
+            return Ok(ast);
+        }
+        // (The game's own functions take the place of shared ones of the same name)
+        let own = engine.compile(source).map_err(|e| format!("The script has a mistake: {e}"))?;
+        let ast = SHARED_AST.with(|kept| -> Result<AST, String> {
+            if kept.get().is_none() {
+                let _ = kept.set(engine.compile(SHARED).map_err(|e| format!("The shared script has a mistake: {e}"))?);
+            }
+            Ok(kept.get().map_or_else(|| own.clone(), |shared| shared.merge(&own)))
+        })?;
+        LAST_AST.set(Some((source.to_string(), ast.clone())));
+        Ok(ast)
     }
 
     fn drawing(engine: &mut Engine, world: &Rc<World>) {
@@ -821,6 +1221,8 @@ impl Script {
         let w1 = world.clone();
         engine.register_fn("pool", move |x: D, y: D, w: D, h: D, round: D, fill: &str| w1.shape(Kind::Pool, false, nums([x, y, w, h, round])?, 0.0, fill));
         let w1 = world.clone();
+        engine.register_fn("earth", move |rows: &mut Array, map: Map| w1.earth(rows, &map));
+        let w1 = world.clone();
         engine.register_fn("art_piece", move |x: D, y: D, w: D, h: D, part: Array, sides: Array| {
             let [x, y, w, h] = nums([x, y, w, h])?;
             let part: [D; 4] = part.try_into().map_err(|_| Failure::from("The part of the art is [left, top, width, height]"))?;
@@ -846,24 +1248,13 @@ impl Script {
         let w1 = world.clone();
         engine.register_fn("line", move |x1: D, y1: D, x2: D, y2: D, wide: D, fill: &str| {
             let [x1, y1, x2, y2, wide] = nums([x1, y1, x2, y2, wide])?;
-            let (dx, dy) = (x2 - x1, y2 - y1);
-            let w = dx.hypot(dy) + wide;
-            let color = w1.color(fill)?;
-            w1.add(Item::Shape(Shape {
-                x: f32::midpoint(x1, x2) - w / 2.0,
-                y: f32::midpoint(y1, y2) - wide / 2.0,
-                w,
-                h: wide,
-                round: wide / 2.0,
-                angle: dy.atan2(dx),
-                color,
-                plain: true,
-                ..Shape::default()
-            }))
+            w1.flat_line([x1, y1], [x2, y2], wide, fill)
         });
         for (name, align) in [("text", Align::Center), ("text_left", Align::Left), ("text_right", Align::Right)] {
             let w1 = world.clone();
             engine.register_fn(name, move |text: D, x: D, y: D, size: D, fill: &str| w1.text(&text.to_string(), nums([x, y, size])?, align, [0.0; 2], fill));
+            let w1 = world.clone();
+            engine.register_fn(name, move |text: D, x: D, y: D, size: D, fill: &str, degrees: D| w1.turned_text(&text.to_string(), nums([x, y, size])?, align, [0.0; 2], fill, num(&degrees)?));
         }
         let w1 = world.clone();
         engine.register_fn("text_box", move |text: D, x: D, y: D, w: D, h: D, size: D, fill: &str| {
@@ -913,6 +1304,8 @@ impl Script {
             Made::Ok(hex(std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t)))
         });
         let w1 = world.clone();
+        engine.register_fn("has_color", move |name: &str| w1.colors.contains_key(name));
+        let w1 = world.clone();
         engine.register_fn("fade", move |name: &str, part: D| {
             let [r, g, b, a] = w1.color(name)?;
             Made::Ok(hex([r, g, b, a * num(&part)?]))
@@ -930,6 +1323,9 @@ impl Script {
         let w1 = world.clone();
         engine.register_fn("grow", move |key: D| FLOAT::from(w1.effects.borrow_mut().grow(&key.to_string())));
         let w1 = world.clone();
+        let (wl, wm) = (world.clone(), world.clone());
+        engine.register_fn("line_begins", move || wl.line.set(Some(wl.passed.get())));
+        engine.register_fn("line_lasted", move || wm.line.get().map_or(60.0, |began| wm.passed.get() - began));
         engine.register_fn("wave", move |speed: D, start: D| Made::Ok(FLOAT::from(w1.effects.borrow_mut().wave(num(&speed)?, num(&start)?))));
         let w1 = world.clone();
         engine.register_fn("burst", move |x: D, y: D, fill: &str, count: INT| {
@@ -940,7 +1336,7 @@ impl Script {
         let w1 = world.clone();
         engine.register_fn("rise", move |text: D, x: D, y: D, size: D, fill: &str| {
             let ([x, y, size], color) = (nums([x, y, size])?, w1.color(fill)?);
-            w1.effects.borrow_mut().rise(Text { text: text.to_string(), x, y, size, align: Align::Center, color, max_w: 0.0, max_h: 0.0 });
+            w1.effects.borrow_mut().rise(Text { text: text.to_string(), x, y, size, align: Align::Center, color, max_w: 0.0, max_h: 0.0, angle: 0.0 });
             Made::Ok(())
         });
         let w1 = world.clone();
@@ -962,13 +1358,23 @@ impl Script {
 
     fn solids(engine: &mut Engine, world: &Rc<World>) {
         type D = Dynamic;
-        for (name, form) in [("block", Form::Block), ("ball", Form::Ball), ("can", Form::Can), ("star", Form::Star)] {
+        for (name, form) in [("block", Form::Block), ("ball", Form::Ball), ("can", Form::Can), ("star", Form::Star), ("fish", Form::Fish), ("stalk", Form::Stalk)] {
             let w1 = world.clone();
             // (Long names, since games have functions named block and ball)
             engine.register_fn(format!("solid_{name}"), move |map: Map| w1.solid(form, &map));
         }
         let w1 = world.clone();
+        engine.register_fn("solid_fall", move |map: Map| w1.fall(&map));
+        let w1 = world.clone();
         engine.register_fn("solid_goo", move |map: Map| w1.solid_goo(&map));
+        let w1 = world.clone();
+        engine.register_fn("model", move |name: &str| w1.model(name, 0));
+        let w1 = world.clone();
+        engine.register_fn("model", move |name: &str, version: INT| w1.model(name, version));
+        let w1 = world.clone();
+        engine.register_fn("end_model", move || w1.end_model());
+        let w1 = world.clone();
+        engine.register_fn("solid_model", move |name: &str, map: Map| w1.solid_model(name, &map));
         let w1 = world.clone();
         engine.register_fn("solid_tree", move |map: Map| w1.solid_tree(&map));
         for (name, flat) in [("camera", false), ("camera_flat", true)] {
@@ -979,10 +1385,15 @@ impl Script {
                     return Err(Failure::from("The camera needs a place, another to look at, and how much it sees"));
                 }
                 let (angle, wide) = if flat { (0.0, much) } else { (much, 0.0) };
-                w1.camera.set(Some(Camera { from: [x, y, z], to: [a, b, c], angle, wide }));
+                w1.camera.set(Some(Camera { from: [x, y, z], to: [a, b, c], angle, wide, up: UPRIGHT }));
                 Ok(())
             });
         }
+        let w1 = world.clone();
+        engine.register_fn("camera_up", move |x: D, y: D, z: D| {
+            w1.camera.set(Some(Camera { up: nums([x, y, z])?, ..w1.seen_by()? }));
+            Made::Ok(())
+        });
         let w1 = world.clone();
         engine.register_fn("haze", move |color: &str, near: D, far: D| {
             let [near, far] = nums([near, far])?;
@@ -994,9 +1405,22 @@ impl Script {
         });
         let w1 = world.clone();
         engine.register_fn("sky", move |top: &str, low: &str| {
-            w1.air.set(Air { sky: Some((w1.color(top)?, w1.color(low)?)), ..w1.air.get() });
+            w1.air.set(Air { sky: Some((w1.color(top)?, w1.color(low)?)), space: false, ..w1.air.get() });
             Made::Ok(())
         });
+        let w1 = world.clone();
+        engine.register_fn("space", move |dark: &str, dust: &str| {
+            w1.air.set(Air { sky: Some((w1.color(dark)?, w1.color(dust)?)), space: true, ..w1.air.get() });
+            Made::Ok(())
+        });
+        let w1 = world.clone();
+        engine.register_fn("sunlight", move |x: D, y: D, z: D, bright: D| {
+            let [x, y, z, bright] = nums([x, y, z, bright])?;
+            w1.air.set(Air { sun: Some((unit([x, y, z]), bright.clamp(0.0, 1.0))), ..w1.air.get() });
+            Made::Ok(())
+        });
+        let w1 = world.clone();
+        engine.register_fn("solid_planet", move |map: Map| w1.planet(&map));
         let w1 = world.clone();
         engine.register_fn("bend", move |right: D, up: D| {
             w1.air.set(Air { bend: nums([right, up])?, ..w1.air.get() });
@@ -1026,11 +1450,34 @@ impl Script {
             }
         });
         let w1 = world.clone();
+        engine.register_fn("play_notes", move |now: D, list: Array| w1.music.borrow_mut().get_or_insert_default().add(&now, &list));
+        let w1 = world.clone();
         engine.register_fn("held", move |key: &str| w1.held.borrow().contains(key));
         let w1 = world.clone();
         engine.register_fn("pressing", move |id: &str| w1.pressing.borrow().iter().any(|p| p == id));
         let w1 = world.clone();
+        engine.register_fn("aimed", move || -> D {
+            let map: Map = match &*w1.aimed.borrow() {
+                Some(crate::input::Focus::Cell(row, col)) => [("row", *row), ("col", *col)].into_iter().map(|(name, v)| (name.into(), D::from_int(v as INT))).collect(),
+                Some(crate::input::Focus::Spot(id)) => [("id".into(), D::from(id.clone()))].into_iter().collect(),
+                None => return D::UNIT,
+            };
+            map.into()
+        });
+        let w1 = world.clone();
+        engine.register_fn("fingers", move || -> Array {
+            let one = |&(finger, at, from): &(u32, (f32, f32), (f32, f32))| {
+                let mut map: Map = [("x", at.0), ("y", at.1), ("from_x", from.0), ("from_y", from.1)].into_iter().map(|(name, v)| (name.into(), D::from_float(v.into()))).collect();
+                map.insert("id".into(), D::from_int(finger.into()));
+                map.into()
+            };
+            w1.fingers.borrow().iter().map(one).collect()
+        });
+        let w1 = world.clone();
         engine.register_fn("clock", move || w1.clock.get());
+        let w1 = world.clone();
+        engine.register_fn("today", move || if w1.today.get() == 0 { w1.clock.get().div_euclid(86400) } else { w1.today.get() });
+        engine.register_fn("date_of", date_of);
         // Whole numbers work wherever others do, since a saved 3.0 can come back as 3.
         for (name, does) in [("sin", f64::sin as fn(f64) -> f64), ("cos", f64::cos), ("sqrt", f64::sqrt), ("floor", f64::floor), ("ceiling", f64::ceil), ("round", f64::round)] {
             engine.register_fn(name, move |v: INT| does(v as f64));
@@ -1053,6 +1500,26 @@ impl Script {
         engine.register_fn("make_level", move |context: NativeCallContext, number: INT, seed: INT| w1.level(number, Some(seed), |plan| context.call_fn("make", (plan,))));
         let w1 = world.clone();
         engine.register_fn("first_level", move || w1.recipe.as_ref().map_or(1, |r| INT::from(r.start.max(1))));
+        // The squares of a map from one number to another, as the fewest long strips across and down
+        engine.register_fn("stretches", |rows: Array, least: D, most: D| -> Made<Array> {
+            let [least, most] = nums([least, most])?;
+            let mut on = Vec::with_capacity(rows.len());
+            for row in rows {
+                let row = row.into_array().map_err(|_| Failure::from("stretches needs rows of numbers"))?;
+                on.push(row.iter().map(|v| num(v).map(|n| (least..=most).contains(&n))).collect::<Made<Vec<bool>>>()?);
+            }
+            Ok(stretches(&on).into_iter().map(|strip| D::from(strip.map(|n| D::from_int(n as INT)).to_vec())).collect())
+        });
+        let w1 = world.clone();
+        engine.register_fn("draw_stretches", move |list: Array, x: D, y: D, size: D, grow: D, round: D, fill: &str| {
+            let ([x, y, size, grow, round], color) = (nums([x, y, size, grow, round])?, w1.color(fill)?);
+            for strip in list {
+                let strip = strip.into_array().ok().and_then(|s| <[D; 4]>::try_from(s).ok()).ok_or_else(|| Failure::from("draw_stretches needs what stretches gave"))?;
+                let [col, row, wide, high] = nums(strip)?;
+                w1.add(Item::Shape(Shape { kind: Kind::Rect, plain: true, x: x + (col - grow) * size, y: y + (row - grow) * size, w: (wide + grow * 2.0) * size, h: (high + grow * 2.0) * size, round: round * size, color, ..Shape::default() }))?;
+            }
+            Made::Ok(())
+        });
         // The shortest way between two squares, by steps up, down, and to the sides, or [] when there's none.
         engine.register_fn("route", |rows: Array, from: Array, to: Array| -> Made<Array> {
             let blocked = blocks(rows);
@@ -1078,6 +1545,11 @@ impl Script {
             if let Some(random) = w1.random.borrow_mut().as_mut() {
                 random.shuffle(&mut items);
             }
+            items
+        });
+        // (The same order every time for the same number, such as for a deal that's known to be winnable)
+        engine.register_fn("shuffled", |mut items: Array, number: INT| {
+            Random::new(number as u64).shuffle(&mut items);
             items
         });
         let w1 = world.clone();
@@ -1132,6 +1604,15 @@ impl Script {
             let best = boards::best(rules, &boards::read(&board)?, player as i8, ahead.clamp(1, 8) as u32, random)?;
             Made::Ok(best.map_or(D::UNIT, |step| step.to_map()))
         });
+        // For any game of making lines, however long.
+        engine.register_fn("line_worth", |board: Array, count: INT, player: INT| {
+            Made::Ok(INT::from(boards::line_worth(&boards::read(&board)?, count.clamp(2, 10) as usize, player as i8)))
+        });
+        engine.register_fn("line_places", |board: Array, count: INT, player: INT, most: INT| {
+            let places = boards::line_places(&boards::read(&board)?, count.clamp(2, 10) as usize, player as i8);
+            let list = places.into_iter().take(most.clamp(1, 400) as usize);
+            Made::Ok(list.map(|((r, c), makes, stops)| D::from([r as INT, c as INT, makes.into(), stops.into()].map(D::from_int).to_vec())).collect::<Array>())
+        });
         engine.register_fn("winning_line", |board: Array, count: INT| {
             let line = boards::winning_line(&boards::read(&board)?, count.clamp(2, 10) as usize);
             Made::Ok(line.map_or_else(Array::new, |cells| cells.into_iter().map(|(r, c)| boards::at_map(r, c)).collect()))
@@ -1139,7 +1620,7 @@ impl Script {
     }
 
     pub fn has(&self, function: &str) -> bool {
-        self.ast.iter_functions().any(|f| f.name == function)
+        self.functions.contains(function)
     }
 
     /// Calls one of the script's functions, whose `this` is the game's state.
@@ -1152,11 +1633,40 @@ impl Script {
 }
 
 /// Which squares of some rows are solid. Each row is a list, with 0, false, or () for open, or text, with a dot, space, or 0.
-fn blocks(rows: Array) -> Vec<Vec<bool>> {
+pub(crate) fn blocks(rows: Array) -> Vec<Vec<bool>> {
     rows.into_iter().map(|row| match row.try_cast_result::<Array>() {
         Ok(row) => row.iter().map(|c| !(c.as_int() == Ok(0) || c.as_bool() == Ok(false) || c.is_unit())).collect(),
         Err(row) => row.to_string().chars().map(|c| c != '.' && c != ' ' && c != '0').collect(),
     }).collect()
+}
+
+/// Every run of true squares across, and every one down that's longer than a square, as [col, row, wide, high]. Drawn as
+/// boxes with round ends, they make one smooth shape.
+fn stretches(on: &[Vec<bool>]) -> Vec<[usize; 4]> {
+    let mut list = Vec::new();
+    let wide = on.iter().map(Vec::len).max().unwrap_or(0);
+    let is = |x: usize, y: usize| on.get(y).and_then(|row| row.get(x)).copied().unwrap_or(false);
+    let mut open = vec![None; wide];
+    for y in 0..=on.len() {
+        let mut from = None;
+        for (x, top) in open.iter_mut().enumerate() {
+            if is(x, y) {
+                from.get_or_insert(x);
+                top.get_or_insert(y);
+                continue;
+            }
+            if let Some(from) = from.take() {
+                list.push([from, y, x - from, 1]);
+            }
+            if let Some(top) = top.take().filter(|top| y - top > 1) {
+                list.push([x, top, 1, y - top]);
+            }
+        }
+        if let Some(from) = from {
+            list.push([from, y, wide - from, 1]);
+        }
+    }
+    list
 }
 
 /// The shortest way over open squares. Where it starts and ends can be solid themselves.
@@ -1210,6 +1720,7 @@ fn physics_on(things: Array, pull: Dynamic, seconds: Dynamic, ground: Vec<physic
             grip: one("grip", 0.7)?.max(0.0),
             weight: one("weight", 1.0)?.max(0.001),
             touches: Vec::new(),
+            hit: 0.0,
         })
     }).collect::<Made<Vec<_>>>()?;
     let movers = bodies.len();
@@ -1221,7 +1732,13 @@ fn physics_on(things: Array, pull: Dynamic, seconds: Dynamic, ground: Vec<physic
                 map.insert(name.into(), Dynamic::from_float(value));
             }
         }
+        map.insert("hit".into(), Dynamic::from_float(body.hit as FLOAT));
         map.insert("touches".into(), body.touches.iter().filter(|&&i| i < movers).map(|&i| Dynamic::from_int(i as INT)).collect::<Array>().into());
     }
     Ok(maps.into_iter().map(Dynamic::from).collect())
+}
+
+/// The number that gives a thing a pattern of its own, from its `seed`. 0 is for a pattern that comes from where it is.
+fn own_pattern(seed: f32) -> f32 {
+    1.0 + seed.abs() % 997.0
 }

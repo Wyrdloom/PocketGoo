@@ -1,0 +1,271 @@
+{
+ "name": "Mancala",
+ "category": "Strategy",
+ "order": 31,
+ "icon": "seedling",
+ "description": "Scoop up a bowl of little goos and drop them one by one around the board. Bring home the most, against a rival or a friend.",
+ "keywords": "kalah, sowing, bowls, seeds, stones, count and capture, two players, same phone, computer, 3d board game",
+ "how": [
+  "Tap one of your bowls to scoop up all its goos. They hop out one by one, into each bowl along the way.",
+  "The way goes down your side, into your home at the bottom, and up the other side. Their home is skipped.",
+  "When the last goo lands in your home, you go again.",
+  "When the last one lands in an empty bowl of yours, it brings the goos from the bowl across from it home too.",
+  "The game ends when one side has no goos left in its bowls. The other side keeps what it still has, and the most goos at home wins.",
+  "Play Sprig, Granny Marl, or the King of Gloom, or pick **Two players** to share the screen."
+ ],
+ "tips": [
+  "A bowl with as many goos as it has steps to your home gives you another turn. On Easy, a star shows which.",
+  "Play the bowls closest to your home first. They're quick to use again.",
+  "Look across before you play. A full bowl of theirs, facing an empty one of yours, is worth catching.",
+  "Don't leave a full bowl facing an empty one of theirs."
+ ],
+ "keys": "Move with the arrow keys and press Enter to scoop up a bowl, or press 1 to 6 for your bowls from the top down.",
+ "background": "sky",
+ "height": 1.6,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "solved": "You win!",
+ "levels": [
+  {
+   "name": "Easy",
+   "rival": 0,
+   "skill": 1
+  },
+  {
+   "name": "Medium",
+   "rival": 1,
+   "skill": 2
+  },
+  {
+   "name": "Hard",
+   "rival": 2,
+   "skill": 3
+  },
+  {
+   "name": "Two players",
+   "skill": 0
+  }
+ ],
+ "colors": {
+  "sky": "#8fd3f4",
+  "low": "#e2f6ee",
+  "ground": "#63b86a",
+  "blue": "#2f8bff",
+  "red": "#e5483f",
+  "sprig": "#46b83f",
+  "marl": "#e0568f",
+  "king": "#8a35c9",
+  "glass": "#a99cf2a8",
+  "deep": "#5146a8",
+  "home": "#443a94",
+  "shade": "#181d4ad8",
+  "panel": "#ffffff",
+  "ink": "#2b2340",
+  "light": "#ffffff",
+  "gold": "#ffc928",
+  "leaf": "#2f8f35",
+  "g0": "#ff6b5e",
+  "g1": "#ffb02e",
+  "g2": "#ffe14a",
+  "g3": "#6fd65c",
+  "g4": "#4fc9e8",
+  "g5": "#ff8fd0",
+  "petal": "#ff8fb8",
+  "stone": "#4b3fa0",
+  "edge": "#7a58e0",
+  "pit": "#171040",
+  "slab": "#8d90b5"
+ },
+ "sounds": {
+  "scoop": {
+   "wave": "sine",
+   "from": 260,
+   "to": 620,
+   "time": 0.16,
+   "volume": 0.35
+  },
+  "d0": {
+   "wave": "sine",
+   "from": 420,
+   "to": 330,
+   "time": 0.07,
+   "volume": 0.35
+  },
+  "d1": {
+   "wave": "sine",
+   "from": 470,
+   "to": 370,
+   "time": 0.07,
+   "volume": 0.35
+  },
+  "d2": {
+   "wave": "sine",
+   "from": 530,
+   "to": 415,
+   "time": 0.07,
+   "volume": 0.35
+  },
+  "d3": {
+   "wave": "sine",
+   "from": 595,
+   "to": 465,
+   "time": 0.07,
+   "volume": 0.35
+  },
+  "d4": {
+   "wave": "sine",
+   "from": 665,
+   "to": 520,
+   "time": 0.07,
+   "volume": 0.35
+  },
+  "d5": {
+   "wave": "sine",
+   "from": 745,
+   "to": 585,
+   "time": 0.07,
+   "volume": 0.35
+  },
+  "home": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 780,
+   "time": 0.12,
+   "volume": 0.3
+  },
+  "again": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.25,
+   "volume": 0.35
+  },
+  "catch": {
+   "wave": "triangle",
+   "from": 330,
+   "to": 990,
+   "time": 0.3,
+   "volume": 0.4
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.6,
+   "volume": 0.4
+  },
+  "lose": {
+   "wave": "sine",
+   "from": 360,
+   "to": 180,
+   "time": 0.5,
+   "volume": 0.3
+  }
+ },
+ "pieces": [],
+ "content": {
+  "rivals": [
+   {
+    "who": "Sprig",
+    "color": "sprig",
+    "eyes": "slits",
+    "hat": "leaf",
+    "hat_color": "leaf",
+    "lines": {
+     "start": [
+      "Little goos! Can I keep one?",
+      "I'll scoop gently. They're ticklish.",
+      "Whee! I mean, good luck."
+     ],
+     "again": [
+      "Again! Again!",
+      "Wheee, another go!"
+     ],
+     "catch": [
+      "Come live with me!",
+      "Gotcha! Sorry!"
+     ],
+     "ouch": [
+      "Hey, I was counting those!",
+      "Oh! All my friends!"
+     ],
+     "win": [
+      "I have so many friends now!"
+     ],
+     "lose": [
+      "You're so good at scooping!",
+      "They like your bowl better."
+     ]
+    }
+   },
+   {
+    "who": "Granny Marl",
+    "color": "marl",
+    "eyes": "slits",
+    "hat": "cloud",
+    "hat_color": "#ffffff",
+    "lines": {
+     "start": [
+      "Warm hands, dear. They like warm hands.",
+      "I count them every night. Forty-eight.",
+      "Slowly, dear. Nobody likes to be flung."
+     ],
+     "again": [
+      "And one more, for luck.",
+      "My turn still, dear."
+     ],
+     "catch": [
+      "In you come, dears. Wipe your feet.",
+      "Supper is ready, little ones!"
+     ],
+     "ouch": [
+      "Oh, you cheeky thing.",
+      "I was fattening those up, dear."
+     ],
+     "win": [
+      "A full house. Lovely."
+     ],
+     "lose": [
+      "Well scooped, dear.",
+      "Take a scarf for each of them."
+     ]
+    }
+   },
+   {
+    "who": "King of Gloom",
+    "color": "king",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "gold",
+    "lines": {
+     "start": [
+      "Subjects, assemble. In bowls.",
+      "They giggle. I permit it.",
+      "I shall sow. And I shall reap."
+     ],
+     "again": [
+      "I'm not finished.",
+      "The King goes on."
+     ],
+     "catch": [
+      "Seized, for the crown.",
+      "They are mine now. All ticklish of them."
+     ],
+     "ouch": [
+      "Treason, in tiny portions!",
+      "You there! Unhand my bowl!"
+     ],
+     "win": [
+      "They chose the gloom. It's cozy."
+     ],
+     "lose": [
+      "They left… laughing. Hm. Well played.",
+      "Visit me sometimes, little ones."
+     ]
+    }
+   }
+  ]
+ },
+ "settings": {}
+}

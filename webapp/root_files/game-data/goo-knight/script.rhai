@@ -24,15 +24,6 @@ fn catch_up() {
 
 /* ---- The tale ---- */
 
-fn tell(part) {
-    let lines = content("tale")[part];
-    if lines == () || this.told.contains(part) { return; }
-    this.told.push(part);
-    this.talk = lines;
-    this.said = 0;
-}
-fn talking() { this.talk != () && this.talk.len() > 0 }
-
 /* ---- Stages ---- */
 
 fn land_of(stage) { min((stage - 1) / 10, 3) }
@@ -156,28 +147,22 @@ fn about(room) {
     switch room.kind { "double" => "Potion that doubles your number", "poison" => "Poison that halves your number", "king" => "The guard, " + room.n, "sword" => "Sword that adds " + room.n, "key" => "Key to the barred rooms", _ => "Goo with " + room.n + (if room.grow == () { "" } else { ", growing by " + room.grow }) }
 }
 
-fn map_button() { #{ id: "map", x: 0.83, y: 0.03, w: 0.14, h: 0.14, label: "Map of stages" } }
-
 fn stops() { map_places(10, 0.18, 0.5, 0.64, 0.7) }
 
+fn map_button() { #{ id: "map", x: 0.83, y: 0.03, w: 0.14, h: 0.14, label: "Map of stages" } }
+fn map() { #{ each: "Stage", places: stops(), first: this.page * 10 + 1, stars: this.stars, reached: this.reached, now: this.stage, far: if this.page == 2 { "Stage " + this.reached }, far_color: "king", far_says: "Stage " + this.reached + ", past the clouds", back_says: "Back to stage " + this.stage } }
+fn page_spots() {
+    let all = [];
+    if this.page > 0 { all.push(#{ id: "back", x: 0.03, y: 0.03, w: 0.13, h: 0.13, label: "The land before" }); }
+    if this.page < 2 { all.push(#{ id: "on", x: 0.84, y: 0.03, w: 0.13, h: 0.13, label: "The next land" }); }
+    all
+}
+fn buttons() { [["go", if this.phase == "won" { "Stage " + (this.stage + 1) } else { "Try this stage again" }]] }
 fn spots() {
     this.catch_up();
-    if this.talking() { return [#{ id: "next", x: 0.0, y: 0.0, w: 1.0, h: 1.5, label: "Go on" }, #{ id: "skip", x: 0.75, y: 1.38, w: 0.21, h: 0.09, label: "Skip this part of the story" }]; }
-    if this.phase == "map" {
-        let all = [];
-        let places = stops();
-        for i in 0..10 {
-            let n = this.page * 10 + i + 1;
-            if n > this.reached { break; }
-            all.push(#{ id: "stop" + n, x: places[i][0] - 0.07, y: places[i][1] - 0.07, w: 0.14, h: 0.14, label: "Stage " + n + (if n <= this.stars.len() { ", " + this.stars[n - 1] + " of 3 stars" } else { "" }) });
-        }
-        if this.page > 0 { all.push(#{ id: "back", x: 0.03, y: 0.03, w: 0.13, h: 0.13, label: "The land before" }); }
-        if this.page < 2 { all.push(#{ id: "on", x: 0.84, y: 0.03, w: 0.13, h: 0.13, label: "The next land" }); }
-        if this.page == 2 && this.reached > 30 { all.push(#{ id: "far", x: 0.51, y: 1.34, w: 0.45, h: 0.12, label: "Stage " + this.reached + ", past the clouds" }); }
-        all.push(#{ id: "close", x: 0.04, y: 1.34, w: 0.43, h: 0.12, label: "Back to stage " + this.stage });
-        return all;
-    }
-    if this.phase != "play" { return [this.map_button(), #{ id: "go", x: 0.2, y: 0.84, w: 0.6, h: 0.13, label: if this.phase == "won" { "Stage " + (this.stage + 1) } else { "Try this stage again" } }]; }
+    if this.talking() { return talk_spots(); }
+    if this.phase == "map" { return map_spots(this.map()) + this.page_spots(); }
+    if this.phase != "play" { return [this.map_button()] + card_spots(this.buttons()); }
     look();
     let all = [this.map_button()];
     let rooms = this.towers[this.now];
@@ -193,12 +178,11 @@ fn spots() {
 
 fn play_stage(n) { this.stage = n; this.lay_out(); this.tell("stage" + n); }
 
+// Nothing here moves by itself, so a tap always goes on
+fn go_on() { this.said += 1; sound("tap"); if this.said >= this.talk.len() { this.hush(); } }
+
 fn on_spot(id) {
-    if this.talking() {
-        if id == "next" { this.said += 1; sound("tap"); } else if id == "skip" { this.said = this.talk.len(); sound("tap"); } else { return false; }
-        if this.said >= this.talk.len() { this.talk = []; }
-        return "keep";
-    }
+    if this.talk_spot(id) { return "keep"; }
     if id == "map" { sound("tap"); this.before = this.phase; this.phase = "map"; this.page = min(land_of(this.stage), 2); return "keep"; }
     if this.phase == "map" {
         sound("tap");
@@ -206,8 +190,7 @@ fn on_spot(id) {
             "back" => { this.page = max(this.page - 1, 0); return "keep"; }
             "on" => { this.page = min(this.page + 1, 2); return "keep"; }
             "close" => { this.phase = this.before; return "keep"; }
-            "far" => { this.play_stage(this.reached); return "fresh"; }
-            _ => { let n = if id.starts_with("stop") { parse_int(id.sub_string(4)) } else { 0 }; if n < 1 || n > this.reached { return false; } this.play_stage(n); return "fresh"; }
+            _ => { let n = map_choice(this.map(), id); if n < 1 { return false; } this.play_stage(n); return "fresh"; }
         }
     }
     if id == "go" {
@@ -255,7 +238,7 @@ fn on_spot(id) {
         if this.is_boss() { this.tell("free" + this.stage / 10); }
         sound("win");
         shake(0.5);
-        for k in 0..4 { burst(0.2 + k * 0.2, 0.5, ["hero", "gold", "king", "double"][k], 24); }
+        fireworks(["hero", "gold", "king", "double"], 0.5);
     } else {
         this.now += 1;
         this.at = -1;
@@ -388,12 +371,8 @@ fn draw_map() {
         if this.page == 1 { rect(tx + 0.01, ty - 0.02, 0.03, 0.09, 0.015, shades[1]); } else if this.page == 2 { triangle(tx - 0.01, ty - 0.02, 0.07, 0.08, shades[1]); } else { plain_oval(tx - 0.018, ty + 0.012, 0.046, 0.044, shades[1]); plain_oval(tx + 0.022, ty + 0.006, 0.05, 0.048, shades[1]); oval(tx - 0.004, ty - 0.022, 0.058, 0.058, shades[1]); }
     }
     text(land.name, 0.5, 0.1, 0.072, "light");
-    let got = 0;
-    let stars = [];
-    for i in this.page * 10..min(this.page * 10 + 10, this.stars.len()) { got += this.stars[i]; stars.push(this.stars[i]); }
-    rect(0.36, 0.155, 0.28, 0.085, 0.042, "shade");
-    sign("star", 0.385, 0.168, 0.058, 0.058, "gold");
-    text_left(got + " of 30", 0.46, 0.199, 0.042, "light");
+    let map = this.map();
+    draw_map_stars(map, 0.34, 0.155);
     let places = stops();
     // The friend waits past the last stop
     let last = places[9];
@@ -401,15 +380,8 @@ fn draw_map() {
     let free = this.stars.len() >= this.page * 10 + 10;
     goo(#{ name: "map " + land.friend, x: last[0] - 0.33, y: last[1] - 0.1, size: 0.17, color: p.color, mood: if free { "joy" } else { "worried" } });
     if !free { for i in 0..5 { rect(last[0] - 0.335 + i * 0.042, last[1] - 0.12, 0.013, 0.2, 0.006, "steel"); } rect(last[0] - 0.345, last[1] - 0.13, 0.2, 0.022, 0.01, "steel"); }
-    level_map(#{ places: places, first: this.page * 10 + 1, stars: stars, open: limit(this.reached - this.page * 10, 0, 10), now: this.stage - 1 - this.page * 10, size: 0.13, path: "path", paint: "button", closed: "closed", star: "gold", ink: "light" });
-    for b in this.spots() {
-        switch b.id {
-            "back" | "on" => { rect(b.x, b.y, b.w, b.h, 0.05, "button"); sign("arrow", b.x + 0.03, b.y + 0.03, 0.07, 0.07, "light", if b.id == "back" { 180 } else { 0 }); }
-            "far" => { rect(b.x, b.y, b.w, b.h, 0.05, "king"); text("Stage " + this.reached, b.x + b.w / 2, b.y + b.h / 2, 0.05, "light"); }
-            "close" => { rect(b.x, b.y, b.w, b.h, 0.05, "button"); text("Back", b.x + b.w / 2, b.y + b.h / 2, 0.05, "light"); }
-            _ => {}
-        }
-    }
+    draw_map_path(map);
+    for b in this.page_spots() { rect(b.x, b.y, b.w, b.h, 0.05, "button"); sign("arrow", b.x + 0.03, b.y + 0.03, 0.07, 0.07, "light", if b.id == "back" { 180 } else { 0 }); }
 }
 
 fn draw() {
@@ -461,37 +433,21 @@ fn draw() {
     tag("" + this.hero, x, y + size + 0.24, "tag", 0.052 + 0.02 * changed("hero", this.hero));
 
     let king = this.towers[this.towers.len() - 1][0];
-    rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
-    text("Stage " + this.stage, 0.165, 0.073, 0.05, "light");
+    badge("Stage " + this.stage, 0.03, 0.03, 0.27);
     rect(0.03, 0.125, 0.27, 0.085, 0.042, "king");
     text((if this.stage == 30 { "King " } else { "Guard " }) + king.n, 0.165, 0.168, if king.n > 999 { 0.034 } else { 0.042 }, "light");
     // Which tower this is, of how many
     let n = this.towers.len();
     for t in 0..n { plain_oval(0.165 - (n - 1) * 0.024 + t * 0.048 - 0.014, 0.228, 0.028, 0.028, if t < this.now || this.phase == "won" { "hero" } else if t == this.now { "gold" } else { "shade" }); }
 
-    let b = this.map_button();
-    rect(b.x, b.y, b.w, b.h, 0.05, "button");
-    tube([[b.x + 0.035, b.y + 0.105], [b.x + 0.075, b.y + 0.08], [b.x + 0.055, b.y + 0.055], [b.x + 0.105, b.y + 0.035]], 0.014, "path");
-    for i in 0..2 { plain_oval(b.x + [0.02, 0.09][i], b.y + [0.09, 0.02][i], 0.03, 0.03, "gold"); }
+    draw_map_button(this.map_button());
     if this.talking() {
-        let line = this.talk[this.said];
-        let who = content("people")[line[0]];
-        who.name = "talk " + line[0]; who.says = line[1]; who.y = 1.04; who.h = 0.31; who.right = line[0] != "pip"; who.box = "light"; who.ink = "ink";
-        speech(who);
-        rect(0.75, 1.38, 0.21, 0.09, 0.045, "shade");
-        text("Skip", 0.855, 1.427, 0.043, "light");
-        for i in 0..this.talk.len() { plain_oval(0.07 + i * 0.045, 1.412, 0.025, 0.025, if i == this.said { "light" } else { "shade" }); }
+        this.draw_talk();
         return;
     }
     if this.phase != "play" {
         let won = this.phase == "won";
-        rect(0.09, 0.4, 0.82, 0.61, 0.06, "shade");
-        rect(0.11, 0.42, 0.78, 0.57, 0.05, "panel");
         let head = if !won { "They were stronger" } else if this.is_boss() { content("people")[land.friend].who + " is free!" } else { "The guard is beaten!" };
-        text(head, 0.5, 0.49, 0.062, if won { "king" } else { "foetag" });
-        if won { for i in 0..3 { let big = if i == 1 { 0.12 } else { 0.1 }; sign("star", 0.5 + (i - 1) * 0.13 - big / 2, 0.6 - big / 2, big, big, if i < this.won { "gold" } else { "closed" }); } }
-        goo(#{ name: "cheer", x: if won { 0.425 } else { 0.4 }, y: if won { 0.67 } else { 0.58 }, size: if won { 0.15 } else { 0.2 }, color: "hero", mood: if won { "joy" } else { "sad" } });
-        rect(0.2, 0.84, 0.6, 0.13, 0.05, "button");
-        text(if won { "Stage " + (this.stage + 1) } else { "Try this stage again" }, 0.5, 0.905, 0.052, "light");
+        draw_card(#{ title: head, good: won, stars: if won { this.won }, goo: "hero" }, this.buttons());
     }
 }

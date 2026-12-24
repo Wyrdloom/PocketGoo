@@ -1,0 +1,941 @@
+{
+ "name": "Goo Colony",
+ "category": "Strategy",
+ "order": 14,
+ "icon": "campfire",
+ "description": "Dig a cozy home under the hill for goos you know by name, keep them fed and warm, and find out what sleeps far below.",
+ "keywords": "colony, underground, dig, burrow, base, rooms, jobs, sim, simulation, management, survival, seasons, caves, story, cozy, idle, relaxing, strategy",
+ "how": [
+  "Tap the soil next to a space you have, and somebody digs it out.",
+  "Tap an empty space to make a room there. Its air and warmth show above the choices.",
+  "Drag a goo to a room or some soil to give it that job. Tap a goo to see what it's good at, and what it dislikes.",
+  "Press Air or Warm to see where they reach. Air Moss gives air, and a Warm Spring heats what's around it.",
+  "Follow the goals to open four depths, each with things to find and somebody to befriend.",
+  "A goo that's hungry, cold, or short of air naps until things improve. Nobody is ever lost, and the colony goes on while you're away."
+ ],
+ "tips": [
+  "It gets colder the deeper you go, and in winter. Put Warm Springs between the rooms that need them.",
+  "Air goes through open spaces, not through soil. Each Air Moss also only has enough for a few goos.",
+  "Gardens like water. Leave a leak beside one, or build a Well on it for all the gardens around.",
+  "A goo works much faster at what it's good at, and slower at what it dislikes.",
+  "Somebody new comes when there's a free bed, enough food, and good cheer. Be ready for one more to feed.",
+  "Sparkles in the soil mean something is hidden there."
+ ],
+ "keys": "Move around with the arrow keys, and press Enter to choose. G goes to the next goo, A shows the air, W the warmth, F makes time go faster, and Backspace closes.",
+ "pad_how": "Move around with the stick or D-pad, and press A to choose. RB goes to the buttons and back, X goes to the next goo, Y shows air and warmth in turn, and B closes.",
+ "pad": {
+  "x": "g",
+  "y": "v"
+ },
+ "background": "deep",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start a new colony? You'll lose this one, with everyone in it.",
+ "settings": {
+  "pebbles": 30,
+  "food": 16,
+  "day_seconds": 60,
+  "season_days": 4
+ },
+ "levels": [],
+ "content": {
+  "kinds": [
+   "garden",
+   "beds",
+   "moss",
+   "spring",
+   "workshop",
+   "playroom",
+   "pantry",
+   "well",
+   "crystal",
+   "song"
+  ],
+  "garden": {
+   "name": "Kitchen Garden",
+   "short": "Garden",
+   "does": "+Food",
+   "cost": 12,
+   "stage": 0,
+   "job": "garden",
+   "places": 1,
+   "wall": "#6b8f3c",
+   "about": "Somebody grows berries here. They like warmth and water."
+  },
+  "beds": {
+   "name": "Beds",
+   "short": "Beds",
+   "does": "Sleeps 4",
+   "cost": 12,
+   "stage": 0,
+   "places": 0,
+   "wall": "#7a5aa8",
+   "about": "Rest is quicker here, and a free bed brings somebody new."
+  },
+  "moss": {
+   "name": "Air Moss",
+   "short": "Air Moss",
+   "does": "+Air",
+   "cost": 10,
+   "stage": 0,
+   "places": 0,
+   "wall": "#2f7d6a",
+   "about": "Air for 4 more goos, in the open spaces around it."
+  },
+  "spring": {
+   "name": "Warm Spring",
+   "short": "Spring",
+   "does": "+Warmth",
+   "cost": 16,
+   "stage": 0,
+   "places": 0,
+   "wall": "#b5603c",
+   "about": "Heats what's around it, even through soil."
+  },
+  "workshop": {
+   "name": "Workshop",
+   "short": "Workshop",
+   "does": "+Pebbles",
+   "cost": 18,
+   "stage": 1,
+   "job": "craft",
+   "places": 1,
+   "wall": "#4f6690",
+   "about": "Somebody makes building pebbles here."
+  },
+  "playroom": {
+   "name": "Playroom",
+   "short": "Playroom",
+   "does": "+Cheer",
+   "cost": 16,
+   "stage": 1,
+   "places": 0,
+   "wall": "#c25b86",
+   "about": "Goos who feel low come here to play."
+  },
+  "pantry": {
+   "name": "Pantry",
+   "short": "Pantry",
+   "does": "Holds 30",
+   "cost": 14,
+   "stage": 0,
+   "places": 0,
+   "wall": "#94683f",
+   "about": "Room for 30 more food."
+  },
+  "well": {
+   "name": "Well",
+   "short": "Well",
+   "does": "Water",
+   "cost": 10,
+   "stage": 0,
+   "places": 0,
+   "wall": "#3d7fa8",
+   "about": "Stops the leak, and waters the gardens around it."
+  },
+  "crystal": {
+   "name": "Crystal Bed",
+   "short": "Crystals",
+   "does": "+Crystals",
+   "cost": 20,
+   "stage": 1,
+   "job": "crystal",
+   "places": 1,
+   "wall": "#3b6fb0",
+   "about": "Somebody grows more crystals here."
+  },
+  "song": {
+   "name": "Song Hall",
+   "short": "Song Hall",
+   "does": "+Songs",
+   "cost": 24,
+   "gems": 6,
+   "stage": 2,
+   "job": "sing",
+   "places": 2,
+   "wall": "#6a4fc0",
+   "about": "Songs cheer everyone up, and carry far down below."
+  },
+  "goos": [
+   {
+    "name": "Pip",
+    "color": "#ffc93c",
+    "good": "garden",
+    "not": "deep",
+    "dress": "sprout",
+    "line": "I talk to the berries. They're good listeners."
+   },
+   {
+    "name": "Bramble",
+    "color": "#5fc45a",
+    "good": "dig",
+    "not": "sing",
+    "dress": "helmet",
+    "line": "Point me at some soil!"
+   },
+   {
+    "name": "Dot",
+    "color": "#ff7fb0",
+    "good": "craft",
+    "not": "cold",
+    "dress": "bow",
+    "line": "I can make that. Whatever it is."
+   },
+   {
+    "name": "Fennel",
+    "color": "#58d6b2",
+    "good": "garden",
+    "not": "dig",
+    "dress": "straw",
+    "line": "Something smells green down here. Lovely."
+   },
+   {
+    "name": "Tumble",
+    "color": "#ff9447",
+    "good": "sing",
+    "not": "craft",
+    "dress": "phones",
+    "line": "I hum when I'm happy. I hum a lot."
+   },
+   {
+    "name": "Mochi",
+    "color": "#f7ead6",
+    "good": "forage",
+    "not": "crystal",
+    "dress": "chef",
+    "line": "Is it lunch? It feels like lunch."
+   },
+   {
+    "name": "Flint",
+    "color": "#93a3bd",
+    "good": "craft",
+    "not": "damp",
+    "dress": "glasses",
+    "line": "I measured the tunnel twice. It's a tunnel."
+   },
+   {
+    "name": "Clover",
+    "color": "#a8dc3f",
+    "good": "garden",
+    "not": "crystal",
+    "dress": "flower",
+    "line": "I brought seeds! And more seeds."
+   },
+   {
+    "name": "Ember",
+    "color": "#f2564b",
+    "good": "dig",
+    "not": "cold",
+    "dress": "beanie",
+    "line": "The deeper, the better. Bring a blanket."
+   },
+   {
+    "name": "Nettle",
+    "color": "#2fb7c4",
+    "good": "crystal",
+    "not": "forage",
+    "dress": "monocle",
+    "line": "Shiny things, neatly in rows. Perfect."
+   },
+   {
+    "name": "Soot",
+    "color": "#8a5cc2",
+    "good": "crystal",
+    "not": "garden",
+    "dress": "scarf",
+    "line": "I only lay down for a minute. What year is it?"
+   },
+   {
+    "name": "Wisp",
+    "color": "#cdb9ff",
+    "good": "sing",
+    "not": "dig",
+    "dress": "star",
+    "line": "I dreamed of a song. I think it was real."
+   }
+  ],
+  "depths": [
+   "Rootwood",
+   "Glimmer Hollows",
+   "The Old Halls",
+   "The Sleeping Heart"
+  ],
+  "goals": [
+   {
+    "d": 0,
+    "what": "dug",
+    "n": 1,
+    "says": "Tap the soil beside your home to dig",
+    "pay": 8
+   },
+   {
+    "d": 0,
+    "what": "have",
+    "k": "garden",
+    "n": 1,
+    "says": "Tap the new space, and make a garden",
+    "pay": 10
+   },
+   {
+    "d": 0,
+    "what": "have",
+    "k": "beds",
+    "n": 1,
+    "says": "Dig out one more space for some beds",
+    "pay": 10
+   },
+   {
+    "d": 0,
+    "what": "goos",
+    "n": 4,
+    "says": "A free bed brings somebody new",
+    "pay": 10
+   },
+   {
+    "d": 0,
+    "what": "have",
+    "k": "moss",
+    "n": 1,
+    "says": "Grow Air Moss, so everyone can breathe",
+    "pay": 12
+   },
+   {
+    "d": 0,
+    "what": "have",
+    "k": "spring",
+    "n": 1,
+    "says": "Make a Warm Spring before winter",
+    "pay": 14
+   },
+   {
+    "d": 0,
+    "what": "goos",
+    "n": 5,
+    "says": "Be 5 goos",
+    "pay": 20
+   },
+   {
+    "d": 1,
+    "what": "deep",
+    "n": 2,
+    "says": "Dig down into the Glimmer Hollows",
+    "pay": 14
+   },
+   {
+    "d": 1,
+    "what": "have",
+    "k": "workshop",
+    "n": 1,
+    "says": "Make a Workshop, for more pebbles",
+    "pay": 14
+   },
+   {
+    "d": 1,
+    "what": "gems",
+    "n": 8,
+    "says": "Find 8 crystals",
+    "pay": 14
+   },
+   {
+    "d": 1,
+    "what": "friends",
+    "n": 1,
+    "says": "Befriend a creature with a snack",
+    "pay": 14
+   },
+   {
+    "d": 1,
+    "what": "have",
+    "k": "playroom",
+    "n": 1,
+    "says": "Make a Playroom, to cheer everyone up",
+    "pay": 16
+   },
+   {
+    "d": 1,
+    "what": "goos",
+    "n": 7,
+    "says": "Be 7 goos",
+    "pay": 25
+   },
+   {
+    "d": 2,
+    "what": "deep",
+    "n": 3,
+    "says": "Dig down into the Old Halls",
+    "pay": 16
+   },
+   {
+    "d": 2,
+    "what": "ruins",
+    "n": 1,
+    "says": "Find what's left of the old colony",
+    "pay": 16
+   },
+   {
+    "d": 2,
+    "what": "levels",
+    "n": 2,
+    "says": "Make 2 rooms better, to level 2",
+    "pay": 20
+   },
+   {
+    "d": 2,
+    "what": "ruins",
+    "n": 3,
+    "says": "Find all 3 parts of the old song",
+    "pay": 20
+   },
+   {
+    "d": 2,
+    "what": "have",
+    "k": "song",
+    "n": 1,
+    "says": "Make a Song Hall",
+    "pay": 20
+   },
+   {
+    "d": 2,
+    "what": "goos",
+    "n": 9,
+    "says": "Be 9 goos",
+    "pay": 30
+   },
+   {
+    "d": 3,
+    "what": "deep",
+    "n": 4,
+    "says": "Dig down to where the heart sleeps",
+    "pay": 20
+   },
+   {
+    "d": 3,
+    "what": "heart",
+    "n": 1,
+    "says": "Find the Heart of the Hill",
+    "pay": 30
+   },
+   {
+    "d": 3,
+    "what": "songs",
+    "n": 100,
+    "says": "Sing until the heart wakes up",
+    "pay": 60
+   }
+  ],
+  "friends": {
+   "snail": {
+    "name": "Hush the snail",
+    "likes": 8,
+    "gives": "Food brought to the door every morning"
+   },
+   "glow": {
+    "name": "Glim the glowworm",
+    "likes": 12,
+    "gives": "Better air everywhere"
+   },
+   "mole": {
+    "name": "Mumble the mole",
+    "likes": 15,
+    "gives": "Everyone digs faster"
+   },
+   "newt": {
+    "name": "Cinder the newt",
+    "likes": 18,
+    "gives": "Warmth everywhere"
+   }
+  },
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "happy"
+   },
+   "pip": {
+    "who": "Pip",
+    "color": "#ffc93c",
+    "mood": "happy",
+    "hat": "leaf",
+    "hat_color": "good"
+   },
+   "brave": {
+    "who": "Bramble",
+    "color": "#5fc45a",
+    "mood": "happy"
+   },
+   "cold": {
+    "who": "Bramble",
+    "color": "#5fc45a",
+    "mood": "worried"
+   },
+   "stone": {
+    "who": "Old Writing",
+    "color": "#a99be0",
+    "mood": "asleep"
+   },
+   "soot": {
+    "who": "Soot",
+    "color": "#8a5cc2",
+    "mood": "sleepy",
+    "eyes": "round"
+   },
+   "wisp": {
+    "who": "Wisp",
+    "color": "#cdb9ff",
+    "mood": "surprised",
+    "hat": "star",
+    "hat_color": "star"
+   },
+   "heart": {
+    "who": "The Heart",
+    "color": "ember",
+    "mood": "joy",
+    "hat": "heart",
+    "hat_color": "light"
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "pip",
+     "The winters get longer every year. This hill feels warm, so let's live inside it!"
+    ],
+    [
+     "brave",
+     "I'll dig. You just show me where."
+    ]
+   ],
+   "d1": [
+    [
+     "brave",
+     "Hear that? The ground rings like a bell down there."
+    ],
+    [
+     "pip",
+     "Crystals! Mind the cold, though. It bites, further down."
+    ]
+   ],
+   "d2": [
+    [
+     "cold",
+     "Those are walls. Somebody lived here, long before us."
+    ]
+   ],
+   "ruin1": [
+    [
+     "stone",
+     "We were forty, and the Heart of the Hill kept us warm."
+    ]
+   ],
+   "ruin2": [
+    [
+     "stone",
+     "Then we moved up to see the sun, and nobody sang to it any more."
+    ]
+   ],
+   "ruin3": [
+    [
+     "stone",
+     "It isn't gone, only asleep. It would know our song."
+    ],
+    [
+     "pip",
+     "So that's why the winters grew! Let's learn that song."
+    ]
+   ],
+   "d3": [
+    [
+     "pip",
+     "It's right below us. Can you feel it? One slow beat, then nothing."
+    ]
+   ],
+   "heart": [
+    [
+     "you",
+     "A heart as big as a room, and it's fast asleep."
+    ],
+    [
+     "pip",
+     "Song Halls, everyone! As many voices as we have."
+    ]
+   ],
+   "awake": [
+    [
+     "heart",
+     "Oh! A song. I dreamed that somebody would come."
+    ],
+    [
+     "heart",
+     "Stay as long as you like. I'll keep the cold away."
+    ],
+    [
+     "pip",
+     "You heard it. This is home now!"
+    ]
+   ],
+   "soot": [
+    [
+     "soot",
+     "Hm? I only lay down for a minute. Who are all of you?"
+    ]
+   ],
+   "wisp": [
+    [
+     "wisp",
+     "I was dreaming of a song. Can I stay and sing it?"
+    ]
+   ],
+   "winter": [
+    [
+     "cold",
+     "Snow! Winter makes every room colder. Warm Springs will help."
+    ]
+   ],
+   "leak": [
+    [
+     "brave",
+     "Oops, a leak! Rooms get chilly if it spreads. Gardens love it, though."
+    ]
+   ]
+  }
+ },
+ "colors": {
+  "deep": "#2a1b2e",
+  "hero": "#2f8bff",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "shade": "#1d1538d8",
+  "tile": "#4a3a78",
+  "tile2": "#5d4b92",
+  "button": "#2f7de0",
+  "off": "#7d7896",
+  "good": "#2f9e55",
+  "bad": "#d23c4e",
+  "star": "#ffc83d",
+  "gold": "#ffc83d",
+  "berry": "#e5486d",
+  "berry2": "#ff8aa6",
+  "leaf": "#58b947",
+  "leaf2": "#2f8a4a",
+  "pebble": "#b9b3c9",
+  "crystal": "#5fd4ff",
+  "crystal2": "#a78bff",
+  "warm": "#ff9a3c",
+  "airy": "#6fe0b0",
+  "cold": "#8fc8ff",
+  "water": "#4fb4ea",
+  "wood": "#8a5a3a",
+  "wood2": "#b9804f",
+  "steel": "#8b93ad",
+  "dark": "#170f24",
+  "ember": "#ff6a3c",
+  "rope": "#e2c48e",
+  "lamp": "#ffe2a0",
+  "mush": "#ff8f6b"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 520,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "dig": {
+   "wave": "triangle",
+   "from": 150,
+   "to": 90,
+   "time": 0.1,
+   "volume": 0.16
+  },
+  "open": {
+   "wave": "triangle",
+   "from": 180,
+   "to": 420,
+   "time": 0.3,
+   "volume": 0.3
+  },
+  "build": {
+   "wave": "triangle",
+   "from": 240,
+   "to": 560,
+   "time": 0.24,
+   "volume": 0.3
+  },
+  "find": {
+   "wave": "sine",
+   "from": 620,
+   "to": 1240,
+   "time": 0.45,
+   "volume": 0.28
+  },
+  "goal": {
+   "wave": "triangle",
+   "from": 620,
+   "to": 1040,
+   "time": 0.35,
+   "volume": 0.3
+  },
+  "star": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1300,
+   "time": 0.7,
+   "volume": 0.35
+  },
+  "hello": {
+   "wave": "sine",
+   "from": 480,
+   "to": 760,
+   "time": 0.25,
+   "volume": 0.26
+  },
+  "coins": {
+   "wave": "triangle",
+   "from": 880,
+   "to": 1400,
+   "time": 0.25,
+   "volume": 0.26
+  },
+  "no": {
+   "wave": "sine",
+   "from": 260,
+   "to": 180,
+   "time": 0.14,
+   "volume": 0.25
+  },
+  "yawn": {
+   "wave": "sine",
+   "from": 420,
+   "to": 240,
+   "time": 0.4,
+   "volume": 0.12
+  }
+ },
+ "pieces": [],
+ "pictures": {
+  "in garden": [
+   {"kind": "rect", "x": 0.32, "y": 0.87, "w": 0.62, "h": 0.13, "color": "wood2", "round": 0.03},
+   {"kind": "rect", "x": 0.345, "y": 0.87, "w": 0.57, "h": 0.035, "color": "#4a2f26", "plain": true},
+   {"kind": "rect", "x": 0.584, "y": 0.444, "w": 0.072, "h": 0.012, "color": "steel", "round": 0.006, "angle": 90.0},
+   {"kind": "rect", "x": 0.5, "y": 0.46, "w": 0.24, "h": 0.045, "color": "steel", "round": 0.02}
+  ],
+  "in beds": [
+   {"kind": "rect", "x": 0.32, "y": 0.83, "w": 0.03, "h": 0.17, "color": "wood", "round": 0.01},
+   {"kind": "rect", "x": 0.32, "y": 0.9, "w": 0.2, "h": 0.07, "color": "wood2", "round": 0.02},
+   {"kind": "rect", "x": 0.345, "y": 0.855, "w": 0.17, "h": 0.06, "color": "light", "round": 0.025},
+   {"kind": "rect", "x": 0.395, "y": 0.85, "w": 0.125, "h": 0.075, "color": "#e5678f", "round": 0.025},
+   {"kind": "rect", "x": 0.535, "y": 0.83, "w": 0.03, "h": 0.17, "color": "wood", "round": 0.01},
+   {"kind": "rect", "x": 0.535, "y": 0.9, "w": 0.2, "h": 0.07, "color": "wood2", "round": 0.02},
+   {"kind": "rect", "x": 0.56, "y": 0.855, "w": 0.17, "h": 0.06, "color": "light", "round": 0.025},
+   {"kind": "rect", "x": 0.61, "y": 0.85, "w": 0.125, "h": 0.075, "color": "#4f8fe0", "round": 0.025},
+   {"kind": "rect", "x": 0.75, "y": 0.83, "w": 0.03, "h": 0.17, "color": "wood", "round": 0.01},
+   {"kind": "rect", "x": 0.75, "y": 0.9, "w": 0.2, "h": 0.07, "color": "wood2", "round": 0.02},
+   {"kind": "rect", "x": 0.775, "y": 0.855, "w": 0.17, "h": 0.06, "color": "light", "round": 0.025},
+   {"kind": "rect", "x": 0.825, "y": 0.85, "w": 0.125, "h": 0.075, "color": "#53b87a", "round": 0.025},
+   {"kind": "moon", "x": 0.84, "y": 0.5, "w": 0.1, "h": 0.1, "color": "lamp"}
+  ],
+  "in moss": [
+   {"kind": "oval", "x": 0.34, "y": 0.8, "w": 0.3, "h": 0.21, "color": "leaf2"},
+   {"kind": "oval", "x": 0.54, "y": 0.75, "w": 0.32, "h": 0.26, "color": "airy"},
+   {"kind": "oval", "x": 0.74, "y": 0.85, "w": 0.2, "h": 0.15, "color": "leaf2"}
+  ],
+  "in spring": [
+   {"kind": "rect", "x": 0.3, "y": 0.81, "w": 0.66, "h": 0.19, "color": "steel", "round": 0.06},
+   {"kind": "rect", "x": 0.34, "y": 0.81, "w": 0.58, "h": 0.11, "color": "water", "round": 0.045},
+   {"kind": "rect", "x": 0.39, "y": 0.822, "w": 0.34, "h": 0.014, "color": "#ffffffb0", "plain": true},
+   {"kind": "oval", "x": 0.36, "y": 0.67, "w": 0.1, "h": 0.08, "color": "pebble"},
+   {"kind": "oval", "x": 0.39, "y": 0.71, "w": 0.13, "h": 0.1, "color": "steel"},
+   {"kind": "oval", "x": 0.37, "y": 0.78, "w": 0.17, "h": 0.07, "color": "pebble"},
+   {"kind": "oval", "x": 0.29, "y": 0.915, "w": 0.12, "h": 0.1, "color": "pebble"},
+   {"kind": "oval", "x": 0.515, "y": 0.915, "w": 0.12, "h": 0.1, "color": "pebble"},
+   {"kind": "oval", "x": 0.74, "y": 0.915, "w": 0.12, "h": 0.1, "color": "pebble"}
+  ],
+  "in workshop": [
+   {"kind": "rect", "x": 0.4, "y": 0.8, "w": 0.52, "h": 0.05, "color": "wood2", "round": 0.015},
+   {"kind": "rect", "x": 0.44, "y": 0.84, "w": 0.05, "h": 0.16, "color": "wood"},
+   {"kind": "rect", "x": 0.82, "y": 0.84, "w": 0.05, "h": 0.16, "color": "wood"},
+   {"kind": "oval", "x": 0.46, "y": 0.74, "w": 0.075, "h": 0.06, "color": "pebble"},
+   {"kind": "oval", "x": 0.54, "y": 0.74, "w": 0.075, "h": 0.06, "color": "pebble"}
+  ],
+  "in playroom": [
+   {"kind": "rect", "x": 0.034, "y": 0.424, "w": 0.932, "h": 0.012, "color": "rope", "round": 0.006},
+   {"kind": "diamond", "x": 0.07, "y": 0.43, "w": 0.1, "h": 0.13, "color": "berry"},
+   {"kind": "diamond", "x": 0.22, "y": 0.43, "w": 0.1, "h": 0.13, "color": "star"},
+   {"kind": "diamond", "x": 0.37, "y": 0.43, "w": 0.1, "h": 0.13, "color": "crystal"},
+   {"kind": "diamond", "x": 0.52, "y": 0.43, "w": 0.1, "h": 0.13, "color": "leaf"},
+   {"kind": "diamond", "x": 0.67, "y": 0.43, "w": 0.1, "h": 0.13, "color": "warm"},
+   {"kind": "diamond", "x": 0.82, "y": 0.43, "w": 0.1, "h": 0.13, "color": "crystal2"},
+   {"kind": "rect", "x": 0.33, "y": 0.88, "w": 0.12, "h": 0.12, "color": "crystal", "round": 0.02},
+   {"kind": "rect", "x": 0.46, "y": 0.88, "w": 0.12, "h": 0.12, "color": "star", "round": 0.02},
+   {"kind": "rect", "x": 0.395, "y": 0.76, "w": 0.12, "h": 0.12, "color": "leaf", "round": 0.02}
+  ],
+  "in pantry": [
+   {"kind": "rect", "x": 0.34, "y": 0.95, "w": 0.58, "h": 0.035, "color": "wood2", "round": 0.01},
+   {"kind": "rect", "x": 0.37, "y": 0.83, "w": 0.105, "h": 0.12, "color": "berry", "round": 0.025},
+   {"kind": "rect", "x": 0.38, "y": 0.81, "w": 0.085, "h": 0.025, "color": "rope", "plain": true},
+   {"kind": "rect", "x": 0.505, "y": 0.83, "w": 0.105, "h": 0.12, "color": "warm", "round": 0.025},
+   {"kind": "rect", "x": 0.515, "y": 0.81, "w": 0.085, "h": 0.025, "color": "rope", "plain": true},
+   {"kind": "rect", "x": 0.64, "y": 0.83, "w": 0.105, "h": 0.12, "color": "leaf", "round": 0.025},
+   {"kind": "rect", "x": 0.65, "y": 0.81, "w": 0.085, "h": 0.025, "color": "rope", "plain": true},
+   {"kind": "rect", "x": 0.775, "y": 0.83, "w": 0.105, "h": 0.12, "color": "crystal2", "round": 0.025},
+   {"kind": "rect", "x": 0.785, "y": 0.81, "w": 0.085, "h": 0.025, "color": "rope", "plain": true},
+   {"kind": "rect", "x": 0.34, "y": 0.73, "w": 0.58, "h": 0.035, "color": "wood2", "round": 0.01},
+   {"kind": "rect", "x": 0.37, "y": 0.61, "w": 0.105, "h": 0.12, "color": "warm", "round": 0.025},
+   {"kind": "rect", "x": 0.38, "y": 0.59, "w": 0.085, "h": 0.025, "color": "rope", "plain": true},
+   {"kind": "rect", "x": 0.505, "y": 0.61, "w": 0.105, "h": 0.12, "color": "leaf", "round": 0.025},
+   {"kind": "rect", "x": 0.515, "y": 0.59, "w": 0.085, "h": 0.025, "color": "rope", "plain": true},
+   {"kind": "rect", "x": 0.64, "y": 0.61, "w": 0.105, "h": 0.12, "color": "crystal2", "round": 0.025},
+   {"kind": "rect", "x": 0.65, "y": 0.59, "w": 0.085, "h": 0.025, "color": "rope", "plain": true},
+   {"kind": "rect", "x": 0.775, "y": 0.61, "w": 0.105, "h": 0.12, "color": "berry", "round": 0.025},
+   {"kind": "rect", "x": 0.785, "y": 0.59, "w": 0.085, "h": 0.025, "color": "rope", "plain": true}
+  ],
+  "in well": [
+   {"kind": "rect", "x": 0.44, "y": 0.8, "w": 0.36, "h": 0.2, "color": "steel", "round": 0.03},
+   {"kind": "rect", "x": 0.45, "y": 0.86, "w": 0.1, "h": 0.008, "color": "dark", "plain": true},
+   {"kind": "rect", "x": 0.57, "y": 0.91, "w": 0.1, "h": 0.008, "color": "dark", "plain": true},
+   {"kind": "rect", "x": 0.69, "y": 0.86, "w": 0.1, "h": 0.008, "color": "dark", "plain": true},
+   {"kind": "oval", "x": 0.46, "y": 0.765, "w": 0.32, "h": 0.07, "color": "water"},
+   {"kind": "rect", "x": 0.46, "y": 0.52, "w": 0.03, "h": 0.28, "color": "wood"},
+   {"kind": "rect", "x": 0.75, "y": 0.52, "w": 0.03, "h": 0.28, "color": "wood"},
+   {"kind": "triangle", "x": 0.38, "y": 0.4, "w": 0.48, "h": 0.16, "color": "berry"},
+   {"kind": "rect", "x": 0.575, "y": 0.595, "w": 0.09, "h": 0.01, "color": "rope", "round": 0.005, "angle": 90.0},
+   {"kind": "rect", "x": 0.575, "y": 0.63, "w": 0.09, "h": 0.08, "color": "wood2", "round": 0.015}
+  ],
+  "in crystal": [
+   {"kind": "gem", "x": 0.38, "y": 0.76, "w": 0.132, "h": 0.24, "color": "crystal"},
+   {"kind": "gem", "x": 0.55, "y": 0.66, "w": 0.187, "h": 0.34, "color": "crystal2"},
+   {"kind": "gem", "x": 0.72, "y": 0.8, "w": 0.11, "h": 0.2, "color": "crystal"},
+   {"kind": "gem", "x": 0.89, "y": 0.72, "w": 0.154, "h": 0.28, "color": "crystal2"}
+  ],
+  "in song": [
+   {"kind": "rect", "x": 0.32, "y": 0.95, "w": 0.62, "h": 0.05, "color": "gold", "round": 0.015},
+   {"kind": "rect", "x": 0.52, "y": 0.63, "w": 0.075, "h": 0.32, "color": "gold", "round": 0.03},
+   {"kind": "oval", "x": 0.535, "y": 0.88, "w": 0.045, "h": 0.03, "color": "dark"},
+   {"kind": "rect", "x": 0.62, "y": 0.53, "w": 0.075, "h": 0.42, "color": "gold", "round": 0.03},
+   {"kind": "oval", "x": 0.635, "y": 0.88, "w": 0.045, "h": 0.03, "color": "dark"},
+   {"kind": "rect", "x": 0.72, "y": 0.63, "w": 0.075, "h": 0.32, "color": "gold", "round": 0.03},
+   {"kind": "oval", "x": 0.735, "y": 0.88, "w": 0.045, "h": 0.03, "color": "dark"}
+  ],
+  "shell": [
+   {"kind": "rect", "x": 0, "y": 0.37, "w": 1, "h": 0.72, "color": "tint", "plain": true},
+   {"kind": "rect", "x": 0.0, "y": 0.37, "w": 0.012, "h": 0.72, "color": "#170f2426", "plain": true},
+   {"kind": "rect", "x": 0.2, "y": 0.37, "w": 0.012, "h": 0.72, "color": "#170f2426", "plain": true},
+   {"kind": "rect", "x": 0.4, "y": 0.37, "w": 0.012, "h": 0.72, "color": "#170f2426", "plain": true},
+   {"kind": "rect", "x": 0.6, "y": 0.37, "w": 0.012, "h": 0.72, "color": "#170f2426", "plain": true},
+   {"kind": "rect", "x": 0.8, "y": 0.37, "w": 0.012, "h": 0.72, "color": "#170f2426", "plain": true},
+   {"kind": "rect", "x": 0, "y": 0.908, "w": 1, "h": 0.11, "color": "#170f2466", "plain": true},
+   {"kind": "rect", "x": -0.324, "y": 0.672, "w": 0.656, "h": 0.036, "color": "wood", "round": 0.018, "angle": 90.0},
+   {"kind": "rect", "x": 0.668, "y": 0.672, "w": 0.656, "h": 0.036, "color": "wood", "round": 0.018, "angle": 90.0},
+   {"kind": "rect", "x": -0.022, "y": 0.373, "w": 1.044, "h": 0.044, "color": "wood2", "round": 0.022}
+  ],
+  "ruin": [
+   {"kind": "rect", "x": 0.4, "y": 0.5, "w": 0.11, "h": 0.5, "color": "#a99fce", "round": 0.016},
+   {"kind": "rect", "x": 0.37, "y": 0.483, "w": 0.168, "h": 0.058, "color": "#a99fce", "round": 0.016},
+   {"kind": "rect", "x": 0.82, "y": 0.69, "w": 0.11, "h": 0.31, "color": "#a99fce", "round": 0.016},
+   {"kind": "rect", "x": 0.79, "y": 0.673, "w": 0.168, "h": 0.058, "color": "#a99fce", "round": 0.016}
+  ],
+  "ruin sign": [
+   {"kind": "rect", "x": 0.52, "y": 0.74, "w": 0.26, "h": 0.26, "color": "#7d73a3", "round": 0.05},
+   {"kind": "heart", "x": 0.587, "y": 0.803, "w": 0.126, "h": 0.126, "color": "ember"}
+  ],
+  "plant": [
+   {"kind": "rect", "x": 0.401, "y": 0.401, "w": 0.198, "h": 0.018, "color": "leaf2", "round": 0.009, "angle": -90.0},
+   {"kind": "leaf", "x": 0.4, "y": 0.32, "w": 0.1, "h": 0.1, "color": "leaf", "angle": 200},
+   {"kind": "leaf", "x": 0.5, "y": 0.28, "w": 0.11, "h": 0.11, "color": "leaf", "angle": -20},
+   {"kind": "oval", "x": 0.465, "y": 0.38, "w": 0.065, "h": 0.065, "color": "berry"}
+  ],
+  "plant 2": [
+   {"kind": "rect", "x": 0.401, "y": 0.401, "w": 0.198, "h": 0.018, "color": "leaf2", "round": 0.009, "angle": -90.0},
+   {"kind": "leaf", "x": 0.4, "y": 0.32, "w": 0.1, "h": 0.1, "color": "leaf", "angle": 200},
+   {"kind": "leaf", "x": 0.5, "y": 0.28, "w": 0.11, "h": 0.11, "color": "leaf", "angle": -20},
+   {"kind": "oval", "x": 0.465, "y": 0.38, "w": 0.065, "h": 0.065, "color": "berry"},
+   {"kind": "oval", "x": 0.52, "y": 0.26, "w": 0.06, "h": 0.06, "color": "berry2"}
+  ],
+  "wheel": [
+   {"kind": "oval", "x": 0.415, "y": 0.415, "w": 0.17, "h": 0.17, "color": "gold", "line": 0.03},
+   {"kind": "rect", "x": 0.389, "y": 0.489, "w": 0.222, "h": 0.022, "color": "gold", "round": 0.011},
+   {"kind": "rect", "x": 0.389, "y": 0.489, "w": 0.222, "h": 0.022, "color": "gold", "round": 0.011, "angle": 44.97718691776962},
+   {"kind": "rect", "x": 0.389, "y": 0.489, "w": 0.222, "h": 0.022, "color": "gold", "round": 0.011, "angle": 89.95437383553924},
+   {"kind": "rect", "x": 0.389, "y": 0.489, "w": 0.222, "h": 0.022, "color": "gold", "round": 0.011, "angle": 134.93156075330887}
+  ],
+  "hammer": [
+   {"kind": "rect", "x": 0.485, "y": 0.42, "w": 0.03, "h": 0.15, "color": "wood", "round": 0.01},
+   {"kind": "rect", "x": 0.44, "y": 0.39, "w": 0.12, "h": 0.06, "color": "steel", "round": 0.012}
+  ],
+  "note": [
+   {"kind": "oval", "x": 0.47, "y": 0.48, "w": 0.055, "h": 0.045, "color": "star"},
+   {"kind": "rect", "x": 0.459, "y": 0.439, "w": 0.122, "h": 0.012, "color": "star", "round": 0.006, "angle": -90.0}
+  ],
+  "ladder": [
+   {"kind": "rect", "x": 0, "y": 0, "w": 0.16, "h": 1, "color": "rope", "plain": true},
+   {"kind": "rect", "x": 0.84, "y": 0, "w": 0.16, "h": 1, "color": "rope", "plain": true},
+   {"kind": "rect", "x": 0, "y": 0.05, "w": 1, "h": 0.032, "color": "wood2", "plain": true},
+   {"kind": "rect", "x": 0, "y": 0.19285714285714284, "w": 1, "h": 0.032, "color": "wood2", "plain": true},
+   {"kind": "rect", "x": 0, "y": 0.3357142857142857, "w": 1, "h": 0.032, "color": "wood2", "plain": true},
+   {"kind": "rect", "x": 0, "y": 0.47857142857142854, "w": 1, "h": 0.032, "color": "wood2", "plain": true},
+   {"kind": "rect", "x": 0, "y": 0.6214285714285714, "w": 1, "h": 0.032, "color": "wood2", "plain": true},
+   {"kind": "rect", "x": 0, "y": 0.7642857142857143, "w": 1, "h": 0.032, "color": "wood2", "plain": true},
+   {"kind": "rect", "x": 0, "y": 0.9071428571428571, "w": 1, "h": 0.032, "color": "wood2", "plain": true}
+  ],
+  "wear sprout": [
+   {"kind": "rect", "x": 0.395, "y": 0.255, "w": 0.21, "h": 0.05, "color": "leaf2", "round": 0.025, "angle": -90.0},
+   {"kind": "leaf", "x": 0.26, "y": 0.04, "w": 0.24, "h": 0.24, "color": "leaf", "angle": 180},
+   {"kind": "leaf", "x": 0.5, "y": 0.0, "w": 0.26, "h": 0.26, "color": "leaf"}
+  ],
+  "wear helmet": [
+   {"kind": "rect", "x": 0.2, "y": 0.18, "w": 0.6, "h": 0.28, "color": "star", "round": 0.14},
+   {"kind": "rect", "x": 0.14, "y": 0.38, "w": 0.72, "h": 0.08, "color": "warm", "round": 0.04},
+   {"kind": "oval", "x": 0.42, "y": 0.21, "w": 0.17, "h": 0.17, "color": "light"}
+  ],
+  "wear bow": [
+   {"kind": "oval", "x": 0.22, "y": 0.18, "w": 0.26, "h": 0.24, "color": "bad"},
+   {"kind": "oval", "x": 0.52, "y": 0.18, "w": 0.26, "h": 0.24, "color": "bad"},
+   {"kind": "oval", "x": 0.43, "y": 0.23, "w": 0.14, "h": 0.14, "color": "berry2"}
+  ],
+  "wear straw": [
+   {"kind": "oval", "x": 0.06, "y": 0.32, "w": 0.88, "h": 0.16, "color": "rope"},
+   {"kind": "rect", "x": 0.28, "y": 0.14, "w": 0.44, "h": 0.26, "color": "rope", "round": 0.1},
+   {"kind": "rect", "x": 0.28, "y": 0.31, "w": 0.44, "h": 0.06, "color": "bad", "plain": true}
+  ],
+  "wear phones": [
+   {"kind": "oval", "x": 0.14, "y": 0.24, "w": 0.72, "h": 0.7, "color": "ink", "line": 0.06},
+   {"kind": "oval", "x": 0.04, "y": 0.5, "w": 0.18, "h": 0.26, "color": "bad"},
+   {"kind": "oval", "x": 0.78, "y": 0.5, "w": 0.18, "h": 0.26, "color": "bad"}
+  ],
+  "wear chef": [
+   {"kind": "oval", "x": 0.2, "y": 0.09, "w": 0.28, "h": 0.26, "color": "light"},
+   {"kind": "oval", "x": 0.52, "y": 0.09, "w": 0.28, "h": 0.26, "color": "light"},
+   {"kind": "oval", "x": 0.36, "y": 0.04, "w": 0.28, "h": 0.26, "color": "light"},
+   {"kind": "rect", "x": 0.28, "y": 0.22, "w": 0.44, "h": 0.18, "color": "light", "round": 0.03}
+  ],
+  "wear glasses": [
+   {"kind": "oval", "x": 0.17, "y": 0.56, "w": 0.32, "h": 0.32, "color": "ink", "line": 0.045},
+   {"kind": "oval", "x": 0.51, "y": 0.56, "w": 0.32, "h": 0.32, "color": "ink", "line": 0.045},
+   {"kind": "rect", "x": 0.45, "y": 0.68, "w": 0.1, "h": 0.04, "color": "ink", "round": 0.02}
+  ],
+  "wear flower": [
+   {"kind": "flower", "x": 0.48, "y": 0.16, "w": 0.32, "h": 0.32, "color": "light"},
+   {"kind": "oval", "x": 0.59, "y": 0.27, "w": 0.1, "h": 0.1, "color": "star"}
+  ],
+  "wear beanie": [
+   {"kind": "rect", "x": 0.22, "y": 0.16, "w": 0.56, "h": 0.28, "color": "crystal", "round": 0.14},
+   {"kind": "rect", "x": 0.18, "y": 0.36, "w": 0.64, "h": 0.1, "color": "light", "round": 0.05},
+   {"kind": "oval", "x": 0.42, "y": 0.06, "w": 0.16, "h": 0.16, "color": "light"}
+  ],
+  "wear monocle": [
+   {"kind": "oval", "x": 0.51, "y": 0.55, "w": 0.34, "h": 0.34, "color": "star", "line": 0.05},
+   {"kind": "rect", "x": 0.6861, "y": 0.9275, "w": 0.3078, "h": 0.025, "color": "star", "round": 0.0125, "angle": 81.86989764584403}
+  ],
+  "wear scarf": [
+   {"kind": "rect", "x": 0.14, "y": 1.02, "w": 0.72, "h": 0.15, "color": "star", "round": 0.07},
+   {"kind": "rect", "x": 0.62, "y": 1.06, "w": 0.14, "h": 0.24, "color": "warm", "round": 0.04}
+  ],
+  "wear star": [
+   {"kind": "star", "x": 0.33, "y": 0.1, "w": 0.34, "h": 0.34, "color": "star"}
+  ]
+ }
+}

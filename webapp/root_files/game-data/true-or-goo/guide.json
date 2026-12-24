@@ -1,0 +1,286 @@
+{
+ "seed": 7,
+ "steps": [
+  {
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "topic7"
+    ],
+    [
+     "set",
+     {
+      "q": {
+       "at": [
+        0,
+        0
+       ],
+       "teller": "animals",
+       "good": true,
+       "says": "An octopus has three hearts.",
+       "why": "Two pump blood to its gills, and one to the rest of its body."
+      }
+     }
+    ]
+   ],
+   "show": [
+    [
+     "pull",
+     0.4,
+     0.9,
+     0.75,
+     0.9
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "topic7"
+    ],
+    [
+     "set",
+     {
+      "q": {
+       "at": [
+        5,
+        1
+       ],
+       "teller": "past",
+       "good": false,
+       "says": "Vikings wore helmets with horns.",
+       "why": "No such helmet has been found. An opera made them famous."
+      }
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "goo"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "spot",
+     "topic7"
+    ],
+    [
+     "set",
+     {
+      "q": {
+       "at": [
+        5,
+        1
+       ],
+       "teller": "past",
+       "good": false,
+       "says": "Vikings wore helmets with horns.",
+       "why": "No such helmet has been found. An opera made them famous."
+      }
+     }
+    ],
+    [
+     "spot",
+     "true"
+    ],
+    [
+     "wait",
+     0.9
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "next"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "today"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "tops": {
+       "screen": "home",
+       "topic": -1,
+       "list": [],
+       "at": 0,
+       "day": 0,
+       "known": {
+        "animals": "11111111111111111111111111111112111111111",
+        "space": "1112110111",
+        "body": "111111111111111111",
+        "earth": "11111",
+        "science": "11111111111111111111111111",
+        "past": "111111111111",
+        "home": "1111111111111111111111111111111111111111"
+       }
+      }
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "topic1"
+    ]
+   ]
+  }
+ ],
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start"
+    ]
+   }
+  ],
+  [
+   "spot",
+   "topic7"
+  ],
+  [
+   "set",
+   {
+    "q": {
+     "at": [
+      0,
+      0
+     ],
+     "teller": "animals",
+     "good": true,
+     "says": "An octopus has three hearts.",
+     "why": "Two pump blood to its gills, and one to the rest of its body."
+    }
+   }
+  ],
+  [
+   "set",
+   {
+    "marks": [
+     true,
+     true,
+     false
+    ],
+    "tops": {
+     "screen": "play",
+     "topic": -1,
+     "list": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "at": 3,
+     "day": 0,
+     "known": {}
+    }
+   }
+  ],
+  [
+   "wait",
+   0.6
+  ]
+ ]
+}

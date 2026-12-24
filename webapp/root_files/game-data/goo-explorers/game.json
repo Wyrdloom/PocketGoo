@@ -1,0 +1,2047 @@
+{
+ "name": "Goo Explorers",
+ "order": 1,
+ "category": "Strategy",
+ "icon": "tent",
+ "description": "Run a cozy camp of goo explorers. Pick a team, pack what the place asks for, send them off, and unpack what they bring home.",
+ "keywords": "explore, explorer, expedition, camp, camping, idle, team, adventure, map, postcards, museum, collect, crafting, gear, cozy, relaxing, story, real time",
+ "how": [
+  "Tap the map and choose a place. Each asks for some of four things: climbing, light, warmth, and nerve.",
+  "Pick two or three goos, and what they carry. The forecast counts it all up, and it's always true.",
+  "While they're out, postcards arrive. Some ask you a question.",
+  "When a team is home, unpack what they found, one thing at a time.",
+  "Go for a walk yourself: choose a way across the board, and reach the flag before the daylight runs out.",
+  "Cook meals and make gear from what comes home, so the next team can go further."
+ ],
+ "tips": [
+  "A team that comes home early has learned the way, so that place asks for less next time.",
+  "Goos who travel together become friends, and friends count for whatever the team is short of.",
+  "Send the long trips off before bed, and keep a short one for now.",
+  "Two traits can matter as much as gear. Tap a goo at camp to read theirs.",
+  "On a walk, count back from the flag. The top of the board shows how much daylight the way there needs.",
+  "Nothing is lost while you're away. A team that's home waits by the fire."
+ ],
+ "keys": "Move with the arrow keys and press Enter to choose. M opens the map, W goes for a walk, C cooks, G is for gear, F for the shelf, and T for your goos. Backspace goes back.",
+ "pad_how": "Move with the stick or D-pad and press A to choose. B goes back, X opens the map, and Y goes for a walk.",
+ "pad": {
+  "x": "m",
+  "y": "w"
+ },
+ "background": "night1",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start a new camp? You'll lose your explorers, their gear, and the shelf.",
+ "settings": {
+  "early_part": 0.7
+ },
+ "levels": [],
+ "recipe": {
+  "first": "places",
+  "hardest": 24,
+  "tries": 20,
+  "seed": 4,
+  "numbers": [
+   {
+    "name": "main",
+    "from": 14,
+    "to": 19,
+    "vary": 1.5
+   },
+   {
+    "name": "other",
+    "from": 7,
+    "to": 11,
+    "vary": 1.5
+   }
+  ],
+  "choices": [
+   {
+    "name": "look",
+    "of": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ]
+   },
+   {
+    "name": "mins",
+    "of": [
+     "5",
+     "20",
+     "45",
+     "90",
+     "150",
+     "240",
+     "360",
+     "480"
+    ]
+   },
+   {
+    "name": "prop",
+    "of": [
+     "gate",
+     "pond",
+     "hut",
+     "caps",
+     "nest",
+     "mill",
+     "arch",
+     "bridge",
+     "teapot",
+     "stairs",
+     "flags",
+     "ladder",
+     "boat",
+     "door",
+     "clock",
+     "books",
+     "wheel",
+     "whale",
+     "lamp"
+    ]
+   },
+   {
+    "name": "shape",
+    "of": [
+     "key",
+     "jar",
+     "bell",
+     "pebble",
+     "cup",
+     "knot",
+     "teapot",
+     "spoon",
+     "shell",
+     "kite",
+     "mask",
+     "crystal",
+     "boat",
+     "clock",
+     "book",
+     "globe",
+     "bottle",
+     "ribbon",
+     "hat",
+     "acorn",
+     "button",
+     "feather",
+     "marble",
+     "moon",
+     "flower",
+     "star"
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "name": "third",
+    "after": 3,
+    "chance": 0.45
+   }
+  ]
+ },
+ "content": {
+  "places": [
+   {
+    "name": "Bramble Gate",
+    "land": 0,
+    "mins": 2,
+    "asks": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "mats": {
+     "twine": 3,
+     "berry": 2
+    },
+    "prop": "gate",
+    "x": 0.26,
+    "y": 1.12,
+    "find": [
+     "Squeaky Gate Key",
+     "key",
+     "gold",
+     "Squeaks even when nobody turns it."
+    ],
+    "story": "The gate only wanted somebody to say please. {a} said it twice.",
+    "meets": "wick"
+   },
+   {
+    "name": "Puddle Row",
+    "land": 0,
+    "mins": 3,
+    "asks": [
+     2,
+     0,
+     0,
+     0
+    ],
+    "mats": {
+     "berry": 5
+    },
+    "prop": "pond",
+    "x": 0.64,
+    "y": 1.08,
+    "find": [
+     "Left Boot",
+     "boot",
+     "red",
+     "The right one is still out there, having adventures."
+    ],
+    "story": "{a} jumped in every puddle. {b} counted: forty-one."
+   },
+   {
+    "name": "Owl Post",
+    "land": 0,
+    "mins": 5,
+    "asks": [
+     0,
+     1,
+     0,
+     2
+    ],
+    "mats": {
+     "twine": 4,
+     "berry": 2
+    },
+    "prop": "hut",
+    "x": 0.8,
+    "y": 0.86,
+    "find": [
+     "Letter With No Stamp",
+     "letter",
+     "sky",
+     "It got as far as the owl."
+    ],
+    "story": "The owl was asleep on a pile of post. {b} tiptoed. {a} did not.",
+    "meets": "thistle",
+    "tale": "letter"
+   },
+   {
+    "name": "Toadstool Stairs",
+    "land": 0,
+    "mins": 6,
+    "asks": [
+     3,
+     0,
+     0,
+     0
+    ],
+    "mats": {
+     "twine": 3,
+     "berry": 3
+    },
+    "prop": "caps",
+    "x": 0.47,
+    "y": 0.88,
+    "find": [
+     "Smallest Umbrella",
+     "umbrella",
+     "rose",
+     "Keeps one raindrop off."
+    ],
+    "story": "Every step said boing. {a} went up four times to be sure.",
+    "meets": "button"
+   },
+   {
+    "name": "Humming Hedge",
+    "land": 0,
+    "mins": 8,
+    "asks": [
+     1,
+     0,
+     0,
+     4
+    ],
+    "mats": {
+     "berry": 6,
+     "twine": 2
+    },
+    "prop": "nest",
+    "x": 0.19,
+    "y": 0.82,
+    "find": [
+     "Jar of Hum",
+     "jar",
+     "gold",
+     "Open it when it's too quiet."
+    ],
+    "story": "The hedge knows one tune. Now {a} and {b} know it too."
+   },
+   {
+    "name": "Mossy Mill",
+    "land": 0,
+    "mins": 10,
+    "asks": [
+     3,
+     2,
+     0,
+     0
+    ],
+    "mats": {
+     "twine": 6,
+     "berry": 2
+    },
+    "prop": "mill",
+    "x": 0.36,
+    "y": 0.6,
+    "find": [
+     "Mill Bell",
+     "bell",
+     "gold",
+     "Rings for lunch. It is always lunch."
+    ],
+    "story": "{a} pushed the wheel and it turned, and so did everybody on it.",
+    "meets": "marrow"
+   },
+   {
+    "name": "Nodding Stones",
+    "land": 0,
+    "mins": 15,
+    "asks": [
+     0,
+     3,
+     0,
+     4
+    ],
+    "mats": {
+     "twine": 5,
+     "berry": 5
+    },
+    "prop": "arch",
+    "x": 0.72,
+    "y": 0.62,
+    "find": [
+     "Polite Pebble",
+     "pebble",
+     "mint",
+     "Nods back if you nod first."
+    ],
+    "story": "The stones nodded. {b} nodded. This went on for a while."
+   },
+   {
+    "name": "Marigold's First Camp",
+    "land": 0,
+    "mins": 20,
+    "asks": [
+     3,
+     3,
+     0,
+     4
+    ],
+    "mats": {
+     "twine": 8,
+     "berry": 4
+    },
+    "prop": "camp",
+    "x": 0.52,
+    "y": 0.36,
+    "find": [
+     "Captain's Cup",
+     "cup",
+     "orange",
+     "Back soon, it says on the side."
+    ],
+    "story": "An old tent, a cold kettle, and a cup that says Back Soon.",
+    "meets": "fidget",
+    "tale": "cup"
+   },
+   {
+    "name": "Rope Bridge",
+    "land": 1,
+    "mins": 15,
+    "asks": [
+     6,
+     0,
+     0,
+     3
+    ],
+    "mats": {
+     "copper": 4,
+     "honey": 2
+    },
+    "prop": "bridge",
+    "x": 0.2,
+    "y": 1.12,
+    "find": [
+     "Knot Nobody Can Undo",
+     "knot",
+     "orange",
+     "Everybody has tried. You may try too."
+    ],
+    "story": "The bridge swung. {a} sang. The bridge swung in time."
+   },
+   {
+    "name": "Teapot Rock",
+    "land": 1,
+    "mins": 20,
+    "asks": [
+     6,
+     0,
+     3,
+     0
+    ],
+    "mats": {
+     "copper": 3,
+     "honey": 4
+    },
+    "prop": "teapot",
+    "x": 0.52,
+    "y": 1.1,
+    "find": [
+     "Whistling Lid",
+     "teapot",
+     "rose",
+     "Whistles at four o'clock, somewhere."
+    ],
+    "story": "It really does pour. {b} is still a bit damp."
+   },
+   {
+    "name": "Honey Ledge",
+    "land": 1,
+    "mins": 30,
+    "asks": [
+     8,
+     0,
+     0,
+     4
+    ],
+    "mats": {
+     "honey": 8,
+     "copper": 2
+    },
+    "prop": "nest",
+    "x": 0.8,
+    "y": 0.98,
+    "find": [
+     "Golden Spoon",
+     "spoon",
+     "gold",
+     "For stirring, pointing, and speeches."
+    ],
+    "story": "The bees were very polite and asked {a} to wipe both feet.",
+    "meets": "plum"
+   },
+   {
+    "name": "Echo Steps",
+    "land": 1,
+    "mins": 30,
+    "asks": [
+     7,
+     0,
+     0,
+     6
+    ],
+    "mats": {
+     "copper": 6,
+     "honey": 2
+    },
+    "prop": "stairs",
+    "x": 0.3,
+    "y": 0.86,
+    "find": [
+     "Second-Hand Echo",
+     "shell",
+     "rose",
+     "Hold it to your ear. It says pardon?"
+    ],
+    "story": "{a} said hello. Something said hello back, but nicer."
+   },
+   {
+    "name": "Kite Rest",
+    "land": 1,
+    "mins": 45,
+    "asks": [
+     9,
+     0,
+     4,
+     0
+    ],
+    "mats": {
+     "copper": 5,
+     "honey": 5
+    },
+    "prop": "flags",
+    "x": 0.66,
+    "y": 0.76,
+    "find": [
+     "Red Kite",
+     "kite",
+     "red",
+     "It only came down to say hello."
+    ],
+    "story": "Lost kites come here to rest. {b} read them a story."
+   },
+   {
+    "name": "No-Wind Windmill",
+    "land": 1,
+    "mins": 45,
+    "asks": [
+     9,
+     4,
+     0,
+     0
+    ],
+    "mats": {
+     "copper": 8,
+     "honey": 2
+    },
+    "prop": "mill",
+    "x": 0.22,
+    "y": 0.58,
+    "find": [
+     "Weather Vane",
+     "vane",
+     "copper",
+     "Points at whoever asked."
+    ],
+    "story": "There's no wind, so {a} blew. It counts.",
+    "meets": "kettle"
+   },
+   {
+    "name": "The Long Ladder",
+    "land": 1,
+    "mins": 60,
+    "asks": [
+     11,
+     0,
+     0,
+     5
+    ],
+    "mats": {
+     "copper": 7,
+     "honey": 5
+    },
+    "prop": "ladder",
+    "x": 0.76,
+    "y": 0.52,
+    "find": [
+     "Top Rung",
+     "ladder",
+     "orange",
+     "The rest of the ladder misses it."
+    ],
+    "story": "Halfway up they met somebody halfway down. Nobody would go first."
+   },
+   {
+    "name": "Cloud Dock",
+    "land": 1,
+    "mins": 90,
+    "asks": [
+     11,
+     0,
+     5,
+     4
+    ],
+    "mats": {
+     "copper": 9,
+     "honey": 6
+    },
+    "prop": "boat",
+    "x": 0.48,
+    "y": 0.34,
+    "find": [
+     "Captain's Spyglass",
+     "spyglass",
+     "copper",
+     "Something is scratched on the side."
+    ],
+    "story": "A little boat was tied to a cloud. {a} untied it, for luck.",
+    "tale": "spyglass"
+   },
+   {
+    "name": "Lantern Door",
+    "land": 2,
+    "mins": 45,
+    "asks": [
+     0,
+     10,
+     0,
+     5
+    ],
+    "mats": {
+     "crystal": 4,
+     "glowcap": 4
+    },
+    "prop": "door",
+    "x": 0.24,
+    "y": 1.12,
+    "find": [
+     "Knob of a Door Elsewhere",
+     "knob",
+     "gold",
+     "Turn it, and somewhere a door opens."
+    ],
+    "story": "{a} knocked. The door said come in, which doors don't usually.",
+    "meets": "skitter"
+   },
+   {
+    "name": "Drip Choir",
+    "land": 2,
+    "mins": 60,
+    "asks": [
+     0,
+     11,
+     6,
+     0
+    ],
+    "mats": {
+     "crystal": 5,
+     "glowcap": 5
+    },
+    "prop": "pond",
+    "x": 0.6,
+    "y": 1.08,
+    "find": [
+     "Tuning Drip",
+     "drip",
+     "sky",
+     "A perfect C. Don't drink it."
+    ],
+    "story": "Drip, drop, drip. {b} joined in and got a solo."
+   },
+   {
+    "name": "Mushroom Market",
+    "land": 2,
+    "mins": 60,
+    "asks": [
+     0,
+     11,
+     0,
+     8
+    ],
+    "mats": {
+     "glowcap": 9,
+     "crystal": 3
+    },
+    "prop": "caps",
+    "x": 0.82,
+    "y": 0.88,
+    "find": [
+     "Market Mask",
+     "mask",
+     "violet",
+     "Fits everybody, a little."
+    ],
+    "story": "{a} traded a sock for a hat, and the hat for the same sock."
+   },
+   {
+    "name": "Crystal Stair",
+    "land": 2,
+    "mins": 90,
+    "asks": [
+     8,
+     12,
+     0,
+     0
+    ],
+    "mats": {
+     "crystal": 9,
+     "glowcap": 3
+    },
+    "prop": "stairs",
+    "x": 0.42,
+    "y": 0.84,
+    "find": [
+     "Singing Crystal",
+     "crystal",
+     "violet",
+     "Only knows high notes."
+    ],
+    "story": "Every stair rang. By the top they had a song and sore ears."
+   },
+   {
+    "name": "Slow River",
+    "land": 2,
+    "mins": 120,
+    "asks": [
+     0,
+     13,
+     0,
+     8
+    ],
+    "mats": {
+     "crystal": 7,
+     "glowcap": 7
+    },
+    "prop": "boat",
+    "x": 0.18,
+    "y": 0.62,
+    "find": [
+     "Paper Boat",
+     "boat",
+     "sky",
+     "Has been further than any of us."
+    ],
+    "story": "The river is in no hurry at all. {b} fell asleep and still won the race.",
+    "meets": "hush"
+   },
+   {
+    "name": "Sleeping Clockwork",
+    "land": 2,
+    "mins": 120,
+    "asks": [
+     8,
+     14,
+     0,
+     0
+    ],
+    "mats": {
+     "crystal": 10,
+     "glowcap": 4
+    },
+    "prop": "clock",
+    "x": 0.68,
+    "y": 0.56,
+    "find": [
+     "Sleepy Clock",
+     "clock",
+     "copper",
+     "It's always nearly bedtime."
+    ],
+    "story": "They wound it up. It yawned, struck nine, and went back to sleep."
+   },
+   {
+    "name": "The Quiet Library",
+    "land": 2,
+    "mins": 180,
+    "asks": [
+     5,
+     14,
+     0,
+     9
+    ],
+    "mats": {
+     "crystal": 10,
+     "glowcap": 8
+    },
+    "prop": "books",
+    "x": 0.42,
+    "y": 0.34,
+    "find": [
+     "Captain's Diary",
+     "book",
+     "red",
+     "The last page is folded over."
+    ],
+    "story": "Not one word was said for three hours. {a} is so proud.",
+    "tale": "diary"
+   },
+   {
+    "name": "Snow Gate",
+    "land": 3,
+    "mins": 120,
+    "asks": [
+     0,
+     0,
+     13,
+     7
+    ],
+    "mats": {
+     "wool": 6,
+     "mint": 4
+    },
+    "prop": "gate",
+    "x": 0.24,
+    "y": 1.12,
+    "find": [
+     "Snow That Won't Melt",
+     "globe",
+     "sky",
+     "Not even in soup. We checked."
+    ],
+    "story": "The gate was snow all the way through. So was {b}, by the end.",
+    "meets": "gale"
+   },
+   {
+    "name": "Mitten Pass",
+    "land": 3,
+    "mins": 180,
+    "asks": [
+     10,
+     0,
+     14,
+     0
+    ],
+    "mats": {
+     "wool": 10,
+     "mint": 3
+    },
+    "prop": "flags",
+    "x": 0.62,
+    "y": 1.06,
+    "find": [
+     "Third Mitten",
+     "mitten",
+     "red",
+     "For when you need another hand."
+    ],
+    "story": "Somebody knits mittens for the rocks. The rocks look pleased."
+   },
+   {
+    "name": "Frozen Carousel",
+    "land": 3,
+    "mins": 180,
+    "asks": [
+     0,
+     9,
+     15,
+     0
+    ],
+    "mats": {
+     "wool": 6,
+     "mint": 8
+    },
+    "prop": "wheel",
+    "x": 0.82,
+    "y": 0.84,
+    "find": [
+     "Carousel Ticket",
+     "ticket",
+     "gold",
+     "Good for one ride, whenever."
+    ],
+    "story": "It creaked, it glowed, it went around once. That was enough to cheer."
+   },
+   {
+    "name": "Whale Under the Ice",
+    "land": 3,
+    "mins": 240,
+    "asks": [
+     0,
+     0,
+     15,
+     12
+    ],
+    "mats": {
+     "wool": 9,
+     "mint": 7
+    },
+    "prop": "whale",
+    "x": 0.36,
+    "y": 0.82,
+    "find": [
+     "Whale Song in a Bottle",
+     "bottle",
+     "sky",
+     "It's mostly about soup."
+    ],
+    "story": "It opened one eye, said something very long, and closed it again."
+   },
+   {
+    "name": "Northern Stove",
+    "land": 3,
+    "mins": 300,
+    "asks": [
+     10,
+     0,
+     18,
+     0
+    ],
+    "mats": {
+     "wool": 11,
+     "mint": 7
+    },
+    "prop": "hut",
+    "x": 0.18,
+    "y": 0.56,
+    "find": [
+     "Ember That Keeps",
+     "ember",
+     "orange",
+     "Still warm. Still here."
+    ],
+    "story": "A stove in the middle of nowhere, and somebody keeps feeding it."
+   },
+   {
+    "name": "Sky Curtain",
+    "land": 3,
+    "mins": 360,
+    "asks": [
+     0,
+     12,
+     16,
+     7
+    ],
+    "mats": {
+     "wool": 11,
+     "mint": 10
+    },
+    "prop": "arch",
+    "x": 0.66,
+    "y": 0.56,
+    "find": [
+     "Ribbon of Sky",
+     "ribbon",
+     "mint",
+     "A little came loose. We asked first."
+    ],
+    "story": "The whole sky rippled. {a} held the end so it wouldn't blow away."
+   },
+   {
+    "name": "The Last Lamp",
+    "land": 3,
+    "mins": 480,
+    "asks": [
+     6,
+     11,
+     16,
+     10
+    ],
+    "mats": {
+     "wool": 14,
+     "mint": 12
+    },
+    "prop": "lamp",
+    "x": 0.44,
+    "y": 0.32,
+    "find": [
+     "Captain's Hat",
+     "hat",
+     "orange",
+     "She said you'd earned it."
+    ],
+    "story": "A light, a teapot, and four goos waving. They weren't lost at all.",
+    "tale": "end"
+   }
+  ],
+  "curios": [
+   [
+    [
+     "Lucky Acorn",
+     "acorn",
+     "orange",
+     "Lucky for the acorn, anyway."
+    ],
+    [
+     "Four-Leaf Fern",
+     "leaf",
+     "mint",
+     "We counted twice."
+    ],
+    [
+     "Snail Shell, Vacant",
+     "shell",
+     "orange",
+     "The owner moved somewhere bigger."
+    ]
+   ],
+   [
+    [
+     "Goat's Button",
+     "button",
+     "sky",
+     "The goat wants it back."
+    ],
+    [
+     "Cloud Crumb",
+     "cloud",
+     "sky",
+     "Tastes of rain."
+    ],
+    [
+     "Feather of Something Big",
+     "feather",
+     "red",
+     "We didn't stay to ask what."
+    ]
+   ],
+   [
+    [
+     "Glow Marble",
+     "marble",
+     "mint",
+     "Never lost under a sofa."
+    ],
+    [
+     "Bat's Other Sock",
+     "sock",
+     "violet",
+     "They only ever lose one."
+    ],
+    [
+     "Tiny Moon",
+     "moon",
+     "gold",
+     "Shines when it wants to."
+    ]
+   ],
+   [
+    [
+     "Frost Flower",
+     "flower",
+     "sky",
+     "Needs no water. Is water."
+    ],
+    [
+     "Penguin's Bow Tie",
+     "bow",
+     "red",
+     "For best."
+    ],
+    [
+     "Falling Star, Landed",
+     "star",
+     "gold",
+     "A soft landing, it says."
+    ]
+   ]
+  ],
+  "goos": {
+   "nib": {
+    "name": "Nib",
+    "color": "#35b8a6",
+    "base": [
+     0,
+     2,
+     0,
+     1
+    ],
+    "first": 1,
+    "second": 3,
+    "traits": [
+     "mapper",
+     "tidy"
+    ],
+    "wears": [
+     "glasses"
+    ],
+    "eyes": "round",
+    "about": "Draws maps of everything, lunch included.",
+    "hello": "",
+    "lines": [
+     "I drew the hill twice. The second one has better trees.",
+     "We're not lost. We're in a part I haven't drawn yet.",
+     "I've named a puddle after you.",
+     "Please don't move anything at camp. I drew that too."
+    ]
+   },
+   "dumpling": {
+    "name": "Dumpling",
+    "color": "#f2a04e",
+    "base": [
+     0,
+     0,
+     2,
+     1
+    ],
+    "first": 2,
+    "second": 3,
+    "traits": [
+     "foodie",
+     "cosy"
+    ],
+    "wears": [
+     "chef_hat"
+    ],
+    "eyes": "round",
+    "about": "Believes every problem is a kind of hunger.",
+    "hello": "",
+    "lines": [
+     "We stopped for lunch. Then we stopped for second lunch.",
+     "The rocks here look like bread. They aren't. Don't ask.",
+     "I made soup from what we found. It's mostly view.",
+     "Everybody's fine, and everybody's full."
+    ]
+   },
+   "wick": {
+    "name": "Wick",
+    "color": "#f4cf3d",
+    "base": [
+     0,
+     3,
+     1,
+     0
+    ],
+    "first": 1,
+    "second": 2,
+    "traits": [
+     "owl",
+     "lucky"
+    ],
+    "wears": [
+     "beanie"
+    ],
+    "eyes": "round",
+    "about": "Wide awake at night, and glowing about it.",
+    "hello": "I was holding this lamp for somebody. It was you!",
+    "lines": [
+     "It got dark, so I got brighter. Good teamwork, me.",
+     "I can hear the moon. It's very quiet.",
+     "My lamp waved at a firefly. They're friends now.",
+     "Nights are better out here. There are more of them."
+    ]
+   },
+   "thistle": {
+    "name": "Thistle",
+    "color": "#b05fd6",
+    "base": [
+     1,
+     0,
+     0,
+     3
+    ],
+    "first": 3,
+    "second": 0,
+    "traits": [
+     "brave",
+     "packer"
+    ],
+    "wears": [
+     "horns"
+    ],
+    "eyes": "slits",
+    "about": "Goes first, grumbles about it, goes first again.",
+    "hello": "Fine. I'll come. Somebody has to go first.",
+    "lines": [
+     "Something growled. I growled back. It was my tummy.",
+     "It's too nice here. I don't trust it.",
+     "I went first. It's always me.",
+     "Tell nobody, but I held hands on the way down."
+    ]
+   },
+   "button": {
+    "name": "Button",
+    "color": "#ec5b62",
+    "base": [
+     3,
+     0,
+     0,
+     1
+    ],
+    "first": 0,
+    "second": 3,
+    "traits": [
+     "brisk",
+     "nosy"
+    ],
+    "wears": [
+     "headphones"
+    ],
+    "eyes": "round",
+    "about": "Has already left.",
+    "hello": "Are we going? Let's go. Are we there?",
+    "lines": [
+     "We're early! For what? No idea. But early.",
+     "Ran up. Ran down. Ran up again to get my hat.",
+     "Can't write long. There's a hill.",
+     "Count the steps, they said. I lost count at fast."
+    ]
+   },
+   "marrow": {
+    "name": "Marrow",
+    "color": "#7cc152",
+    "base": [
+     1,
+     0,
+     3,
+     0
+    ],
+    "first": 2,
+    "second": 0,
+    "traits": [
+     "stubborn",
+     "chatty"
+    ],
+    "wears": [
+     "scarf"
+    ],
+    "eyes": "round",
+    "about": "Large, warm, and happy to carry you.",
+    "hello": "You look cold. Lean on me. There's room.",
+    "lines": [
+     "I carried the bags. And the others. It was a nice day.",
+     "Told a snail my whole life. Good listener.",
+     "If it's cold where you are, lean on somebody.",
+     "We sang all the way. The birds asked us to stop."
+    ]
+   },
+   "fidget": {
+    "name": "Fidget",
+    "color": "#ff8fbf",
+    "base": [
+     2,
+     0,
+     0,
+     2
+    ],
+    "first": 0,
+    "second": 3,
+    "traits": [
+     "lucky",
+     "brisk"
+    ],
+    "wears": [
+     "bow"
+    ],
+    "eyes": "one",
+    "about": "Presses every button. Especially that one.",
+    "hello": "What does this tent do? Never mind. I'll put it back up.",
+    "lines": [
+     "What does this lever do? Never mind. I know now.",
+     "Found a shiny thing. Lost it. Found it again. What a day!",
+     "I can fit in a teapot. We checked.",
+     "Don't worry about the noise you may have heard."
+    ]
+   },
+   "plum": {
+    "name": "Plum",
+    "color": "#8b6cf0",
+    "base": [
+     0,
+     1,
+     1,
+     2
+    ],
+    "first": 3,
+    "second": 2,
+    "traits": [
+     "chatty",
+     "cosy"
+    ],
+    "wears": [
+     "flowers"
+    ],
+    "eyes": "round",
+    "about": "Cries at sunsets, waterfalls, and good soup.",
+    "hello": "A camp! A fire! Friends! I may need a moment.",
+    "lines": [
+     "The sunset was so good we clapped.",
+     "I've written a poem. It rhymes hill with hill.",
+     "I wept at a waterfall. It started it.",
+     "Everyone here is my best friend, trees too."
+    ]
+   },
+   "kettle": {
+    "name": "Old Kettle",
+    "color": "#a9b7c9",
+    "base": [
+     0,
+     1,
+     3,
+     0
+    ],
+    "first": 2,
+    "second": 1,
+    "traits": [
+     "tidy",
+     "foodie"
+    ],
+    "wears": [
+     "top_hat",
+     "moustache"
+    ],
+    "eyes": "round",
+    "about": "Has been everywhere, mostly by accident.",
+    "hello": "I came up here for a sit-down. That was in spring.",
+    "lines": [
+     "In my day these hills were taller.",
+     "I had a nap on every rock. The third is best.",
+     "My knees are fine. I haven't any.",
+     "I've been here before, or somewhere just like it."
+    ]
+   },
+   "skitter": {
+    "name": "Skitter",
+    "color": "#4fc3f0",
+    "base": [
+     3,
+     1,
+     0,
+     0
+    ],
+    "first": 0,
+    "second": 1,
+    "traits": [
+     "packer",
+     "nosy"
+    ],
+    "wears": [
+     "helmet"
+    ],
+    "eyes": "round",
+    "about": "Thinks floors are for beginners.",
+    "hello": "Up here! No, up. No, further up. Hello!",
+    "lines": [
+     "I'm writing this upside down. Turn it around.",
+     "The top is the best bit. The next top is better.",
+     "Somebody left a ladder. I went up beside it.",
+     "I can see camp from here! You should tidy up."
+    ]
+   },
+   "hush": {
+    "name": "Hush",
+    "color": "#5a68c8",
+    "base": [
+     0,
+     3,
+     0,
+     1
+    ],
+    "first": 1,
+    "second": 3,
+    "traits": [
+     "owl",
+     "mapper"
+    ],
+    "wears": [
+     "halo"
+    ],
+    "eyes": "round",
+    "about": "Says little. Notices everything.",
+    "hello": "...Hello.",
+    "lines": [
+     "It's nice here.",
+     "Shh. Listen to this card.",
+     "We saw a fox. It saw us too. That's all.",
+     "I said eleven words today. A new record."
+    ]
+   },
+   "gale": {
+    "name": "Gale",
+    "color": "#3f9f6b",
+    "base": [
+     1,
+     0,
+     2,
+     1
+    ],
+    "first": 2,
+    "second": 0,
+    "traits": [
+     "stubborn",
+     "brave"
+    ],
+    "wears": [
+     "sprout",
+     "cape"
+    ],
+    "eyes": "round",
+    "about": "Loud, cheerful, and dressed for worse.",
+    "hello": "LOVELY WEATHER! Oh, sorry. Lovely weather.",
+    "lines": [
+     "WINDY! CAN YOU READ THIS IN THE WIND?",
+     "Lovely storm today. Nobody else thought so.",
+     "I told the snow a joke. It's still falling about.",
+     "I laughed so loud we found a cave."
+    ]
+   }
+  },
+  "order": [
+   "nib",
+   "dumpling",
+   "wick",
+   "thistle",
+   "button",
+   "marrow",
+   "fidget",
+   "plum",
+   "kettle",
+   "skitter",
+   "hush",
+   "gale"
+  ],
+  "traits": {
+   "mapper": [
+    "Mapmaker",
+    "Learns twice as much from coming home early"
+   ],
+   "tidy": [
+    "Tidy",
+    "Gear never wears out on this one's trips"
+   ],
+   "foodie": [
+    "Foodie",
+    "A meal counts for one more"
+   ],
+   "cosy": [
+    "Cosy",
+    "1 more warmth in a team of three"
+   ],
+   "owl": [
+    "Night Owl",
+    "1 more light on trips of an hour or longer"
+   ],
+   "lucky": [
+    "Lucky",
+    "1 in 10 surer when a trip isn't certain"
+   ],
+   "brave": [
+    "Brave",
+    "1 more nerve at a place that's new"
+   ],
+   "packer": [
+    "Packer",
+    "The team can carry one more thing"
+   ],
+   "brisk": [
+    "Brisk",
+    "Trips take a tenth less time"
+   ],
+   "nosy": [
+    "Nosy",
+    "2 in 10 more likely to find something extra"
+   ],
+   "stubborn": [
+    "Stubborn",
+    "Never comes home with less, even when early"
+   ],
+   "chatty": [
+    "Chatty",
+    "The team makes friends twice as fast"
+   ]
+  },
+  "gear": {
+   "rope": {
+    "name": "Rope",
+    "skill": 0,
+    "adds": 1,
+    "cost": {
+     "twine": 5
+    }
+   },
+   "boots": {
+    "name": "Grip Boots",
+    "skill": 0,
+    "adds": 2,
+    "cost": {
+     "copper": 6,
+     "twine": 6
+    }
+   },
+   "hooks": {
+    "name": "Goo Hooks",
+    "skill": 0,
+    "adds": 3,
+    "cost": {
+     "crystal": 8,
+     "copper": 10
+    }
+   },
+   "candle": {
+    "name": "Candle Lamp",
+    "skill": 1,
+    "adds": 1,
+    "cost": {
+     "twine": 4,
+     "berry": 3
+    }
+   },
+   "lantern": {
+    "name": "Copper Lantern",
+    "skill": 1,
+    "adds": 2,
+    "cost": {
+     "copper": 8,
+     "honey": 4
+    }
+   },
+   "beam": {
+    "name": "Crystal Lamp",
+    "skill": 1,
+    "adds": 3,
+    "cost": {
+     "crystal": 12,
+     "copper": 6
+    }
+   },
+   "scarf": {
+    "name": "Long Scarf",
+    "skill": 2,
+    "adds": 1,
+    "cost": {
+     "twine": 8
+    }
+   },
+   "quilt": {
+    "name": "Leaf Quilt",
+    "skill": 2,
+    "adds": 2,
+    "cost": {
+     "twine": 10,
+     "copper": 5
+    }
+   },
+   "stove": {
+    "name": "Little Stove",
+    "skill": 2,
+    "adds": 3,
+    "cost": {
+     "copper": 10,
+     "wool": 8
+    }
+   },
+   "whistle": {
+    "name": "Whistle",
+    "skill": 3,
+    "adds": 1,
+    "cost": {
+     "twine": 6
+    }
+   },
+   "drum": {
+    "name": "Loud Drum",
+    "skill": 3,
+    "adds": 2,
+    "cost": {
+     "copper": 6,
+     "honey": 5
+    }
+   },
+   "banner": {
+    "name": "Brave Banner",
+    "skill": 3,
+    "adds": 3,
+    "cost": {
+     "crystal": 6,
+     "wool": 8
+    }
+   }
+  },
+  "meals": {
+   "cakes": {
+    "name": "Honey Cakes",
+    "skill": 0,
+    "cost": "honey"
+   },
+   "soup": {
+    "name": "Glow Soup",
+    "skill": 1,
+    "cost": "glowcap"
+   },
+   "cocoa": {
+    "name": "Mint Cocoa",
+    "skill": 2,
+    "cost": "mint"
+   },
+   "buns": {
+    "name": "Berry Buns",
+    "skill": 3,
+    "cost": "berry"
+   }
+  },
+  "mats": {
+   "twine": "Twine",
+   "berry": "Berries",
+   "copper": "Copper",
+   "honey": "Honey",
+   "crystal": "Crystal",
+   "glowcap": "Glowcaps",
+   "wool": "Wool",
+   "mint": "Frost Mint"
+  },
+  "lands": [
+   {
+    "name": "Fern Hollow",
+    "says": "Woods, puddles, and things that rustle"
+   },
+   {
+    "name": "The Stacks",
+    "says": "Tall rocks, taller rocks, and a breeze"
+   },
+   {
+    "name": "The Underglow",
+    "says": "Caves that shine a little by themselves"
+   },
+   {
+    "name": "The Long White",
+    "says": "Snow, quiet, and more snow"
+   },
+   {
+    "name": "Beyond the Map",
+    "says": "Places nobody has drawn yet"
+   }
+  ],
+  "choices": [
+   {
+    "says": "There's a shortcut through the reeds. Shall we?",
+    "stay": "Keep to the path",
+    "other": "Take the shortcut",
+    "quick": 0.25,
+    "sure": -1
+   },
+   {
+    "says": "Something is sparkling, just off the path.",
+    "stay": "Keep going",
+    "other": "Go and look",
+    "quick": -0.1,
+    "extra": 2
+   },
+   {
+    "says": "We're a bit tired. There's a very soft rock here.",
+    "stay": "Walk on",
+    "other": "Have a nap",
+    "quick": -0.12,
+    "sure": 1
+   },
+   {
+    "says": "We met somebody who knows the way. They walk slowly.",
+    "stay": "Wave goodbye",
+    "other": "Walk together",
+    "quick": -0.1,
+    "sure": 1
+   },
+   {
+    "says": "We could carry more, if we left the tent pegs here.",
+    "stay": "Keep the pegs",
+    "other": "Fill the bags",
+    "mats": 3,
+    "sure": -1
+   },
+   {
+    "says": "There are two ways on. One of them hums.",
+    "stay": "The quiet way",
+    "other": "The humming way",
+    "extra": 3,
+    "sure": -1
+   },
+   {
+    "says": "The wind is right behind us!",
+    "stay": "Take our time",
+    "other": "Run with it",
+    "quick": 0.2,
+    "extra": -1
+   },
+   {
+    "says": "There's a whole patch of good things here.",
+    "stay": "Leave it be",
+    "other": "Stop and pick some",
+    "mats": 2,
+    "quick": -0.1
+   },
+   {
+    "says": "It's a very clear night. Look at that sky!",
+    "stay": "Early to bed",
+    "other": "Stay up and look",
+    "extra": 1,
+    "quick": -0.05
+   }
+  ],
+  "early": [
+   "The path gave up, so they did too, and drew a map of where it stopped.",
+   "{a} got cold feet. Then {b} did. They'll bring better socks.",
+   "A very large bush was in the way. Now they know which bush.",
+   "They turned back to be home for supper. It was a good supper.",
+   "{b} heard a noise. It was {a}. They came home anyway.",
+   "It rained sideways. They know now where to shelter.",
+   "They took a wrong turn, and marked it, so nobody takes it again.",
+   "The bags got heavy and the hill got tall. Next time it's shorter."
+  ],
+  "again": [
+   "Same place, same fun. {a} waved at the rocks again.",
+   "{b} knew all the good spots this time.",
+   "They were back before the kettle noticed.",
+   "{a} has a favorite rock there now.",
+   "Nothing surprising happened, which surprised {b}.",
+   "They went the long way round, on purpose."
+  ],
+  "far": [
+   "Nobody has a map of it, so {a} drew one, and signed it.",
+   "{b} shouted hello, just in case. Somebody shouted it back.",
+   "It's even better than it sounds, and it sounds good.",
+   "They left a small flag, a biscuit, and a thank-you note.",
+   "{a} says it's the best place yet. {a} says that every time.",
+   "They sat and looked at it for a while. Then for a while more."
+  ],
+  "snags": [
+   {
+    "says": "A snail has lost a shoe. Just the one.",
+    "other": "Help look",
+    "thanks": "It was on its foot. Which one? The only one."
+   },
+   {
+    "says": "Somebody small wants to play catch.",
+    "other": "Play catch",
+    "thanks": "You lost. It gave you a prize for trying."
+   },
+   {
+    "says": "A bird needs help with a very long worm of twine.",
+    "other": "Hold the end",
+    "thanks": "It's a nest now, and there was plenty left."
+   },
+   {
+    "says": "A stone would like to see the other side of the hill.",
+    "other": "Carry it over",
+    "thanks": "It says thank you, very slowly."
+   },
+   {
+    "says": "A frog is selling hats. They're all leaves.",
+    "other": "Try one on",
+    "thanks": "It suits you. The frog throws in a snack."
+   },
+   {
+    "says": "Two moles can't agree which way is up.",
+    "other": "Point",
+    "thanks": "They're both amazed, and share their lunch."
+   }
+  ],
+  "tale": {
+   "start": [
+    [
+     "you",
+     "So this is Captain Marigold's old camp."
+    ],
+    [
+     "nib",
+     "Four explorers left from here, and nobody has seen them since. They forgot their map, too."
+    ],
+    [
+     "dumpling",
+     "Then let's go and find them! Right after lunch."
+    ]
+   ],
+   "letter": [
+    [
+     "nib",
+     "The letter says: Dear everyone, we're having a lovely time. Come and see. Marigold."
+    ],
+    [
+     "you",
+     "So they did write home!"
+    ],
+    [
+     "thistle",
+     "Without a stamp. Amateurs."
+    ]
+   ],
+   "land1": [
+    [
+     "button",
+     "You can see the Stacks from here. Tall ones. Can we? Can we?"
+    ],
+    [
+     "nib",
+     "The Stacks are steep. Pack for climbing."
+    ]
+   ],
+   "cup": [
+    [
+     "dumpling",
+     "Her cup says Back Soon. She always came back for tea."
+    ],
+    [
+     "you",
+     "Which way did she go?"
+    ],
+    [
+     "fidget",
+     "Up! There's a big arrow. I found it by sitting on it."
+    ]
+   ],
+   "spyglass": [
+    [
+     "nib",
+     "There are words scratched on it: Down is also a way to go."
+    ],
+    [
+     "you",
+     "Down where?"
+    ],
+    [
+     "wick",
+     "The Underglow. It's dark there. I packed already."
+    ]
+   ],
+   "land2": [
+    [
+     "wick",
+     "Under the Stacks it's all caves, and they glow. A bit. Bring lamps."
+    ]
+   ],
+   "diary": [
+    [
+     "nib",
+     "The last page! We've found where the evening goes. It's far to the north, and it needs looking after."
+    ],
+    [
+     "you",
+     "Then that's where they are."
+    ],
+    [
+     "kettle",
+     "The Long White. I'll fetch my other scarf."
+    ]
+   ],
+   "land3": [
+    [
+     "marrow",
+     "It's cold in the Long White. Pack warm things. And me."
+    ]
+   ],
+   "end": [
+    [
+     "marigold",
+     "Visitors! Sit, sit. Didn't you get our postcards?"
+    ],
+    [
+     "you",
+     "Not one!"
+    ],
+    [
+     "marigold",
+     "But we sent one every day. Tuck is in charge of the stamps."
+    ],
+    [
+     "tuck",
+     "...What's a stamp?"
+    ],
+    [
+     "marigold",
+     "This is the last lamp. While it's lit, everybody's evening is warm. We couldn't just leave it."
+    ],
+    [
+     "nib",
+     "So you were never lost at all."
+    ],
+    [
+     "marigold",
+     "Not for a minute! Here, take our maps. There's so much more out there."
+    ]
+   ]
+  },
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero"
+   },
+   "marigold": {
+    "who": "Captain Marigold",
+    "color": "#ff9d3d",
+    "hat": "crown",
+    "hat_color": "gold"
+   },
+   "tuck": {
+    "who": "Tuck",
+    "color": "#8fd6c0",
+    "mood": "worried"
+   },
+   "nib": {
+    "who": "Nib",
+    "color": "#35b8a6",
+    "eyes": "round"
+   },
+   "dumpling": {
+    "who": "Dumpling",
+    "color": "#f2a04e",
+    "eyes": "round"
+   },
+   "wick": {
+    "who": "Wick",
+    "color": "#f4cf3d",
+    "eyes": "round"
+   },
+   "thistle": {
+    "who": "Thistle",
+    "color": "#b05fd6",
+    "eyes": "slits"
+   },
+   "button": {
+    "who": "Button",
+    "color": "#ec5b62",
+    "eyes": "round"
+   },
+   "marrow": {
+    "who": "Marrow",
+    "color": "#7cc152",
+    "eyes": "round"
+   },
+   "fidget": {
+    "who": "Fidget",
+    "color": "#ff8fbf",
+    "eyes": "one"
+   },
+   "plum": {
+    "who": "Plum",
+    "color": "#8b6cf0",
+    "eyes": "round"
+   },
+   "kettle": {
+    "who": "Old Kettle",
+    "color": "#a9b7c9",
+    "eyes": "round"
+   },
+   "skitter": {
+    "who": "Skitter",
+    "color": "#4fc3f0",
+    "eyes": "round"
+   },
+   "hush": {
+    "who": "Hush",
+    "color": "#5a68c8",
+    "eyes": "round"
+   },
+   "gale": {
+    "who": "Gale",
+    "color": "#3f9f6b",
+    "eyes": "round"
+   }
+  }
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 560,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "no": {
+   "wave": "sine",
+   "from": 260,
+   "to": 180,
+   "time": 0.14,
+   "volume": 0.22
+  },
+  "pick": {
+   "wave": "triangle",
+   "from": 480,
+   "to": 720,
+   "time": 0.09,
+   "volume": 0.22
+  },
+  "unpick": {
+   "wave": "triangle",
+   "from": 560,
+   "to": 400,
+   "time": 0.08,
+   "volume": 0.18
+  },
+  "depart": {
+   "wave": "triangle",
+   "from": 330,
+   "to": 880,
+   "time": 0.4,
+   "volume": 0.25
+  },
+  "post": {
+   "wave": "sine",
+   "from": 880,
+   "to": 1320,
+   "time": 0.22,
+   "volume": 0.2
+  },
+  "home": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.45,
+   "volume": 0.28
+  },
+  "unpack": {
+   "wave": "sine",
+   "from": 500,
+   "to": 900,
+   "time": 0.16,
+   "volume": 0.24
+  },
+  "star": {
+   "wave": "triangle",
+   "from": 660,
+   "to": 1320,
+   "time": 0.35,
+   "volume": 0.28
+  },
+  "build": {
+   "wave": "square",
+   "from": 220,
+   "to": 440,
+   "time": 0.14,
+   "volume": 0.12
+  },
+  "stitch": {
+   "wave": "sine",
+   "from": 700,
+   "to": 900,
+   "time": 0.06,
+   "volume": 0.2
+  },
+  "stir": {
+   "wave": "sine",
+   "from": 300,
+   "to": 520,
+   "time": 0.16,
+   "volume": 0.24
+  },
+  "step": {
+   "wave": "sine",
+   "from": 340,
+   "to": 420,
+   "time": 0.08,
+   "volume": 0.16
+  },
+  "dusk": {
+   "wave": "sine",
+   "from": 420,
+   "to": 210,
+   "time": 0.5,
+   "volume": 0.2
+  }
+ },
+ "colors": {
+  "night1": "#241a4d",
+  "night2": "#6d4a9e",
+  "dusk": "#ff9d7a",
+  "ink": "#2b2350",
+  "light": "#ffffff",
+  "soft": "#6f6794",
+  "panel": "#f1edff",
+  "tile": "#dfd8f8",
+  "tile2": "#cfc5f2",
+  "hero": "#3f8ef0",
+  "button": "#ff8a3d",
+  "go": "#2f9e55",
+  "gold": "#ffc83d",
+  "off": "#9a93bb",
+  "good": "#2f9e55",
+  "bad": "#d23c4e",
+  "shade": "#1d1538d8",
+  "campgrass": "#2c6a63",
+  "campleaf": "#2b7a68",
+  "grass": "#4f9a52",
+  "grass2": "#6fbf5a",
+  "leaves": "#4a9c4c",
+  "leaves2": "#3b8560",
+  "trunk": "#8a5a3c",
+  "wood": "#a8683f",
+  "wood2": "#7d4a2d",
+  "canvas0": "#ff8a5c",
+  "canvas1": "#35b8a6",
+  "canvas2": "#8b6cf0",
+  "cream": "#fff3e0",
+  "dark": "#2a1d3d",
+  "fire1": "#ffd54a",
+  "fire2": "#ff8a2a",
+  "fire3": "#ff5a36",
+  "glowy": "#ffe28a",
+  "iron": "#4a4666",
+  "rock": "#8d88a8",
+  "rock2": "#c98a72",
+  "rock3": "#584a8c",
+  "snow": "#f2f8ff",
+  "ice": "#9fdcff",
+  "water": "#3fa6e6",
+  "metal": "#c9cfe0",
+  "path": "#d9b48a",
+  "red": "#ec4b56",
+  "orange": "#ff9440",
+  "sky": "#5cb8f5",
+  "rose": "#ff86b4",
+  "mint": "#4fd0a4",
+  "violet": "#9468ee",
+  "copper": "#d9804a",
+  "glowcap": "#5ff0c8",
+  "climbc": "#e2574c",
+  "lightc": "#f0b020",
+  "warmc": "#ff7a2e",
+  "nervec": "#7a4fd9"
+ },
+ "pieces": [],
+ "pictures": {},
+ "words": false
+}

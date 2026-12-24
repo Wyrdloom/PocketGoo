@@ -18,6 +18,7 @@ fn left(i) { 0.011 + i * 0.1405 }
 
 fn wide() { 0.134 }
 
+fn home_spot(suit) { [left(3 + suit), 0.015, wide(), high()] }
 fn high() { 0.187 }
 
 // How far apart a column's open cards are, so a long one still fits.
@@ -37,7 +38,7 @@ fn spots() {
         list.push(#{ id: "w", x: place, y: 0.015, w: wide(), h: high(), label: card_name(this.waste[this.waste.len() - 1]), drag: true });
     }
     for suit in 0..4 {
-        let label = ["Spades", "Hearts", "Clubs", "Diamonds"][suit] + ", " + this.home[suit] + " cards";
+        let label = this.home_label(suit);
         list.push(#{ id: "h" + suit, x: left(3 + suit), y: 0.015, w: wide(), h: high(), label: label, drag: this.home[suit] > 0 });
     }
     for i in 0..7 {
@@ -52,9 +53,6 @@ fn spots() {
 
 fn waste_place() { left(1) + min(this.waste.len() - 1, level().draw - 1) * 0.045 }
 
-// The column a spot's id is in, or -1.
-fn column_of(id) { if id.starts_with("c") { parse_int(id.sub_string(1, 1)) } else { -1 } }
-
 // The cards a spot picks up.
 fn cards_at(id) {
     if id == "w" { return [this.waste[this.waste.len() - 1]]; }
@@ -63,39 +61,27 @@ fn cards_at(id) {
         return if this.home[suit] > 0 { [suit * 13 + this.home[suit] - 1] } else { [] };
     }
     if !id.contains("-") { return []; }
-    this.up[this.column_of(id)].extract(parse_int(id.sub_string(3)))
+    this.up[column_of(id)].extract(parse_int(id.sub_string(3)))
 }
 
 fn take(id, count) {
     if id == "w" { this.waste.pop(); return; }
     if id.starts_with("h") { this.home[parse_int(id.sub_string(1))] -= 1; return; }
-    let i = this.column_of(id);
+    let i = column_of(id);
     for n in 0..count { this.up[i].pop(); }
     if this.up[i].len() == 0 && this.down[i].len() > 0 { this.up[i].push(this.down[i].pop()); }
 }
-
-fn fits_home(card) { this.home[card / 13] == card % 13 }
 
 fn fits_column(card, i) {
     let count = this.up[i].len();
     if count == 0 { return card % 13 == 12; }
     let on = this.up[i][count - 1];
-    on % 13 == card % 13 + 1 && (on / 13) % 2 != (card / 13) % 2
-}
-
-fn go_home(id) {
-    let cards = this.cards_at(id);
-    if id.starts_with("h") || cards.len() != 1 || !this.fits_home(cards[0]) { return false; }
-    this.take(id, 1);
-    this.home[cards[0] / 13] += 1;
-    burst(left(3 + cards[0] / 13) + wide() / 2, 0.015 + high() / 2, "glow", 10);
-    sound("home");
-    true
+    goes_down_on(card, on)
 }
 
 fn go_column(id, i) {
     let cards = this.cards_at(id);
-    if cards.len() == 0 || this.column_of(id) == i || !this.fits_column(cards[0], i) { return false; }
+    if cards.len() == 0 || column_of(id) == i || !this.fits_column(cards[0], i) { return false; }
     this.take(id, cards.len());
     this.up[i] += cards;
     sound("move");
@@ -116,7 +102,7 @@ fn on_spot(id) {
     }
     // A tapped card goes wherever it fits: home first, then a column.
     if this.go_home(id) { return true; }
-    let from = this.column_of(id);
+    let from = column_of(id);
     for i in 0..7 { if this.up[i].len() > 0 && this.go_column(id, i) { return true; } }
     // (A king moves to an empty column only when that uncovers something)
     if from >= 0 && this.down[from].len() == 0 && id.ends_with("-0") { return false; }
@@ -127,7 +113,7 @@ fn on_spot(id) {
 fn on_drop(id, over) {
     this.dealt = false;
     if over.starts_with("h") { return this.go_home(id); }
-    let to = this.column_of(over);
+    let to = column_of(over);
     to >= 0 && this.go_column(id, to)
 }
 
@@ -141,36 +127,19 @@ fn shows(id) { this.all_open() && !this.finishing }
 fn on_button(id) { this.finishing = true; true }
 
 fn on_frame(seconds) {
-    if !this.finishing { return false; }
-    this.wait -= seconds;
-    if this.wait > 0.0 { return true; }
-    this.wait = 0.07;
-    if this.waste.len() > 0 && this.go_home("w") { return true; }
-    for i in 0..7 { if this.up[i].len() > 0 && this.go_home("c" + i + "-" + (this.up[i].len() - 1)) { return true; } }
-    this.finishing = false;
-    true
+    let ids = if this.waste.len() > 0 { ["w"] } else { [] };
+    for i in 0..7 { if this.up[i].len() > 0 { ids.push("c" + i + "-" + (this.up[i].len() - 1)); } }
+    this.finish_cards(seconds, ids)
 }
 
 fn finished() { this.home == [13, 13, 13, 13] }
 
-fn status() { "Pile: " + this.stock.len() + ". Home: " + (this.home[0] + this.home[1] + this.home[2] + this.home[3]) + " of 52" }
-
-// Goos who follow the game from the far side of the table, under any cards that reach that far
-fn audience(bottom) {
-    let up = 0;
-    for n in this.home { up += n; }
-    let glad = changed("up", up);
-    for i in 0..3 {
-        let s = [0.13, 0.17, 0.12][i];
-        let hop = abs(wave(9.0, i * 1.1)) * 0.03 * if up == 52 { 1.0 } else { glad };
-        goo(#{ name: "fan" + i, x: [0.27, 0.42, 0.62][i], y: bottom - s * 0.98 - hop, size: s, color: ["fan1", "fan2", "fan3"][i], mood: if up == 52 || glad > 0.05 { "joy" } else if i == 2 && up < 4 { "sleepy" } else { "happy" }, clear: 0.35 });
-    }
-}
+fn status() { "Pile: " + this.stock.len() + ". Home: " + this.cards_home() + " of 52" }
 
 fn draw() {
     let w = wide();
     let h = high();
-    this.audience(1.36);
+    this.card_fans(1.36);
     if this.stock.len() > 0 { card_back(left(0), 0.015, w, h); } else {
         dent(left(0), 0.015, w, h, 0.014, "slot");
         ring(left(0) + w * 0.25, 0.015 + h * 0.32, w * 0.5, w * 0.5, 0.01, "ink");
@@ -185,16 +154,8 @@ fn draw() {
         let at = this.waste.len() - shown + n;
         if at < count { move_card(this.waste[at], left(1) + n * 0.045, 0.015, w, h, if this.dealt == true { left(0) } else { left(1) + n * 0.045 }, 0.015); }
     }
-    for suit in 0..4 {
-        let x = left(3 + suit);
-        let have = this.home[suit] - (if moving == "h" + suit { 1 } else { 0 });
-        if have > 0 { if have > 1 { playing_card(suit * 13 + have - 2, x, 0.015, w, h); }
-            move_card(suit * 13 + have - 1, x, 0.015, w, h); } else {
-            dent(x, 0.015, w, h, 0.014, "slot");
-            plain_sign(["spade", "heart", "club", "diamond"][suit], x + w * 0.24, 0.015 + h / 2 - w * 0.26, w * 0.52, w * 0.52, fade("#ffffff", 0.3));
-        }
-    }
-    let from = this.column_of(moving);
+    for suit in 0..4 { this.draw_home(suit, this.home[suit] - (if moving == "h" + suit { 1 } else { 0 })); }
+    let from = column_of(moving);
     for i in 0..7 {
         let x = left(i);
         if this.down[i].len() + this.up[i].len() == 0 { dent(x, 0.225, w, h, 0.014, "slot"); }

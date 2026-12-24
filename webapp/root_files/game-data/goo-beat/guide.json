@@ -1,0 +1,314 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "page1",
+     "page2",
+     "end"
+    ],
+    "speed": 1,
+    "trek": {
+     "screen": "map",
+     "page": 1,
+     "level": 6,
+     "reached": 6,
+     "stars": [
+      3,
+      2,
+      3,
+      3,
+      1
+     ],
+     "day": 0
+    }
+   }
+  ],
+  [
+   "spot",
+   "play"
+  ],
+  [
+   "wait",
+   4.6
+  ],
+  [
+   "set",
+   {
+    "flow": 1.0,
+    "streak": 18
+   }
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "end"
+      ],
+      "speed": 1,
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 1,
+       "reached": 1,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     3.75
+    ]
+   ],
+   "show": [
+    [
+     "press",
+     0.5,
+     1.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "end"
+      ],
+      "speed": 1,
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 3,
+       "reached": 3,
+       "stars": [
+        3,
+        2
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     3.1
+    ]
+   ],
+   "show": [
+    [
+     "press",
+     0.5,
+     1.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "end"
+      ],
+      "speed": 2,
+      "trek": {
+       "screen": "map",
+       "page": 2,
+       "level": 12,
+       "reached": 12,
+       "stars": [
+        3,
+        2,
+        3,
+        3,
+        1,
+        3,
+        3,
+        2,
+        3,
+        3,
+        1
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     2.6
+    ]
+   ],
+   "show": [
+    [
+     "press",
+     0.17,
+     1.1
+    ],
+    [
+     "press",
+     0.83,
+     1.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "end"
+      ],
+      "speed": 1,
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 4,
+       "reached": 4,
+       "stars": [
+        3,
+        2,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "speed0"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "end"
+      ],
+      "speed": 1,
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 4,
+       "reached": 4,
+       "stars": [
+        3,
+        2,
+        3
+       ],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "delay"
+    ],
+    [
+     "wait",
+     0.9
+    ]
+   ],
+   "show": [
+    [
+     "press",
+     0.5,
+     0.8
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "page1",
+       "page2",
+       "end"
+      ],
+      "speed": 1,
+      "trek": {
+       "screen": "map",
+       "page": 2,
+       "level": 9,
+       "reached": 9,
+       "stars": [
+        3,
+        2,
+        3,
+        3,
+        1,
+        3,
+        3,
+        2
+       ],
+       "day": 0
+      }
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "play"
+    ]
+   ]
+  }
+ ]
+}

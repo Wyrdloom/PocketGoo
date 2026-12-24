@@ -430,6 +430,7 @@
         ],
         "people": {
             "wick": {
+                "right": false,
                 "who": "Wick",
                 "color": "wick",
                 "mood": "happy",
@@ -445,6 +446,7 @@
                 "hat_color": "gold"
             },
             "tansy": {
+                "right": false,
                 "who": "Skipper Tansy",
                 "color": "tansy",
                 "mood": "joy",

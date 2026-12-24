@@ -1,0 +1,636 @@
+{
+ "name": "Paint Fight",
+ "category": "Arcade",
+ "two_players": true,
+ "order": 42,
+ "icon": "paintbrush",
+ "description": "Cover more of the floor in your color in 60 seconds. Eight arenas and a cup, alone or for two on one phone.",
+ "keywords": "paint, color the floor, turf, territory, two players, multiplayer, same phone, versus, computer, splat, roller, arena, one minute, cup",
+ "how": [
+  "Slide a thumb to run, and the floor behind you turns your color.",
+  "You're quick on your own paint and slow on theirs, so lay a way to run on.",
+  "New floor fills your **splat** button. Press it to jump and cover a wide circle. It also knocks the other one dizzy.",
+  "After 60 seconds, whoever covered more of the floor wins.",
+  "For two players, put the phone between you. Each of you runs with a thumb on your own half, and has a splat button at your own end.",
+  "Eight arenas each play differently, with gold, ice, doors, mops, fountains, and walls that move. Win the Drip Cup on all of them."
+ ],
+ "tips": [
+  "Painting over theirs counts twice: they lose it, and you get it.",
+  "Go around in wide loops. Running back over your own paint wins nothing.",
+  "Keep a splat for the last five seconds, when nobody has time to paint it over.",
+  "A splat close to the other one costs them a second or so of painting.",
+  "On the crumbling court, paint the middle. The edges won't be there at the end."
+ ],
+ "keys": "Run with the arrow keys or W, A, S, and D, and press Enter or Space to splat. For two players, blue has the arrow keys and Enter, and red has W, A, S, D, and Space. Press Escape or P to stop for a moment, and R to skip the story.",
+ "pad": {
+  "y": "r",
+  "b": "p"
+ },
+ "pad_how": "Run with the stick or D-pad, and press A to splat. With two controllers, the second one is red. B stops for a moment, and Y skips the story.",
+ "two_pads": true,
+ "background": "deep",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start the Drip Cup over? You'll lose your stars and what you won to wear.",
+ "settings": {
+  "seconds": 60,
+  "fill": 46
+ },
+ "colors": {
+  "deep": "#2a2550",
+  "night": "#241f4a",
+  "blue": "#2f8bff",
+  "red": "#ff4f58",
+  "dab": "#35b85a",
+  "smudge": "#ff9a2e",
+  "splotch": "#e05ad0",
+  "king": "#8a4fd8",
+  "bristle": "#2fb8a8",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "shade": "#1d1a40d8",
+  "panel": "#fffffff2",
+  "star": "#ffc83d",
+  "good": "#2f9e55",
+  "bad": "#e0455a",
+  "button": "#2f7de0",
+  "off": "#7c7a9c",
+  "path": "#e8e0ff",
+  "leaves": "#4f9f4a",
+  "gold": "#ffc21f",
+  "wood": "#7a4a34"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.25
+  },
+  "step": {
+   "wave": "noise",
+   "from": 700,
+   "to": 380,
+   "time": 0.07,
+   "volume": 0.07
+  },
+  "jump": {
+   "wave": "triangle",
+   "from": 260,
+   "to": 620,
+   "time": 0.16,
+   "volume": 0.3
+  },
+  "splat": {
+   "wave": "noise",
+   "from": 900,
+   "to": 180,
+   "time": 0.28,
+   "volume": 0.4
+  },
+  "ready": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 1050,
+   "time": 0.14,
+   "volume": 0.22
+  },
+  "dizzy": {
+   "wave": "sine",
+   "from": 520,
+   "to": 180,
+   "time": 0.3,
+   "volume": 0.3
+  },
+  "bump": {
+   "wave": "sine",
+   "from": 260,
+   "to": 160,
+   "time": 0.08,
+   "volume": 0.25
+  },
+  "door": {
+   "wave": "sine",
+   "from": 900,
+   "to": 260,
+   "time": 0.22,
+   "volume": 0.25
+  },
+  "fountain": {
+   "wave": "noise",
+   "from": 1500,
+   "to": 600,
+   "time": 0.3,
+   "volume": 0.16
+  },
+  "claim": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 880,
+   "time": 0.2,
+   "volume": 0.3
+  },
+  "wall": {
+   "wave": "sine",
+   "from": 130,
+   "to": 90,
+   "time": 0.3,
+   "volume": 0.35
+  },
+  "crumble": {
+   "wave": "noise",
+   "from": 260,
+   "to": 70,
+   "time": 0.6,
+   "volume": 0.4
+  },
+  "count": {
+   "wave": "sine",
+   "from": 520,
+   "to": 520,
+   "time": 0.12,
+   "volume": 0.3
+  },
+  "start": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 1050,
+   "time": 0.25,
+   "volume": 0.35
+  },
+  "roll": {
+   "wave": "triangle",
+   "from": 330,
+   "to": 380,
+   "time": 0.05,
+   "volume": 0.16
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.7,
+   "volume": 0.4
+  },
+  "lose": {
+   "wave": "sine",
+   "from": 360,
+   "to": 170,
+   "time": 0.6,
+   "volume": 0.3
+  }
+ },
+ "pieces": [],
+ "content": {
+  "arenas": [
+   {
+    "name": "The Yard",
+    "says": "Open ground, a few blocks",
+    "sign": "leaf",
+    "color": "#4f9f5a",
+    "floor": "#aab6c6",
+    "block": "#7f8fa8",
+    "ground": "#7cc45a",
+    "look": "grass",
+    "sky": [
+     "#7fc4f0",
+     "#e8f7ff"
+    ],
+    "rows": [
+     "....................",
+     "....................",
+     "....................",
+     "...##..........##...",
+     "...#............#...",
+     "....................",
+     ".........##.........",
+     ".........##.........",
+     "....................",
+     "..##................",
+     "..##.........#......",
+     ".............#......",
+     "...................."
+    ]
+   },
+   {
+    "name": "Golden Tiles",
+    "says": "Gold counts three times",
+    "sign": "star",
+    "color": "#d99a1f",
+    "floor": "#c0b2cc",
+    "block": "#8a6fb8",
+    "ground": "#d9b071",
+    "look": "sand",
+    "sky": [
+     "#f0b070",
+     "#fff0d8"
+    ],
+    "rows": [
+     "....................",
+     "....................",
+     "..oo............oo..",
+     "..oo............oo..",
+     "......##....##......",
+     "......#......#......",
+     "....................",
+     "....................",
+     "..#..............#..",
+     "..#......oo......#..",
+     ".........oo.........",
+     "....................",
+     ".........##........."
+    ]
+   },
+   {
+    "name": "Slippery Hall",
+    "says": "Ice, and nothing to hold",
+    "sign": "gem",
+    "color": "#4a9fd8",
+    "floor": "#b0bccb",
+    "block": "#6fa8d8",
+    "ground": "#e4eefa",
+    "look": "plain",
+    "sky": [
+     "#8fc4ea",
+     "#f2faff"
+    ],
+    "rows": [
+     "....................",
+     "..iiiiii....iiiiii..",
+     "..iiiiii....iiiiii..",
+     "..iii##i....i##iii..",
+     "..iiiiii....iiiiii..",
+     "....................",
+     "....................",
+     ".iiiiiiiiiiiiiiiiii.",
+     ".iiiiiiiiiiiiiiiiii.",
+     ".ii##iiiiiiiiii##ii.",
+     ".iiiiiiiiiiiiiiiiii.",
+     "iiiiiiiiiiiiiiiiiiii",
+     "iiiiiiii####iiiiiiii"
+    ]
+   },
+   {
+    "name": "Four Doors",
+    "says": "Doors that lead across",
+    "sign": "moon",
+    "color": "#7a5fd0",
+    "floor": "#aaa8cc",
+    "block": "#6a5fa8",
+    "ground": "#4a4488",
+    "look": "rock",
+    "sky": [
+     "#4a4a90",
+     "#c8b8f0"
+    ],
+    "rows": [
+     "....................",
+     "....................",
+     "..D..............D..",
+     "....................",
+     ".........##.........",
+     "....................",
+     "#####..........#####",
+     "....................",
+     "....................",
+     ".......D....D.......",
+     "....................",
+     "....................",
+     "##..############..##"
+    ]
+   },
+   {
+    "name": "Mop Hall",
+    "says": "Bristle mops up behind you",
+    "sign": "drop",
+    "color": "#2fa89a",
+    "floor": "#a6c0ba",
+    "block": "#4f9f98",
+    "ground": "#3fa8a0",
+    "look": "water",
+    "sky": [
+     "#7fd0c8",
+     "#f0fffa"
+    ],
+    "mops": true,
+    "rows": [
+     "....................",
+     "....................",
+     "....................",
+     "...####......####...",
+     "....................",
+     "....................",
+     "....................",
+     ".......##..##.......",
+     "....................",
+     "....................",
+     "...##..........##...",
+     "....................",
+     "...................."
+    ]
+   },
+   {
+    "name": "The Fountains",
+    "says": "Stand by one to make it yours",
+    "sign": "flower",
+    "color": "#d0609a",
+    "floor": "#c6b2be",
+    "block": "#b07a98",
+    "ground": "#8fc46a",
+    "look": "grass",
+    "sky": [
+     "#f0a8c8",
+     "#fff0f6"
+    ],
+    "rows": [
+     "....................",
+     "....................",
+     "....................",
+     "....f..........f....",
+     "....................",
+     "....................",
+     "........#..#........",
+     "....................",
+     "....................",
+     "..##............##..",
+     "....................",
+     "....................",
+     ".......f............"
+    ]
+   },
+   {
+    "name": "Rising Walls",
+    "says": "Walls that come and go",
+    "sign": "shield",
+    "color": "#c86a3a",
+    "floor": "#c4b6a6",
+    "block": "#a87a68",
+    "ground": "#c98a5a",
+    "look": "rock",
+    "sky": [
+     "#e8a080",
+     "#fff2e4"
+    ],
+    "rows": [
+     "....................",
+     "....................",
+     "....................",
+     "...##..........##...",
+     "....................",
+     "....................",
+     "gggggg##gggg##gggggg",
+     "....................",
+     "....................",
+     "....................",
+     "....................",
+     "....................",
+     "####gggg####gggg####"
+    ]
+   },
+   {
+    "name": "Crumbling Court",
+    "says": "The edges fall away",
+    "sign": "crown",
+    "color": "#8a4fd8",
+    "floor": "#a89cc8",
+    "block": "#6a4fa0",
+    "ground": "#2f2458",
+    "look": "rock",
+    "sky": [
+     "#2a1c50",
+     "#8a5fc0"
+    ],
+    "crumbles": true,
+    "rows": [
+     "....................",
+     "....................",
+     "....................",
+     "....................",
+     "....................",
+     ".....#........#.....",
+     "....................",
+     "....................",
+     "........#..#........",
+     "....................",
+     "....................",
+     "...##..........##...",
+     "...................."
+    ]
+   }
+  ],
+  "foes": [
+   {
+    "who": "Dab",
+    "says": "Easy",
+    "color": "dab",
+    "eyes": "round",
+    "wears": [
+     "bow"
+    ],
+    "think": 1.4,
+    "looks": 3,
+    "pace": 0.68,
+    "splat": 0.2,
+    "steals": 0.7
+   },
+   {
+    "who": "Smudge",
+    "says": "Medium",
+    "color": "smudge",
+    "eyes": "one",
+    "wears": [
+     "bear_ears"
+    ],
+    "think": 0.8,
+    "looks": 8,
+    "pace": 0.88,
+    "splat": 0.6,
+    "steals": 1.2
+   },
+   {
+    "who": "Splotch",
+    "says": "Hard",
+    "color": "splotch",
+    "eyes": "slits",
+    "wears": [
+     "antennae"
+    ],
+    "think": 0.45,
+    "looks": 14,
+    "pace": 0.98,
+    "splat": 1.0,
+    "steals": 1.8
+   },
+   {
+    "who": "King of Gloom",
+    "says": "Very hard",
+    "color": "king",
+    "eyes": "slits",
+    "wears": [
+     "crown"
+    ],
+    "think": 0.35,
+    "looks": 20,
+    "pace": 1.0,
+    "splat": 1.0,
+    "steals": 1.8
+   }
+  ],
+  "cup": [
+   [
+    0,
+    0,
+    "bow"
+   ],
+   [
+    0,
+    1,
+    "flowers"
+   ],
+   [
+    1,
+    2,
+    "bear_ears"
+   ],
+   [
+    1,
+    3,
+    "glasses"
+   ],
+   [
+    1,
+    4,
+    "chef_hat"
+   ],
+   [
+    2,
+    5,
+    "butterfly_wings"
+   ],
+   [
+    2,
+    6,
+    "antennae"
+   ],
+   [
+    3,
+    7,
+    "crown"
+   ]
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "blue",
+    "mood": "happy"
+   },
+   "bristle": {
+    "who": "Bristle",
+    "color": "bristle",
+    "mood": "worried",
+    "right": true
+   },
+   "dab": {
+    "who": "Dab",
+    "color": "dab",
+    "mood": "joy"
+   },
+   "smudge": {
+    "who": "Smudge",
+    "color": "smudge",
+    "mood": "happy",
+    "eyes": "one"
+   },
+   "splotch": {
+    "who": "Splotch",
+    "color": "splotch",
+    "mood": "happy",
+    "eyes": "slits"
+   },
+   "king": {
+    "who": "King of Gloom",
+    "color": "king",
+    "mood": "worried",
+    "eyes": "slits",
+    "hat": "crown",
+    "hat_color": "star"
+   }
+  },
+  "tale": {
+   "c1": [
+    [
+     "bristle",
+     "I'm Bristle, the caretaker. The King of Gloom had every floor painted gray. I have some paint left over."
+    ],
+    [
+     "dab",
+     "Dibs on green!"
+    ]
+   ],
+   "c2": [
+    [
+     "bristle",
+     "I found gold tiles under the gray. Do paint those first."
+    ]
+   ],
+   "c3": [
+    [
+     "smudge",
+     "I don't slip. I arrive early."
+    ]
+   ],
+   "c4": [
+    [
+     "smudge",
+     "I went through a door once and met myself. Nice goo."
+    ]
+   ],
+   "c5": [
+    [
+     "bristle",
+     "I can't help it. I see a wet floor, and I mop."
+    ]
+   ],
+   "c6": [
+    [
+     "splotch",
+     "I don't color inside the lines. I own the lines."
+    ]
+   ],
+   "c7": [
+    [
+     "splotch",
+     "These walls go up and down. I think they're waving."
+    ]
+   ],
+   "c8": [
+    [
+     "bristle",
+     "His own court. It's so old that the edges fall off."
+    ],
+    [
+     "king",
+     "Gray hides the cracks. But go on, show me a color."
+    ]
+   ],
+   "end": [
+    [
+     "king",
+     "It's very bright in here. Is that what the ceiling looks like?"
+    ],
+    [
+     "bristle",
+     "Shall I paint it gray again?"
+    ],
+    [
+     "king",
+     "Don't you dare."
+    ]
+   ]
+  }
+ }
+}

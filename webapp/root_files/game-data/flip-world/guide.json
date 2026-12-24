@@ -1,0 +1,117 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {"talk": [], "told": ["start", "room11", "room21", "room31", "end", "wild"], "trek": {"screen": "map", "page": 0, "level": 29, "reached": 29, "stars": [3, 2, 3, 1, 3, 3, 2], "day": 0}}
+  ],
+  ["spot", "play"],
+  ["wait", 0.3],
+  ["key", "ArrowRight"],
+  ["wait", 1.5],
+  ["key", "ArrowRight"],
+  ["wait", 1.5],
+  ["key", "ArrowRight"],
+  ["wait", 1.5],
+  ["key", "ArrowLeft"],
+  ["wait", 1.5]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    ["set", {"talk": [], "told": ["start", "room11", "room21", "room31", "end", "wild"], "trek": {"screen": "map", "page": 0, "level": 2, "reached": 2, "stars": [3, 2, 3, 1, 3, 3, 2], "day": 0}}],
+    ["spot", "play"],
+    ["wait", 0.3]
+   ],
+   "show": [["pull", 0.65, 0.4, 0.4, 0.38], ["wait", 1.4]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    ["set", {"talk": [], "told": ["start", "room11", "room21", "room31", "end", "wild"], "trek": {"screen": "map", "page": 0, "level": 3, "reached": 3, "stars": [3, 2, 3, 1, 3, 3, 2], "day": 0}}],
+    ["spot", "play"],
+    ["wait", 0.3],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5]
+   ],
+   "show": [["spot", "right"], ["wait", 1.5]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    ["set", {"talk": [], "told": ["start", "room11", "room21", "room31", "end", "wild"], "trek": {"screen": "map", "page": 0, "level": 14, "reached": 14, "stars": [3, 2, 3, 1, 3, 3, 2], "day": 0}}],
+    ["spot", "play"],
+    ["wait", 0.3],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5],
+    ["key", "ArrowRight"],
+    ["wait", 1.5],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5]
+   ],
+   "show": [["spot", "left"], ["wait", 1.5]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    ["set", {"talk": [], "told": ["start", "room11", "room21", "room31", "end", "wild"], "trek": {"screen": "map", "page": 0, "level": 24, "reached": 24, "stars": [3, 2, 3, 1, 3, 3, 2], "day": 0}}],
+    ["spot", "play"],
+    ["wait", 0.3],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5],
+    ["key", "ArrowRight"],
+    ["wait", 1.5],
+    ["key", "ArrowRight"],
+    ["wait", 1.5],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5],
+    ["key", "ArrowRight"],
+    ["wait", 1.5]
+   ],
+   "show": [["spot", "right"], ["wait", 1.5]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    ["set", {"talk": [], "told": ["start", "room11", "room21", "room31", "end", "wild"], "trek": {"screen": "map", "page": 0, "level": 31, "reached": 31, "stars": [3, 2, 3, 1, 3, 3, 2], "day": 0}}],
+    ["spot", "play"],
+    ["wait", 0.3],
+    ["key", "ArrowRight"],
+    ["wait", 1.5],
+    ["key", "ArrowRight"],
+    ["wait", 1.5],
+    ["key", "ArrowRight"],
+    ["wait", 1.5],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5]
+   ],
+   "show": [["spot", "right"], ["wait", 1.5]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    ["set", {"talk": [], "told": ["start", "room11", "room21", "room31", "end", "wild"], "trek": {"screen": "map", "page": 0, "level": 12, "reached": 12, "stars": [3, 2, 3, 1, 3, 3, 2], "day": 0}}],
+    ["spot", "play"],
+    ["wait", 0.3],
+    ["key", "ArrowLeft"],
+    ["wait", 1.5],
+    ["key", "ArrowRight"],
+    ["wait", 1.5]
+   ],
+   "show": [["spot", "undo"]]
+  }
+ ]
+}

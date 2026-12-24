@@ -253,6 +253,112 @@ pub fn winning_line(board: &Board, count: usize) -> Option<Vec<At>> {
     None
 }
 
+/// How good a board is for the player who just moved, counting how full of one side's pieces each line of `count` cells is.
+/// Lines the other side can still play in, of which one is finished next, weigh more.
+pub fn line_worth(board: &Board, count: usize, player: i8) -> i32 {
+    let weigh = |have: usize| if have == 0 { 0 } else { 8_i32.pow(have as u32 - 1).min(4096) };
+    let (mut sum, mut mine_next, mut theirs_next) = (0, Vec::new(), false);
+    for r in 0..board.len() {
+        for c in 0..board[0].len() {
+            for side in [(0, 1), (1, 0), (1, 1), (1, -1)] {
+                if step(board, (r, c), side, count as i32 - 1).is_none() {
+                    continue;
+                }
+                let (mut mine, mut theirs, mut open) = (0, 0, (r, c));
+                for i in 0..count as i32 {
+                    let at = ((r as i32 + side.0 * i) as usize, (c as i32 + side.1 * i) as usize);
+                    let piece = board[at.0][at.1];
+                    if piece == player { mine += 1 } else if piece != 0 { theirs += 1 } else { open = at }
+                }
+                if theirs == 0 {
+                    if mine == count {
+                        return WIN;
+                    }
+                    sum += weigh(mine) * 2;
+                    if mine == count - 1 && !mine_next.contains(&open) {
+                        mine_next.push(open);
+                    }
+                } else if mine == 0 {
+                    sum -= weigh(theirs) * 3;
+                    theirs_next |= theirs + 1 >= count;
+                }
+            }
+        }
+    }
+    // (They finish theirs before two ways to finish count for anything)
+    if theirs_next { sum - WIN / 4 } else if mine_next.len() > 1 { sum + WIN / 8 } else { sum }
+}
+
+/// The empty cells near any piece, the best to play for a player first, with what playing there makes and what it stops the
+/// other side from making: 1000 finishes a line, 500 leaves two ways to finish one, 100 leaves one way, 60 leads to two
+/// ways next, and less than that is only a start.
+pub fn line_places(board: &Board, count: usize, player: i8) -> Vec<(At, i32, i32)> {
+    let far = count as i32 - 1;
+    let grade = |at: At, player: i8| -> i32 {
+        let (mut fours, mut threes, mut rest) = (0, 0, 0);
+        for side in [(0, 1), (1, 0), (1, 1), (1, -1)] {
+            // The cells on this way through the place, 1 for the player's own, 0 for open, and -1 for closed
+            let mut line = [-1_i32; 19];
+            for i in -far..=far {
+                if let Some((r, c)) = step(board, at, side, i) {
+                    line[(i + far) as usize] = if i == 0 || board[r][c] == player { 1 } else if board[r][c] == 0 { 0 } else { -1 };
+                }
+            }
+            // (Alone on this way, there's nothing to finish or lead to)
+            if count > 3 && line.iter().filter(|cell| **cell == 1).count() == 1 {
+                rest += line[..2 * count - 1].windows(count).filter(|part| !part.contains(&-1)).count() as i32;
+                continue;
+            }
+            // Which cells would finish a line now, and after one more piece in each cell
+            let (mut ends, mut then) = (0_u32, [0_u32; 19]);
+            for from in 0..count {
+                let part = &line[from..from + count];
+                if part.contains(&-1) {
+                    continue;
+                }
+                let have = part.iter().sum::<i32>();
+                rest += have * have;
+                let mut open = (0..count).filter(|i| part[*i] == 0).map(|i| from + i);
+                if have > far {
+                    return 1000;
+                } else if have == far {
+                    ends |= open.next().map_or(0, |i| 1 << i);
+                } else if have == far - 1 && count > 3 && let (Some(a), Some(b)) = (open.next(), open.next()) {
+                    then[a] |= 1 << b;
+                    then[b] |= 1 << a;
+                }
+            }
+            match ends.count_ones() {
+                // (One more piece here would leave two ways to finish)
+                0 => threes += i32::from(then.iter().any(|ends| ends.count_ones() > 1)),
+                1 => fours += 1,
+                _ => return 500,
+            }
+        }
+        let rest = (rest / 5).min(39);
+        match (fours, threes) {
+            (2.., _) => 490,
+            (1, 1..) => 480,
+            (1, 0) => 100 + rest,
+            (0, 2..) => 300,
+            (0, 1) => 60 + rest,
+            _ => rest,
+        }
+    };
+    let mut all = Vec::new();
+    for r in 0..board.len() {
+        for c in 0..board[0].len() {
+            let near = |(y, x): At| board[y][x] != 0;
+            if board[r][c] == 0 && SIDES.iter().any(|side| (1..=2).any(|i| step(board, (r, c), *side, i).is_some_and(near))) {
+                all.push(((r, c), grade((r, c), player), grade((r, c), 3 - player)));
+            }
+        }
+    }
+    // (Finishing comes first, then stopping them, and one's own go before theirs when both are as good)
+    all.sort_by_key(|(_, makes, stops)| -(makes.max(stops) * 20 + makes.min(stops) + i32::from(makes >= stops) * 10));
+    all
+}
+
 /// How good a board is for a player.
 fn worth(rules: &str, board: &Board, player: i8) -> i32 {
     let (rows, cols) = (board.len(), board[0].len());

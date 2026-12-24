@@ -1,0 +1,2465 @@
+{
+ "name": "Mud & Goo Racing",
+ "order": 0,
+ "icon": "flag",
+ "description": "Race on mud, water, ice, and bridges, fling goo at your rivals, and build your own vehicle from parts. Two can play on one screen.",
+ "keywords": "racing, race, off-road, cars, monster truck, tank, hovercraft, weapons, garage, upgrades, two players, split keyboard, 3d",
+ "how": [
+  "Your vehicle drives itself forward. Steer with the arrows, and slide through the bends.",
+  "Fling goo at whoever is ahead, and drop puddles for whoever is behind. Each lap fills them up again.",
+  "Boost on a straight, or just before a jump. Out of hits, you splat, then pull yourself together and drive on.",
+  "Every race pays coins, even last place. Come 3rd or better to open the next track.",
+  "In the garage, build your vehicle from parts. Every wheel, track, and hover skirt suits different ground."
+ ],
+ "background": "grass",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "two_pads": true,
+ "settings": {
+  "skill": 0.9,
+  "harder": 0.008
+ },
+ "levels": [],
+ "pieces": [],
+ "category": "Arcade",
+ "two_players": true,
+ "content": {
+  "parts": {
+   "frame": [
+    {
+     "id": "light",
+     "name": "Light",
+     "price": 0,
+     "weight": 0.55,
+     "room": 0,
+     "says": "Quick to get going, but easily pushed around."
+    },
+    {
+     "id": "standard",
+     "name": "Standard",
+     "price": 300,
+     "weight": 0.8,
+     "room": 1,
+     "says": "One more shot for each weapon."
+    },
+    {
+     "id": "heavy",
+     "name": "Heavy",
+     "price": 700,
+     "weight": 1.15,
+     "room": 2,
+     "says": "Two more shots each, and it shoves others aside."
+    }
+   ],
+   "body": [
+    {
+     "id": "buggy",
+     "name": "Buggy",
+     "price": 0,
+     "weight": 0.15,
+     "armor": 2,
+     "says": "Hardly weighs a thing. Splats after 2 hits."
+    },
+    {
+     "id": "pickup",
+     "name": "Pickup",
+     "price": 250,
+     "weight": 0.3,
+     "armor": 3,
+     "says": "Takes 3 hits before it splats."
+    },
+    {
+     "id": "van",
+     "name": "Van",
+     "price": 600,
+     "weight": 0.5,
+     "armor": 5,
+     "says": "Takes 5 hits, but it's heavy."
+    },
+    {
+     "id": "dome",
+     "name": "Bubble",
+     "price": 650,
+     "weight": 0.22,
+     "armor": 3,
+     "says": "Takes 3 hits, and light for what it is."
+    }
+   ],
+   "drive": [
+    {
+     "id": "road",
+     "name": "Road wheels",
+     "price": 0,
+     "weight": 0.15,
+     "top": 1.0,
+     "pull": 1.0,
+     "grip": 5.2,
+     "turn": 3.3,
+     "ground": {
+      "dirt": [
+       1,
+       1
+      ],
+      "mud": [
+       0.62,
+       0.8
+      ],
+      "water": [
+       0.62,
+       0.8
+      ],
+      "bumps": [
+       0.8,
+       0.85
+      ],
+      "ice": [
+       0.92,
+       0.3
+      ],
+      "jump": [
+       1,
+       1
+      ],
+      "bridge": [
+       1,
+       1
+      ]
+     },
+     "says": "Fastest on packed dirt, and poor in mud."
+    },
+    {
+     "id": "big",
+     "name": "Big wheels",
+     "price": 400,
+     "weight": 0.3,
+     "top": 0.95,
+     "pull": 1.0,
+     "grip": 4.6,
+     "turn": 3.1,
+     "ground": {
+      "dirt": [
+       1,
+       1
+      ],
+      "mud": [
+       0.82,
+       0.92
+      ],
+      "water": [
+       0.84,
+       0.9
+      ],
+      "bumps": [
+       1.3,
+       1.05
+      ],
+      "ice": [
+       0.95,
+       0.45
+      ],
+      "jump": [
+       1.12,
+       1.0
+      ],
+      "bridge": [
+       1,
+       1
+      ]
+     },
+     "says": "Rolls over bumps, and fair at everything."
+    },
+    {
+     "id": "tracks",
+     "name": "Tank tracks",
+     "price": 600,
+     "weight": 0.5,
+     "top": 0.885,
+     "pull": 0.85,
+     "grip": 7.0,
+     "turn": 3.7,
+     "ground": {
+      "dirt": [
+       1,
+       1
+      ],
+      "mud": [
+       1.08,
+       1.0
+      ],
+      "water": [
+       0.8,
+       1.0
+      ],
+      "bumps": [
+       0.92,
+       1.0
+      ],
+      "ice": [
+       1.0,
+       0.9
+      ],
+      "jump": [
+       1,
+       1
+      ],
+      "bridge": [
+       1,
+       1
+      ]
+     },
+     "says": "Mud hardly slows them, and they turn on the spot."
+    },
+    {
+     "id": "hover",
+     "name": "Hover skirt",
+     "price": 600,
+     "weight": -0.05,
+     "top": 0.955,
+     "pull": 1.0,
+     "grip": 2.2,
+     "turn": 3.5,
+     "ground": {
+      "dirt": [
+       1,
+       1
+      ],
+      "mud": [
+       0.86,
+       1.0
+      ],
+      "water": [
+       1.3,
+       1.0
+      ],
+      "bumps": [
+       0.84,
+       1.0
+      ],
+      "ice": [
+       1.16,
+       1.0
+      ],
+      "jump": [
+       1,
+       1
+      ],
+      "bridge": [
+       1,
+       1
+      ]
+     },
+     "says": "Glides over mud, water, and puddles, and drifts wide."
+    }
+   ],
+   "engine": [
+    {
+     "id": "small",
+     "name": "Small",
+     "price": 0,
+     "push": 1.0,
+     "top": 1.0,
+     "says": "Enough for a light build."
+    },
+    {
+     "id": "medium",
+     "name": "Medium",
+     "price": 500,
+     "push": 1.3,
+     "top": 1.03,
+     "says": "Pulls a heavier build along."
+    },
+    {
+     "id": "large",
+     "name": "Large",
+     "price": 1200,
+     "push": 1.65,
+     "top": 1.06,
+     "says": "Pulls anything, fast."
+    }
+   ],
+   "springs": [
+    {
+     "id": "soft",
+     "name": "Soft",
+     "price": 0,
+     "grip": 1.0,
+     "hop": 0.92,
+     "land": 0.12,
+     "says": "Soaks up landings."
+    },
+    {
+     "id": "stiff",
+     "name": "Stiff",
+     "price": 200,
+     "grip": 1.2,
+     "hop": 0.85,
+     "land": 0.4,
+     "says": "Holds the road in bends, but lands hard."
+    },
+    {
+     "id": "bouncy",
+     "name": "Bouncy",
+     "price": 200,
+     "grip": 0.95,
+     "hop": 1.25,
+     "land": 0.2,
+     "says": "Jumps further, over trouble."
+    }
+   ],
+   "front": [
+    {
+     "id": "blob",
+     "name": "Goo flinger",
+     "price": 0,
+     "shots": 3,
+     "says": "Flings a blob straight ahead."
+    },
+    {
+     "id": "double",
+     "name": "Twin flinger",
+     "price": 350,
+     "shots": 3,
+     "says": "Two blobs at once, side by side."
+    },
+    {
+     "id": "bouncy",
+     "name": "Bouncer",
+     "price": 350,
+     "shots": 4,
+     "says": "Blobs that bounce off the edges."
+    },
+    {
+     "id": "bubble",
+     "name": "Bubble horn",
+     "price": 500,
+     "shots": 3,
+     "says": "Catches a rival in a slow bubble."
+    }
+   ],
+   "back": [
+    {
+     "id": "puddle",
+     "name": "Puddles",
+     "price": 0,
+     "shots": 2,
+     "says": "A slippery puddle. It sends others spinning."
+    },
+    {
+     "id": "spring",
+     "name": "Spring pads",
+     "price": 300,
+     "shots": 2,
+     "says": "Throws a rival up in the air."
+    },
+    {
+     "id": "sticky",
+     "name": "Sticky goo",
+     "price": 300,
+     "shots": 2,
+     "says": "Stops a rival short."
+    }
+   ]
+  },
+  "lands": [
+   {
+    "name": "Green Meadow",
+    "ground": "grass",
+    "look": "grass",
+    "road": "dirt",
+    "mud": "mudbrown",
+    "bed": "dirt2",
+    "water": "water",
+    "rail": "heart",
+    "rail2": "light",
+    "leaves": "leaves",
+    "leaves2": "leaves2",
+    "trees": "leafy",
+    "rock": "rock",
+    "dust": "dust",
+    "props": "meadow",
+    "weather": "",
+    "bridge": "bridge1"
+   },
+   {
+    "name": "Old Ruins",
+    "ground": "sand",
+    "look": "road",
+    "road": "redrock",
+    "mud": "mudbrown",
+    "bed": "redrock",
+    "water": "teal",
+    "rail": "turq",
+    "rail2": "cream",
+    "leaves": "palm",
+    "leaves2": "cactus",
+    "trees": "leafy",
+    "rock": "sandrock",
+    "dust": "sanddust",
+    "props": "ruins",
+    "weather": "sand",
+    "bridge": "bridge2"
+   },
+   {
+    "name": "Gloom Swamp",
+    "ground": "moss",
+    "look": "grass",
+    "road": "clay",
+    "mud": "goomud",
+    "bed": "clay",
+    "water": "swampwater",
+    "rail": "violet",
+    "rail2": "lime",
+    "leaves": "gloomleaf",
+    "leaves2": "fern",
+    "trees": "leafy",
+    "rock": "slate",
+    "dust": "claydust",
+    "props": "swamp",
+    "weather": "rain",
+    "bridge": "bridge3"
+   },
+   {
+    "name": "Castle Road",
+    "ground": "snowy",
+    "look": "road",
+    "road": "frost",
+    "mud": "mudcold",
+    "bed": "frost",
+    "water": "icewater",
+    "rail": "royal",
+    "rail2": "gold",
+    "leaves": "pine",
+    "leaves2": "snowbush",
+    "trees": "pine",
+    "rock": "coldrock",
+    "dust": "snow",
+    "props": "castle",
+    "weather": "snow",
+    "bridge": "bridge4"
+   }
+  ],
+  "tracks": [
+   {
+    "name": "Puddle Bend",
+    "land": 0,
+    "laps": 4,
+    "rival": 0,
+    "points": [
+     [
+      -6.3,
+      4,
+      0,
+      "dirt"
+     ],
+     [
+      -6.3,
+      -1,
+      0,
+      "dirt"
+     ],
+     [
+      -6,
+      -6,
+      0,
+      "dirt"
+     ],
+     [
+      -3.6,
+      -10.4,
+      0,
+      "dirt"
+     ],
+     [
+      0.95,
+      -11.22,
+      0,
+      "mud"
+     ],
+     [
+      4.86,
+      -9.94,
+      0,
+      "dirt"
+     ],
+     [
+      6.01,
+      -6.0,
+      0,
+      "dirt"
+     ],
+     [
+      3.99,
+      -2.86,
+      0,
+      "dirt"
+     ],
+     [
+      1.62,
+      -0.65,
+      0,
+      "jump"
+     ],
+     [
+      1.17,
+      2.34,
+      0,
+      "dirt"
+     ],
+     [
+      2.57,
+      4.59,
+      0,
+      "dirt"
+     ],
+     [
+      3.99,
+      6.95,
+      0,
+      "dirt"
+     ],
+     [
+      3.49,
+      10.07,
+      0,
+      "dirt"
+     ],
+     [
+      0.45,
+      11.7,
+      0,
+      "dirt"
+     ],
+     [
+      -3.6,
+      11,
+      0,
+      "dirt"
+     ],
+     [
+      -6.2,
+      8.2,
+      0,
+      "dirt"
+     ]
+    ],
+    "coins": [
+     [
+      0.12,
+      0.8
+     ],
+     [
+      0.13,
+      -0.8
+     ],
+     [
+      0.33,
+      0
+     ],
+     [
+      0.47,
+      0.9
+     ],
+     [
+      0.6,
+      -0.8
+     ],
+     [
+      0.72,
+      0.7
+     ],
+     [
+      0.9,
+      -0.6
+     ],
+     [
+      0.55,
+      0.9,
+      "patch"
+     ]
+    ],
+    "wide": 1.95
+   },
+   {
+    "name": "Bridge Knot",
+    "land": 0,
+    "laps": 4,
+    "rival": 0,
+    "points": [
+     [
+      0.4,
+      11.5,
+      0,
+      "dirt"
+     ],
+     [
+      -3.6,
+      11.2,
+      0,
+      "dirt"
+     ],
+     [
+      -6.1,
+      8.4,
+      0,
+      "dirt"
+     ],
+     [
+      -5.4,
+      4.8,
+      0.7,
+      "bridge"
+     ],
+     [
+      -2.6,
+      2,
+      1.9,
+      "bridge"
+     ],
+     [
+      0,
+      0,
+      2.5,
+      "bridge"
+     ],
+     [
+      2.6,
+      -2,
+      1.9,
+      "bridge"
+     ],
+     [
+      5.39,
+      -4.77,
+      0.7,
+      "dirt"
+     ],
+     [
+      6.0,
+      -7.99,
+      0,
+      "dirt"
+     ],
+     [
+      3.38,
+      -10.92,
+      0,
+      "dirt"
+     ],
+     [
+      0,
+      -11.2,
+      0,
+      "bumps"
+     ],
+     [
+      -3.39,
+      -10.91,
+      0,
+      "dirt"
+     ],
+     [
+      -6.05,
+      -8.0,
+      0,
+      "dirt"
+     ],
+     [
+      -5.4,
+      -4.79,
+      0,
+      "dirt"
+     ],
+     [
+      0,
+      0,
+      0,
+      "dirt"
+     ],
+     [
+      5.4,
+      4.8,
+      0,
+      "mud"
+     ],
+     [
+      6.1,
+      8.4,
+      0,
+      "dirt"
+     ],
+     [
+      3.8,
+      11.2,
+      0,
+      "dirt"
+     ]
+    ],
+    "coins": [
+     [
+      0.1,
+      0
+     ],
+     [
+      0.27,
+      0.7
+     ],
+     [
+      0.3,
+      -0.7
+     ],
+     [
+      0.45,
+      0
+     ],
+     [
+      0.62,
+      0.8
+     ],
+     [
+      0.72,
+      -0.6
+     ],
+     [
+      0.92,
+      0.5
+     ],
+     [
+      0.52,
+      -0.8,
+      "patch"
+     ]
+    ],
+    "wide": 1.95
+   },
+   {
+    "name": "Broken Steps",
+    "land": 1,
+    "laps": 4,
+    "rival": 1,
+    "points": [
+     [
+      -3.4,
+      1,
+      0,
+      "dirt"
+     ],
+     [
+      -4.4,
+      -2.8,
+      0,
+      "bumps"
+     ],
+     [
+      -6,
+      -6.4,
+      0,
+      "dirt"
+     ],
+     [
+      -4.6,
+      -10,
+      0,
+      "dirt"
+     ],
+     [
+      -1,
+      -11.3,
+      0,
+      "bumps"
+     ],
+     [
+      2.55,
+      -11.04,
+      0,
+      "dirt"
+     ],
+     [
+      5.6,
+      -8.53,
+      0,
+      "dirt"
+     ],
+     [
+      5.6,
+      -4.94,
+      0,
+      "jump"
+     ],
+     [
+      4,
+      -1.8,
+      0,
+      "dirt"
+     ],
+     [
+      3.4,
+      1.4,
+      0,
+      "bumps"
+     ],
+     [
+      4.53,
+      4.58,
+      0,
+      "dirt"
+     ],
+     [
+      5.39,
+      8.0,
+      0,
+      "dirt"
+     ],
+     [
+      3.49,
+      11.04,
+      0,
+      "dirt"
+     ],
+     [
+      0.34,
+      11.62,
+      0,
+      "jump"
+     ],
+     [
+      -3.02,
+      11.37,
+      0,
+      "dirt"
+     ],
+     [
+      -5.41,
+      8.39,
+      0,
+      "dirt"
+     ],
+     [
+      -4.76,
+      4.62,
+      0,
+      "dirt"
+     ]
+    ],
+    "coins": [
+     [
+      0.08,
+      0.6
+     ],
+     [
+      0.2,
+      -0.6
+     ],
+     [
+      0.33,
+      0.5
+     ],
+     [
+      0.44,
+      -0.5
+     ],
+     [
+      0.56,
+      0
+     ],
+     [
+      0.7,
+      0.5
+     ],
+     [
+      0.8,
+      -0.5
+     ],
+     [
+      0.63,
+      0,
+      "patch"
+     ]
+    ],
+    "wide": 1.95
+   },
+   {
+    "name": "Pillar Hop",
+    "land": 1,
+    "laps": 4,
+    "rival": 1,
+    "points": [
+     [
+      6.2,
+      -3.6,
+      0.5,
+      "dirt"
+     ],
+     [
+      6.2,
+      -7.4,
+      0,
+      "dirt"
+     ],
+     [
+      3.6,
+      -10.9,
+      0,
+      "dirt"
+     ],
+     [
+      0,
+      -11.3,
+      0,
+      "jump"
+     ],
+     [
+      -3.6,
+      -10.9,
+      0,
+      "dirt"
+     ],
+     [
+      -6.2,
+      -7.4,
+      0,
+      "dirt"
+     ],
+     [
+      -6.2,
+      -3.4,
+      0,
+      "bumps"
+     ],
+     [
+      -4.6,
+      -0.2,
+      0,
+      "dirt"
+     ],
+     [
+      0,
+      3,
+      0,
+      "dirt"
+     ],
+     [
+      4.53,
+      5.86,
+      0,
+      "dirt"
+     ],
+     [
+      5.63,
+      8.35,
+      0,
+      "dirt"
+     ],
+     [
+      4.13,
+      10.96,
+      0,
+      "dirt"
+     ],
+     [
+      1.3,
+      11.62,
+      0,
+      "dirt"
+     ],
+     [
+      -1.28,
+      11.62,
+      0,
+      "dirt"
+     ],
+     [
+      -4.11,
+      10.94,
+      0.3,
+      "dirt"
+     ],
+     [
+      -5.6,
+      8.34,
+      1,
+      "dirt"
+     ],
+     [
+      -4.52,
+      5.85,
+      1.7,
+      "bridge"
+     ],
+     [
+      0,
+      3,
+      2.5,
+      "bridge"
+     ],
+     [
+      4.6,
+      -0.2,
+      1.6,
+      "bridge"
+     ]
+    ],
+    "coins": [
+     [
+      0.08,
+      0.5
+     ],
+     [
+      0.18,
+      0
+     ],
+     [
+      0.3,
+      -0.6
+     ],
+     [
+      0.42,
+      0.6
+     ],
+     [
+      0.55,
+      -0.6
+     ],
+     [
+      0.68,
+      0.6
+     ],
+     [
+      0.83,
+      0
+     ],
+     [
+      0.36,
+      0,
+      "patch"
+     ]
+    ],
+    "wide": 1.8
+   },
+   {
+    "name": "Soggy Bottom",
+    "ease": 0.05,
+    "land": 2,
+    "laps": 4,
+    "rival": 2,
+    "points": [
+     [
+      6.3,
+      3,
+      0,
+      "dirt"
+     ],
+     [
+      6.3,
+      -2,
+      0,
+      "mud"
+     ],
+     [
+      6,
+      -6.6,
+      0,
+      "dirt"
+     ],
+     [
+      3.6,
+      -10.5,
+      0,
+      "dirt"
+     ],
+     [
+      -0.6,
+      -11.2,
+      0,
+      "mud"
+     ],
+     [
+      -4.59,
+      -10.23,
+      0,
+      "dirt"
+     ],
+     [
+      -6.08,
+      -6.41,
+      0,
+      "dirt"
+     ],
+     [
+      -4.07,
+      -3.16,
+      0,
+      "mud"
+     ],
+     [
+      -1.31,
+      -1.13,
+      0,
+      "dirt"
+     ],
+     [
+      -0.57,
+      1.9,
+      0,
+      "dirt"
+     ],
+     [
+      -1.98,
+      4.3,
+      0,
+      "mud"
+     ],
+     [
+      -3.87,
+      6.75,
+      0,
+      "dirt"
+     ],
+     [
+      -3.61,
+      9.95,
+      0,
+      "dirt"
+     ],
+     [
+      -0.7,
+      11.7,
+      0,
+      "dirt"
+     ],
+     [
+      3.4,
+      11,
+      0,
+      "mud"
+     ],
+     [
+      6.1,
+      8,
+      0,
+      "dirt"
+     ]
+    ],
+    "coins": [
+     [
+      0.1,
+      0.7
+     ],
+     [
+      0.22,
+      -0.7
+     ],
+     [
+      0.34,
+      0.6
+     ],
+     [
+      0.48,
+      0
+     ],
+     [
+      0.6,
+      0.8
+     ],
+     [
+      0.74,
+      -0.7
+     ],
+     [
+      0.88,
+      0.6
+     ],
+     [
+      0.55,
+      -0.7,
+      "patch"
+     ]
+    ],
+    "wide": 1.95
+   },
+   {
+    "name": "Croaker Creek",
+    "ease": 0.05,
+    "land": 2,
+    "laps": 4,
+    "rival": 2,
+    "points": [
+     [
+      -6.3,
+      3.6,
+      0,
+      "dirt"
+     ],
+     [
+      -6.3,
+      0.2,
+      0,
+      "water"
+     ],
+     [
+      -6.3,
+      -3.6,
+      0,
+      "dirt"
+     ],
+     [
+      -6.2,
+      -7.4,
+      0,
+      "dirt"
+     ],
+     [
+      -3.6,
+      -10.9,
+      0,
+      "dirt"
+     ],
+     [
+      0.4,
+      -11.3,
+      0,
+      "mud"
+     ],
+     [
+      3.99,
+      -10.81,
+      0,
+      "dirt"
+     ],
+     [
+      6.15,
+      -7.59,
+      0,
+      "dirt"
+     ],
+     [
+      4.9,
+      -3.99,
+      0,
+      "water"
+     ],
+     [
+      3,
+      -0.6,
+      0,
+      "dirt"
+     ],
+     [
+      3,
+      2.6,
+      0,
+      "dirt"
+     ],
+     [
+      4.98,
+      5.7,
+      0,
+      "mud"
+     ],
+     [
+      5.41,
+      8.92,
+      0,
+      "dirt"
+     ],
+     [
+      2.92,
+      11.58,
+      0,
+      "dirt"
+     ],
+     [
+      -0.56,
+      11.61,
+      0,
+      "jump"
+     ],
+     [
+      -3.95,
+      11.06,
+      0,
+      "dirt"
+     ],
+     [
+      -6.23,
+      7.56,
+      0,
+      "dirt"
+     ]
+    ],
+    "coins": [
+     [
+      0.1,
+      0
+     ],
+     [
+      0.2,
+      0.7
+     ],
+     [
+      0.32,
+      -0.7
+     ],
+     [
+      0.45,
+      0.6
+     ],
+     [
+      0.56,
+      0
+     ],
+     [
+      0.7,
+      -0.7
+     ],
+     [
+      0.84,
+      0.5
+     ],
+     [
+      0.38,
+      0.7,
+      "patch"
+     ]
+    ],
+    "wide": 1.95
+   },
+   {
+    "name": "Icy Moat",
+    "ease": 0.02,
+    "land": 3,
+    "laps": 4,
+    "rival": 3,
+    "points": [
+     [
+      6.3,
+      3,
+      0,
+      "dirt"
+     ],
+     [
+      6.3,
+      -1.4,
+      0,
+      "water"
+     ],
+     [
+      6.3,
+      -5.6,
+      0,
+      "dirt"
+     ],
+     [
+      4.8,
+      -9.8,
+      0,
+      "ice"
+     ],
+     [
+      0.6,
+      -11.2,
+      0,
+      "ice"
+     ],
+     [
+      -3.97,
+      -10.45,
+      0,
+      "dirt"
+     ],
+     [
+      -5.99,
+      -7.04,
+      0,
+      "dirt"
+     ],
+     [
+      -4.73,
+      -3.9,
+      0,
+      "ice"
+     ],
+     [
+      -2.44,
+      -1.92,
+      0,
+      "dirt"
+     ],
+     [
+      -1.73,
+      0.95,
+      0,
+      "dirt"
+     ],
+     [
+      -3.0,
+      3.28,
+      0,
+      "dirt"
+     ],
+     [
+      -4.85,
+      5.73,
+      0,
+      "ice"
+     ],
+     [
+      -4.55,
+      9.64,
+      0,
+      "dirt"
+     ],
+     [
+      -1.11,
+      11.7,
+      0,
+      "bumps"
+     ],
+     [
+      3.2,
+      11,
+      0,
+      "dirt"
+     ],
+     [
+      6.1,
+      8,
+      0,
+      "dirt"
+     ]
+    ],
+    "coins": [
+     [
+      0.1,
+      0
+     ],
+     [
+      0.22,
+      0.7
+     ],
+     [
+      0.34,
+      -0.7
+     ],
+     [
+      0.47,
+      0.6
+     ],
+     [
+      0.58,
+      -0.6
+     ],
+     [
+      0.7,
+      0.6
+     ],
+     [
+      0.87,
+      0
+     ],
+     [
+      0.53,
+      0.7,
+      "patch"
+     ]
+    ],
+    "wide": 1.95
+   },
+   {
+    "name": "King's Crossing",
+    "land": 3,
+    "laps": 5,
+    "rival": 3,
+    "points": [
+     [
+      -0.4,
+      11.5,
+      0,
+      "dirt"
+     ],
+     [
+      3.6,
+      11.2,
+      0,
+      "dirt"
+     ],
+     [
+      6.1,
+      8.4,
+      0,
+      "mud"
+     ],
+     [
+      5.4,
+      4.8,
+      0.7,
+      "bridge"
+     ],
+     [
+      2.6,
+      2,
+      1.9,
+      "bridge"
+     ],
+     [
+      0,
+      0,
+      2.5,
+      "bridge"
+     ],
+     [
+      -2.6,
+      -2,
+      1.9,
+      "bridge"
+     ],
+     [
+      -5.39,
+      -4.77,
+      0.7,
+      "dirt"
+     ],
+     [
+      -6.0,
+      -7.99,
+      0,
+      "dirt"
+     ],
+     [
+      -3.38,
+      -10.92,
+      0,
+      "ice"
+     ],
+     [
+      0,
+      -11.2,
+      0,
+      "jump"
+     ],
+     [
+      3.39,
+      -10.91,
+      0,
+      "dirt"
+     ],
+     [
+      6.05,
+      -8.0,
+      0,
+      "dirt"
+     ],
+     [
+      5.4,
+      -4.79,
+      0,
+      "mud"
+     ],
+     [
+      2.4,
+      -2.1,
+      0,
+      "dirt"
+     ],
+     [
+      -2.4,
+      2.1,
+      0,
+      "dirt"
+     ],
+     [
+      -5.4,
+      4.8,
+      0,
+      "ice"
+     ],
+     [
+      -6.1,
+      8.4,
+      0,
+      "dirt"
+     ],
+     [
+      -3.8,
+      11.2,
+      0,
+      "bumps"
+     ]
+    ],
+    "coins": [
+     [
+      0.1,
+      0
+     ],
+     [
+      0.27,
+      0.7
+     ],
+     [
+      0.3,
+      -0.7
+     ],
+     [
+      0.45,
+      0
+     ],
+     [
+      0.62,
+      0.8
+     ],
+     [
+      0.72,
+      -0.6
+     ],
+     [
+      0.9,
+      0.5
+     ],
+     [
+      0.52,
+      -0.8,
+      "patch"
+     ]
+    ],
+    "wide": 1.95
+   }
+  ],
+  "rivals": [
+   {
+    "name": "Skid",
+    "color": "red",
+    "eyes": "slits",
+    "wears": [
+     "sunglasses"
+    ],
+    "mood": "happy",
+    "builds": [
+     {
+      "frame": "light",
+      "body": "buggy",
+      "drive": "road",
+      "engine": "small",
+      "springs": "soft",
+      "front": "blob",
+      "back": "puddle",
+      "color": "red",
+      "stripe": 2,
+      "hood": 0
+     },
+     {
+      "frame": "light",
+      "body": "buggy",
+      "drive": "road",
+      "engine": "small",
+      "springs": "stiff",
+      "front": "blob",
+      "back": "puddle",
+      "color": "red",
+      "stripe": 2,
+      "hood": 0
+     },
+     {
+      "frame": "standard",
+      "body": "buggy",
+      "drive": "road",
+      "engine": "medium",
+      "springs": "stiff",
+      "front": "double",
+      "back": "puddle",
+      "color": "red",
+      "stripe": 2,
+      "hood": 0
+     },
+     {
+      "frame": "standard",
+      "body": "pickup",
+      "drive": "road",
+      "engine": "medium",
+      "springs": "stiff",
+      "front": "double",
+      "back": "spring",
+      "color": "red",
+      "stripe": 2,
+      "hood": 0
+     },
+     {
+      "frame": "standard",
+      "body": "pickup",
+      "drive": "road",
+      "engine": "large",
+      "springs": "stiff",
+      "front": "double",
+      "back": "spring",
+      "color": "red",
+      "stripe": 2,
+      "hood": 0
+     }
+    ]
+   },
+   {
+    "name": "Boulder",
+    "color": "orange",
+    "wears": [
+     "helmet"
+    ],
+    "builds": [
+     {
+      "frame": "light",
+      "body": "pickup",
+      "drive": "big",
+      "engine": "small",
+      "springs": "bouncy",
+      "front": "blob",
+      "back": "puddle",
+      "color": "orange",
+      "stripe": 1,
+      "hood": 0
+     },
+     {
+      "frame": "standard",
+      "body": "pickup",
+      "drive": "big",
+      "engine": "small",
+      "springs": "bouncy",
+      "front": "blob",
+      "back": "puddle",
+      "color": "orange",
+      "stripe": 1,
+      "hood": 0
+     },
+     {
+      "frame": "standard",
+      "body": "pickup",
+      "drive": "big",
+      "engine": "medium",
+      "springs": "bouncy",
+      "front": "bouncy",
+      "back": "puddle",
+      "color": "orange",
+      "stripe": 1,
+      "hood": 0
+     },
+     {
+      "frame": "heavy",
+      "body": "pickup",
+      "drive": "big",
+      "engine": "medium",
+      "springs": "bouncy",
+      "front": "bouncy",
+      "back": "sticky",
+      "color": "orange",
+      "stripe": 1,
+      "hood": 0
+     },
+     {
+      "frame": "heavy",
+      "body": "van",
+      "drive": "big",
+      "engine": "large",
+      "springs": "bouncy",
+      "front": "bouncy",
+      "back": "sticky",
+      "color": "orange",
+      "stripe": 1,
+      "hood": 0
+     }
+    ]
+   },
+   {
+    "name": "Granny Grind",
+    "color": "violet",
+    "wears": [
+     "glasses",
+     "bow"
+    ],
+    "builds": [
+     {
+      "frame": "light",
+      "body": "buggy",
+      "drive": "tracks",
+      "engine": "small",
+      "springs": "soft",
+      "front": "blob",
+      "back": "puddle",
+      "color": "violet",
+      "stripe": 0,
+      "hood": 0
+     },
+     {
+      "frame": "light",
+      "body": "pickup",
+      "drive": "tracks",
+      "engine": "small",
+      "springs": "soft",
+      "front": "blob",
+      "back": "spring",
+      "color": "violet",
+      "stripe": 0,
+      "hood": 0
+     },
+     {
+      "frame": "standard",
+      "body": "pickup",
+      "drive": "tracks",
+      "engine": "medium",
+      "springs": "soft",
+      "front": "blob",
+      "back": "spring",
+      "color": "violet",
+      "stripe": 0,
+      "hood": 0
+     },
+     {
+      "frame": "standard",
+      "body": "van",
+      "drive": "tracks",
+      "engine": "large",
+      "springs": "soft",
+      "front": "double",
+      "back": "spring",
+      "color": "violet",
+      "stripe": 0,
+      "hood": 0
+     },
+     {
+      "frame": "heavy",
+      "body": "van",
+      "drive": "tracks",
+      "engine": "large",
+      "springs": "stiff",
+      "front": "double",
+      "back": "spring",
+      "color": "violet",
+      "stripe": 0,
+      "hood": 0
+     }
+    ]
+   },
+   {
+    "name": "Puff",
+    "color": "mint",
+    "eyes": "one",
+    "wears": [
+     "headphones"
+    ],
+    "builds": [
+     {
+      "frame": "light",
+      "body": "dome",
+      "drive": "hover",
+      "engine": "small",
+      "springs": "soft",
+      "front": "blob",
+      "back": "puddle",
+      "color": "mint",
+      "stripe": 3,
+      "hood": 0
+     },
+     {
+      "frame": "light",
+      "body": "dome",
+      "drive": "hover",
+      "engine": "small",
+      "springs": "stiff",
+      "front": "bubble",
+      "back": "puddle",
+      "color": "mint",
+      "stripe": 3,
+      "hood": 0
+     },
+     {
+      "frame": "light",
+      "body": "dome",
+      "drive": "hover",
+      "engine": "medium",
+      "springs": "stiff",
+      "front": "bubble",
+      "back": "puddle",
+      "color": "mint",
+      "stripe": 3,
+      "hood": 0
+     },
+     {
+      "frame": "light",
+      "body": "dome",
+      "drive": "hover",
+      "engine": "medium",
+      "springs": "stiff",
+      "front": "bubble",
+      "back": "sticky",
+      "color": "mint",
+      "stripe": 3,
+      "hood": 0
+     },
+     {
+      "frame": "standard",
+      "body": "dome",
+      "drive": "hover",
+      "engine": "large",
+      "springs": "stiff",
+      "front": "bubble",
+      "back": "sticky",
+      "color": "mint",
+      "stripe": 3,
+      "hood": 0
+     }
+    ]
+   }
+  ],
+  "drivers": [
+   {
+    "color": "goo2",
+    "wears": [
+     "straw_hat"
+    ]
+   },
+   {
+    "color": "pink",
+    "wears": [
+     "party_hat"
+    ],
+    "eyes": "one"
+   }
+  ],
+  "hoods": [
+   {},
+   {
+    "color": "goo",
+    "wears": [
+     "crown"
+    ],
+    "sign": "crown"
+   },
+   {
+    "color": "pink",
+    "wears": [
+     "bow"
+    ],
+    "sign": "heart"
+   },
+   {
+    "color": "gold",
+    "wears": [
+     "wizard_hat"
+    ],
+    "sign": "star"
+   },
+   {
+    "color": "violet",
+    "wears": [
+     "party_hat"
+    ],
+    "sign": "moon"
+   }
+  ],
+  "tale": {
+   "start": [
+    [
+     "mop",
+     "Welcome to the Mud & Goo Cup! I'm Marshal Mop. I wave the flag, then clean up after you."
+    ],
+    [
+     "mop",
+     "Four lands, eight tracks, one very muddy cup. Come 3rd or better to move on."
+    ]
+   ],
+   "garage": [
+    [
+     "mop",
+     "Everything here is made of parts. Swap any of them, as often as you like."
+    ],
+    [
+     "mop",
+     "Nothing is best everywhere. Mud, water, bumps, and ice each suit different wheels."
+    ]
+   ],
+   "race1": [
+    [
+     "skid",
+     "Name's Skid. Get used to the back of my buggy."
+    ]
+   ],
+   "won1": [
+    [
+     "skid",
+     "Beginner's luck. And I had goo in my eye."
+    ],
+    [
+     "mop",
+     "You won some coins! The garage will be glad to take them."
+    ]
+   ],
+   "race2": [
+    [
+     "skid",
+     "This road crosses over itself. Try not to get lost."
+    ]
+   ],
+   "won2": [
+    [
+     "skid",
+     "All right, you can drive. See you at the castle."
+    ]
+   ],
+   "race3": [
+    [
+     "boulder",
+     "Welcome to the ruins! They were fine until I drove here."
+    ]
+   ],
+   "won3": [
+    [
+     "boulder",
+     "Ha! Nobody has bounced me like that in years."
+    ]
+   ],
+   "race4": [
+    [
+     "boulder",
+     "Jump late, land straight, and never look down."
+    ]
+   ],
+   "won4": [
+    [
+     "boulder",
+     "You've earned the swamp, friend. Bring a towel."
+    ]
+   ],
+   "race5": [
+    [
+     "granny",
+     "Slow down, dear. The mud isn't going anywhere, and nor will you."
+    ]
+   ],
+   "won5": [
+    [
+     "granny",
+     "Well! I'd knit you a trophy, but it would only get muddy."
+    ]
+   ],
+   "race6": [
+    [
+     "granny",
+     "My tracks have crossed this creek for sixty years. Mind the frogs."
+    ]
+   ],
+   "won6": [
+    [
+     "granny",
+     "Off to the castle with you. Wear something warm."
+    ]
+   ],
+   "race7": [
+    [
+     "puff",
+     "Wheels, on ice? How brave. I simply float."
+    ]
+   ],
+   "won7": [
+    [
+     "puff",
+     "Oh. I seem to have floated into second thoughts."
+    ]
+   ],
+   "race8": [
+    [
+     "mop",
+     "The last race! The cup is up there, and I polished it twice."
+    ],
+    [
+     "skid",
+     "I told you I'd be here."
+    ]
+   ],
+   "won8": [
+    [
+     "mop",
+     "The Mud & Goo Cup is yours! Please don't drink from it."
+    ],
+    [
+     "skid",
+     "Same time next season? I'm buying a bigger engine."
+    ]
+   ],
+   "season": [
+    [
+     "mop",
+     "A new season! Everybody has been busy in their garages."
+    ],
+    [
+     "mop",
+     "You keep every part and coin. You'll need them."
+    ]
+   ]
+  },
+  "people": {
+   "mop": {
+    "who": "Marshal Mop",
+    "color": "gold",
+    "mood": "happy",
+    "hat": "flower",
+    "hat_color": "heart"
+   },
+   "you": {
+    "who": "You",
+    "color": "goo2",
+    "mood": "joy",
+    "hat": "sun",
+    "hat_color": "gold"
+   },
+   "skid": {
+    "who": "Skid",
+    "color": "red",
+    "mood": "happy",
+    "eyes": "slits",
+    "hat": "bolt",
+    "hat_color": "gold"
+   },
+   "boulder": {
+    "who": "Boulder",
+    "color": "orange",
+    "mood": "happy",
+    "hat": "shield",
+    "hat_color": "steel"
+   },
+   "granny": {
+    "who": "Granny Grind",
+    "color": "violet",
+    "mood": "happy",
+    "hat": "heart",
+    "hat_color": "pink"
+   },
+   "puff": {
+    "who": "Puff",
+    "color": "mint",
+    "mood": "happy",
+    "eyes": "one",
+    "hat": "moon",
+    "hat_color": "light"
+   }
+  },
+  "paints": [
+   "sky",
+   "rose",
+   "red",
+   "orange",
+   "gold",
+   "leafy",
+   "mint",
+   "violet",
+   "light",
+   "coal"
+  ],
+  "sets": [
+   {
+    "id": "dirt",
+    "name": "Dirt Dart",
+    "says": "Quick on packed dirt.",
+    "build": {
+     "frame": "light",
+     "body": "buggy",
+     "drive": "road",
+     "engine": "medium",
+     "springs": "stiff",
+     "front": "blob",
+     "back": "puddle"
+    }
+   },
+   {
+    "id": "hop",
+    "name": "Big Hopper",
+    "says": "Bounds over bumps and jumps.",
+    "build": {
+     "frame": "standard",
+     "body": "pickup",
+     "drive": "big",
+     "engine": "medium",
+     "springs": "bouncy",
+     "front": "double",
+     "back": "puddle"
+    }
+   },
+   {
+    "id": "crawl",
+    "name": "Mud Crawler",
+    "says": "Mud hardly slows it down.",
+    "build": {
+     "frame": "heavy",
+     "body": "van",
+     "drive": "tracks",
+     "engine": "large",
+     "springs": "soft",
+     "front": "bouncy",
+     "back": "spring"
+    }
+   },
+   {
+    "id": "glide",
+    "name": "Glider",
+    "says": "Floats over water and puddles.",
+    "build": {
+     "frame": "light",
+     "body": "dome",
+     "drive": "hover",
+     "engine": "medium",
+     "springs": "stiff",
+     "front": "bubble",
+     "back": "sticky"
+    }
+   }
+  ],
+  "made": 1
+ },
+ "colors": {
+  "grass": "#6fae3c",
+  "leaves": "#4f9a3f",
+  "leaves2": "#7fbf45",
+  "dirt": "#b97f4e",
+  "dirt2": "#b2784a",
+  "mudbrown": "#5d3a22",
+  "dust": "#d9b48a",
+  "rock": "#9a8f96",
+  "wood": "#85532f",
+  "plank": "#b98352",
+  "post": "#7a4f30",
+  "ice": "#bfe8fb",
+  "water": "#3aa7dd",
+  "splash": "#a9e4ff",
+  "snow": "#ffffff",
+  "goo": "#7ddf3c",
+  "sticky": "#d65bd0",
+  "goo2": "#4db5f2",
+  "pink": "#ff8ac2",
+  "sky": "#3d9be9",
+  "rose": "#ff5fa2",
+  "red": "#e5403f",
+  "orange": "#ff8b2b",
+  "violet": "#9a62e6",
+  "mint": "#2fc9a6",
+  "gold": "#ffc928",
+  "heart": "#ef4256",
+  "light": "#ffffff",
+  "ink": "#2f2538",
+  "tire": "#2c2833",
+  "tread": "#45404f",
+  "tirehole": "#15121b",
+  "hub": "#e9e4da",
+  "steel": "#aab2c2",
+  "iron": "#4c4a5c",
+  "chrome": "#e3ebf5",
+  "hazard": "#ffd02e",
+  "skirt": "#3b3648",
+  "glass": "#9fdcf5",
+  "lamp": "#fff2b0",
+  "flame": "#ff9a2e",
+  "leafy": "#59b83e",
+  "coal": "#4a4658",
+  "wall": "#4b3f78",
+  "bench": "#33295a",
+  "floor": "#6d5f8f",
+  "shelf": "#6455a4",
+  "good": "#2f9e55",
+  "shade": "#1d1538c8",
+  "sand": "#f0c878",
+  "redrock": "#c4703f",
+  "teal": "#2ab7b0",
+  "turq": "#1fa8a0",
+  "cream": "#fff1d2",
+  "palm": "#6fa043",
+  "cactus": "#4c9a5a",
+  "sandrock": "#cf9a62",
+  "sanddust": "#f0d49a",
+  "moss": "#3f7a52",
+  "clay": "#7d6a63",
+  "goomud": "#4f7d22",
+  "swampwater": "#4fae6a",
+  "lime": "#c6ef5a",
+  "gloomleaf": "#6a4fa6",
+  "fern": "#3f9a78",
+  "slate": "#6d6a85",
+  "claydust": "#a79a90",
+  "snowy": "#e4eefb",
+  "frost": "#a78d84",
+  "mudcold": "#54403f",
+  "icewater": "#5fb9ea",
+  "royal": "#3f62d8",
+  "pine": "#3d8a68",
+  "snowbush": "#d5e8f7",
+  "coldrock": "#8f9ab5",
+  "bridge1": "#a9a4bd",
+  "bridge2": "#e2b48a",
+  "bridge3": "#7f79a3",
+  "bridge4": "#93a3c9"
+ },
+ "sounds": {
+  "tick": {
+   "wave": "sine",
+   "from": 440,
+   "to": 440,
+   "time": 0.14,
+   "volume": 0.3
+  },
+  "go": {
+   "wave": "triangle",
+   "from": 660,
+   "to": 990,
+   "time": 0.4,
+   "volume": 0.35
+  },
+  "back": {
+   "wave": "sine",
+   "from": 300,
+   "to": 700,
+   "time": 0.25,
+   "volume": 0.25
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1300,
+   "time": 0.6,
+   "volume": 0.35
+  },
+  "lap": {
+   "wave": "triangle",
+   "from": 600,
+   "to": 900,
+   "time": 0.3,
+   "volume": 0.3
+  },
+  "bump": {
+   "wave": "sine",
+   "from": 170,
+   "to": 70,
+   "time": 0.12,
+   "volume": 0.3
+  },
+  "land": {
+   "wave": "sine",
+   "from": 130,
+   "to": 60,
+   "time": 0.12,
+   "volume": 0.3
+  },
+  "jump": {
+   "wave": "sine",
+   "from": 280,
+   "to": 560,
+   "time": 0.18,
+   "volume": 0.18
+  },
+  "boost": {
+   "wave": "sawtooth",
+   "from": 140,
+   "to": 560,
+   "time": 0.5,
+   "volume": 0.2
+  },
+  "fire": {
+   "wave": "triangle",
+   "from": 620,
+   "to": 220,
+   "time": 0.14,
+   "volume": 0.28
+  },
+  "drop": {
+   "wave": "sine",
+   "from": 300,
+   "to": 150,
+   "time": 0.16,
+   "volume": 0.28
+  },
+  "splat": {
+   "wave": "sawtooth",
+   "from": 260,
+   "to": 50,
+   "time": 0.4,
+   "volume": 0.25
+  },
+  "hit": {
+   "wave": "square",
+   "from": 240,
+   "to": 90,
+   "time": 0.14,
+   "volume": 0.2
+  },
+  "spring": {
+   "wave": "sine",
+   "from": 200,
+   "to": 900,
+   "time": 0.3,
+   "volume": 0.3
+  },
+  "slip": {
+   "wave": "sine",
+   "from": 700,
+   "to": 300,
+   "time": 0.3,
+   "volume": 0.22
+  },
+  "patch": {
+   "wave": "triangle",
+   "from": 500,
+   "to": 1000,
+   "time": 0.25,
+   "volume": 0.28
+  },
+  "coin": {
+   "wave": "triangle",
+   "from": 880,
+   "to": 1320,
+   "time": 0.09,
+   "volume": 0.22
+  },
+  "tap": {
+   "wave": "triangle",
+   "from": 420,
+   "to": 600,
+   "time": 0.08,
+   "volume": 0.25
+  },
+  "buy": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.25,
+   "volume": 0.3
+  },
+  "no": {
+   "wave": "sine",
+   "from": 220,
+   "to": 170,
+   "time": 0.15,
+   "volume": 0.25
+  },
+  "cup": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1760,
+   "time": 1.1,
+   "volume": 0.38
+  }
+ },
+ "tips": [
+  "Road wheels are quick on dirt, tank tracks don't mind mud, big wheels like bumps, and a hover skirt likes water and ice.",
+  "Look at the track before you race, then change your wheels to suit it.",
+  "A heavy build needs a bigger engine, but it shoves the others aside.",
+  "Drive over the white box to mend a hit.",
+  "With two players, put a tablet flat between you. Each has buttons at their own end, and their own garage."
+ ],
+ "keys": "Steer with the left and right arrow keys. Press / to fire, the period key to drop, and Space or the up arrow to boost. With two players, the second steers with A and D, fires with Q, drops with E, and boosts with W.",
+ "pad_how": "Steer with the stick or D-pad. Press A or RT to boost, X to fire, and B or LT to drop. With two controllers, each player has their own.",
+ "pad": {
+  "a": " ",
+  "x": "/",
+  "b": ".",
+  "rt": "ArrowUp",
+  "lt": ".",
+  "rb": "/",
+  "lb": "."
+ },
+ "start_over": "Start again from the first race? Your coins and parts go too.",
+ "solved": "You won the race!"
+}

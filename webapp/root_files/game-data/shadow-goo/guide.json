@@ -1,0 +1,71 @@
+{
+ "seed": 7,
+ "preview": [
+  ["set", {"talk": [], "told": ["start", "land1", "land2", "land3", "end", "wild"], "taught": true, "trek": {"screen": "map", "page": 1, "level": 1, "reached": 41, "stars": [], "day": 0}}],
+  ["spot", "stop16"],
+  ["set", {"held": [[3, 0, 0]], "parts": []}],
+  ["key", "ArrowLeft"],
+  ["wait", 2.9]
+ ],
+ "steps": [
+  {
+   "do": [
+    ["set", {"talk": [], "told": ["start", "land1", "land2", "land3", "end", "wild"], "taught": true, "trek": {"screen": "map", "page": 0, "level": 1, "reached": 41, "stars": [], "day": 0}}],
+    ["spot", "stop4"],
+    ["set", {"held": [[70, 20, 0]], "parts": []}],
+    ["key", "ArrowLeft"]
+   ],
+   "show": [["aim", 0.6, 1.0, 0.35, 0.95]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    ["set", {"talk": [], "told": ["start", "land1", "land2", "land3", "end", "wild"], "taught": true, "trek": {"screen": "map", "page": 1, "level": 1, "reached": 41, "stars": [], "day": 0}}],
+    ["spot", "stop12"],
+    ["set", {"held": [[3, 0, 70]], "parts": []}],
+    ["key", "ArrowLeft"]
+   ],
+   "show": [["aim", 0.6, 1.42, 0.35, 1.42]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    ["set", {"talk": [], "told": ["start", "land1", "land2", "land3", "end", "wild"], "taught": true, "trek": {"screen": "map", "page": 0, "level": 1, "reached": 41, "stars": [], "day": 0}}],
+    ["spot", "stop3"],
+    ["set", {"held": [[20, 3, 0]], "parts": []}],
+    ["key", "ArrowLeft"]
+   ],
+   "show": [["aim", 0.55, 1.0, 0.485, 1.0], ["wait", 1.6]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    ["set", {"talk": [], "told": ["start", "land1", "land2", "land3", "end", "wild"], "taught": true, "trek": {"screen": "map", "page": 2, "level": 1, "reached": 41, "stars": [], "day": 0}}],
+    ["spot", "stop22"],
+    ["set", {"held": [[3, 0, 0], [60, 30, 50]], "parts": []}],
+    ["key", "ArrowLeft"]
+   ],
+   "show": [["press", 0.75, 1.0], ["aim", 0.75, 1.0, 0.6, 0.9]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    ["set", {"talk": [], "told": ["start", "land1", "land2", "land3", "end", "wild"], "taught": true, "trek": {"screen": "map", "page": 2, "level": 1, "reached": 41, "stars": [], "day": 0}}],
+    ["spot", "stop26"],
+    ["set", {"held": [[3, 0, 0], [40, 0, 0]], "parts": []}],
+    ["key", "ArrowLeft"]
+   ],
+   "show": [["aim", 0.8, 1.28, 0.6, 1.28]]
+  },
+  {
+   "fresh": true,
+   "do": [
+    ["set", {"talk": [], "told": ["start", "land1", "land2", "land3", "end", "wild"], "taught": true, "trek": {"screen": "map", "page": 3, "level": 1, "reached": 41, "stars": [], "day": 0}}],
+    ["spot", "stop37"],
+    ["set", {"held": [[40, 0, 0]], "parts": []}],
+    ["key", "ArrowLeft"]
+   ],
+   "show": [["aim", 0.6, 1.0, 0.45, 1.0]]
+  }
+ ]
+}

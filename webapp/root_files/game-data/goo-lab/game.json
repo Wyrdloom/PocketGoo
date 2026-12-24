@@ -1,0 +1,586 @@
+{
+    "name": "Goo Lab",
+    "order": 3,
+    "category": "Relax",
+    "icon": "potion",
+    "description": "Mix two goos and see who pops out. Fire and water make steam, and there are 215 to find, each with a face of its own.",
+    "keywords": "mix, combine, elements, alchemy, crafting, discovery, collect, collection, science, laboratory, cozy, relaxing, calm, merge, recipes",
+    "how": [
+        "Tap two goos on the shelves, and into the bowl they go. If they belong together, somebody new pops out.",
+        "Two of the same can go in as well. What would twice as much fire be?",
+        "A visitor at the top describes somebody to look for. Anything that makes sense is worth a try.",
+        "Stuck? Tap the lamp, and it points out one of the two to mix. Tap it again for the other.",
+        "Every shelf holds one kind of goo. A star on a name means there's nobody left to find with that one."
+    ],
+    "tips": [
+        "Think about what things do. Rain falls on dirt, and something grows.",
+        "Names turn pale when you've already tried them with the goo in the lab.",
+        "Go back to simple ones now and then. Nearly everything has something to do with the sun.",
+        "Tap the visitor to hear a different wish.",
+        "The lab gets something new every so often as you find more goos."
+    ],
+    "keys": "Move with the arrow keys and press Enter to choose. Q and E turn the page of the shelves, 1 to 9 open a shelf, H lights the lamp, and Backspace clears the lab.",
+    "pad_how": "Move with the stick or D-pad and press A to choose. LT and RT turn the page of the shelves, Y lights the lamp, and B clears the lab.",
+    "pad": {
+        "y": "h",
+        "b": "Backspace",
+        "lt": "q",
+        "rt": "e"
+    },
+    "background": "wall",
+    "height": 1.6,
+    "undo": false,
+    "daily": false,
+    "timer": false,
+    "keep": true,
+    "start_over": "Start again with four goos? You'll lose everyone you've found.",
+    "settings": {
+        "mix_time": 1.15
+    },
+    "levels": [],
+    "pieces": [],
+    "pictures": {},
+    "content": {
+        "goos": [
+            {"id": "fire", "name": "Fire", "kind": "sky", "color": "#ff6a2b", "marks": "dipped", "mark": "#ffc93d", "mood": "joy", "w": 0.9, "h": 1.05, "top": "flame", "tint": "#ffb02e", "says": "Hot stuff, coming through!", "from": []},
+            {"id": "water", "name": "Water", "kind": "sea", "color": "#3fa4f5", "marks": "belly", "mark": "#a9dcff", "mood": "happy", "top": "drop", "tint": "#7cc8ff", "says": "I go with the flow.", "from": []},
+            {"id": "dirt", "name": "Dirt", "kind": "land", "color": "#8a5a3c", "marks": "freckles", "mark": "#c99a6b", "mood": "happy", "w": 1.08, "h": 0.86, "top": "sprig", "tint": "#7bc74d", "says": "Down to earth, that's me.", "from": []},
+            {"id": "wind", "name": "Wind", "kind": "sky", "color": "#cfeef7", "marks": "swirl", "mark": "#8fd0e6", "mood": "happy", "w": 1.0, "h": 0.95, "top": "puff", "tint": "#ffffff", "says": "Whoosh! Did I mess up your hair?", "from": []},
+            {"id": "steam", "name": "Steam", "kind": "sky", "color": "#e8eef4", "marks": "dipped", "mark": "#ffffff", "mood": "surprised", "w": 0.95, "h": 1.05, "top": "puffs", "tint": "#ffffff", "says": "I'm not angry. I'm just letting off me.", "wish": "I want a hot bath, with lots of fluffy white stuff rising off it.", "from": ["fire+water"]},
+            {"id": "sun", "name": "Sun", "kind": "sky", "color": "#ffc928", "mood": "joy", "glow": 0.9, "top": "rays", "tint": "#ff9d2e", "says": "Good morning! It's always morning near me.", "wish": "One fire isn't warm enough. How about twice as much?", "from": ["fire+fire"]},
+            {"id": "twister", "name": "Twister", "kind": "sky", "color": "#a9b6c9", "marks": "swirl", "mark": "#6f7f99", "mood": "dizzy", "w": 0.85, "h": 1.1, "top": "swirls", "tint": "#c8d4e4", "says": "Which way is up? Never mind. All of them.", "wish": "Two winds met and started to dance. Who's that spinning?", "from": ["wind+wind"]},
+            {"id": "pond", "name": "Pond", "kind": "sea", "color": "#2f8fd0", "marks": "belly", "mark": "#8ad0f0", "mood": "sleepy", "w": 1.15, "h": 0.78, "top": "lily", "tint": "#58b45a", "says": "Still. Very still. Boo.", "wish": "Somewhere to dip my toes. A bit of water, and a bit more.", "from": ["water+water"]},
+            {"id": "hill", "name": "Hill", "kind": "land", "color": "#6fb04a", "marks": "dipped", "mark": "#8a5a3c", "mood": "happy", "w": 1.2, "h": 0.8, "top": "sprig", "tint": "#a4e06a", "says": "I'm basically a lazy mountain.", "wish": "I want to roll down something. Pile up some dirt, please!", "from": ["dirt+dirt"]},
+            {"id": "mud", "name": "Mud", "kind": "land", "color": "#6e4a35", "marks": "patches", "mark": "#543626", "mood": "joy", "w": 1.12, "h": 0.8, "top": "blobs", "tint": "#543626", "says": "Splat. That's my whole joke.", "wish": "Something squishy to jump in! Dirt's too dry on its own.", "from": ["dirt+water"]},
+            {"id": "dust", "name": "Dust", "kind": "sky", "color": "#c9b08c", "marks": "freckles", "mark": "#f0e0c0", "mood": "worried", "w": 0.9, "h": 0.9, "top": "puffs", "tint": "#dccba8", "says": "A... a... ACHOO!", "wish": "I sneezed, and I don't know why. Was it dirt in the breeze?", "from": ["dirt+wind"]},
+            {"id": "bubble", "name": "Bubble", "kind": "sea", "color": "#a8e6ff", "mood": "surprised", "w": 0.95, "h": 0.95, "top": "bubbles", "tint": "#d8f6ff", "says": "Please don't poke me.", "wish": "Something round that floats. Blow into some water!", "from": ["water+wind"]},
+            {"id": "lava", "name": "Lava", "kind": "land", "color": "#d8341f", "marks": "patches", "mark": "#ffb02e", "mood": "angry", "glow": 0.6, "w": 1.05, "h": 0.85, "top": "blobs", "tint": "#ffb02e", "says": "The floor is me.", "wish": "What's deep down where the dirt is on fire?", "from": ["dirt+fire"]},
+            {"id": "cloud", "name": "Cloud", "kind": "sky", "color": "#f4f8ff", "mood": "happy", "w": 1.15, "h": 0.85, "top": "cloud", "tint": "#ffffff", "says": "I look like a bunny from the left.", "wish": "Something fluffy in the sky. Steam, carried up high.", "from": ["steam+wind", "steam+steam"]},
+            {"id": "stone", "name": "Stone", "kind": "land", "color": "#8d93a1", "marks": "freckles", "mark": "#6b7180", "mood": "none", "eyes": "slits", "w": 1.05, "h": 0.88, "top": "pebbles", "tint": "#a4abb9", "says": "...", "wish": "A pet that stays when I say stay. Cool some lava down!", "from": ["lava+water", "lava+wind"]},
+            {"id": "mist", "name": "Mist", "kind": "sky", "color": "#b9c6d6", "marks": "dipped", "mark": "#e3ebf4", "mood": "sleepy", "w": 1.15, "h": 0.8, "top": "puffs", "tint": "#e8eff7", "says": "You can't see me. Well, now you can.", "wish": "A cloud that's too tired to fly. It lies on the ground.", "from": ["cloud+dirt"]},
+            {"id": "rain", "name": "Rain", "kind": "sky", "color": "#5b8fd6", "marks": "spots", "mark": "#b8dcff", "mood": "sad", "w": 0.9, "h": 1.05, "top": "cloud", "tint": "#93a3bd", "says": "I'm not crying. I'm watering.", "wish": "My garden's thirsty. A cloud, but wetter!", "from": ["cloud+water"]},
+            {"id": "storm", "name": "Storm", "kind": "sky", "color": "#4c5673", "marks": "patches", "mark": "#6f7ba0", "mood": "angry", "top": "cloud", "tint": "#39415c", "says": "RUMBLE. Excuse me.", "wish": "One cloud's nice. What if they push each other?", "from": ["cloud+cloud", "rain+wind"]},
+            {"id": "shade", "name": "Shade", "kind": "sky", "color": "#5d5a86", "marks": "dipped", "mark": "#3f3d63", "wears": ["sunglasses"], "mood": "sleepy", "top": "cloud", "tint": "#cfd4e6", "says": "Ahh. That's better.", "wish": "It's too bright! Put something fluffy in front of the sun.", "from": ["cloud+sun"]},
+            {"id": "night", "name": "Night", "kind": "sky", "color": "#2b2f66", "marks": "freckles", "mark": "#ffe9a0", "mood": "sleepy", "top": "nightcap", "tint": "#6a5fc4", "says": "Shh. Everybody's asleep but you.", "wish": "All the shade there is, at once. Then I can see the stars.", "from": ["shade+shade"]},
+            {"id": "moon", "name": "Moon", "kind": "sky", "color": "#f0ecd2", "marks": "spots", "mark": "#cfc8a4", "mood": "sleepy", "glow": 0.6, "top": "moon", "tint": "#fff2b8", "says": "I only come out for my shift.", "wish": "A sun for the night shift.", "from": ["night+sun"]},
+            {"id": "star", "name": "Star", "kind": "sky", "color": "#ffe066", "mood": "joy", "glow": 1.0, "w": 0.9, "h": 0.9, "top": "star", "tint": "#ffcf2e", "says": "Twinkle is my middle name.", "wish": "A tiny fire, very far up in the dark.", "from": ["fire+night"]},
+            {"id": "shootingstar", "name": "Shooting Star", "kind": "sky", "color": "#ffd23d", "marks": "stripes", "mark": "#ff8a3d", "mood": "surprised", "glow": 0.9, "top": "tailstar", "tint": "#ffb52e", "says": "Can't stop! Make a wiiiiish!", "wish": "I want to make a wish. I need a star in a hurry!", "from": ["star+wind"]},
+            {"id": "comet", "name": "Comet", "kind": "sky", "color": "#9fe4ff", "marks": "dipped", "mark": "#ffffff", "mood": "joy", "glow": 0.7, "top": "tailstar", "tint": "#7fd8ff", "says": "Back in seventy-six years!", "wish": "A star that forgot its mittens, and froze.", "from": ["ice+star", "snow+star"]},
+            {"id": "galaxy", "name": "Galaxy", "kind": "sky", "color": "#6b3fa8", "marks": "freckles", "mark": "#ffd9ff", "mood": "dizzy", "glow": 0.5, "w": 1.2, "h": 0.85, "top": "orbit", "tint": "#e9a8ff", "says": "There's a lot going on in here.", "wish": "One star's lonely. Bring me lots and lots!", "from": ["star+star"]},
+            {"id": "planet", "name": "Planet", "kind": "sky", "color": "#e08a4a", "marks": "stripes", "mark": "#f8c98a", "mood": "happy", "w": 1.1, "h": 1.0, "top": "orbit", "tint": "#f3dca0", "says": "Everyone here says it's flat. It's not.", "wish": "A star you could stand on. It would need ground.", "from": ["dirt+star"]},
+            {"id": "eclipse", "name": "Eclipse", "kind": "sky", "color": "#33283f", "wears": ["sunglasses"], "mood": "surprised", "glow": 0.4, "top": "rays", "tint": "#ffd76a", "says": "Don't look right at me. I'm shy.", "wish": "What if the sun and the moon want the same spot?", "from": ["moon+sun"]},
+            {"id": "rainbow", "name": "Rainbow", "kind": "sky", "color": "#ff7fae", "marks": "stripes", "mark": "#7fe0d0", "mood": "joy", "top": "arch", "tint": "#ffd23d", "says": "No gold here. I've looked.", "wish": "It's raining, and the sun came out anyway. Look up!", "from": ["rain+sun"]},
+            {"id": "aurora", "name": "Northern Lights", "kind": "sky", "color": "#35d6a4", "marks": "swirl", "mark": "#b08cff", "mood": "joy", "glow": 0.8, "w": 0.95, "h": 1.1, "top": "curtain", "tint": "#8ef5c9", "says": "Ta-daaa! Nightly show, no tickets.", "wish": "A rainbow that stays up past its bedtime.", "from": ["night+rainbow", "ice+night"]},
+            {"id": "lightning", "name": "Lightning", "kind": "sky", "color": "#ffe23d", "marks": "stripes", "mark": "#ff9f1c", "mood": "angry", "glow": 1.0, "w": 0.85, "h": 1.1, "top": "bolt", "tint": "#fff27a", "says": "ZAP! Sorry. ZAP! Sorry.", "wish": "That storm needs a spark!", "from": ["fire+storm", "storm+storm"]},
+            {"id": "snow", "name": "Snow", "kind": "sky", "color": "#f6fbff", "marks": "freckles", "mark": "#bcdcf5", "wears": ["scarf"], "mood": "joy", "top": "snowcap", "tint": "#ffffff", "says": "Catch me on your tongue!", "wish": "Rain turns white if you carry it high enough.", "from": ["mountain+rain", "cloud+ice", "cloud+mountain"]},
+            {"id": "mountain", "name": "Mountain", "kind": "land", "color": "#7d8596", "marks": "dipped", "mark": "#5b6272", "mood": "none", "eyes": "slits", "w": 1.15, "h": 1.1, "top": "peak", "tint": "#ffffff", "says": "I was a hill once. Then I ate my dirt.", "wish": "I climbed a hill. Now I want one on top of a hill.", "from": ["hill+hill"]},
+            {"id": "volcano", "name": "Volcano", "kind": "land", "color": "#6b4038", "marks": "dipped", "mark": "#ff5a2b", "mood": "angry", "glow": 0.3, "w": 1.15, "h": 1.0, "top": "crater", "tint": "#ff7a2e", "says": "I'm fine. I'm FINE. I'M FINE!", "wish": "A mountain with a very hot temper.", "from": ["fire+mountain", "lava+mountain", "hill+lava"]},
+            {"id": "sand", "name": "Sand", "kind": "land", "color": "#edcb86", "marks": "freckles", "mark": "#c99f55", "mood": "happy", "w": 1.1, "h": 0.8, "top": "pebbles", "tint": "#f7e0aa", "says": "I'll be in your shoes for weeks.", "wish": "Stone, worn down by the breeze for a thousand years.", "from": ["stone+wind"]},
+            {"id": "desert", "name": "Desert", "kind": "land", "color": "#f0b45e", "marks": "stripes", "mark": "#d98f3d", "wears": ["sunglasses"], "mood": "sleepy", "w": 1.2, "h": 0.78, "top": "cactus", "tint": "#5aa850", "says": "It's a dry heat.", "wish": "Sand with nothing over it but hot sun.", "from": ["sand+sun", "sand+sand"]},
+            {"id": "glass", "name": "Glass", "kind": "thing", "color": "#c6f0ee", "wears": ["monocle"], "mood": "worried", "top": "gem", "tint": "#e4ffff", "says": "Careful. I'm fragile. Emotionally.", "wish": "Melt some sand, and you can see right through it.", "from": ["fire+sand", "lightning+sand"]},
+            {"id": "iron", "name": "Iron", "kind": "land", "color": "#6d7a8c", "marks": "belly", "mark": "#a9b8c9", "mood": "none", "eyes": "slits", "w": 1.0, "h": 0.9, "top": "nuts", "tint": "#cdd8e4", "says": "I've been pumping myself.", "wish": "Heat a stone until something strong runs out.", "from": ["fire+stone", "lava+stone"]},
+            {"id": "rust", "name": "Rust", "kind": "land", "color": "#b4582f", "marks": "patches", "mark": "#7a4a3c", "mood": "sad", "top": "nuts", "tint": "#c98b5a", "says": "I told them I can't swim.", "wish": "Oh no. Somebody left the iron out in the rain.", "from": ["iron+rain", "iron+water"]},
+            {"id": "gold", "name": "Gold", "kind": "land", "color": "#ffcf33", "marks": "dipped", "mark": "#fff0a0", "wears": ["bow_tie"], "mood": "joy", "glow": 0.4, "top": "coins", "tint": "#ffe27a", "says": "I'm worth it.", "wish": "A stone with sunshine stuck inside it.", "from": ["stone+sun"]},
+            {"id": "gem", "name": "Gem", "kind": "land", "color": "#e0488f", "mood": "happy", "glow": 0.4, "top": "gem", "tint": "#ff9fd0", "says": "Pressure? Pressure made me.", "wish": "A stone with every color in it. Sparkly!", "from": ["rainbow+stone", "star+stone"]},
+            {"id": "cave", "name": "Cave", "kind": "land", "color": "#4d4a5e", "marks": "dipped", "mark": "#2c2a3c", "mood": "surprised", "w": 1.15, "h": 0.95, "top": "pebbles", "tint": "#6e6a86", "says": "Hello! ...ello! ...lo!", "wish": "Take me inside the mountain, where it's always dark.", "from": ["mountain+night", "mountain+shade", "hill+shade"]},
+            {"id": "canyon", "name": "Canyon", "kind": "land", "color": "#c8693f", "marks": "stripes", "mark": "#8f4028", "mood": "happy", "w": 1.1, "h": 1.05, "top": "layers", "tint": "#e59a66", "says": "I'm grand. Everyone says so.", "wish": "A river cut a mountain in two. It took its time.", "from": ["mountain+river"]},
+            {"id": "moss", "name": "Moss", "kind": "plant", "color": "#7aa83c", "marks": "patches", "mark": "#a9d45a", "mood": "sleepy", "w": 1.1, "h": 0.8, "top": "sprig", "tint": "#c2ea74", "says": "A rolling stone wouldn't have me.", "wish": "A stone wants a soft green blanket.", "from": ["grass+stone", "rain+stone"]},
+            {"id": "glacier", "name": "Glacier", "kind": "land", "color": "#8fd3ee", "marks": "stripes", "mark": "#dff6ff", "mood": "sleepy", "w": 1.2, "h": 1.0, "top": "icicles", "tint": "#e8fbff", "says": "Hurry up? I moved an inch last year!", "wish": "A mountain's worth of ice, going nowhere fast.", "from": ["ice+mountain", "ice+ice"]},
+            {"id": "oasis", "name": "Oasis", "kind": "land", "color": "#3fbf9a", "marks": "belly", "mark": "#eccb80", "mood": "joy", "w": 1.15, "h": 0.82, "top": "palm", "tint": "#46a85a", "says": "You're not imagining me. Probably.", "wish": "I'm lost in the hot sand, and so thirsty!", "from": ["desert+water", "desert+pond"]},
+            {"id": "beach", "name": "Beach", "kind": "land", "color": "#f5d99a", "marks": "dipped", "mark": "#5cc4ee", "wears": ["sunglasses"], "mood": "joy", "w": 1.15, "h": 0.8, "top": "parasol", "tint": "#ff6f7a", "says": "Did you bring snacks?", "wish": "Where the sand meets the sea. I packed my towel.", "from": ["sand+sea", "sand+wave"]},
+            {"id": "island", "name": "Island", "kind": "land", "color": "#5cbf62", "marks": "dipped", "mark": "#f0d28c", "mood": "happy", "w": 1.15, "h": 0.85, "top": "palm", "tint": "#3f9f55", "says": "Population: me.", "wish": "Land with sea all around it. Perfect for a nap.", "from": ["hill+sea", "mountain+sea", "sea+volcano"]},
+            {"id": "river", "name": "River", "kind": "sea", "color": "#2fa8c9", "marks": "stripes", "mark": "#a7ecf5", "mood": "joy", "w": 1.0, "h": 0.9, "top": "waves", "tint": "#bff3fa", "says": "Can't stay. I've got a mouth to feed.", "wish": "Water that starts on a mountain and never sits still.", "from": ["mountain+water"]},
+            {"id": "waterfall", "name": "Waterfall", "kind": "sea", "color": "#4fc0ee", "marks": "dipped", "mark": "#f2fdff", "mood": "surprised", "w": 0.85, "h": 1.2, "top": "fall", "tint": "#eafaff", "says": "Mind the steeeeeep!", "wish": "A river just walked off the edge!", "from": ["hill+river"]},
+            {"id": "sea", "name": "Sea", "kind": "sea", "color": "#1f6fc4", "marks": "swirl", "mark": "#6fb6ee", "mood": "happy", "w": 1.2, "h": 0.9, "top": "waves", "tint": "#dff4ff", "says": "I'm deep. Ask me anything.", "wish": "A pond that got big ideas. Really big.", "from": ["pond+pond", "pond+rain"]},
+            {"id": "wave", "name": "Wave", "kind": "sea", "color": "#2fb4d8", "marks": "dipped", "mark": "#ffffff", "wears": ["sunglasses"], "mood": "joy", "top": "waves", "tint": "#ffffff", "says": "Surf's me!", "wish": "The sea's too flat for my surfboard. Blow on it!", "from": ["sea+wind", "sea+storm"]},
+            {"id": "whirlpool", "name": "Whirlpool", "kind": "sea", "color": "#2456a8", "marks": "swirl", "mark": "#9ccaf5", "mood": "dizzy", "w": 1.15, "h": 0.85, "top": "swirls", "tint": "#9ccaf5", "says": "You spin me right round.", "wish": "What would a twister do for a swim?", "from": ["sea+twister", "river+twister"]},
+            {"id": "ice", "name": "Ice", "kind": "sea", "color": "#bdeaff", "mood": "surprised", "w": 0.95, "h": 0.9, "top": "icicles", "tint": "#ffffff", "says": "Stay cool. It's all I've got.", "wish": "Water, but too cold to pour.", "from": ["snow+water", "snow+wind", "pond+snow"]},
+            {"id": "iceberg", "name": "Iceberg", "kind": "sea", "color": "#d8f3ff", "marks": "dipped", "mark": "#5fa8dc", "mood": "happy", "w": 0.9, "h": 1.1, "top": "peak", "tint": "#ffffff", "says": "There's a lot more to me than this.", "wish": "Ice that went to sea. You only see its hat.", "from": ["ice+sea"]},
+            {"id": "hotspring", "name": "Hot Spring", "kind": "sea", "color": "#6fd0c8", "marks": "belly", "mark": "#d8fff4", "mood": "sleepy", "w": 1.15, "h": 0.8, "top": "puffs", "tint": "#f4fffc", "says": "Five more minutes.", "wish": "I'd like my pond heated, please.", "from": ["fire+pond", "pond+volcano", "lava+pond"]},
+            {"id": "swamp", "name": "Swamp", "kind": "sea", "color": "#6b7f3a", "marks": "patches", "mark": "#4a5a28", "mood": "sleepy", "eyes": "one", "w": 1.15, "h": 0.82, "top": "bubbles", "tint": "#b8d45a", "says": "Blorp. Pardon me.", "wish": "A pond with mud in it. Bog's cousin wants a holiday home.", "from": ["mud+pond", "moss+pond"]},
+            {"id": "tide", "name": "Tide", "kind": "sea", "color": "#3c7fd0", "marks": "dipped", "mark": "#f0ecd2", "mood": "happy", "w": 1.1, "h": 0.92, "top": "moon", "tint": "#fff2b8", "says": "In, out. In, out. It's a living.", "wish": "The moon's pulling at the sea again.", "from": ["moon+sea", "moon+wave"]},
+            {"id": "grass", "name": "Grass", "kind": "plant", "color": "#6cc644", "marks": "stripes", "mark": "#4ea032", "mood": "happy", "w": 1.05, "h": 0.85, "top": "blades", "tint": "#8fe05a", "says": "I'm always the greener one.", "wish": "Rain on dirt. Give it a minute, and something green pops up.", "from": ["dirt+rain", "hill+rain"]},
+            {"id": "flower", "name": "Flower", "kind": "plant", "color": "#ff9ac6", "mood": "joy", "top": "petals", "tint": "#ffd1e6", "says": "Smell me! Go on!", "wish": "Something pretty. The grass has been sunbathing.", "from": ["grass+sun"]},
+            {"id": "seed", "name": "Seed", "kind": "plant", "color": "#a8743f", "marks": "stripes", "mark": "#d9a86a", "mood": "asleep", "w": 0.75, "h": 0.85, "top": "sprig", "tint": "#7bc74d", "says": "Wake me when I'm a tree.", "wish": "The wind blew on a flower. What did it carry off?", "from": ["flower+wind"]},
+            {"id": "tree", "name": "Tree", "kind": "plant", "color": "#8f6238", "marks": "dipped", "mark": "#6f4a2a", "mood": "happy", "w": 0.85, "h": 1.1, "top": "treetop", "tint": "#58ad45", "says": "I'd come over, but I'm rooted.", "wish": "Water a small, sleepy thing, and wait. And wait.", "from": ["rain+seed", "dirt+seed", "seed+water"]},
+            {"id": "forest", "name": "Forest", "kind": "plant", "color": "#3f7d3c", "marks": "patches", "mark": "#2f632f", "mood": "happy", "w": 1.2, "h": 0.95, "top": "trees", "tint": "#4b9a48", "says": "Can't see me for the trees?", "wish": "One tree's nice. I want to get lost!", "from": ["tree+tree"]},
+            {"id": "autumn", "name": "Falling Leaves", "kind": "plant", "color": "#e07a2f", "marks": "patches", "mark": "#ffc04a", "wears": ["scarf"], "mood": "sad", "top": "leaves", "tint": "#ff9a3d", "says": "I'll grow back. I always do.", "wish": "The wind shook a tree. Crunch, crunch, crunch!", "from": ["tree+wind"]},
+            {"id": "sunflower", "name": "Sunflower", "kind": "plant", "color": "#7a4b24", "marks": "freckles", "mark": "#4f2f14", "mood": "joy", "w": 0.95, "h": 1.05, "top": "petals", "tint": "#ffcc2a", "says": "I'm following you. No, you. The hot one.", "wish": "A flower that can't stop staring at the sun.", "from": ["flower+sun"]},
+            {"id": "garden", "name": "Garden", "kind": "plant", "color": "#7ed06a", "marks": "spots", "mark": "#ff9ac6", "wears": ["flowers"], "mood": "joy", "w": 1.1, "h": 0.9, "says": "Take only pictures. Of me.", "wish": "One flower's lonely. Plant it a friend.", "from": ["flower+flower", "flower+rain"]},
+            {"id": "berry", "name": "Berry", "kind": "plant", "color": "#b03a8c", "marks": "freckles", "mark": "#e88cc8", "mood": "joy", "w": 0.85, "h": 0.85, "top": "leafcap", "tint": "#5cb04a", "says": "I'm berry pleased to meet you.", "wish": "Something sweet that grows down in the grass, where the flowers are.", "from": ["flower+grass"]},
+            {"id": "apple", "name": "Apple", "kind": "plant", "color": "#e23b3b", "marks": "belly", "mark": "#ff8a7a", "mood": "happy", "w": 0.95, "h": 0.92, "top": "stem", "tint": "#58ad45", "says": "Doctors run from me.", "wish": "A tree with flowers on it. Now wait for lunch!", "from": ["flower+tree", "sun+tree"]},
+            {"id": "clover", "name": "Clover", "kind": "plant", "color": "#3da35d", "marks": "spots", "mark": "#8fe0a4", "mood": "joy", "top": "clover", "tint": "#59cc7a", "says": "Four leaves. I counted twice.", "wish": "Lucky grass! It must grow where rainbows land.", "from": ["grass+rainbow", "gold+grass"]},
+            {"id": "mushroom", "name": "Mushroom", "kind": "plant", "color": "#f3e4cf", "mood": "happy", "w": 0.85, "h": 0.95, "top": "mushcap", "tint": "#d8483f", "says": "I'm a fun guy.", "wish": "What pops up in the grass where the sun never gets to?", "from": ["grass+shade", "shade+tree", "forest+rain"]},
+            {"id": "glowcap", "name": "Glowcap", "kind": "plant", "color": "#5f8fd8", "mood": "surprised", "glow": 0.7, "w": 0.85, "h": 0.95, "top": "mushcap", "tint": "#7df0ff", "says": "I'm afraid of the dark, so I fixed it.", "wish": "A mushroom you could read in bed by.", "from": ["mushroom+night", "mushroom+star"]},
+            {"id": "cactus", "name": "Cactus", "kind": "plant", "color": "#4f9a56", "marks": "stripes", "mark": "#cfeec0", "mood": "worried", "w": 0.85, "h": 1.1, "top": "arms", "tint": "#4f9a56", "says": "Free hugs! ...Why does nobody want hugs?", "wish": "What's green and grows in the hot sand? Don't touch!", "from": ["desert+grass", "desert+flower", "desert+tree"]},
+            {"id": "palm", "name": "Palm", "kind": "plant", "color": "#c79a62", "marks": "stripes", "mark": "#a37844", "wears": ["sunglasses"], "mood": "joy", "w": 0.8, "h": 1.2, "top": "palm", "tint": "#4fb35c", "says": "I moved here for the view.", "wish": "A tree that's always on holiday.", "from": ["beach+tree", "island+tree", "sand+tree"]},
+            {"id": "pine", "name": "Pine", "kind": "plant", "color": "#7a5636", "mood": "happy", "w": 0.85, "h": 1.0, "top": "pine", "tint": "#2f7a50", "says": "I never leaf my friends.", "wish": "A tree that likes snow, and stays green all winter.", "from": ["snow+tree", "mountain+tree"]},
+            {"id": "seaweed", "name": "Seaweed", "kind": "plant", "color": "#2f8f6a", "marks": "swirl", "mark": "#6fd0a0", "mood": "dizzy", "w": 0.8, "h": 1.15, "top": "weeds", "tint": "#49b184", "says": "Sway with me. No, slower.", "wish": "A lawn at the bottom of the sea.", "from": ["grass+sea", "grass+wave"]},
+            {"id": "waterlily", "name": "Water Lily", "kind": "plant", "color": "#8fdcae", "mood": "sleepy", "w": 1.1, "h": 0.8, "top": "lotus", "tint": "#ffb3da", "says": "I float. I bloom. I nap.", "wish": "A flower that would rather have a pond than a pot.", "from": ["flower+pond", "flower+swamp"]},
+            {"id": "wheat", "name": "Wheat", "kind": "plant", "color": "#e8c04e", "marks": "stripes", "mark": "#c4933a", "wears": ["straw_hat"], "mood": "happy", "w": 0.85, "h": 1.1, "says": "I've got grain things ahead of me.", "wish": "Sow a small sleepy thing in the sunshine, for bread one day.", "from": ["seed+sun", "grass+seed"]},
+            {"id": "pumpkin", "name": "Pumpkin", "kind": "plant", "color": "#f0862a", "marks": "stripes", "mark": "#c45f17", "mood": "happy", "w": 1.15, "h": 0.92, "top": "stem", "tint": "#5a8f3a", "says": "I'm out of my gourd.", "wish": "What seed is ready when the leaves fall? It's big and orange.", "from": ["autumn+seed"]},
+            {"id": "log", "name": "Log", "kind": "thing", "color": "#9c6b40", "marks": "dipped", "mark": "#e9c795", "mood": "worried", "w": 1.05, "h": 0.85, "top": "rings", "tint": "#e9c795", "says": "I used to look down on everyone.", "wish": "Chop, chop! What do I get from a tree with something sharp?", "from": ["stone+tree", "iron+tree"]},
+            {"id": "tadpole", "name": "Tadpole", "kind": "beast", "color": "#4a5f58", "marks": "belly", "mark": "#a8c4b4", "wears": ["fish_tail"], "mood": "surprised", "w": 0.8, "h": 0.75, "says": "I just got here! What's all this?", "wish": "A spark hit the pond, and something wiggled!", "from": ["lightning+pond", "lightning+swamp"]},
+            {"id": "fish", "name": "Fish", "kind": "beast", "color": "#ff8c42", "marks": "belly", "mark": "#ffe0b8", "wears": ["fish_tail"], "mood": "surprised", "w": 0.95, "h": 0.85, "top": "fin", "tint": "#ffb36b", "says": "Glub. That's all I know so far.", "wish": "That little wiggler wants to see the wide sea.", "from": ["sea+tadpole", "river+tadpole", "tadpole+water"]},
+            {"id": "frog", "name": "Frog", "kind": "beast", "color": "#4fb84a", "marks": "belly", "mark": "#e4f5b0", "mood": "joy", "w": 1.1, "h": 0.85, "top": "frogeyes", "tint": "#4fb84a", "says": "Ribbit. I practiced that.", "wish": "The little wiggler grew legs and climbed out on the grass.", "from": ["grass+tadpole", "dirt+tadpole"]},
+            {"id": "lizard", "name": "Lizard", "kind": "beast", "color": "#9cc23c", "marks": "stripes", "mark": "#5f8a2a", "wears": ["lizard_tail"], "mood": "happy", "eyes": "slits", "top": "spines", "tint": "#c8e85a", "says": "Do not touch the tail. It comes off.", "wish": "A frog that sunbathed until it dried out.", "from": ["frog+sun", "frog+stone", "frog+sand"]},
+            {"id": "turtle", "name": "Turtle", "kind": "beast", "color": "#6fae72", "marks": "spots", "mark": "#3f7a4e", "wears": ["shell"], "mood": "sleepy", "w": 1.05, "h": 0.8, "says": "I'm not slow. I'm early for tomorrow.", "wish": "A lizard that carries a stone, and hides in it.", "from": ["lizard+stone", "lizard+sea"]},
+            {"id": "dinosaur", "name": "Dinosaur", "kind": "beast", "color": "#5aa36a", "marks": "stripes", "mark": "#2f6e46", "wears": ["spikes", "lizard_tail"], "mood": "angry", "w": 1.1, "h": 1.2, "says": "Rawr means hello.", "wish": "A lizard as big as a mountain. What could go wrong?", "from": ["lizard+mountain", "hill+lizard"]},
+            {"id": "dragon", "name": "Dragon", "kind": "beast", "color": "#c8323c", "marks": "belly", "mark": "#ffc56a", "wears": ["bat_wings", "horns"], "mood": "angry", "eyes": "slits", "w": 1.1, "h": 1.1, "top": "flame", "tint": "#ffb02e", "says": "I only toast marshmallows.", "wish": "A lizard with a very spicy breath.", "from": ["fire+lizard", "dinosaur+fire", "lava+lizard"]},
+            {"id": "fossil", "name": "Fossil", "kind": "land", "color": "#cfc3a6", "marks": "patches", "mark": "#a3957a", "mood": "asleep", "w": 1.1, "h": 0.85, "top": "bone", "tint": "#fff8e4", "says": "I'm a morning person. Sixty million mornings.", "wish": "Who's that, asleep inside the stone since long, long ago?", "from": ["dinosaur+stone", "fish+stone", "dinosaur+volcano"]},
+            {"id": "bird", "name": "Bird", "kind": "beast", "color": "#5aa9f0", "marks": "belly", "mark": "#eaf6ff", "wears": ["wings"], "mood": "joy", "top": "beak", "tint": "#ffb02e", "says": "Tweet! Did anyone like it?", "wish": "What if a lizard jumped into the wind, and forgot to land?", "from": ["lizard+wind", "cloud+lizard"]},
+            {"id": "egg", "name": "Egg", "kind": "beast", "color": "#fdf4e3", "marks": "freckles", "mark": "#d8b98a", "mood": "none", "w": 0.85, "h": 1.05, "says": "I was first. Don't ask the bird.", "wish": "What does a bird leave in its nest?", "from": ["bird+tree", "bird+grass", "bird+bird"]},
+            {"id": "chick", "name": "Chick", "kind": "beast", "color": "#ffdf4a", "mood": "surprised", "w": 0.85, "h": 0.8, "top": "beak", "tint": "#ff9a2e", "says": "Peep! Are you my mom?", "wish": "Keep an egg nice and warm, but don't cook it!", "from": ["egg+sun"]},
+            {"id": "owl", "name": "Owl", "kind": "beast", "color": "#8a6a4f", "marks": "freckles", "mark": "#e0c6a0", "wears": ["wings", "glasses"], "mood": "surprised", "top": "beak", "tint": "#ffc04a", "says": "Who? No, WHO?", "wish": "A bird that stays up all night reading.", "from": ["bird+night", "bird+moon"]},
+            {"id": "duck", "name": "Duck", "kind": "beast", "color": "#fff3c4", "mood": "happy", "top": "bill", "tint": "#ff9a2e", "says": "I look calm. You should see my feet.", "wish": "A bird that would rather swim. Quack!", "from": ["bird+pond", "bird+water", "chick+pond"]},
+            {"id": "penguin", "name": "Penguin", "kind": "beast", "color": "#2f3650", "marks": "belly", "mark": "#ffffff", "wears": ["bow_tie"], "mood": "happy", "w": 0.9, "h": 1.05, "top": "beak", "tint": "#ffb02e", "says": "I'm always dressed for dinner.", "wish": "A bird that lives where it's cold, and dresses up for it.", "from": ["bird+ice", "bird+snow", "bird+iceberg"]},
+            {"id": "parrot", "name": "Parrot", "kind": "beast", "color": "#e8403a", "marks": "dipped", "mark": "#3f8ff0", "wears": ["wings"], "mood": "joy", "top": "beak", "tint": "#ffe27a", "says": "Parrot! Parrot! Who said that?", "wish": "A bird of every color. It repeats what I say!", "from": ["bird+rainbow"]},
+            {"id": "phoenix", "name": "Phoenix", "kind": "beast", "color": "#ff7a1f", "marks": "dipped", "mark": "#ffd23d", "wears": ["wings"], "mood": "joy", "glow": 0.8, "top": "flame", "tint": "#ffe066", "says": "Burned out? I do that every day.", "wish": "A bird that's on fire, and doesn't mind at all.", "from": ["bird+fire", "bird+sun"]},
+            {"id": "swan", "name": "Swan", "kind": "beast", "color": "#ffffff", "wears": ["crown"], "mood": "sleepy", "w": 0.95, "h": 1.05, "top": "bill", "tint": "#ff8a3d", "says": "Ugly? That was one time.", "wish": "A duck that saw how beautiful it is.", "from": ["duck+mirror", "duck+love"]},
+            {"id": "worm", "name": "Worm", "kind": "beast", "color": "#e58a94", "marks": "stripes", "mark": "#c96a78", "mood": "happy", "eyes": "one", "w": 0.75, "h": 0.95, "says": "I've read every book in the dirt.", "wish": "Who's that, wiggling about in the mud?", "from": ["mud+tadpole", "grass+mud"]},
+            {"id": "bug", "name": "Bug", "kind": "beast", "color": "#5fae3f", "marks": "spots", "mark": "#2f6a24", "wears": ["antennae"], "mood": "happy", "w": 0.85, "h": 0.8, "says": "Technically, I'm a feature.", "wish": "A worm with legs. Six of them! It lives in the lawn.", "from": ["wind+worm", "grass+worm"]},
+            {"id": "butterfly", "name": "Butterfly", "kind": "beast", "color": "#b06cf0", "marks": "freckles", "mark": "#ffe27a", "wears": ["butterfly_wings", "antennae"], "mood": "joy", "w": 0.75, "h": 0.9, "says": "You should see my baby pictures.", "wish": "A worm fell in love with a flower, and slept a while.", "from": ["bug+rainbow", "flower+worm", "bug+wind"]},
+            {"id": "bee", "name": "Bee", "kind": "beast", "color": "#ffc62e", "marks": "stripes", "mark": "#3a2d20", "wears": ["wings", "antennae"], "mood": "happy", "w": 0.9, "h": 0.8, "says": "Busy. Busy. Hi! Busy.", "wish": "A bug that can't leave the flowers alone. Bzzz!", "from": ["bug+flower", "bug+garden"]},
+            {"id": "ladybug", "name": "Ladybug", "kind": "beast", "color": "#e03434", "marks": "spots", "mark": "#2a1f28", "wears": ["antennae"], "mood": "happy", "w": 0.95, "h": 0.75, "says": "These are my own spots.", "wish": "A lucky little bug, as red as a ripe berry.", "from": ["berry+bug", "bug+clover", "apple+bug"]},
+            {"id": "firefly", "name": "Firefly", "kind": "beast", "color": "#5a5a3c", "marks": "dipped", "mark": "#f5ff6a", "wears": ["wings"], "mood": "happy", "glow": 0.9, "w": 0.8, "h": 0.85, "says": "I'm charging. Don't unplug me.", "wish": "A bug with its own little light.", "from": ["bug+fire", "bug+star", "bug+lamp"]},
+            {"id": "spider", "name": "Spider", "kind": "beast", "color": "#40384f", "marks": "spots", "mark": "#8a78b0", "mood": "worried", "eyes": "one", "w": 0.95, "h": 0.8, "top": "legs", "tint": "#40384f", "says": "I made you a sweater. It's a bit sticky.", "wish": "A bug that likes dark corners. It knits!", "from": ["bug+night", "bug+cave"]},
+            {"id": "crab", "name": "Crab", "kind": "beast", "color": "#f0583f", "marks": "freckles", "mark": "#ffb08a", "mood": "angry", "w": 1.15, "h": 0.75, "top": "claws", "tint": "#f0583f", "says": "Sideways is a direction.", "wish": "A bug that moved to the beach, and learned to pinch.", "from": ["beach+bug", "bug+sea", "beach+spider"]},
+            {"id": "snail", "name": "Snail", "kind": "beast", "color": "#d8b07a", "marks": "swirl", "mark": "#a37a4a", "wears": ["shell"], "mood": "sleepy", "w": 0.95, "h": 0.75, "top": "horns2", "tint": "#d8b07a", "says": "I brought my house. Where's the party?", "wish": "A worm that takes its home everywhere.", "from": ["stone+worm", "house+worm"]},
+            {"id": "mouse", "name": "Mouse", "kind": "beast", "color": "#a9a4b4", "marks": "belly", "mark": "#ece8f2", "wears": ["bear_ears", "curly_tail"], "mood": "surprised", "w": 0.8, "h": 0.75, "says": "Is that cheese? It smells like cheese.", "wish": "A little lizard felt cold, and grew a fur coat.", "from": ["lizard+snow"]},
+            {"id": "bunny", "name": "Bunny", "kind": "beast", "color": "#f2e6ee", "marks": "belly", "mark": "#ffffff", "wears": ["bunny_ears", "puff_tail"], "mood": "happy", "w": 0.9, "h": 0.88, "says": "I'm all ears.", "wish": "A mouse that hopped through the grass until its ears grew.", "from": ["grass+mouse", "flower+mouse", "clover+mouse"]},
+            {"id": "hedgehog", "name": "Hedgehog", "kind": "beast", "color": "#8f6a4c", "marks": "belly", "mark": "#f0d8b8", "wears": ["spikes"], "mood": "worried", "w": 0.95, "h": 0.78, "says": "Hug? I'll be careful if you will.", "wish": "A mouse that sat on something prickly, and liked it.", "from": ["cactus+mouse", "mouse+pine"]},
+            {"id": "elephant", "name": "Elephant", "kind": "beast", "color": "#8f9bb0", "wears": ["floppy_ears"], "mood": "happy", "w": 1.25, "h": 1.15, "top": "trunk", "tint": "#8f9bb0", "says": "I never forget. Who are you again?", "wish": "A mouse as big as a hill. Watch your toes!", "from": ["mountain+mouse", "hill+mouse"]},
+            {"id": "bat", "name": "Bat", "kind": "beast", "color": "#4f3f66", "wears": ["bat_wings", "cat_ears"], "mood": "happy", "eyes": "slits", "w": 0.85, "h": 0.8, "says": "I'm just hanging out.", "wish": "A mouse that flies around in the dark.", "from": ["mouse+night", "cave+mouse", "mouse+wind"]},
+            {"id": "fox", "name": "Fox", "kind": "beast", "color": "#ef7a2a", "marks": "belly", "mark": "#fff4e4", "wears": ["fox_ears", "fox_tail"], "mood": "happy", "eyes": "slits", "w": 0.95, "h": 0.92, "says": "I didn't take it. What was it?", "wish": "A little animal in all the colors of the falling leaves.", "from": ["autumn+mouse", "fire+mouse"]},
+            {"id": "wolf", "name": "Wolf", "kind": "beast", "color": "#6f7a90", "marks": "belly", "mark": "#d8deea", "wears": ["fox_ears", "fox_tail"], "mood": "angry", "w": 1.05, "h": 1.05, "says": "Awoooo! Sorry, neighbors.", "wish": "A fox that sings to the moon.", "from": ["fox+moon", "fox+night", "fox+snow"]},
+            {"id": "dog", "name": "Dog", "kind": "beast", "color": "#c98a4a", "marks": "patches", "mark": "#8a5a2c", "wears": ["floppy_ears", "curly_tail"], "mood": "joy", "w": 1.0, "h": 0.92, "says": "You're back! You're back! You're back!", "wish": "A wolf that would rather sleep on the sofa.", "from": ["house+wolf", "campfire+wolf", "love+wolf"]},
+            {"id": "cat", "name": "Cat", "kind": "beast", "color": "#f0a04a", "marks": "stripes", "mark": "#c8702a", "wears": ["cat_ears", "curly_tail"], "mood": "sleepy", "eyes": "slits", "w": 0.95, "h": 0.92, "says": "I knocked it off the shelf. On purpose.", "wish": "There's a mouse in my house! Who can help?", "from": ["house+mouse", "mouse+village"]},
+            {"id": "lion", "name": "Lion", "kind": "beast", "color": "#f0b03a", "wears": ["cat_ears"], "mood": "angry", "w": 1.1, "h": 1.05, "top": "mane", "tint": "#b8622a", "says": "I'm the mane attraction.", "wish": "A cat that thinks it's the sun.", "from": ["cat+sun", "cat+desert", "cat+king"]},
+            {"id": "bear", "name": "Bear", "kind": "beast", "color": "#7a5034", "marks": "belly", "mark": "#b8885a", "wears": ["bear_ears"], "mood": "happy", "w": 1.15, "h": 1.1, "says": "I can bearly keep my eyes open.", "wish": "Something small went into the forest, and came out BIG.", "from": ["forest+mouse", "cave+fox", "honey+mouse"]},
+            {"id": "polarbear", "name": "Polar Bear", "kind": "beast", "color": "#f4f7fb", "marks": "belly", "mark": "#dfe8f2", "wears": ["bear_ears", "scarf"], "mood": "happy", "w": 1.15, "h": 1.1, "says": "Ice to meet you.", "wish": "A bear, dressed for the snow.", "from": ["bear+snow", "bear+ice", "bear+glacier"]},
+            {"id": "sloth", "name": "Sloth", "kind": "beast", "color": "#a89478", "marks": "patches", "mark": "#7c6a50", "mood": "asleep", "w": 1.05, "h": 0.95, "top": "leafcap", "tint": "#6fae4a", "says": "I'll finish this sente...", "wish": "A bear that hasn't got up since Tuesday.", "from": ["bear+sleep", "bear+tree"]},
+            {"id": "sheep", "name": "Sheep", "kind": "beast", "color": "#ffffff", "mood": "happy", "w": 1.05, "h": 0.9, "top": "wool", "tint": "#ffffff", "says": "I'm feeling a little fuzzy.", "wish": "A cloud came down to eat the grass. Baa!", "from": ["cloud+grass", "bunny+cloud"]},
+            {"id": "goat", "name": "Goat", "kind": "beast", "color": "#d8d0c4", "wears": ["horns", "puff_tail"], "mood": "happy", "eyes": "slits", "says": "Is this yours? I ate it.", "wish": "Something woolly that climbs mountains and eats my laundry.", "from": ["mountain+sheep", "hill+sheep", "sheep+stone"]},
+            {"id": "cow", "name": "Cow", "kind": "beast", "color": "#ffffff", "marks": "patches", "mark": "#4a3a34", "wears": ["horns", "flower"], "mood": "happy", "w": 1.15, "h": 0.98, "says": "I'm outstanding in my field.", "wish": "Something woolly rolled in the mud. Moo!", "from": ["mud+sheep", "dirt+sheep"]},
+            {"id": "pig", "name": "Pig", "kind": "beast", "color": "#f7a3b4", "marks": "patches", "mark": "#c98494", "wears": ["curly_tail"], "mood": "joy", "w": 1.1, "h": 0.88, "top": "snout", "tint": "#e87f96", "says": "I've just had a bath. In mud.", "wish": "Who'd rather have mud than a bubble bath?", "from": ["bunny+mud", "dog+mud"]},
+            {"id": "horse", "name": "Horse", "kind": "beast", "color": "#9a5f38", "marks": "belly", "mark": "#c98f60", "wears": ["fox_ears", "puff_tail"], "mood": "happy", "w": 1.05, "h": 1.12, "top": "maneh", "tint": "#4a2c1c", "says": "Hay!", "wish": "A cow in a hurry. As fast as the wind!", "from": ["cow+wind", "goat+wind"]},
+            {"id": "unicorn", "name": "Unicorn", "kind": "beast", "color": "#fbeaff", "marks": "dipped", "mark": "#ffb8e4", "wears": ["unicorn_horn", "puff_tail"], "mood": "joy", "glow": 0.2, "w": 1.05, "h": 1.12, "top": "maneh", "tint": "#b98cff", "says": "I believe in you, too.", "wish": "A horse that ran right through a rainbow.", "from": ["horse+rainbow", "horse+magic"]},
+            {"id": "camel", "name": "Camel", "kind": "beast", "color": "#d9a860", "wears": ["straw_hat"], "mood": "sleepy", "w": 1.15, "h": 1.05, "top": "humps", "tint": "#d9a860", "says": "One hump for lunch, and one for later.", "wish": "A horse for the hot sand. It packs its own water.", "from": ["desert+horse", "cow+desert", "horse+sand"]},
+            {"id": "giraffe", "name": "Giraffe", "kind": "beast", "color": "#f3c14e", "marks": "patches", "mark": "#a8652a", "mood": "happy", "w": 0.8, "h": 1.35, "top": "horns2", "tint": "#a8652a", "says": "The weather's nice up here.", "wish": "A horse that wanted the leaves at the top.", "from": ["horse+tree", "cow+tree"]},
+            {"id": "whale", "name": "Whale", "kind": "beast", "color": "#3f78b8", "marks": "belly", "mark": "#dcecf8", "wears": ["fish_tail"], "mood": "happy", "w": 1.35, "h": 1.0, "top": "spout", "tint": "#cfeeff", "says": "I'm a big fan of small fish. BURP.", "wish": "A fish as big as a hill.", "from": ["fish+hill", "fish+mountain", "elephant+fish"]},
+            {"id": "shark", "name": "Shark", "kind": "beast", "color": "#7288a0", "marks": "belly", "mark": "#f0f5fa", "wears": ["fish_tail"], "mood": "angry", "eyes": "slits", "w": 1.1, "h": 0.95, "top": "fin", "tint": "#7288a0", "says": "I'm smiling. This is my smile.", "wish": "A fish in a stormy mood. Look at those teeth!", "from": ["fish+storm", "fish+iron"]},
+            {"id": "jellyfish", "name": "Jellyfish", "kind": "beast", "color": "#e08af0", "mood": "happy", "glow": 0.4, "w": 0.95, "h": 0.8, "top": "tentacles", "tint": "#f6c4ff", "says": "No bones, no brain, no problem.", "wish": "A fish that's mostly bubble.", "from": ["bubble+fish", "bubble+tadpole"]},
+            {"id": "eel", "name": "Eel", "kind": "beast", "color": "#3a4a3f", "marks": "stripes", "mark": "#f0f05a", "wears": ["fish_tail"], "mood": "surprised", "glow": 0.5, "w": 0.75, "h": 1.1, "top": "bolt", "tint": "#fff27a", "says": "Shake hands? Heh heh.", "wish": "A fish that swallowed a spark.", "from": ["fish+lightning"]},
+            {"id": "starfish", "name": "Starfish", "kind": "beast", "color": "#ff9068", "marks": "freckles", "mark": "#ffd8b8", "mood": "joy", "w": 0.9, "h": 0.85, "top": "star", "tint": "#ff9068", "says": "High five! And five, and five...", "wish": "A fish that fell from the sky. It has five arms!", "from": ["fish+star", "beach+fish"]},
+            {"id": "octopus", "name": "Octopus", "kind": "beast", "color": "#c0459a", "marks": "spots", "mark": "#f09ad8", "mood": "worried", "w": 1.05, "h": 1.0, "top": "legs", "tint": "#c0459a", "says": "Eight arms, and still no pockets.", "wish": "A fish with as many legs as a spider.", "from": ["fish+spider"]},
+            {"id": "seahorse", "name": "Seahorse", "kind": "beast", "color": "#ffb84a", "marks": "stripes", "mark": "#e88a2a", "wears": ["curly_tail"], "mood": "happy", "w": 0.75, "h": 1.15, "top": "spines", "tint": "#ffe08a", "says": "Neigh. I mean, glub.", "wish": "A horse that you could ride under the sea.", "from": ["fish+horse", "horse+sea"]},
+            {"id": "narwhal", "name": "Narwhal", "kind": "beast", "color": "#8fb4cc", "marks": "freckles", "mark": "#5f88a4", "wears": ["unicorn_horn", "fish_tail"], "mood": "joy", "w": 1.25, "h": 0.95, "says": "Yes, it's real. No, you can't hold it.", "wish": "A whale that borrowed something from a unicorn.", "from": ["unicorn+whale", "fish+unicorn", "ice+whale"]},
+            {"id": "peacock", "name": "Peacock", "kind": "beast", "color": "#1f7fa8", "marks": "freckles", "mark": "#7ff0d0", "mood": "happy", "eyes": "slits", "top": "fan", "tint": "#3fc49a", "says": "Look at me. Now look at me again.", "wish": "A bird that wears jewels, just to go shopping.", "from": ["bird+gem", "bird+garden", "gem+parrot"]},
+            {"id": "flour", "name": "Flour", "kind": "food", "color": "#fbf6ea", "wears": ["chef_hat"], "mood": "surprised", "w": 0.95, "h": 0.9, "says": "Poof! It's everywhere now.", "wish": "Grind something golden between two stones.", "from": ["stone+wheat", "wheat+wind"]},
+            {"id": "dough", "name": "Dough", "kind": "food", "color": "#f3ddb4", "marks": "belly", "mark": "#fff0d0", "mood": "sleepy", "w": 1.15, "h": 0.78, "says": "Knead a hug?", "wish": "Something soft to squish. Get your flour wet!", "from": ["flour+water", "egg+flour"]},
+            {"id": "bread", "name": "Bread", "kind": "food", "color": "#d08f4a", "marks": "belly", "mark": "#f7dcae", "mood": "happy", "w": 1.1, "h": 0.88, "top": "crust", "tint": "#a8662c", "says": "I'm on a roll.", "wish": "Put that soft, squishy stuff somewhere hot. Mmm, that smell!", "from": ["dough+fire", "campfire+dough"]},
+            {"id": "toast", "name": "Toast", "kind": "food", "color": "#a8642e", "marks": "belly", "mark": "#e8b468", "mood": "surprised", "w": 0.95, "h": 1.0, "top": "butter", "tint": "#ffe27a", "says": "I always land on my face.", "wish": "My bread's cold. Cook it again!", "from": ["bread+fire", "bread+lightning", "bread+sun"]},
+            {"id": "honey", "name": "Honey", "kind": "food", "color": "#ffb01f", "marks": "dipped", "mark": "#ffd968", "mood": "sleepy", "w": 0.95, "h": 0.92, "top": "drips", "tint": "#ffcf4a", "says": "I'm in no hur... ry...", "wish": "What do bees make, after a long day at the flowers?", "from": ["bee+flower", "bee+tree", "bee+garden"]},
+            {"id": "cake", "name": "Cake", "kind": "food", "color": "#ffd9e4", "marks": "stripes", "mark": "#ff8fb0", "mood": "joy", "w": 1.1, "h": 0.92, "top": "cherry", "tint": "#e02f4a", "says": "Just a small slice? They all say that.", "wish": "Bread is fine. Bread with something sweet is a PARTY.", "from": ["bread+honey", "dough+honey"]},
+            {"id": "birthday", "name": "Birthday Cake", "kind": "food", "color": "#a8d8ff", "marks": "stripes", "mark": "#fff3a8", "wears": ["party_hat"], "mood": "joy", "w": 1.1, "h": 0.95, "top": "candles", "tint": "#ffcf4a", "says": "Happy birthday! It's somebody's.", "wish": "It's my special day! Light something on the cake!", "from": ["cake+fire", "cake+campfire"]},
+            {"id": "donut", "name": "Donut", "kind": "food", "color": "#e8a85c", "marks": "dipped", "mark": "#ff8fc0", "mood": "joy", "w": 1.15, "h": 0.85, "top": "sprinkles", "tint": "#ffffff", "says": "The hole's the best part. I'm told.", "wish": "Something sweet, but round, with nothing in the middle.", "from": ["dough+wheel", "cake+wheel"]},
+            {"id": "milk", "name": "Milk", "kind": "food", "color": "#ffffff", "marks": "belly", "mark": "#e6f0fa", "wears": ["moustache"], "mood": "happy", "w": 0.85, "h": 1.05, "top": "lid", "tint": "#6fb4f0", "says": "I've gone all white.", "wish": "What do you get when a cow has had enough grass?", "from": ["cow+grass", "cow+water", "goat+grass"]},
+            {"id": "cheese", "name": "Cheese", "kind": "food", "color": "#ffcf3f", "marks": "spots", "mark": "#e0a01f", "mood": "joy", "w": 1.1, "h": 0.85, "says": "Say me!", "wish": "Leave some milk in a cave, and come back next year.", "from": ["cave+milk", "milk+mouse", "milk+sun"]},
+            {"id": "pizza", "name": "Pizza", "kind": "food", "color": "#e8b45a", "marks": "spots", "mark": "#d8402f", "wears": ["chef_hat"], "mood": "joy", "w": 1.15, "h": 0.8, "says": "I come in peace. And in slices.", "wish": "Flat dough, with something yellow and stringy on top!", "from": ["cheese+dough", "bread+cheese"]},
+            {"id": "icecream", "name": "Ice Cream", "kind": "food", "color": "#ffc4dc", "marks": "dipped", "mark": "#d8a05a", "mood": "joy", "w": 0.85, "h": 1.1, "top": "scoop", "tint": "#fff2c8", "says": "Eat me before I... oh, too late.", "wish": "Milk, but it's a hot day. Make it freezing!", "from": ["ice+milk", "milk+snow"]},
+            {"id": "popcorn", "name": "Popcorn", "kind": "food", "color": "#fff4d0", "marks": "stripes", "mark": "#e84a4a", "mood": "surprised", "w": 0.95, "h": 1.0, "top": "puffs", "tint": "#fff8e0", "says": "POP! That was me. POP! Me too.", "wish": "Warm up some seeds. Stand back!", "from": ["fire+seed", "fire+wheat", "lightning+seed"]},
+            {"id": "jam", "name": "Jam", "kind": "food", "color": "#c0305f", "marks": "belly", "mark": "#f07a9c", "mood": "happy", "w": 0.9, "h": 0.95, "top": "lid", "tint": "#ffd0dc", "says": "I'm in a bit of a me.", "wish": "Cook some berries until they're sticky.", "from": ["berry+fire", "berry+honey"]},
+            {"id": "pie", "name": "Pie", "kind": "food", "color": "#dca050", "marks": "stripes", "mark": "#b87430", "mood": "happy", "w": 1.2, "h": 0.78, "top": "puffs", "tint": "#fff0dc", "says": "Easy as me.", "wish": "Wrap some fruit in a blanket of dough.", "from": ["apple+dough", "berry+dough", "dough+pumpkin"]},
+            {"id": "juice", "name": "Juice", "kind": "food", "color": "#ff9f3a", "marks": "belly", "mark": "#ffd28a", "mood": "joy", "w": 0.85, "h": 1.05, "top": "straw", "tint": "#ff5a7a", "says": "Fresh! No, really. I'm fresh.", "wish": "I want to drink an apple.", "from": ["apple+water", "berry+water", "apple+stone"]},
+            {"id": "soup", "name": "Soup", "kind": "food", "color": "#e88f3a", "marks": "belly", "mark": "#ffcf7a", "wears": ["chef_hat"], "mood": "sleepy", "w": 1.15, "h": 0.8, "top": "steamlet", "tint": "#ffffff", "says": "Blow on me first.", "wish": "Something warm in a bowl. Pumpkin would do!", "from": ["pumpkin+water", "fire+pumpkin", "mushroom+water"]},
+            {"id": "tea", "name": "Tea", "kind": "food", "color": "#b8783a", "marks": "dipped", "mark": "#f7efe0", "wears": ["monocle"], "mood": "sleepy", "w": 0.95, "h": 0.85, "top": "steamlet", "tint": "#ffffff", "says": "Pinky out, please.", "wish": "Flowers in hot water. How very fancy.", "from": ["flower+steam", "grass+steam", "flower+hotspring"]},
+            {"id": "friedegg", "name": "Fried Egg", "kind": "food", "color": "#ffffff", "mood": "surprised", "w": 1.25, "h": 0.68, "top": "yolk", "tint": "#ffbf1f", "says": "Well, this isn't how I pictured it.", "wish": "Breakfast! That egg's getting much too warm.", "from": ["egg+fire", "egg+iron", "campfire+egg"]},
+            {"id": "chocolate", "name": "Chocolate", "kind": "food", "color": "#6b3f26", "marks": "stripes", "mark": "#4a2816", "wears": ["bow"], "mood": "joy", "w": 1.0, "h": 0.9, "says": "I'm a vegetable. Trust me.", "wish": "A bean's only a seed. Make it sweet!", "from": ["honey+seed", "honey+mud", "milk+seed"]},
+            {"id": "cocoa", "name": "Hot Cocoa", "kind": "food", "color": "#8f5a3a", "marks": "dipped", "mark": "#fff4e4", "wears": ["scarf"], "mood": "sleepy", "w": 0.95, "h": 0.92, "top": "marsh", "tint": "#ffffff", "says": "Shhh. Snuggle first, talk later.", "wish": "It's snowing out. Something brown and warm in a mug, please.", "from": ["chocolate+milk", "chocolate+fire", "chocolate+water"]},
+            {"id": "marshmallow", "name": "Marshmallow", "kind": "food", "color": "#fff0f6", "mood": "happy", "w": 0.9, "h": 0.95, "says": "I'm soft. I cry at songs.", "wish": "A piece of cloud, but sweet.", "from": ["cloud+honey"]},
+            {"id": "smore", "name": "S'more", "kind": "food", "color": "#b87a44", "marks": "dipped", "mark": "#fff6ea", "mood": "joy", "w": 1.1, "h": 0.85, "top": "crust", "tint": "#7a4a28", "says": "Some more? That's my name!", "wish": "Hold something white and squishy over the campfire.", "from": ["campfire+marshmallow", "fire+marshmallow", "chocolate+marshmallow"]},
+            {"id": "lollipop", "name": "Lollipop", "kind": "food", "color": "#ff5f9a", "marks": "swirl", "mark": "#ffffff", "mood": "dizzy", "w": 1.0, "h": 1.0, "top": "stickup", "tint": "#ffffff", "says": "Round and round. I'm hypnotizing you.", "wish": "Something sweet in every color, on a stick.", "from": ["honey+rainbow", "gem+honey"]},
+            {"id": "salt", "name": "Salt", "kind": "food", "color": "#eef2f6", "marks": "freckles", "mark": "#b8c4d0", "mood": "angry", "w": 0.8, "h": 0.95, "top": "lid", "tint": "#8a94a4", "says": "I'm not bitter. I'm salty.", "wish": "The sun dried up the sea. What's that white stuff?", "from": ["sea+sun", "fire+sea"]},
+            {"id": "brick", "name": "Brick", "kind": "thing", "color": "#c4553a", "marks": "stripes", "mark": "#e8a88f", "mood": "none", "eyes": "slits", "w": 1.15, "h": 0.85, "says": "I'm working on my wall.", "wish": "Bake some mud, and you could build with it.", "from": ["fire+mud", "mud+sun"]},
+            {"id": "campfire", "name": "Campfire", "kind": "thing", "color": "#7a4a2c", "mood": "joy", "glow": 0.5, "w": 1.05, "h": 0.85, "top": "flame", "tint": "#ff8a2e", "says": "Gather around! Not that close.", "wish": "I'm cold, and I know a scary story. Light a log!", "from": ["fire+log", "fire+tree", "lightning+tree"]},
+            {"id": "wheel", "name": "Wheel", "kind": "thing", "color": "#8a5f3c", "mood": "dizzy", "w": 1.0, "h": 1.0, "top": "tire", "tint": "#4a4450", "says": "I go around telling everyone.", "wish": "A log rolled down the hill. That gives me an idea!", "from": ["hill+log", "hill+stone"]},
+            {"id": "cart", "name": "Cart", "kind": "thing", "color": "#c08a50", "marks": "stripes", "mark": "#8f5f30", "mood": "happy", "w": 1.15, "h": 0.85, "top": "wheels", "tint": "#5a4a44", "says": "I'm wheely useful.", "wish": "One wheel falls over. What about two?", "from": ["wheel+wheel", "log+wheel"]},
+            {"id": "boat", "name": "Boat", "kind": "thing", "color": "#a8683c", "marks": "dipped", "mark": "#f4f0e6", "mood": "happy", "w": 1.15, "h": 0.82, "top": "sail", "tint": "#ffffff", "says": "Row, row, row me.", "wish": "I want to cross the water and stay dry. Will a log float?", "from": ["log+sea", "log+water", "log+pond"]},
+            {"id": "house", "name": "House", "kind": "thing", "color": "#f3e0c4", "mood": "happy", "w": 1.05, "h": 0.95, "top": "roof", "tint": "#d84f3f", "says": "Wipe your feet. Oh, you've got none.", "wish": "Stack up some bricks until you can live in them.", "from": ["brick+brick", "brick+log", "log+log"]},
+            {"id": "village", "name": "Village", "kind": "thing", "color": "#d8c4a0", "marks": "spots", "mark": "#b88f5a", "mood": "joy", "w": 1.25, "h": 0.9, "top": "roofs", "tint": "#5a8fd0", "says": "Everybody here knows everybody.", "wish": "My house has no neighbors. Who will I borrow sugar from?", "from": ["house+house"]},
+            {"id": "castle", "name": "Castle", "kind": "thing", "color": "#a4a8b8", "marks": "belly", "mark": "#d4d8e4", "wears": ["shield"], "mood": "none", "eyes": "slits", "w": 1.15, "h": 1.05, "top": "towers", "tint": "#7f8598", "says": "You may enter. Mind the moat.", "wish": "A house up on a mountain, with a flag on it.", "from": ["house+mountain", "house+stone", "hill+house", "stone+village"]},
+            {"id": "sandcastle", "name": "Sandcastle", "kind": "thing", "color": "#f0cf8a", "marks": "freckles", "mark": "#c8a050", "mood": "worried", "w": 1.1, "h": 1.0, "top": "towers", "tint": "#e8c070", "says": "Is that water coming closer?", "wish": "A castle that only lasts until the tide comes in.", "from": ["castle+sand", "beach+castle", "beach+house", "house+sand"]},
+            {"id": "flute", "name": "Flute", "kind": "thing", "color": "#e0b060", "marks": "spots", "mark": "#7a4f24", "mood": "joy", "w": 0.75, "h": 1.15, "top": "notes", "tint": "#ffffff", "says": "Toot! Too-too-toot!", "wish": "Blow the wind through a hollow piece of wood.", "from": ["log+wind"]},
+            {"id": "music", "name": "Music", "kind": "wonder", "color": "#8f6cf0", "marks": "swirl", "mark": "#f0d0ff", "wears": ["headphones"], "mood": "joy", "w": 0.95, "h": 0.95, "top": "notes", "tint": "#ffe27a", "says": "I'm stuck in your head now. Rent's due.", "wish": "Somebody's tooting, and the birds are singing along!", "from": ["bird+flute", "flute+flute", "flute+wind"]},
+            {"id": "lamp", "name": "Lamp", "kind": "thing", "color": "#ffe9a8", "mood": "happy", "glow": 0.9, "w": 0.85, "h": 1.0, "top": "shade2", "tint": "#ff9a5a", "says": "I've had a bright idea.", "wish": "Put a light in a glass, and it won't blow out.", "from": ["fire+glass", "glass+lightning"]},
+            {"id": "lighthouse", "name": "Lighthouse", "kind": "thing", "color": "#ffffff", "marks": "stripes", "mark": "#e0443c", "mood": "surprised", "glow": 0.4, "w": 0.85, "h": 1.3, "top": "beacon", "tint": "#fff0a0", "says": "You! And you! And you! And you!", "wish": "The ships can't see the shore! It needs a big light.", "from": ["lamp+sea", "beach+lamp", "island+lamp", "castle+lamp"]},
+            {"id": "telescope", "name": "Telescope", "kind": "thing", "color": "#4a5fa8", "marks": "stripes", "mark": "#ffd23d", "mood": "surprised", "eyes": "one", "top": "scope", "tint": "#d8a83c", "says": "I can see your house from here.", "wish": "Those stars are too small. Look at them through something!", "from": ["glass+star", "glass+moon", "glass+planet"]},
+            {"id": "mirror", "name": "Mirror", "kind": "thing", "color": "#dfe9f4", "wears": ["bow"], "mood": "joy", "w": 0.9, "h": 1.1, "top": "frame", "tint": "#d8a83c", "says": "You look great. So do I. Same thing.", "wish": "I'd like to see who I am. Something shiny and clear!", "from": ["glass+iron", "glass+pond", "glass+glass"]},
+            {"id": "hourglass", "name": "Hourglass", "kind": "thing", "color": "#f4d890", "marks": "dipped", "mark": "#c9eef0", "mood": "worried", "w": 0.8, "h": 1.15, "top": "caps", "tint": "#a8703c", "says": "Quick! Turn me over!", "wish": "What time is it? I've only got sand, and something see-through.", "from": ["glass+sand"]},
+            {"id": "clock", "name": "Clock", "kind": "thing", "color": "#f4f0e0", "wears": ["moustache"], "mood": "happy", "w": 1.0, "h": 1.0, "top": "bells", "tint": "#e0a030", "says": "I've got time for you.", "wish": "Telling time with sand gets everywhere. Is there a machine for it?", "from": ["hourglass+iron", "hourglass+wheel", "gold+hourglass"]},
+            {"id": "magnet", "name": "Magnet", "kind": "thing", "color": "#e0403c", "marks": "dipped", "mark": "#dfe6ee", "mood": "happy", "w": 1.0, "h": 0.95, "top": "poles", "tint": "#e0403c", "says": "I find you very attractive.", "wish": "Two bits of iron that can't stay apart.", "from": ["iron+iron"]},
+            {"id": "robot", "name": "Robot", "kind": "thing", "color": "#9fb4c8", "marks": "belly", "mark": "#5fe0e8", "mood": "none", "eyes": "slits", "glow": 0.3, "w": 0.95, "h": 1.0, "top": "aerial", "tint": "#ff5a5a", "says": "Beep. Boop. Hug.", "wish": "Put a spark into some iron, and it says hello.", "from": ["iron+lightning"]},
+            {"id": "bell", "name": "Bell", "kind": "thing", "color": "#d8a83c", "marks": "stripes", "mark": "#f8dc88", "mood": "surprised", "w": 0.95, "h": 1.0, "top": "knob", "tint": "#f8dc88", "says": "Ding! Someone's at the door!", "wish": "Something made of metal that sings when the wind blows.", "from": ["iron+wind", "gold+wind"]},
+            {"id": "train", "name": "Train", "kind": "thing", "color": "#3f8f5f", "marks": "belly", "mark": "#ffd23d", "mood": "joy", "w": 1.15, "h": 0.95, "top": "chimney", "tint": "#4a4450", "says": "Choo choo! That's me!", "wish": "Something heavy that puffs, whistles, and is never on time.", "from": ["iron+steam", "cart+steam", "cart+iron"]},
+            {"id": "rocket", "name": "Rocket", "kind": "thing", "color": "#f4f6fa", "marks": "stripes", "mark": "#e84a4a", "wears": ["helmet"], "mood": "joy", "w": 0.85, "h": 1.25, "top": "nose", "tint": "#e84a4a", "says": "Three, two, one, wait, I need the bathroom.", "wish": "I want to go to the moon! It needs to be strong.", "from": ["iron+moon", "iron+star", "fire+robot", "star+train"]},
+            {"id": "skates", "name": "Ice Skates", "kind": "thing", "color": "#f0f4ff", "marks": "stripes", "mark": "#6fb4f0", "wears": ["beanie", "scarf"], "mood": "worried", "w": 0.95, "h": 0.92, "says": "Whoa. Whoa! WHOA! Ta-da.", "wish": "I want to dance on the ice. Put something thin under my feet!", "from": ["ice+iron"]},
+            {"id": "sled", "name": "Sled", "kind": "thing", "color": "#d8483c", "marks": "stripes", "mark": "#ffdf9a", "wears": ["beanie"], "mood": "joy", "w": 1.15, "h": 0.8, "says": "Downhill's my favorite direction.", "wish": "A bit of wood, a snowy hill, and wheee!", "from": ["log+snow", "cart+snow", "ice+log"]},
+            {"id": "snowman", "name": "Snowman", "kind": "thing", "color": "#ffffff", "marks": "spots", "mark": "#3a3440", "wears": ["top_hat", "scarf"], "mood": "joy", "w": 1.0, "h": 1.15, "top": "carrot", "tint": "#ff8a2e", "says": "Do I smell carrots?", "wish": "One snowball on top of another. Give it a hat!", "from": ["snow+snow"]},
+            {"id": "balloon", "name": "Balloon", "kind": "thing", "color": "#ff5a6e", "wears": ["balloon"], "mood": "joy", "w": 0.9, "h": 0.95, "says": "Hold on tight. I'm not joking.", "wish": "A bubble you can hold on a string.", "from": ["bubble+wind", "bubble+steam", "bubble+rainbow"]},
+            {"id": "airship", "name": "Hot-Air Balloon", "kind": "thing", "color": "#f0a03c", "marks": "stripes", "mark": "#e0483c", "mood": "joy", "w": 0.9, "h": 0.85, "top": "bigballoon", "tint": "#ff7a4a", "says": "Up, up, and... where are we going?", "wish": "A balloon big enough to ride in. It runs on hot air.", "from": ["balloon+fire", "balloon+cart", "balloon+sun"]},
+            {"id": "umbrella", "name": "Umbrella", "kind": "thing", "color": "#5f6fd8", "mood": "happy", "w": 0.85, "h": 0.95, "top": "brolly", "tint": "#ff6f9a", "says": "I've got you covered.", "wish": "I'm getting wet! I need a tiny roof I can carry.", "from": ["house+rain", "mushroom+rain"]},
+            {"id": "wool", "name": "Wool", "kind": "thing", "color": "#f0dcc8", "marks": "swirl", "mark": "#d8b898", "mood": "sleepy", "w": 1.05, "h": 0.9, "says": "I'm a big softy.", "wish": "That woolly thing needs a haircut!", "from": ["iron+sheep", "sheep+sun"]},
+            {"id": "sweater", "name": "Sweater", "kind": "thing", "color": "#e0485a", "marks": "stripes", "mark": "#ffe0b0", "wears": ["scarf", "beanie"], "mood": "happy", "w": 1.05, "h": 1.0, "says": "Grandma made me.", "wish": "It's freezing. Could somebody knit me something?", "from": ["spider+wool", "snow+wool", "wool+wool", "robot+wool"]},
+            {"id": "bridge", "name": "Bridge", "kind": "thing", "color": "#b88a5a", "marks": "stripes", "mark": "#7a5630", "mood": "happy", "w": 1.3, "h": 0.75, "top": "arch2", "tint": "#8a6238", "says": "I'll get over it.", "wish": "I'm on this side of the river. My lunch is on that side.", "from": ["log+river", "river+stone", "brick+river", "canyon+log"]},
+            {"id": "submarine", "name": "Submarine", "kind": "thing", "color": "#ffcf2f", "marks": "spots", "mark": "#5fc4e8", "mood": "happy", "eyes": "one", "w": 1.2, "h": 0.92, "top": "periscope", "tint": "#c89a1f", "says": "Everybody lives in me. It's crowded.", "wish": "A boat that isn't scared of going under.", "from": ["boat+fish", "boat+whale", "iron+sea", "boat+iron"]},
+            {"id": "shipbottle", "name": "Ship in a Bottle", "kind": "thing", "color": "#a8e8e0", "marks": "belly", "mark": "#3f8fd0", "mood": "surprised", "w": 1.2, "h": 0.9, "top": "sail", "tint": "#ffe9b8", "says": "I don't know how I got in here either.", "wish": "My boat's too big for my shelf. Could it go in a glass?", "from": ["boat+glass"]},
+            {"id": "treasure", "name": "Treasure", "kind": "thing", "color": "#a8642c", "marks": "stripes", "mark": "#ffcf33", "mood": "joy", "glow": 0.2, "w": 1.15, "h": 0.9, "top": "coins", "tint": "#ffe27a", "says": "X marks me.", "wish": "Somebody hid their gold where only a map can find it.", "from": ["gold+island", "gold+sea", "cave+gold", "gem+island"]},
+            {"id": "crown", "name": "Crown", "kind": "thing", "color": "#8a3fb0", "marks": "belly", "mark": "#f0c4ff", "wears": ["crown"], "mood": "happy", "w": 0.95, "h": 0.95, "says": "Heavy is the head. Mostly mine.", "wish": "Something shiny to wear on your head, with sparkles on it.", "from": ["gem+gold", "castle+gold"]},
+            {"id": "fireworks", "name": "Fireworks", "kind": "thing", "color": "#3c2f6e", "marks": "freckles", "mark": "#ff8fd0", "wears": ["party_hat"], "mood": "joy", "glow": 0.6, "top": "sparks", "tint": "#ffd23d", "says": "OOOH! AAAH! That's you two.", "wish": "It's a party! Send something loud and bright up into the dark!", "from": ["night+rocket", "rocket+star", "fire+rocket", "rainbow+rocket"]},
+            {"id": "sleep", "name": "Sleep", "kind": "wonder", "color": "#7f8fd8", "marks": "belly", "mark": "#b8c4f4", "mood": "asleep", "w": 1.1, "h": 0.82, "top": "zzz", "tint": "#ffffff", "says": "Zzz... no... zzz... my cookie...", "wish": "I can't nod off. I've counted to ninety. Something woolly, at night...", "from": ["night+sheep", "night+wool", "house+night"]},
+            {"id": "dream", "name": "Dream", "kind": "wonder", "color": "#d8b0f8", "marks": "swirl", "mark": "#fff0a8", "mood": "asleep", "glow": 0.4, "w": 1.05, "h": 0.88, "top": "cloud", "tint": "#ffd8f4", "says": "I was a sandwich, and you were there.", "wish": "What do you see when you sleep up in the clouds?", "from": ["sleep+star", "cloud+sleep", "rainbow+sleep"]},
+            {"id": "nightmare", "name": "Nightmare", "kind": "wonder", "color": "#4a3a5a", "marks": "patches", "mark": "#7a4a8a", "wears": ["horns"], "mood": "angry", "eyes": "slits", "w": 1.0, "h": 0.95, "top": "zzz", "tint": "#c89af0", "says": "Boo! Oh no, did I wake you? Sorry!", "wish": "I ate cheese in bed, and something scary walked into my sleep.", "from": ["sleep+spider", "ghost+sleep", "sleep+storm", "dream+night"]},
+            {"id": "ghost", "name": "Ghost", "kind": "wonder", "color": "#eef0ff", "mood": "surprised", "glow": 0.5, "w": 0.9, "h": 1.05, "top": "sheet", "tint": "#ffffff", "says": "Boo? Was that good? I'm new.", "wish": "There's something white out in the dark, and it said boo!", "from": ["mist+night", "fossil+night", "house+mist"]},
+            {"id": "wish", "name": "Wish", "kind": "wonder", "color": "#ffd8a0", "marks": "freckles", "mark": "#ffffff", "wears": ["wand"], "mood": "happy", "glow": 0.6, "w": 0.9, "h": 0.95, "top": "star", "tint": "#ffc83d", "says": "I can't tell you, or I won't come true.", "wish": "See that light falling through the night? Close your eyes and ask!", "from": ["night+shootingstar", "dream+shootingstar", "shootingstar+shootingstar", "birthday+star"]},
+            {"id": "magic", "name": "Magic", "kind": "wonder", "color": "#6a4fd8", "marks": "swirl", "mark": "#ffe27a", "wears": ["wizard_hat", "wand"], "mood": "joy", "glow": 0.5, "w": 0.95, "h": 1.0, "says": "Pick a card. Any card. It's this one.", "wish": "A wish with a spark in it. Abracadabra!", "from": ["lightning+wish", "star+wish", "wish+wish", "fire+wish"]},
+            {"id": "love", "name": "Love", "kind": "wonder", "color": "#ff6f8f", "mood": "joy", "glow": 0.3, "top": "heart", "tint": "#ff3f6a", "says": "I like you. That's the whole message.", "wish": "Bring a flower, and play them a song.", "from": ["flower+music", "flower+wish", "dream+flower"]},
+            {"id": "rose", "name": "Rose", "kind": "plant", "color": "#d8284a", "marks": "swirl", "mark": "#a01832", "mood": "happy", "w": 0.95, "h": 1.0, "top": "rosebud", "tint": "#e83a5a", "says": "Mind the thorns. We all have them.", "wish": "A flower for somebody very, very special.", "from": ["flower+love", "garden+love", "cactus+flower"]},
+            {"id": "fairy", "name": "Fairy", "kind": "wonder", "color": "#b8f0a8", "marks": "freckles", "mark": "#ffffff", "wears": ["butterfly_wings", "wand"], "mood": "joy", "glow": 0.5, "w": 0.75, "h": 0.88, "top": "flowerlet", "tint": "#ff9ac6", "says": "I'll swap you a tooth for a coin.", "wish": "A butterfly that does magic tricks.", "from": ["butterfly+magic", "butterfly+star", "firefly+magic"]},
+            {"id": "mermaid", "name": "Mermaid", "kind": "wonder", "color": "#4fd0b8", "marks": "dipped", "mark": "#2f8fb8", "wears": ["fish_tail", "flowers"], "mood": "joy", "w": 0.95, "h": 1.05, "says": "La la laaa! Sorry, sailors.", "wish": "A fish out of a dream. She sings to ships.", "from": ["dream+fish", "fish+magic", "fish+love", "fish+music"]},
+            {"id": "genie", "name": "Genie", "kind": "wonder", "color": "#4f8ff0", "marks": "dipped", "mark": "#bfe0ff", "wears": ["moustache"], "mood": "joy", "glow": 0.4, "w": 1.05, "h": 1.1, "top": "turban", "tint": "#ffd23d", "says": "Three wishes. No, you can't wish for more.", "wish": "Rub the lamp, and ask for something nice.", "from": ["lamp+wish", "lamp+magic"]},
+            {"id": "jacko", "name": "Jack-o'-Lantern", "kind": "wonder", "color": "#f07a1f", "marks": "stripes", "mark": "#a84a10", "mood": "joy", "eyes": "slits", "glow": 0.8, "w": 1.15, "h": 0.95, "top": "stem", "tint": "#6a4a2a", "says": "Trick or treat! I take both.", "wish": "A big orange thing with a spooky grin and a light in it.", "from": ["ghost+pumpkin", "lamp+pumpkin", "night+pumpkin"]},
+            {"id": "monster", "name": "Monster Under the Bed", "kind": "wonder", "color": "#5fae8a", "marks": "spots", "mark": "#3a7a5c", "wears": ["horns"], "mood": "worried", "eyes": "one", "w": 1.15, "h": 0.95, "says": "Is it still up there? The person?", "wish": "Something lives under my bed at home. It's more scared than me.", "from": ["house+nightmare", "ghost+house", "cave+sleep"]},
+            {"id": "alien", "name": "Alien", "kind": "wonder", "color": "#8fe04a", "wears": ["antennae"], "mood": "surprised", "eyes": "one", "glow": 0.3, "w": 0.9, "h": 1.05, "top": "saucer", "tint": "#b8c8d8", "says": "Take me to your snacks.", "wish": "Who lives up there, on that other world?", "from": ["planet+tadpole", "planet+robot", "lightning+planet", "bug+planet"]},
+            {"id": "idea", "name": "Idea", "kind": "wonder", "color": "#fff4b0", "wears": ["glasses"], "mood": "surprised", "glow": 0.9, "w": 0.9, "h": 0.95, "top": "bulb", "tint": "#ffe23d", "says": "Oh! Oh! I know! ...It's gone.", "wish": "It comes to you in bed, and a little light goes on.", "from": ["lamp+sleep", "dream+lamp", "dream+lightning"]},
+            {"id": "giggle", "name": "Giggle", "kind": "wonder", "color": "#ff9fd8", "marks": "spots", "mark": "#fff0a0", "mood": "joy", "w": 0.95, "h": 0.88, "top": "bubbles", "tint": "#ffd0f0", "says": "Tee hee. Hee. Snort. Tee hee!", "wish": "Love that tickles, all bubbly in your tummy.", "from": ["bubble+love", "bubble+dream", "bubble+magic", "bubble+dog"]},
+            {"id": "hug", "name": "Hug", "kind": "wonder", "color": "#ffb08a", "marks": "belly", "mark": "#ffe0c8", "mood": "joy", "w": 1.2, "h": 0.9, "top": "heart", "tint": "#ff7a8f", "says": "Come here, you.", "wish": "Love for two. Squeeze!", "from": ["love+love", "bear+love", "love+wool", "dog+love"]},
+            {"id": "timetravel", "name": "Time Machine", "kind": "wonder", "color": "#4fb8c8", "marks": "stripes", "mark": "#f0e08a", "mood": "dizzy", "glow": 0.4, "w": 1.05, "h": 1.05, "top": "orbit", "tint": "#ffe27a", "says": "We've met. Tomorrow.", "wish": "I missed yesterday. Is there a clock that goes back?", "from": ["clock+magic", "clock+robot", "clock+rocket", "clock+dinosaur"]},
+            {"id": "king", "name": "The King of Gloom", "kind": "wonder", "color": "#4b3a6b", "marks": "belly", "mark": "#7a66a0", "wears": ["crown", "cape"], "mood": "angry", "eyes": "slits", "w": 1.15, "h": 1.15, "says": "Hmph. I was only passing by.", "wish": "Who lives in a castle, wears something shiny, and never says thank you?", "from": ["castle+crown", "crown+night", "crown+storm", "crown+nightmare"]},
+            {"id": "smile", "name": "The King's Smile", "kind": "wonder", "color": "#8f6cd0", "marks": "belly", "mark": "#ffd8f0", "wears": ["crown", "cape"], "mood": "joy", "glow": 0.5, "w": 1.15, "h": 1.15, "top": "rainbowlet", "tint": "#ffd23d", "says": "...Oh. Is this what it feels like?", "wish": "He's never laughed. Not once. Could we make him?", "from": ["giggle+king", "hug+king", "king+love", "birthday+king"]}
+        ],
+        "kinds": [
+            [
+                "all",
+                "All"
+            ],
+            [
+                "sky",
+                "Sky"
+            ],
+            [
+                "land",
+                "Land"
+            ],
+            [
+                "sea",
+                "Water"
+            ],
+            [
+                "plant",
+                "Plants"
+            ],
+            [
+                "beast",
+                "Animals"
+            ],
+            [
+                "food",
+                "Food"
+            ],
+            [
+                "thing",
+                "Things"
+            ],
+            [
+                "wonder",
+                "Wonders"
+            ]
+        ],
+        "gifts": [
+            [
+                8,
+                "A pot plant",
+                "plant"
+            ],
+            [
+                16,
+                "A window",
+                "window"
+            ],
+            [
+                28,
+                "Colored bottles",
+                "bottles"
+            ],
+            [
+                42,
+                "A string of lights",
+                "lights"
+            ],
+            [
+                58,
+                "A clock",
+                "clock"
+            ],
+            [
+                76,
+                "A globe",
+                "globe"
+            ],
+            [
+                96,
+                "Copper pipes",
+                "pipes"
+            ],
+            [
+                118,
+                "A telescope",
+                "scope"
+            ],
+            [
+                142,
+                "A lightning ball",
+                "zap"
+            ],
+            [
+                168,
+                "A painting",
+                "painting"
+            ],
+            [
+                192,
+                "A record player",
+                "player"
+            ],
+            [
+                215,
+                "A golden cup",
+                "cup"
+            ]
+        ],
+        "visitors": [
+            [
+                "Tumble",
+                "#ff9142",
+                "round",
+                "beanie"
+            ],
+            [
+                "Nettie",
+                "#62cf55",
+                "round",
+                "straw_hat"
+            ],
+            [
+                "Old Grub",
+                "#a5745a",
+                "one",
+                "top_hat"
+            ],
+            [
+                "Pippa",
+                "#ff77ae",
+                "round",
+                "bow"
+            ],
+            [
+                "Boggs",
+                "#8a7bd8",
+                "one",
+                "party_hat"
+            ],
+            [
+                "Dash",
+                "#45a8f5",
+                "slits",
+                "beanie"
+            ],
+            [
+                "Miss Moth",
+                "#c9a4f0",
+                "round",
+                "flowers"
+            ],
+            [
+                "Crumb",
+                "#ffc928",
+                "round",
+                "chef_hat"
+            ]
+        ],
+        "people": {
+            "you": {
+                "who": "You",
+                "color": "hero"
+            },
+            "fizz": {
+                "who": "Fizz",
+                "color": "fizz",
+                "hat": "drop",
+                "hat_color": "button"
+            },
+            "king": {
+                "who": "King of Gloom",
+                "color": "gloom",
+                "mood": "angry",
+                "eyes": "slits",
+                "hat": "crown",
+                "hat_color": "gold"
+            },
+            "glad": {
+                "who": "King of Gloom",
+                "color": "gloom",
+                "mood": "joy",
+                "hat": "crown",
+                "hat_color": "gold"
+            }
+        },
+        "tale": {
+            "start": [
+                [
+                    "fizz",
+                    "Welcome to my lab! There used to be a goo for everything here."
+                ],
+                [
+                    "fizz",
+                    "Then the King of Gloom stirred them all together to make gray. I saved these four."
+                ],
+                [
+                    "you",
+                    "Then let's mix the rest again!"
+                ]
+            ],
+            "first": [
+                [
+                    "fizz",
+                    "You see? Everything's made of something. Just ask yourself what would happen."
+                ]
+            ],
+            "40": [
+                [
+                    "fizz",
+                    "The shelves are filling up! And somebody in a crown keeps peeking in at the window."
+                ]
+            ],
+            "king": [
+                [
+                    "king",
+                    "I only came to look. It's very... colorful in here. Too colorful."
+                ],
+                [
+                    "fizz",
+                    "He's never laughed, you know. Not once."
+                ]
+            ],
+            "smile": [
+                [
+                    "glad",
+                    "Ha! Ha ha! What's this? My face won't go back!"
+                ],
+                [
+                    "glad",
+                    "I'm sorry about your shelves. May I help you look for the others?"
+                ]
+            ],
+            "all": [
+                [
+                    "fizz",
+                    "That's every single one. Even I hadn't met some of these!"
+                ],
+                [
+                    "glad",
+                    "I counted twice. There's no gray in here at all."
+                ]
+            ]
+        }
+    },
+    "colors": {
+        "wall": "#26327e",
+        "wall2": "#2f3f98",
+        "floor": "#28347c",
+        "hero": "#48bdf2",
+        "fizz": "#4fd6b8",
+        "gloom": "#6b57a0",
+        "counter": "#e9eefc",
+        "metal": "#9fb0d8",
+        "glass": "#bfe6ff",
+        "ledge": "#8fb4f2",
+        "ink": "#2b2348",
+        "light": "#ffffff",
+        "panel": "#fffffff2",
+        "shade": "#171c40c8",
+        "button": "#ff8a3d",
+        "button_ink": "#ffffff",
+        "gold": "#ffc83d",
+        "star": "#ffc83d",
+        "good": "#2f9e6b",
+        "bad": "#e0506a",
+        "off": "#8089b5",
+        "pale": "#8f9ac8"
+    },
+    "sounds": {
+        "tap": {
+            "wave": "sine",
+            "from": 420,
+            "to": 600,
+            "time": 0.08,
+            "volume": 0.22
+        },
+        "drop": {
+            "wave": "sine",
+            "from": 620,
+            "to": 240,
+            "time": 0.14,
+            "volume": 0.26
+        },
+        "stir": {
+            "wave": "sine",
+            "from": 180,
+            "to": 420,
+            "time": 0.6,
+            "volume": 0.2
+        },
+        "new": {
+            "wave": "triangle",
+            "from": 440,
+            "to": 1320,
+            "time": 0.45,
+            "volume": 0.3
+        },
+        "shine": {
+            "wave": "sine",
+            "from": 880,
+            "to": 1760,
+            "time": 0.6,
+            "volume": 0.16
+        },
+        "no": {
+            "wave": "triangle",
+            "from": 300,
+            "to": 210,
+            "time": 0.16,
+            "volume": 0.2
+        },
+        "page": {
+            "wave": "sine",
+            "from": 500,
+            "to": 660,
+            "time": 0.06,
+            "volume": 0.18
+        },
+        "lamp": {
+            "wave": "triangle",
+            "from": 700,
+            "to": 1050,
+            "time": 0.2,
+            "volume": 0.24
+        },
+        "gift": {
+            "wave": "triangle",
+            "from": 520,
+            "to": 1560,
+            "time": 0.7,
+            "volume": 0.26
+        }
+    }
+}

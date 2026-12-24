@@ -1,0 +1,351 @@
+{
+ "seed": 7,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "land1",
+     "land2",
+     "end"
+    ],
+    "tries": 3,
+    "seen": [
+     "circle",
+     "hop",
+     "pair",
+     "feint",
+     "leap",
+     "turn"
+    ],
+    "trek": {
+     "screen": "map",
+     "page": 2,
+     "level": 27,
+     "reached": 27,
+     "stars": [],
+     "day": 0
+    }
+   }
+  ],
+  [
+   "spot",
+   "play"
+  ],
+  [
+   "wait",
+   1.2
+  ]
+ ],
+ "steps": [
+  {
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "tries": 3,
+      "seen": [
+       "circle",
+       "hop",
+       "pair",
+       "feint",
+       "leap",
+       "turn"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 4,
+       "reached": 4,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "wait",
+     1.4
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "tries": 3,
+      "seen": [
+       "circle",
+       "hop",
+       "pair",
+       "feint",
+       "leap",
+       "turn"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 5,
+       "reached": 5,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     2.7
+    ]
+   ],
+   "show": [
+    [
+     "wait",
+     0.3
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "tries": 3,
+      "seen": [
+       "circle",
+       "hop",
+       "pair",
+       "feint",
+       "leap",
+       "turn"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 4,
+       "reached": 4,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     1.0
+    ],
+    [
+     "set",
+     {
+      "phase": "ask",
+      "goos": [
+       1
+      ],
+      "wait": 0.0
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "cup1"
+    ],
+    [
+     "wait",
+     0.8
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "tries": 3,
+      "seen": [
+       "circle",
+       "hop",
+       "pair",
+       "feint",
+       "leap",
+       "turn"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 1,
+       "level": 12,
+       "reached": 12,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "wait",
+     0.1
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "tries": 3,
+      "seen": [
+       "circle",
+       "hop",
+       "pair",
+       "feint",
+       "leap",
+       "turn"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 9,
+       "reached": 9,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     1.0
+    ],
+    [
+     "set",
+     {
+      "phase": "ask",
+      "wait": 0.0
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "once"
+    ],
+    [
+     "wait",
+     0.9
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "land1",
+       "land2",
+       "end"
+      ],
+      "tries": 3,
+      "seen": [
+       "circle"
+      ],
+      "trek": {
+       "screen": "map",
+       "page": 0,
+       "level": 6,
+       "reached": 6,
+       "stars": [],
+       "day": 0
+      }
+     }
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     2.1
+    ]
+   ],
+   "show": [
+    [
+     "wait",
+     0.1
+    ]
+   ]
+  }
+ ]
+}

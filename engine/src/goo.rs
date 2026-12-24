@@ -6,6 +6,17 @@ use crate::Random;
 /// The moods there are, and what each is for, in the order scripts are told of them.
 pub const MOODS: [&str; 10] = ["happy", "joy", "sad", "worried", "surprised", "angry", "sleepy", "asleep", "dizzy", "none"];
 
+/// What can be on a goo's skin, in another color. None of it covers the face.
+pub const MARKS: [&str; 8] = ["none", "spots", "stripes", "belly", "freckles", "dipped", "swirl", "patches"];
+
+/// A goo's marks, how much it glows (0 to 1), and the marks' color as one whole number, which the drawing takes apart
+/// again: 3 bits, 2 bits, and 6 for each color. It's small enough for an f32 to hold exactly.
+pub fn marked(marks: usize, glow: f32, [r, g, b, _]: [f32; 4]) -> f32 {
+    let part = |v: f32, most: f32| (v.clamp(0.0, 1.0) * most).round() as u32;
+    let ink = if marks == 0 { 0 } else { part(r, 63.0) | part(g, 63.0) << 6 | part(b, 63.0) << 12 };
+    (marks as u32 | part(glow, 3.0) << 3 | ink << 5) as f32
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Eyes {
     Round = 0,
@@ -153,6 +164,9 @@ pub struct Pose {
     /// How far its top leans to the right, and towards the player, beside its size.
     pub lean: [f32; 2],
     pub face: Option<Face>,
+    /// How far it has gone, in steps, and how much they show.
+    pub stride: f32,
+    pub gait: f32,
 }
 
 /// How a goo with some mood breathes and sways while it stays where it is: how stretched it is, and how far it leans.
@@ -217,7 +231,7 @@ impl Goo {
         }
         if calm {
             self.last = at;
-            return Pose { hop: 0.0, stretch: 0.0, lean: [0.0; 2], face: self.face };
+            return Pose { hop: 0.0, stretch: 0.0, lean: [0.0; 2], face: self.face, stride: 0.0, gait: 0.0 };
         }
         let mut face = self.face;
         if let Some(face) = &mut face
@@ -225,7 +239,7 @@ impl Goo {
         {
             face.lids *= (self.blink / BLINK * 2.0 - 1.0).abs();
         }
-        let mut pose = Pose { hop: 0.0, stretch: self.stretch.at, lean: self.lean.map(|l| l.at), face };
+        let mut pose = Pose { hop: 0.0, stretch: self.stretch.at, lean: self.lean.map(|l| l.at), face, stride: self.stride, gait: self.gait };
         let (stretch, lean) = breath(mood.as_ref(), time, self.phase);
         pose.stretch += stretch;
         pose.lean[0] += lean;

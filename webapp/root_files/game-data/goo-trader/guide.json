@@ -1,0 +1,460 @@
+{
+ "seed": 1,
+ "steps": [
+  {
+   "do": [
+    [
+     "spot",
+     "skip"
+    ],
+    [
+     "wait",
+     0.1
+    ]
+   ],
+   "show": [
+    [
+     "carry",
+     "make flour",
+     "sq1 0"
+    ]
+   ]
+  },
+  {
+   "do": [
+    [
+     "set",
+     {
+      "coins": 120
+     }
+    ],
+    [
+     "carry",
+     "make flour",
+     "sq3 0"
+    ]
+   ],
+   "show": [
+    [
+     "carry",
+     "make eggs",
+     "sq1 0"
+    ]
+   ]
+  },
+  {
+   "do": [
+    [
+     "spot",
+     "book"
+    ],
+    [
+     "wait",
+     0.2
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "leave"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "spot",
+     "skip"
+    ],
+    [
+     "carry",
+     "make flour",
+     "sq1 0"
+    ],
+    [
+     "carry",
+     "make eggs",
+     "sq3 0"
+    ],
+    [
+     "spot",
+     "book"
+    ],
+    [
+     "spot",
+     "leave"
+    ],
+    [
+     "wait",
+     9.0
+    ]
+   ],
+   "show": [
+    [
+     "carry",
+     "sq1 0",
+     "want flour"
+    ]
+   ]
+  },
+  {
+   "do": [
+    [
+     "spot",
+     "want eggs"
+    ],
+    [
+     "spot",
+     "haggle"
+    ],
+    [
+     "wait",
+     0.3
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "praise"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "spot",
+     "skip"
+    ],
+    [
+     "set",
+     {
+      "coins": 120
+     }
+    ],
+    [
+     "carry",
+     "make flour",
+     "sq0 0"
+    ],
+    [
+     "carry",
+     "make flour",
+     "sq0 0"
+    ],
+    [
+     "carry",
+     "make flour",
+     "sq0 0"
+    ],
+    [
+     "spot",
+     "book"
+    ],
+    [
+     "spot",
+     "leave"
+    ],
+    [
+     "wait",
+     2.4
+    ]
+   ],
+   "show": [
+    [
+     "keep",
+     "easy"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "spot",
+     "skip"
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "goals"
+    ]
+   ]
+  }
+ ],
+ "preview": [
+  [
+   "spot",
+   "skip"
+  ],
+  [
+   "set",
+   {
+    "land": 3,
+    "reached": 4,
+    "sheet": "won",
+    "coins": 860,
+    "parts": [
+     2,
+     1,
+     1,
+     2,
+     0
+    ],
+    "trips": 4
+   }
+  ],
+  [
+   "spot",
+   "on"
+  ],
+  [
+   "spot",
+   "skip"
+  ],
+  [
+   "set",
+   {
+    "load": [
+     {
+      "g": "logs",
+      "t": 0,
+      "x": 0,
+      "y": 0,
+      "c": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ]
+      ],
+      "paid": 20,
+      "day": 0.0,
+      "visit": 1
+     },
+     {
+      "g": "coal",
+      "t": 0,
+      "x": 3,
+      "y": 0,
+      "c": [
+       [
+        0,
+        0
+       ]
+      ],
+      "paid": 20,
+      "day": 0.0,
+      "visit": 1
+     },
+     {
+      "g": "bell",
+      "t": 0,
+      "x": 4,
+      "y": 0,
+      "c": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      "paid": 20,
+      "day": 0.0,
+      "visit": 1
+     },
+     {
+      "g": "tea",
+      "t": 0,
+      "x": 6,
+      "y": 0,
+      "c": [
+       [
+        0,
+        0
+       ]
+      ],
+      "paid": 20,
+      "day": 0.0,
+      "visit": 1
+     },
+     {
+      "g": "wool",
+      "t": 0,
+      "x": 0,
+      "y": 1,
+      "c": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      "paid": 20,
+      "day": 0.0,
+      "visit": 1
+     },
+     {
+      "g": "cheese",
+      "t": 0,
+      "x": 2,
+      "y": 1,
+      "c": [
+       [
+        0,
+        0
+       ]
+      ],
+      "paid": 20,
+      "day": 0.0,
+      "visit": 1
+     },
+     {
+      "g": "lamp",
+      "t": 0,
+      "x": 3,
+      "y": 1,
+      "c": [
+       [
+        0,
+        0
+       ]
+      ],
+      "paid": 20,
+      "day": 0.0,
+      "visit": 1
+     },
+     {
+      "g": "cloth",
+      "t": 0,
+      "x": 2,
+      "y": 2,
+      "c": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "paid": 20,
+      "day": 0.0,
+      "visit": 1
+     },
+     {
+      "g": "cake",
+      "t": 0,
+      "x": 4,
+      "y": 2,
+      "c": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "paid": 20,
+      "day": 0.0,
+      "visit": 1
+     },
+     {
+      "g": "lamp",
+      "t": 0,
+      "x": 6,
+      "y": 1,
+      "c": [
+       [
+        0,
+        0
+       ]
+      ],
+      "paid": 20,
+      "day": 0.0,
+      "visit": 1
+     },
+     {
+      "g": "eggs",
+      "t": 0,
+      "x": 0,
+      "y": 3,
+      "c": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "paid": 20,
+      "day": 0.0,
+      "visit": 1
+     }
+    ],
+    "marks": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "trips": 4
+   }
+  ],
+  [
+   "spot",
+   "book"
+  ],
+  [
+   "spot",
+   "leave"
+  ],
+  [
+   "wait",
+   3.0
+  ]
+ ]
+}
