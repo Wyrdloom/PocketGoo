@@ -51,6 +51,11 @@ impl Stage {
         Ok(self.player()?.open_link(link)?)
     }
 
+    /// Opens today's challenge, in a game that keeps one of its own.
+    pub fn open_today(&mut self) -> Result<bool, JsValue> {
+        Ok(self.player()?.open_today()?)
+    }
+
     fn player(&mut self) -> Result<&mut Player, JsValue> {
         self.player.as_mut().ok_or_else(|| NO_GAME.into())
     }

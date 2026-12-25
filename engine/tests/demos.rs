@@ -118,7 +118,7 @@ fn look() {
         let mut game = open(&id, 0, seed).unwrap();
         game.set_demo(true);
         for second in 0..set("SECS", 100) {
-            for _ in 0..set("FR", 20) { game.frame(0.05).unwrap(); }
+            for _ in 0..set("FR", 20) { game.frame(1.0 / set("FPS", 20) as f32).unwrap(); }
             if second % set("EVERY", 5) != 0 { continue; }
             let state = game.state();
             let says = keys.split(',').map(|key| {

@@ -26,7 +26,7 @@ const status = page => page.locator('app-game [role="status"]');
 const told = page => page.locator('app-game .score');
 const solutionToday = page => page.locator('app-game').evaluate(async el => (await el.puzzle()).solution);
 
-test('the puzzle of the day is solved with the keyboard alone', async ({ page }) => {
+test('the puzzle of the day is solved with the keyboard alone, and Exit goes back to the games', async ({ page }) => {
     await openGame(page);
     const solution = await solutionToday(page);
     await page.locator('app-game canvas').focus();
@@ -43,6 +43,10 @@ test('the puzzle of the day is solved with the keyboard alone', async ({ page })
         }
     }
     await expect(status(page)).toHaveText(/^Solved! Every loner has its space\. Your time: \d+:\d\d\.$/);
+    // Out of full screen and back to every game
+    await button(page, 'Exit').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('app-games').first()).toBeVisible();
 });
 
 test('the puzzle of the day is solved by pressing cells, and Undo and Reset take it back', async ({ page }) => {
@@ -203,6 +207,33 @@ test('another size is another daily puzzle, and it is remembered', async ({ page
     await page.reload();
     await expect(button(page, 'Start')).toBeEnabled();
     await expect.poll(async () => (await solutionToday(page)).length).toBe(6);
+});
+
+test('wood painted for one game is kept for the next one, whose worker is a new one', async ({ page }) => {
+    await page.addInitScript(() => {
+        window.painted = [];
+        window.given = [];
+        const { postMessage } = Worker.prototype;
+        Worker.prototype.postMessage = function (data, ...rest) {
+            if (data?.act === 'canvas') {
+                window.given.push(Object.keys(data.pictures));
+                this.addEventListener('message', ({ data }) => { if (data.picture) window.painted.push([data.picture, data.dots.length]); });
+            }
+            return postMessage.call(this, data, ...rest);
+        };
+    });
+    await openPage(page, '/games/mancala');
+    await expect(button(page, 'Start')).toBeEnabled();
+    const [painted, given] = await page.evaluate(() => [window.painted, window.given]);
+    expect(painted).toContainEqual(['boards', 512 * 512 * 4]);
+    expect(given).toEqual([[]]);
+    // To another game with wood, without loading the page again
+    await page.evaluate(() => webui.navigateTo('/games/backgammon'));
+    await expect.poll(() => page.evaluate(() => window.given.length)).toBe(2);
+    await expect(button(page, 'Start')).toBeEnabled();
+    expect(await page.evaluate(() => window.given[1])).toEqual(expect.arrayContaining(painted.map(([name]) => name)));
+    const names = await page.evaluate(() => window.painted.map(([name]) => name));
+    expect(new Set(names).size, `painted twice: ${names}`).toBe(names.length);
 });
 
 test('a browser that can\'t draw the game is told so', async ({ page }) => {
@@ -609,7 +640,7 @@ test('an address with no page shows app-lost, with ways back to the games', asyn
     await expect(page.locator('app-game-tile').first()).toBeVisible();
 });
 
-test('sharing sends the game, then how it went, and saves a picture with neither the board nor its answer', async ({ page }) => {
+test('sharing sends the game, then how it went, and saves a picture with neither the board nor its answer, and another game is a press away', async ({ page }) => {
     await openGame(page);
     const share = page.locator('app-game .share');
     await expect(share).toHaveAttribute('text', 'Play Loners free in your browser');
@@ -628,13 +659,21 @@ test('sharing sends the game, then how it went, and saves a picture with neither
         return { name: file.name, type: file.type, width, height };
     });
     expect(picture).toEqual({ name: 'pocket-goo-loners.jpg', type: 'image/jpeg', width: 1080, height: 1080 });
+    // A daily game that's over has its next one beside Share, which begins with that one press
+    await expect(button(page, 'Next Daily Challenge')).toBeVisible();
+    await button(page, 'Play Another').click();
+    await expect(page.locator('app-game').getByText('Extra puzzle')).toBeVisible();
+    await expect(button(page, 'Pause')).toBeEnabled();
+    await expect(button(page, 'Play Another')).toBeHidden();
+    await expect(button(page, 'Next Daily Challenge')).toBeHidden();
 });
 
 test('what somebody made in a game is sent in its address, and opens from there once', async ({ page }) => {
     // Loners, whose first square is what's made: 1 crosses it out
     await page.route('**/game-data/loners/script.rhai', async route => {
-        const response = await route.fetch();
-        await route.fulfill({ response, body: `${await response.text()}
+        // (Read from its file: route.fetch would ask a real server on this port, and only a developer's machine has one)
+        const script = await readFile(new URL('../../webapp/root_files/game-data/loners/script.rhai', import.meta.url), 'utf8');
+        await route.fulfill({ contentType: 'text/plain', body: `${script}
             fn link() { "mark-" + this.marks[0][0] }
             fn open_link(code) { if code != "mark-1" { return false; } this.marks[0][0] = 1; "fresh" }` });
     });
@@ -652,7 +691,8 @@ test('what somebody made in a game is sent in its address, and opens from there 
     await expect(page.locator('app-game')).not.toContainText('mark-');
 });
 
-test('a game that goes on can share how it went, in words of its own that never tell the answer', async ({ page }) => {
+test('a game that goes on can share how it went, in words of its own that never tell the answer, and leads to the next daily challenge', async ({ page }) => {
+    await page.route('**/pocketgoo/favorites', route => route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': new URL(page.url()).origin, 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ counts: { 'close-enough': 9, loners: 3, 'goo-golf': 50 }, mine: [] }) }));
     await openPage(page, '/games/five-letters');
     await begin(page);
     const share = page.locator('app-game .share');
@@ -677,6 +717,16 @@ test('a game that goes on can share how it went, in words of its own that never 
     await expect(result).toHaveAttribute('text', /^Five Letters, [A-Z][a-z]+ \d+: 1 of 6\n★★★★★$/);
     await expect(result).toBeVisible();
     await expect(share).toHaveAttribute('text', await result.getAttribute('text'));
+    // Its word of the day is over, so the next daily challenge is a press away: the one most players like, already begun
+    await button(page, 'Next Daily Challenge').click();
+    await expect(page).toHaveURL(/\/games\/close-enough$/);
+    await expect(board(page)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => {
+        const kept = webui.getData('session-keep-close-enough')?.board;
+        const { topic, screen } = kept ? JSON.parse(kept).state.tops : {};
+        return [topic, screen];
+    })).toEqual([-2, 'play']);
+    await expect(button(page, 'Next Daily Challenge')).toBeHidden();
 });
 
 test('on a phone, Start and Demo scroll the page just enough for a tall board to be seen to its last button', async ({ page }) => {

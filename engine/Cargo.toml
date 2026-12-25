@@ -1,6 +1,6 @@
 [package]
 name = "fabric_engine_web"
-version = "0.1.61"
+version = "0.1.62"
 edition = "2024"
 autotests = false
 
@@ -586,6 +586,10 @@ test = false
 
 [[test]]
 name = "tiny_quest"
+test = false
+
+[[test]]
+name = "todays"
 test = false
 
 [[test]]

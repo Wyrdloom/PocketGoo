@@ -7,7 +7,7 @@ use fabric_engine_web::shade::{DOTS, Shade};
 use fabric_engine_web::sea::TINTS;
 use fabric_engine_web::{Air, Camera, Form, Look, Scene, Tints};
 use std::{collections::HashSet, rc::Rc};
-use wasm_bindgen::JsValue;
+use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{WebGl2RenderingContext as Gl, WebGlBuffer, WebGlFramebuffer, WebGlRenderbuffer, WebGlTexture, WebGlVertexArrayObject};
 
 /// Numbers sent for each solid: its place, size, color, turns, shape, and face.
@@ -1366,15 +1366,14 @@ impl Solids {
                 if self.pictures[i].is_some() {
                     continue;
                 }
-                let (paint, side): (fn() -> Vec<u8>, usize) = [(paint::tufts as fn() -> Vec<u8>, paint::TURF), (paint::water, paint::WATER), (paint::stones, paint::TURF), (paint::rock, paint::TURF), (paint::boards, paint::TURF)][i];
-                self.pictures[i] = Some(painted(gl, &paint(), side)?);
+                self.pictures[i] = Some(painted(gl, i)?);
             }
         }
         if let Some(land) = &scene.land {
             let grass = land.kinds.iter().any(|k| k.look == 2);
-            for (i, paint) in [(0, paint::tufts as fn() -> Vec<u8>), (3, paint::rock)] {
+            for i in [0, 3] {
                 if self.pictures[i].is_none() && (i > 0 || grass) {
-                    self.pictures[i] = Some(painted(gl, &paint(), paint::TURF)?);
+                    self.pictures[i] = Some(painted(gl, i)?);
                 }
             }
             let mut ground = match self.ground.take() {
@@ -1397,7 +1396,7 @@ impl Solids {
             skins.free(gl);
         }
         if scene.air.sea.is_some() && self.pictures[1].is_none() {
-            self.pictures[1] = Some(painted(gl, &paint::water(), paint::WATER)?);
+            self.pictures[1] = Some(painted(gl, 1)?);
         }
         if let Some(new) = &scene.tints
             && self.tints.1.as_ref() != Some(new)
@@ -1969,17 +1968,35 @@ fn tints(gl: &Gl, format: u32, side: usize) -> Result<WebGlTexture, JsValue> {
     Ok(texture)
 }
 
-/// A picture that repeats, four numbers to a dot, sharp even where it's seen from the side.
-fn painted(gl: &Gl, dots: &[u8], side: usize) -> Result<WebGlTexture, JsValue> {
+/// The pictures by their place in `Solids::pictures`: a name to keep each by, how it's painted, and how wide it is.
+type Paint = (&'static str, fn() -> Vec<u8>, usize);
+const PICTURES: [Paint; 5] = [("turf", paint::tufts, paint::TURF), ("water", paint::water, paint::WATER), ("stones", paint::stones, paint::TURF), ("rock", paint::rock, paint::TURF), ("boards", paint::boards, paint::TURF)];
+
+/// A picture that repeats, four numbers to a dot, sharp even where it's seen from the side. Painting one takes a while, and
+/// each game has a worker of its own, so the page keeps them: the worker has those painted for games before this one in
+/// `pictures`, and gives a new one to `keepPicture` (src-js/game-worker.js).
+fn painted(gl: &Gl, which: usize) -> Result<WebGlTexture, JsValue> {
+    let (name, paint, side) = PICTURES[which];
+    let global = js_sys::global();
+    let get = |from: &JsValue, name: &str| js_sys::Reflect::get(from, &name.into()).unwrap_or(JsValue::UNDEFINED);
+    let kept = get(&global, "pictures");
+    let there = get(&kept, name).dyn_into::<js_sys::Uint8Array>().ok().filter(|dots| dots.length() as usize == side * side * 4);
+    let (dots, new) = there.map_or_else(|| (js_sys::Uint8Array::from(paint().as_slice()), true), |dots| (dots, false));
     const SLANTED: u32 = 0x84FE;
     let texture = gl.create_texture().ok_or("WebGL2 has no room for solid things")?;
     gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
-    gl.tex_image_2d_with_i32_and_i32_and_i32_and_format_and_type_and_opt_u8_array(Gl::TEXTURE_2D, 0, Gl::RGBA8 as i32, side as i32, side as i32, 0, Gl::RGBA, Gl::UNSIGNED_BYTE, Some(dots))?;
+    gl.tex_image_2d_with_i32_and_i32_and_i32_and_format_and_type_and_opt_array_buffer_view(Gl::TEXTURE_2D, 0, Gl::RGBA8 as i32, side as i32, side as i32, 0, Gl::RGBA, Gl::UNSIGNED_BYTE, Some(&dots))?;
     gl.generate_mipmap(Gl::TEXTURE_2D);
     gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_MIN_FILTER, Gl::LINEAR_MIPMAP_LINEAR as i32);
     gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_MAG_FILTER, Gl::LINEAR as i32);
     if gl.get_extension("EXT_texture_filter_anisotropic")?.is_some() {
         gl.tex_parameteri(Gl::TEXTURE_2D, SLANTED, 4);
+    }
+    if !new {
+        // (The graphics card has it now)
+        js_sys::Reflect::delete_property(kept.unchecked_ref::<js_sys::Object>(), &name.into()).ok();
+    } else if let Ok(keep) = get(&global, "keepPicture").dyn_into::<js_sys::Function>() {
+        keep.call2(&JsValue::NULL, &name.into(), &dots).ok();
     }
     Ok(texture)
 }

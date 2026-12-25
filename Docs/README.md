@@ -1,6 +1,6 @@
 # Pocket Goo
 
-[Version: 0.1.61](https://github.com/Wyrdloom/PocketGoo)
+[Version: 0.1.62](https://github.com/Wyrdloom/PocketGoo)
 
 [WebUI](https://github.com/StoicDreams/WebUI)
 

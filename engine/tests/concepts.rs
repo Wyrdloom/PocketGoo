@@ -1240,9 +1240,10 @@ fn goo_outposts_nights_can_each_be_held_but_not_by_standing_still() {
         for night in 1..=10 {
             all.spawn(move || {
                 let tries = |builds, guards| (1..5).filter(|seed| outpost_night(&mut outpost_at(*seed, night), builds, guards) > 0).count();
-                let (well, still) = (tries(true, true), tries(false, false));
+                // (Before the fifth, standing still may do)
+                let (well, still) = (tries(true, true), if night < 5 { 0 } else { tries(false, false) });
                 assert!(well > 2, "night {night} was held {well} times of 4 by playing well");
-                assert!(night < 5 || still < 2, "night {night} was held {still} times of 4 by standing still");
+                assert!(still < 2, "night {night} was held {still} times of 4 by standing still");
             });
         }
     });

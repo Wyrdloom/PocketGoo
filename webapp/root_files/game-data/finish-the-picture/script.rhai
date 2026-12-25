@@ -92,6 +92,9 @@ fn open_link(code) {
     this.talk = []; this.see(one, -1); this.say_so("Somebody sent you this picture!");
     "keep"
 }
+fn today_over() { this.screen == "show" && this.seen >= 0 && this.shown.day == today() }
+// The way to today's for the page. A drawing begun on another day's stays until it's finished
+fn to_today() { this.talk = []; this.screen = "paint"; this.shown = (); this.code = ""; this.go_to(today()); "" }
 fn share() { if this.screen == "show" { "I finished the squiggle of " + date_of(this.shown.day).name + " on Pocket Goo. What do you see in it?" } else { "" } }
 
 /* ---- Time and buttons ---- */

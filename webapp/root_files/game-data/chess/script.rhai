@@ -273,6 +273,9 @@ fn puzzle_solved() {
         this.next_puzzle = this.puzzle + 1;
     }
 }
+fn today_over() { this.mode == "today" && this.solved && this.today_done[0] == today() }
+// The way to it from anywhere, for the page
+fn to_today() { this.go_home(); "today" }
 fn share() {
     if this.mode != "today" || this.today_done[0] != today() { return ""; }
     "Pocket Goo Chess, " + date_of(today()).name + "\n" + (if this.today_done[1] == 2 { "Won in two moves on the first try ⭐" } else { "Won in two moves ✔️" }) + "\nStreak: " + this.streak_words()

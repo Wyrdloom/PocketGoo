@@ -55,3 +55,15 @@ fn draw_today(b, words, done) {
     text(words, b.x + b.w * 0.56, b.y + b.h * 0.39, fits(words, b.w - 0.2, 0.06), paint("light"));
     text(date_of(today()).name, b.x + b.w * 0.56, b.y + b.h * 0.76, 0.038, paint("light"));
 }
+
+// For the page around a game with `one_a_day`: whether today's is done and its end is still up, and the way to today's from
+// anywhere, which gives the spot to press there, or "" when it's open. A game with a first screen of its own has its own two
+fn today_over() {
+    let t = this.trek ?? this.tops;
+    t != () && t.screen == "end" && (t.level ?? t.topic) == (if this.trek != () { 0 } else { -2 }) && t.day == today()
+}
+fn to_today() {
+    this.talk = [];
+    if this.trek != () { this.trek.screen = "map"; } else if this.tops != () { this.tops.screen = "home"; } else { this.screen = "home"; }
+    "today"
+}

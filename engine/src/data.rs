@@ -32,6 +32,9 @@ pub struct GameData {
     /// False for games that go on by themselves, where taking a step back makes no sense.
     #[serde(default = "yes")]
     pub undo: bool,
+    /// The script keeps a challenge a day of its own, which `to_today` opens and `today_over` says is done.
+    #[serde(default)]
+    pub one_a_day: bool,
     /// The puzzle maker in `kit` that makes each puzzle, if the game uses one.
     #[serde(default)]
     pub maker: String,

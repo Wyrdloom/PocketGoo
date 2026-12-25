@@ -28,6 +28,8 @@ pub struct Status {
     pub undo: bool,
     pub finished: bool,
     pub won: bool,
+    /// Today's challenge has just been finished, in a game that goes on after it.
+    pub today_over: bool,
     /// What the script says about how it ended, or nothing to use the game's own words.
     pub result: String,
     pub status: String,
@@ -241,11 +243,13 @@ impl Player {
             return Err(format!("link gives letters, digits, - and _ only, and {MOST_LINK} of them at most"));
         }
         let score = if self.script.has("score") { self.script.call("score", &mut self.state, vec![])?.as_int().ok() } else { None };
+        let today_over = self.data.one_a_day && self.watch.is_none() && self.script.call("today_over", &mut self.state, vec![])?.as_bool() == Ok(true);
         Ok(Status {
             undo: self.can_undo(),
             // (A demo goes on by itself, so it never ends for the page)
             finished: self.is_finished(),
             won: self.won && self.watch.is_none(),
+            today_over,
             result: self.result.clone(),
             status,
             share,
@@ -333,6 +337,20 @@ impl Player {
         let answer = self.step("open_link", vec![link.to_string().into()])?;
         self.after(&answer)?;
         Ok(!matches!(answer, Answer::Nothing))
+    }
+
+    /// Opens the game's challenge of the day, in place of its first screen. False for a game that has none of its own.
+    pub fn open_today(&mut self) -> Result<bool, String> {
+        if !self.data.one_a_day {
+            return Ok(false);
+        }
+        let spot = self.words("to_today")?;
+        self.moving = self.script.has("on_frame");
+        self.look()?;
+        if !spot.is_empty() {
+            self.run(vec![Event::Spot(spot)])?;
+        }
+        Ok(true)
     }
 
     /// Whether its script begins one stage after another (`"fresh"`), each of which Reset goes back to the start of.

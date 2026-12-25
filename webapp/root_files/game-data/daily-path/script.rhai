@@ -436,6 +436,7 @@ fn status() {
     "Step " + this.steps + ". " + this.left_words()
 }
 fn left_words() { let n = 0; for i in 0..this.f.parcels.len() { if !has(this.at[1], i) { n += 1; } } if n == 0 { "Bring it to " + friend(this.f).name + "." } else if n == 1 { "One parcel to fetch." } else { ["", "", "Two", "Three"][n] + " parcels to fetch." } }
+fn today_over() { this.screen == "end" && this.mode == "today" && this.day == today() }
 fn share() {
     if this.screen != "end" || this.mode != "today" { return ""; }
     let r = this.result_of(this.day); if r == () { return ""; }

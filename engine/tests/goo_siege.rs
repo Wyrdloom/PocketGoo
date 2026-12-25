@@ -164,9 +164,10 @@ fn good_aim_wins() {
 
 #[test]
 fn an_ordinary_player_wins_most_and_a_careless_one_doesnt() {
+    // (The first three are won by nearly anybody, so there careless launching tells nothing)
     let tries = 4;
-    let went = for_stages((1..=24).step_by(2).chain([26, 31, 36]), |n| ((0..tries).filter(|s| ordinary(n, *s).0).count() as u64, (0..tries).filter(|s| careless(n, *s)).count() as u64));
-    let (played, ordinary, careless) = went.iter().fold((0, 0, 0), |all, (n, won)| (all.0 + tries, all.1 + won.0, all.2 + if *n > 3 { won.1 } else { 0 }));
+    let went = for_stages((1..=24).step_by(2).chain([26, 31, 36]), |n| ((0..tries).filter(|s| ordinary(n, *s).0).count() as u64, if n > 3 { (0..tries).filter(|s| careless(n, *s)).count() as u64 } else { 0 }));
+    let (played, ordinary, careless) = went.iter().fold((0, 0, 0), |all, (_, won)| (all.0 + tries, all.1 + won.0, all.2 + won.1));
     assert!(ordinary * 10 > played * 6, "ordinary aim won {ordinary} of {played}: {went:?}");
     assert!(careless * 10 < played * 4, "careless launching won {careless} of {played}: {went:?}");
 }

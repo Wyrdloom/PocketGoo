@@ -1697,6 +1697,7 @@ fn status() {
     }
 }
 fn finished() { false }
+fn today_over() { this.screen == "end" && this.mode == "today" && this.day == today() }
 fn share() {
     let day = if this.mode == "today" || this.mode == "late" { this.day } else { today() }; let got = this.went(day);
     if got == () { return ""; }

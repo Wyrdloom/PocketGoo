@@ -115,6 +115,11 @@ function attempt(action) {
     }
 }
 
+// Pictures that surfaces such as grass and wood are made from, by name. The drawing takes the ones it needs from here. One it
+// had to paint, which takes a while, goes to the page to keep, for the worker of the next game.
+self.pictures = {};
+self.keepPicture = (name, dots) => postMessage({ picture: name, dots }, [dots.buffer]);
+
 const actions = {
     // The site's own round letters. Until they come, or if they never do, games use the device's.
     async font({ css }) {
@@ -130,7 +135,8 @@ const actions = {
         stage.letters_in_nunito();
         show();
     },
-    canvas({ canvas }) {
+    canvas({ canvas, pictures }) {
+        self.pictures = pictures || {};
         pace = new Pace();
         try {
             stage = new Stage(canvas);
@@ -147,11 +153,13 @@ const actions = {
         }));
     },
     // Gives whether `made`, somebody else's track or picture from the game's address, is there to be seen.
-    open({ data, script, level, seed, words, saved, made }) {
+    // `today` goes straight to the day's challenge, in a game that keeps its own.
+    open({ data, script, level, seed, words, saved, made, today }) {
         playing = false;
         const status = stage.open(data, script, level, seed, words || '', saved || '');
         const shown = !!made && stage.open_link(made);
-        tell(shown ? stage.status() : status);
+        const daily = !!today && stage.open_today();
+        tell(shown || daily ? stage.status() : status);
         stage.prepare();
         dirty = true;
         unseen = true;

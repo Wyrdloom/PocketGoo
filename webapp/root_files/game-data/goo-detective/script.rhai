@@ -719,6 +719,8 @@ fn status() {
     let n = 0; for m in g.marks { if m != 0 { n += 1; } }
     g.title + if g.title.ends_with("?") { " Marked " } else { ". Marked " } + n + " of " + g.n
 }
+fn today_over() { this.mode == "today" && this.screen == "play" && this.g().over && this.g().day == today() }
+
 // What the Share buttons say, without giving the answer away
 fn share() {
     if this.screen != "play" { return ""; }

@@ -516,6 +516,7 @@ fn status() {
     if this.phase == "gift" { return "Choose a gift."; }
     "Floor " + this.floor + " of 6. " + this.hearts + " hearts, " + this.coins + " coins." + if this.danger().contains(this.me) { " Something is about to land here!" } else { "" }
 }
+fn today_over() { this.screen == "end" && this.mode == "today" && this.day == today() }
 fn share() {
     if this.screen != "end" || this.mode != "today" { return ""; }
     let r = this.result_of(this.day); if r == () { return ""; }

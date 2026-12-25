@@ -1,5 +1,8 @@
 "use strict"
 {
+    // What games' surfaces are made from, painted by one game's worker and kept for the next one's. (There are five, and four
+    // of them are a megabyte each)
+    const pictures = {};
     const texts = new Map();
     // Each file is asked for once. A failure isn't kept, so trying again can work. The browser checks that a copy it saved
     // is still the newest, so a changed game is never played with its old script.
@@ -231,7 +234,7 @@
        `playGame({ data, script, like })`, where `like` is the game of ours whose picture shows until Start.
        The game runs in a worker of its own, and this shows what's around it. */
     webui.define("app-game", {
-        preload: 'icon toggle-icon app:favorite',
+        preload: 'icon toggle-icon app:favorite app:next-daily',
         attr: ['src'],
         constructor() {
             const t = this;
@@ -241,6 +244,9 @@
             t._undo = find('[name="undo"]');
             t._reset = find('[name="reset"]');
             t._new = find('[name="new"]');
+            t._another = find('[name="another"]');
+            t._next = find('app-next-daily');
+            t._exit = find('[name="exit"]');
             t._today = find('[name="today"]');
             t._start = find('[name="start"]');
             t._showMe = find('[name="demo"]');
@@ -281,6 +287,10 @@
             t._undo.addEventListener('click', () => t.send('undo'));
             t._reset.addEventListener('click', () => t.send('reset'));
             t._new.addEventListener('click', () => t.startOver());
+            t._another.addEventListener('click', () => t.open(false, true));
+            t._exit.addEventListener('click', () => webui.navigateTo('/'));
+            t._onAgain = () => { if (t.isConnected) t.open(true); };
+            document.addEventListener('daily-again', t._onAgain);
             t._today.addEventListener('click', () => t.open(true));
             t._full.addEventListener('change', () => t.setFull(t._full.value));
             // (The browser can leave full screen by itself, such as with Escape or a phone's Back)
@@ -298,7 +308,12 @@
             t.setAttribute('data-subscribe', 'session-user-role:setRole');
             t._sizes = new ResizeObserver(() => t.resize());
             t._sizes.observe(t._board);
-            t.open(true);
+            // Next Daily Challenge was pressed for this one, so it starts by itself, and fills the screen if the last one did.
+            const next = webui.getData('app-start-daily');
+            const wanted = !!next && next.id === t.getAttribute('src')?.split('/').pop();
+            if (next) webui.setData('app-start-daily', null);
+            if (wanted && next.full) t.setFull(true);
+            t.open(true, wanted, wanted);
         },
         /* Signing in shows whether it's a favorite of the player's. */
         setRole() { document.dispatchEvent(new CustomEvent('favorites-load')); },
@@ -309,6 +324,7 @@
             document.removeEventListener('visibilitychange', t._onVisibility);
             window.removeEventListener('hashchange', t._onHash);
             window.removeEventListener('gamepadconnected', t._onPad);
+            document.removeEventListener('daily-again', t._onAgain);
             t.keep();
             t.runTimer();
             // (Moving the element disconnects it for a moment too, so only stop the game if it stays away)
@@ -322,6 +338,7 @@
             document.addEventListener('visibilitychange', t._onVisibility);
             window.addEventListener('hashchange', t._onHash);
             window.addEventListener('gamepadconnected', t._onPad);
+            document.addEventListener('daily-again', t._onAgain);
             t.watchPad();
             if (!t._worker && t._game) t.open(t._daily);
             t.runTimer();
@@ -357,7 +374,7 @@
             worker.onmessage = ({ data }) => { if (t._worker === worker) t.hear(data); };
             worker.onerror = () => { if (t._worker === worker) { t.stop(); t.fail('The game engine didn\'t load.'); } };
             const offscreen = canvas.transferControlToOffscreen();
-            worker.postMessage({ act: 'canvas', canvas: offscreen }, [offscreen]);
+            worker.postMessage({ act: 'canvas', canvas: offscreen, pictures }, [offscreen]);
             t.send('font', { css: `${webui.cdnRoot}fonts/nunito.min.css` });
             t.resize(true);
         },
@@ -479,8 +496,9 @@
                     t._levels.selectedIndex = to;
                     t._levels.dispatchEvent(new Event('change'));
                 } else if (['a', 'start'].includes(button)) {
-                    // (A solved daily puzzle stays in sight, with no button over it)
-                    if (t.hasAttribute('started') && !t._again) t.startOver();
+                    // (A solved daily puzzle stays in sight, with its button under it)
+                    if (t.hasAttribute('finished') && !t._again) t._another.click();
+                    else if (t.hasAttribute('started') && !t._again) t.startOver();
                     else t._start.click();
                 }
                 return '';
@@ -534,6 +552,8 @@
                 t.fail(data.error);
             } else if ('say' in data) {
                 if (!t.hasAttribute('finished')) t.say(data.say);
+            } else if (data.picture) {
+                pictures[data.picture] = data.dots;
             } else if (data.status) {
                 t.show(data.status);
             }
@@ -548,8 +568,9 @@
             webui.dialog.confirm(webui.escapeHtml(warning), () => { t.open(false); }).catch(() => { });
         },
         /* Gets a game ready behind its Start button. Nothing of it shows, and no time counts, until Start is pressed.
-           `daily` is the one everyone gets today, for games that have one. */
-        async open(daily, begin) {
+           `daily` is the one everyone gets today, for games that have one. `today` goes straight to it in a game that keeps its
+           own, past its first screen. */
+        async open(daily, begin, today) {
             const t = this;
             const src = t.getAttribute('src');
             if (!src && !t._given) return;
@@ -563,7 +584,8 @@
             t._showMe.innerText = 'Demo';
             t._start.after(t._showMe);
             t._told = t._made = '';
-            for (const flag of ['started', 'finished', 'over', 'won', 'demo']) t.removeAttribute(flag);
+            for (const flag of ['started', 'finished', 'over', 'won', 'demo', 'daily-over']) t.removeAttribute(flag);
+            t._next.hidden = true;
             t._start.disabled = true;
             t.setAttribute('aria-busy', 'true');
             t.say('Getting the game ready...');
@@ -590,7 +612,7 @@
                 const seed = t._daily ? todaysSeed() : goOn ? saved.seed : randomSeed();
                 const kept = saved?.seed === seed ? saved : null;
                 t.wake();
-                const shown = await t.ask('open', { data, script, level, seed, words, saved: kept?.solved ? '' : kept?.board, made: daily ? t.madeHere() : '' });
+                const shown = await t.ask('open', { data, script, level, seed, words, saved: kept?.solved ? '' : kept?.board, made: daily ? t.madeHere() : '', today: !!today });
                 if (load !== t._load) return;
                 t._which.innerText = game.daily === false ? '' : t._daily
                     ? `Daily ${kindOf(game)} for ${new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`
@@ -683,6 +705,8 @@
                 t.offerShare(status.share || `Play ${game.name} free in your browser`);
             }
             if (!started) return;
+            // (A game that keeps its own challenge of the day goes on after it, so its script says when it's over)
+            t.dailyOver(!t._demo && (status.today_over || (status.finished && !!t._daily)));
             if (!status.finished) {
                 if (!t._keys) t.say('');
                 t.keepSoon();
@@ -724,6 +748,15 @@
             t.say(result);
             t.tell('finish', { won: status.won, played: Math.round(t._played), score, timed });
         },
+        /* Whether today's challenge has just been finished, when there's the next one to go to, or the way out. */
+        dailyOver(over) {
+            const t = this;
+            if (over === t.hasAttribute('daily-over')) return;
+            t.toggleAttribute('daily-over', over);
+            // (A game being made in the Creator has no others around it)
+            t._next.hidden = !over || !t._id;
+            if (over && t._id) document.dispatchEvent(new CustomEvent('daily-done', { detail: { id: t._id } }));
+        },
         /* What the Share buttons send: the game, or how it went. A game being made in the Creator has no page to share. */
         offerShare(words) {
             const t = this;
@@ -748,6 +781,7 @@
             t._canvas.focus({ preventScroll: true });
             t.showAll();
             t.tell('begin', { solved: t._solvedBefore });
+            if (t._id) webui.setData('session-recent-games', [t._id, ...[...webui.getData('session-recent-games') || []].filter(id => id !== t._id)].slice(0, 8));
         },
         /* Has the game play itself, for somebody to watch. It isn't the player's go: nothing is timed, saved, or sent
            anywhere. Pressed again, it gets a new game ready. */
@@ -957,7 +991,7 @@
 </div>
 </div>
 <p role="status"></p>
-<p class="tell"><webui-share label="Share Your Result" hidden></webui-share></p>
+<div class="tell"><app-next-daily hidden></app-next-daily><button name="another" type="button">Play Another</button><button name="exit" type="button">Exit</button><webui-share label="Share Your Result" hidden></webui-share></div>
 <style type="text/css">
 :host { display:block; width:100%; max-width:680px; margin:0 auto; }
 /* (The board fits the window's height, and the buttons over it have the whole width, so they keep to one line) */
@@ -987,8 +1021,10 @@ webui-toggle-icon { font-size:1.4em; }
 .tell webui-share::part(button) { border-radius:14px; }
 /* (As quiet as the buttons on either side of it) */
 .share::part(button) { font-size:1.4em; color:inherit; background:none; }
-.tell { display:none; }
-:host([finished]) .tell, :host([tells]) .tell { display:block; }
+.tell { display:none; margin:8px 0; }
+:host([finished]) .tell, :host([tells]) .tell, :host([daily-over]) .tell { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; }
+/* (A game that ended with a card has its button there) */
+:host(:not([finished])) [name="another"], :host([over]) [name="another"], :host(:not([daily-over])) [name="exit"] { display:none; }
 .board { position:relative; display:grid; place-items:center; aspect-ratio:var(--ratio, 1); border-radius:var(--corners, 8px); background:var(--color-shade, rgba(125, 125, 125, 0.2)); }
 .board > * { grid-area:1 / 1; }
 /* Room beside a board that's dragged on, so a thumb always has somewhere to scroll the page from. */

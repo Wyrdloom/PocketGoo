@@ -113,7 +113,7 @@ fn demo_new() {
     let fresh = start(());
     for key in fresh.keys() { this[key] = fresh[key]; }
     this.demo_games = games + 1;
-    this.aim = (); this.demo_t = 0.0; this.cheered = false; this.quiet = 0;
+    this.aim = (); this.thought = (); this.demo_t = 0.0; this.cheered = false; this.quiet = 0;
 }
 
 // Thinks a moment, shows the move for a second, and makes it. A finished match stays in sight before the next one
@@ -123,8 +123,11 @@ fn demo_moves(seconds) {
         if !this.cheered { this.cheered = true; fireworks(["#ffc928", side_look(if this.won == 2 { 2 } else { 1 }).color, "#ffffff"], 0.45); }
         if this.demo_t > 4.5 { this.demo_new(); }
     } else if this.aim == () {
-        if this.demo_t > 0.35 {
-            this.aim = best_move("spread", this.board, this.turn, 3);
+        // (One move a frame, so none of them waits)
+        if this.thought == () || !this.thought.done { this.thought = weigh_moves("spread", this.board, this.turn, 3, this.thought); }
+        if this.demo_t > 0.35 && this.thought.done {
+            this.aim = this.thought.best;
+            this.thought = ();
             this.from = this.aim.from;
             this.demo_t = 0.0;
             sound("place");

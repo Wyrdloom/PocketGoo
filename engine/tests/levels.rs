@@ -87,7 +87,7 @@ fn goo_escapes_made_levels_can_be_won_with_every_star() {
                 let points = line.iter().rev().flat_map(|p| [Value::from(p[0] * 0.05), Value::from(0.2 + p[1] * 0.05)]);
                 game.act(&Value::Array([Value::from("pull")].into_iter().chain(points).collect())).ok();
             }
-            run(&mut game, 25.0);
+            run_to_end(&mut game, 25.0);
             let state = game.state();
             (state["phase"].as_str().unwrap().to_string(), state["found"].as_array().unwrap().iter().filter(|f| **f == true).count())
         };
@@ -109,6 +109,16 @@ fn run(game: &mut Player, seconds: f32) {
     for _ in 0..(seconds / 0.05) as usize { game.frame(0.05).unwrap(); moment(game); }
 }
 
+/// The same, but once it's over only three seconds more, for what is told and kept then.
+fn run_to_end(game: &mut Player, seconds: f32) {
+    let mut left = seconds;
+    while left > 0.0 {
+        run(game, 1.0);
+        left -= 1.0;
+        if game.state()["phase"] == "won" || game.state()["phase"] == "lost" { left = left.min(3.0); }
+    }
+}
+
 /// Goo Rescue's lines, drawn as its answer says, and a line that's no help.
 #[test]
 fn goo_rescues_made_levels_are_won_by_a_shield_and_lost_without() {
@@ -120,7 +130,7 @@ fn goo_rescues_made_levels_are_won_by_a_shield_and_lost_without() {
             press_spot_of(&mut game, "again");
             let points = line.iter().flat_map(|p| [Value::from(p[0] * 0.05), Value::from(0.2 + p[1] * 0.05)]);
             game.act(&Value::Array([Value::from("pull")].into_iter().chain(points).collect())).unwrap();
-            run(&mut game, 9.0);
+            run_to_end(&mut game, 9.0);
             let state = game.state();
             (state["phase"].as_str().unwrap().to_string(), state["by"].to_string(), state["stars"].get(number as usize - 1).and_then(Value::as_i64).unwrap_or(0))
         };
@@ -159,7 +169,7 @@ fn pull_the_goos_made_rooms_are_won_by_the_right_order_only() {
                 if game.state()["phase"] != "play" { break; }
                 press_spot_of(&mut game, &format!("pin{pin}"));
             }
-            run(&mut game, 14.0);
+            run_to_end(&mut game, 14.0);
             let state = game.state();
             let (saved, gems) = (state["saved"].as_i64().unwrap(), state["gems"].as_i64().unwrap());
             (state["phase"] == "won" && saved * 6 >= gems * 5, format!("{} {} {saved} of {gems}", state["phase"], state["by"]))

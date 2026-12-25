@@ -178,6 +178,8 @@ fn status() {
     words + (if right != "" { ". In place:" + right } else { "" }) + (if near != "" { ". Elsewhere:" + near } else { "" })
 }
 
+fn today_over() { this.mode == "today" && this.screen == "play" && this.today.day == today() && !this.turning() && over(this.today) }
+
 // What the Share buttons say: how it went, and never the word
 fn share() {
     let g = this[this.mode];

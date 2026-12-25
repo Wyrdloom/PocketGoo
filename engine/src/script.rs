@@ -1821,6 +1821,29 @@ impl Script {
             let best = boards::best(rules, &boards::read(&board)?, player as i8, ahead.clamp(1, 8) as u32, random)?;
             Made::Ok(best.map_or(D::UNIT, |step| step.to_map()))
         });
+        // The same, one move at a time, so that no frame waits for all of them: `so_far` is () at first and then what this gave
+        // last. Once `done` is true, `best` has the move, or () when there is none.
+        let w1 = world.clone();
+        engine.register_fn("weigh_moves", move |rules: &str, board: Array, player: INT, ahead: INT, so_far: D| {
+            let board = boards::read(&board)?;
+            let turns = boards::choices(rules, &board, player as i8)?;
+            let mut so_far = so_far.try_cast::<Map>().unwrap_or_else(|| {
+                let mut order: Vec<INT> = (0..turns.len() as INT).collect();
+                w1.random.borrow_mut().get_or_insert_with(|| Random::new(1)).shuffle(&mut order);
+                Map::from([("left".into(), order.into_iter().map(D::from_int).collect::<Array>().into())])
+            });
+            let mut left = so_far.remove("left").and_then(|left| left.try_cast::<Array>()).unwrap_or_default();
+            if let Some(turn) = left.pop().and_then(|at| at.as_int().ok()).and_then(|at| turns.get(at as usize)) {
+                let low = so_far.get("worth").and_then(|worth| worth.as_int().ok()).map(|worth| worth as i32);
+                if let Some(value) = boards::better(rules, &board, player as i8, ahead.clamp(1, 8) as u32, turn, low)? {
+                    so_far.insert("worth".into(), INT::from(value).into());
+                    so_far.insert("best".into(), turn.to_map());
+                }
+            }
+            so_far.insert("done".into(), left.is_empty().into());
+            so_far.insert("left".into(), left.into());
+            Made::Ok(D::from(so_far))
+        });
         // For any game of making lines, however long.
         engine.register_fn("line_worth", |board: Array, count: INT, player: INT| {
             Made::Ok(INT::from(boards::line_worth(&boards::read(&board)?, count.clamp(2, 10) as usize, player as i8)))

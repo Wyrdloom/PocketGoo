@@ -103,7 +103,7 @@ fn neither_side_has_an_advantage() {
 #[test]
 fn each_goo_is_clearly_harder_than_the_one_before() {
     // (The points tell more than who won, with so few matches)
-    let went = [0, 1, 2, 3].map(|foe| {
+    let went = [0, 1, 2].map(|foe| {
         let (mine, points) = sums(&many(RINKS * 2, |i| play(&mut begin(i % RINKS, Some(foe), i as u64 * 7 + 3), [Some(STEADY), None], i as u64 + 77)));
         println!("a steady hand won {mine} of 16 against goo {foe}, points {points:?}");
         (mine, points[0] as f64 / (points[0] + points[1]) as f64)

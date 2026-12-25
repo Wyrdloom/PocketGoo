@@ -369,13 +369,14 @@ fn a_demo_plays_race_after_race_by_itself() {
     let (mut places, mut shopped, mut told, mut frames) = (Vec::new(), false, false, 0);
     let mut last = String::new();
     // (The whole cup, and on into the next season)
-    while !(game.state()["season"] == 5 && game.state()["screen"] == "race") {
+    loop {
         game.frame(0.05).unwrap();
         if frames % 10 == 0 { common::calls_nobody_you(&mut game); }
         frames += 1;
         if frames % 10 != 0 { continue; }
         let state = game.state();
         let screen = state["screen"].as_str().unwrap().to_string();
+        if state["season"] == 5 && screen == "race" { break; }
         shopped |= screen == "garage";
         told |= !state["talk"].as_array().unwrap().is_empty();
         if screen == "end" && last != "end" { places.push((state["track"].as_i64().unwrap(), state["pay"][0]["place"].as_i64().unwrap(), state["shops"][0]["build"]["drive"].as_str().unwrap().to_string())); }

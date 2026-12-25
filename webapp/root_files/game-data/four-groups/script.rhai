@@ -170,6 +170,8 @@ fn status() {
     if over(g) { return "All sorted, with " + earned(g) + if earned(g) == 1 { " star" } else { " stars" }; }
     "Found " + g.found.len() + " of 4. Mistakes: " + g.misses
 }
+fn today_over() { this.mode == "today" && this.screen == "play" && this.today.day == today() && over(this.today) }
+
 // What the Share buttons say: which groups each try took from, and never a word
 fn share() {
     if this.screen != "play" { return ""; }

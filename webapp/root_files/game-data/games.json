@@ -5,7 +5,8 @@
         "category": "Puzzle",
         "description": "Join the islands with one or two bridges each way, until everyone has enough. 40 lagoons, one a day, and no guessing.",
         "icon": "nodes",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "cage-sums",
@@ -13,7 +14,8 @@
         "category": "Puzzle",
         "description": "Sudoku meets arithmetic: fill the grid so every cage adds up. 40 boards in three sizes, one a day, and no guessing.",
         "icon": "calculator",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "daily-path",
@@ -21,7 +23,8 @@
         "category": "Puzzle",
         "description": "Cross a small field in the fewest steps, over ice, falling planks, and a sleepy cow. A new one each day, the same for everybody.",
         "icon": "map",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "fence-me-in",
@@ -29,7 +32,8 @@
         "category": "Puzzle",
         "description": "Draw one loop of fence, with only a few numbers as clues. 40 fields, one a day, and more without end. No guessing.",
         "icon": "spool",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "flip-world",
@@ -53,7 +57,8 @@
         "category": "Puzzle",
         "description": "Give every guest the room it wants. Brr can't sleep beside Ember, and the King is picky. 40 nights, and a new one each day.",
         "icon": "bed",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "goo-of-the-day",
@@ -61,7 +66,8 @@
         "category": "Puzzle",
         "description": "One tiny challenge a day, the same for everybody: a shadow, a word, a bridge, and more. Build a streak and meet a new goo daily.",
         "icon": "sun",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "goo-post",
@@ -69,7 +75,8 @@
         "category": "Puzzle",
         "description": "Plan your delivery round before dark. The roads find themselves, so it's all about the order. 40 rounds, 4 villages, and one a day.",
         "icon": "mail",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "goo-pusher",
@@ -93,7 +100,8 @@
         "category": "Puzzle",
         "description": "Put up lighthouses until every wave is lit, and no two shine on each other. 40 bays, one a day, and no guessing.",
         "icon": "anchor",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "mirror-light",
@@ -109,7 +117,8 @@
         "category": "Puzzle",
         "description": "The rules are blocks on the board. Push them apart or together and change how the game works, in 46 levels and then more.",
         "icon": "puzzle-piece",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "shadow-goo",
@@ -141,7 +150,8 @@
         "category": "Puzzle",
         "description": "Somebody's fibbing! Compare what the goos say, mark who's honest, and pick who did it. Forty cases, a new one daily, and more.",
         "icon": "magnifying-glass",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "goo-mystery-manor",
@@ -181,7 +191,8 @@
         "category": "Puzzle",
         "description": "Fill the squares so every row and column adds up. A new puzzle every day in four sizes, and never a need to guess.",
         "icon": "plus",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "gloop",
@@ -189,7 +200,8 @@
         "category": "Puzzle",
         "description": "Merge matching number blobs, two at a time, until only one is left.",
         "icon": "droplet",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "puddles",
@@ -197,7 +209,8 @@
         "category": "Puzzle",
         "description": "Spread each goo into a puddle of its own size until goo fills the board.",
         "icon": "rain",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "slime-trail",
@@ -205,7 +218,8 @@
         "category": "Puzzle",
         "description": "Draw one trail through every cell, passing the numbered stops in order.",
         "icon": "location",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "goo-mines",
@@ -213,7 +227,8 @@
         "category": "Puzzle",
         "description": "Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.",
         "icon": "flag",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "picture-grid",
@@ -221,7 +236,8 @@
         "category": "Puzzle",
         "description": "Use the counts beside each row and column to fill in cells and uncover a hidden picture.",
         "icon": "image",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "pipe-goo",
@@ -229,7 +245,8 @@
         "category": "Puzzle",
         "description": "Turn the pipes until the goo flows from the tank to every last one.",
         "icon": "gear",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "sinking-stones",
@@ -237,7 +254,8 @@
         "category": "Puzzle",
         "description": "Hop across a pond of stones that sink behind you, until only one is left.",
         "icon": "layers",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "goo-match",
@@ -293,7 +311,8 @@
         "category": "Puzzle",
         "description": "The parking lot is packed. Slide cars and trucks out of the way until the blue goo can drive out.",
         "icon": "car",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "goo-rescue",
@@ -325,7 +344,8 @@
         "category": "Puzzle",
         "description": "Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there.",
         "icon": "grid",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "what-comes-next",
@@ -333,7 +353,8 @@
         "category": "Puzzle",
         "description": "Six goos stand in line, each with a number. Find the rule, and choose the number that comes next.",
         "icon": "list-ol",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "turned-around",
@@ -341,7 +362,8 @@
         "category": "Puzzle",
         "description": "One of four block figures is the same as the one at the top, only turned another way. Can you tell which?",
         "icon": "refresh",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "block-count",
@@ -349,7 +371,8 @@
         "category": "Puzzle",
         "description": "How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason.",
         "icon": "cube",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "fold-and-punch",
@@ -357,7 +380,8 @@
         "category": "Puzzle",
         "description": "A sheet of paper is folded and a hole is punched through it. What will it look like once it's opened again?",
         "icon": "file",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "goo-split",
@@ -373,7 +397,8 @@
         "category": "Puzzle",
         "description": "Place one loner in every row, column, and color, with no two touching.",
         "icon": "grid",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "pocket-sudoku",
@@ -381,7 +406,8 @@
         "category": "Puzzle",
         "description": "A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes.",
         "icon": "hashtag",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "sudoku",
@@ -389,7 +415,8 @@
         "category": "Puzzle",
         "description": "Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert.",
         "icon": "hashtag",
-        "theme": "primary"
+        "theme": "primary",
+        "daily": true
     },
     {
         "id": "goo-speller",
@@ -397,7 +424,8 @@
         "category": "Word",
         "description": "Link letters into words and throw them at a grumpy goo until it cheers up. Longer words hit harder. 32 goos, then more without end.",
         "icon": "comment",
-        "theme": "info"
+        "theme": "info",
+        "daily": true
     },
     {
         "id": "goo-typist",
@@ -405,7 +433,8 @@
         "category": "Word",
         "description": "Type words to pop the bubbles goos drift down in, before they land on the flowers. Learn to type at a speed that suits you.",
         "icon": "keyboard",
-        "theme": "info"
+        "theme": "info",
+        "daily": true
     },
     {
         "id": "rhyme-time",
@@ -413,7 +442,8 @@
         "category": "Word",
         "description": "Link touching words that rhyme into one chain, and mind the ones that only look alike. Each chain earns a funny little verse.",
         "icon": "messages",
-        "theme": "info"
+        "theme": "info",
+        "daily": true
     },
     {
         "id": "word-search",
@@ -421,7 +451,8 @@
         "category": "Word",
         "description": "Slide over the words of a theme, then read the secret note in the letters that are left. 32 puzzles, one a day, and more without end.",
         "icon": "search",
-        "theme": "info"
+        "theme": "info",
+        "daily": true
     },
     {
         "id": "letter-trail",
@@ -429,7 +460,8 @@
         "category": "Word",
         "description": "Find the theme's words as they wind through the letters. Every letter is part of one.",
         "icon": "letter-case",
-        "theme": "info"
+        "theme": "info",
+        "daily": true
     },
     {
         "id": "word-ladder",
@@ -437,7 +469,8 @@
         "category": "Word",
         "description": "Turn one word into another, changing one letter at a time and making a word at every step.",
         "icon": "level-up",
-        "theme": "info"
+        "theme": "info",
+        "daily": true
     },
     {
         "id": "five-letters",
@@ -445,7 +478,8 @@
         "category": "Word",
         "description": "Find the hidden word in six tries. Goos show how close each letter is, with a new word for everybody each day.",
         "icon": "font",
-        "theme": "info"
+        "theme": "info",
+        "daily": true
     },
     {
         "id": "tiny-crossword",
@@ -453,7 +487,8 @@
         "category": "Word",
         "description": "A five by five crossword to finish over a cup of tea. Every row and column is a word.",
         "icon": "table",
-        "theme": "info"
+        "theme": "info",
+        "daily": true
     },
     {
         "id": "four-groups",
@@ -461,7 +496,8 @@
         "category": "Word",
         "description": "Sort 16 words into four hidden groups of four. A new puzzle for everybody each day, and earlier days to play freely.",
         "icon": "layers",
-        "theme": "info"
+        "theme": "info",
+        "daily": true
     },
     {
         "id": "unscramble",
@@ -469,7 +505,8 @@
         "category": "Word",
         "description": "See how many words you can make from a handful of letters.",
         "icon": "shuffle",
-        "theme": "info"
+        "theme": "info",
+        "daily": true
     },
     {
         "id": "codebreaker",
@@ -477,7 +514,8 @@
         "category": "Word",
         "description": "Crack a famous line where every letter has been swapped for another.",
         "icon": "key",
-        "theme": "info"
+        "theme": "info",
+        "daily": true
     },
     {
         "id": "goo-bowling",
@@ -493,7 +531,8 @@
         "category": "Arcade",
         "description": "A small dungeon a day, one turn at a time. See what every foe does next, dodge it, and bring a lost thing back up.",
         "icon": "door-open",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "goo-golf",
@@ -509,7 +548,8 @@
         "category": "Arcade",
         "description": "Tip a maze in the sky and roll your goo to the way out. Sixteen mazes in four skies, then lost ones without end.",
         "icon": "globe",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "goo-pinball",
@@ -549,7 +589,8 @@
         "category": "Arcade",
         "description": "You're sleepwalking, and you only choose when to turn. Get home to bed with one button, menus and all, at your own speed.",
         "icon": "bed",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "goo-hopper",
@@ -581,7 +622,8 @@
         "category": "Arcade",
         "description": "Steer a small yellow submarine through the dark. Send out sonar rings, find lost friends, and tow them home past jellies.",
         "icon": "anchor",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "stack-up",
@@ -597,7 +639,8 @@
         "category": "Arcade",
         "description": "Draw a way down for every plane, seaplane, and copter without a close call, at five airports that each play differently.",
         "icon": "plane",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "goo-elevator",
@@ -605,7 +648,8 @@
         "category": "Arcade",
         "description": "Run the lift in three tall houses. Take every goo to their floor before they get bored, and make small wishes come true.",
         "icon": "door-open",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "goo-multiplier",
@@ -629,7 +673,8 @@
         "category": "Arcade",
         "description": "Aim, shoot, and pop groups of three to wake the friends asleep in the goo, over 24 boards and wild ones without end.",
         "icon": "crosshairs",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "sticky-climb",
@@ -637,7 +682,8 @@
         "category": "Arcade",
         "description": "Pull back, let go, and stick. Fling a stretchy goo from wall to wall, up a tower with 20 floors and a sky without end.",
         "icon": "arrows-move",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "brick-splat",
@@ -645,7 +691,8 @@
         "category": "Arcade",
         "description": "Bounce a goo off your paddle through 24 walls, with gifts to catch, friends to wake, and grumpy ones to send packing.",
         "icon": "table",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "goo-bounce",
@@ -653,7 +700,8 @@
         "category": "Arcade",
         "description": "Bedtime! Draw short trampolines and bounce sleepy goos into their beds, past pillows, toy trains, and grumpy dreams.",
         "icon": "moon",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "goo-vacuum",
@@ -669,7 +717,8 @@
         "category": "Arcade",
         "description": "Toss acrobat goos through moving hoops, over walls and around a very big goo, with a swipe for distance and a curve for spin.",
         "icon": "bullseye",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "goo-sky-guard",
@@ -685,7 +734,8 @@
         "category": "Arcade",
         "description": "Raindrops fall in time with the music. Tap each goo as its drop lands, over a dozen tunes, three speeds, and new ones without end.",
         "icon": "headphones",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "goo-excavator",
@@ -701,7 +751,8 @@
         "category": "Arcade",
         "description": "Slip past the King's guards by looking like a puddle or a potted plant, and bring back every pillow. 20 levels, and nights without end.",
         "icon": "eye",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "goo-grapple",
@@ -709,7 +760,8 @@
         "category": "Arcade",
         "description": "Hold to throw a sticky arm, swing, and let go to fly. Find your lost echo through 20 caves, and a deep that goes on without end.",
         "icon": "spool",
-        "theme": "warning"
+        "theme": "warning",
+        "daily": true
     },
     {
         "id": "goo-survivor",
@@ -773,7 +825,8 @@
         "category": "Cards",
         "description": "The game most people just call Solitaire. This classic solitaire builds every suit up from ace to king, drawing one card or three.",
         "icon": "cards",
-        "theme": "danger"
+        "theme": "danger",
+        "daily": true
     },
     {
         "id": "freecell",
@@ -781,7 +834,8 @@
         "category": "Cards",
         "description": "A solitaire with nothing hidden. Almost every deal can be won with a good plan.",
         "icon": "layers",
-        "theme": "danger"
+        "theme": "danger",
+        "daily": true
     },
     {
         "id": "pyramid",
@@ -789,7 +843,8 @@
         "category": "Cards",
         "description": "Clear a pyramid of cards by pairing up ones that add to 13.",
         "icon": "triangle",
-        "theme": "danger"
+        "theme": "danger",
+        "daily": true
     },
     {
         "id": "spider",
@@ -797,7 +852,8 @@
         "category": "Cards",
         "description": "Spider solitaire with one, two, or four suits. Every deal can be won, with hints and undo all the way.",
         "icon": "cards",
-        "theme": "danger"
+        "theme": "danger",
+        "daily": true
     },
     {
         "id": "tile-pairs",
@@ -805,7 +861,8 @@
         "category": "Cards",
         "description": "Match pairs of tiles from a stack until none are left.",
         "icon": "stacked-squares",
-        "theme": "danger"
+        "theme": "danger",
+        "daily": true
     },
     {
         "id": "goo-dice",
@@ -821,7 +878,8 @@
         "category": "Cards",
         "description": "A quick solitaire. Play cards one higher or one lower, clear the scene, and climb through 32 peaks and more.",
         "icon": "mountain",
-        "theme": "danger"
+        "theme": "danger",
+        "daily": true
     },
     {
         "id": "last-card",
@@ -941,7 +999,8 @@
         "category": "Strategy",
         "description": "Play chess with goo pieces against six goos, from first game to hard, or a friend. A new win-in-two puzzle every day.",
         "icon": "chess-pawn",
-        "theme": "secondary"
+        "theme": "secondary",
+        "daily": true
     },
     {
         "id": "goo-league",
@@ -1109,7 +1168,8 @@
         "category": "Memory",
         "description": "See a goo in its costume for a few seconds, then dress another just like it from memory. 30 guests, then a ball without end.",
         "icon": "face-laugh",
-        "theme": "success"
+        "theme": "success",
+        "daily": true
     },
     {
         "id": "goo-shuffle",
@@ -1117,7 +1177,8 @@
         "category": "Memory",
         "description": "Keep your eye on the goo under the moving cups. The moves get faster, and Fumble learns new tricks. 30 shows, then encores.",
         "icon": "shuffle",
-        "theme": "success"
+        "theme": "success",
+        "daily": true
     },
     {
         "id": "night-watch",
@@ -1125,7 +1186,8 @@
         "category": "Memory",
         "description": "Find the little goos hiding in the dark by lantern light, then remember where each one is. 30 cozy nights, and more without end.",
         "icon": "moon",
-        "theme": "success"
+        "theme": "success",
+        "daily": true
     },
     {
         "id": "what-changed",
@@ -1133,7 +1195,8 @@
         "category": "Memory",
         "description": "Look at the room, blink, and find what a cheeky goo has moved, swapped, or taken. 30 rooms, then new ones without end.",
         "icon": "eye",
-        "theme": "success"
+        "theme": "success",
+        "daily": true
     },
     {
         "id": "pairs",
@@ -1141,7 +1204,8 @@
         "category": "Memory",
         "description": "Turn over cards two at a time and find every pair, or try restless cards that move and sets of three.",
         "icon": "cards",
-        "theme": "success"
+        "theme": "success",
+        "daily": true
     },
     {
         "id": "echo",
@@ -1165,7 +1229,8 @@
         "category": "Memory",
         "description": "Tap the numbers in order as fast as you can, up, down, in two teams, or while they trade places.",
         "icon": "stopwatch",
-        "theme": "success"
+        "theme": "success",
+        "daily": true
     },
     {
         "id": "timeline",
@@ -1173,7 +1238,8 @@
         "category": "Trivia",
         "description": "Put moments from history in order, one card at a time.",
         "icon": "calendar",
-        "theme": "tertiary"
+        "theme": "tertiary",
+        "daily": true
     },
     {
         "id": "higher-or-lower",
@@ -1181,7 +1247,8 @@
         "category": "Trivia",
         "description": "Which is taller, wider, or larger? Ten quick questions.",
         "icon": "scale-balanced",
-        "theme": "tertiary"
+        "theme": "tertiary",
+        "daily": true
     },
     {
         "id": "true-or-goo",
@@ -1189,7 +1256,8 @@
         "category": "Trivia",
         "description": "Seven goos tell tall tales, and some are pure goo. Swipe right for true and left for goo. 370 facts and a daily ten.",
         "icon": "scale-balanced",
-        "theme": "tertiary"
+        "theme": "tertiary",
+        "daily": true
     },
     {
         "id": "where-is-it",
@@ -1197,7 +1265,8 @@
         "category": "Trivia",
         "description": "Drop a pin on the map where you think each city is, and see how close you got.",
         "icon": "globe",
-        "theme": "tertiary"
+        "theme": "tertiary",
+        "daily": true
     },
     {
         "id": "close-enough",
@@ -1205,7 +1274,8 @@
         "category": "Trivia",
         "description": "How long, how old, how many? Slide to your best guess and beat three goos who guess too. 210 questions and a daily seven.",
         "icon": "ruler",
-        "theme": "tertiary"
+        "theme": "tertiary",
+        "daily": true
     },
     {
         "id": "five-a-day",
@@ -1213,7 +1283,8 @@
         "category": "Trivia",
         "description": "Five quick questions, new every day.",
         "icon": "lightbulb",
-        "theme": "tertiary"
+        "theme": "tertiary",
+        "daily": true
     },
     {
         "id": "goo-fishing",
@@ -1341,7 +1412,8 @@
         "category": "Relax",
         "description": "Draw long lines of dominoes with your finger, push the first one, and watch them all fall, past bells, steps, pools, and machines.",
         "icon": "chevrons-right",
-        "theme": "success"
+        "theme": "success",
+        "daily": true
     },
     {
         "id": "goo-aquarium",
@@ -1373,7 +1445,8 @@
         "category": "Relax",
         "description": "Pour goo into a mold and stop at the line. Some goo is quick, some keeps growing, and every mold wakes up at the end.",
         "icon": "droplet",
-        "theme": "success"
+        "theme": "success",
+        "daily": true
     },
     {
         "id": "goo-theater",
@@ -1389,7 +1462,8 @@
         "category": "Relax",
         "description": "One squiggle a day, the same for everybody. What do you see in it? Draw the rest, and three goos guess what it is.",
         "icon": "pencil",
-        "theme": "success"
+        "theme": "success",
+        "daily": true
     },
     {
         "id": "goo-harvest",

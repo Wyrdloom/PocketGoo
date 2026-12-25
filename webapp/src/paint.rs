@@ -1,5 +1,5 @@
-//! Pictures the solid things' looks are made from, painted once when a game opens: turf, blade by blade, and the light on
-//! water. Both meet themselves at their edges, so they can be laid side by side.
+//! Pictures the solid things' looks are made from, painted when a game first shows them: turf, blade by blade, and the light on
+//! water. They meet themselves at their edges, so they can be laid side by side.
 
 use fabric_engine_web::Random;
 use std::f32::consts::TAU;
@@ -10,6 +10,11 @@ pub const WATER: usize = 256;
 
 fn within(luck: &mut Random, from: f32, to: f32) -> f32 {
     from + (to - from) * luck.part() as f32
+}
+
+/// How long the way across and along is. (`hypot` never runs out of room for huge numbers, but took a third of a picture's time)
+fn length(x: f32, y: f32) -> f32 {
+    (x * x + y * y).sqrt()
 }
 
 fn byte(part: f32) -> u8 {
@@ -49,7 +54,7 @@ pub fn water() -> Vec<u8> {
                 for cx in -1..=1 {
                     let (ix, iy) = (px.floor() as i32 + cx, py.floor() as i32 + cy);
                     let home = homes[(iy.rem_euclid(CELLS) * CELLS + ix.rem_euclid(CELLS)) as usize];
-                    let far = (ix as f32 + home[0] - px).hypot(iy as f32 + home[1] - py);
+                    let far = length(ix as f32 + home[0] - px, iy as f32 + home[1] - py);
                     if far < first {
                         second = first;
                         first = far;
@@ -84,11 +89,11 @@ pub fn tufts() -> Vec<u8> {
                 for dx in -far..=far {
                     let (dx, dy) = (dx as f32, dy as f32);
                     let (along, across) = ((dx * cos + dy * sin) / reach, (dy * cos - dx * sin) / half);
-                    let out = along.hypot(across);
+                    let out: f32 = length(along, across);
                     if out >= 1.0 {
                         continue;
                     }
-                    let high = byte(tall * if first == 0 { 1.0 - out.powf(1.5) } else { (1.0 - out * out).sqrt() * (1.0 - 0.25 * along) * 0.95 });
+                    let high = byte(tall * if first == 0 { 1.0 - out * out.sqrt() } else { (1.0 - out * out).sqrt() * (1.0 - 0.25 * along) * 0.95 });
                     let at = (((y + dy) as i32).rem_euclid(size) * size + ((x + dx) as i32).rem_euclid(size)) as usize * 4 + first;
                     if high > dots[at] {
                         dots[at] = high;
@@ -176,7 +181,7 @@ pub fn stones() -> Vec<u8> {
         // (A stone is twice as long as it's tall, so distances to its sides are in the same measure)
         let (x, y) = ((along.fract() - 0.5) * 2.0, row.fract() - 0.5);
         let (dx, dy) = ((x.abs() - 0.80).max(0.0), (y.abs() - 0.30).max(0.0));
-        let edge = 0.19 - dx.hypot(dy) - (rough.at(u, v) - 0.5) * 0.09;
+        let edge = 0.19 - length(dx, dy) - (rough.at(u, v) - 0.5) * 0.09;
         let body = (edge / 0.13).clamp(0.0, 1.0);
         let body = 1.0 - (1.0 - body).powi(2);
         let skin = rough.at(u, v);
@@ -212,7 +217,7 @@ pub fn boards() -> Vec<u8> {
         for [x, y, size] in &knots {
             let near = |a: f32, b: f32| (a - b + 1.5).rem_euclid(1.0) - 0.5;
             let (dx, dy) = (near(u, *x) * 0.42, near(v, *y));
-            let far = dx.hypot(dy) / size;
+            let far = length(dx, dy) / size;
             // Grain is pushed aside by a knot, and runs in rings inside it
             across += dy.signum() * 3.4 * (-far * 0.55).exp() * (dy.abs() / size).min(1.0);
             if far < 1.0 {
@@ -261,7 +266,7 @@ pub fn digits() -> Vec<u8> {
                     let ([ax, ay], [bx, by]) = ([pair[0][0] * across, pair[0][1]], [pair[1][0] * across, pair[1][1]]);
                     let (dx, dy) = (bx - ax, by - ay);
                     let t = (((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy).max(1e-9)).clamp(0.0, 1.0);
-                    (x - ax - dx * t).hypot(y - ay - dy * t)
+                    length(x - ax - dx * t, y - ay - dy * t)
                 }).fold(f32::MAX, f32::min);
                 dots[row * wide * 10 + n * wide + col] = ((0.5 + (0.068 - far) * 4.0).clamp(0.0, 1.0) * 255.0) as u8;
             }

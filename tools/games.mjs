@@ -176,9 +176,10 @@ ${Object.entries(HELP).map(([file, heading]) => `## ${heading}\n\n${read(`d/cont
 /* A longer guide, on a page of its own. */
 export const guidePage = ({ title, description }, text) => `<webui-data data-page-title="${title}" data-page-subtitle="" data-page-description="${description}"></webui-data>\n\n${text}`;
 
-export const gameList = games => games.map(({ id, name, category, description, icon }) => {
+export const gameList = games => games.map(game => {
+    const { id, name, category, description, icon } = game;
     const group = CATEGORIES.find(({ name }) => name === category);
-    return { id, name, category, description, icon: icon || group.icon, theme: group.theme };
+    return { id, name, category, description, icon: icon || group.icon, theme: group.theme, ...(LISTS['daily-puzzles'][1](game) && { daily: true }) };
 });
 
 /** Every file this writes, as { path: text }. */

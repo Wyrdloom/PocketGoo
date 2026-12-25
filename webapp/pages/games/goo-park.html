@@ -74,6 +74,7 @@
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/next-daily.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/app.min.js" crossorigin="anonymous" />
@@ -97,7 +98,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/tabs.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="95c6de5395">
+	<meta name="webui-prerender" content="95f2fa8618">
 </head>
 
 <body>
@@ -178,7 +179,7 @@
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
 			<webui-myfi-info sign-in-label="Sign In">
 				<template slot="panel-content">
-					<webui-alert show variant="info">Example Account Panel</webui-alert>
+					<app-my-panel></app-my-panel>
 				</template>
 			</webui-myfi-info>
 			<webui-site-search placeholder="Search for a game"></webui-site-search>

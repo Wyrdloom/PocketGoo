@@ -1885,8 +1885,9 @@ fn goo_defense_is_won_by_building_and_lost_without() {
         let maps: Vec<_> = (1..=8).map(|stage| scope.spawn(move || {
             let mix: &[usize] = match stage { 1 => &[0], 2 => &[0, 1], _ => &[0, 1, 0, 2] };
             let best = defend(stage, mix, true);
-            let plain = defend(stage, mix, false);
-            (stage, best.state()["phase"] == "won", best.state()["hearts"].clone(), best.state()["wave"].clone(), plain.state()["phase"] == "won", plain.state()["wave"].clone(), defend(stage, &[], false).state()["phase"] == "won")
+            // (Only on the last two does it matter)
+            let plain = if stage < 7 { Value::Null } else { defend(stage, mix, false).state() };
+            (stage, best.state()["phase"] == "won", best.state()["hearts"].clone(), best.state()["wave"].clone(), plain["phase"] == "won", plain["wave"].clone(), defend(stage, &[], false).state()["phase"] == "won")
         })).collect();
         told.extend(maps.into_iter().map(|map| map.join().unwrap()));
     });
@@ -1894,7 +1895,7 @@ fn goo_defense_is_won_by_building_and_lost_without() {
     for (stage, best, _, _, plain, _, none) in told {
         assert!(best, "map {stage} can't be won by building");
         assert!(!none, "map {stage} is won with nothing built");
-        assert!(!plain || stage < 7, "map {stage} is won without making a tower better");
+        assert!(!plain, "map {stage} is won without making a tower better");
     }
 }
 

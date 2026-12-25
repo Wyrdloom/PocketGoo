@@ -479,18 +479,29 @@ fn look(rules: &str, board: &Board, player: i8, ahead: u32, mut low: i32, high: 
 
 /// The best move looking so many turns ahead, any of them when several are as good, or `None` when there's no move.
 pub fn best(rules: &str, board: &Board, player: i8, ahead: u32, random: &mut Random) -> Result<Option<Move>, Failure> {
-    let mut turns = moves(rules, board, player)?;
-    thin(rules, &mut turns);
+    let mut turns = choices(rules, board, player)?;
     random.shuffle(&mut turns);
     let mut best: Option<(i32, Move)> = None;
     for turn in turns {
-        let mut next = board.clone();
-        play(rules, &mut next, &turn, player)?;
-        let low = best.as_ref().map_or(-WIN * 10, |(v, _)| *v);
-        let value = -look(rules, &next, 3 - player, ahead - 1, -WIN * 10, -low, false);
-        if value > low || best.is_none() {
+        let low = best.as_ref().map(|(value, _)| *value);
+        if let Some(value) = better(rules, board, player, ahead, &turn, low)? {
             best = Some((value, turn));
         }
     }
     Ok(best.map(|(_, turn)| turn))
+}
+
+/// The moves worth looking at.
+pub fn choices(rules: &str, board: &Board, player: i8) -> Result<Vec<Move>, Failure> {
+    let mut turns = moves(rules, board, player)?;
+    thin(rules, &mut turns);
+    Ok(turns)
+}
+
+/// What one move is worth looking so many turns ahead, when that's more than `low`, the most of those before it.
+pub fn better(rules: &str, board: &Board, player: i8, ahead: u32, turn: &Move, low: Option<i32>) -> Result<Option<i32>, Failure> {
+    let mut next = board.clone();
+    play(rules, &mut next, turn, player)?;
+    let value = -look(rules, &next, 3 - player, ahead - 1, -WIN * 10, -low.unwrap_or(-WIN * 10), false);
+    Ok((low.is_none_or(|low| value > low)).then_some(value))
 }
