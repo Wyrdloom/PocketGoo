@@ -1,6 +1,6 @@
 [package]
 name = "fabric_music"
-version = "0.1.63"
+version = "0.1.64"
 edition = "2024"
 description = "Fabric Engine's music: songs written as text, played by synthesis, changing with the moment."
 

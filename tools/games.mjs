@@ -30,7 +30,7 @@ const SORTS = {
     'iq-test-games': ['reasoning', some(...REASONING), 'IQ-style puzzles'],
     'logic-puzzles': ['logic', some('sudoku', 'pocket-sudoku', 'picture-grid', 'loners', 'goo-mines', 'puddles', 'slime-trail', 'pipe-goo', 'sinking-stones', 'gloop', 'goo-traffic', 'codebreaker'), 'logic puzzles'],
     'brain-games': ['brain', some('pairs', 'echo', 'odd-one-out', 'quick-tap', 'unscramble', 'codebreaker', ...REASONING), 'brain games'],
-    'number-games': ['numbers', some('gloop', 'sudoku', 'pocket-sudoku', 'what-comes-next', 'block-count', 'quick-tap', 'goo-mines', 'picture-grid', 'pyramid', 'goo-multiplier', 'goo-knight'), 'number games'],
+    'number-games': ['numbers', some('gloop', 'sudoku', 'pocket-sudoku', 'what-comes-next', 'block-count', 'quick-tap', 'goo-mines', 'picture-grid', 'pyramid', 'goo-multiplier', 'goo-knight', 'hold-the-bridge'), 'number games'],
     '3d-games': ['3d', game => /\b3d\b/i.test(game.keywords || '') && !REASONING.includes(game.id), '3D games'],
 };
 

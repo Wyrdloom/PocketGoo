@@ -63,6 +63,12 @@ Fill every row, column, and box with the digits 1 to 9, at four levels from easy
 Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.
 
 </app-game-tile>
+<app-game-tile game="hold-the-bridge" icon="shield" image="/img/games/hold-the-bridge/preview.webp" theme="warning">
+<a slot="name" href="/games/hold-the-bridge">Hold the Bridge</a>
+
+Hold back a huge red crowd, and break gates for help. Four bridges, a story, and long nights without end.
+
+</app-game-tile>
 <app-game-tile game="pyramid" icon="triangle" image="/img/games/pyramid/preview.webp" theme="danger">
 <a slot="name" href="/games/pyramid">Pyramid</a>
 

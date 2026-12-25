@@ -764,17 +764,21 @@ impl Player {
 
     /// Moves the game on by some seconds. True when there's something new to draw.
     pub fn frame(&mut self, seconds: f32) -> Result<bool, String> {
-        let passed = &self.script.world.passed;
-        passed.set(passed.get() + f64::from(seconds.clamp(0.0, 0.05)));
         if !self.moving {
             return Ok(false);
         }
+        // (Only now: a browser asks for no more frames once a game has come to rest)
+        let passed = &self.script.world.passed;
+        passed.set(passed.get() + f64::from(seconds.clamp(0.0, 0.05)));
         // (A long gap, such as after the page was hidden, would carry things through walls)
         let step = f64::from(seconds.clamp(0.0, 0.05));
         if self.script.has("on_frame") {
             let more = self.script.call("on_frame", &mut self.state, vec![step.into()])?;
             // (A demo never comes to rest, even where the game waits for the player)
-            self.moving = more.as_bool() == Ok(true) || self.script.world.demo.get();
+            // (Nor does a game where somebody has just begun to talk, since a line can't be tapped away in its first moment)
+            let world = &self.script.world;
+            let new_line = world.line.get().is_some_and(|began| world.passed.get() - began < 0.5);
+            self.moving = more.as_bool() == Ok(true) || world.demo.get() || new_line;
             // (With no on_frame, only a press changes what can be pressed, and each one looks for itself)
             self.look()?;
         }

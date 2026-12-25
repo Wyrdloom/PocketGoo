@@ -44,12 +44,14 @@ fn on_release(x, y) { this.stick_up(); true }
 fn on_frame(seconds) { if this.talk_frame(seconds) { return true; } this.way = this.steer(); true }
 "##;
 
-fn game() -> Player {
+fn game() -> Player { game_of(SCRIPT) }
+
+fn game_of(script: &str) -> Player {
     let data = json!({ "name": "Test", "background": "#ffffff", "height": 1.5, "content": {
         "tale": { "one": [["you", "Hello."], ["king", "Go away."]] },
         "people": { "you": { "who": "You", "color": "#3366cc" }, "king": { "who": "King", "color": "#663366" } }
     } });
-    Player::new(&data.to_string(), SCRIPT, 0, 3, "").unwrap()
+    Player::new(&data.to_string(), script, 0, 3, "").unwrap()
 }
 
 fn quiet() -> Player {
@@ -73,6 +75,18 @@ fn a_story_goes_on_line_by_line_and_is_told_once() {
     assert_eq!(game.state()["talk"], json!([]));
     game.key("again").unwrap();
     assert_eq!(game.state()["talk"], json!([]), "it was told again");
+}
+
+/// A game that comes to rest while somebody talks still lets a tap go on, though no more frames are asked for then.
+#[test]
+fn a_story_goes_on_in_a_game_at_rest() {
+    let script = SCRIPT.replace("if this.talk_frame(seconds) { return true; }", "if this.talk_frame(seconds) { return false; }");
+    assert_ne!(script, SCRIPT);
+    let mut game = game_of(&script);
+    while game.is_moving() { game.frame(0.05).unwrap(); }
+    let said = game.state()["said"].as_i64().unwrap();
+    press_spot(&mut game, "next");
+    assert_eq!(game.state()["said"], said + 1);
 }
 
 #[test]

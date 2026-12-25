@@ -527,6 +527,11 @@
                 "url": "/games/goo-vacuum"
             },
             {
+                "name": "Hold the Bridge",
+                "icon": "shield",
+                "url": "/games/hold-the-bridge"
+            },
+            {
                 "name": "Mud & Goo Racing",
                 "icon": "flag",
                 "url": "/games/mud-goo-racing"

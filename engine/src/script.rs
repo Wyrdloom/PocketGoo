@@ -70,7 +70,7 @@ pub struct World {
     pub carrier: Cell<usize>,
     /// Runs of what's drawn that go with one part, or with none. See `Fold::items`.
     pub runs: RefCell<Vec<(usize, usize, Option<usize>)>>,
-    line: Cell<Option<f64>>,
+    pub line: Cell<Option<f64>>,
     /// The day it is where the player is, counted from the start of 1970, or 0 to go by `clock`.
     pub today: Cell<INT>,
     pub drag: RefCell<Dynamic>,

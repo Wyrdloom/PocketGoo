@@ -1,0 +1,987 @@
+{
+ "name": "Hold the Bridge",
+ "order": 4,
+ "icon": "shield",
+ "category": "Arcade",
+ "description": "Hold back a huge red crowd, and break gates for help. Four bridges, a story, and long nights without end.",
+ "keywords": "bridge, gates, crowd, army, numbers, swipe, shooter, defense, defend, story, levels, endless, 3d",
+ "how": [
+  "Slide your finger to move left and right. Your goos throw by themselves, and the more of you there are, the more they throw.",
+  "Stand in the middle to hold back the red crowd. One throw pops a goo, but a hat has to be knocked off first. They run when they're far away, and three times in every stand they all rush at once.",
+  "Stand on the left for signs. A few throws open the little gate. A blue sign brings goos, and more when there are more of you. A red one takes them, unless you hit it until it turns good.",
+  "Stand on the right to break gates. The number is how much a gate can still take, and what's behind it is yours: more goos, bigger throws, or twice as many of you.",
+  "Captains and kings show what they can still take. When a king's shadow falls on you, get out before he lands, and hit back while he's dizzy.",
+  "You have three walls. When one falls, you go back to the next. Keep all three for three stars."
+ ],
+ "tips": [
+  "Every sixth sign in a row turns gold and brings three times as many.",
+  "A gate marked x2 doubles your goos, so break it when you have many.",
+  "Break a gate while there's a gap in the crowd. There's always another behind it, but each takes more than the last.",
+  "Throws bend a little to whoever is closest, but only so far, so follow the crowd from side to side.",
+  "The finer the hat, the more throws it takes: a beanie two, a helmet three, a top hat four. Shields take five, so go around them first.",
+  "Boom clears the nine closest rows. Save that gate for when they're near.",
+  "If the last wall falls, you can go on from right there for one star."
+ ],
+ "keys": "Move with the left and right arrow keys, or A and D. M opens the map.",
+ "pad_how": "Move with the stick or the D-pad. B opens the map.",
+ "pad": {
+  "b": "m",
+  "rb": ""
+ },
+ "background": "haze0",
+ "height": 1.5,
+ "demo": true,
+ "music": "goo-realms",
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Go back to the first bridge? You'll lose your stars.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "goo": "#2f8bff",
+  "foe": "#e8333c",
+  "quick": "#ff8a1f",
+  "good": "#1f7fe8",
+  "gold": "#f0a800",
+  "star": "#ffc928",
+  "bad": "#ff4a3d",
+  "odd": "#8a45e0",
+  "wall": "#e8c25a",
+  "wall_on": "#ffc928",
+  "steel": "#c3ccda",
+  "door": "#4d4a5e",
+  "throw": "#ffe04a",
+  "slime": "#7fd84a",
+  "ice": "#a8e4ff",
+  "rock": "#9a96ad",
+  "trunk": "#85532f",
+  "ink": "#2b2340",
+  "light": "#ffffff",
+  "button": "#2f6fe0",
+  "path": "#e9e2ff",
+  "sky0": "#4f9be8",
+  "haze0": "#cfeafc",
+  "sea0": "#3fa5e6",
+  "grass0": "#6fbf3f",
+  "leaves0": "#4f9a3f",
+  "road0": "#b7b2cc",
+  "lane0": "#a9a3c4",
+  "edge0": "#8a83a8",
+  "sky1": "#f0745a",
+  "haze1": "#ffd9a8",
+  "sea1": "#e88a4f",
+  "grass1": "#dba545",
+  "leaves1": "#6f9a3a",
+  "road1": "#d6a48c",
+  "lane1": "#c08d78",
+  "edge1": "#a5665c",
+  "sky2": "#7fb4ea",
+  "haze2": "#eef6ff",
+  "sea2": "#7cc6ea",
+  "grass2": "#f4f8ff",
+  "leaves2": "#7fb8b0",
+  "road2": "#b9cbe2",
+  "lane2": "#a3b8d4",
+  "edge2": "#7c94b8",
+  "sky3": "#1f1a55",
+  "haze3": "#6a4f9e",
+  "sea3": "#3b2f8a",
+  "grass3": "#3f7a6a",
+  "leaves3": "#b0508f",
+  "road3": "#8d83c0",
+  "lane3": "#786dac",
+  "edge3": "#5a4f92",
+  "glow3": "#ff9ae0",
+  "captain": "#a3122b",
+  "mended": "#22b8c9",
+  "double": "#d934c8",
+  "hot": "#ff9a3a",
+  "popped": "#ff7a70"
+ },
+ "sounds": {
+  "lift": {
+   "wave": "sine",
+   "from": 260,
+   "to": 420,
+   "time": 0.25,
+   "volume": 0.16
+  },
+  "thud": {
+   "wave": "triangle",
+   "from": 150,
+   "to": 50,
+   "time": 0.3,
+   "volume": 0.35
+  },
+  "throw": {
+   "wave": "sine",
+   "from": 420,
+   "to": 560,
+   "time": 0.04,
+   "volume": 0.05
+  },
+  "clank": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 220,
+   "time": 0.06,
+   "volume": 0.13
+  },
+  "good": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1200,
+   "time": 0.25,
+   "volume": 0.3
+  },
+  "bad": {
+   "wave": "sawtooth",
+   "from": 300,
+   "to": 110,
+   "time": 0.3,
+   "volume": 0.25
+  },
+  "friend": {
+   "wave": "sine",
+   "from": 620,
+   "to": 990,
+   "time": 0.09,
+   "volume": 0.22
+  },
+  "pop": {
+   "wave": "sine",
+   "from": 500,
+   "to": 240,
+   "time": 0.06,
+   "volume": 0.16
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 440,
+   "to": 1320,
+   "time": 0.5,
+   "volume": 0.35
+  },
+  "lose": {
+   "wave": "sawtooth",
+   "from": 260,
+   "to": 45,
+   "time": 0.6,
+   "volume": 0.28
+  },
+  "tap": {
+   "wave": "sine",
+   "from": 400,
+   "to": 560,
+   "time": 0.08,
+   "volume": 0.25
+  },
+  "horn": {
+   "wave": "sawtooth",
+   "from": 180,
+   "to": 290,
+   "time": 0.6,
+   "volume": 0.16
+  },
+  "hat": {
+   "wave": "triangle",
+   "from": 700,
+   "to": 360,
+   "time": 0.08,
+   "volume": 0.16
+  }
+ },
+ "recipe": {
+  "first": "stands",
+  "hardest": 24,
+  "tries": 3,
+  "numbers": [],
+  "choices": [],
+  "extras": [
+   {
+    "name": "king",
+    "after": 3,
+    "chance": 0.35
+   }
+  ]
+ },
+ "content": {
+  "bridges": [
+   {
+    "name": "Meadow Bridge",
+    "king": "#c8402f",
+    "eyes": "round",
+    "wears": [
+     "helmet"
+    ]
+   },
+   {
+    "name": "Sunset Bridge",
+    "king": "#e0661f",
+    "eyes": "slits",
+    "wears": [
+     "horns",
+     "cape"
+    ]
+   },
+   {
+    "name": "Frost Bridge",
+    "king": "#3f9fd8",
+    "eyes": "one",
+    "wears": [
+     "crown"
+    ]
+   },
+   {
+    "name": "Gloom Bridge",
+    "king": "#7a35b8",
+    "eyes": "slits",
+    "wears": [
+     "crown",
+     "cape"
+    ]
+   }
+  ],
+  "stands": [
+   {
+    "name": "First Feet",
+    "crowd": "r8 .5 r11 .5 r13 .4 r14 .4 b6 .4 r18",
+    "gates": [
+     "60:5",
+     "110:10",
+     "210:12",
+     "380:15"
+    ],
+    "tough": 2.66,
+    "signs": 1,
+    "goos": 3,
+    "grow": 10,
+    "latch": 3,
+    "pace": 0.721
+   },
+   {
+    "name": "The Gate",
+    "crowd": "r8 .5 r11l .4 r11g .5 r14 .5 b7 .4 r14 b7",
+    "gates": [
+     "30:10",
+     "60:12",
+     "100:big",
+     "190:15",
+     "350:20"
+    ],
+    "tough": 6.23,
+    "signs": 1,
+    "goos": 3,
+    "grow": 24,
+    "latch": 3,
+    "pace": 0.993
+   },
+   {
+    "name": "Both Sides",
+    "crowd": "r11 .4 r11e .4 r14 .4 r8m r8e .4 C b8 .4 r14 .3 b8e b8m",
+    "gates": [
+     "40:10",
+     "70:12",
+     "140:sticky",
+     "250:18",
+     "470:25"
+    ],
+    "tough": 4.07,
+    "signs": 1,
+    "goos": 4,
+    "grow": 21,
+    "latch": 6,
+    "pace": 0.928
+   },
+   {
+    "name": "Quick Feet",
+    "crowd": "r11 .8 q4 .5 r14 .8 q6 .4 b8 .7 q7 .3 r14 .8 q8 b11",
+    "gates": [
+     "40:10",
+     "70:boom",
+     "140:15",
+     "250:big",
+     "470:20",
+     "870:25"
+    ],
+    "tough": 2.9,
+    "signs": 1,
+    "goos": 4,
+    "grow": 24,
+    "latch": 6,
+    "pace": 0.969
+   },
+   {
+    "name": "Left, Right",
+    "crowd": "r11l .2 r11g .3 b8l .3 b8g .4 r14o r11e .4 C b11 .3 b11l .2 b11g .4 b14",
+    "gates": [
+     "50:12",
+     "90:wall",
+     "170:15",
+     "320:boom",
+     "590:20",
+     "1080:30"
+    ],
+    "tough": 3.01,
+    "signs": 1,
+    "goos": 5,
+    "grow": 14,
+    "latch": 6,
+    "pace": 0.837
+   },
+   {
+    "name": "Captain Thud",
+    "crowd": "r14 .4 b11 .4 q6 .4 b14 .6 K .5 b14 .3 r14",
+    "gates": [
+     "50:12",
+     "90:big",
+     "170:15",
+     "320:20",
+     "590:big",
+     "1080:30"
+    ],
+    "tough": 5.91,
+    "signs": 1,
+    "goos": 5,
+    "king": 29900,
+    "grow": 22,
+    "latch": 9,
+    "pace": 1.106
+   },
+   {
+    "name": "Hard Hats",
+    "crowd": "r14 .5 b7 .4 a3 .5 b14 .4 a4 .5 b14 .4 a6 .4 b14 a4",
+    "gates": [
+     "60:15",
+     "110:big",
+     "210:18",
+     "380:boom",
+     "700:25",
+     "1300:30"
+    ],
+    "tough": 3.0,
+    "signs": 1,
+    "goos": 6,
+    "grow": 25,
+    "latch": 12,
+    "pace": 0.969
+   },
+   {
+    "name": "Hats and Heels",
+    "crowd": "r11 .6 q6 .4 b11 a3 .7 q7 .3 b14l a4 C .6 q8 .3 b14g a6 .4 b14",
+    "gates": [
+     "60:15",
+     "110:sticky",
+     "210:20",
+     "380:big",
+     "700:25",
+     "1300:35"
+    ],
+    "tough": 3.26,
+    "signs": 1,
+    "goos": 6,
+    "grow": 27,
+    "latch": 12,
+    "reds": 6,
+    "pace": 0.891
+   },
+   {
+    "name": "Checkers",
+    "crowd": "r14o .3 b11e .3 a4m .4 b14o a4e .4 q7 .3 b14 C .3 a7o .3 b18 a6e",
+    "gates": [
+     "70:18",
+     "130:boom",
+     "240:22",
+     "440:big",
+     "820:30",
+     "1520:40"
+    ],
+    "tough": 3.65,
+    "signs": 1,
+    "goos": 6,
+    "grow": 24,
+    "latch": 12,
+    "reds": 6,
+    "pace": 0.909
+   },
+   {
+    "name": "The Long Walk",
+    "crowd": "r22 .3 b18 .3 b22 .3 a6 C .3 b22 .2 a7 C .3 b22 a6",
+    "gates": [
+     "70:18",
+     "130:big",
+     "240:22",
+     "440:sticky",
+     "820:30",
+     "1520:40",
+     "2810:boom",
+     "3090:double"
+    ],
+    "tough": 3.58,
+    "signs": 1,
+    "goos": 6,
+    "grow": 33,
+    "latch": 12,
+    "reds": 6,
+    "pace": 0.929
+   },
+   {
+    "name": "Squeeze",
+    "crowd": "b11l .2 b11g .3 a6l .2 a6g .3 b14 .3 a7e .4 q8 C .3 b18 a6 .3 a7l .2 a7g",
+    "gates": [
+     "80:20",
+     "150:wall",
+     "270:25",
+     "510:big",
+     "940:35",
+     "1730:45"
+    ],
+    "tough": 3.69,
+    "signs": 1,
+    "goos": 7,
+    "grow": 25,
+    "latch": 12,
+    "reds": 6,
+    "pace": 0.863
+   },
+   {
+    "name": "Duchess Ember",
+    "crowd": "r14 .3 b14 .4 a6 .4 b14 .6 K .5 q8 .4 a8 .3 b14",
+    "gates": [
+     "80:20",
+     "150:big",
+     "270:25",
+     "510:30",
+     "940:big",
+     "1730:45"
+    ],
+    "tough": 4.22,
+    "signs": 1,
+    "goos": 7,
+    "king": 36900,
+    "grow": 28,
+    "latch": 12,
+    "reds": 6,
+    "pace": 1.013
+   },
+   {
+    "name": "Shields",
+    "crowd": "r11 .4 s1 b11 .5 a4 .4 s2 .4 b14 C .4 a6 .3 s2 b14 .4 a7",
+    "gates": [
+     "80:20",
+     "150:big",
+     "270:25",
+     "510:boom",
+     "940:35",
+     "1730:50"
+    ],
+    "tough": 2.96,
+    "signs": 2,
+    "goos": 8,
+    "grow": 28,
+    "latch": 15,
+    "reds": 6,
+    "pace": 1.176
+   },
+   {
+    "name": "Behind the Shields",
+    "crowd": "s2 .3 b14 .5 s2 a4 .5 b14 .3 q8 .4 s3 .3 C a7 .3 b14 .3 s2 a6",
+    "gates": [
+     "90:20",
+     "170:sticky",
+     "310:28",
+     "570:big",
+     "1050:38",
+     "1950:50"
+    ],
+    "tough": 2.77,
+    "signs": 2,
+    "goos": 8,
+    "grow": 28,
+    "latch": 15,
+    "reds": 6,
+    "pace": 0.896
+   },
+   {
+    "name": "Cold Feet",
+    "crowd": "b14 .5 q8 .4 s2 .4 a7 .7 q11 .3 C b14 a4 .7 q11 .3 s3 .3 a8",
+    "gates": [
+     "90:22",
+     "170:boom",
+     "310:30",
+     "570:big",
+     "1050:40",
+     "1950:55",
+     "2140:double"
+    ],
+    "tough": 2.69,
+    "signs": 2,
+    "goos": 8,
+    "grow": 42,
+    "latch": 15,
+    "reds": 6,
+    "pace": 0.87
+   },
+   {
+    "name": "Slippery",
+    "crowd": "a7o .3 s2 .4 b18 .3 q7e q7m .3 a7 .3 C s3 b14 .3 a8o a7e .3 b18",
+    "gates": [
+     "100:22",
+     "180:big",
+     "340:32",
+     "630:wall",
+     "1170:42",
+     "2170:60"
+    ],
+    "tough": 3.74,
+    "signs": 2,
+    "goos": 9,
+    "grow": 28,
+    "latch": 15,
+    "reds": 6,
+    "pace": 1.144
+   },
+   {
+    "name": "The White Wall",
+    "crowd": "s2 .3 s2 b11 .3 a7 .3 s3 .3 b18 C a6 .3 s4 .3 a8 C .3 s3 b14",
+    "gates": [
+     "100:25",
+     "180:boom",
+     "340:34",
+     "630:big",
+     "1170:46",
+     "2170:65",
+     "4010:sticky"
+    ],
+    "tough": 2.97,
+    "signs": 2,
+    "goos": 9,
+    "grow": 27,
+    "latch": 15,
+    "reds": 6,
+    "pace": 1.002
+   },
+   {
+    "name": "Old Rime",
+    "crowd": "b14 .3 s2 .4 a7 .4 b14 .6 K .5 s3 .3 a8 .3 b14",
+    "gates": [
+     "110:25",
+     "200:big",
+     "380:36",
+     "700:45",
+     "1290:big",
+     "2380:65"
+    ],
+    "tough": 6.09,
+    "signs": 2,
+    "goos": 9,
+    "king": 76200,
+    "grow": 27,
+    "latch": 15,
+    "reds": 6,
+    "pace": 1.167
+   },
+   {
+    "name": "Lights Out",
+    "crowd": "b18 .3 a7 .4 t1 .4 s2 b14 C .4 q11 .3 t2 .3 a8 C .3 b18 t2",
+    "gates": [
+     "110:25",
+     "200:big",
+     "380:38",
+     "700:boom",
+     "1290:52",
+     "2380:70"
+    ],
+    "tough": 2.76,
+    "signs": 2,
+    "goos": 10,
+    "grow": 25,
+    "latch": 18,
+    "reds": 5,
+    "pace": 1.136
+   },
+   {
+    "name": "Everybody",
+    "crowd": "r11 .9 q6 .3 b11 a6 s2 .4 t2 .3 b14o C b14e .3 a8 .3 q11 .3 t3 C .3 s3 a7",
+    "gates": [
+     "120:28",
+     "220:sticky",
+     "410:40",
+     "760:big",
+     "1410:55",
+     "2600:75",
+     "2860:double"
+    ],
+    "tough": 4.4,
+    "signs": 2,
+    "goos": 10,
+    "grow": 40,
+    "latch": 18,
+    "reds": 5,
+    "pace": 1.021
+   },
+   {
+    "name": "No Room",
+    "crowd": "b22 .2 a8 .2 b22 .2 s3 C .2 a8 .2 t3 .2 C b22 .2 a8 t3",
+    "gates": [
+     "130:28",
+     "240:boom",
+     "440:42",
+     "820:big",
+     "1520:58",
+     "2820:80",
+     "5210:boom",
+     "5730:double"
+    ],
+    "tough": 1.68,
+    "signs": 2,
+    "goos": 10,
+    "grow": 33,
+    "latch": 18,
+    "reds": 5,
+    "pace": 0.907
+   },
+   {
+    "name": "Stampede",
+    "crowd": "b8 .9 q8 .4 b14 .5 q11 .4 a7 .5 q11 .3 s2 t2 .4 C q14 .4 a8 .4 q14 .3 t3 a7",
+    "gates": [
+     "130:30",
+     "240:sticky",
+     "440:44",
+     "820:big",
+     "1520:60",
+     "2820:85",
+     "3100:double"
+    ],
+    "tough": 3.96,
+    "signs": 2,
+    "goos": 11,
+    "grow": 40,
+    "latch": 18,
+    "reds": 5,
+    "pace": 1.11
+   },
+   {
+    "name": "One Last Wall",
+    "crowd": "a7 .2 s3 .3 b22 .2 a8 .2 t3 .3 C s3 .3 q11 .2 a8 .2 t4 .3 C s4 .2 t3",
+    "gates": [
+     "140:30",
+     "260:wall",
+     "480:46",
+     "890:big",
+     "1640:64",
+     "3030:90",
+     "3330:double"
+    ],
+    "tough": 1.61,
+    "signs": 2,
+    "goos": 11,
+    "grow": 33,
+    "latch": 18,
+    "reds": 5,
+    "pace": 0.82
+   },
+   {
+    "name": "General Gloam",
+    "crowd": "b18 .3 a7 .3 t2 .3 s2 b14 .6 K .5 q11 .3 a8 .3 t4 .3 b18",
+    "gates": [
+     "150:32",
+     "280:big",
+     "510:48",
+     "950:60",
+     "1760:big",
+     "3250:100"
+    ],
+    "tough": 5.87,
+    "signs": 2,
+    "goos": 12,
+    "king": 101300,
+    "grow": 26,
+    "latch": 18,
+    "reds": 5,
+    "pace": 1.248
+   }
+  ],
+  "tale": {
+   "s1": [
+    [
+     "truss",
+     "Oh, good. Somebody with a throwing arm!"
+    ],
+    [
+     "truss",
+     "I'm Truss, and I keep this bridge. Past it is every red goo the King of Gloom could find, all walking this way."
+    ],
+    [
+     "you",
+     "All of them?"
+    ],
+    [
+     "truss",
+     "I stopped counting at lunch. They stay in the middle. My helpers stand on the left. Go and get them!"
+    ]
+   ],
+   "s2": [
+    [
+     "truss",
+     "The King locked the rest of my crew up on the right. Good news: he bought cheap gates."
+    ],
+    [
+     "you",
+     "How cheap?"
+    ],
+    [
+     "truss",
+     "Hit one and see. The number says how much more it can take."
+    ]
+   ],
+   "s4": [
+    [
+     "truss",
+     "Horns on the bridge! Those are quick. When you see a gap in the crowd, look behind it."
+    ]
+   ],
+   "s6": [
+    [
+     "thud",
+     "I'm Captain Thud! I was told to walk to the end of this bridge, so I'm walking."
+    ],
+    [
+     "truss",
+     "When his shadow falls on you, go somewhere else. If he misses, he's dizzy, and then every throw counts twice."
+    ]
+   ],
+   "w6": [
+    [
+     "thud",
+     "Ow. Nobody told me about ow."
+    ],
+    [
+     "truss",
+     "One bridge safe, three to go. The next is a long walk. Bring a hat."
+    ]
+   ],
+   "s7": [
+    [
+     "truss",
+     "Sunset Bridge. They found helmets somewhere."
+    ],
+    [
+     "dibs",
+     "From the helmet shop."
+    ],
+    [
+     "you",
+     "Who said that?"
+    ],
+    [
+     "dibs",
+     "Nobody! I'm just walking."
+    ]
+   ],
+   "s12": [
+    [
+     "ember",
+     "So you're the one my crowd keeps bouncing off. I'm Duchess Ember, and I never strike once."
+    ],
+    [
+     "truss",
+     "She means twice. Keep moving!"
+    ]
+   ],
+   "w12": [
+    [
+     "ember",
+     "My cape is singed. My own cape!"
+    ],
+    [
+     "dibs",
+     "Psst. Blue one. May I ask you something? What's at the end of the bridge?"
+    ],
+    [
+     "you",
+     "Lantern Town. Soup, mostly. And beds."
+    ],
+    [
+     "dibs",
+     "Oh. We were told it was nothing."
+    ]
+   ],
+   "s13": [
+    [
+     "truss",
+     "Frost Bridge. Those in front have shields now. Stand to the side that has none."
+    ],
+    [
+     "dibs",
+     "I drew the soup on mine. Now everybody wants one."
+    ]
+   ],
+   "s18": [
+    [
+     "rime",
+     "I am Old Rime. I have stood on this bridge for a hundred winters."
+    ],
+    [
+     "you",
+     "Aren't you cold?"
+    ],
+    [
+     "rime",
+     "That's rather the point. You will be too."
+    ]
+   ],
+   "w18": [
+    [
+     "rime",
+     "A hundred winters... and nobody ever asked if I was cold."
+    ],
+    [
+     "dibs",
+     "I told the others about the soup. Some of them are walking slower."
+    ]
+   ],
+   "s19": [
+    [
+     "truss",
+     "The last one, Gloom Bridge. The General is over there, and he only knows one word."
+    ],
+    [
+     "you",
+     "Which one?"
+    ],
+    [
+     "truss",
+     "Forward."
+    ]
+   ],
+   "s24": [
+    [
+     "gloam",
+     "Forward."
+    ],
+    [
+     "dibs",
+     "General? There's soup at the end. We could just ask them."
+    ],
+    [
+     "gloam",
+     "Forward!"
+    ],
+    [
+     "truss",
+     "He strikes two places at once. Find the one he leaves!"
+    ]
+   ],
+   "end": [
+    [
+     "gloam",
+     "For..."
+    ],
+    [
+     "dibs",
+     "Sit down, General. Everybody, sit down!"
+    ],
+    [
+     "truss",
+     "Look at that. The whole crowd is sitting on my bridge."
+    ],
+    [
+     "dibs",
+     "Is there enough soup?"
+    ],
+    [
+     "you",
+     "We'll need a bigger pot."
+    ],
+    [
+     "truss",
+     "Then open the gates. This time, everybody may cross. One at a time!"
+    ]
+   ],
+   "s3": [
+    [
+     "truss",
+     "See the big one with a number? That's a captain. He takes a lot of hitting, so don't leave him for last."
+    ]
+   ],
+   "s8": [
+    [
+     "truss",
+     "The King painted some of my signs red. Those send goos away!"
+    ],
+    [
+     "you",
+     "Can we paint them back?"
+    ],
+    [
+     "truss",
+     "Hit one enough and it comes right again."
+    ]
+   ]
+  },
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "goo"
+   },
+   "truss": {
+    "who": "Truss",
+    "color": "#6fae4f",
+    "wears": [
+     "helmet",
+     "moustache"
+    ]
+   },
+   "dibs": {
+    "who": "Dibs",
+    "color": "foe",
+    "eyes": "round",
+    "wears": [
+     "scarf"
+    ]
+   },
+   "thud": {
+    "who": "Captain Thud",
+    "color": "#c8402f",
+    "mood": "angry",
+    "wears": [
+     "helmet"
+    ]
+   },
+   "ember": {
+    "who": "Duchess Ember",
+    "color": "#e0661f",
+    "eyes": "slits",
+    "mood": "angry",
+    "wears": [
+     "horns",
+     "cape"
+    ]
+   },
+   "rime": {
+    "who": "Old Rime",
+    "color": "#3f9fd8",
+    "eyes": "one",
+    "mood": "sleepy",
+    "wears": [
+     "crown"
+    ]
+   },
+   "gloam": {
+    "who": "General Gloam",
+    "color": "#7a35b8",
+    "eyes": "slits",
+    "mood": "angry",
+    "wears": [
+     "crown",
+     "cape"
+    ]
+   }
+  }
+ }
+}

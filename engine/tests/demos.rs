@@ -44,6 +44,9 @@ fn a_demo_plays_goo_bridge() { watch("goo-bridge", "race", 2, by_phase); }
 fn a_demo_plays_goo_multiplier() { watch("goo-multiplier", "stage", 2, by_phase); }
 
 #[test]
+fn a_demo_plays_hold_the_bridge() { watch("hold-the-bridge", "trek", 2, by_phase); }
+
+#[test]
 fn a_demo_plays_brick_splat() { watch("brick-splat", "trek", 2, by_card); }
 
 #[test]

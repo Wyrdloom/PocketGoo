@@ -497,6 +497,12 @@ Eat berries, grow, and wriggle down the burrow to a new field, past hedges, open
 Aim, shoot, and pop groups of three to wake the friends asleep in the goo, over 24 boards and wild ones without end.
 
 </app-game-tile>
+<app-game-tile game="hold-the-bridge" icon="shield" image="/img/games/hold-the-bridge/preview.webp" theme="warning">
+<a slot="name" href="/games/hold-the-bridge">Hold the Bridge</a>
+
+Hold back a huge red crowd, and break gates for help. Four bridges, a story, and long nights without end.
+
+</app-game-tile>
 <app-game-tile game="sticky-climb" icon="arrows-move" image="/img/games/sticky-climb/preview.webp" theme="warning">
 <a slot="name" href="/games/sticky-climb">Sticky Climb</a>
 

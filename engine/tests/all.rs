@@ -226,6 +226,8 @@ mod hexes;
 mod higher_or_lower;
 #[path = "hints.rs"]
 mod hints;
+#[path = "hold_the_bridge.rs"]
+mod hold_the_bridge;
 #[path = "holds.rs"]
 mod holds;
 #[path = "kept_wins.rs"]

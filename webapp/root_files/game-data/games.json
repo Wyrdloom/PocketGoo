@@ -677,6 +677,14 @@
         "daily": true
     },
     {
+        "id": "hold-the-bridge",
+        "name": "Hold the Bridge",
+        "category": "Arcade",
+        "description": "Hold back a huge red crowd, and break gates for help. Four bridges, a story, and long nights without end.",
+        "icon": "shield",
+        "theme": "warning"
+    },
+    {
         "id": "sticky-climb",
         "name": "Sticky Climb",
         "category": "Arcade",

@@ -123,6 +123,12 @@ A role-playing adventure in six chapters. Walk the gray Goo Lands, make friends,
 Lead a goo army through gates that multiply it, and arrive with enough to beat the king. In 3D.
 
 </app-game-tile>
+<app-game-tile game="hold-the-bridge" icon="shield" image="/img/games/hold-the-bridge/preview.webp" theme="warning">
+<a slot="name" href="/games/hold-the-bridge">Hold the Bridge</a>
+
+Hold back a huge red crowd, and break gates for help. Four bridges, a story, and long nights without end.
+
+</app-game-tile>
 <app-game-tile game="goo-vacuum" icon="spinner" image="/img/games/goo-vacuum/preview.webp" theme="warning">
 <a slot="name" href="/games/goo-vacuum">Goo Vacuum</a>
 
