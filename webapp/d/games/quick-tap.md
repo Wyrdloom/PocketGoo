@@ -21,7 +21,7 @@ Find 1 and tap it, then 2, then 3, all the way to the end. Quick taps in a row m
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/quick-tap/2.webp" ratio="1">
 
-The clock is running. Try looking at the middle of the board and using the corners of your eyes.
+The clock is running. Try looking at the middle of the board and using the corners of your eyes. If you look for a long time, the next one gives a hop.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/quick-tap/3.webp" ratio="1">

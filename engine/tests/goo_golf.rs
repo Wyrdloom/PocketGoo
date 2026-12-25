@@ -177,6 +177,32 @@ fn a_ball_in_the_water_comes_back_beside_where_it_left() {
     assert_eq!(game.state()["phase"], "aim");
 }
 
+/// Putts gently at the cup from every side, on every hole: also on one whose cup goes down below the sea's level.
+#[test]
+fn a_gentle_putt_into_the_cup_counts() {
+    for hole in 1..=18 {
+        let mut game = at_hole(hole, 1);
+        let cup: Vec<f64> = game.state()["now"]["cup"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        until(&mut game, "the way over the hole", "aim");
+        set(&mut game, json!({ "power": 0.3, "keys": true }));
+        game.key(" ").unwrap();
+        game.frame(0.001).unwrap();
+        let putt = |turn: f64, speed: f64| {
+            let mut ball = game.state()["rolling"][0].clone();
+            for (name, value) in [("x", cup[0] - turn.sin() * 0.9), ("z", cup[1] - turn.cos() * 0.9), ("y", cup[3] + 0.4), ("vx", turn.sin() * speed), ("vy", 0.0), ("vz", turn.cos() * speed)] { ball[name] = value.into(); }
+            ball
+        };
+        for (turn, speed) in [(0.0, 2.6), (1.6, 3.2), (3.1, 2.6), (4.7, 3.2)] {
+            let ball = putt(turn, speed);
+            let mut now = open("goo-golf", 0, 5).unwrap();
+            assert!(now.restore(&game.save()).unwrap());
+            now.frame(0.001).unwrap();
+            set(&mut now, json!({ "phase": "roll", "rolling": [ball], "rolled": 0.0 }));
+            until(&mut now, &format!("hole {hole}, a putt towards {turn}"), "sink");
+        }
+    }
+}
+
 #[test]
 fn a_hole_goes_on_from_where_it_was() {
     let mut game = at_hole(3, 1);

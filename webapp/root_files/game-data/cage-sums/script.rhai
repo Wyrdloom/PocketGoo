@@ -145,7 +145,7 @@ fn find_step() {
     for i in 0..n * n {
         if !one_bit(may[i]) { continue; }
         let k = this.cage[i]; let left = empties(this.cages[k], set).len(); let d = digit_of(may[i]);
-        return #{ why: "only", says: if one_bit(free[i]) { "Look along this square's row, column, box, and cage. Only the " + d + " isn't there yet." } else { "This cage needs " + (this.sums[k] - held_in(this.cages[k], set)) + " from " + left + " squares. With what's around this one, only " + d + " works here." }, set: [[i, d]], look: this.cages[k], region: -1 };
+        return #{ why: "only", says: if one_bit(free[i]) { "Look along this square's row, column, box, and cage. Only the " + d + " isn't there yet." } else { "This cage needs " + (this.sums[k] - held_in(this.cages[k], set)) + " from " + counted(left, "square") + ". With what's around this one, only " + d + " works here." }, set: [[i, d]], look: this.cages[k], region: -1 };
     }
     // 4. A region can only have a digit in one place
     for r in 0..n * 3 { for d in 1..=n { let has = this.places(may, r, d); if has.len() == 1 { return #{ why: "place", says: "This " + this.region_name(r) + " needs a " + d + ". By the numbers around and the cages' sums, it only fits here.", set: [[has[0], d]], look: [], region: r }; } } }
@@ -243,7 +243,7 @@ fn status() {
     let d = this.digits[this.row][this.col]; let notes = this.notes[this.row][this.col]; let i = this.row * this.size + this.col;
     words + ". Row " + (this.row + 1) + ", column " + (this.col + 1) + ": " + (if d > 0 { "" + d } else if notes.len() > 0 { "notes " + notes } else { "empty" }) + ". Its cage adds up to " + this.sums[this.cage[i]] + " in " + this.cages[this.cage[i]].len() + if this.noting { ". Notes are on" } else { "" }
 }
-fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Cage Sums: added up " + n + if n == 1 { " board" } else { " boards" } + ", " + this.trek_total() + " stars" } }
+fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Cage Sums: added up " + n + if n == 1 { " board" } else { " boards" } + ", " + counted(this.trek_total(), "star") } }
 
 /* ---- What a demo does ---- */
 fn watch_start() { this.trek_away(); }
@@ -255,10 +255,40 @@ fn step_press(tip) {
 
 /* ---- Drawing ---- */
 
+// The map's hall: tall windows of colored glass, curtains, and the choir on its steps
+fn draw_hall(hall) {
+    let page = this.trek.page; let wall = mix(hall.glass[0], "#140a30", 0.62); let name = "choir hall";
+    camera(0, 6.2, 21, 0, 4.4, 0, 40);
+    sky(mix(wall, "#000000", 0.3), wall); sunlight(-0.35, 0.8, 0.7, 0.95);
+    if model(name, page) {
+        solid_block(#{ x: 0, y: 8, z: -4.4, w: 60, h: 30, d: 0.6, color: wall });
+        solid_block(#{ x: 0, y: -0.5, z: 4, w: 60, h: 1, d: 20, color: mix(hall.glass[0], "#140a30", 0.35) });
+        for i in -5..6 {
+            let c = hall.glass[(i + 10) % 5]; let x = i * 3.1;
+            solid_block(#{ x: x, y: 7.4, z: -4.0, w: 2.1, h: 7.0, d: 0.3, round: 0.12, color: mix(hall.line, wall, 0.45) }); solid_can(#{ x: x, y: 10.9, z: -4.0, w: 2.1, h: 0.3, tilt: 90, color: mix(hall.line, wall, 0.45) });
+            solid_block(#{ x: x, y: 7.4, z: -3.84, w: 1.7, h: 6.8, d: 0.12, color: mix(c, "#ffffff", 0.12), look: "glow" }); solid_can(#{ x: x, y: 10.8, z: -3.84, w: 1.7, h: 0.12, tilt: 90, color: mix(c, "#ffffff", 0.12), look: "glow" });
+            for k in 0..3 { solid_block(#{ x: x, y: 5.2 + k * 2.1, z: -3.74, w: 1.72, h: 0.12, d: 0.08, color: mix(hall.line, wall, 0.45) }); }
+            solid_block(#{ x: x, y: 7.4, z: -3.74, w: 0.1, h: 6.8, d: 0.08, color: mix(hall.line, wall, 0.45) });
+        }
+        // The steps, each with an edge that shines
+        for k in 0..3 { solid_block(#{ x: 0, y: 1.75 - k * 0.7, z: -2.4 + k * 1.7, w: 30, h: 1.5, d: 1.8, round: 0.08, color: mix(hall.glass[1], "#140a30", 0.35 - k * 0.08) }); solid_block(#{ x: 0, y: 2.44 - k * 0.7, z: -1.5 + k * 1.7, w: 30, h: 0.12, d: 0.1, color: hall.line, look: "glow" }); }
+        for s in [-1, 1] { for i in 0..7 { solid_can(#{ x: s * (16.6 + i * 0.7), y: 7, z: 1.0 + (i % 2) * 0.35, w: 1.0, h: 18, color: mix(hall.glass[2], "#140a30", 0.15 + (i % 2) * 0.15) }); } }
+        end_model();
+    }
+    solid_model(name, #{ x: 0, y: 0, z: 0 });
+    for i in 0..19 {
+        let row = i % 3; let spot = i / 3 - 3; let n = i * 2 % 9 + 1;
+        let x = spot * 2.6 + row * 0.85 - 0.4; let y = 2.5 - row * 0.7; let z = -2.2 + row * 1.7;
+        solid_goo(#{ name: "singer" + i, x: x, y: y + abs(wave(1.6, i * 0.7)) * 0.1, z: z, size: 1.15, color: "n" + n, mood: if singing(i) { "joy" } else { "happy" } });
+        let at = on_screen(x, y + 0.2, z + 0.6); if at != () { text("" + n, at.x, at.y, 0.036, "ink"); }
+    }
+}
+// Whether a singer has its mouth open: they take turns
+fn singing(i) { wave(0.8, i * 1.1) > 0.2 }
 fn draw() {
     let hall = this.hall_now();
     if this.on_map() {
-        for i in 0..6 { let x = [0.07, 0.5, 0.8, 0.27, 0.6, 0.07][i]; let y = [0.4, 0.46, 0.7, 0.76, 1.03, 1.1][i]; goo(#{ name: "singer" + i, x: x, y: y, size: 0.11, color: "n" + (i * 2 % 9 + 1), mood: if i % 3 == 1 { "asleep" } else { "happy" }, face: 0.52 }); text("" + (i * 2 % 9 + 1), x + 0.055, y + 0.078, 0.05, "ink"); }
+        this.draw_hall(hall);
         this.draw_trek(); this.draw_talk(); return;
     }
     this.draw_board(hall);
@@ -358,3 +388,9 @@ fn spots() { this.logic_spots([["notes", 1, "Notes", if this.noting { "Notes are
 fn on_spot(id) { this.logic_spot(id) }
 fn on_key(key) { this.logic_key(key) }
 fn finished() { false }
+
+// On a phone held sideways: the digits go in two rows
+fn sideways() {
+    let half = 0.03 + 0.94 / this.size * ((this.size + 1) / 2);
+    this.logic_sideways([0.01, 0.285, 0.98, 0.975], [[0.02, 1.26, half - 0.02, 0.175], [half, 1.26, 0.98 - half, 0.175]])
+}

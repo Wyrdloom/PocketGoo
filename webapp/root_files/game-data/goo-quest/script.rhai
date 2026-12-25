@@ -184,6 +184,7 @@ fn on_frame(seconds) {
     seconds = min(seconds, 0.05);
     this.time += seconds;
     this.note_frame(seconds);
+    this.feel();
     if this.talk_frame(seconds) { return true; }
     switch this.mode {
         "walk" => this.walk_frame(seconds),
@@ -192,6 +193,18 @@ fn on_frame(seconds) {
         _ => {}
     }
     true
+}
+
+// What the song follows: drums for a battle, more of them once somebody is low on hearts, and all of it for a boss
+fn feel() {
+    let hot = 0.0; let boss = false;
+    if this.mode == "battle" && this.b.phase != "won" && this.b.phase != "lost" {
+        boss = this.b.boss;
+        hot = if boss { 1.0 } else { 0.65 };
+        for c in this.b.crew { if c.hp > 0 && c.hp * 3 < c.most { hot = max(hot, 0.85); } }
+    }
+    music("intensity", hot);
+    music("boss", if boss { 1.0 } else { 0.0 });
 }
 
 fn walk_frame(seconds) {
@@ -383,7 +396,7 @@ fn gain(gift) {
     let p = gift.split(" ");
     switch p[0] {
         "jelly" => { this.jelly += 1; this.say_so("Heart jelly! One more heart for everybody."); }
-        "coins" => { let n = parse_int(p[1]); this.coins += n; this.say_so(n + " buttons!"); }
+        "coins" => { let n = parse_int(p[1]); this.coins += n; this.say_so(counted(n, "button") + "!"); }
         "page" => { this.learn(p[1], p[2]); this.say_so("New skill for " + goo_name(p[1]) + ": " + content("skill " + p[2]).name); }
         _ => { this.charms.push(p[1]); this.say_so(content("charm " + p[1]).name + ": " + content("charm " + p[1]).about); }
     }
@@ -573,9 +586,9 @@ fn finished() { false }
 fn score() { this.most_floor }
 fn status() {
     let l = content("lands")[this.land];
-    if this.mode == "battle" { return "Battle, turn " + this.b.turn + ". " + this.b.drops + " drops"; }
+    if this.mode == "battle" { return "Battle, turn " + this.b.turn + ". " + counted(this.b.drops, "drop"); }
     if this.mode == "tower" { return "The tower, floor " + this.floor; }
-    l.name + ". " + this.coins + " buttons" + if this.goal == () { "" } else { ". " + this.goal.says }
+    l.name + ". " + counted(this.coins, "button") + if this.goal == () { "" } else { ". " + this.goal.says }
 }
 
 /* ---- Battles ---- */
@@ -1297,13 +1310,13 @@ fn battle_spots() {
     if this.looking { return [#{ id: "seen", x: 0.0, y: 0.0, w: 1.0, h: 1.6, label: "Back to the battle" }]; }
     if !this.battle_ready() { return []; }
     this.look_battle();
-    for j in this.up_foes() { let p = this.place_of("f" + j); let s = on_screen(p[0], p[1] * 0.5, p[2]); if s != () { let f = this.b.foes[j]; let w = if this.b.foes.len() > 3 { 0.225 } else { 0.24 }; all.push(#{ id: "f" + j, x: s.x - w / 2.0, y: s.y - 0.13, w: w, h: 0.26, label: content("foe " + f.k).name + ", " + f.hp + " hearts, " + f.glum + " gloom, " + this.plan_says(f) }); } }
+    for j in this.up_foes() { let p = this.place_of("f" + j); let s = on_screen(p[0], p[1] * 0.5, p[2]); if s != () { let f = this.b.foes[j]; let w = if this.b.foes.len() > 3 { 0.225 } else { 0.24 }; all.push(#{ id: "f" + j, x: s.x - w / 2.0, y: s.y - 0.13, w: w, h: 0.26, label: content("foe " + f.k).name + ", " + counted(f.hp, "heart") + ", " + f.glum + " gloom, " + this.plan_says(f) }); } }
     for i in 0..this.b.crew.len() { let p = this.place_of("g" + i); let s = on_screen(p[0], 0.4, p[2]); if s != () { let c = this.b.crew[i]; all.push(#{ id: "g" + i, x: s.x - 0.105, y: s.y - 0.09, w: 0.21, h: 0.22, label: content("goo " + c.k).name + ", " + c.hp + " of " + c.most + " hearts" + if (this.b.losses[i] ?? 0) > 0 { ", about to lose " + this.b.losses[i] } else { "" } }); } }
     if this.b.together == true {
         all.push(#{ id: "splat", x: 0.03, y: 1.3, w: 0.46, h: 0.17, label: "Big Splat" }); all.push(#{ id: "hug", x: 0.51, y: 1.3, w: 0.46, h: 0.17, label: "Big Hug" });
     } else {
         let sk = this.skills_now(this.b.pick);
-        for s in 0..sk.len() { all.push(#{ id: "s" + s, x: 0.03 + s * 0.2375, y: 1.3, w: 0.2275, h: 0.17, label: sk[s].name + (if sk[s].cost > 0 { ", " + sk[s].cost + " drops" } else { "" }) + if this.can_do(this.b.pick, s, sk[s]) { "" } else { ", not now" } }); }
+        for s in 0..sk.len() { all.push(#{ id: "s" + s, x: 0.03 + s * 0.2375, y: 1.3, w: 0.2275, h: 0.17, label: sk[s].name + (if sk[s].cost > 0 { ", " + counted(sk[s].cost, "drop") } else { "" }) + if this.can_do(this.b.pick, s, sk[s]) { "" } else { ", not now" } }); }
     }
     if this.can_join() { all.push(#{ id: "together", x: 0.03, y: 1.49, w: 0.46, h: 0.085, label: if this.b.together == true { "Never mind" } else { "Stick together" } }); }
     all.push(#{ id: "end", x: 0.69, y: 1.49, w: 0.28, h: 0.085, label: "End turn" });
@@ -1697,13 +1710,13 @@ fn draw_things(from, to) {
                     let lit = this.lit.contains(this.here(z));
                     if model("fire") { for i in 0..7 { let a = i * 0.9; solid_ball(#{ x: sin(a) * 0.46, y: 0.06, z: cos(a) * 0.46, w: 0.3, h: 0.24, color: "rock", look: "rock" }); } for i in 0..3 { solid_can(#{ x: 0, y: 0.16, z: 0, w: 0.15, h: 0.8, tilt: 74, turn: i * 60, color: "trunk", look: "wood" }); } end_model(); }
                     solid_model("fire", #{ x: mx, y: 0, z: mz });
-                    if lit { for i in 0..3 { let t = (this.time * 1.3 + i * 0.33) % 1.0; solid_ball(#{ x: mx + wave(3.0 + i, i) * 0.07, y: 0.3 + t * 0.6, z: mz, w: 0.42 * (1.1 - t), h: 0.6 * (1.1 - t), color: ["orange", "gold", "glow"][i], look: "glow" }); } }
+                    if lit { draw_flames(mx, 0.16, mz, 0.7); }
                 }
                 "C" | "O" => {
-                    if model("chest") { solid_block(#{ x: 0, y: 0.22, z: 0, w: 0.78, h: 0.44, d: 0.56, round: 0.07, color: "roof3" }); solid_block(#{ x: 0, y: 0.22, z: 0, w: 0.82, h: 0.1, d: 0.6, color: "gold" }); end_model(); }
-                    if model("lid") { solid_block(#{ x: 0, y: 0.08, z: 0, w: 0.84, h: 0.22, d: 0.62, round: 0.1, color: "hero" }); solid_block(#{ x: 0, y: 0.0, z: 0.31, w: 0.18, h: 0.2, d: 0.07, round: 0.03, color: "gold" }); end_model(); }
-                    solid_model("chest", #{ x: mx, y: 0, z: mz });
-                    if c == "C" { solid_model("lid", #{ x: mx, y: 0.44 + max(pulse, 0.0) * 0.03, z: mz }); solid_star(#{ x: mx, y: 1.05 + pulse * 0.05, z: mz, size: 0.24, d: 0.08, turn: this.time * 60.0, color: "gold", look: "glow" }); } else { solid_model("lid", #{ x: mx, y: 0.62, z: mz - 0.32, tilt: -70 }); }
+                    if model("chest") { draw_chest(0, 0, 0, 0.84, 0.0, "hero", "gold"); end_model(); }
+                    if model("chest open") { draw_chest(0, 0, 0, 0.84, 0.9, "hero", "gold"); end_model(); }
+                    solid_model(if c == "C" { "chest" } else { "chest open" }, #{ x: mx, y: 0, z: mz });
+                    if c == "C" { solid_star(#{ x: mx, y: 1.05 + pulse * 0.05, z: mz, size: 0.24, d: 0.08, turn: this.time * 60.0, color: "gold", look: "glow" }); }
                 }
                 "*" => { for i in 0..3 { let a = i * 2.1 + this.time; solid_can(#{ x: mx + sin(a) * 0.2, y: 0.28 + wave(2.4, i) * 0.05, z: mz + cos(a) * 0.2, w: 0.3, h: 0.09, tilt: 78, turn: this.time * 80.0 + i * 50, round: 0.03, color: ["heart", "gold", "hero"][i] }); } }
                 "i" => {

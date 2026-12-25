@@ -3,7 +3,7 @@
 
 mod common;
 use common::*;
-use fabric_engine_web::Player;
+use fabric_engine_web::{Player, PointerPhase};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 
@@ -324,13 +324,31 @@ fn made_missions_can_be_won() {
                 let stage = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 if stage >= 13 + count { break; }
                 let end = Squad::new(stage, learned(stage)).play(true);
-                println!("made {stage} {} {} tough {} foes: {} {} turn {} of {}, splatted {}", end["goal"], end["land_no"], end["tough"], end["phase"], end["won"], end["turn"], end["par"], end["splatted"]);
+                println!("made {stage} {} ({} {}) {} tough {} foes: {} {} turn {} of {}, splatted {}", end["goal"], end["dare"], end["tally"], end["land_no"], end["tough"], end["phase"], end["won"], end["turn"], end["par"], end["splatted"]);
                 if end["phase"] != "won" { lost.lock().unwrap().push(stage); }
             });
         }
     });
     let lost = lost.into_inner().unwrap();
     assert!(lost.is_empty(), "not won: {lost:?}");
+}
+
+/// A made mission has something extra to try, which is worth more drops, except to whoever steps back.
+#[test]
+fn a_dare_is_worth_six_more_drops() {
+    let drops = |tally: i64, helped: bool| {
+        let mut squad = Squad::new(16, learned(13));
+        assert_eq!(squad.state()["dare"], "pair");
+        // With nobody left to beat, the mission is won as the turn ends
+        let units: Vec<Value> = squad.state()["units"].as_array().unwrap().iter().filter(|u| is_goo(u)).cloned().collect();
+        squad.put(&json!({ "goal": "all", "dare": "tricks", "tally": tally, "helped": helped, "units": units, "coming": [], "later": [] }));
+        squad.press("end");
+        squad.wait();
+        let end = squad.state();
+        assert_eq!(end["phase"], "won");
+        n(&end["got"]) - n(&end["won"])
+    };
+    assert_eq!((drops(4, false), drops(5, false), drops(5, true)), (10, 16, 10));
 }
 
 fn unit<'a>(state: &'a Value, kind: &str) -> Option<&'a Value> {
@@ -382,6 +400,34 @@ fn a_lost_mission_keeps_some_drops_and_never_blocks_the_way() {
     squad.press("map");
     squad.press("stop3");
     assert_eq!((&squad.state()["phase"], n(&squad.state()["stage"])), (&json!("camp"), 3));
+}
+
+/// A lost mission goes on from a turn before, and from one still earlier when it's lost again. That's worth one star, and losing over
+/// and over pays nothing.
+#[test]
+fn a_lost_mission_can_step_back_a_turn_or_two() {
+    let mut squad = Squad::new(12, learned(12));
+    let mut turns = Vec::new();
+    for _ in 0..2 {
+        for turn in 0..60 {
+            if squad.state()["phase"] == "lost" { break; }
+            assert!(turn < 59, "standing still held out against the King");
+            squad.press("end");
+            squad.wait();
+        }
+        let lost = squad.state();
+        squad.press("rewind");
+        let state = squad.state();
+        assert_eq!((&state["phase"], n(&state["drops"])), (&json!("you"), n(&lost["drops"]) - n(&lost["got"])));
+        assert!(state["units"].as_array().unwrap().iter().any(is_goo));
+        turns.push((n(&lost["turn"]), n(&state["turn"])));
+    }
+    let back: Vec<i64> = turns.iter().map(|t| t.0 - t.1).collect();
+    assert!(back[0] > 0 && back[1] > back[0], "lost in and went on from: {turns:?}");
+    squad.game.act(&json!(["set", { "units": squad.state()["units"].as_array().unwrap().iter().filter(|u| u["side"] != "foe").collect::<Vec<_>>(), "later": [] }])).unwrap();
+    squad.press("end");
+    squad.wait();
+    assert_eq!((&squad.state()["phase"], &squad.state()["won"]), (&json!("won"), &json!(1)));
 }
 
 #[test]
@@ -527,4 +573,38 @@ fn no_press_after_the_last_move_loses_the_win() {
         squad.play(true);
         common::moment(&squad.game);
     });
+}
+
+/// A finger that comes down on the wrong square slides to the right one, and only that one counts.
+#[test]
+fn a_finger_slides_to_the_square_it_means() {
+    let mut game = open("goo-tactics", 0, 3).unwrap();
+    while game.spots().iter().any(|s| s.id == "skip") { press_spot(&mut game, "skip"); }
+    if game.state()["phase"] == "camp" { press_spot(&mut game, "start"); }
+    for _ in 0..200 {
+        game.frame(0.05).unwrap();
+        while game.spots().iter().any(|s| s.id == "skip") { press_spot(&mut game, "skip"); }
+        if game.state()["phase"] == "you" { break; }
+    }
+    let state = game.state();
+    let unit = state["units"].as_array().unwrap().iter().find(|u| u["side"] == "goo").unwrap().clone();
+    let at = |id: &str| game.spots().iter().find(|s| s.id == id).unwrap().middle();
+    let own = at(&format!("sq {} {}", unit["x"], unit["z"]));
+    let (x, z) = (unit["x"].as_i64().unwrap(), unit["z"].as_i64().unwrap());
+    let beside = at(&format!("sq {} {}", if x > 0 { x - 1 } else { x + 1 }, z));
+    let picked = |game: &Player| game.state()["picked"] == unit["id"];
+    if !picked(&game) {
+        game.pointer(PointerPhase::Down, beside.0, beside.1).unwrap();
+        game.pointer(PointerPhase::Move, own.0, own.1).unwrap();
+        assert!(!picked(&game), "nothing counts before the finger lets go");
+        game.pointer(PointerPhase::Up, own.0, own.1).unwrap();
+    }
+    assert!(picked(&game));
+    let reach: Vec<i64> = game.state()["reach"].as_array().unwrap().iter().map(|c| c.as_i64().unwrap()).collect();
+    let to = game.spots().iter().find(|s| s.id == format!("sq {} {}", reach[0] % 8, reach[0] / 8)).unwrap().middle();
+    game.pointer(PointerPhase::Down, own.0, own.1).unwrap();
+    game.pointer(PointerPhase::Move, to.0, to.1).unwrap();
+    game.pointer(PointerPhase::Up, to.0, to.1).unwrap();
+    let now = game.state()["units"].as_array().unwrap().iter().find(|u| u["id"] == unit["id"]).unwrap().clone();
+    assert_eq!(now["z"].as_i64().unwrap() * 8 + now["x"].as_i64().unwrap(), reach[0]);
 }

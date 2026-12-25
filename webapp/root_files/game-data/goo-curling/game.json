@@ -20,7 +20,7 @@
   "Slide a little too softly rather than too hard. Sweeping can help a slow goo, but nothing stops a fast one.",
   "A goo in front of the target is worth having. Sweep the next one around it, and it's hard to knock away.",
   "When the other side is closest, slide faster than usual and straight at it.",
-  "On a windy rink, look at the flags before each goo. The wind turns every time."
+  "On a windy rink, look at the flags before each goo. The wind turns every time.", "Lose twice in a row to the same goo in the cup, and it gets sleepier each time, until you win. Your third star waits until it's wide awake."
  ],
  "keys": "Aim with the left and right arrow keys, set how hard with up and down, and press Enter to slide. Then hold Enter or Space to sweep, with left or right to lean. Press Escape or P to stop for a moment, and R to skip the story.",
  "pad": {"y": "r", "b": "p"},
@@ -48,6 +48,7 @@
    {"name": "Thin Ice", "says": "Mind the open water", "sign": "gem", "color": "#1f8fd0", "sky": ["#ff9f8a", "#ffe9d0"], "ice": "#8ccfe0", "ring": "#e0556a", "core": "#2f8bff", "pools": [[-0.75, -9.6, 0.62], [1.35, -11.8, 0.55], [-2.0, -13.4, 0.5]]},
    {"name": "The Royal Rink", "says": "The target moves each time", "sign": "crown", "color": "#7a3fc8", "sky": ["#241848", "#7a4fb8"], "ice": "#9a8ad8", "ring": "#7a3fc8", "core": "#ff7fd0", "sun": 0.5, "moves": [[0, -15], [-1.1, -13.8], [1.1, -14.6], [0, -13.2], [-1.1, -15.4], [1.1, -13.4]]}
   ],
+  "sleepy": {"off": 2.0, "pace": 0.16, "tries": 2, "sweeps": {"soft": 0.3, "slack": 0.3, "sees": 0.0}},
   "foes": [
    {"who": "Nib", "says": "Easy", "color": "nib", "eyes": "round", "wears": ["beanie"], "off": 1.05, "pace": 0.09, "tries": 6, "sweeps": {"soft": 0.3, "slack": 0.2, "sees": 0.0}},
    {"who": "Drizzle", "says": "Medium", "color": "drizzle", "eyes": "one", "wears": ["headphones"], "off": 0.38, "pace": 0.036, "tries": 22, "sweeps": {"soft": 0.4, "slack": 0.12, "sees": 0.2}},

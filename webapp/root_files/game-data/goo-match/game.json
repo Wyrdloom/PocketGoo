@@ -7,10 +7,10 @@
     "keywords": "match three, match 3, swap, jewels, candy, levels",
     "how": [
         "Drag a piece onto the one beside it to swap them. Three or more alike in a line clear.",
-        "Collect what's shown at the top before you run out of moves.",
+        "Collect what's shown at the top before you run out of moves. If you do run out, you get five more as often as you need, and only the gift is lost.",
         "Four in a line make a rocket, an L or a T makes a bomb, and five in a line make a rainbow. Match a rocket or bomb to set it off, and swap a rainbow with any color to clear all of it.",
         "Some levels have goo under the pieces. Clear a piece to wash off the goo below it.",
-        "Stuck? The hammer clears one piece, the swirl mixes the board, and the rainbow brush turns a piece into a rainbow. You win more by finishing levels."
+        "Stuck? The hammer clears one piece, the swirl mixes the board, and the rainbow brush turns a piece into a rainbow. Finishing a level without extra moves wins you another."
     ],
     "tips": [
         "Matches near the bottom move the most pieces, so they often set off more by themselves.",

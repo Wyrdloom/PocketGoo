@@ -91,7 +91,7 @@ fn most(stars) { let sets = this.cards.len() / alike(); if alike() == 3 { sets *
 fn finished() {
     if this.matched.len() < this.cards.len() || demo() { return false; }
     let stars = if this.turns <= this.most(3) { 3 } else if this.turns <= this.most(2) { 2 } else { 1 };
-    #{ won: true, text: "All matched in " + this.turns + " turns, for " + (if stars == 3 { "all 3 stars!" } else { "" + stars + (if stars == 1 { " star. " } else { " stars. " }) + (stars + 1) + " stars take " + this.most(stars + 1) + "." }) }
+    #{ won: true, text: "All matched in " + counted(this.turns, "turn") + ", for " + (if stars == 3 { "all 3 stars!" } else { "" + stars + (if stars == 1 { " star. " } else { " stars. " }) + counted((stars + 1), "star") + " take " + this.most(stars + 1) + "." }) }
 }
 
 fn status() { "Turns: " + this.turns + (if alike() == 3 { ". Threes: " } else { ". Pairs: " }) + this.matched.len() / alike() + " of " + this.cards.len() / alike() }
@@ -135,7 +135,7 @@ fn demo_tour() { [0, 4, 5, 3, 2] }
 fn demo_frame(seconds) {
     if this.demo_waits(seconds) || this.wait > 0.0 { return; }
     if this.auto.aim != () { this.on_tap(this.auto.aim / level().cols, this.auto.aim % level().cols); this.demo_aims((), 0.45); return; }
-    if this.matched.len() == this.cards.len() { this.demo_ends("All matched in " + this.turns + " turns!"); return; }
+    if this.matched.len() == this.cards.len() { this.demo_ends("All matched in " + counted(this.turns, "turn") + "!"); return; }
     // Where each picture was seen, and the cards that weren't yet
     let known = #{}; let unseen = [];
     for i in 0..this.cards.len() {

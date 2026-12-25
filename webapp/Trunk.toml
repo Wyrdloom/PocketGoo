@@ -2,10 +2,17 @@
 stage = "post_build"
 command = "webapp_post_build"
 
+# The games' Rust code, then the music (music/), a WebAssembly file of its own that only somebody who turns music on loads.
+# (One hook for both: Trunk runs the hooks of a stage at the same time, and two wasm-packs trip over each other when both
+# fetch a new wasm-bindgen)
 [[hooks]]
 stage = "pre_build"
-command = "wasm-pack"
-command_arguments = ["build", "--target", "web", "--out-dir", "pkg"]
+command = "pwsh"
+command_arguments = ["-NoProfile", "-Command", "wasm-pack build --target web --out-dir pkg; if ($LASTEXITCODE) { exit 1 }; wasm-pack build ../music --target web --out-dir ../webapp/pkg/band --out-name music; exit $LASTEXITCODE"]
+# (Every Windows server has this one)
+[hooks.windows]
+command = "powershell"
+command_arguments = ["-NoProfile", "-Command", "wasm-pack build --target web --out-dir pkg; if ($LASTEXITCODE) { exit 1 }; wasm-pack build ../music --target web --out-dir ../webapp/pkg/band --out-name music; exit $LASTEXITCODE"]
 
 [watch]
 # Paths to watch. The `build.target`'s parent folder is watched by default.

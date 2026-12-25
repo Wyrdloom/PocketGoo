@@ -11,7 +11,7 @@ fn tell(part) {
     this.told.push(part);
     this.say_lines(lines);
 }
-fn say_lines(lines) { this.talk = lines; this.said = 0; line_begins(); this.stick = (); this.pull = [0.0, 0.0]; }
+fn say_lines(lines) { this.talk = lines; this.said = 0; line_begins(); this.stick = (); if this.pull == () || type_of(this.pull) == "array" { this.pull = [0.0, 0.0]; } }
 fn hush() { this.talk = []; this.said = 0; }
 
 // (So a tap meant for the game doesn't take a line away unread)

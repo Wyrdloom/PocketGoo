@@ -2,6 +2,7 @@
     "name": "Goo Islands",
     "order": 1,
     "category": "Strategy",
+    "music": "sky-sails",
     "icon": "anchor",
     "description": "Sail a little boat through the fog, settle the islands you find, and lay out trade routes so everyone gets what they need.",
     "keywords": "island, sailing, boat, ship, trade, trading, ocean, sea, explore, settle, sim, simulation, idle, tycoon, routes, relaxing",
@@ -18,7 +19,8 @@
         "Rope makes cloth, cloth makes lanterns, and lanterns light the crystal caves. Look for the next one along.",
         "Watch the little cloud over an island. It shows what it's out of.",
         "The wind turns slowly. With it behind you, you sail a good deal faster.",
-        "Your boats go on earning while you're away, for up to a day."
+        "Your boats go on earning while you're away, for up to a day.",
+        "Goos you meet at sea may ask for something. Both answers are good, and some want a ride to another island. Far out, goos on the islands have wishes too."
     ],
     "keys": "Steer with the arrow keys or W, A, S, D. Press E to go ashore or set sail, C for the chart, B for your boats, and G to sail to your goal. On an island and the chart, move with the arrow keys and press Enter to choose. Backspace closes.",
     "pad_how": "Steer with the stick or D-pad. X goes ashore or sets sail, Y opens the chart, B closes, RT sails to your goal, and RB goes to the buttons and back. On an island and the chart, move with the stick and press A to choose.",
@@ -653,132 +655,28 @@
             }
         ],
         "people": {
-            "you": {
-                "who": "You",
-                "color": "hero",
-                "mood": "happy"
-            },
-            "tansy": {
-                "who": "Nan Tansy",
-                "color": "g_tansy",
-                "mood": "happy",
-                "hat": "flower",
-                "hat_color": "rose",
-                "wears": [
-                    "straw_hat"
-                ]
-            },
-            "bobbin": {
-                "who": "Bobbin",
-                "color": "g_bobbin",
-                "mood": "happy",
-                "wears": [
-                    "bow",
-                    "scarf"
-                ]
-            },
-            "ember": {
-                "who": "Ember",
-                "color": "g_ember",
-                "mood": "happy",
-                "wears": [
-                    "helmet"
-                ]
-            },
-            "murmur": {
-                "who": "Murmur",
-                "color": "g_murmur",
-                "mood": "worried",
-                "eyes": "slits",
-                "wears": [
-                    "headphones"
-                ]
-            },
-            "cinder": {
-                "who": "Cinder",
-                "color": "g_cinder",
-                "mood": "happy",
-                "eyes": "one",
-                "wears": [
-                    "horns"
-                ]
-            },
-            "shiver": {
-                "who": "Shiver",
-                "color": "g_shiver",
-                "mood": "happy",
-                "wears": [
-                    "beanie",
-                    "scarf"
-                ]
-            },
-            "coral": {
-                "who": "Coral",
-                "color": "g_coral",
-                "mood": "joy",
-                "wears": [
-                    "crown"
-                ]
-            },
-            "keeper": {
-                "who": "Old Beam",
-                "color": "g_keeper",
-                "mood": "sleepy",
-                "wears": [
-                    "glasses",
-                    "wizard_hat"
-                ]
-            },
-            "far0": {
-                "who": "Dot",
-                "color": "g_bobbin",
-                "mood": "happy",
-                "wears": [
-                    "flowers"
-                ]
-            },
-            "far1": {
-                "who": "Fig",
-                "color": "g_murmur",
-                "mood": "happy",
-                "eyes": "one",
-                "wears": [
-                    "bow_tie"
-                ]
-            },
-            "far2": {
-                "who": "Tock",
-                "color": "g_keeper",
-                "mood": "happy",
-                "wears": [
-                    "monocle",
-                    "top_hat"
-                ]
-            },
-            "far3": {
-                "who": "Pim",
-                "color": "g_tansy",
-                "mood": "joy",
-                "wears": [
-                    "party_hat"
-                ]
-            },
-            "far4": {
-                "who": "Bramble",
-                "color": "g_cinder",
-                "mood": "happy",
-                "wears": [
-                    "moustache"
-                ]
-            },
-            "far5": {
-                "who": "Mizzle",
-                "color": "g_shiver",
-                "mood": "sleepy",
-                "wears": [
-                    "halo"
-                ]
-            }
+            "you": {"who": "You", "color": "hero", "mood": "happy"},
+            "tansy": {"who": "Nan Tansy", "color": "g_tansy", "mood": "happy", "hat": "flower", "hat_color": "rose", "wears": ["straw_hat"]},
+            "bobbin": {"who": "Bobbin", "color": "g_bobbin", "mood": "happy", "wears": ["bow", "scarf"]},
+            "ember": {"who": "Ember", "color": "g_ember", "mood": "happy", "wears": ["helmet"]},
+            "murmur": {"who": "Murmur", "color": "g_murmur", "mood": "worried", "eyes": "slits", "wears": ["headphones"]},
+            "cinder": {"who": "Cinder", "color": "g_cinder", "mood": "happy", "eyes": "one", "wears": ["horns"]},
+            "shiver": {"who": "Shiver", "color": "g_shiver", "mood": "happy", "wears": ["beanie", "scarf"]},
+            "coral": {"who": "Coral", "color": "g_coral", "mood": "joy", "wears": ["crown"]},
+            "keeper": {"who": "Old Beam", "color": "g_keeper", "mood": "sleepy", "wears": ["glasses", "wizard_hat"]},
+            "far0": {"who": "Dot", "color": "g_bobbin", "mood": "happy", "wears": ["flowers"]},
+            "far1": {"who": "Fig", "color": "g_murmur", "mood": "happy", "eyes": "one", "wears": ["bow_tie"]},
+            "far2": {"who": "Tock", "color": "g_keeper", "mood": "happy", "wears": ["monocle", "top_hat"]},
+            "far3": {"who": "Pim", "color": "g_tansy", "mood": "joy", "wears": ["party_hat"]},
+            "far4": {"who": "Bramble", "color": "g_cinder", "mood": "happy", "wears": ["moustache"]},
+            "far5": {"who": "Mizzle", "color": "g_shiver", "mood": "sleepy", "wears": ["halo"]},
+            "drift": {"who": "Bobber", "color": "#ff9d5c", "mood": "happy", "wears": ["straw_hat", "backpack"]},
+            "gale": {"who": "Gale", "color": "#58d0c0", "mood": "joy", "wears": ["scarf", "wings"]},
+            "dive": {"who": "Plunk", "color": "#58b8f0", "mood": "happy", "wears": ["glasses"]},
+            "maps": {"who": "Inkwell", "color": "#9b7bff", "mood": "happy", "wears": ["glasses", "beanie"]},
+            "tuba": {"who": "Tuba", "color": "#ff7f9f", "mood": "joy", "wears": ["headphones"]},
+            "nest": {"who": "Peep", "color": "#ffe07a", "mood": "worried", "wears": ["bow"]},
+            "captain": {"who": "Captain Plop", "color": "#6ed35c", "mood": "happy", "wears": ["top_hat", "monocle"]}
         },
         "tale": {
             "start": [
@@ -905,6 +803,17 @@
             "You're just in time for supper. Did you bring any?",
             "We've been waving at clouds all year.",
             "Mind the jetty. It's younger than it looks."
+        ],
+        "callers": [
+            {"id": "drift", "who": "drift", "has": "ride", "says": "My raft and I have parted ways. May I ride along to see a friend?", "picks": [{"says": "Hop aboard", "gives": "ride", "n": 70, "reply": "Hop aboard!"}, {"says": "Sell a paddle", "gives": "coins", "n": 25, "reply": "Off they go, splashing"}]},
+            {"id": "gale", "who": "gale", "says": "I can whistle up a wind. Shall I let it blow, or sell it by the jar?", "picks": [{"says": "Let it blow", "gives": "wind", "n": 70, "reply": "Hold on to your hat!"}, {"says": "Sell the jars", "gives": "coins", "n": 40, "reply": "Six jars of breeze, sold"}]},
+            {"id": "dive", "who": "dive", "says": "I dive for lost crates. A quick look, or all the way down?", "picks": [{"says": "A quick look", "gives": "coins", "n": 35, "reply": "A crate of spoons!"}, {"says": "All the way down", "gives": "later", "n": 75, "reply": "Down goes Plunk", "back": "Plunk found a chest!"}]},
+            {"id": "maps", "who": "maps", "has": "find", "says": "I draw odd things on maps. People laugh, but one of them is real!", "picks": [{"says": "Mark the real one", "gives": "map", "n": 1, "reply": "Look for a ? on the chart", "cost": 15}, {"says": "Sell the drawings", "gives": "coins", "n": 35, "reply": "Everybody wants a sea monster"}]},
+            {"id": "band", "who": "tuba", "says": "We're a band with no stage. Who should we play for?", "picks": [{"says": "Play for the islands", "gives": "crates", "n": 10, "reply": "Everybody works to the beat"}, {"says": "Pass the hat", "gives": "coins", "n": 40, "reply": "The hat came back full"}]},
+            {"id": "bandback", "who": "tuba", "has": "ride", "after": "band 0", "once": true, "says": "They loved us! There's a big show tonight, and we can't swim.", "picks": [{"says": "Hop aboard", "gives": "ride", "n": 130, "reply": "Hop aboard!"}, {"says": "Sell the tickets", "gives": "coins", "n": 90, "reply": "Every seat is sold"}]},
+            {"id": "egg", "who": "nest", "has": "ride", "says": "I'm minding an egg, and it's starting to wobble. Is there land nearby?", "picks": [{"says": "Hop aboard", "gives": "ride", "n": 80, "reply": "Gently now!"}, {"says": "Build it a nest", "gives": "later", "n": 95, "reply": "It's very cozy", "cost": 20, "back": "It hatched! It's a duck."}]},
+            {"id": "captain", "who": "captain", "says": "I had the biggest ship on the sea, until I looked inside a whale. Need a hand?", "picks": [{"says": "Take the wheel", "gives": "wind", "n": 90, "reply": "Full speed ahead!"}, {"says": "Count the coins", "gives": "coins", "n": 45, "reply": "Found some in the bilge"}]},
+            {"id": "cook", "who": "dive", "after": "dive 1", "says": "There's a whole pantry down there! Shall I send it around, or sell it?", "picks": [{"says": "Send it around", "gives": "crates", "n": 14, "reply": "A crate for everybody"}, {"says": "Sell it", "gives": "coins", "n": 60, "reply": "Slightly damp, still sold"}]}
         ]
     },
     "colors": {

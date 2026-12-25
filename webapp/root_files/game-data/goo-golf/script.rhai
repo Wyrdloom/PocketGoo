@@ -1056,8 +1056,8 @@ fn status() {
 }
 fn finished() { false }
 fn share() {
-    if this.players == 2 && this.sums[0] + this.sums[1] > 0 { return "Goo Golf for two: " + this.sums[0] + " to " + this.sums[1] + " strokes."; }
-    if this.trek.level <= this.best.len() && this.best[this.trek.level - 1] > 0 { "I did " + this.now.name + " in " + this.best[this.trek.level - 1] + if this.best[this.trek.level - 1] == 1 { " stroke!" } else { " strokes!" } } else { this.trek_total() + " stars in Goo Golf!" }
+    if this.players == 2 && this.sums[0] + this.sums[1] > 0 { return "Goo Golf for two: " + this.sums[0] + " to " + counted(this.sums[1], "stroke") + "."; }
+    if this.trek.level <= this.best.len() && this.best[this.trek.level - 1] > 0 { "I did " + this.now.name + " in " + this.best[this.trek.level - 1] + if this.best[this.trek.level - 1] == 1 { " stroke!" } else { " strokes!" } } else { counted(this.trek_total(), "star") + " in Goo Golf!" }
 }
 
 /* ---- Drawing ---- */

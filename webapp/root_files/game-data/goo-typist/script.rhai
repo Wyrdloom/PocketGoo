@@ -243,9 +243,9 @@ fn on_key(key) {
 fn status() { "" }
 fn finished() { false }
 fn share() {
-    if this.phase == "won" { return (if this.trek.level == 0 { "Today's Goo Typist: " } else { "Goo Typist: " }) + this.words_a_minute() + " words a minute, " + this.right_part() + "% right, and " + this.stars_now() + " of 3 stars."; }
+    if this.phase == "won" { return (if this.trek.level == 0 { "Today's Goo Typist: " } else { "Goo Typist: " }) + counted(this.words_a_minute(), "word") + " a minute, " + this.right_part() + "% right, and " + this.stars_now() + " of 3 stars."; }
     if this.trek.reached < 2 { return ""; }
-    "I typed my way through " + min(this.trek.reached - 1, trek_last()) + " levels and won " + this.trek_total() + " stars."
+    "I typed my way through " + counted(min(this.trek.reached - 1, trek_last()), "level") + " and won " + counted(this.trek_total(), "star") + "."
 }
 
 /* ---- Drawing ---- */
@@ -313,7 +313,7 @@ fn draw() {
     if this.phase == "won" {
         this.draw_garden();
         for i in 0..5 { goo(#{ name: "glad" + i, x: 0.07 + i * 0.176, y: 0.17 - abs(wave(3.0, i * 1.3)) * 0.05, size: 0.155, color: "g" + i, mood: "joy" }); }
-        this.draw_trek_end(#{ title: "The garden is safe!", good: true, stars: this.stars_now(), goo: "hero", says: this.words_a_minute() + " words a minute, " + this.right_part() + "% right" });
+        this.draw_trek_end(#{ title: "The garden is safe!", good: true, stars: this.stars_now(), goo: "hero", says: counted(this.words_a_minute(), "word") + " a minute, " + this.right_part() + "% right" });
         this.draw_talk(); return;
     }
     this.draw_garden();

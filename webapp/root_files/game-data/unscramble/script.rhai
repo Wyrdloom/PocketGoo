@@ -12,18 +12,23 @@ fn word() {
     word
 }
 
+// On a phone held sideways: the words, and beside them the letters over the buttons
+fn sideways() { [[0.02, 0.0, 0.96, 0.63], [0.0, 0.65, 1.0, 0.36], [0.02, 1.02, 0.96, 0.17]] }
 fn spots() {
     let list = [];
     let count = this.letters.len();
     let size = 0.96 / count;
     for i in 0..count {
-        if !this.picked.contains(i) { list.push(#{ id: "" + i, x: 0.02 + i * size + 0.005, y: 0.86, w: size - 0.01, h: size - 0.01, label: this.letters[i] }); }
+        // (One in the word goes back when it's tapped)
+        let at = this.picked.index_of(i);
+        list.push(#{ id: "" + i, x: 0.02 + (if at < 0 { i } else { at }) * size + 0.005, y: if at < 0 { 0.86 } else { 0.68 }, w: size - 0.01, h: size - 0.01, label: this.letters[i] + if at < 0 { "" } else { ", in your word" } });
     }
     list
 }
 
 fn on_spot(id) {
-    this.picked.push(parse_int(id));
+    let at = this.picked.index_of(parse_int(id));
+    if at >= 0 { this.picked.remove(at); } else { this.picked.push(parse_int(id)); }
     this.says = "";
     sound("pick");
     true
@@ -48,7 +53,7 @@ fn hint() {
     }
     this.tip.show += 1;
     this.hints = (this.hints ?? 0) + 1;
-    this.says = "" + this.tip.word.len() + " letters, starting with " + this.tip.word.sub_string(0, this.tip.show) + ".";
+    this.says = counted(this.tip.word.len(), "letter") + ", starting with " + this.tip.word.sub_string(0, this.tip.show) + ".";
     sound("pick");
     true
 }
@@ -58,7 +63,8 @@ fn enter() {
     this.picked = [];
     if word.len() < 3 { this.says = "Words need at least 3 letters."; return; }
     if this.found.contains(word) { this.says = "You've already found " + word + "."; return; }
-    if !this.words.contains(word.to_lower()) { this.says = word + " isn't in the word list."; shake(0.4); sound("no"); return; }
+    // (A game that was saved has the words that were known then, and there may be more now)
+    if !this.words.contains(word.to_lower()) && !is_word(word) { this.says = word + " isn't in the word list."; shake(0.4); sound("no"); return; }
     this.found.push(word);
     let whole = word.len() == this.letters.len();
     if this.tip != () && this.tip.word == word { this.tip = (); }
@@ -107,7 +113,7 @@ fn next_press() {
 
 fn finished() {
     if this.filled().len() < this.goal { return false; }
-    #{ won: true, text: "That's " + this.found.len() + " words" + (if this.hints > 0 { ", with " + this.hints + (if this.hints == 1 { " hint" } else { " hints" }) } else { "" }) + "! All the letters make " + this.full.to_upper() + "." }
+    #{ won: true, text: "That's " + counted(this.found.len(), "word") + (if this.hints > 0 { ", with " + this.hints + (if this.hints == 1 { " hint" } else { " hints" }) } else { "" }) + "! All the letters make " + this.full.to_upper() + "." }
 }
 
 fn status() { if this.says != "" { this.says } else { "Words: " + this.filled().len() + " of " + this.goal } }

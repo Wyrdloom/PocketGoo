@@ -734,6 +734,11 @@
                 "url": "/games/goo-lords"
             },
             {
+                "name": "Goo Mart",
+                "icon": "store",
+                "url": "/games/goo-mart"
+            },
+            {
                 "name": "Goo Merge",
                 "icon": "swords",
                 "url": "/games/goo-merge"

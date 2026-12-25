@@ -100,7 +100,7 @@ fn beside(r, c) { for to in [[r - 1, c], [r, c - 1], [r, c + 1], [r + 1, c]] { i
 fn spots() {
     if this.phase == "shop" {
         let all = [];
-        for i in 0..3 { let id = ["pick", "arm", "lamp"][i]; all.push(#{ id: id, x: 0.09, y: 0.42 + i * 0.235, w: 0.82, h: 0.21, label: this.named(id) + ", " + this.price(id) + " gems" }); }
+        for i in 0..3 { let id = ["pick", "arm", "lamp"][i]; all.push(#{ id: id, x: 0.09, y: 0.42 + i * 0.235, w: 0.82, h: 0.21, label: this.named(id) + ", " + counted(this.price(id), "gem") }); }
         all.push(#{ id: "on", x: 0.2, y: 1.15, w: 0.6, h: 0.13, label: "Mine " + this.mine });
         return all;
     }
@@ -221,6 +221,8 @@ fn draw() {
     sky("sky", "low");
     let high = this.rows.len();
     solid_block(#{ x: 0, y: -high / 2.0, z: -0.95, w: 9.4, h: high + 6.0, d: 0.6, color: land_of(this.at_mine()).color, look: "stone" });
+    // (Solid rock goes on to each side, for a wide screen)
+    for s in [-1, 1] { solid_block(#{ x: s * 14.6, y: -high / 2.0 - 1.4, z: -0.5, w: 19.0, h: high + 4.2, d: 1.5, color: mix("black", land_of(this.at_mine()).color, 0.35), look: "stone" }); solid_block(#{ x: s * 14.6, y: 0.78, z: -0.4, w: 19.0, h: 0.3, d: 1.8, round: 0.08, color: "dirt", look: "wood" }); }
     // The sides of the mine, and the ground above it with a lamp on each side
     for s in [-1, 1] { solid_block(#{ x: s * 4.35, y: -high / 2.0 + 0.5, z: 0.0, w: 1.6, h: high + 0.4, d: 1.5, color: "black", look: "stone" }); }
     for s in [-1, 1] {
@@ -257,7 +259,11 @@ fn block(r, c) {
     // Cracks grow as it's struck
     let worn = if b.kind == "black" { 0.0 } else { 1.0 - b.hp * 1.0 / b.most };
     if worn > 0.0 { for k in 0..(1 + worn * 5.0).to_int() { let a = k * 2.3 + r; solid_block(#{ x: x + sin(a) * 0.2, y: y + cos(a) * 0.2, z: 0.485 - bump, w: 0.05, h: 0.36, d: 0.02, roll: a * 57.0, color: "ink" }); } }
-    if b.gem > 0 { for k in 0..3 { let a = k * 2.1 + c; solid_can(#{ x: x + sin(a) * 0.2, y: y + 0.06 + cos(a) * 0.17, z: 0.56 - bump, w: 0.24, h: 0.3, top: 0.1, tilt: 25, roll: a * 50.0, color: "gem" + b.gem, look: "jelly" }); } }
+    if b.gem > 0 {
+        // (Cut stones, one more for each step up in worth, so nobody has to go by color)
+        let n = b.gem; let wide = [0.0, 0.52, 0.42, 0.38][n];
+        for k in 0..n { let a = (k * 360.0 / n + c * 40.0).to_radians(); let far = if n == 1 { 0.0 } else { 0.21 }; let tip = luck(r * 7 + c + k) * 30.0 - 15.0; for s in 0..2 { solid_can(#{ x: x + sin(a) * far, y: y + 0.05 + cos(a) * far, z: 0.5 + s * wide * 0.16 - bump, w: wide * (1.0 - s * 0.2), h: wide * (0.3 + s * 0.1), sides: 6, top: 0.62, tilt: 82, roll: tip, color: if s == 0 { mix("gem" + n, "ink", 0.25) } else { "gem" + n }, look: "jelly" }); } }
+    }
     if b.bomb { solid_ball(#{ x: x, y: y + 0.04, z: 0.5 - bump, size: 0.5, color: "bomb" }); solid_can(#{ x: x + 0.15, y: y + 0.3, z: 0.6 - bump, w: 0.07, h: 0.2, roll: 25, color: "dust" }); solid_ball(#{ x: x + 0.19, y: y + 0.42, z: 0.62 - bump, size: 0.12, color: "fuse", look: "glow" }); }
     if b.has == "friend" { solid_goo(#{ name: "stuck" + r + "-" + c, x: x, y: y - 0.2, z: 0.36 - bump, w: 0.52, h: 0.52, color: friend(this.friends ?? 0)[1], mood: if abs(this.row - r) + abs(this.col - c) < 3 { "joy" } else { "worried" } }); }
     if b.has == "drink" { solid_can(#{ x: x, y: y + 0.05, z: 0.56 - bump, w: 0.34, h: 0.36, top: 0.7, color: fade("crystal", 0.75), look: "jelly" }); solid_can(#{ x: x, y: y + 0.28, z: 0.56 - bump, w: 0.17, h: 0.12, color: "gold" }); }
@@ -305,7 +311,7 @@ fn over() {
         text("Dig!", 0.5, 1.212, 0.06, "light");
     } else if this.phase != "dig" && this.wait <= 0.0 {
         let won = this.phase == "won";
-        draw_card(#{ title: if won { if demo() { "Found it!" } else { "You found it!" } } else { "Out of swings" }, good: won, goo: "hero", says: if !won && (this.short ?? 0) > 0 && this.short < 5 { "Only " + this.short + (if this.short == 1 { " swing" } else { " swings" }) + " short! +" + this.found + " gems" } else { "+" + this.found + " gems" } }, [["shop", "Go on"]]);
+        draw_card(#{ title: if won { if demo() { "Found it!" } else { "You found it!" } } else { "Out of swings" }, good: won, goo: "hero", says: if !won && (this.short ?? 0) > 0 && this.short < 5 { "Only " + this.short + (if this.short == 1 { " swing" } else { " swings" }) + " short! +" + counted(this.found, "gem") } else { "+" + counted(this.found, "gem") } }, [["shop", "Go on"]]);
     }
 }
 

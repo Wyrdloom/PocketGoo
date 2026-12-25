@@ -26,6 +26,7 @@
     "background": "day2",
     "height": 1.6,
     "undo": false,
+    "music": "busy-little-goos",
     "daily": false,
     "timer": false,
     "keep": true,

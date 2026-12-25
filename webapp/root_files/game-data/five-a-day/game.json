@@ -8,19 +8,20 @@
     "keywords": "quiz, questions, general knowledge",
     "how": [
         "Tap the answer you think is right.",
-        "The right one turns green once you've picked.",
-        "There are five questions a day, and New Game gives you five more."
+        "The right one turns green once you've picked. Each one you get is a point.",
+        "There are five questions a day, and New Game gives you five more.",
+        "Once a game, **Take 2 Away** removes two wrong answers, and **Double It** makes one question worth two points. Press it before you answer."
     ],
     "tips": [
         "Rule out the answers you know are wrong first. Two left is much better than four.",
         "Take note of the ones you miss: the right answer is shown each time."
     ],
-    "keys": "Press 1 to 4 to answer, and N for the next question.",
+    "keys": "Press 1 to 4 to answer, and N for the next question. H takes two answers away, and D doubles a question.",
     "pad_how": "Move with the stick or D-pad and press A to answer, and Y for the next question.",
     "pad": { "y": "n" },
     "background": "backdrop",
     "backdrop": "glow",
-    "height": 1.16,
+    "height": 1.31,
     "undo": false,
     "timer": false,
     "solved": "Finished!",
@@ -38,10 +39,14 @@
         "missed": "#f5b5ab"
     },
     "sounds": {
+        "half": { "wave": "sine", "from": 520, "to": 780, "time": 0.14, "volume": 0.3 },
         "right": { "wave": "triangle", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 },
         "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 }
     },
-    "pieces": [{"type": "button", "id": "next", "picture": "arrow", "text": "Next", "x": 0.3, "y": 1.0, "w": 0.4, "h": 0.13, "key": "n", "fill": "tool", "color": "tooltext"}],
+    "pieces": [
+        {"type": "button", "id": "half", "text": "Take 2 Away", "x": 0.05, "y": 1.0, "w": 0.44, "h": 0.12, "key": "h", "fill": "tool", "color": "tooltext"},
+        {"type": "button", "id": "double", "text": "Double It", "x": 0.51, "y": 1.0, "w": 0.44, "h": 0.12, "key": "d", "fill": "tool", "color": "tooltext"},
+        {"type": "button", "id": "next", "picture": "arrow", "text": "Next", "x": 0.3, "y": 1.15, "w": 0.4, "h": 0.13, "key": "n", "fill": "tool", "color": "tooltext"}],
     "content": {
         "demo": [
             { "name": "How many days are in a leap year?", "answers": ["366", "365", "364", "360"] },

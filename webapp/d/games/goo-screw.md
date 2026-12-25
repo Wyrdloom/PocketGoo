@@ -36,7 +36,12 @@ A screw with no box open for it waits in a spare hole. Later boards have fewer o
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-screw/5.webp" ratio="0.617">
 
-Take out every screw to win. If a screw has no hole left to wait in, you're stuck, but Undo takes back as many steps as you like.
+Take out every screw to win. If one has no hole left to wait in, take it back, and you go on from where it can still be done.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-screw/6.webp" ratio="0.617">
+
+**Hint** points at a screw that works. Undo takes back as many steps as you like.
 
 </app-guide-step>
 </app-guide>
@@ -49,7 +54,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: choose a screw with the arrow keys, and press Enter to take it out.
+On a keyboard: choose a screw with the arrow keys, and press Enter to take it out. H gives a hint.
 
 With a controller, on a phone or a computer: choose a screw with the stick or D-pad, and press A to take it out. LB takes a step back. Start pauses, and LB takes back a step.
 

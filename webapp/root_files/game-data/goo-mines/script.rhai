@@ -206,6 +206,13 @@ fn draw() {
         }
     }
     grid_lines();
+    // Where a finger is, along its row and column too, so what it covers can still be told. It can slide before it lets go.
+    let at = if demo() { () } else { aimed() };
+    if at != () && "row" in at && !over {
+        let c = cell(at.row, at.col); let glow = fade("#ffffff", 0.32);
+        plain_rect(one.x, c.y, end.x + end.w - one.x, c.h, glow); plain_rect(c.x, one.y, c.w, end.y + end.h - one.y, glow);
+        frame(c.x - 0.004, c.y - 0.004, c.w + 0.008, c.h + 0.008, 0.015, 0.012, "hint2");
+    }
     if this.tip != () { ring_cells(if this.tip.more { this.tip.to } else { this.tip.at }, if this.tip.more { "hint2" } else { "hint" }); }
     rect(0.475, 1.02, 0.51, 0.11, 0.035, "note");
     if this.tip != () { text_box(this.tip.says, 0.49, 1.024, 0.48, 0.102, 0.037, "ink"); }

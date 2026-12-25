@@ -1,6 +1,7 @@
 {
     "name": "Goo Racing",
     "order": 0,
+    "music": "goo-grand-prix",
     "icon": "flag",
     "description": "Race goo karts in 3D on a new track every time. Steer through the bends, grab stars, and boost past your rivals.",
     "keywords": "kart, race, racing, cars, driving, 3d, laps",
@@ -8,13 +9,14 @@
         "Your kart drives by itself. Hold the left or right side to steer.",
         "Bends push you to the outside, so steer into them and stay off the rails.",
         "Pick up three stars to earn a boost. Press Boost to use one.",
-        "Drive over the yellow arrows for a free burst of speed, and go around puddles of goo.",
+        "Drive over the yellow arrows for a free burst of speed, and go around puddles of goo. Some races have ramps, snails crossing the road, or goo rain, which leaves more puddles every lap.",
         "Stay close behind a kart and its slipstream soon throws you past it. A gift box helps you catch up, or gives you a boost.",
         "Come first after three laps to win."
     ],
     "tips": [
         "Press Boost just before Go, and not sooner, for a flying start.",
         "Save a boost for a straight. In a bend it only pushes you wide.",
+        "A boost bowls a snail off the road and earns a star. A kart in the air passes over everything.",
         "Bumping a rival slows whoever hits from behind.",
         "The inside of a bend is shorter, but the stars are often on the outside."
     ],

@@ -32,7 +32,7 @@
        the one most players have as a favorite. It says so when none is left. */
     webui.define('app-next-daily', {
         preload: 'icon app:favorite',
-        attr: ['hidden'],
+        flags: ['hidden'],
         constructor() {
             const t = this;
             t._button = t.template.querySelector('button');
@@ -98,7 +98,7 @@
 <style type="text/css">
 :host { display:block; }
 :host([hidden]), [hidden] { display:none !important; }
-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; width:100%; min-height:44px; padding:0 14px; border:0; border-radius:14px; font:inherit; font-weight:bold; cursor:pointer; color:var(--color-success-offset, #fff); background:var(--color-success, #1a8a0f) linear-gradient(rgb(255 255 255 / 24%), rgb(255 255 255 / 6%) 48%, transparent 52%); box-shadow:inset 0 1px 0 rgb(255 255 255 / 35%), 0 3px 0 color-mix(in srgb, var(--color-success, #1a8a0f) 62%, #000); text-shadow:0 1px 1px rgb(0 0 0 / 35%); }
+button { display:inline-flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; width:100%; min-height:44px; padding:0 14px; border:0; border-radius:14px; font:inherit; font-weight:bold; cursor:pointer; color:var(--color-success-offset, #fff); --theme-color-offset:currentColor; background:var(--color-success, #1a8a0f) linear-gradient(rgb(255 255 255 / 24%), rgb(255 255 255 / 6%) 48%, transparent 52%); box-shadow:inset 0 1px 0 rgb(255 255 255 / 35%), 0 3px 0 color-mix(in srgb, var(--color-success, #1a8a0f) 62%, #000); text-shadow:0 1px 1px rgb(0 0 0 / 35%); }
 button:active:not(:disabled) { transform:translateY(3px); box-shadow:none; }
 @media (hover:hover) { button:hover:not(:disabled) { filter:brightness(1.12); } }
 button:focus-visible { outline:var(--focus-outline, 3px solid currentColor); outline-offset:var(--focus-offset, 2px); }

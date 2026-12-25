@@ -110,3 +110,6 @@ fn draw() {
 }
 
 fn size_for(words, s) { s * (if words.len() < 3 { 0.36 } else if words.len() == 3 { 0.31 } else { 0.25 }) }
+
+// On a phone held sideways: the board, then the rest beside it
+fn sideways() { this.quiz_sideways([0.03, 0.15, 0.95, 0.64]) }

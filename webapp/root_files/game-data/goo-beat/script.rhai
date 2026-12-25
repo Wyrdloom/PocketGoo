@@ -234,6 +234,8 @@ fn how_well() {
     for d in this.drops { all += d[2]; if d[3] == "sharp" { got += d[2]; } else if d[3] == "good" { got += d[2] * 0.8; } }
     limit(((got - this.stray * 0.3) / max(all, 1.0) * 100.0).round().to_int(), 0, 100)
 }
+// How many tunes have had three stars at a speed
+fn tunes_at(speed) { let n = 0; for i in 1..trek_last() + 1 { if (this.bests["" + i + " " + speed] ?? 0) >= 85 { n += 1; } } n }
 fn best_key() { "" + this.trek.level + " " + this.speed }
 fn tune_over() {
     this.share = this.how_well();
@@ -308,7 +310,7 @@ fn on_key(key) {
 }
 fn extra_spots() {
     let y = view_height() - 0.305; let all = [];
-    for i in 0..3 { all.push(#{ id: "speed" + i, x: 0.05 + i * 0.205, y: y, w: 0.195, h: 0.11, label: speeds()[i].name + if i == this.speed { ", chosen" } else { "" } }); }
+    for i in 0..3 { all.push(#{ id: "speed" + i, x: 0.05 + i * 0.205, y: y, w: 0.195, h: 0.11, label: speeds()[i].name + (if i == this.speed { ", chosen" } else { "" }) + ", " + this.tunes_at(i) + " of " + trek_last() + " tunes with three stars" }); }
     all.push(#{ id: "delay", x: 0.68, y: y, w: 0.27, h: 0.11, label: "Set the delay of the sound" });
     all
 }
@@ -385,7 +387,8 @@ fn draw_extras() {
         if s.id == "delay" { rect(s.x, s.y, s.w, s.h, 0.045, paint("shade")); text("Delay", mid, s.y + 0.04, 0.044, paint("light")); text("" + (this.delay * 1000.0).round().to_int() + " ms", mid, s.y + 0.082, 0.034, "star"); continue; }
         let i = parse_int(s.id.sub_string(5)); let on = i == this.speed;
         rect(s.x, s.y, s.w, s.h, 0.045, if on { "star" } else { paint("shade") }); text(speeds()[i].name, mid, s.y + 0.04, 0.044, if on { "ink" } else { paint("light") });
-        for k in 0..3 { plain_oval(mid - 0.035 + k * 0.026, s.y + 0.072, 0.018, 0.018, if k <= i { if on { "ink" } else { "star" } } else { "#8888aa66" }); }
+        // (Each speed has three stars of its own to win for every tune)
+        sign("star", mid - 0.068, s.y + 0.063, 0.036, 0.036, if on { "ink" } else { "star" }); text("" + this.tunes_at(i) + "/" + trek_last(), mid + 0.018, s.y + 0.082, 0.034, if on { "ink" } else { paint("light") });
     }
 }
 fn draw_top() {
@@ -477,7 +480,7 @@ fn draw_place(land, beat, joy) {
     }
     // The cloud they play for, and her rain
     let cy = 8.5 + wave(0.25, 1) * 0.12;
-    for q in [[-1.9, 0.0, 2.3], [-0.7, 0.35, 2.7], [0.8, 0.3, 2.6], [2.0, 0.0, 2.2]] { solid_ball(#{ x: q[0], y: cy + q[1] + beat * 0.06, z: -6.0, w: q[2], h: q[2] * 0.72, d: 1.8, color: ["#dfe9f4", "#b8a8e0", "#ffffff"][land] }); }
+    for q in [[-2.5, -0.15, 1.7], [-1.7, 0.1, 2.3], [-0.7, 0.4, 2.7], [0.8, 0.35, 2.6], [1.8, 0.05, 2.2], [2.6, -0.2, 1.5], [-1.2, -0.45, 1.7], [0.1, -0.5, 1.9], [1.3, -0.45, 1.6]] { solid_ball(#{ x: q[0], y: cy + q[1] + beat * 0.06, z: -6.0, w: q[2], h: q[2] * 0.72, d: 1.8, color: ["#dfe9f4", "#b8a8e0", "#ffffff"][land] }); }
     for i in 0..14 { let f = (luck(i * 7) + this.time * (0.7 + luck(i) * 0.3)) % 1.0; solid_ball(#{ x: (luck(i * 3 + 1) - 0.5) * 13.0, y: 9.0 - f * 9.0, z: -4.0 - luck(i * 5) * 5.0, w: 0.05, h: 0.45, d: 0.05, color: fade("#dff4ff", 0.6) }); }
 }
 fn build_place(land) {
@@ -500,8 +503,12 @@ fn build_place(land) {
                 for j in 0..3 { solid_ball(#{ x: x - 0.8 + j * 0.8, y: 1.85, z: z + 0.3, size: 0.5, color: ["#ffd23f", "#8fe0a0", "#ff9ab8"][(j + k) % 3] }); }
             } }
             for i in 0..7 {
-                let tall = i * 3 % 4; solid_block(#{ x: -15.0 + i * 5.0, y: 3.0 + tall, z: -26.0, w: 4.2, h: 8.0 + tall * 2.0, d: 3.0, round: 0.1, color: "#38286a" });
-                for j in 0..4 { solid_block(#{ x: -16.0 + i * 5.0 + (j % 2) * 2.0, y: 4.0 + (j / 2) * 2.0, z: -24.4, w: 0.8, h: 1.0, d: 0.1, color: "#ffd98a", look: "glow" }); }
+                let tall = i * 3 % 4; solid_block(#{ x: -15.0 + i * 5.0, y: 3.0 + tall, z: -26.0, w: 4.2, h: 8.0 + tall * 2.0, d: 3.0, round: 0.1, color: ["#4a3486", "#3c2c74", "#543a8a"][i % 3] });
+                // (Rows of windows, some of them lit, a ledge between floors, and a roof: a point, a dome, or a flat one with a tank)
+                let x = -15.0 + i * 5.0; let high = 7.0 + tall * 2.0;
+                for r in 0..3 + tall { let y = 1.4 + r * 1.9; if y > high - 0.8 { break; } solid_block(#{ x: x, y: y - 0.85, z: -24.45, w: 4.35, h: 0.12, d: 0.3, color: "#6a50a8" }); for j in 0..3 { let lit = luck(i * 13 + r * 5 + j) < 0.6; solid_block(#{ x: x - 1.25 + j * 1.25, y: y, z: -24.46, w: 0.82, h: 1.12, d: 0.1, round: 0.04, color: "#7a62b8" }); solid_block(#{ x: x - 1.25 + j * 1.25, y: y, z: -24.4, w: 0.62, h: 0.92, d: 0.1, color: if lit { ["#ffd98a", "#ffc46a", "#ffe9b8"][(i + j + r) % 3] } else { "#2a1e56" }, look: if lit { "glow" } else { "plain" } }); } }
+                solid_block(#{ x: x, y: high + 0.1, z: -25.8, w: 4.7, h: 0.4, d: 3.4, round: 0.08, color: "#8a6cc8" });
+                switch i % 3 { 0 => { solid_can(#{ x: x, y: high + 1.5, z: -26.0, w: 5.2, h: 2.5, top: 0, sides: 6, turn: 30, color: "#b0487e" }); } 1 => { solid_ball(#{ x: x, y: high + 0.3, z: -26.0, w: 3.6, h: 3.2, d: 3.0, color: "#3f7fb0" }); solid_can(#{ x: x, y: high + 2.3, z: -26.0, w: 0.16, h: 1.2, color: "#ffd23f" }); } _ => { for t in [-0.6, 0.6] { solid_can(#{ x: x + t, y: high + 0.7, z: -26.0, w: 0.16, h: 1.0, color: "#8a6cc8" }); } solid_can(#{ x: x, y: high + 1.7, z: -26.0, w: 1.9, h: 1.3, round: 0.1, color: "#6a50a8" }); solid_can(#{ x: x, y: high + 2.7, z: -26.0, w: 2.1, h: 0.8, top: 0, color: "#b0487e" }); } }
             }
         }
         _ => {

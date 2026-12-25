@@ -153,7 +153,7 @@ fn spots() {
     if this.phase == "won" { return if this.wait > 0.0 { [] } else { [#{ id: "on", x: 0.36, y: 1.36, w: 0.55, h: 0.13, label: "Site " + (this.site + 1) }, #{ id: "map", x: 0.09, y: 1.36, w: 0.23, h: 0.13, label: "Map of sites" }] }; }
     if !this.at_top() { return []; }
     let all = [];
-    for i in 0..4 { let id = upgrades()[i]; all.push(#{ id: id, x: 0.03 + i * 0.238, y: 1.23, w: 0.226, h: 0.29, label: named(id) + ", " + this.price(id) + " coins" }); }
+    for i in 0..4 { let id = upgrades()[i]; all.push(#{ id: id, x: 0.03 + i * 0.238, y: 1.23, w: 0.226, h: 0.29, label: named(id) + ", " + counted(this.price(id), "coin") }); }
     all.push(#{ id: "map", x: 0.03, y: 0.125, w: 0.13, h: 0.13, label: "Map of sites" });
     all
 }
@@ -510,7 +510,7 @@ fn tow() {
 }
 
 fn finished() { false }
-fn status() { if this.phase == "map" { return "Map of sites"; } "Site " + this.site + ", " + this.name + ". " + this.coins + " coins, " + this.cargo.len() + " of " + this.room() + " gems in the hold, battery " + (this.left / this.charge() * 100.0).round().to_int() + " percent" }
+fn status() { if this.phase == "map" { return "Map of sites"; } "Site " + this.site + ", " + this.name + ". " + counted(this.coins, "coin") + ", " + this.cargo.len() + " of " + this.room() + " gems in the hold, battery " + (this.left / this.charge() * 100.0).round().to_int() + " percent" }
 
 /* ---- Drawing. The view is 10 squares across, and follows the machine down ---- */
 
@@ -532,6 +532,8 @@ fn draw() {
     // Full screen shows more all round, so the ground goes on there in plain bands, darker as nobody can dig it
     for k in 1..5 { let y = max(top + ((k - 1) * high / 4) * u, -1.0); let end = if k == 4 { 3.0 } else { top + (k * high / 4) * u }; if end > y { plain_rect(-1.2, y, 3.4, end - y, "dirt" + k); } }
     let from = max(top, -1.0);
+    // (Stones and darker patches out there too, which go by with the ground)
+    if from < 1.7 { for i in 0..64 { let deep = (i / 2 * 0.137 + luck(i + 60) * 0.08 + top + 40.0) % 2.2 - 0.3; if deep < top + 0.03 { continue; } let x = if i % 2 == 0 { -0.04 - luck(i) * 1.0 } else { 1.04 + luck(i) * 1.0 }; let s = 0.03 + luck(i + 30) * 0.07; if i % 4 < 2 { plain_oval(x - s, deep, s * 2.0, s * 1.1, fade("edge", 0.5)); } else { oval(x - s * 0.3, deep, s * 0.6, s * 0.45, mix("dirt2", "edge", 0.3)); } } }
     for x in [-1.2, 1.0] { plain_rect(x, from, 1.2, 3.0 - from, fade("edge", 0.3)); }
     if top < -0.05 { plain_rect(0.0, from, 1.0, -0.05 - from, fade("edge", 0.3)); }
     plain_rect(0.0, 1.6, 1.0, 1.4, fade("edge", 0.3));
@@ -598,7 +600,9 @@ fn draw() {
         for r in 0..kinds.len() { for c in 1..wide() + 1 { let n = ((r + first) * 7 + c * 5) % 6; if holes[r][c] == 1 && n < 2 { plain_oval((c - 1) * u + 0.02 + n * 0.02, down + r * u + 0.045, 0.036, 0.026, mix("cave", "light", 0.1)); } } }
         let deeps = stretches(pools, 1, 99);
         lay(deeps, down, 0.05, 0.02, mix("water", "edge", 0.45));
-        lay(deeps, down, 0.0, 0.02, "water");
+        lay(deeps, down, 0.0, 0.02, mix("water", "light", 0.18));
+        // (Darker away from its edges, as the cave is)
+        lay(deeps, down, -0.03, 0.13, mix("water", "edge", 0.12));
     }
     if top > -0.1 { let green = this.pale("grass"); let green2 = this.pale("grass2"); plain_rect(-1.2, top - 0.012, 3.4, 0.03, green); for i in -14..42 { plain_oval(i * 0.042 - 0.04, top - 0.008, 0.05, 0.045 + (i % 3) * 0.008, green); } for i in -18..50 { let x = i * 0.033; line(x, top - 0.008, x + sin(this.time * 1.5 + i * 0.7) * 0.008, top - 0.034 - (i % 4) * 0.005, 0.006, if i % 2 == 0 { green } else { green2 }); } line(-1.2, top - 0.012, 2.2, top - 0.012, 0.008, green2); for c in 0..wide() { if this.ground[0][c] == 0 { plain_rect(c * u - 0.01, top - 0.022, u + 0.02, 0.08, "edge"); plain_rect(c * u, top - 0.022, u, 0.1, "cave"); } } }
     for r in first..last {
@@ -607,12 +611,13 @@ fn draw() {
             let y = top + r * u;
             let k = this.ground[r][c];
             if k > 5 { this.draw_square(k, x, y, c, r); }
-            if k == 5 { oval(x + 0.004, y + 0.006, u - 0.008, u - 0.012, "boulder"); oval(x + 0.022, y + 0.018, u * 0.36, u * 0.3, mix("boulder", "light", 0.3)); continue; }
+            if k == 5 { oval(x + 0.004, y + 0.006, u - 0.008, u - 0.012, "boulder"); plain_oval(x + 0.014, y + 0.05, u * 0.7, u * 0.36, mix("boulder", "edge", 0.22)); plain_oval(x + 0.012, y + 0.014, u * 0.7, u * 0.62, "boulder"); plain_oval(x + 0.022, y + 0.02, u * 0.3, u * 0.2, mix("boulder", "light", 0.4)); for b in [[0.056, 0.03, 0.014], [0.036, 0.056, 0.011], [0.066, 0.058, 0.009]] { plain_oval(x + b[0], y + b[1], b[2], b[2] * 0.8, mix("boulder", "edge", 0.3)); } continue; }
             let n = this.ore[r][c];
             if n == 9 { this.draw_goal(x + 0.05, y + 0.052, 0.094); }
             else if n == 8 { draw_key(x + 0.05, y + 0.05 + wave(2.0, 0.0) * 0.004, 0.08); }
             else if n == 7 { draw_tile(x + 0.05, y + 0.05, 0.07, this.marks[0] == [c, r]); }
-            else if n > 0 { let s = 0.062 + n * 0.004; glow(x + 0.02, y + 0.02, 0.06, 0.06, 0.03, fade("g" + n, 0.35)); if n == 1 { sign("drop", x + 0.05 - s / 2, y + 0.05 - s / 2, s, s, "g1"); } else if n == 2 { rect(x + 0.05 - s / 2, y + 0.05 - s * 0.33, s, s * 0.66, 0.012, "g2"); } else { sign(if n == 3 { "diamond" } else { "gem" }, x + 0.05 - s / 2, y + 0.05 - s / 2, s, s, "g" + n); } let shine = wave(1.1, r * 1.7 + c * 2.9); if n > 1 && shine > 0.8 { let g = (shine - 0.8) * 0.17; sign("star", x + 0.068 - g / 2, y + 0.034 - g / 2, g, g, "light"); } }
+            else if n > 0 { let s = 0.062 + n * 0.004; glow(x + 0.02, y + 0.02, 0.06, 0.06, 0.03, fade("g" + n, 0.35)); if n == 1 { sign("drop", x + 0.05 - s / 2, y + 0.05 - s / 2, s, s, "g1"); } else if n == 2 { rect(x + 0.05 - s / 2, y + 0.05 - s * 0.33, s, s * 0.66, 0.012, "g2"); plain_rect(x + 0.05 - s * 0.36, y + 0.05 - s * 0.24, s * 0.72, s * 0.2, 0.004, mix("g2", "light", 0.5)); } else { sign(if n == 3 { "diamond" } else { "gem" }, x + 0.05 - s / 2, y + 0.05 - s / 2, s, s, "g" + n); // (The flat face on top, and the light on its left)
+                    if n == 3 { plain_sign("diamond", x + 0.05 - s * 0.26, y + 0.05 - s * 0.3, s * 0.52, s * 0.52, mix("g3", "light", 0.32)); } else { plain_rect(x + 0.05 - s * 0.24, y + 0.05 - s * 0.36, s * 0.48, s * 0.16, 0.003, mix("g4", "light", 0.55)); triangle(x + 0.05 - s * 0.2, y + 0.05 + s * 0.36, s * 0.4, -s * 0.5, mix("g4", "light", 0.3)); } } let shine = wave(1.1, r * 1.7 + c * 2.9); if n > 1 && shine > 0.8 { let g = (shine - 0.8) * 0.17; sign("star", x + 0.068 - g / 2, y + 0.034 - g / 2, g, g, "light"); } }
         }
     }
     if high < first + 18 { plain_rect(-1.2, top + high * u, 3.4, 2.0, "edge"); }
@@ -817,7 +822,7 @@ fn draw_fair() {
     rect(0.07, 1.02, 0.86, 0.48, 0.05, "panel");
     text(if this.fresh { "Piece " + this.pieces() + " of 8 is home!" } else if demo() { "The treasure is found!" } else { "You found the treasure!" }, 0.5, 1.08, 0.058, "button");
     for i in 0..3 { let big = if i == 1 { 0.12 } else { 0.1 }; sign("star", 0.5 + (i - 1) * 0.13 - big / 2, 1.185 - big / 2, big, big, if i < this.won { "gold" } else { "closed" }); }
-    text(if this.won < 3 { "+" + this.prize() + " coins. Tiles: " + (this.won - 1) + " of 2" } else { "+" + this.prize() + " coins, and both tiles" }, 0.5, 1.295, 0.044, "ink");
+    text(if this.won < 3 { "+" + counted(this.prize(), "coin") + ". Tiles: " + (this.won - 1) + " of 2" } else { "+" + counted(this.prize(), "coin") + ", and both tiles" }, 0.5, 1.295, 0.044, "ink");
     rect(0.36, 1.36, 0.55, 0.13, 0.05, "button");
     text("Site " + (this.site + 1), 0.635, 1.425, 0.056, "light");
     rect(0.09, 1.36, 0.23, 0.13, 0.05, "good");
@@ -923,7 +928,7 @@ fn over() {
         text(if demo() { "The treasure is found!" } else { "You found the treasure!" }, 0.5, 0.83, 0.062, "button");
         this.draw_chest(0.36, 1.06, 0.2);
         goo(#{ name: "cheer", x: 0.52, y: 0.93, size: 0.22, color: "hero", mood: "joy" });
-        text("+" + this.prize() + " coins", 0.5, 1.26, 0.056, "ink");
+        text("+" + counted(this.prize(), "coin"), 0.5, 1.26, 0.056, "ink");
         rect(0.36, 1.36, 0.55, 0.13, 0.05, "button");
         text("Site " + (this.site + 1), 0.635, 1.425, 0.056, "light");
         rect(0.09, 1.36, 0.23, 0.13, 0.05, "good");

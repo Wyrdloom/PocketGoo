@@ -194,7 +194,7 @@ fn status() {
     let one = this.isles[this.pick]; let need = this.need(this.pick);
     words + ". Island at row " + (one[1] + 1) + ", column " + (one[0] + 1) + " wants " + one[2] + " and has " + (one[2] - need) + if this.holds { ". Holding on: the arrows build" } else { "" }
 }
-fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Bridges: joined up " + n + if n == 1 { " lagoon" } else { " lagoons" } + ", " + this.trek_total() + " stars" } }
+fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Bridges: joined up " + n + if n == 1 { " lagoon" } else { " lagoons" } + ", " + counted(this.trek_total(), "star") } }
 
 /* ---- What a demo does ---- */
 fn watch_start() { this.trek_away(); }
@@ -203,10 +203,39 @@ fn step_press(tip) { let at = this.place(); let two = this.ways[tip.set[0][0]]; 
 
 /* ---- Drawing ---- */
 
+// The map's lagoon: an isle under every stop, and more around them with goos who wave
+fn draw_lagoon(lagoon) {
+    let page = this.trek.page;
+    camera_flat(0, 14, 13, 0, 0, 0, 12);
+    sky("#7fd4f4", "#c8f4ff"); sunlight(-0.45, 0.85, 0.45, 1);
+    solid_block(#{ x: 0, y: -0.8, z: 0, w: 70, h: 0.6, d: 50, color: mix("#1f9fc8", lagoon.grass, 0.14), look: "water" });
+    if model("isle", page) {
+        solid_can(#{ x: 0, y: -0.42, z: 0, w: 2.5, h: 0.34, round: 0.15, color: lagoon.shore });
+        solid_can(#{ x: 0, y: -0.2, z: 0, w: 2.0, h: 0.34, round: 0.14, color: lagoon.grass }); solid_can(#{ x: 0.05, y: -0.06, z: 0.03, w: 1.5, h: 0.2, round: 0.09, color: mix(lagoon.grass, "#ffffff", 0.16) });
+        for i in 0..4 { let a = i * 1.9 + 0.6; solid_ball(#{ x: sin(a) * 0.8, y: 0.03, z: cos(a) * 0.72, size: 0.2, color: ["#ffffff", "#ffe27a", "#ffc0dc"][i % 3] }); }
+        end_model();
+    }
+    if model("palm isle", page) {
+        solid_can(#{ x: 0, y: -0.42, z: 0, w: 3.6, h: 0.36, round: 0.16, color: lagoon.shore });
+        solid_can(#{ x: 0.1, y: -0.18, z: -0.1, w: 2.8, h: 0.4, round: 0.16, color: lagoon.grass }); solid_can(#{ x: 0.2, y: -0.02, z: -0.05, w: 2.1, h: 0.2, round: 0.09, color: mix(lagoon.grass, "#ffffff", 0.16) });
+        solid_tree(#{ x: -0.6, y: 0, z: -0.6, w: 1.4, h: 2.0, color: mix(lagoon.grass, "#2f9a6a", 0.4), trunk: "#8a5f50", seed: page });
+        solid_ball(#{ x: 1.1, y: 0.05, z: -0.5, w: 0.7, h: 0.5, d: 0.55, color: mix(lagoon.shore, "#7f8ab0", 0.4) });
+        end_model();
+    }
+    let i = 0;
+    for p in this.trek_map().places { let g = on_ground(p[0], p[1] + 0.035, 0); if g != () { solid_model("isle", #{ x: g.x, y: 0, z: g.z, turn: i * 77 }); } i += 1; }
+    let spots = [[-3.0, -7.0], [-10.6, -5.2], [10.4, -6.4], [-14.0, 1.0], [14.6, 0.4], [-9.4, 5.6], [9.0, 5.0], [-17.0, -7.0], [17.4, -5.0]];
+    for i in 0..spots.len() {
+        // (Only those on the screen, for a phone's sake)
+        let at = spots[i]; if abs(at[0]) > 7.6 + spare()[0] * 12.0 { continue; }
+        solid_model("palm isle", #{ x: at[0], y: 0, z: at[1], turn: (i % 3 - 1) * 14 });
+        solid_goo(#{ name: "local" + i, x: at[0] + 0.45, y: 0.03 + abs(wave(1.8, i * 1.3)) * 0.12, z: at[1] + 0.55, size: 1.05, color: lagoon.goos[i % 4], mood: if i % 3 == 1 { "joy" } else { "happy" } });
+    }
+}
 fn draw() {
     let lagoon = this.lagoon_now();
     if this.on_map() {
-        for i in 0..6 { let x = [0.1, 0.52, 0.86, 0.3, 0.64, 0.1][i]; let y = [0.42, 0.51, 0.74, 0.79, 1.06, 1.12][i]; draw_isle(x, y, 0.13, lagoon, i); goo(#{ name: "local" + i, x: x - 0.045, y: y - 0.075, size: 0.09, color: lagoon.goos[i % lagoon.goos.len()], mood: if i % 3 == 1 { "asleep" } else { "happy" } }); }
+        this.draw_lagoon(lagoon);
         this.draw_trek(); this.draw_talk(); return;
     }
     this.draw_board(lagoon);
@@ -272,3 +301,6 @@ fn spots() { this.logic_spots([]) }
 fn on_spot(id) { this.logic_spot(id) }
 fn on_key(key) { this.logic_key(key) }
 fn finished() { false }
+
+// On a phone held sideways: the board, then the rest beside it
+fn sideways() { let at = this.place(); let s = at[2]; this.logic_sideways([at[0] - s * 0.6, at[1] - s * 0.6, (this.w + 0.2) * s, (this.h + 0.2) * s], []) }

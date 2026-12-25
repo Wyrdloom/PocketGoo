@@ -317,6 +317,8 @@ fn on_drag_end() { if this.phase != "play" { return false; } if this.way.len() =
 fn on_tap(row, col) {
     let n = this.way.len();
     if n > 0 && this.way[n - 1] == [row, col] { this.send(); return true; }
+    // Tapping a letter that's in the word already goes back to it
+    for i in 0..this.way.len() { if this.way[i] == [row, col] { this.way.truncate(i + 1); sound("step"); return true; } }
     if this.reach(row, col) { return true; }
     this.drop_way();
     this.reach(row, col)
@@ -351,7 +353,7 @@ fn finished() { false }
 fn share() {
     if this.trek.level == 0 && this.phase == "won" { return "Today's Goo Speller: " + this.stars_now() + " of 3 stars in " + this.words + if this.words == 1 { " word" } else { " words" } + ". My longest was " + this.best + "."; }
     if this.trek.reached < 2 { return ""; }
-    "I cheered up " + min(this.trek.reached - 1, trek_last()) + " grumpy goos with words and won " + this.trek_total() + " stars."
+    "I cheered up " + min(this.trek.reached - 1, trek_last()) + " grumpy goos with words and won " + counted(this.trek_total(), "star") + "."
 }
 
 /* ---- Drawing ---- */

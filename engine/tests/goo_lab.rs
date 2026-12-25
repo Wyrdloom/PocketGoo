@@ -181,3 +181,30 @@ fn a_visitor_can_be_asked_for_another_wish() {
     }
     assert!(wishes.len() > 2);
 }
+
+/// Whatever room there is beside the view, everything can be pressed, lies over nothing else, and is on the screen.
+#[test]
+fn at_any_width_nothing_lies_over_anything_else_or_past_the_screen() {
+    for beside in [0.0_f32, 0.4, 0.8, 1.07, 1.6] {
+        let mut player = begin();
+        player.set_spare([beside, 0.0]).unwrap();
+        let few = found(&player);
+        for (a, b) in [(0, 0), (0, 1), (0, 2), (0, 3), (1, 1), (1, 2), (1, 3), (2, 2), (2, 3), (3, 3)] {
+            mix(&mut player, &few[a], &few[b]);
+            hush(&mut player);
+        }
+        tap(&mut player, &few[0]);
+        let a = if beside < 0.75 { 0.0 } else { beside };
+        let spots: Vec<_> = player.spots().iter().map(|s| (s.id.clone(), s.x, s.y, s.w, s.h)).collect();
+        for id in ["wish", "lamp", "clear", "kind8", "goo0"] {
+            assert!(spots.iter().any(|s| s.0 == id), "no {id} at {beside}");
+        }
+        for (i, s) in spots.iter().enumerate() {
+            assert!(s.1 >= -a && s.1 + s.3 <= 1.0 + a && s.2 >= 0.0 && s.2 + s.4 <= 1.6, "at {beside}: {s:?}");
+            for o in &spots[i + 1..] {
+                let apart = s.1 + s.3 <= o.1 + 0.001 || o.1 + o.3 <= s.1 + 0.001 || s.2 + s.4 <= o.2 + 0.001 || o.2 + o.4 <= s.2 + 0.001;
+                assert!(apart, "at {beside}: {s:?} over {o:?}");
+            }
+        }
+    }
+}

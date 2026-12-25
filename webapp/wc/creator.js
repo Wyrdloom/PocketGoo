@@ -59,7 +59,7 @@
             ['fn open_link(code) { "fresh" }', 'Somebody opened an address with such a code: show what it stands for, and leave what the player has of their own as it is. Anyone can write such a code, so check every part of it, and never show any of it as words.'],
             ['fn describe(row, col) { "" }', 'A cell in words, for people who can\'t see it.'],
             ['fn lit(id) { false }', 'Whether a button is shown as on.'],
-            ['fn shows(id) { true }', 'Whether a button is there.'],
+            ['fn shows(id) { true }', 'Whether a button is there. It can give another place for it too, as #{ x, y, w, h }.'],
             ['fn has_grid() { true }', 'Whether the grid is there now. Without it, the arrow keys go between spots, such as on a map of levels.'],
         ]],
         ['Ready-made parts', [
@@ -90,7 +90,7 @@
             ['draw_button(b, "Go", "hero", true);', 'A spot drawn as a button. The last is false for one that can\'t be pressed now. fits(words, wide, most) is how large words can be in a width.'],
             ['this.time_away(86400)', 'Seconds since it was last asked, up to that many, for things that go on while nobody plays. A clock that was set back counts as none.'],
             ['if this.spend(20) { }', 'Pays from this.coins, or says how many more it takes and answers false. this.say_so("Saved!") shows a few words for a moment, with this.note_frame(seconds) in on_frame and this.draw_note(0.2) in draw. The state needs coins, note: "", and note_time: 0.0. coins_text(120, x, y, size, "ink") draws a coin and how many.'],
-            ['draw_goal_card(#{ says: "Plant five trees", n: 5 }, 3, this.goal, 0.122, "star");', 'What to do next, on a card across the view, with how much of it is done, which goal it is, so a new one pops, how far down, and a sign. n: 0 is for words alone. draw_rank(2, 5, x, y, 0.056) draws stars in a row, 2 of 5 bright, and hour_words(6.5) is 06:30.'],
+            ['draw_goal_card(#{ says: "Plant five trees", n: 5 }, 3, this.goal, 0.122, "star");', 'What to do next, on a card across the view, with how much of it is done, which goal it is, so a new one pops, how far down, and a sign. One more number after the sign moves it so far right, or left below 0, as beside a view with spare() room. n: 0 is for words alone. draw_rank(2, 5, x, y, 0.056) draws stars in a row, 2 of 5 bright, and hour_words(6.5) is 06:30.'],
             ['this.welcome_back();', 'First in on_frame, for a game that earns while nobody plays, up to a day: from this.avg, its coins a day lately, and the setting away_hours_a_day, how many of its days an hour is worth. While this.away isn\'t (), draw this.draw_welcome("hero") and give card_spots([["take", "Collect"]]), which calls this.take_away(). Write came_back() for more to happen then. The state needs avg: 0.0, away: (), and last_seen: ().'],
             ['let row = riddle_row([["undo", 1, "Undo", "Take back a move", this.moves == 0], ["hint", 1, "Hint", "Show a good move"]]);', 'For a puzzle that\'s done in moves: a row of buttons along the bottom, for spots, each with its id, how wide it is beside the others, its words, words for a screen reader, and whether it can\'t be used now. draw_riddle_row(row, #{ hint: "good" }, "undo") draws them, with a color for some and the id of one that glows. The ids undo, again, hint, wait, rewind, left, right, and flip have signs.'],
             ['draw_riddle_top(map_button, "4. After You", "Moves 3", riddle_stars(3, this.least));', 'The top of such a puzzle: the button for the map, a name, how many moves, and the stars they give. riddle_stars(moves, least) is 1 to 3, riddle_most(3, least) the most moves that still give that many, and riddle_tells(moves, "move", hints, least) says at the end how it went.'],
@@ -99,7 +99,11 @@
             ['draw_nudge(this.words());', 'For a puzzle on a grid with a Hint button at the bottom left, as in Slime Trail: words beside the button. ring_cells([[0, 1], [2, 2]], "hint") rings cells in a color that breathes, and "Solved!" + with_hints(this.hints) says how many hints it took, if any. In a hint, puzzle().solution is the puzzle\'s own answer when its maker gives one.'],
             ['let way = key_way(key);', 'Which way an arrow key goes: 0 up, 1 right, 2 down, 3 left, or -1. In on_frame, this.held_way(seconds, 0.15) gives a way for each more step while such a key is held, with held: 0.0 in the state. draw_way(x, y, z, way, "gold") draws an arrow in the scene, beside a place.'],
             ['fn theme() { #{ button: "hero", panel: "light" } }', 'The colors these use: shade, panel, ink, light, star, gold, good, bad, button, button_ink, off, closed, and path. One you leave out is your game\'s own color of that name, when it has one.'],
-            ['view_height()', 'How tall the view is.']
+            ['view_height()', 'How tall the view is.'],
+            ['let room = spare();', 'How much shows past each side of the view, and above and below it, such as [0.5, 0] in full screen on a phone held sideways. What you draw and press can go there: x from -0.5 to 1.5.'],
+            ['fn sideways() { [[0, 0, 1, 1], [0, 1, 1, 0.3]] }', 'The parts of the view, as [x, y, w, h], to set side by side in full screen on a phone held sideways: the board first, which is made as large as it can be, then what goes beside it, from the top down. You draw and are pressed as ever, all in your own view. Leave the gaps between parts empty, and give () for a screen that stays whole, such as a menu. is_sideways() says whether they stand so now. What\'s drawn between carried(true) and carried(false) is what the finger drags, so it stays with the finger from one part to another; hold_card does that by itself.'],
+            ['let at = shown_part(1);', 'Where one of the parts of sideways shows, counted from 0, as [x, y, w, h], or () when they aren\'t side by side. A 3D scene stays where the camera has it, so to show it beside the board, give it a part past the view\'s end, such as [0, 9, 1, 0.6], and move the camera to bring the scene there.'],
+            ['camera_in(0, 0.2, [0, 9, 8], [0, 0, 0], 34);', 'The same as camera, for a scene that sideways gives a part of its own, here part 0, which starts 0.2 down the view: held sideways, the scene shows in that part, as much larger. The eye and what it looks at are lists here.'],
         ]],
         ['Drawing', [
             ['rect(x, y, w, h, round, "ink");', 'A box, with light and shade. Degrees at the end turn it.'],
@@ -119,6 +123,7 @@
             ['text("Hello", x, y, size, "ink");', 'Words around a point. Also text_left and text_right. Degrees at the end turn them around that point, such as 180 for a player at the other end of the phone.'],
             ['text_box("Hello", x, y, w, h, size, "ink");', 'Words that wrap and shrink to fit a box.'],
             ['picture("name", x, y, w, h, "ink", degrees);', 'One of the game\'s pictures. The color is its tint.'],
+            ['picture_within("map", [x, y, w, h], "ink", [0, 0.2, 1, 0.6]);', 'The part of a picture that is inside the second box, for one bigger than its place, such as a map that can be zoomed.'],
             ['grid_lines();', 'The grid\'s lines again, over what\'s drawn.'],
             ['mix("ink", "#ffffff", 0.5)', 'A color between two.'],
             ['fade("ink", 0.5)', 'A see-through color.'],
@@ -228,6 +233,10 @@
             ['space("top", "low");', 'Space in place of a sky, all around: its dark color, the color of the dust in it, stars, and the sun.'],
             ['sunlight(-0.4, 0.8, 0.4, 1);', 'The way to the sun from the scene, and how bright it is, from 0 for night to 1. Without it, the sun is high on the left. Move it a little at a time, for a day that goes by.'],
             ['solid_planet(#{ x: 0, y: -60, z: 0, size: 110, sea: "sea", land: "land", air: "light", clouds: 0.5, lights: true, turn: this.time, seed: 3 });', 'A world seen from space, with ice, clouds that drift, and a night side, which has the lights of towns with lights. air is the glow around it, bands: true makes one of gas, in stripes of its two colors, fine: 4 makes its land and clouds that many times smaller, for one seen from near, and each seed has its own land.'],
+            ['no_shadows();', 'Nothing solid drawn after this casts a shadow, for things held up right before the camera.'],
+            ['draw_flames(x, y, z, 0.6);', 'A fire that sways, standing at y, about that wide and a bit taller. true at the end makes it a cold blue one. Draw it every step, not in a kept model, or it stands still.'],
+            ['draw_jar(x, y, z, 1.2, 2);', 'A jar of clear glass that wide and high, standing at y. Draw what it holds first.'],
+            ['draw_chest(x, y, z, 1, 0.8, "rose", "gold");', 'A treasure chest that wide, standing at y and facing the front, with how far open its lid is, from 0 to 1, its color, and the color of its bands. It is hollow, so put what it holds at y + 0.3 or higher.'],
             ['haze("low", 20, 60);', 'Far things fade into a color, from the first distance to the second. Nothing past the second is drawn, which keeps a long scene quick.'],
             ['bend(0.002, -0.001);', 'Curves far things to the right and up, or left and down with numbers below 0, for a winding road.'],
             ['on_screen(x, y, z)', 'Where a point of the scene is seen: #{ x, y, far }, for words and spots.'],
@@ -266,12 +275,13 @@
             ['#{ pages: ["The Meadow", "The Pier"], each: [5, 4], called: "Hole", wild: "Wild Green", more: "The Wild Greens", daily: false, back: "Back", low: 0.15 }', 'All that journey() can say: each is a list when pages have different numbers of levels, called is the word for a level, more is on the button after the last one, daily: false leaves out the one a day, so the state needs no diary, back adds a button that closes the map, and low leaves room for something of yours above the buttons. names is a list of every level\'s name, or the name of the content\'s list of levels, such as "levels", when each has a name; trek_names(page), a function of yours, can give a page\'s names in place of it. this.trek_title(name) is "4. The Long Way" for a level with a name of its own, and trek_name() for the others. this.trek_total() is every star won so far.'],
             ['physics(things, 12, seconds)', 'Moves a list of boxes and balls on by a moment: they fall, bump, tip over, and stack. Each is #{ x, y, w, h } from its middle, and can have ball, angle, vx, vy, spin, fixed, bounce, grip, and weight. It gives the list back with touches, the places in the list of what each one touches, and hit, how fast it and what bumped into it came together. The second number is how hard they fall, toward higher y, and there can be 120 things.'],
             ['physics(things, 12, seconds, rows, 0.05)', 'The same on a map: rows of letters or numbers, with the size of a square. A dot, a space, or 0 is open, and the rest is solid ground, so digging is changing a square to 0.'],
-            ['drag()', 'What\'s being dragged: #{ id, dx, dy }, or ().'],
+            ['drag()', 'What\'s being dragged: #{ id, dx, dy, over }, or (). `over` is the spot it would be dropped on now, or "", so light that one up.'],
             ['sound("name");', 'Plays one of the game\'s sounds.'],
             ['play_notes(this.time, [#{ sound: "bass", at: 4.5, up: 7 }]);', 'Plays sounds exactly on time, for music. The first is the game\'s own time now, in seconds, which goes up with each on_frame, and each note has at, the moment it\'s played in that time. up is how many half-steps higher it is than the sound itself, 12 for an octave, or lower with a number below 0. It can also have time, how long it lasts, and loud, 1 for as loud as the sound is. Hand each note over once, 0.2 to 0.4 seconds before its moment, so an uneven frame never holds the beat up.'],
+            ['music("intensity", 0.7);', 'Tells the game\'s song what the moment is like, from 0 for calm to 1, so it grows with a chase and settles after it. Call it whenever you like: it only counts when it changes. The song is named under Game, or as music in game.json, such as "music": "goo-realms", and what it follows is in the song: intensity and boss in that one. quiet turns any song down, which is done for you while somebody talks. Players hear music once they turn it on. Leave it out of a game that\'s played by ear, or name "none" to keep the jukebox still in it.'],
             ['level()', 'The level being played.'],
             ['setting("name")', 'One of the game\'s settings.'],
-            ['content("name")', 'One of the game\'s lists.'],
+            ['content("name")', 'One of the game\'s lists. content("goods", "milk") and content("crew", 0) give one part of a big one without copying the rest, which is far quicker when you ask often.'],
             ['make_level(number)', 'That level, counting from 1: one made by hand while there are any, and then what make gives. Always the same one for the same number.'],
             ['make_level(1, puzzle.seed)', 'One of the many levels there can be, another in each new game.'],
             ['first_level()', 'The level a new game starts at: 1, or the one being tried in the Creator.'],
@@ -925,6 +935,20 @@ fn draw() {
 
         showGame(data) {
             const t = this;
+            // (A game without one leaves the jukebox playing, and one played by ear can hush it)
+            const songs = el('select', {}, el('option', { value: '', text: 'None of its own' }), el('option', { value: 'none', text: 'No music at all: it\'s played by ear' }));
+            if (data.music && data.music !== 'none') songs.append(el('option', { value: data.music, text: data.music }));
+            songs.value = data.music || '';
+            fetch('/music/songs.json').then(answer => answer.json()).then(list => {
+                const known = list.filter(({ id }) => id !== data.music);
+                songs.append(...known.map(({ id, title, mood }) => el('option', { value: id, text: `${title} (${mood})` })));
+                const now = list.find(({ id }) => id === data.music);
+                if (now) songs.querySelector(`[value="${CSS.escape(now.id)}"]`).innerText = `${now.title} (${now.mood})`;
+            }).catch(() => { /* the two choices above are still there */ });
+            songs.addEventListener('change', () => {
+                if (songs.value) data.music = songs.value; else delete data.music;
+                t.changed();
+            });
             const makers = el('select', {}, el('option', { value: '', text: 'None: the script sets it up' }));
             const about = el('small');
             webui.worker?.puzzle_makers().then(list => {
@@ -953,6 +977,7 @@ fn draw() {
                 el('div', { class: 'pair' },
                     t.field('Height, for a width of 1', t.input(data, 'height', { type: 'number', min: 0.25, max: 3, step: 0.01, empty: 1 })),
                     t.field('Said when it\'s won', t.input(data, 'solved'))),
+                t.field('Song', songs, 'Played while the game is, for players who turn music on.'),
                 el('label', { class: 'field' }, el('span', { text: 'Puzzle maker' }), makers, about),
                 el('div', { class: 'toggles' },
                     t.toggle(data, 'daily', 'Daily puzzle', true),

@@ -69,6 +69,7 @@ With a controller, on a phone or a computer: run with the stick or D-pad, and pr
 - Keep a splat for the last five seconds, when nobody has time to paint it over.
 - A splat close to the other one costs them a second or so of painting.
 - On the crumbling court, paint the middle. The edges won't be there at the end.
+- Lose twice in a row to the same goo in the cup, and it gets sleepier each time, until you win. Your third star waits until it's wide awake.
 
 </webui-content>
 </webui-tabs>

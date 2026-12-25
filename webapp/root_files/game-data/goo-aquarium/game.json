@@ -36,6 +36,7 @@
  "keep": true,
  "start_over": "Start with an empty tank? You'll lose all of your goos.",
  "demo": true,
+ "music": "starlit-pond",
  "settings": {
   "away_hours_a_day": 1.0
  },

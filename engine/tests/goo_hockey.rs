@@ -69,18 +69,16 @@ fn neither_end_has_an_advantage_and_matches_end() {
 
 #[test]
 fn each_goo_beats_the_one_before() {
-    let all = many(18, |i| {
-        // (Half of them from each end)
-        let (level, near) = (i as i64 / 6 + 1, i % 2 == 0);
-        let (a, b) = if near { (level, level - 1) } else { (level - 1, level) };
-        let (winner, ..) = play_out(&mut between((i * 3) % 8, a, b, i as u64 + 5), "between two levels");
-        (level, (winner == 0) == near)
+    let better = many(3, |step| {
+        let level = step as i64 + 1;
+        enough(5, 6, |i| {
+            // (Half of them from each end)
+            let (i, near) = (step * 6 + i, i % 2 == 0);
+            let (a, b) = if near { (level, level - 1) } else { (level - 1, level) };
+            (play_out(&mut between((i * 3) % 8, a, b, i as u64 + 5), "between two levels").0 == 0) == near
+        })
     });
-    for level in 1..4 {
-        let won = all.iter().filter(|(l, won)| *l == level && *won).count();
-        println!("level {level} won {won} of 6");
-        assert!(won >= 5, "level {level} won only {won} of 6 against the one before");
-    }
+    assert_eq!(better, [true; 3], "a level won less than 5 of 6 against the one before");
 }
 
 /// A person's finger, in the view, for a place on the table. Two players see it from straight above.
@@ -200,13 +198,12 @@ fn cup_match(round: usize, seed: u64) -> Player {
 
 #[test]
 fn a_person_wins_the_first_match_and_keeps_it_and_keeping_still_loses() {
-    let mut won = 0;
-    for seed in 1..=6 {
+    let won = enough(4, 6, |i| {
+        let seed = i as u64 + 1;
         let mut game = cup_match(0, seed);
         person(&mut game, 14);
         let state = game.state();
         if state["winner"] == 0 {
-            won += 1;
             assert_eq!(state["hat"], "bow");
             let mut again = open("goo-hockey", 0, seed).unwrap();
             assert!(again.restore(&game.save()).unwrap());
@@ -220,16 +217,15 @@ fn a_person_wins_the_first_match_and_keeps_it_and_keeping_still_loses() {
             game.act(&json!(["spot", "again"])).unwrap();
             assert_eq!(game.state()["round"], 0);
         }
-    }
-    println!("a person won {won} of 6 against Pip");
-    assert!(won >= 4, "a person won only {won} of 6 first matches");
-    let mut lost = 0;
-    for seed in 1..=4 {
-        let mut game = cup_match(0, seed);
+        state["winner"] == 0
+    });
+    assert!(won, "a person won less than 4 of 6 first matches");
+    let lost = many(4, |i| {
+        let mut game = cup_match(0, i as u64 + 1);
         play_out(&mut game, "with nobody at one end");
-        lost += i64::from(game.state()["winner"] == 1);
-    }
-    assert_eq!(lost, 4, "keeping still won");
+        game.state()["winner"] == 1
+    });
+    assert_eq!(lost, [true; 4], "keeping still won");
 }
 
 #[test]

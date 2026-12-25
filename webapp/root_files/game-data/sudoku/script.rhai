@@ -12,3 +12,4 @@ fn finished() { this.digits == this.solution }
 fn status() { this.digits_status() }
 fn describe(row, col) { this.digits_describe(row, col) }
 fn draw() { this.digits_draw(); }
+fn sideways() { this.digits_sideways() }

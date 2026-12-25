@@ -219,6 +219,12 @@ Lead a small squad of goos, turn by turn. See what every foe will do next, then 
 Run a theme park. Build coasters and slides out of goo, one piece at a time, then sit in front and ride them.
 
 </app-game-tile>
+<app-game-tile game="goo-mart" icon="store" image="/img/games/goo-mart/preview.webp" theme="secondary">
+<a slot="name" href="/games/goo-mart">Goo Mart</a>
+
+Run a cozy 3D store. Where you put each shelf decides what goos find, what they pick up on the way, and what you earn.
+
+</app-game-tile>
 <app-game-tile game="goo-merge" icon="swords" image="/img/games/goo-merge/preview.webp" theme="secondary">
 <a slot="name" href="/games/goo-merge">Goo Merge</a>
 
@@ -306,7 +312,7 @@ Washed up on an island: gather, craft by picture, build a camp, befriend shy ani
 <app-game-tile game="goo-valley" icon="house" image="/img/games/goo-valley/preview.webp" theme="success">
 <a slot="name" href="/games/goo-valley">Goo Valley</a>
 
-Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neighbors' orders at your own pace.
+Run a cozy goo farm in 3D. Grow crops, cook, and fill orders for six neighbors who become your friends, all at your own pace.
 
 </app-game-tile>
 <app-game-tile game="goo-cafe" icon="mug-hot" image="/img/games/goo-cafe/preview.webp" theme="success">

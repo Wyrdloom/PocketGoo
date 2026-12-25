@@ -155,6 +155,10 @@ function Build-Worker {
     Set-Location -LiteralPath 'webapp'
     try {
         Invoke-Check 'Build the Rust worker for the UI tests' { wasm-pack build --target web --out-dir pkg }
+        # (Pocket Goo's music is WebAssembly of its own)
+        if (Test-Path '../music/Cargo.toml') {
+            Invoke-Check 'Build the music for the UI tests' { wasm-pack build ../music --target web --out-dir ../webapp/pkg/band --out-name music }
+        }
     }
     finally {
         Set-Location -LiteralPath $startedIn

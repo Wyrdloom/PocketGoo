@@ -388,7 +388,7 @@ fn on_key(key) {
 
 fn status() { if this.on_map() { "" } else if !this.going { this.trek_name() + ". Press to set off" } else { this.trek_name() + ". Steps: " + this.steps + (if this.turning { ". Turning at the next crossing" } else { "" }) } }
 fn finished() { false }
-fn share() { if this.trek.screen == "end" { "I sleepwalked home in " + this.steps + " steps with one button, in One Button Maze!" } else { this.trek_total() + " stars in One Button Maze!" } }
+fn share() { if this.trek.screen == "end" { "I sleepwalked home in " + counted(this.steps, "step") + " with one button, in One Button Maze!" } else { counted(this.trek_total(), "star") + " in One Button Maze!" } }
 
 /* ---- Drawing ---- */
 
@@ -418,7 +418,7 @@ fn draw() {
         this.draw_scan(); this.draw_talk(); return;
     }
     if this.trek.screen == "end" {
-        if !this.talking() { this.draw_trek_end(#{ title: ["Home to bed!", "Sweet dreams!", "Sound asleep!"][this.won - 1], good: true, stars: this.won, goo: "hero", mood: "asleep", says: this.steps + " steps. The best is " + g.best + "." }); this.draw_scan(); }
+        if !this.talking() { this.draw_trek_end(#{ title: ["Home to bed!", "Sweet dreams!", "Sound asleep!"][this.won - 1], good: true, stars: this.won, goo: "hero", mood: "asleep", says: counted(this.steps, "step") + ". The best is " + g.best + "." }); this.draw_scan(); }
         this.draw_talk(); return;
     }
     if this.talking() { this.draw_talk(); return; }

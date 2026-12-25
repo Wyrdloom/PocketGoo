@@ -450,8 +450,10 @@ fn scenery() {
 
 fn draw_sea(side, show_all) {
     let x0 = sea_x(side);
-    solid_model("reef", #{ x: x0 });
-    solid_block(#{ x: x0, y: -0.61, w: 14, h: 1.2, d: 24, round: 0, color: fade("water", 0.3), look: "water" });
+    // (It goes on past the outer side, for a wide screen)
+    let out = if side == 1 { -14.0 } else { 14.0 };
+    solid_model("reef", #{ x: x0 }); solid_model("reef", #{ x: x0 + out });
+    if side == 1 { solid_block(#{ x: 7.0, y: -0.61, w: 56, h: 1.2, d: 24, round: 0, color: fade("water", 0.3), look: "water" }); }
     solid_model("ropes", #{ x: x0 });
     if this.phase == "pass" { return; }
     let t = this.tries[2 - side];

@@ -471,7 +471,7 @@ fn homes() { let all = []; for i in 3..this.rooms.len() { if this.rooms[i].k == 
 /* ---- Callers (see callers.rhai) ---- */
 
 fn caller_fits(caller) { switch caller.has { () => true, "lift" => this.lifts[0].own || this.lifts[1].own, _ => this.count_of(caller.has) > 0 } }
-fn caller_words(what, n) { switch what { "cheer" => ["heart", "+" + n + " cheer"], "guests" => ["flower", n + " guests"], "rush" => ["arrow", "Fast lifts"], _ => ["leaf", "Half-price floor"] } }
+fn caller_words(what, n) { switch what { "cheer" => ["heart", "+" + n + " cheer"], "guests" => ["flower", counted(n, "guest")], "rush" => ["arrow", "Fast lifts"], _ => ["leaf", "Half-price floor"] } }
 fn caller_gives(what, n) {
     switch what {
         "cheer" => { for i in 3..this.rooms.len() { this.cheer_up(i, n * 1.0, ""); if this.rooms[i].k != "" { let y = this.screen_y((i / 3) * tall() + 1.3); if y > 0.3 && y < 1.4 { burst(screen_x(slot_x(i % 3)), y, "rose", 6); } } } }
@@ -596,8 +596,8 @@ fn goal_now() { let all = content("goals"); if this.goal < all.len() { all[this.
 // After the observatory they go on without end
 fn far_goal() {
     let n = this.goal - content("goals").len();
-    if n % 2 == 0 { #{ star: 5, what: "people", n: 100 + n * 6, says: "Have " + (100 + n * 6) + " goos in the tower", pay: 1500 + n * 250 } }
-    else { let want = 5000 + n * 800; #{ star: 5, what: "earn", n: want, says: "Earn " + want + " coins in a day", pay: 2000 + n * 250 } }
+    if n % 2 == 0 { #{ star: 5, what: "people", n: 100 + n * 6, says: "Have " + counted((100 + n * 6), "goo") + " in the tower", pay: 1500 + n * 250 } }
+    else { let want = 5000 + n * 800; #{ star: 5, what: "earn", n: want, says: "Earn " + counted(want, "coin") + " in a day", pay: 2000 + n * 250 } }
 }
 fn count_of(k) { let n = 0; for r in this.rooms { if r.k == k { n += 1; } } n }
 fn goal_at(goal) {
@@ -688,7 +688,7 @@ fn build(k) {
 fn bar_y() { 1.452 }
 fn bar() {
     let all = [];
-    all.push(#{ id: "floor", x: 0.03, y: bar_y(), w: 0.4, h: 0.125, label: if this.can_grow() { "New floor, " + this.floor_cost() + " coins" } else { "New floor, with your next star" } });
+    all.push(#{ id: "floor", x: 0.03, y: bar_y(), w: 0.4, h: 0.125, label: if this.can_grow() { "New floor, " + counted(this.floor_cost(), "coin") } else { "New floor, with your next star" } });
     all.push(#{ id: "lifts", x: 0.45, y: bar_y(), w: 0.3, h: 0.125, label: "Lifts" });
     all.push(#{ id: "fast", x: 0.77, y: bar_y(), w: 0.2, h: 0.125, label: if this.fast { "Normal speed" } else { "Go faster" } });
     all
@@ -709,17 +709,17 @@ fn spots() {
         let list = this.cards();
         for i in 0..list.len() {
             let about = content(list[i]);
-            all.push(#{ id: "make " + list[i], x: 0.035 + (i % 4) * 0.2345, y: top + 0.105 + (i / 4) * 0.2, w: 0.226, h: 0.19, label: about.name + ", " + if about.star > this.star { "with star " + about.star } else { this.cost_of(list[i]) + " coins. " + about.about } });
+            all.push(#{ id: "make " + list[i], x: 0.035 + (i % 4) * 0.2345, y: top + 0.105 + (i / 4) * 0.2, w: 0.226, h: 0.19, label: about.name + ", " + if about.star > this.star { "with star " + about.star } else { counted(this.cost_of(list[i]), "coin") + ". " + about.about } });
         }
     } else if this.sheet == "lifts" {
         for l in 0..2 {
             let y = top + 0.11 + l * 0.235;
-            if !this.lifts[l].own { all.push(#{ id: "buy " + l, x: 0.24, y: y + 0.02, w: 0.7, h: 0.17, label: "Add lift " + (l + 1) + ", " + lift_cost(l) + " coins" }); continue; }
+            if !this.lifts[l].own { all.push(#{ id: "buy " + l, x: 0.24, y: y + 0.02, w: 0.7, h: 0.17, label: "Add lift " + (l + 1) + ", " + counted(lift_cost(l), "coin") }); continue; }
             let what = ["reach", "faster", "bigger"];
             for n in 0..3 { all.push(#{ id: what[n] + " " + l, x: 0.2 + n * 0.256, y: y, w: 0.246, h: 0.21, label: "Lift " + (l + 1) + ", " + ["go up to floor " + this.floors, "faster", "more room"][n] }); }
         }
     } else {
-        all.push(#{ id: "clear", x: 0.05, y: 1.45, w: 0.5, h: 0.11, label: "Take this room out, for " + (this.cost_of(this.rooms[this.pick].k) * 0.6).to_int() + " coins back" });
+        all.push(#{ id: "clear", x: 0.05, y: 1.45, w: 0.5, h: 0.11, label: "Take this room out, for " + counted((this.cost_of(this.rooms[this.pick].k) * 0.6).to_int(), "coin") + " back" });
     }
     all.push(#{ id: "close", x: 0.85, y: top + 0.012, w: 0.12, h: 0.09, label: "Close" });
     all
@@ -870,7 +870,7 @@ fn drift() {
 }
 
 fn finished() { false }
-fn status() { "Day " + this.day + ", " + this.star + (if this.star == 1 { " star, " } else { " stars, " }) + this.people() + " goos" }
+fn status() { "Day " + this.day + ", " + this.star + (if this.star == 1 { " star, " } else { " stars, " }) + counted(this.people(), "goo") }
 
 /* ---- Drawing ---- */
 

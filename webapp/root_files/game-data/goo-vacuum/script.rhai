@@ -383,6 +383,6 @@ fn over() {
     } else if this.time < 6.0 && this.phase == "play" { draw_stick_hint(0.5, 1.38); }
     if this.phase != "play" && this.wait <= 0.0 {
         let won = this.phase == "won";
-        draw_card(if won { #{ title: "All cleaned up!", good: true, goo: "hero", stars: this.stars ?? 1, says: "" + this.eaten + " things absorbed. Stars so far: " + this.trek_total() } } else { #{ title: "Time's up", good: false, goo: "hero", mood: "worried", says: "Take 25 seconds more, for one star" } }, this.buttons());
+        draw_card(if won { #{ title: "All cleaned up!", good: true, goo: "hero", stars: this.stars ?? 1, says: counted(this.eaten, "thing") + " absorbed. Stars so far: " + this.trek_total() } } else { #{ title: "Time's up", good: false, goo: "hero", mood: "worried", says: "Take 25 seconds more, for one star" } }, this.buttons());
     }
 }

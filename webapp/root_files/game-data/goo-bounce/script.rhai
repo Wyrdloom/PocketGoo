@@ -672,6 +672,8 @@ fn draw_beds() {
             solid_block(#{ y: -0.28, w: 2.3, h: 0.3, d: 1.7, round: 0.1, color: "#6f74d8" });
             solid_block(#{ x: -1.12, y: 0.12, w: 0.18, h: 1.3, d: 1.7, round: 0.09, color: "#8a8ff0" }); solid_block(#{ x: 1.12, y: -0.1, w: 0.18, h: 0.8, d: 1.7, round: 0.09, color: "#8a8ff0" });
             for s in [-1, 1] { solid_ball(#{ x: -1.12, y: 0.82, z: s * 0.7, size: 0.26, color: "star" }); solid_ball(#{ x: 1.12, y: 0.34, z: s * 0.7, size: 0.22, color: "star" }); solid_can(#{ x: s * 0.95, y: -0.6, z: 0.6, w: 0.2, h: 0.4, color: "#565bb8" }); }
+            // (It rests on a small cloud, since it hangs in the air)
+            for q in [[-0.95, -0.9, 0.85], [-0.4, -1.0, 1.05], [0.25, -0.98, 1.1], [0.9, -0.88, 0.8]] { solid_ball(#{ x: q[0], y: q[1], z: 0.0, w: q[2], h: q[2] * 0.5, d: 1.5, color: "#e4e8ff" }); }
             solid_block(#{ y: 0.08, w: 2.0, h: 0.42, d: 1.55, round: 0.16, color: "#ffffff" });
             solid_ball(#{ x: -0.68, y: 0.42, w: 0.72, h: 0.34, d: 1.2, color: "#eef0ff" });
             end_model();
@@ -773,6 +775,7 @@ fn draw_room(page) {
     if page < 2 {
         for i in 0..11 { let x = -2.0 + i * 1.4; let hang = 13.6 - sin((i % 5) * 0.785) * 0.8 + wave(0.7, i * 0.6) * 0.04; solid_ball(#{ x: x, y: hang, z: -1.8, w: 0.26, h: 0.34, d: 0.26, color: ["#ffd86a", "#ff9ec4", "#8fd8ff", "#a8f0b8"][i % 4], look: "glow" }); }
         solid_ball(#{ x: if page == 0 { 7.0 } else { 2.6 }, y: 9.6, z: -8.0, size: 1.9, color: "#fff4cf", look: "glow" });
+        let mx = if page == 0 { 7.0 } else { 2.6 }; for q in [[-0.35, 0.3, 0.42], [0.35, -0.15, 0.3], [-0.1, -0.5, 0.26], [0.42, 0.42, 0.2]] { solid_can(#{ x: mx + q[0], y: 9.6 + q[1], z: -7.0, w: q[2], h: 0.05, tilt: 90, color: "#d2bc8c", look: "glow" }); }
     } else {
         solid_ball(#{ x: 7.4, y: 11.4, z: -14.0, size: if page == 3 { 6.0 } else { 3.4 }, color: "#fff4cf", look: "glow" });
         for i in 0..4 { let x = -7.0 + (i * 6.1 + this.time * (0.22 + i * 0.05)) % 24.0; let y = 3.0 + i * 3.2; for k in 0..3 { solid_ball(#{ x: x + (k - 1) * 1.3, y: y + (k % 2) * 0.4, z: -9.0 - i, w: 2.3 - abs(k - 1) * 0.6, h: 1.1, d: 1.0, color: "#aab4ec" }); } }
@@ -788,14 +791,18 @@ fn build_room(page) {
     if page < 2 {
         let wall = ["#4a4fa8", "#6a4fae"][page]; let left = [4.9, 0.6][page]; let back = -3.0;
         // The wall around a window
-        for b in [[(left - 9.0) / 2.0, 7.5, left + 9.0, 30.0], [(left + 4.2 + 19.0) / 2.0, 7.5, 19.0 - left - 4.2, 30.0], [left + 2.1, 0.0, 4.2, 14.4], [left + 2.1, 17.6, 4.2, 11.6]] { solid_block(#{ x: b[0], y: b[1], z: back, w: b[2], h: b[3], d: 0.6, color: wall }); }
-        for k in 0..60 { let x = -6.0 + (k % 12) * 2.0 + (k / 12 % 2) * 1.0; let y = 2.6 + (k / 12) * 2.6; if x > left - 0.5 && x < left + 4.7 && y > 6.6 && y < 12.4 { continue; } solid_star(#{ x: x, y: y, z: back + 0.32, size: 0.3, d: 0.06, color: mix(wall, "#ffffff", 0.22) }); }
+        for b in [[(left - 25.0) / 2.0, 7.5, left + 25.0, 30.0], [(left + 4.2 + 35.0) / 2.0, 7.5, 35.0 - left - 4.2, 30.0], [left + 2.1, 0.0, 4.2, 14.4], [left + 2.1, 17.6, 4.2, 11.6]] { solid_block(#{ x: b[0], y: b[1], z: back, w: b[2], h: b[3], d: 0.6, color: wall }); }
+        for k in 0..130 { let x = -20.0 + (k % 26) * 2.0 + (k / 26 % 2) * 1.0; let y = 2.6 + (k / 26) * 2.6; if x > left - 0.5 && x < left + 4.7 && y > 6.6 && y < 12.4 { continue; } solid_star(#{ x: x, y: y, z: back + 0.32, size: 0.3, d: 0.06, color: mix(wall, "#ffffff", 0.22) }); }
         for x in [left, left + 4.2] { solid_block(#{ x: x, y: 9.5, z: back + 0.3, w: 0.32, h: 5.0, d: 0.5, round: 0.1, color: "#c8ccff" }); }
         for y in [7.1, 11.9] { solid_block(#{ x: left + 2.1, y: y, z: back + 0.34, w: 4.9, h: 0.34, d: 0.7, round: 0.1, color: "#c8ccff" }); }
         solid_block(#{ x: left + 2.1, y: 9.5, z: back, w: 0.16, h: 4.6, d: 0.2, color: "#c8ccff" }); solid_block(#{ x: left + 2.1, y: 9.5, z: back, w: 4.2, h: 0.16, d: 0.2, color: "#c8ccff" });
-        solid_block(#{ x: 5.0, y: 13.9, z: -2.0, w: 40.0, h: 0.06, d: 0.06, color: "#2a2f6a" });
-        solid_block(#{ x: 5.0, y: 0.2, z: 0.0, w: 40.0, h: 1.7, d: 6.0, round: 0.05, color: ["#383c8c", "#523a90"][page] });
-        solid_block(#{ x: 5.0, y: 1.06, z: 0.4, w: 8.4, h: 0.12, d: 2.8, round: 0.06, color: ["#ff9ec4", "#5fc8ff"][page] }); solid_block(#{ x: 5.0, y: 1.1, z: 0.4, w: 7.6, h: 0.1, d: 2.3, round: 0.05, color: ["#ffd0e2", "#a8e2ff"][page] });
+        // Hills outside, curtains to each side, and a paneled foot to the wall
+        for q in [[0.4, 6.0, 3.6], [2.6, 5.7, 4.4], [4.4, 6.1, 3.2]] { solid_ball(#{ x: left + q[0], y: q[1], z: -6.4, w: q[2] * 1.3, h: q[2], d: 1.0, color: "#26306e" }); }
+        solid_can(#{ x: left + 2.1, y: 12.5, z: back + 0.8, w: 0.16, h: 6.4, roll: 90, color: "#ffd86a" }); for s in [-1, 1] { solid_ball(#{ x: left + 2.1 + s * 3.25, y: 12.5, z: back + 0.8, size: 0.36, color: "#ffd86a" }); for k in 0..3 { solid_can(#{ x: left + 2.1 + s * (2.4 + k * 0.3), y: 9.6, z: back + 0.75, w: 0.4, h: 5.7, top: 0.8, round: 0.12, color: ["#5a62c8", "#8a5fc8"][page] }); } solid_block(#{ x: left + 2.1 + s * 2.7, y: 8.6, z: back + 0.95, w: 1.0, h: 0.2, d: 0.3, round: 0.08, color: "#ffd86a" }); }
+        for k in 0..38 { solid_block(#{ x: -21.2 + k * 1.42, y: 2.0, z: back + 0.32, w: 1.2, h: 1.5, d: 0.12, round: 0.05, color: mix(wall, "#c8ccff", 0.12) }); } solid_block(#{ x: 5.0, y: 2.95, z: back + 0.4, w: 60.0, h: 0.18, d: 0.3, round: 0.06, color: mix(wall, "#c8ccff", 0.4) });
+        solid_block(#{ x: 5.0, y: 13.9, z: -2.0, w: 60.0, h: 0.06, d: 0.06, color: "#2a2f6a" });
+        solid_block(#{ x: 5.0, y: 0.2, z: 0.0, w: 60.0, h: 1.7, d: 6.0, round: 0.05, color: ["#383c8c", "#523a90"][page] });
+        solid_block(#{ x: 5.0, y: 1.06, z: 0.4, w: 8.4, h: 0.12, d: 2.8, round: 0.06, color: ["#ff9ec4", "#5fc8ff"][page] }); solid_block(#{ x: 5.0, y: 1.1, z: 0.4, w: 7.6, h: 0.1, d: 2.3, round: 0.05, color: ["#ffd0e2", "#a8e2ff"][page] }); for k in 0..21 { for s in [-1, 1] { solid_can(#{ x: 5.0 + s * 4.3, y: 1.06, z: -0.9 + k * 0.13, w: 0.05, h: 0.4, roll: 90, color: "#fff4fa" }); } } for k in 0..7 { solid_star(#{ x: 2.0 + k, y: 1.16, z: 0.6, size: 0.5, d: 0.03, tilt: -90, color: ["#ff9ec4", "#5fc8ff"][page] }); }
         // Something on the wall: shelves with books and toys
         let sx = [1.9, 7.6][page];
         for y in [4.2, 8.4] {

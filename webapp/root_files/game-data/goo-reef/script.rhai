@@ -1282,7 +1282,7 @@ fn draw() {
         icon(this.folk[0].kind, 0.18, 0.66, 0.2); sign("sun", 0.45, 0.68, 0.13, 0.13, "gold"); text_left("+" + this.away.light, 0.6, 0.75, 0.095, "ink");
         return;
     }
-    if this.card == "won" { draw_card(#{ title: "In full color!", good: true, says: if this.pearls_of(this.reef) > 2 { "Not a plant too many" } else { "Three stars: " + this.least() + " plants" }, stars: this.pearls_of(this.reef), goo: "hero" }, won_buttons()); return; }
+    if this.card == "won" { draw_card(#{ title: "In full color!", good: true, says: if this.pearls_of(this.reef) > 2 { "Not a plant too many" } else { "Three stars: " + counted(this.least(), "plant") }, stars: this.pearls_of(this.reef), goo: "hero" }, won_buttons()); return; }
     this.draw_bar();
     this.draw_sheet();
     this.draw_note(0.262);

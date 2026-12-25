@@ -21,7 +21,7 @@ Tap letters to spell a word of three letters or more, then press **Enter**.
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/unscramble/2.webp" ratio="0.833">
 
-Each letter tile can be used once in a word.
+Each letter tile can be used once in a word. Tap one in your word to put it back.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/unscramble/3.webp" ratio="0.833">

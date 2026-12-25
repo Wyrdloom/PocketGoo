@@ -144,7 +144,7 @@ fn on_frame(seconds) {
 
 fn score() { (this.far * 5.0).to_int() }
 
-fn finished() { if this.over && !demo() { "Splat! You hopped " + this.score() + " meters." } else { false } }
+fn finished() { if this.over && !demo() { "Splat! You hopped " + counted(this.score(), "meter") + "." } else { false } }
 
 fn status() {
     if this.far < 0.6 { return "Tap to hop. Tap again in the air to hop higher."; }
@@ -194,7 +194,7 @@ fn demo_lands(y, up) {
 fn draw() {
     let by = this.far * 5.0;
     camera_flat(by + 2.5, -3.25 + 3.4, 12.0, by + 2.5, -3.25, 0.0, 5.0);
-    solid_block(#{ x: by + 2.5, y: -11.25, z: -4.0, w: 40, h: 10.0, d: 16, color: "sea", look: "water" });
+    solid_block(#{ x: by + 2.5, y: -11.25, z: -0.5, w: 40, h: 10.0, d: 23, color: "sea", look: "water" });
     // Two rows of islands across the water. The farther one goes by more slowly, and is paler
     this.draw_islands(by, 0.2, -11.6, 3.1, 0.5, 0.55);
     this.draw_islands(by, 0.42, -8.0, 5.2, 0.74, 0.22);
@@ -213,6 +213,13 @@ fn draw() {
         let top = -(ledge.y + 0.052) * 5.0;
         solid_block(#{ x: middle, y: top - 5.25, z: -0.5, w: w, h: 10.0, d: 2.4, round: 0.16, color: look.dirt, look: "rock" });
         solid_block(#{ x: middle, y: top - 0.17, z: -0.5, w: w + 0.12, h: 0.34, d: 2.6, round: 0.14, color: look.grass, look: "grass" });
+        // Grass that hangs over the edge, ledges of rock that stand out from the cliff, and boulders with foam where it meets the sea
+        let same = abs((ledge.w * 9973.0).to_int()); let count = max((w / 0.42).to_int(), 1);
+        for k in 0..count { let long = 0.22 + luck(same + k * 7) * 0.34; solid_ball(#{ x: middle - w / 2.0 + (k + 0.5) * w / count, y: top - 0.3, z: 0.72, w: w / count * 1.15, h: long * 1.6, d: 0.24, color: look.grass, look: if look.kinds == ["lift"] { "plain" } else { "grass" } }); }
+        for k in 0..max((w / 0.8).to_int(), 1) { let big = 0.5 + luck(same + k * 3) * 0.6; let rx = middle + (luck(same + k * 11) - 0.5) * max(w - big, 0.0); let ry = top - 0.95 - luck(same + k * 5) * 3.6; solid_block(#{ x: rx, y: ry, z: 0.66, w: big, h: big * 0.5, d: 0.34, round: 0.12, turn: luck(k + same) * 24 - 12, roll: luck(k * 5 + same) * 12 - 6, color: mix(look.dirt, "#ffffff", 0.1), look: "rock" }); if k % 2 == 0 { solid_ball(#{ x: rx, y: ry + big * 0.26, z: 0.68, w: big * 0.8, h: 0.12, d: 0.3, color: look.grass, look: "grass" }); } }
+        for k in 0..(w / 0.55).to_int() + 3 { let q = 0.55 + luck(same + k * 9) * 0.35 + wave(1.1, k * 1.3 + n) * 0.06; solid_ball(#{ x: middle - w / 2.0 - 0.35 + k * 0.55, y: -6.25, z: 0.95 + (k % 2) * 0.12, w: q * 1.5, h: 0.1, d: q * 0.7, color: fade("#ffffff", 0.75) }); }
+        for e in [-1, 1] { for k in 0..3 { let q = 0.5 + wave(1.0, k * 2.0 + e) * 0.05; solid_ball(#{ x: middle + e * (w / 2.0 + 0.1), y: -6.25, z: 0.3 - k * 0.75, w: q, h: 0.1, d: 0.95, color: fade("#ffffff", 0.7) }); } }
+        for k in 0..3 { let big = 0.45 + luck(same + k * 13) * 0.45; solid_ball(#{ x: middle + (k - 1) * w * 0.42 + luck(same + k) * 0.3, y: -6.22, z: 0.8, w: big * 1.3, h: big, d: big, turn: k * 50, color: mix(look.dirt, "#1a1040", 0.15), look: "rock" }); }
         // What grows on it is always the same, however far it has come
         let kind = abs((ledge.w * 9973.0).to_int()) % 4;
         let at = x * 5.0 + w * (0.3 + kind * 0.12);

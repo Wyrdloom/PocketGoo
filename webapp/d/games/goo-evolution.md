@@ -69,10 +69,10 @@ With a controller, on a phone or a computer: steer with the stick or D-pad. Choo
 
 ## Tips
 
-- Every try at a road you lost begins with more power.
+- Lost a road? Go on with one star, or try it again with more power to begin with.
 - While you're small, adding beats multiplying. Later it's the other way around.
 - The bar at the top shows how close you are to the guard's power.
-- Going a little out of your way for a row of drops is usually worth it.
+- Take all six drops of a row, and you get half as much again. Slipping past spikes or a ball very closely is worth a little, too.
 - The magnet is a good first choice.
 - The map button takes you back to any road you've reached, to try for three stars with all you've taken along since.
 

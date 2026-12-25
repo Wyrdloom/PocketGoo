@@ -168,6 +168,11 @@ fn on_frame(seconds) {
 
 fn begin(n) { this.load(n); if n > trek_last() { this.tell("wild"); } else { this.tell("cave" + n); } }
 
+// On a phone held sideways: the cave (where only the scene shows), and beside it the name over the buttons
+fn sideways() {
+    if this.talking() || this.trek.screen != "play" { return (); }
+    [[0.0, 9.0, 1.0, 0.98], [0.02, 0.02, 0.96, 0.14], [0.02, 1.12, 0.96, 0.36]]
+}
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.on_map() { return this.trek_spots(); }
@@ -259,7 +264,7 @@ fn status() {
     words
 }
 fn finished() { false }
-fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Mirror Light: woke the crystals of " + n + " caves, " + this.trek_total() + " stars" } }
+fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Mirror Light: woke the crystals of " + n + " caves, " + counted(this.trek_total(), "star") } }
 
 /* ---- The demo ---- */
 
@@ -288,7 +293,13 @@ fn next_press() {
 
 fn look_at_it() {
     let w = this.plan.w; let h = this.plan.h; let far = max(w * 1.95, h * 1.6) + 1.3;
-    camera(w / 2.0, far * 0.86, h / 2.0 + 0.45 + far * 0.5, w / 2.0, 0, h / 2.0 + 0.45, 33);
+    // (With the parts side by side, the cave is larger, in its own)
+    let part = shown_part(0); let size = 1.0; let x = w / 2.0; let up = 0.0;
+    if part != () {
+        size = part[2]; let wide = far * 0.5895 / size;
+        x -= (part[0] + part[2] / 2.0 - 0.5) * wide; up = (part[1] + part[3] / 2.0 - 0.75) * wide - far * 0.018;
+    }
+    camera(x, far * 0.86 + up * 0.5, h / 2.0 + 0.45 + far * 0.5 - up * 0.86, x, up * 0.5, h / 2.0 + 0.45 - up * 0.86, 2.0 * atan(0.2962 / size) * 57.29578);
 }
 
 fn draw() {

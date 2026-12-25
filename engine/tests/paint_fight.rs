@@ -205,6 +205,18 @@ fn the_cup_keeps_what_was_won_and_a_lost_match_takes_nothing() {
     }
 }
 
+/// Each match of the cup plays on to its end after its story.
+#[test]
+fn every_cup_match_plays_on_after_its_story() { many(ARENAS, |n| play(&mut cup_at("paint-fight", n, 4), vec![Hand::new(0, true, n as u64)])); }
+
+/// Somebody who runs anywhere wins against the cup's hardest goos in the end, and for others nothing changes.
+#[test]
+fn nobody_is_stuck_in_the_cup() {
+    let tries = many(2, |i| { let n = HARDEST[i]; wins_in_the_end("paint-fight", n, n as u64 + 3, 12, |game, seed| { play(game, vec![Hand::new(0, true, seed)]); }) });
+    println!("running anywhere wins after {tries:?} matches");
+    stays_the_same("paint-fight", 7, 5, |game, seed| { play(game, vec![Hand::new(0, false, seed)]); });
+}
+
 /// Whatever is pressed between the last move and the end card, the win stays.
 #[test]
 fn no_press_after_the_last_move_loses_the_win() {

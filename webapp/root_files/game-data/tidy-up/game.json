@@ -21,6 +21,7 @@
     "undo": false,
     "daily": false,
     "timer": false,
+    "music": "blanket-fort",
     "keep": true,
     "start_over": "Pack from the first room again? You'll lose your stars.",
     "settings": {},

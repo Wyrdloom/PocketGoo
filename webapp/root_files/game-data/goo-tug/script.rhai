@@ -120,6 +120,8 @@ fn taps_of(side, mind) {
 fn on_frame(seconds) {
     // A demo leaves whatever was going on, and the shared code starts its own matches, against the hardest goo
     if demo() && this.demoing != true { this.demoing = true; this.vs.screen = "menu"; this.talk = []; }
+    // (A story used to leave a cup match without its rope, and it was kept that way)
+    if type_of(this.pull) == "array" { this.pull = 0.0; this.from = 0.0; this.shown = 0.0; this.result = (); }
     if this.vs_frame(seconds) { return true; }
     this.time += seconds;
     this.new_fingers(); this.down = this.down.filter(|k| held(k));
@@ -206,7 +208,15 @@ fn make_place(n) {
     let a = content("arenas")[n];
     solid_block(#{ x: 0, y: -0.5, z: 0, w: 40, h: 1, d: 44, color: a.ground, look: a.look });
     // The way the rope runs along, with a line on each side of the puddle
-    solid_block(#{ x: 0, y: -0.03, z: 0, w: 2.7, h: 0.14, d: 10.6, round: 0.06, color: mix(a.track, "#ffffff", 0.25) }); put_box(0, 0.03, 0, 2.4, 0.06, 10.3, a.track, 0.02);
+    solid_block(#{ x: 0, y: -0.03, z: 0, w: 2.7, h: 0.14, d: 10.6, round: 0.06, color: mix(a.track, "#ffffff", 0.25) }); solid_block(#{ x: 0, y: 0.03, z: 0, w: 2.4, h: 0.06, d: 10.3, round: 0.02, color: a.track, look: "sand" });
+    // Ground worn by many feet, a rope laid along each side between pegs, and a row of flags at each end
+    for i in 0..22 { let x = (luck(i * 3 + n) - 0.5) * 1.7; let z = (if i % 2 == 0 { 1 } else { -1 }) * (1.7 + luck(i * 5 + n) * 3.1); solid_can(#{ x: x, y: 0.056, z: z, w: 0.3 + luck(i) * 0.3, d: 0.22 + luck(i + 7) * 0.2, h: 0.012 + (i % 3) * 0.002, color: mix(a.track, a.rim, 0.3) }); }
+    for s in [-1, 1] {
+        for k in 0..11 { stand_can(s * 1.33, 0.0, -5.1 + k * 1.02, 0.13, 0.3, 0.8, "#fff3dc"); put_ball(s * 1.33, 0.32, -5.1 + k * 1.02, 0.15, if k % 2 == 0 { "#ff5f5f" } else { "#ffd04a" }); }
+        solid_can(#{ x: s * 1.33, y: 0.2, z: 0, w: 0.06, h: 10.2, tilt: 90, color: "#ffe9b0" });
+        for e in [-1, 1] { stand_can(e * 1.62, 0.0, s * 5.5, 0.15, 1.7, 0.75, "#ffffff"); put_ball(e * 1.62, 1.76, s * 5.5, 0.24, "#ffd04a"); }
+        solid_can(#{ x: 0, y: 1.55, z: s * 5.5, w: 0.05, h: 3.2, roll: 90, color: "#ffffff" }); for k in 0..7 { let x = (k - 3) * 0.44; solid_can(#{ x: x, y: 1.36, z: s * 5.5, w: 0.36, d: 0.05, h: 0.34, top: 0, tilt: 180, color: ["#ff5f5f", "#ffd04a", "#4aa8f5", "#5fca62"][k % 4] }); }
+    }
     for s in [-1, 1] { put_box(0, 0.065, s * 1.28, 2.4, 0.012, 0.1, "#ffffff"); }
     for k in 0..9 { let an = k * 0.698; put_can(sin(an) * 0.55, 0.05, cos(an) * 0.42, 0.95, 0.06, a.rim); }
     solid_can(#{ x: 0, y: 0.09, z: 0, w: 1.75, h: 0.03, color: a.puddle, look: "water" });

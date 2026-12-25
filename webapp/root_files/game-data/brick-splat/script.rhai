@@ -439,6 +439,11 @@ fn draw_gift(kind, x, y) {
 
 fn draw() {
     if this.on_map() { this.draw_trek(); return; }
+    // The garden at night behind it all: a moon, stars, and hills one before another, all darker than any goo
+    let page = if this.trek.level > 0 { (this.trek.level - 1) / 6 % 3 } else { 1 }; let tint = ["#5b6cff", "#b05cff", "#2fb0c8"][page];
+    for i in 0..4 { let w = 0.34 + i * 0.2; plain_oval(0.72 - w / 2.0, 0.74 - w / 2.0, w, w, fade(tint, 0.07)); } plain_oval(0.6, 0.62, 0.24, 0.24, fade("#d8dcff", 0.13)); for b in [[0.65, 0.68, 0.05], [0.74, 0.74, 0.035], [0.69, 0.78, 0.028]] { plain_oval(b[0], b[1], b[2], b[2], fade("#1a1450", 0.12)); }
+    for i in 0..18 { let s = 0.003 + (i % 3) * 0.0015; plain_oval(luck(i + 3) * 1.8 - 0.4, 0.45 + luck(i + 40) * 0.6, s, s, fade("#ffffff", 0.3 + wave(0.7, i) * 0.12)); }
+    for k in 0..3 { let color = mix(tint, "#120c38", 0.6 + k * 0.13); for i in -3..6 { let w = 0.5 + luck(i + k * 11 + 9) * 0.35; plain_oval(i * 0.32 + k * 0.13 - 0.25, 1.12 + k * 0.1 + luck(i + k * 7 + 20) * 0.06, w, 0.9, color); } }
     // (The sides and top that it bounces off, which a wide screen would hide)
     tube([[-0.016, 4], [-0.016, top() - 0.03], [1.016, top() - 0.03], [1.016, 4]], 0.024, fade("#b9c4ff", 0.6));
     // Goo bubbles hanging in the air, faint enough that the ball always stands out
@@ -494,6 +499,6 @@ fn draw() {
     badge(name, 0.15, 0.025, 0.55);
     star_badge(if this.went_on { 1 } else { max(3 - this.lost, 1) }, 0.72, 0.025, 0.25);
     if this.held && this.phase == "play" && this.trek.screen == "play" { hint(if this.boss != () { "Hit the grumpy one, and dodge what it throws" } else { "Slide, and let go to serve" }, 1.14); }
-    if this.trek.screen == "end" { this.draw_trek_end(#{ title: ["Wall down!", "Well splatted!", "Not a ball lost!"][this.won - 1], good: true, stars: this.won, goo: "ball", says: if this.best_run > 5 { "" + this.best_run + " bricks in one go" } else { () } }); }
+    if this.trek.screen == "end" { this.draw_trek_end(#{ title: ["Wall down!", "Well splatted!", "Not a ball lost!"][this.won - 1], good: true, stars: this.won, goo: "ball", says: if this.best_run > 5 { counted(this.best_run, "brick") + " in one go" } else { () } }); }
     if this.trek.screen == "out" { draw_card(#{ title: "Out of balls", good: false, goo: "ball", mood: "dizzy", says: "Keep going, and the wall stays as it is" }, out_buttons()); }
 }

@@ -254,7 +254,7 @@ fn spots() {
     let held = drag();
     let from = if held != () && held.id.starts_with("p") { parse_int(held.id.sub_string(1)) } else { this.picked };
     let all = []; let taken = [];
-    for s in steps { if s[0] == from && !taken.contains(s[1]) { taken.push(s[1]); let b = this.box_to(s[1]); b.id = "to" + s[1]; b.label = if s[1] == 0 { "Home, off the board" } else { "To place " + s[1] }; all.push(b); } }
+    for s in steps { if s[0] == from && !taken.contains(s[1]) { taken.push(s[1]); let b = this.box_to(s[1]); b.id = "to" + s[1]; b.aim = true; b.label = if s[1] == 0 { "Home, off the board" } else { "To place " + s[1] }; all.push(b); } }
     let seen = [];
     for s in steps { if !seen.contains(s[0]) && !taken.contains(s[0]) { seen.push(s[0]); let b = place_box(this.as_place(s[0])); b.id = "p" + s[0]; b.drag = true; b.label = if s[0] == 25 { "Goo in the clouds" } else { "Goo on place " + s[0] }; all.push(b); } }
     all
@@ -403,10 +403,11 @@ fn draw() {
         }
     }
     for side in 1..=2 { for k in 0..this.off[side - 1].len() { let id = this.off[side - 1][k]; draw_goo(id, rest(side, k), 0.0, true, false, looks); } }
-    // Where the one that's picked can go
+    // Where the one that's picked can go, and where letting go now would put it
+    let onto = if held != () { held.over ?? "" } else { (aimed() ?? #{ id: "" }).id ?? "" };
     for to in goals {
         let at = if to == 0 { rest(this.turn, min(this.off[this.turn - 1].len(), 14)) } else { let p = this.as_place(to); let n = this.places[p].len(); let foe = n == 1 && (this.places[p][0] < 15) != (this.turn == 1); stand(p, if foe { 0 } else { n }, n) };
-        solid_can(#{ x: at[0], y: at[1] + 0.06, z: at[2], w: 1.0 + 0.12 * wave(3.0, 0), h: 0.14, round: 0.06, color: mix("gold", "light", 0.3 + 0.3 * wave(3.0, 0)) });
+        solid_can(#{ x: at[0], y: at[1] + 0.06, z: at[2], w: if onto == "to" + to { 1.4 } else { 1.0 + 0.12 * wave(3.0, 0) }, h: if onto == "to" + to { 0.24 } else { 0.14 }, round: 0.06, color: if onto == "to" + to { "light" } else { mix("gold", "light", 0.3 + 0.3 * wave(3.0, 0)) } });
     }
     this.draw_dice();
     this.draw_rivals(0.012, this.told(), ["" + this.left(1) + " to go", "" + this.left(2) + " to go"]);

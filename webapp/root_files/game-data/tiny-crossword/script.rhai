@@ -141,3 +141,6 @@ fn draw() {
     let clue = if this.down { "Down: " + this.down_clues[this.col] } else { "Across: " + this.across_clues[this.row] };
     text_box(clue, 0.03, 0.735, 0.94, 0.12, 0.05, "ink");
 }
+
+// On a phone held sideways: the board, then the rest beside it
+fn sideways() { [[0.14, 0.0, 0.72, 0.72], [0.0, 0.725, 1.0, 0.14], [0.0, 0.875, 1.0, 0.4], [0.02, 1.285, 0.96, 0.125]] }

@@ -507,7 +507,7 @@ fn spots() {
     if this.screen == "menu" {
         let all = [#{ id: "alone", x: 0.06, y: 0.5, w: 0.88, h: 0.13, label: "Ten pins, alone" }];
         for i in 0..3 { let f = content("foes")[i]; all.push(#{ id: "foe" + (i + 1), x: 0.06 + i * 0.3, y: 0.71, w: 0.28, h: 0.24, label: "Ten pins against " + f.name + ", " + f.about }); }
-        for i in 2..5 { all.push(#{ id: "friends" + i, x: 0.06 + (i - 2) * 0.3, y: 1.03, w: 0.28, h: 0.13, label: "Ten pins for " + i + " friends, taking turns" }); }
+        for i in 2..5 { all.push(#{ id: "friends" + i, x: 0.06 + (i - 2) * 0.3, y: 1.03, w: 0.28, h: 0.13, label: "Ten pins for " + counted(i, "friend") + ", taking turns" }); }
         all.push(#{ id: "lanes", x: 0.06, y: h - 0.22, w: 0.88, h: 0.15, label: "Trick lanes" });
         return all;
     }
@@ -621,7 +621,7 @@ fn finished() { false }
 fn share() {
     if this.mode == "ten" && this.screen == "end" { return "I scored " + total_of(this.players[0].rolls) + " in Goo Bowling!"; }
     let sum = 0; for s in this.stars { sum += s; }
-    if sum > 0 { sum + " stars on the trick lanes of Goo Bowling!" } else if this.best > 0 { "My best in Goo Bowling is " + this.best + "!" } else { "" }
+    if sum > 0 { counted(sum, "star") + " on the trick lanes of Goo Bowling!" } else if this.best > 0 { "My best in Goo Bowling is " + this.best + "!" } else { "" }
 }
 
 /* ---- Lanes without end ---- */
@@ -882,24 +882,48 @@ fn draw_end() {
     draw_card(#{ title: title, good: this.foe == 0 || who == 0 || demo(), goo: this.players[who].color, says: says }, this.end_buttons());
 }
 
+// You and three pins on the lane, with the crowd behind, above the menu's buttons
+fn draw_menu_hall(t) {
+    camera(0, 3.4, 15.4, 0, -1.9, 7.0, 37);
+    sky(t.sky[0], t.sky[1]); haze(t.sky[1], 30, 70); sunlight(t.sun[0], t.sun[1], t.sun[2], t.sun[3]);
+    if model("hall " + this.now.theme) { this.draw_hall(t); end_model(); }
+    solid_model("hall " + this.now.theme, #{ x: 0, y: 0, z: 0 });
+    this.draw_crowd(t); this.draw_lane(t);
+    if model("pin " + this.now.theme) { this.pin_model(t, false); end_model(); }
+    for i in 0..3 {
+        let x = 0.55 + i * 0.62; let z = 7.2 - (i % 2) * 0.7; let sway = wave(1.4, i * 1.3) * 4.0;
+        solid_model("pin " + this.now.theme, #{ x: x, y: 0.6, z: z, roll: sway });
+        solid_goo(#{ name: "menu pin" + i, x: x, y: 0.48, z: z + 0.185, size: 0.45, body: false, loose: 0, color: "light", mood: "surprised" });
+    }
+    solid_goo(#{ name: "roller", x: -1.2 + wave(0.8, 0) * 0.12, y: abs(wave(2.4, 0.6)) * 0.12, z: 7.4, size: 1.35, color: "hero", mood: "joy", look_x: 0.6 });
+}
 fn draw_menu() {
-    let h = view_height(); plain_rect(0, 0, 1, h, "#4a3aa8"); glow(-0.2, 0.0, 1.4, 0.6, 0.3, "#c062e0");
-    for i in 0..14 { sign("star", luck(i) * 0.95, luck(i + 30) * 0.45, 0.02 + luck(i + 60) * 0.03, 0.02 + luck(i + 60) * 0.03, fade("#ffe89a", 0.5 + 0.4 * wave(1.0, i))); }
-    text("Goo Bowling", 0.5, 0.11, 0.115, "light");
-    // Three pins, and somebody on the way
-    for i in 0..3 { let x = 0.62 + i * 0.12; let y = 0.2 + (i % 2) * 0.03; oval(x - 0.022, y, 0.044, 0.07, "light"); oval(x - 0.04, y + 0.075, 0.08, 0.14, "light"); rect(x - 0.017, y + 0.05, 0.034, 0.06, 0.01, "light"); rect(x - 0.02, y + 0.062, 0.04, 0.012, 0.005, "#ff5f8f"); }
-    goo(#{ name: "roller", x: 0.14 + wave(0.8, 0) * 0.03, y: 0.2, size: 0.22, color: "hero", mood: "joy" });
+    // The hall itself, with its crowd, under the choices
+    let h = view_height(); let t = hall_of(this.now.theme);
+    this.draw_menu_hall(t);
+    text("Goo Bowling", 0.503, 0.118, 0.115, "#1d1446b0"); text("Goo Bowling", 0.5, 0.11, 0.115, "light");
+    rect(0.025, 0.465, 0.95, h - 0.5, 0.07, "#1d1446d0");
     for s in this.spots() {
         if s.id == "alone" { draw_button(s, "Ten Pins", "button_blue", true); }
         if s.id == "lanes" { draw_button(s, "Trick Lanes", "#ff4f8f", true); }
         if s.id.starts_with("foe") { let i = parse_int(s.id.sub_string(3)); let f = content("foes")[i - 1]; rect(s.x, s.y, s.w, s.h, 0.05, "light"); goo(#{ name: "foe" + i, x: s.x + 0.075, y: s.y + 0.02, size: 0.13, color: f.color, eyes: f.eyes, wears: () }); if this.beaten >= i { sign("check", s.x + 0.215, s.y + 0.015, 0.05, 0.05, "good"); } text(f.name, s.x + 0.14, s.y + 0.2, 0.05, "ink"); }
-        if s.id.starts_with("friends") { let n = parse_int(s.id.sub_string(7)); rect(s.x, s.y, s.w, s.h, 0.045, "light"); let c = ["hero", "second", "third", "fourth"]; for k in 0..n { goo(#{ name: "fr" + n + k, x: s.x + 0.14 - n * 0.031 + k * 0.062, y: s.y + 0.012, size: 0.062, color: c[k], loose: 0.3 }); } text(n + " friends", s.x + 0.14, s.y + 0.1, 0.04, "ink"); }
+        if s.id.starts_with("friends") { let n = parse_int(s.id.sub_string(7)); rect(s.x, s.y, s.w, s.h, 0.045, "light"); let c = ["hero", "second", "third", "fourth"]; for k in 0..n { goo(#{ name: "fr" + n + k, x: s.x + 0.14 - n * 0.031 + k * 0.062, y: s.y + 0.012, size: 0.062, color: c[k], loose: 0.3 }); } text(counted(n, "friend"), s.x + 0.14, s.y + 0.1, 0.04, "ink"); }
     }
     text("Against the computer", 0.5, 0.678, 0.042, "light"); text("On one screen, taking turns", 0.5, 1.0, 0.042, "light");
     if this.best > 0 { text((if demo() { "Best: " } else { "Your best: " }) + this.best, 0.5, 1.235, 0.045, "#ffe89a"); }
 }
 fn draw_lane_map() {
-    if this.page == 0 { plain_rect(0, 0, 1, view_height(), "#8fd4ff"); pool(0, 0.95, 1, 0.7, 0.05, "#2f9fd0"); } else { plain_rect(0, 0, 1, view_height(), "#4a3488"); for i in 0..10 { sign("star", luck(i) * 0.95, luck(i + 30) * 1.2, 0.03, 0.03, fade("#ffe89a", 0.6)); } }
+    // The pier or the hall these lanes are in, seen from up high
+    let was = this.now.theme; this.now.theme = if this.page == 0 { "pier" } else { "gloom" };
+    let t = hall_of(this.now.theme);
+    camera(0, 9.5, 17.0, 0, 0, -1.0, 40);
+    sky(t.sky[0], t.sky[1]); haze(t.sky[1], 30, 70); sunlight(t.sun[0], t.sun[1], t.sun[2], t.sun[3]);
+    if model("hall " + this.now.theme) { this.draw_hall(t); end_model(); }
+    solid_model("hall " + this.now.theme, #{ x: 0, y: 0, z: 0 });
+    solid_block(#{ x: 0, y: -0.25, z: -2.0, w: 3.6, h: 0.5, d: 26.0, round: 0.05, color: t.lane });
+    this.draw_crowd(t);
+    this.now.theme = was;
+    plain_rect(-1.6, -0.6, 4.2, view_height() + 1.2, "#101a3c40");
     let map = this.map_data();
     rect(0.18, 0.035, 0.64, 0.12, 0.05, "shade"); text(map.title, 0.5, 0.096, fits(map.title, 0.58, 0.066), "light");
     draw_map_stars(map, 0.34, 0.175);

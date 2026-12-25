@@ -12,7 +12,7 @@
         "Every foe shows what it does next: a line to whoever it's after, and red squares where something lands. Hearts about to be lost turn red.",
         "Hide behind something. A low thing stops 1 of a shot, and a tall one stops 2 or hides you. From higher up, you hit for 1 more.",
         "Each goo has a trick of its own. Press its button, then tap where. It needs a few turns before it's ready again.",
-        "Missions ask for different things: beat them all, bring a friend home, reach a place, or hold out. Win one, and pick how a goo grows.",
+        "Missions ask for different things: beat them all, bring a friend home, reach a place, or hold out. Win one, and pick how a goo grows. From mission 13 on, there's a dare to try for 6 more drops.",
         "Pick who comes along. A goo that was splatted should sit out a mission, or it starts with half its hearts."
     ],
     "tips": [
@@ -22,7 +22,7 @@
         "Stand on a purple swirl, and nobody can come out of it.",
         "Chompers have to reach you to bite. Stand where they can't get to in time, or put a friend in the way.",
         "Tap a foe that's out of reach to read what it can do.",
-        "Lost a mission? You keep some drops for the next choice, and nobody has to rest."
+        "Lost a mission? Step back a turn or two and go on for one star, or try again. Then you keep some drops for the next choice, and nobody has to rest."
     ],
     "keys": "Move over the squares with the arrow keys and press Enter to choose. E goes to the next goo, 1 is its hit and 2 its trick, Backspace takes a step back, N ends your turn, and M opens the map. Escape skips the story.",
     "pad_how": "Move over the squares with the stick or D-pad and press A to choose. LB goes to the next goo, X switches between its hit and its trick, B takes a step back or skips the story, Y ends your turn, and RB goes to the buttons.",

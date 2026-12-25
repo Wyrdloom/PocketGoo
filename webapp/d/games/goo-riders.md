@@ -31,7 +31,7 @@ Swipe down to squash flat and slide under beams.
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/goo-riders/4.webp" ratio="0.667">
 
-There's another land every 240 meters, each with a goal worth 10 stars. From the second on, barrels roll between two lanes, and the third is clear.
+There's another land every 240 meters, each with a goal worth 10 stars. From the second on, barrels roll between two lanes, and the third is clear. Later still, boulders come rolling the other way.
 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-riders/5.webp" ratio="0.667">
@@ -68,7 +68,7 @@ With a controller, on a phone or a computer: change lanes with the stick or D-pa
 - Go back to the middle lane when nothing is coming, so either side is one swipe away.
 - Swipe down in the air to land sooner, such as when a beam follows a gap.
 - Change lanes at the last moment and you get 2 more stars for a close one.
-- Every new land starts with a clear stretch full of stars, and a spring up to the high ones.
+- Every new land starts with a clear stretch full of stars, and a spring up to the high ones, or a balloon to steer along them.
 
 </webui-content>
 </webui-tabs>

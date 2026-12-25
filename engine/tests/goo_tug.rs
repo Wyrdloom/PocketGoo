@@ -242,6 +242,28 @@ fn the_cup_keeps_what_was_won_and_a_lost_match_takes_nothing() {
     }
 }
 
+/// Each match of the cup plays on to its end after its story.
+#[test]
+fn every_cup_match_plays_on_after_its_story() {
+    many(PLACES, |n| play(&mut cup_at("goo-tug", n, 4), &mut [Hand::new(0, Way::Reads(0.1), n as u64)]));
+}
+
+/// A match kept from when a story took its rope away can be played on.
+#[test]
+fn a_match_without_its_rope_gets_it_back() {
+    let mut game = cup_at("goo-tug", 0, 4);
+    game.act(&json!(["set", { "pull": [0.0, 0.0] }])).unwrap();
+    play(&mut game, &mut [Hand::new(0, Way::Reads(0.1), 6)]);
+}
+
+/// Somebody who's off the beat and calls anything wins against the cup's hardest goos in the end, and for others nothing changes.
+#[test]
+fn nobody_is_stuck_in_the_cup() {
+    let tries = many(2, |i| { let n = HARDEST[i]; wins_in_the_end("goo-tug", n, n as u64 + 3, 12, |game, seed| { play(game, &mut [Hand::new(0, Way::Guesses(0.22), seed)]); }) });
+    println!("off the beat wins after {tries:?} matches");
+    stays_the_same("goo-tug", 7, 5, |game, seed| { play(game, &mut [Hand::new(0, Way::Reads(0.1), seed)]); });
+}
+
 /// Whatever is pressed between the last move and the end card, the win stays.
 #[test]
 fn no_press_after_the_last_move_loses_the_win() {

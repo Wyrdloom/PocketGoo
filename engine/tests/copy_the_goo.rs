@@ -182,3 +182,27 @@ fn no_press_after_the_last_move_loses_the_win() {
         stars(3, 1, 9);
     });
 }
+
+#[test]
+fn everything_there_is_can_be_put_on_by_hand_and_in_a_demo() {
+    let mut game = at(1, 3);
+    let mut show = open("copy-the-goo", 0, 5).unwrap();
+    show.set_demo(true);
+    until(&mut game, "dress");
+    until(&mut show, "dress");
+    for (part, all) in common::content_of("copy-the-goo")["parts"].as_object().unwrap() {
+        let all: Vec<_> = all.as_array().unwrap()[1..].to_vec();
+        for (n, one) in all.iter().enumerate() {
+            let worn = json!({ "phase": "dress", "part": 0, "ask": 0, "mine": {}, "options": { part: all }, "plan": { "parts": [part], "guests": [{ "color": "pink", "look": { part: one } }], "seconds": 5, "choices": 4, "name": "Test" } });
+            set(&mut game, worn.clone());
+            press_spot(&mut game, &format!("wear{n}"));
+            assert_eq!(state(&game, "mine")[part], *one);
+            set(&mut show, worn);
+            for _ in 0..80 {
+                if state(&show, "mine")[part] == *one { break; }
+                show.frame(0.05).unwrap();
+            }
+            assert_eq!(state(&show, "mine")[part], *one, "the demo doesn't put on {one}");
+        }
+    }
+}

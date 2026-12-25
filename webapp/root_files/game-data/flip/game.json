@@ -7,7 +7,7 @@
     "keywords": "reversi, two players, computer",
     "how": [
         "Place a piece so that it traps a line of the other side's pieces between two of yours. They all flip to your color.",
-        "The see-through goos show where you can play.",
+        "The see-through goos show where you can play. Hold your finger on one to see what it would flip, and slide to another before you let go.",
         "A side with no move is passed over. When neither can move, the most pieces wins.",
         "Corners can never be flipped back."
     ],
@@ -58,7 +58,7 @@
         "take": { "wave": "sine", "from": 300, "to": 520, "time": 0.12, "volume": 0.35 },
         "win": { "wave": "triangle", "from": 440, "to": 880, "time": 0.3, "volume": 0.4 }
     },
-    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.27, "w": 0.98, "h": 0.98, "rows": 8, "cols": 8, "fill": "board", "fill2": "board2", "line": "line"}],
+    "pieces": [{"type": "grid", "aim": true, "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.27, "w": 0.98, "h": 0.98, "rows": 8, "cols": 8, "fill": "board", "fill2": "board2", "line": "line"}],
     "content": {
         "rivals": [
             { "who": "Sprig", "color": "sprig", "eyes": "slits", "hat": "leaf", "hat_color": "leaf", "lines": {

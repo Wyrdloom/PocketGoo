@@ -162,7 +162,7 @@ fn status() {
     let i = this.pick; let r = this.rock[i]; let lit = this.light();
     words + ". Row " + (i / this.w + 1) + ", column " + (i % this.w + 1) + ": " + if r == -1 { "a rock" } else if r >= 0 { "a rock that wants " + r + " and has " + this.has(i) } else { ["water", "a lighthouse", "a buoy"][this.set[i]] + if lit[i] > 0 { ", lit" } else { ", dark" } }
 }
-fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Lighthouses: lit " + n + if n == 1 { " bay" } else { " bays" } + ", " + this.trek_total() + " stars" } }
+fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Lighthouses: lit " + n + if n == 1 { " bay" } else { " bays" } + ", " + counted(this.trek_total(), "star") } }
 
 /* ---- What a demo does ---- */
 fn watch_start() { this.trek_away(); }
@@ -178,7 +178,7 @@ fn step_press(tip) {
 
 fn look_at_it() {
     let w = this.w; let h = this.h; let far = max((w + 0.7) * 1.8, (h + 0.4) * 1.55) + 0.4;
-    camera(w / 2.0, far * 0.93, h / 2.0 + far * 0.4, w / 2.0, 0, h / 2.0 - 0.2, 33);
+    camera_in(0, 0.296, [w / 2.0, far * 0.93, h / 2.0 + far * 0.4], [w / 2.0, 0.0, h / 2.0 - 0.2], 33.0);
 }
 
 fn draw() {
@@ -287,6 +287,8 @@ fn draw_numbers() {
 fn make(plan) { logic_board(plan) }
 fn begin(n) { this.logic_begin(n) }
 fn on_frame(seconds) { this.logic_frame(seconds) }
+// On a phone held sideways: the bay, and beside it the name, the words, and the buttons
+fn sideways() { this.logic_sideways([0.0, 0.296, 1.0, 1.03], []) }
 fn spots() { this.logic_spots([]) }
 fn on_spot(id) { this.logic_spot(id) }
 fn on_key(key) { this.logic_key(key) }

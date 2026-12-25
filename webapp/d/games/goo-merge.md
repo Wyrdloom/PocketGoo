@@ -67,6 +67,7 @@ With a controller, on a phone or a computer: choose with the stick or D-pad and 
 - A merged goo is a little stronger than the two it was made from, so merge whenever you can.
 - Your goos always come back after a battle.
 - If you lose, you still get coins. Add a goo or two and try again.
+- From stage 3, two of your squares shine, and they move every stage. A goo who starts on one hits 40% harder, and a shield goo stands 40% longer.
 - Shield goos join from stage 4. They barely hit, but they stand a long time, so put them right in front.
 - Every fifth stage has a boss, who leaves a gift. Choose what suits your team, since you keep it for good.
 

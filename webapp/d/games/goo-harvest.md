@@ -46,7 +46,7 @@ Visitors stop in the yard and show what they'd like. Walk up to them with enough
 </app-guide-step>
 <app-guide-step number="7" image="/img/games/goo-harvest/7.webp" ratio="0.645">
 
-What you cut grows back. Open all the fields and fill the order on the barn to finish the farm.
+What you cut grows back. Open all the fields and fill the order on the barn to finish the farm. Then choose which kind of farm comes next.
 
 </app-guide-step>
 </app-guide>
@@ -75,6 +75,8 @@ With a controller, on a phone or a computer: walk with the stick or D-pad. X, A,
 - Look for a star over the fields. The plant under it is golden, and worth a pocketful of coins.
 - Every three visitors you help, and every farm you finish, bring a chick who follows you around.
 - The order asks for each kind of crop, so don't only cut the best one.
+- In Drizzle Dale, sell what you carry while it rains, because everything is ripe again right after.
+- Bunnies are quick, but they run straight. Wait where they're heading.
 
 </webui-content>
 </webui-tabs>

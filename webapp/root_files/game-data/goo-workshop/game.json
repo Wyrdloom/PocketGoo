@@ -3,6 +3,7 @@
  "category": "Strategy",
  "order": 91,
  "demo": true,
+ "music": "busy-little-goos",
  "icon": "gear",
  "description": "Lay belts from goo springs to mixers, presses, and painters on one floor that keeps growing, until machines are building machines.",
  "keywords": "factory, automation, conveyor belts, machines, workshop, builder, idle, production line, splitter, 2.5d",

@@ -172,6 +172,14 @@ fn fill(row, col) {
 }
 
 fn on_tap(row, col) {
+    // (Cells are small for a thumb, so a tap on a filled one goes to one beside it that's still to fill)
+    if this.filled[row][col] {
+        for at in [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [-1, 1], [1, -1], [1, 1]] {
+            let r = row + at[0]; let c = col + at[1];
+            if r >= 0 && c >= 0 && r < 16 && c < 16 && this.fill(r, c) { return true; }
+        }
+        return false;
+    }
     if !this.filled[row][col] && this.numbers[row][col] != this.color {
         // Pressing another number picks up its color.
         this.color = this.numbers[row][col];
@@ -207,6 +215,10 @@ fn draw() {
         }
     }
     if this.left > 0 { grid_lines(); }
+    // The last few of a color are easy to miss, so they get a ring
+    if !demo() && this.left > 0 && this.waiting(this.color) < 4 {
+        for r in 0..16 { for c in 0..16 { if this.numbers[r][c] == this.color && !this.filled[r][c] { let b = cell(r, c); ring(b.x - b.w * 0.35, b.y - b.h * 0.35, b.w * 1.7, b.h * 1.7, 0.012, "chosen"); } } }
+    }
     for n in 0..this.letters.len() {
         let b = this.swatch(n);
         let done = this.waiting(n) == 0;

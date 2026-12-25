@@ -35,6 +35,7 @@
     "timer": false,
     "keep": true,
     "demo": true,
+    "music": "starlit-pond",
     "start_over": "Start on a gray ocean again? You'll lose all of your reefs.",
     "settings": {
         "reach": 3.6,

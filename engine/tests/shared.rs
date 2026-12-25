@@ -1,7 +1,9 @@
 //! The functions every game's script can use without writing them (`src/shared/`).
 
+mod common;
 use fabric_engine_web::Player;
 use serde_json::{Value, json};
+use std::collections::{BTreeMap, BTreeSet};
 
 const SCRIPT: &str = r##"
 fn theme() { #{ button: "#aa3366" } }
@@ -33,7 +35,7 @@ fn on_spot(id) {
 }
 fn on_key(key) {
     if this.talk_key(key) { return true; }
-    switch key { "m" => this.phase = "map", "o" => this.phase = "over", "p" => this.phase = "play", "again" => this.tell("one"), "gone" => this.out = this.time_away(100), "short" => this.out = [short(999), short(9999), short(12500), short(3400000), short(250000), short(1000000)], _ => return is_steering(key) }
+    switch key { "m" => this.phase = "map", "o" => this.phase = "over", "p" => this.phase = "play", "again" => this.tell("one"), "gone" => this.out = this.time_away(100), "where" => this.out = [[1, "coins", "items"].index_of("items"), ["coins"].index_of("items")], "short" => this.out = [short(999), short(9999), short(12500), short(3400000), short(250000), short(1000000)], _ => return is_steering(key) }
     true
 }
 fn on_press(x, y) { this.stick_down(x, y); true }
@@ -140,6 +142,13 @@ fn time_away_is_capped_and_a_clock_set_back_costs_nothing() {
     assert_eq!(gone(90_000).as_f64(), Some(100.0));
     assert_eq!(gone(50).as_f64(), Some(0.0), "set back");
     assert_eq!(gone(60).as_f64(), Some(10.0), "and on from there");
+}
+
+#[test]
+fn words_are_found_in_a_list_though_a_function_has_the_same_name() {
+    let mut game = quiet();
+    game.key("where").unwrap();
+    assert_eq!(game.state()["out"], json!([2, -1]));
 }
 
 #[test]
@@ -858,4 +867,97 @@ fn one_of_a_thing_has_no_s() {
         game.act(&json!(["set", { "n": n }])).unwrap();
         assert_eq!(game.status().unwrap().status, said);
     }
+}
+
+/// A script without its comments and what's in its strings, cut into functions.
+fn functions(script: &str) -> BTreeMap<String, String> {
+    let mut plain = String::new();
+    let mut rest = script.chars().peekable();
+    while let Some(c) = rest.next() {
+        if c == '/' && rest.peek() == Some(&'/') {
+            while rest.peek().is_some_and(|c| *c != '\n') { rest.next(); }
+        } else if c == '/' && rest.peek() == Some(&'*') {
+            let mut before = ' ';
+            for c in rest.by_ref() { if before == '*' && c == '/' { break; } before = c; }
+        } else if c == '"' {
+            while let Some(c) = rest.next() { if c == '\\' { rest.next(); } else if c == '"' { break; } }
+            plain.push_str("\"\"");
+        } else {
+            plain.push(c);
+        }
+    }
+    let blocks = format!("\n{plain}");
+    blocks.split("\nfn ").skip(1).map(|body| (body.split('(').next().unwrap().to_string(), body.to_string())).collect()
+}
+fn is_name(c: char) -> bool { c.is_alphanumeric() || c == '_' }
+fn name_at(text: &str) -> &str { text.split(|c| !is_name(c)).next().unwrap() }
+
+/// What kind of thing is written out here, where it can be told.
+fn kind(text: &str) -> Option<&'static str> {
+    let text = text.trim_start();
+    [("[", "a list"), ("#{", "a map"), ("\"", "text"), ("true", "true or false"), ("false", "true or false")].into_iter().find(|(start, _)| text.starts_with(start)).map(|(_, kind)| kind)
+        .or_else(|| text.trim_start_matches('-').starts_with(|c: char| c.is_ascii_digit()).then_some("a number"))
+}
+
+/// The names in the state a function sets, each with its kind. One it looks at first with type_of is left out.
+fn sets(body: &str) -> Vec<(&str, &'static str)> {
+    body.match_indices("this.").filter_map(|(i, _)| {
+        let name = name_at(&body[i + 5..]);
+        let value = body[i + 5 + name.len()..].trim_start().strip_prefix('=').filter(|value| !value.starts_with('='))?;
+        if body.contains(&format!("type_of(this.{name})")) { return None; }
+        Some((name, kind(value)?))
+    }).collect()
+}
+/// The names a game's start begins with, as `#{ name: value }`.
+fn begins(body: &str) -> Vec<(&str, &'static str)> {
+    let mut inside: Vec<bool> = Vec::new();
+    let mut all = Vec::new();
+    let mut before = ' ';
+    for (i, c) in body.char_indices() {
+        match c {
+            '{' | '(' | '[' => inside.push(before == '#'),
+            '}' | ')' | ']' => { inside.pop(); }
+            _ if is_name(c) && !is_name(before) && inside.last() == Some(&true) && inside.iter().filter(|map| **map).count() == 1 => {
+                let name = name_at(&body[i..]);
+                if let Some(kind) = body[i + name.len()..].trim_start().strip_prefix(':').and_then(kind) { all.push((name, kind)); }
+            }
+            _ => {}
+        }
+        before = c;
+    }
+    all
+}
+
+/// A story once put a thumb's place in `this.pull`, where Goo Tug keeps its rope. A name that a shared function sets, in a game that
+/// calls it, holds the same kind of thing there as the game itself puts in it.
+#[test]
+fn shared_functions_never_use_a_games_own_names_for_something_else() {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/shared");
+    let shared: BTreeMap<String, String> = std::fs::read_dir(folder).unwrap().flat_map(|file| functions(&std::fs::read_to_string(file.unwrap().path()).unwrap())).collect();
+    let (mut compared, mut clashes) = (0, Vec::new());
+    for (id, _) in common::games() {
+        let own = functions(&common::read(&id, "script.rhai"));
+        // The shared functions it can come to. One that the game has too is replaced by the game's
+        let mut called: BTreeMap<&str, &str> = BTreeMap::new();
+        let mut next: Vec<&str> = own.values().map(String::as_str).collect();
+        while let Some(body) = next.pop() {
+            for (i, _) in body.match_indices('(') {
+                let from = body[..i].rfind(|c| !is_name(c)).map_or(0, |at| at + body[at..].chars().next().unwrap().len_utf8());
+                let name = &body[from..i];
+                if own.contains_key(name) || called.contains_key(name) { continue; }
+                if let Some(body) = shared.get(name) { called.insert(name, body); next.push(body); }
+            }
+        }
+        let mut mine: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+        for (name, kind) in own.values().flat_map(|body| sets(body)).chain(own.get("start").into_iter().flat_map(|body| begins(body))) { mine.entry(name).or_default().insert(kind); }
+        let mut theirs: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+        for (name, kind) in called.values().flat_map(|body| sets(body)) { theirs.entry(name).or_default().insert(kind); }
+        for (name, kinds) in &mine {
+            let Some(other) = theirs.get(name) else { continue };
+            compared += 1;
+            if !kinds.is_subset(other) { clashes.push(format!("{id}: this.{name} is {kinds:?} in the game, and {other:?} in a shared function")); }
+        }
+    }
+    assert!(clashes.is_empty(), "{}", clashes.join("\n"));
+    assert!(compared > 300, "only {compared} names were found");
 }

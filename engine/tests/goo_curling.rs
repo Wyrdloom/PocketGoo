@@ -234,6 +234,19 @@ fn a_slide_goes_on_the_same_after_the_game_is_opened_again() {
     }
 }
 
+/// Each match of the cup plays on to its end after its story.
+#[test]
+fn every_cup_match_plays_on_after_its_story() { many(RINKS, |n| play(&mut cup_at("goo-curling", n, 4), [Some(STEADY), None], n as u64)); }
+
+/// A shaky hand wins against the cup's hardest goos in the end, and for others nothing changes.
+#[test]
+fn nobody_is_stuck_in_the_cup() {
+    let shaky = Hand { off: 1.0, pace: 0.09 };
+    let tries = many(2, |i| { let n = HARDEST[i]; wins_in_the_end("goo-curling", n, n as u64 + 3, 12, |game, seed| { play(game, [Some(shaky), None], seed); }) });
+    println!("a shaky hand wins after {tries:?} matches");
+    stays_the_same("goo-curling", 7, 5, |game, seed| { play(game, [Some(STEADY), None], seed); });
+}
+
 /// Whatever is pressed between the last move and the end card, the win stays.
 #[test]
 fn no_press_after_the_last_move_loses_the_win() {

@@ -1,6 +1,6 @@
 // Goo Sky Guard. Places are on the board, 1 wide, and the ground is at 1.27. `houses` says which of the six stand. `slings` are how
 // many splats the three slingshots have. `falls` come down from `fx` to `tx`, and `part` is how far each has got. `shots` fly
-// to where they burst, and `bursts` grow and fade. `chains` counts what each splat has popped, with the bursts it set off.
+// to where they burst. The last house has an umbrella over it, which holds once a wave: `held` says that it has. `bursts` grow and fade. `chains` counts what each splat has popped, with the bursts it set off.
 
 fn start(puzzle) {
     let game = #{ wave: 1, score: 0, best: 0, from: 0, houses: whole(), trek: new_trek(), main: #{ score: 0, houses: whole() } };
@@ -27,7 +27,7 @@ fn big() { 0.105 }
 
 fn build() {
     this.phase = "play"; this.time = 0.0; this.wait = 0.0; this.slings = [10, 10, 10]; this.falls = []; this.shots = []; this.bursts = []; this.sight = [0.5, 0.6]; this.keys = false; this.popped = 0; this.slow = 0.0; this.sum = 0; this.back = -1; this.last = 1;
-    this.from = this.score; this.chains = #{}; this.fired = 0; this.hit = false; this.fallen = 0; this.stars = 0; this.why = "";
+    this.from = this.score; this.chains = #{}; this.fired = 0; this.held = false; this.hit = false; this.fallen = 0; this.stars = 0; this.why = "";
     // Who falls, and when
     let n = min(7 + this.wave * 2, 27);
     this.coming = [];
@@ -44,6 +44,7 @@ fn build() {
     this.coming.sort(|a, b| if a.at < b.at { -1 } else if a.at > b.at { 1 } else { 0 });
 }
 
+fn sheltered() { this.held != true && this.standing() == 1 }
 fn standing() { let n = 0; for h in this.houses { if h { n += 1; } } n }
 fn splats() { this.slings[0] + this.slings[1] + this.slings[2] }
 
@@ -187,7 +188,14 @@ fn fall(seconds) {
             if f.kind == "gift" { continue; }
             if f.kind == "friend" { this.landed(p); continue; }
             burst(p[0], p[1], "glow", 26); sound("land"); shake(0.6);
+            // The last one has everybody's umbrella over it
+            if this.sheltered() && this.houses.index_of(true) == [0, 1, 2, 3, 4, 5].index_of(|h| abs(house_x(h) - f.tx) < 0.03) {
+                this.held = true; this.hit = true; this.slow = 3.0;
+                burst(p[0], p[1] - 0.12, "roof", 30); rise("The umbrella held!", 0.5, 0.95, 0.065, "star"); sound("gift");
+                continue;
+            }
             for h in 0..6 { if this.houses[h] && abs(house_x(h) - f.tx) < 0.03 { this.houses[h] = false; this.hit = true; this.fallen = (this.fallen ?? 0) + 1; burst(p[0], p[1] - 0.03, "wall", 20); rise("Oh no!", limit(p[0], 0.15, 0.85), p[1] - 0.12, 0.05, "light"); } }
+            if this.standing() == 1 && this.held != true && this.hit { this.slow = max(this.slow, 2.5); rise("Umbrella up!", 0.5, 0.92, 0.065, "star"); }
             if this.standing() == 0 { this.phase = "lost"; this.wait = 1.4; this.catch_up(); if this.is_main() { this.best = max(this.best, this.score); } sound("lose"); return; }
             continue;
         }
@@ -326,6 +334,7 @@ fn draw() {
     for i in 0..14 { let x = (i * 0.37) % 1.3 - 0.15; let y = floor_y() + 0.11 + (i * 0.23) % 0.14; let s = 0.02 + (i % 3) * 0.009; if i % 3 == 0 { oval(x, y, s * 1.4, s, "rubble"); } else { plain_oval(x, y, s * 1.6, s, mix("soil", "ink", 0.45)); } }
     for i in 0..114 { let x = i * 0.037 - 1.6; line(x, floor_y() - 0.004, x + wave(1.4, i * 0.6) * 0.007, floor_y() - 0.022 - (i % 4) * 0.004, 0.006, if i % 2 == 0 { "ground" } else { "ground2" }); }
     for i in 0..6 { this.house(i); }
+    if this.phase == "play" && this.sheltered() { this.umbrella(house_x(this.houses.index_of(true))); }
     for i in 0..3 { this.sling(i); }
     // Trails first, so everything else is over them
     for f in this.falls {
@@ -392,6 +401,17 @@ fn house(i) {
     rect(x + w * 0.06, y - h * 0.72, w * 0.28, 0.022, 0.004, "window");
     // Whoever lives there looks out while it's quiet
     goo(#{ name: "home" + i, x: x + w * 0.1, y: y - 0.031, size: 0.03, color: ["hero", "star", "split", "ground2", "quick", "spike"][i], mood: if this.falls.len() > 4 { "worried" } else { "happy" } });
+}
+
+// A large umbrella on a pole, with whoever lost their house holding on to it
+fn umbrella(x) {
+    let y = floor_y(); let g = grow("umbrella"); let top = y - 0.2 * g; let w = 0.21 * g;
+    line(x, y - 0.1, x, top + 0.03, 0.008, "wood");
+    // A round top made of thin upright strips, with a scalloped edge
+    for i in 0..48 { let u = (i + 0.5) / 24.0 - 1.0; let h = 0.082 * sqrt(1.0 - u * u) * g; plain_rect(x + (u - 0.0208) * w / 2.0, top + 0.082 - h, w / 48.0 + 0.001, h, if i / 8 % 2 == 0 { "roof" } else { "light" }); }
+    for i in 0..6 { plain_oval(x - w / 2 + i * w / 6.0, top + 0.071, w / 6.0, 0.022, if i % 2 == 0 { "roof" } else { "light" }); }
+    oval(x - 0.009, top - 0.012, 0.018, 0.02, "star");
+    for k in [-1, 1] { goo(#{ name: "holds" + k, x: x + k * 0.062 - 0.019, y: y - 0.045, size: 0.038, color: if k < 0 { "split" } else { "quick" }, mood: "joy" }); }
 }
 
 fn sling(i) {

@@ -54,7 +54,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: choose a room with the arrow keys, and press Enter to go in.
+On a keyboard: choose a room with the arrow keys, and press Enter to go in. H gives a hint.
 
 With a controller, on a phone or a computer: choose a room with the stick or D-pad, and press A to go in. LB takes a step back. Start pauses, and LB takes back a step.
 
@@ -64,7 +64,7 @@ With a controller, on a phone or a computer: choose a room with the stick or D-p
 
 ## Tips
 
-- Undo takes back your last room, even one you lost in.
+- Undo takes back your last room, even one you lost in. **Hint** points at the best room, or takes you back when you'd be too weak for the guard.
 - Look at the guard's number from the start. Late potions are how you reach it.
 - Finish with the largest number you can for three stars. The map button takes you back to any stage.
 - There's always at least one order that wins.

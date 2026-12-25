@@ -58,6 +58,7 @@
 	<link data-trunk href="src-js/worker.js" rel="copy-file" data-target-path="/" />
 	<link data-trunk href="src-js/game-worker.js" rel="copy-file" data-target-path="/" />
 	<link data-trunk href="src-js/game-pace.js" rel="copy-file" data-target-path="/" />
+	<link data-trunk href="src-js/music-worker.js" rel="copy-file" data-target-path="/" />
 	<!--End Web Worker-->
 
 	<meta name="theme-color" content="#FF2E46" />
@@ -103,9 +104,22 @@
 			</webui-feedback>
 			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
-			<webui-myfi-info sign-in-label="Sign In">
+			<webui-myfi-info always-open header="Player Panel">
 				<template slot="panel-content">
 					<app-my-panel></app-my-panel>
+				</template>
+				<template slot="settings-content">
+					<section>
+						<h3>Theme</h3>
+						<webui-theme-selector panel>
+							<option value="" data-scheme="dark" data-colors="#333333 #dc1c1c #c13131 #2e54ff #7d0b77 #0b78ce #0b78ce">Pocket Goo</option>
+							<option value="sea" data-scheme="dark" data-colors="#10283d #0f6d8c #0e6f93 #3a4fc4 #7a3b9e #0b78ce #0b78ce">Deep Sea</option>
+							<option value="meadow" data-scheme="dark" data-colors="#1d3324 #2a7a32 #23752c #1b6e78 #8a4b12 #23752c #23752c">Goo Meadow</option>
+							<option value="grape" data-scheme="dark" data-colors="#2b1f3d #7a3cc0 #7a3cc0 #2e54ff #a02470 #7a3cc0 #7a3cc0">Grape</option>
+							<option value="cloud" data-scheme="light" data-colors="#eef3f8 #b81414 #b81414 #2747d6 #7d0b77 #0a67b0 #0a67b0">Cloud</option>
+							<option value="contrast" data-scheme="dark" data-colors="#000000 #000000 #ffe24a #8fd3ff #ffb3f0 #ffe24a #ffe24a">High Contrast</option>
+						</webui-theme-selector>
+					</section>
 				</template>
 			</webui-myfi-info>
 			<webui-site-search placeholder="Search for a game"></webui-site-search>

@@ -69,6 +69,7 @@ With a controller, on a phone or a computer: go between docks and pieces with th
 - Noise goes two pieces far, but not past a beam, a garden, a battery, or a brace.
 - While you move a piece, a check mark shows every place that would suit it.
 - Somebody with a question waits as long as you like, and may come back because of what you said.
+- Past Umbra, every world is odd in its own way, and one sort of visitor loves it. What's odd is written beside the meters.
 
 </webui-content>
 </webui-tabs>

@@ -11,7 +11,7 @@
         "Spend your coins on a wider cut, a larger basket, or faster feet, with the buttons at the bottom.",
         "Stand by a signpost to pay for a new field. Crops there are worth more.",
         "Visitors stop in the yard and show what they'd like. Walk up to them with enough in your basket, and they pay three times what the barn does.",
-        "What you cut grows back. Open all the fields and fill the order on the barn to finish the farm."
+        "What you cut grows back. Open all the fields and fill the order on the barn to finish the farm. Then choose which kind of farm comes next."
     ],
     "tips": [
         "Buy a larger basket first, and you'll walk to the barn less.",
@@ -19,7 +19,9 @@
         "Crops grow back while you're selling, so there's always something ripe.",
         "Look for a star over the fields. The plant under it is golden, and worth a pocketful of coins.",
         "Every three visitors you help, and every farm you finish, bring a chick who follows you around.",
-        "The order asks for each kind of crop, so don't only cut the best one."
+        "The order asks for each kind of crop, so don't only cut the best one.",
+        "In Drizzle Dale, sell what you carry while it rains, because everything is ripe again right after.",
+        "Bunnies are quick, but they run straight. Wait where they're heading."
     ],
     "keys": "Walk with the arrow keys or W, A, S, D. 1, 2, and 3 buy upgrades.",
     "pad_how": "Walk with the stick or D-pad. X, A, and B buy upgrades, from left to right.",
@@ -32,6 +34,7 @@
     "background": "low",
     "height": 1.55,
     "undo": false,
+    "music": "blanket-fort",
     "daily": false,
     "timer": false,
     "keep": true,
@@ -41,7 +44,15 @@
         "visitors": [
             { "color": "warn", "wears": ["chef_hat"] }, { "color": "bush", "wears": ["straw_hat"] }, { "color": "berry", "wears": ["glasses"] },
             { "color": "roof", "wears": ["top_hat", "moustache"] }, { "color": "petal", "wears": ["bow"] }, { "color": "sprout", "wears": ["bunny_ears"] }
-        ]
+        ],
+        "lands": {
+            "meadow": {"name": "Sunny Farm", "says": "A fine day, and nothing odd about it", "sign": "sun", "c": {}},
+            "rain": {"name": "Drizzle Dale", "says": "When it rains, everything is ripe at once", "sign": "drop", "c": {"sky": "#7f9cc4", "low": "#cfdcec", "grass": "#3f9a4e", "leaves": "#2f8058", "leaves2": "#4a9a5c"}},
+            "snow": {"name": "Frosty Flats", "says": "It's quick underfoot, and very slippery", "sign": "star", "c": {"sky": "#8ecbf5", "low": "#f2faff", "grass": "#dcecf7", "leaves": "#7fb8c4", "leaves2": "#a9d5dd", "soil": "#8b7a86", "soil2": "#7a6a78"}},
+            "moon": {"name": "Moonlit Farm", "says": "Golden plants shine here far more often", "sign": "moon", "c": {"sky": "#1b1f5a", "low": "#4a4a9a", "grass": "#3f6a86", "leaves": "#3a5a94", "leaves2": "#5a6cb0"}},
+            "bunny": {"name": "Bunny Hollow", "says": "Catch the bunnies who run off with a bite", "sign": "heart", "c": {"sky": "#f2a6c8", "low": "#ffeedd", "grass": "#8fb83e", "leaves": "#e88fb4", "leaves2": "#f4b3cc"}}
+        },
+        "order": ["meadow", "rain", "bunny", "moon", "snow"]
     },
     "settings": {},
     "colors": {
@@ -150,7 +161,9 @@
             "to": 560,
             "time": 0.08,
             "volume": 0.25
-        }
+        },
+        "shower": {"wave": "noise", "from": 900, "to": 2400, "time": 1.6, "volume": 0.12, "rise": 0.4, "hold": 0.6, "muffle": 3000},
+        "caught": {"wave": "sine", "from": 700, "to": 1500, "time": 0.16, "volume": 0.3}
     },
     "pictures": {},
     "levels": [],

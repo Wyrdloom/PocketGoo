@@ -69,6 +69,7 @@ With a controller, on a phone or a computer: left, down, and right on the D-pad 
 - You can bluff too: tap one pad along with the beat, and another on the call.
 - Harder goos remember what you call, so don't always call the same.
 - When both call the same, the better grip wins it.
+- Lose twice in a row to the same goo in the cup, and it gets sleepier each time, until you win. Your third star waits until it's wide awake.
 
 </webui-content>
 </webui-tabs>

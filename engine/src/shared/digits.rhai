@@ -96,8 +96,14 @@ fn digits_wrong() {
     wrong
 }
 
+// Side by side on a phone held sideways: the board, then the digits in two rows, and the tools
+fn digits_sideways() {
+    let half = if this.size > 6 { 0.559 } else { 0.503 };
+    [[0.0, 0.0, 1.0, 1.0], [0.015, 1.015, half - 0.015, 0.16], [half, 1.015, 0.985 - half, 0.16], [0.015, 1.18, 0.97, 0.12]]
+}
+
 fn digits_status() {
-    if this.hints == 0 { "" } else if this.hints == 1 { "1 hint used" } else { this.hints + " hints used" }
+    if this.hints == 0 { "" } else if this.hints == 1 { "1 hint used" } else { counted(this.hints, "hint") + " used" }
 }
 
 fn digits_describe(row, col) {

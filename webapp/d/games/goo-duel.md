@@ -41,7 +41,7 @@ Every trick but the step works once a round. Press **Go**, and all three moves p
 </app-guide-step>
 <app-guide-step number="6" image="/img/games/goo-duel/6.webp" ratio="0.625">
 
-Whoever still has a heart wins. From round 4, the tide floods the edge of the court on the third move. Win the Splash Cup on all eight courts, with pools, ice, mirrors, belts, and sprinklers of their own.
+Whoever still has a heart wins. After round 8, it's whoever has more. From round 4, the tide floods the edge of the court on the third move. Win the Splash Cup on all eight courts, with pools, ice, mirrors, belts, and sprinklers of their own.
 
 </app-guide-step>
 </app-guide>
@@ -69,6 +69,7 @@ With a controller, on a phone or a computer: y goes to the next trick, and the s
 - Do the same first move twice, and then another. People notice patterns, and so do some goos.
 - Two who want the same square bump, and both stay where they were.
 - A push into a pool costs a heart, even through a shield.
+- Lose twice in a row to the same goo in the cup, and it gets sleepier each time, until you win. Your third star waits until it's wide awake.
 
 </webui-content>
 </webui-tabs>

@@ -435,3 +435,62 @@ fn no_words_run_out_of_their_box() {
     }
     assert!(done);
 }
+
+/// Two seasons at each width, with every screen they go through, and a phone turned halfway.
+#[test]
+fn at_any_width_nothing_lies_over_anything_else_or_past_the_screen() {
+    for beside in [0.0_f32, 0.4, 0.8, 1.07, 1.6] {
+        let mut k = Kingdom::new(3);
+        k.hush();
+        // (All four lands are open, with a friend for each card)
+        let mut lands = k.at("lands");
+        for land in lands.as_array_mut().unwrap() { land["p"] = json!(60); }
+        lands[1]["sad"] = json!(0);
+        k.game.act(&json!(["set", { "open": 4, "lands": lands, "team": ["sprig", "pebble", "glim", "tumble", "king"], "told": ["start", "send", "open1", "open2", "open3"], "mem": [] }])).unwrap();
+        let mut seen = HashSet::new();
+        for turned in [false, true, false] {
+            let now = if turned { 0.0 } else { beside };
+            k.game.set_spare([now, 0.0]).unwrap();
+            let a = if now < 0.75 { 0.0 } else { now };
+            let check = |k: &Kingdom| {
+                let phase = k.at("phase").to_string();
+                let spots: Vec<_> = k.game.spots().iter().map(|s| (s.id.clone(), s.x, s.y, s.w, s.h)).collect();
+                for (i, s) in spots.iter().enumerate() {
+                    assert!(s.1 >= -a - 0.001 && s.1 + s.3 <= 1.001 + a && s.2 >= 0.0 && s.2 + s.4 <= 1.601, "{phase} at {now}: {s:?}");
+                    for o in &spots[i + 1..] {
+                        let over = (s.1 + s.3).min(o.1 + o.3) - s.1.max(o.1) > 0.001 && (s.2 + s.4).min(o.2 + o.4) - s.2.max(o.2) > 0.001;
+                        // (Upright, the lands go on under what's chosen from, and each other's edges)
+                        let both = s.0.starts_with("land") && o.0.starts_with("land");
+                        assert!(!over || both || (a == 0.0 && (s.0.starts_with("land") || o.0.starts_with("land"))), "{phase} at {now}: {s:?} over {o:?}");
+                    }
+                }
+            };
+            for _ in 0..60 {
+                k.hush();
+                check(&k);
+                let phase = k.at("phase").as_str().unwrap().to_string();
+                seen.insert(phase.clone());
+                match phase.as_str() {
+                    "court" => {
+                        k.press("a0");
+                        check(&k);
+                        k.wait(0.5);
+                        k.press("on");
+                    }
+                    "send" => {
+                        for land in 0..4 {
+                            k.press(&format!("land{land}"));
+                            assert_eq!(k.at("at"), land, "at {now}");
+                            check(&k);
+                            k.press("gather");
+                        }
+                        k.press("end");
+                        break;
+                    }
+                    _ => k.wait(1.0),
+                }
+            }
+        }
+        assert!(seen.contains("send") && seen.contains("court"), "{seen:?} at {beside}");
+    }
+}

@@ -286,7 +286,7 @@ fn open_home(i) {
     }
     let tidy = traits_in(t.who, goos, "tidy") > 0;
     for g in t.gear { this.gear[g].out -= 1; if !tidy && this.gear[g].wear < 3 { this.gear[g].wear += 1; if this.gear[g].wear == 3 { bag.push(#{ what: "worn", kind: g, title: content("gear")[g].name + " needs mending", says: "It works, but helps 1 less until then" }); } } }
-    if this.tents() > tents { bag.push(#{ what: "tent", title: "A new tent!", says: "Now " + this.tents() + " teams can be out at once" }); }
+    if this.tents() > tents { bag.push(#{ what: "tent", title: "A new tent!", says: "Now " + counted(this.tents(), "team") + " can be out at once" }); }
     for l in 1..4 { if this.land_open(l) && !lands[l] { bag.push(#{ what: "land", land: l, title: content("lands")[l].name, says: content("lands")[l].says }); this.after = "land" + l; } }
     if ok && fresh && p.tale != () { this.after = p.tale; }
     this.more_places();
@@ -909,10 +909,7 @@ fn camp_things(found) {
 }
 fn draw_fire(x, z, s) {
     for k in 0..3 { solid_can(#{ x: x, y: 0.12, z: z, w: 0.17 * s, h: 1.0 * s, tilt: 90, turn: k * 60, color: "wood2", look: "wood" }); }
-    for k in 0..5 {
-        let a = k * 1.26; let up = (this.time * (1.1 + k * 0.13) + k * 0.37) % 1.0; let w = (0.42 - up * 0.32) * s;
-        solid_ball(#{ x: x + sin(a) * 0.2 * s + wave(5.0, k) * 0.05, y: 0.22 + up * 0.62 * s, z: z + cos(a) * 0.2 * s, w: w, h: w * 1.5, d: w, color: ["fire1", "fire2", "fire3"][k % 3], look: "glow" });
-    }
+    draw_flames(x, 0.16, z, 0.92 * s);
     solid_can(#{ x: x, y: 0.05, z: z, w: (3.3 + wave(4.0, 1) * 0.12) * s, h: 0.03, color: fade("fire2", 0.16) }); solid_can(#{ x: x, y: 0.06, z: z, w: (2.1 + wave(5.0, 2) * 0.12) * s, h: 0.03, color: fade("fire1", 0.2) });
 }
 fn dusk_sky() { sky("night1", "dusk"); haze(mix("night2", "dusk", 0.3), 17, 40); }

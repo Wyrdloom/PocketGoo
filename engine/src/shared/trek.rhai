@@ -87,10 +87,11 @@ fn trek_spots() {
     for s in map_spots(this.trek_map()) { if s.id != "close" { all.push(s); } }
     if this.trek.page > 0 { all.push(#{ id: "before", x: 0.03, y: 0.03, w: 0.13, h: 0.13, label: "The page before" }); }
     if this.trek.page < j.pages.len() - 1 { all.push(#{ id: "after", x: 0.84, y: 0.03, w: 0.13, h: 0.13, label: "The next page" }); }
-    let daily = j.daily ?? true; let x = 0.05; let right = if daily { 0.57 } else { 0.95 };
-    if j.back != () { let w = if daily { 0.2 } else { 0.28 }; all.push(#{ id: "shut", x: x, y: h - 0.165, w: w, h: 0.13, label: j.back }); x += w + 0.03; }
+    // (Three buttons go closer to the sides, so what to play next has room for its words)
+    let daily = j.daily ?? true; let three = daily && j.back != (); let x = if three { 0.03 } else { 0.05 }; let right = if three { 0.63 } else if daily { 0.57 } else { 0.95 };
+    if j.back != () { let w = if daily { 0.2 } else { 0.28 }; all.push(#{ id: "shut", x: x, y: h - 0.165, w: w, h: 0.13, label: j.back }); x += w + if three { 0.02 } else { 0.03 }; }
     all.push(#{ id: "play", x: x, y: h - 0.165, w: right - x, h: 0.13, label: "Play " + if next > last && j.wild != () { j.wild + " " + (next - last) } else { (j.called ?? "level").to_lower() + " " + next } });
-    if daily { all.push(#{ id: "today", x: 0.6, y: h - 0.165, w: 0.35, h: 0.13, label: "Play today's, the same for everybody" }); }
+    if daily { all.push(#{ id: "today", x: if three { 0.65 } else { 0.6 }, y: h - 0.165, w: if three { 0.32 } else { 0.35 }, h: 0.13, label: "Play today's, the same for everybody" }); }
     all
 }
 // What a spot of the map or of the end card does, or false when it's neither
@@ -135,7 +136,8 @@ fn draw_trek() {
     for s in this.trek_spots() {
         switch s.id {
             "before" | "after" => { rect(s.x, s.y, s.w, s.h, 0.045, paint("shade")); sign("arrow", s.x + 0.032, s.y + 0.032, 0.066, 0.066, paint("light"), if s.id == "before" { 180 } else { 0 }); }
-            "play" => draw_button(s, s.label),
+            // (Beside two others, a long name goes without its "Play", so it isn't written small)
+            "play" => draw_button(s, if s.w < 0.4 && s.label.len() > 14 { s.label.sub_string(5) } else { s.label }),
             "shut" => draw_button(s, s.label, paint("off"), true),
             "today" => {
                 draw_button(s, "", paint("good"), true);

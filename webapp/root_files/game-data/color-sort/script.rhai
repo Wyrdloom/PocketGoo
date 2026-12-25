@@ -4,21 +4,29 @@
 fn start(puzzle) {
     let hidden = [];
     if level().asleep == true { for jar in puzzle.jars { hidden.push(max(jar.len() - 1, 0)); } }
-    #{ jars: puzzle.jars, picked: -1, pours: 0, hidden: hidden }
+    #{ jars: puzzle.jars, picked: -1, pours: 0, hidden: hidden, past: [], tip: (), seek: (), hints: 0 }
 }
 
 // How much of a jar is still asleep
 fn asleep(i) { let all = this.hidden ?? []; if i < all.len() { all[i] } else { 0 } }
 
-fn box(i) {
+// Where a jar stands: on two shelves when there are many, or on one long shelf on a phone held sideways
+fn box(i) { this.box_in(i, is_sideways()) }
+fn box_in(i, long) {
     let count = this.jars.len();
-    let across = if count > 6 { (count + 1) / 2 } else { count };
+    let two = count > 6 && !long;
+    let across = if two { (count + 1) / 2 } else { count };
     let row = i / across;
     let here = if row == 0 { across } else { count - across };
-    let w = min(0.96 / across, 0.22);
-    #{ x: 0.5 - here * w / 2 + (i % across) * w + w * 0.12, y: (if count > 6 { 0.1 } else { 0.35 }) + row * 0.58, w: w * 0.76, h: 0.46 }
+    let w = min((if long { 0.92 } else { 0.96 }) / across, 0.22);
+    #{ x: 0.5 - here * w / 2 + (i % across) * w + w * 0.12, y: (if two { 0.1 } else { 0.35 }) + row * 0.58, w: w * 0.76, h: 0.46 }
 }
 
+// On a phone held sideways: the shelves, and the buttons beside them
+fn sideways() {
+    let a = this.box_in(0, true); let top = a.y - 0.055;
+    [[0.012, top, 0.976, a.y + a.h + 0.1 - top], [0.27, 1.31, 0.7, 0.08], [0.03, 1.285, 0.22, 0.125]]
+}
 fn spots() {
     let list = [];
     for i in 0..this.jars.len() { let b = this.box(i); list.push(#{ id: "" + i, x: b.x - b.w * 0.12, y: b.y - 0.04, w: b.w * 1.24, h: b.h + 0.06, label: "Jar " + (i + 1) + ": " + this.says(i), drag: this.jars[i].len() > 0 }); }
@@ -45,6 +53,9 @@ fn pour(from, to) {
     if moved == 0 { return false; }
     this.jars[from] = a;
     this.jars[to] = b;
+    // (`past` is how to take pours back, and a game kept from before there were hints has none)
+    if this.past != () { this.past.push([from, to, moved]); }
+    this.tip = (); this.seek = ();
     this.pours += 1;
     this.picked = -1;
     if a.len() > 0 && a.len() <= this.asleep(from) {
@@ -55,8 +66,75 @@ fn pour(from, to) {
     if this.asleep(to) > 0 && b.len() == 4 && b.filter(|goo| goo == color).len() == 4 { this.hidden[to] = 0; }
     if this.is_done(to) { let box = this.box(to); burst(box.x + box.w / 2, box.y + 0.04, "goo" + (color + 1), 18); }
     sound(if this.is_done(to) { "done" } else { "pour" });
+    if !this.sorted() && !demo() && (this.past ?? []).len() > 0 && this.pours_from(this.as_numbers()) == [] { this.tip = #{ says: "No pour gets you further. Undo, or press Hint." }; }
     true
 }
+
+/* ---- Hints. For the search, a jar is one number: its goo from the bottom up, as digits below 12 ---- */
+
+fn as_numbers() { let all = []; for jar in this.jars { let v = 0; for goo in jar { v = v * 12 + goo + 1; } all.push(v); } all }
+// Every pour that's any use from there, the best ones first, or true once it's all sorted. (Goo that's asleep is counted too)
+fn pours_from(at) {
+    let done = true;
+    let good = []; let fair = []; let last = [];
+    for i in 0..at.len() {
+        let v = at[i];
+        if v == 0 || (v % 1885 == 0 && v < 22621) { continue; }
+        done = false;
+        let color = v % 12; let run = 0; let rest = v;
+        while rest % 12 == color { rest /= 12; run += 1; }
+        let tried = rest == 0;
+        for j in 0..at.len() {
+            let w = at[j];
+            if j == i || w >= 1728 || (w > 0 && w % 12 != color) || (w == 0 && tried) { continue; }
+            let room = if w == 0 { 4 } else if w < 12 { 3 } else if w < 144 { 2 } else { 1 };
+            let many = min(run, room);
+            let to = at; to[i] = v; for k in 0..many { to[i] /= 12; w = w * 12 + color; } to[j] = w;
+            if at[j] == 0 { tried = true; fair.push([[i, j], to]); } else if many == run { good.push([[i, j], to]); } else { last.push([[i, j], to]); }
+        }
+    }
+    if done { true } else { good + fair + last }
+}
+// The first press looks for a pour that leads on, and the next one makes it. When there's none, it goes back to where there was
+fn on_button(id) {
+    if this.sorted() || this.seek != () { return false; }
+    let tip = this.tip;
+    if tip != () && tip.back != () { this.go_back(tip.back); return true; }
+    if tip != () && tip.from != () { this.picked = -1; return this.pour(tip.from, tip.to); }
+    this.hints = (this.hints ?? 0) + 1;
+    this.tip = (); this.picked = -1;
+    this.seek = #{ at: this.as_numbers(), back: 0, asked: 0 };
+    "keep"
+}
+fn go_back(n) {
+    for i in 0..n {
+        let one = this.past.pop();
+        for k in 0..one[2] { let goo = this.jars[one[1]].pop(); this.jars[one[0]].push(goo); }
+    }
+    this.pours = max(this.pours - n, 0); this.tip = (); this.picked = -1;
+    sound("pick");
+}
+// A little of the looking each moment
+fn seek_on() {
+    let seek = this.seek;
+    let found = this.search_deep("pours", "pours_from", seek.at, 24);
+    seek.asked += 1;
+    if found.left > 0 {
+        this.seek = ();
+        this.tip = if seek.back > 0 { #{ back: seek.back, says: "Nothing works from here. Hint again goes back " + counted(seek.back, "pour") + "." } } else { let step = found.steps[0][0]; #{ from: step[0], to: step[1], says: "This one next. Hint again pours it." } };
+        sound("idea");
+        return;
+    }
+    if !found.done && seek.asked < 120 { this.seek = seek; return; }
+    // Not from here: was there a way a pour ago?
+    let past = this.past ?? [];
+    if seek.back >= past.len() { this.seek = (); this.tip = #{ says: "I don't see a way on. Try undoing a few pours." }; return; }
+    let one = past[past.len() - 1 - seek.back];
+    for k in 0..one[2] { let goo = seek.at[one[1]] % 12; seek.at[one[1]] /= 12; seek.at[one[0]] = seek.at[one[0]] * 12 + goo; }
+    seek.back += 1; seek.asked = 0;
+    this.seek = seek;
+}
+fn lit(id) { this.seek != () }
 
 fn is_done(i) { let jar = this.jars[i]; jar.len() == 4 && this.asleep(i) == 0 && jar[0] == jar[1] && jar[1] == jar[2] && jar[2] == jar[3] }
 
@@ -70,9 +148,14 @@ fn on_spot(id) {
 
 fn on_drop(id, over) { over != "" && this.pour(parse_int(id), parse_int(over)) }
 
-fn on_frame(seconds) { if !demo() { return false; } this.demo_frame(seconds); true }
+fn on_frame(seconds) {
+    if demo() { this.demo_frame(seconds); return true; }
+    if this.seek == () { return false; }
+    this.seek_on();
+    true
+}
 
-fn finished() { !demo() && this.sorted() }
+fn finished() { if demo() || !this.sorted() { false } else { #{ won: true, text: "All sorted in " + counted(this.pours, "pour") + "!" + with_hints(this.hints) } } }
 
 fn sorted() {
     for i in 0..this.jars.len() { if this.jars[i].len() > 0 && !this.is_done(i) { return false; } }
@@ -128,11 +211,15 @@ fn draw() {
         let b = this.box(i);
         if held == () || held.id != "" + i { plain_oval(b.x - b.w * 0.06, b.y + b.h - 0.002, b.w * 1.12, 0.022, "#3a2d3f38"); }
     }
-    for i in 0..this.jars.len() {
+    // (The jar in your hand goes on last, over the rest)
+    let order = []; for i in 0..count { if held == () || held.id != "" + i { order.push(i); } }
+    if held != () { order.push(parse_int(held.id)); }
+    for i in order {
         let b = this.box(i);
         let x = b.x;
         let y = b.y - glide("jar" + i, if this.picked == i { 0.035 } else { 0.0 });
-        if held != () && held.id == "" + i { x += held.dx; y += held.dy; }
+        let lifted = held != () && held.id == "" + i;
+        if lifted { x += held.dx; y += held.dy; carried(true); }
         rect(x - 0.008, y, b.w + 0.016, b.h + 0.008, b.w * 0.3, "glass");
         let h = (b.h - 0.05) / 4;
         let filled = this.jars[i].len();
@@ -196,7 +283,20 @@ fn draw() {
         frame(x - 0.008, y, b.w + 0.016, b.h + 0.008, b.w * 0.3, 0.012, if this.is_done(i) { "good" } else if this.picked == i { "pickd" } else { "#ffffffd0" });
         // Light on the glass
         rect_light(x, y, b.w, b.h);
+        if lifted { carried(false); }
     }
+    // What a hint says, and the two jars it means
+    if this.tip != () && this.tip.from != () {
+        for part in [[this.tip.from, -90], [this.tip.to, 90]] {
+            let b = this.box(part[0]); let g = 0.012 + 0.005 * wave(1.4, 0);
+            frame(b.x - g, b.y - g, b.w + g * 2.0, b.h + g * 2.0, b.w * 0.34, 0.012, "hint");
+            let y = b.y + b.h * 0.5 - 0.045 + wave(1.4, 0) * 0.012;
+            plain_oval(b.x + b.w / 2 - 0.052, y - 0.007, 0.104, 0.104, "ink");
+            sign("arrow", b.x + b.w / 2 - 0.035, y + 0.01, 0.07, 0.07, "hint", part[1]);
+        }
+    }
+    let says = if this.seek != () { "Hm, let me think..." } else if this.tip != () { this.tip.says } else { "" };
+    if says != "" { text(says, 0.62, 1.352, fits(says, 0.7, 0.042), "ink"); }
     this.demo_banner(0.57);
 }
 
@@ -204,7 +304,7 @@ fn draw() {
 fn demo_tour() { [0, 4, 2, 5, 3] }
 fn demo_frame(seconds) {
     if this.demo_waits(seconds) { return; }
-    if this.sorted() { this.demo_ends("All sorted in " + this.pours + " pours!"); return; }
+    if this.sorted() { this.demo_ends("All sorted in " + counted(this.pours, "pour") + "!"); return; }
     let way = puzzle().solution;
     let step = way[this.auto.step ?? 0];
     if this.picked < 0 { this.on_spot("" + step[0]); this.auto.wait = 0.6; return; }

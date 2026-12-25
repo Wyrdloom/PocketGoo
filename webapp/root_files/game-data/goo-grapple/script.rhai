@@ -257,7 +257,7 @@ fn through() {
         this.far += this.parts[this.parts.len() - 1].x - this.parts[this.first].x; this.best = max(this.best, this.far.to_int());
         this.trek.level = n + 1; this.falls = 0; this.notes = 0;
         this.set_cave(n + 1, true);
-        rise("" + this.far.to_int() + " meters", 0.5, 0.45, 0.09, "star"); fireworks(["star", "hero", "note"], 0.35);
+        rise(counted(this.far.to_int(), "meter"), 0.5, 0.45, 0.09, "star"); fireworks(["star", "hero", "note"], 0.35);
         return;
     }
     this.phase = "done"; this.wait = 1.6; fireworks(["star", "hero", "note", "good"], 0.5);
@@ -334,7 +334,7 @@ fn status() { "" }
 fn finished() { false }
 fn share() {
     let n = this.trek.level;
-    if n > trek_last() { return "I swung " + this.meters() + " meters into the deep in Goo Grapple"; }
+    if n > trek_last() { return "I swung " + counted(this.meters(), "meter") + " into the deep in Goo Grapple"; }
     if this.trek.screen != "end" { return ""; }
     let line = ""; for i in 0..3 { line += if i < this.won { "⭐" } else { "▫️" }; }
     (if n == 0 { "Goo Grapple, " + date_of(this.trek.day).name } else { "Goo Grapple, cave " + n }) + "\n" + line
@@ -420,6 +420,8 @@ fn draw_cave(zone) {
     }
     // Before the first ledge the rock just goes on
     if from < this.parts[0].x { if model("shut " + this.zone) { for k in 0..5 { put_rock(-1.6 - luck(k) * 0.8, 1.4 + k * 2.9, 0.2, 4.4, 3.6, 4.4, mix(zone.rock, zone.deep, luck(k + 3) * 0.2), luck(k + 7) * 30.0); } put_box(-10.0, 6.0, -1.0, 14.0, 30.0, 4.0, mix(zone.rock, zone.deep, 0.5)); end_model(); } solid_model("shut " + this.zone, #{ x: this.parts[0].x, y: 0.0, z: 0.0 }); }
+    // Rock above it all, for a tall screen
+    solid_block(#{ x: x, y: 19.2, z: -0.3, w: 40.0, h: 10.0, d: 3.6, color: mix(zone.rock, zone.deep, 0.4), look: "rock" });
     // The lake, or what's hot
     solid_block(#{ x: x, y: -1.05, z: 3.0, w: 40.0, h: 3.0, d: 24.0, color: zone.lake, look: if this.zone == 3 { "jelly" } else { "water" }, flow: this.time });
     if this.zone == 3 { for k in 0..7 { let at = ((x / 5.0).floor() + k - 3.0) * 5.0 + luck(k) * 3.0; let up = (this.time * 0.5 + luck((at * 3.0).abs().to_int())) % 1.0; put_lamp(at, 0.3 + up * 0.5, 1.2, 0.5 * (1.0 - up) + 0.05, "#ffd86a"); } }
@@ -480,7 +482,6 @@ fn build_far(kind, zone, land) {
 fn draw_front(zone, x) {
     let first = ((x - 12.0) / 13.0).floor().to_int(); let color = mix(zone.deep, "#05060f", 0.35);
     if model("front " + this.zone) {
-        put_rock(0.0, -0.4, 3.0, 4.2, 2.6, 1.8, color, 20.0); put_rock(2.2, -0.5, 3.2, 3.0, 2.0, 1.6, color, 50.0);
         for q in 0..3 { solid_can(#{ x: 6.4 + q * 0.9, y: 15.6 - q % 2 * 0.5, z: 0.0, w: 1.2 - q * 0.2, h: 3.8 - q * 0.8, top: 0.0, tilt: 180, color: color }); }
         end_model();
     }

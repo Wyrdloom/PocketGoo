@@ -580,7 +580,7 @@ fn over() {
     }
     if this.phase != "play" && this.wait <= 0.0 {
         let won = this.phase == "won";
-        draw_card(if won { #{ title: "The king is beaten!", good: true, goo: "hero", stars: this.stars ?? 1, says: "" + this.beaten + " goos beaten. Stars so far: " + this.trek_total() } } else { #{ title: "Out of hearts", good: false, goo: "hero", mood: "dizzy", says: "Get up with all you have, for a star less" } }, this.buttons());
+        draw_card(if won { #{ title: "The king is beaten!", good: true, goo: "hero", stars: this.stars ?? 1, says: counted(this.beaten, "goo") + " beaten. Stars so far: " + this.trek_total() } } else { #{ title: "Out of hearts", good: false, goo: "hero", mood: "dizzy", says: "Get up with all you have, for a star less" } }, this.buttons());
     }
 }
 

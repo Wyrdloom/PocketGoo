@@ -10,19 +10,22 @@
         "As soon as you let go, everything starts to move. Keep every goo safe until the time runs out.",
         "Rocks fall and roll, lava rains down, and bugs fly around your line to look for a way in.",
         "Some floors crumble. Draw a new floor under the goos to catch them.",
-        "Lines are made of goo, and there's only so much. Use less to earn more stars."
+        "Lines are made of goo, and there's only so much. Use less to earn more stars.",
+        "Stuck? **Hint** shows a line that works."
     ],
     "tips": [
         "Look at where everything will come from before you draw.",
         "A line with a slope sends rocks and lava away.",
-        "Against bugs, leave no gaps. Touch the ground on both sides."
+        "Against bugs, leave no gaps. Touch the ground on both sides.",
+        "**Map** goes back to any level, for the stars you missed."
     ],
-    "keys": "Move the pencil with the arrow keys and hold Space to draw. Let go of Space to start. R starts the level again.",
-    "pad_how": "Move the pencil with the stick or D-pad and hold A to draw. Let go to start. Y starts the level again.",
+    "keys": "Move the pencil with the arrow keys and hold Space to draw. Let go of Space to start. R starts the level again, and H shows a hint. M opens the map.",
+    "pad_how": "Move the pencil with the stick or D-pad and hold A to draw. Let go to start. Y starts the level again, and X shows a hint. B opens the map.",
     "pad": {
         "a": " ",
         "y": "r",
-        "rb": ""
+        "x": "h",
+        "b": "m", "rb": ""
     },
     "background": "sky",
     "backdrop": "meadow",
@@ -53,6 +56,7 @@
         ]
     },
     "colors": {
+        "hint": "#ffe45c",
         "sky": "#bfe4ff",
         "cave": "#4b3a5c",
         "cave2": "#57456b",
@@ -126,6 +130,7 @@
             "time": 0.6,
             "volume": 0.3
         },
+        "idea": { "wave": "sine", "from": 520, "to": 780, "time": 0.16, "volume": 0.3 },
         "tap": {
             "wave": "sine",
             "from": 400,

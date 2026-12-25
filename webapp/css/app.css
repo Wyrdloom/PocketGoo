@@ -26,6 +26,79 @@
 	--color-button-offset: var(--color-info-offset);
 }
 
+/* The themes a visitor can choose in Site Settings (index.html lists them). :root above is the usual one. */
+:root[data-theme="sea"] {
+	--color-background: #10283d;
+	--color-title: #0f6d8c;
+	--color-primary: #0e6f93;
+	--color-secondary: #3a4fc4;
+	--color-tertiary: #7a3b9e;
+	--color-active: #0b78ce;
+	--color-button: #0b78ce;
+}
+:root[data-theme="meadow"] {
+	--color-background: #1d3324;
+	--color-title: #2a7a32;
+	--color-primary: #23752c;
+	--color-secondary: #1b6e78;
+	--color-tertiary: #8a4b12;
+	--color-active: #23752c;
+	--color-button: #23752c;
+}
+:root[data-theme="grape"] {
+	--color-background: #2b1f3d;
+	--color-title: #7a3cc0;
+	--color-primary: #7a3cc0;
+	--color-secondary: #2e54ff;
+	--color-tertiary: #a02470;
+	--color-active: #7a3cc0;
+	--color-button: #7a3cc0;
+}
+:root[data-theme="cloud"] {
+	color-scheme: light;
+	--color-background: #eef3f8;
+	--color-title: #b81414;
+	--color-primary: #b81414;
+	--color-secondary: #2747d6;
+	--color-tertiary: #7d0b77;
+	--color-active: #0a67b0;
+	--color-button: #0a67b0;
+	--color-background-offset: #1c2430;
+}
+:root[data-theme="contrast"] {
+	--color-background: #000000;
+	--color-title: #000000;
+	--color-primary: #ffe24a;
+	--color-secondary: #8fd3ff;
+	--color-tertiary: #ffb3f0;
+	--color-active: #ffe24a;
+	--color-button: #ffe24a;
+	--color-primary-offset: #000000;
+	--color-secondary-offset: #000000;
+	--color-tertiary-offset: #000000;
+	--color-active-offset: #000000;
+	--color-button-offset: #000000;
+	--color-title-offset: #ffe24a;
+	--color-heading: #ffe24a;
+	--jukebox-color: #45103d;
+	--color-info: #8fd3ff;
+	--color-info-offset: #000000;
+}
+
+/* The title bar's icons follow its own colors, which matter in a light theme. */
+:root[data-theme="cloud"] header[slot="header"],
+:root[data-theme="contrast"] header[slot="header"] {
+	--theme-color: var(--color-header);
+	--theme-color-offset: var(--color-header-offset);
+}
+/* The menu's current page is a link that's turned off, whose color would win over the one that goes with its background. */
+webui-nav-link.theme-active > a[disabled]:is(:link, :visited) {
+	color: var(--color-active-offset);
+}
+header[slot="header"] webui-feedback {
+	color: var(--color-title-offset);
+}
+
 /* Where a game's Help bubble sits (its `beside`), so it never covers the game: before the bell and Sign In, or on a phone at the
    end of the title's row. It takes room only on a page with help. */
 .help-place {

@@ -3,6 +3,7 @@
     "order": 1,
     "demo": true,
     "category": "Cards",
+    "music": "midnight-deck",
     "icon": "cards",
     "description": "The game most people just call Solitaire. This classic solitaire builds every suit up from ace to king, drawing one card or three.",
     "keywords": "solitaire, patience, playing cards",

@@ -1,6 +1,7 @@
 {
  "name": "Goo Tug",
  "demo": true,
+ "music": "none",
  "category": "Arcade",
  "two_players": true,
  "order": 44,
@@ -20,7 +21,7 @@
   "A good grip pulls further when you win a call, and loses less when you don't.",
   "You can bluff too: tap one pad along with the beat, and another on the call.",
   "Harder goos remember what you call, so don't always call the same.",
-  "When both call the same, the better grip wins it."
+  "When both call the same, the better grip wins it.", "Lose twice in a row to the same goo in the cup, and it gets sleepier each time, until you win. Your third star waits until it's wide awake."
  ],
  "keys": "The left, down, and right arrows are heave, dig in, and slack. So are A, S, and D, which are red's for two players. Escape or P stops for a moment, and R skips the story.",
  "pad": {
@@ -320,6 +321,7 @@
     "sun": 0.8
    }
   ],
+  "sleepy": {"honest": 0.95, "tells": 0, "off": 0.34, "misses": 0.45, "learns": 0.0},
   "foes": [
    {
     "who": "Noodle",

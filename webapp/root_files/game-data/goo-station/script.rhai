@@ -65,10 +65,26 @@ fn hush() { this.talk = []; this.said = 0; }
 /* ---- What each place is like ---- */
 
 fn kinds() { let all = []; for k in content("kinds") { if content(k).orbit <= this.orbit { all.push(k); } } all }
-fn most() { content("most")[min(this.orbit, 4)] }
+// (Each world past the last one with a name of its own has room for two more, up to ten)
+fn most() { content("most")[min(this.orbit, 4)] + limit(this.orbit - 4, 0, 5) * 2 }
 fn heat_counts() { this.orbit >= 1 }
 fn sways() { this.orbit >= 2 }
 fn has_nights() { this.orbit >= 3 }
+// What's odd about a world past the last one with a name of its own: "dim", "hot", "windy", "long", or "" for nothing
+fn odd() { this.sky_now.odd ?? "" }
+fn wing_power() { if this.odd() == "dim" { 4 } else { 6 } }
+fn radiator_cool() { if this.odd() == "hot" { 4 } else { 6 } }
+fn battery_power() { if this.odd() == "long" { 4 } else { 6 } }
+fn steady() { if this.odd() == "windy" { 2 } else { 3 } }
+// What a piece does, which isn't the same everywhere
+fn about_of(k) {
+    switch k {
+        "wing" => "Gives " + this.wing_power() + " power under open sky.",
+        "radiator" => "Takes " + this.radiator_cool() + " heat away. Likes room around it.",
+        "battery" => "Keeps " + this.battery_power() + " power for the night.",
+        _ => content(k).about
+    }
+}
 
 fn count_of(k) { let n = 0; for i in 0..this.pieces.len() { if this.pieces[i].k == k { n += 1; } } n }
 fn index_of(id) { for i in 0..this.pieces.len() { if this.pieces[i].id == id { return i; } } -1 }
@@ -109,9 +125,9 @@ fn survey() {
     for i in 0..n {
         let k = this.pieces[i].k;
         if this.pieces[i].shut > 0.0 { stopped += 1; continue; }
-        if k == "wing" { have += if this.open_above(this.pieces[i].c) { 6 } else { 1 }; }
-        else if k == "radiator" { cool += max(6 - 2 * this.beside(this.pieces[i].c, this.pieces[i].d), 0); }
-        else if k == "battery" { stored += 6; }
+        if k == "wing" { have += if this.open_above(this.pieces[i].c) { this.wing_power() } else { 1 }; }
+        else if k == "radiator" { cool += max(this.radiator_cool() - 2 * this.beside(this.pieces[i].c, this.pieces[i].d), 0); }
+        else if k == "battery" { stored += this.battery_power(); }
         if k != "heart" { need += content(k).power; heat += content(k).heat; }
     }
     this.have = have;
@@ -221,7 +237,7 @@ fn score_of(k, c, d, arm, me) {
         let noise = this.noise_at(c, me);
         if noise > 0 { bad.push([noise * if k == "float" { 6.0 } else { 19.0 }, "Too loud here"]); }
     }
-    if this.sways() && arm > 3 && (is_quiet(k) && k != "lookout" || k == "kitchen" || k == "hall") { bad.push([13.0 * min(arm - 3, 4) + 6.0, "Sways too much this far out"]); }
+    if this.sways() && arm > this.steady() && (is_quiet(k) && k != "lookout" || k == "kitchen" || k == "hall") { bad.push([13.0 * min(arm - this.steady(), 4) + 6.0, "Sways too much this far out"]); }
     if k != "heart" && k != "beam" {
         let about = content(k);
         if about.power > 0 {
@@ -261,7 +277,7 @@ fn cost_of(k) { let about = content(k); let cost = about.cost * (1.0 + this.coun
 fn build(k) {
     let at = this.pick;
     if at == () || this.grid[at[0]] != -1 { return; }
-    if this.pieces.len() >= this.most() { sound("no"); this.say_so("That's all this orbit has room for"); return; }
+    if this.pieces.len() >= this.most() { sound("no"); this.say_so("No room for more here. Take a piece off first"); return; }
     let cost = this.cost_of(k);
     if !this.spend(cost) { return; }
     this.deal = 1.0;
@@ -370,7 +386,7 @@ fn call_ship() {
     // Whoever has a bed waiting comes, to a port that's free
     let folk = [];
     let all = content("folk");
-    for f in 0..all.len() { if all[f].orbit <= this.orbit && this.free_room(f) >= 0 { folk.push(f); } }
+    for f in 0..all.len() { if all[f].orbit <= this.orbit && this.free_room(f) >= 0 { folk.push(f); if this.sky_now.fans == all[f].id { folk.push(f); folk.push(f); } } }
     if folk.len() == 0 { return false; }
     for i in 0..this.pieces.len() {
         if this.pieces[i].k != "port" || this.pieces[i].shut > 0.0 || this.pieces[i].n < 40.0 { continue; }
@@ -434,6 +450,7 @@ fn tick() {
                 let n = this.pieces[i].n;
                 let coins = folk.pays * (0.25 + n * n / 7000.0);
                 if this.pieces[i].g[j].v >= 0 { coins += folk.pays * 0.4; }
+                if this.sky_now.fans == folk.id { coins *= 1.5; }
                 this.pieces[i].g.remove(j);
                 this.served[folk.id] = (this.served[folk.id] ?? 0) + 1;
                 this.all += 1;
@@ -483,18 +500,25 @@ fn caller_gives(what, n) {
 fn orbit_of(n) {
     let all = content("orbits");
     if n < all.len() { return all[n]; }
-    // Past the last one, every orbit is another world, made from its number. (What it asks for
-    // stops growing where a full station can still do it)
+    // Past the last one, every orbit is another world, made from its number: each has something odd about it, and is
+    // loved by one sort of visitor. (What it asks for stops growing where a full station can still do it)
     let looks = content("far_looks");
     let look = looks[(n * 5 + 2) % looks.len()];
     let names = content("far_names");
     look.name = names[0][(n * 7) % names[0].len()] + names[1][(n * 3 + n / 5) % names[1].len()];
     look.seed = n * 3 + 1;
     let m = n - all.len();
+    let odd = content("odd")[m % content("odd").len()];
+    let fans = content("folk")[(m * 2 + 3) % content("folk").len()];
+    look.odd = odd.id;
+    look.fans = fans.id;
+    let first = #{ what: odd.what, n: odd.n, says: odd.says, pay: 500 + m * 80 };
+    let many = min(12 + m * 2, 30);
     look.goals = [
-        #{ what: "all", n: 120 + m * 15, says: "Welcome " + (120 + m * 15) + " visitors here", pay: 600 + m * 100 },
-        if m % 2 == 0 { #{ what: "size", n: min(32 + m, 44), says: "Have " + min(32 + m, 44) + " pieces", pay: 500 + m * 80 } } else { #{ what: "guests", n: min(12 + m, 15), says: "Have " + min(12 + m, 15) + " visitors at once", pay: 500 + m * 80 } },
-        #{ what: "cheer", n: 72, says: "Get the station's cheer to " + 72, pay: 700 + m * 100 }
+        first,
+        #{ what: "folk", k: fans.id, n: many, says: "Welcome " + many + " " + fans.name + ", who love it here", pay: 500 + m * 80 },
+        if m % 2 == 0 { #{ what: "all", n: min(90 + m * 10, 240), says: "Welcome " + min(90 + m * 10, 240) + " visitors here", pay: 600 + m * 100 } } else { #{ what: "guests", n: min(12 + m, 15), says: "Have " + min(12 + m, 15) + " visitors at once", pay: 600 + m * 100 } },
+        #{ what: "cheer", n: 72, says: "Get the station's cheer to 72", pay: 700 + m * 100 }
     ];
     look
 }
@@ -657,13 +681,13 @@ fn spots() {
         let w = 0.938 / per;
         for i in 0..list.len() {
             let about = content(list[i]);
-            all.push(#{ id: "make " + list[i], x: 0.035 + (i % per) * w, y: top + 0.105 + (i / per) * 0.2, w: w - 0.009, h: 0.19, label: about.name + ", " + this.cost_of(list[i]) + " coins. " + about.about });
+            all.push(#{ id: "make " + list[i], x: 0.035 + (i % per) * w, y: top + 0.105 + (i / per) * 0.2, w: w - 0.009, h: 0.19, label: about.name + ", " + counted(this.cost_of(list[i]), "coin") + ". " + this.about_of(list[i]) });
         }
     } else if this.sheet == "piece" {
         let i = this.index_of(this.sel);
         if i >= 0 && this.pieces[i].k != "heart" {
             all.push(#{ id: "move", x: 0.05, y: 1.45, w: 0.28, h: 0.11, label: "Move it" });
-            all.push(#{ id: "off", x: 0.345, y: 1.45, w: 0.32, h: 0.11, label: "Take it off, for " + this.pieces[i].paid + " coins back" });
+            all.push(#{ id: "off", x: 0.345, y: 1.45, w: 0.32, h: 0.11, label: "Take it off, for " + counted(this.pieces[i].paid, "coin") + " back" });
             if this.pieces[i].shut > 0.0 { all.push(#{ id: "fix", x: 0.68, y: 1.45, w: 0.27, h: 0.11, label: "Send a goo out to fix it" }); }
         }
     }
@@ -884,7 +908,7 @@ fn float_on(seconds) {
         this.walk = ();
         this.finger = ();
         this.mend(i, coins);
-        this.say_so(if w.got > 0 { "Fixed! " + coins + " coins, with " + w.got + if w.got == 1 { " star" } else { " stars" } } else { "Fixed! " + coins + " coins" });
+        this.say_so(if w.got > 0 { "Fixed! " + counted(coins, "coin") + ", with " + w.got + if w.got == 1 { " star" } else { " stars" } } else { "Fixed! " + counted(coins, "coin") });
         return;
     }
     this.walk = w;
@@ -964,7 +988,14 @@ fn clock_day(seconds) {
 fn flying(seconds) {
     this.fly += seconds;
     if this.fly > 1.7 && !this.new_sky { this.new_orbit(); }
-    if this.fly > 3.4 { this.fly = 0.0; this.tell("orbit" + (this.orbit + 1)); }
+    if this.fly > 3.4 { this.fly = 0.0; this.tell("orbit" + (this.orbit + 1)); this.tell_odd(); }
+}
+
+// The first time a world is dim, hot, windy, or long in the dark, Tock says what that means
+fn tell_odd() {
+    let part = "odd " + this.odd();
+    if this.odd() == "" || this.told.contains(part) { return; }
+    if this.talking() { this.told.push(part); this.talk += content("tale")[part]; } else { this.tell(part); }
 }
 
 // Where the sun is: it comes up over the planet's edge when an orbit begins, and then goes around. From the fourth
@@ -986,7 +1017,7 @@ fn shine(seconds) {
 }
 
 fn finished() { false }
-fn status() { this.sky_now.name + ", " + this.pieces.len() + " pieces, " + this.guests() + if this.guests() == 1 { " visitor" } else { " visitors" } }
+fn status() { this.sky_now.name + ", " + counted(this.pieces.len(), "piece") + ", " + this.guests() + if this.guests() == 1 { " visitor" } else { " visitors" } }
 
 /* ---- Pieces, each made once ---- */
 
@@ -1160,8 +1191,8 @@ fn ship_model(f) {
 
 /* ---- Drawing ---- */
 
-fn sways_at(i) { this.sways() && this.pieces[i].arm > 3 }
-fn sway_of(i) { let arm = this.pieces[i].arm; if arm > 3 { wave(1.1, arm * 0.6) * 0.035 * min(arm - 3, 4) } else { 0.0 } }
+fn sways_at(i) { this.sways() && this.pieces[i].arm > this.steady() }
+fn sway_of(i) { let arm = this.pieces[i].arm; let far = arm - this.steady(); if far > 0 { wave(1.1, arm * 0.6) * 0.035 * min(far, 4) } else { 0.0 } }
 
 fn put(i, on, off) {
     let k = this.pieces[i].k;
@@ -1404,6 +1435,13 @@ fn draw_top() {
     meter("bolt", "gold", this.have, this.need, x);
     if this.heat_counts() { x += 0.215; meter("drop", "hot", this.cool, this.heat, x); }
     if this.has_nights() { x += 0.215; meter("moon", "moon", this.night, this.need, x); }
+    // What's odd about this world
+    let odd = this.odd();
+    if odd != "" { for o in content("odd") { if o.id == odd {
+        rect(0.675, 0.216, 0.18, 0.058, 0.029, fade("shade", 0.8));
+        sign(o.sign, 0.687, 0.225, 0.04, 0.04, "gold");
+        text(o.name, 0.79, 0.246, fits(o.name, 0.115, 0.034), "light");
+    } } }
     this.draw_note(0.29);
 }
 
@@ -1476,7 +1514,7 @@ fn draw_sheet() {
     let i = this.index_of(this.sel);
     if i < 0 { return; }
     let k = this.pieces[i].k;
-    let about = if k == "heart" { #{ name: "Heart", about: "Where you live. Gives 5 power." } } else { content(k) };
+    let about = if k == "heart" { #{ name: "Heart", about: "Where you live. Gives 5 power." } } else { #{ name: content(k).name, about: this.about_of(k) } };
     draw_icon(k, 0.055, top + 0.024, 0.08);
     text_left(about.name, 0.16, top + 0.062, 0.052, "ink");
     text_left(about.about, 0.055, top + 0.135, fits(about.about, 0.89, 0.038), "ink");

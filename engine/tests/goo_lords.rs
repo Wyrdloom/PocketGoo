@@ -39,7 +39,7 @@ fn how_long_frames_take() {
 
 /// Opens a mission as if the ones before were done, past its first lines.
 fn begin(game: &mut Player, mission: usize) {
-    game.act(&json!(["set", { "reached": 6, "talk": [], "phase": "map" }])).unwrap();
+    game.act(&json!(["set", { "reached": 9, "talk": [], "phase": "map" }])).unwrap();
     game.act(&json!(["spot", format!("stop{mission}")])).unwrap();
     game.act(&json!(["set", { "talk": [] }])).unwrap();
 }
@@ -236,7 +236,7 @@ fn play(mission: usize, seed: u64, careful: bool, minutes: f64) -> Outcome {
 fn how_missions_go() {
     let only: usize = std::env::var("MISSION").ok().and_then(|m| m.parse().ok()).unwrap_or(0);
     std::thread::scope(|s| {
-        for mission in (1..=6).filter(|m| only == 0 || *m == only) {
+        for mission in (1..=9).filter(|m| only == 0 || *m == only) {
             for careful in [true, false].into_iter().filter(|c| *c || std::env::var("SEED").is_err()) {
                 s.spawn(move || {
                     let o = play(mission, std::env::var("SEED").ok().and_then(|m| m.parse().ok()).unwrap_or(1), careful, std::env::var("MINUTES").ok().and_then(|m| m.parse().ok()).unwrap_or(20.0));
@@ -270,11 +270,11 @@ fn helpers_keep_gathering_by_themselves() {
 #[test]
 fn every_mission_can_be_won_by_building_up_first_and_careless_play_does_worse() {
     std::thread::scope(|s| {
-        for mission in 1..=6 {
+        for mission in 1..=9 {
             s.spawn(move || {
                 let good = play(mission, 1, true, 20.0);
-                // (The last one may take a second try)
-                assert!(good.phase == "won" && good.setbacks <= usize::from(mission == 6), "mission {mission}: {} after {} s and {} setbacks", good.phase, good.seconds, good.setbacks);
+                // (The last of each story may take a second try)
+                assert!(good.phase == "won" && good.setbacks <= usize::from(mission == 6 || mission == 9), "mission {mission}: {} after {} s and {} setbacks", good.phase, good.seconds, good.setbacks);
                 if [3, 4].contains(&mission) {
                     // (It's won in the end too, since each setback brings more help)
                     let bad = play(mission, 1, false, 60.0);
@@ -296,6 +296,21 @@ fn run(game: &mut Player, seconds: f64) {
     for _ in 0..(seconds * 30.0).round() as usize {
         game.frame(1.0 / 30.0).unwrap(); common::moment(&game);
     }
+}
+
+#[test]
+fn friends_come_when_a_goal_takes_very_long() {
+    let mut game = started(8);
+    let before = num(&game.state()["b"]["tally"]["you"]["fighters"]);
+    run(&mut game, 3.0);
+    assert_eq!(num(&game.state()["b"]["tally"]["you"]["fighters"]), before);
+    let mut b = game.state()["b"].clone();
+    b["goal_at"] = json!(-300.0);
+    game.act(&json!(["set", { "b": b }])).unwrap();
+    run(&mut game, 5.0);
+    let b = game.state()["b"].clone();
+    assert_eq!(num(&b["tally"]["you"]["fighters"]), before + 3.0, "they come once, and not again at once");
+    assert!(num(&b["ease"]) < 1.0);
 }
 
 fn thing(game: &Player, id: &Value) -> Value {
@@ -394,25 +409,56 @@ fn a_burrow_is_built_with_the_keys_alone_and_makes_room() {
 
 #[test]
 fn a_setback_goes_back_to_the_checkpoint_with_help() {
-    let mut game = started(2);
-    run(&mut game, 5.0);
-    let point = game.state()["point"].clone();
-    // Everything of yours is gone
-    let mut b = game.state()["b"].clone();
-    for t in b["all"].as_array_mut().unwrap() {
-        if t["side"] == "you" {
-            t["hp"] = json!(0);
+    for mission in [2, 8, 9] {
+        let mut game = started(mission);
+        run(&mut game, 5.0);
+        let point = game.state()["point"].clone();
+        // Everything of yours is gone
+        let mut b = game.state()["b"].clone();
+        for t in b["all"].as_array_mut().unwrap() {
+            if t["side"] == "you" {
+                t["hp"] = json!(0);
+            }
         }
+        game.act(&json!(["set", { "b": b }])).unwrap();
+        run(&mut game, 4.0);
+        assert_eq!(game.state()["phase"], "lost");
+        press_spot(&mut game, "back");
+        let state = game.state();
+        assert_eq!((&state["phase"], &state["mission"]), (&json!("play"), &json!(mission)));
+        assert!(num(&state["b"]["tally"]["you"]["fighters"]) > num(&point["tally"]["you"]["fighters"]));
+        assert!(num(&state["b"]["store"]["you"][0]) > num(&point["store"]["you"][0]));
+        assert!(num(&state["b"]["ease"]) < 1.0);
     }
+}
+
+/// A checkpoint is kept small, and everybody comes back from it exactly as they were.
+#[test]
+fn everybody_comes_back_from_a_checkpoint_as_they_were() {
+    let mut game = started(6);
+    // (The first checkpoint after the start, where goos have jobs, loads, and wounds)
+    let first = num(&game.state()["b"]["kept_at"]);
+    let mut frames = 0;
+    while num(&game.state()["b"]["kept_at"]) == first {
+        game.frame(1.0 / 30.0).unwrap();
+        frames += 1;
+        assert!(frames < 6000, "no checkpoint was kept");
+    }
+    let mut b = game.state()["b"].clone();
+    let were = b["all"].as_array().unwrap().clone();
+    let size = |all: &Value| all.to_string().len();
+    assert!(size(&game.state()["point"]["all"]) * 3 < size(&b["all"]) * 2);
+    for t in b["all"].as_array_mut().unwrap() { if t["side"] == "you" { t["hp"] = json!(0); } }
     game.act(&json!(["set", { "b": b }])).unwrap();
     run(&mut game, 4.0);
-    assert_eq!(game.state()["phase"], "lost");
     press_spot(&mut game, "back");
-    let state = game.state();
-    assert_eq!(state["phase"], "play");
-    assert!(num(&state["b"]["tally"]["you"]["fighters"]) > num(&point["tally"]["you"]["fighters"]));
-    assert!(num(&state["b"]["store"]["you"][0]) > num(&point["store"]["you"][0]));
-    assert!(num(&state["b"]["ease"]) < 1.0);
+    let now = game.state()["b"]["all"].as_array().unwrap().clone();
+    for was in &were {
+        let mut back = now.iter().find(|t| t["id"] == was["id"]).unwrap().clone();
+        // (Whether you can see somebody is found out again at once)
+        back["known"] = was["known"].clone();
+        assert_eq!(&back, was);
+    }
 }
 
 #[test]
@@ -523,4 +569,15 @@ fn the_first_mission_says_what_to_do_next() {
     b["goal"] = json!(3);
     game.act(&json!(["set", { "b": b }])).unwrap();
     assert!(said(&mut game, "button with the shield"));
+}
+
+/// Somebody who had finished when there were six missions finds the seventh open.
+#[test]
+fn a_finished_story_goes_on_to_new_missions() {
+    let mut game = started(6);
+    game.act(&json!(["set", { "stars": [3, 2, 3, 1, 3, 2], "reached": 6, "phase": "map", "talk": [] }])).unwrap();
+    assert!(!game.spots().iter().any(|s| s.id == "stop8"));
+    press_spot(&mut game, "stop7");
+    assert_eq!((&game.state()["mission"], &game.state()["phase"]), (&json!(7), &json!("play")));
+    assert_eq!(game.state()["stars"], json!([3, 2, 3, 1, 3, 2]));
 }

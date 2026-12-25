@@ -205,7 +205,7 @@ fn mark(r, c, on) {
     true
 }
 fn is_marked(r, c) { for m in this.b.marks { if m[0] == r && m[1] == c { return true; } } false }
-fn pay(n) { if this.b.coins < n { sound("no"); this.say_so("You need " + (n - this.b.coins) + " more shinies"); return false; } this.b.coins -= n; true }
+fn pay(n) { if this.b.coins < n { sound("no"); this.say_so("You need " + (n - this.b.coins) + if n - this.b.coins == 1 { " more shiny" } else { " more shinies" }); return false; } this.b.coins -= n; true }
 
 fn lay_room(r, c, k) {
     if !this.is_open(r, c) { if this.is_soft(r, c) { this.warn("Dig there first"); } return false; }
@@ -294,7 +294,7 @@ fn check_goal() {
 fn win() {
     let robbed = this.b.robbed <= this.b.m.spare; let glad = this.b.mood >= 58.0;
     this.won_stars = 1 + (if robbed { 1 } else { 0 }) + (if glad { 1 } else { 0 });
-    this.missed = if this.won_stars == 3 { "Nothing missed, nothing robbed" } else if !robbed { "Heroes took treasure " + this.b.robbed + " times. " + (if this.b.m.spare == 0 { "None" } else { "" + this.b.m.spare }) + " is best" } else { "Goos in better moods earn a star" };
+    this.missed = if this.won_stars == 3 { "Nothing missed, nothing robbed" } else if !robbed { "Heroes took treasure " + counted(this.b.robbed, "time") + ". " + (if this.b.m.spare == 0 { "None" } else { "" + this.b.m.spare }) + " is best" } else { "Goos in better moods earn a star" };
     while this.stars.len() < this.lair { this.stars.push(0); }
     this.stars[this.lair - 1] = max(this.stars[this.lair - 1], this.won_stars);
     this.reached = max(this.reached, this.lair + 1);
@@ -604,7 +604,7 @@ fn hero_moves(i, t, seconds) {
         if t.does == "leave" && now < t.stop { this.b.all[i].to = (); }
         else if t.to == () { this.b.all[i].to = [t.door[1] + 0.5, t.door[0] + 0.5]; this.b.all[i].near = 0.4; }
         if distance(t.x, t.z, t.door[1] + 0.5, t.door[0] + 0.5) < 0.75 {
-            if t.loot > 0 { this.b.robbed += 1; this.b.cocky = min(this.b.cocky + 1, 5); this.b.visit = max(this.b.visit - 2, 0); this.say_so("They got away with " + t.loot + " shinies. Bother!"); sound("lose"); }
+            if t.loot > 0 { this.b.robbed += 1; this.b.cocky = min(this.b.cocky + 1, 5); this.b.visit = max(this.b.visit - 2, 0); this.say_so("They got away with " + t.loot + (if t.loot == 1 { " shiny" } else { " shinies" }) + ". Bother!"); sound("lose"); }
             this.send_home(i); return;
         }
         if t.does == "flee" { return; }
@@ -828,8 +828,8 @@ fn tap(r, c) {
     if k >= 0 { let t = this.b.traps[k]; this.say_so(trap_name(t.kind) + if t.rest > 0.0 { ": being reset" } else { ": ready" }); return; }
     let ch = this.b.land[r][c]; let k = "" + this.b.room[r][c];
     if k == "h" { this.say_so(this.b.coins + " of " + this.room_for_coins() + " shinies"); }
-    else if k == "s" { this.say_so("Snack Hall: " + this.b.snacks.floor().to_int() + " snacks ready"); }
-    else if k != "." { this.say_so(room_name(k) + ": " + this.b.count[k] + " squares"); }
+    else if k == "s" { this.say_so("Snack Hall: " + counted(this.b.snacks.floor().to_int(), "snack") + " ready"); }
+    else if k != "." { this.say_so(room_name(k) + ": " + counted(this.b.count[k], "square")); }
     else if ch == '#' { this.say_so("Too hard, even for Nubs"); sound("no"); }
     else if ch == 'c' { this.say_so("Crystals. They only shine"); }
     else if ch == 'Z' { this.say_so("Old Snorer. Shhh!"); }
@@ -1254,10 +1254,8 @@ fn draw_traps() {
                 if since < 1.2 { for k in 0..5 { let a = k * 1.26 + since * 5.0; solid_ball(#{ x: x + sin(a) * (0.4 + since * 1.6), y: 0.4 + k * 0.1, z: z + cos(a) * (0.4 + since * 1.6), size: 0.3 * (1.3 - since), color: fade("light", 0.4) }); } }
             }
             _ => {
-                let lid = if ready { 0.0 } else { -70.0 };
-                solid_block(#{ x: x, y: 0.2, z: z, w: 0.7, h: 0.36, d: 0.46, round: 0.04, color: "wood", look: "wood" });
-                solid_can(#{ x: x, y: if ready { 0.4 } else { 0.56 }, z: if ready { z } else { z - 0.24 }, w: 0.44, h: 0.7, roll: 90, color: "wood", look: "wood" });
-                for s in [-0.26, 0.26] { solid_block(#{ x: x + s, y: 0.24, z: z, w: 0.07, h: 0.42, d: 0.5, color: "gold" }); }
+                let name = if ready { "fake chest" } else { "sprung chest" }; if model(name) { draw_chest(0, 0, 0, 0.74, if ready { 0.0 } else { 0.9 }, "wood", "gold"); end_model(); }
+                solid_model(name, #{ x: x, y: 0.02, z: z });
                 if ready { solid_block(#{ x: x, y: 0.36, z: z + 0.25, w: 0.14, h: 0.17, d: 0.06, color: "gold2", look: "glow" }); for s in [-0.13, 0.13] { solid_ball(#{ x: x + s, y: 0.5, z: z + 0.2, size: 0.07, color: "ink" }); } }
                 else if since < 2.0 { solid_ball(#{ x: x, y: 0.62 + since * 0.1, z: z + 0.1, w: 0.5, h: 0.34, d: 0.4, color: "cream" }); }
             }

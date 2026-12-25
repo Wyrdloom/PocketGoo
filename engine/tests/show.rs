@@ -256,6 +256,8 @@ fn a_planet_floats_in_space_under_a_sun_that_moves() {
     assert!(air.size[0] > ball.size[0] && air.color[3] < 0.5, "its air is a thin ball around it");
     let plain = scene(r#"sky("goo", "goo"); solid_planet(#{ size: 10 });"#);
     assert!(!plain.air.space && plain.air.sun.is_none() && plain.solids.len() == 1);
+    let held = scene("solid_ball(#{}); no_shadows(); solid_ball(#{}); solid_ball(#{});");
+    assert_eq!((plain.air.held_up, held.air.held_up), (None, Some(1)), "only what comes after casts none");
 }
 
 #[test]

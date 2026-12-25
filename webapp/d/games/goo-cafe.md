@@ -61,6 +61,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 
 - Say the order to yourself from the bottom up: cup, drink, what's on it, and what's beside it.
 - Regulars like the same thing every time. One day they'll just ask for the usual.
+- Later on, there's a special on the board each morning. Making it by heart earns twice the tip.
 - Another table means another guest each day, so buy tables early.
 - When two come in together, make the order of the one on the left first.
 - Regulars tell a little more of their story each visit, and leave a present at the end of it.

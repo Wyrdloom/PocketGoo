@@ -2,6 +2,7 @@
     "name": "Slime Trail",
     "order": 5,
     "demo": true,
+    "music": "paper-boats",
     "category": "Puzzle",
     "icon": "location",
     "description": "Draw one trail through every cell, passing the numbered stops in order.",

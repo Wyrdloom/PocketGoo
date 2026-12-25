@@ -92,14 +92,14 @@ fn high() { 0.187 }
 fn gap(i) {
     let count = this.up[i].len();
     if count < 2 { return 0.06; }
-    min(0.06, (1.12 - high() - this.down[i].len() * 0.026) / (count - 1))
+    min(0.06, (tall() - high() - this.down[i].len() * 0.026) / (count - 1))
 }
 
 fn top(i, n) { 0.225 + this.down[i].len() * 0.026 + n * this.gap(i) }
 
 fn spots() {
     let list = [];
-    list.push(#{ id: "s", x: left(0), y: 0.015, w: wide(), h: high(), label: if this.stock.len() > 0 { "Pile, " + this.stock.len() + " cards" } else { "Turn the pile over" } });
+    list.push(#{ id: "s", x: left(0), y: 0.015, w: wide(), h: high(), label: if this.stock.len() > 0 { "Pile, " + counted(this.stock.len(), "card") } else { "Turn the pile over" } });
     if this.waste.len() > 0 {
         let place = this.waste_place();
         list.push(#{ id: "w", x: place, y: 0.015, w: wide(), h: high(), label: card_name(this.waste[this.waste.len() - 1]), drag: true });
@@ -186,12 +186,22 @@ fn on_drop(id, over) {
     to >= 0 && this.go_column(id, to)
 }
 
+// The place dragged cards would go to if they were let go now, or ()
+fn landing(held) {
+    let cards = this.cards_at(held.id); let over = held.over ?? "";
+    if cards.is_empty() { return (); }
+    if over.starts_with("h") { let suit = cards[0] / 13; return if cards.len() == 1 && !held.id.starts_with("h") && this.home[suit] == cards[0] % 13 { home_spot(suit) } else { () }; }
+    let to = column_of(over);
+    if to < 0 || to == column_of(held.id) || !this.fits_column(cards[0], to) { return (); }
+    [left(to), if this.up[to].is_empty() { 0.225 } else { this.top(to, this.up[to].len() - 1) }]
+}
+
 fn all_open() {
     for column in this.down { if column.len() > 0 { return false; } }
     this.stock.len() == 0 && this.waste.len() < 2
 }
 
-fn shows(id) { if id == "hint" { return !this.all_open(); } this.all_open() && !this.finishing }
+fn shows(id) { if id == "hint" { return !this.all_open(); } this.all_open() && !this.finishing && this.home != [13, 13, 13, 13] }
 
 fn on_button(id) {
     if id == "hint" {
@@ -243,6 +253,8 @@ fn draw() {
         let open = if i == from { parse_int(moving.sub_string(3)) } else { this.up[i].len() };
         for n in 0..open { move_card(this.up[i][n], x, this.top(i, n), w, h); }
     }
+    // Where letting go now would put them
+    if moving != "" { let to = this.landing(held); if to != () { let by = 0.002 + 0.003 * wave(2.0, 0); frame(to[0] - by, to[1] - by, wide() + by * 2.0, high() + by * 2.0, 0.02, 0.012, "hint2"); } }
     if moving != "" {
         let x = if moving == "w" { this.waste_place() } else if from >= 0 { left(from) } else { left(3 + parse_int(moving.sub_string(1))) };
         let y = if from >= 0 { this.top(from, parse_int(moving.sub_string(3))) } else { 0.015 };
@@ -263,3 +275,7 @@ fn draw() {
         }
     }
 }
+
+// On a phone held sideways: the columns, a little shorter so that they're larger, then the piles and the hint beside them
+fn tall() { if is_sideways() { 0.88 } else { 1.12 } }
+fn sideways() { [[0.0, 0.215, 1.0, 0.9], [0.0, 0.0, 1.0, 0.21], [0.0, 1.14, 1.0, 0.35]] }

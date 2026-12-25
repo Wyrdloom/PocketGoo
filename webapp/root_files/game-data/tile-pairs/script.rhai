@@ -71,6 +71,8 @@ fn box(t) { #{ x: 0.02 + t.col * 0.119 - t.z * 0.008, y: 0.05 + t.row * 0.15 - t
 
 fn face_name(face) { if face < 11 { setting("faces").split(" ")[face] } else { "" + (face - 10) } }
 
+// On a phone held sideways: the tiles, and the two buttons beside them
+fn sideways() { [[0.0, 0.02, 0.98, 0.945], [0.09, 0.98, 0.4, 0.13], [0.51, 0.98, 0.4, 0.13]] }
 fn spots() {
     let there = this.standing();
     let list = [];

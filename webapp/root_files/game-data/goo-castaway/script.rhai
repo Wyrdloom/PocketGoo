@@ -1426,12 +1426,7 @@ fn draw_piece(m, x, y, z, turn, ripe) {
     if m.id == "campfire" { fire3(x, y + 0.15, z, 1.0); }
     if m.id == "pot" && ripe { item3(m.grows, x, y + 0.85, z + 0.08, 0.75); }
 }
-fn fire3(x, y, z, s) {
-    for k in 0..6 {
-        let up = 0.62 + abs(wave(2.6 + k * 0.7, x + k)) * 0.34 - k * 0.05; let far = if k == 0 { 0.0 } else { 0.2 }; let q = k * 1.257;
-        solid_can(#{ x: x + sin(q) * far * s, y: y + up * 0.5 * s, z: z + cos(q) * far * s, w: (if k == 0 { 0.36 } else { 0.24 }) * s, h: (up + if k == 0 { 0.4 } else { 0.0 }) * s, top: 0.04, round: 0.1 * s, roll: sin(q) * -14 + wave(3.1, k) * 6.0, tilt: cos(q) * 14, color: ["fire1", "fire2", "fire3", "fire2", "fire3", "fire2"][k], look: "glow" });
-    }
-}
+fn fire3(x, y, z, s) { draw_flames(x, y, z, 0.78 * s); }
 
 /* ---- What stands on the island ---- */
 
@@ -1835,6 +1830,6 @@ fn draw_ended() {
     goo(#{ name: "end you", x: 0.2, y: 0.52, size: 0.28, color: "hero", mood: "joy" }); goo(#{ name: "end linnet", x: 0.52, y: 0.52, size: 0.28, color: content("people").linnet.color, mood: "joy", eyes: content("people").linnet.eyes });
     icon(if sail { "boat" } else { "campfire" }, 0.42, 0.72, 0.16);
     text_box(if sail { "Everybody wants to hear about the island. By spring you've promised to go back, so you do." } else { "Linnet moves back into the hut. You keep the camp, and you take turns with the lamp." }, 0.12, 0.93, 0.76, 0.22, 0.047, "ink");
-    text(this.days + if this.days == 1 { " day, " } else { " days, " } + this.book.len() + " things found, " + this.friends.len() + " friends", 0.5, 1.22, 0.04, "soft");
+    text(this.days + if this.days == 1 { " day, " } else { " days, " } + counted(this.book.len(), "thing") + " found, " + counted(this.friends.len(), "friend"), 0.5, 1.22, 0.04, "soft");
     draw_button(#{ x: 0.14, y: 1.3, w: 0.72, h: 0.13 }, "Go on playing");
 }

@@ -50,17 +50,34 @@ fn title(kind, gloom) {
 fn about(kind) { switch kind { "burrow" => "Room for 5 more goos", "yard" => "Trains fighters", "tower" => "Keeps watch and shoots", "shop" => "Trains the biggest goos, and makes all stronger", "hut" => "Trains goos who mend others", _ => "" } }
 fn is_gloom(side) { (side == "you") == (this.b.side == "gloom") }
 
-fn add_thing(side, kind, x, z) {
+// Everything a new goo or building has, but its number, its place, and the time
+fn fresh(side, kind) {
     let t = stats(kind);
-    let id = this.b.next_id;
-    this.b.next_id += 1;
-    t.id = id; t.side = side; t.kind = kind; t.x = x; t.z = z; t.most = t.hp; t.foe = (); t.last = this.b.time; t.struck = -99.0; t.ready = 0.0; t.turn = if side == "you" { 0.0 } else { 20.0 };
+    t.side = side; t.kind = kind; t.most = t.hp; t.foe = (); t.struck = -99.0; t.ready = 0.0; t.turn = if side == "you" { 0.0 } else { 20.0 };
     if is_site(kind) { t.site = true; t.known = false; t.again = false; t.done = 1.0; t.queue = []; t.made = 0.0; t.rally = (); t.thin = true; t.firm = true; }
     else if kind == "cage" { t.side = "none"; t.thin = true; t.firm = true; t.site = false; t.known = false; t.hp = 0; }
     else { t.site = false; t.known = false; t.job = ""; t.post = false; t.to = (); t.near = 0.15; t.goal = (); t.home = (); t.chasing = false; t.brave = true; t.target = 0; t.load = 0.0; t.what = ""; t.node = (); t.tries = 0; t.held_up = 0.0; t.idle = 0.0; }
+    t
+}
+fn add_thing(side, kind, x, z) {
+    let t = fresh(side, kind);
+    let id = this.b.next_id;
+    this.b.next_id += 1;
+    t.id = id; t.x = x; t.z = z; t.last = this.b.time;
     this.b.all.push(t);
     id
 }
+// For the checkpoint, so that a save stays small: only what's different from a new one, and what it takes to have it all back
+fn packed(t) {
+    let plain = fresh(t.side, t.kind); let small = #{};
+    for key in t.keys() {
+        let v = t[key];
+        if key != "side" && key != "kind" && key in plain && type_of(v) == type_of(plain[key]) && v == plain[key] { continue; }
+        small[key] = v;
+    }
+    small
+}
+fn unpacked(small) { fresh(small.side, small.kind) + small }
 // Puts a building's squares on the map, or takes them away. `r` and `c` are its top left
 fn ground_of(r, c, n, ch) { for i in r..r + n { for j in c..c + n { this.b.open[i][j] = ch; } } }
 fn add_site(side, kind, r, c) {
@@ -109,13 +126,16 @@ fn keep_point() {
     if this.point != () && much * 10 < this.point.much * 7 { return false; }
     this.b.kept_at = this.b.time;
     this.b.much = much;
-    this.point = this.b;
+    let point = this.b;
+    point.all = point.all.map(|t| packed(t));
+    this.point = point;
     true
 }
 // Back to the checkpoint, with more help each time
 fn go_back() {
     this.helped += 1;
     this.b = this.point;
+    this.b.all = this.b.all.map(|t| unpacked(t));
     this.fresh_view();
     this.phase = "play"; this.wait = 0.0;
     this.b.ease = max(1.0 - this.helped * 0.14, 0.3);
@@ -283,8 +303,21 @@ fn pass(seconds) {
         this.make_mini();
         this.check_goal();
         this.check_loss();
+        this.friends();
         if this.phase == "play" && this.b.time - this.b.kept_at > 50.0 && this.b.time - this.b.struck_at > 9.0 { this.keep_point(); }
     }
+}
+
+// A goal that takes very long brings friends, more of them each time, and foes who hit a little less hard
+fn friends() {
+    if this.phase != "play" || this.b.ai == () || this.b.tally.you.hearths == 0 || this.goal_now() == () { return; }
+    let came = if this.b.came_for == this.b.goal { this.b.came } else { 0 };
+    if came > 5 || this.b.time - this.b.goal_at < 270.0 + came * 100.0 { return; }
+    this.b.came_for = this.b.goal; this.b.came = came + 1;
+    this.b.ease = max(this.b.ease - 0.1, 0.3);
+    for i in 0..min(3 + came, 7) { let to = places_near(this.b.open, this.b.home[0], this.b.home[1] + 2.4, i + 1, 0.8); if to.len() > i { this.add_thing("you", if i % 3 == 2 { "slinger" } else { "guard" }, to[i][0], to[i][1]); } }
+    this.count();
+    this.say("Friends came to lend a hand!"); sound("win");
 }
 
 fn check_loss() {
@@ -940,7 +973,9 @@ fn end_buttons() {
     if this.phase == "won" { if this.mission < missions().len() { [["on", "Next mission"], ["map", "Map"]] } else { [["map", "To the map"]] } }
     else { [["back", "Try again"], ["again", "From the start"]] }
 }
-fn the_map() { let m = missions(); #{ title: "The Way North", places: content("stops"), names: m.map(|one| one.name), stars: this.stars, reached: this.reached, now: this.mission } }
+// (A save from when there were only six missions goes on to the seventh)
+fn furthest() { max(this.reached, min(this.stars.len() + 1, missions().len())) }
+fn the_map() { let m = missions(); #{ title: "The Way North", places: content("stops"), names: m.map(|one| one.name), stars: this.stars, reached: this.furthest(), now: this.mission } }
 
 fn strip() {
     let w = 0.153;
@@ -1344,7 +1379,7 @@ fn draw_marks(list) {
 
 fn draw_hud() {
     let you = this.b.tally.you;
-    if missions()[this.mission - 1].builds.len() == 0 { badge("heart", "hero", you.goos + " goos", 0.018, 0.02, 0.3); }
+    if missions()[this.mission - 1].builds.len() == 0 { badge("heart", "hero", counted(you.goos, "goo"), 0.018, 0.02, 0.3); }
     else {
         badge("gem", "gem", this.b.store.you[0], 0.018, 0.02, 0.235);
         badge("leaf", "leaves2", this.b.store.you[1], 0.262, 0.02, 0.225);

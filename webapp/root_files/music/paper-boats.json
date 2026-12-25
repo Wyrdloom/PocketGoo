@@ -1,0 +1,167 @@
+{
+ "title": "Paper Boats",
+ "mood": "Cozy",
+ "tempo": 204,
+ "beats_per_bar": 6,
+ "gain": 0.77,
+ "instruments": {
+  "guitar": {
+   "sound": "guitar",
+   "gain": 0.44
+  },
+  "bass": {
+   "sound": "bass",
+   "gain": 0.62
+  },
+  "flute": {
+   "sound": "flute",
+   "gain": 0.36
+  },
+  "box": {
+   "sound": "music_box",
+   "gain": 0.5
+  },
+  "clar": {
+   "sound": "clarinet",
+   "gain": 0.3
+  },
+  "strings": {
+   "sound": "strings",
+   "gain": 0.26
+  }
+ },
+ "sections": [
+  {
+   "name": "Fold",
+   "bars": 4,
+   "gain": 1.5
+  },
+  {
+   "name": "Float",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Float on",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Stream",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Drift",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Stream again",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Float home",
+   "bars": 8,
+   "gain": 0.76
+  }
+ ],
+ "loop_from": 1,
+ "tracks": [
+  {
+   "name": "Guitar",
+   "instrument": "guitar",
+   "gain": 1,
+   "parts": [
+    "rollA",
+    "rollA",
+    "rollA",
+    "rollB",
+    "rollA",
+    "rollB",
+    "rollA"
+   ]
+  },
+  {
+   "name": "Bass",
+   "instrument": "bass",
+   "gain": 1,
+   "parts": [
+    "",
+    "lapA",
+    "lapA",
+    "lapB",
+    "lapA",
+    "lapB",
+    "lapA"
+   ]
+  },
+  {
+   "name": "Flute",
+   "instrument": "flute",
+   "gain": 1,
+   "parts": [
+    "",
+    "boats",
+    "",
+    "",
+    "",
+    "stream",
+    ""
+   ]
+  },
+  {
+   "name": "Music box",
+   "instrument": "box",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "boats",
+    "",
+    "boats",
+    "",
+    "boats"
+   ]
+  },
+  {
+   "name": "Clarinet",
+   "instrument": "clar",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "",
+    "stream",
+    "",
+    "",
+    "boats"
+   ]
+  },
+  {
+   "name": "Strings",
+   "instrument": "strings",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "padA",
+    "padB",
+    "",
+    "padB",
+    "padA"
+   ]
+  }
+ ],
+ "patterns": {
+  "rollA": "F4:1@0.6 A4:1@0.4 C5:1@0.45 F5:1@0.55 C5:1@0.4 A4:1@0.4 | D4:1@0.6 F4:1@0.4 A4:1@0.45 D5:1@0.55 A4:1@0.4 F4:1@0.4 | D4:1@0.6 F4:1@0.4 Bb4:1@0.45 D5:1@0.55 Bb4:1@0.4 F4:1@0.4 | E4:1@0.6 G4:1@0.4 C5:1@0.45 E5:1@0.55 C5:1@0.4 G4:1@0.4 | F4:1@0.6 A4:1@0.4 C5:1@0.45 F5:1@0.55 C5:1@0.4 A4:1@0.4 | E4:1@0.6 A4:1@0.4 C5:1@0.45 E5:1@0.55 C5:1@0.4 A4:1@0.4 | D4:1@0.6 F4:1@0.4 Bb4:1@0.45 D5:1@0.55 Bb4:1@0.4 F4:1@0.4 | E4:1@0.6 G4:1@0.4 C5:1@0.45 E5:1@0.55 C5:1@0.4 G4:1@0.4",
+  "rollB": "D4:1@0.6 F4:1@0.4 A4:1@0.45 D5:1@0.55 A4:1@0.4 F4:1@0.4 | D4:1@0.6 F4:1@0.4 Bb4:1@0.45 D5:1@0.55 Bb4:1@0.4 F4:1@0.4 | F4:1@0.6 A4:1@0.4 C5:1@0.45 F5:1@0.55 C5:1@0.4 A4:1@0.4 | E4:1@0.6 G4:1@0.4 C5:1@0.45 E5:1@0.55 C5:1@0.4 G4:1@0.4 | D4:1@0.6 F4:1@0.4 A4:1@0.45 D5:1@0.55 A4:1@0.4 F4:1@0.4 | D4:1@0.6 F4:1@0.4 Bb4:1@0.45 D5:1@0.55 Bb4:1@0.4 F4:1@0.4 | D4:1@0.6 G4:1@0.4 Bb4:1@0.45 D5:1@0.55 Bb4:1@0.4 G4:1@0.4 | E4:1@0.6 G4:1@0.4 C5:1@0.45 E5:1@0.55 C5:1@0.4 G4:1@0.4",
+  "lapA": "F2:3@0.7 C3:3@0.5 | D2:3@0.7 A2:3@0.5 | Bb2:3@0.7 F3:3@0.5 | C2:3@0.7 G2:3@0.5 | F2:3@0.7 C3:3@0.5 | A2:3@0.7 E3:3@0.5 | Bb2:3@0.7 F3:3@0.5 | C2:3@0.7 G2:3@0.5",
+  "lapB": "D2:3@0.7 A2:3@0.5 | Bb2:3@0.7 F3:3@0.5 | F2:3@0.7 C3:3@0.5 | C2:3@0.7 G2:3@0.5 | D2:3@0.7 A2:3@0.5 | Bb2:3@0.7 F3:3@0.5 | G2:3@0.7 D3:3@0.5 | C2:3@0.7 G2:3@0.5",
+  "padA": "F3+A3+C4:6@0.5 | F3+A3+D4:6@0.5 | F3+Bb3+D4:6@0.5 | G3+C4+E4:6@0.5 | F3+A3+C4:6@0.5 | A3+C4+E4:6@0.5 | F3+Bb3+D4:6@0.5 | G3+C4+E4:6@0.5",
+  "padB": "F3+A3+D4:6@0.5 | F3+Bb3+D4:6@0.5 | F3+A3+C4:6@0.5 | G3+C4+E4:6@0.5 | F3+A3+D4:6@0.5 | F3+Bb3+D4:6@0.5 | G3+Bb3+D4:6@0.5 | G3+C4+E4:6@0.5",
+  "boats": "A4:3 C5:3 | D5:2 C5:1 A4:3 | Bb4:3 D5:3 | C5:5 r:1 | A4:3 C5:3 | E5:2 C5:1 A4:3 | Bb4:2 D5:1 F5:3 | E5:5 r:1",
+  "stream": "F5:3 D5:3 | D5:2 F5:1 Bb5:3 | A5:3 F5:3 | G5:5 r:1 | F5:3 D5:3 | D5:2 C5:1 Bb4:3 | G4:3 Bb4:3 | E5:3 C5:2 r:1"
+ }
+}

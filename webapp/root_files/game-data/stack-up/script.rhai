@@ -109,9 +109,11 @@ fn drop() {
     true
 }
 
-fn on_press(x, y) { this.drop() }
+// (A block that's only just come in can't have reached the tower yet, so that's the second tap of two by mistake)
+fn early() { this.slid < 0.25 }
+fn on_press(x, y) { if this.early() { false } else { this.drop() } }
 
-fn on_key(key) { if key == " " || key == "Enter" || key == "ArrowDown" { this.drop() } else { false } }
+fn on_key(key) { if key == " " || key == "Enter" || key == "ArrowDown" { !this.early() && this.drop() } else { false } }
 
 fn on_frame(seconds) {
     if demo() { this.demo_frame(seconds); }

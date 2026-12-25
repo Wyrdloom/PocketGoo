@@ -618,7 +618,7 @@ fn place3(r, x, y, z) { on_screen((r % 3) * 5.0 + 3.0 + x, (r / 3) * 3.0 + y, 18
 fn spot_at(id, at, w, h, label) { #{ id: id, x: limit(at.x - w / 2.0, 0.0, 1.0 - w), y: at.y - h / 2.0, w: w, h: h, label: label } }
 fn in_view(at) { at != () && at.x > 0.02 && at.x < 0.98 && at.y > 0.2 && at.y < 1.4 }
 fn tools() {
-    let all = []; let list = [["map", if this.tfar > 0.5 { "Look closer" } else { "The whole manor" }], ["board", "Case board, " + this.cards.len() + " clues"], ["hint", "Hint"], ["menu", "All cases"]];
+    let all = []; let list = [["map", if this.tfar > 0.5 { "Look closer" } else { "The whole manor" }], ["board", "Case board, " + counted(this.cards.len(), "clue")], ["hint", "Hint"], ["menu", "All cases"]];
     for i in 0..4 { all.push(#{ id: list[i][0], x: [0.03, 0.225, 0.62, 0.815][i], y: 1.43, w: [0.16, 0.36, 0.16, 0.155][i], h: 0.14, label: list[i][1] }); }
     all
 }
@@ -915,7 +915,7 @@ fn furnish(r) {
             stand_box(-1.45, 0.72, -1.4, 1.2, 0.12, 0.8, "#b0563f", "wood"); for i in 0..2 { stand_can(-1.45 + [-0.42, 0.42][i], 0, -1.4, 0.18, 0.74, 0.7, "#b0563f", "wood"); } lamp_on(-1.85, 0.84, -1.5, "#ffc46a");
             stand_can(1.5, 0, -1.4, 0.6, 0.8, 1.25, "#3f8f92"); for i in 0..4 { put_rod(1.38 + i * 0.09, 0.95, -1.4, 0.06, 0.9, ["#d2574e", "#e0a93a", "#6a5bd0", "#ff8fb8"][i], 0, (i - 1) * 9); }
             // (Its fire burns whatever else is dark)
-            stand_box(0.0, 0, -1.95, 1.7, 1.5, 0.5, "#e6dcf6", "stone"); stand_box(0.0, 0.05, -1.72, 1.0, 0.95, 0.2, "#33203a"); for i in 0..3 { stand_can(-0.26 + i * 0.26, 0.12, -1.6, 0.32, 0.44 + (i % 2) * 0.26, 0.02, ["#ff8a2a", "#ffc83d", "#ff6a2a"][i], "glow"); } stand_box(0, 1.5, -1.9, 1.95, 0.14, 0.66, "#f4ecff");
+            stand_box(0.0, 0, -1.95, 1.7, 1.5, 0.5, "#e6dcf6", "stone"); stand_box(0.0, 0.05, -1.72, 1.0, 0.95, 0.2, "#33203a"); for i in 0..2 { put_rod(0.0, 0.12 + i * 0.09, -1.55, 0.13, 0.7, "#6b4030", 0, 90 + i * 16); } draw_flames(0.0, 0.16, -1.55, 0.6); stand_box(0, 1.5, -1.9, 1.95, 0.14, 0.66, "#f4ecff");
             stand_box(0, 0.005, 0.7, 2.6, 0.03, 2.2, "#c8405f"); stand_box(0, 0.01, 0.7, 2.2, 0.035, 1.8, "#e0607a");
         }
         5 => {

@@ -449,10 +449,10 @@ fn status() { "" }
 fn finished() { false }
 fn share() {
     let n = this.trek.level;
-    if n > trek_last() { return "I climbed " + this.height() + " meters into the sky in Sticky Climb"; }
+    if n > trek_last() { return "I climbed " + counted(this.height(), "meter") + " into the sky in Sticky Climb"; }
     if this.trek.screen != "end" { return ""; }
     let line = ""; for i in 0..3 { line += if i < this.won { "⭐" } else { "▫️" }; }
-    (if n == 0 { "Sticky Climb, " + date_of(this.trek.day).name } else { "Sticky Climb, floor " + n }) + "\n" + line + " in " + this.flings + " flings"
+    (if n == 0 { "Sticky Climb, " + date_of(this.trek.day).name } else { "Sticky Climb, floor " + n }) + "\n" + line + " in " + counted(this.flings, "fling")
 }
 
 /* ---- Drawing ---- */
@@ -462,7 +462,7 @@ fn at_view(x, y, what) {
     let at = on_screen(x, y, 0.0);
     if at == () { return; }
     if what == "lit" { burst(at.x, limit(at.y, 0.2, 1.4), "spark", 14); }
-    else { rise(this.height() + " meters", 0.5, 0.5, 0.1, "star"); fireworks(["star", "hero", "spark", "good"], 0.35); }
+    else { rise(counted(this.height(), "meter"), 0.5, 0.5, 0.1, "star"); fireworks(["star", "hero", "spark", "good"], 0.35); }
 }
 fn splash(b, color, n) { this.set_camera(); let at = on_screen(b.x, b.y, 0.0); if at != () { burst(at.x, at.y, color, n); } }
 fn set_camera() { camera(5.0, this.cam + 1.2, 30.0, 5.0, this.cam, 0.0, 20.8); }
@@ -479,7 +479,7 @@ fn draw() {
     this.draw_light();
     if this.trek.screen == "end" {
         let n = this.trek.level;
-        let says = "" + this.sparks() + " of " + this.spark_count() + " sparks, " + this.flings + " flings (" + this.most_flings() + " for a star)";
+        let says = "" + this.sparks() + " of " + this.spark_count() + " sparks, " + counted(this.flings, "fling") + " (" + this.most_flings() + " for a star)";
         this.draw_trek_end(#{ title: if n == 0 { "Up in time!" } else { [if demo() { "Made it!" } else { "You made it!" }, "Well climbed!", "Top of the tower!"][this.won - 1] }, good: true, stars: this.won, goo: "hero", says: says });
         this.draw_talk();
         return;
@@ -499,7 +499,7 @@ fn draw_top() {
     badge("star", "spark", "" + this.sparks() + "/" + this.spark_count(), 0.425, 0.037, 0.19);
     badge("bolt", "light", "" + this.flings + if wild { "" } else { "/" + this.most_flings() }, 0.63, 0.037, 0.2);
     if !this.talking() && this.think == () && this.way == [] && this.flings == 0 && this.phase == "stick" && this.sling == () && this.trek.level < 3 { hint("Pull back anywhere, and let go", 1.38); }
-    if wild && this.version_note != () && this.time - this.version_note < 2.0 && this.trek.level > trek_last() + 1 { hint("Best so far: " + this.best + " meters", 1.38); }
+    if wild && this.version_note != () && this.time - this.version_note < 2.0 && this.trek.level > trek_last() + 1 { hint("Best so far: " + counted(this.best, "meter"), 1.38); }
 }
 
 fn draw_goo() {

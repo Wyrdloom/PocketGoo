@@ -229,6 +229,11 @@ fn pile_box() { #{ x: 0.075, y: 1.235, w: 0.16, h: 0.224 } }
 fn hand_box() { #{ x: 0.33, y: 1.235, w: 0.16, h: 0.224 } }
 
 /* ---- What can be pressed ---- */
+// On a phone held sideways: the cards, and beside them the name, the climb (part 2, where only the scene shows), and the tray
+fn sideways() {
+    if this.phase != "play" || this.on_map() || this.talking() { return (); }
+    [[0.01, 0.138, 0.98, 0.817], [0.02, 0.02, 0.96, 0.11], [0.01, 9.0, 0.98, 0.6], [0.02, 1.108, 0.96, 0.387]]
+}
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.on_map() { return this.trek_spots(); }
@@ -303,7 +308,7 @@ fn status() {
     let hand = this.in_hand();
     (if demo() { "In Blue's hand: " } else { "In your hand: " }) + (if hand < 0 { "a wild goo" } else { card_name(hand) }) + ". Cards left: " + this.left_over() + ". Pile: " + this.pile.len()
 }
-fn share() { if this.trek_total() == 0 { "" } else { this.trek_total() + " stars in Peaks!" } }
+fn share() { if this.trek_total() == 0 { "" } else { counted(this.trek_total(), "star") + " in Peaks!" } }
 
 /* ---- Drawing: a mountain that our goo climbs as the cards go ---- */
 fn skies() { [["#4f9fe8", "#d8efff"], ["#5f86c8", "#e6f0ff"], ["#1d1440", "#5a3f8c"], ["#c96a5a", "#ffe0b0"]][this.look] }
@@ -335,7 +340,10 @@ fn at_part(part) {
 fn draw_scene() {
     let s = this.skies();
     this.ground();
-    camera(20.6, 8.6, 46.0, 20.6, 6.2, 26.0, 37);
+    // (The hill stands in its own part when they're side by side)
+    let part = shown_part(2); let x = 20.6; let down = 0.0;
+    if part != () { x -= (part[0] + part[2] / 2.0 - 0.5) * 11.5; down = (1.05 - part[1] - part[3] / 2.0) * 8.9; }
+    camera(x, 8.6, 46.0, x, 6.2 - down, 26.0, 37);
     sky(s[0], s[1]); haze(s[1], 24.0, if this.look == 2 { 62.0 } else { 78.0 });
     sunlight(-0.5, 0.75, 0.55, [1.0, 0.95, 0.45, 0.9][this.look]);
     solid_land("peaks");
@@ -416,7 +424,7 @@ fn draw() {
         if this.hint == i { frame(b.x - 0.005, b.y - 0.005, b.w + 0.01, b.h + 0.01, b.w * 0.12, 0.009 + abs(wave(3.0, 0)) * 0.005, "gold"); }
     }
     if this.phase == "won" && this.wait <= 0.0 && !this.talking() {
-        this.draw_trek_end(#{ title: ["", "Scene clear!", "Well climbed!", "What a climb!"][this.won], good: true, stars: this.won, goo: "hero", says: if this.won == 3 { "Longest run: " + this.best } else if this.help > 0 { "Three stars: no extra cards" } else { "Three stars: " + this.spare + " cards left in the pile" } });
+        this.draw_trek_end(#{ title: ["", "Scene clear!", "Well climbed!", "What a climb!"][this.won], good: true, stars: this.won, goo: "hero", says: if this.won == 3 { "Longest run: " + this.best } else if this.help > 0 { "Three stars: no extra cards" } else { "Three stars: " + counted(this.spare, "card") + " left in the pile" } });
         return;
     }
     // The pile, the hand, and the wild goos

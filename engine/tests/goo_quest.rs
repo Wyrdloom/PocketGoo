@@ -955,6 +955,31 @@ fn a_fall_costs_nothing() {
     assert!(easy["crew"].as_array().unwrap().iter().all(|c| c["hp"] == c["most"]), "everybody's well again");
 }
 
+/// Its song is calm on a walk, has its drums in a battle, more of them when somebody is low on hearts, and everything for a boss.
+#[test]
+fn the_song_follows_the_battles() {
+    let heard = |quest: &mut Quest| {
+        quest.game.frame(0.05).unwrap();
+        let moment = quest.game.status().unwrap().moment.expect("the song is told of the change");
+        ["intensity", "boss"].map(|name| moment.get(name).copied().unwrap_or(0.0))
+    };
+    let mut quest = Quest::new(1, Mind::Careless);
+    quest.set(ready(3, true));
+    quest.go(3);
+    assert_eq!(heard(&mut quest), [0.0, 0.0]);
+    quest.meet(3, "5");
+    assert_eq!(heard(&mut quest), [0.65, 0.0]);
+    let mut b = quest.state()["b"].clone();
+    b["crew"][0]["hp"] = json!(1);
+    quest.set(json!({ "b": b }));
+    assert_eq!(heard(&mut quest), [0.85, 0.0]);
+    b["phase"] = json!("lost");
+    quest.set(json!({ "b": b }));
+    assert_eq!(heard(&mut quest), [0.0, 0.0]);
+    quest.meet(3, "B");
+    assert_eq!(heard(&mut quest), [1.0, 1.0]);
+}
+
 /// Every wild foe can be walked around on the way from the town to the gate, and outrun when it follows.
 #[test]
 fn foes_can_be_walked_around() {

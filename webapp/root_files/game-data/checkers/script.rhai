@@ -1,12 +1,12 @@
 // Checkers: move on the diagonals and jump the other side's pieces. Player 1 is you, moving up.
-// `from` is the piece chosen, and `last` the turn just played. Side 2 is a rival, who talks (shared/rivals), or a friend.
+// `quiet` counts the turns in a row where a king only moved. `from` is the piece chosen, and `last` the turn just played. Side 2 is a rival, who talks (shared/rivals), or a friend.
 
 fn side_name(player) { side_look(player).who }
 
 fn start(puzzle) {
     let board = table(8, 8, 0);
     for row in 0..8 { for col in 0..8 { if (row + col) % 2 == 1 { if row < 3 { board[row][col] = 2; } if row > 4 { board[row][col] = 1; } } } }
-    #{ board: board, turn: 1, wait: 0.0, from: (), last: (), slide: 0.0, over: false, won: 0, met: false, quip: "", quip_left: 0.0 }
+    #{ board: board, turn: 1, wait: 0.0, from: (), last: (), slide: 0.0, over: false, won: 0, met: false, quip: "", quip_left: 0.0, quiet: 0 }
 }
 
 fn on_tap(row, col) { this.choose_move("checkers", row, col) }
@@ -34,6 +34,7 @@ fn play(step) {
         if abs(to.row - at.row) > 1 { let c = cell((at.row + to.row) / 2, (at.col + to.col) / 2); burst(c.x + c.w / 2, c.y + c.h / 2, side_look(3 - this.turn).color, 14); }
         at = to;
     }
+    this.quiet = if was > 2 && took == 0 { (this.quiet ?? 0) + 1 } else { 0 };
     this.last = step;
     this.slide = 1.0;
     this.from = ();
@@ -46,8 +47,20 @@ fn play(step) {
 fn finished() {
     if demo() { return false; }
     if !this.over || this.slide > 0.0 { return false; }
+    if this.won == 0 { return "A draw. Good game!"; }
     let won = 3 - this.turn;
     #{ won: won == 1 || level().ahead == 0, text: side_name(won) + (if won == 1 && level().ahead > 0 { " win!" } else { " wins!" }) }
+}
+
+// Kings that only chase each other could go on for ever, so either side may call it a draw after ten moves each
+fn can_draw() { !demo() && !this.over && !this.computers() && this.slide <= 0.0 && (this.quiet ?? 0) >= 20 }
+fn draw_spot() { #{ id: "draw", x: 0.02, y: 0.01, w: 0.96, h: 0.096, label: "Call it a draw", key: "d" } }
+fn spots() { if this.can_draw() { [draw_spot()] } else { [] } }
+fn on_spot(id) {
+    if !this.can_draw() { return false; }
+    this.over = true; this.won = 0; this.from = ();
+    sound("careful");
+    true
 }
 
 fn left(side) { let sum = 0; for row in this.board { for piece in row { if piece > 0 && 2 - piece % 2 == side { sum += 1; } } } sum }
@@ -65,6 +78,7 @@ fn mood_of(side) { if !this.over || this.won == 0 { "" } else if this.won == sid
 
 fn draw() {
     this.draw_rivals(0.02, this.told(), [this.left(1), this.left(2)]);
+    if this.can_draw() { draw_button(draw_spot(), "Call it a draw", paint("tool"), true); }
     let options = if this.computers() || this.over { [] } else { moves("checkers", this.board, this.turn) };
     for step in options { let c = cell(step.from.row, step.from.col); frame(c.x, c.y, c.w, c.h, 0.01, 0.007, "can"); }
     if this.from != () { let c = cell(this.from.row, this.from.col); plain_rect(c.x, c.y, c.w, c.h, "glow"); }

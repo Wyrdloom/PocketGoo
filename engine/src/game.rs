@@ -1,6 +1,7 @@
 use crate::{
     PointerPhase, Random, cards,
     data::{BACKDROPS, ButtonPiece, GameData, GridPiece, Piece},
+    fold::Fold,
     input::{Board, Event, Focus, Input, Spot},
     scene::Scene,
     script::{Script, from_json, to_json},
@@ -9,6 +10,7 @@ use crate::{
 use rhai::{Dynamic, INT, Map};
 use serde::Serialize;
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 
 mod watch;
 
@@ -39,6 +41,8 @@ pub struct Status {
     pub sounds: Vec<String>,
     /// Notes to play on their moments, when there are any.
     pub music: Option<crate::notes::Music>,
+    /// What the moment is like, each from 0 to 1, for the game's song to follow, when that has changed.
+    pub moment: Option<BTreeMap<String, f32>>,
     /// Where a touch belongs to the game, as `[x, y, w, h]`. The page can be scrolled from anywhere else on the board.
     pub grabs: Vec<[f32; 4]>,
 }
@@ -68,6 +72,8 @@ pub struct Player {
     /// The demo that's playing, when the script leaves its presses to the engine, and whether it's pressing right now.
     watch: Option<watch::Watch>,
     hand: bool,
+    /// Which part of the view each finger came down on, while they're side by side.
+    folded: Vec<(u32, usize)>,
 }
 
 fn is_link(link: &str) -> bool {
@@ -124,6 +130,7 @@ impl Player {
             moving: false,
             watch: None,
             hand: false,
+            folded: Vec::new(),
         };
         player.moving = player.script.has("on_frame");
         player.look()?;
@@ -133,7 +140,7 @@ impl Player {
     /// A puzzle maker can choose the board's size, then the level, then the grid piece.
     pub(crate) fn board_of(data: &GameData, puzzle: &Value, level: &Value) -> Option<Board> {
         let size = |name: &str, own: usize| [puzzle, level].iter().find_map(|from| from.get(name)?.as_u64()).map_or(own, |v| (v as usize).clamp(1, 40));
-        data.grid().map(|g| Board { x: g.x, y: g.y, w: g.w, h: g.h, rows: size("rows", g.rows), cols: size("cols", g.cols), near: g.near, aim: g.aim })
+        data.grid().map(|g| Board { x: g.x, y: g.y, w: g.w, h: g.h, rows: size("rows", g.rows), cols: size("cols", g.cols), near: g.near, aim: g.aim, holds: false })
     }
 
     fn set_board(&mut self, board: Option<Board>) {
@@ -197,6 +204,44 @@ impl Player {
         if self.backdrop() > 0 && self.script.world.camera.get().is_none() { 0.04 } else { 0.0 }
     }
 
+    /// Tells the game how much shows past each side of its view, and above and below it, in view widths, for its `spare`.
+    pub fn set_spare(&mut self, spare: [f32; 2]) -> Result<(), String> {
+        if self.script.world.spare.replace(spare) != spare {
+            self.look()?;
+        }
+        Ok(())
+    }
+
+    /// Where a box of the view shows, when its parts are side by side (`sideways` in the script). See `fold.rs`.
+    pub fn shown_at(&self, place: [f32; 4]) -> [f32; 4] {
+        self.script.world.fold.borrow().as_ref().map_or(place, |fold| fold.out(place))
+    }
+
+    /// Whether its parts are side by side now.
+    pub fn is_sideways(&self) -> bool {
+        self.script.world.fold.borrow().is_some()
+    }
+
+    /// What of the view is at a place on the screen, for a finger that comes down there.
+    pub fn under(&self, at: [f32; 2]) -> [f32; 2] {
+        self.script.world.fold.borrow().as_ref().map_or(at, |fold| fold.back(fold.part_under(at), at))
+    }
+
+    /// Asks the script for its view's parts, when there's room to set them side by side.
+    fn set_fold(&mut self) -> Result<(), String> {
+        let beside = self.script.world.spare.get()[0];
+        let mut fold = None;
+        if beside > 0.1 && self.script.has("sideways") {
+            let parts = to_json(&self.script.call("sideways", &mut self.state, vec![])?);
+            if !parts.is_null() {
+                let parts: Vec<[f32; 4]> = serde_json::from_value(parts).map_err(|_| "sideways gives a list of [x, y, w, h], or nothing")?;
+                fold = Fold::new(&parts, beside, self.height());
+            }
+        }
+        *self.script.world.fold.borrow_mut() = fold;
+        Ok(())
+    }
+
     pub fn height(&self) -> f32 {
         self.data.height
     }
@@ -258,8 +303,14 @@ impl Player {
             moving: self.moving,
             sounds: self.script.world.sounds.take(),
             music: self.script.world.music.take(),
+            moment: self.script.world.moment_news(self.is_talking()),
             grabs: self.grabs(),
         })
+    }
+
+    /// Whether somebody is talking, as `shared/story.rhai` has it: `talk` in the state holds the lines.
+    fn is_talking(&self) -> bool {
+        self.state.read_lock::<Map>().and_then(|state| state.get("talk")?.read_lock::<rhai::Array>().map(|lines| !lines.is_empty())).unwrap_or(false)
     }
 
     /// What one of the script's functions that give words says.
@@ -440,6 +491,7 @@ impl Player {
         world.solids.borrow_mut().clear();
         world.flying.borrow_mut().clear();
         world.lift.set(0.0);
+        world.runs.borrow_mut().clear();
         world.effects.borrow_mut().alive = false;
         world.air.set(Default::default());
         world.tints.take();
@@ -477,6 +529,10 @@ impl Player {
         let mut effects = world.effects.borrow_mut();
         effects.settle();
         effects.items(&mut items);
+        let runs = world.runs.take();
+        if let Some(fold) = &*world.fold.borrow() {
+            fold.items(&mut items, self.data.height, &runs);
+        }
         Ok(items)
     }
 
@@ -513,17 +569,15 @@ impl Player {
         for piece in &self.data.pieces {
             match piece {
                 Piece::Button(b) => {
-                    if !shown(&self.script, &mut self.state, b)? {
-                        continue;
-                    }
+                    let Some([left, top, wide, high]) = shown(&self.script, &mut self.state, b)? else { continue };
                     let lit = self.script.has("lit") && self.script.call("lit", &mut self.state, vec![b.id.clone().into()])?.as_bool() == Ok(true);
                     let pressing = self.input.is_pressing(&b.id);
                     let fill = if b.fill.is_empty() { "#0b78ce" } else { &b.fill };
                     let ink = if b.color.is_empty() { "#ffffff" } else { &b.color };
                     let (fill, ink) = if lit { (ink, fill) } else { (fill, ink) };
                     let small = world.effects.borrow_mut().glide(&format!("button {}", b.id), if pressing { 0.9 } else { 1.0 });
-                    let (w, h) = (b.w * small, b.h * small);
-                    let (x, y) = (b.x + (b.w - w) / 2.0, b.y + (b.h - h) / 2.0);
+                    let (w, h) = (wide * small, high * small);
+                    let (x, y) = (left + (wide - w) / 2.0, top + (high - h) / 2.0);
                     let draw = || {
                         world.shape(Kind::Rect, false, [x, y, w, h, h.min(w) * 0.2], 0.0, fill)?;
                         if lit {
@@ -586,13 +640,41 @@ impl Player {
         }
     }
 
-    /// Passes a touch or mouse press in, with its place in the view. True when there's something new to draw.
+    /// Passes a touch or mouse press in, with its place in the view as the script has it. True when there's something new to draw.
     pub fn pointer(&mut self, phase: PointerPhase, x: f32, y: f32) -> Result<bool, String> {
-        self.touch(0, phase, x, y)
+        let part = self.script.world.fold.borrow().as_ref().map_or(0, |fold| fold.part_at([x, y]));
+        self.script.world.carrier.set(part);
+        self.pressed_at(0, phase, x, y)
     }
 
-    /// The same for one of several fingers, each with its own number.
+    /// The same for one of several fingers, each with its own number, at a place on the screen: that's another than in the view
+    /// while its parts are side by side.
     pub fn touch(&mut self, finger: u32, phase: PointerPhase, x: f32, y: f32) -> Result<bool, String> {
+        let known = self.folded.iter().find(|f| f.0 == finger).map(|f| f.1).filter(|_| phase != PointerPhase::Down);
+        let [x, y] = match &*self.script.world.fold.borrow() {
+            Some(fold) => {
+                // (What's carried is over the part it shows on. Any other finger stays on the part it came down on)
+                let carries = self.input.carrier() == Some(finger);
+                let part = known.filter(|_| !carries).unwrap_or_else(|| fold.part_under([x, y]));
+                if carries || self.input.dragged().is_none() {
+                    self.script.world.carrier.set(part);
+                }
+                if phase == PointerPhase::Down {
+                    self.folded.retain(|f| f.0 != finger);
+                    self.folded.push((finger, part));
+                }
+                // (Between two parts it goes on past the side of one, but isn't dropped on anything there)
+                if carries && phase == PointerPhase::Move { fold.past(part, [x, y]) } else { fold.back(part, [x, y]) }
+            }
+            None => [x, y],
+        };
+        if matches!(phase, PointerPhase::Up | PointerPhase::Cancel) {
+            self.folded.retain(|f| f.0 != finger);
+        }
+        self.pressed_at(finger, phase, x, y)
+    }
+
+    fn pressed_at(&mut self, finger: u32, phase: PointerPhase, x: f32, y: f32) -> Result<bool, String> {
         if (self.finished || (self.script.world.demo.get() && !self.hand)) && phase != PointerPhase::Cancel {
             return Ok(false);
         }
@@ -609,6 +691,12 @@ impl Player {
             *self.script.world.drag.borrow_mut() = self.drag_map();
         }
         let changed = self.run(events)?;
+        // (After that nothing is held any more, also before the next picture)
+        *self.script.world.drag.borrow_mut() = self.drag_map();
+        // (Where something can be dropped may only be there to press while it's held)
+        if was.0 != self.input.dragged().is_some() {
+            self.look()?;
+        }
         Ok(changed || was.0 || self.input.dragged().is_some() || was.1 != self.input.focus || matches!(phase, PointerPhase::Down | PointerPhase::Up))
     }
 
@@ -659,6 +747,7 @@ impl Player {
         self.script.world.held.borrow_mut().clear();
         self.script.world.pressing.borrow_mut().clear();
         self.script.world.aimed.take();
+        *self.script.world.drag.borrow_mut() = Dynamic::UNIT;
         self.script.world.fingers.borrow_mut().clear();
         self.input.let_go();
     }
@@ -739,7 +828,9 @@ impl Player {
 
     fn drag_map(&self) -> Dynamic {
         let Some((id, dx, dy)) = self.input.dragged() else { return Dynamic::UNIT };
+        let over = self.input.dragged_at().and_then(|at| Input::dropped_on(id, (dx, dy), at, &self.spots));
         let mut map = Map::new();
+        map.insert("over".into(), over.map(|spot| spot.id.clone()).unwrap_or_default().into());
         map.insert("id".into(), id.to_string().into());
         map.insert("dx".into(), f64::from(dx).into());
         map.insert("dy".into(), f64::from(dy).into());
@@ -748,6 +839,8 @@ impl Player {
 
     /// Finds what can be pressed now.
     fn look(&mut self) -> Result<(), String> {
+        // (First, since where things are can depend on it)
+        self.set_fold()?;
         let mut spots = Vec::new();
         if self.script.has("spots") {
             let list = self.script.call("spots", &mut self.state, vec![])?;
@@ -772,16 +865,19 @@ impl Player {
         }
         for piece in &self.data.pieces {
             if let Piece::Button(b) = piece
-                && shown(&self.script, &mut self.state, b)?
+                && let Some([x, y, w, h]) = shown(&self.script, &mut self.state, b)?
             {
                 let label = if b.label.is_empty() { fill_in(&b.text, &self.state) } else { b.label.clone() };
-                spots.push(Spot { id: b.id.clone(), x: b.x, y: b.y, w: b.w, h: b.h, label, drag: false, hold: false, aim: false, button: true, key: b.key.clone() });
+                spots.push(Spot { id: b.id.clone(), x, y, w, h, label, drag: false, hold: false, aim: false, button: true, key: b.key.clone() });
             }
         }
         if self.grid.is_some() && self.script.has("has_grid") {
             let there = self.script.call("has_grid", &mut self.state, vec![])?.as_bool() != Ok(false);
             self.input.board = self.grid.filter(|_| there);
         }
+        self.input.reaches = !["on_press", "on_move", "on_release"].iter().any(|f| self.script.has(f));
+        let holds = self.script.has("on_long");
+        if let Some(board) = &mut self.input.board { board.holds = holds; }
         self.spots = spots;
         self.input.settle(&self.spots);
         Ok(())
@@ -839,6 +935,7 @@ impl Player {
             }
             let float = |v: f32| Dynamic::from_float(f64::from(v));
             let int = |v: usize| Dynamic::from_int(v as INT);
+            let pressed = if let Event::Press(x, y) = event { Some((x, y)) } else { None };
             let (function, args) = match event {
                 Event::Tap(row, col) => ("on_tap", vec![int(row), int(col)]),
                 Event::Long(row, col) => (if self.script.has("on_long") { "on_long" } else { "on_tap" }, vec![int(row), int(col)]),
@@ -858,7 +955,12 @@ impl Player {
                 Event::Move(x, y) => ("on_move", vec![float(x), float(y)]),
                 Event::Release(x, y) => ("on_release", vec![float(x), float(y)]),
             };
-            let answer = self.step(function, args)?;
+            let mut answer = self.step(function, args)?;
+            // (A press that did nothing may have been meant for a small spot beside it)
+            if let (Some((x, y)), Answer::Nothing) = (pressed, &answer) && let Some(spot) = self.input.beside(x, y, &self.spots).filter(|spot| !spot.hold) {
+                let (function, id) = (if spot.button { "on_button" } else { "on_spot" }, spot.id.clone());
+                answer = self.step(function, vec![id.into()])?;
+            }
             changed |= !matches!(answer, Answer::Nothing);
             self.after(&answer)?;
         }
@@ -905,12 +1007,18 @@ impl Player {
     }
 }
 
-/// Whether a button is there now. A script can hide some with `shows(id)`.
-fn shown(script: &Script, state: &mut Dynamic, button: &ButtonPiece) -> Result<bool, String> {
+/// Where a button is now, or nothing when it isn't there. A script can hide some with `shows(id)`, or give another place.
+fn shown(script: &Script, state: &mut Dynamic, button: &ButtonPiece) -> Result<Option<[f32; 4]>, String> {
+    let own = [button.x, button.y, button.w, button.h];
     if !script.has("shows") {
-        return Ok(true);
+        return Ok(Some(own));
     }
-    Ok(script.call("shows", state, vec![button.id.clone().into()])?.as_bool() != Ok(false))
+    let answer = script.call("shows", state, vec![button.id.clone().into()])?;
+    if let Some(place) = answer.read_lock::<Map>() {
+        let number = |name: &str, or: f32| place.get(name).and_then(|v| v.as_float().ok().or_else(|| v.as_int().ok().map(|v| v as f64))).map_or(or, |v| v as f32);
+        return Ok(Some([number("x", own[0]), number("y", own[1]), number("w", own[2]), number("h", own[3])]));
+    }
+    Ok((answer.as_bool() != Ok(false)).then_some(own))
 }
 
 /// `Score {score}` with that part of the state in its place.

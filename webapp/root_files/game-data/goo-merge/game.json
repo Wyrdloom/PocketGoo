@@ -16,6 +16,7 @@
         "A merged goo is a little stronger than the two it was made from, so merge whenever you can.",
         "Your goos always come back after a battle.",
         "If you lose, you still get coins. Add a goo or two and try again.",
+        "From stage 3, two of your squares shine, and they move every stage. A goo who starts on one hits 40% harder, and a shield goo stands 40% longer.",
         "Shield goos join from stage 4. They barely hit, but they stand a long time, so put them right in front.",
         "Every fifth stage has a boss, who leaves a gift. Choose what suits your team, since you keep it for good."
     ],
@@ -39,6 +40,13 @@
             { "id": "shield", "name": "Thicker shields", "says": "Shield goos stand 12% longer", "wear": "shield" },
             { "id": "prize", "name": "Bigger prizes", "says": "10% more coins for every win", "sign": "gem", "color": "gold" },
             { "id": "bucket", "name": "Bigger bucket", "says": "Your splat does much more", "sign": "drop", "color": "l2" }
+        ],
+        "lands": [
+            {},
+            {"sky": "#f2a65a", "low": "#ffe9c8", "grass": "#b98a2e", "leaves": "#d9622b", "tile": "#8a6f8f", "tile2": "#9a7f9f"},
+            {"sky": "#7fc4f2", "low": "#f2faff", "grass": "#dcecf7", "leaves": "#7fb8c4", "tile": "#6f8fc0", "tile2": "#7f9fd0"},
+            {"sky": "#1b1f5a", "low": "#5a5ab0", "grass": "#3a5f8a", "leaves": "#4a5fb0", "tile": "#5a5a9a", "tile2": "#6a6aaa"},
+            {"sky": "#f48fc0", "low": "#ffeef6", "grass": "#6fb86a", "leaves": "#f08fb8", "tile": "#8f78b6", "tile2": "#9f88c6"}
         ]
     },
     "settings": {

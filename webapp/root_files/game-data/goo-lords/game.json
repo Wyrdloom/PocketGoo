@@ -3,7 +3,7 @@
  "order": 1,
  "icon": "flag",
  "category": "Strategy",
- "description": "Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Six story missions, seen from both sides.",
+ "description": "Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Nine story missions, seen from both sides.",
  "keywords": "real time strategy, rts, base building, army, gather, build, fog, campaign, missions, story, king of gloom, crystals, towers, 2.5d",
  "how": [
   "Your helpers bring crystals and wood to the Hearth by themselves, and new ones go to what you have less of. Tap one, then tap crystals or a tree to change what it gathers.",
@@ -215,27 +215,39 @@
   "stops": [
    [
     0.24,
+    1.27
+   ],
+   [
+    0.54,
     1.22
    ],
    [
-    0.58,
-    1.12
+    0.8,
+    1.1
    ],
    [
-    0.76,
-    0.9
+    0.52,
+    0.98
    ],
    [
-    0.42,
-    0.8
+    0.22,
+    0.88
+   ],
+   [
+    0.48,
+    0.74
+   ],
+   [
+    0.78,
+    0.64
+   ],
+   [
+    0.52,
+    0.5
    ],
    [
     0.24,
-    0.56
-   ],
-   [
-    0.6,
-    0.4
+    0.38
    ]
   ],
   "people": {
@@ -482,6 +494,126 @@
     [
      "sootglad",
      "Well. Only for supper."
+    ]
+   ],
+   "mission7": [
+    [
+     "sootglad",
+     "I stayed for supper. Is there breakfast too?"
+    ],
+    [
+     "bramble",
+     "There is, if everyone helps. How many are you?"
+    ],
+    [
+     "sootsad",
+     "All of us. And three groups got lost on the way."
+    ]
+   ],
+   "lost7": [
+    [
+     "tilly",
+     "That's a lot of breakfast! Now let's find the lost ones."
+    ],
+    [
+     "sootsad",
+     "Mind the strays. They have no lord, and no manners."
+    ]
+   ],
+   "last7": [
+    [
+     "soot",
+     "One group left. I can hear them grumbling."
+    ]
+   ],
+   "win7": [
+    [
+     "sootglad",
+     "Everyone's here! Nobody ever counted us before."
+    ],
+    [
+     "tilly",
+     "You had three bowls. I counted those too."
+    ]
+   ],
+   "mission8": [
+    [
+     "bramble",
+     "It's the Goo Games! Your goos against mine, and everyone gets up again after."
+    ],
+    [
+     "soot",
+     "A contest? I'm VERY good at almost winning."
+    ]
+   ],
+   "straw8": [
+    [
+     "tilly",
+     "Our Hearth over there is made of straw, so hit it as hard as you like!"
+    ]
+   ],
+   "march8": [
+    [
+     "soot",
+     "Grumps in front, Spitters behind. And smile! It's a game."
+    ]
+   ],
+   "win8": [
+    [
+     "sootglad",
+     "I won? I WON! What do I do now?"
+    ],
+    [
+     "bramble",
+     "You shake hands. Then there's cake."
+    ],
+    [
+     "king",
+     "WHO is having cake without me?"
+    ]
+   ],
+   "mission9": [
+    [
+     "king",
+     "My lord, my goos, and now cake! I'll have the lot!"
+    ],
+    [
+     "bramble",
+     "He isn't angry, Tilly. Nobody saved him a seat."
+    ],
+    [
+     "tilly",
+     "Then we'll hold on here, and keep his supper warm."
+    ]
+   ],
+   "wait9": [
+    [
+     "sootsad",
+     "He'll send his own guard from the west. They used to be nice to me."
+    ]
+   ],
+   "go9": [
+    [
+     "tilly",
+     "Supper's ready! Let's take it to him, right up to his door."
+    ]
+   ],
+   "win9": [
+    [
+     "king",
+     "What's this? A plate? With MY name on it?"
+    ],
+    [
+     "sootglad",
+     "I wrote it, my King. Mind the wet paint."
+    ],
+    [
+     "king",
+     "Hmph. Move over, then. And pass the light, it's rather nice."
+    ],
+    [
+     "bramble",
+     "The Goo Lands and the gloom, at one table. Well led."
     ]
    ]
   },
@@ -1826,6 +1958,742 @@
      "r........................c...c........rr",
      "rttt..t.ttt.t.ttttt...t.tttt..........rr",
      "rt.r.trtrt.rtr.rttt..t....tt..tr.rr.rrrr",
+     "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ]
+   },
+   {
+    "name": "Breakfast for Everyone",
+    "side": "land",
+    "gray": 0.1,
+    "you": {
+     "crystals": 200,
+     "wood": 180,
+     "things": [
+      [
+       "hearth",
+       32,
+       8
+      ],
+      [
+       "burrow",
+       30,
+       12
+      ],
+      [
+       "worker",
+       35,
+       11
+      ],
+      [
+       "worker",
+       35,
+       10
+      ],
+      [
+       "worker",
+       31,
+       7
+      ],
+      [
+       "worker",
+       35,
+       8
+      ],
+      [
+       "guard",
+       30,
+       9
+      ],
+      [
+       "guard",
+       30,
+       8
+      ],
+      [
+       "slinger",
+       29,
+       10
+      ]
+     ]
+    },
+    "foe": {
+     "crystals": 0,
+     "wood": 0,
+     "ai": null,
+     "things": [
+      [
+       "cage",
+       9,
+       32
+      ],
+      [
+       "cage",
+       24,
+       5
+      ],
+      [
+       "cage",
+       35,
+       32
+      ],
+      [
+       "guard",
+       10,
+       30
+      ],
+      [
+       "guard",
+       11,
+       31
+      ],
+      [
+       "slinger",
+       8,
+       31
+      ],
+      [
+       "guard",
+       23,
+       6
+      ],
+      [
+       "slinger",
+       25,
+       4
+      ],
+      [
+       "guard",
+       32,
+       29
+      ],
+      [
+       "guard",
+       34,
+       29
+      ],
+      [
+       "slinger",
+       33,
+       29
+      ],
+      [
+       "big",
+       10,
+       32
+      ]
+     ]
+    },
+    "builds": [
+     "burrow",
+     "yard",
+     "tower",
+     "shop",
+     "hut"
+    ],
+    "chest": [
+     5,
+     4
+    ],
+    "raids": [
+     [
+      90,
+      7,
+      28,
+      [
+       "guard",
+       "guard",
+       "slinger"
+      ],
+      "Strays! They smelled breakfast."
+     ],
+     [
+      190,
+      30,
+      23,
+      [
+       "guard",
+       "guard",
+       "guard",
+       "slinger",
+       "slinger"
+      ],
+      "More hungry strays!"
+     ],
+     [
+      300,
+      7,
+      28,
+      [
+       "big",
+       "guard",
+       "guard",
+       "guard",
+       "slinger",
+       "slinger"
+      ],
+      "A big one wants seconds!"
+     ]
+    ],
+    "goals": [
+     {
+      "kind": "save",
+      "n": 450,
+      "says": "Gather breakfast",
+      "tale": "lost7"
+     },
+     {
+      "kind": "free",
+      "n": 2,
+      "says": "Free Soot's lost goos",
+      "tale": "last7"
+     },
+     {
+      "kind": "free",
+      "n": 3,
+      "says": "Free the last of them"
+     }
+    ],
+    "rows": [
+     "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+     "rttrrtr.tr.rr.t.ttrrrtr.r.rtrttr.rt.rr",
+     "rr.t..ttttt.ttt..tt..t..tt.......tt..r",
+     "rrt...................ccc..........trr",
+     "rr...................c...c..........rr",
+     "rr.................................t.r",
+     "r....................................r",
+     "r.....ttttt............sssssss.....trr",
+     "rr...tttttt.....ssssssssssssss......rr",
+     "rrt..ttttt.....sssssssss...........ttr",
+     "rrt.ttttttt...sss...................rr",
+     "rtt...tt.t..rsss.......ww.......cc..rr",
+     "rrt.........sss........www.....c..ctrr",
+     "rtt.........ssr........wwwwss.......rr",
+     "r..........sss.........wwwwss......t.r",
+     "r.t.......sss...........wwssstttt..trr",
+     "rt.......sss..............ss.ttttt..tr",
+     "r...ttt..ss...............ss.ttttt..tr",
+     "rrt.tttt.ss...............ss.ttttt..rr",
+     "rrttttt..ss...rrrrrrrrrrr.ss..tttt..rr",
+     "rttttttt.sc....rrrrrrrrrr.ss........tr",
+     "rr.tttttscsc...rrrrrrrrr..ss.......t.r",
+     "rr.tttttss................ss.........r",
+     "rr...t..ss................ss.......trr",
+     "r.......ss................ss........rr",
+     "rr......ss................ss.......t.r",
+     "rr......ss...............sss........rr",
+     "rrt.....ss.............sssss..ttt..t.r",
+     "rr..cc........rrr....sssss...ttttt.ttr",
+     "rttc...........rr..sssss......tttt.trr",
+     "rr.............rssssss.......ttttt..rr",
+     "rr.............sssss.........ttttt...r",
+     "rt.............ss.............tttt..rr",
+     "rtt...........................tt....rr",
+     "rr.................................ttr",
+     "rtt............cc...................rr",
+     "rt...............c.................t.r",
+     "rr.t..............t..tt.ttt..tt.t.t.tr",
+     "r..r.....rrrrtr..rtr.rrttttt.tr.tr.r.r",
+     "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ]
+   },
+   {
+    "name": "The Goo Games",
+    "side": "gloom",
+    "gray": 0.3,
+    "you": {
+     "crystals": 220,
+     "wood": 200,
+     "things": [
+      [
+       "hearth",
+       5,
+       14
+      ],
+      [
+       "burrow",
+       4,
+       10
+      ],
+      [
+       "worker",
+       9,
+       16
+      ],
+      [
+       "worker",
+       9,
+       15
+      ],
+      [
+       "worker",
+       9,
+       14
+      ],
+      [
+       "worker",
+       8,
+       17
+      ],
+      [
+       "guard",
+       11,
+       18
+      ],
+      [
+       "guard",
+       11,
+       14
+      ],
+      [
+       "slinger",
+       11,
+       16
+      ]
+     ]
+    },
+    "foe": {
+     "crystals": 200,
+     "wood": 200,
+     "things": [
+      [
+       "hearth",
+       32,
+       24
+      ],
+      [
+       "burrow",
+       31,
+       20
+      ],
+      [
+       "yard",
+       28,
+       21
+      ],
+      [
+       "worker",
+       35,
+       26
+      ],
+      [
+       "worker",
+       35,
+       24
+      ],
+      [
+       "worker",
+       31,
+       27
+      ],
+      [
+       "guard",
+       30,
+       24
+      ],
+      [
+       "guard",
+       30,
+       26
+      ],
+      [
+       "slinger",
+       30,
+       25
+      ]
+     ],
+     "ai": {
+      "workers": 5,
+      "plan": [
+       [
+        "tower",
+        28,
+        17
+       ],
+       [
+        "burrow",
+        34,
+        19
+       ],
+       [
+        "hut",
+        27,
+        28
+       ]
+      ],
+      "most": 9,
+      "next": 250,
+      "every": 110,
+      "size": 3,
+      "more": 1,
+      "count": 0,
+      "alarm": null
+     }
+    },
+    "builds": [
+     "burrow",
+     "yard",
+     "tower",
+     "shop",
+     "hut"
+    ],
+    "chest": [
+     13,
+     3
+    ],
+    "raids": [],
+    "goals": [
+     {
+      "kind": "have",
+      "what": "shop",
+      "n": 1,
+      "says": "Build a workshop",
+      "tale": "straw8"
+     },
+     {
+      "kind": "fighters",
+      "n": 12,
+      "says": "Lead 12 fighters",
+      "tale": "march8"
+     },
+     {
+      "kind": "pop",
+      "what": "hearth",
+      "says": "Win at their Hearth"
+     }
+    ],
+    "rows": [
+     "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+     "rt..ttrr..rtr....ttrrtrrrrtrtttrttrr",
+     "rtttttttt............ttttttt...t..rr",
+     "rtt...............ccc............trr",
+     "rr...............c...c.............r",
+     "r.t.ttt..........................trr",
+     "rtttttt......................t....rr",
+     "r..ttttt....................tttt..tr",
+     "rrttttttcc....ssss.........ttttt..rr",
+     "rrt.tt.c..c..sssssss.......ttttt.ttr",
+     "r.t.........sss..ssss......ttttt.ttr",
+     "rr.........sss.....sss......ttt..ttr",
+     "r..........ss.......ssss.....t...trr",
+     "rr........sss........ssss........trr",
+     "rr.......sss...........ssss........r",
+     "rt.....ssss.............ssss......rr",
+     "rt.....sss...............sss.......r",
+     "rr.....ssswwwwww.........sss......rr",
+     "r....wwssswwwwwwwww......sss.......r",
+     "rrtwwwwssswwwwwwwwwww....sss......wr",
+     "rwwwwwwsss......wwwwwwww.sss...wwwwr",
+     "rwwww..sss.........wwwwwwssswwwwwwwr",
+     "rww....sss...........wwwwssswwwwwwrr",
+     "rrt....sss..............wssswww...rr",
+     "rrtc...sss...............sss......rr",
+     "rrc.c..sss...............sss...ttt.r",
+     "rt.....sssss..rrrr.......sss.tttttrr",
+     "r.t....sssssssrrrr........ss..tttt.r",
+     "r..........sssssrr.......sss..ttttrr",
+     "rr...ttt.....ssss........ssccc.ttttr",
+     "rr.ttttt.......ssss......ss...c....r",
+     "rrt.tttttt......sssss...sss........r",
+     "r.tttttttt........sssss.ss.........r",
+     "rrt.ttttt...........ssssss.......t.r",
+     "rtt.ttttt.............ssss........rr",
+     "rrt..tttt..........cc............trr",
+     "rrt...............c..c...........ttr",
+     "rt.tt......t...t.ttt.............ttr",
+     "r.rttrrrrt.t.tr.ttrtr.trrrr..rt.trtr",
+     "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ]
+   },
+   {
+    "name": "A Place at the Table",
+    "side": "land",
+    "gray": 0.45,
+    "you": {
+     "crystals": 300,
+     "wood": 280,
+     "things": [
+      [
+       "hearth",
+       34,
+       6
+      ],
+      [
+       "burrow",
+       31,
+       7
+      ],
+      [
+       "burrow",
+       37,
+       4
+      ],
+      [
+       "yard",
+       32,
+       10
+      ],
+      [
+       "worker",
+       37,
+       9
+      ],
+      [
+       "worker",
+       37,
+       8
+      ],
+      [
+       "worker",
+       37,
+       7
+      ],
+      [
+       "worker",
+       33,
+       9
+      ],
+      [
+       "worker",
+       33,
+       5
+      ],
+      [
+       "guard",
+       31,
+       10
+      ],
+      [
+       "guard",
+       30,
+       10
+      ],
+      [
+       "slinger",
+       31,
+       9
+      ]
+     ]
+    },
+    "foe": {
+     "crystals": 250,
+     "wood": 250,
+     "things": [
+      [
+       "hearth",
+       6,
+       20
+      ],
+      [
+       "burrow",
+       4,
+       17
+      ],
+      [
+       "burrow",
+       9,
+       16
+      ],
+      [
+       "yard",
+       9,
+       24
+      ],
+      [
+       "tower",
+       12,
+       19
+      ],
+      [
+       "worker",
+       9,
+       22
+      ],
+      [
+       "worker",
+       9,
+       21
+      ],
+      [
+       "worker",
+       9,
+       20
+      ],
+      [
+       "worker",
+       5,
+       23
+      ],
+      [
+       "guard",
+       11,
+       22
+      ],
+      [
+       "guard",
+       11,
+       17
+      ],
+      [
+       "slinger",
+       10,
+       19
+      ],
+      [
+       "guard",
+       13,
+       21
+      ],
+      [
+       "guard",
+       14,
+       18
+      ],
+      [
+       "slinger",
+       13,
+       17
+      ],
+      [
+       "big",
+       9,
+       19
+      ],
+      [
+       "mender",
+       9,
+       18
+      ]
+     ],
+     "ai": {
+      "workers": 6,
+      "plan": [
+       [
+        "tower",
+        11,
+        23
+       ],
+       [
+        "hut",
+        5,
+        25
+       ],
+       [
+        "shop",
+        7,
+        14
+       ],
+       [
+        "burrow",
+        3,
+        20
+       ],
+       [
+        "tower",
+        9,
+        18
+       ]
+      ],
+      "most": 11,
+      "next": 200,
+      "every": 120,
+      "size": 4,
+      "more": 1,
+      "count": 0,
+      "alarm": null
+     }
+    },
+    "builds": [
+     "burrow",
+     "yard",
+     "tower",
+     "shop",
+     "hut"
+    ],
+    "chest": [
+     36,
+     34
+    ],
+    "raids": [
+     [
+      290,
+      20,
+      3,
+      [
+       "guard",
+       "guard",
+       "guard",
+       "slinger",
+       "slinger"
+      ],
+      "The King's own guard, from the west!"
+     ]
+    ],
+    "goals": [
+     {
+      "kind": "have",
+      "what": "tower",
+      "n": 2,
+      "says": "Build towers",
+      "tale": "wait9"
+     },
+     {
+      "kind": "until",
+      "n": 360,
+      "says": "Keep supper warm",
+      "tale": "go9"
+     },
+     {
+      "kind": "reach",
+      "at": [
+       11,
+       20
+      ],
+      "n": 8,
+      "says": "Bring 8 goos to the King"
+     }
+    ],
+    "rows": [
+     "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+     "rrrrrrrt.rrrrtrrrrr.rtrr..r.trr.t..t.t.r",
+     "rr.ttt..t.tt..tt..........t.tttt..ttt.rr",
+     "rt.............cc........ccc.........trr",
+     "rr............c.........c...c..........r",
+     "r......................................r",
+     "rrt....................................r",
+     "rr....................................rr",
+     "r.t...................................rr",
+     "rtt...........................tt.......r",
+     "rrt.........c................tttttt..t.r",
+     "rrt........c.c..............ttttttt..t.r",
+     "r.............rr..........ssttttttt....r",
+     "rt............rrr.........ssstttttt..trr",
+     "rtt.t.t.......rrr..ss......sssttt....trr",
+     "rrt.ttt.......rrr..ss.......sss......trr",
+     "r.tttttt.......r...ss........sss.....trr",
+     "rrtttttt...........ss.........sss....t.r",
+     "rrtttttt...........ss......www.sss...trr",
+     "rrtttttt...........ss......wwww.ss...ttr",
+     "rtt..t...w.....rrrrssrr...wwwww.ss...ttr",
+     "rt.....wwwww..rrrrrssrrr...wwww.sst...rr",
+     "r......wwwww....rrrssrrr...www.ssstt.ttr",
+     "rtt....wwwww.......ss..........ssttt..rr",
+     "rtt.....ww.........ss..........sstt...rr",
+     "r.t..............c.ss..........sstt....r",
+     "rtt.............cscss..........sstt..ttr",
+     "rrt.....ttt...sssssss...rrr...ssstt..trr",
+     "rr....tttttt.sssss......rrr...ss.....ttr",
+     "r......tttttsss.........rrr...ss......rr",
+     "r..........sss...........r...s........rr",
+     "rt.cc.......s.............ssss........rr",
+     "rrc..c.................sssssss........tr",
+     "rr................t.sssssss..........t.r",
+     "r............sssssssssss..............tr",
+     "rr...........sssssssstt.t............trr",
+     "rr.....................................r",
+     "rr.........ccc.......................trr",
+     "rr........c...c........................r",
+     "rr..........tttt.t...ttttt.t.ttt.t..tttr",
+     "rrrr.rr.rt..tt....t..tttr.rtr.trtrt.r.tr",
      "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
     ]
    }

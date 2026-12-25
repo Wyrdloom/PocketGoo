@@ -174,6 +174,20 @@ fn content(name: &str) -> Value {
     serde_json::from_str::<Value>(&read("goo-station", "game.json")).unwrap()["content"][name].clone()
 }
 
+/// How many pieces there's room for.
+fn room(orbit: usize) -> usize { content("most")[orbit.min(4)].as_u64().unwrap() as usize + orbit.saturating_sub(4).min(5) * 2 }
+/// On a full station, takes off what there's plenty of, or else whatever does worst.
+fn make_room(t: &mut Station) {
+    let s = t.state();
+    let pieces = s["pieces"].as_array().unwrap();
+    if pieces.len() < room(s["orbit"].as_u64().unwrap() as usize) { return; }
+    let n = |name: &str| s[name].as_f64().unwrap();
+    let spare = if n("have") - n("need") > 9.0 { "wing" } else if n("cool") - n("heat") > 8.0 { "radiator" } else { "" };
+    let worst = pieces.iter().filter(|p| if spare.is_empty() { p["k"] != "heart" && p["k"] != "battery" } else { p["k"] == spare }).min_by(|a, b| a["n"].as_f64().unwrap().total_cmp(&b["n"].as_f64().unwrap()));
+    if t.open_piece(worst.unwrap()["id"].as_i64().unwrap()) { t.press("off"); }
+    t.clear();
+}
+
 /// One look at the station, and whatever is worth doing.
 fn play(t: &mut Station, careful: bool) {
     t.hush();
@@ -196,18 +210,22 @@ fn play(t: &mut Station, careful: bool) {
     if let Some(piece) = &lacks {
         let why = piece["why"].as_str().unwrap();
         let cure = if why.contains("wing") { "wing" } else if why.contains("radiator") { "radiator" } else if why.contains("battery") { "battery" } else { "" };
-        if !cure.is_empty() { t.buy(cure, true); return; }
+        if !cure.is_empty() { make_room(t); t.buy(cure, true); return; }
         let id = piece["id"].as_i64().unwrap();
         if t.settle(id) { return; }
         // Nowhere suits it: it comes off again, for all it cost
-        let full = content("most")[orbit.min(4)].as_u64().unwrap() as usize;
+        let full = room(orbit);
         if (pieces.len() + 2 > full || what == "cheer" || what == "well") && t.open_piece(id) {
             t.press("off");
             t.clear();
             if t.piece(id).is_none() { return; }
         }
     }
-    if what == "night" { t.buy("battery", true); return; }
+    if what == "night" || what == "power" || what == "cool" {
+        make_room(t);
+        t.buy(match what { "night" => "battery", "power" => "wing", _ => "radiator" }, true);
+        return;
+    }
     if what == "have" { t.buy(goals[goal]["k"].as_str().unwrap(), true); return; }
     // Room for more visitors, with power and ports enough for them
     let n = |name: &str| s[name].as_f64().unwrap();
@@ -242,7 +260,7 @@ fn how_a_station_goes() {
     for seed in std::env::var("SEEDS").unwrap_or("3".into()).split(',').map(|s| s.parse::<u64>().unwrap()) {
         let mut last = (-1.0, -1.0, 0.0);
         let began = std::time::Instant::now();
-        let t = run(seed, true, 40.0, 6.0, |t| {
+        let t = run(seed, true, 60.0, std::env::var("ORBITS").map_or(6.0, |o| o.parse().unwrap()), |t| {
             let now = (t.n("orbit"), t.n("goal"), t.seconds);
             if now.0 != last.0 || now.1 != last.1 || now.2 > last.2 + 240.0 {
                 last = now;
@@ -253,6 +271,28 @@ fn how_a_station_goes() {
         });
         println!("seed {seed}: {:.1} min, orbit {}, took {:.1?}", t.seconds / 60.0, t.n("orbit"), began.elapsed());
     }
+}
+
+/// Past the last world with a name of its own, each is odd in its own way, says so, and is loved by one sort of visitor.
+#[test]
+fn every_far_world_is_odd_in_its_own_way() {
+    let (mut odd, mut fans) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
+    for orbit in 4..8 {
+        let mut t = Station::new(3);
+        t.game.act(&json!(["set", { "orbit": orbit - 1, "goal": 99 }])).unwrap();
+        assert!(t.press("fly"));
+        t.frames(80);
+        t.hush();
+        let s = t.state();
+        assert_eq!(s["orbit"], orbit);
+        let name = s["sky_now"]["odd"].as_str().unwrap().to_string();
+        // (The heart's 5, and one sun wing)
+        assert_eq!(s["have"], if name == "dim" { 9 } else { 11 }, "{name}");
+        assert!(s["told"].as_array().unwrap().contains(&json!(format!("odd {name}"))), "{name} is never explained");
+        odd.insert(name);
+        fans.insert(s["sky_now"]["fans"].as_str().unwrap().to_string());
+    }
+    assert!(odd.len() == 4 && fans.len() == 4, "{odd:?} {fans:?}");
 }
 
 fn happy(s: &Value) -> usize {

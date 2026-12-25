@@ -4,6 +4,8 @@
 //   foes: [#{ who, says, color, eyes, wears }], where says is how hard it is, and the first three can be picked for one match,
 //   cup: [[foe, arena, prize]], the cup's matches, each with something to wear for the first one who wins it,
 //   and for its story, people, and tale with c1, c2, and so on for before each match, and end.
+//   and sleepy: the easiest a goo gets, with the same numbers as the foes have. Whoever loses twice in a row to the same goo in the
+//   cup finds it easier each time, down to this (or to the first foe, where there's none), until they win. So nobody is stuck.
 // It writes versus(), which gives #{ title, cup, pick: "Choose a rink", cup_says, solo_says, two_says, two_tips }, and
 // match_begins(), which sets a match up, in this.vs.arena, against this.vs.foe when this.vs.mode is "solo" or "cup", and between
 // two people when it's "two". Side 1 is you, or blue, and side 2 the rival, or red. At its end it calls
@@ -18,7 +20,21 @@ fn new_versus() { #{ screen: "menu", mode: "solo", arena: 0, foe: 0, round: 0, s
 fn vs_color(name) { if has_color(name) { name } else { #{ blue: "#2f8bff", red: "#ff5a4f", night: "#16244c" }[name] } }
 fn vs_two() { this.vs.mode == "two" }
 fn vs_arena() { content("arenas")[this.vs.arena] }
-fn vs_foe() { content("foes")[this.vs.foe] }
+fn vs_foe() { let foe = content("foes")[this.vs.foe]; let by = this.vs_eased(); if by == 0 { foe } else { vs_between(foe, vs_easiest(), by / 4.0) } }
+// How much easier the cup's goo is by now, from 0 to 4. `vs.lost` is how many matches in a row were lost to each
+fn vs_lost() { let lost = this.vs.lost; if lost == () || this.vs.foe >= lost.len() { 0 } else { lost[this.vs.foe] } }
+fn vs_eased() { if this.vs.mode == "cup" && !demo() { limit(this.vs_lost() - 1, 0, 4) } else { 0 } }
+fn vs_easiest() { try { return content("sleepy"); } catch { return content("foes")[0]; } }
+// A foe whose numbers are part of the way to another's
+fn vs_between(foe, other, part) {
+    for key in foe.keys() {
+        let a = foe[key]; let b = other[key];
+        if type_of(a) == "map" && type_of(b) == "map" { foe[key] = vs_between(a, b, part); }
+        else if type_of(a) == "f64" && b != () { foe[key] = a + (b - a) * part; }
+        else if type_of(a) == "i64" && b != () { foe[key] = (a + (b - a) * part).round().to_int(); }
+    }
+    foe
+}
 // Whether something else than the match shows, so the match keeps still
 fn vs_away() { this.vs.screen != "play" || this.talking() }
 
@@ -30,7 +46,7 @@ fn vs_look(side) {
 // Words such as "You win" and "Pip wins"
 fn vs_does(side, you, they) { let who = this.vs_look(side).who; who + " " + if who == "You" { you } else { they } }
 
-fn vs_start() { this.vs.screen = "play"; this.vs.winner = 0; this.vs.prize = ""; this.match_begins(); }
+fn vs_start() { this.vs.screen = "play"; this.vs.winner = 0; this.vs.prize = ""; this.vs.news = if this.vs_eased() > 0 { 4.0 } else { 0.0 }; this.match_begins(); }
 fn vs_round(n) {
     let one = content("cup")[n];
     this.vs.round = n; this.vs.mode = "cup"; this.vs.foe = one[0]; this.vs.arena = one[1];
@@ -39,6 +55,13 @@ fn vs_round(n) {
 }
 fn match_over(side, stars, words) {
     this.vs.screen = "over"; this.vs.winner = side; this.vs.won_stars = 0; this.vs.says = words; this.vs.wait = 0.9;
+    if this.vs.mode == "cup" {
+        // (The third star is for beating it wide awake)
+        if this.vs_eased() > 0 { stars = min(stars, 2); }
+        let lost = this.vs.lost ?? []; while lost.len() <= this.vs.foe { lost.push(0); }
+        if side == 1 { lost[this.vs.foe] = 0; } else if side == 2 { lost[this.vs.foe] = min(lost[this.vs.foe] + 1, 9); }
+        this.vs.lost = lost;
+    }
     if side == 1 && this.vs.mode == "cup" {
         let n = this.vs.round;
         let first = n >= this.vs.stars.len();
@@ -71,7 +94,7 @@ fn vs_demo(seconds) {
 fn vs_frame(seconds) {
     if demo() { return this.vs_demo(seconds); }
     if this.talk_frame(seconds) { return true; }
-    if this.vs.screen == "play" { return false; }
+    if this.vs.screen == "play" { this.vs.news = max((this.vs.news ?? 0.0) - seconds, 0.0); return false; }
     this.vs.wait = max(this.vs.wait - seconds, 0.0);
     true
 }
@@ -169,6 +192,10 @@ fn draw_vs_sides(y, marks, turn) {
 fn draw_vs() {
     let high = view_height(); let night = vs_color("night");
     switch this.vs.screen {
+        "play" => if (this.vs.news ?? 0.0) > 0.0 && !this.talking() {
+            let says = this.vs_look(2).who + " is a little sleepy today"; let see = min(this.vs.news * 2.0, 1.0);
+            rect(0.1, high * 0.3, 0.8, 0.1, 0.05, fade(night, 0.88 * see)); text(says, 0.5, high * 0.3 + 0.052, fits(says, 0.72, 0.05), fade("#ffffff", see));
+        }
         "menu" => this.draw_vs_menu(),
         "pick" => this.draw_vs_pick(),
         "map" => {
@@ -190,8 +217,10 @@ fn draw_vs() {
 }
 fn draw_vs_menu() {
     let high = view_height(); let words = versus();
-    rect(-1.6, -0.6, 4.2, high + 1.2, 0.0, fade(vs_color("night"), 0.42));
-    text(words.title, 0.5, high * 0.115, fits(words.title, 0.94, 0.15), paint("light"));
+    // (Nothing dims the game behind it: the words have a shadow of their own, and the buttons are solid)
+    let big = fits(words.title, 0.94, 0.15); let shade = vs_color("night");
+    for d in [[-0.006, -0.004], [0.006, -0.004], [-0.006, 0.006], [0.006, 0.006], [0.0, 0.013]] { text(words.title, 0.5 + d[0], high * 0.115 + d[1], big, shade); }
+    text(words.title, 0.5, high * 0.115, big, paint("light"));
     this.vs_goo(1, "menu you", 0.16, high * 0.195, 0.27, "joy");
     let foe = content("foes")[2]; goo_wearing(#{ name: "menu foe", x: 0.57, y: high * 0.195, size: 0.27, color: foe.color, eyes: foe.eyes, mood: "happy", look_x: -0.6 }, foe.wears);
     let won = this.vs.stars.len(); let all = content("cup").len();

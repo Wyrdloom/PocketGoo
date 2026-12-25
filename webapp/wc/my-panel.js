@@ -4,10 +4,10 @@
     let favorites = null;
     document.addEventListener('favorites', ev => { favorites = ev.detail; });
 
-    /* What a signed-in player finds in the account panel: how far they are with today's challenges, the games they played last,
+    /* What a player finds in the Player Panel, signed in or not: how far they are with today's challenges, the games they played last,
        and their favorites. */
     webui.define('app-my-panel', {
-        preload: 'icon app:next-daily app:favorite',
+        preload: 'icon app:next-daily app:favorite app:jukebox app:sound-volume',
         constructor() {
             const t = this;
             const find = selector => t.template.querySelector(selector);
@@ -69,6 +69,14 @@
 <progress value="0" max="1" aria-label="Daily challenges finished today"></progress>
 <app-next-daily></app-next-daily>
 </section>
+<section>
+<h3><webui-icon icon="music"></webui-icon> Music</h3>
+<app-jukebox></app-jukebox>
+</section>
+<section>
+<h3><webui-icon icon="volume"></webui-icon> Sound Effects</h3>
+<app-sound-volume></app-sound-volume>
+</section>
 <section class="recent" hidden>
 <h3><webui-icon icon="gamepad"></webui-icon> Played Lately</h3>
 <div class="games"></div>
@@ -80,9 +88,9 @@
 </section>
 <p class="none" hidden>Press the heart on any game to keep it here.</p>
 <style type="text/css">
-:host { display:grid; gap:18px; padding:4px 0 12px; }
+:host { display:grid; grid-template-columns:minmax(0, 1fr); gap:18px; padding:4px 0 12px; }
 [hidden] { display:none !important; }
-section { display:grid; gap:8px; }
+section { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; }
 h3 { display:flex; align-items:center; gap:8px; margin:0; font-size:1.1em; }
 p { margin:0; }
 progress { width:100%; height:12px; accent-color:var(--color-success, #1a8a0f); }

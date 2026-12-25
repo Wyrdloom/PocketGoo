@@ -13,14 +13,14 @@
   "**Jet** sprays a straight line, and **splash** wets every square around you and pushes the other one away. Each hit costs a heart.",
   "**Shield** sends a jet back at whoever sprayed it, but a splash still pushes you.",
   "Every trick but the step works once a round. Press **Go**, and all three moves play at the same time.",
-  "Whoever still has a heart wins. From round 4, the tide floods the edge of the court on the third move. Win the Splash Cup on all eight courts, with pools, ice, mirrors, belts, and sprinklers of their own."
+  "Whoever still has a heart wins. After round 8, it's whoever has more. From round 4, the tide floods the edge of the court on the third move. Win the Splash Cup on all eight courts, with pools, ice, mirrors, belts, and sprinklers of their own."
  ],
  "tips": [
   "Aim where they'll be, not where they are.",
   "Tricks work once a round. When you've seen their shield, a jet is safe until the next round.",
   "Do the same first move twice, and then another. People notice patterns, and so do some goos.",
   "Two who want the same square bump, and both stay where they were.",
-  "A push into a pool costs a heart, even through a shield."
+  "A push into a pool costs a heart, even through a shield.", "Lose twice in a row to the same goo in the cup, and it gets sleepier each time, until you win. Your third star waits until it's wide awake."
  ],
  "keys": "Press 1 to 5 for a trick and an arrow key for its way. Enter chooses a splash or a shield, and is Go when all three moves are there. Backspace takes a move back. Escape or P stops for a moment, and R skips the story.",
  "pad": {
@@ -333,6 +333,7 @@
     ]
    }
   ],
+  "sleepy": {"plans": 2, "guesses": 1, "keeps": 1, "slips": 0.9},
   "foes": [
    {
     "who": "Whoops",

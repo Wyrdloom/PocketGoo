@@ -140,7 +140,7 @@ fn look_done() {
     this.served += 1;
     this.joy = 2.2;
     sound("win");
-    this.say_so("Thank you! +" + (this.order.bonus + tip) + " coins");
+    this.say_so("Thank you! +" + counted((this.order.bonus + tip), "coin"));
     fireworks(["blue", "yellow", "pink", "green"], 0.42);
 }
 
@@ -204,7 +204,7 @@ fn put_away() {
     if t == () { return; }
     this.coins += t.paid;
     sound("coin");
-    this.say_so("+" + t.paid + " coins back");
+    this.say_so("+" + counted(t.paid, "coin") + " back");
 }
 // (The first counter has somebody waiting at it, so it can be moved and never put away)
 fn drop_hand() {
@@ -559,7 +559,7 @@ fn spots() {
     if this.sheet != "" {
         all.push(#{ id: "close", x: 0.83, y: 0.265, w: 0.11, h: 0.1, label: "Close" });
         if this.sheet == "up" { for s in shop_spots(this.upgrades(), 0.62, 0.4) { all.push(s); } }
-        if this.sheet.starts_with("land") { all.push(#{ id: "buy", x: 0.2, y: 0.8, w: 0.6, h: 0.13, label: "Open this floor for " + this.plot_price() + " coins" }); }
+        if this.sheet.starts_with("land") { all.push(#{ id: "buy", x: 0.2, y: 0.8, w: 0.6, h: 0.13, label: "Open this floor for " + counted(this.plot_price(), "coin") }); }
         return all;
     }
     let goods = this.order.goods;
@@ -567,7 +567,7 @@ fn spots() {
     let rise = if this.tools().len() > 6 { 0.115 } else { 0.0 };
     if this.n > 1 { all.push(#{ id: "up", x: 0.87, y: h - 0.42 - rise, w: 0.11, h: 0.11, label: "Make things faster" });
     all.push(#{ id: "zoom", x: 0.87, y: h - 0.3 - rise, w: 0.11, h: 0.11, label: if this.far { "Closer" } else { "Further away" } }); }
-    if this.tool != "" { all.push(#{ id: "away", x: 0.6, y: h - 0.155, w: 0.36, h: 0.115, label: if this.hand == () { "Stop" } else if this.hand.first == true { "Put it back" } else { "Sell it for " + this.hand.paid + " coins" } }); return all; }
+    if this.tool != "" { all.push(#{ id: "away", x: 0.6, y: h - 0.155, w: 0.36, h: 0.115, label: if this.hand == () { "Stop" } else if this.hand.first == true { "Put it back" } else { "Sell it for " + counted(this.hand.paid, "coin") } }); return all; }
     let i = this.chosen();
     if i < 0 {
         let tools = this.tools();
@@ -575,7 +575,7 @@ fn spots() {
         let x = 0.5 - w * tools.len() / 2.0;
         // (More than six stand in two rows, so their names can still be read)
         let two = tools.len() > 6; let row = (tools.len() + 1) / 2; if two { w = 0.96 / row; x = 0.02; }
-        for k in 0..tools.len() { let m = content("machine " + tools[k]); let free = this.stock[tools[k]] ?? 0; all.push(#{ id: "tool " + tools[k], x: x + if two { k % row } else { k } * w, y: if two { h - 0.272 + (k / row) * 0.127 } else { h - 0.175 }, w: w - 0.008, h: if two { 0.12 } else { 0.155 }, label: m.name + ", " + if free > 0 { "" + free + " for free" } else { "" + m.price + " coins" } }); }
+        for k in 0..tools.len() { let m = content("machine " + tools[k]); let free = this.stock[tools[k]] ?? 0; all.push(#{ id: "tool " + tools[k], x: x + if two { k % row } else { k } * w, y: if two { h - 0.272 + (k / row) * 0.127 } else { h - 0.175 }, w: w - 0.008, h: if two { 0.12 } else { 0.155 }, label: m.name + ", " + if free > 0 { "" + free + " for free" } else { counted(m.price, "coin") } }); }
         return all;
     }
     let t = this.floor[i];
@@ -790,7 +790,10 @@ fn draw() {
 fn draw_floor() {
     if model("plot") {
         solid_block(#{ y: -0.5, w: 8.0, h: 0.92, d: 8.0, color: "edge" });
-        for r in 0..8 { for c in 0..8 { solid_block(#{ x: c - 3.5, y: -0.06, z: r - 3.5, w: 0.965, h: 0.12, d: 0.965, round: 0.04, color: if (r + c) % 2 == 0 { "tile" } else { "tile2" } }); } }
+        for r in 0..8 { for c in 0..8 { solid_block(#{ x: c - 3.5, y: -0.06, z: r - 3.5, w: 0.965, h: 0.12, d: 0.965, round: 0.04, color: if (r + c) % 2 == 0 { "tile" } else { "tile2" } }); solid_block(#{ x: c - 3.5, y: -0.05, z: r - 3.5, w: 0.8, h: 0.115, d: 0.8, round: 0.03, color: mix(if (r + c) % 2 == 0 { "tile" } else { "tile2" }, "light", 0.1) }); } }
+        // (A brass rim, with bolts, and pipes along its foot)
+        for s in [-1, 1] { for w in 0..2 { let long = if w == 0 { 8.0 } else { 0.06 }; let deep = if w == 0 { 0.06 } else { 8.0 }; let x = if w == 0 { 0.0 } else { s * 3.98 }; let z = if w == 0 { s * 3.98 } else { 0.0 }; solid_block(#{ x: x, y: -0.03, z: z, w: long, h: 0.12, d: deep, round: 0.03, color: "gold" }); solid_can(#{ x: x * 1.01, y: -0.62, z: z * 1.01, w: 0.2, h: 7.9, tilt: if w == 0 { 0 } else { 90 }, roll: if w == 0 { 90 } else { 0 }, color: "steel" }); } }
+        for k in 0..4 { let x = if k % 2 == 0 { -3.84 } else { 3.84 }; let z = if k < 2 { -3.84 } else { 3.84 }; solid_can(#{ x: x, y: 0.0, z: z, w: 0.26, h: 0.08, round: 0.03, color: "gold" }); solid_ball(#{ x: x, y: 0.05, z: z, w: 0.12, h: 0.06, d: 0.12, color: "light" }); }
         end_model();
     }
     // What isn't yours yet is under a sea of goo

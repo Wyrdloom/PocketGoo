@@ -6,7 +6,7 @@
 // After those, stages are made here and never end. `phase` is "play", "won", "lost", or "map", and `talk` is what's being said.
 
 fn start(puzzle) {
-    let game = #{ stage: 1, towers: [], now: 0, at: -1, hero: 0, phase: "play", moves: 0, stars: [], reached: 1, best: 0, won: 0, page: 0, before: "play", talk: [], said: 0, told: [] };
+    let game = #{ stage: 1, towers: [], now: 0, at: -1, hero: 0, phase: "play", moves: 0, stars: [], reached: 1, best: 0, won: 0, page: 0, before: "play", talk: [], said: 0, told: [], past: [], tip: (), hints: 0 };
     game.lay_out();
     game.tell("stage1");
     game
@@ -136,6 +136,44 @@ fn again() {
     this.at = -1;
     this.hero = setting("begin");
     this.phase = "play";
+    this.past = []; this.tip = (); this.hints = 0;
+}
+
+/* ---- Hints ---- */
+
+// How strong somebody can be at the guard's door from here, by the best way through every tower that's left
+fn could_be(towers, now, hero) { for t in now..towers.len() - 1 { hero = best_of(towers[t], hero); } hero }
+fn guard() { this.towers[this.towers.len() - 1][0].n }
+// The first press points at the best room, and the next one goes in. When the guard can't be beaten any more, it goes back
+fn hint_pressed() {
+    if this.tip != () {
+        if this.tip.back != () { this.go_back(this.tip.back); return true; }
+        if this.tip.room != () { return this.enter(this.tip.room); }
+    }
+    this.hints = (this.hints ?? 0) + 1;
+    sound("sword");
+    if this.could_be(this.towers, this.now, this.hero) > this.guard() {
+        let i = this.best_room();
+        this.tip = #{ room: i, says: if this.towers[this.now][i].kind == "king" { "You're strong enough. Go in!" } else { "This room next. Hint again goes in." } };
+        return "keep";
+    }
+    // The last moment when it could still be done
+    let past = this.past ?? []; let towers = this.towers; let n = 0;
+    while n < past.len() {
+        let one = past[past.len() - 1 - n]; n += 1;
+        towers[one[0]][one[1]].done = false;
+        if this.could_be(towers, one[0], one[2]) > this.guard() { this.tip = #{ back: n, says: "You'd be too weak for the guard. Hint again goes back " + counted(n, "room") + "." }; return "keep"; }
+    }
+    this.tip = #{ says: "You'd be too weak for the guard. Undo a few rooms." };
+    "keep"
+}
+fn go_back(n) {
+    let one = ();
+    for i in 0..n { one = this.past.pop(); this.towers[one[0]][one[1]].done = false; }
+    this.now = one[0]; this.hero = one[2]; this.tip = (); this.phase = "play";
+    let last = if this.past.len() > 0 { this.past[this.past.len() - 1] } else { () };
+    this.at = if last != () && last[0] == this.now { last[1] } else { -1 };
+    sound("tap");
 }
 
 /* ---- Playing ---- */
@@ -151,6 +189,7 @@ fn about(room) {
 
 fn stops() { map_places(10, 0.18, 0.5, 0.64, 0.7) }
 
+fn hint_button() { #{ id: "hint", x: 0.6, y: 0.03, w: 0.21, h: 0.1, label: "Show a good room" } }
 fn map_button() { #{ id: "map", x: 0.83, y: 0.03, w: 0.14, h: 0.14, label: "Map of stages" } }
 fn map() { #{ each: "Stage", places: stops(), first: this.page * 10 + 1, stars: this.stars, reached: this.reached, now: this.stage, far: if this.page == 2 { "Stage " + this.reached }, far_color: "king", far_says: "Stage " + this.reached + ", past the clouds", back_says: "Back to stage " + this.stage } }
 fn page_spots() {
@@ -159,14 +198,14 @@ fn page_spots() {
     if this.page < 2 { all.push(#{ id: "on", x: 0.84, y: 0.03, w: 0.13, h: 0.13, label: "The next land" }); }
     all
 }
-fn buttons() { [["go", if this.phase == "won" { "Stage " + (this.stage + 1) } else { "Try this stage again" }]] }
+fn buttons() { if this.phase == "won" { [["go", "Stage " + (this.stage + 1)]] } else { [["back", "Step back", "Go back out of that room"], ["go", "Again", "Start this stage again"]] } }
 fn spots() {
     this.catch_up();
     if this.talking() { return talk_spots(); }
     if this.phase == "map" { return map_spots(this.map()) + this.page_spots(); }
     if this.phase != "play" { return [this.map_button()] + card_spots(this.buttons()); }
     look();
-    let all = [this.map_button()];
+    let all = [this.map_button(), hint_button()];
     let rooms = this.towers[this.now];
     for i in 0..rooms.len() {
         if rooms[i].done || barred(rooms[i], rooms) { continue; }
@@ -201,7 +240,15 @@ fn on_spot(id) {
         this.again();
         return "keep";
     }
-    let i = parse_int(id.sub_string(4));
+    if id == "back" { sound("tap"); this.phase = "play"; let past = this.past ?? []; this.at = if past.len() > 0 && past[past.len() - 1][0] == this.now { past[past.len() - 1][1] } else { -1 }; return "keep"; }
+    if id == "hint" { return this.hint_pressed(); }
+    this.enter(parse_int(id.sub_string(4)))
+}
+
+fn on_key(key) { if key == "h" && this.phase == "play" && !this.talking() { this.on_spot("hint") } else { false } }
+
+fn enter(i) {
+    this.tip = ();
     let room = this.towers[this.now][i];
     if barred(room, this.towers[this.now]) { return false; }
     let gone = cleared(this.towers[this.now]);
@@ -220,6 +267,7 @@ fn on_spot(id) {
         return true;
     }
     this.towers[this.now][i].done = true;
+    if this.past != () { this.past.push([this.now, i, was]); }
     switch room.kind {
         "double" => { sound("drink"); burst(seen.x, seen.y, "double", 20); rise("×" + max(room.n, 2), seen.x, seen.y, 0.12, "good"); }
         "poison" => { sound("poison"); burst(seen.x, seen.y, "poison", 20); rise("÷2", seen.x, seen.y, 0.12, "bad"); }
@@ -450,12 +498,12 @@ fn draw() {
     if land.sky != () { sky(land.sky[0], land.sky[1]); }
     this.look();
     let shown = glide("tower" + this.stage, this.now * 1.0);
-    solid_block(#{ x: 2.5, y: -0.17, z: -1.0, w: 9, h: 0.34, d: 5.0, color: land.grass, look: "grass" });
-    solid_block(#{ x: 2.5, y: -1.4, z: -1.1, w: 9, h: 2.2, d: 5.0, color: land.dirt, look: "stone" });
+    solid_block(#{ x: 2.5, y: -0.17, z: -1.0, w: 40, h: 0.34, d: 5.0, color: land.grass, look: "grass" });
+    solid_block(#{ x: 2.5, y: -3.3, z: -1.1, w: 40, h: 6.0, d: 5.0, color: land.dirt, look: "stone" });
     for t in 0..this.towers.len() {
         let slide = (t - shown) * 5.0;
         // A tree between each two towers
-        if abs(slide - 2.5) < 6.0 {
+        if abs(slide - 2.5) < 11.0 {
             solid_tree(#{ x: 1.0 + slide, y: -0.03, z: -2.2, w: 1.9, h: 2.6, color: land.leaves, trunk: "trunk", seed: t, kind: if land.leaves == "pine" { "pine" } else { "leafy" } });
         }
         if abs(slide) < 4.9 { this.tower(t, slide); }
@@ -500,6 +548,19 @@ fn draw() {
     for t in 0..n { plain_oval(0.165 - (n - 1) * 0.024 + t * 0.048 - 0.014, 0.228, 0.028, 0.028, if t < this.now || this.phase == "won" { "hero" } else if t == this.now { "gold" } else { "shade" }); }
 
     draw_map_button(this.map_button());
+    if this.phase == "play" {
+        draw_button(hint_button(), "Hint");
+        if this.tip != () {
+            if this.tip.room != () && still {
+                let high = if rooms[this.tip.room].kind == "king" { 2.4 } else { tall() };
+                let top = on_screen(tower_x() - 1.25, this.tip.room * tall() + high, 0.0); let low = on_screen(tower_x() + 1.25, this.tip.room * tall() + 0.06, 0.0);
+                let g = 0.006 + 0.005 * wave(1.4, 0);
+                frame(top.x - g, top.y - g, low.x - top.x + g * 2.0, low.y - top.y + g * 2.0, 0.03, 0.014, "gold");
+                sign("arrow", top.x - 0.1 + 0.012 * wave(1.4, 0), (top.y + low.y) / 2.0 - 0.045, 0.09, 0.09, "gold");
+            }
+            hint(this.tip.says, 1.44);
+        }
+    }
     if this.talking() {
         this.draw_talk();
         return;
@@ -507,6 +568,6 @@ fn draw() {
     if this.phase != "play" {
         let won = this.phase == "won";
         let head = if !won { "They were stronger" } else if this.is_boss() { content("people")[land.friend].who + " is free!" } else { "The guard is beaten!" };
-        draw_card(#{ title: head, good: won, stars: if won { this.won }, goo: "hero" }, this.buttons());
+        draw_card(#{ title: head, good: won, stars: if won { this.won }, goo: "hero", says: if won { if (this.hints ?? 0) > 0 { with_hints(this.hints).sub_string(1) } } else { "Step back, and grow a little first" } }, this.buttons());
     }
 }

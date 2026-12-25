@@ -2,12 +2,12 @@
     "name": "Goo Valley",
     "order": 2,
     "icon": "house",
-    "description": "Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neighbors' orders at your own pace.",
+    "description": "Run a cozy goo farm in 3D. Grow crops, cook, and fill orders for six neighbors who become your friends, all at your own pace.",
     "keywords": "farm, farming, village, crops, build, craft, cooking, cozy, 3d, relaxing",
     "how": [
         "In Farm, pick a seed and tap a bare field to plant it. Tap a ripe crop to pick it.",
         "Tap something that's growing to water it. It's done sooner, once for each planting.",
-        "In Orders, tap an order you have everything for. Neighbors pay in coins and help you reach the next level.",
+        "In Orders, tap an order you have everything for. Neighbors pay in coins, and each order brings you closer to being friends. Every 8 orders bring a new season.",
         "In Build, pick something and tap free grass to place it. Tap something you've placed, then free grass, to move it.",
         "In Craft, turn crops into flour, jam, bread, and more once you have the right building.",
         "Crops and cooking go on while you're away, so come back whenever you like."
@@ -15,7 +15,10 @@
     "tips": [
         "The card at the top says what to do next, and pays you when it's done.",
         "Somebody walks along the fence now and then. Tap them to say hello, since they never come empty-handed.",
-        "More fields earn more than anything else early on.", "Grow one crop again and again to earn its stars. Each star makes it grow sooner.",
+        "The hearts on an order show how close you are to that neighbor. At two hearts, a small helper moves to your farm. At three, you get a lantern for the Harvest Fair.",
+        "Every neighbor has a favorite, and pays extra for it.",
+        "Grow one crop again and again to earn its stars. Each star makes it grow sooner.",
+        "Every season helps in its own way, and two crops give one more. Tap its picture at the top to see.",
         "Plant slow crops before you leave and quick ones while you play.",
         "Don't like an order? Press its cross and another neighbor asks for something else."
     ],
@@ -31,7 +34,15 @@
     "settings": { "coins": 40, "fields": 4 },
     "levels": [],
     "content": {
-        "demo": [{"things":[{"kind":"field","c":1,"r":3,"crop":"wheat","at":0},{"kind":"field","c":2,"r":3,"crop":"wheat","at":0},{"kind":"field","c":3,"r":3,"crop":"carrot","at":0},{"kind":"field","c":1,"r":4,"crop":"carrot","at":0},{"kind":"field","c":2,"r":4,"crop":"berry","at":0},{"kind":"field","c":3,"r":4,"crop":"berry","at":0},{"kind":"field","c":1,"r":5,"crop":"pumpkin","at":0},{"kind":"field","c":2,"r":5,"crop":"pumpkin","at":0},{"kind":"field","c":3,"r":5,"crop":"star","at":0},{"kind":"mill","c":5,"r":2,"job":"","at":0},{"kind":"pot","c":5,"r":4,"job":"","at":0},{"kind":"oven","c":1,"r":1,"job":"","at":0},{"kind":"tree","c":6,"r":0},{"kind":"tree","c":0,"r":6},{"kind":"flowers","c":3,"r":1},{"kind":"flowers","c":6,"r":6},{"kind":"lamp","c":4,"r":2},{"kind":"pond","c":5,"r":5}],"level":6,"coins":320,"points":120,"orders":[{"who":0,"needs":{"wheat":3},"pays":14},{"who":1,"needs":{"jam":1,"carrot":4},"pays":85},{"who":2,"needs":{"pie":1},"pays":100}],"stock":{"wheat":6,"carrot":5,"berry":4,"pumpkin":2,"flour":2,"jam":1},"tab":"farm","me":[4.1,4.6],"to":[4.1,4.6]}],
+        "seasons": [
+            { "name": "Spring", "tone": "berry", "brings": "rain", "crops": ["wheat", "carrot"], "says": "Spring! Rain waters what you plant. +1 wheat, carrot", "grass": "grass_spring", "trees": ["blossom", "blossom2", "leaves"], "falls": "blossom2" },
+            { "name": "Summer", "tone": "gold", "brings": "sun", "crops": ["berry", "star"], "says": "Summer! Crops grow sooner. +1 berry, starfruit", "grass": "grass", "trees": ["leaves"], "falls": "" },
+            { "name": "Autumn", "tone": "orange", "brings": "giant", "crops": ["wheat", "pumpkin"], "says": "Autumn! More giant crops. +1 wheat, pumpkin", "grass": "grass_autumn", "trees": ["autumn", "autumn2", "gold"], "falls": "autumn2" },
+            { "name": "Winter", "tone": "blue", "brings": "warm", "crops": ["carrot", "berry"], "says": "Winter! Warm kitchens cook sooner. +1 carrot, berry", "grass": "grass_winter", "trees": ["frost", "frost2"], "falls": "light" }
+        ],
+        "demo": [
+            {"things": [{"kind": "field", "c": 1, "r": 3, "crop": "wheat", "at": 0}, {"kind": "field", "c": 2, "r": 3, "crop": "wheat", "at": 0}, {"kind": "field", "c": 3, "r": 3, "crop": "carrot", "at": 0}, {"kind": "field", "c": 1, "r": 4, "crop": "carrot", "at": 0}, {"kind": "field", "c": 2, "r": 4, "crop": "berry", "at": 0}, {"kind": "field", "c": 3, "r": 4, "crop": "berry", "at": 0}, {"kind": "field", "c": 1, "r": 5, "crop": "pumpkin", "at": 0}, {"kind": "field", "c": 2, "r": 5, "crop": "pumpkin", "at": 0}, {"kind": "field", "c": 3, "r": 5, "crop": "star", "at": 0}, {"kind": "mill", "c": 5, "r": 2, "job": "", "at": 0}, {"kind": "pot", "c": 5, "r": 4, "job": "", "at": 0}, {"kind": "oven", "c": 1, "r": 1, "job": "", "at": 0}, {"kind": "tree", "c": 6, "r": 0}, {"kind": "tree", "c": 0, "r": 6}, {"kind": "flowers", "c": 3, "r": 1}, {"kind": "flowers", "c": 6, "r": 6}, {"kind": "lamp", "c": 4, "r": 2}, {"kind": "pond", "c": 5, "r": 5}], "level": 6, "coins": 320, "points": 120, "orders": [{"who": 0, "needs": {"wheat": 3}, "pays": 14}, {"who": 1, "needs": {"jam": 1, "carrot": 4}, "pays": 85}, {"who": 2, "needs": {"pie": 1}, "pays": 100}], "stock": {"wheat": 6, "carrot": 5, "berry": 4, "pumpkin": 2, "flour": 2, "jam": 1}, "tab": "farm", "me": [4.1, 4.6], "to": [4.1, 4.6], "bond": [5, 3, 3, 1, 4, 0]}
+        ],
         "goals": [
             {"kind": "pick", "n": 4, "says": "Tap the ripe wheat to pick it", "pays": 6, "sign": "leaf", "past": 2},
             {"kind": "plant", "n": 3, "says": "Plant wheat in the bare fields", "pays": 6, "sign": "leaf", "past": 2},
@@ -61,7 +72,8 @@
             {"kind": "make", "of": "pie", "n": 6, "says": "Bake 6 pies for the harvest fair", "pays": 200, "sign": "star"},
             {"kind": "level", "n": 10, "says": "Reach level 10", "pays": 250, "sign": "star"},
             {"kind": "filled", "n": 60, "says": "Fill 60 orders in all", "pays": 400, "sign": "heart"},
-            {"kind": "level", "n": 15, "says": "Reach level 15", "pays": 600, "sign": "crown"}
+            {"kind": "level", "n": 15, "says": "Reach level 15", "pays": 600, "sign": "crown"},
+            {"kind": "friends", "n": 6, "says": "Get all 6 lanterns for the Harvest Fair", "pays": 500, "sign": "heart"}
         ],
         "callers": [
             { "name": "Drizzle", "color": "blue", "eyes": "round", "wears": ["scarf"], "gift": "rain", "says": "A little rain for you! All grown" },
@@ -94,10 +106,55 @@
             { "id": "oven", "name": "Oven", "level": 4, "cost": 220, "one": true },
             { "id": "pond", "name": "Pond", "level": 5, "cost": 60 }
         ],
-        "neighbors": [["Plop", "green", "round"], ["Dribble", "violet", "one"], ["Squish", "orange", "round"], ["Mudge", "red", "slits"], ["Bloop", "blue", "round"], ["Wibble", "mint", "one"]]
+        "neighbors": [["Plop", "green", "round"], ["Dribble", "violet", "one"], ["Squish", "orange", "round"], ["Mudge", "red", "slits"], ["Bloop", "blue", "round"], ["Wibble", "mint", "one"]],
+        "friends": [
+            {"likes": "wheat", "wears": ["sprout"], "helper": "Drip", "tint": "blue", "has": ["beanie"], "does": "waters your crops"},
+            {"likes": "jam", "wears": ["beanie"], "helper": "Nib", "tint": "gold", "has": ["bunny_ears", "puff_tail"], "does": "digs up a crop now and then"},
+            {"likes": "pumpkin", "wears": ["chef_hat"], "helper": "Big Tim", "tint": "pumpkin", "has": ["straw_hat"], "does": "makes giant crops more common"},
+            {"likes": "bread", "wears": ["top_hat"], "helper": "Ember", "tint": "fire", "has": ["horns"], "does": "makes cooking quicker"},
+            {"likes": "carrot", "wears": ["cat_ears"], "helper": "Sprig", "tint": "mint", "has": ["sprout"], "does": "sometimes plants a field again for you"},
+            {"likes": "pie", "wears": ["bow"], "helper": "Jingle", "tint": "violet", "has": ["party_hat"], "does": "talks your orders up, so they pay more"}
+        ],
+        "wishes": [
+            {"id": "grow", "sign": "leaf", "name": "A Long Summer", "says": "Everything grows sooner"},
+            {"id": "giant", "sign": "star", "name": "Golden Soil", "says": "More giant crops"},
+            {"id": "pay", "sign": "heart", "name": "Good Company", "says": "Orders pay more"}
+        ],
+        "people": {
+            "marl": {"who": "Granny Marl", "color": "red", "eyes": "slits", "wears": ["bow"]},
+            "n0": {"who": "Plop", "color": "green", "eyes": "round", "wears": ["sprout"]},
+            "n1": {"who": "Dribble", "color": "violet", "eyes": "one", "wears": ["beanie"]},
+            "n2": {"who": "Squish", "color": "orange", "eyes": "round", "wears": ["chef_hat"]},
+            "n3": {"who": "Mudge", "color": "red", "eyes": "slits", "wears": ["top_hat"]},
+            "n4": {"who": "Bloop", "color": "blue", "eyes": "round", "wears": ["cat_ears"]},
+            "n5": {"who": "Wibble", "color": "mint", "eyes": "one", "wears": ["bow"]}
+        },
+        "tale": {
+            "start": [["marl", "So you're the new farmer! It's been quiet here since the King of Gloom's long winter."], ["marl", "Six neighbors stayed. Feed them well, and we might hold a Harvest Fair again!"]],
+            "fair": [["marl", "Six lanterns on one fence. I never thought I'd see that again!"], ["n3", "I baked. Nobody is to make a fuss about it."], ["marl", "Whoever runs the farm makes the wish. What will it be, dear?"]],
+            "again": [["marl", "It's fair day again! Everyone's here, and Mudge brought two cakes."], ["marl", "Go on, make a wish."]],
+            "n0 1": [["n0", "Fresh wheat! I've had nothing but pond soup since spring. I'm Plop."], ["n0", "Wheat's my favorite, so I pay extra for it."]],
+            "n0 2": [["n0", "You keep feeding me, so meet my cousin Drip."], ["n0", "Drip waters whatever's growing. I couldn't stop it if I tried!"]],
+            "n0 3": [["n0", "I used to be scared of the dark. I never told anybody."], ["n0", "So I'm hanging a lantern on your fence. It's for the fair!"]],
+            "n1 1": [["n1", "I'm Dribble. I only have one eye, but it can spot jam from two hills away."], ["n1", "Jam pays best. Just so you know."]],
+            "n1 2": [["n1", "This is Nib. Nib digs holes in my garden, and now Nib digs holes in yours."], ["n1", "There's usually a vegetable in them, at least."]],
+            "n1 3": [["n1", "I've painted a picture of your farm. It's mostly jam."], ["n1", "My lantern goes next to it. See you at the fair!"]],
+            "n2 1": [["n2", "Squish, head cook! Well, only cook. Do you grow pumpkins?"], ["n2", "I dream about pumpkins. I pay extra for dreams."]],
+            "n2 2": [["n2", "Meet Big Tim! Whatever stands near Tim grows enormous."], ["n2", "We had to raise the kitchen ceiling twice."]],
+            "n2 3": [["n2", "I once cooked for the King of Gloom. He asked for seconds and cried."], ["n2", "Up goes my lantern. I'm cooking for the fair!"]],
+            "n3 1": [["n3", "Hmph. Mudge. The food was fine."], ["n3", "If you ever bake bread, I might pay more for it. Might."]],
+            "n3 2": [["n3", "This is Ember. Keeps ovens hot. Keeps me up at night."], ["n3", "Cooking goes quicker with Ember about. Don't thank me."]],
+            "n3 3": [["n3", "I don't like fairs. Too many goos, all of them smiling."], ["n3", "I've hung a lantern anyway. Not a word."]],
+            "n4 1": [["n4", "Bloop! That's my name, and it's also the noise I make."], ["n4", "Carrots are crunchy, so I pay extra for carrots. Bloop!"]],
+            "n4 2": [["n4", "Sprig wants to live with you. Sprig can't leave a bare field alone!"], ["n4", "Pick something, and Sprig may plant it again. Bloop!"]],
+            "n4 3": [["n4", "I've been practicing a song for the fair. It goes: bloop."], ["n4", "My lantern's up! Do you want to hear the second verse?"]],
+            "n5 1": [["n5", "You're the farmer? I'm Wibble. I sell bows, buttons, and good news."], ["n5", "Bring me a pie, and I'll pay you handsomely."]],
+            "n5 2": [["n5", "Jingle here could sell sand to a beach."], ["n5", "From now on Jingle talks up your orders, so they pay more."]],
+            "n5 3": [["n5", "I came here to sell bows for a week. That was nine years ago."], ["n5", "I'd like to hang a lantern. This one isn't for sale."]]
+        }
     },
     "colors": {
-        "sky": "#6cbcf5", "haze": "#dff2ff", "grass": "#7fc74c", "grass2": "#76bd45", "far": "#69ad3f", "soil": "#8a5a38", "soil2": "#6f452a", "leaves": "#4f9a3f", "trunk": "#85532f", "wood": "#b9773f", "rock": "#a3897b", "water": "#45a9ec", "path": "#dcc08e",
+        "sky": "#6cbcf5", "haze": "#dff2ff", "grass": "#7fc74c", "grass_spring": "#8fd35a", "grass_autumn": "#c2b04a", "grass_winter": "#e4eef6", "blossom": "#ff5fa6", "blossom2": "#ff94c8", "autumn": "#e8772e", "autumn2": "#d9492f", "frost": "#c9e4ee", "frost2": "#a9cfdc", "grass2": "#76bd45", "far": "#69ad3f", "soil": "#8a5a38", "soil2": "#6f452a", "leaves": "#4f9a3f", "trunk": "#85532f", "wood": "#b9773f", "rock": "#a3897b", "water": "#45a9ec", "path": "#dcc08e",
         "farmer": "#ff77ae", "roof": "#ff6fa8", "wall": "#fff0d6", "door": "#8a5530", "window": "#ffe27a", "fire": "#ff8a2a", "iron": "#4a4668", "sail": "#fff7ea",
         "green": "#62cf55", "violet": "#a873f0", "orange": "#ff9142", "red": "#ef4d4d", "blue": "#45a8f5", "mint": "#4fd6b8",
         "gold": "#f6c945", "carrot": "#ff8a35", "berry": "#e0457f", "pumpkin": "#f58a2c", "star": "#ffd93d", "stem": "#5bb04a", "cream": "#f6e7c8", "crust": "#d08b45", "jar": "#cfe8f5",

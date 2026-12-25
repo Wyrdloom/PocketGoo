@@ -33,15 +33,15 @@ pub const MAKERS: [(&str, &str); 16] = [
     ("sudoku", "A Sudoku with one solution. Level: rows (9 or 6), clues (how many digits are given), hard (true to need more than singles)."),
     ("sums", "Numbers from 1 to 9 whose rows and columns each add up to a sum that's given, with none twice in a line and one answer without guessing. Level: rows and cols (3 to 6), hard (true for steps that take two lines at once), tries (more leave fewer numbers given)."),
     ("mines", "A field that can be cleared without guessing. Level: rows, cols, mines."),
-    ("rectangles", "A board to split into rectangles, each with its size given. Level: rows, cols, most (the largest rectangle)."),
+    ("rectangles", "A board to split into rectangles, each with its size given. Level: rows, cols, most (the largest rectangle), shy (how many sizes to hide, up to 6), stones (how many cells stay empty, up to 10)."),
     ("path", "One path through every cell, with stops and walls. Level: rows, cols, stops."),
     ("stones", "Stones of different heights that sink a step when they're left, with a way over all of them. Level: rows, cols, hops, high (the most steps a stone has)."),
     ("parking", "A full parking lot, where cars slide back and forth until the first can drive out to the right. Level: rows (5 to 7), cars (4 to 14), moves (the fewest slides it takes)."),
-    ("counts", "Row and column counts for a picture from content's `drawings`. Level: group (to pick from drawings with that group)."),
-    ("pipes", "Pipes that all connect, each turned at random. Level: rows, cols."),
+    ("counts", "Row and column counts for a picture from content's `drawings`. Level: group (to pick from drawings with that group), secret (how many lines say nothing, up to 10), sums (how many say only how many of their cells are filled, up to 16)."),
+    ("pipes", "Pipes that all connect, each turned at random. Level: rows, cols, around (true for pipes that leave one side and come in at the other), two (true for two tanks that mustn't meet), stuck (how many are right already and can't turn, up to 12)."),
     ("merge", "Numbers that merge down to one. Level: rows, cols, blobs, base."),
     ("jars", "Jars of mixed colors that can be sorted by pouring. Level: colors (3 to 12), empty (spare jars)."),
-    ("trail", "A board filled by a theme's words from content's `themes`. Level: rows, cols."),
+    ("trail", "A board filled by a theme's words from content's `themes`. Level: rows, cols, asleep (how many letters aren't told, up to 12)."),
     ("ladder", "Two words from content's `words`, and the fewest steps between them. Level: steps."),
     ("letters", "Letters from one of content's `words`, and every word they make. Level: least, most (how many words)."),
     ("cipher", "One of content's `quotes`, with every letter swapped for another. Level: given (letters shown at the start)."),
@@ -52,6 +52,7 @@ pub fn make(maker: &str, level: &Value, content: &Value, words: &str, seed: u64)
     let number = |name: &str, or: usize, low: usize, high: usize| {
         level.get(name).and_then(Value::as_u64).map_or(or, |v| v as usize).clamp(low, high)
     };
+    let on = |name: &str| level.get(name).and_then(Value::as_bool) == Some(true);
     let mut random = Random::new(seed);
     let list = |name: &str| {
         content.get(name).and_then(Value::as_array).filter(|l| !l.is_empty()).ok_or_else(|| format!("This puzzle maker needs {name} in the game's content"))
@@ -81,7 +82,7 @@ pub fn make(maker: &str, level: &Value, content: &Value, words: &str, seed: u64)
         }
         "rectangles" => {
             let (rows, cols) = (number("rows", 6, 3, 12), number("cols", 6, 3, 12));
-            rectangles::make(rows, cols, number("most", 8, 3, 12), &mut random)
+            rectangles::make(rows, cols, number("most", 8, 3, 12), number("shy", 0, 0, 6), number("stones", 0, 0, 10), &mut random)
         }
         "path" => {
             let (rows, cols) = (number("rows", 6, 3, 8), number("cols", 6, 3, 8));
@@ -97,11 +98,11 @@ pub fn make(maker: &str, level: &Value, content: &Value, words: &str, seed: u64)
             let group = level.get("group").and_then(Value::as_str).unwrap_or_default();
             let all: Vec<_> = list("drawings")?.iter().filter(|d| group.is_empty() || d["group"].as_str() == Some(group)).collect();
             let drawing = random.pick(&all).ok_or("There is no drawing in this level's group")?;
-            counts::make(drawing)
+            counts::make(drawing, number("secret", 0, 0, 10), number("sums", 0, 0, 16), &mut random)
         }
         "pipes" => {
             let (rows, cols) = (number("rows", 6, 2, 14), number("cols", 6, 2, 14));
-            Ok(pipes::make(rows, cols, &mut random))
+            Ok(pipes::make(rows, cols, pipes::Twist { around: on("around"), two: on("two"), stuck: number("stuck", 0, 0, 12) }, &mut random))
         }
         "merge" => {
             let (rows, cols) = (number("rows", 4, 2, 8), number("cols", 4, 2, 8));
@@ -110,7 +111,7 @@ pub fn make(maker: &str, level: &Value, content: &Value, words: &str, seed: u64)
         "jars" => jars::make(number("colors", 6, 3, 12), number("empty", 2, 1, 4), &mut random),
         "trail" => {
             let theme = random.pick(list("themes")?).cloned().unwrap_or_default();
-            words::trail(number("rows", 6, 3, 9), number("cols", 6, 3, 9), &theme, &mut random)
+            words::trail(number("rows", 6, 3, 9), number("cols", 6, 3, 9), &theme, number("asleep", 0, 0, 12), &mut random)
         }
         "ladder" => words::ladder(&texts("words")?, number("steps", 4, 2, 8), &mut random),
         "letters" => {

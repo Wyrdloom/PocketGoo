@@ -14,7 +14,7 @@ fn draw_note(y) {
 
 // True when it could be paid
 fn spend(coins) {
-    if this.coins < coins { sound("no"); this.say_so("You need " + short(coins - this.coins) + " more coins"); return false; }
+    if this.coins < coins { sound("no"); this.say_so("You need " + short(coins - this.coins) + if coins - this.coins == 1 { " more coin" } else { " more coins" }); return false; }
     this.coins -= coins;
     true
 }
@@ -38,7 +38,7 @@ fn welcome_back() {
     if gone < 60.0 { return; }
     let coins = this.away_pay(gone);
     if coins < 1 { return; }
-    if gone < 600.0 { this.coins += coins; this.say_so("+" + coins + " coins while you were away"); return; }
+    if gone < 600.0 { this.coins += coins; this.say_so("+" + counted(coins, "coin") + " while you were away"); return; }
     // (Going away again before taking it adds to it, but never past a whole day)
     if this.away != () { gone = min(gone + this.away.gone, 86400.0); coins = max(this.away_pay(gone), this.away.coins); }
     this.away = #{ gone: gone, coins: coins };
@@ -48,7 +48,7 @@ fn how_long(seconds) {
     let hours = (seconds / 3600.0).to_int();
     if hours >= 24 { return "a whole day"; }
     if hours >= 1 { return "" + hours + if hours == 1 { " hour" } else { " hours" }; }
-    "" + (seconds / 60.0).to_int() + " minutes"
+    counted((seconds / 60.0).to_int(), "minute")
 }
 fn take_away() {
     if this.away == () { return; }

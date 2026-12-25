@@ -21,7 +21,7 @@ Drag a piece onto the one beside it to swap them. Three or more alike in a line 
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/goo-match/2.webp" ratio="0.617">
 
-Collect what's shown at the top before you run out of moves.
+Collect what's shown at the top before you run out of moves. If you do run out, you get five more as often as you need, and only the gift is lost.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/goo-match/3.webp" ratio="0.617">
@@ -36,7 +36,7 @@ Some levels have goo under the pieces. Clear a piece to wash off the goo below i
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-match/5.webp" ratio="0.617">
 
-Stuck? The hammer clears one piece, the swirl mixes the board, and the rainbow brush turns a piece into a rainbow. You win more by finishing levels.
+Stuck? The hammer clears one piece, the swirl mixes the board, and the rainbow brush turns a piece into a rainbow. Finishing a level without extra moves wins you another.
 
 </app-guide-step>
 </app-guide>

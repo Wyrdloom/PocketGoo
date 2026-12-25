@@ -14,17 +14,22 @@ Drop a pin on the map where you think each city is, and see how close you got.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/where-is-it/1.webp" ratio="1.282">
+<app-guide-step number="1" image="/img/games/where-is-it/1.webp" ratio="0.862">
 
-Tap the map to drop a pin where you think the city is. Drag to move it.
+Tap the map to drop a pin where you think the city is. Drag the pin to move it.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/where-is-it/2.webp" ratio="1.282">
+<app-guide-step number="2" image="/img/games/where-is-it/2.webp" ratio="0.862">
+
+Pinch with two fingers, or press **+** and **-**, to look closer. Drag the map or press the arrows to move it.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/where-is-it/3.webp" ratio="0.862">
 
 Press **Check** to see where it really is, and how far away you were.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/where-is-it/3.webp" ratio="1.282">
+<app-guide-step number="4" image="/img/games/where-is-it/4.webp" ratio="0.862">
 
 Within 250 km scores 1,000 points. **Clue** draws a circle around where to look, for half the points.
 
@@ -39,9 +44,9 @@ Everyone gets the same daily game, and a new one starts at midnight. Press **New
 
 ## Controls
 
-On a keyboard: move the pin with the arrow keys, press C to check, H for a clue, and N for the next place.
+On a keyboard: move the pin with the arrow keys, zoom with + and -, press 0 for the whole world, C to check, H for a clue, and N for the next place.
 
-With a controller, on a phone or a computer: move the pin with the stick or D-pad, press A to check, X for a clue, and Y for the next place. Start pauses.
+With a controller, on a phone or a computer: move the pin with the stick or D-pad, zoom with LB and RB, press A to check, X for a clue, and Y for the next place. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -51,7 +56,7 @@ With a controller, on a phone or a computer: move the pin with the stick or D-pa
 
 - Find the country's coast first, then think about whether the city is on it.
 - Use places you already know as markers, and work out from them.
-- Drag the pin to make small changes before you press Check.
+- Zoom in before you press Check, and drag the pin to just the right spot.
 
 </webui-content>
 </webui-tabs>

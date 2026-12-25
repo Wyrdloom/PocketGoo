@@ -44,6 +44,11 @@ Bump into a goo that carries fewer planks than you, and it drops them all. Watch
 Be the first to reach the flag to win the race. Coming second lets you go on too, with two stars. The map takes you back to any race for more.
 
 </app-guide-step>
+<app-guide-step number="7" image="/img/games/goo-bridge/7.webp" ratio="0.645">
+
+Later races bring more: **wings** that make you fast for a while, a goo that comes after your planks, and a **raft** that carries you over without any.
+
+</app-guide-step>
 </app-guide>
 
 Press **New Game** whenever you'd like a fresh start.
@@ -70,6 +75,7 @@ With a controller, on a phone or a computer: walk with the stick or D-pad. Y ope
 - When a ball rolls across an island, wait for it to pass. It knocks half your planks away.
 - A goo that just dropped its planks can't be bumped again for a moment.
 - Early on, stay away from goos with tall stacks.
+- The raft goes to and fro by itself. Have a few planks with you in case you don't want to wait for it.
 
 </webui-content>
 </webui-tabs>

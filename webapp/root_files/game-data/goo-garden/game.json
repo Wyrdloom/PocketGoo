@@ -14,7 +14,7 @@
     ],
     "tips": [
         "Try each new color with itself as well as with the others.",
-        "Look at the shelf for gaps before mixing at random.",
+        "Tap an empty place on the shelf to learn half of what grows there.",
         "The first color makes the petals and the second the heart, in the order the goos stand in.",
         "A plant nobody has seen yet, grown for a visitor, is worth two hearts.",
         "Not sure what a visitor means? After two tries they give a clearer clue."
@@ -24,7 +24,6 @@
     "backdrop": "meadow",
     "height": 1.52,
     "undo": false,
-    "solved": "Your garden has every plant there is!",
     "levels": [],
     "colors": {
         "backdrop": "#bfe4ff", "paper": "#ffffff8c",
@@ -86,6 +85,7 @@
             "Dusk Rose", "Honeymoon", "Star Puddle", "Hush Clover", "Midnight Muffin", "Moonpearl"
         ],
         "presents": [[1, "a butterfly"], [4, "two toadstools"], [8, "a snail"], [13, "a string of lanterns"], [19, "two more butterflies"], [26, "a windmill"], [34, "a jar of fireflies"], [43, "a rainbow"]],
+        "hats": [["straw_hat", "a straw hat"], ["beanie", "a woolly hat"], ["sunglasses", "sunglasses"], ["flowers", "a ring of flowers"], ["party_hat", "a party hat"], ["top_hat", "a top hat"], ["cat_ears", "cat ears"], ["wizard_hat", "a wizard's hat"]],
         "guests": [
             { "who": "Pip", "color": "goo2", "eyes": "round", "wears": ["party_hat"], "thanks": "It matches my hat. Sort of!" },
             { "who": "Bramble", "color": "goo4", "eyes": "round", "wears": ["glasses"], "thanks": "I'll write it all down." },
@@ -100,6 +100,7 @@
     "category": "Relax",
     "daily": false,
     "timer": false,
+    "whole": {"found": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41], "hearts": 43},
     "keep": true,
     "demo": true,
     "start_over": "Start a new garden? You'll lose the plants you've collected.",

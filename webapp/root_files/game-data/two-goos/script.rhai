@@ -157,6 +157,8 @@ fn hear(was, now) {
 
 fn begin(n) { this.load(n); if n > trek_last() { this.tell("wild"); } else { this.tell("island" + n); } }
 
+// On a phone held sideways: the island, and beside it the name over the buttons
+fn sideways() { if this.trek.screen != "play" || this.talking() { () } else { [[0.0, 0.215, 1.0, 0.905], [0.02, 0.02, 0.96, 0.195], [0.02, 1.122, 0.96, 0.36]] } }
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.on_map() { return this.trek_spots(); }
@@ -221,7 +223,7 @@ fn status() {
     this.trek_name() + ", " + this.plan.name + ". Moves: " + this.past.len() + if this.hall.way == 1 { (if demo() { ". The friend" } else { ". Your friend" }) + " goes as in a mirror" } else { "" } + if this.state == "lost" { ". There's no way home from here" } else { "" }
 }
 fn finished() { false }
-fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Two Goos: brought us both home on " + n + " islands, " + this.trek_total() + " stars" } }
+fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Two Goos: brought us both home on " + counted(n, "island") + ", " + counted(this.trek_total(), "star") } }
 
 /* ---- The demo ---- */
 
@@ -242,7 +244,7 @@ fn next_press() {
 fn place(q) { let w = this.hall.wide; [q % w - (w - 1) / 2.0, q / w - (this.hall.high - 1) / 2.0] }
 fn look_at_it() {
     let far = max((this.hall.wide - 2) * 1.92, (this.hall.high - 2) * 1.62) + 2.2;
-    camera(0, far * 0.9, far * 0.5 + 0.35, 0, 0, 0.35, 33);
+    camera_in(0, 0.215, [0.0, far * 0.9, far * 0.5 + 0.35], [0.0, 0.0, 0.35], 33.0);
 }
 
 fn draw() {
@@ -421,7 +423,7 @@ fn draw_words() {
     if mirrored { for i in 0..3 { plain_rect(0.867, 0.145 + i * 0.02, 0.006, 0.012, "#ffffff"); } }
     if this.won > 0 { return; }
     draw_riddle_row(this.spots(), #{ hint: "#2f9e55" }, if this.tip >= 0 { "hint" } else { "" });
-    for s in this.spots() { if s.id == "good" { let n = this.past.len() - this.seek; draw_button(s, if n == 1 { "Take back the last move" } else { "Go back " + n + " moves" }, paint("good"), true); } }
+    for s in this.spots() { if s.id == "good" { let n = this.past.len() - this.seek; draw_button(s, if n == 1 { "Take back the last move" } else { "Go back " + counted(n, "move") }, paint("good"), true); } }
     if this.act != () { return; }
     if this.state == "lost" { hint(if this.hall.fell(this.at) { "Splash! Somebody fell." } else { "There's no way home from here" }, h - 0.34); }
     else if this.says_time > 0.0 { hint(this.says, h - 0.225); }

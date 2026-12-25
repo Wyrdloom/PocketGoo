@@ -2,6 +2,7 @@
 
 members = [
 	"engine",
+	"music",
 	"webapp",
 ]
 resolver = "3"
@@ -20,6 +21,10 @@ codegen-units = 1
 opt-level = 'z'
 # link time optimization using using whole-program analysis
 lto = true
+
+# A phone makes notes while it plays a game: this is as quick as 3, and smaller.
+[profile.release.package.fabric_music]
+opt-level = "s"
 
 # The tests play whole games, so what they run is fast, with a lighter optimization over all code than dev and release have,
 # since it's linked only once: engine/tests/all.rs joins every test file into one program.

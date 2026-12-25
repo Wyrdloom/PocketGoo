@@ -64,8 +64,9 @@ fn on_frame(seconds) {
     if demo() { this.demo_moves(seconds); return true; }
     if this.over || !this.computers() { return talks; }
     this.wait -= seconds;
-    if this.wait <= 0.0 {
-        let best = best_move("line", this.board, 2, level().ahead);
+    this.computer_thinks("line");
+    if this.wait <= 0.0 && this.thought.done {
+        let best = this.thought.best; this.thought = ();
         this.drop(best.col);
     }
     true

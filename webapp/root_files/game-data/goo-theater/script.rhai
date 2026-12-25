@@ -136,7 +136,7 @@ fn times(show, stage, part, value) { let n = 0; for b in show.beats { if (b[0] =
 fn need(show, w) {
     let n = 0; let fx = content("effects"); let moves = content("moves"); let beats = show.beats;
     switch w[0] {
-        "beats" => [beats.len(), w[1], "" + w[1] + " steps"],
+        "beats" => [beats.len(), w[1], counted(w[1], "step")],
         "cast" => [show.cast.len(), w[1], "" + w[1] + " actors"],
         "react" => [house(show)[w[1]], w[2], "" + w[2] + switch w[1] { "laugh" => " laughs", "gasp" => " gasps", "sigh" => " sighs", _ => " claps" }],
         "move" => [times(show, false, 1, index_in(moves, w[1])), w[2], w[1]],
@@ -144,9 +144,9 @@ fn need(show, w) {
         "fx" => [times(show, true, 1, index_in(fx, w[1])), w[2], w[1]],
         "ends" => { let b = beats[beats.len() - 1]; [if b[0] == 4 && b[1] == index_in(fx, w[1]) { 1 } else { 0 }, 1, "End: " + w[1]] }
         "mood" => [times(show, false, 3, index_in(content("moods"), w[1])), w[2], "Somebody " + w[1]],
-        "pair" => { for i in 0..beats.len() { if answers(show, i) { n += 1; } } [n, w[1], "" + w[1] + " answers"] }
-        "dark" => { let dark = false; for b in beats { if b[0] == 4 { if b[1] == 1 { dark = true; } else if b[1] == 2 { dark = false; } } else if dark { n += 1; } } [n, w[1], "" + w[1] + " steps in the dark"] }
-        "places" => { let been = [show.place]; for b in beats { if b[0] == 4 && b[1] >= fx.len() && !been.contains(b[1] - fx.len()) { been.push(b[1] - fx.len()); } } [been.len(), w[1], "" + w[1] + " places"] }
+        "pair" => { for i in 0..beats.len() { if answers(show, i) { n += 1; } } [n, w[1], counted(w[1], "answer")] }
+        "dark" => { let dark = false; for b in beats { if b[0] == 4 { if b[1] == 1 { dark = true; } else if b[1] == 2 { dark = false; } } else if dark { n += 1; } } [n, w[1], counted(w[1], "step") + " in the dark"] }
+        "places" => { let been = [show.place]; for b in beats { if b[0] == 4 && b[1] >= fx.len() && !been.contains(b[1] - fx.len()) { been.push(b[1] - fx.len()); } } [been.len(), w[1], counted(w[1], "place")] }
         "three" => { for b in beats { if b[0] < 4 && b[2] > 0 && times(show, false, 2, b[2]) >= 3 { n = 1; } } [n, 1, "One line 3 times"] }
         _ => { for b in beats { if b[2] > 0 { n = 1; } } [1 - n, 1, "Nobody talks"] }
     }
@@ -227,6 +227,12 @@ fn beat_words(b) {
     content("names")[this.show.cast[b[0]].n] + ": " + content("moves")[b[1]] + if b[2] > 0 { ", " + said_in(b[2]) } else { "" }
 }
 
+// On a phone held sideways, while writing: what there is to choose, and beside it the stage (part 1), what the show needs, and the name
+fn sideways() {
+    if this.screen != "edit" || this.talking() { return (); }
+    let all = [[0.0, 0.735, 1.0, 0.865], [0.0, 0.245, 1.0, 0.485]]; if this.goal >= 0 { all.push([0.02, 0.16, 0.96, 0.08]); }
+    all.push([0.02, 0.025, 0.96, 0.13]); all
+}
 fn spots() {
     if this.talking() { return talk_spots(); }
     switch this.screen { "home" => this.home_spots(), "goal" => [#{ id: "home", x: 0.03, y: 0.03, w: 0.12, h: 0.12, label: "Back" }, #{ id: "take", x: 0.14, y: 1.2, w: 0.72, h: 0.13, label: "Write this show" }], "play" => [#{ id: "stop", x: 0.03, y: 0.03, w: 0.12, h: 0.12, label: "Stop the show" }, #{ id: "skip", x: 0.02, y: 0.2, w: 0.96, h: 1.36, label: "Next step" }], "end" => this.end_spots(), "dress" => this.dress_spots(), _ => this.edit_spots() }
@@ -369,11 +375,17 @@ fn look_at_stage() {
     if this.screen == "dress" { camera(0, 1.0, 7.2, 0, -0.35, 0, 34); return; }
     // (On the front page there's only a little room for it, above the posters)
     if this.screen == "home" || this.screen == "goal" { camera(0, 0.6, 12.4, 0, -2.95, 0, 34); return; }
-    let v = ease(this.view); camera(0, 1.3 + v * 2.1, 11.4 + v * 1.6, 0, -0.95 + v * 1.25, 0, 34);
+    let v = ease(this.view); camera_in(1, 0.245, [0.0, 1.3 + v * 2.1, 11.4 + v * 1.6], [0.0, -0.95 + v * 1.25, 0.0], 34.0);
 }
 fn put_flower(x, y, z, s, c) { put_can(x, y + s * 0.55, z, s * 0.12, s * 1.1, "#3fae5a"); for i in 0..5 { let a = i * 1.2566; put_egg(x + sin(a) * s * 0.26, y + s * 1.2 + cos(a) * s * 0.26, z, s * 0.36, s * 0.36, s * 0.16, c); } put_ball(x, y + s * 1.2, z + s * 0.06, s * 0.28, "#ffb52e"); }
 // Scenery is painted boards, as in a theater, each a little way before the last
 fn board(x, y, z, w, h, c) { solid_block(#{ x: x, y: y, z: z, w: w, h: h, d: 0.12, round: 0.05, color: c }); }
+// A ring tipped toward the viewer: its near half passes before the planet, and the far half behind it
+fn planet_ring(x, y, wide, high, thick, c) {
+    let at = [];
+    for i in 0..25 { let a = i * 0.2618; let u = sin(a) * wide; let v = 0.0 - cos(a) * high; at.push([x + u * 0.97 - v * 0.24, y + v * 0.97 + u * 0.24, if cos(a) >= 0.0 { -2.17 } else { -2.42 }]); }
+    for i in 0..24 { let p = at[i]; let q = at[i + 1]; let dx = q[0] - p[0]; let dy = q[1] - p[1]; solid_can(#{ x: (p[0] + q[0]) / 2.0, y: (p[1] + q[1]) / 2.0, z: (p[2] + q[2]) / 2.0, w: thick, h: sqrt(dx * dx + dy * dy) + thick * 0.4, round: thick * 0.4, roll: atan(dx, dy).to_degrees(), color: c }); }
+}
 fn disc(x, y, z, w, c) { solid_can(#{ x: x, y: y, z: z, w: w, h: 0.12, tilt: 90, round: 0.04, color: c }); }
 fn put_place(p) {
     board(0, 2.3, -2.5, 7.4, 5.2, ["#8fdcff", "#8f7af0", "#7fd4ff", "#1c1450", "#ffc2d6", "#5fbfae", "#4a4fb8", "#5a2050"][p]);
@@ -381,7 +393,7 @@ fn put_place(p) {
         0 => { disc(1.9, 3.3, -2.35, 1.0, "#ffd84a"); for i in 0..4 { disc(i * 2.0 - 3.0, -0.1 + i % 2 * 0.2, -2.2, 2.9, ["#6fd070", "#58bf66"][i % 2]); } for c in [[-1.7, 3.0], [0.4, 3.5]] { for k in 0..3 { disc(c[0] + k * 0.4 - 0.4, c[1] + (if k == 1 { 0.14 } else { 0.0 }), -2.3 + k * 0.02, 0.62, "#ffffff"); } } for i in 0..7 { put_flower(i * 0.85 - 2.6, 0.0, -1.75, 0.42, ["#ff5f8f", "#ffffff", "#a06bf5"][i % 3]); } }
         1 => { for x in [-2.1, 2.1] { board(x, 1.4, -2.2, 1.3, 2.8, "#c9bdf5"); solid_can(#{ x: x, y: 3.3, z: -2.2, w: 1.6, h: 1.1, top: 0.05, color: "#ff5f8f" }); board(x, 1.9, -2.12, 0.4, 0.7, "#5a45b0"); } board(0, 1.2, -2.3, 3.2, 2.4, "#b8a9f0"); for i in 0..5 { board(i * 0.68 - 1.36, 2.55, -2.3, 0.4, 0.4, "#b8a9f0"); } board(0, 0.6, -2.2, 1.1, 1.2, "#6a3fa8"); disc(0, 1.2, -2.2, 1.1, "#6a3fa8"); for x in [-1.05, 1.05] { board(x, 1.65, -2.2, 0.36, 1.0, "#ffc83d"); } }
         2 => { disc(-1.8, 3.2, -2.35, 0.95, "#fff2a0"); for r in 0..3 { for i in 0..9 { disc(i * 0.8 - 3.2 + r % 2 * 0.4, 0.75 - r * 0.32, -2.25 + r * 0.16, 1.0, ["#2f9fe0", "#45b4ee", "#6fcdf8"][r]); } } board(1.3, 1.45, -2.28, 1.5, 0.4, "#ff6a4a"); board(1.3, 2.3, -2.3, 0.08, 1.5, "#7a4fc0"); board(1.7, 2.4, -2.28, 0.62, 0.9, "#ffffff"); }
-        3 => { for i in 0..26 { put_lamp(luck(i * 3) * 6.0 - 3.0, 0.9 + luck(i * 7) * 3.2, -2.4, 0.06 + luck(i) * 0.07, "#ffffff"); } disc(-1.5, 2.9, -2.3, 1.4, "#ff9a5a"); solid_can(#{ x: -1.5, y: 2.9, z: -2.2, w: 2.2, h: 0.06, tilt: 12, roll: 14, color: "#ffd9a0" }); disc(2.0, 3.4, -2.3, 0.7, "#8fe0ff"); for i in 0..3 { disc(i * 2.4 - 2.4, -0.35, -2.1, 2.6, "#8a86c8"); } disc(1.7, 0.62, -1.96, 0.42, "#6a66a8"); }
+        3 => { for i in 0..26 { put_lamp(luck(i * 3) * 6.0 - 3.0, 0.9 + luck(i * 7) * 3.2, -2.4, 0.06 + luck(i) * 0.07, "#ffffff"); } disc(-1.5, 2.9, -2.3, 1.4, "#ff9a5a"); planet_ring(-1.5, 2.9, 1.08, 0.24, 0.1, "#ffd9a0"); planet_ring(-1.5, 2.9, 1.28, 0.31, 0.05, "#e0a9d8"); disc(2.0, 3.4, -2.3, 0.7, "#8fe0ff"); for i in 0..3 { disc(i * 2.4 - 2.4, -0.35, -2.1, 2.6, "#8a86c8"); } disc(1.7, 0.62, -1.96, 0.42, "#6a66a8"); }
         4 => { for i in 0..5 { board(i * 1.4 - 2.8, 2.3, -2.4, 0.7, 5.0, "#ffadc8"); } board(-1.8, 0.7, -2.1, 1.9, 1.4, "#f4f1fa"); for x in [-2.2, -1.4] { disc(x, 1.16, -2.0, 0.2, "#e0486a"); } board(-1.8, 0.5, -2.0, 1.2, 0.6, "#4a4668"); solid_can(#{ x: -1.8, y: 1.62, z: -2.1, w: 0.8, h: 0.44, round: 0.08, color: "#5a7cf0" }); board(1.2, 2.4, -2.3, 2.6, 0.14, "#e0486a"); for i in 0..5 { board(i * 0.46 + 0.28, 2.7, -2.25, 0.3, 0.46, ["#5fc8a8", "#ffc83d", "#a06bf5"][i % 3]); } board(1.4, 0.6, -2.1, 1.9, 1.2, "#5fc8a8"); }
         5 => { for i in 0..6 { let x = [-2.7, -1.6, -0.5, 0.7, 1.8, 2.8][i]; let z = -2.3 + i % 2 * 0.2; board(x, 0.6, z, 0.3, 1.4, "#7a4f98"); for k in 0..3 { solid_can(#{ x: x, y: 1.4 + k * 0.62, z: z, w: 1.6 - k * 0.36, h: 0.9, top: 0.1, round: 0.04, color: ["#2f9f6a", "#3fb87a"][i % 2] }); } } grow_toadstool(-2.2, 0, -1.7, 0.5, "#ff5f6f"); grow_toadstool(2.3, 0, -1.7, 0.5, "#ffb52e"); }
         6 => { for i in 0..6 { let h = [2.4, 3.3, 1.9, 2.8, 3.6, 2.2][i]; let x = i * 1.12 - 2.8; board(x, h / 2.0, -2.3 + i % 2 * 0.1, 1.05, h, ["#7a7ff0", "#e07ad0", "#5fb8e8"][i % 3]); for r in 0..(h / 0.55).to_int() { for k in [-1, 1] { if luck(i * 31 + r * 7 + k + 1) > 0.3 { board(x + k * 0.23, 0.4 + r * 0.52, -2.2 + i % 2 * 0.1, 0.2, 0.26, "#ffe79a"); } } } } }
@@ -394,12 +406,18 @@ fn draw_theater(place, open, dark, moon) {
     solid_model("place" + place, #{});
     if model("house") {
         for i in 0..11 { solid_block(#{ x: i * 0.7 - 3.5, y: -0.12, z: -0.4, w: 0.68, h: 0.24, d: 4.2, round: 0.03, color: if i % 2 == 0 { "#d98ac0" } else { "#cf7cb6" } }); }
-        solid_block(#{ x: 0, y: -0.75, z: 1.62, w: 9.0, h: 1.4, d: 0.24, round: 0.05, color: "#7a2468" }); solid_block(#{ x: 0, y: -0.08, z: 1.72, w: 9.0, h: 0.16, d: 0.2, round: 0.05, color: "#ffc83d" });
+        solid_block(#{ x: 0, y: -0.75, z: 1.62, w: 40.0, h: 1.4, d: 0.24, round: 0.05, color: "#7a2468" }); solid_block(#{ x: 0, y: -0.08, z: 1.72, w: 40.0, h: 0.16, d: 0.2, round: 0.05, color: "#ffc83d" });
         for i in 0..7 { put_lamp(i * 0.8 - 2.4, 0.08, 1.74, 0.17, "#ffe9a8"); solid_can(#{ x: i * 0.8 - 2.4, y: -0.72, z: 1.76, w: 0.5, h: 0.1, tilt: 90, round: 0.03, color: "#ff9ac0" }); }
         // The arch, and the drape along its top
         for x in [-3.2, 3.2] { solid_can(#{ x: x, y: 2.2, z: 1.3, w: 0.6, h: 5.0, round: 0.08, color: "#ffd98a" }); for y in [0.0, 4.5] { solid_can(#{ x: x, y: y, z: 1.3, w: 0.86, h: 0.3, round: 0.08, color: "#ffc83d" }); } }
-        solid_block(#{ x: 0, y: 5.0, z: 1.3, w: 9.0, h: 0.7, d: 0.7, round: 0.12, color: "#ffd98a" }); solid_star(#{ x: 0, y: 5.0, z: 1.72, w: 0.8, h: 0.8, d: 0.2, color: "#ff5f8f" });
+        solid_block(#{ x: 0, y: 5.0, z: 1.3, w: 40.0, h: 0.7, d: 0.7, round: 0.12, color: "#ffd98a" }); solid_star(#{ x: 0, y: 5.0, z: 1.72, w: 0.8, h: 0.8, d: 0.2, color: "#ff5f8f" });
         for i in 0..9 { solid_ball(#{ x: i * 0.8 - 3.2, y: 4.5, z: 1.1, w: 0.94, h: 1.1, d: 0.34, color: if i % 2 == 0 { "#d02a6a" } else { "#b81f5c" } }); put_ball(i * 0.8 - 3.2, 3.94, 1.15, 0.16, "#ffc83d"); }
+        // The walls of the house to each side, with panels and lamps, for a wide screen
+        for s in [-1, 1] {
+            solid_block(#{ x: s * 11.6, y: 1.6, z: 1.2, w: 16.4, h: 8.0, d: 0.3, color: "#5a2058" });
+            for i in 0..5 { let x = s * (4.9 + i * 2.3); solid_block(#{ x: x, y: 2.3, z: 1.38, w: 1.8, h: 3.7, d: 0.1, round: 0.05, color: "#ffc83d" }); solid_block(#{ x: x, y: 2.3, z: 1.42, w: 1.64, h: 3.54, d: 0.1, round: 0.05, color: "#7a2c70" }); solid_can(#{ x: x, y: 2.0, z: 1.56, w: 0.16, h: 0.5, top: 1.6, color: "#ffd98a" }); put_lamp(x, 2.45, 1.58, 0.34, "#ffe9a8"); }
+        }
+        solid_block(#{ x: 0, y: -4.4, z: 1.5, w: 40.0, h: 6.2, d: 0.2, color: "#43163f" });
         end_model();
     }
     solid_model("house", #{});
@@ -639,7 +657,7 @@ fn draw_home() {
     this.look_at_stage(); this.draw_theater(1, 0.72 + wave(0.5, 0) * 0.03, false, false);
     solid_goo(#{ name: "cue", x: -0.72, y: 0, z: 0.5, size: 1.1, color: "#ffb52e", mood: "joy", turn: 8, wears: ["headphones"] }); solid_goo(#{ name: "hero", x: 0.72, y: abs(wave(2.0, 0)) * 0.06, z: 0.5, size: 1.1, color: "hero", mood: "joy", turn: -8, wears: ["crown", "cape"] });
     // (Up to the stage's edge, so its lights are the top of the wall)
-    rect(0.0, 0.68, 1.0, 0.95, 0.0, "#2a0f3a"); rect(0.12, 0.03, 0.76, 0.12, 0.05, paint("shade")); text("Goo Theater", 0.5, 0.093, 0.098, "star");
+    plain_rect(-1.6, 0.68, 4.2, 2.0, "#2a0f3a"); rect(0.12, 0.03, 0.76, 0.12, 0.05, paint("shade")); text("Goo Theater", 0.5, 0.093, 0.098, "star");
     if this.screen == "goal" { this.draw_goal(); return; }
     let goals = content("goals"); let shows = content("shows"); rect(0.0, 0.415, 1.0, 1.25, 0.05, "#2a0f3a");
     for s in this.home_spots() {
@@ -656,7 +674,7 @@ fn draw_home() {
             let i = parse_int(id.sub_string(4)); let g = goals[i]; let on = this.stars.contains(i); rect(s.x, s.y, s.w, s.h, 0.03, if on { "#fff0c8" } else { "panel" }); sign(g.sign, mx - 0.045, s.y + 0.02, 0.09, 0.09, if on { "#d08a08" } else { "#a98bc8" });
             text_box(g.name, s.x + 0.015, s.y + 0.118, s.w - 0.03, 0.1, 0.04, "ink"); if on { sign("check", s.x + s.w - 0.062, s.y + 0.016, 0.046, 0.046, "good"); }
         }
-        else { let w = shows[parse_int(id.sub_string(5))]; let show = glance(w.code); rect(s.x, s.y, s.w, s.h, 0.035, "panel"); place_picture(show.place, s.x + 0.02, s.y + 0.02, 0.19); for k in 0..2 { flat_actor(show.cast[k], s.x + 0.035 + k * 0.083, s.y + 0.12, 0.078, "joy"); } text_left(w.name, s.x + 0.235, s.y + 0.09, fits(w.name, 0.49, 0.056), "ink"); text_left("" + show.steps + " steps", s.x + 0.235, s.y + 0.15, 0.04, "soft"); rect(s.x + s.w - 0.14, s.y + 0.06, 0.11, 0.11, 0.04, "teal"); sign("arrow", s.x + s.w - 0.112, s.y + 0.088, 0.054, 0.054, "light"); }
+        else { let w = shows[parse_int(id.sub_string(5))]; let show = glance(w.code); rect(s.x, s.y, s.w, s.h, 0.035, "panel"); place_picture(show.place, s.x + 0.02, s.y + 0.02, 0.19); for k in 0..2 { flat_actor(show.cast[k], s.x + 0.035 + k * 0.083, s.y + 0.12, 0.078, "joy"); } text_left(w.name, s.x + 0.235, s.y + 0.09, fits(w.name, 0.49, 0.056), "ink"); text_left(counted(show.steps, "step"), s.x + 0.235, s.y + 0.15, 0.04, "soft"); rect(s.x + s.w - 0.14, s.y + 0.06, 0.11, 0.11, 0.04, "teal"); sign("arrow", s.x + s.w - 0.112, s.y + 0.088, 0.054, 0.054, "light"); }
     }
     let words = ["Tap a poster to write a show", "" + this.stars.len() + " of " + goals.len() + " stars", ""][this.shelf]; text(words, 0.5, 1.555, 0.042, "#e6cdf2");
 }

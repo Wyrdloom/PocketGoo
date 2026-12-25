@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
+	<link href="css/app.min.css?v=3acba1d73f" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -74,6 +74,8 @@
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/jukebox.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/music.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/next-daily.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
@@ -98,7 +100,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/tabs.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="eb7e277cae">
+	<meta name="webui-prerender" content="672e405cfc">
 </head>
 
 <body>
@@ -114,7 +116,10 @@
 <h2>How to Play</h2>
 
 
-<p>Tap the map to drop a pin where you think the city is. Drag to move it.</p>
+<p>Tap the map to drop a pin where you think the city is. Drag the pin to move it.</p>
+
+
+<p>Pinch with two fingers, or press <strong>+</strong> and <strong>-</strong>, to look closer. Drag the map or press the arrows to move it.</p>
 
 
 <p>Press <strong>Check</strong> to see where it really is, and how far away you were.</p>
@@ -128,8 +133,8 @@
 <p>Controls</p>
 
 <h2>Controls</h2>
-<p>On a keyboard: move the pin with the arrow keys, press C to check, H for a clue, and N for the next place.</p>
-<p>With a controller, on a phone or a computer: move the pin with the stick or D-pad, press A to check, X for a clue, and Y for the next place. Start pauses.</p>
+<p>On a keyboard: move the pin with the arrow keys, zoom with + and -, press 0 for the whole world, C to check, H for a clue, and N for the next place.</p>
+<p>With a controller, on a phone or a computer: move the pin with the stick or D-pad, zoom with LB and RB, press A to check, X for a clue, and Y for the next place. Start pauses.</p>
 
 <p>Tips</p>
 
@@ -137,7 +142,7 @@
 <ul>
 <li>Find the country's coast first, then think about whether the city is on it.</li>
 <li>Use places you already know as markers, and work out from them.</li>
-<li>Drag the pin to make small changes before you press Check.</li>
+<li>Zoom in before you press Check, and drag the pin to just the right spot.</li>
 </ul>
 
 
@@ -166,9 +171,22 @@
 			</webui-feedback>
 			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
-			<webui-myfi-info sign-in-label="Sign In">
+			<webui-myfi-info always-open header="Player Panel">
 				<template slot="panel-content">
 					<app-my-panel></app-my-panel>
+				</template>
+				<template slot="settings-content">
+					<section>
+						<h3>Theme</h3>
+						<webui-theme-selector panel>
+							<option value="" data-scheme="dark" data-colors="#333333 #dc1c1c #c13131 #2e54ff #7d0b77 #0b78ce #0b78ce">Pocket Goo</option>
+							<option value="sea" data-scheme="dark" data-colors="#10283d #0f6d8c #0e6f93 #3a4fc4 #7a3b9e #0b78ce #0b78ce">Deep Sea</option>
+							<option value="meadow" data-scheme="dark" data-colors="#1d3324 #2a7a32 #23752c #1b6e78 #8a4b12 #23752c #23752c">Goo Meadow</option>
+							<option value="grape" data-scheme="dark" data-colors="#2b1f3d #7a3cc0 #7a3cc0 #2e54ff #a02470 #7a3cc0 #7a3cc0">Grape</option>
+							<option value="cloud" data-scheme="light" data-colors="#eef3f8 #b81414 #b81414 #2747d6 #7d0b77 #0a67b0 #0a67b0">Cloud</option>
+							<option value="contrast" data-scheme="dark" data-colors="#000000 #000000 #ffe24a #8fd3ff #ffb3f0 #ffe24a #ffe24a">High Contrast</option>
+						</webui-theme-selector>
+					</section>
 				</template>
 			</webui-myfi-info>
 			<webui-site-search placeholder="Search for a game"></webui-site-search>

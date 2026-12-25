@@ -505,6 +505,8 @@ fn square_spots() {
         for p in this.places { list.push(p); }
         let choose = this.can_choose();
         for m in this.now.men { let s = list[m[3] * 8 + m[2]]; s.label = s.label + ", " + side_word(side_of(m[1])).to_lower() + " " + man_name(m[1]); if choose && side_of(m[1]) == this.now.turn { s.drag = true; } list[m[3] * 8 + m[2]] = s; }
+        // (With a piece picked, a finger takes the nearest square, and can slide to another before it lets go)
+        if choose && this.from != "" { for i in 0..64 { if list[i].drag != true { list[i].aim = true; } } }
         if this.from != "" { for m in this.goes_from(this.from) { let at = row_of(m) * 0 + (parse_int(m.sub_string(3, 1)) - 1) * 8 + col_of(m.sub_string(2, 2)); let s = list[at]; if !s.label.ends_with("can go here") { s.label += ". The " + man_name(man_at(this.now, this.from)[1]) + " can go here"; list[at] = s; } } }
         this.squares = list;
     }
@@ -800,11 +802,16 @@ fn draw_table() {
     }
     if this.now.check && this.slide <= 0.0 { for m in this.now.men { if m[1] == (if this.now.turn == 1 { "K" } else { "k" }) { mark_square(square_at(m[2], m[3]), "danger", 0.008, c, s, 0.97); } } }
     if this.hinted != () { mark_square(this.hinted.sub_string(0, 2), "better", 0.01, c, s, 0.97); if this.hinted.len() > 2 { mark_square(this.hinted.sub_string(2, 2), "better", 0.01, c, s, 0.97); } }
-    if this.from != "" {
-        mark_square(this.from, "chosen", 0.012, c, s, 0.97);
+    let held = drag(); if held != () && held.id.len() != 2 { held = (); }
+    let from = if held != () { held.id } else { this.from };
+    // Where letting go would put it
+    let onto = if held != () { held.over ?? "" } else { (aimed() ?? #{ id: "" }).id ?? "" };
+    if from != "" {
+        mark_square(from, "chosen", 0.012, c, s, 0.97);
         let beat = 1.0 + 0.1 * wave(3.0, 0.0);
-        for m in this.goes_from(this.from) {
+        for m in this.goes_from(from) {
             let to = m.sub_string(2, 2);
+            if to == onto { mark_square(to, "way", 0.02, c, s, 1.02); continue; }
             if man_at(this.now, to) != () { mark_square(to, "taking", 0.012, c, s, 0.97); continue; }
             let x = col_of(to) - 3.5; let z = 3.5 - row_of(to);
             solid_ball(#{ x: x * c + z * s, y: 0.1, z: z * c - x * s, w: 0.42 * beat, h: 0.26 * beat, d: 0.42 * beat, color: "way", look: "glow" });

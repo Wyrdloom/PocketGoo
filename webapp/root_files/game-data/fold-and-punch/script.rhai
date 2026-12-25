@@ -89,7 +89,7 @@ fn ask(hard, at) {
         options = shuffled(options);
         let answer = 0;
         for i in 0..4 { if holes_key(options[i]) == answer_key { answer = i; } }
-        return #{ steps: steps, folds: folds, spots: spots, options: options, answer: answer, why: "The punch went through " + right.len() + " layers" + (if spots.len() > 1 { " in all" } else { "" }) + ". Open the last fold first.", nudge: "It went through " + right.len() + " layers. Open the last fold first.", show: 1.2 + 0.6 * many, key: "" + folds + spots };
+        return #{ steps: steps, folds: folds, spots: spots, options: options, answer: answer, why: "The punch went through " + counted(right.len(), "layer") + (if spots.len() > 1 { " in all" } else { "" }) + ". Open the last fold first.", nudge: "It went through " + counted(right.len(), "layer") + ". Open the last fold first.", show: 1.2 + 0.6 * many, key: "" + folds + spots };
     }
     throw "No sheet could be made";
 }
@@ -156,3 +156,6 @@ fn draw() {
     }
     this.quiz_outs();
 }
+
+// On a phone held sideways: the board, then the rest beside it
+fn sideways() { this.quiz_sideways([0.03, 0.17, 0.94, 0.36]) }

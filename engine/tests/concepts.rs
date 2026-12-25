@@ -355,7 +355,7 @@ fn goo_screw_can_always_be_won_and_careless_play_runs_out_of_holes() {
                 game.restore(&first).unwrap();
                 let mut turn = seed as usize;
                 while game.state()["phase"] == "play" {
-                    let free: Vec<_> = game.spots().iter().map(|s| s.id.clone()).collect();
+                    let free: Vec<_> = game.spots().iter().filter(|s| s.id != "hint").map(|s| s.id.clone()).collect();
                     turn = turn.wrapping_mul(31) + 7;
                     game.act(&json!(["spot", free[turn / 8 % free.len()]])).unwrap();
                 }
@@ -758,7 +758,7 @@ fn bridge(race: i64, seed: u64, take: usize) -> (i64, f64) {
 #[test]
 fn a_goo_bridge_race_is_won_by_building_and_lost_by_standing_still() {
     std::thread::scope(|all| {
-        for race in [1, 2, 3, 5, 8, 12, 20] {
+        for race in [1, 2, 3, 5, 8, 9, 12, 13, 20] {
             all.spawn(move || {
                 let won = (1..6).filter(|seed| bridge(race, *seed, 9).0 == 1).count();
                 assert!(won >= if race < 6 { 5 } else { 3 }, "race {race}: {won} of 5 won");
@@ -768,6 +768,64 @@ fn a_goo_bridge_race_is_won_by_building_and_lost_by_standing_still() {
             });
         }
     });
+}
+
+/// The later races of Goo Bridge: one with everything in it, begun.
+fn late_bridge() -> Player {
+    let mut game = open("goo-bridge", 0, 2).unwrap();
+    game.act(&json!(["set", { "race": 10, "phase": "won", "wait": 0.0 }])).unwrap();
+    game.act(&json!(["spot", "on"])).unwrap();
+    game.act(&json!(["set", { "phase": "race", "count": 0.0 }])).unwrap();
+    game
+}
+
+fn set_racers(game: &mut Player, change: impl Fn(&mut Value)) {
+    let mut racers = game.state()["racers"].clone();
+    change(&mut racers);
+    game.act(&json!(["set", { "racers": racers }])).unwrap();
+}
+
+#[test]
+fn goo_bridges_raft_carries_a_goo_across_without_planks() {
+    let mut game = late_bridge();
+    let state = game.state();
+    let (isle, lane) = (list(&state, "gaps").len() - 1, state["raft"].as_u64().unwrap() as usize);
+    let x = [-2.7, 0.0, 2.7][lane];
+    let edge = num(&json!({ "z": state["starts"][isle] }), "z") - 9.0;
+    set_racers(&mut game, |all| {
+        for i in 0..3 { all[i]["x"] = json!(-3.9); all[i]["z"] = json!(-1.0); }
+        all[0]["isle"] = json!(isle); all[0]["x"] = json!(x); all[0]["z"] = json!(edge - 0.6); all[0]["lane"] = json!(lane);
+    });
+    game.act(&json!(["set", { "time": 0.0 }])).unwrap();
+    let mut down = Vec::new();
+    for _ in 0..400 {
+        // (Standing still until it's nearly there, and then walking off, with no planks at any time)
+        let me = game.state()["racers"][0].clone();
+        let near = num(&me, "z") < edge - list(&state, "gaps")[isle].as_f64().unwrap() * 0.62 + 1.8;
+        steer(&mut game, &mut down, 0.0, if near { -1.0 } else { 0.0 });
+        game.frame(0.05).unwrap();
+        if game.state()["phase"] == "won" { return; }
+    }
+    panic!("The raft never got there: {}", game.state()["racers"][0]);
+}
+
+#[test]
+fn goo_bridges_wings_are_fast_and_the_purple_goo_comes_after_planks() {
+    let far = |wings: bool| {
+        let mut game = late_bridge();
+        set_racers(&mut game, |all| { all[0]["fast"] = json!(if wings { 5.0 } else { 0.0 }); });
+        let mut down = Vec::new();
+        for _ in 0..20 { steer(&mut game, &mut down, 0.0, -1.0); game.frame(0.05).unwrap(); }
+        -num(&game.state()["racers"][0], "z")
+    };
+    assert!(far(true) > far(false) * 1.25);
+    let mut game = late_bridge();
+    set_racers(&mut game, |all| {
+        all[0]["planks"] = json!(4); all[0]["z"] = json!(-4.0);
+        all[1]["planks"] = json!(9); all[1]["x"] = json!(-2.6); all[1]["z"] = json!(-4.0);
+    });
+    run_for(&mut game, 2.0);
+    assert_eq!(game.state()["racers"][0]["planks"], 0, "it walks into somebody who stands still");
 }
 
 /// Goes past whatever is being said in Goo Evolution.
@@ -1141,6 +1199,92 @@ fn a_finger_lays_goo_factorys_belts_and_takes_them_away() {
     assert_eq!(laid(&game), cells.len());
 }
 
+/// Any factory can be played again from the map for the stars it missed, and a look at the map leaves the belts where they are.
+/// A game kept from before there was a map has all its stars on it.
+#[test]
+fn goo_factorys_map_goes_back_to_any_factory_and_keeps_every_star() {
+    let mut game = open("goo-factory", 0, 1).unwrap();
+    game.act(&json!(["set", { "stage": 4, "stars": [3, 1, 2], "trek": null }])).unwrap();
+    game.act(&json!(["spot", "again"])).unwrap_err();
+    game.frame(0.05).unwrap();
+    let state = game.state();
+    assert_eq!((&state["trek"]["stars"], &state["trek"]["reached"]), (&json!([3, 1, 2]), &json!(4)), "{}", state["trek"]);
+    let laid = |game: &mut Player| {
+        let state = game.state();
+        let mut at = state["at"].clone();
+        for path in list(&state, "answer") {
+            for (i, cell) in path.as_array().unwrap().iter().enumerate() {
+                for _ in 0..20 {
+                    let ((r, c), (to_r, to_c)): ((i64, i64), (i64, i64)) = (serde_json::from_value(at.clone()).unwrap(), serde_json::from_value(cell.clone()).unwrap());
+                    let key = if r < to_r { "ArrowDown" } else if r > to_r { "ArrowUp" } else if c < to_c { "ArrowRight" } else if c > to_c { "ArrowLeft" } else { break };
+                    game.key(key).unwrap();
+                    game.key_up(key);
+                    at = game.state()["at"].clone();
+                }
+                if i == 0 { game.key(" ").unwrap(); }
+            }
+            game.key_up(" ");
+        }
+    };
+    // Back to the second, for three stars there
+    game.key("m").unwrap();
+    game.act(&json!(["spot", "stop2"])).unwrap();
+    assert_eq!(game.state()["stage"], 2);
+    laid(&mut game);
+    assert_eq!(game.state()["phase"], "run");
+    run_for(&mut game, 5.5);
+    let state = game.state();
+    assert_eq!((&state["trek"]["stars"], &state["stars"], &state["trek"]["reached"]), (&json!([3, 3, 2]), &json!([3, 3, 2]), &json!(4)));
+    // The map's own button goes on to the one that's next, and a look at the map changes nothing there
+    game.act(&json!(["spot", "map"])).unwrap();
+    game.act(&json!(["spot", "play"])).unwrap();
+    assert_eq!(game.state()["stage"], 4);
+    game.key("h").unwrap();
+    game.key("h").unwrap();
+    let belts = game.state()["belts"].clone();
+    assert!(belts.as_array().unwrap().iter().any(|b| b.as_array().unwrap().len() > 2), "{belts}");
+    game.act(&json!(["spot", "map"])).unwrap();
+    game.act(&json!(["spot", "shut"])).unwrap();
+    assert_eq!(game.state()["belts"], belts);
+}
+
+/// A map leads back to every level that was won, with its stars, also for a game kept from before there was a map. Going there
+/// takes nothing away, and the map isn't offered once something's on its way, so nobody loses a try by it.
+#[test]
+fn a_map_leads_back_to_every_level_that_was_won() {
+    for (id, level, first) in [("goo-escape", "level", 0), ("goo-rescue", "level", 0), ("pull-the-goo", "room", 0), ("goo-factory", "stage", 1), ("goo-tower", "stage", 1)] {
+        let mut game = open(id, 0, 1).unwrap();
+        // (Goo Tower kept its stars by the level's number)
+        let stars = if id == "goo-tower" { json!({ level: first + 3, "got": { "1": 3, "3": 2 }, "trek": null }) } else { json!({ level: first + 3, "stars": [3, 1, 2], "trek": null }) };
+        game.act(&json!(["set", stars])).unwrap();
+        game.key("m").unwrap();
+        let state = game.state();
+        assert_eq!((&state["trek"]["screen"], &state["trek"]["stars"], &state["trek"]["reached"]), (&json!("map"), &json!([3, 1, 2]), &json!(4)), "{id}");
+        // One that isn't open yet stays shut
+        game.act(&json!(["spot", "stop5"])).ok();
+        assert_eq!(game.state()["trek"]["screen"], "map", "{id}");
+        game.act(&json!(["spot", "stop2"])).unwrap();
+        let state = game.state();
+        assert_eq!((&state["trek"]["screen"], &state[level], &state["trek"]["reached"], &state["trek"]["stars"]), (&json!("play"), &json!(first + 1), &json!(4), &json!([3, 1, 2])), "{id}");
+        // The next one is still there to go on with, and the map closes on the same level
+        game.act(&json!(["spot", "map"])).unwrap();
+        game.act(&json!(["spot", "shut"])).unwrap();
+        assert_eq!(game.state()[level], first + 1, "{id}");
+        game.act(&json!(["spot", "map"])).unwrap();
+        game.act(&json!(["spot", "play"])).unwrap();
+        assert_eq!(game.state()[level], first + 3, "{id}");
+        run_for(&mut game, 0.5);
+        match id {
+            "goo-escape" => game.act(&json!(["pull", 0.5, 0.8, 0.5, 0.9])).unwrap(),
+            "goo-tower" => { game.key(" ").unwrap(); }
+            "pull-the-goo" => { let pin = game.spots().iter().find(|s| s.id.starts_with("pin")).unwrap().id.clone(); game.act(&json!(["spot", pin])).unwrap() }
+            _ => continue,
+        };
+        game.key("m").unwrap();
+        assert_eq!(game.state()["trek"]["screen"], "play", "{id}: the map stopped a try");
+    }
+}
+
 /// One moment of somebody playing Goo Outpost: by day gathering what the next thing needs and building it, and by night staying
 /// by the lighthouse on the side they come from. In fog, that's beside a tower.
 fn outpost_moment(game: &mut Player, down: &mut Vec<&'static str>, builds: bool, guards: bool) {
@@ -1239,11 +1383,10 @@ fn goo_outposts_nights_can_each_be_held_but_not_by_standing_still() {
     std::thread::scope(|all| {
         for night in 1..=10 {
             all.spawn(move || {
-                let tries = |builds, guards| (1..5).filter(|seed| outpost_night(&mut outpost_at(*seed, night), builds, guards) > 0).count();
+                let held = |seed, plays| outpost_night(&mut outpost_at(seed as u64 + 1, night), plays, plays) > 0;
+                assert!(enough(3, 4, |seed| held(seed, true)), "night {night} was held less than 3 times of 4 by playing well");
                 // (Before the fifth, standing still may do)
-                let (well, still) = (tries(true, true), if night < 5 { 0 } else { tries(false, false) });
-                assert!(well > 2, "night {night} was held {well} times of 4 by playing well");
-                assert!(still < 2, "night {night} was held {still} times of 4 by standing still");
+                assert!(night < 5 || enough(3, 4, |seed| !held(seed, false)), "night {night} was held twice of 4 or more by standing still");
             });
         }
     });
@@ -1373,6 +1516,25 @@ fn goo_outpost_keeps_its_stars_and_outposts_on_the_map() {
     assert_eq!((&game.state()["won"], &game.state()["stars"], &game.state()["reached"]), (&json!(1), &stars, &json!(4)));
     game.act(&json!(["spot", "on"])).unwrap();
     assert_eq!((&game.state()["day"], levels(&game)), (&json!(4), built));
+}
+
+/// When the light goes out, it can be lit again: the night goes on with whoever was there farther off, and is worth one star.
+#[test]
+fn goo_outposts_light_can_be_lit_again() {
+    let mut game = outpost_at(1, 3);
+    game.act(&json!(["set", { "talk": [] }])).unwrap();
+    game.act(&json!(["spot", "defend"])).unwrap();
+    game.act(&json!(["set", { "hp": 1, "coming": [], "foes": [outpost_foe("foe", 0.0, -1.5, 90.0), outpost_foe("foe", 12.0, 0.0, 90.0)] }])).unwrap();
+    for _ in 0..60 { if game.state()["phase"] == "lost" { break; } run_for(&mut game, 0.1); }
+    assert_eq!(game.state()["phase"], "lost");
+    run_for(&mut game, 1.2);
+    game.act(&json!(["spot", "light"])).unwrap();
+    let state = game.state();
+    assert_eq!((&state["phase"], list(&state, "foes").len()), (&json!("night"), 2));
+    assert!(num(&state, "hp") > 5.0 && list(&state, "foes").iter().all(|f| num(f, "x").hypot(num(f, "z")) > 8.9), "{state}");
+    game.act(&json!(["set", { "foes": [] }])).unwrap();
+    run_for(&mut game, 0.2);
+    assert_eq!((&game.state()["phase"], &game.state()["won"]), (&json!("won"), &json!(1)));
 }
 
 /// A game kept from before the lighthouse goes on at its day with all that was built, and a star for every night it held.
@@ -1600,6 +1762,21 @@ fn fold_and_punchs_answer_is_the_sheet_unfolded() {
 
 /// A friend who lands safely builds a house again, and a village that falls tries the same wave once more with every house.
 #[test]
+fn goo_sky_guards_last_house_is_hit_once_before_it_falls() {
+    let mut game = open("goo-sky-guard", 0, 1).unwrap();
+    let falling = |on: f64| json!([{ "kind": "spike", "fx": on, "fy": 1.1, "tx": on, "part": 0.5, "speed": 1.0, "hp": 1, "safe": 0.0, "turn": 0 }]);
+    let one = json!([false, false, true, false, false, false]);
+    game.act(&json!(["set", { "houses": one, "coming": [{ "kind": "spike", "at": 90.0 }], "falls": falling(0.61) }])).unwrap();
+    run_for(&mut game, 2.0);
+    assert_eq!((game.state()["held"].clone(), game.state()["houses"].clone()), (json!(false), one.clone()), "an empty lot was hit");
+    for phase in ["play", "lost"] {
+        game.act(&json!(["set", { "falls": falling(0.39) }])).unwrap();
+        run_for(&mut game, 4.0);
+        assert_eq!(game.state()["phase"], phase);
+    }
+}
+
+#[test]
 fn goo_sky_guard_gives_houses_back() {
     let mut game = open("goo-sky-guard", 0, 1).unwrap();
     let friend = json!([{ "kind": "friend", "fx": 0.5, "fy": -0.04, "tx": 0.5, "part": 0.95, "speed": 0.1, "hp": 1, "safe": 0.0, "turn": 0 }]);
@@ -1716,6 +1893,11 @@ fn goo_evolution_begins_a_lost_road_with_more() {
     let first = num(&game.state(), "power");
     game.act(&json!(["set", { "king": 9999 }])).unwrap();
     assert_eq!(run_road(&mut game, true)["phase"], "lost");
+    let mut on = open("goo-evolution", 0, 1).unwrap();
+    assert!(on.restore(&game.save()).unwrap());
     game.act(&json!(["spot", "again"])).unwrap();
     assert!(num(&game.state(), "power") > first);
+    // Or it's passed for one star
+    on.act(&json!(["spot", "on"])).unwrap();
+    assert_eq!((&on.state()["phase"], &on.state()["won"], &on.state()["stars"]), (&json!("won"), &json!(1), &json!([1])));
 }

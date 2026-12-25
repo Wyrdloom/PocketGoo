@@ -53,5 +53,6 @@
     "category": "Memory",
     "undo": false,
     "settings": {},
-    "demo": true
+    "demo": true,
+    "music": "none"
 }

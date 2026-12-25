@@ -27,6 +27,7 @@
     "background": "wild",
     "height": 1.6,
     "undo": false,
+    "music": "goo-market",
     "daily": false,
     "timer": false,
     "keep": true,
@@ -109,7 +110,8 @@
             "moreshops": ["pip", "Everyone wants more shops.", "shop"],
             "morework": ["pip", "There's room for more workshops.", "work"],
             "king": ["rosy", "The King's by a gloomy home. Cheer it up!", "park"],
-            "fine": ["rosy", "Everyone's happy. What a lovely town!", ""]
+            "fine": ["rosy", "Everyone's happy. What a lovely town!", ""],
+            "first": ["moss", "Drag out a road from the end of this one. Homes go beside it!", "road"]
         },
         "callers": [
             {"id": "family", "who": "bao", "says": "We're a big family with small bags. Is there room in your town?", "picks": [{"says": "Move right in", "gives": "movers", "n": 4, "reply": "Welcome, all of you!"}, {"says": "Stay a night", "gives": "coins", "n": 50, "reply": "They paid for their stay"}]},

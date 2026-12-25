@@ -2,7 +2,7 @@
 //! nothing, and there's a step for each line of how to play.
 
 mod common;
-use common::{games, open, read};
+use common::{games, many, open, read};
 use fabric_engine_web::Player;
 use serde_json::Value;
 
@@ -58,7 +58,8 @@ fn check(id: &str) -> Result<(), String> {
 
 #[test]
 fn every_games_guide_can_be_played() {
-    let wrong: Vec<String> = games().into_iter().filter_map(|(id, _)| check(&id).err().map(|error| format!("{id}, {error}"))).collect();
+    let all = games();
+    let wrong: Vec<String> = many(all.len(), |i| check(&all[i].0).err().map(|error| format!("{}, {error}", all[i].0))).into_iter().flatten().collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 

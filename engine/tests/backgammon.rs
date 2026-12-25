@@ -2,8 +2,8 @@
 //! rivals that each beat the one below.
 
 mod common;
-use common::{open, press_spot};
-use fabric_engine_web::{Player, Random};
+use common::{enough, open, press_spot};
+use fabric_engine_web::{Player, PointerPhase, Random};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
@@ -311,23 +311,20 @@ fn the_king_beats_granny_marl() {
 /// A child who sends goos back when they can, and else goes with the one farthest behind.
 #[test]
 fn a_child_can_beat_sprig() {
-    let won = (0..10)
-        .filter(|seed| {
-            let mut player = open(GAME, 0, *seed).unwrap();
-            loop {
-                settle(&mut player);
-                if player.is_finished() {
-                    return player.status().unwrap().won;
-                }
-                let board = Board::of(&player);
-                let (from, to, _) = board.allowed().into_iter().max_by_key(|step| (step.1 > 0 && board.sides[1][25 - step.1] == 1, step.1 > 0 && board.sides[0][step.1] > 0, step.0)).unwrap();
-                player.act(&json!(["set", { "picked": from }])).unwrap();
-                press_spot(&mut player, &format!("to{to}"));
+    let won = enough(6, 10, |seed| {
+        let mut player = open(GAME, 0, seed as u64).unwrap();
+        loop {
+            settle(&mut player);
+            if player.is_finished() {
+                return player.status().unwrap().won;
             }
-        })
-        .count();
-    println!("a child beat Sprig {won} of 10");
-    assert!(won >= 6, "{won}");
+            let board = Board::of(&player);
+            let (from, to, _) = board.allowed().into_iter().max_by_key(|step| (step.1 > 0 && board.sides[1][25 - step.1] == 1, step.1 > 0 && board.sides[0][step.1] > 0, step.0)).unwrap();
+            player.act(&json!(["set", { "picked": from }])).unwrap();
+            press_spot(&mut player, &format!("to{to}"));
+        }
+    });
+    assert!(won, "a child beat Sprig less than 6 times of 10");
 }
 
 #[test]
@@ -402,4 +399,30 @@ fn a_demo_plays_by_itself() {
     println!("steps {steps:?}, a goo was shown picked at least {shortest:.2}s");
     assert!(steps[0] > 20 && steps[1] > 20 && hit && double && (off[0] || off[1]));
     assert!(shortest > 0.8);
+}
+
+/// With a goo picked, a finger beside a place it can go to takes the nearest, can slide to another, and does nothing far from both.
+#[test]
+fn a_finger_slides_to_the_place_it_means() {
+    let mut player = open(GAME, FRIEND, 1).unwrap();
+    let ready = |player: &mut Player| {
+        set(player, &[(12, 1), (1, 2)], &[(20, 2)], &[2, 4]);
+        player.act(&json!(["set", { "picked": 12 }])).unwrap();
+    };
+    ready(&mut player);
+    let at = |id: &str| player.spots().iter().find(|s| s.id == id).unwrap().middle();
+    let (near, far) = (at("to10"), at("to8"));
+    let mut slide = |from: (f32, f32), to: (f32, f32)| {
+        ready(&mut player);
+        player.pointer(PointerPhase::Down, from.0, from.1).unwrap();
+        player.pointer(PointerPhase::Move, to.0, to.1).unwrap();
+        player.items(true).unwrap();
+        player.pointer(PointerPhase::Up, to.0, to.1).unwrap();
+        let me = Board::of(&player).sides[0];
+        [12, 10, 8].into_iter().find(|p| me[*p] == 1).unwrap()
+    };
+    assert_eq!(slide(near, far), 8);
+    assert_eq!(slide(far, near), 10);
+    assert_eq!(slide((far.0, far.1 + 0.06), (far.0, far.1 + 0.06)), 8);
+    assert_eq!(slide(near, (1.0 - near.0, near.1 + 0.5)), 12);
 }

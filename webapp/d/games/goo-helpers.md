@@ -54,7 +54,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move the ring with the arrow keys, and press Enter to give a job. J or 1 to 8 picks a job, P pauses, F goes faster, R goes back a few seconds, M opens the map, and R skips the story.
+On a keyboard: move the ring with the arrow keys, and press Enter to give a job. J or 1 to 8 picks a job, H gives a hint, P pauses, F goes faster, R goes back a few seconds, M opens the map, and R skips the story.
 
 With a controller, on a phone or a computer: move the ring with the stick or D-pad, and press A to give a job. X picks the next job, Y pauses, B goes back a few seconds, LB goes faster, and RB goes to the buttons and back. Start pauses.
 
@@ -69,6 +69,7 @@ With a controller, on a phone or a computer: move the ring with the stick or D-p
 - A goo that puffs up as a Cushion on its way down lands safely too.
 - When only goos with jobs are left, they let go by themselves, one after another, and walk home.
 - After the last level there's always another, made just for you, and harder as you go.
+- **Hint** shows where a job belongs, one more each time you press it. The numbers are their order.
 
 </webui-content>
 </webui-tabs>

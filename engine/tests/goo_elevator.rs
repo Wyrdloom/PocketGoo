@@ -123,6 +123,29 @@ fn taps_make_a_list_and_keys_go_a_floor() {
 }
 
 #[test]
+fn on_a_screen_of_any_width_a_tap_sends_the_lift_on_its_side_to_that_floor() {
+    for beside in [0.0_f32, 0.6, 0.9, 1.3] {
+        let mut game = at_day(11);
+        game.set_spare([beside, 0.0]).unwrap();
+        for (lift, x) in [(0, 0.3 - beside * 0.6), (1, 0.7 + beside * 0.6)] {
+            // Down the whole screen, every floor in turn, each with room for a finger
+            let mut sent: Vec<(i64, usize)> = vec![];
+            for step in 9..78 {
+                game.act(&json!(["set", { "lifts": [{ "y": 0.0, "to": [], "open": 1.0, "at": 0 }, { "y": 0.0, "to": [], "open": 1.0, "at": 0 }], "tapped": [-1, -1, 0.0] }])).unwrap();
+                let y = step as f32 * 0.02;
+                game.pointer(PointerPhase::Down, x, y).unwrap();
+                game.pointer(PointerPhase::Up, x, y).unwrap();
+                if let Some(floor) = game.state()["lifts"][lift]["to"][0].as_i64() {
+                    match sent.last_mut() { Some(last) if last.0 == floor => last.1 += 1, _ => sent.push((floor, 1)) }
+                }
+            }
+            assert_eq!(sent.iter().map(|s| s.0).collect::<Vec<_>>(), (1..8).rev().collect::<Vec<_>>(), "{beside} beside, lift {lift}");
+            assert!(sent.iter().all(|s| s.1 >= 5), "{beside} beside: {sent:?}");
+        }
+    }
+}
+
+#[test]
 fn wishes_come_true() {
     let goo = |id: i64, from: i64, to: i64, wish: &str, pal: i64| json!({ "id": id, "from": from, "to": to, "wish": wish, "had": false, "pal": pal, "at": "wait", "x": -1.75, "y": from, "lift": 0, "seat": 0, "left": 60.0, "stops": 0, "t": 0.0, "kind": id });
     let run = |goos: Value, stops: &[i64]| {

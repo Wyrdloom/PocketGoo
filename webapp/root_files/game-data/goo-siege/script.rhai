@@ -764,6 +764,8 @@ fn draw() {
     this.look();
     let land = this.land();
     sky(land.sky[0], land.sky[1]);
+    // (Hills fade the further back they stand, so what can be hit stands out from them)
+    let far = this.cam[2] * 1.866; haze(land.sky[1], far + 12.0, far + 95.0);
     this.draw_land(land);
     this.draw_sling();
     for t in this.things { if t.kind != "floor" { this.draw_thing(t, land); } }
@@ -847,8 +849,22 @@ fn draw_land(land) {
             let color = if i % 2 == 0 { land.hill } else { land.away };
             switch n {
                 0 => solid_ball(#{ x: x, y: -2.0, z: z, w: 24, h: h * 1.7, d: 14, color: color, look: "grass" }),
-                1 => { solid_block(#{ x: x, y: h * 0.4, z: z, w: 7 + luck(i) * 5, h: h * 1.1, d: 8, round: 0.5, color: color, look: "rock" }); solid_block(#{ x: x + 1, y: h * 0.2, z: z + 1.5, w: 11 + luck(i) * 4, h: h * 0.6, d: 9, round: 0.5, color: color, look: "rock" }); }
-                2 => { solid_can(#{ x: x, y: h * 0.8, z: z, w: 19, h: h * 1.9, top: 0, color: color, look: "rock" }); solid_can(#{ x: x, y: h * 1.36, z: z, w: 8.6, h: h * 0.82, top: 0, color: "light" }); }
+                // (Mesas, worn into ledges of lighter and darker stone, with broken pieces at the foot)
+                1 => {
+                    let wide = 9.0 + luck(i) * 7.0; let up = -1.0; let k = 0;
+                    while up < h * 0.95 { let tall = 1.6 + luck(i * 7 + k) * 2.2; let w = wide * (1.12 - 0.05 * k - (k % 3) * 0.035); solid_can(#{ x: x + (luck(i + k * 3) - 0.5) * 0.7, y: up + tall / 2.0, z: z, w: w, d: w * 0.8, h: tall + 0.2, top: 0.94, round: 0.35, color: mix(color, ["rock1", "rock2", "rock3"][k % 3], 0.55) }); up += tall; k += 1; }
+                    for k in 0..3 { let w = 2.6 + luck(i + k * 5) * 2.4; solid_can(#{ x: x + (k - 1) * wide * 0.62, y: w * 0.28 - 0.6, z: z + wide * 0.42, w: w * 1.6, h: w, top: 0.6, round: 0.6, turn: k * 50, color: mix(color, "rock2", 0.4) }); }
+                }
+                // (Each peak has shoulders of its own, and snow that runs down its ridges)
+                2 => {
+                    for k in 0..6 {
+                        let a = k * 1.2566 + luck(i) * 6.0; let far = if k == 0 { 0.0 } else { 5.4 + luck(i + k * 2) * 2.4 };
+                        let tall = if k == 0 { h * 1.4 } else { h * (0.6 + luck(i * 3 + k) * 0.45) }; let wide = if k == 0 { 20.0 } else { 10.0 + luck(i + k) * 6.0 }; let turn = luck(i * 5 + k) * 60.0;
+                        let px = x + sin(a) * far; let pz = z + cos(a) * far * 0.7; let snow = 0.42 + luck(i + k) * 0.12;
+                        solid_can(#{ x: px, y: tall / 2.0 - 1.0, z: pz, w: wide, h: tall, top: 0, sides: 6, turn: turn, color: color });
+                        solid_can(#{ x: px, y: tall * (1.0 - snow / 2.0) - 1.0, z: pz, w: wide * snow * 1.05, h: tall * snow, top: 0, sides: 6, turn: turn, color: "light" });
+                    }
+                }
                 _ => { solid_block(#{ x: x, y: h * 0.7, z: z, w: 5.4, h: h * 1.6, d: 5, color: color, look: "stone" }); solid_can(#{ x: x, y: h * 1.5 + 2.4, z: z, w: 7.6, h: 5, top: 0, color: "roof" }); solid_block(#{ x: x + 5.7, y: h * 0.45, z: z, w: 7, h: h, d: 3, color: color, look: "stone" }); for k in 0..2 { solid_block(#{ x: x - 0.9 + k * 1.8, y: h * (0.8 + k * 0.3), z: z + 2.6, w: 0.9, h: 1.6, d: 0.1, round: 0.1, color: "window", look: "glow" }); } }
             }
         }

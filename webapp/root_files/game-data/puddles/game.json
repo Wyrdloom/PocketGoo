@@ -10,12 +10,14 @@
         "Drag across cells to spread a puddle of goo over them. It has to be a rectangle.",
         "Each puddle covers exactly one goo, and as many cells as the goo's number.",
         "Fill the whole board with no puddles overlapping. A puddle that can't be right has a red edge.",
-        "Tap a puddle to mop it up. **Hint** points at a goo to think about."
+        "Tap a puddle to mop it up. **Hint** points at a goo to think about.",
+        "Some boards have a twist. **Shy goos** show a question mark, and you work out their size. **Stones** stay dry, so go around them."
     ],
     "tips": [
         "Start with the largest goos and the ones in corners, which fit the fewest ways.",
         "A goo with a prime number, such as 5 or 7, can only be one long strip.",
-        "Find a cell that only one goo can reach. It has to belong to that goo."
+        "Find a cell that only one goo can reach. It has to belong to that goo.",
+        "Leave shy goos for last. Once the others have their puddles, there's often only one way left."
     ],
     "keys": "Move with the arrow keys, press Enter at one corner of a puddle, then Enter again at the opposite corner. Press H for a hint.",
     "background": "backdrop",
@@ -26,7 +28,10 @@
         { "name": "6 by 6", "rows": 6, "cols": 6, "most": 8 },
         { "name": "5 by 5", "rows": 5, "cols": 5, "most": 6 },
         { "name": "7 by 7", "rows": 7, "cols": 7, "most": 9 },
-        { "name": "8 by 8", "rows": 8, "cols": 8, "most": 10 }
+        { "name": "8 by 8", "rows": 8, "cols": 8, "most": 10 },
+        { "name": "Shy goos", "rows": 6, "cols": 6, "most": 8, "shy": 3 },
+        { "name": "Stones", "rows": 7, "cols": 7, "most": 8, "stones": 6 },
+        { "name": "Shy goos and stones", "rows": 7, "cols": 7, "most": 8, "shy": 4, "stones": 5 }
     ],
     "colors": {
         "backdrop": "#bfe4ff",
@@ -46,11 +51,15 @@
         "goo6": "#f58cc4",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "hint": "#ff7a1a"
+        "hint": "#ff7a1a",
+        "bed": "#5a8f9a59",
+        "stone": "#6f7888",
+        "stone_top": "#98a3b3"
     },
     "sounds": {
         "spread": { "wave": "sine", "from": 260, "to": 200, "time": 0.12, "volume": 0.3 },
         "right": { "wave": "sine", "from": 300, "to": 640, "time": 0.18, "volume": 0.4 },
+        "no": { "wave": "square", "from": 180, "to": 140, "time": 0.1, "volume": 0.12 },
         "idea": { "wave": "sine", "from": 520, "to": 760, "time": 0.14, "volume": 0.3 }
     },
     "pieces": [

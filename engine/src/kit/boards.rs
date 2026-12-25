@@ -411,7 +411,8 @@ fn worth(rules: &str, board: &Board, player: i8) -> i32 {
             let can = |p| flips(board, p).count() as i32;
             sum += (can(1) - can(2)) * 6;
         }
-        "spread" => sum = board.iter().flatten().map(|&piece| [0, 10, -10][piece as usize]).sum(),
+        // (Any other piece only fills its square)
+        "spread" => sum = board.iter().flatten().map(|&piece| match piece { 1 => 10, 2 => -10, _ => 0 }).sum(),
         _ => {
             for (r, row) in board.iter().enumerate() {
                 for (c, &piece) in row.iter().enumerate() {
@@ -440,7 +441,94 @@ fn thin(rules: &str, turns: &mut Vec<Move>) {
 
 const WIN: i32 = 1_000_000;
 
-fn look(rules: &str, board: &Board, player: i8, ahead: u32, mut low: i32, high: i32, passed: bool) -> i32 {
+/// Flip on a board of 8 by 8, with a bit for each cell, which looks ahead many times faster than cell by cell. It gives just
+/// what `look` would.
+mod bits {
+    use super::Board;
+
+    /// Cells that aren't in the first column, and aren't in the last.
+    const NOT_FIRST: u64 = 0xfefe_fefe_fefe_fefe;
+    const NOT_LAST: u64 = 0x7f7f_7f7f_7f7f_7f7f;
+
+    pub fn sides(board: &Board, player: i8) -> Option<(u64, u64)> {
+        if board.len() != 8 || board[0].len() != 8 {
+            return None;
+        }
+        let of = |who: i8| board.iter().flatten().enumerate().filter(|(_, piece)| **piece == who).fold(0, |all, (i, _)| all | 1 << i);
+        Some((of(player), of(3 - player)))
+    }
+
+    /// Every cell moved one step in one of the eight ways, without coming in again at the other side.
+    fn moved(cells: u64, way: usize) -> u64 {
+        match way {
+            0 => (cells & NOT_LAST) << 1,
+            1 => (cells & NOT_FIRST) >> 1,
+            2 => cells << 8,
+            3 => cells >> 8,
+            4 => (cells & NOT_LAST) << 9,
+            5 => (cells & NOT_FIRST) >> 9,
+            6 => (cells & NOT_FIRST) << 7,
+            _ => (cells & NOT_LAST) >> 7,
+        }
+    }
+
+    /// The places where a piece traps some of the other side's.
+    fn places(mine: u64, theirs: u64) -> u64 {
+        (0..8).fold(0, |all, way| {
+            let run = (0..5).fold(moved(mine, way) & theirs, |run, _| run | moved(run, way) & theirs);
+            all | moved(run, way)
+        }) & !(mine | theirs)
+    }
+
+    /// The pieces a new one traps.
+    fn trapped(mine: u64, theirs: u64, at: u64) -> u64 {
+        (0..8).fold(0, |all, way| {
+            let run = (0..5).fold(moved(at, way) & theirs, |run, _| run | moved(run, way) & theirs);
+            if moved(run, way) & mine == 0 { all } else { all | run }
+        })
+    }
+
+    /// The same as `worth` has for flip.
+    fn worth(mine: u64, theirs: u64) -> i32 {
+        const CORNERS: u64 = 0x8100_0000_0000_0081;
+        const BESIDE: u64 = 0x4281_0000_0000_8142;
+        const INSIDE: u64 = 0x0042_0000_0000_4200;
+        const EDGES: u64 = 0xff81_8181_8181_81ff & !CORNERS & !BESIDE;
+        const REST: u64 = !(CORNERS | BESIDE | INSIDE | EDGES);
+        let count = |cells: u64| (mine & cells).count_ones() as i32 - (theirs & cells).count_ones() as i32;
+        let can = places(mine, theirs).count_ones() as i32 - places(theirs, mine).count_ones() as i32;
+        count(CORNERS) * 100 - count(BESIDE) * 20 - count(INSIDE) * 40 + count(EDGES) * 8 + count(REST) + can * 6
+    }
+
+    pub fn look(mine: u64, theirs: u64, ahead: u32, mut low: i32, high: i32, passed: bool) -> i32 {
+        if ahead == 0 {
+            return worth(mine, theirs);
+        }
+        let mut left = places(mine, theirs);
+        if left == 0 {
+            return if passed { (mine.count_ones() as i32 - theirs.count_ones() as i32) * 10_000 } else { -look(theirs, mine, ahead, -high, -low, true) };
+        }
+        while left != 0 {
+            let at = left & left.wrapping_neg();
+            left ^= at;
+            let taken = trapped(mine, theirs, at);
+            low = low.max(-look(theirs & !taken, mine | taken | at, ahead - 1, -high, -low, false));
+            if low >= high {
+                break;
+            }
+        }
+        low
+    }
+}
+
+fn look(rules: &str, board: &Board, player: i8, ahead: u32, low: i32, high: i32, passed: bool) -> i32 {
+    match bits::sides(board, player) {
+        Some((mine, theirs)) if rules == "flip" => bits::look(mine, theirs, ahead, low, high, passed),
+        _ => look_by_cells(rules, board, player, ahead, low, high, passed),
+    }
+}
+
+fn look_by_cells(rules: &str, board: &Board, player: i8, ahead: u32, mut low: i32, high: i32, passed: bool) -> i32 {
     if rules == "line" && winning_line(board, 4).is_some() {
         return -WIN - ahead as i32;
     }
@@ -452,7 +540,7 @@ fn look(rules: &str, board: &Board, player: i8, ahead: u32, mut low: i32, high: 
     if turns.is_empty() {
         return match rules {
             "checkers" => -WIN - ahead as i32,
-            "flip" | "spread" if !passed => -look(rules, board, 3 - player, ahead, -high, -low, true),
+            "flip" | "spread" if !passed => -look_by_cells(rules, board, 3 - player, ahead, -high, -low, true),
             "flip" | "spread" => {
                 let count = |p| board.iter().flatten().filter(|&&v| v == p).count() as i32;
                 (count(player) - count(3 - player)) * 10_000
@@ -469,7 +557,7 @@ fn look(rules: &str, board: &Board, player: i8, ahead: u32, mut low: i32, high: 
         if play(rules, &mut next, &turn, player).is_err() {
             continue;
         }
-        low = low.max(-look(rules, &next, 3 - player, ahead - 1, -high, -low, false));
+        low = low.max(-look_by_cells(rules, &next, 3 - player, ahead - 1, -high, -low, false));
         if low >= high {
             break;
         }
@@ -504,4 +592,34 @@ pub fn better(rules: &str, board: &Board, player: i8, ahead: u32, turn: &Move, l
     play(rules, &mut next, turn, player)?;
     let value = -look(rules, &next, 3 - player, ahead - 1, -WIN * 10, -low.unwrap_or(-WIN * 10), false);
     Ok((low.is_none_or(|low| value > low)).then_some(value))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Matches of flip played at random, passes and full boards among them.
+    #[test]
+    fn flip_is_worth_the_same_with_bits_as_cell_by_cell() {
+        let mut random = Random::new(3);
+        let mut looks = 0;
+        for _ in 0..12 {
+            let mut board = vec![vec![0; 8]; 8];
+            (board[3][3], board[3][4], board[4][3], board[4][4]) = (2, 1, 1, 2);
+            let (mut player, mut passed) = (1, false);
+            loop {
+                let (mine, theirs) = bits::sides(&board, player).unwrap();
+                for (ahead, low, high) in [(0, -WIN, WIN), (1, -WIN, WIN), (2, -40, 60), (3, -WIN, WIN)] {
+                    looks += 1;
+                    assert_eq!(bits::look(mine, theirs, ahead, low, high, passed), look_by_cells("flip", &board, player, ahead, low, high, passed), "{ahead} ahead for {player}: {board:?}");
+                }
+                let turns = moves("flip", &board, player).unwrap();
+                if turns.is_empty() && passed { break; }
+                passed = turns.is_empty();
+                if !passed { play("flip", &mut board, &turns[random.below(turns.len())], player).unwrap(); }
+                player = 3 - player;
+            }
+        }
+        assert!(looks > 2_000, "{looks}");
+    }
 }

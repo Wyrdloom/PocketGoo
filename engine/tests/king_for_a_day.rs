@@ -3,7 +3,7 @@
 
 mod common;
 use common::{keeps_its_wins, moment, open, press_spot};
-use fabric_engine_web::Player;
+use fabric_engine_web::{Player, PointerPhase};
 use serde_json::{Value, json};
 use std::collections::HashSet;
 
@@ -193,4 +193,27 @@ fn sliding_keys_and_saves() {
     press_spot(&mut again, "after");
     press_spot(&mut again, "shut");
     assert_eq!(again.state()["phase"], "visit");
+}
+
+/// A visitor who's leaned and let go of comes back to the middle a little at a time, answered or not.
+#[test]
+fn a_visitor_who_is_let_go_of_never_jumps() {
+    for (to, answered) in [(0.62, false), (0.8, true), (0.2, true)] {
+        let mut game = begin(3);
+        assert!(go_on(&mut game, 1));
+        for _ in 0..40 { game.frame(0.05).unwrap(); }
+        game.pointer(PointerPhase::Down, 0.5, 0.8).unwrap();
+        game.pointer(PointerPhase::Move, to, 0.8).unwrap();
+        let mut was = game.state()["lean"].as_f64().unwrap();
+        assert!(was.abs() > 0.4);
+        game.pointer(PointerPhase::Up, to, 0.8).unwrap();
+        for _ in 0..60 {
+            let now = game.state()["lean"].as_f64().unwrap();
+            assert!((now - was).abs() < 0.2, "slid to {to}, it jumps from {was} to {now}");
+            was = now;
+            game.frame(1.0 / 60.0).unwrap();
+        }
+        assert_eq!(was, 0.0, "slid to {to}");
+        assert_eq!(game.state()["phase"] == "reply", answered, "slid to {to}");
+    }
 }

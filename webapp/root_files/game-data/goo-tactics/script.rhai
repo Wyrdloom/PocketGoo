@@ -4,6 +4,8 @@
 // behind, `H` something tall, `w` water, `S` where the squad starts, `X` where to go, `C` a cage, `P` the paint pot, `B` the
 // boss, and `g`, `c`, `p`, `h`, `d` foes. `foes` and `exits` put them on higher ground, and `later` says who comes on which turn.
 //
+// From mission 13 on each has a `dare`, something extra to try for 6 more drops, and `tally` counts towards it.
+//
 // Everything is certain. After each thing a player does, `foresee` works out what the foes are going to do, in their order, and
 // End Turn plays exactly that. Then each foe moves and plans its next turn, so a player always sees it first.
 
@@ -21,6 +23,27 @@ fn theme() { #{ panel: "panel", ink: "ink", light: "light", star: "star", good: 
 
 fn mission() { make_level(this.stage) }
 fn land() { content("lands")[this.land_no] }
+
+fn dare_of(stage) { if stage > 12 { ["pair", "bonk", "calm", "tricks"][stage % 4] } else { "" } }
+fn dare_words(dare) { "Dare: " + switch dare { "pair" => "splat 2 in one turn", "bonk" => "bonk or splash 2 foes", "tricks" => "use 5 tricks", _ => "lose 4 hearts at most" } }
+// What there is to try, how far along it is, and whether it's done or can't be any more
+fn the_dare() {
+    let n = this.tally ?? 0;
+    switch this.dare ?? "" {
+        "pair" => #{ words: dare_words("pair"), done: n >= 2, gone: false },
+        "bonk" => #{ words: dare_words("bonk") + ", did " + min(n, 2), done: n >= 2, gone: false },
+        "tricks" => #{ words: dare_words("tricks") + ", did " + min(n, 5), done: n >= 5, gone: false },
+        "calm" => #{ words: dare_words("calm") + ", lost " + n, done: n <= 4 && this.phase == "won", gone: n > 4 },
+        _ => ()
+    }
+}
+fn dared() { let d = this.the_dare(); d != () && d.done && this.helped != true }
+fn count(what, n) {
+    if this.dare != what { return; }
+    let was = this.dared();
+    this.tally += n;
+    if !was && this.dared() { rise("Dare done!", 0.5, 0.4, 0.075, "star"); sound("grow"); }
+}
 
 /* ---- Setting up a mission ---- */
 
@@ -63,8 +86,36 @@ fn lay_out() {
     this.phase = "you";
     // (On the first turn nobody has noticed the squad yet, so there's time to look around)
     for i in 0..this.units.len() { if this.units[i].side == "foe" { this.units[i].plan = #{ kind: "nap" }; } }
+    this.moments = []; this.helped = false; this.rewinds = 0;
+    this.dare = dare_of(this.stage);
+    this.tally = 0;
+    this.pick_next();
+    this.keep_moment();
+    this.refresh();
+}
+
+// How it stood as each of the last turns began, so that a lost mission can go on from a little before
+fn keep_moment() {
+    let kept = this.moments ?? [];
+    kept.push(#{ turn: this.turn, units: [] + this.units, later: [] + this.later, puddles: [] + this.puddles, splatted: [] + this.splatted, popped: this.popped, next_id: this.next_id });
+    if kept.len() > 3 { kept.remove(0); }
+    this.moments = kept;
+}
+// Back to the turn before the one it was lost in, and one farther each time it's lost again. Everybody gets a heart for each time, and it's worth one star
+fn step_back() {
+    let kept = this.moments;
+    this.rewinds = (this.rewinds ?? 0) + 1;
+    for k in 0..this.rewinds { if kept.len() > 1 { kept.pop(); } }
+    let m = kept[kept.len() - 1];
+    this.turn = m.turn; this.units = [] + m.units; this.later = [] + m.later; this.puddles = [] + m.puddles; this.splatted = [] + m.splatted; this.popped = m.popped; this.next_id = m.next_id;
+    this.moments = kept;
+    for i in 0..this.units.len() { let u = this.units[i]; if u.side == "goo" { this.units[i].hp = min(u.hp + this.rewinds, u.most); } }
+    // (What losing paid is given back, or losing over and over would pay)
+    this.drops = max(this.drops - this.got, 0);
+    this.got = 0; this.helped = true; this.phase = "you"; this.mode = "hit"; this.back = []; this.queue = []; this.fx = []; this.ink = []; this.wait = 0.0; this.asked = 0; this.picked = 0;
     this.pick_next();
     this.refresh();
+    sound("back");
 }
 
 fn grown_in(kind, what) { let g = this.grown[kind]; if g == () { 0 } else { g[what] ?? 0 } }
@@ -389,7 +440,7 @@ fn name_squares() {
     if i >= 0 { own = this.units[i].z * 8 + this.units[i].x; }
     for c in 0..80 {
         let p = this.places[c];
-        let s = #{ id: "sq " + c % 8 + " " + c / 8, x: p[0], y: p[1], w: p[2], h: p[3], label: words[c] + ", row " + (c / 8 + 1) + ", column " + (c % 8 + 1) };
+        let s = #{ id: "sq " + c % 8 + " " + c / 8, aim: true, x: p[0], y: p[1], w: p[2], h: p[3], label: words[c] + ", row " + (c / 8 + 1) + ", column " + (c % 8 + 1) };
         // (First in the list is where the arrow keys begin)
         if c == own { all.insert(0, s); } else { all.push(s); }
     }
@@ -501,13 +552,15 @@ fn use_on(i, a) {
         // (It counts down at the end of each turn, this one too)
         this.units[i].cool = this.cool_of(u.kind) + 1;
         sound("trick");
+        this.count("tricks", 1);
         switch u.kind {
             "you" => {
                 let bend = this.flood([u.z * 8 + u.x], this.skill_reach(u), 3);
                 let end = this.tugged(bend, this.units[t]);
+                let a_foe = this.units[t].side == "foe";
                 this.fx.push(#{ kind: "arm", x: u.x, z: u.z, tx: a.at % 8, tz: a.at / 8, t: 0.0, color: "hero" });
                 this.walk(t, [[end.x, end.z]]);
-                if end.takes > 0 { this.hurt(a.id, end.takes, "Ouch"); }
+                if end.takes > 0 { this.hurt(a.id, end.takes, "Ouch"); if a_foe { this.count("bonk", 1); } }
                 // (A friend who was tugged may be where it should be)
             }
             "tack" => { this.units[t].stuck = 1; this.fx.push(#{ kind: "shot", x: u.x, z: u.z, tx: a.at % 8, tz: a.at / 8, t: 0.0, color: "tack" }); this.say_at(a.at, "Stuck!", "good"); }
@@ -564,6 +617,7 @@ fn hurt(id, takes, why) {
     if u.bubble { this.units[i].bubble = false; this.say_at(c, "Bubble!", "glass"); sound("block"); return false; }
     if u.guard { this.units[i].guard = false; this.say_at(c, "Shield!", "steel"); sound("block"); return false; }
     this.units[i].hp -= takes;
+    if u.side == "goo" && !u.twin { this.count("calm", min(takes, u.hp)); }
     this.units[i].kick = -1.0;
     this.say_at(c, (if why == "" { "" } else { why + " " }) + "-" + takes, if u.side == "foe" { "star" } else { "bad" });
     sound(if u.side == "foe" { "hit" } else { "hurt" });
@@ -577,7 +631,7 @@ fn splat(i) {
     let at = this.seen_at(u.z * 8 + u.x);
     burst(at.x, at.y, this.color_of(u), 16);
     sound("pop");
-    if u.side == "foe" { this.popped += 1; }
+    if u.side == "foe" { this.popped += 1; if this.phase == "you" { this.count("pair", 1); } }
     if u.side == "goo" && !u.twin && !u.guest && !this.splatted.contains(u.kind) { this.splatted.push(u.kind); }
     if u.side != "thing" { this.puddles.push([u.x, u.z, this.color_of(u), if u.side == "goo" && !u.twin { u.kind } else { "" }]); if this.puddles.len() > 10 { this.puddles.remove(0); } }
     this.units.remove(i);
@@ -589,7 +643,7 @@ fn push(id, dx, dz) {
     let u = this.units[i];
     let end = this.shove(u, dx, dz);
     if end.x != u.x || end.z != u.z { this.walk(i, [[end.x, end.z]]); }
-    if end.takes > 0 { this.hurt(id, end.takes, if inside(u.x + dx, u.z + dz) && this.water[(u.z + dz) * 8 + u.x + dx] { "Splash" } else { "Bonk" }); }
+    if end.takes > 0 { if u.side == "foe" { this.count("bonk", 1); } this.hurt(id, end.takes, if inside(u.x + dx, u.z + dz) && this.water[(u.z + dz) * 8 + u.x + dx] { "Splash" } else { "Bonk" }); }
 }
 
 fn color_of(u) { if u.side == "goo" { content("goos")[u.kind].color } else if u.side == "foe" { u.kind_color ?? content("foes")[u.kind].color } else { "drop" } }
@@ -692,9 +746,11 @@ fn new_turn() {
         if u.kind == "shell" || u.kind == "clank" { this.units[i].guard = true; }
     }
     this.phase = "you";
+    if this.dare == "pair" && !this.dared() { this.tally = 0; }
     if this.check_goal() { return; }
     this.picked = 0;
     this.pick_next();
+    this.keep_moment();
     sound("turn");
     this.refresh();
 }
@@ -854,14 +910,15 @@ fn needed() { this.need }
 
 fn pot_hearts() { for u in this.units { if u.kind == "pot" { return u.hp; } } 0 }
 fn third_star() { if this.goal == "hold" { this.pot_hearts() >= 6 } else { this.turn <= this.par } }
-fn third_words() { if this.goal == "hold" { "The pot keeps half" } else { "In " + this.par + " turns" } }
+fn third_words() { if this.goal == "hold" { "The pot keeps half" } else { "In " + counted(this.par, "turn") } }
 
 fn win() {
     this.phase = "won";
-    this.won = 1 + (if this.splatted.len() == 0 { 1 } else { 0 }) + (if this.third_star() { 1 } else { 0 });
+    this.won = if this.helped == true { 1 } else { 1 + (if this.splatted.len() == 0 { 1 } else { 0 }) + (if this.third_star() { 1 } else { 0 }) };
     while this.stars.len() < min(this.stage, 12) { this.stars.push(0); }
     let had = if this.stage <= 12 { this.stars[this.stage - 1] } else { 0 };
     this.got = if this.stage >= this.reached { 10 + this.won } else { 3 + max(this.won - had, 0) * 2 };
+    if this.dared() && this.stage >= this.reached { this.got += 6; }
     if this.stage <= 12 { this.stars[this.stage - 1] = max(had, this.won); }
     this.reached = max(this.reached, this.stage + 1);
     this.drops += this.got;
@@ -937,7 +994,7 @@ fn set_off() {
 /* ---- Buttons and other places to press ---- */
 
 fn map_button() { #{ id: "map", x: 0.875, y: 0.022, w: 0.105, h: 0.105, label: "Map of missions" } }
-fn end_buttons() { if this.phase == "won" { [["on", "Next"], ["again", "Again"], ["map", "Map"]] } else { [["on", "Try Again"], ["map", "Map"]] } }
+fn end_buttons() { if this.phase == "won" { [["on", "Next"], ["again", "Again"], ["map", "Map"]] } else { (if (this.moments ?? []).len() > 0 { [["rewind", "Step Back", "Go back a turn or two, and go on for one star"]] } else { [] }) + [["on", "Try Again"], ["map", "Map"]] } }
 fn the_map() {
     let names = [];
     for m in content("missions") { names.push(m.name); }
@@ -982,7 +1039,7 @@ fn spots() {
             let u = this.units[i];
             let k = content("goos")[u.kind];
             if u.hit > 0 { all.push(#{ id: "hit", x: 0.03, y: 1.435, w: 0.25, h: 0.135, label: k.act + ", takes " + u.hit + ". " + k.about }); }
-            if k.skill != "" && !u.twin { all.push(#{ id: "skill", x: 0.295, y: 1.435, w: 0.25, h: 0.135, label: k.skill + (if u.cool > 0 { ", ready in " + u.cool + " turns. " } else { ". " }) + k.skill_about }); }
+            if k.skill != "" && !u.twin { all.push(#{ id: "skill", x: 0.295, y: 1.435, w: 0.25, h: 0.135, label: k.skill + (if u.cool > 0 { ", ready in " + counted(u.cool, "turn") + ". " } else { ". " }) + k.skill_about }); }
         }
         if this.back.len() > 0 { all.push(#{ id: "back", x: 0.56, y: 1.435, w: 0.15, h: 0.135, label: "Take back the last move" }); }
         all.push(#{ id: "end", x: 0.725, y: 1.435, w: 0.245, h: 0.135, label: "End your turn" });
@@ -1007,7 +1064,7 @@ fn on_spot(id) {
             if id == "far" { n = this.reached; }
             if n > 0 { this.open_camp(n); }
         }
-        "won" | "lost" => { sound("tap"); if id == "on" { this.next_after(); } else if id == "again" { this.open_camp(this.stage); } }
+        "won" | "lost" => { sound("tap"); if id == "rewind" { if this.phase == "lost" { this.step_back(); } } else if id == "on" { this.next_after(); } else if id == "again" { this.open_camp(this.stage); } }
         "grow" => { if id.starts_with("learn") { this.learn(parse_int(id.sub_string(5))); } }
         "camp" => {
             sound("tap");
@@ -1097,8 +1154,8 @@ fn goal_words() {
         "all" => { let n = this.later.len(); for u in this.units { if u.side == "foe" { n += 1; } } if n == 1 { "Beat the last foe" } else { "Beat all " + n + " foes" } }
         "boss" => { for u in this.units { if u.boss { return "Beat " + content("foes")[u.kind].name; } } "Beat the boss" }
         "free" => if this.has("cage") { "Open the cage" } else { "Bring your friend home" },
-        "reach" => "Get " + this.needed() + " goos to the green",
-        _ => { let n = this.turns - this.turn + 1; if n == 1 { "Hold out: last turn!" } else { "Hold out: " + n + " turns" } }
+        "reach" => "Get " + counted(this.needed(), "goo") + " to the green",
+        _ => { let n = this.turns - this.turn + 1; if n == 1 { "Hold out: last turn!" } else { "Hold out: " + counted(n, "turn") } }
     }
 }
 
@@ -1356,6 +1413,8 @@ fn draw_board() {
         for l in this.later { if l[0] == this.turn + 1 { let c = l[3] * 8 + l[2]; this.mark(c, fade("swirl", 0.6), 0.9); } }
         if this.mode == "hit" { for c in this.reach { this.mark(c, fade("walk", if red.contains(c) { 0.35 } else { 0.5 }), 0.72); } }
         else { for a in this.aims { this.mark(a.at, fade("ring", 0.6), 0.8); } }
+        // The square a finger is on, before it lets go
+        let at = aimed(); if at != () && at.id != () && at.id.starts_with("sq ") { let p = at.id.split(" "); this.mark(parse_int(p[2]) * 8 + parse_int(p[1]), fade("light", 0.85), 1.0); }
         if own >= 0 { let u = this.units[own]; solid_can(#{ x: u.px - 3.5, y: this.high[u.z * 8 + u.x] * 0.5 + 0.05, z: u.pz - 4.5, w: 0.98 + wave(3.0, 0) * 0.03, h: 0.06, color: "light", look: "glow" }); }
     }
     for c in this.ink { solid_ball(#{ x: c % 8 - 3.5, y: 0.5 + wave(1.0, c) * 0.05, z: c / 8 - 4.5, w: 1.25, h: 1.1, color: fade("inky", 0.72) }); }
@@ -1547,6 +1606,8 @@ fn draw_top() {
     if this.goal == "hold" { badge("shield", "drop", "Turn " + this.turn, 0.6, 0.025, 0.255); }
     else { badge("star", if good { "star" } else { "off" }, "Turn " + this.turn + "/" + this.par, 0.6, 0.025, 0.255); }
     draw_map_button(map_button());
+    let d = if this.helped == true { () } else { this.the_dare() };
+    if d != () { badge(if d.gone { "cross" } else if d.done { "check" } else { "star" }, if d.gone { "bad" } else if d.done { "good" } else { "star" }, d.words, 0.02, 0.115, 0.7); }
 }
 
 fn draw_bar() {
@@ -1582,7 +1643,7 @@ fn draw_bar() {
         rect(0.295, top, 0.25, 0.135, 0.035, if on { "trick" } else { "off" });
         if this.mode == "skill" { frame(0.295, top, 0.25, 0.135, 0.035, 0.009, "light"); }
         text(k.skill, 0.42, top + 0.046, fits(k.skill, 0.23, 0.044), "light");
-        if u.cool > 0 { text(if u.cool == 1 { "next turn" } else { "in " + u.cool + " turns" }, 0.42, top + 0.095, 0.034, "light"); }
+        if u.cool > 0 { text(if u.cool == 1 { "next turn" } else { "in " + counted(u.cool, "turn") }, 0.42, top + 0.095, 0.034, "light"); }
         else { text("ready", 0.42, top + 0.095, 0.034, "light"); }
     }
     if this.back.len() > 0 { rect(0.56, top, 0.15, 0.135, 0.035, "shade"); frame(0.56, top, 0.15, 0.135, 0.035, 0.005, "off"); plain_sign("arrow", 0.61, top + 0.018, 0.05, 0.05, "light", 180); text("Back", 0.635, top + 0.1, 0.038, "light"); }
@@ -1623,11 +1684,12 @@ fn draw_camp() {
     let l = content("lands")[m.land];
     plain_rect(-2.0, -1.0, 5.0, 4.0, l.band);
     for k in 0..14 { plain_oval(luck(k) * 1.5 - 0.35, luck(k + 20) * 1.6, 0.4, 0.1, fade(l.tile2, 0.22)); }
-    text("Mission " + this.stage, 0.5, 0.055, 0.045, "star");
+    let more = if this.stage > 12 { dare_words(dare_of(this.stage)) + " (+6 drops)" } else { "Mission " + this.stage };
+    text(more, 0.5, 0.055, fits(more, 0.9, 0.045), "star");
     text(m.name, 0.5, 0.115, fits(m.name, 0.9, 0.07), "light");
     rect(0.04, 0.165, 0.92, 0.235, 0.045, "shade");
-    text(switch m.goal { "all" => "Beat every foe.", "boss" => "Beat the one in charge.", "free" => "Open the cage and bring your friend home.", "reach" => "Get " + m.need + " goos to the green squares.", _ => "Keep the paint pot safe for " + m.turns + " turns." }, 0.5, 0.207, 0.038, "light");
-    let stars = ["Win", "Nobody splatted", if m.goal == "hold" { "The pot keeps half" } else { "In " + m.par + " turns" }];
+    text(switch m.goal { "all" => "Beat every foe.", "boss" => "Beat the one in charge.", "free" => "Open the cage and bring your friend home.", "reach" => "Get " + counted(m.need, "goo") + " to the green squares.", _ => "Keep the paint pot safe for " + counted(m.turns, "turn") + "." }, 0.5, 0.207, 0.038, "light");
+    let stars = ["Win", "Nobody splatted", if m.goal == "hold" { "The pot keeps half" } else { "In " + counted(m.par, "turn") }];
     for i in 0..3 { let had = this.stage <= this.stars.len() && this.stars[this.stage - 1] > i; let x = 0.18 + i * 0.32; sign("star", x - 0.03, 0.245, 0.06, 0.06, if had { "star" } else { "off" }); text(stars[i], x, 0.34, fits(stars[i], 0.3, 0.036), "light"); }
     let size = this.squad_size();
     for i in 0..this.known.len() {
@@ -1663,7 +1725,7 @@ fn draw_grow() {
     sign("drop", 0.12, 0.15, 0.1, 0.12, "drop");
     rect(0.25, 0.185, 0.62, 0.05, 0.025, "deep");
     rect(0.255, 0.19, 0.61 * min(this.drops * 1.0 / setting("jar"), 1.0), 0.04, 0.02, "drop");
-    text(this.drops + " drops. A choice takes " + setting("jar") + ".", 0.56, 0.27, 0.038, "light");
+    text(counted(this.drops, "drop") + ". A choice takes " + setting("jar") + ".", 0.56, 0.27, 0.038, "light");
     text("Pick one", 0.5, 0.36, 0.05, "star");
     for i in 0..this.picks.len() {
         let p = this.picks[i];
@@ -1677,7 +1739,7 @@ fn draw_grow() {
         if p[1] != "skill" { text_left(how[1], 0.33, y + 0.155, 0.075, how[3]); }
         else { text_box(k.learn, 0.32, y + 0.105, 0.44, 0.12, 0.05, "trick"); }
         let now = switch p[1] { "hearts" => k.hp, "hit" => k.hit, "pace" => k.pace, _ => 0 } + this.grown_in(p[0], p[1]);
-        text_left(switch p[1] { "hearts" => now + " hearts now", "hit" => "Its hit takes " + now + " now", "pace" => "Walks " + now + " squares now", _ => "Its trick: " + k.skill }, 0.33, y + 0.27, 0.036, "soft");
+        text_left(switch p[1] { "hearts" => counted(now, "heart") + " now", "hit" => "Its hit takes " + now + " now", "pace" => "Walks " + counted(now, "square") + " now", _ => "Its trick: " + k.skill }, 0.33, y + 0.27, 0.036, "soft");
         sign(how[2], 0.79, y + 0.1, 0.12, 0.12, how[3]);
     }
 }
@@ -1694,7 +1756,7 @@ fn draw() {
     if this.talking() { this.draw_talk(); return; }
     if this.phase == "won" || this.phase == "lost" {
         let won = this.phase == "won";
-        let says = "+" + this.got + if this.got == 1 { " drop" } else { " drops" } + if won { if this.won == 3 { ". Nothing went wrong!" } else if this.splatted.len() > 0 { ". Somebody needs a rest." } else { ". Quicker is worth a star." } } else { ". Everybody rests up." };
+        let says = if won && this.dared() { "A dare done! " } else { "" } + "+" + this.got + if this.got == 1 { " drop" } else { " drops" } + if won { if this.won == 3 { ". Nothing went wrong!" } else if this.splatted.len() > 0 { ". Somebody needs a rest." } else { ". Quicker is worth a star." } } else { ". Everybody rests up." };
         let card = #{ title: if won { "Mission done!" } else { "Not this time" }, good: won, goo: "hero", says: says };
         if won { card.stars = this.won; }
         draw_card(card, this.end_buttons());

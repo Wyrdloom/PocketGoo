@@ -1,6 +1,7 @@
 {
     "name": "Peaks",
     "demo": true,
+    "music": "midnight-deck",
     "order": 5,
     "category": "Cards",
     "icon": "mountain",

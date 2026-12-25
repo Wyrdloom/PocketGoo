@@ -14,24 +14,29 @@ Pour goo from jar to jar until every jar holds one color, or wake up sleepy goo 
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/color-sort/1.webp" ratio="0.769">
+<app-guide-step number="1" image="/img/games/color-sort/1.webp" ratio="0.704">
 
 Tap a jar, then tap the one to pour it into. You can drag a jar too.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/color-sort/2.webp" ratio="0.769">
+<app-guide-step number="2" image="/img/games/color-sort/2.webp" ratio="0.704">
 
 Goo only goes on its own color, or into an empty jar, and a jar holds four.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/color-sort/3.webp" ratio="0.769">
+<app-guide-step number="3" image="/img/games/color-sort/3.webp" ratio="0.704">
 
 With sleepy goo, you only see what's on top. What's under it wakes up once you pour the rest away.
 
 </app-guide-step>
-<app-guide-step number="4" image="/img/games/color-sort/4.webp" ratio="0.769">
+<app-guide-step number="4" image="/img/games/color-sort/4.webp" ratio="0.704">
 
 Sort every color into its own jar. There's no clock, and you can undo as much as you like.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/color-sort/5.webp" ratio="0.704">
+
+**Hint** points out a good pour, and pressing it again makes it. When nothing works any more, it takes you back to where something did.
 
 </app-guide-step>
 </app-guide>
@@ -44,7 +49,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move with the arrow keys and press Enter to choose a jar, then Enter again on the one to pour into.
+On a keyboard: move with the arrow keys and press Enter to choose a jar, then Enter again on the one to pour into. H gives a hint.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 

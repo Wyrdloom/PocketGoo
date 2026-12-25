@@ -195,6 +195,8 @@ fn show_end() {
 /* ---- Pressing ---- */
 
 fn has_grid() { !this.on_map() && !this.talking() && this.phase == "play" }
+// On a phone held sideways: the letters, and beside them the buttons and the list
+fn sideways() { if this.has_grid() { [[0.03, 0.534, 0.94, 1.034], [0.03, 0.03, 0.94, 0.12], [0.02, 0.16, 0.96, 0.372]] } else { () } }
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.on_map() { return this.trek_spots(); }
@@ -265,7 +267,7 @@ fn finished() { false }
 fn share() {
     if this.trek.level == 0 && this.phase == "won" { return "Today's Word Search: " + this.stars_now() + " of 3 stars, and I read the hidden note" + if this.hints == 0 { " without a hint." } else { "." }; }
     if this.trek.reached < 2 { return ""; }
-    "I found " + min(this.trek.reached - 1, trek_last()) + " hidden notes and won " + this.trek_total() + " stars."
+    "I found " + min(this.trek.reached - 1, trek_last()) + " hidden notes and won " + counted(this.trek_total(), "star") + "."
 }
 
 /* ---- The demo ---- */

@@ -327,7 +327,7 @@ fn share() {
     if this.trek.level == 0 && this.phase == "won" { return "Today's Goo Shuffle: " + this.stars_now() + " of 3 stars."; }
     if this.trek.reached < 2 { return ""; }
     let got = 0; for s in this.trek.stars { got += s; }
-    "I kept my eye on the goo through " + min(this.trek.reached - 1, 30) + " shows and won " + got + " stars."
+    "I kept my eye on the goo through " + counted(min(this.trek.reached - 1, 30), "show") + " and won " + counted(got, "star") + "."
 }
 
 /* ---- Drawing ---- */
@@ -492,7 +492,7 @@ fn draw_words() {
     if this.phase == "won" {
         if this.talking() { return; }
         let m = this.misses;
-        this.draw_trek_end(#{ title: if m == 0 { "Bravo!" } else { "Well watched!" }, good: true, stars: this.stars_now(), goo: "bean", says: if m == 0 { if demo() { "Never lost sight of it." } else { "You never lost sight of it." } } else if m == 1 { "Only one slip." } else { "The goo got away " + m + " times." } });
+        this.draw_trek_end(#{ title: if m == 0 { "Bravo!" } else { "Well watched!" }, good: true, stars: this.stars_now(), goo: "bean", says: if m == 0 { if demo() { "Never lost sight of it." } else { "You never lost sight of it." } } else if m == 1 { "Only one slip." } else { "The goo got away " + counted(m, "time") + "." } });
         return;
     }
     draw_map_button(#{ x: 0.03, y: 0.03, w: 0.12, h: 0.12 });

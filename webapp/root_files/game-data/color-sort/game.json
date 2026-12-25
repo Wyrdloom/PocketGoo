@@ -8,7 +8,8 @@
         "Tap a jar, then tap the one to pour it into. You can drag a jar too.",
         "Goo only goes on its own color, or into an empty jar, and a jar holds four.",
         "With sleepy goo, you only see what's on top. What's under it wakes up once you pour the rest away.",
-        "Sort every color into its own jar. There's no clock, and you can undo as much as you like."
+        "Sort every color into its own jar. There's no clock, and you can undo as much as you like.",
+        "**Hint** points out a good pour, and pressing it again makes it. When nothing works any more, it takes you back to where something did."
     ],
     "tips": [
         "With sleepy goo, dig down in the jars early, while there's still room to look around.",
@@ -16,10 +17,10 @@
         "Look for a pour that uncovers a color you can already match somewhere else.",
         "A jar that's nearly one color is worth finishing first, because it's then out of the way."
     ],
-    "keys": "Move with the arrow keys and press Enter to choose a jar, then Enter again on the one to pour into.",
+    "keys": "Move with the arrow keys and press Enter to choose a jar, then Enter again on the one to pour into. H gives a hint.",
     "background": "backdrop",
     "backdrop": "glow",
-    "height": 1.3,
+    "height": 1.42,
     "solved": "All sorted!",
     "maker": "jars",
     "settings": { "names": "Red Blue Yellow Green Purple Orange Teal Magenta White Navy" },
@@ -37,6 +38,7 @@
         "shelf": "#4a8fd0", "bracket": "#3f7fc0", "alcove": "#6db3e08c", "cork": "#d3a066", "glass": "#d3ecf8",
         "good": "#3f8a2e",
         "pickd": "#1546c0",
+        "hint": "#ffd23c", "tool": "#2f6fb3", "tooltext": "#ffffff",
         "asleep": "#7d7596", "goo1": "#e2574c",
         "goo2": "#5a9be0",
         "goo3": "#f0d04a",
@@ -51,11 +53,15 @@
     "sounds": {
         "pick": { "wave": "sine", "from": 420, "to": 480, "time": 0.06, "volume": 0.25 },
         "pour": { "wave": "sine", "from": 240, "to": 420, "time": 0.2, "volume": 0.35 },
+        "idea": { "wave": "sine", "from": 520, "to": 780, "time": 0.16, "volume": 0.3 },
         "done": { "wave": "triangle", "from": 440, "to": 880, "time": 0.3, "volume": 0.4 }
     },
-    "pieces": [],
+    "pieces": [
+        { "type": "button", "id": "hint", "text": "Hint", "x": 0.03, "y": 1.295, "w": 0.22, "h": 0.11, "key": "h", "fill": "tool", "color": "tooltext" }
+    ],
     "category": "Relax",
     "daily": false,
+    "music": "paper-boats",
     "timer": false,
     "keep": true,
     "demo": true

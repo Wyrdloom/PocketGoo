@@ -14,7 +14,7 @@ fn until_asked(player: &mut Player) {
     for _ in 0..2000 {
         if player.spots().iter().any(|s| s.id == "skip") {
             press_spot(player, "skip");
-        } else if ["tell", "make", "close", "shop"].contains(&phase(player).as_str()) {
+        } else if ["board", "tell", "make", "close", "shop"].contains(&phase(player).as_str()) {
             return;
         } else {
             player.frame(0.05).unwrap();
@@ -59,7 +59,7 @@ fn play_day(player: &mut Player, mut choose: impl FnMut(&Player) -> Value) {
     loop {
         until_asked(player);
         match phase(player).as_str() {
-            "tell" => press_spot(player, "got"),
+            "tell" | "board" => press_spot(player, "got"),
             "make" => {
                 let order = choose(player);
                 put(player, &order);
@@ -99,11 +99,22 @@ fn a_good_memory_earns_the_whole_cafe_and_hears_every_story() {
         data["content"]["things"].as_array().unwrap().iter().map(|t| (t["id"].as_str().unwrap().to_string(), t["price"].as_i64().unwrap())).collect();
     let regulars = data["content"]["regulars"].as_array().unwrap().len();
     let mut player = begin(3);
-    let mut hidden = 0;
+    let (mut hidden, mut specials, mut changed) = (0, 0, 0);
     for day in 1..=90 {
         assert_eq!(number(&player, "day"), day);
         play_day(&mut player, |p| {
             hidden += i32::from(p.state()["who"][0]["usual"] == true);
+            let state = p.state();
+            let guest = &state["who"][state["at"].as_u64().unwrap() as usize];
+            if guest["ask"].is_string() {
+                specials += 1;
+                // Asked for just as it was on the board, or with one thing changed, which is said
+                let (want, board) = (&guest["want"], &state["special"]["want"]);
+                let same = ["cup", "drink", "tops", "treat"].iter().filter(|part| want[*part] == board[*part]).count();
+                let ask = guest["ask"].as_str().unwrap();
+                assert!(ask.ends_with("yesterday!") || same == if ask.ends_with("please!") { 4 } else { 3 }, "{ask}: {want} and {board}");
+                changed += i32::from(same == 3);
+            }
             wanted(p)
         });
         // Closed and opened again, all of it is still there
@@ -116,10 +127,11 @@ fn a_good_memory_earns_the_whole_cafe_and_hears_every_story() {
         shop(&mut player, &prices);
         let state = player.state();
         if state["own"].as_object().unwrap().len() == prices.len() && state["gifts"].as_array().unwrap().len() == regulars {
-            println!("all of it by day {day}, after {} guests", state["served"]);
+            println!("all of it by day {day}, after {} guests, {specials} specials, {changed} changed", state["served"]);
             assert_eq!(state["best"], state["served"], "every order was made by heart");
             assert!(day > 15, "it's over too soon");
             assert!(hidden > 10, "regulars come to ask for the usual");
+            assert!(specials > 20 && changed > 5, "{specials} specials, {changed} with something changed");
             return;
         }
     }
@@ -204,4 +216,46 @@ fn space_takes_and_serves_every_order_and_opens_the_next_day() {
         }
     }
     panic!("the day never ended");
+}
+
+#[test]
+fn at_any_width_everything_can_be_pressed_and_every_thing_bought() {
+    let things = data()["content"]["things"].as_array().unwrap().len();
+    for beside in [0.0_f32, 0.35, 0.6, 1.1, 1.6] {
+        let mut player = begin(3);
+        player.set_spare([beside, 0.0]).unwrap();
+        let a = if beside < 0.5 { 0.0 } else { beside };
+        let fits = |player: &Player, what: &str| {
+            let spots: Vec<_> = player.spots().iter().map(|s| (s.id.clone(), s.x, s.y, s.w, s.h)).collect();
+            for (i, s) in spots.iter().enumerate() {
+                assert!(s.1 >= -a && s.1 + s.3 <= 1.0 + a && s.2 >= 0.0 && s.2 + s.4 <= 1.6, "{what} at {beside}: {s:?}");
+                for o in &spots[i + 1..] {
+                    assert!(s.1 + s.3 <= o.1 + 0.001 || o.1 + o.3 <= s.1 + 0.001 || s.2 + s.4 <= o.2 + 0.001 || o.2 + o.4 <= s.2 + 0.001, "{what} at {beside}: {s:?} over {o:?}");
+                }
+            }
+        };
+        // (With everything on the shelves)
+        let set = |player: &mut Player, state: Value| player.act(&json!(["set", state])).unwrap();
+        set(&mut player, json!({ "served": 200, "coins": 0, "talk": [], "told": ["start", "shop", "all", "special", "ask", "swap", "before"] }));
+        press_spot(&mut player, "got");
+        fits(&player, "making");
+        press_spot(&mut player, "ask");
+        fits(&player, "asking again");
+        set(&mut player, json!({ "peek": false, "phase": "shop", "coins": 100_000, "talk": [] }));
+        // Every page of the shop, however many there are
+        for _ in 0..3 {
+            fits(&player, "the shop");
+            let ids: Vec<String> = player.spots().iter().map(|s| s.id.clone()).collect();
+            let own = player.state()["own"].as_object().unwrap().len();
+            for id in ids.iter().filter(|id| id.starts_with("thing")) {
+                press_spot(&mut player, id);
+            }
+            if player.state()["own"].as_object().unwrap().len() == things {
+                break;
+            }
+            assert!(player.state()["own"].as_object().unwrap().len() > own, "nothing new at {beside}");
+            press_spot(&mut player, "page");
+        }
+        assert_eq!(player.state()["own"].as_object().unwrap().len(), things, "at {beside}");
+    }
 }

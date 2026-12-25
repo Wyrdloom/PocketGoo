@@ -102,6 +102,13 @@ fn draw() {
     if !this.over && !this.computers() {
         for step in moves("flip", this.board, this.turn) { let c = cell(step.row, step.col); let g = 1.0 + 0.06 * wave(2.4, (step.row + step.col) * 0.5); goo(#{ x: c.x + c.w * (0.5 - 0.28 * g), y: c.y + c.h * (0.8 - 0.58 * g), w: c.w * 0.56 * g, h: c.h * 0.58 * g, color: "ghost" + this.turn, eyes: if this.turn == 1 { "round" } else { "slits" }, loose: 0 }); }
     }
+    // What the place under a finger would turn over
+    let at = if this.over || demo() || this.computers() { () } else { aimed() };
+    if at != () && moves("flip", this.board, this.turn).some(|step| step.row == at.row && step.col == at.col) {
+        let then = play_move("flip", this.board, #{ row: at.row, col: at.col }, this.turn);
+        for row in 0..8 { for col in 0..8 { if this.board[row][col] != 0 && this.board[row][col] != then[row][col] { let c = cell(row, col); ring(c.x + c.w * 0.03, c.y + c.h * 0.03, c.w * 0.94, c.h * 0.94, 0.011, side_look(this.turn).color); } } }
+        let c = cell(at.row, at.col); frame(c.x, c.y, c.w, c.h, 0.01, 0.01, "glow");
+    }
     if demo() && this.aim != () {
         let c = cell(this.aim.row, this.aim.col);
         ring(c.x, c.y, c.w, c.h, 0.014, "#ffd97a");

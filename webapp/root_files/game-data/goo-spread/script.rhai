@@ -1,13 +1,32 @@
 // Goo Spread: grow beside your goo, or leap two cells. Goo beside where you land joins your side. Player 1
-// is you, and 2 a rival, who talks (shared/rivals), or a friend.
+// is you, and 2 a rival, who talks (shared/rivals), or a friend. `place` is which of the content's `places` it's played in, and 3 on the board is a stone.
 
 fn side_name(player) { side_look(player).who }
 
 fn start(puzzle) {
     let board = table(7, 7, 0);
     board[6][0] = 1; board[0][6] = 1; board[0][0] = 2; board[6][6] = 2;
-    #{ board: board, turn: 1, wait: 0.0, from: (), last: (), slide: 0.0, says: "", over: false, won: 0, met: false, quip: "", quip_left: 0.0 }
+    #{ board: board, turn: 1, wait: 0.0, from: (), last: (), slide: 0.0, says: "", over: false, won: 0, met: false, quip: "", quip_left: 0.0, place: 0 }
 }
+
+/* ---- Places to play in, chosen before the first move ---- */
+
+fn can_choose() { !demo() && this.last == () && this.from == () && !this.over }
+// Stones where the place has them, and nothing else is there
+fn lay_stones(n) {
+    this.place = n;
+    let rows = content("places")[n].rows;
+    for row in 0..7 { for col in 0..7 { let at = this.board[row][col]; if at == 0 || at == 3 { this.board[row][col] = if rows[row].sub_string(col, 1) == "#" { 3 } else { 0 }; } } }
+}
+fn place_box() { let c = cell(3, 1); let d = cell(3, 5); #{ id: "place", x: c.x, y: c.y + 0.015, w: d.x + d.w - c.x, h: c.h - 0.03, label: "Board: " + content("places")[this.place ?? 0].name + ". Press for another" } }
+fn spots() { if this.can_choose() { [this.place_box()] } else { [] } }
+fn on_spot(id) {
+    if id != "place" || !this.can_choose() { return false; }
+    this.lay_stones(((this.place ?? 0) + 1) % content("places").len());
+    sound("place");
+    true
+}
+fn on_key(key) { if key == "b" { this.on_spot("place") } else { false } }
 
 fn on_tap(row, col) { this.choose_move("spread", row, col) }
 
@@ -53,7 +72,7 @@ fn finished() { if demo() { return false; } if !this.over || this.slide > 0.0 { 
 fn told() { if this.over { if this.won == 0 { "A draw" } else { side_does(this.won, "win!", "wins!") } } else { this.says + this.whose_turn() } }
 fn status() { this.sides_told() }
 
-fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => side_name(1), _ => side_name(2) } }
+fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 3 => "A stone", 1 => side_name(1), _ => side_name(2) } }
 
 fn draw() {
     let won = this.side_ahead();
@@ -64,6 +83,7 @@ fn draw() {
             let piece = this.board[row][col];
             if piece == 0 { continue; }
             let c = cell(row, col);
+            if piece == 3 { let g = 0.86 * grow("stone" + row + "-" + col); let w = c.w * g; let x = c.x + (c.w - w) / 2.0; let y = c.y + (c.h - w) / 2.0; rect(x, y, w, w, w * 0.34, "stone"); rect(x + w * 0.16, y + w * 0.12, w * 0.6, w * 0.48, w * 0.22, "stone2"); continue; }
             let x = c.x;
             let y = c.y;
             if this.slide > 0.0 && this.last.row == row && this.last.col == col {
@@ -94,6 +114,11 @@ fn draw() {
             }
         }
     }
+    if this.can_choose() {
+        let b = this.place_box(); let name = content("places")[this.place ?? 0].name;
+        draw_button(b, name, "tool", true);
+        plain_sign("arrow", b.x + b.w - 0.09, b.y + b.h / 2.0 - 0.02, 0.05, 0.04, "light");
+    }
     if demo() && this.aim != () { let c = cell(this.aim.row, this.aim.col); ring(c.x, c.y, c.w, c.h, 0.014, "#ffd97a"); }
     this.demo_banner();
 }
@@ -113,6 +138,7 @@ fn demo_new() {
     let fresh = start(());
     for key in fresh.keys() { this[key] = fresh[key]; }
     this.demo_games = games + 1;
+    this.lay_stones(this.demo_games % content("places").len());
     this.aim = (); this.thought = (); this.demo_t = 0.0; this.cheered = false; this.quiet = 0;
 }
 

@@ -1,9 +1,10 @@
 // Puddles: every goo spreads into a rectangle that covers as many cells as its number.
 // `puddles` is a list of #{ row, col, h, w }. `from` is where a new one starts, and `to` where it reaches so far. `answer`
-// is the puddles there have to be, and `tip` what a hint shows.
+// is the puddles there have to be, and `tip` what a hint shows. A shy goo has a size of 0 and takes any, and `stones` are the
+// cells that stay dry.
 
 fn start(puzzle) {
-    #{ rows: puzzle.rows, cols: puzzle.cols, clues: puzzle.clues, puddles: [], from: (), to: (), answer: puzzle.solution, tip: (), hints: 0 }
+    #{ rows: puzzle.rows, cols: puzzle.cols, clues: puzzle.clues, stones: puzzle.stones ?? [], puddles: [], from: (), to: (), answer: puzzle.solution, tip: (), hints: 0 }
 }
 
 fn box(a, b) {
@@ -19,8 +20,10 @@ fn goos(p) { this.clues.filter(|c| inside(p, c.row, c.col)) }
 
 fn is_right(p) {
     let goos = this.goos(p);
-    goos.len() == 1 && goos[0].size == p.h * p.w
+    goos.len() == 1 && (goos[0].size == p.h * p.w || goos[0].size == 0)
 }
+fn on_stone(p) { for s in this.stones ?? [] { if inside(p, s[0], s[1]) { return true; } } false }
+fn has_shy() { for c in this.clues { if c.size == 0 { return true; } } false }
 
 // The place of a puddle's first goo among them all.
 fn which(p) { for i in 0..this.clues.len() { if inside(p, this.clues[i].row, this.clues[i].col) { return i; } } 0 }
@@ -46,15 +49,16 @@ fn answer_for(clue) { for p in this.answer { if inside(p, clue.row, clue.col) { 
 fn same(a, b) { a.row == b.row && a.col == b.col && a.h == b.h && a.w == b.w }
 // How many ways a goo can still spread, with the puddles that are down
 fn ways(clue) {
-    let count = 0;
-    for h in 1..clue.size + 1 {
-        if clue.size % h != 0 { continue; }
-        let w = clue.size / h;
+    let count = 0; let shapes = [];
+    if clue.size > 0 { for h in 1..clue.size + 1 { if clue.size % h == 0 { shapes.push([h, clue.size / h]); } } }
+    else { for h in 1..this.rows + 1 { for w in 1..this.cols + 1 { if h * w <= 12 { shapes.push([h, w]); } } } }
+    for shape in shapes {
+        let h = shape[0]; let w = shape[1];
         for row in max(clue.row - h + 1, 0)..clue.row + 1 {
             for col in max(clue.col - w + 1, 0)..clue.col + 1 {
                 if row + h > this.rows || col + w > this.cols { continue; }
                 let p = #{ row: row, col: col, h: h, w: w };
-                if this.goos(p).len() != 1 { continue; }
+                if this.on_stone(p) || this.goos(p).len() != 1 { continue; }
                 let free = true;
                 for other in this.puddles { if meets(p, other) { free = false; break; } }
                 if free { count += 1; }
@@ -80,10 +84,11 @@ fn on_button(id) {
     for clue in this.clues {
         let done = false; for p in this.puddles { if inside(p, clue.row, clue.col) { done = true; } }
         if done { continue; }
-        let n = this.ways(clue);
+        // (A shy one last, when the others have made room for it)
+        let n = this.ways(clue) + if clue.size == 0 { 100 } else { 0 };
         if n < least { least = n; best = clue; }
     }
-    this.tip = #{ at: [best.row, best.col], more: false, says: if least == 1 { "This goo can spread only one way now." } else { "Try this goo. It has only " + least + " ways to spread." } };
+    this.tip = #{ at: [best.row, best.col], more: false, says: if best.size == 0 { "Look at the room around this shy goo. What's left for it?" } else if least == 1 { "This goo can spread only one way now." } else { "Try this goo. It has only " + least + " ways to spread." } };
     "keep"
 }
 // What a demo does: the goo with the fewest ways to go, as a hint finds it, and then its puddle
@@ -94,12 +99,17 @@ fn next_press() {
 }
 fn words() {
     if this.tip != () { return this.tip.says; }
-    let left = this.rows * this.cols; for p in this.puddles { left -= p.h * p.w; }
+    if this.puddles.is_empty() {
+        let shy = this.has_shy(); let dry = (this.stones ?? []).len() > 0;
+        if shy && dry { return "Shy goos hide their size, and stones stay dry"; } if shy { return "Work out what the shy goos hide"; } if dry { return "Stones stay dry. Go around them"; }
+    }
+    let left = this.rows * this.cols - (this.stones ?? []).len(); for p in this.puddles { left -= p.h * p.w; }
     if left == 0 { if this.finished() == false { "It's full, but a red puddle isn't right yet." } else { "Goo from edge to edge!" } } else { "" + left + (if left == 1 { " cell" } else { " cells" }) + " still dry" }
 }
 
 fn add(p) {
     this.tip = ();
+    if this.on_stone(p) { this.from = (); this.to = (); let a = cell(p.row, p.col); rise("Not over a stone", limit(a.x + a.w * p.w / 2, 0.25, 0.75), max(a.y, 0.06), 0.055, "ink"); shake(0.25); sound("no"); return; }
     this.puddles.retain(|other| !meets(p, other));
     this.puddles.push(p);
     this.from = ();
@@ -114,6 +124,7 @@ fn on_tap(row, col) {
         this.add(box(this.from, here));
         return true;
     }
+    if this.on_stone(box(here, here)) { return false; }
     let count = this.puddles.len();
     this.puddles.retain(|p| !inside(p, row, col));
     if this.puddles.len() < count { this.tip = (); return true; }
@@ -147,13 +158,14 @@ fn finished() {
         if !this.is_right(p) { return false; }
         covered += p.h * p.w;
     }
-    if covered < this.rows * this.cols { return false; }
+    if covered < this.rows * this.cols - (this.stones ?? []).len() { return false; }
     #{ won: true, text: "Solved!" + with_hints(this.hints) }
 }
 
 fn describe(row, col) {
     let says = "";
-    for clue in this.clues { if clue.row == row && clue.col == col { says += "Goo of " + clue.size + ". "; } }
+    for clue in this.clues { if clue.row == row && clue.col == col { says += if clue.size == 0 { "Shy goo of some size. " } else { "Goo of " + clue.size + ". " }; } }
+    if this.on_stone(#{ row: row, col: col, h: 1, w: 1 }) { return "Stone"; }
     for p in this.puddles { if inside(p, row, col) { says += "In a puddle " + p.h + " by " + p.w + (if this.is_right(p) { "" } else { ", not right yet" }); } }
     if says == "" { "Empty" } else { says }
 }
@@ -168,6 +180,11 @@ fn puddle(p, fill, wrong) {
 
 fn draw() {
     let colors = this.hues().map(|hue| "goo" + (hue + 1));
+    for s in this.stones ?? [] {
+        let c = cell(s[0], s[1]);
+        dent(c.x + c.w * 0.04, c.y + c.h * 0.04, c.w * 0.92, c.h * 0.92, c.w * 0.22, "bed");
+        rect(c.x + c.w * 0.12, c.y + c.h * 0.2, c.w * 0.74, c.h * 0.6, c.w * 0.28, "stone"); rect(c.x + c.w * 0.24, c.y + c.h * 0.13, c.w * 0.42, c.h * 0.42, c.w * 0.19, "stone_top");
+    }
     for p in this.puddles {
         // (Its goo's color, so that neighbors rarely match)
         if this.is_right(p) { puddle(p, colors[this.which(p)], false); } else { puddle(p, "unsure", true); }
@@ -180,7 +197,10 @@ fn draw() {
         for p in this.puddles { if inside(p, clue.row, clue.col) { mood = if this.is_right(p) { "happy" } else { "worried" }; } }
         // Its puddle is its own color, so a rim keeps it apart from that.
         goo(#{ name: "goo" + i, x: c.x + c.w * 0.07, y: c.y + c.h * 0.07, w: c.w * 0.86, h: c.h * 0.86, color: colors[i], mood: mood, face: 0.56, clear: 0.35, loose: 0.6 });
-        text(clue.size, c.x + c.w / 2, c.y + c.h * 0.68, c.h * (if clue.size > 9 { 0.36 } else { 0.42 }), "ink");
+        let size = clue.size;
+        // (A shy one says its size once it has a puddle)
+        if size == 0 { size = "?"; for p in this.puddles { if inside(p, clue.row, clue.col) { size = p.h * p.w; } } }
+        text(size, c.x + c.w / 2, c.y + c.h * 0.68, c.h * (if clue.size > 9 { 0.36 } else { 0.42 }), "ink");
     }
     if this.from != () {
         let p = box(this.from, this.to);

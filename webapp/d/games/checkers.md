@@ -31,7 +31,7 @@ A piece that reaches the far side becomes a king, which can move both ways.
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/checkers/4.webp" ratio="0.794">
 
-Take or block every piece to win.
+Take or block every piece to win. When only kings have moved for a while, you can call it a draw.
 
 </app-guide-step>
 </app-guide>
@@ -44,7 +44,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move with the arrow keys and press Enter to choose a piece, then Enter again where it should go.
+On a keyboard: move with the arrow keys and press Enter to choose a piece, then Enter again where it should go. Press D to call it a draw, once that's offered.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 

@@ -4,8 +4,10 @@
 // Each boss that's beaten leaves a gift to choose, counted in `gifts` by its id in the content. In a fight, `splash` is how full
 // the one bucket of goo is that can be tipped over the other side.
 
+// `bright` has two of your squares, others each stage, where a goo hits harder.
+
 fn start(puzzle) {
-    let game = #{ stage: 1, coins: setting("coins"), team: [], foes: [], fighters: [], shots: [], next_id: 1, chosen: -1, phase: "plan", time: 0.0, turn: 0, wait: 0.0, paid: 0, merges: 0, gifts: #{}, offers: [], splash: 0.0, squares: [] };
+    let game = #{ stage: 1, coins: setting("coins"), team: [], foes: [], fighters: [], shots: [], next_id: 1, chosen: -1, phase: "plan", time: 0.0, turn: 0, wait: 0.0, paid: 0, merges: 0, gifts: #{}, offers: [], splash: 0.0, bright: [], squares: [] };
     game.meet();
     look();
     for i in 0..15 {
@@ -25,6 +27,8 @@ fn strong(level) { 2.1 ** (level - 1) }
 // The other side of a stage. Every fifth has a boss that's worth half of it.
 fn meet() {
     this.foes = [];
+    // One in front, and one behind
+    this.bright = if this.stage > 2 { [random(5), 5 + random(5)] } else { [] };
     let left = worth(this.stage);
     let many = min(3 + this.stage / 2, 12);
     let order = shuffled([0, 1, 2, 3, 4]);
@@ -50,6 +54,9 @@ fn foe(kind, level, at, boss) { this.foes.push(#{ id: this.next_id, kind: kind, 
 // The middle of a square, across and down the field.
 fn place(at, mine) { [at % 5 - 2.0, if mine { 1.9 + at / 5 } else { -1.9 - at / 5 }] }
 
+// Every five stages the fight moves on to another land
+fn hue(name) { let all = content("lands"); let at = if this.phase == "won" { this.stage - 2 } else { this.stage - 1 }; all[at / 5 % all.len()][name] ?? name }
+fn is_bright(at) { (this.bright ?? []).contains(at) }
 fn best() { let best = 1; for t in this.team { best = max(best, t.level); } best }
 // Later on, new goos come at a higher level, so there's never a pile of small ones to merge.
 fn grade() { max(this.best() - 4, 1) }
@@ -87,11 +94,11 @@ fn spots() {
     let all = this.squares;
     for i in 0..all.len() {
         let t = this.who(i);
-        all[i].label = if t < 0 { "Empty square " + (i + 1) } else { switch this.team[t].kind { "sword" => "Sword goo ", "shield" => "Shield goo ", _ => "Wand goo " } + this.team[t].level };
+        all[i].label = if t < 0 { (if this.is_bright(i) { "Shining square " } else { "Empty square " }) + (i + 1) } else { switch this.team[t].kind { "sword" => "Sword goo ", "shield" => "Shield goo ", _ => "Wand goo " } + this.team[t].level };
         all[i].drag = t >= 0;
     }
     let i = 0;
-    for kind in this.kinds() { let b = this.buy_box(i); all.push(#{ id: kind, x: b.x, y: 1.365, w: b.w, h: 0.155, label: "Add a " + kind + " goo for " + this.price() + " coins" }); i += 1; }
+    for kind in this.kinds() { let b = this.buy_box(i); all.push(#{ id: kind, x: b.x, y: 1.365, w: b.w, h: 0.155, label: "Add a " + kind + " goo for " + counted(this.price(), "coin") }); i += 1; }
     let b = this.fight_box();
     all.push(#{ id: "fight", x: b.x, y: 1.365, w: b.w, h: 0.155, label: "Fight" });
     all
@@ -183,7 +190,7 @@ fn begin_fight() {
         for t in if side { this.team } else { this.foes } {
             let p = place(t.at, side);
             let boss = !side && t.boss == true;
-            let more = if side { 1.0 + 0.12 * this.gift(t.kind) } else { 1.0 };
+            let more = if side { (1.0 + 0.12 * this.gift(t.kind)) * if this.is_bright(t.at) { 1.4 } else { 1.0 } } else { 1.0 };
             let hp = 10.0 * strong(t.level) * (switch t.kind { "wand" => 0.6, "shield" => 2.1, _ => 1.0 }) * (if t.kind == "shield" { more } else { 1.0 });
             this.fighters.push(#{ id: t.id, mine: side, kind: t.kind, level: t.level, boss: boss, x: p[0], z: p[1], hp: hp, most: hp, hits: if t.kind == "shield" { 0.45 } else { more }, next: 0.5 + random() * 0.3, hurt: 0.0, lunge: 0.0, look: 0.0, to: -1, dx: 0.0, dz: if side { -1.0 } else { 1.0 } });
         }
@@ -335,7 +342,7 @@ fn fall() {
 
 fn finished() { false }
 
-fn status() { "Stage " + this.stage + ". " + this.coins + " coins" + (if this.phase == "fight" { ". Fighting" } else { "" }) }
+fn status() { "Stage " + this.stage + ". " + counted(this.coins, "coin") + (if this.phase == "fight" { ". Fighting" } else { "" }) }
 
 /* ---- Drawing ---- */
 
@@ -362,25 +369,42 @@ fn number(level, x, z, size, mine) {
     text("" + level, at.x, at.y + 0.001, if level > 9 { 0.034 } else { 0.042 }, "light");
 }
 
+// Ground, a paved floor with a low wall and posts, and trees, bushes, and stones around it
+fn draw_yard() {
+    solid_block(#{ x: 0, y: -0.5, z: 0, w: 40, h: 0.9, d: 40, color: this.hue("grass"), look: "grass" });
+    solid_block(#{ x: 0, y: -0.09, z: 0, w: 5.7, h: 0.18, d: 8.5, round: 0.05, color: "stone", look: "stone" });
+    solid_block(#{ x: 0, y: -0.06, z: 0, w: 6.5, h: 0.06, d: 9.0, round: 0.02, color: mix("stone", "ink", 0.35), look: "stone" });
+    for s in [-1, 1] {
+        for k in 0..9 { solid_block(#{ x: s * 3.02, y: 0.12, z: (k - 4) * 0.96, w: 0.3, h: 0.32 + luck(k * 3 + s + 2) * 0.1, d: 0.9, round: 0.06, turn: luck(k + s * 5 + 9) * 6 - 3, color: mix("stone", "light", luck(k + 11 * s + 20) * 0.2), look: "stone" }); }
+        for x in [-3.1, 3.1] { stand_box(x, 0.0, s * 4.35, 0.46, 0.5, 0.46, mix("stone", "light", 0.15), "stone"); stand_can(x, 0.5, s * 4.35, 0.09, 1.1, 1, "light"); put_ball(x, 1.66, s * 4.35, 0.18, "star"); }
+    }
+    for i in 0..8 {
+        let x = if i % 2 == 0 { -4.3 - i % 3 * 0.3 } else { 4.3 + i % 3 * 0.3 }; let z = -5.6 + i * 1.35;
+        solid_tree(#{ x: x, y: -0.05, z: z, w: 1.5, h: 2.0, color: this.hue("leaves"), trunk: "trunk", seed: i });
+        put_bush(x * 0.9, -0.05, z + 0.7, 0.7, 0.45, this.hue("leaves"));
+        solid_ball(#{ x: x * 0.88, y: 0.0, z: z - 0.5, w: 0.4 + luck(i) * 0.2, h: 0.28, d: 0.34, color: "stone", look: "stone" });
+    }
+}
+
 fn draw() {
     look();
-    sky("sky", "low");
-    solid_block(#{ x: 0, y: -0.5, z: 0, w: 40, h: 0.9, d: 40, color: "grass", look: "grass" });
-    solid_block(#{ x: 0, y: -0.09, z: 0, w: 5.7, h: 0.18, d: 8.5, round: 0.05, color: "stone", look: "stone" });
+    sky(this.hue("sky"), this.hue("low"));
+    // The yard they meet in, kept as one thing for each land
+    let yard = "yard" + this.hue("grass");
+    if model(yard) { this.draw_yard(); end_model(); }
+    solid_model(yard, #{ x: 0, y: 0, z: 0 });
+    for s in [-1, 1] { for x in [-3.1, 3.1] { for k in 0..3 { solid_block(#{ x: x - x / 3.1 * (0.14 + k * 0.17), y: 1.36 + wave(2.2, x + s - k * 0.7) * 0.03, z: s * 4.35, w: 0.18, h: 0.42 - k * 0.07, d: 0.04, turn: wave(2.2, x - k * 0.7) * 14.0, color: if s > 0 { "mine" } else { "theirs" } }); } } }
+    let tiles = [this.hue("tile"), this.hue("tile2")];
     for i in 0..15 {
         for mine in [true, false] {
             let p = place(i, mine);
             let dark = (i % 5 + i / 5) % 2 == 0;
-            let color = if mine { if dark { "tile" } else { "tile2" } } else { if dark { "redtile" } else { "redtile2" } };
+            let color = if mine { if this.is_bright(i) && this.phase != "won" { "gold" } else { tiles[if dark { 0 } else { 1 }] } } else { if dark { "redtile" } else { "redtile2" } };
             if mine && this.chosen == i && this.phase == "plan" { color = "chosen"; }
             solid_block(#{ x: p[0], y: 0.02, z: p[1], w: 0.93, h: 0.1, d: 0.93, round: 0.04, color: color });
         }
     }
-    for i in 0..8 {
-        let x = if i % 2 == 0 { -3.9 - i % 3 * 0.3 } else { 3.9 + i % 3 * 0.3 };
-        let z = -5.6 + i * 1.35;
-        solid_tree(#{ x: x, y: -0.05, z: z, w: 1.5, h: 2.0, color: "leaves", trunk: "trunk", seed: i });
-    }
+    if this.phase != "won" { for i in this.bright ?? [] { let p = place(i, true); for k in 0..4 { solid_ball(#{ x: p[0] + [-0.38, 0.38, 0.38, -0.38][k], y: 0.12 + 0.04 * wave(1.5, k * 1.6), z: p[1] + [-0.38, -0.38, 0.38, 0.38][k], size: 0.12, color: "star", look: "glow" }); } } }
 
     if this.phase == "fight" {
         for f in this.fighters {
@@ -424,6 +448,7 @@ fn over() {
     badge("Stage " + playing, 0.03, 0.03, 0.27);
     coin_badge(short(this.coins), 0.66, 0.03, 0.31);
     if this.phase == "plan" {
+        for at in this.bright ?? [] { if this.who(at) < 0 { let q = this.squares[at]; let s = q.w * 0.5; sign("star", q.x + q.w / 2.0 - s / 2.0, q.y + 0.015 + (q.h - s) / 2.0, s, s, "light"); } }
         let i = 0;
         for kind in this.kinds() {
             let b = this.buy_box(i);
@@ -442,6 +467,7 @@ fn over() {
         rect(b.x, 1.365, b.w, 0.155, 0.04, if this.team.len() > 0 { "go" } else { "off" });
         text("Fight!", b.x + b.w / 2.0, 1.443, if b.w < 0.3 { 0.06 } else { 0.07 }, "light");
         if this.stage == 4 && !this.team.some(|t| t.kind == "shield") { hint("New: shield goos! Hard to knock over", 1.272); }
+        if this.stage == 3 { hint("Goos on a gold square hit harder", 1.272); }
         if this.team.len() == 0 { hint("Add goos to your side", 1.272); }
     }
     if this.phase == "fight" {
@@ -471,7 +497,7 @@ fn over() {
     }
     if (this.phase == "won" || this.phase == "lost") && this.wait <= 0.0 {
         let won = this.phase == "won";
-        draw_card(#{ title: if won { "Victory!" } else { "So close!" }, good: won, goo: "l1", says: "+" + short(this.paid) + " coins" }, this.buttons());
+        draw_card(#{ title: if won { "Victory!" } else { "So close!" }, good: won, goo: "l1", says: "+" + counted(short(this.paid), "coin") }, this.buttons());
     }
 }
 
@@ -498,6 +524,12 @@ fn next_press() {
         // Whoever there's a match for comes first
         let few = ""; for t in this.team { if t.level == this.grade() { few = t.kind; } }
         return #{ act: ["spot", if few != "" { few } else { this.kinds()[random(this.kinds().len())] }], aim: 0.6 };
+    }
+    // Somebody strong onto each shining square
+    for at in this.bright ?? [] {
+        let best = -1; let there = this.who(at);
+        for i in 0..this.team.len() { if !this.is_bright(this.team[i].at) && (this.team[i].kind == "wand") == (at > 4) && (best < 0 || this.team[i].level > this.team[best].level) { best = i; } }
+        if best >= 0 && (there < 0 || this.team[there].level < this.team[best].level) { return ["carry", "c" + this.team[best].at, "c" + at]; }
     }
     #{ act: ["spot", "fight"], aim: 1.0 }
 }

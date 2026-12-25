@@ -3,10 +3,10 @@
 // `wish` is what the visitor would like, #{ says, all: the plants that will do, more: a clearer clue }, and each wish granted is
 // a heart. Hearts bring presents for the garden, listed in the content by how many they take.
 
-fn start(puzzle) { #{ found: [], first: -1, plant: (), grown: 0.0, fresh: false, says: "", moon: false, hearts: 0, guest: 0, wish: (), tries: 0, thanks: 0.0, given: false } }
+fn start(puzzle) { #{ found: [], first: -1, plant: (), grown: 0.0, fresh: false, says: "", moon: false, hearts: 0, guest: 0, wish: (), tries: 0, thanks: 0.0, given: false, clue: -1 } }
 
 // A garden from before there were visitors and the moon
-fn catch_up() { if this.hearts == () { this.moon = false; this.hearts = 0; this.guest = 0; this.wish = (); this.tries = 0; this.thanks = 0.0; this.given = false; } }
+fn catch_up() { if this.hearts == () { this.moon = false; this.hearts = 0; this.guest = 0; this.wish = (); this.tries = 0; this.thanks = 0.0; this.given = false; } if this.clue == () { this.clue = -1; } }
 
 fn names() { ["Red", "Yellow", "Blue", "Green", "Purple", "White"] }
 
@@ -28,7 +28,7 @@ fn spots() {
     let list = [];
     for i in 0..this.colors_open() { list.push(#{ id: "c" + i, x: 0.02 + i * 0.16, y: 0.82, w: 0.155, h: 0.17, label: names()[i] + " goo" + (if this.first == i { ", chosen" } else { "" }) }); }
     if this.has_moon() { list.push(#{ id: "moon", x: 0.845, y: 0.125, w: 0.135, h: 0.135, label: if this.moon { "Let the sun rise" } else { "Let the moon rise" } }); }
-    for i in this.found { if (i >= 21) != this.moon { continue; } let b = shelf(i % 21); list.push(#{ id: "p" + i, x: b.x, y: b.y, w: b.w, h: b.h, label: content("plants")[i] }); }
+    for p in 0..21 { let i = p + this.page(); let b = shelf(p); if this.found.contains(i) { list.push(#{ id: "p" + i, x: b.x, y: b.y, w: b.w, h: b.h, label: content("plants")[i] }); } else { list.push(#{ id: "q" + i, x: b.x, y: b.y, w: b.w, h: b.h, label: "A plant still to find" }); } }
     list
 }
 
@@ -38,8 +38,17 @@ fn shelf(i) { #{ x: 0.02 + (i % 7) * 0.138, y: 1.03 + (i / 7) * 0.16, w: 0.132, 
 fn mix_of(plant) { plant %= 21; let high = 0; while (high + 1) * (high + 2) / 2 <= plant { high += 1; } [plant - high * (high + 1) / 2, high] }
 
 fn on_spot(id) {
-    if id == "moon" { this.moon = !this.moon; this.first = -1; this.plant = (); this.says = if this.moon { "Moonlight! Every mix grows something else now" } else { "Good morning!" }; sound(if this.moon { "moon" } else { "pick" }); return true; }
+    if id == "moon" { this.moon = !this.moon; this.first = -1; this.clue = -1; this.plant = (); this.says = if this.moon { "Moonlight! Every mix grows something else now" } else { "Good morning!" }; sound(if this.moon { "moon" } else { "pick" }); return true; }
     let i = parse_int(id.sub_string(1));
+    // An empty place on the shelf tells half of what grows there
+    if id.starts_with("q") {
+        let half = mix_of(i)[1];
+        if half >= this.colors_open() { this.clue = -1; this.says = "That one needs a color you haven't found yet"; sound("hm"); return true; }
+        this.clue = i;
+        this.says = "That one has " + names()[half].to_lower() + " in it, and...";
+        sound("pick");
+        return true;
+    }
     if id.starts_with("p") {
         this.plant = i;
         this.grown = 0.6;
@@ -65,9 +74,10 @@ fn on_spot(id) {
     this.fresh = !this.found.contains(plant);
     let open = this.colors_open();
     let moon = this.has_moon();
-    if this.fresh { this.found.push(plant); }
-    this.says = (if this.fresh { "New! " } else { "" }) + content("plants")[plant] + (if this.colors_open() > open { ". You found " + names()[open].to_lower() + " goo too!" } else if !moon && this.has_moon() { ". And look, the moon is coming up!" } else { "" });
+    if this.fresh { this.found.push(plant); if this.clue == plant { this.clue = -1; } }
+    this.says = (if this.fresh { "New! " } else { "" }) + content("plants")[plant] + (if this.colors_open() > open { ". You found " + names()[open].to_lower() + " goo too!" } else if !moon && this.has_moon() { ". And look, the moon is coming up!" } else if this.fresh && this.found.len() == 42 { ". That's every plant there is!" } else { "" });
     if this.fresh { for i in 0..6 { burst(0.5, 0.35, "goo" + (i + 1), 7); } }
+    if this.fresh && this.found.len() == 42 { fireworks(["goo2", "goo1", "goo4", "goo5"], 0.3); }
     if !moon && this.has_moon() { burst(0.91, 0.19, "moonlight", 26); }
     sound(if this.fresh { "new" } else { "grow" });
     true
@@ -104,14 +114,18 @@ fn has_grown() {
     this.hearts += more;
     this.wish = ();
     this.thanks = 2.4;
-    this.says = this.guest().who + " loves it" + (if this.presents() > had { (if demo() { ", and left " } else { ", and left you " }) + content("presents")[had][1] + "!" } else { "!" });
+    this.says = this.guest().who + " loves it" + (if this.presents() > had { (if demo() { ", and left " } else { ", and left you " }) + present(had) + "!" } else { "!" });
     sound("love");
     for i in 0..more { rise("+1", 0.86 - i * 0.12, 0.62, 0.07, "goo1"); }
     burst(0.9, 0.7, "goo1", 24);
     if this.presents() > had { fireworks(["goo2", "goo1", "goo4", "goo5"], 0.3); }
 }
 
-fn presents() { let n = 0; for p in content("presents") { if this.hearts >= p[0] { n += 1; } } n }
+fn presents() { let n = 0; while this.hearts >= hearts_for(n) { n += 1; } n }
+// How many hearts bring a present, and what it is: after those for the garden, a hat for the gardener now and then
+fn hearts_for(n) { let all = content("presents"); if n < all.len() { all[n][0] } else { all[all.len() - 1][0] + 12 * (n - all.len() + 1) } }
+fn present(n) { let all = content("presents"); if n < all.len() { all[n][1] } else { hat(n)[1] + " for the gardener" } }
+fn hat(n) { let all = content("hats"); all[(n - content("presents").len()) % all.len()] }
 
 fn next_guest() {
     this.guest += 1 + random(2);
@@ -147,7 +161,8 @@ fn next_guest() {
 // What the visitor says: the wish, and after two that weren't it, a clearer clue
 fn guest_says() { if this.wish == () { () } else if this.tries >= 2 { this.wish.more } else { this.wish.says } }
 
-fn finished() { this.found.len() == 42 && this.grown >= 1.0 }
+// Visitors keep coming once every plant is found, so a garden is never over
+fn finished() { false }
 
 fn status() { this.catch_up(); if this.says != "" { this.says } else { "Choose two colors of goo to mix" } }
 
@@ -244,8 +259,14 @@ fn draw() {
     let gifts = this.presents();
     this.draw_behind(gifts);
     rect(0.0, 0.808, 1.0, 0.71, 0.04, "paper");
-    rect(0.17, 0.76, 0.66, 0.05, 0.02, "wood");
-    rect(0.37, 0.64, 0.26, 0.13, 0.03, "pot");
+    // A stone ledge all the way across, that they stand on, and their shadows on it
+    let dim = if this.moon { 0.6 } else { 0.0 };
+    plain_rect(-1.6, 0.735, 4.2, 0.04, mix("#dfe3f2", "night", dim)); plain_rect(-1.6, 0.735, 4.2, 0.006, mix("#ffffff", "night", dim)); plain_rect(-1.6, 0.77, 4.2, 0.044, mix("#a4aed2", "night", dim)); plain_rect(-1.6, 0.77, 4.2, 0.008, mix("#7f8ab8", "night", dim));
+    for i in -8..14 { plain_rect(i * 0.19 + 0.05, 0.736, 0.004, 0.034, mix("#b9c0dc", "night", dim)); plain_rect(i * 0.19 + 0.05, 0.778, 0.004, 0.036, mix("#8a94c0", "night", dim)); }
+    for q in [[0.35, 0.34], [0.18, 0.17], [0.68, 0.13]] { plain_oval(q[0], 0.742, q[1], 0.026, "#3a2d5f38"); }
+    // The pot, narrower at its foot, on a saucer
+    rect(0.385, 0.744, 0.23, 0.02, 0.01, mix("pot", "ink", 0.18)); for i in 0..5 { rect(0.37 + i * 0.007, 0.64 + i * 0.022, 0.26 - i * 0.014, 0.03, 0.008, mix("pot", "ink", i * 0.035)); }
+    for i in 0..5 { plain_oval(0.404 + i * 0.043, 0.683, 0.02, 0.02, "#ffe9d0b0"); }
     oval(0.375, 0.585, 0.25, 0.06, "soil");
     // Nothing planted yet: a sprout that nods while it waits
     if this.plant == () {
@@ -256,7 +277,7 @@ fn draw() {
     }
     rect(0.35, 0.61, 0.3, 0.05, 0.02, "pot");
     // The gardener, and a can to water with
-    goo(#{ name: "gardener", x: 0.185, y: 0.615, size: 0.15, color: "gardener", mood: if this.fresh { "joy" } else { "" } });
+    goo_wearing(#{ name: "gardener", x: 0.185, y: 0.615, size: 0.15, color: "gardener", mood: if this.fresh { "joy" } else { "" } }, if gifts > content("presents").len() { [hat(gifts - 1)[0]] } else { [] });
     ring(0.665, 0.655, 0.07, 0.08, 0.012, "can2");
     line(0.76, 0.735, 0.815, 0.675, 0.02, "can2");
     rect(0.69, 0.665, 0.09, 0.1, 0.018, "can");
@@ -273,8 +294,7 @@ fn draw() {
     this.draw_guest();
     // Hearts, and how many the next present takes
     if this.hearts > 0 || this.wish != () {
-        let next = 0; for p in content("presents") { if next == 0 && this.hearts < p[0] { next = p[0]; } }
-        badge("heart", "goo1", "" + this.hearts + if next > 0 { "/" + next } else { "" }, 0.02, 0.15, 0.2);
+        badge("heart", "goo1", this.hearts + "/" + hearts_for(gifts), 0.02, 0.15, 0.2);
     }
     if this.has_moon() {
         let g = grow("moon");
@@ -290,7 +310,9 @@ fn draw() {
     for i in 0..21 {
         let b = shelf(i);
         dent(b.x, b.y, b.w, b.h, 0.015, "slot");
-        if this.found.contains(i + page) { flower(i + page, b.x + b.w / 2, b.y + b.h / 2, 0.13 * grow("plant" + (i + page))); } else { text("?", b.x + b.w / 2, b.y + b.h / 2, 0.06, "faint"); }
+        if this.found.contains(i + page) { flower(i + page, b.x + b.w / 2, b.y + b.h / 2, 0.13 * grow("plant" + (i + page))); }
+        else if this.clue == i + page { ring(b.x + 0.004, b.y + 0.004, b.w - 0.008, b.h - 0.008, 0.006, "goo2"); goo(#{ name: "clue", x: b.x + 0.012, y: b.y + 0.04, size: 0.062, color: colors[mix_of(i)[1]] }); text("+?", b.x + 0.1, b.y + b.h / 2, 0.042, "faint"); }
+        else { text("?", b.x + b.w / 2, b.y + b.h / 2, 0.06, "faint"); }
     }
 }
 

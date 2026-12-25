@@ -1,0 +1,968 @@
+{
+ "name": "Goo Mart",
+ "order": 5,
+ "category": "Strategy",
+ "music": "goo-market",
+ "icon": "store",
+ "description": "Run a cozy 3D store. Where you put each shelf decides what goos find, what they pick up on the way, and what you earn.",
+ "keywords": "store, shop, shopkeeper, market, grocery, tycoon, management, manager, cashier, shelves, layout, design, sim, simulation, cozy, idle, 3d",
+ "how": [
+  "Tap a shelf that's running low to fill it, and tap the till when goos wait there.",
+  "Tap a shopper to see their list and hear what they think of the store.",
+  "Press Plan to buy shelves, fridges, and stands. The store waits while you plan.",
+  "Drag things where you like. The footprints show where goos walk most.",
+  "Put goods that go together side by side, such as bread and jam. Goos who walk past pick up far more of them.",
+  "Hire a crew to fill shelves and mind the tills, so you can plan."
+ ],
+ "tips": [
+  "A treat by the way to the milk sells better than a treat in a corner nobody walks past.",
+  "Bread goes with jam, milk with cookies, and soap with toy boats. In Plan, tap a shelf to see what goes with it, and look for a heart where two of them touch.",
+  "Goos have one foot. Put what's on most lists where it's quick to reach, or some will leave before they're done.",
+  "Leave aisles two squares wide where it gets busy.",
+  "An oven bakes by itself, and goos smell it from farther off than they'd notice a shelf.",
+  "Putting something away gives back all it cost, and so does sending crew home, so try things out.",
+  "Each evening shows what goos said most, and what tomorrow brings.",
+  "The store goes on earning while you're away, for up to a day."
+ ],
+ "keys": "Drag to look around, and pinch or press + and - to zoom. With the keyboard, move the frame with the arrow keys and press Enter to choose. P plans, C opens the crew, and F goes faster. While planning, Enter picks something up and sets it down, T turns it, X puts it away, and Backspace lets go.",
+ "pad_how": "Move the frame with the stick or D-pad and press A to choose. RB goes to the buttons and back, X plans, Y opens the crew, and B closes. While planning, A picks something up and sets it down.",
+ "pad": {
+  "x": "p",
+  "y": "c"
+ },
+ "background": "sky2",
+ "height": 1.6,
+ "undo": false,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+ "start_over": "Start a new store? You'll lose this one, with its shelves, crew, and coins.",
+ "demo": true,
+ "settings": {
+  "day_seconds": 110,
+  "away_hours_a_day": 0.25,
+  "bake_seconds": 7
+ },
+ "levels": [],
+ "content": {
+  "rooms": [
+   {
+    "id": "shop",
+    "name": "The shop",
+    "x": 8,
+    "z": 4,
+    "w": 8,
+    "d": 8,
+    "cost": 0,
+    "from": 0,
+    "tile": "tile2"
+   },
+   {
+    "id": "west",
+    "name": "Garden corner",
+    "x": 3,
+    "z": 3,
+    "w": 5,
+    "d": 9,
+    "cost": 450,
+    "from": 10,
+    "tile": "tile3"
+   },
+   {
+    "id": "east",
+    "name": "Sunny side",
+    "x": 16,
+    "z": 6,
+    "w": 5,
+    "d": 6,
+    "cost": 1500,
+    "from": 14,
+    "tile": "tile4"
+   },
+   {
+    "id": "hall",
+    "name": "Back hall",
+    "x": 8,
+    "z": 0,
+    "w": 8,
+    "d": 4,
+    "cost": 3500,
+    "from": 18,
+    "tile": "tile5"
+   },
+   {
+    "id": "bakery",
+    "name": "Bakery",
+    "x": 3,
+    "z": 0,
+    "w": 5,
+    "d": 3,
+    "cost": 5000,
+    "from": 21,
+    "tile": "tile6"
+   }
+  ],
+  "kinds": {
+   "shelf": {
+    "name": "Shelf",
+    "w": 2,
+    "d": 1,
+    "cap": 12,
+    "cost": 45,
+    "from": 2,
+    "says": "An empty shelf"
+   },
+   "stand": {
+    "name": "Stand",
+    "w": 1,
+    "d": 1,
+    "cap": 8,
+    "cost": 35,
+    "from": 2,
+    "says": "An empty stand"
+   },
+   "fridge": {
+    "name": "Fridge",
+    "w": 2,
+    "d": 1,
+    "cap": 12,
+    "cost": 90,
+    "from": 3,
+    "says": "An empty fridge"
+   },
+   "till": {
+    "name": "Till",
+    "w": 2,
+    "d": 1,
+    "cap": 0,
+    "cost": 220,
+    "from": 9,
+    "most": 3,
+    "says": "Where goos pay"
+   },
+   "plant": {
+    "name": "Plant",
+    "w": 1,
+    "d": 1,
+    "cap": 0,
+    "cost": 30,
+    "from": 5,
+    "most": 8,
+    "says": "Goos notice more beside a plant"
+   },
+   "oven": {
+    "name": "Oven",
+    "w": 2,
+    "d": 1,
+    "cap": 6,
+    "cost": 600,
+    "from": 22,
+    "most": 2,
+    "says": "An oven"
+   }
+  },
+  "cards": [
+   "shelf",
+   "stand",
+   "fridge",
+   "till",
+   "plant",
+   "oven"
+  ],
+  "order": [
+   "bread",
+   "apples",
+   "jam",
+   "milk",
+   "cookies",
+   "carrots",
+   "soap",
+   "flowers",
+   "ice",
+   "toys",
+   "pie",
+   "buns"
+  ],
+  "goods": {
+   "bread": {
+    "name": "Bread",
+    "on": "shelf",
+    "price": 3,
+    "need": 3.0,
+    "pull": 0.25,
+    "mate": "jam",
+    "color": "crust",
+    "from": 0
+   },
+   "apples": {
+    "name": "Apples",
+    "on": "stand",
+    "price": 3,
+    "need": 2.4,
+    "pull": 0.3,
+    "mate": "carrots",
+    "color": "apple",
+    "from": 0,
+    "many": true
+   },
+   "jam": {
+    "name": "Jam",
+    "on": "shelf",
+    "price": 5,
+    "need": 1.0,
+    "pull": 0.45,
+    "mate": "bread",
+    "color": "jam",
+    "from": 2
+   },
+   "milk": {
+    "name": "Milk",
+    "on": "fridge",
+    "price": 4,
+    "need": 3.0,
+    "pull": 0.2,
+    "mate": "cookies",
+    "color": "milky",
+    "from": 3
+   },
+   "cookies": {
+    "name": "Cookies",
+    "on": "shelf",
+    "price": 6,
+    "need": 0.7,
+    "pull": 0.55,
+    "mate": "milk",
+    "color": "cookie",
+    "from": 5,
+    "many": true,
+    "treat": true
+   },
+   "carrots": {
+    "name": "Carrots",
+    "on": "stand",
+    "price": 4,
+    "need": 1.5,
+    "pull": 0.3,
+    "mate": "apples",
+    "color": "carrot",
+    "from": 6,
+    "many": true
+   },
+   "soap": {
+    "name": "Soap",
+    "on": "shelf",
+    "price": 6,
+    "need": 1.8,
+    "pull": 0.2,
+    "mate": "toys",
+    "color": "soapy",
+    "from": 7
+   },
+   "flowers": {
+    "name": "Flowers",
+    "on": "stand",
+    "price": 8,
+    "need": 0.5,
+    "pull": 0.5,
+    "mate": "carrots",
+    "color": "rose",
+    "from": 8,
+    "many": true,
+    "treat": true
+   },
+   "ice": {
+    "name": "Ice cream",
+    "on": "fridge",
+    "price": 8,
+    "need": 0.7,
+    "pull": 0.55,
+    "mate": "cookies",
+    "color": "tub",
+    "from": 10,
+    "treat": true
+   },
+   "toys": {
+    "name": "Toy boats",
+    "on": "shelf",
+    "price": 11,
+    "need": 0.4,
+    "pull": 0.45,
+    "mate": "soap",
+    "color": "toy",
+    "from": 12,
+    "many": true,
+    "treat": true
+   },
+   "pie": {
+    "name": "Pies",
+    "on": "oven",
+    "price": 18,
+    "need": 0.9,
+    "pull": 0.55,
+    "mate": "ice",
+    "color": "crust",
+    "from": 22,
+    "many": true,
+    "treat": true
+   },
+   "buns": {
+    "name": "Buns",
+    "on": "oven",
+    "price": 14,
+    "need": 1.1,
+    "pull": 0.6,
+    "mate": "milk",
+    "color": "crust",
+    "from": 22,
+    "many": true,
+    "treat": true
+   }
+  },
+  "crew": [
+   {
+    "id": "bobbin",
+    "role": "stock",
+    "name": "Bobbin",
+    "says": "Carries two boxes at once",
+    "color": "g3",
+    "wears": "beanie",
+    "cost": 150,
+    "from": 6
+   },
+   {
+    "id": "zip",
+    "role": "stock",
+    "name": "Zip",
+    "says": "Has the quickest foot in town",
+    "color": "g5",
+    "wears": "headphones",
+    "cost": 150,
+    "from": 6
+   },
+   {
+    "id": "nell",
+    "role": "stock",
+    "name": "Nell",
+    "says": "Fills shelves long before they're low",
+    "color": "g4",
+    "wears": "glasses",
+    "cost": 150,
+    "from": 6
+   },
+   {
+    "id": "penny",
+    "role": "cash",
+    "name": "Penny",
+    "says": "Rings things up twice as fast",
+    "color": "g1",
+    "wears": "bow",
+    "cost": 180,
+    "from": 9
+   },
+   {
+    "id": "ollie",
+    "role": "cash",
+    "name": "Ollie",
+    "says": "Tells jokes, so nobody minds the line",
+    "color": "g2",
+    "wears": "bow_tie",
+    "cost": 180,
+    "from": 9
+   },
+   {
+    "id": "twill",
+    "role": "cash",
+    "name": "Twill",
+    "says": "Often sells one treat more",
+    "color": "g6",
+    "wears": "flowers",
+    "cost": 180,
+    "from": 9
+   },
+   {
+    "id": "wren",
+    "role": "greet",
+    "name": "Wren",
+    "says": "Goos walk farther after a warm hello",
+    "color": "g8",
+    "wears": "scarf",
+    "cost": 600,
+    "from": 23
+   }
+  ],
+  "themes": [
+   {
+    "id": "picnic",
+    "name": "Picnic day",
+    "says": "Sunny, with sandwiches",
+    "wants": [
+     "bread",
+     "apples",
+     "jam"
+    ],
+    "crowd": 1.2
+   },
+   {
+    "id": "movie",
+    "name": "Movie night",
+    "says": "Everybody wants a snack",
+    "wants": [
+     "cookies",
+     "ice"
+    ],
+    "crowd": 1.15
+   },
+   {
+    "id": "clean",
+    "name": "Spring cleaning",
+    "says": "Mud on every floor",
+    "wants": [
+     "soap"
+    ],
+    "crowd": 1.15
+   },
+   {
+    "id": "soup",
+    "name": "Soup day",
+    "says": "It's a bit chilly out",
+    "wants": [
+     "carrots",
+     "bread"
+    ],
+    "crowd": 1.15
+   },
+   {
+    "id": "friend",
+    "name": "Best friends' day",
+    "says": "A day for small gifts",
+    "wants": [
+     "flowers",
+     "toys"
+    ],
+    "crowd": 1.2
+   },
+   {
+    "id": "breakfast",
+    "name": "Big breakfast",
+    "says": "Nobody ate this morning",
+    "wants": [
+     "milk",
+     "bread",
+     "jam"
+    ],
+    "crowd": 1.2
+   },
+   {
+    "id": "pies",
+    "name": "Pie contest",
+    "says": "Judges are out, and hungry",
+    "wants": [
+     "pie",
+     "buns"
+    ],
+    "crowd": 1.15
+   }
+  ],
+  "goals": [
+   {
+    "what": "fill",
+    "n": 1,
+    "says": "Tap the bread shelf to fill it",
+    "pay": 10
+   },
+   {
+    "what": "rung",
+    "n": 3,
+    "says": "Tap the till to serve 3 goos",
+    "pay": 40
+   },
+   {
+    "what": "have",
+    "k": "shelf",
+    "n": 2,
+    "says": "Press Plan and add a shelf",
+    "pay": 20,
+    "press": "plan"
+   },
+   {
+    "what": "day",
+    "n": 80,
+    "says": "Make 80 coins in a day",
+    "pay": 60
+   },
+   {
+    "what": "have",
+    "k": "fridge",
+    "n": 1,
+    "says": "Add a fridge for milk",
+    "pay": 30,
+    "press": "plan"
+   },
+   {
+    "what": "beside",
+    "n": 1,
+    "says": "Put bread and jam side by side",
+    "pay": 60,
+    "press": "plan"
+   },
+   {
+    "what": "role",
+    "k": "stock",
+    "n": 1,
+    "says": "Hire somebody to fill shelves",
+    "pay": 50,
+    "press": "crew"
+   },
+   {
+    "what": "extras",
+    "n": 15,
+    "says": "Sell 15 things not on a list",
+    "pay": 60
+   },
+   {
+    "what": "kinds",
+    "n": 6,
+    "says": "Sell 6 kinds of goods",
+    "pay": 80,
+    "press": "plan"
+   },
+   {
+    "what": "role",
+    "k": "cash",
+    "n": 1,
+    "says": "Hire somebody for the till",
+    "pay": 80,
+    "press": "crew"
+   },
+   {
+    "what": "rooms",
+    "n": 1,
+    "says": "Open the garden corner in Plan",
+    "pay": 100,
+    "press": "plan"
+   },
+   {
+    "what": "day",
+    "n": 400,
+    "says": "Make 400 coins in a day",
+    "pay": 120
+   },
+   {
+    "what": "love",
+    "n": 80,
+    "says": "Bring the hearts up to 80",
+    "pay": 120
+   },
+   {
+    "what": "have",
+    "k": "till",
+    "n": 2,
+    "says": "Add a second till",
+    "pay": 120,
+    "press": "plan"
+   },
+   {
+    "what": "rooms",
+    "n": 2,
+    "says": "Open the sunny side in Plan",
+    "pay": 200,
+    "press": "plan"
+   },
+   {
+    "what": "kinds",
+    "n": 9,
+    "says": "Sell 9 kinds of goods",
+    "pay": 200,
+    "press": "plan"
+   },
+   {
+    "what": "day",
+    "n": 900,
+    "says": "Make 900 coins in a day",
+    "pay": 250
+   },
+   {
+    "what": "crew",
+    "n": 4,
+    "says": "Have a crew of 4",
+    "pay": 250,
+    "press": "crew"
+   },
+   {
+    "what": "rooms",
+    "n": 3,
+    "says": "Open the back hall in Plan",
+    "pay": 300,
+    "press": "plan"
+   },
+   {
+    "what": "love",
+    "n": 90,
+    "says": "Bring the hearts up to 90",
+    "pay": 400
+   },
+   {
+    "what": "day",
+    "n": 1300,
+    "says": "Make 1300 coins in a day",
+    "pay": 400,
+    "tale": "bakery"
+   },
+   {
+    "what": "rooms",
+    "n": 4,
+    "says": "Open the bakery in Plan",
+    "pay": 500,
+    "press": "plan"
+   },
+   {
+    "what": "have",
+    "k": "oven",
+    "n": 1,
+    "says": "Put an oven in the bakery",
+    "pay": 400,
+    "press": "plan"
+   },
+   {
+    "what": "role",
+    "k": "greet",
+    "n": 1,
+    "says": "Hire somebody for the door",
+    "pay": 400,
+    "press": "crew"
+   },
+   {
+    "what": "kinds",
+    "n": 12,
+    "says": "Sell all 12 kinds of goods",
+    "pay": 500,
+    "press": "plan"
+   },
+   {
+    "what": "love",
+    "n": 95,
+    "says": "Bring the hearts up to 95",
+    "pay": 600
+   },
+   {
+    "what": "day",
+    "n": 1700,
+    "says": "Make 1700 coins in a day",
+    "pay": 600
+   }
+  ],
+  "names": [
+   "Pip",
+   "Mossy",
+   "Dabble",
+   "Wink",
+   "Juniper",
+   "Bloop",
+   "Tansy",
+   "Olive",
+   "Pudding",
+   "Squish",
+   "Fern",
+   "Button",
+   "Clover",
+   "Noodle",
+   "Biscuit",
+   "Marble",
+   "Peach",
+   "Rumble",
+   "Sorrel",
+   "Twig",
+   "Velvet",
+   "Waffle",
+   "Yarrow",
+   "Zuzu",
+   "Acorn",
+   "Bramble",
+   "Dumpling"
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero",
+    "mood": "joy",
+    "wears": [
+     "chef_hat"
+    ]
+   },
+   "dot": {
+    "who": "Dot",
+    "color": "g3",
+    "mood": "joy",
+    "wears": [
+     "bow"
+    ]
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "dot",
+     "A store of our own! Goos are coming down the street already."
+    ],
+    [
+     "you",
+     "I'll tap a shelf to fill it, and the till when they want to pay."
+    ]
+   ],
+   "plan": [
+    [
+     "dot",
+     "Everything here can be dragged. Those footprints are where goos walk."
+    ],
+    [
+     "dot",
+     "Put a treat beside a busy path and see who can resist it."
+    ]
+   ],
+   "bakery": [
+    [
+     "dot",
+     "Every store in town has shelves. Ours should smell of warm buns."
+    ],
+    [
+     "you",
+     "There's a corner left behind the garden. Time for a bakery!"
+    ]
+   ],
+   "all": [
+    [
+     "dot",
+     "Look at this place! Goos cross town to shop here."
+    ],
+    [
+     "you",
+     "And there's always a better way to lay it out."
+    ]
+   ]
+  },
+  "show": [
+   [
+    "shelf",
+    9,
+    9,
+    0,
+    "bread"
+   ],
+   [
+    "shelf",
+    9,
+    7,
+    0,
+    "jam"
+   ],
+   [
+    "fridge",
+    9,
+    5,
+    0,
+    "milk"
+   ],
+   [
+    "shelf",
+    12,
+    5,
+    0,
+    "cookies"
+   ],
+   [
+    "stand",
+    13,
+    7,
+    0,
+    "apples"
+   ],
+   [
+    "stand",
+    14,
+    7,
+    0,
+    "flowers"
+   ],
+   [
+    "till",
+    13,
+    9,
+    0,
+    ""
+   ],
+   [
+    "plant",
+    15,
+    7,
+    0,
+    ""
+   ],
+   [
+    "shelf",
+    4,
+    5,
+    1,
+    "soap"
+   ],
+   [
+    "stand",
+    6,
+    5,
+    0,
+    "carrots"
+   ],
+   [
+    "stand",
+    6,
+    8,
+    0,
+    "apples"
+   ],
+   [
+    "fridge",
+    4,
+    9,
+    1,
+    "milk"
+   ]
+  ]
+ },
+ "colors": {
+  "sky1": "#58b2f2",
+  "sky2": "#d6f0ff",
+  "grass": "#6cc456",
+  "pave": "#cfd3e4",
+  "road": "#6b7088",
+  "light": "#ffffff",
+  "ink": "#2b2340",
+  "soft": "#6d6286",
+  "shade": "#1a1440c8",
+  "panel": "#fffffff6",
+  "faint": "#ebe7f8",
+  "button": "#2f7de0",
+  "plan": "#e85a1c",
+  "good": "#2f9e55",
+  "bad": "#d23c4e",
+  "off": "#8a86a0",
+  "gold": "#ffc83d",
+  "wall": "#ff9d8a",
+  "wall2": "#5cc7c0",
+  "tile": "#fff6e6",
+  "tile2": "#a9d3f7",
+  "tile3": "#aee3ab",
+  "tile4": "#ffd985",
+  "tile5": "#cdbbf7",
+  "tile6": "#ffc2a6",
+  "mown": "#8fdc6a",
+  "mown2": "#7ccf5a",
+  "slate": "#8d90ab",
+  "till": "#7a4fd8",
+  "shelf": "#4f9ff0",
+  "shelf2": "#3578d4",
+  "steel": "#a9b4cf",
+  "icy": "#bfeaff",
+  "crate": "#ffb347",
+  "crate2": "#ff8f4a",
+  "belt": "#3c4060",
+  "carton": "#e8b27a",
+  "basket": "#ff7a59",
+  "crust": "#e8983e",
+  "crumb": "#ffdf9e",
+  "jam": "#d92b52",
+  "cloth": "#fff0f3",
+  "cookie": "#dc9a4e",
+  "choc": "#5d3423",
+  "soapy": "#35c6bb",
+  "toy": "#ff5a4f",
+  "milky": "#3f8df5",
+  "tub": "#f58ac0",
+  "cream": "#fff1cf",
+  "apple": "#ea3a3a",
+  "carrot": "#ff8420",
+  "wrap": "#b8a2f5",
+  "rose": "#ff5f97",
+  "sun": "#ffd23f",
+  "leafy": "#46a83f",
+  "leafy2": "#76c850",
+  "bark": "#7a5a4c",
+  "warm": "#ff6a2a",
+  "cool": "#5a8cf0",
+  "hero": "#2f8bff",
+  "g0": "#45a8f5",
+  "g1": "#ff6f91",
+  "g2": "#5fce5a",
+  "g3": "#ffa53d",
+  "g4": "#a873f0",
+  "g5": "#36cdb8",
+  "g6": "#f0d23a",
+  "g7": "#ef5d5d",
+  "g8": "#ff9ad0"
+ },
+ "pictures": {},
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 520,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "off": {
+   "wave": "sine",
+   "from": 420,
+   "to": 260,
+   "time": 0.1,
+   "volume": 0.2
+  },
+  "build": {
+   "wave": "triangle",
+   "from": 240,
+   "to": 560,
+   "time": 0.2,
+   "volume": 0.28
+  },
+  "fill": {
+   "wave": "triangle",
+   "from": 330,
+   "to": 520,
+   "time": 0.14,
+   "volume": 0.24
+  },
+  "coins": {
+   "wave": "triangle",
+   "from": 880,
+   "to": 1400,
+   "time": 0.2,
+   "volume": 0.17
+  },
+  "no": {
+   "wave": "sine",
+   "from": 260,
+   "to": 180,
+   "time": 0.14,
+   "volume": 0.25
+  },
+  "goal": {
+   "wave": "triangle",
+   "from": 620,
+   "to": 1040,
+   "time": 0.35,
+   "volume": 0.3
+  },
+  "new": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 1040,
+   "time": 0.5,
+   "volume": 0.28
+  },
+  "door": {
+   "wave": "sine",
+   "from": 700,
+   "to": 980,
+   "time": 0.3,
+   "volume": 0.22
+  }
+ },
+ "pieces": []
+}

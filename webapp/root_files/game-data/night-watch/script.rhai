@@ -192,7 +192,7 @@ fn finished() { false }
 fn share() {
     if this.trek.level == 0 && this.phase == "won" { return "Today's Night Watch: " + this.stars_now() + " of 3 stars."; }
     if this.trek.reached < 2 { return ""; }
-    "I got everybody to bed on " + min(this.trek.reached - 1, 30) + " nights and won " + this.trek_total() + " stars."
+    "I got everybody to bed on " + counted(min(this.trek.reached - 1, 30), "night") + " and won " + counted(this.trek_total(), "star") + "."
 }
 
 /* ---- Hiding places ---- */
@@ -251,7 +251,7 @@ fn tub(w, h, wood, band) { solid_can(#{ y: h * 0.26, w: w * 0.9, h: h * 0.52, to
 
 fn draw_ground(land) {
     if model("ground" + land) {
-        solid_block(#{ y: -0.5, z: 0, w: 26, h: 1, d: 34, color: ["#5fae62", "#c99a78", "#e4efff"][land], look: ["grass", "plain", "plain"][land] });
+        solid_block(#{ y: -0.5, z: 0, w: 70, h: 1, d: 34, color: ["#5fae62", "#c99a78", "#e4efff"][land], look: ["grass", "plain", "plain"][land] });
         switch land {
             0 => {
                 // A path of flat stones that winds down the middle, flowers, and a fence
@@ -260,7 +260,7 @@ fn draw_ground(land) {
                 for i in 0..15 { solid_block(#{ x: (i - 7) * 0.72, y: 0.5, z: -7.4, w: 0.42, h: 1.0, d: 0.12, round: 0.06, color: "#f4efff" }); } for y in [0.3, 0.7] { solid_block(#{ y: y, z: -7.48, w: 12, h: 0.12, d: 0.08, color: "#d8cff5" }); }
             }
             1 => {
-                for i in 0..22 { solid_block(#{ x: 0, y: 0.01, z: -7.0 + i * 0.78, w: 26, h: 0.06, d: 0.72, round: 0.02, color: mix("#d3a07c", "#b98262", luck(i + 5)) }); }
+                for i in 0..22 { solid_block(#{ x: 0, y: 0.01, z: -7.0 + i * 0.78, w: 70, h: 0.06, d: 0.72, round: 0.02, color: mix("#d3a07c", "#b98262", luck(i + 5)) }); }
                 for i in 0..5 { solid_can(#{ x: (i - 2) * 2.2, y: 0.4, z: -7.3, w: 0.4, h: 1.1, round: 0.06, color: "#7d5a78" }); solid_can(#{ x: (i - 2) * 2.2, y: 0.95, z: -7.3, w: 0.48, h: 0.14, round: 0.05, color: "#ffffff" }); }
                 for i in 0..24 { let t = (i % 6) / 5.0; solid_ball(#{ x: (i / 6 - 2 + t) * 2.2, y: 0.8 - sin(t * 3.14159) * 0.25, z: -7.2, w: 0.42, h: 0.13, d: 0.13, color: "#ffe0a0" }); }
                 for i in 0..9 { solid_star(#{ x: (luck(i + 3) - 0.5) * 8.6, y: 0.07, z: -6 + luck(i + 40) * 13.5, w: 0.4, h: 0.4, d: 0.1, tilt: -90, color: ["#ff9a7a", "#ffd08a"][i % 2] }); }
@@ -275,7 +275,7 @@ fn draw_ground(land) {
     }
     solid_model("ground" + land, #{ x: 0 });
     // The sea past the pier
-    if land == 1 { solid_block(#{ y: 0.03, z: -12.9, w: 30, h: 0.1, d: 11, color: "#3f8fd2", look: "water", flow: this.time * 0.5 }); }
+    if land == 1 { solid_block(#{ y: 0.03, z: -12.9, w: 70, h: 0.1, d: 11, color: "#3f8fd2", look: "water", flow: this.time * 0.5 }); }
 }
 fn draw_goo(k, x, y, z, mood) {
     let who = content("folk")[this.goos[k].who];

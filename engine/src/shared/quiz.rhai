@@ -141,6 +141,12 @@ fn quiz_host(words) {
         text(if this.at > 8 { "Finish" } else { "Next" }, 0.5, 1.417, 0.052, paint("light"));
     }
 }
+// For sideways(): the board, then the marks, the options, and the host beside it
+fn quiz_sideways(board) {
+    if this.done { return (); }
+    let b = quiz_boxes(); let top = b[0][1]; let last = b[b.len() - 1];
+    [board, [0.02, 0.02, 0.96, 0.085], [0.03, top - 0.01, 0.94, last[1] + last[3] - top + 0.02], [0.02, 1.255, 0.96, 0.225]]
+}
 // The last thing to draw: a cross through each answer that's out
 fn quiz_outs() {
     let b = quiz_boxes();

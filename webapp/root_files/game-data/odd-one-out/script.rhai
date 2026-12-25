@@ -138,7 +138,7 @@ fn draw() {
 /* ---- A demo ---- */
 fn demo_frame(seconds) {
     if this.demo_waits(seconds) { return; }
-    if this.round > 30 { this.demo_ends("30 rounds, " + this.points + " points!"); return; }
+    if this.round > 30 { this.demo_ends("30 rounds, " + counted(this.points, "point") + "!"); return; }
     if this.auto.aim != this.odd { this.demo_aims(this.odd, 0.55 + random() * 0.35); return; }
     this.on_spot("" + this.odd);
     this.demo_aims((), 0.4);

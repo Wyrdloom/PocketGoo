@@ -9,13 +9,15 @@
     "how": [
         "Tap a pipe to turn it. Hold it to turn it the other way.",
         "Goo flows from the tank through every pipe joined to it.",
-        "Join every pipe on the board to win. **Hint** points at one that isn't right yet."
+        "Join every pipe on the board to win. **Hint** points at one that isn't right yet.",
+        "Some boards have a twist. **Bolted** pipes are right, and don't turn. With **Two tanks**, the goos mustn't meet, and each sleeper wants the one on its badge. **All around**, a pipe that leaves one side comes in at the other."
     ],
     "tips": [
         "Begin at the edges. A pipe there can't point off the board, which often leaves one way to turn it.",
         "A straight pipe along an edge has to run along it.",
         "Two dead ends never point at each other, because that would cut them off from everything else.",
-        "Get the far pipes ready first, and then let the goo rush through them all at once."
+        "Get the far pipes ready first, and then let the goo rush through them all at once.",
+        "Begin at the bolted pipes. You know for sure what they ask of the pipes beside them."
     ],
     "keys": "Move with the arrow keys, press Enter to turn a pipe, and F to turn it the other way. Press H for a hint.",
     "pad_how": "Move with the stick or D-pad, press A to turn a pipe, and X to turn it the other way.",
@@ -28,7 +30,11 @@
         { "name": "6 by 6", "rows": 6, "cols": 6 },
         { "name": "5 by 5", "rows": 5, "cols": 5 },
         { "name": "7 by 7", "rows": 7, "cols": 7 },
-        { "name": "9 by 9", "rows": 9, "cols": 9 }
+        { "name": "9 by 9", "rows": 9, "cols": 9 },
+        { "name": "Bolted", "rows": 8, "cols": 8, "stuck": 9 },
+        { "name": "Two tanks", "rows": 7, "cols": 7, "two": true, "stuck": 4 },
+        { "name": "All around", "rows": 6, "cols": 6, "around": true, "stuck": 4 },
+        { "name": "Two tanks, all around", "rows": 7, "cols": 7, "two": true, "around": true, "stuck": 8 }
     ],
     "colors": {
         "backdrop": "#2c7f95",
@@ -41,12 +47,18 @@
         "dry": "#c9c3cf",
         "tool": "#5b4f63",
         "tooltext": "#ffffff",
-        "hint": "#ffb52e"
+        "hint": "#ffb52e",
+        "goo2": "#f0609e",
+        "mud": "#8a6a5a",
+        "leaf": "#3f8f2c",
+        "bolt": "#f0c46a",
+        "plate": "#1f5668"
     },
     "pictures": {},
     "sounds": {
         "turn": { "wave": "triangle", "from": 240, "to": 280, "time": 0.06, "volume": 0.25 },
         "flow": { "wave": "sine", "from": 300, "to": 520, "time": 0.14, "volume": 0.35 },
+        "stuck": { "wave": "square", "from": 200, "to": 170, "time": 0.09, "volume": 0.12 },
         "idea": { "wave": "sine", "from": 520, "to": 760, "time": 0.14, "volume": 0.3 },
         "stream": { "wave": "sine", "from": 300, "to": 700, "time": 0.22, "volume": 0.38 },
         "rush": { "wave": "sine", "from": 260, "to": 1000, "time": 0.4, "volume": 0.42 }

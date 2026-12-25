@@ -9,14 +9,16 @@
         "Get the gems to your goo.",
         "Lava burns your goo and any gems it touches. Water turns lava to steam, and your goo drinks what's left.",
         "Purple goos with horns will go for yours. Drop a rock or lava on them first.",
-        "The more gems you save, the more stars you get. You don't have to pull every pin."
+        "The more gems you save, the more stars you get. You don't have to pull every pin.",
+        "**Hint** rings the pin to pull next, and pressing it again pulls it."
     ],
     "tips": [
         "Look at what each pin holds up, and what's under it, before you pull the first one.",
         "There's no hurry. Let everything settle before the next pin.",
-        "Lava and water use each other up, so send all the water at once."
+        "Lava and water use each other up, so send all the water at once.",
+        "**Map** goes back to any room, for the stars you missed."
     ],
-    "keys": "Choose a pin with the arrow keys, and press Enter to pull it. R starts the room again.",
+    "keys": "Choose a pin with the arrow keys, and press Enter to pull it. R starts the room again, and H gives a hint. M opens the map.",
     "pad_how": "Choose a pin with the stick or D-pad, and press A to pull it.",
     "background": "sky",
     "backdrop": "meadow",
@@ -39,6 +41,7 @@
         ]
     },
     "colors": {
+        "hint": "#ffe45c",
         "sky": "#c4b5f0",
         "hero": "#2f8bff",
         "spike": "#8a3fd0",
@@ -107,6 +110,7 @@
             "time": 0.6,
             "volume": 0.3
         },
+        "idea": { "wave": "sine", "from": 520, "to": 780, "time": 0.16, "volume": 0.3 },
         "tap": {
             "wave": "sine",
             "from": 400,

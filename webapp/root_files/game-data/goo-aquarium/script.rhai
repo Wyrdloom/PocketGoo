@@ -48,7 +48,7 @@ fn check_goal() {
     let g = list[this.goal];
     if this.count_of(g[0]) < g[2] { return; }
     this.goal += 1; this.coins += g[3];
-    this.say_so("Done! +" + g[3] + " coins"); sound("goal"); burst(0.5, 0.17, "gold", 16);
+    this.say_so("Done! +" + counted(g[3], "coin")); sound("goal"); burst(0.5, 0.17, "gold", 16);
     if this.goal == list.len() { this.tell("all"); }
 }
 
@@ -222,7 +222,7 @@ fn greet() {
     if !this.met.contains(this.visitor.k) {
         this.met.push(this.visitor.k); gift = 10;
         words = (if demo() { "This is " } else { "You met " }) + who.name + "! " + this.met.len() + " of " + all.len();
-        if this.met.len() == all.len() { gift = 60; words = (if demo() { "Met all " } else { "You've met all " }) + all.len() + " visitors!"; }
+        if this.met.len() == all.len() { gift = 60; words = (if demo() { "Met all " } else { "You've met all " }) + counted(all.len(), "visitor") + "!"; }
     }
     this.coins += gift;
     this.aim(); let p = this.visitor_at(); let at = on_screen(p.x, p.y, p.z);
@@ -367,13 +367,13 @@ fn spots() {
     if this.away != () { return card_spots([["take", "Collect"]]); }
     if this.screen == "goos" {
         let all = [spot("back", 0.03, 0.03, 0.13, 0.095, "Back to the tank")];
-        for i in 0..12 { let b = card_box(i); let who = this.who_is(i); all.push(spot("kind" + i, b[0], b[1], b[2], b[3], if who >= 0 { this.goos[who].name } else { "An egg for " + content("kinds")[i].price + " coins" })); }
+        for i in 0..12 { let b = card_box(i); let who = this.who_is(i); all.push(spot("kind" + i, b[0], b[1], b[2], b[3], if who >= 0 { this.goos[who].name } else { "An egg for " + counted(content("kinds")[i].price, "coin") })); }
         return all;
     }
     if this.screen == "decorate" {
         let all = [spot("sand", 0.36, 0.03, 0.19, 0.085, "Another sand"), spot("water", 0.565, 0.03, 0.2, 0.085, "Other water"), spot("done", 0.78, 0.03, 0.19, 0.085, "Done")];
         let list = content("decor");
-        for i in 0..16 { let b = tray_box(i); let d = list[i]; let have = this.own[d.id] ?? 0; let left = have - this.placed(d.id); all.push(spot("buy_" + d.id, b[0], b[1], b[2], b[3], d.name + if left > 0 { ", ready to put in" } else if have >= d.most { ", in the tank" } else { ", " + d.price + " coins" })); }
+        for i in 0..16 { let b = tray_box(i); let d = list[i]; let have = this.own[d.id] ?? 0; let left = have - this.placed(d.id); all.push(spot("buy_" + d.id, b[0], b[1], b[2], b[3], d.name + if left > 0 { ", ready to put in" } else if have >= d.most { ", in the tank" } else { ", " + counted(d.price, "coin") })); }
         if this.moving >= 0 { all.push(spot("turn", 0.05, 1.37, 0.43, 0.1, "Turn it")); all.push(spot("store", 0.52, 1.37, 0.43, 0.1, "Put it away")); }
         return all;
     }
@@ -518,10 +518,10 @@ fn build_decor(id) {
         "fan" => { for i in 0..11 { let lean = (i - 5) * 14.0; let h = 1.65 - abs(i - 5) * 0.11; solid_stalk(#{ y: 0.1, w: 0.075, h: h, top: 0.5, roll: lean, color: "#c65be0" }); } for r in 0..4 { let far = 0.5 + r * 0.3; for i in 0..9 { let a = (i - 4) * 0.27; solid_block(#{ x: sin(a) * far, y: 0.1 + cos(a) * far, w: far * 0.28, h: 0.045, d: 0.045, roll: a * 57.3, color: "#e08cf4" }); } } stand_can(0.0, 0.0, 0.0, 0.4, 0.22, 0.7, "#9a7fb8", "rock"); }
         "stars" => for s in [[-0.45, 0.1, "#ff9a4d", 0.55], [0.3, 0.35, "#ff6f8f", 0.44], [0.15, -0.3, "#ffd45a", 0.36]] { solid_star(#{ x: s[0], y: 0.07, z: s[1], w: s[3], h: s[3], d: 0.14, tilt: -82, roll: s[3] * 90, color: s[2] }); },
         "chest" => {
-            stand_box(0.0, 0.0, 0.0, 1.05, 0.5, 0.65, "#b5553a", "plain"); put_box(0.0, 0.5, 0.0, 0.92, 0.1, 0.52, "#ffd45a", 0.03);
-            for i in 0..9 { put_ball(-0.36 + (i % 5) * 0.18, 0.55 + (i % 2) * 0.05, -0.1 + (i / 5) * 0.2, 0.17, if i % 3 == 0 { "#ff7fb0" } else { "#ffe07a" }); }
-            solid_block(#{ x: 0.0, y: 0.82, z: -0.36, w: 1.08, h: 0.62, d: 0.2, round: 0.1, tilt: -18, color: "#c9654a" });
-            for x in [-0.4, 0.4] { put_box(x, 0.26, 0.0, 0.12, 0.54, 0.7, "#ffcf4a", 0.03); solid_block(#{ x: x, y: 0.82, z: -0.35, w: 0.12, h: 0.66, d: 0.24, round: 0.05, tilt: -18, color: "#ffcf4a" }); }
+            // (Coins heaped in the hollow of it, below its rim at the sides and over it in the middle)
+            draw_chest(0.0, 0.0, 0.0, 1.1, 0.95, "#b5553a", "#ffcf4a"); put_egg(0.0, 0.36, 0.0, 0.9, 0.36, 0.5, "#ffd45a");
+            for i in 0..11 { put_can(-0.36 + (i % 6) * 0.145, 0.45 + (2.5 - abs(i % 6 - 2.5)) * 0.045, -0.12 + (i / 6) * 0.2, 0.17, 0.05, if i % 2 == 0 { "#ffe07a" } else { "#f5b82e" }); }
+            for i in 0..3 { solid_can(#{ x: -0.2 + i * 0.2, y: 0.58 - abs(i - 1) * 0.04, z: 0.06, w: 0.14, h: 0.14, top: 0.4, sides: 6, color: ["#ff7fb0", "#5fd8ff", "#8fe08a"][i] }); }
         }
         "ring" => { for i in 0..14 { let a = i * 0.4488; solid_block(#{ x: sin(a) * 0.92, y: 1.12 - cos(a) * 0.92, w: 0.46, h: 0.34, d: 0.5, round: 0.12, roll: 180.0 - a * 57.3 + luck(i) * 8.0, color: if i % 3 == 0 { "#a9b8c8" } else { "#8fa2b8" }, look: "rock" }); } stand_can(0.0, -0.1, 0.0, 1.1, 0.3, 0.8, "#8fa2b8", "rock"); for i in 0..5 { solid_ball(#{ x: sin(i * 1.2) * 0.9, y: 1.3 - cos(i * 1.2) * 0.95 + 0.1, z: 0.2, w: 0.32, h: 0.14, d: 0.24, color: "#6fc47a" }); } }
         "cave" => { for i in 0..7 { let a = (i - 3) * 0.5; solid_ball(#{ x: sin(a) * 0.82, y: 0.2 + cos(a) * 0.86, z: -0.12, w: 0.75, h: 0.72, d: 1.25, roll: i * 23, color: if i % 2 == 0 { "#8a7fa8" } else { "#75699a" }, look: "rock" }); } solid_ball(#{ y: 0.45, z: -0.65, w: 1.6, h: 1.5, d: 0.5, color: "#2e2748" }); for i in 0..4 { put_ball(-0.6 + i * 0.4, 1.35 + (i % 2) * 0.08, 0.32, 0.17, "#7fe0a0"); } }

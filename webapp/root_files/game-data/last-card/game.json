@@ -27,6 +27,7 @@
     "backdrop": "felt",
     "height": 1.5,
     "undo": false,
+    "music": "midnight-deck",
     "daily": false,
     "timer": false,
     "keep": true,

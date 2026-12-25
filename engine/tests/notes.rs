@@ -1,4 +1,4 @@
-//! Notes for music: handed to the page with the moment each is played on.
+//! Notes for music, handed to the page with the moment each is played on, and what a game tells its song.
 
 use fabric_engine_web::{Note, Player};
 
@@ -42,4 +42,31 @@ fn every_note_is_handed_over_once_with_its_own_moment() {
 fn a_note_without_a_moment_is_a_mistake() {
     let mut player = play("fn on_frame(seconds) { play_notes(0, [#{ sound: \"bass\" }]); true }");
     assert!(player.frame(0.02).unwrap_err().contains("at"));
+}
+
+/// What the page is told about the moment, or nothing when it's as it was.
+fn moment(player: &mut Player) -> Option<Vec<(String, f32)>> {
+    player.status().unwrap().moment.map(|all| all.into_iter().collect())
+}
+
+#[test]
+fn a_song_is_told_what_the_moment_is_like_only_when_that_changes() {
+    let mut player = play(
+        "fn on_frame(seconds) { this.time += seconds; music(\"intensity\", if this.time < 1.0 { 0.0 } else { 7 }); true }
+        fn on_key(key) { if key == \"t\" { this.talk = [[\"you\", \"Hello\"]]; } else { this.talk = []; } true }",
+    );
+    // (The page starts from nothing too, so a game opened again leaves nothing of the one before)
+    assert_eq!(moment(&mut player), Some(vec![]));
+    for _ in 0..10 { player.frame(0.05).unwrap(); }
+    assert_eq!(moment(&mut player), None);
+    for _ in 0..12 { player.frame(0.05).unwrap(); }
+    assert_eq!(moment(&mut player), Some(vec![("intensity".into(), 1.0)]), "never more than 1");
+    player.frame(0.1).unwrap();
+    assert_eq!(moment(&mut player), None);
+    player.key("t").unwrap();
+    assert_eq!(moment(&mut player), Some(vec![("intensity".into(), 1.0), ("quiet".into(), 1.0)]), "it's quieter while somebody talks");
+    player.key("x").unwrap();
+    assert_eq!(moment(&mut player), Some(vec![("intensity".into(), 1.0)]));
+    player.reset().unwrap();
+    assert_eq!(moment(&mut player), Some(vec![]));
 }

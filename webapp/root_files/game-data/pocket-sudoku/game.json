@@ -3,6 +3,7 @@
     "category": "Puzzle",
     "icon": "hashtag",
     "demo": true,
+    "music": "glass-garden",
     "description": "A quick Sudoku on a 6 by 6 board, for when you have a couple of minutes.",
     "keywords": "mini sudoku, numbers, logic, 6 by 6",
     "how": [

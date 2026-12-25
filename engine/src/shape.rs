@@ -165,6 +165,32 @@ pub fn outer_sides(points: &[[f32; 2]], [a, b, c]: [[f32; 2]; 3]) -> u8 {
     u8::from(side(b, c)) | u8::from(side(a, c)) << 1 | u8::from(side(a, b)) << 2
 }
 
+/// What of a triangle, drawn with three corners, is inside a box (left, top, right, bottom), as triangles. The sides cut by the
+/// box are never an outline's.
+pub fn cut_to(shape: &Shape, [left, top, right, bottom]: [f32; 4]) -> Vec<Shape> {
+    let corners = [[shape.x, shape.y], [shape.w, shape.h], shape.third];
+    // Each corner with whether the side after it is an outline's
+    let mut all: Vec<([f32; 2], bool)> = (0..3).map(|i| (corners[i], shape.outer & [4, 1, 2][i] > 0)).collect();
+    if corners.iter().all(|c| c[0] >= left && c[0] <= right && c[1] >= top && c[1] <= bottom) { return vec![*shape]; }
+    for (axis, edge, way) in [(0, left, 1.0), (0, right, -1.0), (1, top, 1.0), (1, bottom, -1.0)] {
+        let within = |c: [f32; 2]| (c[axis] - edge) * way;
+        let mut kept = Vec::new();
+        for i in 0..all.len() {
+            let ((a, outline), (b, _)) = (all[i], all[(i + 1) % all.len()]);
+            let (from, to) = (within(a), within(b));
+            let across = || { let k = from / (from - to); [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k] };
+            if from >= 0.0 { kept.push((a, outline)); }
+            if from >= 0.0 && to < 0.0 { kept.push((across(), false)); } else if from < 0.0 && to >= 0.0 { kept.push((across(), outline)); }
+        }
+        all = kept;
+    }
+    (1..all.len().max(1) - 1).map(|i| {
+        let ([a, b, c], last) = ([all[0].0, all[i].0, all[i + 1].0], i + 2 == all.len());
+        let outer = u8::from(all[i].1) | u8::from(last && all[i + 1].1) << 1 | u8::from(i == 1 && all[0].1) << 2;
+        Shape { x: a[0], y: a[1], w: b[0], h: b[1], third: c, outer, ..*shape }
+    }).collect()
+}
+
 /// Cuts a polygon, given by its corners in order, into triangles.
 pub fn triangles(points: &[[f32; 2]]) -> Vec<[[f32; 2]; 3]> {
     let cross = |a: [f32; 2], b: [f32; 2], c: [f32; 2]| (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);

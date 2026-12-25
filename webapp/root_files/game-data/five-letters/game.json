@@ -8,8 +8,8 @@
     "description": "Find the hidden word in six tries. Goos show how close each letter is, with a new word for everybody each day.",
     "keywords": "guess the word, daily word, word of the day, hidden word, six tries, streak, spelling",
     "how": [
-        "Pick **Today's Word**, which is the same for everybody, or **Practice** for as many as you like.",
-        "Type a word of five letters and press **Enter**. Any real word will do.",
+        "Pick **Today's Word**, which is the same for everybody, or **Practice** for as many as you like. In Practice, **Hint** shows a letter in its place, up to twice a word.",
+        "Type a word of five letters and press **Enter**. Any real word will do. Tap a letter you've typed to take it back.",
         "A glad goo with a star has its letter in the right place. A worried goo with arrows has one that belongs somewhere else. A sleeping goo's letter isn't in the word.",
         "Find the word within six tries. If you don't, you'll see what it was, and the day still counts.",
         "Play each day to build a streak. Missing one day is forgiven. Missing two in a row starts it again."
@@ -20,11 +20,12 @@
         "A letter can be in the word twice. If one has a star, another of the same may still be hiding.",
         "Share how you did with the Share button. It shows the pattern and never the word."
     ],
-    "keys": "Type a word and press Enter. Press Backspace to take back a letter. On the first screen, move with the arrow keys and press Enter.",
-    "pad_how": "Move with the stick or D-pad and press A to choose a letter. Press Y to enter the word, and B to take back a letter.",
+    "keys": "Type a word and press Enter. Press Backspace to take back a letter, and ? for a hint in Practice. On the first screen, move with the arrow keys and press Enter.",
+    "pad_how": "Move with the stick or D-pad and press A to choose a letter. Press Y to enter the word, B to take back a letter, and X for a hint in Practice.",
     "pad": {
         "a": " ",
-        "y": "Enter"
+        "y": "Enter",
+        "x": "?"
     },
     "background": "back",
     "backdrop": "goo",

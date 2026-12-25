@@ -8,14 +8,16 @@
     "keywords": "nonogram, picture logic, griddler, hanjie",
     "how": [
         "The numbers beside a row or column are the lengths of its runs of filled cells, in order, with at least one empty cell between runs.",
-        "Tap or drag to fill cells. Tap again to clear one.",
+        "Tap or drag to fill cells. A drag keeps to one row or column, and shows how long it is. Tap again to clear one.",
         "Turn on **Cross**, or hold a cell, to mark cells you know are empty.",
-        "A row or column's numbers turn green when its runs match. **Hint** points at a line to look at."
+        "A row or column's numbers turn green when its runs match. **Hint** points at a line to look at.",
+        "Some levels tell you less. A **?** says nothing about its line, and a number on a gold bead says only how many cells are filled in all."
     ],
     "tips": [
         "Start with the biggest numbers. A run longer than half its row always covers the middle.",
         "Cross out cells you know are empty. They tell you as much as the filled ones do.",
-        "Go back and forth between rows and columns. Each cell you fill helps the line that crosses it."
+        "Go back and forth between rows and columns. Each cell you fill helps the line that crosses it.",
+        "A line with a **?** is worked out from the lines that cross it, so leave it for later."
     ],
     "keys": "Move with the arrow keys, press Enter to fill a cell, and F to cross it out. Press H for a hint.",
     "pad_how": "Move with the stick or D-pad, press A to fill a cell, and X to cross it out.",
@@ -25,7 +27,7 @@
     "height": 1.16,
     "solved": "Solved!",
     "maker": "counts",
-    "levels": [{"name": "8 by 8", "group": "8"}, {"name": "5 by 5", "group": "5"}, {"name": "10 by 10", "group": "10"}],
+    "levels": [{"name": "8 by 8", "group": "8"}, {"name": "5 by 5", "group": "5"}, {"name": "10 by 10", "group": "10"}, {"name": "Secrets, 8 by 8", "group": "8", "secret": 4}, {"name": "Sums, 8 by 8", "group": "8", "sums": 6}, {"name": "Secrets and sums, 10 by 10", "group": "10", "secret": 4, "sums": 6}],
     "colors": {
         "backdrop": "#f7b3cb",
         "frame": "#c8507fa6",
@@ -38,7 +40,9 @@
         "cross": "#8a7f92",
         "tool": "#5b4f63",
         "tooltext": "#ffffff",
-        "hint": "#e8590c"
+        "hint": "#e8590c",
+        "secret": "#8a4fc4",
+        "sum": "#b06a00"
     },
     "pictures": {
         "square": [{"kind": "rect", "x": 0.08, "y": 0.08, "w": 0.84, "h": 0.84, "color": "tint"}]
@@ -298,7 +302,43 @@
                     "..######..",
                     "..######.."
                 ]
-            }
+            },
+            {"name": "Sailboat", "group": "8", "color": "#2f6fb3", "rows": ["...#....", "...##...", "...###..", "...####.", "...#....", "########", ".######.", "..####.."]},
+            {"name": "Ladybug", "group": "8", "color": "#c4202c", "rows": [".#....#.", "..####..", ".######.", "########", "#..##..#", "########", ".######.", "..#..#.."]},
+            {"name": "Gift", "group": "8", "color": "#c4402c", "rows": [".##..##.", "..####..", "########", "...##...", "########", "###..###", "###..###", "########"]},
+            {"name": "Owl", "group": "10", "color": "#8a5a3a", "rows": [".#......#.", ".########.", "##########", "#..#..#..#", "#..#..#..#", "####..####", ".###..###.", ".########.", "..######..", "..##..##.."]},
+            {"name": "Turtle", "group": "10", "color": "#3b9a4a", "rows": ["..........", "...####...", "..######..", ".########.", ".###..####", "##########", "#########.", ".########.", ".##....##.", ".##....##."]},
+            {"name": "Lighthouse", "group": "10", "color": "#d0403a", "rows": ["....##....", "...####...", "...#..#...", "...####...", "....##....", "...####...", "...#..#...", "..######..", "..######..", "##########"]},
+            {"name": "Penguin", "group": "10", "color": "#3a4a6a", "rows": ["...####...", "..######..", "..#.##.#..", "..######..", ".###..###.", "####..####", "#.#....#.#", "..#....#..", "..######..", ".###..###."]},
+            {"name": "Pineapple", "group": "10", "color": "#c99a1e", "rows": ["..#.##.#..", "...####...", "....##....", "..######..", ".##.##.##.", ".########.", ".#.####.#.", ".########.", ".##.##.##.", "..######.."]},
+            {"name": "Castle", "group": "10", "color": "#6a5fb0", "rows": ["#.#....#.#", "###.##.###", "###.##.###", ".########.", ".########.", ".##.##.##.", ".########.", ".###..###.", ".###..###.", "##########"]},
+            {"name": "Guitar", "group": "10", "color": "#b5662e", "rows": [".......##.", "......###.", ".....##...", "....##....", ".#####....", "######....", "##..###...", "##..###...", "#######...", ".#####...."]},
+            {"name": "Goo", "group": "10", "color": "#56b943", "rows": ["...####...", "..######..", ".########.", ".##.##.##.", ".##.##.##.", ".########.", ".#.####.#.", ".##....##.", "##########", "##########"]},
+            {"name": "Crab", "group": "10", "color": "#d0503a", "rows": ["##......##", "#..#..#..#", "##.#..#.##", ".########.", ".########.", "##########", ".########.", "#.######.#", "#.#....#.#", "...#..#..."]},
+            {"name": "Helicopter", "group": "10", "color": "#2f7fc4", "rows": [".#########", ".....#....", "...#####..", "#.##..###.", "####..####", "##########", "...######.", "....#..#..", "..#######.", ".........."]},
+            {"name": "Snowman", "group": "10", "color": "#4f86c4", "rows": ["...####...", "...####...", ".########.", "...#..#...", "...####...", "..######..", ".###..###.", ".########.", ".###..###.", "..######.."]},
+            {"name": "Telephone", "group": "10", "color": "#c4405f", "rows": ["..........", ".########.", "##########", "##..##..##", "....##....", "..######..", ".###..###.", ".##....##.", ".###..###.", ".########."]},
+            {"name": "Dinosaur", "group": "10", "color": "#4a9f5a", "rows": [".....####.", ".....#.###", ".....#####", ".....###..", "#...#####.", "##.#####..", "########..", ".######...", "..#..#....", "..##.##..."]},
+            {"name": "Bell", "group": "8", "color": "#e0a020", "rows": ["...##...", "..####..", ".######.", ".######.", ".######.", "########", "........", "...##..."]},
+            {"name": "Moon", "group": "8", "color": "#7f78c4", "rows": ["...####.", "..###...", ".###....", ".###....", ".###....", ".####..#", "..######", "...####."]},
+            {"name": "Flower", "group": "8", "color": "#d0487f", "rows": ["..#..#..", ".######.", "###..###", ".######.", "..####..", "...##...", ".#.##.#.", ".######."]},
+            {"name": "Ice Cream", "group": "8", "color": "#e07a9a", "rows": ["..####..", ".######.", "########", "########", ".######.", "..####..", "...##...", "...##..."]},
+            {"name": "Candle", "group": "8", "color": "#e0832e", "rows": ["...#....", "...##...", "...##...", "..####..", "..####..", "..####..", "..####..", "########"]},
+            {"name": "Music Note", "group": "8", "color": "#2f6fb3", "rows": ["...#####", "...#...#", "...#...#", "...#...#", "...#...#", ".###.###", "####.###", ".##...#."]},
+            {"name": "Pair of Cherries", "group": "8", "color": "#c4202c", "rows": [".....##.", "....###.", "...#.#..", "..#..#..", ".##..##.", "####.###", "####.###", ".##...#."]},
+            {"name": "Balloon", "group": "8", "color": "#c4405f", "rows": ["..####..", ".######.", ".######.", ".######.", "..####..", "...##...", "...#....", "....#..."]},
+            {"name": "Bus", "group": "8", "color": "#d99a1e", "rows": [".######.", "########", "#..##..#", "#..##..#", "########", "########", ".##..##.", ".##..##."]},
+            {"name": "T-Shirt", "group": "8", "color": "#3f9f74", "rows": [".##..##.", "########", "########", "##.##.##", "..####..", "..####..", "..####..", "..####.."]},
+            {"name": "Lock", "group": "8", "color": "#6a6f8a", "rows": ["..####..", ".##..##.", ".#....#.", "########", "########", "###..###", "###..###", "########"]},
+            {"name": "Frog", "group": "8", "color": "#4a9f3a", "rows": [".##..##.", "########", "#.####.#", "########", ".######.", "#.####.#", "########", "##....##"]},
+            {"name": "Pear", "group": "8", "color": "#8a9a2e", "rows": ["....#...", "...##...", "...##...", "..####..", ".######.", ".######.", ".######.", "..####.."]},
+            {"name": "Elephant", "group": "8", "color": "#7f8fa6", "rows": [".####...", "#######.", "##.#####", "########", "##.#####", "##.##.##", "#..##.##", "##.##.##"]},
+            {"name": "Lamp", "group": "8", "color": "#c99a1e", "rows": ["..####..", ".######.", ".######.", "########", "...##...", "...##...", "...##...", ".######."]},
+            {"name": "Star", "group": "5", "color": "#d99a1e", "rows": ["..#..", "#####", ".###.", ".###.", "##.##"]},
+            {"name": "Flag", "group": "5", "color": "#2f6fb3", "rows": ["####.", "#####", "####.", "#....", "#...."]},
+            {"name": "Flower", "group": "5", "color": "#d0487f", "rows": [".###.", "##.##", ".###.", "..#..", ".###."]},
+            {"name": "Bee", "group": "5", "color": "#d99a1e", "rows": ["##.##", ".###.", "#####", ".###.", "..#.."]},
+            {"name": "Chair", "group": "5", "color": "#8a5a3a", "rows": ["#....", "#....", "#####", "#...#", "#...#"]}
         ]
     },
     "settings": {}

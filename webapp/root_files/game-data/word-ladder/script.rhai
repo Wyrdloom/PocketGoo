@@ -1,9 +1,24 @@
 // Word Ladder: change one letter at a time to get from one word to another.
 // `steps` is the words so far, and `typed` the next one. `tip` is a hint for the word it was asked at: first which letter to
-// change, and then what to.
+// change, and then what to. `slot` is the letter that was tapped to change, or -1.
 
 fn start(puzzle) {
-    #{ from: puzzle.from.to_upper(), to: puzzle.to.to_upper(), best: puzzle.steps, answer: puzzle.solution, steps: [puzzle.from.to_upper()], typed: "", says: "", hints: 0, tip: (), looking: false }
+    #{ from: puzzle.from.to_upper(), to: puzzle.to.to_upper(), best: puzzle.steps, answer: puzzle.solution, steps: [puzzle.from.to_upper()], typed: "", says: "", hints: 0, tip: (), looking: false, slot: -1 }
+}
+
+// A letter of the last word can be tapped, and then only what it becomes is typed
+fn spots() {
+    if this.last() == this.to { return []; }
+    let count = this.to.len(); let y = 0.02 + (min(this.steps.len(), 5) - 1) * 0.125; let all = [];
+    for i in 0..count { all.push(#{ id: "slot" + i, x: 0.5 - count * 0.0625 + i * 0.125, y: y, w: 0.125, h: 0.25, label: "Change " + this.last().sub_string(i, 1) + ", letter " + (i + 1) }); }
+    all
+}
+fn on_spot(id) {
+    let i = parse_int(id.sub_string(4));
+    this.slot = if this.slot == i { -1 } else { i };
+    this.typed = ""; this.says = if this.slot < 0 { "" } else { "What does the " + this.last().sub_string(i, 1) + " become?" };
+    sound("step");
+    "keep"
 }
 
 fn last() { this.steps[this.steps.len() - 1] }
@@ -57,11 +72,12 @@ fn on_frame(seconds) {
 fn enter() {
     let word = this.typed;
     this.typed = "";
-    if word.len() < this.from.len() { this.typed = word; this.says = "That needs " + this.from.len() + " letters."; return; }
+    if word.len() < this.from.len() { this.typed = word; this.says = "That needs " + counted(this.from.len(), "letter") + "."; return; }
     if differ(word, this.last()) != 1 { this.says = word + " isn't one letter away from " + this.last() + "."; shake(0.4); sound("no"); return; }
     if this.steps.contains(word) { this.says = "You've already used " + word + "."; shake(0.4); sound("no"); return; }
     if !is_word(word.to_lower()) { this.says = word + " isn't in the word list."; shake(0.4); sound("no"); return; }
     this.steps.push(word);
+    this.slot = -1;
     burst(0.5, 0.08 + min(this.steps.len() - 1, 4) * 0.125, "changed", 14);
     sound("step");
 }
@@ -73,10 +89,18 @@ fn on_button(id) {
     switch id {
         "enter" => this.enter(),
         "back" => {
-            if this.typed != "" { this.typed = this.typed.sub_string(0, this.typed.len() - 1); }
+            if (this.slot ?? -1) >= 0 { this.slot = -1; }
+            else if this.typed != "" { this.typed = this.typed.sub_string(0, this.typed.len() - 1); }
             else if this.steps.len() > 1 { this.steps.pop(); }
         }
         _ => {
+            let i = this.slot ?? -1; let last = this.last();
+            if i >= 0 {
+                if last.sub_string(i, 1) == id.to_upper() { this.says = "It's " + id.to_upper() + " already."; sound("no"); return true; }
+                this.typed = last.sub_string(0, i) + id.to_upper() + last.sub_string(i + 1);
+                this.enter();
+                return true;
+            }
             if this.typed.len() < this.from.len() { this.typed += id.to_upper(); }
             if this.typed.len() == this.from.len() { this.enter(); }
         }
@@ -94,13 +118,18 @@ fn next_press() {
         this.says = "Change the " + ["first", "second", "third", "fourth", "fifth"][k] + " letter.";
         return ["wait", 1.3];
     }
+    // Now by tapping the letter, and now by typing the whole word
+    if this.steps.len() % 2 == 1 || (this.slot ?? -1) >= 0 {
+        if (this.slot ?? -1) < 0 { return #{ act: ["spot", "slot" + this.tip.at], aim: 0.5, rest: 0.3 }; }
+        return #{ act: ["spot", next.sub_string(this.slot, 1).to_lower()], aim: 0.4, rest: 0.1 };
+    }
     #{ act: ["spot", next.sub_string(this.typed.len(), 1).to_lower()], aim: 0.3, rest: 0.1 }
 }
 
 fn finished() {
     if this.last() != this.to { return false; }
     let took = this.steps.len() - 1;
-    #{ won: true, text: "Solved in " + took + " steps" + (if this.hints > 0 { " and " + this.hints + (if this.hints == 1 { " hint" } else { " hints" }) } else { "" }) + (if took <= this.best { ". It can't be done in fewer!" } else { ". It can be done in " + this.best + "." }) }
+    #{ won: true, text: "Solved in " + counted(took, "step") + (if this.hints > 0 { " and " + this.hints + (if this.hints == 1 { " hint" } else { " hints" }) } else { "" }) + (if took <= this.best { ". It can't be done in fewer!" } else { ". It can be done in " + this.best + "." }) }
 }
 
 fn status() { if this.says != "" { this.says } else { "Get from " + this.from + " to " + this.to + ". Steps: " + (this.steps.len() - 1) + ". Fewest: " + this.best } }
@@ -134,8 +163,15 @@ fn draw() {
     }
     if this.last() != this.to {
         this.tiles(this.typed, y, size, "blank", "");
+        // The letter that was tapped, between the ones that stay
+        let slot = this.slot ?? -1;
+        if slot >= 0 {
+            let left = 0.5 - this.to.len() * size / 2; let by = 0.004 * wave(1.6, 0);
+            for i in 0..this.to.len() { if i != slot { text(this.last().sub_string(i, 1), left + (i + 0.5) * size, y + size * 0.53, size * 0.5, fade("ink", 0.5)); } }
+            frame(left + slot * size - by, y - by, size + by * 2.0, size + by * 2.0, size * 0.16, 0.012, "changed");
+        }
         // The letter a hint is about
-        if this.tip != () && this.tip.word == this.last() && this.typed == "" {
+        if this.tip != () && this.tip.word == this.last() && this.typed == "" && (slot < 0 || slot == this.tip.at) {
             let x = 0.5 - this.to.len() * size / 2 + this.tip.at * size; let by = 0.004 * wave(1.6, 0);
             frame(x - by, y - by, size + by * 2.0, size + by * 2.0, size * 0.16, 0.012, "changed");
             text(if this.tip.more { this.tip.next.sub_string(this.tip.at, 1) } else { "?" }, x + size / 2, y + size * 0.53, size * 0.5, fade("ink", 0.55));
@@ -146,3 +182,6 @@ fn draw() {
         if from > 0 { text_left("" + from + " more", 0.02, 0.05, 0.04, "ink"); }
     }
 }
+
+// On a phone held sideways: the ladder, then the letters beside it
+fn sideways() { [[0.0, 0.0, 1.0, 0.95], [0.0, 0.95, 1.0, 0.405]] }

@@ -33,6 +33,7 @@
  "background": "#bfe6ff",
  "height": 1.6,
  "undo": false,
+ "music": "wobble-waltz",
  "daily": false,
  "timer": false,
  "keep": true,

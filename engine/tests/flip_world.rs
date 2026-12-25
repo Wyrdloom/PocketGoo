@@ -2,7 +2,7 @@
 
 mod common;
 use common::{open, press_spot};
-use fabric_engine_web::{Form, Player, Random};
+use fabric_engine_web::{Form, Player, PointerPhase, Random};
 use serde_json::{Value, json};
 use std::collections::{HashSet, VecDeque};
 
@@ -297,6 +297,42 @@ fn everybody_in_the_guides_pictures_is_clear_of_the_walls() {
             }
             check_drawing(&mut game, &format!("step {}, {part}", i + 1));
         }
+    }
+}
+
+/// How far the house is seen turned to the left, in degrees, by where its chimney is.
+fn seen_turned(game: &mut Player) -> f32 {
+    game.items(false).unwrap();
+    let solids = game.scene().unwrap().solids;
+    let chimney = solids.iter().find(|s| s.form == Form::Block && s.size.iter().zip([0.62, 0.9, 0.62]).all(|(a, b)| (a - b).abs() < 0.001)).expect("the house has its chimney");
+    (-chimney.at[0]).atan2(chimney.at[1]).to_degrees()
+}
+
+/// Let go of anywhere, the room goes on from where it was, whether it turns or swings back.
+#[test]
+fn a_room_that_is_let_go_of_never_jumps() {
+    for (to, turns) in [(0.66, true), (0.34, true), (0.546, false)] {
+        let mut game = at_level(2);
+        game.pointer(PointerPhase::Down, 0.5, 0.4).unwrap();
+        let mut was = seen_turned(&mut game);
+        let mut step = |game: &mut Player, what: &str| {
+            let now = seen_turned(game);
+            let far = (now - was + 540.0).rem_euclid(360.0) - 180.0;
+            assert!(far.abs() < 12.0, "slid to {to}, it jumps {far} degrees {what}");
+            was = now;
+        };
+        for i in 1..=10 {
+            game.pointer(PointerPhase::Move, 0.5 + (to - 0.5) * i as f32 / 10.0, 0.4).unwrap();
+            step(&mut game, "with the finger");
+        }
+        game.pointer(PointerPhase::Up, to, 0.4).unwrap();
+        step(&mut game, "when it's let go of");
+        for _ in 0..200 {
+            game.frame(1.0 / 60.0).unwrap();
+            step(&mut game, "after it's let go of");
+        }
+        assert_eq!(game.state()["past"] != "", turns, "slid to {to}");
+        assert_eq!(game.state()["lean"].as_f64().unwrap(), 0.0);
     }
 }
 

@@ -497,7 +497,8 @@ fn draw_bag(c) {
     let d = drag();
     let n = this.bag.len();
     if n == 0 { return; }
-    // (A shelf that stands before the camera, behind what lies on it)
+    // (A shelf that stands before the camera, behind what lies on it, so none of it shades the room)
+    no_shadows();
     let deep = c.far * 0.34;
     let first = this.bag_box(0);
     let mid = before_camera(c, 0.5, first.y + first.h / 2.0, deep);

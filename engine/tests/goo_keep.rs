@@ -305,10 +305,16 @@ fn play_all(lairs: &[(usize, u64, bool)], minutes: f64) -> Vec<Outcome> {
     lairs.chunks(6).flat_map(|part| std::thread::scope(|s| part.iter().map(|&(lair, seed, careful)| s.spawn(move || play(lair, seed, careful, minutes))).collect::<Vec<_>>().into_iter().map(|one| one.join().unwrap()).collect::<Vec<_>>())).collect()
 }
 
+/// How a careful keeper does in these lairs, played once for every test that asks.
+const CAREFUL: [usize; 10] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 20];
+fn careful() -> &'static [Outcome] {
+    static WENT: std::sync::OnceLock<Vec<Outcome>> = std::sync::OnceLock::new();
+    WENT.get_or_init(|| play_all(&CAREFUL.map(|lair| (lair, 1, true)), 20.0))
+}
+
 #[test]
 fn a_careful_keeper_wins_every_lair() {
-    let list: Vec<_> = (1..=9).chain([20]).map(|lair| (lair, 1, true)).collect();
-    for ((lair, ..), one) in list.iter().zip(play_all(&list, 20.0)) {
+    for (lair, one) in CAREFUL.iter().zip(careful()) {
         assert!(one.won, "Lair {lair} wasn't won: {} sent home", one.home);
         assert!(one.stars >= 2, "Lair {lair} gave {} stars", one.stars);
         assert!((60.0..900.0).contains(&one.seconds), "Lair {lair} took {} seconds", one.seconds);
@@ -317,9 +323,12 @@ fn a_careful_keeper_wins_every_lair() {
 
 #[test]
 fn a_careless_keeper_does_worse_but_still_gets_there() {
-    let list = |careful| [4, 8].map(|lair| (lair, 1, careful));
-    let (well, badly) = (play_all(&list(true), 20.0), play_all(&list(false), 60.0));
-    let sum = |all: &[Outcome], f: fn(&Outcome) -> f64| all.iter().map(f).sum::<f64>();
+    let lairs = [4, 8];
+    let well: Vec<_> = CAREFUL.iter().zip(careful()).filter(|(lair, _)| lairs.contains(lair)).map(|(_, one)| one).collect();
+    let badly = play_all(&lairs.map(|lair| (lair, 1, false)), 60.0);
+    let badly: Vec<_> = badly.iter().collect();
+    assert_eq!(well.len(), badly.len());
+    let sum = |all: &[&Outcome], f: fn(&Outcome) -> f64| all.iter().map(|one| f(one)).sum::<f64>();
     assert!(badly.iter().all(|one| one.won), "A lair can't be finished once it goes badly");
     assert!(sum(&badly, |one| one.stars as f64) <= sum(&well, |one| one.stars as f64) - 2.0);
     assert!(sum(&badly, |one| one.robbed as f64) >= sum(&well, |one| one.robbed as f64) + 3.0);

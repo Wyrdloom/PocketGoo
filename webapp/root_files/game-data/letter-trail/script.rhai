@@ -2,8 +2,14 @@
 // `trail` is the cells picked so far, and `found` the words found, by their place in the solution.
 
 fn start(puzzle) {
-    #{ rows: puzzle.rows, cols: puzzle.cols, theme: puzzle.theme, letters: puzzle.letters, words: puzzle.solution, found: [], trail: [], hinted: [], hints: 0, says: "" }
+    #{ rows: puzzle.rows, cols: puzzle.cols, theme: puzzle.theme, letters: puzzle.letters, words: puzzle.solution, asleep: puzzle.asleep, found: [], trail: [], hinted: [], hints: 0, says: "" }
 }
+
+fn sleeps(row, col) { this.asleep != () && this.asleep.contains([row, col]) && this.found_at(row, col) < 0 }
+// What a cell shows
+fn letter(row, col) { if this.sleeps(row, col) { "?" } else { this.letters[row][col] } }
+// How many words are still to find before a secret theme is told
+fn hushed() { max((level().hush ?? 0) - this.found.len(), 0) }
 
 fn found_at(row, col) {
     for i in this.found { if this.words[i].cells.contains([row, col]) { return i; } }
@@ -12,7 +18,7 @@ fn found_at(row, col) {
 
 fn spelled() {
     let word = "";
-    for at in this.trail { word += this.letters[at[0]][at[1]]; }
+    for at in this.trail { word += this.letter(at[0], at[1]); }
     word
 }
 
@@ -34,6 +40,7 @@ fn reach(row, col) {
         if this.words[i].cells == this.trail {
             this.found.push(i);
             this.says = this.words[i].word + "!";
+            if (level().hush ?? 0) == this.found.len() { this.says += " The theme is " + this.theme + "."; sound("theme"); }
             for at in this.trail { let c = cell(at[0], at[1]); burst(c.x + c.w / 2, c.y + c.h / 2, "goo" + (i % 6 + 1), 5); }
             this.trail = [];
             this.hinted = [];
@@ -45,6 +52,8 @@ fn reach(row, col) {
 
 fn on_tap(row, col) {
     if this.trail.len() > 0 && this.trail[this.trail.len() - 1] == [row, col] { this.trail = []; return true; }
+    // Tapping a letter that's in the word already goes back to it
+    for i in 0..this.trail.len() { if this.trail[i] == [row, col] { this.trail.truncate(i + 1); sound("step"); return true; } }
     if this.reach(row, col) { return true; }
     // Anywhere else begins a new trail.
     this.trail = [];
@@ -88,11 +97,12 @@ fn finished() { let all = this.found.len() == this.words.len(); if all && demo()
 
 fn status() {
     let word = this.spelled();
-    let says = "Theme: " + this.theme + ". Found " + this.found.len() + " of " + this.words.len();
+    let hush = this.hushed();
+    let says = (if hush > 0 { "Secret theme, told after " + hush + " more" } else { "Theme: " + this.theme }) + ". Found " + this.found.len() + " of " + this.words.len();
     if word != "" { says + ". " + word } else if this.says != "" { says + ". " + this.says } else { says }
 }
 
-fn describe(row, col) { this.letters[row][col] + (if this.found_at(row, col) >= 0 { ", found" } else if this.trail.contains([row, col]) { ", on the trail" } else { "" }) }
+fn describe(row, col) { (if this.sleeps(row, col) { "Asleep" } else { this.letters[row][col] }) + (if this.found_at(row, col) >= 0 { ", found" } else if this.trail.contains([row, col]) { ", on the trail" } else { "" }) }
 
 fn path(cells, color) {
     let size = cell(0, 0).w;
@@ -128,11 +138,17 @@ fn draw() {
             // The one you're at is the goo that leads it.
             if on && this.trail[this.trail.len() - 1] == [row, col] {
                 goo(#{ name: "lead", x: c.x + size * 0.01, y: c.y - size * 0.03, size: size * 0.98, color: "lead", mood: "happy", face: 0.56, clear: 0.2 });
-                text(this.letters[row][col], c.x + size / 2, c.y + size * 0.66, size * 0.46, "ink");
+                text(this.letter(row, col), c.x + size / 2, c.y + size * 0.66, size * 0.46, "ink");
+                continue;
+            }
+            // (A letter that isn't told is a goo asleep)
+            if !on && this.sleeps(row, col) {
+                goo(#{ name: "zz" + row + "-" + col, x: c.x + size * 0.06, y: c.y + size * 0.02, size: size * 0.88, color: "sleeper", mood: "asleep", face: 0.5 });
+                text("?", c.x + size / 2, c.y + size * 0.7, size * 0.4, "ink");
                 continue;
             }
             oval(c.x + size * (1.0 - g) / 2, c.y + size * (1.0 - g) / 2, size * g, size * g, if on { "on" } else { "bead" });
-            text(this.letters[row][col], c.x + size / 2, c.y + size * 0.52, size * 0.5, "ink");
+            text(this.letter(row, col), c.x + size / 2, c.y + size * 0.52, size * 0.5, "ink");
         }
     }
 }

@@ -3,6 +3,7 @@
     "order": 2,
     "demo": true,
     "category": "Cards",
+    "music": "midnight-deck",
     "icon": "layers",
     "description": "A solitaire with nothing hidden. Almost every deal can be won with a good plan.",
     "keywords": "solitaire, patience, playing cards",

@@ -9,14 +9,14 @@
         "Tap one of your pieces, then a dot to move there. Pieces move forward on the diagonals.",
         "Jump over a piece to take it. When you can jump, you have to, and one move can make several jumps.",
         "A piece that reaches the far side becomes a king, which can move both ways.",
-        "Take or block every piece to win."
+        "Take or block every piece to win. When only kings have moved for a while, you can call it a draw."
     ],
     "tips": [
         "Keep your back row at home for as long as you can. The other side can't make a king while it's guarded.",
         "Move in pairs. A piece with another right behind it can't be jumped from the front.",
         "Jumps are forced, so you can give up one piece to pull the other side into a place where you take two."
     ],
-    "keys": "Move with the arrow keys and press Enter to choose a piece, then Enter again where it should go.",
+    "keys": "Move with the arrow keys and press Enter to choose a piece, then Enter again where it should go. Press D to call it a draw, once that's offered.",
     "background": "backdrop",
     "backdrop": "goo",
     "height": 1.26,

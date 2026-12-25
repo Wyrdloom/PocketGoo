@@ -374,6 +374,8 @@ fn on_words() { if this.mode == "more" { "Next field" } else { "Practice" } }
 fn end_buttons() { if this.stars == 3 { [["on", this.on_words()], ["home", "Home"]] } else { [["again", "Try again"], ["way", "Best way"]] } }
 // (A third button has a row of its own, so its words are large enough to read)
 fn end_spots() { let all = card_spots(this.end_buttons()); if this.stars < 3 { all.push(#{ id: "on", x: 0.12, y: card_top() + 0.75, w: 0.76, h: 0.125, label: this.on_words() }); } all }
+// On a phone held sideways: the field, and beside it the day over the buttons
+fn sideways() { if this.screen != "play" || this.talking() || this.f == () { () } else { [[0.0, 0.165, 1.0, 1.08], [0.02, 0.02, 0.96, 0.14], [0.02, 1.247, 0.96, 0.235]] } }
 fn spots() {
     let h = view_height();
     if this.talking() { return talk_spots(); }
@@ -468,7 +470,7 @@ fn z_of(q) { (q / 7) - 3.5 }
 fn friend(f) { let all = content("friends"); all[(f.start * 5 + f.goal * 3 + f.best + f.theme) % all.len()] }
 fn look() {
     if this.screen == "home" { camera(0, 12.4, 12.2, 0, 0, -0.2, 34); }
-    else { camera(0, 12.3, 8.2, 0, 0, 0.45, 34); }
+    else { camera_in(0, 0.165, [0.0, 12.3, 8.2], [0.0, 0.0, 0.45], 34.0); }
 }
 fn small_models(t) {
     if model("bush " + t.name) {
@@ -623,7 +625,7 @@ fn draw_home() {
 fn draw_end() {
     let over = this.steps - this.f.best;
     let who = friend(this.f);
-    let says = "" + this.steps + " steps. " + if over <= 0 { if this.stars == 3 { "Nobody can do it in fewer!" } else { "That's a best way, with a hint." } } else { "The best is " + this.f.best + "." };
+    let says = counted(this.steps, "step") + ". " + if over <= 0 { if this.stars == 3 { "Nobody can do it in fewer!" } else { "That's a best way, with a hint." } } else { "The best is " + this.f.best + "." };
     draw_card(#{ title: if this.stars == 3 { "The best way!" } else if over > 0 && over < 3 { "So close!" } else { "Delivered!" }, good: true, stars: this.stars, says: says, goo: who.color, wears: who.wears, mood: "joy" }, this.end_buttons());
     for b in this.end_spots() { if b.id == "on" && this.stars < 3 { draw_button(b, this.on_words(), "#6d5bd0", true); } }
 }

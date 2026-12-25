@@ -41,7 +41,7 @@ Every night has a name and something new, such as fog, thieves, or shields. In f
 </app-guide-step>
 <app-guide-step number="6" image="/img/games/goo-outpost/6.webp" ratio="0.645">
 
-The more of the lighthouse is left in the morning, the more stars you get. If its light goes out, you try that day again.
+The more of the lighthouse is left in the morning, the more stars you get. If its light goes out, light it again and hold on for one star, or try the day again.
 
 </app-guide-step>
 <app-guide-step number="7" image="/img/games/goo-outpost/7.webp" ratio="0.645">
@@ -74,6 +74,7 @@ With a controller, on a phone or a computer: walk with the stick or D-pad. Press
 
 ## Tips
 
+- The closest ring shows what it costs. A plus marks the others you have enough for.
 - Build a lumber hut early, since it works all day and all night.
 - The red arrows and the boats on the beach show which sides they'll come from.
 - Press Defend when you're ready early, and you get a little extra.

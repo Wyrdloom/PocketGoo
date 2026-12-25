@@ -606,7 +606,7 @@ fn help() {
 
 fn status() { "" }
 fn finished() { false }
-fn share() { if this.trek.reached < 2 { return ""; } "I woke " + (this.trek.reached - 1) + " shadows and won " + this.trek_total() + " stars." }
+fn share() { if this.trek.reached < 2 { return ""; } "I woke " + counted((this.trek.reached - 1), "shadow") + " and won " + counted(this.trek_total(), "star") + "." }
 
 /* ---- The demo ---- */
 

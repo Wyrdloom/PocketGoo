@@ -1,0 +1,18 @@
+[package]
+name = "fabric_music"
+version = "0.1.63"
+edition = "2024"
+description = "Fabric Engine's music: songs written as text, played by synthesis, changing with the moment."
+
+# The page's music worker (webapp/src-js/music-worker.js) loads it as WebAssembly of its own, far smaller than the games' engine:
+# wasm-pack build ../music --target web --out-dir ../webapp/pkg/band --out-name music
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# No spaces around a dependency's version=, or PowerShell/IncrementVersion.ps1 replaces it with the site's version.
+[dependencies]
+serde = { version="1", features = ["derive"] }
+serde_json = { version="1", features = ["float_roundtrip"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"

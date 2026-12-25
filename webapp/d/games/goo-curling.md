@@ -69,6 +69,7 @@ With a controller, on a phone or a computer: aim with the stick or D-pad, and pr
 - A goo in front of the target is worth having. Sweep the next one around it, and it's hard to knock away.
 - When the other side is closest, slide faster than usual and straight at it.
 - On a windy rink, look at the flags before each goo. The wind turns every time.
+- Lose twice in a row to the same goo in the cup, and it gets sleepier each time, until you win. Your third star waits until it's wide awake.
 
 </webui-content>
 </webui-tabs>

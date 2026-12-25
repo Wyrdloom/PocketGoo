@@ -1,6 +1,6 @@
 import { test, expect, openPage, signIn, mount } from './support/site.mjs';
 
-// app-next-daily, the button to the next daily challenge, and app-my-panel, the account panel's part about the player.
+// app-next-daily, the button to the next daily challenge, and app-my-panel, the Player Panel's part about the player.
 
 const GAMES = ['loners', 'gloop', 'sudoku', 'pairs'].map(id => ({ id, name: `The ${id}`, daily: true })).concat({ id: 'goo-golf', name: 'Goo Golf' });
 async function answers(page, { counts = {}, mine = [] } = {}) {
@@ -38,7 +38,21 @@ test('the button gives way to a word of praise once every daily is finished, and
     await expect(page.locator('app-next-daily button')).toBeHidden();
 });
 
-test('the account panel shows today\'s challenges, the games played last, and favorites', async ({ page }) => {
+test('put away, the button stays put away until it\'s asked for, as beside a game that isn\'t over', async ({ page }) => {
+    await answers(page);
+    await openPage(page, '/about');
+    await mount(page, '<app-next-daily hidden></app-next-daily><app-next-daily></app-next-daily>');
+    // (Once the second one shows, the first has had its turn too)
+    await expect(page.locator('app-next-daily:nth-of-type(2) button')).toBeVisible();
+    const away = () => page.evaluate(() => document.querySelector('app-next-daily').hasAttribute('hidden'));
+    expect(await away()).toBe(true);
+    await page.evaluate(() => { document.querySelector('app-next-daily').hidden = false; });
+    expect(await away()).toBe(false);
+    await page.evaluate(() => { document.querySelector('app-next-daily').hidden = true; });
+    expect(await away()).toBe(true);
+});
+
+test('the Player Panel shows today\'s challenges, the games played last, and favorites', async ({ page }) => {
     await signIn(page, 1);
     await answers(page, { mine: ['goo-golf', 'gone-game'] });
     await openPage(page, '/about');

@@ -10,8 +10,9 @@
         "Drag from letter to letter, up, down, left, or right, to spell a word on the theme.",
         "A word can turn as often as it likes, and no two words share a letter.",
         "Find every word and the whole board is used.",
-        "You can tap the letters one at a time instead. Tap the last one again to let go.",
-        "**Hint** circles where a word begins. Press it again to circle the rest."
+        "You can tap the letters one at a time instead. Tap an earlier one to go back to it, or the last one again to let go.",
+        "**Hint** circles where a word begins. Press it again to circle the rest.",
+        "Some levels have a twist. A **?** is a letter that's asleep until you find its word, and a secret theme isn't told until you've found a few words."
     ],
     "tips": [
         "Read the theme and think of a few words before you look for them.",
@@ -27,14 +28,14 @@
     "undo": false,
     "solved": "You found them all!",
     "maker": "trail",
-    "levels": [{"name": "6 by 6", "rows": 6, "cols": 6}, {"name": "5 by 5", "rows": 5, "cols": 5}, {"name": "7 by 7", "rows": 7, "cols": 7}],
+    "levels": [{"name": "6 by 6", "rows": 6, "cols": 6}, {"name": "5 by 5", "rows": 5, "cols": 5}, {"name": "7 by 7", "rows": 7, "cols": 7}, {"name": "Sleepy letters", "rows": 6, "cols": 6, "asleep": 6}, {"name": "Secret theme", "rows": 6, "cols": 6, "hush": 2}, {"name": "Sleepy and secret, 7 by 7", "rows": 7, "cols": 7, "asleep": 8, "hush": 3}],
     "colors": {
         "backdrop": "#5fbf8a", "tray": "#3f9f74", "rim": "#2f8a62", "hollow": "#358c66", "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "bead": "#f1fff8d0", "on": "#dcebff", "lead": "#8fc0f5", "trail": "#b9d3f2",
+        "bead": "#f1fff8d0", "on": "#dcebff", "lead": "#8fc0f5", "sleeper": "#c3a5f2", "trail": "#b9d3f2",
         "hint": "#c4202c",
         "goo1": "#a8dba0",
         "goo2": "#ffd97a",
@@ -48,7 +49,8 @@
     },
     "sounds": {
         "step": { "wave": "sine", "from": 380, "to": 420, "time": 0.04, "volume": 0.2 },
-        "word": { "wave": "triangle", "from": 440, "to": 880, "time": 0.25, "volume": 0.4 }
+        "word": { "wave": "triangle", "from": 440, "to": 880, "time": 0.25, "volume": 0.4 },
+        "theme": { "wave": "triangle", "from": 523, "to": 1046, "time": 0.35, "volume": 0.4 }
     },
     "pieces": [
         { "type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6 },

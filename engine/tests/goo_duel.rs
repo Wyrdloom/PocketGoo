@@ -234,6 +234,20 @@ fn the_cup_keeps_what_was_won_and_a_lost_match_takes_nothing() {
     }
 }
 
+/// Each match of the cup plays on to its end after its story.
+#[test]
+fn every_cup_match_plays_on_after_its_story() {
+    many(COURTS, |n| { let mut random = Random::new(n as u64); play(&mut cup_at("goo-duel", n, 4), |_| as_json(&any_plan(&mut random))) });
+}
+
+/// Somebody who chooses anything wins against the cup's hardest goos in the end, and for others nothing changes.
+#[test]
+fn nobody_is_stuck_in_the_cup() {
+    let tries = many(2, |i| { let n = HARDEST[i]; wins_in_the_end("goo-duel", n, n as u64 + 3, 16, |game, seed| { let mut random = Random::new(seed); play(game, |_| as_json(&any_plan(&mut random))); }) });
+    println!("choosing anything wins after {tries:?} matches");
+    stays_the_same("goo-duel", 7, 5, |game, seed| { play(game, thinker(7, 1, seed)); });
+}
+
 /// Whatever is pressed between the last move and the end card, the win stays.
 #[test]
 fn no_press_after_the_last_move_loses_the_win() {

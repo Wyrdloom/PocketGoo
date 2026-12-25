@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashSet, VecDeque};
 
 /// Fills a board with a theme's words, end to end along one path, so every letter belongs to a word.
-pub fn trail(rows: usize, cols: usize, theme: &Value, random: &mut Random) -> Result<Value, String> {
+pub fn trail(rows: usize, cols: usize, theme: &Value, asleep: usize, random: &mut Random) -> Result<Value, String> {
     let name = theme["name"].as_str().unwrap_or_default();
     let mut words: Vec<String> = theme["words"].as_array().ok_or("A theme needs words")?.iter().filter_map(Value::as_str).map(str::to_uppercase).collect();
     for _ in 0..4000 {
@@ -33,9 +33,23 @@ pub fn trail(rows: usize, cols: usize, theme: &Value, random: &mut Random) -> Re
             solution.push(json!({ "word": word, "cells": cells }));
             at += word.len();
         }
-        return Ok(json!({ "rows": rows, "cols": cols, "theme": name, "letters": board, "solution": solution }));
+        // Letters that aren't told, at most one in three of a word, and never the one it begins with
+        let mut dark = Vec::new();
+        for turn in 0..asleep {
+            let word = &path[solution_start(&picked, turn % picked.len())..][..picked[turn % picked.len()].len()];
+            let left: Vec<_> = word[1..].iter().filter(|cell| !dark.contains(*cell)).collect();
+            if (word.len() - 1 - left.len() + 1) * 3 <= word.len() {
+                dark.extend(random.pick(&left).map(|&&cell| cell));
+            }
+        }
+        return Ok(json!({ "rows": rows, "cols": cols, "theme": name, "letters": board, "asleep": dark, "solution": solution }));
     }
     Err(format!("The words of {name} can't fill a board of {rows} by {cols}"))
+}
+
+/// Where a word begins on the path that all of them lie along.
+fn solution_start(words: &[String], n: usize) -> usize {
+    words[..n].iter().map(String::len).sum()
 }
 
 fn one_apart(a: &str, b: &str) -> bool {

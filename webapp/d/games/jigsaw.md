@@ -29,6 +29,11 @@ You can tap a piece and then its place instead.
 A piece only stays where it belongs. Take all the time you like.
 
 </app-guide-step>
+<app-guide-step number="4" image="/img/games/jigsaw/4.webp" ratio="0.617">
+
+**Peek** shows the picture faintly, **Sides** marks the pieces that go around the edge, and **Hint** shows where one goes. Press it again to put it in.
+
+</app-guide-step>
 </app-guide>
 
 Press **New Game** whenever you'd like a fresh start.
@@ -39,7 +44,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move with the arrow keys, press Enter to choose a piece, then Enter again on its place.
+On a keyboard: move with the arrow keys, press Enter to choose a piece, then Enter again on its place. P peeks at the picture, E marks the sides, and H gives a hint.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
@@ -49,7 +54,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 
 ## Tips
 
-- Start with the corners and edges, which have the fewest places to go.
+- Start with the corners and edges, which have the fewest places to go. **Sides** marks them.
 - Then work by color. Pieces from one part of the picture go together.
 
 </webui-content>

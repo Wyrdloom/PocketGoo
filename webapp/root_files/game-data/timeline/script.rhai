@@ -27,6 +27,8 @@ fn start(puzzle) {
 fn step() { min(0.25, 1.13 / this.placed.len()) }
 fn top() { 0.275 + (1.2 - this.step() * (this.placed.len() + 0.4)) * 0.3 }
 
+// On a phone held sideways: the years, and beside them the card to place
+fn sideways() { [[0.02, 0.272, 0.96, 1.2], [0.02, 0.0, 0.96, 0.268]] }
 fn spots() {
     let list = [];
     if this.next.len() == 0 { return list; }
@@ -139,8 +141,10 @@ fn draw() {
     let top = glide("top", this.top());
     let high = step * 0.56;
     let end = top + step * (count + 0.38);
-    tube([[0.15, 0.27], [0.15, 1.46]], 0.018, fade("keeper", 0.3));
-    tube([[0.15, top], [0.15, end]], 0.03, "keeper");
+    // (On a phone held sideways it's in halves, each nearest the years, so it goes along with them)
+    let half = (top + end) / 2.0; let halves = is_sideways();
+    for part in if halves { [[0.28, 0.87], [0.87, 1.46]] } else { [[0.27, 1.46]] } { tube([[0.15, part[0]], [0.15, part[1]]], 0.018, fade("keeper", 0.3)); }
+    for part in if halves { [[top, half], [half, end]] } else { [[top, end]] } { tube([[0.15, part[0]], [0.15, part[1]]], 0.03, "keeper"); }
     // Drops of goo that run down it
     for i in 0..3 { let along = (wave(0.35, i * 2.1) + 1.0) / 2.0; oval(0.135, top + (end - top - 0.03) * along, 0.03, 0.03, fade("#ffffff", 0.55)); }
     for i in 0..count {

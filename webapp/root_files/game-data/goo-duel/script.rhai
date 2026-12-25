@@ -430,7 +430,7 @@ fn draw() {
             if this.choice == "jet" { for q in jet_path(rows, g, c[0], [-9, -9]) { put_ball(sx(q[1]), 0.2, sz(q[0]), 0.13, look.color); } }
         }
         if this.plans[this.turn - 1].len() > 0 { let at = from; let k = 0; for m in this.plans[this.turn - 1] { let to = beat(rows, #{ at: [at, [-9, -9]], hearts: [9, 9], gift: false }, [m, ["rest", 0]], k).world.at[0]; for j in 1..5 { put_ball(sx(at[1] + (to[1] - at[1]) * j / 5.0), 0.12, sz(at[0] + (to[0] - at[0]) * j / 5.0), 0.11, look.color); } at = to; k += 1; } }
-        if g != from { solid_goo(#{ name: "ghost", x: sx(g[1]), y: 0.02, z: sz(g[0]), size: 0.76, color: look.color, eyes: look.eyes, mood: "happy", clear: 0.72, turn: 12, tilt: -34 }); }
+        if g != from { solid_goo(#{ name: "ghost", x: sx(g[1]), y: 0.02, z: sz(g[0]), size: 0.6, color: mix(look.color, "#ffffff", 0.5), eyes: look.eyes, mood: "happy", clear: 1.0, turn: 12, tilt: -34 }); }
     }
     this.draw_side(1); this.draw_side(0);
     if this.vs.screen == "menu" || this.vs.screen == "pick" || this.vs.screen == "map" { this.draw_vs(); return; }
@@ -443,7 +443,7 @@ fn draw_panel(planning) {
     this.draw_vs_sides(0.03, ["", ""], if this.phase == "plan" || this.phase == "pass" { this.turn } else { 0 });
     this.draw_hearts(0, 0.09, 0.145); this.draw_hearts(1, 0.72, 0.145);
     if this.vs.screen == "over" { return; }
-    let words = "Round " + this.round; rect(0.39, 0.146, 0.22, 0.06, 0.03, "shade"); text(words, 0.5, 0.177, 0.036, "light");
+    let words = if this.round >= 8 { "Last round" } else { "Round " + this.round }; rect(0.39, 0.146, 0.22, 0.06, 0.03, "shade"); text(words, 0.5, 0.177, 0.036, "light");
     draw_hold(this.hold_spot());
     if this.talking() { return; }
     if this.phase == "pass" { draw_pass(this.vs_look(this.turn)); return; }

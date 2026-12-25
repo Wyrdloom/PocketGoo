@@ -33,4 +33,12 @@ The screen is 1 wide. Its height is set on the Game tab. `0, 0` is the top left,
 - **`glide`, `grow`, `burst`, `rise`, and `shake`** add movement without any timers.
 - **`best_move`** plays the other side in board games.
 
+### Music
+
+Choose a **Song** on the Game tab, and it plays with your game for everybody who turns music on. The same songs are in the jukebox, in the Player Panel, so you can hear them all there first. Songs are made to sit under a game's own sounds.
+
+Some songs follow the game. **`music("intensity", 0.7)`** tells yours how exciting it is right now, from `0` for calm to `1`. In "The Goo Lands", drums and horns come in as it rises, and `music("boss", 1)` brings a heavier beat. Set them back to `0` when it's over. A song that doesn't follow those plays on as it is.
+
+If your game has to be heard, such as a rhythm game, choose **No music at all**.
+
 Everything a script can use is listed under the script box, in groups. Press a line to put it in your script.

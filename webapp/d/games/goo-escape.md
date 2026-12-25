@@ -39,6 +39,11 @@ Lava destroys goo, so dig around it. Rock can't be dug at all.
 Goo that touches a star picks it up. Try to get all three.
 
 </app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-escape/6.webp" ratio="0.667">
+
+Stuck? **Hint** shows where a tunnel can go.
+
+</app-guide-step>
 </app-guide>
 
 Press **New Game** whenever you'd like a fresh start.
@@ -49,9 +54,9 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move the shovel with the arrow keys, and hold Space to dig. R starts the level again.
+On a keyboard: move the shovel with the arrow keys, and hold Space to dig. R starts the level again, and H shows a hint. M opens the map.
 
-With a controller, on a phone or a computer: move the shovel with the stick or D-pad, and hold A to dig. Y starts the level again. Start pauses.
+With a controller, on a phone or a computer: move the shovel with the stick or D-pad, and hold A to dig. Y starts the level again, and X shows a hint. B opens the map. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -62,6 +67,7 @@ With a controller, on a phone or a computer: move the shovel with the stick or D
 - Plan the whole tunnel first, and open the pool last.
 - Tunnels that slope gently keep the goo together.
 - You can't fill a tunnel back in, so stay well away from lava.
+- **Map** goes back to any level, for the stars you missed.
 
 </webui-content>
 </webui-tabs>

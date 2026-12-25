@@ -21,12 +21,12 @@ Put your finger on the ground and slide it to walk. Keep it there to keep going.
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/goo-realms/2.webp" ratio="0.625">
 
-Press the sword to hit what's in front of you. Bushes can hide hearts.
+Press the sword to hit what's in front of you. Every third quick swing goes all the way around and hits harder.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/goo-realms/3.webp" ratio="0.625">
 
-Hold the shield to block goo balls and bumps from every side. You walk slowly while you do.
+Hold the shield to block goo balls and bumps from every side. Raise it just in time, and a ball flies back.
 
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/goo-realms/4.webp" ratio="0.625">
@@ -49,9 +49,9 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: walk with the arrow keys or W, A, S, D. Space swings the sword, E shoots magic, R drinks a potion, and holding F raises the shield.
+On a keyboard: walk with the arrow keys or W, A, S, D. Space swings the sword, E shoots magic, R drinks a potion, holding F raises the shield, and M opens the map.
 
-With a controller, on a phone or a computer: walk with the stick or D-pad. A swings the sword, X shoots magic, Y drinks a potion, and holding B or RB raises the shield. Start pauses.
+With a controller, on a phone or a computer: walk with the stick or D-pad. A swings the sword, X shoots magic, Y drinks a potion, holding B or RB raises the shield, and LB opens the map. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -59,7 +59,10 @@ With a controller, on a phone or a computer: walk with the stick or D-pad. A swi
 
 ## Tips
 
+- If you run out of hearts, you get up again nearby, and nothing is lost. Each realm has three stars: for your friend, for every chest, and for never falling.
 - Open every chest. They hold potions, more hearts, and better swords.
+- Bushes can hide hearts.
+- The map takes you back to any realm for its stars. Once the King is beaten, you can visit them by night, too.
 - Beating goos raises your level, which makes your sword stronger.
 - Thorn can't stop once he's running. Step aside, and he'll be dizzy when he hits something.
 - Pull the lever in the ruins again after you have the key.

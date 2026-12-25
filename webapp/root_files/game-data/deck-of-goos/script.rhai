@@ -40,7 +40,7 @@ fn words_of(d, size, number) {
     for f in d.fx {
         let n = much(f, size); let turns = if n == 1 { " turn" } else { " turns" };
         all.push(switch f[0] {
-            "hit" => "Hit " + this.hit_now(n + this.grown(number)) + if f.len() > 2 { ", " + f[2] + " times" } else { "" },
+            "hit" => "Hit " + this.hit_now(n + this.grown(number)) + if f.len() > 2 { ", " + counted(f[2], "time") } else { "" },
             "all" => "Hit everyone for " + this.hit_now(n),
             "bump" => "Hit as hard as your bubble" + (if n > 1 { ", times " + n } else { "" }) + (if this.mode == "battle" { " (" + this.hit_now(this.b.you.bubble * n) + ")" } else { "" }),
             "rush" => "Hit " + n + " for each card you play this turn" + (if this.mode == "battle" { " (" + this.hit_now((this.b.played + 1) * n) + ")" } else { "" }),
@@ -48,8 +48,8 @@ fn words_of(d, size, number) {
             "grow" => "Hits " + n + " harder each time you play it",
             "bubble" => "+" + n + " bubble",
             "keep" => "Your bubble lasts into the next turn",
-            "draw" => if n == 1 { "Take a card" } else { "Take " + n + " cards" },
-            "drops" => if n == 1 { "+1 drop" } else { "+" + n + " drops" },
+            "draw" => if n == 1 { "Take a card" } else { "Take " + counted(n, "card") },
+            "drops" => if n == 1 { "+1 drop" } else { "+" + counted(n, "drop") },
             "sleepy" => "Make it sleepy for " + n + turns,
             "sleepyall" => "Make everyone sleepy for " + n + turns,
             "tickle" => "Tickle it for " + n + turns,
@@ -57,7 +57,7 @@ fn words_of(d, size, number) {
             "goop" => "Put " + n + " goop on it",
             "goopall" => "Put " + n + " goop on everyone",
             "double" => "Doubles the goop on it",
-            "mend" => "Mend " + n + " hearts",
+            "mend" => "Mend " + counted(n, "heart"),
             "pep" => "+" + n + " pep: every hit does that much more",
             "thorns" => "+" + n + " thorns: whoever hits you takes that much",
             "nest" => "+" + n + " bubble at the start of each turn",
@@ -490,7 +490,7 @@ fn spots() {
         return all;
     }
     let all = [];
-    if this.mode != "home" && this.mode != "won" && this.mode != "fallen" && this.mode != "pick" { all.push(#{ id: "deck", x: 0.8, y: 0.012, w: 0.185, h: 0.09, label: "Your deck, " + this.run.deck.len() + " cards", key: "b" }); }
+    if this.mode != "home" && this.mode != "won" && this.mode != "fallen" && this.mode != "pick" { all.push(#{ id: "deck", x: 0.8, y: 0.012, w: 0.185, h: 0.09, label: "Your deck, " + counted(this.run.deck.len(), "card"), key: "b" }); }
     switch this.mode {
         "home" => {
             if this.run != () { all.push(#{ id: "back", x: 0.2, y: 1.215, w: 0.6, h: 0.15, label: "Go on with your climb, at floor " + this.run.floor }); all.push(#{ id: "climb", x: 0.04, y: 1.4, w: 0.45, h: 0.11, label: "New climb, in place of this one" }); }
@@ -504,7 +504,7 @@ fn spots() {
         "battle" => {
             if this.b.phase != "you" { return all; }
             let p = this.hand_places();
-            for i in this.up_foes() { let s = this.foe_box(i); all.push(#{ id: "e" + i, x: s.x, y: s.y, w: s.w, h: s.h, label: content("foe " + this.b.foes[i].k).name + ", " + this.b.foes[i].hp + " hearts, will " + this.plan_words(this.b.foes[i]) }); }
+            for i in this.up_foes() { let s = this.foe_box(i); all.push(#{ id: "e" + i, x: s.x, y: s.y, w: s.w, h: s.h, label: content("foe " + this.b.foes[i].k).name + ", " + counted(this.b.foes[i].hp, "heart") + ", will " + this.plan_words(this.b.foes[i]) }); }
             if this.b.pick >= 0 { all.push(#{ id: "field", x: 0.03, y: 0.945, w: 0.94, h: 0.155, label: "Play " + card_of(this.b.hand[this.b.pick][0]).name }); }
             for i in 0..p.len() { let c = this.b.hand[i]; let d = card_of(c[0]); all.push(#{ id: "h" + i, x: p[i].x, y: p[i].y, w: p[i].show, h: p[i].h + 0.011, label: d.name + (if c[1] > 1 { ", squished " + (c[1] - 1) + (if c[1] == 2 { " time" } else { " times" }) } else { "" }) + ", " + d.cost + (if d.cost == 1 { " drop. " } else { " drops. " }) + this.words_of(d, c[1], c[2]), key: "" + (i + 1) % 10, drag: true }); }
             all.push(#{ id: "end", x: 0.62, y: 1.455, w: 0.355, h: 0.12, label: "End turn", key: "e" });
@@ -512,14 +512,14 @@ fn spots() {
         "prize" => {
             let c = this.prize.charms;
             if c.len() == 3 { for i in 0..3 { let p = this.three(i, 3); all.push(#{ id: "charm" + i, x: p.x, y: 0.55, w: p.w, h: 0.56, label: content("charm " + c[i]).name + ". " + content("charm " + c[i]).says }); } return all; }
-            for i in 0..3 { let p = this.three(i, 3); let d = card_of(this.prize.cards[i]); all.push(#{ id: "take" + i, x: p.x, y: 0.55, w: p.w, h: 0.5, label: "Take " + d.name + ", " + d.cost + " drops. " + this.words_of(d, 1, -1) }); }
+            for i in 0..3 { let p = this.three(i, 3); let d = card_of(this.prize.cards[i]); all.push(#{ id: "take" + i, x: p.x, y: 0.55, w: p.w, h: 0.5, label: "Take " + d.name + ", " + counted(d.cost, "drop") + ". " + this.words_of(d, 1, -1) }); }
             all.push(#{ id: "pass", x: 0.27, y: 1.3, w: 0.46, h: 0.12, label: "No, thank you", key: "n" });
         }
         "shop" => {
-            for i in 0..this.stall.len() { let s = this.stall[i]; if !s.sold { let p = this.stall_place(i); all.push(#{ id: "buy" + i, x: p.x, y: p.y, w: p.w, h: p.h, label: this.stall_name(s) + " for " + s.price + " buttons. " + this.stall_says(s) }); } }
+            for i in 0..this.stall.len() { let s = this.stall[i]; if !s.sold { let p = this.stall_place(i); all.push(#{ id: "buy" + i, x: p.x, y: p.y, w: p.w, h: p.h, label: this.stall_name(s) + " for " + counted(s.price, "button") + ". " + this.stall_says(s) }); } }
             all.push(#{ id: "on", x: 0.3, y: 1.46, w: 0.4, h: 0.115, label: "Go on", key: "n" });
         }
-        "rest" => { all.push(#{ id: "mend", x: 0.05, y: 1.05, w: 0.43, h: 0.4, label: "Rest and mend " + this.rest_much() + " hearts" }); all.push(#{ id: "better", x: 0.52, y: 1.05, w: 0.43, h: 0.4, label: "Improve a card" }); }
+        "rest" => { all.push(#{ id: "mend", x: 0.05, y: 1.05, w: 0.43, h: 0.4, label: "Rest and mend " + counted(this.rest_much(), "heart") }); all.push(#{ id: "better", x: 0.52, y: 1.05, w: 0.43, h: 0.4, label: "Improve a card" }); }
         "odd" => { let o = content("odds")[this.odd]; for i in 0..o.choices.len() { if this.odd_can(o.choices[i]) { all.push(#{ id: "odd" + i, x: 0.07, y: 1.06 + i * 0.165, w: 0.86, h: 0.145, label: o.choices[i][0] + ": " + o.choices[i][1] }); } } }
         "pick" => {
             let names = this.deck_kinds().names;
@@ -599,7 +599,7 @@ fn score() { this.known.best }
 fn status() {
     if this.mode == "home" { return "Best climb: floor " + this.known.best + " of 15"; }
     let words = "Floor " + this.run.floor + ". ";
-    if this.mode == "battle" { return words + this.run.hp + " hearts, " + this.b.you.bubble + " bubble, " + this.b.drops + " drops. " + this.b.foes.filter(|f| f.hp > 0).map(|f| content("foe " + f.k).name + " " + f.hp).reduce(|a, f| if a == () { f } else { a + ", " + f }, ()); }
+    if this.mode == "battle" { return words + counted(this.run.hp, "heart") + ", " + this.b.you.bubble + " bubble, " + counted(this.b.drops, "drop") + ". " + this.b.foes.filter(|f| f.hp > 0).map(|f| content("foe " + f.k).name + " " + f.hp).reduce(|a, f| if a == () { f } else { a + ", " + f }, ()); }
     words + switch this.mode { "doors" => "Choose a door", "prize" => "Choose a prize", "shop" => "A stall", "rest" => "A warm fire", "odd" => "Somebody is here", "pick" => this.pick_verb() + " a card", "landing" => "A landing. Everything is mended", "fallen" => (if demo() { "Blue" } else { "You" }) + " slid down to the landing", _ => "The castle is awake!" }
 }
 
@@ -750,7 +750,7 @@ fn plan_words(f) {
     let words = "";
     for p in f.plan {
         let n = p[1];
-        words += (if words == "" { "" } else { " and " }) + switch p[0] { "hit" => "hit for " + this.after_tickle(f, n) + if p.len() > 2 { " " + p[2] + " times" } else { "" }, "guard" => "put on " + n + " bubble", "pep" => "get " + n + " pep", "sleepy" => "make you sleepy", "tickle" => "tickle you", "goop" => "goop you for " + n, "junk" => "grumble at your cards", "mend" => "mend " + n, _ => "nap" };
+        words += (if words == "" { "" } else { " and " }) + switch p[0] { "hit" => "hit for " + this.after_tickle(f, n) + if p.len() > 2 { " " + counted(p[2], "time") } else { "" }, "guard" => "put on " + n + " bubble", "pep" => "get " + n + " pep", "sleepy" => "make you sleepy", "tickle" => "tickle you", "goop" => "goop you for " + n, "junk" => "grumble at your cards", "mend" => "mend " + n, _ => "nap" };
     }
     words
 }
@@ -874,10 +874,10 @@ fn draw_prize() {
         for i in 0..3 { let p = this.three(i, 3); let d = content("charm " + c[i]); rect(p.x, 0.55, p.w, 0.56, 0.05, "panel"); draw_charm(c[i], p.x + 0.06, 0.575, p.w - 0.12); text(d.name, p.x + p.w / 2.0, 0.81, fits(d.name, p.w - 0.03, 0.042), "ink"); text_box(d.says, p.x + 0.02, 0.85, p.w - 0.04, 0.23, 0.04, "ink"); }
         return;
     }
-    draw_title("Take a card?", "+" + this.prize.coins + " buttons", 0.2);
+    draw_title("Take a card?", "+" + counted(this.prize.coins, "button"), 0.2);
     if c.len() == 1 { let d = content("charm " + c[0]); rect(0.05, 0.395, 0.9, 0.12, 0.045, "panel"); draw_charm(c[0], 0.065, 0.405, 0.1); text_box(d.name + ": " + d.says, 0.18, 0.405, 0.75, 0.1, 0.04, "ink"); }
     for i in 0..3 { let p = this.three(i, 3); this.draw_one(this.prize.cards[i], 1, -1, p.x, 0.55, p.w, true); }
-    rect(0.1, 1.09, 0.8, 0.075, 0.037, "shade"); text((if demo() { "Blue's" } else { "Your" }) + " deck has " + this.run.deck.len() + " cards", 0.5, 1.129, 0.041, "light");
+    rect(0.1, 1.09, 0.8, 0.075, 0.037, "shade"); text((if demo() { "Blue's" } else { "Your" }) + " deck has " + counted(this.run.deck.len(), "card"), 0.5, 1.129, 0.041, "light");
     draw_button(#{ x: 0.27, y: 1.3, w: 0.46, h: 0.12 }, "No, Thank You", "off", true);
 }
 fn stall_place(i) { if i < 3 { let p = this.three(i, 3); #{ x: p.x, y: 0.3, w: p.w, h: 0.59 } } else { #{ x: 0.05, y: 0.92 + (i - 3) * 0.172, w: 0.9, h: 0.155 } } }
@@ -904,7 +904,7 @@ fn draw_rest() {
     for k in 0..3 { solid_ball(#{ x: (k - 1) * 0.2, y: 0.45 + abs(wave(5.0, k)) * 0.08, z: -0.6, w: 0.36, h: 0.75 - abs(k - 1) * 0.25 + wave(7.0, k) * 0.08, color: ["#ff8a3d", "#ffd35e", "#ff6b3d"][k], look: "glow" }); }
     this.draw_you(-1.15, 0.2, 1.1, 50.0, "sleepy", 0.0); solid_goo(#{ name: "tuck", x: 1.15, y: 0, z: 0.0, size: 1.05, turn: -50, color: "#4aa89a", mood: "happy", wears: ["monocle", "moustache"] });
     this.draw_top(); draw_title("A Warm Fire", "Tuck saved " + (if demo() { "Blue" } else { "you" }) + " a seat", 0.11);
-    for i in 0..2 { let x = [0.05, 0.52][i]; rect(x, 1.05, 0.43, 0.4, 0.05, "panel"); sign(["heart", "star"][i], x + 0.135, 1.07, 0.16, 0.16, ["heart", "gold"][i]); text(["Rest", "Improve"][i], x + 0.215, 1.275, 0.058, "ink"); text_box(["Mend " + this.rest_much() + " hearts", "Make a card better for good"][i], x + 0.03, 1.31, 0.37, 0.12, 0.041, "ink"); }
+    for i in 0..2 { let x = [0.05, 0.52][i]; rect(x, 1.05, 0.43, 0.4, 0.05, "panel"); sign(["heart", "star"][i], x + 0.135, 1.07, 0.16, 0.16, ["heart", "gold"][i]); text(["Rest", "Improve"][i], x + 0.215, 1.275, 0.058, "ink"); text_box(["Mend " + counted(this.rest_much(), "heart"), "Make a card better for good"][i], x + 0.03, 1.31, 0.37, 0.12, 0.041, "ink"); }
 }
 fn draw_odd() {
     let o = content("odds")[this.odd];
@@ -1001,7 +1001,7 @@ fn draw_between() {
     this.draw_top();
     if this.mode == "landing" { draw_title("A Landing!", "All " + (if demo() { "Blue's" } else { "your" }) + " hearts are mended", 0.14); rect(0.08, 1.06, 0.84, 0.17, 0.05, "panel"); text_box(if demo() { "A fall only slides back to here." } else { "If you fall, you only slide back to here." }, 0.12, 1.075, 0.76, 0.14, 0.048, "ink"); draw_button(#{ x: 0.25, y: 1.3, w: 0.5, h: 0.14 }, "Climb On", "good", true); return; }
     draw_title("Whoops, a Slide!", "Down to " + if this.wing() == 0 { "the front door" } else { "the last landing" }, 0.14);
-    rect(0.05, 0.995, 0.9, 0.2, 0.05, "panel"); text(if demo() { "Blue keeps the deck and the charms." } else { "You keep your deck and your charms." }, 0.5, 1.045, 0.041, "ink"); text("+6 hearts, from getting up again", 0.5, 1.095, 0.041, "good"); text("-" + (this.lost) + " buttons, lost on the way down", 0.5, 1.145, 0.041, "bad");
+    rect(0.05, 0.995, 0.9, 0.2, 0.05, "panel"); text(if demo() { "Blue keeps the deck and the charms." } else { "You keep your deck and your charms." }, 0.5, 1.045, 0.041, "ink"); text("+6 hearts, from getting up again", 0.5, 1.095, 0.041, "good"); text("-" + counted((this.lost), "button") + ", lost on the way down", 0.5, 1.145, 0.041, "bad");
     draw_button(#{ x: 0.2, y: 1.24, w: 0.6, h: 0.14 }, "Climb Again", "good", true); draw_button(#{ x: 0.29, y: 1.41, w: 0.42, h: 0.1 }, "End This Climb", "off", true);
 }
 fn draw() {

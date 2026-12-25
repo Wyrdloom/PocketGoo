@@ -41,7 +41,7 @@ Each goo has a trick of its own. Press its button, then tap where. It needs a fe
 </app-guide-step>
 <app-guide-step number="6" image="/img/games/goo-tactics/6.webp" ratio="0.625">
 
-Missions ask for different things: beat them all, bring a friend home, reach a place, or hold out. Win one, and pick how a goo grows.
+Missions ask for different things: beat them all, bring a friend home, reach a place, or hold out. Win one, and pick how a goo grows. From mission 13 on, there's a dare to try for 6 more drops.
 
 </app-guide-step>
 <app-guide-step number="7" image="/img/games/goo-tactics/7.webp" ratio="0.625">
@@ -75,7 +75,7 @@ With a controller, on a phone or a computer: move over the squares with the stic
 - Stand on a purple swirl, and nobody can come out of it.
 - Chompers have to reach you to bite. Stand where they can't get to in time, or put a friend in the way.
 - Tap a foe that's out of reach to read what it can do.
-- Lost a mission? You keep some drops for the next choice, and nobody has to rest.
+- Lost a mission? Step back a turn or two and go on for one star, or try again. Then you keep some drops for the next choice, and nobody has to rest.
 
 </webui-content>
 </webui-tabs>

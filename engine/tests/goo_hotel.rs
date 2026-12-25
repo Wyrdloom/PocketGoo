@@ -232,6 +232,36 @@ fn rooms_are_where_the_wishes_say() {
 }
 
 #[test]
+fn at_any_width_nothing_lies_over_anything_else_or_past_the_screen() {
+    for beside in [0.0_f32, 0.4, 0.8, 1.07, 1.6] {
+        for night in [2, 8, 38] {
+            let mut game = at_night(night);
+            game.set_spare([beside, 0.0]).unwrap();
+            let answer = hotel(&game).answer;
+            put(&mut game, 0, answer[0]);
+            press_spot(&mut game, "g1");
+            let a = if beside < 0.75 { 0.0 } else { beside };
+            // (The street is behind whoever waits in it)
+            let spots: Vec<_> = game.spots().iter().filter(|s| s.id != "street").map(|s| (s.id.clone(), s.x, s.y, s.w, s.h)).collect();
+            for (i, s) in spots.iter().enumerate() {
+                assert!(s.1 >= -a - 0.04 && s.1 + s.3 <= 1.04 + a && s.2 >= 0.0 && s.2 + s.4 <= 1.6, "night {night} at {beside}: {s:?}");
+                for o in &spots[i + 1..] {
+                    // (Those who wait stand close together, some before others and all of them well in sight)
+                    let near = if s.0.starts_with('g') && o.0.starts_with('g') { 0.5 } else { 1.0 };
+                    let over = |a: f32, aw: f32, b: f32, bw: f32| (a + aw / 2.0 - b - bw / 2.0).abs() < (aw + bw) / 2.0 * near - 0.001;
+                    let door = s.0.starts_with('r') && o.0.starts_with('g') || s.0.starts_with('g') && o.0.starts_with('r');
+                    assert!(door || !(over(s.1, s.3, o.1, o.3) && over(s.2, s.4, o.2, o.4)), "night {night} at {beside}: {s:?} over {o:?}");
+                }
+            }
+            // And it's played the same way there
+            for (guest, &room) in answer.iter().enumerate() { if at(&game)[guest] != Some(room) { put(&mut game, guest, room); } }
+            assert_eq!(stars(&game), 3, "night {night} at {beside}");
+        }
+    }
+}
+
+/// Upright, and beside the hotel's words on a phone held sideways.
+#[test]
 fn a_finger_carries_guests_in_and_out() {
     let mut game = at_night(8);
     let middle = |game: &Player, id: &str| game.spots().iter().find(|s| s.id == id).unwrap().middle();
@@ -250,6 +280,14 @@ fn a_finger_carries_guests_in_and_out() {
     let now = carry("r1", two);
     assert_eq!((now[0], now[3]), (Some(2), Some(1)));
     assert_eq!(carry("r2", street)[0], None);
+    let mut game = at_night(8);
+    game.set_spare([1.07, 0.0]).unwrap();
+    let (from, to) = (middle(&game, "g0"), middle(&game, "r1"));
+    assert!(to.0 < 0.0, "the hotel is at the left");
+    game.pointer(PointerPhase::Down, from.0, from.1).unwrap();
+    for i in 1..=6 { game.pointer(PointerPhase::Move, from.0 + (to.0 - from.0) * i as f32 / 6.0, from.1 + (to.1 - from.1) * i as f32 / 6.0).unwrap(); game.frame(0.02).unwrap(); }
+    game.pointer(PointerPhase::Up, to.0, to.1).unwrap();
+    assert_eq!(at(&game)[0], Some(1));
 }
 
 #[test]

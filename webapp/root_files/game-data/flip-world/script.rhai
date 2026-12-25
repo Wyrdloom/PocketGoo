@@ -59,13 +59,16 @@ fn after(turns) { let at = this.hall.first; for way in turns.split("") { if way 
 
 fn turn_room(way) {
     if this.won > 0 { return false; }
-    this.act = (); this.lean = 0.0; this.press = ();
+    this.act = ();
     if this.hall.stuck(this.at) { this.say("Caught in the brambles! Take back a turn."); sound("no"); return true; }
     let film = [];
     let was = this.at;
     this.hall.film = [];
     let to = this.hall.turned(was, way);
-    this.act = #{ was: was, way: way, film: this.hall.film, t: 0.0, heard: 0 };
+    // (The turn goes on from where a finger let go of the room, and one that's still on it keeps its hold)
+    let lean = if this.press == () { this.lean } else { 0.0 };
+    this.act = #{ was: was, way: way, film: this.hall.film, t: 0.0, heard: 0, lean: lean };
+    if this.press == () { this.lean = 0.0; }
     this.hall.film = ();
     this.at = to; this.past += way;
     sound("turn");
@@ -137,6 +140,10 @@ fn on_frame(seconds) {
     if this.on_map() { return true; }
     if this.talk_frame(seconds) { return true; }
     if this.says_time > 0.0 { this.says_time -= seconds; }
+    // (A room kept while a finger was on it opens with none)
+    if this.press != () && fingers().len() == 0 { this.press = (); }
+    // Let go of without a turn, the room swings back
+    if this.press == () && this.lean != 0.0 { this.lean *= exp(-14.0 * seconds); if abs(this.lean) < 0.1 { this.lean = 0.0; } }
     if this.trek.screen == "end" { return true; }
     if this.act != () {
         this.act.t += seconds;
@@ -176,6 +183,8 @@ fn finish() {
 
 fn begin(n) { this.load(n); if n > trek_last() { this.tell("wild"); } else { this.tell("room" + n); } }
 
+// On a phone held sideways: the room, and beside it the name over the buttons
+fn sideways() { if this.trek.screen != "play" || this.talking() { () } else { [[0.0, 0.19, 1.0, 0.93], [0.02, 0.02, 0.96, 0.14], [0.02, 1.122, 0.96, 0.36]] } }
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.on_map() { return this.trek_spots(); }
@@ -211,7 +220,7 @@ fn press_turn(way) {
 }
 
 fn middle() { [0.5, 0.71] }
-fn on_press(x, y) { if this.trek.screen != "play" || this.talking() || this.won > 0 { return false; } this.press = [x, y]; this.lean = 0.0; true }
+fn on_press(x, y) { if this.trek.screen != "play" || this.talking() || this.won > 0 { return false; } this.press = [x, y, this.lean]; true }
 // The room leans with a finger that turns it, as a wheel would
 fn on_move(x, y) {
     if this.press == () { return false; }
@@ -221,14 +230,14 @@ fn on_move(x, y) {
     let dx = x - p[0]; let dy = y - p[1];
     // (From the very middle, a slide to the side is as good as one over the top)
     let much = if distance(p[0], p[1], m[0], m[1]) < 0.12 { dx } else { ax * dy - ay * dx };
-    this.lean = limit(-much * 130.0, -40.0, 40.0);
+    this.lean = limit((if p.len() > 2 { p[2] } else { 0.0 }) - much * 130.0, -70.0, 70.0);
     true
 }
 fn on_release(x, y) {
     if this.press == () { return false; }
     this.on_move(x, y);
     let lean = this.lean; let slid = distance(x, y, this.press[0], this.press[1]) > 0.04;
-    this.press = (); this.lean = 0.0;
+    this.press = ();
     if !slid { return this.press_turn(if x < 0.5 { "l" } else { "r" }); }
     if abs(lean) < 7.0 { return true; }
     this.press_turn(if lean > 0.0 { "l" } else { "r" })
@@ -257,7 +266,7 @@ fn status() {
     this.trek_name() + ", " + this.plan.name + ". Turns: " + this.past.len() + if this.state == "lost" { ". There's no way out from here" } else { "" }
 }
 fn finished() { false }
-fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Flip World: tumbled out of " + n + " rooms, " + this.trek_total() + " stars" } }
+fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Flip World: tumbled out of " + n + " rooms, " + counted(this.trek_total(), "star") } }
 
 /* ---- What a demo does: the way out it knows, with a slide around the room for each turn ---- */
 fn watch_start() { this.trek_away(); }
@@ -276,7 +285,7 @@ fn reach() { let n = this.hall.wide - 2; n / 2.0 + 0.92 }
 fn look_at_it() {
     let r = this.reach() + 0.95;
     let far = r * 3.95;
-    camera(0, r * 0.06 + far * 0.13, far, 0, -r * 0.06, 0, 33);
+    camera_in(0, 0.19, [0.0, r * 0.06 + far * 0.13, far], [0.0, -r * 0.06, 0.0], 33.0);
 }
 // Where a square is seen when the room is turned to the left by so many degrees. (A thing's own roll goes the other way
 // round, so what turns with the room has roll: -turn)
@@ -301,10 +310,13 @@ fn draw() {
     let turn = this.at[0] * 90.0; let film = (); let on = 0.0;
     if this.act != () {
         let way = if this.act.way == "l" { 90.0 } else { -90.0 };
-        let t = min(this.act.t / turning(), 1.0); let ease = t * t * (3.0 - 2.0 * t);
-        turn = this.act.was[0] * 90.0 + way * ease;
+        let t = min(this.act.t / turning(), 1.0); let lean = this.act.lean ?? 0.0;
+        // (Off to a gentle start, unless it's already on the move)
+        let ease = if lean == 0.0 { t * t * (3.0 - 2.0 * t) } else { 1.0 - (1.0 - t) * (1.0 - t) };
+        turn = this.act.was[0] * 90.0 + lean + (way - lean) * ease;
         film = this.act.film; on = max((this.act.t - turning()) / falling(), 0.0);
-    } else { turn += this.lean; }
+    }
+    turn += this.lean;
     this.draw_house(land, turn, reach);
     this.draw_loose(land, turn, film, on);
     this.draw_words();
@@ -489,7 +501,7 @@ fn draw_words() {
     draw_riddle_top(#{ x: 0.03, y: 0.03, w: 0.12, h: 0.12 }, this.trek_title(this.plan.name), "Turns " + used, riddle_stars(used, this.plan.par));
     if this.won > 0 { return; }
     draw_riddle_row(this.spots(), #{ left: paint("button"), right: paint("button"), hint: "#2f9e55" }, if this.tip == "l" { "left" } else if this.tip == "r" { "right" } else { "" });
-    for s in this.spots() { if s.id == "good" { let n = this.past.len() - this.seek; draw_button(s, if n == 1 { "Take back the last turn" } else { "Go back " + n + " turns" }, paint("good"), true); } }
+    for s in this.spots() { if s.id == "good" { let n = this.past.len() - this.seek; draw_button(s, if n == 1 { "Take back the last turn" } else { "Go back " + counted(n, "turn") }, paint("good"), true); } }
     if this.act != () { return; }
     if this.state == "lost" { hint(if this.hall.stuck(this.at) { "Caught in the brambles!" } else { "There's no way out from here" }, h - 0.34); }
     else if this.says_time > 0.0 { hint(this.says, h - 0.225); }

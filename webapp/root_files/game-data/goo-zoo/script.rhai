@@ -254,7 +254,7 @@ fn open_home(h) {
 fn open_land() {
     if this.lands > 3 { return; }
     let l = content("lands")[this.lands];
-    if this.kinds() < l.kinds { sound("no"); this.say_so("Meet " + l.kinds + " kinds first. You've met " + this.kinds()); return; }
+    if this.kinds() < l.kinds { sound("no"); this.say_so("Meet " + counted(l.kinds, "kind") + " first. You've met " + this.kinds()); return; }
     if !this.spend(l.cost) { return; }
     this.homes[this.lands * 3].open = true; this.homes[this.lands * 3].v += 1;
     this.land = this.lands; this.lands += 1; this.rows = rows_of(this.lands);
@@ -433,7 +433,7 @@ fn treat(i) {
 
 fn can_call() { this.sheet == "" && this.home < 0 && this.moving == 0 && this.coax == () && this.show == () }
 fn caller_fits(caller) { switch caller.has { "egg" => { for e in this.nests { if e.t > 20.0 { return true; } } false } "gate" => this.guest == (), "goo" => this.goos.len() > 0, _ => true } }
-fn caller_words(what, n) { switch what { "treat" => ["heart", "Treats for all"], "eggs" => ["sun", "Warm eggs"], "visitors" => ["flower", n + " visitors"], _ => ["star", "A new goo"] } }
+fn caller_words(what, n) { switch what { "treat" => ["heart", "Treats for all"], "eggs" => ["sun", "Warm eggs"], "visitors" => ["flower", counted(n, "visitor")], _ => ["star", "A new goo"] } }
 fn caller_gives(what, n) {
     switch what {
         "treat" => { for i in 0..this.goos.len() { this.goos[i].treat = 0.0; this.treat(i); } sound("eat"); }
@@ -612,7 +612,7 @@ fn spots() {
     }
     if this.sheet == "crew" {
         all.push(#{ id: "close", x: 0.83, y: 0.355, w: 0.13, h: 0.1, label: "Close" });
-        for i in 0..4 { let c = this.crew_cost(i); all.push(#{ id: "hire " + i, x: 0.67, y: 0.5 + i * 0.235, w: 0.27, h: 0.13, label: if c == () { content("crew")[i].name + " is as good as it gets" } else { "Hire " + content("crew")[i].name + ", " + c + " coins" } }); }
+        for i in 0..4 { let c = this.crew_cost(i); all.push(#{ id: "hire " + i, x: 0.67, y: 0.5 + i * 0.235, w: 0.27, h: 0.13, label: if c == () { content("crew")[i].name + " is as good as it gets" } else { "Hire " + content("crew")[i].name + ", " + counted(c, "coin") } }); }
         return all;
     }
     if this.sheet == "gate" && this.guest != () {
@@ -629,9 +629,9 @@ fn spots() {
             all.push(#{ id: "rest", x: 0.66, y: 1.43, w: 0.3, h: 0.12, label: "Send to the meadow" });
         } else {
             let list = tools(); let costs = content("things");
-            for i in 0..6 { let t = list[i]; all.push(#{ id: "tool " + t, x: 0.035 + i * 0.156, y: 1.16, w: 0.149, h: 0.13, label: if i == 5 { "Take something away" } else if i > 1 && i > this.lands { "Opens with another land" } else { title(t) + ", " + costs[t] + " coins" } }); }
+            for i in 0..6 { let t = list[i]; all.push(#{ id: "tool " + t, x: 0.035 + i * 0.156, y: 1.16, w: 0.149, h: 0.13, label: if i == 5 { "Take something away" } else if i > 1 && i > this.lands { "Opens with another land" } else { title(t) + ", " + counted(costs[t], "coin") } }); }
             let things = gene_list(11); let most = pool(11, this.lands);
-            for i in 0..10 { let t = things[i]; all.push(#{ id: "tool " + t, x: 0.035 + (i % 5) * 0.1872, y: 1.302 + (i / 5) * 0.142, w: 0.18, h: 0.134, label: if i > most { "Opens with another land" } else { title(t) + ", " + costs[t] + " coins" } }); }
+            for i in 0..10 { let t = things[i]; all.push(#{ id: "tool " + t, x: 0.035 + (i % 5) * 0.1872, y: 1.302 + (i / 5) * 0.142, w: 0.18, h: 0.134, label: if i > most { "Opens with another land" } else { title(t) + ", " + counted(costs[t], "coin") } }); }
         }
         if this.keys {
             this.look();
@@ -651,14 +651,14 @@ fn spots() {
     }
     if this.land > 0 { all.push(#{ id: "left", x: 0.03, y: 1.33, w: 0.13, h: 0.1, label: "The land to the left" }); }
     if this.land < this.lands && this.land < 3 { all.push(#{ id: "right", x: 0.84, y: 1.33, w: 0.13, h: 0.1, label: "The land to the right" }); }
-    if this.land >= this.lands { all.push(#{ id: "open land", x: 0.2, y: 0.86, w: 0.6, h: 0.14, label: "Open " + content("lands")[this.land].name + ", " + content("lands")[this.land].cost + " coins and " + content("lands")[this.land].kinds + " kinds met" }); }
+    if this.land >= this.lands { all.push(#{ id: "open land", x: 0.2, y: 0.86, w: 0.6, h: 0.14, label: "Open " + content("lands")[this.land].name + ", " + counted(content("lands")[this.land].cost, "coin") + " and " + counted(content("lands")[this.land].kinds, "kind") + " met" }); }
     else {
         this.look();
         for h in this.land * 3..this.land * 3 + 3 {
             let m = home_mid(h);
             let at = on_screen(m[0], 0.2, m[1]);
-            if !this.homes[h].open { all.push(#{ id: "open " + h, x: at.x - 0.14, y: at.y - 0.055, w: 0.28, h: 0.11, label: "Open this home, " + home_cost(h) + " coins" }); }
-            else if this.keys { all.push(#{ id: "home " + h, x: at.x - 0.16, y: at.y - 0.12, w: 0.32, h: 0.24, label: "Home " + (h + 1) + ", with " + this.count_in(h) + " goos" }); }
+            if !this.homes[h].open { all.push(#{ id: "open " + h, x: at.x - 0.14, y: at.y - 0.055, w: 0.28, h: 0.11, label: "Open this home, " + counted(home_cost(h), "coin") }); }
+            else if this.keys { all.push(#{ id: "home " + h, x: at.x - 0.16, y: at.y - 0.12, w: 0.32, h: 0.24, label: "Home " + (h + 1) + ", with " + counted(this.count_in(h), "goo") }); }
         }
         if this.land == 0 && this.moving == 0 { for i in 0..this.nests.len() { let p = nest_at(i); let at = on_screen(p[0], 0.5, p[1]); if this.keys || this.nests[i].t <= 0.0 { all.push(#{ id: "egg " + i, x: at.x - 0.07, y: at.y - 0.08, w: 0.14, h: 0.15, label: if this.nests[i].t <= 0.0 { "Hatch the egg" } else { "Warm the egg" } }); } } }
     }

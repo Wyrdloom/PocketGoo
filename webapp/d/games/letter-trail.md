@@ -31,12 +31,17 @@ Find every word and the whole board is used.
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/letter-trail/4.webp" ratio="0.877">
 
-You can tap the letters one at a time instead. Tap the last one again to let go.
+You can tap the letters one at a time instead. Tap an earlier one to go back to it, or the last one again to let go.
 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/letter-trail/5.webp" ratio="0.877">
 
 **Hint** circles where a word begins. Press it again to circle the rest.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/letter-trail/6.webp" ratio="0.877">
+
+Some levels have a twist. A **?** is a letter that's asleep until you find its word, and a secret theme isn't told until you've found a few words.
 
 </app-guide-step>
 </app-guide>

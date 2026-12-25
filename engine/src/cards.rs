@@ -80,12 +80,18 @@ pub fn face(world: &World, card: i64, [x, y, w, h]: [f32; 4]) -> Made<()> {
 const FLYING: f32 = 0.022;
 
 /// A card that glides to its place whenever that changes. One not seen before comes from `from`.
-pub fn go(world: &World, card: i64, [x, y, w, h]: [f32; 4], from: [f32; 2]) -> Made<()> {
+pub fn go(world: &World, card: i64, own: [f32; 4], from: [f32; 2]) -> Made<()> {
+    // (With the view's parts side by side, it goes straight across the screen)
+    let (place, from) = world.fold.borrow().as_ref().map_or((own, from), |fold| {
+        let [left, top, ..] = fold.out([from[0], from[1], own[2], own[3]]);
+        (fold.out(own), [left, top])
+    });
+    let [x, y, w, h] = place;
     let mut effects = world.effects.borrow_mut();
     let at = [effects.glide_new(&format!("card {card} x"), from[0], x), effects.glide_new(&format!("card {card} y"), from[1], y)];
     drop(effects);
     if (at[0] - x).hypot(at[1] - y) < 0.003 {
-        return face(world, card, [x, y, w, h]);
+        return face(world, card, own);
     }
     check(card)?;
     world.flying.borrow_mut().push((card, [at[0], at[1], w, h]));
@@ -94,6 +100,7 @@ pub fn go(world: &World, card: i64, [x, y, w, h]: [f32; 4], from: [f32; 2]) -> M
 
 /// A card held by the player, which glides on from here once it's let go.
 pub fn hold(world: &World, card: i64, place: [f32; 4]) -> Made<()> {
+    let place = world.fold.borrow().as_ref().map_or(place, |fold| fold.box_of(world.carrier.get(), place));
     let mut effects = world.effects.borrow_mut();
     effects.place(&format!("card {card} x"), place[0]);
     effects.place(&format!("card {card} y"), place[1]);
@@ -105,9 +112,12 @@ pub fn hold(world: &World, card: i64, place: [f32; 4]) -> Made<()> {
 /// Draws the cards on their way, over everything else.
 pub fn fly(world: &World) -> Made<()> {
     world.lift.set(FLYING);
+    let start = world.items.borrow().len();
     for (card, place) in world.flying.take() {
         face(world, card, place)?;
     }
+    // (They're where they show already)
+    world.runs.borrow_mut().push((start, world.items.borrow().len(), None));
     world.lift.set(0.0);
     Ok(())
 }

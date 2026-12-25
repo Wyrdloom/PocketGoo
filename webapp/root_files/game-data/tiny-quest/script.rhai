@@ -212,8 +212,8 @@ fn set_pieces(set, snowy) {
     let grass = if snowy { "#eef6ff" } else { "#62c65a" };
     switch set {
         "kitchen" => {
-            solid_block(#{ x: 0, y: -0.25, z: 0.3, w: 9.0, h: 0.5, d: 4.4, round: 0.16, color: "#ff9d8a" }); put_box(0, -1.4, 0.2, 8.6, 2.0, 4.0, "#7fc9c0");
-            for y in 0..5 { for x in 0..11 { solid_block(#{ x: x * 0.92 - 4.6, y: y * 0.92 + 0.3, z: -2.95, w: 0.88, h: 0.88, d: 0.2, round: 0.05, color: if (x + y) % 2 == 0 { "#ffe3ee" } else { "#ffd0e0" } }); } }
+            solid_block(#{ x: 0, y: -0.25, z: 0.3, w: 40.0, h: 0.5, d: 4.4, round: 0.16, color: "#ff9d8a" }); put_box(0, -3.4, 0.2, 39.6, 6.0, 4.0, "#7fc9c0");
+            for y in 0..7 { for x in -14..25 { solid_block(#{ x: x * 0.92 - 4.6, y: y * 0.92 + 0.3, z: -2.95, w: 0.88, h: 0.88, d: 0.2, round: 0.05, color: if (x + y) % 2 == 0 { "#ffe3ee" } else { "#ffd0e0" } }); } }
             // A window with the garden behind it
             put_box(1.5, 2.95, -2.82, 2.3, 1.9, 0.14, "#8fd8ff", 0.05); solid_ball(#{ x: 1.0, y: 2.25, z: -2.74, w: 1.4, h: 0.7, d: 0.05, color: "#7fd06a" }); solid_ball(#{ x: 2.1, y: 2.3, z: -2.73, w: 1.1, h: 0.8, d: 0.05, color: "#5fb85a" }); put_ball(2.2, 3.45, -2.72, 0.32, "#ffe27a");
             for s in [[1.5, 3.94, 2.6, 0.16], [1.5, 1.96, 2.7, 0.18], [0.34, 2.95, 0.16, 2.0], [2.66, 2.95, 0.16, 2.0], [1.5, 2.95, 0.1, 1.9]] { put_box(s[0], s[1], -2.66, s[2], s[3], 0.22, "#ffffff", 0.05); }
@@ -239,8 +239,8 @@ fn set_pieces(set, snowy) {
             put_hills("#6fc87a", "#58b47a");
         }
         "cellar" => {
-            put_box(0, -0.25, -1, 12, 0.5, 8, "#6a5a9e"); for r in 0..5 { for i in 0..10 { solid_block(#{ x: i * 1.1 - 5.0 + r % 2 * 0.5, y: r * 0.95 + 0.4, z: -3.3, w: 1.04, h: 0.88, d: 0.5, round: 0.12, color: ["#5a4a92", "#64539e", "#53448a"][(i * 2 + r) % 3] }); } }
-            for r in 0..4 { for i in 0..8 { solid_block(#{ x: i * 1.1 - 3.9 + r % 2 * 0.5, y: 0.02, z: r * 0.95 - 1.5, w: 1.0, h: 0.12, d: 0.86, round: 0.05, color: if (i + r) % 2 == 0 { "#7a69b2" } else { "#7262a8" } }); } }
+            put_box(0, -0.25, -1, 40, 0.5, 8, "#6a5a9e"); put_box(0, -3.5, -1.2, 39.6, 6.0, 7.8, "#4a3f7a"); for r in 0..7 { for i in -14..24 { solid_block(#{ x: i * 1.1 - 5.0 + r % 2 * 0.5, y: r * 0.95 + 0.4, z: -3.3, w: 1.04, h: 0.88, d: 0.5, round: 0.12, color: ["#5a4a92", "#64539e", "#53448a"][(i * 2 + r + 60) % 3] }); } }
+            for r in 0..4 { for i in -12..20 { solid_block(#{ x: i * 1.1 - 3.9 + r % 2 * 0.5, y: 0.02, z: r * 0.95 - 1.5, w: 1.0, h: 0.12, d: 0.86, round: 0.05, color: if (i + r) % 2 == 0 { "#7a69b2" } else { "#7262a8" } }); } }
             put_shelf(-2.5, 1.5, -2.6, 1.9); put_shelf(2.7, 2.6, -2.6, 1.9);
             for x in [-1.0, 1.5] { put_can(x, 3.7, -2.0, 0.05, 1.2, "#3a2f66"); put_lamp(x, 3.0, -2.0, 0.42, "#ffd76a"); solid_can(#{ x: x, y: 3.24, z: -2.0, w: 0.66, h: 0.22, top: 0.4, color: "#ff8a6a" }); }
             for p in [[-3.3, 0.55], [-3.9, 0.4], [3.6, 0.6]] { solid_can(#{ x: p[0], y: p[1], z: -1.5, w: p[1] * 1.7, h: p[1] * 2.0, round: 0.16, color: "#c05a8a" }); for k in [0.5, 1.5] { put_can(p[0], p[1] * k, -1.5, p[1] * 1.76, 0.09, "#ffc83d"); } }
@@ -302,8 +302,8 @@ fn set_pieces(set, snowy) {
             for i in 0..7 { put_flower(luck(i * 3) * 6.0 - 3.0, 0, 0.9 + luck(i * 5) * 0.8, 0.26, ["#ffffff", "#ffd76a"][i % 2]); }
         }
         "treehouse" => {
-            put_box(0, -0.2, -0.6, 10, 0.4, 5.6, "#e89ac8"); solid_can(#{ x: 0.2, y: 0.03, z: -0.9, w: 3.0, h: 0.1, color: "#ffffff" }); solid_can(#{ x: 0.2, y: 0.06, z: -0.9, w: 2.7, h: 0.1, color: "#4fc0f0" });
-            for i in 0..12 { solid_block(#{ x: i * 0.86 - 4.7, y: 2.2, z: -3.2, w: 0.82, h: 5.0, d: 0.3, round: 0.1, color: if i % 2 == 0 { "#b86ab8" } else { "#ac60ae" } }); }
+            put_box(0, -0.2, -0.6, 40, 0.4, 5.6, "#e89ac8"); put_box(0, -3.4, -0.7, 39.6, 6.0, 5.4, "#8a4f98"); solid_can(#{ x: 0.2, y: 0.03, z: -0.9, w: 3.0, h: 0.1, color: "#ffffff" }); solid_can(#{ x: 0.2, y: 0.06, z: -0.9, w: 2.7, h: 0.1, color: "#4fc0f0" });
+            for i in -16..28 { solid_block(#{ x: i * 0.86 - 4.7, y: 3.7, z: -3.2, w: 0.82, h: 8.0, d: 0.3, round: 0.1, color: if i % 2 == 0 { "#b86ab8" } else { "#ac60ae" } }); }
             for i in 0..8 { solid_block(#{ x: -3.5 + i * 0.42, y: 0.2 + i * 0.4, z: -2.5, w: 0.5, h: 0.2, d: 0.9, round: 0.06, color: "#ffd27a" }); }
             for r in 0..2 { put_box(2.4, 1.85 + r * 1.05, -2.75, 2.4, 0.13, 0.6, "#ffd27a", 0.04); for i in 0..9 { let h = 0.5 + luck(i * 3 + r) * 0.26; if r == 0 && i > 5 { continue; } solid_block(#{ x: 1.4 + i * 0.24, y: 1.92 + r * 1.05 + h / 2.0, z: -2.75, w: 0.2, h: h, d: 0.44, round: 0.03, color: ["#ff6f7f", "#5fc8e8", "#ffc84a", "#7fd88a", "#8a7bf5"][(i + r) % 5] }); } }
             put_can(0, 4.0, -1.6, 0.05, 1.0, "#6a3f8a"); for i in 0..5 { let a = i * 1.2566; put_lamp(sin(a) * 0.5, 3.4, -1.6 + cos(a) * 0.5, 0.24, "#ffe79a"); } solid_can(#{ x: 0, y: 3.5, z: -1.6, w: 1.1, h: 0.1, round: 0.04, color: "#ffc83d" });
@@ -435,7 +435,7 @@ fn draw_shelf() {
         if two.len() == 1 { text(two[0], b.x + b.w / 2.0, y + 0.024, fits(two[0], b.w - 0.03, 0.036), "ink"); } else { for k in 0..2 { text(two[k], b.x + b.w / 2.0, y + 0.01 + k * 0.032, fits(two[k], b.w - 0.03, 0.034), "ink"); } }
         if n == all { sign("star", b.x + 0.05, y + 0.058, 0.036, 0.036, "star"); text("All " + all, b.x + b.w / 2.0 + 0.015, y + 0.078, 0.032, "good"); } else { text("" + n + " of " + all, b.x + b.w / 2.0, y + 0.078, 0.032, "soft"); }
     }
-    let n = this.snails.len(); rect(0.2, 1.49, 0.6, 0.075, 0.037, paint("shade")); text("" + this.found.len() + " endings   " + n + (if n == 1 { " snail" } else { " snails" }), 0.5, 1.529, 0.042, "light");
+    let n = this.snails.len(); rect(0.2, 1.49, 0.6, 0.075, 0.037, paint("shade")); text(counted(this.found.len(), "ending") + "   " + n + (if n == 1 { " snail" } else { " snails" }), 0.5, 1.529, 0.042, "light");
 }
 fn halves(words) { let all = words.split(" "); if all.len() < 3 && words.len() < 13 { return [words]; } let a = ""; let b = ""; for w in all { if b == "" && (a.len() + w.len() < words.len() / 2 + 2) { a += (if a == "" { "" } else { " " }) + w; } else { b += (if b == "" { "" } else { " " }) + w; } } if b == "" { [a] } else { [a, b] } }
 fn put_book(i, c) {

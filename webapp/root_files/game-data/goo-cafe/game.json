@@ -15,6 +15,7 @@
     "tips": [
         "Say the order to yourself from the bottom up: cup, drink, what's on it, and what's beside it.",
         "Regulars like the same thing every time. One day they'll just ask for the usual.",
+        "Later on, there's a special on the board each morning. Making it by heart earns twice the tip.",
         "Another table means another guest each day, so buy tables early.",
         "When two come in together, make the order of the one on the left first.",
         "Regulars tell a little more of their story each visit, and leave a present at the end of it."
@@ -29,6 +30,7 @@
     "timer": false,
     "keep": true,
     "demo": true,
+    "music": "corner-cafe",
     "start_over": "Open a new café from scratch? You'll lose this one, and everybody's stories.",
     "settings": {"part": 3, "tip": 5},
     "levels": [],
@@ -86,8 +88,13 @@
             {"id": "tank", "name": "Fish tank", "price": 270, "colors": ["#4fb8f0", "#6fe0b8", "#b89cff"]},
             {"id": "piano", "name": "Piano", "price": 300, "colors": ["#3a3450", "#ffffff", "#d85a6a"]},
             {"id": "tree", "name": "Tiny lemon tree", "price": 340, "colors": ["#ffe14a", "#ff9a3d", "#ff6f7a"]},
-            {"id": "cakes", "name": "Cake stand", "price": 400, "colors": ["#ffffff", "#ffd0dc", "#c8ecff"]}
+            {"id": "cakes", "name": "Cake stand", "price": 400, "colors": ["#ffffff", "#ffd0dc", "#c8ecff"]},
+            {"id": "tray", "name": "Fancy tray", "price": 440, "colors": ["#ffc83d", "#b8c8e8", "#6fd0b8"]},
+            {"id": "counter", "name": "New counter", "price": 480, "colors": ["#2f8a90", "#e8963a", "#6a5ac0"]},
+            {"id": "cloths", "name": "Tablecloths", "price": 520, "colors": ["#e8506a", "#4f8fe0", "#4fb07a"]},
+            {"id": "garden", "name": "Window garden", "price": 600, "colors": ["#ff9ac0", "#ffc04a", "#c49aff"]}
         ],
+        "specials": ["The Sleepy Cloud", "The Morning Hug", "The Puddle Jumper", "The Golden Nap", "The Little Volcano", "The Moonbeam", "The Grand Wobble", "The Rainy Sunday", "The Happy Accident", "The Seaside Sigh"],
         "regulars": [
             {
                 "id": "posy",
@@ -266,6 +273,7 @@
         },
         "tale": {
             "start": [["aunt", "The café's all yours now! One table, three cups, and a lot of love."], ["aunt", "Listen well, and make it your own way. Nobody's in a hurry here."]],
+            "special": [["aunt", "You're getting good at this! How about a special each day? I'll chalk it on the board."], ["aunt", "Keep it in mind till closing. Guests will ask for it by its name!"]],
             "shop": [["aunt", "Look at those coins! A second table would bring in one more guest a day."]],
             "all": [["aunt", "I leave you alone for a minute, and it's the best café on the hill."], ["you", "Everybody brought a bit of it."]]
         }

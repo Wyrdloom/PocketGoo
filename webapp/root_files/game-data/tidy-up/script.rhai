@@ -304,7 +304,7 @@ fn on_frame(seconds) {
 }
 fn finished() { false }
 fn status() { if this.on_map() { "" } else if this.trek.screen == "end" { "All tidy!" } else { let n = this.left(); if n == 0 { "All put away" } else { "" + n + " left on the floor" } } }
-fn share() { let n = this.trek_total(); if n == 0 { "" } else { "I have " + n + " stars for tidying rooms in Tidy Up!" } }
+fn share() { let n = this.trek_total(); if n == 0 { "" } else { "I have " + counted(n, "star") + " for tidying rooms in Tidy Up!" } }
 
 /* ---- Things, for squares 1 wide, around their middle. All fill their squares from front to back ---- */
 
@@ -373,10 +373,34 @@ fn draw_room() {
         put_box(0, floor - 10.0, -2.2, 40, 20, 2.4, mix(home.dark, "#ffffff", 0.3));
         for i in 0..6 { put_box(0, floor - 0.75 - i * 0.95, -0.98, 40, 0.05, 0.03, mix(home.dark, "#ffffff", 0.2)); }
         for i in 0..3 { solid_block(#{ x: 0, y: vy(1.265, 0.0), z: -0.98 + i * 0.03, w: 9.7 - i * 0.35, h: 4.25 - i * 0.35, d: 0.05, round: 0.5, color: [mix(home.color, "#ffffff", 0.75), mix(home.color, "#ffffff", 0.2), mix(home.color, "#ffffff", 0.5)][i] }); }
-        if !this.on_map() { this.build_boxes(home, q); }
+        if this.on_map() { this.build_hall(home); } else { this.build_boxes(home, q); }
         end_model();
     }
     solid_model(key, #{});
+    if this.on_map() { this.draw_kept(); }
+}
+// What stands on the shelves of the map's room: each at its place, on its foot
+fn draw_kept() {
+    let all = [["books", -1.5, 0], ["plant", 1.5, 0], ["clock", -3.1, 1], ["bottle", -1.9, 1], ["globe", -0.2, 1], ["mug", 1.5, 1], ["vase", -7.4, 0], ["radio", -9.2, 0], ["ball", -11.0, 0], ["candle", -7.4, 1], ["tv", -9.4, 1], ["apple", -11.2, 1], ["globe", 7.6, 0], ["mug", 9.4, 0], ["books", 11.0, 0], ["plant", 7.4, 1], ["clock", 9.0, 1], ["vase", 10.8, 1]];
+    let feet = #{ books: 0.94, plant: 0.93, clock: 0.47, bottle: 0.94, globe: 0.95, mug: 0.4, vase: 0.94, radio: 0.44, ball: 0.42, candle: 0.4, tv: 0.88, apple: 0.42 };
+    for t in all {
+        let name = "thing " + t[0];
+        if model(name, 0) { build(t[0], thing(t[0]).colors[0]); end_model(); }
+        let size = 0.92;
+        solid_model(name, #{ x: t[1], y: [2.62, -0.23][t[2]] + feet[t[0]] * size, z: -0.75, size: size });
+    }
+}
+// The map's room, with everything where it belongs: shelves between the rows of rooms, and a window at each side
+fn build_hall(home) {
+    let trim = mix(home.color, "#ffffff", 0.82);
+    for row in 0..4 {
+        let y = [2.5, -0.35][row % 2]; let side = row > 1;
+        for s in if side { [-1, 1] } else { [0] } {
+            let x = s * 9.2; let w = if side { 5.4 } else { 7.4 };
+            solid_block(#{ x: x, y: y, z: -1.0, w: w, h: 0.24, d: 1.0, round: 0.06, color: trim }); solid_block(#{ x: x, y: y - 0.2, z: -1.2, w: w - 0.3, h: 0.2, d: 0.5, color: mix(home.color, home.dark, 0.3) });
+            for e in [-1, 1] { solid_block(#{ x: x + e * w * 0.38, y: y - 0.36, z: -1.15, w: 0.22, h: 0.5, d: 0.6, round: 0.05, color: home.dark }); }
+        }
+    }
 }
 fn build_boxes(home, q) {
     let kind = home.kind; let line = 0.13;

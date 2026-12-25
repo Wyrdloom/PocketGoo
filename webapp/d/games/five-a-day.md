@@ -14,19 +14,24 @@ Five quick questions, new every day.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/five-a-day/1.webp" ratio="0.862">
+<app-guide-step number="1" image="/img/games/five-a-day/1.webp" ratio="0.763">
 
 Tap the answer you think is right.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/five-a-day/2.webp" ratio="0.862">
+<app-guide-step number="2" image="/img/games/five-a-day/2.webp" ratio="0.763">
 
-The right one turns green once you've picked.
+The right one turns green once you've picked. Each one you get is a point.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/five-a-day/3.webp" ratio="0.862">
+<app-guide-step number="3" image="/img/games/five-a-day/3.webp" ratio="0.763">
 
 There are five questions a day, and New Game gives you five more.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/five-a-day/4.webp" ratio="0.763">
+
+Once a game, **Take 2 Away** removes two wrong answers, and **Double It** makes one question worth two points. Press it before you answer.
 
 </app-guide-step>
 </app-guide>
@@ -39,7 +44,7 @@ Everyone gets the same daily game, and a new one starts at midnight. Press **New
 
 ## Controls
 
-On a keyboard: press 1 to 4 to answer, and N for the next question.
+On a keyboard: press 1 to 4 to answer, and N for the next question. H takes two answers away, and D doubles a question.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to answer, and Y for the next question. Start pauses.
 

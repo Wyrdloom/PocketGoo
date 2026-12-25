@@ -1,0 +1,155 @@
+{
+ "title": "Hammock",
+ "mood": "Cozy",
+ "tempo": 94,
+ "beats_per_bar": 4,
+ "gain": 0.75,
+ "instruments": {
+  "chop": {
+   "sound": "guitar",
+   "gain": 0.42
+  },
+  "bass": {
+   "sound": "bass",
+   "gain": 0.8
+  },
+  "drum": {
+   "sound": "steel_drum",
+   "gain": 0.42
+  },
+  "whistle": {
+   "sound": "whistle",
+   "gain": 0.42
+  },
+  "acc": {
+   "sound": "accordion",
+   "gain": 0.3
+  },
+  "shaker": {
+   "sound": "shaker",
+   "gain": 0.36
+  }
+ },
+ "sections": [
+  {
+   "name": "Swing",
+   "bars": 4,
+   "gain": 1.5
+  },
+  {
+   "name": "Sway",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Sway again",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Shade",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Nap",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Shade again",
+   "bars": 8,
+   "gain": 1
+  }
+ ],
+ "loop_from": 1,
+ "tracks": [
+  {
+   "name": "Guitar",
+   "instrument": "chop",
+   "gain": 1,
+   "parts": [
+    "offA",
+    "offA",
+    "offA",
+    "offB",
+    "offA",
+    "offB"
+   ]
+  },
+  {
+   "name": "Bass",
+   "instrument": "bass",
+   "gain": 1,
+   "parts": [
+    "",
+    "lazyA",
+    "lazyA",
+    "lazyB",
+    "lazyA",
+    "lazyB"
+   ]
+  },
+  {
+   "name": "Steel drum",
+   "instrument": "drum",
+   "gain": 1,
+   "parts": [
+    "",
+    "sway",
+    "",
+    "",
+    "sway",
+    "shade"
+   ]
+  },
+  {
+   "name": "Whistle",
+   "instrument": "whistle",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "sway",
+    "shade",
+    "",
+    ""
+   ]
+  },
+  {
+   "name": "Accordion",
+   "instrument": "acc",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "",
+    "",
+    "sway",
+    "shade"
+   ]
+  },
+  {
+   "name": "Shaker",
+   "instrument": "shaker",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "shake",
+    "shake",
+    "shake",
+    "shake"
+   ]
+  }
+ ],
+ "patterns": {
+  "offA": "r:1/2 Ab3+C4+Eb4:1/2@0.5 r:1/2 Ab3+C4+Eb4:1/2@0.4 r:1/2 Ab3+C4+Eb4:1/2@0.5 r:1/2 Ab3+C4+Eb4:1/2@0.4 | r:1/2 Ab3+C#4+F4:1/2@0.5 r:1/2 Ab3+C#4+F4:1/2@0.4 r:1/2 Ab3+C#4+F4:1/2@0.5 r:1/2 Ab3+C#4+F4:1/2@0.4 | r:1/2 Ab3+C4+Eb4:1/2@0.5 r:1/2 Ab3+C4+Eb4:1/2@0.4 r:1/2 Ab3+C4+Eb4:1/2@0.5 r:1/2 Ab3+C4+Eb4:1/2@0.4 | r:1/2 Bb3+Eb4+G4:1/2@0.5 r:1/2 Bb3+Eb4+G4:1/2@0.4 r:1/2 Bb3+Eb4+G4:1/2@0.5 r:1/2 Bb3+Eb4+G4:1/2@0.4 | r:1/2 Ab3+C4+Eb4:1/2@0.5 r:1/2 Ab3+C4+Eb4:1/2@0.4 r:1/2 Ab3+C4+Eb4:1/2@0.5 r:1/2 Ab3+C4+Eb4:1/2@0.4 | r:1/2 Ab3+C#4+F4:1/2@0.5 r:1/2 Ab3+C#4+F4:1/2@0.4 r:1/2 Ab3+C#4+F4:1/2@0.5 r:1/2 Ab3+C#4+F4:1/2@0.4 | r:1/2 Bb3+Eb4+G4:1/2@0.5 r:1/2 Bb3+Eb4+G4:1/2@0.4 r:1/2 Bb3+Eb4+G4:1/2@0.5 r:1/2 Bb3+Eb4+G4:1/2@0.4 | r:1/2 Ab3+C4+Eb4:1/2@0.5 r:1/2 Ab3+C4+Eb4:1/2@0.4 r:1/2 Ab3+C4+Eb4:1/2@0.5 r:1/2 Ab3+C4+Eb4:1/2@0.4",
+  "offB": "r:1/2 Ab3+C4+F4:1/2@0.5 r:1/2 Ab3+C4+F4:1/2@0.4 r:1/2 Ab3+C4+F4:1/2@0.5 r:1/2 Ab3+C4+F4:1/2@0.4 | r:1/2 Ab3+C#4+F4:1/2@0.5 r:1/2 Ab3+C#4+F4:1/2@0.4 r:1/2 Ab3+C#4+F4:1/2@0.5 r:1/2 Ab3+C#4+F4:1/2@0.4 | r:1/2 Ab3+C4+Eb4:1/2@0.5 r:1/2 Ab3+C4+Eb4:1/2@0.4 r:1/2 Ab3+C4+Eb4:1/2@0.5 r:1/2 Ab3+C4+Eb4:1/2@0.4 | r:1/2 Bb3+Eb4+G4:1/2@0.5 r:1/2 Bb3+Eb4+G4:1/2@0.4 r:1/2 Bb3+Eb4+G4:1/2@0.5 r:1/2 Bb3+Eb4+G4:1/2@0.4 | r:1/2 Ab3+C4+F4:1/2@0.5 r:1/2 Ab3+C4+F4:1/2@0.4 r:1/2 Ab3+C4+F4:1/2@0.5 r:1/2 Ab3+C4+F4:1/2@0.4 | r:1/2 Ab3+C#4+F4:1/2@0.5 r:1/2 Ab3+C#4+F4:1/2@0.4 r:1/2 Ab3+C#4+F4:1/2@0.5 r:1/2 Ab3+C#4+F4:1/2@0.4 | r:1/2 Bb3+Eb4+G4:1/2@0.5 r:1/2 Bb3+Eb4+G4:1/2@0.4 r:1/2 Bb3+Eb4+G4:1/2@0.5 r:1/2 Bb3+Eb4+G4:1/2@0.4 | r:1/2 Bb3+Eb4+G4:1/2@0.5 r:1/2 Bb3+Eb4+G4:1/2@0.4 r:1/2 Bb3+Eb4+G4:1/2@0.5 r:1/2 Bb3+Eb4+G4:1/2@0.4",
+  "lazyA": "Ab2:3/2@0.8 Eb3:1/2@0.5 r:1 Eb3:1@0.6 | C#2:3/2@0.8 Ab2:1/2@0.5 r:1 Ab2:1@0.6 | Ab2:3/2@0.8 Eb3:1/2@0.5 r:1 Eb3:1@0.6 | Eb2:3/2@0.8 Bb2:1/2@0.5 r:1 Bb2:1@0.6 | Ab2:3/2@0.8 Eb3:1/2@0.5 r:1 Eb3:1@0.6 | C#2:3/2@0.8 Ab2:1/2@0.5 r:1 Ab2:1@0.6 | Eb2:3/2@0.8 Bb2:1/2@0.5 r:1 Bb2:1@0.6 | Ab2:3/2@0.8 Eb3:1/2@0.5 r:1 Eb3:1@0.6",
+  "lazyB": "F2:3/2@0.8 C3:1/2@0.5 r:1 C3:1@0.6 | C#2:3/2@0.8 Ab2:1/2@0.5 r:1 Ab2:1@0.6 | Ab2:3/2@0.8 Eb3:1/2@0.5 r:1 Eb3:1@0.6 | Eb2:3/2@0.8 Bb2:1/2@0.5 r:1 Bb2:1@0.6 | F2:3/2@0.8 C3:1/2@0.5 r:1 C3:1@0.6 | C#2:3/2@0.8 Ab2:1/2@0.5 r:1 Ab2:1@0.6 | Eb2:3/2@0.8 Bb2:1/2@0.5 r:1 Bb2:1@0.6 | Eb2:3/2@0.8 Bb2:1/2@0.5 r:1 Bb2:1@0.6",
+  "sway": "C5:1 Eb5:1/2 C5:1/2 Ab4:2 | F5:3/2 Eb5:1/2 Db5:2 | C5:1 Ab4:1/2 C5:1/2 Eb5:2 | Bb4:3 r:1 | Ab4:1/2 C5:1/2 Eb5:1 Ab5:2 | F5:1 Ab5:1/2 F5:1/2 Db5:2 | Eb5:1 G5:1 Bb4:1 Db5:1 | C5:3 r:1",
+  "shade": "C5:2 F5:2 | Db5:1 F5:1 Ab5:2 | Eb5:3 C5:1 | Bb4:3 r:1 | Ab4:1 C5:1 F5:2 | F5:1 Db5:1 Ab4:2 | G4:1 Bb4:1 Eb5:2 | Bb4:1 Db5:1 G4:1 r:1",
+  "shake": "r:1 x:1/2@0.6 r:1/2 r:1 x:1/2@0.6 x:1/2@0.35"
+ }
+}

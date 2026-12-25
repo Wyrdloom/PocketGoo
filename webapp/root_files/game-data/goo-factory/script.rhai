@@ -3,9 +3,19 @@
 // `draft` is the belt being laid: #{ from, cells }, with the node it starts at.
 
 fn start(puzzle) {
-    let game = #{ stage: first_level(), stars: [] };
+    let game = #{ stage: first_level(), stars: [], trek: new_trek() };
     game.build();
     game
+}
+
+// Its map, with ten factories to a page. Past the last page they just count on
+fn journey() { let pages = []; for i in 0..4 { pages.push("Factories " + (i * 10 + 1) + " to " + (i * 10 + 10)); } #{ pages: pages, each: 10, called: "Factory", daily: false, back: "Back" } }
+fn begin(n) { this.stage = n; this.build(); }
+// A game kept from before there was a map has every star it won on it
+fn catch_up() {
+    if this.trek != () { return; }
+    this.trek = new_trek();
+    this.trek.stars = this.stars; this.trek.reached = max(this.stars.len() + 1, this.stage);
 }
 
 // A made level: one machine at a time, with its belts laid at once around all that's there already, and then boxes in the way
@@ -86,7 +96,7 @@ fn build() {
     this.rows = l.rows; this.cols = l.cols; this.links = l.links; this.best = l.best; this.nodes = l.nodes; this.walls = l.walls; this.answer = l.solution;
     this.belts = [];
     for k in this.links { this.belts.push([]); }
-    this.draft = (); this.at = [l.rows - 1, 0]; this.keys = false; this.laying = false; this.phase = "play"; this.time = 0.0; this.wait = 0.0; this.packed = 0; this.moved = false;
+    this.draft = (); this.at = [l.rows - 1, 0]; this.keys = false; this.laying = false; this.phase = "play"; this.time = 0.0; this.wait = 0.0; this.packed = 0; this.moved = false; this.tip = -1; this.hints = 0;
 }
 
 /* ---- The board ---- */
@@ -141,7 +151,7 @@ fn lay(r, c) {
         let path = this.draft.cells;
         if this.links[link][0] != this.draft.from { path.reverse(); }
         this.belts[link] = path;
-        this.draft = (); this.moved = true;
+        this.draft = (); this.moved = true; this.tip = -1;
         sound("join");
         let p = this.seen(r, c);
         burst(p[0], p[1], this.nodes[n].color, 16);
@@ -156,11 +166,42 @@ fn lay(r, c) {
     true
 }
 
+// The first press shows where a belt can go, and the next one lays it. What lies in its way goes, and has a better place
+fn hint_pressed() {
+    let link = this.tip ?? -1;
+    this.draft = ();
+    if link >= 0 {
+        this.tip = -1;
+        let way = this.answer[link];
+        for k in 1..way.len() - 1 { let other = this.belt_at(way[k][0], way[k][1]); if other >= 0 { this.belts[other] = []; sound("cut"); } }
+        this.belts[link] = way; this.moved = true;
+        sound("join");
+        let to = way[way.len() - 1]; let p = this.seen(to[0], to[1]); burst(p[0], p[1], this.nodes[this.links[link][1]].color, 16);
+        if this.joined() { this.run(); }
+        return true;
+    }
+    // One that's missing, and better one that has nothing in its way
+    let best = -1; let least = 99;
+    for i in 0..this.links.len() {
+        if this.belts[i].len() > 0 || this.answer == () || i >= this.answer.len() { continue; }
+        let way = this.answer[i]; let bad = 0;
+        for k in 1..way.len() - 1 { if this.belt_at(way[k][0], way[k][1]) >= 0 { bad += 1; } }
+        if bad < least { least = bad; best = i; }
+    }
+    if best < 0 { return false; }
+    this.tip = best; this.hints = (this.hints ?? 0) + 1; sound("lay");
+    "keep"
+}
+fn map_button() { #{ id: "map", x: 0.02, y: 0.018, w: 0.105, h: 0.105, label: "Map of the factories" } }
+fn hint_button() { #{ id: "hint", x: 0.03, y: 1.375, w: 0.2, h: 0.095, label: "Show where a belt can go" } }
+
 fn run() {
+    this.tip = -1;
     this.phase = "run"; this.wait = 4.2; this.packed = 0; sound("run");
 }
 
-fn earned() { let more = this.used() - this.best; if more <= 0 { 3 } else if more <= 3 { 2 } else { 1 } }
+// (Three stars are for a factory without help)
+fn earned() { let more = this.used() - this.best; if more <= 0 && (this.hints ?? 0) == 0 { 3 } else if more <= 3 { 2 } else { 1 } }
 
 /* ---- Touch ---- */
 
@@ -174,7 +215,7 @@ fn cell_at(x, y) {
 }
 
 fn on_press(x, y) {
-    if this.phase != "play" { return false; }
+    if this.phase != "play" || this.on_map() { return false; }
     let p = this.cell_at(x, y);
     this.keys = false; this.moved = false; this.laying = false;
     if p == () { return false; }
@@ -201,7 +242,10 @@ fn on_release(x, y) {
 }
 
 fn on_key(key) {
+    if this.on_map() { return this.trek_key(key); }
+    if key == "m" && (this.phase == "play" || (this.phase == "won" && this.wait <= 0.0)) { return this.on_spot("map"); }
     if this.phase != "play" { return false; }
+    if key == "h" { return this.hint_pressed(); }
     if key == " " {
         this.keys = true;
         if this.begin(this.at[0], this.at[1]) { this.moved = false; return "keep"; }
@@ -224,13 +268,23 @@ fn on_key(key) {
     "keep"
 }
 
-fn buttons() { [["next", "Next", "Next factory"], ["again", "Again", "Do this one again"]] }
-fn spots() { if this.phase != "won" || this.wait > 0.0 { [] } else { card_spots(this.buttons()) } }
+fn buttons() { [["next", "Next", "Next factory"], ["again", "Again", "Do this one again"], ["map", "Map"]] }
+fn spots() { this.catch_up(); if this.on_map() { this.trek_spots() } else if this.phase == "play" { [hint_button(), map_button()] } else if this.phase != "won" || this.wait > 0.0 { [] } else { card_spots(this.buttons()) } }
 
-fn on_spot(id) { sound("tap"); if id == "next" { this.stage += 1; } this.build(); true }
+fn on_spot(id) {
+    this.catch_up();
+    if this.on_map() { return this.trek_spot(id); }
+    if id == "hint" { return this.hint_pressed(); }
+    sound("tap");
+    this.trek.level = this.stage;
+    // (The belts stay as they are, for whoever only has a look)
+    if id == "map" { this.draft = (); this.laying = false; this.open_trek(); return "keep"; }
+    this.trek_play(if id == "next" { this.stage + 1 } else { this.stage })
+}
 
 fn on_frame(seconds) {
-    let was = this.wait;
+    this.catch_up();
+    if this.on_map() { return false; }
     this.wait = max(this.wait - seconds, 0.0);
     this.time += seconds;
     if this.phase == "run" {
@@ -240,6 +294,7 @@ fn on_frame(seconds) {
             this.phase = "won"; this.wait = 0.6; sound("win");
             while this.stars.len() < this.stage { this.stars.push(0); }
             this.stars[this.stage - 1] = max(this.stars[this.stage - 1], this.earned());
+            this.trek.level = this.stage; this.trek_won(this.earned());
             fireworks(["blue", "yellow", "pink", "green"], 0.45);
         }
     }
@@ -247,15 +302,15 @@ fn on_frame(seconds) {
 }
 
 fn finished() { false }
-fn status() { let n = 0; for b in this.belts { if b.len() > 0 { n += 1; } } "Factory " + this.stage + ". " + n + " of " + this.links.len() + " belts laid, " + counted(this.used(), "piece") + " used" + (if this.keys { ". Row " + (this.at[0] + 1) + ", column " + (this.at[1] + 1) + this.what_at() } else { "" }) }
+fn status() { this.catch_up(); if this.on_map() { return "The map. " + counted(this.trek_total(), "star") + " so far"; } let n = 0; for b in this.belts { if b.len() > 0 { n += 1; } } "Factory " + this.stage + ". " + n + " of " + this.links.len() + " belts laid, " + counted(this.used(), "piece") + " used" + (if this.keys { ". Row " + (this.at[0] + 1) + ", column " + (this.at[1] + 1) + this.what_at() } else { "" }) }
 fn what_at() { let n = this.node_at(this.at[0], this.at[1]); if n < 0 { return if this.wall_at(this.at[0], this.at[1]) { ", junk" } else if this.belt_at(this.at[0], this.at[1]) >= 0 { ", a belt" } else { "" }; } let n = this.nodes[n]; ", " + n.color + (switch n.kind { "in" => " chute", "make" => " machine", _ => " crate" }) }
 
 /* ---- The demo ---- */
 
-fn watch_start() { this.stage = 60 + random(90); this.build(); }
+fn watch_start() { this.catch_up(); this.trek.screen = "play"; this.stage = 60 + random(90); this.trek.level = this.stage; this.build(); }
 fn next_press() {
     if this.phase == "run" || this.wait > 0.0 { return (); }
-    if this.phase == "won" { if this.end_seen != true { this.end_seen = true; return ["wait", 3.0]; } return "next"; }
+    if this.phase == "won" { if this.end_seen != true { this.end_seen = true; return ["wait", 3.0]; } return ["spot", "next"]; }
     if this.end_seen != false { this.end_seen = false; return ["wait", 1.6]; }
     // Each machine gets what it takes first, and then its own belt out
     for i in 0..this.belts.len() {
@@ -276,6 +331,7 @@ fn draw() {
     look_at(this.rows, this.cols);
     sky("sky", "low");
     solid_block(#{ x: 0, y: -1.1, z: 0, w: 44, h: 1, d: 44, color: "ground", look: "stone" });
+    if this.on_map() { this.draw_trek(); return; }
     solid_block(#{ x: 0, y: -0.36, z: 0, w: this.cols + 0.5, h: 0.6, d: this.rows + 0.5, round: 0.12, color: "edge" });
     let ox = (this.cols - 1) / 2.0;
     let oz = (this.rows - 1) / 2.0;
@@ -283,6 +339,15 @@ fn draw() {
     for w in this.walls { let x = w[1] - ox; let z = w[0] - oz; solid_block(#{ x: x, y: 0.27, z: z, w: 0.68, h: 0.54, d: 0.68, turn: (w[0] * 31 + w[1] * 17) % 24 - 12, round: 0.03, color: "junk", look: "wood" }); if (w[0] + w[1]) % 2 == 0 { solid_block(#{ x: x + 0.05, y: 0.68, z: z, w: 0.42, h: 0.3, d: 0.42, turn: 30, round: 0.03, color: "junk", look: "wood" }); } }
     for i in 0..this.belts.len() { if this.belts[i].len() > 1 { this.draw_belt(this.belts[i], i); } }
     if this.draft != () { this.draw_belt(this.draft.cells, -1); }
+    // Where a hint would lay a belt: footprints that go along it
+    if (this.tip ?? -1) >= 0 && this.phase == "play" {
+        let way = this.answer[this.tip]; let color = this.nodes[this.links[this.tip][0]].color;
+        for k in 0..(way.len() - 1) * 2 {
+            let a = way[k / 2]; let b = way[k / 2 + 1]; let half = if k % 2 == 0 { 0.25 } else { 0.75 };
+            let on = 0.5 + 0.5 * sin(this.time * 6.0 - k * 0.7);
+            solid_ball(#{ x: a[1] + (b[1] - a[1]) * half - ox, y: 0.3 + on * 0.1, z: a[0] + (b[0] - a[0]) * half - oz, size: 0.22 + on * 0.1, color: color, look: "glow" });
+        }
+    }
     for i in 0..this.nodes.len() { this.draw_node(i, this.nodes[i].c - ox, this.nodes[i].r - oz); }
     if this.keys && this.phase == "play" { let x = this.at[1] - ox; let z = this.at[0] - oz; for s in [[-1, 0], [1, 0], [0, -1], [0, 1]] { solid_block(#{ x: x + s[0] * 0.48, y: 0.1, z: z + s[1] * 0.48, w: if s[0] == 0 { 1.04 } else { 0.08 }, h: 0.1, d: if s[0] == 0 { 0.08 } else { 1.04 }, color: "cursor", look: "glow" }); } }
     this.over();
@@ -393,12 +458,17 @@ fn draw_node(i, x, z) {
 }
 
 fn over() {
-    badge("Factory " + this.stage, 0.03, 0.03, 0.31);
-    badge("Belts " + this.used() + " / " + this.best, 0.38, 0.03, 0.3);
+    if this.phase == "play" { draw_map_button(map_button()); }
+    badge("Factory " + this.stage, 0.14, 0.03, 0.28);
+    badge("Belts " + this.used() + " / " + this.best, 0.435, 0.03, 0.29);
     let now = this.earned();
-    star_badge(now, 0.71, 0.03, 0.26);
-    if this.stage == 1 && this.phase == "play" && this.used() == 0 && this.draft == () { hint("Slide from the crystals to the machine", 1.422); }
+    star_badge(now, 0.74, 0.03, 0.24);
+    if this.stage == 1 && this.phase == "play" && this.used() == 0 && this.draft == () { if (this.tip ?? -1) < 0 { hint("Slide from the crystals to the machine", 1.28); } }
+    if this.phase == "play" {
+        draw_button(hint_button(), "Hint");
+        if (this.tip ?? -1) >= 0 { let says = "Lay it there, or press Hint again"; rect(0.26, 1.375, 0.71, 0.095, 0.045, "shade"); text(says, 0.615, 1.424, 0.042, "light"); }
+    }
     if this.phase == "won" && this.wait <= 0.0 {
-        draw_card(#{ title: "The factory runs!", good: true, stars: now, goo: "blue", says: if now == 3 { "Not one belt too many" } else { "Try it with " + this.best + " pieces of belt" } }, this.buttons());
+        draw_card(#{ title: "The factory runs!", good: true, stars: now, goo: "blue", says: if now == 3 { "Not one belt too many" } else if this.used() <= this.best { "Now try it without hints" } else { "Try it with " + counted(this.best, "piece") + " of belt" } }, this.buttons());
     }
 }

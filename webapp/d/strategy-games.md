@@ -54,7 +54,7 @@ Sail a little boat through the fog, settle the islands you find, and lay out tra
 <app-game-tile game="goo-lords" icon="flag" image="/img/games/goo-lords/preview.webp" theme="secondary">
 <a slot="name" href="/games/goo-lords">Goo Lords</a>
 
-Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Six story missions, seen from both sides.
+Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Nine story missions, seen from both sides.
 
 </app-game-tile>
 <app-game-tile game="flip" icon="contrast" image="/img/games/flip/preview.webp" theme="secondary">
@@ -109,6 +109,12 @@ Run a theme park. Build coasters and slides out of goo, one piece at a time, the
 <a slot="name" href="/games/goo-spread">Goo Spread</a>
 
 Spread your goo across the board and turn the other side's to yours.
+
+</app-game-tile>
+<app-game-tile game="goo-mart" icon="store" image="/img/games/goo-mart/preview.webp" theme="secondary">
+<a slot="name" href="/games/goo-mart">Goo Mart</a>
+
+Run a cozy 3D store. Where you put each shelf decides what goos find, what they pick up on the way, and what you earn.
 
 </app-game-tile>
 <app-game-tile game="goo-merge" icon="swords" image="/img/games/goo-merge/preview.webp" theme="secondary">

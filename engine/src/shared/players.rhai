@@ -23,8 +23,15 @@ fn choose_move(rules, row, col) {
 fn computer_plays(rules, seconds) {
     if this.over || !this.computers() { return false; }
     this.wait -= seconds;
-    if this.wait <= 0.0 { this.play(best_move(rules, this.board, 2, level().ahead)); }
+    this.computer_thinks(rules);
+    if this.wait <= 0.0 && this.thought.done { let step = this.thought.best; this.thought = (); this.play(step); }
     true
+}
+
+// One move a frame, or a few when there are many, so no frame waits for all of them. `thought.done` once it has looked at each, and `thought.best` is its move
+fn computer_thinks(rules) {
+    let some = if this.thought == () { 1 } else { 1 + this.thought.left.len() / 10 };
+    for i in 0..some { if this.thought == () || !this.thought.done { this.thought = weigh_moves(rules, this.board, this.turn, level().ahead, this.thought); } }
 }
 
 // For games won by the most pieces: how many a side has, which side is ahead at the end (0 before it, and for a draw),

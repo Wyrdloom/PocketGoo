@@ -77,6 +77,11 @@ fn logic_spots(first) {
     for s in riddle_row(first + [["undo", 1, "Undo", "Take back a step", none], ["again", 1, "Again", "Take back every step", none], ["hint", 1.2, if this.tip != () { "Do it" } else { "Hint" }, if this.tip != () { "Do what the hint says" } else { "Show where to look, and why" }]]) { all.push(s); }
     all + this.more_spots()
 }
+// For sideways(): the board, then the top, the game's own parts, and the row of buttons beside it
+fn logic_sideways(board, own) {
+    if this.trek.screen != "play" || this.talking() { return (); }
+    [board, [0.02, 0.02, 0.96, 0.275]] + own + [[0.02, view_height() - 0.17, 0.96, 0.15]]
+}
 fn logic_spot(id) {
     if this.talk_spot(id) { return "keep"; }
     if this.trek.screen != "play" { return this.trek_spot(id); }

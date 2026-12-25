@@ -247,6 +247,10 @@ fn draw() {
     let cell = 1.0 / size();
     tray(0.0, 0.0, 1.0, 1.0, "grass", if this.round { fade("#ffffff", 0.4) } else { "rim" });
     for row in 0..size() { for col in 0..size() { if (row + col) % 2 == 0 { plain_rect(col * cell, row * cell, cell, cell, "check"); } } }
+    // Clover in patches, a few pebbles, and the fence's shadow along the top and left
+    for i in 0..9 { let x = 0.08 + luck(i * 3 + 1) * 0.8; let y = 0.08 + luck(i * 5 + 2) * 0.8; for k in 0..5 { let s = 0.045 + luck(i + k * 7) * 0.06; plain_oval(x + (luck(i * 3 + k) - 0.5) * 0.12 - s / 2.0, y + (luck(i * 7 + k) - 0.5) * 0.09 - s / 2.0, s, s * 0.85, "#3f8f2f1c"); } }
+    for i in 0..14 { let x = 0.04 + luck(i * 11 + 4) * 0.9; let y = 0.04 + luck(i * 13 + 6) * 0.9; let s = 0.011 + luck(i) * 0.008; plain_oval(x + 0.002, y + 0.004, s * 1.4, s, "#24501a40"); plain_oval(x, y, s * 1.4, s, "#d9dccb"); plain_oval(x + s * 0.2, y + s * 0.1, s * 0.7, s * 0.35, "#ffffff90"); }
+    if !this.round { for k in 0..3 { plain_rect(0.0, 0.0, 1.0, 0.012 + k * 0.009, "#1d402a18"); plain_rect(0.0, 0.0, 0.01 + k * 0.007, 1.0, "#1d402a14"); } }
     // Tufts of grass that bend in the wind, and a few small white flowers
     for row in 0..size() {
         for col in 0..size() {
@@ -273,11 +277,14 @@ fn draw() {
         oval(x - cell * 0.78 * pop, y - cell * 0.66 * pop, cell * 1.56 * pop, cell * 1.32 * pop, "soil");
         plain_oval(x - cell * 0.52 * pop, y - cell * 0.42 * pop, cell * 1.04 * pop, cell * 0.84 * pop, "burrow");
     }
+    for b in if this.gold == () { [this.food] } else { [this.food, this.gold] } { plain_oval((b[1] + 0.2) * cell, (b[0] + 0.72) * cell, cell * 0.76, cell * 0.3, "#1d402a38"); }
     draw_berry(this.food, 1.0, "berry");
     // (It flickers before it goes)
     if this.gold != () && (this.left > 12 || this.left % 2 == 0) { let to = [glide("gold r", this.gold[0]), glide("gold c", this.gold[1])]; glow((to[1] - 0.3) * cell, (to[0] - 0.3) * cell, cell * 1.6, cell * 1.6, 0.04, fade("sun", 0.8)); draw_berry(to, 1.2, "sun"); }
     this.draw_hedges(cell);
     let count = this.body.len();
+    // (Its shadow, on the grass)
+    for i in 1..count { let b = this.body[i]; plain_oval((b[1] + 0.12) * cell, (b[0] + 0.34) * cell, cell * 0.96, cell * 0.72, "#1d402a22"); }
     // Its head and tail slide while the rest keeps to its squares, so its corners stay square. Out of one side and in at the
     // other, it's drawn as two.
     let along = [];
@@ -301,16 +308,21 @@ fn draw() {
     for i in 0..enough() { let on = i < this.ate; let s = if on { 0.036 } else { 0.026 }; plain_oval(0.71 + i * 0.043 - s / 2.0, 1.075 - s / 2.0, s, s, if on { "berry" } else { "#1d402a50" }); }
 }
 
-// Hedges: rounded bushes, with leaves that catch the light and a flower here and there
+// Hedges: clipped bushes that stand up from the grass, dark at the foot and light on top, with a flower here and there
 fn draw_hedges(cell) {
     for h in this.hedges {
-        rect((h[1] + 0.03) * cell, (h[0] + 0.03) * cell, (h[3] - 0.06) * cell, (h[2] - 0.06) * cell, cell * 0.42, "hedge");
+        let x = h[1] * cell; let y = h[0] * cell; let w = h[3] * cell; let d = h[2] * cell;
+        rect(x + cell * 0.12, y + cell * 0.3, w + cell * 0.06, d - cell * 0.06, cell * 0.42, "#1d402a4c");
+        rect(x + cell * 0.03, y + cell * 0.08, w - cell * 0.06, d - cell * 0.08, cell * 0.4, mix("hedge", "#0c2418", 0.35));
+        // (Its leafy edge, then its top)
+        for r in 0..h[2] { for c in 0..h[3] { if r > 0 && r < h[2] - 1 && c > 0 && c < h[3] - 1 { continue; } let n = (h[0] + r) * 7 + (h[1] + c) * 3; for k in 0..4 { let s = cell * (0.5 + luck(n + k * 5) * 0.12); let a = k % 2; let b = k / 2; plain_oval((h[1] + c + 0.02 + a * 0.44) * cell, (h[0] + r - 0.1 + b * 0.4) * cell, s, s, mix("hedge", "hedge2", 0.25 + luck(n + k * 3) * 0.3)); } } }
+        rect(x + cell * 0.14, y, w - cell * 0.28, d - cell * 0.3, cell * 0.3, mix("hedge", "hedge2", 0.5));
         for r in 0..h[2] { for c in 0..h[3] {
             let n = (h[0] + r) * 7 + (h[1] + c) * 3;
             let x = (h[1] + c + 0.5) * cell;
-            let y = (h[0] + r + 0.5) * cell;
-            for k in 0..2 { plain_sign("leaf", x + (luck(n + k * 31) - 0.75) * cell * 0.7, y + (luck(n + k * 17 + 5) - 0.75) * cell * 0.7, cell * 0.36, cell * 0.36, if k == 1 { "hedge3" } else { "hedge2" }, luck(n + k) * 360.0); }
-            if n % 5 == 0 { plain_sign("flower", x - cell * 0.17, y - cell * 0.17, cell * 0.34, cell * 0.34, "#ffd9ec"); }
+            let y = (h[0] + r + 0.4) * cell;
+            for k in 0..3 { plain_sign("leaf", x + (luck(n + k * 31) - 0.75) * cell * 0.7, y + (luck(n + k * 17 + 5) - 0.75) * cell * 0.6, cell * 0.34, cell * 0.34, if k == 1 { "hedge3" } else { "hedge2" }, luck(n + k) * 360.0); }
+            if n % 5 == 0 { plain_sign("flower", x - cell * 0.2, y - cell * 0.2, cell * 0.4, cell * 0.4, "#ffd9ec"); plain_oval(x - cell * 0.06, y - cell * 0.06, cell * 0.12, cell * 0.12, "sun"); }
         } }
     }
 }

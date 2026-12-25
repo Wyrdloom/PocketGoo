@@ -6,7 +6,7 @@ use fabric_engine_web::dark::{BRIGHTEST, Dark, LIGHTS};
 use fabric_engine_web::shade::{DOTS, Shade};
 use fabric_engine_web::sea::TINTS;
 use fabric_engine_web::{Air, Camera, Form, Look, Scene, Tints};
-use std::{collections::HashSet, rc::Rc};
+use std::{collections::HashSet, hash::{BuildHasherDefault, Hasher}, rc::Rc};
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{WebGl2RenderingContext as Gl, WebGlBuffer, WebGlFramebuffer, WebGlRenderbuffer, WebGlTexture, WebGlVertexArrayObject};
 
@@ -214,18 +214,33 @@ void main() {
 }";
 
 /// How far the ground of a grassy block or can may sink for its blades to stand on, before what it lies on would show through.
-fn room_under(grass: &fabric_engine_web::Solid, all: &[fabric_engine_web::Solid]) -> f32 {
-    let top = |s: &fabric_engine_web::Solid| s.at[1] + s.size[1] / 2.0;
-    let wide = |s: &fabric_engine_web::Solid, i: usize| (s.at[i] - s.size[i] / 2.0, s.at[i] + s.size[i] / 2.0);
-    all.iter()
-        .filter(|s| s.look != Look::Grass && matches!(s.form, Form::Block | Form::Can) && top(s) < top(grass) && top(s) > top(grass) - 0.25)
+fn room_under(grass: &fabric_engine_web::Solid, floors: &[Floor]) -> f32 {
+    let Floor { top, sides: wanted } = Floor::of(grass);
+    floors.iter()
+        .filter(|floor| floor.top < top && floor.top > top - 0.25)
         // (Only what lies under a good part of it, not a stone that's sunk in it here and there)
-        .filter(|s| [0, 2].iter().all(|&i| {
-            let ((a, b), (c, d)) = (wide(s, i), wide(grass, i));
-            b.min(d) - a.max(c) > (d - c) * 0.5
-        }))
-        .map(|s| (top(grass) - top(s)) * 0.85)
+        .filter(|floor| floor.sides.iter().zip(wanted).all(|(&(a, b), (c, d))| b.min(d) - a.max(c) > (d - c) * 0.5))
+        .map(|floor| (top - floor.top) * 0.85)
         .fold(1.0, f32::min)
+}
+
+/// How high the top of something is, and where it begins and ends, across and deep.
+struct Floor {
+    top: f32,
+    sides: [(f32, f32); 2],
+}
+
+impl Floor {
+    fn of(s: &fabric_engine_web::Solid) -> Self {
+        Self { top: s.at[1] + s.size[1] / 2.0, sides: [0, 2].map(|i| (s.at[i] - s.size[i] / 2.0, s.at[i] + s.size[i] / 2.0)) }
+    }
+}
+
+/// What could lie right under some grass: a lawn can be made of hundreds of squares, and a scene of thousands of things.
+fn floors(all: &[fabric_engine_web::Solid]) -> Vec<Floor> {
+    let tops = all.iter().filter(|s| s.look == Look::Grass).map(|s| Floor::of(s).top);
+    let (low, high) = tops.fold((f32::MAX, f32::MIN), |(low, high), top| (low.min(top), high.max(top)));
+    all.iter().filter(|s| s.look != Look::Grass && matches!(s.form, Form::Block | Form::Can)).map(Floor::of).filter(|floor| floor.top < high && floor.top > low - 0.25).collect()
 }
 
 const FRAGMENT: [&str; 3] = [r"#version 300 es
@@ -1089,12 +1104,42 @@ struct Sheet {
 }
 
 /// All that says how a solid thing looks, but for a goo's face, to tell whether it changed.
-type Key = [u32; 21];
+type Key = u64;
 
+/// Everything that shows of a solid thing, mixed into one number. There can be thousands to do in every drawing, on the very
+/// devices that are slow at it, so it's a few sums each.
 fn key(s: &fabric_engine_web::Solid) -> Key {
     let numbers = [s.at[0], s.at[1], s.at[2], s.size[0], s.size[1], s.size[2], s.round, s.top, s.turn, s.tilt, s.roll, s.color[0], s.color[1], s.color[2], s.color[3], s.lean[0], s.lean[1], s.flow, s.sway[0], s.sway[1]];
-    std::array::from_fn(|i| numbers.get(i).map_or(s.form as u32 + s.look as u32 * 8, |v| v.to_bits()))
+    let mut mixed = u64::from(s.form as u32 + s.look as u32 * 8);
+    for pair in numbers.chunks_exact(2) {
+        let two = u64::from(pair[0].to_bits()) << 32 | u64::from(pair[1].to_bits());
+        mixed = (mixed.rotate_left(29) ^ two).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        mixed ^= mixed >> 32;
+    }
+    mixed
 }
+
+/// A key is mixed well enough to be found by as it is.
+#[derive(Default)]
+struct AsItIs(u64);
+
+impl Hasher for AsItIs {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        for byte in bytes {
+            self.0 = self.0.rotate_left(8) ^ u64::from(*byte);
+        }
+    }
+
+    fn write_u64(&mut self, key: u64) {
+        self.0 = key;
+    }
+}
+
+type Keys = HashSet<Key, BuildHasherDefault<AsItIs>>;
 
 /// The picture of what doesn't move.
 struct Kept {
@@ -1105,10 +1150,12 @@ struct Kept {
     /// The same with no sun on any of it, for where what moves is in the way of the sun.
     shade: (WebGlFramebuffer, WebGlTexture),
     /// What's in it, and what it was seen with. Nothing, when it has to be drawn anew.
-    things: HashSet<Key>,
+    things: Keys,
     seen: Option<(Camera, Air, usize, Option<Rc<Tints>>, Option<Rc<Dark>>)>,
     /// When it was drawn.
     at: f32,
+    /// One dot of it is read into here, only so that it's there.
+    dot: WebGlBuffer,
 }
 
 /// Things drawn together: they're made from the same corners.
@@ -1117,6 +1164,7 @@ struct Run {
     clear: u8,
     /// It's in the picture of what doesn't move.
     kept: bool,
+    casts: bool,
     first: usize,
     all: usize,
     shaded: usize,
@@ -1147,7 +1195,7 @@ pub struct Solids {
     pub keep_for: Option<f32>,
     kept: Option<Kept>,
     /// What was drawn last, to tell what moves.
-    before: (Option<Camera>, HashSet<Key>),
+    before: (Option<Camera>, Keys),
     /// How many drawings in a row the camera has been where it is.
     pub settled: u32,
     keep: Program,
@@ -1232,7 +1280,7 @@ impl Solids {
             skins: None,
             keep_for: None,
             kept: None,
-            before: (None, HashSet::new()),
+            before: (None, Keys::default()),
             settled: 0,
             layout,
             plain,
@@ -1310,12 +1358,12 @@ impl Solids {
         self.settled = if self.before.0 == Some(camera) { self.settled + 1 } else { 0 };
         // (A shadow on a wall is part of the wall, and nearly always moving)
         let Some(keep_for) = self.keep_for.filter(|_| scene.beams.is_empty()) else {
-            self.before = (Some(camera), HashSet::new());
+            self.before = (Some(camera), Keys::default());
             self.drop_kept(gl);
             return Ok(None);
         };
         let keys: Vec<Option<Key>> = scene.solids.iter().map(|s| (s.face.is_none() && s.form != Form::Shape && s.color[3] >= 0.99).then(|| key(s))).collect();
-        let now: HashSet<Key> = keys.iter().flatten().copied().collect();
+        let now: Keys = keys.iter().flatten().copied().collect();
         let (from, last) = std::mem::replace(&mut self.before, (Some(camera), now));
         if from != Some(camera) || last.is_empty() {
             return Ok(None);
@@ -1348,6 +1396,7 @@ impl Solids {
             gl.delete_texture(Some(&old.depth));
             gl.delete_framebuffer(Some(&old.shade.0));
             gl.delete_texture(Some(&old.shade.1));
+            gl.delete_buffer(Some(&old.dot));
         }
     }
 
@@ -1453,7 +1502,8 @@ impl Solids {
             camera.angle <= 0.0 || (far(s.at) > -reach && far(s.at) < last + reach)
         };
         // Things made from the same corners are drawn together. See-through ones go last, the farthest first.
-        let mut order: Vec<(usize, u8, f32, &fabric_engine_web::Solid, bool)> = scene.solids.iter().enumerate().filter(|(_, s)| in_sight(s)).map(|(i, s)| {
+        let casts = scene.air.held_up.unwrap_or(usize::MAX);
+        let order: Vec<(usize, u8, f32, &fabric_engine_web::Solid, bool, bool)> = scene.solids.iter().enumerate().filter(|(_, s)| in_sight(s)).map(|(i, s)| {
             let away = far(s.at);
             let across = if camera.angle > 0.0 { away.max(0.1) } else { camera.wide };
             let small = s.size[0].max(s.size[1]).max(s.size[2]) / across < if s.form == Form::Goo { 0.05 } else if camera.angle > 0.0 { 0.32 } else { 0.11 };
@@ -1473,36 +1523,41 @@ impl Solids {
                 Form::Stalk => STALK + usize::from(small),
                 _ => usize::from(small),
             };
-            (mesh * 2 + usize::from(s.look == Look::Grass), if s.color[3] >= 0.99 { 0 } else if s.color[3] >= 0.5 { 1 } else { 2 }, away, s, held.get(i).is_some_and(|held| *held))
+            (mesh * 2 + usize::from(s.look == Look::Grass), if s.color[3] >= 0.99 { 0 } else if s.color[3] >= 0.5 { 1 } else { 2 }, away, s, held.get(i).is_some_and(|held| *held), i < casts)
         }).collect();
-        order.sort_by(|a, b| {
-            let clear = (a.1 > 0).cmp(&(b.1 > 0));
-            clear.then_with(|| if a.1 > 0 { b.2.total_cmp(&a.2) } else { b.4.cmp(&a.4).then(a.0.cmp(&b.0)).then(a.2.total_cmp(&b.2)) })
-        });
+        // (All that decides the order goes into one number, with its place among the rest last: there can be thousands)
+        let mut places: Vec<u64> = order.iter().enumerate().map(|(i, &(mesh, clear, away, _, kept, casts))| {
+            let sign = away.to_bits();
+            let near = u64::from(if sign >> 31 == 0 { sign | 1 << 31 } else { !sign });
+            let first = if clear > 0 { 1 << 63 | (u64::from(u32::MAX) - near) << 16 } else { u64::from(!kept) << 62 | u64::from(!casts) << 61 | (mesh as u64) << 48 | near << 16 };
+            first | i as u64
+        }).collect();
+        places.sort_unstable();
+        let floors = floors(&scene.solids);
         // (Nothing farther than this has a shadow in the part of the scene that shows them)
         let shaded = if camera.angle > 0.0 { far(camera.to) + shadow_reach(&camera) * 1.7 } else { f32::MAX };
         let mut numbers: Vec<f32> = Vec::with_capacity(order.len() * EACH);
         let mut runs: Vec<Run> = Vec::new();
-        for (i, &(mesh, clear, away, s, kept)) in order.iter().enumerate() {
+        for (i, place) in places.iter().enumerate() {
+            let (mesh, clear, away, s, kept, casts) = order[(place & 0xFFFF) as usize];
             match runs.last_mut() {
-                Some(run) if (run.mesh, run.clear, run.kept) == (mesh, clear, kept) => run.all += 1,
-                _ => runs.push(Run { mesh, clear, kept, first: i, all: 1, shaded: 0 }),
+                Some(run) if (run.mesh, run.clear, run.kept, run.casts) == (mesh, clear, kept, casts) => run.all += 1,
+                _ => runs.push(Run { mesh, clear, kept, casts, first: i, all: 1, shaded: 0 }),
             }
             // (Solid ones are nearest first, so those with shadows come first. See-through ones all have them,
             // but for falling water, which is mostly light)
-            if (clear > 0 || away < shaded) && s.look != Look::Fall && let Some(run) = runs.last_mut() {
+            if casts && (clear > 0 || away < shaded) && s.look != Look::Fall && let Some(run) = runs.last_mut() {
                 run.shaded += 1;
             }
             // (A soft shape is drawn by itself, so how much its legs and wings move takes the place of its form)
-            numbers.extend([s.at[0], s.at[1], s.at[2], if s.form == Form::Shape { s.sway[0] + s.look as u32 as f32 * 256.0 } else { (s.form as u32 + s.look as u32 * 8) as f32 }]);
-            numbers.extend([s.size[0], s.size[1], s.size[2], s.round]);
-            numbers.extend(s.color);
-            numbers.extend([s.turn, s.tilt, s.roll, s.top]);
+            let place = [s.at[0], s.at[1], s.at[2], if s.form == Form::Shape { s.sway[0] + s.look as u32 as f32 * 256.0 } else { (s.form as u32 + s.look as u32 * 8) as f32 }];
             // (Lids and mouth share a number: whole 64ths of the lids, with the mouth after the point)
-            numbers.extend(match s.face {
+            let [a, b, c, d, e, f, g, h] = match s.face {
                 Some(f) => [s.lean[0], s.lean[1], f.eyes as u32 as f32, f.brow, (f.lids.max(0.0) * 64.0).floor() + (f.mouth / 1.25).clamp(0.0, 0.99), f.look[0], f.look[1], f.curve],
-                None => [if s.look == Look::Water { s.flow } else { s.lean[0] }, s.lean[1], -1.0, if s.look == Look::Grass { room_under(s, &scene.solids) } else { s.flow }, s.lean[0], s.lean[1], s.sway[0], s.sway[1]],
-            });
+                None => [if s.look == Look::Water { s.flow } else { s.lean[0] }, s.lean[1], -1.0, if s.look == Look::Grass { room_under(s, &floors) } else { s.flow }, s.lean[0], s.lean[1], s.sway[0], s.sway[1]],
+            };
+            let each: [[f32; 4]; PARTS as usize] = [place, [s.size[0], s.size[1], s.size[2], s.round], s.color, [s.turn, s.tilt, s.roll, s.top], [a, b, c, d], [e, f, g, h]];
+            numbers.extend_from_slice(each.as_flattened());
         }
         gl.bind_vertex_array(Some(&self.layout));
         gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&self.each));
@@ -1719,8 +1774,7 @@ impl Solids {
                     gl.bind_framebuffer(Gl::READ_FRAMEBUFFER, Some(&sheet.many));
                     gl.bind_framebuffer(Gl::DRAW_FRAMEBUFFER, Some(if *dim { &kept.shade.0 } else { &kept.frame }));
                     gl.blit_framebuffer(0, 0, size.0, size.1, 0, 0, size.0, size.1, if *dim { Gl::COLOR_BUFFER_BIT } else { Gl::COLOR_BUFFER_BIT | Gl::DEPTH_BUFFER_BIT }, Gl::NEAREST);
-                    // (Or Chromium on Vulkan clears the sheet for the next one first, and copies nothing)
-                    gl.flush();
+                    kept.finish(gl, if *dim { &kept.shade.0 } else { &kept.frame })?;
                 }
             }
             shade(&|r| !r.kept, time);
@@ -1903,7 +1957,23 @@ impl Kept {
         let dim = gl.create_framebuffer().ok_or_else(none)?;
         gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&dim));
         let shade = (dim, texture(Gl::RGBA8, Gl::COLOR_ATTACHMENT0)?);
-        Ok(Self { size, frame, color, depth, shade, things: HashSet::new(), seen: None, at: 0.0 })
+        let dot = gl.create_buffer().ok_or_else(none)?;
+        gl.bind_buffer(Gl::PIXEL_PACK_BUFFER, Some(&dot));
+        gl.buffer_data_with_i32(Gl::PIXEL_PACK_BUFFER, 4, Gl::STREAM_READ);
+        gl.bind_buffer(Gl::PIXEL_PACK_BUFFER, None);
+        Ok(Self { size, frame, color, depth, shade, things: Keys::default(), seen: None, at: 0.0, dot })
+    }
+
+    /// Has the copy from the sheet of many samples made before anything else is drawn on that sheet. On Vulkan, Chromium puts
+    /// such a copy off until it's done drawing on the sheet. When no shadows are drawn in between, that's after the sheet was
+    /// cleared again, so the copy came out empty, and everything that doesn't move was gone until the next one. `flush` and
+    /// `finish` are put off the same way, but the copy has to be there to read a dot of it. Nothing waits for that dot.
+    fn finish(&self, gl: &Gl, copy: &WebGlFramebuffer) -> Result<(), JsValue> {
+        gl.bind_framebuffer(Gl::READ_FRAMEBUFFER, Some(copy));
+        gl.bind_buffer(Gl::PIXEL_PACK_BUFFER, Some(&self.dot));
+        let read = gl.read_pixels_with_i32(0, 0, 1, 1, Gl::RGBA, Gl::UNSIGNED_BYTE, 0);
+        gl.bind_buffer(Gl::PIXEL_PACK_BUFFER, None);
+        read
     }
 }
 

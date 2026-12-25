@@ -21,7 +21,7 @@ Place a piece so that it traps a line of the other side's pieces between two of 
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/flip/2.webp" ratio="0.794">
 
-The see-through goos show where you can play.
+The see-through goos show where you can play. Hold your finger on one to see what it would flip, and slide to another before you let go.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/flip/3.webp" ratio="0.794">

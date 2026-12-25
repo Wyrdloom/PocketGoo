@@ -4,6 +4,9 @@
 /* ---- Ten questions, as every quiz has them. ask() makes `q`, with its `options`, the `answer` among them, and `why` ---- */
 
 fn start(puzzle) { quiz_start() }
+// On a phone held sideways: the four to choose from, and beside them how it goes, the one to look for, and the question
+fn beside() { [[0.04, 0.61, 0.92, 0.645], [0.02, 0.02, 0.96, 0.085], [0.02, 0.112, 0.96, 0.48], [0.02, 1.258, 0.96, 0.225]] }
+fn sideways() { if this.done { () } else { beside() } }
 fn spots() { this.quiz_spots() }
 fn on_key(key) { this.quiz_key(key) }
 fn on_spot(id) { this.quiz_spot(id) }
@@ -205,6 +208,9 @@ fn figure(list, x, y, size, color, round) {
     let mid = [0.0, 0.0, 0.0];
     for p in list { for k in 0..3 { mid[k] += p[k] * 1.0 / list.len(); } }
     // (Its middle on the screen, rather than in space)
+    // (With the parts side by side, where that part shows, and as large)
+    let n = if y > 0.6 { 0 } else { 2 }; let part = shown_part(n);
+    if part != () { let from = beside()[n]; let s = part[2] / from[2]; x = part[0] + (x - from[0]) * s; y = part[1] + (y - from[1]) * s; size *= s; }
     let at = place((x - 0.5) * 10.0, (0.75 - y) * 10.0);
     for p in list { solid_block(#{ x: at[0] + (p[0] - mid[0]) * size, y: at[1] + (p[1] - mid[1]) * size, z: at[2] + (p[2] - mid[2]) * size, w: size * 0.97, h: size * 0.97, d: size * 0.97, round: size * round, color: color }); }
 }

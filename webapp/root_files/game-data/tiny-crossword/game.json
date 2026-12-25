@@ -237,6 +237,78 @@
                 "rows": ["IRIS#", "COST#", "EASEL", "#SURE", "#TENT"],
                 "across": ["Colored part of the eye", "How much you pay", "Painter's stand", "Without a doubt", "Camper's shelter"],
                 "down": ["Frozen water", "Cook in an oven", "One copy of a magazine", "Back of a ship", "Allow"]
+            },
+            {
+                "name": "THERE",
+                "rows": ["##BYE", "#TRAY", "THERE", "HEAD#", "END##"],
+                "across": ["Short farewell", "It carries drinks to a table", "Not here, but over ___", "Hats go on it", "Finish"],
+                "down": ["Most common word in English", "After that", "Loaf from a bakery", "Three feet", "Needle's hole"]
+            },
+            {
+                "name": "TRIED",
+                "rows": ["##JOB", "#TONE", "TRIED", "RUNS#", "YES##"],
+                "across": ["Work you're paid for", "Musical sound", "Made an effort", "Goes faster than a walk", "Opposite of no"],
+                "down": ["Give it a go", "Not false", "Puts together", "Dollar bills with the lowest value", "You sleep in it"]
+            },
+            {
+                "name": "WAITS",
+                "rows": ["SPAN#", "ALSO#", "WAITS", "#IDEA", "#NEST"],
+                "across": ["Reach across, as a bridge does", "Too", "Stands in line, for example", "It may come to you in a flash", "Home for eggs in a tree"],
+                "down": ["Tool with teeth", "Without any pattern", "Step out of the way: step ___", "What you write down in class", "Took a chair"]
+            },
+            {
+                "name": "ALIKE",
+                "rows": ["#IDLE", "#GRAY", "ALIKE", "ROPE#", "MOSS#"],
+                "across": ["Doing nothing", "Color of a rainy sky", "Nearly the same", "Thick, strong cord", "Soft green plant on damp rocks"],
+                "down": ["It ends in a hand", "House made of snow", "Falls drop by drop", "Superior and Erie, for two", "Needle's hole"]
+            },
+            {
+                "name": "BURST",
+                "rows": ["##BAG", "#TILE", "BURST", "UNDO#", "GAS##"],
+                "across": ["Something to carry shopping in", "Square piece of a bathroom floor", "Pop, as a bubble", "Take back the last step", "Neither solid nor liquid"],
+                "down": ["Small insect", "Large fish often sold in cans", "Robins and owls", "Too", "Receive"]
+            },
+            {
+                "name": "HONEY",
+                "rows": ["#SLED", "#LAVA", "HONEY", "OPEN#", "WEST#"],
+                "across": ["It slides down a snowy hill", "Hot rock from a volcano", "What bees make", "Not closed", "Where the sun sets"],
+                "down": ["In what way", "Side of a hill", "Parts of a wide road", "Something that happens", "Twenty-four hours"]
+            },
+            {
+                "name": "ORDER",
+                "rows": ["#SAFE", "#IDEA", "ORDER", "NEED#", "ENDS#"],
+                "across": ["Out of danger", "It may come to you in a flash", "Ask for food in a restaurant", "Can't do without", "Comes to a stop"],
+                "down": ["First number", "Loud sound from a fire engine", "Put in as well", "Gives food to", "You hear with it"]
+            },
+            {
+                "name": "PEACE",
+                "rows": ["##COT", "#DONE", "PEACE", "EASE#", "ART##"],
+                "across": ["Narrow folding bed", "Finished", "Opposite of war", "Opposite of difficulty", "Paintings and sculptures"],
+                "down": ["Small, round, and green vegetable", "First word of many a letter", "Where the land meets the sea", "___ upon a time", "Little stand for a golf ball"]
+            },
+            {
+                "name": "WOVEN",
+                "rows": ["#PLOT", "#RIPE", "WOVEN", "EVEN#", "BEDS#"],
+                "across": ["What happens in a story", "Ready to be picked and eaten", "Made on a loom", "Like 2, 4, and 6", "Hotel rooms have them"],
+                "down": ["Spider's trap", "Show that it's true", "Had a home", "Unlocks its doors, as a shop does", "Number of toes, for most people"]
+            },
+            {
+                "name": "GIANT",
+                "rows": ["BUT##", "ONES#", "GIANT", "#TRIO", "##SPY"],
+                "across": ["However", "Dollar bills with the lowest value", "Very tall person in a fairy tale", "Group of three", "Secret agent"],
+                "down": ["Wet, muddy ground", "Meter or gram, for example", "They fall when you cry", "Small cut with scissors", "Something to play with"]
+            },
+            {
+                "name": "GLOOM",
+                "rows": ["WASP#", "ITCH#", "GLOOM", "#AUTO", "#STOP"],
+                "across": ["Striped insect that stings", "It makes you want to scratch", "Sadness, or darkness", "Car", "What a red light means"],
+                "down": ["Hair that comes off", "Book of maps", "Somebody sent ahead to look around", "Picture from a camera", "Tool for a wet floor"]
+            },
+            {
+                "name": "CANOE",
+                "rows": ["#SLAB", "#HOLE", "CANOE", "OPEN#", "WERE#"],
+                "across": ["Thick, flat piece of stone", "Middle of a doughnut", "Narrow boat with paddles", "Not closed", "\"We ___ here\""],
+                "down": ["Animal that gives milk", "Circle or square", "Somebody who likes to be by themselves", "With nobody else", "Honey maker"]
             }
         ]
     },

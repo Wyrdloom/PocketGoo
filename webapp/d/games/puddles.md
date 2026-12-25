@@ -34,6 +34,11 @@ Fill the whole board with no puddles overlapping. A puddle that can't be right h
 Tap a puddle to mop it up. **Hint** points at a goo to think about.
 
 </app-guide-step>
+<app-guide-step number="5" image="/img/games/puddles/5.webp" ratio="0.885">
+
+Some boards have a twist. **Shy goos** show a question mark, and you work out their size. **Stones** stay dry, so go around them.
+
+</app-guide-step>
 </app-guide>
 
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
@@ -57,6 +62,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - Start with the largest goos and the ones in corners, which fit the fewest ways.
 - A goo with a prime number, such as 5 or 7, can only be one long strip.
 - Find a cell that only one goo can reach. It has to belong to that goo.
+- Leave shy goos for last. Once the others have their puddles, there's often only one way left.
 
 </webui-content>
 </webui-tabs>

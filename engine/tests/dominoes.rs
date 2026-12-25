@@ -3,7 +3,7 @@
 
 mod common;
 use common::{open, press_spot};
-use fabric_engine_web::{Player, Random};
+use fabric_engine_web::{Player, PointerPhase, Random};
 use serde_json::{Value, json};
 
 const GAME: &str = "dominoes";
@@ -439,4 +439,34 @@ fn a_demo_plays_whole_games_by_itself() {
     }
     println!("{games} games in {frames} frames, shortest {shortest:.2}s");
     assert!(shortest > 0.9, "it played after showing the tile for only {shortest}s");
+}
+
+#[test]
+fn a_tile_dragged_to_an_end_is_played() {
+    // (Also from beside the table, on a phone held sideways)
+    for beside in [0.0, 1.0] {
+        let mut player = open(GAME, 0, 7).unwrap();
+        player.set_spare([beside, 0.0]).unwrap();
+        let place = |player: &Player, name: &str| player.spots().iter().find(|s| s.id.starts_with(name)).map(|s| (s.id.clone(), player.shown_at([s.x, s.y, s.w, s.h])));
+        // Until it's your turn with a tile that fits
+        let mut own = None;
+        for _ in 0..2000 {
+            own = place(&player, "t");
+            if own.is_some() {
+                break;
+            }
+            if place(&player, "draw").is_some() { press_spot(&mut player, "draw"); }
+            player.frame(0.05).unwrap();
+        }
+        let (id, [x, y, w, h]) = own.expect("No tile ever fits");
+        let line = player.state()["line"].as_array().unwrap().len();
+        player.touch(0, PointerPhase::Down, x + w / 2.0, y + h / 2.0).unwrap();
+        player.touch(0, PointerPhase::Move, x + w / 2.0, y - 0.02).unwrap();
+        let (_, [x, y, w, h]) = place(&player, "end").expect("There's nowhere to drop it");
+        player.touch(0, PointerPhase::Move, x + w / 2.0, y + h / 2.0).unwrap();
+        player.touch(0, PointerPhase::Up, x + w / 2.0, y + h / 2.0).unwrap();
+        let state = player.state();
+        let line = &state["line"].as_array().unwrap()[line..];
+        assert_eq!(line.first().map(|tile| format!("t{}", tile["id"])), Some(id), "It isn't played, with {beside} beside");
+    }
 }

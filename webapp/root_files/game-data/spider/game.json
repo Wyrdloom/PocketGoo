@@ -3,6 +3,7 @@
     "order": 4,
     "demo": true,
     "category": "Cards",
+    "music": "midnight-deck",
     "icon": "cards",
     "description": "Spider solitaire with one, two, or four suits. Every deal can be won, with hints and undo all the way.",
     "keywords": "spider solitaire, patience, playing cards, one suit, two suits, four suits, winnable",

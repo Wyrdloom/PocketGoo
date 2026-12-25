@@ -304,6 +304,12 @@ impl Line {
             self.close();
             return;
         }
+        // Of two wishes, one or the other by the line's number
+        if self.has("goal") && b["goals"][int(&b["goal"]) as usize]["k"] == "choose" {
+            self.press("goal");
+            self.press(&format!("wish{}", int(&b["n"]) % 2));
+            return;
+        }
         let count = b["st"].as_array().unwrap().len();
         // Every station joined to the one that's cheapest to reach
         for s in 1..count {
@@ -416,6 +422,35 @@ fn every_line_can_be_won_with_three_stars_and_careless_play_does_worse() {
         let mut bad = Line::new(n, false);
         bad.run(days);
         assert!(won(&bad) < 2, "careless play does too well: {}", bad.says());
+    });
+}
+
+/// Lines the game makes ask for a choice between two different wishes, and both can be won in time.
+#[test]
+fn either_wish_on_a_made_line_can_be_won() {
+    let kinds = std::sync::Mutex::new(std::collections::BTreeSet::new());
+    on_all(9..=20, |n| {
+        let line = Line::new(n, true);
+        let goals = line.b()["goals"].as_array().unwrap().clone();
+        let two = goals.iter().find(|g| g["k"] == "choose").unwrap_or_else(|| panic!("line {n} has no wish"))["two"].clone();
+        assert_ne!((&two[0]["k"], &two[0]["what"]), (&two[1]["k"], &two[1]["what"]), "line {n}");
+        for wish in two.as_array().unwrap() {
+            assert!(int(&wish["n"]) > 1 && !line.game.state()["b"].is_null(), "{wish}");
+            kinds.lock().unwrap().insert(wish["k"].as_str().unwrap().to_string());
+        }
+    });
+    assert_eq!(kinds.into_inner().unwrap().len(), 3, "Goos ask for rides or goods, coins, and bigger towns");
+    on_all(13..=16, |n| {
+        let mut line = Line::new(n, true);
+        // (The one the other test doesn't choose)
+        let mut b = line.b();
+        for goal in b["goals"].as_array_mut().unwrap() {
+            if goal["k"] == "choose" { goal["two"].as_array_mut().unwrap().reverse(); }
+        }
+        line.game.act(&json!(["set", { "b": b }])).unwrap();
+        let days = line.b()["days"].as_f64().unwrap();
+        line.run(days);
+        assert!(won(&line) >= 2, "{}", line.says());
     });
 }
 
@@ -611,6 +646,45 @@ fn your_own_railway_goes_on_and_earns_while_away() {
     line.wait(1.0);
     assert_eq!(line.b()["trains"].as_array().unwrap().len(), trains);
     line.wait(5.0);
+}
+
+/// Once every station is open, two goos have a wish each time. The one that's chosen is the goal, and its gift is given.
+#[test]
+fn a_railway_of_ones_own_has_wishes_to_choose_from() {
+    let mut line = Line::new(1, true);
+    assert!(line.lay(1, 0));
+    line.press("map");
+    line.press("own");
+    line.hush();
+    let towns = |b: &Value| b["st"].as_array().unwrap().iter().map(|s| s["k"] == "town" || s["k"] == "castle").collect::<Vec<_>>();
+    let mut gifts = 0;
+    for round in 0..12 {
+        // (A goal that the next goo to arrive fills)
+        let mut b = line.b();
+        b["asks"] = json!(9 + round);
+        b["goals"] = json!([{ "k": "bring", "what": "goo", "n": 1, "pay": 5, "gift": "fast" }]);
+        (b["goal"], b["base"], b["count"], b["boost"]) = (json!(0), json!(0), json!({}), json!(null));
+        line.game.act(&json!(["set", { "b": b }])).unwrap();
+        for _ in 0..60 {
+            if int(&line.b()["goal"]) > 0 { break; }
+            line.play();
+            line.wait(2.0);
+        }
+        let b = line.b();
+        assert_eq!((&b["goals"][1]["k"], &b["boost"]["k"]), (&json!("choose"), &json!("fast")));
+        let two = b["goals"][1]["two"].as_array().unwrap().clone();
+        assert_ne!(two[0]["who"], two[1]["who"]);
+        for wish in &two {
+            assert!(int(&wish["n"]) > 1 && int(&wish["pay"]) > 0, "{wish}");
+            assert!(wish["to"].is_null() || towns(&b)[int(&wish["to"]) as usize], "{wish}");
+            gifts += i32::from(wish["gift"].is_string());
+        }
+        line.press("goal");
+        line.press(&format!("wish{}", round % 2));
+        assert_eq!(line.b()["goals"][1], two[round % 2]);
+        line.wait(0.5);
+    }
+    assert!(gifts > 0);
 }
 
 /// Every sheet, button, and drag there is, by chance, on railways that are well under way.

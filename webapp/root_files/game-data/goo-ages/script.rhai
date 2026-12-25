@@ -484,7 +484,7 @@ fn open_hut(n, c) {
     let age = this.folk[n].age;
     let words = "";
     if r == 0 { this.shelve(n, "old " + c); words = "Something old for a museum!"; }
-    else if r < 3 { let k = 12 + 8 * age; this.folk[n].shinies += k; words = "+" + k + " shinies"; }
+    else if r < 3 { let k = 12 + 8 * age; this.folk[n].shinies += k; words = "+" + k + (if k == 1 { " shiny" } else { " shinies" }); }
     else { let k = (this.learn_cost(n) / 2); this.folk[n].ideas += k; words = "+" + k + " ideas"; }
     if n == 0 { this.say_so("An old hut! " + words); sound("find"); }
 }
@@ -1117,11 +1117,11 @@ fn spots() {
         "town" => {
             let page = this.item_page();
             let t = this.towns[this.sel.id];
-            for i in 0..page.len() { let b = item_box(i); b.id = "make" + i; b.label = item(page[i]).name + ", " + this.turns_for(this.sel.id, page[i]) + " turns. " + item(page[i]).says; all.push(b); }
+            for i in 0..page.len() { let b = item_box(i); b.id = "make" + i; b.label = item(page[i]).name + ", " + counted(this.turns_for(this.sel.id, page[i]), "turn") + ". " + item(page[i]).says; all.push(b); }
             let lists = this.offers(this.sel.id);
             for i in 0..3 { if lists[i].len() > 0 { all.push(#{ id: "tab" + i, x: 0.045 + i * 0.307, y: 0.725, w: 0.296, h: 0.09, label: ["Town", "Goos", "Great works"][i] }); } }
             if lists[this.tab].len() > 6 { all.push(#{ id: "more", x: 0.045, y: 1.32, w: 0.91, h: 0.085, label: "More" }); }
-            if t.make != "" && this.hurry_cost(this.sel.id) > 0 { all.push(#{ id: "hurry", x: 0.045, y: 1.44, w: 0.59, h: 0.135, label: "Hurry it along for " + this.hurry_cost(this.sel.id) + " shinies" }); }
+            if t.make != "" && this.hurry_cost(this.sel.id) > 0 { all.push(#{ id: "hurry", x: 0.045, y: 1.44, w: 0.59, h: 0.135, label: "Hurry it along for " + this.hurry_cost(this.sel.id) + (if this.hurry_cost(this.sel.id) == 1 { " shiny" } else { " shinies" }) }); }
             close.y = 0.545; all.push(close);
         }
         "people" => { for m in 1..this.folk.len() { if this.folk[0].met[m] { all.push(#{ id: "who" + m, x: 0.07, y: this.people_top() + 0.13 + (m - 1) * 0.27, w: 0.86, h: 0.25, label: this.name_of(m) + ", " + this.folk[0].bond[m] + " of 10 hearts" }); } } close.y = this.people_top() - 0.015; all.push(close); }
@@ -2008,7 +2008,7 @@ fn draw_town() {
             text_box(it.says, b.x + 0.012, b.y + 0.122, b.w - 0.024, 0.09, 0.03, "#5b5478");
         }
         else if b.id == "more" { draw_button(b, "More", "off", true); }
-        else if b.id == "hurry" { let cost = this.hurry_cost(i); draw_button(b, "Hurry:  " + cost + " shinies", "gold", this.folk[0].shinies >= cost); }
+        else if b.id == "hurry" { let cost = this.hurry_cost(i); draw_button(b, "Hurry:  " + cost + (if cost == 1 { " shiny" } else { " shinies" }), "gold", this.folk[0].shinies >= cost); }
         else if b.id == "next" { let ready = t.make != ""; rect(b.x, b.y, b.w, b.h, 0.06, if ready { "go" } else { "off" }); text(if ready { "Done" } else { "Pick One" }, b.x + b.w / 2.0, b.y + b.h / 2.0, 0.05, "light"); }
     }
 }
@@ -2030,7 +2030,7 @@ fn draw_news() {
         "meet" => { let f = content("folk " + this.folk[n.n].who); this.draw_somebody(this.folk[n.n].who, f.hello, f.mood); more = f.loves; }
         "warn" | "fight" | "over" | "swap" => { let w = this.folk[n.n].who; this.draw_somebody(w, content("folk " + w)[n.kind], switch n.kind { "warn" | "fight" => "angry", _ => "happy" }); more = switch n.kind { "warn" => "Bring something nice, and it may not come to that.", "fight" => "A pillow fight, for 8 turns. Tap a foe to see how it would go.", "over" => "The pillow fight is over.", _ => "" }; }
         "borrow" => { let me = n.had == 0; let w = this.folk[if me { n.n } else { n.had }].who; let f = content("folk " + w); if me { this.draw_somebody(w, f.borrow, "joy"); more = this.towns[n.i].name + " comes back in 7 turns, with a present."; } else if n.n == 0 { this.draw_somebody(0, "We borrowed " + this.towns[n.i].name + "!", "joy"); more = "What it makes is yours for 7 turns. The pillow fight is over."; } else { this.draw_somebody(this.folk[n.n].who, content("folk " + this.folk[n.n].who).borrow, "joy"); more = this.name_of(n.n) + " borrowed " + this.towns[n.i].name + " from " + this.name_of(n.had) + "."; } }
-        "raid" => { let w = this.folk[n.n].who; if n.had == 0 { this.draw_somebody(w, "Ha! Nice shinies you had there.", "joy"); more = "They ran off with " + n.k + " shinies. Your first town can't ever be borrowed."; } else { let v = this.folk[n.had].who; this.draw_somebody(v, content("folk " + v).raid ?? "Hey!", "surprised"); more = this.name_of(n.n) + (if n.n == 0 { " take " } else { " takes " }) + (n.k + 10) + " shinies home, and the pillow fight is over."; } }
+        "raid" => { let w = this.folk[n.n].who; if n.had == 0 { this.draw_somebody(w, "Ha! Nice shinies you had there.", "joy"); more = "They ran off with " + n.k + (if n.k == 1 { " shiny" } else { " shinies" }) + ". Your first town can't ever be borrowed."; } else { let v = this.folk[n.had].who; this.draw_somebody(v, content("folk " + v).raid ?? "Hey!", "surprised"); more = this.name_of(n.n) + (if n.n == 0 { " take " } else { " takes " }) + (n.k + 10) + (if (n.k + 10) == 1 { " shiny" } else { " shinies" }) + " home, and the pillow fight is over."; } }
         "back" => { let w = this.folk[n.n].who; this.draw_somebody(w, content("folk " + w).back ?? "Here you go.", "happy"); more = this.towns[n.i].name + " is yours again."; }
         "first" => { let w = this.folk[n.n].who; this.draw_somebody(w, content("folk " + w).first, "joy"); more = switch n.way { "stars" => "Their rocket reached the stars.", "love" => "They threw the Great Party.", _ => "They filled a great museum." } + " You can still win, any way you like."; }
         "ahead" => { let w = this.folk[n.n].who; this.draw_somebody(w, content("folk " + w).ahead, "joy"); more = "Discoveries cost you less now, since you can follow in their footprints."; }
@@ -2090,7 +2090,7 @@ fn draw_people() {
         text_left(f.name, b.x + 0.225, b.y + 0.045, 0.046, "ink");
         text_right(content("ages")[this.folk[m].age - 1].name, b.x + b.w - 0.03, b.y + 0.047, 0.032, "#5b5478");
         draw_hearts(this.folk[0].bond[m], b.x + 0.22, b.y + 0.083, 0.059);
-        let words = if this.folk[0].fight[m] > 0 { "Pillow fight! " + this.folk[0].fight[m] + " turns" } else if this.folk[m].warn[0] > 0 { "Cross! A fight in " + this.folk[m].warn[0] } else if this.folk[m].won != "" { "Won already. Happy for you, too" } else if this.may_visit(0, m) { "Ready for a visit" } else { "Next visit in " + max(this.folk[0].visit[m] - this.turn, 1) };
+        let words = if this.folk[0].fight[m] > 0 { "Pillow fight! " + counted(this.folk[0].fight[m], "turn") } else if this.folk[m].warn[0] > 0 { "Cross! A fight in " + this.folk[m].warn[0] } else if this.folk[m].won != "" { "Won already. Happy for you, too" } else if this.may_visit(0, m) { "Ready for a visit" } else { "Next visit in " + max(this.folk[0].visit[m] - this.turn, 1) };
         text_left(words, b.x + 0.225, b.y + 0.185, 0.037, if this.folk[0].fight[m] > 0 || this.folk[m].warn[0] > 0 { "bad" } else { "#5b5478" });
     }
     if met < this.folk.len() - 1 { text((this.folk.len() - 1 - met) + " more out there somewhere", 0.5, top + 0.24 + met * 0.27, 0.04, "#5b5478"); }
@@ -2122,7 +2122,7 @@ fn draw_visit() {
             let again = this.folk[0].gave[m] == what;
             text_left(if again { "The same again?" } else if i == 0 { "Free" } else { cost + [" ", " berries", " shinies", " ideas"][i] }, b.x + 0.11, b.y + 0.1, 0.033, if on { "#5b5478" } else { "bad" });
         }
-    } else { text(if this.folk[0].fight[m] > 0 { "Not during a pillow fight" } else { "Come back in " + max(this.folk[0].visit[m] - this.turn, 1) + " turns" }, 0.5, 0.95, 0.045, "#5b5478"); }
+    } else { text(if this.folk[0].fight[m] > 0 { "Not during a pillow fight" } else { "Come back in " + counted(max(this.folk[0].visit[m] - this.turn, 1), "turn") }, 0.5, 0.95, 0.045, "#5b5478"); }
     for b in have { switch b.id { "close" => draw_close(b), "peace" => draw_button(b, "Make Up: 20 Shinies", "go", true), "fight" => draw_button(b, "Start a Pillow Fight", "off", true), _ => {} } }
 }
 
@@ -2134,7 +2134,7 @@ fn draw_ways() {
     let names = ["Reach the Stars", "Be Loved by All", "Fill the Museum"];
     let sad = 0;
     for m in 1..this.folk.len() { if f.met[m] && f.bond[m] >= 9.0 { sad += 1; } }
-    let says = ["Get to the Star Age, discover Rockets, and build 3 parts. " + f.parts + " of 3 so far.", "Have 9 hearts with every neighbor, then throw the Great Party. " + sad + " of " + (this.folk.len() - 1) + " so far.", "Build the Great Museum, and find " + museum_size() + " things for it. " + f.shelf.len() + " so far."];
+    let says = ["Get to the Star Age, discover Rockets, and build 3 parts. " + f.parts + " of 3 so far.", "Have 9 hearts with every neighbor, then throw the Great Party. " + sad + " of " + (this.folk.len() - 1) + " so far.", "Build the Great Museum, and find " + counted(museum_size(), "thing") + " for it. " + f.shelf.len() + " so far."];
     for i in 0..3 {
         let y = 0.26 + i * 0.367;
         rect(0.08, y, 0.84, 0.355, 0.04, "card");
@@ -2199,7 +2199,7 @@ fn draw() {
     if this.phase == "won" {
         let title = switch this.won_by { "stars" => me_name() + " reached the stars!", "love" => "Everybody loves " + if demo() { "Blue!" } else { "you!" }, _ => "What a museum!" };
         fireworks(["gold", "hero", "berry", "leafy"], 0.5);
-        draw_card(#{ title: title, good: true, stars: this.won, goo: "hero", wears: ["party_hat"], says: if this.won == 3 { "Before anyone else, in " + this.turn + " turns!" } else if this.firsts.len() > 0 { "Be first next time for another star" } else { "In " + this.par + " turns or fewer, that's a star" } }, this.end_buttons());
+        draw_card(#{ title: title, good: true, stars: this.won, goo: "hero", wears: ["party_hat"], says: if this.won == 3 { "Before anyone else, in " + counted(this.turn, "turn") + "!" } else if this.firsts.len() > 0 { "Be first next time for another star" } else { "In " + counted(this.par, "turn") + " or fewer, that's a star" } }, this.end_buttons());
         return;
     }
     switch this.sheet {

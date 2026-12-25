@@ -5,7 +5,8 @@
         {"fresh": true, "do": [["set", {"stage": 0, "phase": "won", "wait": 0}], ["spot", "on"], ["wait", 0.5], ["spot", "s6"], ["wait", 0.6], ["spot", "s5"], ["wait", 0.6], ["spot", "s7"], ["wait", 0.6], ["spot", "s4"], ["wait", 0.6]], "show": []},
         {"fresh": true, "do": [["set", {"stage": 0, "phase": "won", "wait": 0}], ["spot", "on"], ["wait", 0.5], ["spot", "s6"], ["wait", 0.6], ["spot", "s5"], ["wait", 0.6]], "show": []},
         {"fresh": true, "do": [["set", {"stage": 5, "phase": "won", "wait": 0}], ["spot", "on"], ["wait", 0.5], ["spot", "s11"], ["wait", 0.6], ["spot", "s10"], ["wait", 0.6], ["spot", "s8"], ["wait", 0.6], ["spot", "s6"], ["wait", 0.6]], "show": []},
-        {"fresh": true, "do": [["set", {"stage": 0, "phase": "won", "wait": 0}], ["spot", "on"], ["wait", 0.5], ["spot", "s6"], ["wait", 0.6], ["spot", "s5"], ["wait", 0.6], ["spot", "s7"], ["wait", 0.6], ["spot", "s4"], ["wait", 0.6], ["spot", "s0"], ["wait", 0.6], ["spot", "s1"], ["wait", 0.6], ["spot", "s3"], ["wait", 0.6], ["spot", "s2"], ["wait", 0.6], ["spot", "s8"], ["wait", 0.6], ["spot", "s10"], ["wait", 0.6]], "show": [["spot", "s11"]]}
+        {"fresh": true, "do": [["set", {"stage": 0, "phase": "won", "wait": 0}], ["spot", "on"], ["wait", 0.5], ["spot", "s6"], ["wait", 0.6], ["spot", "s5"], ["wait", 0.6], ["spot", "s7"], ["wait", 0.6], ["spot", "s4"], ["wait", 0.6], ["spot", "s0"], ["wait", 0.6], ["spot", "s1"], ["wait", 0.6], ["spot", "s3"], ["wait", 0.6], ["spot", "s2"], ["wait", 0.6], ["spot", "s8"], ["wait", 0.6], ["spot", "s10"], ["wait", 0.6]], "show": [["spot", "s11"]]},
+        {"fresh": true, "do": [["spot", "hint"], ["wait", 0.5]], "show": []}
     ],
     "preview": [["set", {"stage": 5, "phase": "won", "wait": 0}], ["spot", "on"], ["wait", 0.5], ["spot", "s11"], ["wait", 0.6], ["spot", "s10"], ["wait", 0.6], ["spot", "s8"], ["wait", 0.6]]
 }

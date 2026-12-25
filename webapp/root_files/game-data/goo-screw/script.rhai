@@ -35,6 +35,7 @@ fn build() { this.begin_board(); while this.phase == "build" { this.add_plate();
 fn begin_board() {
     this.phase = "build"; this.turn = 0; this.boxes = []; this.open = [#{ box: 0, n: 0 }, #{ box: 1, n: 0 }]; this.spares = []; this.came = 0; this.way = [];
     this.wait = 0.0; this.falls = []; this.plates = []; this.screws = []; this.taken = 0; this.time = 0.0;
+    this.order = []; this.tip = (); this.seek = (); this.hints = 0;
 }
 // Lays the next plate where it makes the best puzzle, or once they're all there, picks the colors
 fn add_plate() {
@@ -178,13 +179,13 @@ fn left_in() { let left = []; for p in this.plates { left.push(0); } for s in th
 
 /* ---- Playing ---- */
 
-fn buttons() { [["on", if this.phase == "won" { "Board " + (this.stage + 1) } else { "Start again" }]] }
+fn buttons() { if this.phase == "won" { [["on", "Board " + (this.stage + 1)]] } else { [["back", "Take it back", "Go back to where it can still be done"], ["on", "Again", "Start this board again"]] } }
 fn spots() {
     if this.phase == "build" { return []; }
     if this.phase != "play" { return if this.wait > 0.0 { [] } else { card_spots(this.buttons()) }; }
     look();
     let left = this.left_in();
-    let all = [];
+    let all = [#{ id: "hint", x: 0.36, y: 0.035, w: 0.2, h: 0.085, label: "Show a good screw" }];
     for i in 0..this.screws.len() {
         let s = this.screws[i];
         if s.at != "in" || !is_free(s, this.plates, left) { continue; }
@@ -198,27 +199,35 @@ fn name_of(c) { ["", "Yellow", "Red", "Blue", "Green", "Purple", "Pink"][c] }
 
 fn on_spot(id) {
     if id == "on" { sound("tap"); if this.phase == "won" { this.stage += 1; } this.begin_board(); return true; }
-    let i = parse_int(id.sub_string(1));
+    if id == "back" { sound("tap"); this.phase = "play"; this.begin_seek(true); return true; }
+    if id == "hint" { return this.hint_pressed(); }
+    this.take(parse_int(id.sub_string(1)))
+}
+
+// Takes a screw out. `quiet` is for going back, when the ones before are taken again unseen
+fn take(i) { this.take(i, false) }
+fn take(i, quiet) {
     let s = this.screws[i];
+    this.tip = (); this.seek = ();
     let to = -1;
     for k in 0..2 { if this.open[k].box < this.boxes.len() && this.open[k].n < 3 && this.boxes[this.open[k].box] == s.c { to = k; break; } }
-    if to >= 0 { this.put(i, to); sound("out"); }
+    if to >= 0 { this.put(i, to); if !quiet { sound("out"); } }
     else {
         let hole = -1;
         for k in 0..this.spares.len() { if this.spares[k] < 0 { hole = k; break; } }
         if hole < 0 { this.phase = "lost"; this.wait = 0.5; sound("lose"); shake(0.4); return true; }
         this.spares[hole] = i;
         this.screws[i].at = "spare"; this.screws[i].slot = hole;
-        sound("spare");
+        if !quiet { sound("spare"); }
     }
     this.taken += 1;
+    if this.order != () { this.order.push(i); }
     let left = this.left_in();
     if left[s.plate] == 0 {
         this.plates[s.plate].there = false;
-        this.falls.push(#{ plate: s.plate, t: 0.0 });
-        sound("fall");
+        if !quiet { this.falls.push(#{ plate: s.plate, t: 0.0 }); sound("fall"); }
     }
-    this.fill();
+    this.fill(quiet);
     if this.taken == this.screws.len() {
         this.phase = "won"; this.wait = 1.1;
         sound("win");
@@ -230,16 +239,18 @@ fn on_spot(id) {
 fn put(i, k) { this.screws[i].at = "box"; this.screws[i].to = this.open[k].box; this.screws[i].slot = this.open[k].n; this.open[k].n += 1; }
 
 // A full box leaves, and the next one takes what's been waiting for it.
-fn fill() {
+fn fill(quiet) {
     let again = true;
     while again {
         again = false;
         for k in 0..2 {
             if this.open[k].n < 3 { continue; }
             for i in 0..this.screws.len() { if this.screws[i].at == "box" && this.screws[i].to == this.open[k].box { this.screws[i].at = "gone"; } }
-            let at = on_screen_box(k);
-            burst(at.x, at.y, "s" + this.boxes[this.open[k].box], 16);
-            sound("full");
+            if !quiet {
+                let at = on_screen_box(k);
+                burst(at.x, at.y, "s" + this.boxes[this.open[k].box], 16);
+                sound("full");
+            }
             this.open[k] = #{ box: this.came, n: 0 };
             this.came += 1;
             again = true;
@@ -252,12 +263,100 @@ fn fill() {
     }
 }
 
+/* ---- Hints. For the search, how things stand is a list: a bit for each screw that's out, how many of those wait in a hole,
+   the first open box and what's in it, the second one and what's in it, and how many boxes have come ---- */
+
+fn at_first() { [0, 0, 0, 0, 1, 0, min(2, this.boxes.len())] }
+// How things stand once a screw is out, or () when it has no hole to wait in
+fn stands(at, i) {
+    let c = this.screws[i].c; let total = this.boxes.len();
+    at[0] |= 1 << i;
+    let k = if at[2] < total && at[3] < 3 && this.boxes[at[2]] == c { 2 } else if at[4] < total && at[5] < 3 && this.boxes[at[4]] == c { 4 } else { 0 };
+    if k == 0 { at[1] += 1; return if at[1] > this.spares.len() { () } else { at }; }
+    at[k + 1] += 1;
+    if at[k + 1] < 3 { return at; }
+    // A box is full. What waits for the next one goes into it, and may fill that too
+    let waits = [0, 0, 0, 0, 0, 0, 0];
+    for j in 0..this.screws.len() { if (at[0] & (1 << j)) != 0 { waits[this.screws[j].c] += 1; } }
+    for b in 0..min(at[6], total) { waits[this.boxes[b]] -= if b == at[2] { at[3] } else if b == at[4] { at[5] } else { 3 }; }
+    while at[3] == 3 || at[5] == 3 {
+        for k in [2, 4] {
+            if at[k + 1] < 3 { continue; }
+            at[k] = at[6]; at[k + 1] = 0; at[6] += 1;
+            if at[k] >= total { continue; }
+            let c = this.boxes[at[k]]; let n = min(waits[c], 3);
+            waits[c] -= n; at[1] -= n; at[k + 1] = n;
+        }
+    }
+    at
+}
+fn screws_from(at) {
+    if at[0] == (1 << this.screws.len()) - 1 { return true; }
+    let left = []; for p in this.plates { left.push(0); }
+    let inside = [];
+    for i in 0..this.screws.len() { if (at[0] & (1 << i)) == 0 { left[this.screws[i].plate] += 1; inside.push(i); } }
+    let wait = []; let soon = [];
+    let next = if at[6] < this.boxes.len() { this.boxes[at[6]] } else { 0 };
+    for i in inside {
+        let s = this.screws[i];
+        if !is_free(s, this.plates, left) { continue; }
+        let to = this.stands(at, i);
+        // One that goes right into a box never does harm
+        if to != () && to[1] <= at[1] { return [[i, to]]; }
+        if to != () { if s.c == next || left[s.plate] == 1 { soon.push([i, to]); } else { wait.push([i, to]); } }
+    }
+    soon + wait
+}
+fn on_key(key) { if key == "h" && this.phase == "play" { this.on_spot("hint") } else { false } }
+fn hint_pressed() {
+    if this.seek != () { return false; }
+    if this.tip != () { if this.tip.back != () { this.go_back(this.tip.back); return true; } if this.tip.screw != () { return this.take(this.tip.screw); } }
+    this.hints = (this.hints ?? 0) + 1;
+    this.begin_seek(false);
+    "keep"
+}
+// `goes` is whether it goes back by itself when nothing works from here
+fn begin_seek(goes) {
+    this.tip = ();
+    if this.order == () { this.tip = #{ says: "Undo takes back as many steps as you like" }; return; }
+    let at = this.at_first(); let all = [at];
+    for i in this.order { at = this.stands(at, i); all.push(at); }
+    this.seek = #{ all: all, asked: 0, goes: goes };
+}
+fn go_back(n) {
+    let order = this.order; order.truncate(order.len() - n);
+    for i in 0..this.screws.len() { this.screws[i].at = "in"; this.screws[i].to = 0; this.screws[i].slot = 0; }
+    for i in 0..this.plates.len() { this.plates[i].there = true; }
+    for i in 0..this.spares.len() { this.spares[i] = -1; }
+    this.open = [#{ box: 0, n: 0 }, #{ box: 1, n: 0 }]; this.came = min(2, this.boxes.len()); this.taken = 0; this.falls = []; this.order = [];
+    for i in order { this.take(i, true); }
+    this.tip = (); sound("tap");
+}
+// A little of the looking each moment
+fn seek_on() {
+    let seek = this.seek; let last = seek.all.len() - 1;
+    let found = this.search_deep("screws", "screws_from", seek.all[last], 12);
+    seek.asked += 1;
+    if found.left > 0 {
+        let back = this.order.len() - last; let goes = seek.goes;
+        this.seek = ();
+        if back > 0 && goes { this.go_back(back); this.tip = #{ says: "It can still be done from here" }; return; }
+        this.tip = if back > 0 { #{ back: back, says: "Nothing works from here. Hint again goes back " + counted(back, "screw") } }
+            else { let i = found.steps[0][0]; #{ screw: i, says: if found.steps[0][1][1] > seek.all[last][1] { "This one, though it has to wait in a hole" } else { "This one next. Hint again takes it out" } } };
+        sound("idea");
+        return;
+    }
+    if found.done || seek.asked > 150 { if last == 0 { this.seek = (); this.tip = #{ says: "Undo takes back as many steps as you like" }; return; } seek.all.pop(); seek.asked = 0; }
+    this.seek = seek;
+}
+
 fn on_frame(seconds) {
     if this.phase == "build" { this.add_plate(); return true; }
+    if this.seek != () { this.seek_on(); }
     this.wait = max(this.wait - seconds, 0.0);
     let i = 0;
     while i < this.falls.len() { this.falls[i].t += seconds; if this.falls[i].t > 1.4 { this.falls.remove(i); } else { i += 1; } }
-    this.falls.len() > 0 || this.wait > 0.0
+    this.falls.len() > 0 || this.wait > 0.0 || this.seek != ()
 }
 
 /* ---- The demo ---- */
@@ -289,6 +388,9 @@ fn draw() {
             for k in 0..5 { solid_block(#{ x: x, y: y, z: -3.2, w: s * 1.14, h: s * 0.17, d: 0.3, round: 0.06, roll: k * 36.0 + i * 9.0, color: c }); }
             solid_can(#{ x: x, y: y, z: -3.15, w: s, h: 0.4, round: 0.08, tilt: 90, color: c }); solid_can(#{ x: x, y: y, z: -2.95, w: s * 0.62, h: 0.1, tilt: 90, color: mix(c, "sky", 0.45) }); solid_can(#{ x: x, y: y, z: -2.88, w: s * 0.24, h: 0.1, tilt: 90, color: mix(c, "light", 0.3) });
         }
+        // Brass on their hubs, and a brass frame with bolts around the board
+        for i in 0..7 { let x = [-3.6, 3.4, -0.4, 3.9, -3.9, 0.6, -2.2][i]; let y = [4.2, 5.6, 0.6, 0.4, -1.8, -4.4, 8.0][i]; let s = [3.4, 2.8, 3.8, 2.6, 3.0, 3.4, 2.4][i]; solid_can(#{ x: x, y: y, z: -2.8, w: s * 0.13, h: 0.12, round: 0.03, tilt: 90, color: "p6" }); for k in 0..6 { let a = k * 1.0472; solid_can(#{ x: x + sin(a) * s * 0.4, y: y + cos(a) * s * 0.4, z: -2.94, w: s * 0.09, h: 0.08, tilt: 90, color: mix("sky", "ink", 0.3) }); } }
+        for s in [-1, 1] { solid_block(#{ x: s * 3.62, y: 1.32, z: -0.2, w: 0.16, h: 8.3, d: 0.34, round: 0.06, color: "p6" }); solid_block(#{ x: 0, y: 1.32 + s * 4.1, z: -0.2, w: 7.4, h: 0.16, d: 0.34, round: 0.06, color: "p6" }); for k in 0..2 { solid_can(#{ x: s * 3.62, y: 1.32 + (k * 2 - 1) * 4.1, z: 0.0, w: 0.36, h: 0.14, round: 0.05, tilt: 90, color: mix("p6", "light", 0.3) }); } for k in 0..6 { solid_ball(#{ x: s * 3.36, y: 4.72 - k * 1.36, z: -0.08, w: 0.2, h: 0.2, d: 0.1, color: "p1" }); } }
         end_model();
     }
     solid_model("cogs", #{ x: 0 });
@@ -334,8 +436,8 @@ fn spare_x(h, many) { (h - (many - 1) / 2.0) * 0.92 }
 fn plate(i, t) {
     let p = this.plates[i];
     solid_block(#{ x: p.x, y: p.y - t * t * 11.0, z: p.z + 0.06 + min(t * 3.0, 1.2), w: p.w, h: p.h, d: 0.18, round: 0.08, roll: -p.a - t * 40.0, tilt: -t * 30.0, color: "p" + p.look });
-    // A raised middle, so each plate reads as one piece where they overlap
-    if t == 0.0 && min(p.w, p.h) > 0.6 { solid_block(#{ x: p.x, y: p.y, z: p.z + 0.075, w: p.w - 0.2, h: p.h - 0.2, d: 0.18, round: 0.06, roll: -p.a, color: mix("p" + p.look, "light", 0.2) }); }
+    // A raised middle, so each plate reads as one piece where they overlap, with a groove around the inside of it
+    if min(p.w, p.h) > 0.6 { let y = p.y - t * t * 11.0; let z = p.z + 0.06 + min(t * 3.0, 1.2); let k = 0; for q in [[0.2, 0.2, "light"], [0.44, 0.16, "ink"], [0.52, 0.1, "light"]] { k += 1; if min(p.w, p.h) < q[0] + 0.3 { continue; } solid_block(#{ x: p.x, y: y, z: z + k * 0.012, w: p.w - q[0], h: p.h - q[0], d: 0.18, round: 0.06, roll: -p.a - t * 40.0, tilt: -t * 30.0, color: mix("p" + p.look, q[2], q[1]) }); } }
 }
 
 // A goo that holds on tight, wearing its color's mark. It hops off with the screw it sat on.
@@ -360,6 +462,17 @@ fn screw(x, y, z, c, turn, name, mood) {
 
 fn over() {
     badge("Board " + this.stage, 0.03, 0.035, 0.3);
+    if this.phase == "play" {
+        draw_button(#{ x: 0.36, y: 0.035, w: 0.2, h: 0.085 }, "Hint");
+        if this.tip != () && this.tip.screw != () {
+            let s = this.screws[this.tip.screw];
+            let at = on_screen(s.x, s.y, this.plates[s.plate].z + 0.35); let g = 0.128 + 0.012 * wave(1.4, 0);
+            ring(at.x - g / 2, at.y - g / 2, g, g, 0.022, "ink"); ring(at.x - g / 2 + 0.004, at.y - g / 2 + 0.004, g - 0.008, g - 0.008, 0.014, "hint");
+            sign("arrow", at.x - 0.04, at.y - 0.16 + 0.012 * wave(1.4, 0), 0.08, 0.08, "hint", 90);
+        }
+        let says = if this.seek != () { "Hm, let me think..." } else if this.tip != () { this.tip.says } else { "" };
+        if says != "" { hint(says, 0.185); }
+    }
     // The colors that come next
     let left = this.boxes.len() - this.came;
     if left > 0 {
@@ -371,6 +484,6 @@ fn over() {
     }
     if (this.phase == "won" || this.phase == "lost") && this.wait <= 0.0 {
         let won = this.phase == "won";
-        draw_card(#{ title: if won { "All taken apart!" } else { "No spare hole left" }, good: won, goo: "hero" }, this.buttons());
+        draw_card(#{ title: if won { "All taken apart!" } else { "No spare hole left" }, good: won, goo: "hero", says: if won { if (this.hints ?? 0) > 0 { with_hints(this.hints).sub_string(1) } } else { "Take back what didn't work, and go on" } }, this.buttons());
     }
 }

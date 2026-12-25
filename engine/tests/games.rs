@@ -4,10 +4,16 @@
 mod common;
 use std::collections::HashSet;
 use common::{games, many, open, spot_at};
-use fabric_engine_web::{Player, PointerPhase, Random};
+use fabric_engine_web::{Item, Player, PointerPhase, Random};
 
-/// Presses, drags, and keys at random places, as someone who doesn't know the rules would.
+/// Presses, drags, and keys at random places, as someone who doesn't know the rules would, with everything drawn.
 fn play_wildly(player: &mut Player, random: &mut Random, steps: usize) -> Result<(), String> {
+    press_wildly(player, random, steps, true).map(|_| ())
+}
+
+/// The same, for a check of the rules alone when nothing is `drawn`, which takes most of the time. It gives what was drawn last.
+fn press_wildly(player: &mut Player, random: &mut Random, steps: usize, drawn: bool) -> Result<Vec<Item>, String> {
+    let mut last = Vec::new();
     let keys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", " ", "f", "1", "5", "a", "e", "s", "Backspace", "z"];
     for _ in 0..steps {
         let place = |random: &mut Random| {
@@ -25,7 +31,7 @@ fn play_wildly(player: &mut Player, random: &mut Random, steps: usize) -> Result
                 for part in 1..=4 {
                     let t = part as f32 / 4.0;
                     player.pointer(PointerPhase::Move, from.0 + (to.0 - from.0) * t, from.1 + (to.1 - from.1) * t)?;
-                    player.items(false)?;
+                    if drawn { player.items(false)?; }
                 }
                 player.pointer(PointerPhase::Up, to.0, to.1)?;
             }
@@ -42,10 +48,10 @@ fn play_wildly(player: &mut Player, random: &mut Random, steps: usize) -> Result
         for _ in 0..3 {
             player.frame(0.03)?;
         }
-        player.items(true)?;
+        if drawn { last = player.items(true)?; }
         player.status()?;
     }
-    Ok(())
+    Ok(last)
 }
 
 /// Checks every level of every game, as many at once as there are processors.
@@ -114,6 +120,51 @@ fn a_tap_on_what_somebody_says_goes_on() {
     });
 }
 
+/// Every game that tells a story is played on after its first one, as the first match of a cup is.
+#[test]
+fn a_game_goes_on_after_its_first_story() {
+    let told: Vec<_> = games().into_iter().filter(|(id, _)| common::content_of(id)["tale"].is_object()).collect();
+    let went = many(told.len(), |i| {
+        let id = &told[i].0;
+        let play = || -> Result<bool, String> {
+            let mut player = open(id, 0, 3)?;
+            let mut random = Random::new(3);
+            let talking = |player: &Player| player.spots().iter().any(|spot| spot.id == "skip") && player.state()["talk"].as_array().is_some_and(|talk| !talk.is_empty());
+            let mut heard = false;
+            // To the story, and then on for 20 seconds
+            let mut left = 40;
+            while left > 0 {
+                left -= 1;
+                if talking(&player) {
+                    if !heard { left = 40; }
+                    heard = true;
+                    player.act(&serde_json::json!(["spot", "skip"]))?;
+                    continue;
+                }
+                // (A cup's story is behind its button, and its first match)
+                if !heard && let Some(way) = ["cup", "stop1"].iter().find(|id| player.spots().iter().any(|spot| spot.id == **id)) {
+                    player.act(&serde_json::json!(["spot", way]))?;
+                    continue;
+                }
+                let all: Vec<usize> = (0..player.spots().len()).filter(|i| !["hold", "menu", "map", "close", "solo", "two"].contains(&player.spots()[*i].id.as_str())).collect();
+                let (x, y) = if all.is_empty() || random.below(4) == 0 { (random.part() as f32, random.part() as f32 * player.height()) } else { spot_at(&player, all[random.below(all.len())]) };
+                player.pointer(PointerPhase::Down, x, y)?;
+                player.pointer(PointerPhase::Up, x, y)?;
+                for _ in 0..10 { player.frame(0.05)?; }
+                if left % 5 == 0 { player.items(true)?; }
+            }
+            Ok(heard)
+        };
+        play().map_err(|error| format!("{id}: {error}"))
+    });
+    let failed: Vec<_> = went.iter().filter_map(|one| one.as_ref().err().cloned()).collect();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+    let silent: Vec<_> = told.iter().zip(&went).filter(|(_, heard)| **heard == Ok(false)).map(|(game, _)| &game.0).collect();
+    println!("{} games tell a story, and these didn't yet: {silent:?}", told.len());
+    // (One game by itself may tell none)
+    assert!(silent.len() * 4 < told.len() || std::env::var("GAME").is_ok(), "{silent:?}");
+}
+
 // (In play, a level maker that stops with an error quietly gives an earlier level again, so only this shows it)
 #[test]
 fn every_level_maker_makes_its_levels() {
@@ -144,8 +195,8 @@ fn the_same_seed_gives_the_same_game() {
 fn stands_any_input(id: &str, level: usize, seed: u64) -> Result<(), String> {
     let (mut player, mut random) = (open(id, level, seed)?, Random::new(seed));
     for turn in 0..50 {
-        play_wildly(&mut player, &mut random, 5)?;
-        let drawn = format!("{:?} {:?}", player.items(true)?, player.scene());
+        let drawn = press_wildly(&mut player, &mut random, 5, true)?;
+        let drawn = format!("{drawn:?} {:?}", player.scene());
         for wrong in ["NaN", "inf"] {
             if let Some(at) = drawn.find(wrong) {
                 let from = drawn[..at].rfind("{").unwrap_or(0).saturating_sub(40);
@@ -181,7 +232,7 @@ fn undoing_every_step_goes_back_to_the_start() {
         let script = common::read(id, "script.rhai");
         let stages = script.contains("\"fresh\"") || script.contains("trek_spot(");
         let start = player.state();
-        play_wildly(&mut player, &mut Random::new(9), 60)?;
+        press_wildly(&mut player, &mut Random::new(9), 60, false)?;
         player.reset()?;
         if (stages || player.state() == start) && !player.can_undo() { Ok(()) } else { Err(String::from("Reset didn't go back to the start")) }
     });
@@ -191,7 +242,9 @@ fn undoing_every_step_goes_back_to_the_start() {
 fn a_saved_game_carries_on_as_it_was() {
     each_game(|id, level| {
         let mut player = open(id, level, 5)?;
-        play_wildly(&mut player, &mut Random::new(5), 40)?;
+        press_wildly(&mut player, &mut Random::new(5), 40, false)?;
+        // (Opening a save draws it, and a few games note down what they drew)
+        player.items(false)?;
         let saved = player.save();
         let mut again = open(id, level, 5)?;
         if !again.restore(&saved)? {
@@ -200,7 +253,7 @@ fn a_saved_game_carries_on_as_it_was() {
         if again.state() != player.state() {
             return Err(String::from("It came back changed"));
         }
-        play_wildly(&mut again, &mut Random::new(6), 40)?;
+        press_wildly(&mut again, &mut Random::new(6), 40, false)?;
         if open(id, level, 6)?.restore(&saved)? { Err(String::from("It took another puzzle's save")) } else { Ok(()) }
     });
 }
@@ -442,4 +495,49 @@ fn saves_of_another_version_can_be_played_on() {
         }
         if wrong.is_empty() { Ok(()) } else { Err(format!("{} of {} saves: {}", wrong.len(), saves.len(), wrong.into_iter().take(3).collect::<Vec<_>>().join("; "))) }
     });
+}
+
+/// Prints the largest save of every game that keeps one, largest first, with the parts that take the most: from its demo, wild
+/// play, and any saves in the folder `SAVES` (`goo-city.json` or `goo-city 2.json`), such as those a bot reached. The site's
+/// saves hold 64 KB each. GAME=id limits it.
+#[test]
+#[ignore = "It only prints sizes"]
+fn prints_the_largest_save_of_each_game() {
+    let kept: Vec<_> = games().into_iter().filter(|(id, _)| serde_json::from_str::<serde_json::Value>(&common::read(id, "game.json")).unwrap()["keep"] == true).collect();
+    let mut all = many(kept.len(), |i| {
+        let id = &kept[i].0;
+        let mut best = (0, "nothing", String::new());
+        let mut look = |from: &'static str, saved: String| if saved.len() > best.0 { best = (saved.len(), from, saved); };
+        // (Some demos end in a state no player reaches, such as a railway in full swing, and that's what this is for)
+        let mut game = open(id, 0, 5).unwrap();
+        game.set_demo(true);
+        for frame in 0..12_000 {
+            if game.frame(0.05).is_err() { break; }
+            if frame % 40 == 0 { let _ = game.items(false); }
+            if frame % 400 == 0 { look("its demo", game.save()); }
+        }
+        let mut random = Random::new(3);
+        let mut game = open(id, 0, 3).unwrap();
+        for _ in 0..12 {
+            if play_wildly(&mut game, &mut random, 40).is_err() { break; }
+            look("wild play", game.save());
+        }
+        for file in std::env::var("SAVES").ok().and_then(|folder| std::fs::read_dir(folder).ok()).into_iter().flatten() {
+            let path = file.unwrap().path();
+            let name = path.file_stem().unwrap_or_default().to_string_lossy().to_string();
+            if name.split(' ').next() == Some(id) { look("a bot", std::fs::read_to_string(&path).unwrap()); }
+        }
+        let saved: serde_json::Value = serde_json::from_str(&best.2).unwrap();
+        let mut parts = Vec::new();
+        for (name, part) in saved["state"].as_object().unwrap() {
+            parts.push((part.to_string().len(), name.clone()));
+            for (inner, part) in part.as_object().into_iter().flatten() { parts.push((part.to_string().len(), format!("{name}.{inner}"))); }
+        }
+        if saved["start"].is_object() { parts.push((saved["start"].to_string().len(), "(the stage's start)".into())); }
+        parts.sort_by(|a, b| b.cmp(a));
+        let parts: Vec<_> = parts.iter().take(6).map(|(size, name)| format!("{name} {size}")).collect();
+        (best.0, format!("{id:<22} {:>6.1} KB from {:<9} {}", best.0 as f64 / 1024.0, best.1, parts.join(", ")))
+    });
+    all.sort_by(|a, b| b.cmp(a));
+    for (_, line) in all { println!("{line}"); }
 }

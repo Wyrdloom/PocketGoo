@@ -3,9 +3,19 @@
 // `ink` is how long a line can be, a line no longer than `best` earns three stars, and `line` is one that works, for the tests.
 
 fn start(puzzle) {
-    let game = #{ level: first_level() - 1, stars: [] };
+    let game = #{ level: first_level() - 1, stars: [], trek: new_trek() };
     game.build();
     game
+}
+
+// Its map, with ten levels to a page. Past the last page they just count on
+fn journey() { let pages = []; for i in 0..4 { pages.push("Levels " + (i * 10 + 1) + " to " + (i * 10 + 10)); } #{ pages: pages, each: 10, called: "Level", daily: false, back: "Back" } }
+fn begin(n) { if n != this.level + 1 { this.show = false; } this.level = n - 1; this.build(); }
+// A game kept from before there was a map has every star it won on it
+fn catch_up() {
+    if this.trek != () { return; }
+    this.trek = new_trek();
+    this.trek.stars = this.stars; this.trek.reached = max(this.stars.len(), this.level) + 1;
 }
 
 // A made level, one of four kinds of place, with what falls there and a line that keeps every goo safe.
@@ -103,7 +113,7 @@ fn make(plan) {
 
 fn build() {
     let plan = make_level(this.level + 1);
-    this.phase = "draw"; this.time = 0.0; this.left = 0.0; this.wait = 0.0; this.line = []; this.used = 0.0; this.drawing = false; this.ink = plan.ink; this.best = plan.best;
+    this.phase = "draw"; this.time = 0.0; this.left = 0.0; this.wait = 0.0; this.line = []; this.used = 0.0; this.drawing = false; this.ink = plan.ink; this.best = plan.best; this.way = plan.line;
     this.pen = [10.0, 9.0]; this.keys = false; this.went = 0.0; this.by = ""; this.firm = true; this.hurt = -1;
     this.ground = []; this.look = plan.rows; this.things = []; this.drips = [];
     for row in plan.rows {
@@ -160,7 +170,7 @@ fn go_on(x, y) {
 }
 
 fn on_press(x, y) {
-    if this.phase != "draw" { return false; }
+    if this.phase != "draw" || this.on_map() { return false; }
     this.keys = false;
     this.line = []; this.used = 0.0; this.drawing = true;
     this.go_on(x / one(), (y - top()) / one());
@@ -196,25 +206,42 @@ fn let_go() {
 }
 
 // (Space and Enter would press the only button there is while it plays out, and start a level over that's about to be won)
-fn on_key(key) { if key == "r" { this.build(); return true; } this.phase == "watch" && (key == " " || key == "Enter") }
+fn on_key(key) {
+    if this.on_map() { return this.trek_key(key); }
+    if key == "m" { for s in this.spots() { if s.id == "map" { return this.on_spot("map"); } } return false; }
+    if key == "r" { this.build(); return true; } if key == "h" && this.phase == "draw" { return this.on_spot("hint"); }
+    this.phase == "watch" && (key == " " || key == "Enter")
+}
 
-fn buttons() { if this.phase == "won" { [["next", "Next", "Next level"], ["again", "Again", "Play this level again"]] } else { [["again", "Try again"]] } }
+fn buttons() { if this.phase == "won" { [["next", "Next", "Next level"], ["again", "Again", "Play this level again"], ["map", "Map"]] } else { [["again", "Try again"], ["show", "Show me", "Try again, with a hint"]] } }
+fn hint_button() { #{ id: "hint", x: 0.32, y: 0.035, w: 0.17, h: 0.08, label: if this.show == true { "Hide where to draw" } else { "Show where to draw" } } }
+fn map_button() { #{ id: "map", x: 0.505, y: 0.035, w: 0.19, h: 0.08, label: "Map of the levels" } }
 fn spots() {
-    if this.phase == "draw" { return []; }
+    this.catch_up();
+    if this.on_map() { return this.trek_spots(); }
+    if this.phase == "draw" { return [this.hint_button(), map_button()]; }
     if this.phase == "watch" { return [again_button("Start this level again")]; }
     if this.wait > 0.0 { [] } else { card_spots(this.buttons()) }
 }
 
 fn on_spot(id) {
+    this.catch_up();
+    if this.on_map() { return this.trek_spot(id); }
+    if id == "hint" { this.show = this.show != true; if this.way == () { this.way = make_level(this.level + 1).line; } sound("idea"); return "keep"; }
     sound("tap");
-    if id == "next" { this.level += 1; }
-    this.build();
-    true
+    // (What a hint shows stays there while this level is tried again)
+    this.trek.level = this.level + 1;
+    if id == "map" { this.line = []; this.used = 0.0; this.drawing = false; this.open_trek(); return "keep"; }
+    this.trek_play(this.level + if id == "next" { 2 } else { 1 });
+    if id == "show" { this.show = true; }
+    "fresh"
 }
 
 /* ---- Each moment ---- */
 
 fn on_frame(seconds) {
+    this.catch_up();
+    if this.on_map() { return false; }
     this.wait = max(this.wait - seconds, 0.0);
     this.time += seconds;
     if demo() && this.demo_level(seconds) { return true; }
@@ -287,6 +314,7 @@ fn step() {
         this.phase = "won"; this.wait = 0.7;
         while this.stars.len() <= this.level { this.stars.push(0); }
         this.stars[this.level] = max(this.stars[this.level], this.earned());
+        this.trek.level = this.level + 1; this.trek_won(this.earned());
         sound("win");
         fireworks(["hero", "star", "grass", "bug"], 0.5);
     }
@@ -300,7 +328,7 @@ fn lose(t, by) {
 
 fn earned() { if this.used <= this.best { 3 } else if this.used <= this.best * 1.35 { 2 } else { 1 } }
 fn finished() { false }
-fn status() { "Level " + (this.level + 1) + ". " + switch this.phase { "draw" => "Draw a line", "watch" => "Hold on for " + max(setting("seconds") - this.went, 0.0).ceiling().to_int() + " seconds", "won" => "Everyone is safe", _ => "A goo was caught" } }
+fn status() { this.catch_up(); if this.on_map() { return "The map. " + counted(this.trek_total(), "star") + " so far"; } "Level " + (this.level + 1) + ". " + switch this.phase { "draw" => "Draw a line", "watch" => "Hold on for " + counted(max(setting("seconds") - this.went, 0.0).ceiling().to_int(), "second"), "won" => "Everyone is safe", _ => "A goo was caught" } }
 
 /* ---- A demo ---- */
 
@@ -346,7 +374,14 @@ fn draw() {
         for i in 0..7 { let s = 0.2 + luck(k * 11 + i) * 0.1; plain_oval(-0.08 + i * 0.165 + luck(k * 7 + i) * 0.05 - s * 0.1, y + 0.05 - s * 0.16, s, s * 0.32, ink); }
     }
     for i in 0..14 { let s = 0.03 + luck(i) * 0.05; let x = luck(i + 40); let y = t + 0.12 + luck(i + 80) * 1.0; plain_oval(x - s / 2, y, s * 1.3, s * 0.8, fade("cave2", 0.7)); }
+    // The ground goes on to each side and below, for a screen of another shape
+    let soil = mix("stone", "edge", 0.45);
+    for s in [0, 1] { let x = if s == 0 { -1.62 } else { 1.0 }; plain_rect(x, t - 0.01, 1.62, 3.0, soil); plain_rect(x, t - 0.03, 1.62, 0.04, "grass"); for i in 0..17 { plain_oval(x + i * 0.1 - 0.02, t - 0.015, 0.12, 0.05, "grass"); } for i in 0..22 { let r = 0.03 + luck(i + s * 50) * 0.05; plain_oval(x + luck(i * 3 + s * 9) * 1.5 + 0.03, t + 0.1 + luck(i + 31 + s * 40) * 1.3, r * 1.3, r * 0.9, mix("stone", "edge", 0.25 + (i % 2) * 0.4)); } }
+    plain_rect(-0.02, t + high * u, 1.04, 2.0, soil);
+    // Crystals that grow in the dark back there, and roots from above
+    for i in 0..5 { let x = 0.12 + i * 0.19; let y = t + 0.3 + luck(i * 7 + 3) * 0.7; let c = ["#8f7fd8", "#5fa8c8", "#b87fc0"][i % 3]; glow(x - 0.05, y - 0.05, 0.1, 0.1, 0.06, fade(c, 0.22)); for k in 0..3 { let h = 0.07 - abs(k - 1) * 0.022; sign("drop", x - 0.034 + k * 0.021, y - h, 0.024, h * 1.25, fade(c, 0.4), (k - 1) * 22.0); } }
     for i in 0..3 { let x = 0.3 + i * 0.2 + 0.012 * wave(0.25, i * 2.0); line(x, t - 0.1, x + 0.2, t + 0.95, 0.07 + i * 0.03, fade("#ffe9b8", 0.055)); }
+    if this.on_map() { this.draw_trek(); return; }
     for y in 0..high {
         let x = 0;
         for c in this.look[y] {
@@ -367,7 +402,8 @@ fn draw() {
     let soft = stretches(kinds, 2, 2);
     lay(stone, 0.31, 0.0, "edge");
     lay(soft, 0.2, 0.0, "edge");
-    lay(stone, 0.19, 0.0, "stone");
+    lay(stone, 0.19, 0.0, mix("stone", "light", 0.16));
+    lay(stone, 0.02, 0.2, "stone");
     lay(soft, 0.1, 0.0, "crumble");
     for y in 0..high {
         let row = kinds[y];
@@ -377,6 +413,7 @@ fn draw() {
             if row[x] == 2 { line((x + 0.3) * u, t + (y + 0.15) * u, (x + 0.55 + n * 0.03) * u, t + (y + 0.8) * u, 0.006, "crumble2"); }
             else if y > 0 && this.ground[y - 1][x] == 0 && y > 1 && this.look[y - 1].sub_string(x, 1) != "~" { plain_rect((x - 0.2) * u, t + (y - 0.24) * u, u * 1.4, u * 0.36, "grass"); plain_oval((x + 0.1) * u, t + (y - 0.14) * u, u * 0.8, u * 0.62, "grass"); let bend = sin(this.time * 1.6 + x * 0.9) * 0.16; for b in 0..2 { line((x + 0.25 + b * 0.5) * u, t + (y - 0.1) * u, (x + 0.2 + b * 0.55 + bend) * u, t + (y - 0.55) * u, 0.007, "grass"); } line((x - 0.1) * u, t + (y - 0.16) * u, (x + 1.1) * u, t + (y - 0.16) * u, 0.006, "grass2"); }
             else if n == 0 { let s = u * (0.8 + (x + y) % 3 * 0.22); oval((x + 0.5) * u - s / 2, t + (y + 0.5) * u - s / 2, s, s * 0.8, "stone2"); }
+            else if n == 4 { plain_oval((x + 0.1) * u, t + (y + 0.35) * u, u * 1.1, u * 0.34, mix("stone", "edge", 0.2)); }
         }
     }
     for d in this.drips { let x = d[0] * u; let y = t + d[1] * u; let s = 0.05 + 0.008 * sin(this.time * 5.0 + x * 9.0); plain_oval(x - 0.045, y - 0.06, 0.09, 0.06, "edge"); plain_oval(x - s / 2, y - 0.04, s, s * 1.3, "lava"); plain_oval(x - s * 0.25, y - 0.02, s * 0.5, s * 0.6, "lava2"); }
@@ -388,7 +425,7 @@ fn draw() {
         let y = t + a.y * u;
         switch a.kind {
             "rock" => {
-                oval(x - s / 2, y - s / 2, s, s, "rock");
+                plain_oval(x - s * 0.53, y - s * 0.51, s * 1.06, s * 1.06, mix("rock", "ink", 0.55)); oval(x - s / 2, y - s / 2, s, s, "rock"); plain_oval(x - s * 0.32, y - s * 0.4, s * 0.4, s * 0.24, fade("light", 0.4));
                 let turn = a.angle.to_radians();
                 for k in 0..3 { let w = s * (0.2 + k * 0.05); plain_oval(x + cos(turn + k * 2.1) * s * 0.26 - w / 2, y + sin(turn + k * 2.1) * s * 0.26 - w / 2, w, w, fade("ink", 0.18)); }
             }
@@ -408,6 +445,12 @@ fn draw() {
 
 fn draw_line(u, t) {
     if this.phase == "draw" {
+        // Where a hint says to draw, in dashes
+        if this.show == true { for i in 1..this.way.len() {
+            let a = this.way[i - 1]; let b = this.way[i]; let far = distance(a[0], a[1], b[0], b[1]);
+            let n = max((far / 0.9).to_int(), 1);
+            for k in 0..n { let p = (k + 0.2) / n; let q = (k + 0.75) / n; line((a[0] + (b[0] - a[0]) * p) * u, t + (a[1] + (b[1] - a[1]) * p) * u, (a[0] + (b[0] - a[0]) * q) * u, t + (a[1] + (b[1] - a[1]) * q) * u, 0.016, "hint"); }
+        } }
         let many = this.line.len();
         for i in 1..many { let a = this.line[i - 1]; let b = this.line[i]; line(a[0] * u, t + a[1] * u, b[0] * u, t + b[1] * u, 0.03, "light"); }
         for i in 1..many { if i % 2 == 0 { continue; } let a = this.line[i - 1]; let b = this.line[i]; line(a[0] * u, t + a[1] * u, b[0] * u, t + b[1] * u, 0.018, "line"); }
@@ -432,7 +475,10 @@ fn over() {
         rect(0.2, 0.128, 0.6, 0.042, 0.021, "shade");
         if part > 0.04 { rect(0.206, 0.134, 0.588 * part, 0.03, 0.015, "line"); }
         for m in [this.best, this.best * 1.35] { if m < this.ink { let x = 0.206 + 0.588 * (1.0 - m / this.ink); plain_rect(x - 0.003, 0.13, 0.006, 0.038, "star"); } }
-        if this.level == 0 && this.line.len() == 0 { hint("Draw a line over the goos", 0.517); }
+        draw_button(this.hint_button(), "Hint");
+        draw_button(map_button(), "Map");
+        if this.show == true && this.line.len() == 0 { hint("Draw along the dashes, then let go", 1.42); }
+        else if this.level == 0 && this.line.len() == 0 { hint("Draw a line over the goos", 0.517); }
     } else {
         draw_button(again_button(""), "Try again");
         if this.phase == "watch" {

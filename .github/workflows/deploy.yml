@@ -66,6 +66,7 @@ jobs:
         run: |
           cd webapp
           wasm-pack build --target web --out-dir pkg
+          wasm-pack build ../music --target web --out-dir ../webapp/pkg/band --out-name music
       # The pages load the minified files and the live CDN, the same as the deployed site.
       - name: Run Browser Tests
         run: npm run test:browser

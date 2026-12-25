@@ -1132,7 +1132,7 @@ fn draw_the_card() {
         draw_frame("The End", 0.34, 0.9);
         goo(#{ name: "card goo", x: 0.36, y: 0.5, size: 0.28, color: "hero", mood: "joy" });
         text("Found, by nearly everybody", 0.5, 0.86, 0.05, "rose");
-        text_box((if demo() { "Poked " } else { "You poked " }) + n + " things on the way. They all enjoyed it, except the goose.", 0.12, 0.89, 0.76, 0.14, 0.042, "ink");
+        text_box((if demo() { "Poked " } else { "You poked " }) + counted(n, "thing") + " on the way. They all enjoyed it, except the goose.", 0.12, 0.89, 0.76, 0.14, 0.042, "ink");
         draw_button(#{ x: 0.16, y: 1.05, w: 0.68, h: 0.14 }, "Stay a bit"); return;
     }
     let c = content("chapters")[this.ch - 1];

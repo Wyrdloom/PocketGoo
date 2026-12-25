@@ -291,6 +291,7 @@ fn set_level(n) {
     this.tray = tray; this.tray_all = tray;
     this.mode = "puzzle"; this.trek.screen = "play"; this.won = 0; this.tries = 0;
     this.fresh_table();
+    this.yaw = this.best_side();
     this.see_all();
 }
 fn add_kind(tray, k, n) { for i in 0..tray.len() { if tray[i][0] == k { tray[i][1] += n; return tray; } } tray.push([k, n]); tray }
@@ -300,7 +301,11 @@ fn fresh_table() {
 }
 // The middle of all the pieces, and how far around it they reach
 fn middle() {
-    if this.box != () && this.box_for == this.mark { return this.box; }
+    // (A puzzle is fitted to the view as it's turned, a free table only loosely)
+    let fitted = this.mode == "puzzle" && this.pieces.len() > 0 && this.trek.screen != "home";
+    if this.box != () && this.box_for == this.mark && (!fitted || abs(this.yaw - (this.box_yaw ?? 99.0)) < 0.35) { return this.box; }
+    if fitted { this.box = this.fit(this.yaw); this.box_yaw = this.yaw; this.box_for = this.mark; return this.box; }
+    this.box_yaw = ();
     let a = [99, 99]; let b = [0, 0]; let top = 0;
     for p in this.pieces { top = max(top, p[3] + tall(p[0])); for s in squares(p) { for i in 0..2 { a[i] = min(a[i], s[i]); b[i] = max(b[i], s[i] + 1); } } }
     if this.pieces.len() == 0 { a = [0, 0]; b = [this.wide, this.deep]; }
@@ -308,57 +313,97 @@ fn middle() {
     this.box_for = this.mark;
     this.box
 }
+// Where to look and from how far, so that a puzzle's whole course fills the view from one side: [x, y, z, span, how well it's seen]
+fn fit(yaw) {
+    let tip = this.tip; let all = this.pieces; all.append(this.fix);
+    let n = 0; let c = [0.0, 0.0, 0.0]; let spots = [];
+    for p in all { let low = p[3] * step_high(); let high = low + tall(p[0]) * step_high(); for s in squares(p) { spots.push([s[0] + 0.5, low, s[1] + 0.5, high, p[0]]); c[0] += s[0] + 0.5; c[1] += (low + high) / 2.0; c[2] += s[1] + 0.5; n += 1; } }
+    for i in 0..3 { c[i] /= n; }
+    let sy = sin(yaw); let cy = cos(yaw); let st = sin(tip); let ct = cos(tip);
+    let u0 = 99.0; let u1 = -99.0; let v0 = 99.0; let v1 = -99.0; let hidden = 0.0;
+    for q in spots {
+        let x = q[0] - c[0]; let z = q[2] - c[2]; let near = x * sy + z * cy;
+        for h in [q[1], q[3]] {
+            let y = h - c[1]; let big = 1.0 / (1.0 - (near * ct + y * st) / 22.0);
+            let u = (x * cy - z * sy) * big; let v = (y * ct - near * st) * big;
+            u0 = min(u0, u); u1 = max(u1, u); v0 = min(v0, v); v1 = max(v1, v);
+        }
+        // (High track belongs at the back, or its posts stand in front of everything)
+        hidden += near * (0.35 * q[1] + if q[4] == 0 { 0.35 * n } else { 0.0 });
+    }
+    let u = (u0 + u1) / 2.0; let v = (v0 + v1) / 2.0;
+    let span = max(max((u1 - u0) / 2.0, (v1 - v0) / 2.32) + 0.75, 3.1);
+    [c[0] + cy * u - sy * st * v, c[1] + ct * v, c[2] - sy * u - cy * st * v, span, span + hidden / n]
+}
+fn best_side() {
+    let best = 0.5; let least = 999.0;
+    for i in 0..8 { let yaw = 0.5 + i * 0.7854; let f = this.fit(yaw); if f[4] < least - 0.01 { least = f[4]; best = yaw; } }
+    best
+}
 fn see_all() { let m = this.middle(); this.span = m[3]; this.eye = [m[0], m[1], m[2]]; }
 
 /* ---- Made levels ---- */
 
+// Each of eight kinds of track in turn has its own pieces, and one it's never without, so no two in a row are alike
+fn sorts() { [
+    ["dsdsdslrlrfa", "d", ["Staircase", "Cascade", "Ladder", "Tumble"]], ["ffsslrlrhhlrfa", "h", ["Ramble", "Hills", "Trail", "Garden"]],
+    ["ncncnnfslrlrs", "n", ["Melody", "Jingle", "Tune", "Chorus"]], ["dsoosflrdho", "o", ["Loops", "Roundabout", "Knots", "Coaster"]],
+    ["wtwtefslrlrs", "w", ["Whirl", "Spiral", "Corkscrew", "Swirl"]], ["bjbjsslrlrffd", "b", ["Leap", "Hop", "Skip", "Bounce"]],
+    ["ususdtlrlrfsa", "u", ["Tower", "Lift", "Climb", "Summit"]], ["dzszslrfhohaen", "z", ["Rocket", "Dash", "Rush", "Whoosh"]]
+] }
 fn make(plan) {
-    let size = 8 + (plan.hard * 3.0).to_int();
-    let long = plan.long.round().to_int();
-    let at = [1 + random(size - 2), size - 1 - random(3), 0, random(4)];
-    let level = 0;
+    let size = 9 + (plan.hard * 3.0).to_int();
+    let sort = sorts()[(plan.number * 3) % 8];
+    let long = plan.long.round().to_int() + 2;
+    // It comes in from an edge, so there's all the table ahead
+    let way = random(4); let side = 2 + random(size - 4);
+    let at = switch way { 0 => [side, size - 1, 0, 0], 1 => [0, side, 0, 1], 2 => [side, 0, 0, 2], _ => [size - 1, side, 0, 3] };
     let words = "S"; let list = [["S", 0]];
-    let bag = ["f", "s", "s", "l", "r", "l", "r", "l", "r", "s", "n", "c", "d", "h", "o", "a", "t", "w", "e", "z"];
+    let bag = sort[0].split("");
     // Walked first at any height, to learn how high it has to begin
-    let here = [at[0], at[1], at[3], 0];
     let table = #{ wide: size, deep: size };
-    let laid = [];
-    let speed = 0.0;
-    let count = 0;
-    let missed = 0;
-    here = ends_of([0, at[0], at[1], 60, at[3], 0, 0])[0];
-    laid.push([0, at[0], at[1], 60, at[3], 0, 0]);
-    while count < long && missed < 60 {
-        let c = if count == 0 { "s" } else { pick(bag) };
+    let laid = [[0, at[0], at[1], 60, at[3], 0, 0]];
+    let here = ends_of(laid[0])[0];
+    let speed = 0.0; let count = 0; let missed = 0; let own = 0; let least = 60; let turns = [0, 0]; let twice = if "wuz".contains(sort[1]) { 1 } else { 2 };
+    while count < long && missed < 70 {
+        // (A tired goo gets a slope, and what the track is named for comes often enough)
+        let c = if count == 0 || (speed < 1.2 && random() < 0.7) { "s" } else if own < twice && count > 1 + own * long / 3 && random() < 0.6 { sort[1] } else { pick(bag) };
         let k = kind_named(c);
-        let need = switch c { "h" => 5.0, "o" => 14.5, _ => 0.0 };
-        if speed < need || (c == "z" && plan.hard < 0.3) { missed += 1; continue; }
+        let need = switch c { "h" => 5.0, "o" => 14.5, "j" => 4.0, _ => 0.0 };
+        if speed < need || (c == "z" && plan.hard < 0.2 && own > 0) { missed += 1; continue; }
+        // (Not round and round in one place)
+        if (c == "l" && turns[0] > 1) || (c == "r" && turns[1] > 1) { missed += 1; continue; }
         let p = piece_at(k, here);
-        p[3] -= 0;
-        let w = table.trouble_wide(p, laid);
-        if w || (list[list.len() - 1][0] == c && squares_of(k).len() > 1) { missed += 1; continue; }
+        if p[3] < 43 || table.trouble_wide(p, laid) || (list[list.len() - 1][0] == c && squares_of(k).len() > 1) { missed += 1; continue; }
         // (There has to be a way on from here)
         let e = ends_of(p)[0];
         let laid2 = laid; laid2.push(p);
         let out = false;
         for t in [1, 4, 5] { if !table.trouble_wide(piece_at(t, e), laid2) { out = true; } }
         if !out { missed += 1; continue; }
-        laid = laid2; here = e; count += 1;
-        speed = switch c { "e" | "w" => 4.0, "z" => 21.0, "a" => 4.0, _ => max((speed + drops(k) * 5.0) * 0.93 - 0.5, 0.4) };
+        laid = laid2; here = e; count += 1; least = min(least, p[3]);
+        if c == sort[1] { own += 1; }
+        if c == "l" { turns = [turns[0] + 1, 0]; } else if c == "r" { turns = [0, turns[1] + 1]; }
+        speed = switch c { "e" | "w" | "u" | "b" => 4.0, "z" => 21.0, "a" | "j" => 4.0, _ => max((speed + drops(k) * 5.0) * 0.93 - 0.5, 0.4) };
         list.push([c, k]);
     }
-    if count < long { return; }
+    if count < long || own < twice { return; }
     let cup = piece_at(21, here);
     if table.trouble_wide(cup, laid) { return; }
-    let down = cup[3];
-    let start_level = 60 - down;
+    // (It has to be spread out, rather than a heap in a corner)
+    let x = [99, 0]; let z = [99, 0];
+    for p in laid { x = [min(x[0], p[1]), max(x[1], p[1])]; z = [min(z[0], p[2]), max(z[1], p[2])]; }
+    if x[1] - x[0] + z[1] - z[0] < size - 1 || min(x[1] - x[0], z[1] - z[0]) < 3 { return; }
+    let start_level = 60 - min(least, cup[3]);
     if start_level > most_high() - 1 || start_level < 3 { return; }
-    // Which are missing: never two stars on those
+    // Which are missing, with one it's named for among them. Never two stars on one piece
     let n = 2 + (plan.hard * 3.4).to_int();
     let gone = [];
+    let mine = []; for i in 1..list.len() { if list[i][0] == sort[1] { mine.push(i); } }
+    gone.push(mine[random(mine.len())]);
     while gone.len() < n { let i = 1 + random(count); if !gone.contains(i) { gone.push(i); } }
     let stars = [];
-    while stars.len() < 2 { let i = 1 + random(count); if !stars.contains(i) { stars.push(i); } }
+    while stars.len() < 2 { let i = 1 + random(count); if !stars.contains(i) && list[i][0] != "b" && list[i][0] != "j" { stars.push(i); } }
     let note = random(3);
     for i in 1..list.len() {
         words += " " + (if gone.contains(i) { "*" } else { "" }) + (if stars.contains(i) { "+" } else { "" }) + list[i][0];
@@ -366,8 +411,8 @@ fn make(plan) {
     }
     words += " C";
     let also = "";
-    for i in 0..1 + (plan.hard * 2.0).to_int() { also += pick(["f", "s", "l", "r", "d"]); }
-    let made = #{ name: pick(["Wobbly", "Dizzy", "Whistling", "Tumbling", "Giggling", "Sleepy", "Roly-Poly", "Hidden", "Bouncy", "Moonlit"]) + " " + pick(["Way", "Descent", "Corner", "Tower", "Ramble", "Slide", "Staircase", "Ravine", "Spiral", "Road"]), land: ["meadow", "beach", "snow", "night"].index_of(plan.land), size: [size, size], at: [at[0], at[1], start_level, at[3]], way: words, also: also, goos: 1 };
+    for i in 0..1 + (plan.hard * 2.0).to_int() { also += pick(["f", "s", "l", "r", "d", sort[1]]); }
+    let made = #{ name: pick(["Wobbly", "Dizzy", "Whistling", "Tumbling", "Giggling", "Sleepy", "Roly-Poly", "Hidden", "Bouncy", "Moonlit"]) + " " + pick(sort[2]), land: ["meadow", "beach", "snow", "night"].index_of(plan.land), size: [size, size], at: [at[0], at[1], start_level, at[3]], way: words, also: also, goos: 1 };
     if plan.known { return made; }
     // Rolled down once, to be sure that it gets there with both stars
     let all = lay_chain(made.at, made.way, 1);
@@ -953,7 +998,7 @@ fn move_eye(seconds) {
     let to = this.middle();
     // (While building, it comes closer to where the next piece goes)
     let end = if this.trek.screen == "play" && this.run == () && this.mode != "show" { this.next_end() } else { () };
-    if end != () { to[3] *= 0.84; let on = [end[0] + 0.5, end[3] * step_high(), end[1] + 0.5]; for i in 0..3 { to[i] = to[i] * 0.7 + on[i] * 0.3; } }
+    if end != () && this.mode == "puzzle" { to = [to[0] * 0.9 + (end[0] + 0.5) * 0.1, to[1] * 0.9 + end[3] * step_high() * 0.1, to[2] * 0.9 + (end[1] + 0.5) * 0.1, to[3]]; } else if end != () { to[3] *= 0.84; let on = [end[0] + 0.5, end[3] * step_high(), end[1] + 0.5]; for i in 0..3 { to[i] = to[i] * 0.7 + on[i] * 0.3; } }
     let wider = to[3] - this.span;
     this.span += wider * min(seconds * 3.0, 1.0);
     let part = min(seconds * 4.0, 1.0);
@@ -1026,7 +1071,7 @@ fn look_at_it() {
     far = far * (1.0 - m) + 4.6 * this.zoom * m; tip = tip * (1.0 - m) + (0.5 + (this.lifted ?? 0.0)) * m;
     let e = this.eye;
     // (The shelf covers the lower part of the view, so what's looked at goes above its middle)
-    let low = if this.trek.screen == "home" { 0.02 } else if this.run != () { 0.03 } else { 0.1 } * far;
+    let low = if this.trek.screen == "home" { 0.02 } else if this.run != () { 0.03 } else if this.mode == "puzzle" { 0.055 } else { 0.1 } * far;
     let ux = -sin(this.yaw) * sin(tip); let uz = -cos(this.yaw) * sin(tip);
     let tx = e[0] - ux * low; let ty = e[1] - cos(tip) * low; let tz = e[2] - uz * low;
     let cx = tx + sin(this.yaw) * cos(tip) * far; let cy = max(ty + sin(tip) * far, 0.3); let cz = tz + cos(this.yaw) * cos(tip) * far;
@@ -1283,7 +1328,7 @@ fn finished() { false }
 fn share() {
     if this.link() != "" { return "Watch goos roll down a marble run of " + this.pieces.len() + " pieces, then build your own!"; }
     let sum = this.trek_total();
-    if sum > 0 { "I have " + sum + " stars in Marble Run!" } else { "" }
+    if sum > 0 { "I have " + counted(sum, "star") + " in Marble Run!" } else { "" }
 }
 
 /* ---- Drawing ---- */
@@ -1594,7 +1639,7 @@ fn draw_words() {
             }
         }
     }
-    if this.run == () && this.mode == "puzzle" { let left = 0; for t in this.tray { left += t[1]; } if this.rival == 1 && this.tries == 0 { hint("Beat Zip to the cup", h - 0.47); } }
+    if this.run == () && this.mode == "puzzle" { let left = 0; for t in this.tray { left += t[1]; } if this.rival == 1 && this.tries == 0 { hint("Beat Zip to the cup", 0.2); } }
     if this.run != () && this.run.starts.len() > 0 && this.mode == "puzzle" && this.gems.len() > 0 { star_badge(min(this.run.got, 2) + if this.run.home > 0 { 1 } else { 0 }, 0.37, 0.15, 0.26); }
     // (Under the buttons for coming closer)
     this.draw_note(0.42);

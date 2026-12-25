@@ -337,7 +337,7 @@ fn status() {
 fn share() {
     if this.trek.screen != "end" { return ""; }
     let line = ""; for i in 0..3 { line += if i < this.won { "⭐" } else { "▫️" }; }
-    "Goo Popper, " + (if this.trek.level == 0 { date_of(this.trek.day).name } else { this.trek_name() }) + "\n" + line + " in " + this.shots + " shots"
+    "Goo Popper, " + (if this.trek.level == 0 { date_of(this.trek.day).name } else { this.trek_name() }) + "\n" + line + " in " + counted(this.shots, "shot")
 }
 
 // Each color has a face of its own, so they never differ by color alone.

@@ -16,12 +16,12 @@ Find the hidden word in six tries. Goos show how close each letter is, with a ne
 <app-guide>
 <app-guide-step number="1" image="/img/games/five-letters/1.webp" ratio="0.704">
 
-Pick **Today's Word**, which is the same for everybody, or **Practice** for as many as you like.
+Pick **Today's Word**, which is the same for everybody, or **Practice** for as many as you like. In Practice, **Hint** shows a letter in its place, up to twice a word.
 
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/five-letters/2.webp" ratio="0.704">
 
-Type a word of five letters and press **Enter**. Any real word will do.
+Type a word of five letters and press **Enter**. Any real word will do. Tap a letter you've typed to take it back.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/five-letters/3.webp" ratio="0.704">
@@ -49,9 +49,9 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: type a word and press Enter. Press Backspace to take back a letter. On the first screen, move with the arrow keys and press Enter.
+On a keyboard: type a word and press Enter. Press Backspace to take back a letter, and ? for a hint in Practice. On the first screen, move with the arrow keys and press Enter.
 
-With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose a letter. Press Y to enter the word, and B to take back a letter. Start pauses.
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose a letter. Press Y to enter the word, B to take back a letter, and X for a hint in Practice. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>

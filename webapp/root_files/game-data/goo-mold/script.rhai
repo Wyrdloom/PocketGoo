@@ -194,10 +194,10 @@ fn draw_room(page) {
     sunlight(-0.5, 0.9, 0.7, 1.0);
     // A tiled wall, a shelf of jars, and the counter
     if model("room" + page, 1) {
-        solid_block(#{ y: 2.5, z: -3.2, w: 16, h: 9, d: 0.3, color: mix(c, "#4a3a86", 0.5) });
-        for r in 0..7 { for i in 0..11 { solid_block(#{ x: (i - 5) * 0.96 + (r % 2) * 0.48, y: 0.4 + r * 0.72, z: -3.02, w: 0.9, h: 0.66, d: 0.12, round: 0.08, color: mix(c, if (r * 3 + i * 5) % 7 == 0 { "#ffffff" } else { "#6d5bb0" }, if (r * 3 + i * 5) % 7 == 0 { 0.45 } else { 0.42 }) }); } }
-        solid_block(#{ y: -0.45, z: 0.0, w: 14, h: 0.5, d: 6.4, round: 0.12, color: mix(c, "#ffffff", 0.55), look: "stone" });
-        solid_block(#{ y: -1.5, z: 0.2, w: 14, h: 1.7, d: 5.8, round: 0.08, color: mix(c, "#4a3a86", 0.3) });
+        solid_block(#{ y: 2.5, z: -3.2, w: 44, h: 16, d: 0.3, color: mix(c, "#4a3a86", 0.5) });
+        for r in 0..7 { for i in -8..19 { solid_block(#{ x: (i - 5) * 0.96 + (r % 2) * 0.48, y: 0.4 + r * 0.72, z: -3.02, w: 0.9, h: 0.66, d: 0.12, round: 0.08, color: mix(c, if (r * 3 + (i + 14) * 5) % 7 == 0 { "#ffffff" } else { "#6d5bb0" }, if (r * 3 + (i + 14) * 5) % 7 == 0 { 0.45 } else { 0.42 }) }); } }
+        solid_block(#{ y: -0.45, z: 0.0, w: 40, h: 0.5, d: 6.4, round: 0.12, color: mix(c, "#ffffff", 0.55), look: "stone" });
+        solid_block(#{ y: -2.6, z: 0.2, w: 40, h: 3.9, d: 5.8, round: 0.08, color: mix(c, "#4a3a86", 0.3) });
         solid_block(#{ y: 4.35, z: -2.6, w: 9, h: 0.14, d: 0.9, round: 0.05, color: mix(c, "#ffffff", 0.7) });
         let jars = ["dew", "zip", "puff", "mel", "vee", "hero"];
         for i in 0..6 { let x = (i - 2.5) * 0.86 + if i < 3 { -0.75 } else { 0.75 }; put_can(x, 4.8, -2.6, 0.62, 0.76, jars[i]); put_can(x, 5.24, -2.6, 0.5, 0.14, "light"); }

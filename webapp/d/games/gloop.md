@@ -34,6 +34,11 @@ You can also tap a blob, then the neighbor to merge it into.
 Keep going until one blob is left. Every puzzle can be done, and **Hint** shows a blob to move, or says when to undo.
 
 </app-guide-step>
+<app-guide-step number="5" image="/img/games/gloop/5.webp" ratio="0.885">
+
+Some levels have a twist. A blob in **ice** can't move until another one joins it, and blobs can't merge through a **fence**.
+
+</app-guide-step>
 </app-guide>
 
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
@@ -58,6 +63,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - Every merge dries up a cell, so work from the edges in and don't cut the board in two.
 - The last blob is the sum of them all. Two halves of it have to meet at the end.
 - Going on with the same blob makes a chain.
+- Think about the frozen blobs first. Something with the same number has to come to each of them.
 
 </webui-content>
 </webui-tabs>

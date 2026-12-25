@@ -477,9 +477,9 @@ fn finished() { false }
 fn status() {
     if this.on_map() { return "The old mill"; }
     let n = this.now.goos.len();
-    this.trek_name() + ". " + this.moves + if this.moves == 1 { " move" } else { " moves" } + if n > 1 { ", " + n + " goos" } else { "" } + if this.left == -1 { ". No way out from here: undo a move" } else { "" }
+    this.trek_name() + ". " + this.moves + if this.moves == 1 { " move" } else { " moves" } + if n > 1 { ", " + counted(n, "goo") } else { "" } + if this.left == -1 { ". No way out from here: undo a move" } else { "" }
 }
-fn share() { let n = this.trek.reached - 1; if n == 0 { "" } else { "Goo Split: " + n + " rooms, " + this.trek_total() + " stars" } }
+fn share() { let n = this.trek.reached - 1; if n == 0 { "" } else { "Goo Split: " + counted(n, "room") + ", " + counted(this.trek_total(), "star") } }
 
 /* ---- Drawing ---- */
 

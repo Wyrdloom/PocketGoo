@@ -3,9 +3,19 @@
 // to win a level, for the tests.
 
 fn start(puzzle) {
-    let game = #{ level: first_level() - 1, stars: [] };
+    let game = #{ level: first_level() - 1, stars: [], trek: new_trek() };
     game.build();
     game
+}
+
+// Its map, with ten levels to a page. Past the last page they just count on
+fn journey() { let pages = []; for i in 0..4 { pages.push("Levels " + (i * 10 + 1) + " to " + (i * 10 + 10)); } #{ pages: pages, each: 10, called: "Level", daily: false, back: "Back" } }
+fn begin(n) { if n != this.level + 1 { this.show = false; } this.level = n - 1; this.build(); }
+// A game kept from before there was a map has every star it won on it
+fn catch_up() {
+    if this.trek != () { return; }
+    this.trek = new_trek();
+    this.trek.stars = this.stars; this.trek.reached = max(this.stars.len(), this.level) + 1;
 }
 
 // A made level: a winding way down with a star at each bend, then rock, lava, and hollows wherever that leaves room for them.
@@ -88,7 +98,7 @@ fn block(rows, digs, kind, w, h, away) {
 fn build() {
     let plan = make_level(this.level + 1);
     this.phase = "play"; this.time = 0.0; this.left = 0.0; this.quiet = 0.0; this.wait = 0.0; this.saved = 0; this.found = [false, false, false]; this.dug = 0;
-    this.ground = []; this.lava = []; this.home = []; this.drops = []; this.gems = plan.gems; this.last = (); this.shovel = [10.0, 8.0]; this.keys = false;
+    this.ground = []; this.lava = []; this.home = []; this.drops = []; this.gems = plan.gems; this.last = (); this.shovel = [10.0, 8.0]; this.keys = false; this.digs = plan.digs;
     for y in 0..plan.rows.len() {
         let row = [];
         for x in 0..20 {
@@ -104,6 +114,8 @@ fn build() {
         this.ground.push(row);
     }
     this.all = this.drops.len();
+    // (Whoever chose the level with Space still holds it, and isn't digging yet)
+    this.pressed = held(" ");
 }
 
 fn need() { this.all * 3 / 5 }
@@ -114,7 +126,7 @@ fn one() { 0.05 }
 fn top() { 0.2 }
 
 fn on_press(x, y) {
-    if this.phase != "play" { return false; }
+    if this.phase != "play" || this.on_map() { return false; }
     this.keys = false;
     this.last = [x / one(), (y - top()) / one()];
     this.dig(this.last[0], this.last[1]);
@@ -152,24 +164,43 @@ fn dig(x, y) {
 }
 
 // (Space and Enter would press the only button there is while it plays out, and start a level over that's about to be won)
-fn on_key(key) { if key == "r" { this.build(); return true; } this.phase == "play" && (key == " " || key == "Enter") }
+fn on_key(key) {
+    if this.on_map() { return this.trek_key(key); }
+    if key == "m" { for s in this.spots() { if s.id == "map" { return this.on_spot("map"); } } return false; }
+    if key == "r" { this.build(); return true; } if key == "h" && this.phase == "play" { return this.on_spot("hint"); }
+    this.phase == "play" && (key == " " || key == "Enter")
+}
 
-fn buttons() { if this.phase == "won" { [["next", "Next", "Next level"], ["again", "Again", "Play this level again"]] } else { [["again", "Try again"]] } }
+fn buttons() { if this.phase == "won" { [["next", "Next", "Next level"], ["again", "Again", "Play this level again"], ["map", "Map"]] } else { [["again", "Try again"], ["show", "Show me", "Try again, with a hint"]] } }
+fn hint_button() { #{ id: "hint", x: 0.32, y: 0.035, w: 0.17, h: 0.08, label: if this.show == true { "Hide where to dig" } else { "Show where to dig" } } }
+fn again_button(label) { #{ id: "again", x: 0.505, y: 0.035, w: 0.19, h: 0.08, label: label } }
+// (Where Again is once something was dug)
+fn map_button() { #{ id: "map", x: 0.505, y: 0.035, w: 0.19, h: 0.08, label: "Map of the levels" } }
 fn spots() {
-    if this.phase == "play" { return if this.dug > 0 { [again_button("Start this level again")] } else { [] }; }
+    this.catch_up();
+    if this.on_map() { return this.trek_spots(); }
+    if this.phase == "play" { return if this.dug > 0 { [this.hint_button(), again_button("Start this level again")] } else { [this.hint_button(), map_button()] }; }
     if this.wait > 0.0 { [] } else { card_spots(this.buttons()) }
 }
 
 fn on_spot(id) {
+    this.catch_up();
+    if this.on_map() { return this.trek_spot(id); }
+    if id == "hint" { this.show = this.show != true; if this.digs == () { this.digs = make_level(this.level + 1).digs; } sound("idea"); return "keep"; }
     sound("tap");
-    if id == "next" { this.level += 1; }
-    this.build();
-    true
+    // (What a hint shows stays there while this level is tried again)
+    this.trek.level = this.level + 1;
+    if id == "map" { this.last = (); this.open_trek(); return "keep"; }
+    this.trek_play(this.level + if id == "next" { 2 } else { 1 });
+    if id == "show" { this.show = true; }
+    "fresh"
 }
 
 /* ---- Each moment ---- */
 
 fn on_frame(seconds) {
+    this.catch_up();
+    if this.on_map() { return false; }
     this.wait = max(this.wait - seconds, 0.0);
     if demo() && this.demo_level(seconds) { this.time += seconds; return true; }
     if this.phase != "play" { return this.wait > 0.0; }
@@ -181,11 +212,13 @@ fn on_frame(seconds) {
     if held("ArrowRight") || held("d") { dx += 1.0; }
     if held("ArrowUp") || held("w") { dy -= 1.0; }
     if held("ArrowDown") || held("s") { dy += 1.0; }
-    if dx != 0.0 || dy != 0.0 || held(" ") {
+    let dig = held(" ");
+    if !dig { this.pressed = false; } else if this.pressed == true { dig = false; }
+    if dx != 0.0 || dy != 0.0 || dig {
         this.keys = true;
         this.shovel[0] = limit(this.shovel[0] + dx * 7.0 * min(seconds, 0.05), 1.5, 18.5);
         this.shovel[1] = limit(this.shovel[1] + dy * 7.0 * min(seconds, 0.05), 0.5, 24.0);
-        if held(" ") { this.dig(this.shovel[0], this.shovel[1]); }
+        if dig { this.dig(this.shovel[0], this.shovel[1]); }
     }
     // Always in the same small steps, so a level goes the same way on every device
     this.left = min(this.left + seconds, 0.1);
@@ -239,6 +272,7 @@ fn step() {
         this.phase = "won"; this.wait = 0.7; this.last = ();
         while this.stars.len() <= this.level { this.stars.push(0); }
         this.stars[this.level] = max(this.stars[this.level], this.earned());
+        this.trek.level = this.level + 1; this.trek_won(this.earned());
         sound("win");
         fireworks(["hero", "star", "home", "flag"], 0.5);
     } else if this.saved + this.drops.len() < need {
@@ -271,7 +305,7 @@ fn demo_digs(seconds) {
 
 fn earned() { let n = 0; for f in this.found { if f { n += 1; } } n }
 fn finished() { false }
-fn status() { "Level " + (this.level + 1) + ". " + min(this.saved, this.need()) + " of " + this.need() + " drops home, " + this.earned() + " of 3 stars" }
+fn status() { this.catch_up(); if this.on_map() { return "The map. " + counted(this.trek_total(), "star") + " so far"; } "Level " + (this.level + 1) + ". " + min(this.saved, this.need()) + " of " + this.need() + " drops home, " + this.earned() + " of 3 stars" }
 
 /* ---- Drawing ---- */
 
@@ -283,13 +317,17 @@ fn draw() {
     let t = top();
     let high = this.ground.len();
     // The ground, with grass on top and small stones in it
-    lay([[-1, 0, 22, 32]], 0.0, -0.2, "dirt");
+    lay([[-32, 0, 84, 62]], 0.0, -0.2, "dirt");
+    // Layers, darker the deeper they lie, each with a wavy top
+    for k in 0..4 { let y = t + 0.22 + k * 0.3; let c = fade("rim", 0.12); plain_rect(-1.6, y + 0.03, 4.2, 2.0, c); for i in -5..9 { plain_oval(i * 0.24 + k * 0.05, y + 0.003, 0.27, 0.054, c); } }
     for i in 1..70 {
         let x = (i * 37 % 100) / 100.0;
         let y = t + 0.05 + (i * 61 % 127) / 100.0;
         let s = 0.02 + (i % 5) * 0.012;
         if i % 4 == 0 { oval(x, y, s * 1.1, s * 0.8, "dirt3"); } else { plain_oval(x, y, s * 1.5, s, if i % 3 == 0 { "dirt3" } else { "dirt2" }); }
     }
+    for i in 0..30 { let x = if i % 2 == 0 { -0.1 - luck(i) * 1.45 } else { 1.05 + luck(i) * 1.45 }; let y = t + 0.08 + luck(i + 70) * 1.3; let s = 0.03 + luck(i + 9) * 0.05; if i % 3 == 0 { oval(x, y, s * 1.1, s * 0.8, "dirt3"); } else { plain_oval(x, y, s * 1.5, s, if i % 3 == 1 { "dirt3" } else { "dirt2" }); } }
+    if this.on_map() { this.draw_trek(); return; }
     // Tunnels, with round ends: their edges, then inside, a little lower so the roof is in shadow
     let caves = stretches(this.ground, 0, 0);
     lay(caves, 0.31, 0.0, "rim");
@@ -304,19 +342,30 @@ fn draw() {
     // Rock: a dark edge, a body, a lit top, and boulders in it
     let rocks = stretches(this.ground, 2, 2);
     lay(rocks, 0.35, 0.0, "rockedge");
-    lay(rocks, 0.23, 0.0, "rock");
+    lay(rocks, 0.23, 0.0, mix("rock", "light", 0.25));
+    lay(rocks, 0.08, 0.17, "rock");
     for y in 0..high {
         let row = this.ground[y];
         for x in 0..20 {
+            if row[x] != 2 { continue; }
             let n = (x * 7 + y * 3) % 5;
-            if n < 2 && row[x] == 2 { let s = u * (0.9 + n * 0.25); oval((x + 0.5) * u - s / 2, t + (y + 0.45) * u - s / 2, s, s * 0.8, if n == 0 { "rock2" } else { mix("rock", "rockedge", 0.12) }); }
+            if n < 2 { let s = u * (0.9 + n * 0.25); oval((x + 0.5) * u - s / 2, t + (y + 0.45) * u - s / 2, s, s * 0.8, if n == 0 { "rock2" } else { mix("rock", "rockedge", 0.12) }); }
         }
     }
-    // Turf over it all, hanging down in tufts, with blades that sway
-    for i in 0..21 { let s = 0.05 + (i * 7 % 4) * 0.008; plain_oval(i * 0.052 - s / 2 - 0.02, t - 0.012, s * 1.25, s, "grass2"); }
-    plain_rect(-0.05, t - 0.032, 1.1, 0.046, 0.012, "grass");
-    plain_rect(-0.05, t - 0.03, 1.1, 0.008, 0.004, "#ffffff40");
+    // Roots that reach down, then turf over it all, hanging down in tufts, with blades that sway
+    for i in 0..9 { let x = 0.06 + i * 0.112; let long = 0.05 + luck(i + 5) * 0.07; line(x, t, x + 0.012, t + long * 0.6, 0.008, "rim"); line(x + 0.012, t + long * 0.6, x - 0.004, t + long, 0.005, "rim"); line(x + 0.008, t + long * 0.4, x + 0.03, t + long * 0.75, 0.004, "rim"); }
+    for i in -16..27 { let s = 0.06 + ((i + 40) * 7 % 4) * 0.008; plain_oval(i * 0.1 - s * 0.9, t - 0.018, s * 1.8, s, "grass2"); }
+    plain_rect(-1.6, t - 0.032, 4.2, 0.046, 0.012, "grass");
+    plain_rect(-1.6, t - 0.03, 4.2, 0.008, 0.004, "#ffffff40");
     for i in 0..34 { let x = i * 0.031 - 0.01; let bend = sin(this.time * 1.5 + i * 0.7) * 0.008; line(x, t - 0.025, x + bend + (i % 3 - 1) * 0.006, t - 0.052 - (i % 4) * 0.006, 0.007, if i % 2 == 0 { "grass" } else { "grass2" }); }
+    if this.show == true && this.phase == "play" {
+        // Where a hint says to dig, in dashes that go along the tunnel
+        for way in this.digs { for i in 1..way.len() {
+            let a = way[i - 1]; let b = way[i]; let far = distance(a[0], a[1], b[0], b[1]);
+            let n = max((far / 0.9).to_int(), 1);
+            for k in 0..n { let p = (k + 0.2) / n; let q = (k + 0.75) / n; line((a[0] + (b[0] - a[0]) * p) * u, t + (a[1] + (b[1] - a[1]) * p) * u, (a[0] + (b[0] - a[0]) * q) * u, t + (a[1] + (b[1] - a[1]) * q) * u, 0.016, "hint"); }
+        } }
+    }
     for g in 0..3 {
         let s = 0.085 * (1.0 + 0.06 * sin(this.time * 4.0 + g * 2.0));
         if !this.found[g] { let x = this.gems[g][0] * u; let y = t + this.gems[g][1] * u; glow(x - 0.05, y - 0.05, 0.1, 0.1, 0.05, fade("star", 0.5)); picture("star", x - s / 2, y - s / 2, s, s, "star"); }
@@ -357,8 +406,12 @@ fn draw_home(u, t) {
 fn over() {
     badge("Level " + (this.level + 1), 0.03, 0.03, 0.27);
     star_badge(this.earned(), 0.71, 0.03, 0.26);
-    if this.phase == "play" && this.dug > 0 { draw_button(again_button(""), "Try again"); }
-    if this.phase == "play" && this.dug == 0 && this.level == 0 { hint("Slide to dig a tunnel", 0.665); }
+    if this.phase == "play" {
+        draw_button(this.hint_button(), "Hint");
+        if this.dug > 0 { draw_button(again_button(""), "Again"); } else { draw_button(map_button(), "Map"); }
+        if this.show == true && this.dug == 0 { hint("Dig along the dashes, and open the pool last", 0.165); }
+    }
+    if this.phase == "play" && this.dug == 0 && this.level == 0 && this.show != true { hint("Slide to dig a tunnel", 0.665); }
     if this.phase != "play" && this.wait <= 0.0 {
         let won = this.phase == "won";
         draw_card(#{ title: if won { "Home at last!" } else { "Too much goo was lost" }, good: won, stars: if won { this.earned() }, goo: "hero" }, this.buttons());

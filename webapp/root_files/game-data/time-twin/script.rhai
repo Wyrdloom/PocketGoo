@@ -423,7 +423,7 @@ fn status() {
     this.trek_name() + ", " + this.plan.name + ". Run " + this.runs.len() + " of " + this.plan.selves + ", step " + this.steps() + if this.state == "lost" { ". There's no way out from here" } else { "" }
 }
 fn finished() { false }
-fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Time Twin: " + n + " rooms with a little help from myself, " + this.trek_total() + " stars" } }
+fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Time Twin: " + counted(n, "room") + " with a little help from myself, " + counted(this.trek_total(), "star") } }
 
 /* ---- The demo ---- */
 
@@ -660,7 +660,7 @@ fn draw_words(at) {
     for s in spots { if s.says != () { row.push(s); } }
     if this.won == 0 {
         draw_riddle_row(row, #{ rewind: if this.runs_left(this.runs) > 0 && this.steps() > 0 { paint("button") } else { paint("shade") }, hint: "#2f9e55" }, glows);
-        for s in spots { if s.id == "good" { let n = steps_in(this.runs) - steps_in(this.seek); draw_button(s, if n == 1 { "Take back the last step" } else if n == 0 { "Back to the run before" } else { "Go back " + n + " steps" }, paint("good"), true); } }
+        for s in spots { if s.id == "good" { let n = steps_in(this.runs) - steps_in(this.seek); draw_button(s, if n == 1 { "Take back the last step" } else if n == 0 { "Back to the run before" } else { "Go back " + counted(n, "step") }, paint("good"), true); } }
     }
     let me = hall.at[this.me()];
     if this.tip.len() == 1 && this.tip != "." { draw_way(me[1], 0.35, me[0], "urdl".index_of(this.tip), "star"); }

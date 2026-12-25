@@ -388,32 +388,82 @@ fn end_year() {
 /* ---- What can be pressed ---- */
 
 fn high() { view_height() }
+
+// Held sideways, with enough room on each side of the view, the scene is larger and at the left, and what's said and chosen is
+// larger and at the right. Those are placed as on an upright phone, and the functions named side_ put them there, by
+// [where the view's left edge goes, times as large, times as large as the scene is, where the scene's middle is]
+fn side_at() {
+    let b = spare()[0]; if b < 0.75 { return [0.0, 1.0, 1.0, 0.5]; }
+    b = min(b, 1.2); let all = b * 2.0 + 1.0; let k = min(all * 0.47, 1.37); let scene = all - k;
+    [1.0 + b - k, k, scene, scene / 2.0 - b]
+}
+// What's in the upper part of the view goes from its top down, and all else from its foot up
+fn side_y(a, y) { if y < 0.5 { y * a[1] } else { 1.6 - (1.6 - y) * a[1] } }
+fn side_spot(a, s) { let k = a[1]; if k == 1.0 { return s; } s.x = a[0] + s.x * k; s.y = side_y(a, s.y); s.w *= k; s.h *= k; s }
+fn on_spot_box(a) { if a[1] == 1.0 { #{ id: "on", x: 0.0, y: 0.26, w: 1.0, h: this.high() - 0.27, label: "Go on" } } else { #{ id: "on", x: a[3] - a[2] / 2.0 + 0.02, y: 0.02, w: a[2] + a[1] - 0.04, h: 1.56, label: "Go on" } } }
+fn side_rect(a, x, y, w, h, round, color) { let k = a[1]; if k == 1.0 { rect(x, y, w, h, round, color); return; } rect(a[0] + x * k, side_y(a, y), w * k, h * k, round * k, color); }
+fn side_plain_rect(a, x, y, w, h, color) { let k = a[1]; if k == 1.0 { plain_rect(x, y, w, h, color); return; } plain_rect(a[0] + x * k, side_y(a, y), w * k, h * k, color); }
+fn side_oval(a, x, y, w, h, color) { let k = a[1]; if k == 1.0 { oval(x, y, w, h, color); return; } oval(a[0] + x * k, side_y(a, y), w * k, h * k, color); }
+fn side_sign(a, kind, x, y, w, h, color) { let k = a[1]; if k == 1.0 { sign(kind, x, y, w, h, color); return; } sign(kind, a[0] + x * k, side_y(a, y), w * k, h * k, color); }
+fn side_plain_sign(a, kind, x, y, w, h, color) { let k = a[1]; if k == 1.0 { plain_sign(kind, x, y, w, h, color); return; } plain_sign(kind, a[0] + x * k, side_y(a, y), w * k, h * k, color); }
+fn side_line(a, x, y, to_x, to_y, w, color) { let k = a[1]; if k == 1.0 { line(x, y, to_x, to_y, w, color); return; } line(a[0] + x * k, side_y(a, y), a[0] + to_x * k, side_y(a, to_y), w * k, color); }
+fn side_text(a, words, x, y, size, color) { let k = a[1]; if k == 1.0 { text(words, x, y, size, color); return; } text(words, a[0] + x * k, side_y(a, y), size * k, color); }
+fn side_text_left(a, words, x, y, size, color) { let k = a[1]; if k == 1.0 { text_left(words, x, y, size, color); return; } text_left(words, a[0] + x * k, side_y(a, y), size * k, color); }
+fn side_text_box(a, words, x, y, w, h, size, color) { let k = a[1]; if k == 1.0 { text_box(words, x, y, w, h, size, color); return; } text_box(words, a[0] + x * k, side_y(a, y), w * k, h * k, size * k, color); }
+fn side_goo(a, look) { let k = a[1]; if k == 1.0 { goo(look); return; } look.x = a[0] + look.x * k; look.y = side_y(a, look.y); look.size *= k; goo(look); }
+fn side_good(a, g, x, y, size) { if a[1] == 1.0 { draw_good(g, x, y, size); return; } draw_good(g, a[0] + x * a[1], side_y(a, y), size * a[1]); }
+fn side_lean(a, lean, x, y, size) { if a[1] == 1.0 { draw_lean(lean, x, y, size); return; } draw_lean(lean, a[0] + x * a[1], side_y(a, y), size * a[1]); }
+fn side_hammer(a, x, y, size) { if a[1] == 1.0 { draw_hammer(x, y, size); return; } draw_hammer(a[0] + x * a[1], side_y(a, y), size * a[1]); }
+fn side_badge(a, kind, color, words, x, y, w) {
+    if a[1] == 1.0 { badge(kind, color, words, x, y, w); return; }
+    side_rect(a, x, y, w, 0.085, 0.042, "shade"); side_sign(a, kind, x + 0.018, y + 0.014, 0.057, 0.057, color); side_text(a, words, x + 0.085 + (w - 0.1) / 2.0, y + 0.044, fits(words, w - 0.11, 0.048), "light");
+}
+fn side_hint(a, words, y) {
+    if a[1] == 1.0 { hint(words, y); return; }
+    let size = min(0.046, 1.5 / words.len()); let w = words.len() * size * 0.53 + 0.09;
+    side_rect(a, 0.5 - w / 2.0, y - 0.044, w, 0.088, 0.044, "shade"); side_text(a, words, 0.5, y + 0.002, size, "light");
+}
+fn side_button(a, b, words) { side_button(a, b, words, "button", true); }
+fn side_button(a, b, words, color, on) {
+    if a[1] == 1.0 { draw_button(b, words, color, on); return; }
+    side_rect(a, b.x, b.y, b.w, b.h, min(b.h * 0.42, 0.055), if on { color } else { "off" });
+    side_text(a, words, b.x + b.w / 2.0, b.y + b.h / 2.0 + 0.002, fits(words, b.w - 0.05, min(b.h * 0.46, 0.056)), if on && color == "button" { paint("button_ink") } else { "light" });
+}
+// The dark board under what's chosen from, from a height down to the foot of the view
+fn side_board(a, y, h) { if a[1] == 1.0 { rect(-1.5, y, 4.0, h, 0.05, "bark"); } else { rect(a[0] - 0.01, side_y(a, y) - 0.01, 3.0, 2.0, 0.07, "bark"); } }
+// The camera, moved so what it would show in the middle of an upright view at the height `from` is `k` times as large, in the
+// scene's middle, at the height `to`
+fn side_camera(x, y, z, to_y, to_z, angle, k, middle, from, to) {
+    let up = y - to_y; let back = z - to_z; let far = hypot(up, back); let half = tan(angle / 2.0 / 57.29578) / k; let wide = half * 2.0 * far;
+    let dx = (0.5 - middle) * wide; let lift = (to - 0.8 - (from - 0.8) * k) * wide; let dy = lift * back / far; let dz = -lift * up / far;
+    camera(x + dx, y + dy, z + dz, x + dx, to_y + dy, to_z + dz, atan(half) * 57.29578 * 2.0);
+}
 fn book_spot() { #{ id: "book", x: 0.86, y: 0.135, w: 0.115, h: 0.105, label: "The book" } }
 fn answer_y(n) { if n == 2 { 1.19 } else { 1.115 } }
 
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.book >= 0 { return this.book_spots(); }
-    let all = [];
+    let all = []; let a = side_at();
     switch this.phase {
         "court" => {
             let list = this.ask.answers;
-            for k in 0..list.len() { all.push(#{ id: "a" + k, x: 0.03, y: answer_y(list.len()) + k * 0.157, w: 0.94, h: 0.147, label: list[k].says + hint_words(list[k], this.ask.law != ()) }); }
-            if this.ask.id != "law" && this.ask.id != "crown" { all.push(book_spot()); }
+            for k in 0..list.len() { all.push(side_spot(a, #{ id: "a" + k, x: 0.03, y: answer_y(list.len()) + k * 0.157, w: 0.94, h: 0.147, label: list[k].says + hint_words(list[k], this.ask.law != ()) })); }
+            if this.ask.id != "law" && this.ask.id != "crown" { all.push(side_spot(a, book_spot())); }
         }
-        "reply" => all.push(#{ id: "on", x: 0.0, y: 0.26, w: 1.0, h: this.high() - 0.27, label: "Go on" }),
-        "turn" => all.push(#{ id: "on", x: 0.0, y: 0.26, w: 1.0, h: this.high() - 0.27, label: "Go on" }),
+        "reply" => all.push(this.on_spot_box(a)),
+        "turn" => all.push(this.on_spot_box(a)),
         "send" | "job" => {
-            if this.places.len() == 0 { this.find_places(); }
+            this.know_places(a);
             if this.phase == "job" {
-                for j in this.jobs_here() { all.push(#{ id: j.id, x: j.x, y: j.y, w: j.w, h: j.h, label: j.label }); }
+                for j in this.jobs_here() { all.push(side_spot(a, #{ id: j.id, x: j.x, y: j.y, w: j.w, h: j.h, label: j.label })); }
             } else {
-                for i in 0..this.team.len() { let c = this.card_at(i); let job = this.jobs[this.team[i]]; all.push(#{ id: "h" + i, x: c[0], y: c[1], w: c[2], h: c[3], label: person(this.team[i]).who + if job == () { ", at home" } else { ", in the " + content("lands")[job[0]].short } }); }
-                all.push(#{ id: "end", x: 0.3, y: 1.455, w: 0.67, h: 0.125, label: "End the season" });
-                all.push(#{ id: "clear", x: 0.03, y: 1.455, w: 0.25, h: 0.125, label: "Call everybody home" });
+                for i in 0..this.team.len() { let c = this.card_at(i); let job = this.jobs[this.team[i]]; all.push(side_spot(a, #{ id: "h" + i, x: c[0], y: c[1], w: c[2], h: c[3], label: person(this.team[i]).who + if job == () { ", at home" } else { ", in the " + content("lands")[job[0]].short } })); }
+                all.push(side_spot(a, #{ id: "end", x: 0.3, y: 1.455, w: 0.67, h: 0.125, label: "End the season" }));
+                all.push(side_spot(a, #{ id: "clear", x: 0.03, y: 1.455, w: 0.25, h: 0.125, label: "Call everybody home" }));
             }
             for i in 0..this.open { let p = this.places[i]; all.push(#{ id: "land" + i, x: p[0], y: p[1], w: p[2], h: p[3], label: this.land_words(i) }); }
-            all.push(book_spot());
+            all.push(side_spot(a, book_spot()));
         }
         "fin" => { return card_spots([["on", "Go on"], ["again", "Again", "Tell the story again"]]); }
         _ => {}
@@ -504,7 +554,7 @@ fn on_frame(seconds) {
     this.phase == "court"
 }
 fn show_marks() {
-    look_map();
+    look_map(side_at());
     let at = [0, 0, 0, 0];
     for m in this.marks { let l = content("lands")[m[0]]; rise_at(m[1], l.x, 1.0 + at[m[0]] * 0.8, l.z, 0.075, m[2]); at[m[0]] += 1; }
 }
@@ -520,13 +570,14 @@ fn season_color(color, n) { switch n % 4 { 0 => color, 1 => mix(color, "#ffe04a"
 fn leaf_color(k, n) { switch n % 4 { 0 => if k % 3 == 0 { "#9be05a" } else { "#5cc048" }, 1 => if k % 2 == 0 { "#4faa3f" } else { "#6cc04a" }, 2 => ["#f0902f", "#e8603a", "#f5c03a"][k % 3], _ => if k % 2 == 0 { "#dfeaf8" } else { "#c9dcef" } } }
 fn pale(color, part) { mix("gray", color, part) }
 
-fn draw_court() {
+fn draw_court(a) {
     let part = this.restored();
     let glow = glide("all", part);
     let ride = this.phase == "ride" || this.phase == "fin";
     // (Closer to the Goo-Go-Round at the end)
     let near = glide("near", if ride { 1.0 } else { 0.0 });
-    camera(0, 2.9 - near * 0.3, 8.4 - near * 2.1, 0, -0.28 + near * 0.5, 0, 36 + near * 3.0);
+    if a[1] == 1.0 { camera(0, 2.9 - near * 0.3, 8.4 - near * 2.1, 0, -0.28 + near * 0.5, 0, 36 + near * 3.0); }
+    else { let k = min(a[2] * 0.82, 1.4); let on = 1.0 - near; side_camera(0.0, 2.9 - near * 0.3, 8.4 - near * 2.1, -0.28 + near * 0.5, 0.0, 36.0 + near * 3.0, 1.0 + (k - 1.0) * on, 0.5 + (a[3] - 0.5) * on, 0.55, 0.55 + 0.33 * on); }
     sky(mix("graysky", "sky", 0.25 + glow * 0.75), mix("grayhaze", "haze", 0.25 + glow * 0.75));
     let n = this.season;
     let name = "court";
@@ -645,23 +696,27 @@ fn draw_people() {
 
 /* ---- The map of the lands ---- */
 
-fn look_map() { camera(0, 13.4, 8.7, 0, 0, 0.62, 33); }
+fn look_map(a) { if a[1] == 1.0 { camera(0, 13.4, 8.7, 0, 0, 0.62, 33); } else { side_camera(0.0, 13.4, 8.7, 0.0, 0.62, 33.0, map_size(a), a[3], 0.72, 0.8); } }
+fn map_size(a) { if a[1] == 1.0 { 1.0 } else { min(a[2] * 0.96, 1.6) } }
+// Where the lands are on the view, found again when a phone was turned
+fn know_places(a) { if this.places.len() == 0 || (this.places_at ?? 0.5) != a[3] { this.find_places(a); if (this.places_at ?? 0.5) != a[3] { this.places_at = a[3]; } } }
 
-fn find_places() {
-    look_map();
+fn find_places(a) {
+    look_map(a); let k = map_size(a);
     let all = [];
     for l in content("lands") {
-        let a = on_screen(l.x - l.r, 0.3, l.z - l.r * 0.9);
-        let b = on_screen(l.x + l.r, 0.3, l.z + l.r * 0.85);
+        let from = on_screen(l.x - l.r, 0.3, l.z - l.r * 0.9);
+        let to = on_screen(l.x + l.r, 0.3, l.z + l.r * 0.85);
         let c = on_screen(l.x, 0.3, l.z);
-        let w = limit(b.x - a.x, 0.3, 0.43);
-        all.push([limit(c.x - w / 2.0, 0.02, 0.98 - w), a.y, w, b.y - a.y]);
+        let w = limit(to.x - from.x, 0.3 * k, 0.43 * k);
+        let edge = if k == 1.0 { [0.02, 0.98] } else { [a[3] - 0.48 * k, a[3] + 0.48 * k] };
+        all.push([limit(c.x - w / 2.0, edge[0], edge[1] - w), from.y, w, to.y - from.y]);
     }
     this.places = all;
 }
 
-fn draw_map() {
-    look_map();
+fn draw_map(a) {
+    look_map(a);
     let glow = glide("all", this.restored());
     let n = this.season;
     sky("sky", "haze");
@@ -816,36 +871,36 @@ fn draw_things(i, part, n, deco) {
 fn draw_good(g, x, y, size) { picture(goods()[g], x, y, size, size); }
 fn signed(n) { if n > 0 { "+" + n } else { "" + n } }
 
-fn draw_top() {
+fn draw_top(a) {
     let sum = if this.phase == "send" || this.phase == "job" { this.add_up().does } else { () };
     for g in 0..4 {
         let x = 0.022 + g * 0.241;
         let v = glide("have" + g, this.have[g] * 1.0);
-        rect(x, 0.02, 0.232, 0.1, 0.035, "shade");
-        draw_good(g, x + 0.012, 0.031, 0.055);
-        text("" + v.round().to_int(), x + if sum == () { 0.142 } else { 0.105 }, 0.06, 0.05, "light");
-        if sum != () { text(signed(sum[g]), x + 0.182, 0.061, 0.037, if sum[g] < 0 { "#ff9aa5" } else { "#9df0b2" }); }
-        rect(x + 0.016, 0.097, 0.2, 0.014, 0.007, "#00000060");
-        if v > 3.0 { plain_rect(x + 0.016, 0.097, 0.2 * v / 100.0, 0.014, if this.have[g] <= 15 { "#ff7b88" } else if g == 0 { "#ff8f7a" } else if g == 1 { "gold" } else if g == 2 { "#b9c4dc" } else { "#ff8fcf" }); }
+        side_rect(a, x, 0.02, 0.232, 0.1, 0.035, "shade");
+        side_good(a, g, x + 0.012, 0.031, 0.055);
+        side_text(a, "" + v.round().to_int(), x + if sum == () { 0.142 } else { 0.105 }, 0.06, 0.05, "light");
+        if sum != () { side_text(a, signed(sum[g]), x + 0.182, 0.061, 0.037, if sum[g] < 0 { "#ff9aa5" } else { "#9df0b2" }); }
+        side_rect(a, x + 0.016, 0.097, 0.2, 0.014, 0.007, "#00000060");
+        if v > 3.0 { side_plain_rect(a, x + 0.016, 0.097, 0.2 * v / 100.0, 0.014, if this.have[g] <= 15 { "#ff7b88" } else if g == 0 { "#ff8f7a" } else if g == 1 { "gold" } else if g == 2 { "#b9c4dc" } else { "#ff8fcf" }); }
     }
     let name = time_of_year(this.season) + ", year " + (this.season / 4 + 1);
-    badge(["flower", "sun", "leaf", "star"][this.season % 4], ["#ff9fc8", "gold", "#ff9a4a", "#cfe8ff"][this.season % 4], name, 0.022, 0.14, 0.42);
-    if this.wish != () && this.phase == "send" { rect(0.022, 0.233, 0.8, 0.062, 0.03, "shade"); sign(if this.wish_met() { "check" } else { "star" }, 0.036, 0.242, 0.044, 0.044, if this.wish_met() { "#9df0b2" } else { "gold" }); text(this.wish.says, 0.452, 0.265, fits(this.wish.says, 0.7, 0.036), "light"); }
+    side_badge(a, ["flower", "sun", "leaf", "star"][this.season % 4], ["#ff9fc8", "gold", "#ff9a4a", "#cfe8ff"][this.season % 4], name, 0.022, 0.14, 0.42);
+    if this.wish != () && this.phase == "send" { side_rect(a, 0.022, 0.233, 0.8, 0.062, 0.03, "shade"); side_sign(a, if this.wish_met() { "check" } else { "star" }, 0.036, 0.242, 0.044, 0.044, if this.wish_met() { "#9df0b2" } else { "gold" }); side_text(a, this.wish.says, 0.452, 0.265, fits(this.wish.says, 0.7, 0.036), "light"); }
 }
-fn draw_book_button() {
+fn draw_book_button(a) {
     let b = book_spot();
-    rect(b.x, b.y, b.w, b.h, 0.03, "button");
-    rect(b.x + 0.02, b.y + 0.022, 0.075, 0.062, 0.008, "cream");
-    plain_rect(b.x + 0.055, b.y + 0.022, 0.005, 0.062, "#b98350");
-    for k in 0..3 { plain_rect(b.x + 0.027, b.y + 0.033 + k * 0.015, 0.022, 0.005, "off"); plain_rect(b.x + 0.066, b.y + 0.033 + k * 0.015, 0.022, 0.005, "off"); }
+    side_rect(a, b.x, b.y, b.w, b.h, 0.03, "button");
+    side_rect(a, b.x + 0.02, b.y + 0.022, 0.075, 0.062, 0.008, "cream");
+    side_plain_rect(a, b.x + 0.055, b.y + 0.022, 0.005, 0.062, "#b98350");
+    for k in 0..3 { side_plain_rect(a, b.x + 0.027, b.y + 0.033 + k * 0.015, 0.022, 0.005, "off"); side_plain_rect(a, b.x + 0.066, b.y + 0.033 + k * 0.015, 0.022, 0.005, "off"); }
 }
 
 // What something does, as pictures with numbers, in a row that begins at x or ends there
-fn draw_does(does, x, y, size, ends_there, ink) {
+fn draw_does(a, does, x, y, size, ends_there, ink) {
     let long = 0.0;
     for d in does { if d != 0 { long += does_wide(d, size); } }
     let at = if ends_there { x - long } else { x };
-    for g in 0..4 { if does[g] != 0 { draw_good(g, at, y - size / 2.0, size); text_left(signed(does[g]), at + size * 1.12, y + 0.002, size * 0.92, if ink { if does[g] > 0 { "good" } else { "bad" } } else if does[g] > 0 { "#9df0b2" } else { "#ffb0b8" }); at += does_wide(does[g], size); } }
+    for g in 0..4 { if does[g] != 0 { side_good(a, g, at, y - size / 2.0, size); side_text_left(a, signed(does[g]), at + size * 1.12, y + 0.002, size * 0.92, if ink { if does[g] > 0 { "good" } else { "bad" } } else if does[g] > 0 { "#9df0b2" } else { "#ffb0b8" }); at += does_wide(does[g], size); } }
     long
 }
 fn does_wide(d, size) { size * (1.42 + 0.56 * signed(d).len()) }
@@ -854,81 +909,81 @@ fn lean_sign(lean) { switch lean { "all" => "flower", "you" => "shield", "king" 
 fn lean_color(lean) { switch lean { "all" => "#e85fa0", "you" => "#2f7de0", "king" => "#8b4fd8", _ => "#e89a1f" } }
 fn draw_lean(lean, x, y, size) { sign(lean_sign(lean), x, y, size, size, lean_color(lean)); }
 
-fn draw_said(who, says) {
+fn draw_said(a, who, says) {
     let p = person(who);
     let y = 0.79;
-    rect(0.03, y, 0.94, 0.3, 0.05, p.color);
-    rect(0.042, y + 0.012, 0.916, 0.276, 0.04, "#fffdf6");
+    side_rect(a, 0.03, y, 0.94, 0.3, 0.05, p.color);
+    side_rect(a, 0.042, y + 0.012, 0.916, 0.276, 0.04, "#fffdf6");
     let w = min(p.who.len() * 0.029 + 0.08, 0.55);
-    rect(0.93 - w, y - 0.042, w, 0.076, 0.036, p.color);
-    text(p.who, 0.93 - w / 2.0, y - 0.002, 0.044, "light");
-    text_box(says, 0.08, y + 0.035, 0.84, 0.235, 0.05, "ink");
+    side_rect(a, 0.93 - w, y - 0.042, w, 0.076, 0.036, p.color);
+    side_text(a, p.who, 0.93 - w / 2.0, y - 0.002, 0.044, "light");
+    side_text_box(a, says, 0.08, y + 0.035, 0.84, 0.235, 0.05, "ink");
 }
 
-fn draw_answers() {
+fn draw_answers(a) {
     let list = this.ask.answers;
     let law = this.ask.law != ();
     for k in 0..list.len() {
-        let a = list[k];
+        let one = list[k];
         let y = answer_y(list.len()) + k * 0.157;
-        rect(0.03, y, 0.94, 0.147, 0.045, "panel");
-        draw_lean(a.lean, 0.052, y + 0.041, 0.065);
-        let plain = a.does == [0, 0, 0, 0] && a.joins == ();
-        text_left(a.says, 0.138, y + if plain { 0.075 } else { 0.046 }, min(0.047, 1.56 / a.says.len()), "ink");
-        let x = 0.14 + draw_does(a.does, 0.14, y + 0.105, 0.043, false, true);
-        if law { text_left("each season", x + 0.005, y + 0.106, 0.036, "off"); }
-        if a.joins != () { sign("heart", x, y + 0.085, 0.042, 0.042, "pie"); text_left("joins you", x + 0.052, y + 0.106, 0.036, "off"); x += 0.23; }
-        if a.later != () { oval(x, y + 0.085, 0.042, 0.042, "off"); line(x + 0.021, y + 0.106, x + 0.021, y + 0.093, 0.005, "light"); line(x + 0.021, y + 0.106, x + 0.03, y + 0.106, 0.005, "light"); text_left("more to come", x + 0.052, y + 0.106, 0.036, "off"); }
+        side_rect(a, 0.03, y, 0.94, 0.147, 0.045, "panel");
+        side_lean(a, one.lean, 0.052, y + 0.041, 0.065);
+        let plain = one.does == [0, 0, 0, 0] && one.joins == ();
+        side_text_left(a, one.says, 0.138, y + if plain { 0.075 } else { 0.046 }, min(0.047, 1.56 / one.says.len()), "ink");
+        let x = 0.14 + draw_does(a, one.does, 0.14, y + 0.105, 0.043, false, true);
+        if law { side_text_left(a, "each season", x + 0.005, y + 0.106, 0.036, "off"); }
+        if one.joins != () { side_sign(a, "heart", x, y + 0.085, 0.042, 0.042, "pie"); side_text_left(a, "joins you", x + 0.052, y + 0.106, 0.036, "off"); x += 0.23; }
+        if one.later != () { side_oval(a, x, y + 0.085, 0.042, 0.042, "off"); side_line(a, x + 0.021, y + 0.106, x + 0.021, y + 0.093, 0.005, "light"); side_line(a, x + 0.021, y + 0.106, x + 0.03, y + 0.106, 0.005, "light"); side_text_left(a, "more to come", x + 0.052, y + 0.106, 0.036, "off"); }
     }
 }
 
-fn draw_reply() {
+fn draw_reply(a) {
     let r = this.reply;
-    draw_said(this.ask.who, r.says);
-    rect(0.1, 1.125, 0.8, 0.085, 0.042, "shade");
-    text(if demo() { r.words } else { "You: " + r.words }, 0.5, 1.169, min(0.042, 1.36 / (r.words.len() + 5)), "light");
+    draw_said(a, this.ask.who, r.says);
+    side_rect(a, 0.1, 1.125, 0.8, 0.085, 0.042, "shade");
+    side_text(a, if demo() { r.words } else { "You: " + r.words }, 0.5, 1.169, min(0.042, 1.36 / (r.words.len() + 5)), "light");
     let w = all_wide(r.does, 0.075);
-    if w > 0.0 { rect(0.5 - w / 2.0 - 0.03, 1.235, w + 0.05, 0.12, 0.055, "shade"); draw_does(r.does, 0.5 - w / 2.0, 1.295, 0.075, false, false); }
-    else if r.joins != "" || this.ask.law != () || this.ask.id == "crown" { hint(if this.ask.law != () { "It's a law from today" } else { "So that's settled" }, 1.29); }
-    draw_button(#{ x: 0.2, y: 1.41, w: 0.6, h: 0.13 }, if r.joins != "" { "Welcome!" } else { "Go on" });
+    if w > 0.0 { side_rect(a, 0.5 - w / 2.0 - 0.03, 1.235, w + 0.05, 0.12, 0.055, "shade"); draw_does(a, r.does, 0.5 - w / 2.0, 1.295, 0.075, false, false); }
+    else if r.joins != "" || this.ask.law != () || this.ask.id == "crown" { side_hint(a, if this.ask.law != () { "It's a law from today" } else { "So that's settled" }, 1.29); }
+    side_button(a, #{ x: 0.2, y: 1.41, w: 0.6, h: 0.13 }, if r.joins != "" { "Welcome!" } else { "Go on" });
 }
 
 // A label and a bar for each land
-fn draw_labels() {
-    if this.places.len() == 0 { this.find_places(); }
+fn draw_labels(a) {
+    this.know_places(a);
+    let m = min(map_size(a), 1.35);
     let lands = content("lands");
     for i in 0..4 {
         let p = this.places[i];
         let x = p[0] + p[2] / 2.0;
         let l = this.lands[i];
-        let y = [0.965, 0.945, 0.4, 0.4][i] + 0.02;
-        if i >= this.open { badge("cloud", "light", "Later", x - 0.13, p[1] + p[3] * 0.42, 0.26); continue; }
+        if i >= this.open { let y = p[1] + p[3] * 0.42; if m == 1.0 { badge("cloud", "light", "Later", x - 0.13, y, 0.26); } else { rect(x - 0.13 * m, y, 0.26 * m, 0.085 * m, 0.042 * m, "shade"); sign("cloud", x - 0.112 * m, y + 0.014 * m, 0.057 * m, 0.057 * m, "light"); text("Later", x + 0.035 * m, y + 0.044 * m, 0.048 * m, "light"); } continue; }
         let here = this.phase == "job" && this.at == i;
         let name = lands[i].name;
         if i == 3 { if this.flags.contains("room_name") { name = "Castle of Room"; } else if this.flags.contains("home_name") { name = "Home"; } else if this.flags.contains("wobbly_name") { name = "Wobbly Castle"; } }
-        y = p[1] + p[3] - 0.055;
+        let y = p[1] + p[3] - 0.055 * m;
         // (Above the panel, when it reaches that far)
-        if this.phase == "job" { y = min(y, this.jobs_here()[0].y - 0.27); }
-        rect(x - 0.205, y, 0.41, if l.p < 100 { 0.09 } else { 0.062 }, 0.03, if here { "button" } else { "shade" });
-        text(name, x, y + 0.031, fits(name, 0.36, 0.041), "light");
+        if m == 1.0 && this.phase == "job" { y = min(y, this.jobs_here()[0].y - 0.27); }
+        rect(x - 0.205 * m, y, 0.41 * m, (if l.p < 100 { 0.09 } else { 0.062 }) * m, 0.03 * m, if here { "button" } else { "shade" });
+        text(name, x, y + 0.031 * m, fits(name, 0.36, 0.041) * m, "light");
         if l.p < 100 {
-            rect(x - 0.17, y + 0.062, 0.34, 0.014, 0.007, "#00000070");
+            rect(x - 0.17 * m, y + 0.062 * m, 0.34 * m, 0.014 * m, 0.007 * m, "#00000070");
             let v = glide("bar" + i, l.p * 1.0);
-            if v > 2.0 { plain_rect(x - 0.17, y + 0.062, 0.34 * v / 100.0, 0.014, "#9df0b2"); }
-            for k in 1..5 { plain_rect(x - 0.17 + k * 0.068, y + 0.062, 0.003, 0.014, "#ffffff90"); }
+            if v > 2.0 { plain_rect(x - 0.17 * m, y + 0.062 * m, 0.34 * m * v / 100.0, 0.014 * m, "#9df0b2"); }
+            for k in 1..5 { plain_rect(x - 0.17 * m + k * 0.068 * m, y + 0.062 * m, 0.003 * m, 0.014 * m, "#ffffff90"); }
         }
         if l.sad >= 0 {
             // Somebody needs help here
-            let b = 0.13 + abs(wave(2.2, i)) * 0.006;
-            let ty = p[1] + 0.01;
-            rect(x - b / 2.0, ty, b, b * 0.86, 0.04, "light");
-            draw_good(l.sad, x - 0.047, ty + 0.018, 0.075);
-            text("!", x + 0.043, ty + 0.057, 0.08, "bad");
+            let b = (0.13 + abs(wave(2.2, i)) * 0.006) * m;
+            let ty = p[1] + 0.01 * m;
+            rect(x - b / 2.0, ty, b, b * 0.86, 0.04 * m, "light");
+            draw_good(l.sad, x - 0.047 * m, ty + 0.018 * m, 0.075 * m);
+            text("!", x + 0.043 * m, ty + 0.057 * m, 0.08 * m, "bad");
         }
     }
     if this.phase == "send" || this.phase == "job" {
         // What each friend who's out is going to do
-        look_map();
+        look_map(a);
         let count = [0, 0, 0, 0];
         for who in this.team {
             let job = this.jobs[who];
@@ -936,20 +991,20 @@ fn draw_labels() {
             let l = lands[job[0]];
             let at = on_screen(l.x - 0.75 + count[job[0]] * 0.72, 1.15, l.z + 1.25 - (count[job[0]] % 2) * 0.2);
             count[job[0]] += 1;
-            oval(at.x - 0.028, at.y - 0.034, 0.056, 0.056, "light");
+            oval(at.x - 0.028 * m, at.y - 0.034 * m, 0.056 * m, 0.056 * m, "light");
             switch job[1] {
-                "gather" => draw_good(l.good, at.x - 0.019, at.y - 0.025, 0.038),
-                "help" => plain_sign("heart", at.x - 0.018, at.y - 0.023, 0.036, 0.036, "pie"),
-                "deco" => plain_sign("flower", at.x - 0.019, at.y - 0.025, 0.038, 0.038, "#e85fa0"),
-                _ => draw_hammer(at.x - 0.019, at.y - 0.025, 0.038)
+                "gather" => draw_good(l.good, at.x - 0.019 * m, at.y - 0.025 * m, 0.038 * m),
+                "help" => plain_sign("heart", at.x - 0.018 * m, at.y - 0.023 * m, 0.036 * m, 0.036 * m, "pie"),
+                "deco" => plain_sign("flower", at.x - 0.019 * m, at.y - 0.025 * m, 0.038 * m, 0.038 * m, "#e85fa0"),
+                _ => draw_hammer(at.x - 0.019 * m, at.y - 0.025 * m, 0.038 * m)
             }
         }
     }
 }
 fn draw_hammer(x, y, s) { rect(x + s * 0.42, y + s * 0.3, s * 0.17, s * 0.7, s * 0.05, "wood", 0.0); rect(x + s * 0.12, y + s * 0.05, s * 0.76, s * 0.34, s * 0.08, "#7f8aa5"); }
 
-fn draw_send() {
-    rect(-1.5, 1.19, 4.0, 1.6, 0.05, "bark");
+fn draw_send(a) {
+    side_board(a, 1.19, 1.6);
     let helpers = content("helpers");
     let lands = content("lands");
     for i in 0..this.team.len() {
@@ -958,44 +1013,44 @@ fn draw_send() {
         let p = person(who);
         let job = this.jobs[who];
         let on = this.picked == who;
-        rect(c[0], c[1], c[2], c[3], 0.035, if on { "gold" } else if job == () { "panel" } else { "#d9d2ea" });
+        side_rect(a, c[0], c[1], c[2], c[3], 0.035, if on { "gold" } else if job == () { "panel" } else { "#d9d2ea" });
         let size = min(c[2] * 0.66, 0.115);
-        goo(#{ name: "card " + who, x: c[0] + c[2] / 2.0 - size / 2.0, y: c[1] + 0.016, size: size, color: p.color, mood: if job == () { p.mood ?? "happy" } else { "joy" } });
-        text(p.who, c[0] + c[2] / 2.0, c[1] + 0.155, fits(p.who, c[2] - 0.004, 0.037), "ink");
-        if job == () { this.draw_best(helpers[who].best, c[0] + c[2] / 2.0, c[1] + 0.195); } else { text(lands[job[0]].short, c[0] + c[2] / 2.0, c[1] + 0.195, 0.032, "#5b4a80"); }
+        side_goo(a, #{ name: "card " + who, x: c[0] + c[2] / 2.0 - size / 2.0, y: c[1] + 0.016, size: size, color: p.color, mood: if job == () { p.mood ?? "happy" } else { "joy" } });
+        side_text(a, p.who, c[0] + c[2] / 2.0, c[1] + 0.155, fits(p.who, c[2] - 0.004, 0.037), "ink");
+        if job == () { this.draw_best(a, helpers[who].best, c[0] + c[2] / 2.0, c[1] + 0.195); } else { side_text(a, lands[job[0]].short, c[0] + c[2] / 2.0, c[1] + 0.195, 0.032, "#5b4a80"); }
     }
     let left = 0;
     for w in this.team { if this.jobs[w] == () { left += 1; } }
-    draw_button(#{ x: 0.03, y: 1.455, w: 0.25, h: 0.125 }, "All home", "#7a63b0", left < this.team.len());
-    draw_button(#{ x: 0.3, y: 1.455, w: 0.67, h: 0.125 }, if left == 0 { "End the season" } else if left == this.team.len() { "Rest this season" } else { "End, " + left + " at home" }, if left == 0 { "good" } else { "button" }, true);
-    if left > 0 && !this.talking() && this.picked != "" && this.wish == () { hint("Tap a land for " + person(this.picked).who, 0.276); }
+    side_button(a, #{ x: 0.03, y: 1.455, w: 0.25, h: 0.125 }, "All home", "#7a63b0", left < this.team.len());
+    side_button(a, #{ x: 0.3, y: 1.455, w: 0.67, h: 0.125 }, if left == 0 { "End the season" } else if left == this.team.len() { "Rest this season" } else { "End, " + left + " at home" }, if left == 0 { "good" } else { "button" }, true);
+    if left > 0 && !this.talking() && this.picked != "" && this.wish == () { side_hint(a, "Tap a land for " + person(this.picked).who, 0.276); }
 }
 // What a friend is best at, as a small picture
-fn draw_best(best, x, y) {
-    if best == "both" { draw_hammer(x - 0.045, y - 0.02, 0.038); draw_good(3, x + 0.007, y - 0.02, 0.038); return; }
+fn draw_best(a, best, x, y) {
+    if best == "both" { side_hammer(a, x - 0.045, y - 0.02, 0.038); side_good(a, 3, x + 0.007, y - 0.02, 0.038); return; }
     let g = goods().index_of(best);
-    if g >= 0 { draw_good(g, x - 0.04, y - 0.02, 0.038); } else { draw_hammer(x - 0.04, y - 0.02, 0.038); }
-    plain_sign("star", x + 0.006, y - 0.016, 0.03, 0.03, "#e89a1f");
+    if g >= 0 { side_good(a, g, x - 0.04, y - 0.02, 0.038); } else { side_hammer(a, x - 0.04, y - 0.02, 0.038); }
+    side_plain_sign(a, "star", x + 0.006, y - 0.016, 0.03, 0.03, "#e89a1f");
 }
 
-fn draw_job() {
+fn draw_job(a) {
     let list = this.jobs_here();
     let top = list[0].y - 0.16;
-    rect(-1.5, top, 4.0, 1.8, 0.05, "bark");
+    side_board(a, top, 1.8);
     let p = person(this.picked);
-    goo(#{ name: "job goo", x: 0.035, y: top + 0.022, size: 0.12, color: p.color, mood: "happy" });
-    text_left(p.who + ", in the " + content("lands")[this.at].short, 0.18, top + 0.055, 0.047, "light");
-    text_left(content("helpers")[this.picked].about, 0.18, top + 0.108, 0.036, "#d9ccf5");
+    side_goo(a, #{ name: "job goo", x: 0.035, y: top + 0.022, size: 0.12, color: p.color, mood: "happy" });
+    side_text_left(a, p.who + ", in the " + content("lands")[this.at].short, 0.18, top + 0.055, 0.047, "light");
+    side_text_left(a, content("helpers")[this.picked].about, 0.18, top + 0.108, 0.036, "#d9ccf5");
     for j in list {
-        if j.id == "back" { draw_button(j, "Back", "#7a63b0", true); continue; }
-        rect(j.x, j.y, j.w, j.h, 0.04, "panel");
-        switch j.id { "mend" => draw_hammer(0.055, j.y + 0.026, 0.06), "help" => sign("heart", 0.055, j.y + 0.026, 0.06, 0.06, "pie"), "deco" => sign("flower", 0.055, j.y + 0.026, 0.06, 0.06, "#e85fa0"), _ => draw_good(content("lands")[this.at].good, 0.055, j.y + 0.026, 0.06) }
-        text_left(j.words, 0.135, j.y + if j.mend > 0 { 0.038 } else { 0.058 }, 0.043, "ink");
-        if j.mend > 0 { text_left("mends " + j.mend + " of 100", 0.135, j.y + 0.08, 0.034, "off"); }
-        draw_does(j.does, 0.955, j.y + 0.058, 0.044, true, true);
+        if j.id == "back" { side_button(a, j, "Back", "#7a63b0", true); continue; }
+        side_rect(a, j.x, j.y, j.w, j.h, 0.04, "panel");
+        switch j.id { "mend" => side_hammer(a, 0.055, j.y + 0.026, 0.06), "help" => side_sign(a, "heart", 0.055, j.y + 0.026, 0.06, 0.06, "pie"), "deco" => side_sign(a, "flower", 0.055, j.y + 0.026, 0.06, 0.06, "#e85fa0"), _ => side_good(a, content("lands")[this.at].good, 0.055, j.y + 0.026, 0.06) }
+        side_text_left(a, j.words, 0.135, j.y + if j.mend > 0 { 0.038 } else { 0.058 }, 0.043, "ink");
+        if j.mend > 0 { side_text_left(a, "mends " + j.mend + " of 100", 0.135, j.y + 0.08, 0.034, "off"); }
+        draw_does(a, j.does, 0.955, j.y + 0.058, 0.044, true, true);
     }
     let l = this.lands[this.at];
-    if l.law >= 0 { let w = content("laws")[this.at].laws[l.law].says; text_left("The law: " + w, 0.31, 1.548, min(0.034, 1.1 / (w.len() + 9)), "#d9ccf5"); }
+    if l.law >= 0 { let w = content("laws")[this.at].laws[l.law].says; side_text_left(a, "The law: " + w, 0.31, 1.548, min(0.034, 1.1 / (w.len() + 9)), "#d9ccf5"); }
 }
 
 /* ---- The book: who remembers what, the laws, and how you rule ---- */
@@ -1056,7 +1111,7 @@ fn draw_book() {
                 let w = laws[i].laws[l.law];
                 draw_lean(w.lean, 0.088, y + 0.095, 0.05);
                 text_left(w.says, 0.152, y + 0.121, min(0.042, 1.4 / w.says.len()), "ink");
-                let end = draw_does(w.does, 0.09, y + 0.19, 0.04, false, true);
+                let end = draw_does([0.0, 1.0], w.does, 0.09, y + 0.19, 0.04, false, true);
                 text_left("each season", 0.095 + end, y + 0.191, 0.034, soft);
                 if this.can_change() { draw_button(#{ x: 0.68, y: 0.468 + i * 0.255, w: 0.25, h: 0.075 }, "Change", "button", true); }
             }
@@ -1096,8 +1151,10 @@ fn draw_book() {
 fn wishes_met() { let n = 0; for w in this.wishes { if w { n += 1; } } n }
 
 fn draw() {
+    // (Worked out once, for everything beside the scene)
+    let a = side_at();
     let map = ["send", "job", "turn", "news"].contains(this.phase);
-    if map { this.draw_map(); } else { this.draw_court(); this.draw_people(); }
+    if map { this.draw_map(a); } else { this.draw_court(a); this.draw_people(); }
     if this.phase == "fin" {
         let e = content("ends")[this.ended];
         let who = if this.ended == "king" { "king" } else if this.ended == "merry" { "boing" } else { "you" };
@@ -1106,28 +1163,28 @@ fn draw() {
         text_box(e.line, 0.14, 1.247, 0.72, 0.112, 0.043, "ink");
         return;
     }
-    if this.phase != "ride" { this.draw_top(); }
-    if map { this.draw_labels(); }
+    if this.phase != "ride" { this.draw_top(a); }
+    if map { this.draw_labels(a); }
     if !this.talking() {
         switch this.phase {
             "court" => {
-                if this.before != "" && this.ask.id != "law" && this.ask.id != "crown" { let words = "Last time: \"" + this.before + "\""; let size = min(0.036, 1.3 / words.len()); let w = words.len() * size * 0.57 + 0.05; rect(0.022, 0.24, w, 0.062, 0.03, "shade"); text(words, 0.022 + w / 2.0, 0.272, size, "light"); }
-                draw_said(this.ask.who, this.ask.says); this.draw_answers(); }
-            "reply" => this.draw_reply(),
-            "send" => this.draw_send(),
-            "job" => this.draw_job(),
+                if this.before != "" && this.ask.id != "law" && this.ask.id != "crown" { let words = "Last time: \"" + this.before + "\""; let size = min(0.036, 1.3 / words.len()); let w = words.len() * size * 0.57 + 0.05; side_rect(a, 0.022, 0.24, w, 0.062, 0.03, "shade"); side_text(a, words, 0.022 + w / 2.0, 0.272, size, "light"); }
+                draw_said(a, this.ask.who, this.ask.says); this.draw_answers(a); }
+            "reply" => this.draw_reply(a),
+            "send" => this.draw_send(a),
+            "job" => this.draw_job(a),
             "turn" => {
                 // What the season brought
                 let words = time_of_year(this.season - 1) + " is over";
-                rect(0.12, 1.21, 0.76, if all_wide(this.sum, 0.06) > 0.0 { 0.24 } else { 0.12 }, 0.06, "shade");
-                text(words, 0.5, 1.275, 0.062, "light");
-                draw_does(this.sum, 0.5 - all_wide(this.sum, 0.06) / 2.0, 1.38, 0.06, false, false);
+                side_rect(a, 0.12, 1.21, 0.76, if all_wide(this.sum, 0.06) > 0.0 { 0.24 } else { 0.12 }, 0.06, "shade");
+                side_text(a, words, 0.5, 1.275, 0.062, "light");
+                draw_does(a, this.sum, 0.5 - all_wide(this.sum, 0.06) / 2.0, 1.38, 0.06, false, false);
             }
             _ => {}
         }
-        if this.phase == "send" || this.phase == "job" || this.phase == "court" && this.ask.id != "law" && this.ask.id != "crown" { draw_book_button(); }
+        if this.phase == "send" || this.phase == "job" || this.phase == "court" && this.ask.id != "law" && this.ask.id != "crown" { draw_book_button(a); }
     }
-    if this.gift != () && this.talking() { let w = all_wide(this.gift, 0.06); rect(0.5 - w / 2.0 - 0.03, 0.3, w + 0.05, 0.1, 0.05, "shade"); draw_does(this.gift, 0.5 - w / 2.0, 0.35, 0.06, false, false); }
+    if this.gift != () && this.talking() { let w = all_wide(this.gift, 0.06); rect(0.5 - w / 2.0 - 0.03, 0.3, w + 0.05, 0.1, 0.05, "shade"); draw_does([0.0, 1.0], this.gift, 0.5 - w / 2.0, 0.35, 0.06, false, false); }
     this.draw_talk();
     if this.book >= 0 && !this.talking() { this.draw_book(); }
 }

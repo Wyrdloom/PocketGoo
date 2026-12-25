@@ -639,3 +639,21 @@ fn where_time_goes() {
         println!("{name:12} {frames:.2} ms a frame, {:.2} ms to draw", began.elapsed().as_secs_f64() / 0.06);
     }
 }
+
+/// A new town shows where its first road and homes could go, and stops showing it once it's under way.
+#[test]
+fn a_new_town_shows_where_its_first_road_and_homes_go() {
+    let mut game = open("goo-city", 0, 3).unwrap();
+    game.frame(0.05).unwrap();
+    press_spot(&mut game, "skip");
+    let places = |game: &Player| game.state()["places"].as_array().unwrap().clone();
+    press_spot(&mut game, "tool road");
+    let road = places(&game);
+    assert!((3..=6).contains(&road.len()), "{road:?}");
+    game.act(&json!(["set", { "goal": 1 }])).unwrap();
+    press_spot(&mut game, "tool home");
+    assert!(places(&game).len() >= 6);
+    game.act(&json!(["set", { "goal": 4, "star": 1 }])).unwrap();
+    press_spot(&mut game, "tool shop");
+    assert!(places(&game).is_empty());
+}

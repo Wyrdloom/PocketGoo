@@ -33,7 +33,7 @@ fn between(a, b, t) { a + (b - a) * t }
 /* ---- Money and words ---- */
 
 fn spend(coins) {
-    if this.coins < coins { sound("no"); this.say_so("You need " + short(coins - this.coins) + " more coins"); return false; }
+    if this.coins < coins { sound("no"); this.say_so("You need " + short(coins - this.coins) + if coins - this.coins == 1 { " more coin" } else { " more coins" }); return false; }
     this.coins -= coins;
     true
 }
@@ -62,7 +62,7 @@ fn welcome_back() {
     if gone < 60.0 { return; }
     let coins = this.away_pay(gone);
     if coins < 1 { return; }
-    if gone < 600.0 { this.coins += coins; this.say_so("+" + coins + " coins while you were away"); return; }
+    if gone < 600.0 { this.coins += coins; this.say_so("+" + counted(coins, "coin") + " while you were away"); return; }
     // (Going away again before taking it adds to it, but never past a whole day)
     if this.away != () { gone = min(gone + this.away.gone, 86400.0); coins = max(this.away_pay(gone), this.away.coins); }
     this.away = #{ gone: gone, coins: coins };
@@ -71,7 +71,7 @@ fn how_long(seconds) {
     let hours = (seconds / 3600.0).to_int();
     if hours >= 24 { return "a whole day"; }
     if hours >= 1 { return "" + hours + if hours == 1 { " hour" } else { " hours" }; }
-    "" + (seconds / 60.0).to_int() + " minutes"
+    counted((seconds / 60.0).to_int(), "minute")
 }
 
 /* ---- Laying track ---- */
@@ -493,7 +493,7 @@ fn remove_place(i) {
     if is_track(p.k) { this.lots[(p.x / 16)] = 0; }
     this.places.remove(i);
     this.find_doors();
-    this.say_so("+" + p.paid + " coins back");
+    this.say_so("+" + counted(p.paid, "coin") + " back");
     sound("off");
     if this.pick == p.id { this.pick = 0; }
 }
@@ -775,8 +775,8 @@ fn goal_now() { let all = content("goals"); if this.goal < all.len() { all[this.
 // After the last star, goals without end
 fn far_goal() {
     let n = this.goal - content("goals").len();
-    if n % 2 == 0 { let want = 2500 + n * 400; #{ star: 5, what: "earn", n: want, says: "Earn " + want + " coins in a day", pay: want / 2 } }
-    else { let want = 1000 + n * 750; #{ star: 5, what: "all", n: want, says: "Welcome " + want + " visitors in all", pay: 1500 + n * 200 } }
+    if n % 2 == 0 { let want = 2500 + n * 400; #{ star: 5, what: "earn", n: want, says: "Earn " + counted(want, "coin") + " in a day", pay: want / 2 } }
+    else { let want = 1000 + n * 750; #{ star: 5, what: "all", n: want, says: "Welcome " + counted(want, "visitor") + " in all", pay: 1500 + n * 200 } }
 }
 fn goal_at(goal) {
     switch goal.what {
@@ -795,7 +795,7 @@ fn check_goal() {
     this.coins += goal.pay;
     this.goal += 1;
     sound("goal");
-    this.say_so("Well done! +" + goal.pay + " coins");
+    this.say_so("Well done! +" + counted(goal.pay, "coin"));
     fireworks(["gold", "rose", "g0", "g2"], 0.4);
     if this.goal_now().star > this.star { this.earn_star(); }
 }
@@ -984,7 +984,7 @@ fn piece_spots() {
     let row = ["l", "u", "s", "d", "r"];
     for i in 0..5 { all.push(#{ id: "add " + row[i], x: 0.03 + i * 0.19, y: 1.262, w: 0.18, h: 0.15, label: about[row[i]].name + ", " + about[row[i]].cost + " coins" }); }
     let more = specials();
-    for i in 0..5 { let c = more[i]; all.push(#{ id: "add " + c, x: 0.03 + i * 0.19, y: 1.123, w: 0.18, h: 0.128, label: about[c].name + if about[c].star > this.star { ", with star " + about[c].star } else { ", " + about[c].cost + " coins" } }); }
+    for i in 0..5 { let c = more[i]; all.push(#{ id: "add " + c, x: 0.03 + i * 0.19, y: 1.123, w: 0.18, h: 0.128, label: about[c].name + if about[c].star > this.star { ", with star " + about[c].star } else { ", " + counted(about[c].cost, "coin") } }); }
     all
 }
 fn spots() {
@@ -1023,13 +1023,13 @@ fn spots() {
             let list = this.cards();
             for i in 0..list.len() {
                 let k = list[i];
-                all.push(#{ id: "make " + k, x: 0.035 + (i % 4) * 0.2345, y: top + 0.105 + (i / 4) * 0.192, w: 0.226, h: 0.184, label: if k == "remove" { "Take something away" } else { let about = content(k); about.name + ", " + if about.star > this.star { "with star " + about.star } else { this.cost_of(k) + " coins. " + about.about } } });
+                all.push(#{ id: "make " + k, x: 0.035 + (i % 4) * 0.2345, y: top + 0.105 + (i / 4) * 0.192, w: 0.226, h: 0.184, label: if k == "remove" { "Take something away" } else { let about = content(k); about.name + ", " + if about.star > this.star { "with star " + about.star } else { counted(this.cost_of(k), "coin") + ". " + about.about } } });
             }
         }
-        "crew" => { let list = content("crew"); for i in 0..list.len() { all.push(#{ id: "hire " + list[i].id, x: 0.62, y: top + 0.13 + i * 0.2, w: 0.33, h: 0.13, label: "Hire a " + list[i].name + ", " + this.hire_cost(list[i].id) + " coins" }); } }
+        "crew" => { let list = content("crew"); for i in 0..list.len() { all.push(#{ id: "hire " + list[i].id, x: 0.62, y: top + 0.13 + i * 0.2, w: 0.33, h: 0.13, label: "Hire a " + list[i].name + ", " + counted(this.hire_cost(list[i].id), "coin") }); } }
         "lot" | "ride" => {
             if this.star > 1 { all.push(#{ id: "before", x: 0.03, y: top + 0.012, w: 0.11, h: 0.09, label: "The lot before" }); all.push(#{ id: "after", x: 0.735, y: top + 0.012, w: 0.11, h: 0.09, label: "The next lot" }); }
-            if this.sheet == "lot" { for i in 0..2 { let k = ["coaster", "slide"][i]; all.push(#{ id: "new " + k, x: 0.04 + i * 0.47, y: top + 0.13, w: 0.45, h: 0.38, label: content(k).name + if content(k).star > this.star { ", with star 2" } else { ", " + content(k).cost + " coins. " + content(k).about } }); } }
+            if this.sheet == "lot" { for i in 0..2 { let k = ["coaster", "slide"][i]; all.push(#{ id: "new " + k, x: 0.04 + i * 0.47, y: top + 0.13, w: 0.45, h: 0.38, label: content(k).name + if content(k).star > this.star { ", with star 2" } else { ", " + counted(content(k).cost, "coin") + ". " + content(k).about } }); } }
             else {
                 let n = this.at_place(this.pick);
                 if n >= 0 {
@@ -1038,7 +1038,7 @@ fn spots() {
                     all.push(#{ id: "change", x: if p.open { 0.74 } else { 0.04 }, y: top + 0.27, w: if p.open { 0.22 } else { 0.92 }, h: 0.135, label: "Change the track" });
                     all.push(#{ id: "name", x: 0.04, y: top + 0.42, w: 0.215, h: 0.135, label: "Another name" });
                     all.push(#{ id: "paint", x: 0.275, y: top + 0.42, w: 0.215, h: 0.135, label: "Another color" });
-                    all.push(#{ id: "cars", x: 0.51, y: top + 0.42, w: 0.21, h: 0.135, label: if p.cars > 4 { "No more cars fit" } else { "One more car, " + car_cost(p) + " coins" } });
+                    all.push(#{ id: "cars", x: 0.51, y: top + 0.42, w: 0.21, h: 0.135, label: if p.cars > 4 { "No more cars fit" } else { "One more car, " + counted(car_cost(p), "coin") } });
                     all.push(#{ id: "scrap", x: 0.74, y: top + 0.42, w: 0.22, h: 0.135, label: "Take it down" });
                 }
             }
@@ -1046,7 +1046,7 @@ fn spots() {
         "thing" => {
             all.push(#{ id: "scrap", x: 0.64, y: top + 0.235, w: 0.32, h: 0.12, label: "Take it away" });
             let n = this.at_place(this.pick);
-            if n >= 0 && can_be_better(this.places[n]) { let cost = better_cost(this.places[n]); all.push(#{ id: "better", x: 0.04, y: top + 0.373, w: 0.92, h: 0.125, label: if cost > 0 { "Make it better, for " + cost + " coins" } else { "As good as it gets" } }); }
+            if n >= 0 && can_be_better(this.places[n]) { let cost = better_cost(this.places[n]); all.push(#{ id: "better", x: 0.04, y: top + 0.373, w: 0.92, h: 0.125, label: if cost > 0 { "Make it better, for " + counted(cost, "coin") } else { "As good as it gets" } }); }
         }
         _ => {}
     }
@@ -1234,7 +1234,7 @@ fn on_key(key) {
 /* ---- Callers (see callers.rhai) ---- */
 
 fn can_call() { this.sheet == "" && this.tool == "" && this.edit == () && this.trip == () && this.end == () }
-fn caller_words(what, n) { if what == "cheer" { ["heart", "+" + n + " cheer"] } else { ["flower", n + " visitors"] } }
+fn caller_words(what, n) { if what == "cheer" { ["heart", "+" + n + " cheer"] } else { ["flower", counted(n, "visitor")] } }
 fn caller_gives(what, n) {
     if what == "cheer" {
         this.mood = min(this.mood + n, 100.0);
@@ -1307,14 +1307,14 @@ fn go_on_by(seconds) {
 }
 fn new_day() {
     this.day += 1;
-    if this.earned > 0 { this.avg = if this.avg < 1.0 { this.earned * 1.0 } else { between(this.avg, this.earned * 1.0, 0.5) }; this.say_so("Yesterday the park earned " + short(this.earned) + " coins"); }
+    if this.earned > 0 { this.avg = if this.avg < 1.0 { this.earned * 1.0 } else { between(this.avg, this.earned * 1.0, 0.5) }; this.say_so("Yesterday the park earned " + counted(short(this.earned), "coin")); }
     this.earned = 0;
     for i in 0..this.places.len() { this.places[i].got = 0; this.places[i].served = 0; }
     this.missed = #{ food: 0, drink: 0, rest: 0, ride: 0 };
 }
 
 fn finished() { false }
-fn status() { "Day " + this.day + ", " + this.star + (if this.star == 1 { " star, " } else { " stars, " }) + this.folk.len() + " visitors" }
+fn status() { "Day " + this.day + ", " + this.star + (if this.star == 1 { " star, " } else { " stars, " }) + counted(this.folk.len(), "visitor") }
 
 /* ---- Drawing: things made once ---- */
 

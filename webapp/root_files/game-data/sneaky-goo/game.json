@@ -31,6 +31,7 @@
  "background": "low",
  "height": 1.5,
  "demo": true,
+ "music": "gloom-castle",
  "undo": false,
  "daily": false,
  "one_a_day": true,

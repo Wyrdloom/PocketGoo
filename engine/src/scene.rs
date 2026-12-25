@@ -212,6 +212,8 @@ pub struct Air {
     pub space: bool,
     /// The water it's all under, if it is.
     pub sea: Option<Sea>,
+    /// The first solid that casts no shadow, as things held up before the camera don't. Nor do any after it.
+    pub held_up: Option<usize>,
 }
 
 impl Air {

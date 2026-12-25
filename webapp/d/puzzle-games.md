@@ -200,7 +200,7 @@ Swap goos to line up three or more, set off rockets and bombs, and meet each lev
 <app-game-tile game="goo-tower" icon="layers" image="/img/games/goo-tower/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-tower">Goo Tower</a>
 
-Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall.
+Stack wobbly jelly blocks as high as they'll go. Drop them neatly for glue, and mind the wind and the swinging crane.
 
 </app-game-tile>
 <app-game-tile game="goo-helpers" icon="users" image="/img/games/goo-helpers/preview.webp" theme="primary">

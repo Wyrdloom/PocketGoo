@@ -46,7 +46,7 @@ fn draw_riddle_top(map, name, words, stars) {
 fn riddle_tells(moves, word, hints, least) {
     let words = "In " + moves + " " + word + (if moves == 1 { "" } else { "s" }) + if hints > 0 { " and " + hints + if hints == 1 { " hint." } else { " hints." } } else { "." };
     let stars = riddle_stars(moves + hints, least);
-    if stars < 3 { words += " " + (stars + 1) + " stars take " + riddle_most(stars + 1, least) + "."; }
+    if stars < 3 { words += " " + counted((stars + 1), "star") + " take " + riddle_most(stars + 1, least) + "."; }
     words
 }
 // Which way an arrow key goes (0 up, 1 right, 2 down, 3 left), or -1
@@ -80,4 +80,4 @@ fn draw_nudge(words) {
 fn ring_cells(cells, color) {
     for at in cells { let c = cell(at[0], at[1]); let by = c.w * (0.03 + 0.03 * wave(1.6, 0)); frame(c.x - by, c.y - by, c.w + by * 2.0, c.h + by * 2.0, c.w * 0.22, 0.014, color); }
 }
-fn with_hints(n) { if n == () || n == 0 { "" } else if n == 1 { " With 1 hint." } else { " With " + n + " hints." } }
+fn with_hints(n) { if n == () || n == 0 { "" } else if n == 1 { " With 1 hint." } else { " With " + counted(n, "hint") + "." } }

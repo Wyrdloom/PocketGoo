@@ -240,7 +240,7 @@ fn share() {
     if this.trek.level == 0 && this.phase == "won" { return "Today's What Changed?: " + this.stars_now() + " of 3 stars."; }
     if this.trek.reached < 2 { return ""; }
     let got = 0; for s in this.trek.stars { got += s; }
-    "I put " + min(this.trek.reached - 1, 30) + " rooms right and won " + got + " stars."
+    "I put " + counted(min(this.trek.reached - 1, 30), "room") + " right and won " + counted(got, "star") + "."
 }
 
 /* ---- Drawing ---- */

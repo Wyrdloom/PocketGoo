@@ -202,7 +202,7 @@ Swap goos to line up three or more, set off rockets and bombs, and meet each lev
 <app-game-tile game="goo-tower" icon="layers" image="/img/games/goo-tower/preview.webp" theme="primary">
 <a slot="name" href="/games/goo-tower">Goo Tower</a>
 
-Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall.
+Stack wobbly jelly blocks as high as they'll go. Drop them neatly for glue, and mind the wind and the swinging crane.
 
 </app-game-tile>
 <app-game-tile game="goo-helpers" icon="users" image="/img/games/goo-helpers/preview.webp" theme="primary">
@@ -708,7 +708,7 @@ Sail a little boat through the fog, settle the islands you find, and lay out tra
 <app-game-tile game="goo-lords" icon="flag" image="/img/games/goo-lords/preview.webp" theme="secondary">
 <a slot="name" href="/games/goo-lords">Goo Lords</a>
 
-Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Six story missions, seen from both sides.
+Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Nine story missions, seen from both sides.
 
 </app-game-tile>
 <app-game-tile game="flip" icon="contrast" image="/img/games/flip/preview.webp" theme="secondary">
@@ -763,6 +763,12 @@ Run a theme park. Build coasters and slides out of goo, one piece at a time, the
 <a slot="name" href="/games/goo-spread">Goo Spread</a>
 
 Spread your goo across the board and turn the other side's to yours.
+
+</app-game-tile>
+<app-game-tile game="goo-mart" icon="store" image="/img/games/goo-mart/preview.webp" theme="secondary">
+<a slot="name" href="/games/goo-mart">Goo Mart</a>
+
+Run a cozy 3D store. Where you put each shelf decides what goos find, what they pick up on the way, and what you earn.
 
 </app-game-tile>
 <app-game-tile game="goo-merge" icon="swords" image="/img/games/goo-merge/preview.webp" theme="secondary">
@@ -1005,7 +1011,7 @@ Washed up on an island: gather, craft by picture, build a camp, befriend shy ani
 <app-game-tile game="goo-valley" icon="house" image="/img/games/goo-valley/preview.webp" theme="success">
 <a slot="name" href="/games/goo-valley">Goo Valley</a>
 
-Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neighbors' orders at your own pace.
+Run a cozy goo farm in 3D. Grow crops, cook, and fill orders for six neighbors who become your friends, all at your own pace.
 
 </app-game-tile>
 <app-game-tile game="jigsaw" icon="puzzle-piece" image="/img/games/jigsaw/preview.webp" theme="success">

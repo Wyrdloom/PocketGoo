@@ -29,6 +29,7 @@
     "timer": false,
     "keep": true,
     "demo": true,
+    "music": "none",
     "start_over": "Start a new band? You'll lose this one, its songs, and everybody who joined.",
     "settings": {},
     "levels": [],

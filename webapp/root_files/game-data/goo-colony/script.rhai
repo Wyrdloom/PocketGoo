@@ -270,7 +270,7 @@ fn build(i, k) {
 }
 fn too_little(pebbles, gems) {
     sound("no");
-    this.say_so(if this.pebbles < pebbles { "You need " + (pebbles - this.pebbles).to_int() + " more pebbles. Digging gives some" } else { "You need " + (gems - this.gems) + " more crystals. Look further down" });
+    this.say_so(if this.pebbles < pebbles { "You need " + (pebbles - this.pebbles).to_int() + if (pebbles - this.pebbles).to_int() == 1 { " more pebble" } else { " more pebbles" } + ". Digging gives some" } else { "You need " + (gems - this.gems) + if gems - this.gems == 1 { " more crystal" } else { " more crystals" } + ". Look further down" });
 }
 fn improve(i) {
     if this.t[i].lv >= 3 { return; }
@@ -634,8 +634,8 @@ fn wish() {
     let pay = 40 + n * 5;
     switch n % 6 {
         0 => #{ d: 3, what: "goos", n: 12, says: "Have all 12 goos living here", pay: pay },
-        1 => #{ d: 3, what: "songs", n: 60 + big * 30, says: "Sing " + (60 + big * 30) + " songs for the heart", pay: pay },
-        2 => #{ d: 3, what: "levels", n: min(6 + big * 4, 20), says: "Have " + min(6 + big * 4, 20) + " rooms at level 2 or more", pay: pay },
+        1 => #{ d: 3, what: "songs", n: 60 + big * 30, says: "Sing " + counted((60 + big * 30), "song") + " for the heart", pay: pay },
+        2 => #{ d: 3, what: "levels", n: min(6 + big * 4, 20), says: "Have " + counted(min(6 + big * 4, 20), "room") + " at level 2 or more", pay: pay },
         3 => #{ d: 3, what: "gems", n: 25 + big * 10, says: "Find " + (25 + big * 10) + " more crystals", pay: pay },
         4 => if left > 0 { #{ d: 3, what: "more", n: min(3, left), says: "Dig out " + min(3, left) + " more spaces", pay: pay } } else { #{ d: 3, what: "stock", n: 60, says: "Store 60 food", pay: pay } },
         _ => #{ d: 3, what: "cheer", n: min(70 + big * 2, 76), says: "Bring everyone's cheer up to " + min(70 + big * 2, 76), pay: pay }
@@ -731,7 +731,7 @@ fn sheet_spots() {
     let y = this.sheet_top();
     let all = [#{ id: "close", x: 0.87, y: y + 0.018, w: 0.105, h: 0.085, label: "Close" }];
     switch this.sheet {
-        "build" => { let list = this.choices(this.pick); for n in 0..list.len() { all.push(#{ id: "make " + list[n], x: 0.025 + (n % 5) * 0.191, y: y + 0.125 + (n / 5) * 0.232, w: 0.183, h: 0.222, label: content(list[n]).name + ", " + this.cost_now(list[n]) + " pebbles. " + content(list[n]).about }); } }
+        "build" => { let list = this.choices(this.pick); for n in 0..list.len() { all.push(#{ id: "make " + list[n], x: 0.025 + (n % 5) * 0.191, y: y + 0.125 + (n / 5) * 0.232, w: 0.183, h: 0.222, label: content(list[n]).name + ", " + counted(this.cost_now(list[n]), "pebble") + ". " + content(list[n]).about }); } }
         "room" => {
             let s = this.t[this.pick];
             if s.lv < 3 { all.push(#{ id: "better", x: 0.05, y: y + 0.42, w: 0.56, h: 0.115, label: "Make it better" }); }
@@ -969,7 +969,7 @@ fn live(seconds) {
 }
 
 fn finished() { false }
-fn status() { "Day " + this.day + ", " + this.season_name().to_lower() + ", " + this.goos.len() + " goos" }
+fn status() { "Day " + this.day + ", " + this.season_name().to_lower() + ", " + counted(this.goos.len(), "goo") }
 
 /* ---- A demo: a colony well under way, dug and furnished further ---- */
 
@@ -1481,7 +1481,7 @@ fn draw_sheet() {
             // Who works here, or what this room is short of
             let names = [];
             for g in this.goos { if g.post == i || (g.to == i && g.does == "work") { names.push(g.id); } }
-            let says = if s.k == "garden" && this.warm[i] < 2 { "Too cold to grow well" } else if s.k == "garden" && this.has_water(i) { "Well watered: grows faster" } else if s.k == "moss" { "Air for " + (2 + s.lv * 2) + " goos. You have air for " + this.breath + ", and " + this.goos.len() + " goos" } else if s.k == "beds" { (2 + s.lv * 2) + " beds here. " + this.beds() + " beds for " + this.goos.len() + " goos" } else if s.k == "spring" { "Warms up to " + (1 + s.lv) + " spaces away. Close by is best" } else if s.k == "well" { "Waters gardens up to " + (1 + s.lv) + " spaces away" } else if s.k == "pantry" { "The colony can hold " + this.most_food() + " food" } else if s.k == "playroom" { "Room for " + (1 + s.lv * 2) + " to play at a time" } else if about.job != () && names.len() == 0 { "Nobody works here right now. Drag a goo here" } else { "" };
+            let says = if s.k == "garden" && this.warm[i] < 2 { "Too cold to grow well" } else if s.k == "garden" && this.has_water(i) { "Well watered: grows faster" } else if s.k == "moss" { "Air for " + counted((2 + s.lv * 2), "goo") + ". You have air for " + this.breath + ", and " + counted(this.goos.len(), "goo") } else if s.k == "beds" { counted((2 + s.lv * 2), "bed") + " here. " + counted(this.beds(), "bed") + " for " + counted(this.goos.len(), "goo") } else if s.k == "spring" { "Warms up to " + counted((1 + s.lv), "space") + " away. Close by is best" } else if s.k == "well" { "Waters gardens up to " + counted((1 + s.lv), "space") + " away" } else if s.k == "pantry" { "The colony can hold " + this.most_food() + " food" } else if s.k == "playroom" { "Room for " + (1 + s.lv * 2) + " to play at a time" } else if about.job != () && names.len() == 0 { "Nobody works here right now. Drag a goo here" } else { "" };
             for n in 0..names.len() { draw_one(names[n], 0.09 + n * 0.09, y + 0.408, 0.066, "happy", 0, "at work " + names[n]); }
             if names.len() > 0 && says == "" { says = content("goos")[names[0]].name + (if names.len() > 1 { " and " + content("goos")[names[1]].name + " work here" } else { " works here" }); }
             if says != "" { let left = 0.06 + min(names.len(), 3) * 0.09; text_left(says, left, y + 0.378, fits(says, 0.95 - left, 0.037), "lamp"); }

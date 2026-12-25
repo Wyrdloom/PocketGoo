@@ -125,7 +125,7 @@ fn is_met() { if this.filled(this.part) == 0 { return false; } for need in this.
 fn need_words(need) {
     let what = need[0]; let n = need[1];
     switch what {
-        "mood" => mood_named(n).name + " mood", "who" => member(n).name, "all" => if n == 1 { "Just 1" } else if n == 8 { "All 8" } else { "" + n + " in all" }, "parts" => "" + n + " parts",
+        "mood" => mood_named(n).name + " mood", "who" => member(n).name, "all" => if n == 1 { "Just 1" } else if n == 8 { "All 8" } else { "" + n + " in all" }, "parts" => counted(n, "part"),
         _ => { let name = ""; for k in content("kinds") { if k[0] == what { name = k[1]; } } if n == 0 { "No " + name } else { "" + n + " " + name } }
     }
 }
@@ -222,40 +222,59 @@ fn share() { let c = this.code(); if c == "" { "" } else { "Listen to \"" + song
 fn tabs() { ["Beats", "Tunes", "Bells", "Mood", "Songs"] }
 // Who's on a page of the band
 fn page_of(tab) { let kinds = [["beat", "low"], ["chord", "tune"], ["sparkle", "voice"]][tab]; let all = []; for m in content("members") { if m.kind in kinds { all.push(m); } } all }
-fn card_box(i) { [0.025 + (i % 4) * 0.2375, 1.135 + (i / 4) * 0.228, 0.2375, 0.224] }
-fn stage_box(i) { let at = stand_at(i); let x = 0.5 + at[0] / 6.0; let v = down_view(at[1], at[2]); [x - 0.115, v - 0.2, 0.23, 0.215] }
-fn part_box(i) { [0.225 + i * 0.105, 0.957, 0.1, 0.085] }
+
+// How much there is on each side of the view, in views, when it's enough to use, as on a phone held sideways. Then the stage is
+// larger and in the left half, with the parts under it, and the wish and everybody who can play have the right half
+fn beside() { let b = spare()[0]; if b < 0.75 { 0.0 } else { min(b, 1.2) } }
+// How many times as large the stage is, and the half with the band
+// (Both are worked out in one go, since they're asked for with everything that's drawn: [left, times as large, top], and how much taller)
+fn stage_at() { let b = spare()[0]; if b < 0.75 { return [0.0, 1.0, 0.0]; } b = min(b, 1.2); let k = min((b * 2.0 + 0.98) * 0.51, 1.65); [0.01 - b, k, 1.59 - 1.05 * k] }
+fn side_at() { let b = spare()[0]; if b < 0.75 { return [0.0, 1.0, 0.0, 1.0]; } b = min(b, 1.2); let all = b * 2.0 + 0.98; let k = min(all - min(all * 0.51, 1.65), 1.5); let tall = (1.57 - k * 0.255) / 0.535; [0.99 + b - k, k, 1.57 - 1.58 * tall, tall] }
+fn stage_size() { stage_at()[1] }
+fn side_size() { side_at()[1] }
+// Where a place on the stage is on the view, and one in the half with the band (which is taller too, under the wish)
+fn stage_x(x) { let a = stage_at(); a[0] + x * a[1] }
+fn stage_y(y) { let a = stage_at(); a[2] + y * a[1] }
+fn side_x(x) { let a = side_at(); a[0] + x * a[1] }
+fn side_tall() { side_at()[3] }
+fn side_y(y) { let a = side_at(); a[2] + y * a[3] }
+fn side_box(x, y, w, h) { let a = side_at(); [a[0] + x * a[1], a[2] + y * a[3], w * a[1], h * a[3]] }
+fn on_stage(id, x, y, w, h, label) { let a = stage_at(); let k = a[1]; #{ id: id, x: a[0] + x * k, y: a[2] + y * k, w: w * k, h: h * k, label: label } }
+fn on_side(id, x, y, w, h, label) { let b = side_box(x, y, w, h); #{ id: id, x: b[0], y: b[1], w: b[2], h: b[3], label: label } }
+fn card_box(i) { side_box(0.025 + (i % 4) * 0.2375, 1.135 + (i / 4) * 0.228, 0.2375, 0.224) }
+fn stage_box(i) { let at = stand_at(i); let x = 0.5 + at[0] / 6.0; let v = down_view(at[1], at[2]); let k = stage_size(); [stage_x(x - 0.115), stage_y(v - 0.2), 0.23 * k, 0.215 * k] }
+fn part_box(i) { let a = stage_at(); let k = a[1]; [a[0] + (0.225 + i * 0.105) * k, a[2] + 0.957 * k, 0.1 * k, 0.085 * k] }
 
 fn spots() {
     if this.talking() { return talk_spots(); }
     let all = []; let band = content("members");
     for i in 0..8 { let b = stage_box(i); let who = this.parts[this.part][i]; all.push(#{ id: "on" + i, x: b[0], y: b[1], w: b[2], h: b[3], label: if who.id == "" { "An empty place on the stage" } else { member_in(band, who.id).name + ", on the stage" } }); }
-    all.push(#{ id: "play", x: 0.02, y: 0.957, w: 0.195, h: 0.085, label: if this.playing { "Stop" } else { "Play" } });
+    all.push(on_stage("play", 0.02, 0.957, 0.195, 0.085, if this.playing { "Stop" } else { "Play" }));
     for i in 0..4 { let b = part_box(i); all.push(#{ id: "part" + i, x: b[0], y: b[1], w: b[2], h: b[3], label: "Part " + (i + 1) }); }
-    all.push(#{ id: "whole", x: 0.655, y: 0.957, w: 0.325, h: 0.085, label: "Whole song" });
+    all.push(on_stage("whole", 0.655, 0.957, 0.325, 0.085, "Whole song"));
     if this.picked >= 0 {
-        for i in 0..3 { all.push(#{ id: "riff" + i, x: 0.38, y: 1.075 + i * 0.125, w: 0.59, h: 0.115, label: "Loop " + (i + 1) }); }
-        all.push(#{ id: "off", x: 0.03, y: 1.475, w: 0.45, h: 0.095, label: "Take off the stage" });
-        all.push(#{ id: "done", x: 0.52, y: 1.475, w: 0.45, h: 0.095, label: "Done" });
+        for i in 0..3 { all.push(on_side("riff" + i, 0.38, 1.075 + i * 0.125, 0.59, 0.115, "Loop " + (i + 1))); }
+        all.push(on_side("off", 0.03, 1.475, 0.45, 0.095, "Take off the stage"));
+        all.push(on_side("done", 0.52, 1.475, 0.45, 0.095, "Done"));
         return all;
     }
-    for i in 0..5 { all.push(#{ id: "tab" + i, x: 0.02 + i * 0.192, y: 1.056, w: 0.19, h: 0.07, label: tabs()[i] }); }
+    for i in 0..5 { all.push(on_side("tab" + i, 0.02 + i * 0.192, 1.056, 0.19, 0.07, tabs()[i])); }
     if this.tab < 3 { let who = page_of(this.tab); for i in 0..who.len() { let b = card_box(i); all.push(#{ id: "add " + who[i].id, x: b[0], y: b[1], w: b[2], h: b[3], label: if who[i].id in this.have { who[i].name + ", " + low_words(who[i].says) } else { "Not in the band yet" } }); } }
     if this.tab == 3 {
         let m = content("moods"); for i in 0..m.len() { let b = mood_box(i); all.push(#{ id: "mood " + m[i].id, x: b[0], y: b[1], w: b[2], h: b[3], label: if m[i].id in this.moods { m[i].name } else { "A mood to learn" } }); }
-        for i in 0..3 { all.push(#{ id: "pace" + i, x: 0.03 + i * 0.317, y: 1.49, w: 0.305, h: 0.085, label: ["Slower", "Just right", "Faster"][i] }); }
+        for i in 0..3 { all.push(on_side("pace" + i, 0.03 + i * 0.317, 1.49, 0.305, 0.085, ["Slower", "Just right", "Faster"][i])); }
     }
     if this.tab == 4 {
         let list = this.song_page(); for i in 0..list.len() { let b = song_box(i); all.push(#{ id: "song" + i, x: b[0], y: b[1], w: b[2], h: b[3], label: list[i][0] }); }
-        all.push(#{ id: "keep", x: 0.03, y: 1.49, w: 0.46, h: 0.085, label: if this.is_kept() { "Take off the shelf" } else { "Keep this song" } });
-        all.push(#{ id: "copy", x: 0.505, y: 1.49, w: 0.27, h: 0.085, label: "Copy the part before" });
-        all.push(#{ id: "more", x: 0.79, y: 1.49, w: 0.18, h: 0.085, label: "More songs" });
+        all.push(on_side("keep", 0.03, 1.49, 0.46, 0.085, if this.is_kept() { "Take off the shelf" } else { "Keep this song" }));
+        all.push(on_side("copy", 0.505, 1.49, 0.27, 0.085, "Copy the part before"));
+        all.push(on_side("more", 0.79, 1.49, 0.18, 0.085, "More songs"));
     }
     all
 }
 fn low_words(words) { words.sub_string(0, 1).to_lower() + words.sub_string(1) }
-fn mood_box(i) { [0.025 + (i % 4) * 0.2375, 1.135 + (i / 4) * 0.175, 0.2375, 0.17] }
-fn song_box(i) { [0.03 + (i % 2) * 0.475, 1.135 + (i / 2) * 0.117, 0.465, 0.112] }
+fn mood_box(i) { side_box(0.025 + (i % 4) * 0.2375, 1.135 + (i / 4) * 0.175, 0.2375, 0.17) }
+fn song_box(i) { side_box(0.03 + (i % 2) * 0.475, 1.135 + (i / 2) * 0.117, 0.465, 0.112) }
 // Six kept songs, each [name, code], the one that was on before a song was opened first
 fn song_page() {
     let all = [];
@@ -385,7 +404,9 @@ fn build_prop(prop) {
 }
 
 fn draw_stage() {
-    camera_flat(0, 9.39, 17.656, 0, 0, 0, 6);
+    // (Held sideways, it looks at a place beside and over the stage, so the stage is where stage_x and stage_y say)
+    let z = stage_size(); let aside = if z == 1.0 { 0.0 } else { ((0.5 - stage_x(0.0)) / z - 0.5) * 6.0 }; let up = if z == 1.0 { 0.0 } else { (0.79 / z - 0.25) * 6.0 };
+    camera_flat(aside, 9.39 + up * 0.883, 17.656 - up * 0.469, aside, up * 0.883, up * -0.469, 6.0 / z);
     sunlight(-0.35, 0.9, 0.8, 0.86);
     let mood = mood_named(this.mood);
     if model("stage " + this.mood) {
@@ -470,55 +491,77 @@ fn draw_crowd(beat, since, len) {
 
 /* ---- Words and buttons ---- */
 
+// The same as without "side_", at a place in the half with the band. The wish keeps its shape, at the top
+fn side_rect(x, y, w, h, round, color) { let a = side_at(); let k = a[1]; rect(a[0] + x * k, a[2] + y * a[3], w * k, h * a[3], round * k, color); }
+fn side_text(words, x, y, size, color) { let a = side_at(); text(words, a[0] + x * a[1], a[2] + y * a[3], size * a[1], color); }
+fn side_button(x, y, w, h, words, color, can) {
+    let b = side_box(x, y, w, h); let k = side_size();
+    if k == 1.0 { draw_button(#{ x: x, y: y, w: w, h: h }, words, color, can); return; }
+    rect(b[0], b[1], b[2], b[3], 0.055 * k, if can { color } else { "off" }); text(words, b[0] + b[2] / 2.0, b[1] + b[3] / 2.0 + 0.002, fits(words, b[2] - 0.07, 0.046 * k), if can && color == "button" { paint("button_ink") } else { "light" });
+}
+fn wish_rect(x, y, w, h, round, color) { let a = side_at(); let k = a[1]; rect(a[0] + x * k, y * k, w * k, h * k, round * k, color); }
+fn wish_sign(kind, x, y, w, h, color) { let a = side_at(); let k = a[1]; sign(kind, a[0] + x * k, y * k, w * k, h * k, color); }
+fn wish_text(words, x, y, size, color) { let a = side_at(); let k = a[1]; text(words, a[0] + x * k, y * k, size * k, color); }
+// A few words over the stage
+fn stage_words(words, y, part) { let k = stage_size(); let s = fits(words, 0.8, 0.042); let w = min(words.len() * s * 0.56 + 0.08, 0.94) * k; rect(stage_x(0.5) - w / 2.0, y - 0.038 * k, w, 0.076 * k, 0.038 * k, fade("ink", 0.86 * part)); text(words, stage_x(0.5), y + 0.002, s * k, fade("light", part)); }
+
 fn draw_wish() {
-    let w = this.wish;
-    rect(0.02, 0.018, 0.96, 0.232, 0.045, "shade"); rect(0.025, 0.018, 0.95, 0.222, 0.042, "panel");
+    let w = this.wish; let k = side_size();
+    wish_rect(0.02, 0.018, 0.96, 0.232, 0.045, "shade"); wish_rect(0.025, 0.018, 0.95, 0.222, 0.042, "panel");
     let met = this.party > 0.0;
-    goo_wearing(#{ name: "wisher" + this.met, x: 0.045, y: 0.06, size: 0.15, color: w.color, mood: if met { "joy" } else { "happy" }, eyes: if w.who == "The King of Gloom" { "slits" } else { "round" } }, w.wears);
-    text_left(w.who, 0.225, 0.05, 0.034, "off");
+    goo_wearing(#{ name: "wisher" + this.met, x: side_x(0.045), y: 0.06 * k, size: 0.15 * k, color: w.color, mood: if met { "joy" } else { "happy" }, eyes: if w.who == "The King of Gloom" { "slits" } else { "round" } }, w.wears);
+    text_left(w.who, side_x(0.225), 0.05 * k, 0.034 * k, "off");
     let says = if met { this.card } else { w.says };
-    text_box(says, 0.22, 0.068, 0.74, 0.088, 0.043, "ink");
-    if met { sign("heart", 0.56, 0.17, 0.05, 0.05, "button"); sign("heart", 0.64, 0.165, 0.06, 0.06, "button"); sign("heart", 0.73, 0.17, 0.05, 0.05, "button"); return; }
+    text_box(says, side_x(0.22), 0.068 * k, 0.74 * k, 0.088 * k, 0.043 * k, "ink");
+    if met { wish_sign("heart", 0.56, 0.17, 0.05, 0.05, "button"); wish_sign("heart", 0.64, 0.165, 0.06, 0.06, "button"); wish_sign("heart", 0.73, 0.17, 0.05, 0.05, "button"); return; }
     let n = w.needs.len();
     let wide = min(0.75 / n, 0.25);
     for i in 0..n {
         let ok = this.is_need(w.needs[i]) && (this.filled(this.part) > 0 || w.needs[i][0] == "mood");
         let x = 0.218 + i * wide;
-        rect(x, 0.168, wide - 0.012, 0.056, 0.026, if ok { "good" } else { "off" });
+        wish_rect(x, 0.168, wide - 0.012, 0.056, 0.026, if ok { "good" } else { "off" });
         let tick = n <= 4 && ok;
-        if tick { sign("check", x + 0.012, 0.183, 0.028, 0.028, "light"); }
+        if tick { wish_sign("check", x + 0.012, 0.183, 0.028, 0.028, "light"); }
         let words = need_words(w.needs[i]);
-        text(words, x + (wide - 0.012) / 2.0 + if tick { 0.014 } else { 0.0 }, 0.197, min(0.034, (wide - (if tick { 0.062 } else { 0.024 })) * 1.7 / words.len()), "light");
-        if n > 4 && ok { let e = x + wide - 0.036; rect(e, 0.15, 0.036, 0.036, 0.018, "good"); rect(e + 0.004, 0.154, 0.028, 0.028, 0.014, "panel"); sign("check", e + 0.007, 0.157, 0.022, 0.022, "good"); }
+        wish_text(words, x + (wide - 0.012) / 2.0 + if tick { 0.014 } else { 0.0 }, 0.197, min(0.034, (wide - (if tick { 0.062 } else { 0.024 })) * 1.7 / words.len()), "light");
+        if n > 4 && ok { let e = x + wide - 0.036; wish_rect(e, 0.15, 0.036, 0.036, 0.018, "good"); wish_rect(e + 0.004, 0.154, 0.028, 0.028, 0.014, "panel"); wish_sign("check", e + 0.007, 0.157, 0.022, 0.022, "good"); }
     }
+}
+fn row_button(x, w, words, color) {
+    let k = stage_size(); let b = #{ x: stage_x(x), y: stage_y(0.957), w: w * k, h: 0.085 * k };
+    if k == 1.0 { draw_button(b, words, color, true); return; }
+    rect(b.x, b.y, b.w, b.h, 0.036 * k, color); text(words, b.x + b.w / 2.0, b.y + b.h / 2.0 + 0.002, fits(words, b.w - 0.05 * k, 0.0391 * k), if color == "button" { paint("button_ink") } else { "light" });
 }
 fn draw_row() {
-    draw_button(#{ x: 0.02, y: 0.957, w: 0.195, h: 0.085 }, if this.playing { "Stop" } else { "Play" }, "button", true);
+    let k = stage_size();
+    row_button(0.02, 0.195, if this.playing { "Stop" } else { "Play" }, "button");
     for i in 0..4 {
         let b = part_box(i); let on = i == this.part; let n = this.filled(i);
-        rect(b[0], b[1] + 0.005, b[2], b[3], 0.03, "shade");
-        rect(b[0], b[1], b[2], b[3], 0.03, if on { "gold" } else { "panel" });
-        text("" + (i + 1), b[0] + 0.05, b[1] + 0.034, 0.05, "ink");
+        rect(b[0], b[1] + 0.005 * k, b[2], b[3], 0.03 * k, "shade");
+        rect(b[0], b[1], b[2], b[3], 0.03 * k, if on { "gold" } else { "panel" });
+        text("" + (i + 1), b[0] + 0.05 * k, b[1] + 0.034 * k, 0.05 * k, "ink");
         // How many play in it
-        for k in 0..n { plain_oval(b[0] + 0.05 - min(n, 4) * 0.0085 + (k % 4) * 0.017, b[1] + 0.059 + (k / 4) * 0.012, 0.011, 0.011, "button"); }
+        for j in 0..n { plain_oval(b[0] + (0.05 - min(n, 4) * 0.0085 + (j % 4) * 0.017) * k, b[1] + (0.059 + (j / 4) * 0.012) * k, 0.011 * k, 0.011 * k, "button"); }
     }
-    draw_button(#{ x: 0.655, y: 0.957, w: 0.325, h: 0.085 }, "Whole song", if this.whole { "good" } else { "off" }, true);
+    row_button(0.655, 0.325, "Whole song", if this.whole { "good" } else { "off" });
 }
 fn draw_card_face(m, b, on) {
-    let have = m.id in this.have;
-    rect(b[0] + 0.006, b[1] + 0.008, b[2] - 0.012, b[3] - 0.012, 0.03, "shade");
-    rect(b[0] + 0.006, b[1] + 0.003, b[2] - 0.012, b[3] - 0.012, 0.03, if on { "gold" } else { "panel" });
-    let mid = b[0] + b[2] / 2.0;
-    if !have { sign("star", mid - 0.045, b[1] + 0.055, 0.09, 0.09, fade("off", 0.35)); text("A wish away", mid, b[1] + 0.188, 0.028, "off"); return; }
-    goo_wearing(#{ name: "card " + m.id, x: mid - 0.062, y: b[1] + 0.026, size: 0.112, color: m.color, mood: if on { "joy" } else { "happy" }, eyes: if m.id == "gloom" { "slits" } else { "round" } }, m.wears);
-    text(m.name, mid, b[1] + 0.155, min(0.035, 0.36 / m.name.len()), "ink");
-    text(m.says, mid, b[1] + 0.185, min(0.0255, 0.36 / m.says.len()), if on { "ink" } else { mix("off", "ink", 0.45) });
-    for k in content("kinds") { if k[0] == m.kind { sign(k[2], b[0] + 0.016, b[1] + 0.013, 0.036, 0.036, k[3]); } }
+    let have = m.id in this.have; let s = side_size();
+    rect(b[0] + 0.006, b[1] + 0.008, b[2] - 0.012, b[3] - 0.012, 0.03 * s, "shade");
+    rect(b[0] + 0.006, b[1] + 0.003, b[2] - 0.012, b[3] - 0.012, 0.03 * s, if on { "gold" } else { "panel" });
+    // (What's on a card is in the middle of it, however tall it is)
+    let mid = b[0] + b[2] / 2.0; let top = b[1] + (b[3] - 0.224 * s) / 2.0;
+    if !have { sign("star", mid - 0.045 * s, top + 0.055 * s, 0.09 * s, 0.09 * s, fade("off", 0.35)); text("A wish away", mid, top + 0.188 * s, 0.028 * s, "off"); return; }
+    goo_wearing(#{ name: "card " + m.id, x: mid - 0.062 * s, y: top + 0.026 * s, size: 0.112 * s, color: m.color, mood: if on { "joy" } else { "happy" }, eyes: if m.id == "gloom" { "slits" } else { "round" } }, m.wears);
+    text(m.name, mid, top + 0.155 * s, min(0.035, 0.36 / m.name.len()) * s, "ink");
+    text(m.says, mid, top + 0.185 * s, min(0.0255, 0.36 / m.says.len()) * s, if on { "ink" } else { mix("off", "ink", 0.45) });
+    for k in content("kinds") { if k[0] == m.kind { sign(k[2], b[0] + 0.016 * s, b[1] + 0.013 * s, 0.036 * s, 0.036 * s, k[3]); } }
 }
 fn draw_panel() {
-    rect(0.0, 1.045, 1.0, 0.7, 0.0, "shade");
+    let k = side_size();
+    if beside() == 0.0 { rect(0.0, 1.045, 1.0, 0.7, 0.0, "shade"); } else { rect(stage_x(1.0) + 0.01, -0.1, 3.0, 1.9, 0.0, mix(mood_named(this.mood).dark, "#1a1440", 0.72)); }
     if this.picked >= 0 { this.draw_picked(); return; }
-    for i in 0..5 { let on = i == this.tab; let x = 0.02 + i * 0.192; rect(x, 1.058, 0.186, 0.064, 0.03, if on { "gold" } else { fade("light", 0.16) }); text(tabs()[i], x + 0.093, 1.091, 0.036, if on { "ink" } else { "light" }); }
+    for i in 0..5 { let on = i == this.tab; let x = 0.02 + i * 0.192; side_rect(x, 1.058, 0.186, 0.064, 0.03, if on { "gold" } else { fade("light", 0.16) }); side_text(tabs()[i], x + 0.093, 1.091, 0.036, if on { "ink" } else { "light" }); }
     if this.tab < 3 {
         let who = page_of(this.tab);
         for i in 0..who.len() { let on = false; for w in this.parts[this.part] { if w.id == who[i].id { on = true; } } this.draw_card_face(who[i], card_box(i), on); }
@@ -528,11 +571,11 @@ fn draw_panel() {
         for i in 0..all.len() {
             let m = all[i]; let b = mood_box(i); let have = m.id in this.moods; let on = m.id == this.mood;
             rect(b[0] + 0.006, b[1] + 0.008, b[2] - 0.012, b[3] - 0.012, 0.03, "shade"); rect(b[0] + 0.006, b[1] + 0.003, b[2] - 0.012, b[3] - 0.012, 0.03, if on { "gold" } else if have { m.color } else { "off" });
-            let mid = b[0] + b[2] / 2.0;
-            if have { sign(m.mark, mid - 0.04, b[1] + 0.022, 0.08, 0.08, if on { m.dark } else { "light" }); text(m.name, mid, b[1] + 0.13, 0.036, if on { "ink" } else { "light" }); }
-            else { sign("star", mid - 0.035, b[1] + 0.028, 0.07, 0.07, fade("light", 0.4)); text("A wish away", mid, b[1] + 0.13, 0.028, "light"); }
+            let mid = b[0] + b[2] / 2.0; let top = b[1] + (b[3] - 0.17 * k) / 2.0;
+            if have { sign(m.mark, mid - 0.04 * k, top + 0.022 * k, 0.08 * k, 0.08 * k, if on { m.dark } else { "light" }); text(m.name, mid, top + 0.13 * k, 0.036 * k, if on { "ink" } else { "light" }); }
+            else { sign("star", mid - 0.035 * k, top + 0.028 * k, 0.07 * k, 0.07 * k, fade("light", 0.4)); text("A wish away", mid, top + 0.13 * k, 0.028 * k, "light"); }
         }
-        for i in 0..3 { draw_button(#{ x: 0.03 + i * 0.317, y: 1.49, w: 0.305, h: 0.085 }, ["Slower", "Just right", "Faster"][i], if i == this.pace { "good" } else { "off" }, true); }
+        for i in 0..3 { side_button(0.03 + i * 0.317, 1.49, 0.305, 0.085, ["Slower", "Just right", "Faster"][i], if i == this.pace { "good" } else { "off" }, true); }
     }
     if this.tab == 4 {
         let list = this.song_page(); let c = this.code(); let band = content("members");
@@ -542,47 +585,50 @@ fn draw_panel() {
             let on = list[i][1] == c;
             rect(b[0], b[1] + 0.005, b[2], b[3] - 0.01, 0.03, "shade"); rect(b[0], b[1], b[2], b[3] - 0.01, 0.03, if on { "gold" } else { "panel" });
             // A few of its colors, which every song has its own mix of
-            let song = read_code(list[i][1]); let k = 0;
-            for p in song.parts { for w in p { if w.id != "" && k < 14 { plain_oval(b[0] + 0.03 + k * 0.029, b[1] + 0.07, 0.022, 0.022, member_in(band, w.id).color); k += 1; } } }
-            text_left(list[i][0], b[0] + 0.03, b[1] + 0.036, min(0.036, 0.74 / list[i][0].len()), "ink");
+            let song = read_code(list[i][1]); let n = 0; let top = b[1] + (b[3] - 0.112 * k) / 2.0;
+            for p in song.parts { for w in p { if w.id != "" && n < 14 { plain_oval(b[0] + (0.03 + n * 0.029) * k, top + 0.07 * k, 0.022 * k, 0.022 * k, member_in(band, w.id).color); n += 1; } } }
+            text_left(list[i][0], b[0] + 0.03 * k, top + 0.036 * k, min(0.036, 0.74 / list[i][0].len()) * k, "ink");
         }
-        if list.is_empty() { text("Songs you keep stand here.", 0.5, 1.31, 0.042, "light"); }
-        draw_button(#{ x: 0.03, y: 1.49, w: 0.46, h: 0.085 }, if this.is_kept() { "Take off the shelf" } else { "Keep this song" }, if this.is_kept() { "off" } else { "button" }, c != "");
-        draw_button(#{ x: 0.505, y: 1.49, w: 0.27, h: 0.085 }, "Copy part", "off", this.part > 0);
-        draw_button(#{ x: 0.79, y: 1.49, w: 0.18, h: 0.085 }, "More", "off", this.songs.len() > 5);
+        if list.is_empty() { side_text("Songs you keep stand here.", 0.5, 1.31, 0.042, "light"); }
+        side_button(0.03, 1.49, 0.46, 0.085, if this.is_kept() { "Take off the shelf" } else { "Keep this song" }, if this.is_kept() { "off" } else { "button" }, c != "");
+        side_button(0.505, 1.49, 0.27, 0.085, "Copy part", "off", this.part > 0);
+        side_button(0.79, 1.49, 0.18, 0.085, "More", "off", this.songs.len() > 5);
     }
 }
 // Somebody on the stage, and their three loops drawn as notes
 fn draw_picked() {
-    let who = this.parts[this.part][this.picked]; let m = member(who.id);
-    rect(0.03, 1.075, 0.33, 0.365, 0.04, "panel");
-    goo_wearing(#{ name: "picked", x: 0.095, y: 1.12, size: 0.2, color: m.color, mood: "joy", eyes: if m.id == "gloom" { "slits" } else { "round" } }, m.wears);
-    text(m.name, 0.195, 1.365, 0.05, "ink"); text(m.says, 0.195, 1.408, min(0.034, 0.5 / m.says.len()), "off");
+    let who = this.parts[this.part][this.picked]; let m = member(who.id); let k = side_size(); let face = side_y(1.2575) - 0.1825 * k;
+    side_rect(0.03, 1.075, 0.33, 0.365, 0.04, "panel");
+    goo_wearing(#{ name: "picked", x: side_x(0.095), y: face + 0.045 * k, size: 0.2 * k, color: m.color, mood: "joy", eyes: if m.id == "gloom" { "slits" } else { "round" } }, m.wears);
+    text(m.name, side_x(0.195), face + 0.29 * k, 0.05 * k, "ink"); text(m.says, side_x(0.195), face + 0.333 * k, min(0.034, 0.5 / m.says.len()) * k, "off");
     let now = if this.playing && this.beat >= 0 { this.beat % 32 } else { -1 };
+    let a = side_at();
     for i in 0..3 {
         let y = 1.075 + i * 0.125; let on = i == who.riff;
-        rect(0.38, y + 0.005, 0.59, 0.112, 0.03, "shade"); rect(0.38, y, 0.59, 0.112, 0.03, if on { "gold" } else { "panel" });
+        side_rect(0.38, y + 0.005, 0.59, 0.112, 0.03, "shade"); side_rect(0.38, y, 0.59, 0.112, 0.03, if on { "gold" } else { "panel" });
         let r = m.riffs[i];
-        for k in 0..32 {
-            let x = 0.405 + k * 0.017;
-            let l = r[k].to_string();
-            if l == "." { if k % 4 == 0 { plain_oval(x + 0.004, y + 0.052, 0.006, 0.006, fade("ink", 0.25)); } continue; }
+        for j in 0..32 {
+            let x = a[0] + (0.405 + j * 0.017) * k;
+            let l = r[j].to_string();
+            if l == "." { if j % 4 == 0 { plain_oval(x + 0.004 * k, a[2] + (y + 0.052) * a[3], 0.006 * k, 0.006 * k, fade("ink", 0.25)); } continue; }
             let up = if l == "x" { 0.5 } else if l == "o" { 0.2 } else { parse_int(l) / 8.0 };
             let size = if l == "o" { 0.011 } else { 0.0165 };
-            plain_oval(x, y + 0.082 - up * 0.062, size, size * 1.25, if on && k == now { "button" } else { "ink" });
+            plain_oval(x, a[2] + (y + 0.082 - up * 0.062) * a[3], size * k, size * 1.25 * k, if on && j == now { "button" } else { "ink" });
         }
     }
-    draw_button(#{ x: 0.03, y: 1.475, w: 0.45, h: 0.095 }, "Send off", "off", true);
-    draw_button(#{ x: 0.52, y: 1.475, w: 0.45, h: 0.095 }, "Done", "good", true);
+    side_button(0.03, 1.475, 0.45, 0.095, "Send off", "off", true);
+    side_button(0.52, 1.475, 0.45, 0.095, "Done", "good", true);
 }
 
 fn draw() {
     this.draw_stage();
-    this.draw_wish();
-    if this.filled(this.part) == 0 && !this.talking() { hint(if this.met == 0 { "Tap somebody below to put them on" } else { "Nobody's in part " + (this.part + 1) + " yet" }, 0.6); }
+    // (The half with the band has the wish on it, when there is one)
+    if beside() == 0.0 { this.draw_wish(); }
+    if this.filled(this.part) == 0 && !this.talking() { let words = if this.met > 0 { "Nobody's in part " + (this.part + 1) + " yet" } else if beside() == 0.0 { "Tap somebody below to put them on" } else { "Tap somebody to put them on" }; if beside() == 0.0 { hint(words, 0.6); } else { stage_words(words, stage_y(0.6), 1.0); } }
     this.draw_panel();
+    if beside() > 0.0 { this.draw_wish(); }
     this.draw_row();
-    this.draw_note(0.31);
+    if beside() == 0.0 { this.draw_note(0.31); } else if this.note_time > 0.0 { stage_words(this.note, 0.12, min(this.note_time * 4.0, 1.0)); }
     this.draw_talk();
 }
 

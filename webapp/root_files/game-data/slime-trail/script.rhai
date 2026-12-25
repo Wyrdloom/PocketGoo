@@ -2,7 +2,7 @@
 // `trail` is the cells so far as [row, col], `way` the only trail there is, and `tip` what a hint shows.
 
 fn start(puzzle) {
-    #{ rows: puzzle.rows, cols: puzzle.cols, stops: puzzle.stops, walls: puzzle.walls, trail: [puzzle.stops[0]], way: puzzle.solution, tip: (), hints: 0 }
+    #{ rows: puzzle.rows, cols: puzzle.cols, stops: puzzle.stops, walls: puzzle.walls, trail: [puzzle.stops[0]], way: puzzle.solution, tip: (), hints: 0, says: "" }
 }
 
 // The number of the stop at a cell, or 0.
@@ -25,22 +25,25 @@ fn go_to(row, col) {
     if at >= 0 {
         if at == this.trail.len() - 1 { return false; }
         this.trail.truncate(at + 1);
-        this.tip = ();
+        this.tip = (); this.says = "";
         sound("back");
         return true;
     }
     let from = this.last();
     if abs(from[0] - row) + abs(from[1] - col) != 1 || this.blocked(from, [row, col]) { return false; }
     let stop = this.stop_at(row, col);
-    if stop > 0 && stop != this.reached() + 1 { sound("no"); return false; }
+    if stop > 0 && stop != this.reached() + 1 { return this.not_yet("Stop " + (this.reached() + 1) + " comes before " + stop + "."); }
     // The last stop comes last of all.
-    if stop == this.stops.len() && this.trail.len() + 1 < this.rows * this.cols { sound("no"); return false; }
+    if stop == this.stops.len() && this.trail.len() + 1 < this.rows * this.cols { return this.not_yet("Not yet! " + counted(this.rows * this.cols - this.trail.len() - 1, "other cell") + " first."); }
     this.trail.push([row, col]);
-    this.tip = ();
+    this.tip = (); this.says = "";
     if stop > 0 { let c = cell(row, col); burst(c.x + c.w / 2, c.y + c.h / 2, "slime2", 14); }
     sound(if stop > 0 { "stop" } else { "step" });
     true
 }
+
+// Says why the trail can't go there, once
+fn not_yet(words) { if this.says == words { return false; } this.says = words; sound("no"); "keep" }
 
 fn on_tap(row, col) { this.go_to(row, col) }
 
@@ -50,7 +53,7 @@ fn on_key(key) {
     let way = switch key { "ArrowUp" => [-1, 0], "ArrowDown" => [1, 0], "ArrowLeft" => [0, -1], "ArrowRight" => [0, 1], _ => () };
     if way == () { return false; }
     let from = this.last();
-    if this.go_to(from[0] + way[0], from[1] + way[1]) { true } else { "keep" }
+    if this.go_to(from[0] + way[0], from[1] + way[1]) == true { true } else { "keep" }
 }
 
 // How much of the trail is right
@@ -81,7 +84,7 @@ fn next_press() {
     for i in this.trail.len() - 1..this.way.len() { let at = this.way[i]; act += at; if act.len() > 3 && this.stop_at(at[0], at[1]) > 0 { break; } }
     #{ act: act, aim: 0.7, rest: 0.4 }
 }
-fn words() { if this.tip != () { return this.tip.says; } let left = this.rows * this.cols - this.trail.len(); if left == 0 { "There's slime everywhere!" } else { "" + left + (if left == 1 { " cell" } else { " cells" }) + " to go. Next stop: " + (this.reached() + 1) } }
+fn words() { if this.tip != () { return this.tip.says; } if (this.says ?? "") != "" { return this.says; } let left = this.rows * this.cols - this.trail.len(); if left == 0 { "There's slime everywhere!" } else { "" + left + (if left == 1 { " cell" } else { " cells" }) + " to go. Next stop: " + (this.reached() + 1) } }
 
 fn finished() { if this.trail.len() < this.rows * this.cols { false } else { #{ won: true, text: "Solved! There's slime everywhere." + with_hints(this.hints) } } }
 

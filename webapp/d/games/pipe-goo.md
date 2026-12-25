@@ -29,6 +29,11 @@ Goo flows from the tank through every pipe joined to it.
 Join every pipe on the board to win. **Hint** points at one that isn't right yet.
 
 </app-guide-step>
+<app-guide-step number="4" image="/img/games/pipe-goo/4.webp" ratio="0.885">
+
+Some boards have a twist. **Bolted** pipes are right, and don't turn. With **Two tanks**, the goos mustn't meet, and each sleeper wants the one on its badge. **All around**, a pipe that leaves one side comes in at the other.
+
+</app-guide-step>
 </app-guide>
 
 Everyone gets the same daily puzzle, and a new one starts at midnight. Press **New Puzzle** for as many extra ones as you like.
@@ -53,6 +58,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad, press
 - A straight pipe along an edge has to run along it.
 - Two dead ends never point at each other, because that would cut them off from everything else.
 - Get the far pipes ready first, and then let the goo rush through them all at once.
+- Begin at the bolted pipes. You know for sure what they ask of the pipes beside them.
 
 </webui-content>
 </webui-tabs>

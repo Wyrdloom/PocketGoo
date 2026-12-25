@@ -1,0 +1,190 @@
+{
+ "title": "Gloom's Castle",
+ "mood": "Silly",
+ "tempo": 104,
+ "beats_per_bar": 4,
+ "gain": 0.68,
+ "instruments": {
+  "low": {
+   "sound": "pizz",
+   "gain": 1.0
+  },
+  "bass": {
+   "sound": "bass",
+   "gain": 0.4
+  },
+  "reed": {
+   "sound": "bassoon",
+   "gain": 0.6
+  },
+  "clar": {
+   "sound": "clarinet",
+   "gain": 0.31
+  },
+  "box": {
+   "sound": "music_box",
+   "gain": 0.42
+  },
+  "organ": {
+   "sound": "choir",
+   "gain": 0.36
+  },
+  "bell": {
+   "sound": "church_bell",
+   "gain": 0.35
+  },
+  "drum": {
+   "sound": "frame_drum",
+   "gain": 0.5
+  }
+ },
+ "sections": [
+  {
+   "name": "Gate",
+   "bars": 4,
+   "gain": 1.4
+  },
+  {
+   "name": "Tiptoe",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Candles",
+   "bars": 8,
+   "gain": 0.92
+  },
+  {
+   "name": "Great hall",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Tiptoe on",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Great hall again",
+   "bars": 8,
+   "gain": 1
+  }
+ ],
+ "loop_from": 1,
+ "tracks": [
+  {
+   "name": "Plucks",
+   "instrument": "low",
+   "gain": 1,
+   "parts": [
+    "tipA",
+    "tipA",
+    "tipA",
+    "tipB",
+    "tipA",
+    "tipB"
+   ]
+  },
+  {
+   "name": "Bass",
+   "instrument": "bass",
+   "gain": 1,
+   "parts": [
+    "tipA",
+    "tipA",
+    "tipA",
+    "tipB",
+    "tipA",
+    "tipB"
+   ]
+  },
+  {
+   "name": "Bassoon",
+   "instrument": "reed",
+   "gain": 1,
+   "parts": [
+    "",
+    "sneak",
+    "",
+    "",
+    "sneak",
+    "hall"
+   ]
+  },
+  {
+   "name": "Clarinet",
+   "instrument": "clar",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "sneak",
+    "hall",
+    "",
+    ""
+   ]
+  },
+  {
+   "name": "Music box",
+   "instrument": "box",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "sneak",
+    "",
+    "sneak",
+    ""
+   ]
+  },
+  {
+   "name": "Choir",
+   "instrument": "organ",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "",
+    "padB",
+    "padA",
+    "padB"
+   ]
+  },
+  {
+   "name": "Bell",
+   "instrument": "bell",
+   "gain": 1,
+   "parts": [
+    "bell",
+    "",
+    "",
+    "",
+    "bell",
+    ""
+   ]
+  },
+  {
+   "name": "Drum",
+   "instrument": "drum",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "drum",
+    "drum",
+    "drum",
+    "drum"
+   ]
+  }
+ ],
+ "patterns": {
+  "tipA": "C2:1/2@0.8 r:1/2 G2:1/2@0.55 r:1/2 C3:1/2@0.65 r:1/2 G2:1/2@0.55 r:1/2 | Ab2:1/2@0.8 r:1/2 Eb3:1/2@0.55 r:1/2 Ab3:1/2@0.65 r:1/2 Eb3:1/2@0.55 r:1/2 | F2:1/2@0.8 r:1/2 C3:1/2@0.55 r:1/2 F3:1/2@0.65 r:1/2 C3:1/2@0.55 r:1/2 | G2:1/2@0.8 r:1/2 D3:1/2@0.55 r:1/2 G3:1/2@0.65 r:1/2 D3:1/2@0.55 r:1/2 | C2:1/2@0.8 r:1/2 G2:1/2@0.55 r:1/2 C3:1/2@0.65 r:1/2 G2:1/2@0.55 r:1/2 | Eb2:1/2@0.8 r:1/2 Bb2:1/2@0.55 r:1/2 Eb3:1/2@0.65 r:1/2 Bb2:1/2@0.55 r:1/2 | F2:1/2@0.8 r:1/2 C3:1/2@0.55 r:1/2 F3:1/2@0.65 r:1/2 C3:1/2@0.55 r:1/2 | G2:1/2@0.8 r:1/2 D3:1/2@0.55 r:1/2 G3:1/2@0.65 r:1/2 D3:1/2@0.55 r:1/2",
+  "tipB": "Ab2:1/2@0.8 r:1/2 Eb3:1/2@0.55 r:1/2 Ab3:1/2@0.65 r:1/2 Eb3:1/2@0.55 r:1/2 | Bb2:1/2@0.8 r:1/2 F3:1/2@0.55 r:1/2 Bb3:1/2@0.65 r:1/2 F3:1/2@0.55 r:1/2 | Eb2:1/2@0.8 r:1/2 Bb2:1/2@0.55 r:1/2 Eb3:1/2@0.65 r:1/2 Bb2:1/2@0.55 r:1/2 | C2:1/2@0.8 r:1/2 G2:1/2@0.55 r:1/2 C3:1/2@0.65 r:1/2 G2:1/2@0.55 r:1/2 | Ab2:1/2@0.8 r:1/2 Eb3:1/2@0.55 r:1/2 Ab3:1/2@0.65 r:1/2 Eb3:1/2@0.55 r:1/2 | F2:1/2@0.8 r:1/2 C3:1/2@0.55 r:1/2 F3:1/2@0.65 r:1/2 C3:1/2@0.55 r:1/2 | G2:1/2@0.8 r:1/2 D3:1/2@0.55 r:1/2 G3:1/2@0.65 r:1/2 D3:1/2@0.55 r:1/2 | G2:1/2@0.8 r:1/2 D3:1/2@0.55 r:1/2 G3:1/2@0.65 r:1/2 D3:1/2@0.55 r:1/2",
+  "padA": "G3+C4+Eb4:4@0.5 | Ab3+C4+Eb4:4@0.5 | Ab3+C4+F4:4@0.5 | G3+B3+D4:4@0.5 | G3+C4+Eb4:4@0.5 | G3+Bb3+Eb4:4@0.5 | Ab3+C4+F4:4@0.5 | G3+B3+D4:4@0.5",
+  "padB": "Ab3+C4+Eb4:4@0.5 | Bb3+D4+F4:4@0.5 | G3+Bb3+Eb4:4@0.5 | G3+C4+Eb4:4@0.5 | Ab3+C4+Eb4:4@0.5 | Ab3+C4+F4:4@0.5 | G3+B3+D4:4@0.5 | G3+B3+D4:4@0.5",
+  "sneak": "G4:1/2 r:1/2 C5:1/2 Eb5:1/2 D5:1 C5:1 | Eb5:1/2 r:1/2 C5:1/2 Ab4:1/2 C5:2 | F4:1/2 r:1/2 Ab4:1/2 C5:1/2 F5:1 Eb5:1 | D5:2 B4:1 r:1 | G4:1/2 r:1/2 C5:1/2 Eb5:1/2 G5:1 F5:1 | Eb5:1/2 r:1/2 G5:1/2 Eb5:1/2 Bb4:2 | Ab4:1/2 C5:1/2 F5:1 Eb5:1/2 D5:1/2 C5:1 | B4:1 D5:1 G4:1 r:1",
+  "hall": "C5:2 Eb5:1 Ab5:1 | F5:2 D5:2 | G5:3 Eb5:1 | C5:3 r:1 | Eb5:1 C5:1 Ab4:2 | C5:1 F5:1 Ab5:2 | G5:2 D5:1 B4:1 | G4:3 r:1",
+  "drum": "x:1@0.6 r:1 x:1/2@0.5 x:1/2@0.35 r:1",
+  "bell": "C4:4@0.6 | r:4 | r:4 | r:4"
+ }
+}

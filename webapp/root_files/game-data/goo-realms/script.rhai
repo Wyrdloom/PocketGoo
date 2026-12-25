@@ -8,7 +8,7 @@ fn start(puzzle) {
     let game = #{
         area: 0, map: [], x: 0.0, z: 0.0, way: [0.0, -1.0], going: (), hearts: setting("hearts"), most: setting("hearts"), level: 1, points: 0, blade: 1, potions: 1, magic: 3.0,
         has_key: false, swing: 0.0, safe: 0.0, guard: 0.0, calm: 0.0, block: false, foes: [], balls: [], rings: [], drops: [], gifts: [], next_id: 1, stick: (), pull: [0.0, 0.0], time: 0.0,
-        n_potion: "", n_magic: "", note: "", note_time: 0.0, down: false, won: false, was: #{}
+        n_potion: "", n_magic: "", note: "", note_time: 0.0, down: false, won: false, stars: [0, 0, 0, 0], moons: [0, 0, 0, 0], loot: [0, 0, 0, 0], reached: 0, night: false
     };
     game.begin_tale();
     game
@@ -28,19 +28,61 @@ fn say_lines(lines) { this.talk = lines; this.said = 0; line_begins(); this.stic
 
 fn hush() {
     this.talk = [];
-    if this.ending { this.won = true; sound("find"); for i in 0..5 { burst(0.15 + i * 0.175, 0.5, ["sprig", "pebble", "hero", "glim", "king"][i], 24); } }
+    if this.ending { this.won = true; this.keep_stars(); sound("find"); for i in 0..5 { burst(0.15 + i * 0.175, 0.5, ["sprig", "pebble", "hero", "glim", "king"][i], 24); } }
+    this.feel();
 }
 
-fn shows(id) { !this.talking() }
+fn shows(id) { !this.talking() && !this.busy() }
 
-fn spots() { if this.color == () { this.begin_tale(); } if this.talking() { [#{ id: "skip", x: 0.75, y: 1.45, w: 0.21, h: 0.09, label: "Skip this part of the story" }] } else { [] } }
-fn on_spot(id) { this.hush(); sound("page"); true }
+fn spots() {
+    if this.color == () { this.begin_tale(); }
+    this.catch_up();
+    if this.talking() { return [#{ id: "skip", x: 0.75, y: 1.45, w: 0.21, h: 0.09, label: "Skip this part of the story" }]; }
+    if this.atlas == true { let all = map_spots(this.map()); if this.all_done() { all.push(this.night_button()); } return all; }
+    if this.busy() { return card_spots(this.card_buttons()); }
+    [this.map_button()]
+}
+fn on_spot(id) {
+    if this.talking() { this.hush(); sound("page"); return true; }
+    sound("page");
+    if this.atlas == true {
+        if id == "close" { this.atlas = false; if this.night != this.was_night { this.night = this.was_night; } return "keep"; }
+        if id == "night" { this.night = !this.night; return "keep"; }
+        let n = map_choice(this.map(), id);
+        if n < 1 { return false; }
+        this.area = n - 1;
+        this.hearts = this.most; this.magic = 3.0;
+        this.enter_area();
+        if !this.night { this.tell("start" + this.area); }
+        return "fresh";
+    }
+    switch id {
+        "map" => { this.atlas = true; this.was_night = this.night; this.stick_up(); return "keep"; }
+        "up" => this.get_up(),
+        "on" => { this.area += 1; this.enter_area(); this.tell("start" + this.area); return "fresh"; }
+        _ => return false
+    }
+    true
+}
 
 fn boss(f) { f.kind == "B" || f.kind == "M" }
 
 fn area() { content("areas")[this.area] }
 
+// A game kept from before the map of the realms: every realm on the way so far is on it, with a star, and nothing found is found twice
+fn catch_up() {
+    if this.stars != () { return; }
+    this.stars = [0, 0, 0, 0]; this.moons = [0, 0, 0, 0]; this.loot = [0, 0, 0, 0]; this.night = false; this.falls = 0;
+    this.reached = this.area;
+    for i in 0..this.area { this.stars[i] = 1; this.loot[i] = content("areas")[i].gifts.len(); }
+    this.loot[this.area] = max(this.area().gifts.len() - (this.gifts ?? []).len(), 0);
+    if this.won { this.stars[3] = 1; }
+}
+
 fn enter_area() {
+    this.catch_up();
+    this.reached = max(this.reached, this.area);
+    this.falls = 0; this.rest = (); this.card = false; this.atlas = false; this.down = false; this.won = false; this.ending = false; this.combo = 0; this.whirl = false; this.hit_at = -9.0; this.raised = 9.0;
     this.calm = 2.0;
     let a = this.area();
     this.map = [];
@@ -63,9 +105,13 @@ fn enter_area() {
                 "v" => { this.beds.push([z, x]); line[x] = "_"; }
                 "G" | "s" | "B" | "M" => {
                     let hp = switch c { "G" => 3 + this.area * 2, "s" => 2 + this.area * 2, "M" => [34, 60, 36][this.area], _ => 120 };
+                    // (By night they're as strong as somebody who has been through it all needs)
+                    if this.night { hp = (hp * (1.5 + this.level * 0.1)).to_int(); }
                     this.foes.push(#{ id: this.next_id, kind: c, x: x + 0.5, z: z + 0.5, hp: hp, most: hp, think: 1.0 + random(), hurt: 0.0, dx: 0.0, dz: 0.0, hop: 0.0, plan: 0, seen: false, size: 3 });
                     this.next_id += 1;
                     line[x] = ".";
+                    // Another of the other kind comes along by night
+                    if this.night && (c == "G" || c == "s") { let kind = if c == "G" { "s" } else { "G" }; let side = if x > 1 && !stops(row.sub_string(x - 1, 1)) { -1.0 } else { 0.3 }; this.foes.push(#{ id: this.next_id, kind: kind, x: x + 0.5 + side, z: z + 0.5, hp: hp, most: hp, think: 1.5 + random(), hurt: 0.0, dx: 0.0, dz: 0.0, hop: 0.0, plan: 0, seen: false, size: 3 }); this.next_id += 1; }
                 }
                 _ => {}
             }
@@ -76,9 +122,7 @@ fn enter_area() {
     }
     this.way = [0.0, -1.0];
     this.stick_up();
-    this.say(a.name);
-    // (What you had when you came in, to try again with)
-    this.was = #{ level: this.level, points: this.points, blade: this.blade, potions: max(this.potions, 1), most: this.most };
+    this.say(if this.night { a.name + ", by night" } else { a.name });
 }
 
 fn say(words) { this.note = words; this.note_time = 2.6; }
@@ -99,7 +143,7 @@ fn is_open(x, z, half) {
 
 fn on_press(x, y) {
     if this.talking() { this.go_on(); return true; }
-    if this.down { this.try_again(); return true; }
+    if this.busy() { return true; }
     this.stick_down(x, y);
     true
 }
@@ -111,14 +155,16 @@ fn on_release(x, y) { this.stick_up(); true }
 
 fn on_button(id) {
     if this.talking() { this.go_on(); return true; }
-    if this.down { this.try_again(); return true; }
+    if this.busy() { return true; }
     switch id { "sword" => this.swing_it(), "magic" => this.shoot_magic(), "potion" => this.drink(), _ => {} }
     true
 }
 
 fn on_key(key) {
     if this.talking() { if key == " " || key == "Enter" { this.go_on(); return true; } if key == "r" || key == "Escape" { this.hush(); return true; } return false; }
-    if this.down { if key == " " || key == "Enter" { this.try_again(); return true; } return false; }
+    if this.atlas == true { if key == "Escape" { this.on_spot("close"); return true; } return false; }
+    if this.busy() { if key == " " || key == "Enter" { this.on_spot(this.card_buttons()[0][0]); return true; } return false; }
+    if key == "m" { this.on_spot("map"); return true; }
     switch key {
         " " => this.swing_it(),
         "e" => this.shoot_magic(),
@@ -128,14 +174,53 @@ fn on_key(key) {
     true
 }
 
-fn try_again() {
-    for name in ["level", "points", "blade", "potions", "most"] { this[name] = this.was[name]; }
+// Whether a card or the map is there, over the realm
+fn busy() { this.down || this.won || this.card == true || this.atlas == true }
+
+// Back on your feet at the last quiet place, with everything found, opened, and beaten as it was
+fn get_up() {
+    this.falls = (this.falls ?? 0) + 1;
     this.hearts = this.most;
-    this.down = false;
+    this.potions = max(this.potions, 1);
     this.magic = 3.0;
-    this.safe = 1.0;
-    this.enter_area();
+    this.safe = 2.0;
+    this.calm = 1.0;
+    this.down = false;
+    this.balls = []; this.rings = [];
+    for i in 0..this.foes.len() { this.foes[i].seen = false; }
+    let to = this.rest;
+    if to == () || !this.is_open(to[0], to[1], 0.3) { let z = 0; for row in this.area().rows { let x = row.index_of("S"); if x >= 0 { to = [x + 0.5, z + 0.5]; } z += 1; } }
+    this.x = to[0]; this.z = to[1];
+    this.stick_up();
 }
+
+/* ---- The end of a realm, and the map of them all ---- */
+
+fn shut_chests() { let n = 0; for line in this.map { for c in line { if c == "C" { n += 1; } } } n }
+fn earned() { 1 + (if this.shut_chests() == 0 { 1 } else { 0 }) + (if (this.falls ?? 0) == 0 { 1 } else { 0 }) }
+fn keep_stars() {
+    if demo() { return; }
+    if this.night { this.moons[this.area] = max(this.moons[this.area], this.earned()); } else { this.stars[this.area] = max(this.stars[this.area], this.earned()); }
+}
+// What a third star would take
+fn missing() {
+    let shut = this.shut_chests();
+    if shut > 0 { return "" + shut + (if shut == 1 { " chest is" } else { " chests are" }) + " still shut"; }
+    if this.falls > 0 { "Every chest! Next time, stay standing" } else { "Every chest, and never down" }
+}
+// Every realm has been seen, and the King is beaten
+fn all_done() { this.stars[3] > 0 }
+fn card_buttons() {
+    if this.down { return [["up", "Get up"]]; }
+    if this.won || this.area == 3 { return [["map", "Map", "Map of the realms"]]; }
+    [["on", "Go on", "On to the next realm"], ["map", "Map", "Map of the realms"]]
+}
+fn map() {
+    let names = []; for a in content("areas") { names.push(a.name); }
+    #{ title: if this.night { "The Realms by Night" } else { "The Goo Realms" }, each: "Realm", places: [[0.25, 1.2], [0.7, 0.98], [0.3, 0.72], [0.68, 0.46]], names: names, stars: if this.night { this.moons } else { this.stars }, reached: this.reached + 1, now: this.area + 1, size: 0.16, back_says: "Back to " + this.area().name }
+}
+fn map_button() { #{ id: "map", x: 0.69, y: 0.03, w: 0.13, h: 0.13, label: "Map of the realms" } }
+fn night_button() { #{ id: "night", x: 0.52, y: view_height() - 0.16, w: 0.44, h: 0.12, label: if this.night { "The realms by day" } else { "The realms by night, with stronger goos" } } }
 
 fn drink() {
     if this.potions < 1 || this.hearts >= this.most { return; }
@@ -157,7 +242,13 @@ fn power() { this.blade + (this.level - 1) / 2 }
 fn swing_it() {
     if this.swing > 0.08 || this.block { return; }
     this.swing = 0.3;
-    sound("swing");
+    // Every third swing, one soon after the other, goes all the way round and hits harder
+    this.combo = if this.time - (this.hit_at ?? -9.0) < 0.8 { (this.combo ?? 0) + 1 } else { 1 };
+    this.hit_at = this.time;
+    let whirl = this.combo == 3;
+    this.whirl = whirl;
+    if whirl { this.combo = 0; }
+    sound(if whirl { "whirl" } else { "swing" });
     if this.going != () { this.way = this.going; }
     // It turns toward a foe that's very close, since aiming with a thumb is hard.
     let best = 1.75;
@@ -171,7 +262,8 @@ fn swing_it() {
         let far = distance(this.x, this.z, f.x, f.z);
         let wide = this.girth(f);
         let ahead = (f.x - this.x) * this.way[0] + (f.z - this.z) * this.way[1];
-        if far < 1.5 + wide && ahead > far * 0.3 - 0.1 { if this.hurt_foe(i, this.power(), this.way[0], this.way[1]) { continue; } }
+        if whirl && far < 1.8 + wide { let long = max(far, 0.01); if this.hurt_foe(i, this.power() + 1 + this.power() / 2, (f.x - this.x) / long * 1.6, (f.z - this.z) / long * 1.6) { continue; } }
+        else if !whirl && far < 1.5 + wide && ahead > far * 0.3 - 0.1 { if this.hurt_foe(i, this.power(), this.way[0], this.way[1]) { continue; } }
         i += 1;
     }
     for side in [-0.5, 0.0, 0.5] {
@@ -242,6 +334,8 @@ fn hurt_foe(i, much, dx, dz) {
         this.king = [limit(f.x, 3.5, 11.5), limit(f.z, 3.0, 7.5)];
         this.foes = []; this.balls = []; this.rings = []; this.ending = true;
         sound("find"); this.tell("end");
+        // (Told before, there's nothing to wait for)
+        if !this.talking() { this.hush(); }
         return true;
     }
     if f.kind == "M" {
@@ -274,8 +368,19 @@ fn hurt_foe(i, much, dx, dz) {
 
 // Something hits you, from a place
 fn hurt_me(much, x, z, can_block) {
+    this.sent = false;
     if this.safe > 0.0 || this.won { return; }
     if this.block && can_block {
+        // Raised just before, it sends a ball back, knocks a goo away, and fills a star
+        if this.guard <= 0.0 && (this.raised ?? 9.0) < 0.35 {
+            this.sent = true; this.raised = 9.0;
+            this.guard = 0.35;
+            this.magic = min(this.magic + 1.0, 3.0);
+            sound("perfect");
+            this.splash(this.x, this.z, "gold", 18);
+            rise("Perfect!", 0.5, 0.62, 0.085, "gold");
+            return;
+        }
         // (Said plainly, and with no blinking, which is for being hurt)
         if this.guard <= 0.0 {
             this.guard = 0.35;
@@ -297,24 +402,28 @@ fn hurt_me(much, x, z, can_block) {
         if this.is_open(nx, nz, 0.3) { this.x = nx; this.z = nz; }
     }
     if this.hearts <= 0 { this.hearts = 0; this.down = true; this.stick_up(); sound("lose"); }
+    else if this.hearts == 1 { this.say("Careful, one heart left!"); }
 }
 
 /* ---- Each moment ---- */
 
 fn on_frame(seconds) {
     if this.color == () { this.begin_tale(); }
-    if this.down || this.won { return false; }
+    this.catch_up();
+    if this.busy() { return false; }
     seconds = min(seconds, 0.05);
     this.time += seconds;
     if this.freed || this.ending { this.color = min(this.color + seconds * 0.45, 1.0); }
-    if this.talk_frame(seconds) { return true; }
+    if this.talk_frame(seconds) { this.feel(); return true; }
     this.lever = max(this.lever - seconds, 0.0);
     this.swing = max(this.swing - seconds, 0.0);
     this.safe = max(this.safe - seconds, 0.0);
     this.guard = max(this.guard - seconds, 0.0);
     this.note_time = max(this.note_time - seconds, 0.0);
     this.magic = min(this.magic + seconds / 5.0, 3.0);
+    let was = this.block;
     this.block = pressing("shield") || held("f") || demo() && this.guarding == true;
+    this.raised = if this.block && !was { 0.0 } else { (this.raised ?? 9.0) + seconds };
 
     let push = this.steer();
     let dx = push[0];
@@ -330,11 +439,32 @@ fn on_frame(seconds) {
     // Nothing notices you in a new realm until you've been on your way for a moment.
     if much > 0.05 { this.calm = max(this.calm - seconds, 0.0); }
     this.touch_things();
-    if this.talking() { return true; }
-    this.move_foes(seconds);
-    if this.talking() { return true; }
-    this.move_balls(seconds);
+    if !this.talking() && !this.busy() {
+        this.find_rest(seconds);
+        this.move_foes(seconds);
+        if !this.talking() { this.move_balls(seconds); }
+    }
+    this.feel();
     true
+}
+
+// What the song follows: it's calm while nobody is after you, stirs with each goo that is, and has all its drums for a guard
+fn feel() {
+    let after = 0; let guard = false;
+    if !this.busy() && !this.ending {
+        for f in this.foes { if f.seen { if boss(f) { guard = true; } else if distance(f.x, f.z, this.x, this.z) < 7.0 { after += 1; } } }
+    }
+    music("intensity", if guard { 1.0 } else if after > 0 { min(0.4 + after * 0.15, 0.85) } else { 0.0 });
+    music("boss", if guard { 1.0 } else { 0.0 });
+}
+
+// The last place where nobody was after you, to get up at
+fn find_rest(seconds) {
+    this.resting = (this.resting ?? 0.0) + seconds;
+    if this.resting < 0.5 || this.calm > 0.0 { return; }
+    this.resting = 0.0;
+    for f in this.foes { if f.seen || distance(f.x, f.z, this.x, this.z) < 4.5 { return; } }
+    this.rest = [this.x, this.z];
 }
 
 fn touch_things() {
@@ -343,7 +473,7 @@ fn touch_things() {
     let col = (this.x * 1.0).floor().to_int();
     if c == "K" { this.map[row][col] = "."; this.has_key = true; this.say(if demo() { "Blue found the key!" } else { "You found the key!" }); sound("find"); }
     if c == "P" {
-        if this.freed { this.area += 1; sound("find"); this.enter_area(); this.tell("start" + this.area); return; }
+        if this.freed { this.keep_stars(); this.reached = max(this.reached, this.area + 1); this.card = true; this.stick_up(); sound("find"); return; }
         if this.note_time <= 0.0 { this.say("Not without our friend!"); }
     }
     // Chests and the door open when you're beside them.
@@ -371,7 +501,11 @@ fn touch_things() {
         }
         if c == "C" {
             this.map[z.floor().to_int()][x.floor().to_int()] = "c";
-            this.thank(this.gifts.remove(0));
+            // (What was found here before isn't found again: there's a potion in its place)
+            let n = this.area().gifts.len() - this.gifts.len();
+            let gift = this.gifts.remove(0);
+            if n < this.loot[this.area] { gift = "potion"; } else { this.loot[this.area] = n + 1; }
+            this.thank(gift);
             this.splash(x, z, "gold", 16);
             sound("find");
         }
@@ -396,8 +530,10 @@ fn move_foes(seconds) {
     let extra = [];
     for i in 0..this.foes.len() {
         let f = this.foes[i];
-        f.hurt = max(f.hurt - seconds, 0.0);
         let far = max(distance(f.x, f.z, this.x, this.z), 0.01);
+        // (Whoever is asleep far away has nothing to do)
+        if !f.seen && far > 7.5 && f.hurt <= 0.0 && abs(f.dx) + abs(f.dz) < 0.01 { continue; }
+        f.hurt = max(f.hurt - seconds, 0.0);
         let tx = (this.x - f.x) / far;
         let tz = (this.z - f.z) / far;
         if boss(f) {
@@ -417,8 +553,8 @@ fn move_foes(seconds) {
             let pace = if knocked || !f.seen { 0.0 } else if f.kind == "G" { 2.0 + this.area * 0.2 } else if far < 2.5 { -1.0 } else { 0.0 };
             let mx = (f.dx + tx * pace) * seconds;
             let mz = (f.dz + tz * pace) * seconds;
-            if this.is_open(f.x + mx, f.z, 0.3) { f.x += mx; }
-            if this.is_open(f.x, f.z + mz, 0.3) { f.z += mz; }
+            if abs(mx) > 0.0001 && this.is_open(f.x + mx, f.z, 0.3) { f.x += mx; }
+            if abs(mz) > 0.0001 && this.is_open(f.x, f.z + mz, 0.3) { f.z += mz; }
             f.dx *= 1.0 - 7.0 * seconds;
             f.dz *= 1.0 - 7.0 * seconds;
             f.hop += seconds * abs(pace) * 4.0;
@@ -429,7 +565,7 @@ fn move_foes(seconds) {
                     this.balls.push(#{ mine: false, x: f.x, z: f.z, dx: tx * 4.0, dz: tz * 4.0, left: 2.0, hit: [] });
                 }
             }
-            if far < 0.68 { this.hurt_me(1, f.x, f.z, true); }
+            if far < 0.68 { this.hurt_me(1, f.x, f.z, true); if this.sent == true { this.sent = false; f.dx = -tx * 11.0; f.dz = -tz * 11.0; f.hurt = 0.25; } }
         }
         this.foes[i] = f;
     }
@@ -565,7 +701,10 @@ fn move_balls(seconds) {
                 }
                 j += 1;
             }
-        } else if distance(b.x, b.z, this.x, this.z) < 0.5 { this.hurt_me(1, b.x, b.z, true); gone = true; }
+        } else if distance(b.x, b.z, this.x, this.z) < 0.5 {
+            this.hurt_me(1, b.x, b.z, true); gone = true;
+            if this.sent == true { this.sent = false; gone = false; b.mine = true; b.dx *= -2.2; b.dz *= -2.2; b.left = 2.0; }
+        }
         if this.won || this.ending { return; }
         if gone { this.balls.remove(i); continue; }
         this.balls[i] = b;
@@ -577,6 +716,7 @@ fn move_balls(seconds) {
 
 // Any of the realms, as a hero who has been at it for a while
 fn watch_start() {
+    this.night = false;
     this.level = 4; this.most = 8; this.hearts = 8; this.blade = 3; this.potions = 4; this.magic = 3.0;
     this.area = random(4);
     this.enter_area();
@@ -626,10 +766,9 @@ fn demo_way() {
 // It's asked at every frame, and plays as a thumb and three fingers would
 fn next_press() {
     if this.talking() { this.demo_steer(0.0, 0.0); this.go_on(); return ["wait", 0.1]; }
-    if this.won { return (); }
-    // (A realm is done: the next one is seen for a moment, and then another game begins)
-    if this.area != this.from { this.demo_steer(0.0, 0.0); this.pause += 0.1; return if this.pause < 2.0 { ["wait", 0.1] } else { "next" }; }
-    if this.down { this.pause += 1.0; if this.pause < 4.0 { return ["wait", 1.0]; } this.pause = 0.0; this.try_again(); return ["wait", 0.5]; }
+    // (A realm is done: its card is seen for a moment, and then another game begins)
+    if this.won || this.card == true { this.demo_steer(0.0, 0.0); this.pause += 0.1; return if this.pause < 3.5 { ["wait", 0.1] } else { "next" }; }
+    if this.down { this.pause += 1.0; if this.pause < 4.0 { return ["wait", 1.0]; } this.pause = 0.0; this.get_up(); return ["wait", 0.5]; }
     if this.hearts <= 3 && this.potions > 0 { this.drink(); }
     let near = (); let far = 99.0;
     for f in this.foes { let d = distance(f.x, f.z, this.x, this.z); if d < far { far = d; near = f; } }
@@ -657,9 +796,11 @@ fn next_press() {
     ["wait", 0.06]
 }
 
-fn finished() { if this.won { #{ won: true, text: "The color is back in the Goo Lands, and everybody is going home." } } else { false } }
+fn finished() { false }
 
 fn status() {
+    if this.atlas == true { return "Map of the realms"; }
+    if this.won { return "The color is back in the Goo Lands"; }
     this.area().name + ". Hearts: " + this.hearts + " of " + this.most + ". Level " + this.level + (if this.has_key { ". You have the key" } else { "" })
 }
 
@@ -667,11 +808,38 @@ fn status() {
 
 fn look() { let z = limit(this.z, 4.0, this.map.len() - 2.0); camera(limit(this.x, 4.4, 10.6), 10.4, z + 4.9, limit(this.x, 4.4, 10.6), 0, z + 0.1, 43); }
 
+// The four lands, each in its own color once its friend is free, and in gray until then
+fn draw_atlas() {
+    let map = this.map();
+    plain_rect(-2.0, -1.0, 5.0, 4.0, if this.night { "#1c2458" } else { "#7fb9dc" });
+    for i in 0..4 {
+        let p = map.places[i]; let done = this.stars[i] > 0;
+        let color = mix(["#6fb257", "#e2c684", "#5c8f63", "#6b5a8c"][i], "gray", if done { 0.0 } else { 0.75 });
+        if this.night { color = mix(color, "#18205c", 0.55); }
+        plain_oval(p[0] - 0.3, p[1] - 0.08, 0.6, 0.26, mix(color, "#1d1538", 0.35));
+        plain_oval(p[0] - 0.3, p[1] - 0.1, 0.6, 0.26, color);
+        // What stands in each: trees, pillars, pools, and towers
+        for k in 0..4 {
+            let x = p[0] + [-0.22, -0.13, 0.14, 0.22][k]; let y = p[1] + [0.0, -0.06, -0.05, 0.02][k];
+            let dark = mix(color, "#1d1538", 0.3); let pale = mix(color, "#ffffff", 0.35);
+            switch i {
+                0 => { plain_rect(x - 0.008, y, 0.016, 0.04, "trunk"); oval(x - 0.035, y - 0.045, 0.07, 0.06, dark); }
+                1 => { rect(x - 0.014, y - 0.05, 0.028, 0.08, 0.006, pale); rect(x - 0.02, y - 0.055, 0.04, 0.014, 0.004, pale); }
+                2 => { plain_oval(x - 0.04, y - 0.01, 0.08, 0.034, mix("potion", dark, 0.4)); oval(x - 0.012, y - 0.05, 0.03, 0.03, dark); }
+                _ => { rect(x - 0.024, y - 0.07, 0.048, 0.1, 0.006, dark); triangle(x - 0.034, y - 0.12, 0.068, 0.055, "king"); }
+            }
+        }
+    }
+    draw_map_of(map);
+    for i in 0..4 { let p = map.places[i]; let w = 0.03 + map.names[i].len() * 0.0225; plain_rect(p[0] - w / 2.0, p[1] + 0.098, w, 0.05, 0.025, "shade"); text(map.names[i], p[0], p[1] + 0.124, 0.038, if this.reached >= i { "light" } else { "faint" }); }
+    if this.all_done() { draw_button(this.night_button(), if this.night { "By day" } else { "By night" }, "king", true); }
+}
+
 // The colors a realm loses while its friend is locked up
 fn hues() {
     let much = (1.0 - this.color) * 0.5;
     let h = #{};
-    for name in ["leaves", "swamp_leaves", "bush", "berry", "trunk", "water", "rock", "wall", "gloom_wall", "carpet", "floor", "bed", "heart", this.area().ground, this.area().sky, this.area().low] { h[name] = if much > 0.01 { mix(name, "drab", much) } else { name }; }
+    for name in ["leaves", "swamp_leaves", "bush", "berry", "trunk", "water", "rock", "wall", "gloom_wall", "carpet", "floor", "bed", "heart", this.area().ground, this.area().sky, this.area().low] { h[name] = if much > 0.01 { mix(name, "drab", much) } else { name }; if this.night == true { h[name] = mix(h[name], "#18205c", 0.55); } }
     h
 }
 
@@ -701,8 +869,8 @@ fn theme() { #{ button_ink: "ink" } }
 fn draw() {
     if this.color == () { this.begin_tale(); }
     // (For the numbers on the buttons)
-    this.n_potion = if this.talking() { "" } else { "" + this.potions };
-    this.n_magic = if this.talking() { "" } else { "" + (this.magic * 1.0).floor().to_int() };
+    this.n_potion = if this.talking() || this.busy() { "" } else { "" + this.potions };
+    this.n_magic = if this.talking() || this.busy() { "" } else { "" + (this.magic * 1.0).floor().to_int() };
     let a = this.area();
     let h = this.hues();
     this.look();
@@ -906,7 +1074,8 @@ fn draw() {
         if this.block { solid_ball(#{ x: this.x, y: 0.42, z: this.z, size: 1.2 + this.guard * 0.5, color: fade(if this.guard > 0.0 { "light" } else { "hero" }, 0.3), look: "jelly" }); }
         if this.swing > 0.05 {
             let base = atan(this.way[0], this.way[1]);
-            for i in 0..9 { let a = base + (i - 4) * 0.24; solid_ball(#{ x: this.x + sin(a) * 1.15, y: 0.42, z: this.z + cos(a) * 1.15, size: 0.08 + i * 0.022, color: "light", look: "glow" }); }
+            if this.whirl == true { for i in 0..20 { let a = base + i * 0.31416 + this.swing * 12.0; solid_ball(#{ x: this.x + sin(a) * 1.5, y: 0.42, z: this.z + cos(a) * 1.5, size: 0.1 + i * 0.012, color: "gold", look: "glow" }); } }
+            else { for i in 0..9 { let a = base + (i - 4) * 0.24; solid_ball(#{ x: this.x + sin(a) * 1.15, y: 0.42, z: this.z + cos(a) * 1.15, size: 0.08 + i * 0.022, color: "light", look: "glow" }); } }
         }
     }
 
@@ -940,11 +1109,15 @@ fn draw() {
     if this.note_time > 0.0 { rect(0.12, 0.34, 0.76, 0.095, 0.045, "shade"); text(this.note, 0.5, 0.389, 0.05, "light"); }
     if this.stick != () {
         this.draw_stick();
-    } else if this.area == 0 && this.time < 60.0 && this.z > 27.0 && !this.talking() {
+    } else if this.area == 0 && this.time < 60.0 && this.z > 27.0 && !this.talking() && !this.busy() {
         draw_stick_hint(0.24, 1.4);
     }
-    if this.down {
-        draw_card(#{ title: "Out of hearts", good: false, goo: "hero" }, [["", "Try this realm again"]]);
+    if !this.talking() && !this.busy() { draw_map_button(this.map_button()); }
+    if this.atlas == true { this.draw_atlas(); return; }
+    if this.busy() && !this.talking() {
+        let buttons = this.card_buttons();
+        if this.down { draw_card(#{ title: "Out of hearts", good: false, goo: "hero", mood: "dizzy", says: "All you found and beat stays so" }, buttons); }
+        else { draw_card(#{ title: if this.won { "The color is back!" } else { a.name + "!" }, good: true, stars: this.earned(), goo: "hero", mood: "joy", says: this.missing() }, buttons); }
     }
     if this.talking() {
         this.draw_talk();

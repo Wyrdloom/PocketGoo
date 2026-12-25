@@ -929,8 +929,8 @@ fn on_key(key) {
     }
 }
 fn finished() { false }
-fn status() { if this.trek.screen == "play" { this.trek_name() + ", " + this.name + if this.b.budget > 0 { ", " + (this.b.budget - this.b.laid()) + " pieces of track left" } else { "" } } else { "" } }
-fn share() { let n = this.trek_total(); if n == 0 { "" } else { "I have " + n + " stars in Goo Train!" } }
+fn status() { if this.trek.screen == "play" { this.trek_name() + ", " + this.name + if this.b.budget > 0 { ", " + counted((this.b.budget - this.b.laid()), "piece") + " of track left" } else { "" } } else { "" } }
+fn share() { let n = this.trek_total(); if n == 0 { "" } else { "I have " + counted(n, "star") + " in Goo Train!" } }
 
 /* ---- Drawing ---- */
 

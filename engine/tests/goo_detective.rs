@@ -351,3 +351,35 @@ fn no_press_after_the_last_move_loses_the_win() {
         close(&mut player, &kinds, culprit);
     });
 }
+
+/// Whatever room there is beside the view, everything can be pressed, lies over nothing else, and is on the screen.
+#[test]
+fn at_any_width_nothing_lies_over_anything_else_or_past_the_screen() {
+    for beside in [0.0_f32, 0.4, 0.8, 1.07, 1.6] {
+        for n in [1, 19, 40] {
+            let mut player = game(39, 5);
+            player.set_spare([beside, 0.0]).unwrap();
+            open_case(&mut player, n);
+            let look = |player: &Player, when: &str| {
+                let a = if beside < 0.75 { 0.0 } else { beside };
+                let spots: Vec<_> = player.spots().iter().map(|s| (s.id.clone(), s.x, s.y, s.w, s.h)).collect();
+                for (i, s) in spots.iter().enumerate() {
+                    assert!(s.1 >= -a && s.1 + s.3 <= 1.0 + a && s.2 >= 0.0 && s.2 + s.4 <= 1.6, "case {n} {when} at {beside}: {s:?}");
+                    for o in &spots[i + 1..] {
+                        let apart = s.1 + s.3 <= o.1 + 0.001 || o.1 + o.3 <= s.1 + 0.001 || s.2 + s.4 <= o.2 + 0.001 || o.2 + o.4 <= s.2 + 0.001;
+                        assert!(apart, "case {n} {when} at {beside}: {s:?} over {o:?}");
+                    }
+                }
+            };
+            if has(&player, "hush") {
+                look(&player, "at first");
+                press_spot(&mut player, "hush");
+            }
+            assert!(["hint", "clear", "check", "who2", "mark2"].iter().all(|id| has(&player, id)));
+            look(&player, "in play");
+            press_spot(&mut player, "hint");
+            assert!(has(&player, "hush"));
+            look(&player, "with a hint");
+        }
+    }
+}

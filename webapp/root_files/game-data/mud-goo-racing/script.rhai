@@ -1136,7 +1136,7 @@ fn offers() {
 fn choose(n) {
     let o = this.some[n];
     let short_of = o[2] - this.shops[this.who].coins;
-    if short_of > 0 { sound("no"); this.say_note("You need " + short_of + " more coins for that."); return; }
+    if short_of > 0 { sound("no"); this.say_note("You need " + short_of + if short_of == 1 { " more coin for that." } else { " more coins for that." }); return; }
     this.shops[this.who].coins -= o[2];
     for slot in ["frame", "body", "drive", "engine", "springs", "front", "back"] { let id = slot + o[5][slot]; if !this.has_part(id) { this.shops[this.who].own.push(id); } }
     this.shops[this.who].build = o[5];
@@ -1179,7 +1179,7 @@ fn garage_buttons() {
     } else {
         let some = this.some;
         let n = some.len(); let w = (0.94 - (n - 1) * 0.015) / n;
-        for i in 0..n { let o = some[i]; all.push(#{ id: "part" + i, label: o[1] + if o[3] { ", on it" } else if o[4] { ", yours" } else { ", " + o[2] + " coins" }, x: 0.03 + i * (w + 0.015), y: 1.05, w: w, h: 0.31 }); }
+        for i in 0..n { let o = some[i]; all.push(#{ id: "part" + i, label: o[1] + if o[3] { ", on it" } else if o[4] { ", yours" } else { ", " + counted(o[2], "coin") }, x: 0.03 + i * (w + 0.015), y: 1.05, w: w, h: 0.31 }); }
     }
     if this.players == 2 { all += row([["who0", "Player 1's garage"], ["who1", "Player 2's garage"]], 0.03, 0.135, 0.2, 0.08, 0.012); }
     all.push(#{ id: "map", label: "Back to the tracks", x: 0.03, y: 1.465, w: 0.36, h: 0.11 });
@@ -1260,7 +1260,7 @@ fn on_key(key) {
 fn finished() { false }
 fn status() {
     if this.screen == "race" && this.people == 1 { let c = this.cars[0]; return "Lap " + limit(c.laps + 1, 1, this.laps) + " of " + this.laps + ". " + nth(c.place) + " of " + this.cars.len() + "."; }
-    if this.screen == "garage" { "Garage. " + this.shops[this.who].coins + " coins" } else { this.named + ", " + this.land.name }
+    if this.screen == "garage" { "Garage. " + counted(this.shops[this.who].coins, "coin") } else { this.named + ", " + this.land.name }
 }
 
 /* ---- Drawing the screens ---- */
@@ -1325,7 +1325,7 @@ fn draw_end() {
     let title = ""; let says = "";
     if this.people == 1 {
         title = if one.place == 1 { if demo() { "Blue wins!" } else { "You won!" } } else { (if demo() { "Blue" } else { "You" }) + " came " + nth(one.place) };
-        says = if one.found > 0 { "Prize " + one.prize + " + " + one.found + " found = " + (one.prize + one.found) + " coins" } else { "Prize: " + one.prize + " coins" };
+        says = if one.found > 0 { "Prize " + one.prize + " + " + one.found + " found = " + counted((one.prize + one.found), "coin") } else { "Prize: " + counted(one.prize, "coin") };
     } else {
         let two = this.pay[1];
         title = if one.place < two.place { "Player 1 wins!" } else { "Player 2 wins!" };

@@ -124,3 +124,6 @@ fn draw() {
     for i in 0..q.options.len() { figure(q.options[i], q.shapes, b[i][0] + b[i][2] / 2, b[i][1] + b[i][3] / 2, 0.158); }
     this.quiz_outs();
 }
+
+// On a phone held sideways: the board, then the rest beside it
+fn sideways() { this.quiz_sideways([0.135, 0.11, 0.73, 0.73]) }

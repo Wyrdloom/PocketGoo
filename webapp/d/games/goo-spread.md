@@ -44,7 +44,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move with the arrow keys and press Enter to choose a blob, then Enter again where it should go.
+On a keyboard: move with the arrow keys and press Enter to choose a blob, then Enter again where it should go. Before the first move, B changes the board.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
@@ -57,6 +57,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - Growing beside a blob adds one. Leaping only moves one, so leap when it takes several of the other side's.
 - Fill the holes inside your own goo, since they're where the other side can do the most harm.
 - Near the end, count what each move gains. The last few cells often decide it.
+- Before the first move, press the name in the middle for another board. Nobody can land on a stone.
 
 </webui-content>
 </webui-tabs>

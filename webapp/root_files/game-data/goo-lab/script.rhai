@@ -137,12 +137,12 @@ fn end_mix() {
     if g == () { this.nobody(pair); return; }
     this.came = g; this.out = 0.0;
     this.fresh = !(g.id in this.have);
-    burst(0.5, 0.52, g.color, if this.fresh { 34 } else { 10 });
+    burst(lab_x(0.5), lab_y(0.52), g.color, if this.fresh { 34 } else { 10 });
     if !this.fresh { sound("tap"); this.fade_tried(); return; }
     sound("new");
     this.misses = 0;
     this.found.push(g.id); this.have[g.id] = 1;
-    burst(0.5, 0.45, "gold", 20);
+    burst(lab_x(0.5), lab_y(0.45), "gold", 20);
     this.tally();
     if this.kind != "all" && this.kind != g.kind { this.turn_to("all", 0); }
     this.show_goo(g.id);
@@ -151,7 +151,7 @@ fn end_mix() {
     else if this.want == () { this.wish_for(); }
     this.lamp = 0; this.lit = [];
     let n = this.found.len();
-    for gift in content("gifts") { if gift[0] == n { this.gift = gift[1]; this.gift_time = 4.0; sound("gift"); burst(0.2, 0.3, "gold", 20); burst(0.8, 0.3, "gold", 20); } }
+    for gift in content("gifts") { if gift[0] == n { this.gift = gift[1]; this.gift_time = 4.0; sound("gift"); burst(lab_x(0.2), lab_y(0.3), "gold", 20); burst(lab_x(0.8), lab_y(0.3), "gold", 20); } }
     if n == 5 { this.tell("first"); }
     if n == 40 { this.tell("40"); }
     if g.id == "king" || g.id == "smile" { this.tell(g.id); }
@@ -183,20 +183,38 @@ fn nobody(pair) {
 
 /* ---- What can be pressed ---- */
 
-fn tab_box(i) { [0.026 + i * 0.1055, 0.805, 0.1, 0.083] }
-fn shelf_box(i) { [0.025 + (i % 4) * 0.2385, 0.917 + (i / 4) * 0.203, 0.234, 0.203] }
+// How much there is on each side of the view, in views, when it's enough to use, as on a phone held sideways. Then the lab is
+// larger and in the left half, with the kinds and the pages under it, and the shelves have the right half to themselves
+fn beside() { let b = spare()[0]; if b < 0.75 { 0.0 } else { min(b, 1.2) } }
+// How many times as large the lab is, and where a place in it is on the view
+// (Worked out in one go, since it's asked for with everything that's drawn: [left, times as large])
+fn lab_at() { let b = spare()[0]; if b < 0.75 { return [0.0, 1.0]; } b = min(b, 1.2); [0.01 - b, min(b + 0.48, 1.55)] }
+fn zoom() { lab_at()[1] }
+fn lab_x(x) { let a = lab_at(); a[0] + x * a[1] }
+fn lab_y(y) { y * zoom() }
+fn lab_spot(id, x, y, w, h, label) { let a = lab_at(); let z = a[1]; #{ id: id, x: a[0] + x * z, y: y * z, w: w * z, h: h * z, label: label } }
+
+fn tab_box(i) { if beside() == 0.0 { [0.026 + i * 0.1055, 0.805, 0.1, 0.083] } else { let z = zoom(); [lab_x(0.026 + i * 0.1055), 1.245, 0.1 * z, 0.165] } }
+fn shelf_box(i) {
+    if beside() == 0.0 { return [0.025 + (i % 4) * 0.2385, 0.917 + (i / 4) * 0.203, 0.234, 0.203]; }
+    let x = lab_x(1.0) + 0.04; let w = (0.98 + beside() - x) / 4.0;
+    [x + (i % 4) * w, 0.02 + (i / 4) * 0.52, w - 0.005, 0.515]
+}
+// How much larger the goos on the shelves are, and how high on the view the foot of a shelf is
+fn shelf_size() { if beside() == 0.0 { 1.0 } else { min(shelf_box(0)[2] / 0.234 * 1.42 / zoom(), 1.6) } }
+fn shelf_foot(row) { if beside() == 0.0 { 1.056 + row * 0.203 } else { 0.435 + row * 0.52 } }
+fn page_box(side) { if beside() == 0.0 { [if side == 0 { 0.03 } else { 0.77 }, 1.527, 0.2, 0.065] } else { [lab_x(if side == 0 { 0.026 } else { 0.774 }), 1.435, 0.2 * zoom(), 0.145] } }
 
 fn spots() {
     if this.talking() { return talk_spots(); }
     let all = [];
-    if this.want != () { all.push(#{ id: "wish", x: 0.02, y: 0.02, w: 0.8, h: 0.165, label: this.want.wish + " Ask for another wish" }); all.push(#{ id: "lamp", x: 0.835, y: 0.025, w: 0.145, h: 0.155, label: "Light the lamp for a hint" }); }
-    if this.mix < 0.0 && this.on[0] != () { all.push(#{ id: "clear", x: 0.03, y: 0.36, w: 0.94, h: 0.42, label: "Clear the lab" }); }
+    if this.want != () { all.push(lab_spot("wish", 0.02, 0.02, 0.8, 0.165, this.want.wish + " Ask for another wish")); all.push(lab_spot("lamp", 0.835, 0.025, 0.145, 0.155, "Light the lamp for a hint")); }
+    if this.mix < 0.0 && this.on[0] != () { all.push(lab_spot("clear", 0.03, 0.36, 0.94, 0.42, "Clear the lab")); }
     let kinds = content("kinds");
     for i in 0..9 { let b = tab_box(i); all.push(#{ id: "kind" + i, x: b[0], y: b[1], w: b[2], h: b[3], label: kinds[i][1] }); }
     for i in 0..this.view.len() { let b = shelf_box(i); all.push(#{ id: "goo" + i, x: b[0], y: b[1], w: b[2], h: b[3], label: this.view[i].name }); }
     if this.pages() > 1 {
-        all.push(#{ id: "before", x: 0.03, y: 1.527, w: 0.2, h: 0.065, label: "The page before" });
-        all.push(#{ id: "after", x: 0.77, y: 1.527, w: 0.2, h: 0.065, label: "The next page" });
+        for side in [0, 1] { let b = page_box(side); all.push(#{ id: ["before", "after"][side], x: b[0], y: b[1], w: b[2], h: b[3], label: ["The page before", "The next page"][side] }); }
     }
     all
 }
@@ -254,8 +272,10 @@ fn share() { "I've found " + this.found.len() + " of " + this.all + " goos in Go
 /* ---- Drawing: places on the view, in the scene ---- */
 // The view is 6 wide in the scene, seen almost from the front.
 
-fn wide_of(x) { (x - 0.5) * 6.0 }
-fn high_of(y) { (0.8 - y) * 6.03 - 0.33 }
+// The middle of what's seen, which is what puts the lab where lab_x and lab_y say it is
+fn middle() { let z = zoom(); if z == 1.0 { [0.0, -0.33] } else { [6.0 * (0.5 - lab_x(0.0) - z / 2.0) / z, 4.824 * (1.0 - 1.0 / z) - 0.33] } }
+fn wide_of(x) { middle()[0] + (x - 0.5) * 6.0 / zoom() }
+fn high_of(y) { middle()[1] + (0.8 - y) * 6.03 / zoom() }
 
 fn solid(form, x, y, z, w, h, d, color, look) {
     let how = #{ x: x, y: y, z: z, w: w, h: h, d: d, color: color, look: look, round: min(min(w, h), d) * 0.3 };
@@ -415,10 +435,11 @@ fn draw_one(g, slot, x, y, z, size, more) {
 /* ---- The room ---- */
 
 fn draw_room() {
-    camera_flat(0, 0.87, 14, 0, -0.33, 0, 6);
+    let at = middle(); let wide = beside() > 0.0;
+    camera_flat(at[0], at[1] + 1.2, 14, at[0], at[1], 0, 6.0 / zoom());
     sunlight(-0.3, 0.2, 1.0, 1);
     let n = this.found.len();
-    if model("room") {
+    if model("room", (beside() * 100.0).to_int()) {
         put_box(0, 0, -2.6, 30, 30, 0.4, "wall");
         // Panels on the wall, up to the counter
         for i in -4..5 { put_box(i * 1.5, 2.6, -2.38, 1.36, 4.9, 0.1, "wall2", 0.05); }
@@ -426,7 +447,14 @@ fn draw_room() {
         put_box(0, -0.18, -0.4, 30, 0.62, 2.6, "counter", 0.08);
         // Behind the shelves
         put_box(0, -8.2, -0.2, 30, 15.7, 0.3, "floor");
-        for r in 0..3 { let y = high_of(1.056 + r * 0.203); put_box(0, y - 0.05, 0.75, 5.86, 0.1, 1.5, "ledge", 0.04); put_box(0, y - 0.17, 1.5, 5.86, 0.27, 0.06, "#f3f7ff", 0.03); }
+        // (Held sideways, the shelves are a cabinet that stands in front of the counter, from the floor up)
+        let one = shelf_box(0); let last = shelf_box(3); let left = wide_of(one[0]); let right = wide_of(last[0] + last[2]);
+        let x = if wide { (left + right) / 2.0 } else { 0.0 }; let w = if wide { right - left } else { 5.86 }; let front = shelf_front();
+        if wide {
+            put_box(x, high_of(0.8), 1.0, w + 0.16, 7.0, 0.1, "floor");
+            for s in [-1, 1] { put_box(x + s * (w / 2.0 + 0.06), high_of(0.8), 1.9, 0.12, 7.0, 1.8, "ledge", 0.04); }
+        }
+        for r in 0..3 { let y = high_of(shelf_foot(r)) + front * 0.086; put_box(x, y - 0.05, front + 0.75, w, 0.1, 1.5, "ledge", 0.04); put_box(x, y - 0.17, front + 1.5, w, 0.27, 0.06, "#f3f7ff", 0.03); }
         // The bowl's stand, and two round plates with a tube to it
         stand_can(0, 0.13, 0, 1.0, 0.16, 0.8, "metal"); stand_can(0, 0.27, 0, 0.5, 0.12, 1.0, "metal");
         for s in [-1, 1] {
@@ -463,30 +491,36 @@ fn build_gift(kind) {
 
 /* ---- Drawing ---- */
 
+// (The shelves stand further to the front when they're beside the lab)
+fn shelf_front() { if beside() == 0.0 { 0.0 } else { 1.25 } }
 fn draw_shelf() {
+    let front = shelf_front(); let large = shelf_size();
+    let across = []; for i in 0..4 { let b = shelf_box(i); across.push(wide_of(b[0] + b[2] / 2.0)); }
+    let down = []; for r in 0..3 { down.push(high_of(shelf_foot(r)) + front * 0.086); }
     for i in 0..this.view.len() {
         let g = this.view[i];
-        let b = shelf_box(i);
-        let x = wide_of(b[0] + b[2] / 2.0);
-        let y = high_of(1.056 + (i / 4) * 0.203);
+        let x = across[i % 4];
+        let y = down[i / 4];
         let lit = this.lit.contains(g.id);
         let more = #{};
         if this.on[0] != () && this.mix < 0.0 && this.came == () { more.look_y = -0.7; more.look_x = -x * 0.25; }
         if lit { more.mood = "joy"; more.loose = 1.0; }
-        draw_one(g, "s" + i, x, y + if lit { abs(wave(5.0, 0.0)) * 0.12 } else { 0.0 }, 0.75, min(0.69, 0.93 / ((g.h ?? 1.0) + reach(g))), more);
+        draw_one(g, "s" + i, x, y + if lit { abs(wave(5.0, 0.0)) * 0.12 } else { 0.0 }, front + 0.75, min(0.69, 0.93 / ((g.h ?? 1.0) + reach(g))) * large, more);
     }
 }
 fn draw_plates() {
+    let first = shelf_box(0); let step = shelf_box(1)[0] - first[0]; let w = first[2]; let z = zoom();
+    let k = if z == 1.0 { 1.0 } else { w / 0.234 };
+    let down = []; for r in 0..3 { down.push(shelf_foot(r) + 0.037 * z); }
     for i in 0..this.view.len() {
         let g = this.view[i];
-        let b = shelf_box(i);
-        let mid = b[0] + b[2] / 2.0;
-        let y = 1.093 + (i / 4) * 0.203;
+        let left = first[0] + i % 4 * step; let mid = left + w / 2.0;
+        let y = down[i / 4];
         let star = this.stars.contains(g.id);
-        if this.lit.contains(g.id) { rect(b[0] + 0.008, y - 0.021, b[2] - 0.016, 0.044, 0.02, "button"); }
-        let room = b[2] - if star { 0.055 } else { 0.012 };
-        text(g.name, mid + if star { 0.017 } else { 0.0 }, y + 0.001, min(0.037, room * 1.72 / max(g.name.len(), 1)), if this.lit.contains(g.id) { "light" } else if this.dull[i] == true { "pale" } else { "ink" });
-        if star { sign("star", b[0] + 0.006, y - 0.019, 0.036, 0.036, "gold"); }
+        if this.lit.contains(g.id) { rect(left + 0.008, y - 0.021 * k, w - 0.016, 0.044 * k, 0.02 * k, "button"); }
+        let room = w - if star { 0.055 * k } else { 0.012 };
+        text(g.name, mid + if star { 0.017 * k } else { 0.0 }, y + 0.001, min(0.037 * k, room * 1.72 / max(g.name.len(), 1)), if this.lit.contains(g.id) { "light" } else if this.dull[i] == true { "pale" } else { "ink" });
+        if star { sign("star", left + 0.006, y - 0.019 * k, 0.036 * k, 0.036 * k, "gold"); }
     }
 }
 
@@ -526,46 +560,59 @@ fn draw_lab() {
 }
 
 fn draw_tabs() {
-    rect(0.012, 0.795, 0.976, 0.1, 0.03, "shade");
+    let z = zoom();
+    if z == 1.0 { rect(0.012, 0.795, 0.976, 0.1, 0.03, "shade"); } else { rect(lab_x(0.012), 1.23, 0.976 * z, 0.36, 0.045, "shade"); }
     let kinds = content("kinds");
     for i in 0..9 {
         let b = tab_box(i);
         let on = kinds[i][0] == this.kind;
         rect(b[0], b[1], b[2] - 0.006, b[3], 0.022, if on { "button" } else { "#4f62ad" });
-        let s = 0.056; let x = b[0] + (b[2] - 0.006 - s) / 2.0; let y = b[1] + (b[3] - s) / 2.0;
+        let s = 0.056 * z; let x = b[0] + (b[2] - 0.006 - s) / 2.0; let y = b[1] + (b[3] - s) / 2.0;
         let c = if on { "light" } else { "#d3dcff" };
         switch kinds[i][0] {
-            "all" => { for k in 0..4 { rect(x + (k % 2) * 0.031, y + (k / 2) * 0.031, 0.025, 0.025, 0.007, c); } }
+            "all" => { for k in 0..4 { rect(x + (k % 2) * 0.031 * z, y + (k / 2) * 0.031 * z, 0.025 * z, 0.025 * z, 0.007 * z, c); } }
             "sky" => sign("cloud", x, y, s, s, c),
-            "land" => { triangle(x - 0.006, y + 0.012, 0.042, 0.04, c); triangle(x + 0.018, y, 0.045, 0.052, c); }
+            "land" => { triangle(x - 0.006 * z, y + 0.012 * z, 0.042 * z, 0.04 * z, c); triangle(x + 0.018 * z, y, 0.045 * z, 0.052 * z, c); }
             "sea" => sign("drop", x, y, s, s, c),
             "plant" => sign("leaf", x, y, s, s, c),
-            "beast" => { oval(x + 0.011, y + 0.024, 0.034, 0.03, c); for k in 0..4 { oval(x + [0.0, 0.013, 0.029, 0.043][k], y + [0.014, 0.0, 0.0, 0.014][k], 0.014, 0.019, c); } }
-            "food" => { line(x + 0.014, y + 0.034, x + 0.034, y + 0.002, 0.005, c); line(x + 0.042, y + 0.034, x + 0.034, y + 0.002, 0.005, c); oval(x, y + 0.028, 0.026, 0.026, c); oval(x + 0.03, y + 0.028, 0.026, 0.026, c); }
-            "thing" => { triangle(x, y, s, 0.028, c); rect(x + 0.008, y + 0.026, 0.04, 0.028, 0.004, c); }
+            "beast" => { oval(x + 0.011 * z, y + 0.024 * z, 0.034 * z, 0.03 * z, c); for k in 0..4 { oval(x + [0.0, 0.013, 0.029, 0.043][k] * z, y + [0.014, 0.0, 0.0, 0.014][k] * z, 0.014 * z, 0.019 * z, c); } }
+            "food" => { line(x + 0.014 * z, y + 0.034 * z, x + 0.034 * z, y + 0.002 * z, 0.005 * z, c); line(x + 0.042 * z, y + 0.034 * z, x + 0.034 * z, y + 0.002 * z, 0.005 * z, c); oval(x, y + 0.028 * z, 0.026 * z, 0.026 * z, c); oval(x + 0.03 * z, y + 0.028 * z, 0.026 * z, 0.026 * z, c); }
+            "thing" => { triangle(x, y, s, 0.028 * z, c); rect(x + 0.008 * z, y + 0.026 * z, 0.04 * z, 0.028 * z, 0.004 * z, c); }
             _ => sign("moon", x, y, s, s, c)
         }
     }
 }
 
+// The same as without "lab_", at a place in the lab
+fn lab_rect(x, y, w, h, round, color) { let a = lab_at(); let z = a[1]; rect(a[0] + x * z, y * z, w * z, h * z, round * z, color); }
+fn lab_plain_rect(x, y, w, h, color) { let a = lab_at(); let z = a[1]; plain_rect(a[0] + x * z, y * z, w * z, h * z, color); }
+fn lab_oval(x, y, w, h, color) { let a = lab_at(); let z = a[1]; oval(a[0] + x * z, y * z, w * z, h * z, color); }
+fn lab_sign(kind, x, y, w, h, color) { let a = lab_at(); let z = a[1]; sign(kind, a[0] + x * z, y * z, w * z, h * z, color); }
+fn lab_glow(x, y, w, h, round, color) { let a = lab_at(); let z = a[1]; glow(a[0] + x * z, y * z, w * z, h * z, round * z, color); }
+fn lab_text(words, x, y, size, color) { let a = lab_at(); let z = a[1]; text(words, a[0] + x * z, y * z, size * z, color); }
+fn lab_text_left(words, x, y, size, color) { let a = lab_at(); let z = a[1]; text_left(words, a[0] + x * z, y * z, size * z, color); }
+fn lab_text_right(words, x, y, size, color) { let a = lab_at(); let z = a[1]; text_right(words, a[0] + x * z, y * z, size * z, color); }
+fn lab_text_box(words, x, y, w, h, size, color) { let a = lab_at(); let z = a[1]; text_box(words, a[0] + x * z, y * z, w * z, h * z, size * z, color); }
+fn lab_worn_picture(kind, x, y, size, color) { let a = lab_at(); let z = a[1]; worn_picture(kind, a[0] + x * z, y * z, size * z, color); }
+fn lab_hint(words, y) { if zoom() == 1.0 { hint(words, y); } else { let s = fits(words, 0.82, 0.046); let w = min(words.len() * s * 0.6 + 0.08, 0.94); lab_rect(0.5 - w / 2.0, y - 0.04, w, 0.08, 0.04, "shade"); lab_text(words, 0.5, y, s, "light"); } }
+
 fn draw_wish() {
     if this.want == () {
-        rect(0.02, 0.02, 0.96, 0.15, 0.045, "panel");
-        text(if this.found.len() == this.all { "Everybody's here. All " + this.found.len() + " of them!" } else { "Mix something!" }, 0.5, 0.097, 0.048, "ink");
+        lab_rect(0.02, 0.02, 0.96, 0.15, 0.045, "panel");
+        lab_text(if this.found.len() == this.all { "Everybody's here. All " + this.found.len() + " of them!" } else { "Mix something!" }, 0.5, 0.097, 0.048, "ink");
         return;
     }
     let v = content("visitors")[this.visitor];
     let happy = this.glad > 0.0;
-    rect(0.1, 0.034, 0.72, 0.146, 0.04, "panel");
-    triangle(0.02, 0.09, 0.0001, 0.0001, "panel");
-    goo(#{ name: "visitor" + this.visitor, x: 0.022, y: 0.052, size: 0.135, color: v[1], mood: if happy { "joy" } else { "happy" }, eyes: v[2] });
-    worn_picture(v[3], 0.053, 0.002, 0.074, "");
-    text_box(if happy { "Oh, thank you! Now I'd like..." } else { this.want.wish }, 0.175, 0.045, 0.63, 0.124, 0.04, "ink");
+    lab_rect(0.1, 0.034, 0.72, 0.146, 0.04, "panel");
+    goo(#{ name: "visitor" + this.visitor, x: lab_x(0.022), y: lab_y(0.052), size: 0.135 * zoom(), color: v[1], mood: if happy { "joy" } else { "happy" }, eyes: v[2] });
+    lab_worn_picture(v[3], 0.053, 0.002, 0.074, "");
+    lab_text_box(if happy { "Oh, thank you! Now I'd like..." } else { this.want.wish }, 0.175, 0.045, 0.63, 0.124, 0.04, "ink");
     let ask = this.misses >= 5;
     let s = if ask { 0.008 + wave(6.0, 0.0) * 0.005 } else { 0.0 };
-    rect(0.835 - s, 0.034 - s, 0.145 + s * 2.0, 0.146 + s * 2.0, 0.04, if this.lamp > 0 { "gold" } else { "button" });
-    if this.lamp > 0 || ask { glow(0.835, 0.03, 0.145, 0.13, 0.05, "#fff6c8"); }
-    oval(0.874, 0.05, 0.067, 0.067, "light"); rect(0.89, 0.108, 0.035, 0.026, 0.006, "light"); plain_rect(0.893, 0.137, 0.029, 0.006, "light"); plain_rect(0.893, 0.147, 0.029, 0.006, "light");
+    lab_rect(0.835 - s, 0.034 - s, 0.145 + s * 2.0, 0.146 + s * 2.0, 0.04, if this.lamp > 0 { "gold" } else { "button" });
+    if this.lamp > 0 || ask { lab_glow(0.835, 0.03, 0.145, 0.13, 0.05, "#fff6c8"); }
+    lab_oval(0.874, 0.05, 0.067, 0.067, "light"); lab_rect(0.89, 0.108, 0.035, 0.026, 0.006, "light"); lab_plain_rect(0.893, 0.137, 0.029, 0.006, "light"); lab_plain_rect(0.893, 0.147, 0.029, 0.006, "light");
 }
 
 fn draw_words() {
@@ -575,39 +622,39 @@ fn draw_words() {
         let next = (); for g in content("gifts") { if next == () && g[0] > n { next = g; } }
         if next != () && this.gift_time <= 0.0 {
             let words = next[1] + " at " + next[0];
-            rect(0.25, 0.2, 0.5, 0.058, 0.029, "shade");
-            sign("star", 0.262, 0.207, 0.044, 0.044, "gold");
-            text_left("" + n, 0.313, 0.231, 0.036, "light");
-            text_right(words, 0.732, 0.231, min(0.032, 0.7 / words.len()), "#cfd8ff");
+            lab_rect(0.25, 0.2, 0.5, 0.058, 0.029, "shade");
+            lab_sign("star", 0.262, 0.207, 0.044, 0.044, "gold");
+            lab_text_left("" + n, 0.313, 0.231, 0.036, "light");
+            lab_text_right(words, 0.732, 0.231, min(0.032, 0.7 / words.len()), "#cfd8ff");
         }
     }
-    if this.gift_time > 0.0 && this.gift != "" { let w = this.gift + " for the lab!"; hint(w, 0.232); }
+    if this.gift_time > 0.0 && this.gift != "" { let w = this.gift + " for the lab!"; lab_hint(w, 0.232); }
     if this.came != () && this.out >= 1.0 {
-        if this.gift_time <= 0.0 { let s = fits(this.came.name, 0.8, 0.085); text(this.came.name, 0.503, 0.241, s, "#141a3a"); text(this.came.name, 0.5, 0.238, s, "light"); }
-        if this.fresh { rect(0.03, 0.275, 0.17, 0.056, 0.028, "button"); text("New!", 0.115, 0.304, 0.038, "light"); }
-        rect(0.03, 0.705, 0.94, 0.078, 0.03, "panel");
-        text(this.came.says, 0.5, 0.746, min(0.04, 1.6 / this.came.says.len()), "ink");
+        if this.gift_time <= 0.0 { let s = fits(this.came.name, 0.8, 0.085); lab_text(this.came.name, 0.503, 0.241, s, "#141a3a"); lab_text(this.came.name, 0.5, 0.238, s, "light"); }
+        if this.fresh { lab_rect(0.03, 0.275, 0.17, 0.056, 0.028, "button"); lab_text("New!", 0.115, 0.304, 0.038, "light"); }
+        lab_rect(0.03, 0.705, 0.94, 0.078, 0.03, "panel");
+        lab_text(this.came.says, 0.5, 0.746, min(0.04, 1.6 / this.came.says.len()), "ink");
     } else if this.mix < 0.0 && this.came == () && this.on[0] != () && this.note_time <= 0.0 && !this.talking() {
         let a = this.on[0];
         let words = a.name + " and..." + if this.turn == 0 { " nobody new for now" } else { "" };
-        rect(0.03, 0.705, 0.94, 0.078, 0.03, "panel");
-        text(words, 0.5, 0.746, min(0.042, 1.6 / words.len()), "ink");
-    } else if this.on[0] == () && this.note_time <= 0.0 && n < 8 { hint("Tap two goos to mix them", 0.742); }
+        lab_rect(0.03, 0.705, 0.94, 0.078, 0.03, "panel");
+        lab_text(words, 0.5, 0.746, min(0.042, 1.6 / words.len()), "ink");
+    } else if this.on[0] == () && this.note_time <= 0.0 && n < 8 { lab_hint("Tap two goos to mix them", 0.742); }
     for i in 0..2 {
         if this.on[i] == () || this.mix >= 0.0 || this.came == () || this.out < 1.0 { continue; }
         let words = this.on[i].name; let x = if i == 0 { 0.165 } else { 0.835 };
         let size = min(0.034, 0.5 / words.len());
-        rect(x - 0.13, 0.42, 0.26, 0.048, 0.024, "shade"); text(words, x, 0.445, size, "light");
+        lab_rect(x - 0.13, 0.42, 0.26, 0.048, 0.024, "shade"); lab_text(words, x, 0.445, size, "light");
     }
     if this.note_time > 0.0 {
         let part = min(this.note_time * 4.0, 1.0);
-        rect(0.03, 0.705, 0.94, 0.078, 0.03, fade("panel", part)); text(this.note, 0.5, 0.746, min(0.04, 1.62 / this.note.len()), fade("ink", part));
+        lab_rect(0.03, 0.705, 0.94, 0.078, 0.03, fade("panel", part)); lab_text(this.note, 0.5, 0.746, min(0.04, 1.62 / this.note.len()), fade("ink", part));
     }
     // The shelf that's open, and its pages
     let name = ""; for k in content("kinds") { if k[0] == this.kind { name = k[1]; } }
     let words = (if this.kind == "all" { "Everybody" } else { name }) + "  " + this.total + " of " + this.of;
-    text(words, 0.5, 1.56, 0.042, "light");
-    if this.pages() > 1 { for side in [0, 1] { let x = if side == 0 { 0.03 } else { 0.77 }; rect(x, 1.527, 0.2, 0.065, 0.03, "#4f62ad"); sign("arrow", x + 0.076, 1.536, 0.047, 0.047, "light", if side == 0 { 180 } else { 0 }); } }
+    if beside() == 0.0 { text(words, 0.5, 1.56, 0.042, "light"); } else { text(words, lab_x(0.5), 1.508, fits(words, 0.52 * zoom(), 0.065), "light"); }
+    if this.pages() > 1 { for side in [0, 1] { let b = page_box(side); let s = b[3] * 0.72; rect(b[0], b[1], b[2], b[3], b[3] * 0.46, "#4f62ad"); sign("arrow", b[0] + (b[2] - s) / 2.0, b[1] + (b[3] - s) / 2.0, s, s, "light", if side == 0 { 180 } else { 0 }); } }
 }
 
 fn draw() {

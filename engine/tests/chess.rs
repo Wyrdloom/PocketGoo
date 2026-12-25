@@ -4,7 +4,7 @@ mod common;
 
 use common::*;
 use fabric_engine_web::{
-    Player, Random,
+    Player, PointerPhase, Random,
     kit::chess::{End, Game, Judge, Mind, Position, START, Taste, Thought},
 };
 use serde_json::{Value, json};
@@ -266,6 +266,24 @@ fn set_up(player: &mut Player, foe: usize, moves: &str, mine: usize) {
     player.act(&json!(["set", { "games": games }])).unwrap();
     press_spot(player, &format!("foe{foe}"));
     press_spot(player, "go_on");
+}
+
+/// With a piece picked, a finger that comes down on the wrong square slides to the right one before it lets go.
+#[test]
+fn a_finger_slides_to_the_square_it_means() {
+    let mut player = begin();
+    press_spot(&mut player, "foe1");
+    press_spot(&mut player, "gold");
+    settle(&mut player);
+    press_spot(&mut player, "g1");
+    let at = |id: &str| player.spots().iter().find(|s| s.id == id).unwrap().middle();
+    let (wrong, right) = (at("e4"), at("f3"));
+    player.pointer(PointerPhase::Down, wrong.0, wrong.1).unwrap();
+    player.pointer(PointerPhase::Move, right.0, right.1).unwrap();
+    player.items(true).unwrap();
+    assert_eq!((&player.state()["from"], &player.state()["moves"]), (&json!("g1"), &json!("")));
+    player.pointer(PointerPhase::Up, right.0, right.1).unwrap();
+    assert_eq!(player.state()["moves"], "g1f3");
 }
 
 #[test]

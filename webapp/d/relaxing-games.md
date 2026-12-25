@@ -54,7 +54,7 @@ Washed up on an island: gather, craft by picture, build a camp, befriend shy ani
 <app-game-tile game="goo-valley" icon="house" image="/img/games/goo-valley/preview.webp" theme="success">
 <a slot="name" href="/games/goo-valley">Goo Valley</a>
 
-Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neighbors' orders at your own pace.
+Run a cozy goo farm in 3D. Grow crops, cook, and fill orders for six neighbors who become your friends, all at your own pace.
 
 </app-game-tile>
 <app-game-tile game="jigsaw" icon="puzzle-piece" image="/img/games/jigsaw/preview.webp" theme="success">
@@ -161,7 +161,7 @@ Draw anybody you like, and watch your drawing puff up into a living 3D goo who m
 
 - **Tidy something:** [Color Sort](/games/color-sort) is a calm puzzle, with Undo as far back as you want.
 - **Make a picture:** [Jigsaw](/games/jigsaw) with 16, 36, or 64 pieces, or [Color by Number](/games/color-by-number).
-- **Collect:** grow all 21 plants in [Goo Garden](/games/goo-garden), which waits for you between visits.
+- **Collect:** grow all 42 plants in [Goo Garden](/games/goo-garden), which waits for you between visits.
 - **Build something:** [Goo Valley](/games/goo-valley) is a little farm and village whose crops grow even while you're away.
 - **Dress up:** make a goo of your own in [Goo Studio](/games/goo-studio).
 

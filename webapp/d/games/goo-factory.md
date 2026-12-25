@@ -54,9 +54,9 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move with the arrow keys. Hold Space while you move to lay a belt, and press Space on a belt to take it away.
+On a keyboard: move with the arrow keys. Hold Space while you move to lay a belt, and press Space on a belt to take it away. H gives a hint, and M opens the map.
 
-With a controller, on a phone or a computer: move with the stick or D-pad. Hold A while you move to lay a belt. Start pauses, and LB takes back a step.
+With a controller, on a phone or a computer: move with the stick or D-pad. Hold A while you move to lay a belt, and press Y for a hint, or X for the map. Start pauses, and LB takes back a step.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -68,6 +68,8 @@ With a controller, on a phone or a computer: move with the stick or D-pad. Hold 
 - Belts along the edges leave the middle free for the others.
 - If the last belt has no way through, it's usually the first one that has to move.
 - Tap a belt to take it away.
+- **Hint** shows where a belt can go, and pressing it again lays it. Three stars are for a factory without hints.
+- **Map** goes back to any factory, for the stars you missed.
 
 </webui-content>
 </webui-tabs>

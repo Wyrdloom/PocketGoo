@@ -80,7 +80,7 @@
         "pine": "#3f8a6c",
         "crystal": "#c05ae8",
         "window": "#ffc95a",
-        "splash": "#bfe8ff",
+        "splash": "#bfe8ff", "rock1": "#e8a878", "rock2": "#b5583a", "rock3": "#d98a5c",
         "stone": "#c9c0d6"
     },
     "sounds": {

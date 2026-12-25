@@ -31,7 +31,7 @@ Pick up three stars to earn a boost. Press Boost to use one.
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/goo-racing/4.webp" ratio="0.667">
 
-Drive over the yellow arrows for a free burst of speed, and go around puddles of goo.
+Drive over the yellow arrows for a free burst of speed, and go around puddles of goo. Some races have ramps, snails crossing the road, or goo rain, which leaves more puddles every lap.
 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-racing/5.webp" ratio="0.667">
@@ -66,6 +66,7 @@ With a controller, on a phone or a computer: steer with the stick or D-pad, and 
 
 - Press Boost just before Go, and not sooner, for a flying start.
 - Save a boost for a straight. In a bend it only pushes you wide.
+- A boost bowls a snail off the road and earns a star. A kart in the air passes over everything.
 - Bumping a rival slows whoever hits from behind.
 - The inside of a bend is shorter, but the stars are often on the outside.
 

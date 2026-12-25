@@ -1,7 +1,8 @@
 // Goo Multiplier: an army of goo runs along a road, towards -Z. `far` is how far it has come, and `army` how many it has.
 // `things` are what's on the road, nearest first: #{ kind: "gate", at, left, right }, "foes" and "king" with a count, 
 // "blade", "friends" waiting at an x with a count, and a "pit" that takes one side of the road. A gate's side is #{ op, by },
-// and one with the op "?" is worked out as it's gone through. `plan` is the road as it was laid, for another try at it.
+// and one with the op "?" is worked out as it's gone through. A gate with `swap` changes sides on the way (left and right are how it
+// ends). "guards" stand on one side, at x, in front of friends worth more than they cost, for whoever wants to pay. `plan` is the road as it was laid, for another try at it.
 
 fn start(puzzle) {
     let game = #{ stage: 1, phase: "run", army: 10, far: 0.0, x: 0.0, to: 0.0, from: (), things: [], end: 0.0, fight: 0.0, time: 0.0, wait: 0.0, plan: [], tries: 0, par: 1, stars: 0, passed: 0, trek: new_trek() };
@@ -28,7 +29,7 @@ fn rounded(n) { let step = if n > 200 { 50 } else if n > 60 { 10 } else if n > 1
 
 // Lays out a stage. `best` is how many someone has who always takes the better gate, so there's always a way to win.
 fn lay_out() {
-    this.things = [];
+    this.things = []; this.blow = ();
     this.army = 10;
     let best = 10;
     let at = 24.0;
@@ -49,9 +50,18 @@ fn lay_out() {
         } else if just { #{ op: "+", by: rounded(best * (0.35 + random() * 0.5)) } } else { #{ op: "+", by: rounded(best * (0.1 + random() * 0.25)) } };
         if i == odd { other = #{ op: "?", by: 2 }; }
         let swap = random(2) == 0;
-        this.things.push(#{ kind: "gate", at: at, left: if swap { other } else { good }, right: if swap { good } else { other } });
+        let gate = #{ kind: "gate", at: at, left: if swap { other } else { good }, right: if swap { good } else { other } };
+        if this.stage > 4 && this.stage % 2 == 1 && (i == 1 || random() < 0.4) { gate.swap = true; }
+        this.things.push(gate);
         best = max(after_gate(best, good), after_gate(best, other));
         if i % 2 == 0 { let side = if random(2) == 0 { -1.2 } else { 1.2 }; for k in 0..2 { this.friends(at + 5.5 + k * 2.2, side, max(best / 14, 1)); } }
+        // (Not counted in `best`, since nobody has to)
+        if this.stage > 6 && i % 2 == 1 && (i == 1 || random() < 0.4) {
+            let x = if random(2) == 0 { -1.2 } else { 1.2 }; let count = max(best / 8, 3);
+            this.things.push(#{ kind: "guards", at: at + 7.0, x: x, count: count, was: count });
+            for k in 0..3 { this.friends(at + 8.6 + k * 1.6, x, max(best / 7, 2)); }
+            at += 6.0;
+        }
         at += 15.0;
         if i % 2 == 1 {
             let count = max((best * (0.18 + hard * 0.02 + random() * 0.1)).to_int(), 2);
@@ -79,7 +89,7 @@ fn lay_out() {
 fn friends(at, x, count) { this.things.push(#{ kind: "friends", at: at, x: x, count: count }); }
 
 fn begin(stage) {
-    this.stage = stage; this.tries = 0;
+    this.stage = stage; this.tries = 0; this.helped = false;
     this.phase = "run";
     this.far = 0.0; this.x = 0.0; this.to = 0.0; this.from = (); this.fight = 0.0; this.wait = 0.0; this.stars = 0; this.passed = 0;
     this.lay_out();
@@ -96,11 +106,20 @@ fn again() {
     this.tries = tries;
     this.army = this.at_start();
 }
+// On from where it ended, with enough to get past whoever is in the way. It's worth one star then
+fn carry_on() {
+    if this.things.len() == 0 { this.again(); return; }
+    let first = this.things[0];
+    this.army = max(10, if first.kind == "foes" || first.kind == "king" { first.count + first.count / 4 + 5 } else { 0 });
+    this.helped = true; this.phase = "run"; this.blow = (); this.fight = 0.0; this.wait = 0.0; this.from = ();
+    rise("+" + this.army, 0.5, 0.75, 0.13, "gold");
+    sound("friend");
+}
 fn at_start() { 10 + min(this.tries ?? 0, 5) * 5 }
 
 /* ---- Steering ---- */
 
-fn buttons() { if this.phase == "won" { [["on", "Stage " + (this.stage + 1)], ["again", "Again", "Play this stage again"], ["map", "Map"]] } else { [["again", "Try again", "Try this road again"], ["map", "Map"]] } }
+fn buttons() { if this.phase == "won" { [["on", "Stage " + (this.stage + 1)], ["again", "Again", "Play this stage again"], ["map", "Map"]] } else { [["up", "Go on", "Go on from here, for one star"], ["again", "Try again", "Try this road again, with more goos"], ["map", "Map"]] } }
 // (Small, and out of the way of a thumb)
 fn map_button() { #{ id: "map", x: 0.86, y: 0.022, w: 0.1, h: 0.1, label: "Map of the stages" } }
 fn spots() { this.catch_up(); if this.on_map() { this.trek_spots() } else if this.phase == "run" { [map_button()] } else if this.wait > 0.0 { [] } else { card_spots(this.buttons()) } }
@@ -112,7 +131,7 @@ fn on_spot(id) {
     this.trek.level = this.stage;
     if id == "map" { this.from = (); this.open_trek(); return "keep"; }
     if this.phase == "won" { return this.trek_play(if id == "on" { this.stage + 1 } else { this.stage }); }
-    this.again();
+    if id == "up" { this.carry_on(); } else { this.again(); }
     true
 }
 
@@ -157,7 +176,7 @@ fn lose() { this.phase = "lost"; this.army = 0; this.wait = 1.0; sound("lose"); 
 fn meet(t) {
     switch t.kind {
         "gate" => {
-            let side = if this.x < 0.0 { t.left } else { t.right };
+            let side = this.sides(t)[if this.x < 0.0 { 0 } else { 1 }];
             let was = this.army;
             this.passed = (this.passed ?? 0) + 1;
             if side.op == "?" { side = if random(2) == 0 { #{ op: "×", by: 4 } } else { #{ op: "÷", by: 2 } }; }
@@ -207,6 +226,42 @@ fn meet(t) {
     }
 }
 
+/* ---- Kings. While the armies fight, a king strikes where a shadow falls: on one side, or the night queen on both. Whoever steers
+   clear leaves him dizzy, and that costs him goos. `blow` is #{ left, side, turns }: the seconds until it lands, -1, 1, or 0 for
+   both sides, and whether it jumps over to the other side on the way, as Old Horns likes to. ---- */
+
+fn in_shadow(side) { if side == 0 { abs(this.x) > 0.62 } else { this.x * side > -0.35 } }
+fn strike(seconds) {
+    let king = this.place();
+    if this.blow == () { this.blow = #{ left: 1.25, side: if king == 3 && random(2) == 0 { 0 } else if random(2) == 0 { -1 } else { 1 }, turns: king == 1 }; sound("lift"); return; }
+    this.blow.left -= seconds;
+    if this.blow.turns && this.blow.left < 0.8 { this.blow.turns = false; if random(3) > 0 { this.blow.side = -this.blow.side; sound("lift"); } }
+    if this.blow.left > 0.0 { return; }
+    let side = this.blow.side;
+    let hit = this.in_shadow(side);
+    this.blow = ();
+    shake(0.5);
+    let at = this.things[0].at;
+    for s in [-1, 1] { if side == 0 || s == side { this.at_place(s * 1.15, at - 2.2, "edge", 14); } }
+    if hit {
+        let lost = min(max(this.army / 25, 1), this.army - 1);
+        this.army -= lost;
+        if lost > 0 { rise("-" + lost, 0.5, 0.75, 0.1, "bad"); }
+        sound("bad");
+    } else {
+        // The ice king drops some friends he had frozen, too
+        let gone = min(max(this.things[0].count / 5, 1), this.things[0].count);
+        this.things[0].count -= gone;
+        this.things[0].dizzy = this.time + 0.8;
+        rise("Missed! -" + gone, 0.5, 0.4, 0.09, "gold");
+        if king == 2 { let more = max(this.army / 20, 1); this.army += more; rise("+" + more, 0.5, 0.75, 0.09, "gold"); }
+        sound("good");
+    }
+}
+
+// What a gate has on its left and right just now
+fn sides(t) { if t.swap == true && ((t.at - this.far) / 7.0).floor().to_int() % 2 == 1 { [t.right, t.left] } else { [t.left, t.right] } }
+
 fn blade_x(t) { sin(this.time * 1.5 + t.swing) * 1.45 }
 
 fn on_frame(seconds) {
@@ -225,23 +280,24 @@ fn on_frame(seconds) {
     this.x += limit(this.to - this.x, -8.0 * seconds, 8.0 * seconds);
 
     let first = this.things[0];
-    let fights = first.kind == "foes" || first.kind == "king";
+    let fights = first.kind == "foes" || first.kind == "king" || first.kind == "guards" && abs(this.x - first.x) < 0.95;
     if fights && first.at - this.far < 2.3 {
-        // One for one, until one side has none left
-        this.fight += max(min(this.army, first.count) * 1.6, 9.0) * seconds;
+        // One for one, until one side has none left. (A king takes longer, so there's time to get out of his way)
+        let slow = if first.kind == "king" { this.strike(seconds); first = this.things[0]; 0.5 } else { 1.0 };
+        this.fight += max(min(this.army, first.count) * 1.6, 9.0) * slow * seconds;
         let lost = min(this.fight.to_int(), min(this.army, first.count));
         if lost > 0 {
             this.fight -= lost;
             this.army -= lost;
             this.things[0].count -= lost;
             sound("pop");
-            this.at_place(this.x * 0.5, this.far + 1.3, if random(2) == 0 { "goo" } else if first.kind == "king" { "king" } else { "foe" }, 5);
+            this.at_place(if first.kind == "guards" { first.x } else { this.x * 0.5 }, this.far + 1.3, if random(2) == 0 { "goo" } else if first.kind == "king" { "king" } else { "foe" }, 5);
         }
         if this.things[0].count <= 0 {
             this.things.remove(0);
             this.fight = 0.0;
             if this.army <= 0 { this.lose(); return true; }
-            if first.kind == "king" { this.phase = "won"; this.wait = 1.0; let par = this.par ?? 1; this.stars = if this.army * 10 >= par * 9 { 3 } else if this.army * 2 >= par { 2 } else { 1 }; this.catch_up(); this.trek.level = this.stage; this.trek_won(this.stars); sound("win"); shake(0.5); fireworks(["goo", "gold", "king", "good"], 0.4); }
+            if first.kind == "king" { this.phase = "won"; this.wait = 1.0; let par = this.par ?? 1; this.stars = if this.helped == true { 1 } else if this.army * 10 >= par * 9 { 3 } else if this.army * 2 >= par { 2 } else { 1 }; this.catch_up(); this.trek.level = this.stage; this.trek_won(this.stars); sound("win"); shake(0.5); fireworks(["goo", "gold", "king", "good"], 0.4); }
         } else if this.army <= 0 { this.lose(); }
         return true;
     }
@@ -252,7 +308,7 @@ fn on_frame(seconds) {
 
 fn finished() { false }
 
-fn status() { "Stage " + this.stage + ". " + (if this.army == 1 { "1 goo" } else { "" + this.army + " goos" }) }
+fn status() { "Stage " + this.stage + ". " + (if this.army == 1 { "1 goo" } else { counted(this.army, "goo") }) }
 
 /* ---- A demo ---- */
 
@@ -262,7 +318,9 @@ fn demo_run(seconds) {
     let to = switch next.kind {
         "gate" => if this.demo_worth(next.right) > this.demo_worth(next.left) { 0.9 } else { -0.9 },
         "friends" => next.x,
+        "guards" => if this.army > next.count * 2 { next.x } else { -next.x },
         "pit" => next.side * -1.55,
+        "king" => if this.blow == () { this.to } else if this.blow.side == 0 { 0.0 } else { this.blow.side * -1.3 },
         "blade" => { let then = sin((this.time + (next.at - this.far) / (setting("speed") * (1.0 + min(this.stage, 12) * 0.02))) * 1.5 + next.swing); if then > 0.0 { -1.6 } else { 1.6 } }
         _ => 0.0
     };
@@ -316,10 +374,11 @@ fn road() {
 }
 
 fn gate(t) {
+    let sides = this.sides(t);
     for s in [-1, 1] {
-        let side = if s < 0 { t.left } else { t.right };
+        let side = sides[(s + 1) / 2];
         let color = if side.op == "?" { "odd" } else if side.op == "+" || side.op == "×" { "good" } else { "bad" };
-        for p in [0.12, 2.36] { solid_can(#{ x: s * p, y: 1.0, z: -t.at, w: 0.2, h: 2.0, color: "post" }); }
+        for p in [0.12, 2.36] { solid_can(#{ x: s * p, y: 1.0, z: -t.at, w: 0.2, h: 2.0, color: if t.swap == true { "gold" } else { "post" } }); }
         solid_block(#{ x: s * 1.24, y: 1.05, z: -t.at, w: 2.0, h: 1.6, d: 0.08, color: fade(color, 0.55), look: "glow" });
     }
 }
@@ -360,6 +419,7 @@ fn draw() {
         switch t.kind {
             "gate" => this.gate(t),
             "foes" => this.crowd(t.count, 0.0, t.at, "foe", 0.0, "angry", "foe"),
+            "guards" => this.crowd(min(t.count, 9), t.x, t.at, "foe", 0.0, "angry", "guard"),
             "friends" => if t.at < this.far + 34.0 { solid_goo(#{ x: t.x, y: abs(sin(this.time * 5.0 + t.at)) * 0.22, z: -t.at, w: 0.56, h: 0.52, color: "gold", mood: "joy" }); },
             "pit" => for k in 0..3 { solid_block(#{ x: t.side * 0.12, y: 0.03, z: -t.at - 0.1 - k * 1.45, w: 0.14, h: 0.1, d: 0.8, color: "gold", look: "glow" }); },
             "blade" => {
@@ -376,7 +436,18 @@ fn draw() {
                     solid_can(#{ x: s * 2.2, y: 4.3, z: -t.at - 2.6, w: 1.6, h: 1.4, top: 0, color: this.king().color });
                 }
                 solid_block(#{ x: 0, y: 1.2, z: -t.at - 2.9, w: 4.2, h: 3.0, d: 0.7, color: this.tint("edge"), look: "stone" });
-                solid_goo(#{ name: "king", x: 0, y: 0, z: -t.at, w: 2.3 * part, h: 2.1 * part, color: this.king().color, mood: "angry", eyes: this.king().eyes, wears: this.king().wears });
+                // He leans over to where he'll strike, and hops up before he does
+                let blow = this.blow; let lean = 0.0; let up = 0.0;
+                if blow != () {
+                    lean = blow.side * 0.5; up = max(0.45 - abs(blow.left - 0.35), 0.0) * 1.8;
+                    for s in [-1, 1] { if blow.side == 0 || s == blow.side {
+                        let r = 1.0 - blow.left * 0.2;
+                        solid_can(#{ x: s * 1.2, y: 0.03, z: -t.at + 2.5, w: 2.3 * r, h: 0.05, d: 2.6 * r, color: "bad", look: "glow" });
+                        solid_can(#{ x: s * 1.2, y: 0.05, z: -t.at + 2.5, w: 1.9 * r, h: 0.05, d: 2.2 * r, color: this.tint("edge") });
+                        solid_can(#{ x: s * 1.2, y: 0.3 + max(blow.left, 0.0) * 4.2, z: -t.at + 2.5, w: 0.9, h: 0.9, round: 0.2, color: this.king().color, look: "stone" });
+                    } }
+                }
+                solid_goo(#{ name: "king", x: lean, y: up, z: -t.at, w: 2.3 * part, h: 2.1 * part, color: this.king().color, mood: if (t.dizzy ?? 0.0) > this.time { "dizzy" } else { "angry" }, eyes: this.king().eyes, wears: this.king().wears });
             }
         }
     }
@@ -390,10 +461,11 @@ fn draw() {
         if t.at < this.far - 0.5 { continue; }
         switch t.kind {
             "gate" => for s in [-1, 1] {
-                let side = if s < 0 { t.left } else { t.right };
+                let side = this.sides(t)[(s + 1) / 2];
                 let spot = on_screen(s * 1.24, 1.05, -t.at);
                 if spot != () { let size = min(1.25 / spot.far, 0.16); text(if side.op == "?" { "?" } else { side.op + side.by }, spot.x, spot.y, size, "light"); }
             },
+            "guards" => this.tag(t.count, t.x, 1.6, t.at, "foe"),
             "foes" => this.tag(t.count, 0.0, 2.0, t.at, "foe"),
             "king" => {
                 let spot = on_screen(0, 2.9, -t.at);
@@ -405,15 +477,16 @@ fn draw() {
     if this.army > 0 { this.tag(this.army, this.x, 0.35, this.far - 2.0, "button"); }
 
     if this.phase == "run" && this.far < 7.0 && this.time > 0.0 && (this.stage % 2 == 1 || this.stage == 2 || (this.tries ?? 0) > 0) {
-        hint(if (this.tries ?? 0) > 0 { "" + this.at_start() + " goos this time" } else if this.stage == 2 { "Mind the gaps and blades" } else if this.stage == 3 { "A ? gate is ×4 or ÷2" } else { ["The Islands", "Sunset Sands", "The Frosty Isles", "Midnight Road"][this.place()] }, 0.24);
+        hint(if (this.tries ?? 0) > 0 { counted(this.at_start(), "goo") + " this time" } else if this.stage == 2 { "Mind the gaps and blades" } else if this.stage == 3 { "A ? gate is ×4 or ÷2" } else if this.stage == 5 { "Golden gates change places" } else if this.stage == 7 { "Friends behind guards!" } else { ["The Islands", "Sunset Sands", "The Frosty Isles", "Midnight Road"][this.place()] }, 0.24);
     }
+    if this.phase == "run" && this.blow != () && this.far >= 7.0 && (this.stage < 3 || this.stage < 9 && this.stage % 2 == 1) { hint(if this.blow.side == 0 { "Get between the shadows!" } else if this.place() == 1 { "Careful: he changes sides!" } else { "Out of the shadow!" }, 0.24); }
     badge("Stage " + this.stage, 0.03, 0.03, 0.27);
     if this.phase == "run" { draw_map_button(map_button()); }
     rect(0.34, 0.052, 0.49, 0.042, 0.021, "shade");
     plain_rect(0.348, 0.06, 0.474 * limit(this.far * 1.0 / this.end, 0.0, 1.0), 0.026, "gold");
     if this.phase != "run" {
         let won = this.phase == "won";
-        let card = #{ title: if won { this.king().name } else { "Not enough goo" }, good: won, goo: "goo", says: if won { "" + this.army + " goos left. Stars so far: " + this.trek_total() } else { "Next time, more goos come along" } };
+        let card = #{ title: if won { this.king().name } else { "Not enough goo" }, good: won, goo: "goo", says: if won { counted(this.army, "goo") + " left. Stars so far: " + this.trek_total() } else { "Go on for one star, or start with more goos" } };
         if won { card.stars = this.stars ?? 1; }
         draw_card(card, this.buttons());
     }

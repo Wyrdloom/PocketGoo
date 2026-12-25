@@ -12,7 +12,7 @@ use crate::{
     recipe::{self, Recipe},
     sea,
     scene::{Air, Camera, Form, LOOKS, Look, Point, Scene, Solid, UPRIGHT, unit},
-    shape::{Align, Item, Kind, SIGNS, Shape, Text, color, hex, outer_sides, triangles},
+    shape::{Align, Item, Kind, SIGNS, Shape, Text, color, cut_to, hex, outer_sides, triangles},
     wear::{self, WEARS},
 };
 use rhai::{AST, Array, CallFnOptions, Dynamic, Engine, EvalAltResult, FLOAT, INT, ImmutableString, Map, NativeCallContext, Scope};
@@ -33,6 +33,8 @@ const MOST_SOLIDS: usize = 3000;
 /// The most models a game keeps. The rest are made again when they're needed.
 const MOST_MODELS: usize = 160;
 const MOST_CROWDS: usize = 40;
+/// The most things about the moment a game's song is told.
+const MOST_MOMENTS: usize = 8;
 
 /// What scripts can read and add to while they run.
 #[derive(Default)]
@@ -40,6 +42,11 @@ pub struct World {
     pub items: RefCell<Vec<Item>>,
     pub sounds: RefCell<Vec<String>>,
     pub music: RefCell<Option<crate::notes::Music>>,
+    /// What the moment is like, for the game's song to follow, and whether the page has been told.
+    pub moment: RefCell<BTreeMap<String, f32>>,
+    pub moment_told: Cell<bool>,
+    /// Somebody is talking, so the song is quieter.
+    talking: Cell<bool>,
     pub held: RefCell<HashSet<String>>,
     /// The game is showing how it's played, so its script plays every side.
     pub demo: Cell<bool>,
@@ -55,6 +62,14 @@ pub struct World {
     pub clock: Cell<INT>,
     /// The seconds of play that have passed, and when the line somebody is saying began. Neither is part of what's saved.
     pub passed: Cell<f64>,
+    /// How much shows past each side of the view, and above and below it.
+    pub spare: Cell<[f32; 2]>,
+    /// The parts of its view are side by side. See `fold.rs`.
+    pub fold: RefCell<Option<crate::fold::Fold>>,
+    /// Which of them the finger that carries something is over.
+    pub carrier: Cell<usize>,
+    /// Runs of what's drawn that go with one part, or with none. See `Fold::items`.
+    pub runs: RefCell<Vec<(usize, usize, Option<usize>)>>,
     line: Cell<Option<f64>>,
     /// The day it is where the player is, counted from the start of 1970, or 0 to go by `clock`.
     pub today: Cell<INT>,
@@ -376,7 +391,7 @@ impl World {
             }
         }
         // (One with no size yet, as when it begins to grow, would be drawn as a black square)
-        if matches!(&item, Item::Shape(shape) if shape.w.abs() < 0.0001 || shape.h.abs() < 0.0001) {
+        if matches!(&item, Item::Shape(shape) if shape.kind != Kind::Corners && (shape.w.abs() < 0.0001 || shape.h.abs() < 0.0001)) {
             return Ok(());
         }
         let mut items = self.items.borrow_mut();
@@ -487,6 +502,25 @@ impl World {
         let [x, y, size] = at;
         let color = self.color(fill)?;
         self.add(Item::Text(Text { text: text.to_string(), x, y, size, align, color, max_w: limit[0], max_h: limit[1], angle: degrees.to_radians() }))
+    }
+
+    /// The part of a picture inside a box, for one that's bigger than its place, such as a map somebody zooms. Only what is made of
+    /// corners is cut: other shapes show while their middle is inside.
+    fn picture_within(&self, name: &str, place: [f32; 4], tint: &str, [x, y, w, h]: [f32; 4]) -> Made<()> {
+        let from = self.items.borrow().len();
+        self.picture(name, place, tint, 0.0)?;
+        let box_of = [x, y, x + w, y + h];
+        let all = self.items.borrow_mut().split_off(from);
+        for item in all {
+            let Item::Shape(shape) = item else { continue };
+            if shape.kind == Kind::Corners {
+                for part in cut_to(&shape, box_of) { self.add(Item::Shape(part))?; }
+            } else {
+                let middle = [shape.x + shape.w / 2.0, shape.y + shape.h / 2.0];
+                if middle[0] >= x && middle[0] <= box_of[2] && middle[1] >= y && middle[1] <= box_of[3] { self.add(Item::Shape(shape))?; }
+            }
+        }
+        Ok(())
     }
 
     pub fn picture(&self, name: &str, place: [f32; 4], tint: &str, degrees: f32) -> Made<()> {
@@ -966,35 +1000,60 @@ impl World {
         let (first, open, now, size) = (one("first", 1.0)? as usize, one("open", 1.0)? as usize, one("now", -1.0)?, one("size", 0.13)?);
         let (path, paint, closed, ink) = (words("path", "#e8d3a4"), words("paint", "#3d8fe0"), words("closed", "#8b8799"), words("ink", "#ffffff"));
         let star = words("star", "#ffc928");
-        for pair in places.windows(2).rev() {
-            self.tube(pair, size * 0.3, [self.color(&path)?; 2], 0.0)?;
+        let mixed = |a: [f32; 4], b: [f32; 4], part: f32| -> [f32; 4] { std::array::from_fn(|i| a[i] + (b[i] - a[i]) * part) };
+        let (path, paint, closed, white, dark) = (self.color(&path)?, self.color(&paint)?, self.color(&closed)?, [1.0; 4], [0.1, 0.06, 0.2, 1.0]);
+        let (ink_color, empty) = (self.color(&ink)?, words("closed", "#8b8799"));
+        let round = |[x, y]: [f32; 2], size: f32, color: [f32; 4], plain: bool| self.add(Item::Shape(Shape { kind: Kind::Oval, x: x - size / 2.0, y: y - size / 2.0, w: size, h: size, color, plain, ..Shape::default() }));
+        // As far as the way is open it's a trail of goo with a light along it, and from there on only dots of it
+        for (i, pair) in places.windows(2).enumerate().rev() {
+            let ([x, y], [x2, y2]) = (pair[0], pair[1]);
+            if i + 1 < open {
+                self.tube(&[[x, y + size * 0.05], [x2, y2 + size * 0.05]], size * 0.34, [mixed(path, dark, 0.45); 2], 0.0)?;
+                self.tube(pair, size * 0.28, [path; 2], 0.0)?;
+                continue;
+            }
+            let long = (x2 - x).hypot(y2 - y);
+            let many = (long / (size * 0.3)).round().max(1.0);
+            for k in 1..many as usize {
+                let part = k as f32 / many;
+                let at = [x + (x2 - x) * part, y + (y2 - y) * part];
+                if part * long > size * 0.55 && (1.0 - part) * long > size * 0.55 {
+                    round([at[0], at[1] + size * 0.02], size * 0.17, [dark[0], dark[1], dark[2], 0.35], true)?;
+                    round(at, size * 0.14, [path[0], path[1], path[2], path[3] * 0.85], true)?;
+                }
+            }
         }
         for (i, [x, y]) in places.iter().copied().enumerate() {
             let is_open = i < open;
             let here = now >= 0.0 && now as usize == i;
-            let round = |size: f32, color: &str| self.add(Item::Shape(Shape { kind: Kind::Oval, x: x - size / 2.0, y: y - size / 2.0, w: size, h: size, color: self.color(color)?, ..Shape::default() }));
+            let color = if is_open { paint } else { mixed(closed, paint, 0.3) };
             if here {
-                round(size * (1.3 + self.effects.borrow_mut().wave(3.0, 0.0) * 0.05), &star)?;
+                let star = self.color(&star)?;
+                let beat = self.effects.borrow_mut().wave(3.0, 0.0);
+                round([x, y], size * (1.52 + beat * 0.08), [star[0], star[1], star[2], 0.3], true)?;
+                round([x, y + size * 0.02], size * (1.26 + beat * 0.03), star, false)?;
             }
-            round(size, if is_open { &paint } else { &closed })?;
+            // A thick button: its side, its face, and a rim that catches the light
+            round([x, y + size * 0.07], size, mixed(color, dark, 0.5), false)?;
+            round([x, y], size, mixed(color, white, 0.42), true)?;
+            round([x, y + size * 0.012], size * 0.9, color, !is_open)?;
             if is_open {
-                self.text(&(first + i).to_string(), [x, y, size * 0.5], Align::Center, [0.0; 2], &ink)?;
+                self.text(&(first + i).to_string(), [x, y + size * 0.01, size * 0.5], Align::Center, [0.0; 2], &ink)?;
                 let won = stars.get(i).map_or(Ok(0.0), num)?;
                 if won > 0.0 {
                     for n in 0..3u8 {
-                        let big = size * if n == 1 { 0.36 } else { 0.3 };
-                        let at = [x + (f32::from(n) - 1.0) * size * 0.34 - big / 2.0, y + size * if n == 1 { 0.36 } else { 0.3 }, big, big, 0.0];
-                        self.sign("star", false, at, if f32::from(n) < won { &star } else { &closed })?;
+                        let big = size * if n == 1 { 0.4 } else { 0.33 };
+                        let at = [x + (f32::from(n) - 1.0) * size * 0.35 - big / 2.0, y + size * if n == 1 { 0.36 } else { 0.3 }, big, big, 0.0];
+                        self.sign("star", false, at, if f32::from(n) < won { &star } else { &empty })?;
                     }
                 }
             } else {
                 // A padlock, so it isn't told by its color alone
-                let bit = |kind: Kind, [dx, dy, w, h]: [f32; 4], round: f32, outer: u8| self.add(Item::Shape(Shape { kind, x: x + dx * size, y: y + dy * size, w: w * size, h: h * size, round: round * size, outer, plain: true, color: self.color(&ink)?, ..Shape::default() }));
-                bit(Kind::Rect, [-0.2, -0.04, 0.4, 0.3], 0.06, 0)?;
-                for side in [-0.15, 0.08] {
-                    bit(Kind::Rect, [side, -0.2, 0.07, 0.22], 0.0, 0)?;
-                }
-                bit(Kind::Rect, [-0.15, -0.26, 0.3, 0.09], 0.04, 0)?;
+                let bit = |[dx, dy, w, h]: [f32; 4], round: f32, line: f32, color: [f32; 4]| self.add(Item::Shape(Shape { x: x + dx * size, y: y + dy * size, w: w * size, h: h * size, round: round * size, line: line * size, plain: true, color, ..Shape::default() }));
+                let ink = [ink_color[0], ink_color[1], ink_color[2], 0.92];
+                bit([-0.13, -0.25, 0.26, 0.36], 0.13, 0.065, ink)?;
+                bit([-0.19, -0.05, 0.38, 0.28], 0.07, 0.0, ink)?;
+                bit([-0.03, 0.03, 0.06, 0.12], 0.03, 0.0, mixed(color, dark, 0.35))?;
             }
         }
         Ok(())
@@ -1054,6 +1113,7 @@ impl World {
     /// The game begins again, or goes on from what was saved: what it made by name so far may not fit anymore.
     pub(crate) fn start_over(&self) {
         self.line.set(None);
+        self.moment_told.set(self.moment_told.get() && self.moment.take().is_empty());
         self.round.set(self.round.get() + 1);
         let mut old = self.outdated.borrow_mut();
         old.extend(self.models.borrow().keys().map(|name| ("model", name.clone())));
@@ -1061,6 +1121,34 @@ impl World {
         old.extend(self.lands.borrow().keys().map(|name| ("land", name.clone())));
         old.extend(self.courses.borrow().keys().map(|name| ("course", name.clone())));
         old.extend(self.shapes.borrow().keys().map(|name| ("shape", name.clone())));
+    }
+
+    /// Tells the game's song about the moment. (In twentieths, so one that changes a little every frame isn't news every frame)
+    fn set_moment(&self, name: &str, value: f32) -> Made<()> {
+        let value = (value.clamp(0.0, 1.0) * 20.0).round() / 20.0;
+        let mut all = self.moment.borrow_mut();
+        if all.get(name).copied().unwrap_or(0.0) == value {
+            return Ok(());
+        }
+        if all.len() >= MOST_MOMENTS && !all.contains_key(name) {
+            return Err(format!("A song can follow {MOST_MOMENTS} things at most").into());
+        }
+        all.insert(name.to_string(), value);
+        self.moment_told.set(false);
+        Ok(())
+    }
+
+    /// What the moment is like, when that's news to the page.
+    pub(crate) fn moment_news(&self, talking: bool) -> Option<BTreeMap<String, f32>> {
+        let same = self.talking.replace(talking) == talking;
+        if self.moment_told.replace(true) && same {
+            return None;
+        }
+        let mut all = self.moment.borrow().clone();
+        if talking {
+            all.insert("quiet".into(), 1.0);
+        }
+        Some(all)
     }
 
     pub(crate) fn is_outdated(&self, kind: &'static str, name: &str) -> bool {
@@ -1236,6 +1324,12 @@ pub fn to_json(value: &Dynamic) -> Value {
     }
 }
 
+/// One part of what a game's content has under a name.
+fn part_of(content: &Map, name: &str, find: impl Fn(&Dynamic) -> Option<Dynamic>) -> Made<Dynamic> {
+    let whole = content.get(name).ok_or_else(|| Failure::from(format!("There is no content named {name}")))?;
+    find(whole).ok_or_else(|| Failure::from(format!("The content named {name} has no such part")))
+}
+
 /// A day counted from the start of 1970 as a date, with its name, such as "December 24", and its day of the week.
 fn date_of(day: INT) -> Map {
     const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -1278,6 +1372,7 @@ const SHARED: &str = concat!(
     include_str!("shared/goals.rhai"),
     include_str!("shared/wear.rhai"),
     include_str!("shared/fans.rhai"),
+    include_str!("shared/things.rhai"),
     include_str!("shared/riddle.rhai"),
     include_str!("shared/logic.rhai"),
     include_str!("shared/sketch.rhai"),
@@ -1335,6 +1430,9 @@ impl Script {
         crate::letters::register(&mut engine, &world);
         crate::kit::sums::register(&mut engine);
         crate::kit::parking::register(&mut engine);
+        // (Rhai's own takes text for a function's name, and calls it on each item when the script has a function of that name)
+        let find = |list: &Array, text: &str| list.iter().position(|item| item.read_lock::<ImmutableString>().is_some_and(|item| item.as_str() == text)).map_or(-1, |at| at as INT);
+        engine.register_fn("index_of", move |list: &mut Array, text: &str| find(list, text));
         *world.level.borrow_mut() = from_json(level);
         let known = Rc::clone(&world);
         engine.register_fn("level", move || known.level.borrow().clone());
@@ -1347,12 +1445,37 @@ impl Script {
         engine.register_fn("setting", move |name: &str| {
             settings.get(name).cloned().ok_or_else(|| Failure::from(format!("There is no setting named {name}")))
         });
-        let content = from_json(&Value::Object(data.content.clone())).cast::<Map>();
+        let content = Rc::new(from_json(&Value::Object(data.content.clone())).cast::<Map>());
+        let all = Rc::clone(&content);
         engine.register_fn("content", move |name: &str| {
-            content.get(name).cloned().ok_or_else(|| Failure::from(format!("There is no content named {name}")))
+            all.get(name).cloned().ok_or_else(|| Failure::from(format!("There is no content named {name}")))
         });
+        // One part of it. `content("goods")["milk"]` copies all the goods first, which adds up when it's asked for all the time
+        let parts = Rc::clone(&content);
+        engine.register_fn("content", move |name: &str, part: &str| part_of(&parts, name, |whole| Some(whole.read_lock::<Map>()?.get(part).cloned().unwrap_or(Dynamic::UNIT))));
+        let parts = Rc::clone(&content);
+        engine.register_fn("content", move |name: &str, part: INT| part_of(&parts, name, |whole| whole.read_lock::<Array>()?.get(usize::try_from(part).ok()?).cloned()));
         let high = FLOAT::from(data.height);
         engine.register_fn("view_height", move || high);
+        let known = Rc::clone(&world);
+        engine.register_fn("spare", move || -> Array { known.spare.get().iter().map(|&v| Dynamic::from_float(v.into())).collect() });
+        let known = Rc::clone(&world);
+        engine.register_fn("is_sideways", move || known.fold.borrow().is_some());
+        let known = Rc::clone(&world);
+        engine.register_fn("shown_part", move |part: INT| -> Dynamic {
+            let shown = usize::try_from(part).ok().and_then(|part| known.fold.borrow().as_ref()?.shown(part));
+            shown.map_or(Dynamic::UNIT, |sides| sides.iter().map(|&v| Dynamic::from_float(v.into())).collect::<Array>().into())
+        });
+        let w1 = Rc::clone(&world);
+        engine.register_fn("carried", move |on: bool| {
+            let (at, mut runs) = (w1.items.borrow().len(), w1.runs.borrow_mut());
+            // (What a demo's script carries by itself is wherever that says)
+            if on && !w1.drag.borrow().is_unit() {
+                runs.push((at, usize::MAX, Some(w1.carrier.get())));
+            } else if let Some(run) = runs.last_mut().filter(|run| run.1 == usize::MAX) {
+                run.1 = at;
+            }
+        });
         let ast = Self::read(&engine, source)?;
         // (Rhai keeps each short text a script makes, and once it has 1,024 it goes through them all for every new one. It
         // only saves memory, so it's just for reading scripts)
@@ -1467,6 +1590,11 @@ impl Script {
         engine.register_fn("picture", move |name: &str, x: D, y: D, w: D, h: D, tint: &str| w1.picture(name, nums([x, y, w, h])?, tint, 0.0));
         let w1 = world.clone();
         engine.register_fn("picture", move |name: &str, x: D, y: D, w: D, h: D, tint: &str, angle: D| w1.picture(name, nums([x, y, w, h])?, tint, num(&angle)?));
+        let w1 = world.clone();
+        engine.register_fn("picture_within", move |name: &str, place: Array, tint: &str, inside: Array| {
+            let four = |list: &Array| match &list[..] { [a, b, c, d] => nums([a.clone(), b.clone(), c.clone(), d.clone()]), _ => Err("A place is [x, y, w, h]".into()) };
+            w1.picture_within(name, four(&place)?, tint, four(&inside)?)
+        });
         let w1 = world.clone();
         engine.register_fn("goo", move |map: Map| w1.goo(&map));
         let w1 = world.clone();
@@ -1617,6 +1745,8 @@ impl Script {
             Made::Ok(())
         });
         let w1 = world.clone();
+        engine.register_fn("no_shadows", move || w1.air.set(Air { held_up: Some(w1.solids.borrow().len()), ..w1.air.get() }));
+        let w1 = world.clone();
         engine.register_fn("space", move |dark: &str, dust: &str| {
             w1.air.set(Air { sky: Some((w1.color(dark)?, w1.color(dust)?)), space: true, ..w1.air.get() });
             Made::Ok(())
@@ -1638,11 +1768,14 @@ impl Script {
         engine.register_fn("on_screen", move |x: D, y: D, z: D| {
             let camera = w1.seen_by()?;
             let Some([x, y, far]) = camera.place(w1.air.get().bent(&camera, nums([x, y, z])?), w1.height) else { return Made::Ok(D::UNIT) };
+            // (With the parts side by side, where that is in the view the script draws in)
+            let [x, y] = w1.fold.borrow().as_ref().map_or([x, y], |fold| fold.past(fold.part_under([x, y]), [x, y]));
             Ok([("x", x), ("y", y), ("far", far)].into_iter().map(|(name, v)| (name.into(), D::from_float(v.into()))).collect::<Map>().into())
         });
         let w1 = world.clone();
         engine.register_fn("on_ground", move |x: D, y: D, level: D| {
             let [x, y, level] = nums([x, y, level])?;
+            let [x, y] = w1.fold.borrow().as_ref().map_or([x, y], |fold| fold.out_of(fold.part_at([x, y]), [x, y]));
             let Some([x, _, z]) = w1.seen_by()?.ground(x, y, w1.height, level) else { return Made::Ok(D::UNIT) };
             Ok([("x", x), ("z", z)].into_iter().map(|(name, v)| (name.into(), D::from_float(v.into()))).collect::<Map>().into())
         });
@@ -1659,6 +1792,8 @@ impl Script {
         });
         let w1 = world.clone();
         engine.register_fn("play_notes", move |now: D, list: Array| w1.music.borrow_mut().get_or_insert_default().add(&now, &list));
+        let w1 = world.clone();
+        engine.register_fn("music", move |name: &str, value: D| w1.set_moment(name, num(&value)?));
         let w1 = world.clone();
         let w = world.clone();
         engine.register_fn("demo", move || w.demo.get());

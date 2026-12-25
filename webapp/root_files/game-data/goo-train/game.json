@@ -2,6 +2,7 @@
  "name": "Goo Train",
  "order": 0,
  "demo": true,
+ "music": "goo-express",
  "icon": "train",
  "category": "Puzzle",
  "description": "Lay the missing track, turn the points in time, and bring every little goo train home to its own station.",

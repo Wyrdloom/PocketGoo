@@ -1,6 +1,6 @@
 [package]
 name = "fabric_engine_web"
-version = "0.1.62"
+version = "0.1.63"
 edition = "2024"
 autotests = false
 
@@ -113,7 +113,15 @@ name = "dots_and_fences"
 test = false
 
 [[test]]
+name = "drags"
+test = false
+
+[[test]]
 name = "fence_me_in"
+test = false
+
+[[test]]
+name = "fingers"
 test = false
 
 [[test]]
@@ -249,6 +257,10 @@ name = "goo_grapple"
 test = false
 
 [[test]]
+name = "goo_harvest"
+test = false
+
+[[test]]
 name = "goo_heights"
 test = false
 
@@ -294,6 +306,14 @@ test = false
 
 [[test]]
 name = "goo_marble"
+test = false
+
+[[test]]
+name = "goo_mart"
+test = false
+
+[[test]]
+name = "goo_merge"
 test = false
 
 [[test]]
@@ -365,6 +385,10 @@ name = "goo_station"
 test = false
 
 [[test]]
+name = "goo_studio"
+test = false
+
+[[test]]
 name = "goo_submarine"
 test = false
 
@@ -393,6 +417,10 @@ name = "goo_typist"
 test = false
 
 [[test]]
+name = "goo_valley"
+test = false
+
+[[test]]
 name = "goo_workshop"
 test = false
 
@@ -410,6 +438,10 @@ test = false
 
 [[test]]
 name = "higher_or_lower"
+test = false
+
+[[test]]
+name = "hints"
 test = false
 
 [[test]]
@@ -549,6 +581,14 @@ name = "show"
 test = false
 
 [[test]]
+name = "sideways"
+test = false
+
+[[test]]
+name = "small_helps"
+test = false
+
+[[test]]
 name = "sneaky_goo"
 test = false
 
@@ -570,6 +610,10 @@ test = false
 
 [[test]]
 name = "sum_squares"
+test = false
+
+[[test]]
+name = "targets"
 test = false
 
 [[test]]
@@ -606,6 +650,10 @@ test = false
 
 [[test]]
 name = "tumble"
+test = false
+
+[[test]]
+name = "twists"
 test = false
 
 [[test]]

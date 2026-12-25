@@ -13,17 +13,18 @@
         "Later on, a key opens the barred rooms, a sword adds to your number, and angry goos grow with every room you clear."
     ],
     "tips": [
-        "Undo takes back your last room, even one you lost in.",
+        "Undo takes back your last room, even one you lost in. **Hint** points at the best room, or takes you back when you'd be too weak for the guard.",
         "Look at the guard's number from the start. Late potions are how you reach it.",
         "Finish with the largest number you can for three stars. The map button takes you back to any stage.",
         "There's always at least one order that wins."
     ],
-    "keys": "Choose a room with the arrow keys, and press Enter to go in.",
+    "keys": "Choose a room with the arrow keys, and press Enter to go in. H gives a hint.",
     "pad_how": "Choose a room with the stick or D-pad, and press A to go in. LB takes a step back.",
     "background": "sky",
     "backdrop": "meadow",
     "height": 1.5,
     "daily": false,
+    "music": "gloom-castle",
     "timer": false,
     "keep": true,
     "demo": true,

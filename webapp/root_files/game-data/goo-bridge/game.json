@@ -10,7 +10,8 @@
         "Out of planks? Go back for more. New ones appear where you took the last. A golden stack gives 4 to whoever comes first.",
         "You can only cross on your own planks and on gray stones. Laying yours over somebody else's uses one up.",
         "Bump into a goo that carries fewer planks than you, and it drops them all. Watch out for those with more than you.",
-        "Be the first to reach the flag to win the race. Coming second lets you go on too, with two stars. The map takes you back to any race for more."
+        "Be the first to reach the flag to win the race. Coming second lets you go on too, with two stars. The map takes you back to any race for more.",
+        "Later races bring more: **wings** that make you fast for a while, a goo that comes after your planks, and a **raft** that carries you over without any."
     ],
     "tips": [
         "Take enough planks to finish a bridge in one or two trips.",
@@ -18,7 +19,8 @@
         "A bridge with stones in it takes half as many planks, but the others know that too.",
         "When a ball rolls across an island, wait for it to pass. It knocks half your planks away.",
         "A goo that just dropped its planks can't be bumped again for a moment.",
-        "Early on, stay away from goos with tall stacks."
+        "Early on, stay away from goos with tall stacks.",
+        "The raft goes to and fro by itself. Have a few planks with you in case you don't want to wait for it."
     ],
     "keys": "Walk with the arrow keys or W, A, S, D. M opens the map.",
     "pad_how": "Walk with the stick or D-pad. Y opens the map.",
@@ -74,6 +76,7 @@
             "time": 0.06,
             "volume": 0.14
         },
+        "cheeky": { "wave": "square", "from": 520, "to": 780, "time": 0.12, "volume": 0.08 },
         "gold": { "wave": "triangle", "from": 620, "to": 1240, "time": 0.2, "volume": 0.24 },
         "lay": {
             "wave": "triangle",

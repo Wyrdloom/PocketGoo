@@ -236,3 +236,33 @@ fn the_next_word_can_be_typed_while_goos_turn_over() {
     press_spot(&mut player, "leave");
     assert_eq!((player.state()["found"].as_i64(), player.state()["diary"]["streak"].as_i64()), (Some(1), Some(1)));
 }
+
+/// Practice has two hints a word, each a letter in its place. Today's word has none, and a word with hints stays out of the tally.
+#[test]
+fn hints_are_for_practice_only() {
+    let mut game = open("five-letters", 0, 3).unwrap();
+    press_spot(&mut game, "today");
+    assert!(game.spots().iter().all(|s| s.id != "hint"));
+    game.key("?").unwrap();
+    assert!(game.state()["today"].get("shows").is_none());
+    press_spot(&mut game, "leave");
+    press_spot(&mut game, "more");
+    let word = game.state()["more"]["word"].as_str().unwrap().to_string();
+    for n in 1..=2 {
+        press_spot(&mut game, "hint");
+        game.items(false).unwrap();
+        let state = game.state();
+        let shows = state["more"]["shows"].as_array().unwrap();
+        assert_eq!(shows.len(), n);
+        let at = shows[n - 1].as_u64().unwrap() as usize;
+        assert_eq!(game.status().unwrap().status, format!("Letter {} is {}", at + 1, &word[at..at + 1]));
+    }
+    assert!(game.spots().iter().all(|s| s.id != "hint"), "two are all there are");
+    for letter in word.to_lowercase().chars() { game.key(&letter.to_string()).unwrap(); }
+    game.key("Enter").unwrap();
+    for _ in 0..60 { game.frame(0.05).unwrap(); }
+    let state = game.state();
+    assert_eq!((&state["played"], &state["found"], &state["counts"][0]), (&serde_json::json!(0), &serde_json::json!(0), &serde_json::json!(0)));
+    press_spot(&mut game, "again");
+    assert_eq!(game.state()["more"]["shows"], serde_json::json!([]));
+}

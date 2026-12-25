@@ -17,7 +17,9 @@ fn start(puzzle) {
         hold: #{}, sails: 0, room: 0, lamp: 0,
         isles: [], known: ["fruit"], crew: [], floats: [], float_in: 6.0, finds: [], last_ring: [],
         here: -1, plot: "", places: [], pick: -1, wide: false, chart_size: 0.0058, cx: 0.0, cz: -62.0, drag: (), tapped: (), swim: (), swim_in: 9.0,
-        goal: 0, aim: (), step: 0.0, turn_of: 0, litter: [], litter_at: -1, stick: (), pull: [0.0, 0.0], talk: [], said: 0, quiet: 0.0, told: [], sheet: ""
+        goal: 0, aim: (), step: 0.0, turn_of: 0, litter: [], litter_at: -1, stick: (), pull: [0.0, 0.0], talk: [], said: 0, quiet: 0.0, told: [], sheet: "",
+        caller: (), met: [], owed: [], call_in: 40.0, last_call: -1, waits: false, ride: (), gust: 0.0,
+        wish: (), wish_at: 0, last_wish: ""
     };
     let n = content("isles").len();
     for i in 0..n { let l = content("isles")[i]; game.add_isle(l, l.x, l.z); }
@@ -92,6 +94,8 @@ fn takes_of(l) { let all = l.due.keys(); for g in this.needs_of(l) + this.wants_
 fn room_for(l, g) {
     let n = l.due[g] ?? 0;
     if l.put && (this.needs_of(l).contains(g) || this.wants_of(l).contains(g)) { n += max((cap_of(l) - (l.pantry[g] ?? 0.0)).to_int(), 0); }
+    // (What somebody wished for always fits)
+    if this.wish != () && this.wish.what == "bring" && this.isles[this.wish.i].name == l.name && this.wish.g == g { n = max(n, this.wish.n); }
     n.to_int()
 }
 // Brings some of a good to an island. What's due goes first. Gives the coins it pays.
@@ -100,6 +104,7 @@ fn bring(i, g, n) {
     let left = l.due[g] ?? 0;
     let put = min(left, n);
     if put > 0 { if put >= left { l.due.remove(g); } else { l.due[g] = left - put; } }
+    if this.wish != () && this.wish.what == "bring" && this.wish.i == i && this.wish.g == g { this.wish.n -= n; this.aim = (); }
     if n > put { l.pantry[g] = (l.pantry[g] ?? 0.0) + n - put; }
     this.isles[i] = l;
     let pay = n * good_of(g).price;
@@ -156,6 +161,42 @@ fn island_step(i, dt) {
     this.isles[i] = l;
 }
 
+/* ---- Goos met at sea, with something to ask (see callers.rhai) ---- */
+// Besides coins they may want a ride (`ride` is #{ to: an island, who, pay }), or bring a wind (`gust`, how long it still blows), a full
+// crate for everybody, or a star on the chart where something odd is
+
+fn caller_fits(caller) {
+    switch caller.has {
+        "ride" => { if this.ride != () { return false; } let n = 0; for l in this.isles { if l.put { n += 1; } } n > 1 }
+        "find" => this.hidden_find() >= 0,
+        _ => true
+    }
+}
+fn caller_words(what, n) { switch what { "ride" => ["heart", "+" + short(this.caller_coins(n)) + " there"], "wind" => ["arrow", "A fast wind"], "map" => ["star", "On the chart"], _ => ["flower", "Full crates"] } }
+fn caller_gives(what, n) {
+    switch what {
+        "ride" => {
+            // Somewhere there's a reason to go anyway, or else any other island
+            let to = -1; let goal = this.goal_isle(); let near = this.near_isle();
+            let all = []; for i in 0..this.isles.len() { if this.isles[i].put && i != near && distance(this.isles[i].x, this.isles[i].z, this.x, this.z) < 130.0 { all.push(i); } }
+            if all.contains(goal) && random(2) == 0 { to = goal; } else if all.len() > 0 { to = pick(all); } else { to = 0; }
+            this.ride = #{ to: to, who: this.caller_now().who, pay: this.caller_coins(n) };
+            this.say_so("Next stop: " + this.isles[to].name + "!");
+        }
+        "wind" => { this.gust = n * 1.0; sound("sail"); }
+        "map" => { let i = this.hidden_find(); if i >= 0 { this.finds[i].seen = true; } }
+        _ => { for i in 0..this.isles.len() { let l = this.isles[i]; if !l.put { continue; } for k in 0..2 { if l.shops[k] > 0 { let g = l.makes[k]; l.stock[g] = max(l.stock[g] ?? 0.0, min((l.stock[g] ?? 0.0) + n, cap_of(l) * 1.0)); } } this.isles[i] = l; } }
+    }
+}
+// The nearest odd thing that nobody has found or marked
+fn hidden_find() { let best = -1; let near = 9999.0; for i in 0..this.finds.len() { let f = this.finds[i]; let far = distance(f.x, f.z, this.x, this.z); if !f.got && f.seen != true && far < near { near = far; best = i; } } best }
+fn land_rider() {
+    let ride = this.ride; this.ride = ();
+    this.coins += ride.pay; this.earned += ride.pay;
+    sound("coins"); rise("+" + short(ride.pay), 0.5, 0.42, 0.07, "gold");
+    burst(0.5, 0.45, "rose", 20);
+}
+
 /* ---- Your own hold ---- */
 
 fn hold_size(n) { [8, 14, 20, 28, 38, 50][n] }
@@ -183,7 +224,7 @@ fn leave_good(g) {
     let l = this.isles[this.here];
     if l.makes.contains(g) { this.isles[this.here].stock[g] = min((l.stock[g] ?? 0.0) + n, cap_of(l) * 1.0); sound("load"); return; }
     let pay = max(n * good_of(g).price / 3, 1);
-    this.coins += pay; sound("coins"); this.say_so("Left " + n + " " + good_of(g).name.to_lower() + " for " + pay + " coins");
+    this.coins += pay; sound("coins"); this.say_so("Left " + n + " " + good_of(g).name.to_lower() + " for " + counted(pay, "coin"));
 }
 
 fn come_ashore(i) {
@@ -199,7 +240,9 @@ fn come_ashore(i) {
         pay += this.bring(i, g, n);
         what += (if what == "" { "" } else { ", " }) + n + " " + good_of(g).name.to_lower();
     }
-    if pay > 0 { sound("coins"); this.say_so("+" + pay + " coins for " + what); this.note_time = 4.0; burst(0.5, 0.95, "gold", 16); }
+    if pay > 0 { sound("coins"); this.say_so("+" + counted(pay, "coin") + " for " + what); this.note_time = 4.0; burst(0.5, 0.95, "gold", 16); }
+    // (Whoever rode along says so in place of what was sold)
+    if this.ride != () && this.ride.to == i { let who = content("people")[this.ride.who].who; this.land_rider(); this.say_so(who + " is home. Thank you!"); this.note_time = 4.0; }
     this.find_plots();
 }
 fn set_sail() {
@@ -415,6 +458,7 @@ fn goal_now() {
 fn find_goal() {
     let all = content("goals");
     if this.goal < all.len() { return all[this.goal]; }
+    if this.wish != () { return this.wish; }
     for i in 8..this.isles.len() { if !this.isles[i].put { return #{ what: "settle", i: i, says: if this.isles[i].found { "Settle " + this.isles[i].name } else { "Something is out there in the fog" }, pay: 1500 + i * 60 }; } }
     #{ what: "none", says: "The sea is yours", pay: 0 }
 }
@@ -428,19 +472,57 @@ fn goal_met(g) {
         "route" => this.working() >= g.n,
         "finds" => { let n = 0; for f in this.finds { if f.got { n += 1; } } n >= g.n }
         "pride" => this.isles[g.i].pride == 2,
+        "bring" => g.n <= 0,
         _ => false
     }
 }
 fn goal_step() {
     let past = this.goal >= content("goals").len();
     let g = this.goal_now();
-    if past { this.aim = (); return; }
-    if this.goal_met(g) { this.goal += 1; this.coins += g.pay; sound("goal"); this.say_so("Done! +" + g.pay + " coins"); }
+    if past {
+        // Past the last goal, goos on the islands have wishes: one after each new island that's settled
+        this.aim = ();
+        let settled = 0; for l in this.isles { if l.put { settled += 1; } }
+        if this.wish == () {
+            if settled > 8 && settled > (this.wish_at ?? 0) { this.wish = this.make_wish(); if this.wish != () { this.wish_at = settled; sound("star"); this.say_so(this.wish.who + " has a wish!"); } }
+        } else if this.goal_met(this.wish) {
+            let pay = this.wish.pay; this.coins += pay; sound("goal"); burst(0.5, 0.45, "rose", 20); this.say_so(this.wish.who + " says thank you! +" + counted(pay, "coin")); this.wish = ();
+        }
+        return;
+    }
+    if this.goal_met(g) { this.goal += 1; this.coins += g.pay; sound("goal"); this.say_so("Done! +" + counted(g.pay, "coin")); }
+}
+// Something for an island that isn't far, never the same kind twice in a row
+fn make_wish() {
+    let near = []; for i in 0..this.isles.len() { let l = this.isles[i]; if l.put && l.who != "you" && distance(l.x, l.z, this.x, this.z) < 140.0 { near.push(i); } }
+    if near.len() == 0 { return (); }
+    for kind in shuffled(["bring", "bring", "huts", "shop", "pride", "finds", "boats"]) {
+        if kind == this.last_wish { continue; }
+        for i in shuffled(near) {
+            let l = this.isles[i]; let w = #{ what: kind, i: i, who: content("people")[l.who].who, pay: 900 + this.isles.len() * 60 };
+            switch kind {
+                "bring" => {
+                    let all = []; for g in this.wants_of(l) + this.needs_of(l) { if this.maker_of(g) >= 0 && this.maker_of(g) != i { all.push(g); } }
+                    if all.len() == 0 { continue; }
+                    w.g = pick(all); w.n = 10 + random(4) * 2; w.says = "Bring " + good_of(w.g).name.to_lower() + " to " + l.name;
+                }
+                "huts" => { if folks(l) > 4 { continue; } w.n = folks(l) + 1; w.says = "Build up a hut on " + l.name; }
+                "shop" => { let s = random(2); if l.shops[s] > 2 { continue; } w.s = s; w.n = l.shops[s] + 1; w.says = (if l.shops[s] == 0 { "Build the " } else { "A bigger " }) + plot_name(l, "shop" + s) + " on " + l.name; }
+                "pride" => { if l.pride == 2 { continue; } w.says = "Build the " + l.pride_name + " on " + l.name; w.pay *= 2; }
+                "finds" => { if this.hidden_find() < 0 { continue; } w.n = 1; for f in this.finds { if f.got { w.n += 1; } } w.says = "Find something odd out at sea"; }
+                _ => { if this.crew.len() > 9 { continue; } w.n = this.crew.len() + 1; w.says = "Hire another boat"; }
+            }
+            this.last_wish = kind;
+            return w;
+        }
+    }
+    ()
 }
 // The island to sail to next for the goal: one that has what's missing, or the one that waits for it
 fn goal_isle() {
     let g = this.goal_now();
     if g.what == "finds" || g.what == "none" || g.what == "boats" || g.what == "route" { return -1; }
+    if g.what == "bring" { let from = this.maker_of(g.g); return if (this.hold[g.g] ?? 0) > 0 || from < 0 { g.i } else { from }; }
     if g.what == "settle" || (g.what == "pride" && this.isles[g.i].pride == 1) {
         let have = false; let from = -1;
         let l = this.isles[g.i];
@@ -493,6 +575,7 @@ fn sail(dt) {
     // (Slower while it turns, so it comes around in little room)
     want *= if abs(off) > 1.2 { 0.45 } else { 1.0 };
     let help = 1.0 + cos(turn_to(this.wind(), this.head)) * 0.18;
+    if (this.gust ?? 0.0) > 0.0 { this.gust -= dt; help = 1.5; }
     this.pace += (want * top * help - this.pace) * min(dt * 1.7, 1.0);
     if this.pace < 0.02 { this.pace = 0.0; }
     this.yaw += turn_to(this.yaw, this.head) * min(dt * follow * min(this.pace / 4.0, 1.0), 1.0);
@@ -564,6 +647,7 @@ fn on_frame(seconds) {
     let before = this.day;
     this.day = (this.day + seconds / setting("day_seconds")) % 1.0;
     if this.day < before { this.avg = if this.avg == 0.0 { this.earned * 1.0 } else { this.avg * 0.5 + this.earned * 0.5 }; this.earned = 0; }
+    if this.mode == "sea" && this.sheet == "" { if this.caller == () { this.waits = false; } if this.callers_frame(seconds) { return true; } }
     this.islands_step(seconds);
     this.crew_step(seconds);
     if this.mode == "sea" && this.sheet == "" { this.sail(seconds); this.drift(seconds); }
@@ -596,6 +680,8 @@ fn next_press() {
     if this.away != () { return ["spot", "take"]; }
     if this.sheet == "find" { return #{ act: ["spot", "shut"], aim: 1.8 }; }
     if this.sheet == "boats" { return ["spot", "shut"]; }
+    if this.asking() { return #{ act: this.watch_answer(), aim: 2.2 }; }
+    if this.mode == "sea" && this.caller != () { return ["spot", "caller"]; }
     if this.mode == "chart" {
         // The second boat gets a round trip of its own
         let stops = this.crew[1].stops;
@@ -674,8 +760,11 @@ fn spots() {
     let all = [];
     if this.sheet == "find" { return card_spots([["shut", "Sail On"]]); }
     if this.sheet == "boats" { all = shop_spots(this.upgrades(), 1.1, 0.3); all.push(#{ id: "shut", x: 0.3, y: 1.44, w: 0.4, h: 0.12, label: "Close" }); return all; }
+    if this.asking() { return this.caller_spots(); }
     if this.mode == "sea" {
         let near = this.near_isle();
+        let caller = this.caller_button(0.862, 0.385); if caller != () { all.push(caller); }
+        if this.ride != () { all.push(#{ id: "rider", x: 0.03, y: 0.25, w: 0.5, h: 0.09, label: "Sail " + content("people")[this.ride.who].who + " to " + this.isles[this.ride.to].name }); }
         if near >= 0 { all.push(#{ id: "ashore", x: 0.27, y: 1.285, w: 0.46, h: 0.13, label: "Go ashore on " + this.isles[near].name }); }
         all.push(#{ id: "chart", x: 0.03, y: 1.42, w: 0.15, h: 0.15, label: "Chart" });
         all.push(#{ id: "boats", x: 0.82, y: 1.42, w: 0.15, h: 0.15, label: "Your boats" });
@@ -686,7 +775,7 @@ fn spots() {
         for i in this.charted() { let l = this.isles[i]; let p = this.on_chart(l.x, l.z); all.push(#{ id: "isle " + i, x: p[0] - 0.07, y: p[1] - 0.06, w: 0.14, h: 0.12, label: if l.found { l.name } else { "Something in the fog" } }); }
         let n = this.crew.len();
         all.push(#{ id: "who -1", x: 0.03, y: 1.17, w: 0.125, h: 0.105, label: "Sail yourself" });
-        for k in 0..n { all.push(#{ id: "who " + k, x: chip_at(k)[0], y: chip_at(k)[1], w: 0.125, h: 0.105, label: "Boat " + (k + 1) + ", " + this.crew[k].stops.len() + " stops" }); }
+        for k in 0..n { all.push(#{ id: "who " + k, x: chip_at(k)[0], y: chip_at(k)[1], w: 0.125, h: 0.105, label: "Boat " + (k + 1) + ", " + counted(this.crew[k].stops.len(), "stop") }); }
         all.push(#{ id: "shut", x: 0.03, y: 0.03, w: 0.24, h: 0.1, label: "Back to the sea" });
         all.push(#{ id: "wide", x: 0.85, y: 0.03, w: 0.12, h: 0.1, label: if this.wide { "Closer" } else { "See more" } });
         if this.pick >= 0 && this.crew[this.pick].stops.len() > 0 { all.push(#{ id: "clear", x: 0.72, y: 1.47, w: 0.25, h: 0.1, label: "Clear this round trip" }); }
@@ -694,7 +783,7 @@ fn spots() {
     }
     let l = this.isles[this.here];
     if this.plot != "" {
-        if this.can_build(l) { all.push(#{ id: "build", x: 0.5, y: 1.285, w: 0.46, h: 0.13, label: "Build for " + price_of(l, this.plot) + " coins" }); }
+        if this.can_build(l) { all.push(#{ id: "build", x: 0.5, y: 1.285, w: 0.46, h: 0.13, label: "Build for " + counted(price_of(l, this.plot), "coin") }); }
         all.push(#{ id: "unplot", x: 0.03, y: 1.445, w: 0.3, h: 0.125, label: "Back to the crates" });
     } else {
         if l.put { for k in 0..2 { if l.shops[k] > 0 { let g = l.makes[k]; all.push(#{ id: "load " + g, x: 0.04 + k * 0.47, y: 1.265, w: 0.45, h: 0.15, label: "Load " + good_of(g).name + ", " + (l.stock[g] ?? 0.0).to_int() + " here" }); } } }
@@ -710,8 +799,11 @@ fn chip_at(k) { let n = k + 1; [0.03 + (n % 7) * 0.136, 1.17 + (n / 7) * 0.115] 
 
 fn on_spot(id) {
     if this.talk_spot(id) { return "keep"; }
+    if id == "caller later" { this.waits = true; }
+    if this.caller_spot(id) { return "keep"; }
     let at = id.split(" ");
     switch at[0] {
+        "rider" => { if this.ride != () { this.sail_to(this.ride.to); } }
         "take" => this.take_away(),
         "ashore" => this.come_ashore(this.near_isle()),
         "chart" => this.open_chart(),
@@ -734,6 +826,7 @@ fn on_spot(id) {
     }
     "keep"
 }
+fn k_of(key) { if key == "C" { "c" } else { key } }
 fn to_goal() {
     let g = this.goal_now();
     if g.what == "boats" { this.sheet = "boats"; sound("tap"); return; }
@@ -747,6 +840,9 @@ fn on_key(key) {
     if this.talk_key(key) { return true; }
     let k = key.to_lower();
     if this.away != () { return false; }
+    // (C opens the chart again once somebody was told to wait)
+    if this.mode == "sea" && this.sheet == "" && (this.asking() || k != "c" || this.waits != true) && this.caller_key(k_of(key)) { if this.caller != () && !this.asking() { this.waits = true; } return true; }
+    if this.asking() { return false; }
     if this.sheet != "" { if key == "Backspace" || key == "Escape" || k == "b" { this.sheet = ""; this.plot = ""; sound("tap"); return true; } return false; }
     if this.mode == "sea" {
         if is_steering(key) { return true; }
@@ -1035,6 +1131,8 @@ fn draw_boats() {
     let turn = 180.0 - this.head * deg();
     solid_model(boat_model("hull", this.sails, max(this.room, if held_now(this.hold) > 0 { 1 } else { 0 })), #{ x: this.x, y: bob - 0.05, z: this.z, turn: turn, tilt: wave(0.9, 1.0) * 2.5 - this.pace * 0.35, roll: lean + wave(1.1, 2.0) * 2.0 });
     solid_goo(#{ name: "sailor", x: this.x - sin(this.head) * 0.5, y: 0.78 + bob, z: this.z + cos(this.head) * 0.5, size: 0.86, turn: turn, color: "hero", mood: if this.swim != () { "joy" } else { "happy" }, wears: ["scarf"] });
+    // Whoever rides along sits beside the sailor
+    if this.ride != () { let who = content("people")[this.ride.who]; solid_goo(#{ name: "rider", x: this.x + sin(this.head) * 0.35 + cos(this.head) * 0.52, y: 0.74 + bob, z: this.z - cos(this.head) * 0.35 + sin(this.head) * 0.52, size: 0.6, turn: turn, color: who.color, mood: "joy", wears: who.wears }); }
     for k in 0..this.crew.len() {
         let b = this.crew[k];
         if distance(b.x, b.z, this.x, this.z) > 52.0 { continue; }
@@ -1226,8 +1324,8 @@ fn draw_goal() {
     if to != () && this.mode == "sea" {
         let a = atan(to[0] - this.x, this.z - to[1]) - this.yaw;
         needle(0.078, 0.18, 0.058, a, "gold");
-    } else { sign("star", 0.05, 0.147, 0.066, 0.066, "gold"); }
-    let due = if g.what == "settle" || (g.what == "pride" && this.isles[g.i].pride == 1) { this.isles[g.i].due } else { #{} };
+    } else { sign(if this.wish != () { "heart" } else { "star" }, 0.05, 0.147, 0.066, 0.066, "gold"); }
+    let due = if g.what == "bring" { let one = #{}; one[g.g] = max(g.n, 0); one } else if g.what == "settle" || (g.what == "pride" && this.isles[g.i].pride == 1) { this.isles[g.i].due } else { #{} };
     let list = if g.what == "settle" && !this.isles[g.i].found { [] } else { due.keys() };
     let w = 0.82 - list.len() * 0.105;
     text_left(g.says, left, 0.182, fits(g.says, w, 0.043), "light");
@@ -1276,8 +1374,16 @@ fn draw() {
     else {
         this.draw_sea();
         if this.raining() { for k in 0..22 { let t = (this.time * 1.5 + luck(k * 3)) % 1.0; let x = (luck(k * 7 + 1) * 1.2 - t * 0.12) % 1.0; plain_line(x, t * 1.6); } }
-        if this.talking() || this.away != () { } else {
+        if this.talking() || this.away != () { } else if this.asking() { this.draw_caller(); } else {
             this.draw_labels();
+            this.draw_caller_button(0.862, 0.385);
+            if this.ride != () {
+                let who = content("people")[this.ride.who]; let to = this.isles[this.ride.to].name;
+                rect(0.03, 0.25, 0.5, 0.09, 0.042, paint("shade"));
+                goo(#{ name: "rider", x: 0.045, y: 0.26, size: 0.068, color: who.color, mood: "happy" });
+                text_left(to, 0.13, 0.297, fits(to, 0.3, 0.04), "light");
+                needle(0.485, 0.295, 0.05, atan(this.isles[this.ride.to].x - this.x, this.z - this.isles[this.ride.to].z) - this.yaw, "gold");
+            }
             this.draw_coins(0.03, 0.03); this.draw_hold(0.97, 0.03); this.draw_goal(); this.draw_vane(0.86, 0.25);
             if this.sheet == "" {
                 for s in this.spots() {
@@ -1292,7 +1398,7 @@ fn draw() {
     }
     if this.sheet == "boats" { this.draw_boats_sheet(); }
     if this.sheet == "find" && !this.talking() { let f = find_about(parse_int(this.plot)); draw_card(#{ title: f.name, good: true, says: f.says }, [["shut", "Sail On"]]); goo(#{ name: "finder", x: 0.2, y: card_top() + 0.17, size: 0.22, color: "hero", mood: "surprised" }); coins_text("+" + f.pay, 0.49, card_top() + 0.29, 0.085); }
-    if this.sheet == "" || this.sheet == "boats" { this.draw_note(if this.mode == "land" { 0.14 } else { 0.255 }); }
+    if this.sheet == "" || this.sheet == "boats" { this.draw_note(if this.mode == "land" { 0.14 } else if this.ride != () { 0.35 } else { 0.255 }); }
     if this.away != () { this.draw_welcome("g_tansy"); }
     this.draw_talk();
 }
@@ -1430,7 +1536,7 @@ fn draw_chart() {
     // Every boat's round trip, the chosen one's in front with what it carries
     if this.pick < 0 { for k in 0..this.crew.len() { this.draw_route(k, false); } } else { this.draw_route(this.pick, true); }
     let shown = this.charted();
-    for f in this.finds { if !f.got { continue; } let p = this.on_chart(f.x, f.z); if p[0] > 0.03 && p[0] < 0.97 && p[1] > 0.17 && p[1] < 1.12 { sign("star", p[0] - 0.02, p[1] - 0.02, 0.04, 0.04, "gold"); } }
+    for f in this.finds { if !f.got && f.seen != true { continue; } let p = this.on_chart(f.x, f.z); if p[0] > 0.03 && p[0] < 0.97 && p[1] > 0.17 && p[1] < 1.12 { if f.got { sign("star", p[0] - 0.02, p[1] - 0.02, 0.04, 0.04, "gold"); } else { let q = 0.07 + wave(2.5, 0) * 0.006; ring(p[0] - q / 2.0, p[1] - q / 2.0, q, q, 0.007, "gold"); text("?", p[0], p[1] + 0.003, 0.05, "gold"); } } }
     let small = this.wide;
     let aim = this.goal_isle();
     for i in shown {

@@ -48,7 +48,7 @@ pub(super) struct Watch {
     act: Value,
     aim: f32,
     rest: f32,
-    /// Where the move goes, and the cell or spot it's on.
+    /// Where the move goes on the screen, and the cell or spot it's on in the view.
     way: Vec<(f32, f32)>,
     around: Option<[f32; 4]>,
     /// A finger that stays down between presses.
@@ -160,6 +160,7 @@ impl Player {
         }
         watch.line = None;
         let Some((x, y)) = self.spots.iter().find(|spot| spot.id == "next").map(|spot| spot.middle()) else { return Ok(false) };
+        let [x, y] = self.seen_at([x, y]);
         self.finger(PointerPhase::Down, x, y)?;
         self.finger(PointerPhase::Up, x, y)?;
         watch.left = 0.2;
@@ -197,7 +198,7 @@ impl Player {
             return Ok(());
         }
         let mark = self.mark(&answer)?;
-        watch.way = mark["at"].as_array().into_iter().flatten().map(|p| (number(&p[0], 0.0), number(&p[1], 0.0))).collect();
+        watch.way = mark["at"].as_array().into_iter().flatten().map(|p| self.seen_at([number(&p[0], 0.0), number(&p[1], 0.0)]).into()).collect();
         watch.around = serde_json::from_value(mark["box"].clone()).ok();
         watch.act = answer;
         (watch.part, watch.left) = (Part::Aim, watch.aim);
@@ -253,9 +254,16 @@ impl Player {
         if watch.idle >= MOST_IDLE { self.another(watch) } else { Ok(()) }
     }
 
+    /// Where a place in the view shows, when its parts are side by side.
+    fn seen_at(&self, at: [f32; 2]) -> [f32; 2] {
+        let [x, y, ..] = self.shown_at([at[0], at[1], 0.0, 0.0]);
+        [x, y]
+    }
+
+    /// Presses a place on the screen.
     fn finger(&mut self, phase: PointerPhase, x: f32, y: f32) -> Result<(), String> {
         self.hand = true;
-        let did = self.pointer(phase, x, y);
+        let did = self.touch(0, phase, x, y);
         self.hand = false;
         did.map(|_| ())
     }
@@ -330,11 +338,16 @@ impl Player {
         let Some(watch) = &self.watch else { return Ok(()) };
         let world = &self.script.world;
         let dot = |(x, y): (f32, f32), size: f32, line: f32, color: &str| world.shape(Kind::Oval, true, [x - size / 2.0, y - size / 2.0, size, size, 0.0], line, color);
+        // (The finger and its way are in their places on the screen already)
+        let start = || world.items.borrow().len();
+        let placed = |from: usize| world.runs.borrow_mut().push((from, start(), None));
         let draw = || {
+            let from = start();
             if let Some(at) = watch.held {
                 dot(at, 0.085, 0.0, "#ffffff70")?;
                 dot(at, 0.09, 0.008, "#1b1236")?;
             }
+            placed(from);
             match watch.part {
                 Part::Aim | Part::Down(_) => {
                     let grown = if matches!(watch.part, Part::Aim) { (1.0 - (watch.left / watch.aim.max(0.01))).clamp(0.0, 1.0) } else { 1.0 };
@@ -345,7 +358,9 @@ impl Player {
                             let by = out + line / 2.0;
                             world.shape(Kind::Rect, true, [x - by, y - by, w + by * 2.0, h + by * 2.0, (w.min(h) * 0.22).min(0.05) + by], line, color)?;
                         }
-                    } else if watch.way.len() == 1 {
+                    }
+                    let from = start();
+                    if watch.around.is_none() && watch.way.len() == 1 {
                         dot(watch.way[0], 0.1 + out * 2.0, 0.018, "#1b1236")?;
                         dot(watch.way[0], 0.094 + out * 2.0, 0.011, "#ffe45c")?;
                     }
@@ -363,6 +378,7 @@ impl Player {
                         dot(here, 0.085, 0.0, "#ffffff70")?;
                         dot(here, 0.09, 0.008, "#1b1236")?;
                     }
+                    placed(from);
                 }
                 _ => {}
             }

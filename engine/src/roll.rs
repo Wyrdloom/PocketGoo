@@ -352,6 +352,12 @@ impl Course {
         }
     }
 
+    /// The hole a ball is in, with its middle below the rim, or -1.
+    fn hole_at(&self, at: P, size: f64) -> INT {
+        let inside = |hole: &Hole| (at[0] - hole.x).hypot(at[2] - hole.z) < hole.wide && at[1] < hole.rim && at[1] > hole.rim - hole.deep - size;
+        self.holes.iter().position(inside).map_or(-1, |i| i as INT)
+    }
+
     /// Moves a ball on by a moment.
     fn part<'a>(&'a self, ball: &mut Ball, time: f64, part: f64, moved: Moved, touches: &mut Vec<Touch<'a>>) {
         if ball.wet {
@@ -387,6 +393,8 @@ impl Course {
         ball.at = plus(ball.at, ball.speed, part);
         (ball.on, ball.rest) = (false, false);
         self.touches(ball, time, part, moved, touches);
+        // (Known before anything can stop it: one that falls straight down a hole touches nothing on its way)
+        ball.hole = self.hole_at(ball.at, ball.size);
         for touch in touches.iter() {
             if touch.gap < 0.0 {
                 ball.at = plus(ball.at, touch.way, -touch.gap);
@@ -439,8 +447,9 @@ impl Course {
             };
             slow(ball.speed) && (moving != [0.0; 3] || slow(before))
         });
-        ball.hole = touches.iter().find(|t| t.thing <= -3 && ball.at[1] < self.holes[(-3 - t.thing) as usize].rim).map_or(-1, |t| -3 - t.thing);
+        // (A hole is dry inside, also one that goes down below the water's level)
         if let Some((level, skip)) = self.water
+            && ball.hole < 0
             && ball.at[1] - ball.size < level
         {
             let fast = ball.speed[0].hypot(ball.speed[2]);

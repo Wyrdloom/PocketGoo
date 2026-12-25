@@ -2,15 +2,17 @@
 
 // What to do next, across the view. `goal` has what it says and `n`, how much of it there is to do, or 0 for words without a
 // bar. `now` is how much is done, and `step` which goal it is, so a new one pops. `picture` is a sign
-fn draw_goal_card(goal, now, step, y, picture) {
+fn draw_goal_card(goal, now, step, y, picture) { draw_goal_card(goal, now, step, y, picture, 0.0); }
+// So far to the right, or to the left when it's less than 0, as on a screen that's wider than the view
+fn draw_goal_card(goal, now, step, y, picture, x) {
     let pop = changed("goal", step) * 0.012;
-    rect(0.03 - pop, y - pop, 0.94 + pop * 2.0, 0.082 + pop * 2.0, 0.03, paint("panel"));
+    rect(x + 0.03 - pop, y - pop, 0.94 + pop * 2.0, 0.082 + pop * 2.0, 0.03, paint("panel"));
     let n = goal.n ?? 1; now = limit(now, 0, n);
-    if n > 0 { rect(0.03, y + 0.072, 0.94 * limit(now * 1.0 / n, 0.03, 1.0), 0.01, 0.005, paint("good")); }
-    sign(picture, 0.042, y + 0.012, 0.056, 0.056, paint("gold"));
+    if n > 0 { rect(x + 0.03, y + 0.072, 0.94 * limit(now * 1.0 / n, 0.03, 1.0), 0.01, 0.005, paint("good")); }
+    sign(picture, x + 0.042, y + 0.012, 0.056, 0.056, paint("gold"));
     let count = if n > 1 { "" + now + "/" + n } else { "" };
-    text_left(goal.says, 0.112, y + 0.039, fits(goal.says, 0.84 - if count == "" { 0.0 } else { 0.045 + count.len() * 0.021 }, 0.043), paint("ink"));
-    if count != "" { text_right(count, 0.955, y + 0.039, 0.04, paint("good")); }
+    text_left(goal.says, x + 0.112, y + 0.039, fits(goal.says, 0.84 - if count == "" { 0.0 } else { 0.045 + count.len() * 0.021 }, 0.043), paint("ink"));
+    if count != "" { text_right(count, x + 0.955, y + 0.039, 0.04, paint("good")); }
 }
 // `got` of `all` stars in a row, from the middle of the first, so far apart. One that's just been won grows in
 fn draw_rank(got, all, x, y, step) {

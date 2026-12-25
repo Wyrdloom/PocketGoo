@@ -270,6 +270,8 @@ fn row_y(line) { 0.905 + (if line < 6 { line } else { line - 6 }) * 0.095 }
 fn cell_x(line, side) { (if line < 6 { 0.03 } else { 0.51 }) + if sides() == 1 { 0.325 } else { 0.262 + (side - 1) * 0.098 } }
 fn can_take(line) { !this.over && !this.computers() && this.toss <= 0.0 && this.rolls > 0 && this.sheets[this.turn - 1][line] < 0 }
 fn roll_button() { #{ id: "roll", x: 0.5, y: 0.785, w: 0.47, h: 0.105, label: if this.rolls == 0 { "Roll the dice" } else { "Roll again, " + (3 - this.rolls) + " left" }, key: "r" } }
+// On a phone held sideways: the sheet, and beside it the points over the tray (part 2, where only the scene shows)
+fn sideways() { [[0.0, 0.765, 1.0, 0.835], [0.02, 0.02, 0.96, 0.12], [0.0, 9.0, 1.0, 0.98]] }
 fn spots() {
     let all = [];
     if this.over || this.computers() || this.toss > 0.0 { return all; }
@@ -283,7 +285,7 @@ fn spots() {
     }
     if this.can_roll() { all.push(this.roll_button()); }
     let now = this.on_table();
-    for i in 0..13 { if this.can_take(i) { all.push(#{ id: "line" + i, x: if i < 6 { 0.03 } else { 0.51 }, y: row_y(i), w: 0.46, h: 0.088, label: lines()[i] + ", " + now[i] + " points" }); } }
+    for i in 0..13 { if this.can_take(i) { all.push(#{ id: "line" + i, x: if i < 6 { 0.03 } else { 0.51 }, y: row_y(i), w: 0.46, h: 0.088, label: lines()[i] + ", " + counted(now[i], "point") }); } }
     all
 }
 fn on_spot(id) {
@@ -305,7 +307,7 @@ fn score() { total(this.sheets[0]) }
 fn finished() {
     if demo() || !this.over { return false; }
     let mine = total(this.sheets[0]);
-    if sides() == 1 { return #{ won: true, text: mine + " points. " + if mine >= 250 { "Wonderful rolling!" } else if mine >= 200 { "Well rolled!" } else { "A fine game!" } }; }
+    if sides() == 1 { return #{ won: true, text: counted(mine, "point") + ". " + if mine >= 250 { "Wonderful rolling!" } else if mine >= 200 { "Well rolled!" } else { "A fine game!" } }; }
     let other = total(this.sheets[1]);
     if mine == other { return #{ won: true, text: "A draw, " + mine + " all." }; }
     let first = mine > other;
@@ -330,7 +332,13 @@ fn status() {
 }
 
 /* ---- Drawing ---- */
-fn look() { camera(0, 7.4, 6.9, 0, -1.72, 2.12, 38); }
+// (The tray is larger, and in its own part, when they're side by side)
+fn look() {
+    let part = shown_part(2);
+    if part == () { camera(0, 7.4, 6.9, 0, -1.72, 2.12, 38); return; }
+    let x = (0.5 - part[0] - part[2] / 2.0) * 4.7; let up = (part[1] + part[3] / 2.0 - 0.28) * 4.2;
+    camera(x, 7.4 + up * 0.464, 6.9 - up * 0.885, x, -1.72 + up * 0.464, 2.12 - up * 0.885, 29.7);
+}
 // Where a die is, over the tray or in its own place on the shelf in front
 fn die_place(i) { let d = this.dice[i]; if d.kept { [(i - 2) * 0.8, 1.82] } else { [d.x, d.y] } }
 // [tilt, roll] that puts each number on top

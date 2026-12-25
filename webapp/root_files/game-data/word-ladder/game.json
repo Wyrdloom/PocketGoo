@@ -7,7 +7,7 @@
     "description": "Turn one word into another, changing one letter at a time and making a word at every step.",
     "keywords": "change one letter, word chain, doublets",
     "how": [
-        "Type a word that's one letter different from the last one.",
+        "Tap a letter of the last word and type what it becomes, or type the whole new word.",
         "Every step has to be a word. Changed letters are shown in yellow, and letters already in place at the bottom get a check.",
         "Reach the word at the bottom to win, in as few steps as you can.",
         "**Del** takes back a letter, or the last word when nothing is typed. **Hint** says which letter to change, and pressed again, what to."

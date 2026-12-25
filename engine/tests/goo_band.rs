@@ -292,3 +292,31 @@ fn a_new_speed_or_mood_never_misses_a_beat() {
         assert!(gap > 0.05 && gap < longest * 2.0 + 0.01, "{gap} between {pair:?}");
     }
 }
+
+/// Whatever room there is beside the view, everything can be pressed, lies over nothing else, and is on the screen.
+#[test]
+fn at_any_width_nothing_lies_over_anything_else_or_past_the_screen() {
+    for beside in [0.0_f32, 0.4, 0.8, 1.07, 1.6] {
+        let mut player = begin();
+        player.set_spare([beside, 0.0]).unwrap();
+        let mut look = |player: &mut Player, press: &str, needs: &str| {
+            press_spot(player, press);
+            let spots: Vec<_> = player.spots().iter().map(|s| (s.id.clone(), s.x, s.y, s.w, s.h)).collect();
+            assert!(spots.iter().any(|s| s.0 == needs), "no {needs} after {press} at {beside}");
+            let a = if beside < 0.75 { 0.0 } else { beside };
+            for (i, s) in spots.iter().enumerate() {
+                assert!(s.1 >= -a && s.1 + s.3 <= 1.0 + a && s.2 >= 0.0 && s.2 + s.4 <= 1.6, "after {press} at {beside}: {s:?}");
+                for o in &spots[i + 1..] {
+                    let apart = s.1 + s.3 <= o.1 + 0.001 || o.1 + o.3 <= s.1 + 0.001 || s.2 + s.4 <= o.2 + 0.001 || o.2 + o.4 <= s.2 + 0.001;
+                    // (Two who stand beside each other on the stage share a little of the floor)
+                    assert!(apart || (s.0.starts_with("on") && o.0.starts_with("on")), "after {press} at {beside}: {s:?} over {o:?}");
+                }
+            }
+        };
+        look(&mut player, "add thud", "on0");
+        look(&mut player, "tab3", "pace2");
+        look(&mut player, "tab4", "keep");
+        look(&mut player, "keep", "song0");
+        look(&mut player, "on0", "riff2");
+    }
+}

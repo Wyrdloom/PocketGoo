@@ -3,7 +3,8 @@
     "steps": [
         {"show": [["spot", "Pacific"]]},
         {},
-        {"do": [["spot", "next"], ["spot", "African elephant"], ["spot", "next"], ["spot", "Mercury"], ["spot", "next"], ["spot", "Jane Austen"], ["spot", "next"]], "show": [["spot", "88"]]}
+        {"do": [["spot", "next"], ["spot", "African elephant"], ["spot", "next"], ["spot", "Mercury"], ["spot", "next"], ["spot", "Jane Austen"], ["spot", "next"]], "show": [["spot", "88"]]},
+        {"fresh": true, "do": [["spot", "half"]], "show": [["spot", "double"]]}
     ],
     "preview": [["spot", "Pacific"]]
 }

@@ -38,7 +38,7 @@ fn pile_x(n) { 0.892 - n * 0.025 }
 // Cards lie well apart while there's room, and close up as a column grows
 fn gap(i) {
     let count = this.up[i].len();
-    if count < 2 { 0.072 } else { min(0.072, (floor_y() - 0.05 - high() - this.down[i].len() * back_gap()) / (count - 1)) }
+    if count < 2 { 0.072 } else { min(0.072, (tall() - high() - this.down[i].len() * back_gap()) / (count - 1)) }
 }
 fn back_gap() { 0.026 }
 fn top(i, n) { 0.018 + this.down[i].len() * back_gap() + n * this.gap(i) }
@@ -153,6 +153,13 @@ fn best_place(from, cards) {
     }
     best
 }
+// The place dragged cards would go to if they were let go now, or ()
+fn landing(held) {
+    let cards = this.cards_at(held.id); let to = column_of(held.over ?? "");
+    if cards.is_empty() || to < 0 || to == column_of(held.id) || !this.goes(cards[0], to) { return (); }
+    [left(to), if this.up[to].is_empty() { 0.018 } else { this.top(to, 0) + (this.up[to].len() - 1) * this.gap(to) }]
+}
+
 fn on_drop(id, over) {
     this.dealt = false;
     let to = column_of(over); let from = column_of(id);
@@ -229,7 +236,7 @@ fn stuck() {
     true
 }
 
-fn finished() { if this.home.len() < 8 { false } else { #{ won: true, text: "All eight runs are home, in " + this.steps + " steps." } } }
+fn finished() { if this.home.len() < 8 { false } else { #{ won: true, text: "All eight runs are home, in " + counted(this.steps, "step") + "." } } }
 fn status() {
     if this.hint != () { return this.hint.says + "."; }
     if this.stuck() { return "Nothing can move. Undo, and try another way."; }
@@ -263,7 +270,7 @@ fn draw_web(x, y, size) {
 
 fn draw() {
     let w = wide(); let h = high(); let low = floor_y();
-    draw_web(-0.04, view_height() + 0.04, 0.7);
+    if !is_sideways() { draw_web(-0.04, view_height() + 0.04, 0.7); }
     // The runs that are home lie fanned over the place for all eight
     dent(home_x(0), low, w + 7 * 0.029, h, 0.01, "slot");
     let n = this.home.len();
@@ -288,6 +295,8 @@ fn draw() {
         }
     }
     this.draw_hint();
+    // Where letting go now would put them
+    if from >= 0 { let to = this.landing(held); if to != () { let by = 0.002 + 0.003 * wave(2.0, 0); frame(to[0] - by, to[1] - by, wide() + by * 2.0, high() + by * 2.0, 0.02, 0.012, "glow"); } }
     if from >= 0 {
         let cards = this.up[from].extract(part); let y = this.top(from, part); let gap = max(this.gap(from), 0.045);
         for n in 0..cards.len() { hold_card(cards[n], left(from) + held.dx, y + held.dy + n * gap, w, h); }
@@ -311,3 +320,7 @@ fn draw_hint() {
     }
     lines_in_pill(it.says, floor_y() - 0.065);
 }
+
+// On a phone held sideways: the columns, a little shorter so that they're larger, then what's below them beside them
+fn tall() { if is_sideways() { 0.86 } else { floor_y() - 0.05 } }
+fn sideways() { [[0.0, 0.0, 1.0, 0.89], [0.0, floor_y() - 0.015, 1.0, 0.18]] }

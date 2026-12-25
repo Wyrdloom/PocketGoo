@@ -77,7 +77,8 @@ With a controller, on a phone or a computer: move between squares with the stick
 - Goos with shields shrug off small hits. Use wizards, or upgraded cannons.
 - A goo with a bow falls into two when it pops, so keep a slimer near.
 - The map button takes you back to any of the eight maps, to win more stars.
-- After the eighth map, there's always another. They get harder as you go.
+- After the eighth map, there's always another, a little harder. You choose something to take along to each.
+- After the eighth map, goos who get through make the next waves a little weaker.
 
 </webui-content>
 </webui-tabs>

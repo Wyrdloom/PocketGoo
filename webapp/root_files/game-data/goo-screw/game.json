@@ -10,7 +10,8 @@
         "A plate falls when all of its screws are out, and uncovers what's behind it.",
         "Screws go into an open box of their own color. A box with three screws leaves, and the next one comes.",
         "A screw with no box open for it waits in a spare hole. Later boards have fewer of those.",
-        "Take out every screw to win. If a screw has no hole left to wait in, you're stuck, but Undo takes back as many steps as you like."
+        "Take out every screw to win. If one has no hole left to wait in, take it back, and you go on from where it can still be done.",
+        "**Hint** points at a screw that works. Undo takes back as many steps as you like."
     ],
     "tips": [
         "Look at the colors of both open boxes first, and take those screws.",
@@ -18,7 +19,7 @@
         "Every color has its own mark too, in case two look alike.",
         "There's always an order that works."
     ],
-    "keys": "Choose a screw with the arrow keys, and press Enter to take it out.",
+    "keys": "Choose a screw with the arrow keys, and press Enter to take it out. H gives a hint.",
     "pad_how": "Choose a screw with the stick or D-pad, and press A to take it out. LB takes a step back.",
     "background": "low",
     "height": 1.62,
@@ -50,12 +51,20 @@
         "panel": "#fffffff0",
         "shade": "#2b2140c0",
         "light": "#ffffff",
+        "hint": "#ffd23c",
         "button": "#2f6fb3",
         "hero": "#2f8bff",
         "good": "#4fc25a",
         "bad": "#b3303a"
     },
     "sounds": {
+        "idea": {
+            "wave": "sine",
+            "from": 520,
+            "to": 780,
+            "time": 0.16,
+            "volume": 0.3
+        },
         "out": {
             "wave": "triangle",
             "from": 520,

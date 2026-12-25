@@ -174,7 +174,7 @@ fn wide() { 0.118 }
 fn home_spot(suit) { [left(4 + suit), 0.015, wide(), high()] }
 fn high() { 0.165 }
 
-fn gap(i) { let count = this.columns[i].len(); if count < 2 { 0.07 } else { min(0.07, (1.08 - high()) / (count - 1)) } }
+fn gap(i) { let count = this.columns[i].len(); if count < 2 { 0.07 } else { min(0.07, (tall() - high()) / (count - 1)) } }
 
 fn spots() {
     let list = [];
@@ -270,13 +270,24 @@ fn on_drop(id, over) {
     to >= 0 && this.go_column(id, to)
 }
 
+// The place dragged cards would go to if they were let go now, or ()
+fn landing(held) {
+    let cards = this.cards_at(held.id); let over = held.over ?? "";
+    if cards.is_empty() { return (); }
+    if over.starts_with("h") { let suit = cards[0] / 13; return if cards.len() == 1 && this.home[suit] == cards[0] % 13 { [left(4 + suit), 0.015] } else { () }; }
+    if over.starts_with("f") { let i = parse_int(over.sub_string(1)); return if cards.len() == 1 && this.cells[i] < 0 { [left(i), 0.015] } else { () }; }
+    let to = column_of(over);
+    if to < 0 || !this.can_go(held.id, to) { return (); }
+    [left(to), 0.205 + max(this.columns[to].len() - 1, 0) * this.gap(to)]
+}
+
 // Every column in order means the rest can go home by itself.
 fn in_order() {
     for column in this.columns { for n in 1..column.len() { if column[n] % 13 > column[n - 1] % 13 { return false; } } }
     true
 }
 
-fn shows(id) { if id == "hint" { !this.in_order() } else { this.in_order() && !this.finishing } }
+fn shows(id) { if id == "hint" { !this.in_order() } else { this.in_order() && !this.finishing && this.home != [13, 13, 13, 13] } }
 
 fn on_button(id) {
     if id == "hint" {
@@ -315,6 +326,8 @@ fn draw() {
         let gap = this.gap(i);
         for n in 0..count { move_card(this.columns[i][n], left(i), 0.205 + n * gap, w, h); }
     }
+    // Where letting go now would put them
+    if moving != "" { let to = this.landing(held); if to != () { let by = 0.002 + 0.003 * wave(2.0, 0); frame(to[0] - by, to[1] - by, wide() + by * 2.0, high() + by * 2.0, 0.02, 0.012, "hint2"); } }
     if moving != "" {
         let x = if from >= 0 { left(from) } else { left(parse_int(moving.sub_string(1))) };
         let y = if from >= 0 { 0.205 + parse_int(moving.sub_string(3)) * this.gap(from) } else { 0.015 };
@@ -336,3 +349,7 @@ fn draw() {
         }
     }
 }
+
+// On a phone held sideways: the columns, a little shorter so that they're larger, then the cells, the piles, and the hint beside them
+fn tall() { if is_sideways() { 0.85 } else { 1.08 } }
+fn sideways() { [[0.0, 0.195, 1.0, 0.87], [0.0, 0.0, 1.0, 0.19], [0.0, 1.1, 1.0, 0.35]] }

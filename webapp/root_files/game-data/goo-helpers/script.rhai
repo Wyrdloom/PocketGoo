@@ -462,6 +462,54 @@ fn use_at(at) {
     true
 }
 
+/* ---- Hints: each one shows one more of the jobs that get everybody home, in their order. They stay while the level is tried again ---- */
+
+// The jobs of the way that's known, with how many are given at the same place, which way they walk where that matters, and
+// what to wait for first
+fn known_jobs() {
+    let all = []; let after = ();
+    for a in this.plan.answer ?? [] {
+        if a[0] != "free" && !kinds().contains(a[0]) { after = a; continue; }
+        let last = if all.len() > 0 { all[all.len() - 1] } else { () };
+        if after == () && last != () && last.job == a[0] && last.x == a[1] && last.y == a[2] { all[all.len() - 1].many += 1; }
+        else { all.push(#{ job: a[0], x: a[1], y: a[2], many: 1, way: if a.len() > 3 { a[3] } else { () }, after: after }); }
+        after = ();
+    }
+    all
+}
+fn hint_pressed() {
+    let all = this.known_jobs();
+    if all.len() == 0 { return false; }
+    this.hinted = ((this.hinted ?? 0) + 1) % (all.len() + 1);
+    all.truncate(this.hinted); this.pointed = all;
+    sound("job");
+    "keep"
+}
+fn draw_hints() {
+    let all = this.pointed ?? []; let shown = [];
+    for i in 0..all.len() {
+        let h = all[i]; let at = seen(h.x, h.y); let newest = i == all.len() - 1;
+        let s = if newest { 0.094 + 0.006 * wave(1.4, 0) } else { 0.08 };
+        let x = limit(at[0], 0.06, 0.94); let y = max(at[1] - 0.105, 0.17);
+        // (Side by side where several belong together)
+        for turn in 0..shown.len() { for p in shown { if abs(p[0] - x) < 0.105 && abs(p[1] - y) < 0.1 { x = p[0] + 0.115; } } }
+        if x > 0.94 { x = limit(at[0], 0.06, 0.94); y += 0.2; }
+        shown.push([x, y]);
+        line(at[0], at[1] - 0.02, x, y, 0.012, "star"); plain_oval(at[0] - 0.014, at[1] - 0.034, 0.028, 0.028, "star");
+        rect(x - s / 2.0, y - s / 2.0, s, s, 0.026, "star"); rect(x - s / 2.0 + 0.007, y - s / 2.0 + 0.007, s - 0.014, s - 0.014, 0.02, "tile");
+        if h.job == "free" { text("Go!", x, y, 0.036, "light"); } else { draw_job(h.job, x, y, s * 0.66, "little0"); }
+        // Which way whoever gets it is walking
+        if h.way != () { let a = x + h.way * (s / 2.0 + 0.004); plain_oval(a - 0.021, y - 0.021, 0.042, 0.042, "star"); plain_sign("arrow", a - 0.013, y - 0.013, 0.026, 0.026, "ink", if h.way < 0 { 180 } else { 0 }); }
+        plain_oval(x - s / 2.0 - 0.02, y - s / 2.0 - 0.014, 0.044, 0.044, "star"); text(i + 1, x - s / 2.0 + 0.002, y - s / 2.0 + 0.009, 0.034, "ink");
+        if h.many > 1 { text("×" + h.many, x + s / 2.0 - 0.008, y + s / 2.0 - 0.008, 0.036, "light"); }
+        if h.after != () {
+            let says = switch h.after[0] { "home" => "after " + h.after[1] + " home", "past" => "after " + h.after[1] + " pass", _ => "gate open" };
+            let w = 0.03 + says.len() * 0.0165; let a = limit(x, w / 2.0 + 0.01, 0.99 - w / 2.0);
+            rect(a - w / 2.0, y + s / 2.0 - 0.004, w, 0.042, 0.02, "star"); text(says, a, y + s / 2.0 + 0.018, 0.031, "ink");
+        }
+    }
+}
+
 /* ---- Going back ---- */
 
 fn remember() {
@@ -497,6 +545,7 @@ fn finish() {
 
 fn go_to(stage) {
     this.stage = stage;
+    this.hinted = 0; this.pointed = [];
     this.begin();
     if stage > by_hand() { this.tell("endless"); } else if (stage - 1) % 6 == 0 { this.tell("land" + this.plan.land); }
 }
@@ -527,11 +576,12 @@ fn job_spots() {
 fn bar_spots() {
     let y = 1.387;
     let all = [#{ id: "map", x: 0.03, y: y, w: 0.13, h: 0.1, label: "Map of the levels" }, #{ id: "again", x: 0.175, y: y, w: 0.13, h: 0.1, label: "Start this level again" }];
-    if this.phase == "ready" { all.push(#{ id: "begin", x: 0.32, y: y, w: 0.65, h: 0.1, label: "Open the door" }); return all; }
+    if this.phase == "ready" { all.push(#{ id: "begin", x: 0.32, y: y, w: 0.47, h: 0.1, label: "Open the door" }); all.push(#{ id: "hint", x: 0.805, y: y, w: 0.165, h: 0.1, label: "Show where a job belongs" }); return all; }
     all.push(#{ id: "back", x: 0.32, y: y, w: 0.13, h: 0.1, label: "Go back a few seconds" });
     let done = this.home >= this.plan.need;
-    all.push(#{ id: "still", x: 0.465, y: y, w: if done { 0.13 } else { 0.24 }, h: 0.1, label: if this.still { "Go on" } else { "Pause, and give jobs while everyone waits" } });
-    all.push(#{ id: "fast", x: if done { 0.61 } else { 0.72 }, y: y, w: if done { 0.13 } else { 0.25 }, h: 0.1, label: if this.fast { "Slower" } else { "Faster" } });
+    all.push(#{ id: "still", x: 0.465, y: y, w: if done { 0.13 } else { 0.165 }, h: 0.1, label: if this.still { "Go on" } else { "Pause, and give jobs while everyone waits" } });
+    all.push(#{ id: "fast", x: if done { 0.61 } else { 0.645 }, y: y, w: if done { 0.13 } else { 0.165 }, h: 0.1, label: if this.fast { "Slower" } else { "Faster" } });
+    if !done { all.push(#{ id: "hint", x: 0.825, y: y, w: 0.145, h: 0.1, label: "Show where a job belongs" }); }
     if done { all.push(#{ id: "done", x: 0.755, y: y, w: 0.215, h: 0.1, label: "Finish with " + this.home + " home" }); }
     all
 }
@@ -567,6 +617,7 @@ fn spots() {
 fn on_spot(id) {
     if this.talk_spot(id) { return true; }
     if id == "back" { this.go_back(); return true; }
+    if id == "hint" { return this.hint_pressed(); }
     sound("tap");
     if id.starts_with("job ") { this.job = id.sub_string(4); }
     else if id.starts_with("stop") { this.go_to(parse_int(id.sub_string(4))); }
@@ -608,6 +659,7 @@ fn on_key(key) {
     if this.talking() { return false; }
     if key == "m" { return this.on_spot(if this.open { "close" } else { "map" }); }
     if this.open || this.phase == "won" || this.phase == "lost" { return false; }
+    if key == "h" { return this.hint_pressed(); }
     if key == "j" {
         let jobs = this.job_list();
         this.job = jobs[(jobs.index_of(this.job) + 1) % jobs.len()];
@@ -719,9 +771,10 @@ fn draw() {
     draw_ground(this.map, look, "front", lamps);
     if plan.gloom != () { for p in plan.gloom { this.draw_gloom(p); } }
     for s in this.shows { this.draw_show(s); }
+    if this.phase != "won" { this.draw_hints(); }
     this.draw_aim();
     this.draw_bars();
-    if this.phase == "ready" { this.draw_goal(); }
+    if this.phase == "ready" && (this.hinted ?? 0) == 0 { this.draw_goal(); }
     if (this.phase == "won" || this.phase == "lost") && this.wait > 0.6 {
         let good = this.phase == "won";
         draw_card(#{ title: if good { if this.earned() == 3 { "Everyone's safe!" } else { "Well done!" } } else { "Too few got home" }, good: good, stars: if good { this.earned() } else { () }, goo: "little" + (this.stage % 5), says: this.home + " of " + plan.count + " home" + if good { "" } else { ", and " + plan.need + " needed" } }, this.after_buttons());
@@ -971,6 +1024,7 @@ fn draw_bars() {
     }
     for b in this.bar_spots() {
         if b.id == "begin" { let big = 1.0 + 0.012 * wave(3.0, 0); draw_button(b, "Open the Door", "good", true); continue; }
+        if b.id == "hint" { draw_button(b, "Hint"); continue; }
         if b.id == "done" { draw_button(b, "Done", "good", true); continue; }
         let on = b.id == "still" && this.still || b.id == "fast" && this.fast;
         rect(b.x, b.y, b.w, b.h, 0.036, if on { "star" } else { "tile" });

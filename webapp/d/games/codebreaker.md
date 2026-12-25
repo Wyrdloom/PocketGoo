@@ -31,7 +31,7 @@ Start with short words and letters that show up often.
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/codebreaker/4.webp" ratio="0.714">
 
-Letters on a green background are given. The first level gives you more. **Hint** finds a wrong guess, or tells you about a letter.
+Letters on a green background are right: some are given, and on the first two levels a whole word turns green once you have it. **Hint** finds a wrong guess, or tells you about a letter.
 
 </app-guide-step>
 </app-guide>

@@ -20,7 +20,7 @@
   "Go around in wide loops. Running back over your own paint wins nothing.",
   "Keep a splat for the last five seconds, when nobody has time to paint it over.",
   "A splat close to the other one costs them a second or so of painting.",
-  "On the crumbling court, paint the middle. The edges won't be there at the end."
+  "On the crumbling court, paint the middle. The edges won't be there at the end.", "Lose twice in a row to the same goo in the cup, and it gets sleepier each time, until you win. Your third star waits until it's wide awake."
  ],
  "keys": "Run with the arrow keys or W, A, S, and D, and press Enter or Space to splat. For two players, blue has the arrow keys and Enter, and red has W, A, S, D, and Space. Press Escape or P to stop for a moment, and R to skip the story.",
  "pad": {
@@ -424,6 +424,7 @@
     ]
    }
   ],
+  "sleepy": {"think": 2.2, "looks": 1, "pace": 0.45, "splat": 0.0, "steals": 0.7},
   "foes": [
    {
     "who": "Dab",

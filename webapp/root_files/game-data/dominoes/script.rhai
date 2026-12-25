@@ -281,7 +281,20 @@ fn worth(tiles, move, counts) {
 
 fn across() { 12.8 }
 fn slant() { 0.8 }
-fn look() { camera_flat(0, 16.0, 12.0, 0, 0, 0, across()); }
+// On a phone held sideways: the table and the rivals, and beside them the words, the plates, the pile, and your own tiles
+fn sideways() { [[0.0, 0.195, 1.0, 0.98], [0.02, 0.015, 0.96, 0.085], [0.02, 0.1, 0.96, 0.092], [0.03, 1.176, 0.94, 0.096], [0.0, 1.285, 1.0, 0.315]] }
+// How large the table shows, and where the scene's middle does
+fn table_seen() { let part = shown_part(0); if part == () { [1.0, 0.5, 0.8] } else { [part[2], part[0] + 0.5 * part[2], part[1] + (0.8 - 0.195) * part[2]] } }
+fn look() {
+    let t = table_seen(); let wide = across() / t[0]; let x = (0.5 - t[1]) * wide; let up = (t[2] - 0.8) * wide;
+    camera_flat(x, 16.0 + up * 0.6, 12.0 - up * 0.8, x, up * 0.6, up * -0.8, wide);
+}
+// Where a place among your own tiles is in the scene, and its size: with the parts side by side, they lie beside the table
+fn hand_seen(p) {
+    let part = shown_part(4); if part == () { return p; }
+    let t = table_seen(); let wide = across() / t[0];
+    [(part[0] + to_x(p[0]) * part[2] - t[1]) * wide, (part[1] + (to_y(p[1]) - 1.285) * part[2] - t[2]) * wide / slant(), p[2] * part[2] / t[0]]
+}
 fn to_x(x) { 0.5 + x / across() }
 fn to_y(z) { 0.8 + z * slant() / across() }
 
@@ -411,7 +424,7 @@ fn on_key(key) { if key == "d" && this.my_turn() && !this.can_play(this.turn) { 
 /* ---- Telling ---- */
 
 fn does(side, you, they) { let who = this.look_of(side).who; who + " " + if who == "You" { you } else { they } }
-fn finished() { if demo() || !this.over || this.wait > 0.0 { false } else { #{ won: !is_rival(this.won), text: this.does(this.won, "win", "wins") + " with " + this.scores[this.won - 1] + " points!" } } }
+fn finished() { if demo() || !this.over || this.wait > 0.0 { false } else { #{ won: !is_rival(this.won), text: this.does(this.won, "win", "wins") + " with " + counted(this.scores[this.won - 1], "point") + "!" } } }
 fn told() {
     let who = this.look_of(this.turn).who;
     if this.over { return if demo() { who_wins(this.look_of(this.won).who) } else { "The game is over" }; }
@@ -522,7 +535,7 @@ fn draw() {
         let to = fitted(laid, i);
         let g = grow(key);
         let others = this.seats() - 1;
-        let from = if this.auto != () && this.auto.dropped == p.id { to } else if p.by == me { [0.0, 8.5] } else { [if two() { 0.0 } else { -across() / 2.0 + across() / others * (p.by - 1.5) }, -6.0] };
+        let from = if this.auto != () && this.auto.dropped == p.id { to } else if p.by == me { hand_seen([0.0, 8.5, 1.0]) } else { [if two() { 0.0 } else { -across() / 2.0 + across() / others * (p.by - 1.5) }, -6.0] };
         let x = glide("x" + key, to[0]); let z = glide("z" + key, to[1]);
         if i == this.line.len() - 1 && this.phase != "end" { solid_block(#{ x: x, y: 0.02, z: z, w: (if laid.all[i].turn % 180 == 0 { 2.1 } else { 1.12 }) * to[2], h: 0.03, d: (if laid.all[i].turn % 180 == 0 { 1.12 } else { 2.1 }) * to[2], round: 0.01, color: fade("gold", g) }); }
         solid_model("tile" + p.id, #{ x: from[0] + (x - from[0]) * g, y: 0.03 + sin(limit(g, 0.0, 1.0) * 3.14159) * 1.5, z: from[1] + (z - from[1]) * g, turn: laid.all[i].turn, size: glide("s" + key, to[2]) });
@@ -535,14 +548,14 @@ fn draw() {
     let hidden = this.phase == "pass";
     for i in 0..hand.len() {
         let id = hand[i];
-        let p = hand_place(i, hand.len());
+        let p = hand_seen(hand_place(i, hand.len()));
         let key = "h" + this.round + "t" + id;
         if hidden { solid_model("back", #{ x: p[0], y: -0.6, z: p[1] - 0.4, size: p[2] * 1.5 }); continue; }
         make_tile(id);
         let can = mine && !fits_on(tiles[id], this.ends).is_empty();
         let up = glide("u" + key, if can { if this.picked == id { 0.34 } else { 0.16 } } else { 0.0 });
         let x = glide("x" + key, p[0]); let z = glide("z" + key, p[1]) - up;
-        if held != () && held.id == "t" + id { x = p[0] + held.dx * across(); z = p[1] + held.dy * across() / slant(); up += 1.0; }
+        if held != () && held.id == "t" + id { let at = hand_place(i, hand.len()); at = on_ground(to_x(at[0]) + held.dx, to_y(at[1]) + held.dy, 0.0); x = at.x; z = at.z; up += 1.0; }
         if this.auto != () && this.auto.carry && this.auto.move != () && this.auto.move[0] == id {
             let to = this.end_place(id, this.auto.move[1]);
             x += (to[0] - x) * this.auto.part; z += (to[1] - z) * this.auto.part; up += this.auto.part;

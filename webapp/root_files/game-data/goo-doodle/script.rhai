@@ -351,6 +351,8 @@ fn draw_spots() {
     all
 }
 fn card_y(i) { 0.14 + i * 0.325 }
+// On a phone held sideways: the paper, and beside it what's above it, then the colors and tools
+fn sideways() { if this.screen != "draw" || this.ask_face { () } else { [[0.027, 0.123, 0.946, 0.93], [0.02, 0.02, 0.96, 0.09], [0.02, 1.055, 0.96, 0.42]] } }
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.screen == "draw" { return this.draw_spots(); }

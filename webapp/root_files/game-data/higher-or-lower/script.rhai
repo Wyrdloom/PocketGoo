@@ -37,6 +37,8 @@ fn right() { if this.pair[0].value > this.pair[1].value { 0 } else { 1 } }
 // What a right answer is worth
 fn worth() { (if this.round < 5 { 1 } else if this.round < 8 { 2 } else { 3 }) * if this.bold == true { 2 } else { 1 } }
 
+// On a phone held sideways: the two to choose from, and beside them the question over the button
+fn sideways() { [[0.03, 0.19, 0.94, 0.725], [0.04, 0.015, 0.93, 0.172], [0.18, 0.94, 0.64, 0.17]] }
 fn spots() {
     if this.picked >= 0 { return []; }
     let list = [];
@@ -101,7 +103,7 @@ fn demo_new() {
 // What the demo is about to tap, ringed, and its end card
 fn demo_marks() {
     if !demo() || (this.demo_aim ?? "") == "" { return; }
-    if this.demo_aim == "end" { draw_card(#{ title: "All done!", good: true, goo: "host", says: "" + this.right + " of " + this.round + " right, for " + this.score() + " points." }, []); return; }
+    if this.demo_aim == "end" { draw_card(#{ title: "All done!", good: true, goo: "host", says: "" + this.right + " of " + this.round + " right, for " + counted(this.score(), "point") + "." }, []); return; }
     if this.demo_aim == "double" { frame(0.185, 0.945, 0.63, 0.16, 0.06, 0.012, "ink"); return; }
     frame(0.04, 0.21 + parse_int(this.demo_aim) * 0.36, 0.92, 0.34, 0.05, 0.012, "tool");
 }

@@ -10,7 +10,7 @@
         "Run past the golden goos to bring them along.",
         "Each red goo in your way takes one of yours with it.",
         "Steer around spinning blades and gaps in the road. They take only the goos they touch.",
-        "At the end of the road, you need more goos than the king has."
+        "At the end of the road, you need more goos than the king has. Steer out of the shadow before he strikes: a king who misses loses some of his."
     ],
     "tips": [
         "The map takes you back to any stage for the stars you missed.",
@@ -18,6 +18,9 @@
         "Adding is best while your army is small, and multiplying once it's large.",
         "You can always win a stage by taking the better gate each time.",
         "A ? gate gives you ×4 or ÷2. Take it when you're far behind, or when you have plenty.",
+        "Gates with golden posts change places. They stay put for the last few steps.",
+        "Guards hold only one side of the road. Go around them, or pay with a few goos to reach the friends behind.",
+        "Each king strikes in his own way. One of them changes sides at the last moment.",
         "The more goos you have left after the king, the more stars you get."
     ],
     "keys": "Steer with the left and right arrow keys, or A and D. Press Space to go on. M opens the map.",
@@ -41,6 +44,7 @@
         "haze3": "#6a4f9e", "sky3": "#1f1a55", "sea3": "#3b2f8a", "grass3": "#3f7a6a", "leaves3": "#b0508f", "road3": "#8478b8", "edge3": "#554a8a", "king3": "#c03a8a", "button": "#2f6fb3"
     },
     "sounds": {
+        "lift": { "wave": "sine", "from": 260, "to": 420, "time": 0.25, "volume": 0.16 },
         "good": { "wave": "triangle", "from": 520, "to": 1200, "time": 0.22, "volume": 0.3 },
         "bad": { "wave": "sawtooth", "from": 300, "to": 120, "time": 0.25, "volume": 0.25 },
         "friend": { "wave": "sine", "from": 620, "to": 990, "time": 0.09, "volume": 0.22 },

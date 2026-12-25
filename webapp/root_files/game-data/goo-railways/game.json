@@ -3,17 +3,18 @@
  "order": 5,
  "category": "Strategy",
  "demo": true,
+ "music": "goo-express",
  "icon": "train",
  "description": "Drag track between towns, mines, and farms, put trains on it, and keep the goos of the Goo Lands moving.",
  "keywords": "train, trains, railway, railroad, rail, tycoon, tracks, transport, simulation, sim, network, builder, model railway, idle, logistics",
  "how": [
-  "Drag from one station to another to lay track. Bridges and tunnels cost more than open land.",
-  "Tap a station and press New Train, then tap the stations it should call at.",
-  "Seats carry goos between towns. Trucks carry goods, such as berries to the Bakery and pies to town.",
-  "Only one train at a time fits between two stations. Tap straight track to add a passing place, or give a station a second platform.",
-  "When trains jam, tap the red sign to see why. Lifting one off the track is free.",
-  "Finish the goals in time, with happy goos, for all three stars. Your own railway goes on without end."
- ],
+        "Drag from one station to another to lay track. Bridges and tunnels cost more than open land.",
+        "Tap a station and press New Train, then tap the stations it should call at.",
+        "Seats carry goos between towns. Trucks carry goods, such as berries to the Bakery and pies to town.",
+        "Only one train at a time fits between two stations. Tap straight track to add a passing place, or give a station a second platform.",
+        "When trains jam, tap the red sign to see why. Lifting one off the track is free.",
+        "Finish the goals in time, with happy goos, for all three stars. On later lines two goos have a wish, and you choose whose comes first. Your own railway goes on without end."
+    ],
  "tips": [
   "Time waits while you lay track or choose stops, so take as long as you like.",
   "Everything you take away gives back all it cost, so try another way whenever you want.",
@@ -1039,7 +1040,17 @@
    "Fern Bank",
    "Duckweed",
    "Honeydew"
-  ]
+  ],
+        "askers": [
+            {"id": "circus", "color": "g1", "wears": ["top_hat", "moustache"], "says": "The circus is in town, and nobody's here!", "thanks": "The show can start. All aboard!", "k": "bring", "what": "goo", "gift": "fare"},
+            {"id": "cook", "color": "g3", "wears": ["chef_hat"], "says": "I promised a pie to every goo I know.", "thanks": "I'll get the forks!", "k": "bring", "what": "pie"},
+            {"id": "toys", "color": "g4", "wears": ["party_hat"], "says": "It's everybody's birthday. All at once!", "thanks": "Best birthday ever!", "k": "bring", "what": "toy", "gift": "fast"},
+            {"id": "night", "color": "g5", "wears": ["beanie", "scarf"], "says": "It's so dark that I greeted a lamp post.", "thanks": "Now I can see who I'm waving at!", "k": "bring", "what": "lamp"},
+            {"id": "hot", "color": "g0", "wears": ["sunglasses"], "says": "I'm melting. I mean it. Look at my feet!", "thanks": "Hurry, I'm nearly a puddle!", "k": "bring", "what": "ice", "gift": "fast"},
+            {"id": "mayor", "color": "g2", "wears": ["monocle", "bow_tie"], "says": "A small town with big plans, that's us.", "thanks": "I've ordered a bigger clock!", "k": "grow", "gift": "fare"},
+            {"id": "count", "color": "g4", "wears": ["glasses"], "says": "I like to count coins. Do you have more?", "thanks": "One, two, three...", "k": "earn"},
+            {"id": "fair", "color": "g3", "wears": ["straw_hat"], "says": "There's a fair, and I've baked too much.", "thanks": "See you all at the fair!", "k": "bring", "what": "goo"}
+        ]
  },
  "colors": {
   "mist": "#4a6fb8",

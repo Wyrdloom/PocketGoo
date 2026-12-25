@@ -1,5 +1,6 @@
 // Jigsaw: put the pieces of a picture where they go. `places` is where each piece is: -1 in the tray, or its place
-// on the board. `tray` is the order they wait in, and `picked` the one chosen.
+// on the board. `tray` is the order they wait in, and `picked` the one chosen. `peek` shows the picture faintly, `edges` dims
+// every piece but those of its sides, and `tip` is the piece a hint is about.
 
 // A drawing's rows as stretches of one color, [row, col, length, letter], which are quicker to draw than squares.
 fn runs(rows) {
@@ -28,7 +29,7 @@ fn start(puzzle) {
         pieces.push(runs(part));
         tray.push(i);
     }
-    #{ name: drawing.name, scene: if "scene" in drawing { drawing.scene } else { () }, colors: drawing.colors, size: size, pieces: pieces, placed: [], tray: shuffled(tray), picked: -1, says: "" }
+    #{ name: drawing.name, scene: if "scene" in drawing { drawing.scene } else { () }, colors: drawing.colors, size: size, pieces: pieces, placed: [], tray: shuffled(tray), picked: -1, says: "", peek: false, edges: false, tip: -1 }
 }
 
 // A new picture: a time of day, a kind of land, and what's there. `rows` is about the same thing in squares of one color, for
@@ -63,6 +64,46 @@ fn make(plan) {
         rows.push(line);
     }
     #{ name: (if many == 1 { paints[0][2] + " goo" } else { ["", "Two", "Three"][many - 1] + " goos" }) + #{ meadow: " in the meadow", snow: " in the snow", desert: " in the desert", beach: " at the beach" }[plan.land], scene: scene, colors: #{}, rows: rows }
+}
+
+fn draw_hat(hat, x, y, size) {
+    if hat == "crown" { sign("crown", x + size * 0.33, y - size * 0.1, size * 0.34, size * 0.26, "#ffcf3f"); }
+    if hat == "flower" { let w = size * 0.26; sign("flower", x + size * 0.6, y - size * 0.02, w, w, "#ff8fb8"); oval(x + size * 0.6 + w * 0.36, y - size * 0.02 + w * 0.36, w * 0.28, w * 0.28, "#fff0a0"); }
+}
+
+/* ---- A picture that's finished wakes up. It's painted only once, so what moves is drawn over it ---- */
+
+fn on_x(x) { 0.05 + x * 0.9 }
+fn on_y(y) { 0.02 + y * 0.9 }
+// A goo that stretches up now and then. It never gets smaller, or the painted one behind it would show
+fn draw_awake(i, x, y, w, h, color, hat) {
+    let up = h * (0.05 + 0.08 * max(wave(2.1, i * 2.1), 0.0));
+    // (Not see-through, and no lower than the picture)
+    goo(#{ name: "awake" + i, x: on_x(x), y: on_y(y - up), w: w * 0.9, h: (min(h, 0.985 - y) + up) * 0.9, color: color, mood: "joy", clear: 0, loose: 0.3 });
+    draw_hat(hat, on_x(x), on_y(y - up), w * 0.9);
+}
+fn draw_awake() {
+    // (Not for somebody who asked for less movement, when waves stand still)
+    if wave(0.0, 1.57) < 0.5 { return; }
+    let s = this.scene; let t = this.awake ?? 0.0;
+    if s != () {
+        if s.time == "night" { for i in 0..9 { let k = (i * 7 + 3) % 26; let w = 0.02 + 0.022 * max(wave(1.3 + i * 0.2, i * 1.3), 0.0); plain_sign("star", on_x((k * 37 + s.turn) % 100 / 100.0), on_y((k * 53 % 50) / 100.0), w, w, "#fff3b8"); } }
+        for i in 0..s.goos.len() { let g = s.goos[i]; draw_awake(i, g.x, g.y, g.size, g.size, g.color, g.hat); }
+        if s.land == "snow" { for i in 0..14 { let y = ((i * 37 % 97) / 100.0 + t * (0.05 + i % 3 * 0.02)) % 1.0; plain_oval(on_x(limit((i * 61 % 100) / 100.0 + 0.02 * wave(1.1, i), 0.01, 0.97)), on_y(y * 0.97), 0.013, 0.013, "#ffffff"); } }
+        else if s.time != "night" {
+            // A butterfly goes from here to there
+            let x = 0.5 + 0.38 * wave(0.43, 1.5); let y = 0.5 + 0.16 * wave(0.97, 1.0); let flap = 0.6 + 0.4 * abs(wave(7.0, 0)); let c = if s.land == "beach" { "#ffffff" } else { "#ff8fb8" };
+            for side in [-1, 1] { let w = 0.05 * flap; plain_sign("heart", on_x(x) + if side < 0 { -w } else { 0.0 }, on_y(y), w, 0.055, c, side * 20); }
+            plain_rect(on_x(x) - 0.003, on_y(y) + 0.008, 0.006, 0.042, 0.003, "#4a3550");
+        }
+        return;
+    }
+    switch this.name {
+        "Goo" => draw_awake(0, 0.12, 0.13, 0.76, 0.8, "#56b943", ""),
+        "Balloon" => draw_awake(0, 0.44, 0.655, 0.125, 0.125, "#ff77ae", ""),
+        "Fish" => for i in 0..7 { let y = 1.0 - ((i * 0.151 + t * 0.09) % 1.0); let w = 0.018 + i % 3 * 0.008; ring(on_x(0.84 + 0.02 * wave(1.7, i) + i % 4 * 0.025), on_y(y * 0.94), w, w, 0.004, "#ffffffd0"); },
+        _ => for i in 0..7 { let w = 0.055 * max(wave(1.5, i * 1.7), 0.0); if w > 0.004 { plain_sign("star", on_x(0.1 + (i * 37 % 80) / 100.0) - w / 2, on_y(0.12 + (i * 23 % 75) / 100.0) - w / 2, w, w, "#fff8d0"); } }
+    }
 }
 
 // A made picture, from what `make` chose
@@ -110,18 +151,46 @@ fn made_art(s) {
     for g in s.goos {
         plain_oval(g.x + g.size * 0.06, g.y + g.size * 0.84, g.size * 0.88, g.size * 0.17, "#0000002c");
         goo(#{ x: g.x, y: g.y, size: g.size, color: g.color, mood: g.mood, clear: 0.3 });
-        if g.hat == "crown" { sign("crown", g.x + g.size * 0.33, g.y - g.size * 0.1, g.size * 0.34, g.size * 0.26, "#ffcf3f"); }
-        if g.hat == "flower" { let w = g.size * 0.26; sign("flower", g.x + g.size * 0.6, g.y - g.size * 0.02, w, w, "#ff8fb8"); oval(g.x + g.size * 0.6 + w * 0.36, g.y - g.size * 0.02 + w * 0.36, w * 0.28, w * 0.28, "#fff0a0"); }
+        draw_hat(g.hat, g.x, g.y, g.size);
     }
     if s.land == "snow" { for i in 0..40 { let w = 0.008 + (i * 7 % 4) * 0.004; plain_oval((i * 61 + s.turn) % 100 / 100.0, (i * 37 % 97) / 100.0, w, w, "#ffffffd8"); } }
 }
 
 fn board_box(i) { let n = level().across; let w = 0.9 / n; #{ x: 0.05 + (i % n) * w, y: 0.02 + (i / n) * w, w: w, h: w } }
 
-fn tray_box(slot) { let n = level().across; let across = n * 3 / 2; let rows = (n * n + across - 1) / across; let w = 0.98 / across; #{ x: 0.01 + (slot % across) * w, y: 0.965 + (slot / across + 0.5) * 0.64 / rows - w / 2, w: w, h: w } }
+fn tray_box(slot) { let n = level().across; let across = n * 3 / 2; let rows = (n * n + across - 1) / across; let w = 0.98 / across; #{ x: 0.01 + (slot % across) * w, y: 0.965 + (slot / across + 0.5) * 0.55 / rows - w / 2, w: w, h: w } }
+
+/* ---- Help: a faint picture to go by, which pieces are its sides, and where one goes ---- */
+
+fn help_spots() {
+    if this.placed.len() == this.pieces.len() { return []; }
+    let on = |yes| if yes == true { ", on" } else { ", off" };
+    [#{ id: "see", x: 0.03, y: 1.535, w: 0.3, h: 0.075, label: "Show the picture faintly" + on.call(this.peek) }, #{ id: "edges", x: 0.35, y: 1.535, w: 0.3, h: 0.075, label: "Light up the pieces of the sides" + on.call(this.edges) }, #{ id: "hint", x: 0.67, y: 1.535, w: 0.3, h: 0.075, label: "Show where a piece goes" }]
+}
+fn is_side(i) { let n = level().across; i % n == 0 || i % n == n - 1 || i / n == 0 || i / n == n - 1 }
+// The piece to do next: the sides first, each near the last one, so the picture grows
+fn next_piece() {
+    let n = level().across; let best = ();
+    let last = if this.placed.is_empty() { 0 } else { this.placed[this.placed.len() - 1] };
+    for i in this.tray {
+        if i < 0 { continue; }
+        let far = abs(i % n - last % n) + abs(i / n - last / n) - (if is_side(i) { 100 } else { 0 });
+        if best == () || far < best[0] { best = [far, i]; }
+    }
+    if best == () { -1 } else { best[1] }
+}
+// The first press shows where a piece goes, and the next one puts it there
+fn hint_pressed() {
+    let tip = this.tip ?? -1;
+    if tip >= 0 && tip == this.picked && this.tray.contains(tip) { return this.put(tip, tip); }
+    if this.picked < 0 { this.picked = this.next_piece(); }
+    this.tip = this.picked;
+    sound("pick");
+    "keep"
+}
 
 fn spots() {
-    let list = [];
+    let list = if demo() { [] } else { this.help_spots() };
     let n = level().across;
     for i in 0..n * n {
         if !this.placed.contains(i) { let b = board_box(i); list.push(#{ id: "b" + i, x: b.x, y: b.y, w: b.w, h: b.h, label: "Row " + (i / n + 1) + ", column " + (i % n + 1) }); }
@@ -150,15 +219,26 @@ fn put(i, place) {
         this.tray[this.tray.index_of(i)] = -1;
     } else { this.tray[this.tray.index_of(i)] = -1; }
     this.placed.push(place);
-    this.picked = -1;
+    this.picked = -1; this.tip = -1;
     this.says = "";
     let b = board_box(place);
     burst(b.x + b.w / 2, b.y + b.h / 2, "chosen", 12);
     sound("place");
+    if this.placed.len() == this.pieces.len() && !demo() { fireworks(["#ffd84e", "#ff77ae", "#56b943", "#4f9ff0"], 0.4); sound("done"); }
     true
 }
 
+fn on_key(key) {
+    if demo() || this.placed.len() == this.pieces.len() { return false; }
+    switch key { "h" => this.on_spot("hint"), "p" => this.on_spot("see"), "e" => this.on_spot("edges"), _ => false }
+}
 fn on_spot(id) {
+    switch id {
+        "hint" => return this.hint_pressed(),
+        "see" => { this.peek = this.peek != true; sound("pick"); return "keep"; }
+        "edges" => { this.edges = this.edges != true; sound("pick"); return "keep"; }
+        _ => ()
+    }
     let i = parse_int(id.sub_string(1));
     this.says = "";
     if id.starts_with("p") { this.picked = if this.picked == i { -1 } else { i }; sound("pick"); return "keep"; }
@@ -168,7 +248,14 @@ fn on_spot(id) {
 
 fn on_drop(id, over) { if over.starts_with("b") { this.put(parse_int(id.sub_string(1)), parse_int(over.sub_string(1))) } else { false } }
 
-fn on_frame(seconds) { if !demo() { return false; } this.demo_frame(seconds); true }
+fn on_frame(seconds) {
+    if this.placed.len() == this.pieces.len() { this.awake = (this.awake ?? 0.0) + seconds; }
+    // (It comes to rest after a minute, for the battery)
+    if !demo() { return (this.awake ?? 0.0) > 0.0 && this.awake < 60.0; }
+    if this.placed.len() < this.pieces.len() { this.awake = 0.0; }
+    this.demo_frame(seconds);
+    true
+}
 
 fn finished() { if this.placed.len() < this.pieces.len() || demo() { false } else { #{ won: true, text: "There it is: " + this.name + "!" } } }
 
@@ -270,9 +357,15 @@ fn draw() {
     let w = 0.9 / n;
     for i in 1..n { plain_rect(0.05 + i * w - 0.001, 0.02, 0.002, 0.9, "line"); plain_rect(0.05, 0.02 + i * w - 0.001, 0.9, 0.002, "line"); }
     let whole = this.placed.len() == this.pieces.len();
-    if whole { art_piece(0.05, 0.02, 0.9, 0.9, [0, 0, 1, 1], [0, 0, 0, 0]); } else { for i in this.placed { let b = board_box(i); this.piece(i, b.x, b.y, b.w); } }
+    if this.peek == true && !whole { art_piece(0.05, 0.02, 0.9, 0.9, [0, 0, 1, 1], [0, 0, 0, 0]); plain_rect(0.05, 0.02, 0.9, 0.9, "faint"); }
+    if whole { art_piece(0.05, 0.02, 0.9, 0.9, [0, 0, 1, 1], [0, 0, 0, 0]); this.draw_awake(); } else { for i in this.placed { let b = board_box(i); this.piece(i, b.x, b.y, b.w); } }
+    if (this.tip ?? -1) >= 0 && this.tip == this.picked && !whole {
+        // Where a hint says the chosen one goes
+        let b = board_box(this.tip); let by = 0.004 * wave(1.5, 0);
+        frame(b.x - by, b.y - by, b.w + by * 2.0, b.h + by * 2.0, 0.02, 0.014, "chosen"); frame(b.x - by + 0.004, b.y - by + 0.004, b.w + by * 2.0 - 0.008, b.h + by * 2.0 - 0.008, 0.017, 0.006, "hint");
+    }
     // A shallower tray for the pieces still to place
-    if !whole { dent(0.006, 0.962, 0.988, 0.65, 0.04, "loose"); }
+    if !whole { dent(0.006, 0.962, 0.988, 0.556, 0.04, "loose"); }
     let held = this.carried();
     let moving = if held == () { "" } else { held.id };
     for slot in 0..this.tray.len() {
@@ -286,15 +379,22 @@ fn draw() {
         lift(0.004 + 0.012 * max(up, 0.0));
         this.piece(i, b.x + (b.w - size) / 2, b.y + (b.h - size) / 2 - b.w * 0.05 * up, size);
         lift(0);
+        // (Which are its sides: the others are dimmed)
+        if this.edges == true { if !is_side(i) { plain_rect(b.x + b.w * 0.02, b.y + b.w * 0.02, b.w * 0.96, b.w * 0.96, b.w * 0.2, "dim"); } }
     }
     if moving != "" {
         let i = parse_int(moving.sub_string(1));
         let b = tray_box(this.tray.index_of(i));
         // (Its full size, held by its middle)
-        lift(0.03);
+        carried(true); lift(0.03);
         this.piece(i, b.x + b.w / 2 + held.dx - w / 2, b.y + b.h / 2 + held.dy - w / 2, w);
-        lift(0);
+        lift(0); carried(false);
     }
+    if !demo() { for b in this.help_spots() {
+        let on = b.id == "see" && this.peek == true || b.id == "edges" && this.edges == true;
+        rect(b.x, b.y, b.w, b.h, 0.036, if on { "hint" } else { "button" });
+        text(#{ see: "Peek", edges: "Sides", hint: if (this.tip ?? -1) >= 0 && this.tip == this.picked { "Put it in" } else { "Hint" } }[b.id], b.x + b.w / 2.0, b.y + b.h / 2.0 + 0.002, 0.044, if on { "ink" } else { "#ffffff" });
+    } }
     this.demo_banner(1.2);
 }
 
@@ -310,16 +410,11 @@ fn demo_frame(seconds) {
         this.demo_carries("p" + i, to.x + to.w / 2 - from.x - from.w / 2, to.y + to.h / 2 - from.y - from.h / 2, if level().across > 5 { 0.6 } else { 0.8 });
         return;
     }
-    let n = level().across; let best = ();
-    for i in this.tray {
-        if i < 0 { continue; }
-        // (Each next to the last one, so the picture grows)
-        let sides = (if i % n == 0 || i % n == n - 1 { 1 } else { 0 }) + (if i / n == 0 || i / n == n - 1 { 1 } else { 0 });
-        let last = if this.placed.is_empty() { 0 } else { this.placed[this.placed.len() - 1] };
-        let far = abs(i % n - last % n) + abs(i / n - last / n) - (if sides == 0 { 0 } else { 100 });
-        if best == () || far < best[0] { best = [far, i]; }
-    }
-    if best == () { this.demo_ends(this.name + "!"); return; }
-    this.on_spot("p" + best[1]);
-    this.demo_aims(best[1], if n > 5 { 0.35 } else { 0.55 });
+    let n = level().across; let best = this.next_piece();
+    if best < 0 { this.demo_ends(this.name + "!"); return; }
+    this.on_spot("p" + best);
+    this.demo_aims(best, if n > 5 { 0.35 } else { 0.55 });
 }
+
+// On a phone held sideways: the puzzle, then the tray beside it
+fn sideways() { [[0.02, 0.0, 0.96, 0.945], [0.0, 0.955, 1.0, 0.665]] }

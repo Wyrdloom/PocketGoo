@@ -3,7 +3,7 @@
 // it stood on, `way` a way that works, and `tip` what a hint says.
 
 fn start(puzzle) {
-    #{ heights: puzzle.heights, first: puzzle.heights, row: puzzle.start[0], col: puzzle.start[1], hops: 0, face: 0, way: puzzle.solution, trod: [puzzle.start], tip: (), hints: 0, looking: false }
+    #{ heights: puzzle.heights, first: puzzle.heights, row: puzzle.start[0], col: puzzle.start[1], hops: 0, face: 0, way: puzzle.solution, trod: [puzzle.start], tip: (), hints: 0, looking: false, says: "" }
 }
 
 fn high() { 0.3 }
@@ -23,7 +23,12 @@ fn is_stuck() { for to in this.beside() { if this.can_hop(to[0], to[1]) { return
 
 fn hop(r, c) {
     if this.at(r, c) == 0 { return false; }
-    if !this.can_hop(r, c) { sound("no"); shake(0.3); return false; }
+    if !this.can_hop(r, c) {
+        let up = this.at(r, c) - this.heights[this.row][this.col];
+        sound("no"); shake(0.3); this.tip = (); this.looking = false;
+        this.says = "That stone is " + counted(up, "step") + " higher. The goo climbs only one.";
+        return "keep";
+    }
     this.heights[this.row][this.col] -= 1;
     if this.heights[this.row][this.col] == 0 {
         look();
@@ -36,7 +41,7 @@ fn hop(r, c) {
     this.row = r;
     this.col = c;
     this.hops += 1;
-    this.tip = (); this.looking = false;
+    this.tip = (); this.looking = false; this.says = "";
     if this.trod != () { this.trod.push([r, c]); }
     true
 }
@@ -84,8 +89,10 @@ fn on_frame(seconds) {
     }
     true
 }
-fn words() { if this.looking == true { "Let me think..." } else if this.tip != () { this.tip.says } else if this.left() == 1 { "Every stone has sunk but yours!" } else { this.status() } }
+fn words() { if this.looking == true { "Let me think..." } else if this.tip != () { this.tip.says } else if (this.says ?? "") != "" { this.says } else if this.left() == 1 { "Every stone has sunk but yours!" } else { this.status() } }
 
+// On a phone held sideways: the pond (where only the scene shows), and beside it what's left to do over the hint
+fn sideways() { [[0.0, 9.0, 1.0, 0.86], [0.24, 1.0, 0.75, 0.125], [0.01, 1.0, 0.225, 0.125]] }
 fn spots() {
     look();
     let wide = 1.0 / across();
@@ -122,7 +129,7 @@ fn finished() { if this.left() > 1 { false } else { #{ won: true, text: "Every s
 fn status() {
     if this.is_stuck() { return "Stuck! Undo to try another way."; }
     let sunk = this.left() - 1;
-    if sunk == 1 { "1 step left to sink" } else { "" + sunk + " steps left to sink" }
+    if sunk == 1 { "1 step left to sink" } else { counted(sunk, "step") + " left to sink" }
 }
 
 // The middle of the pond is at 0, 0. X goes right, Y up, and Z towards the player.
@@ -132,7 +139,14 @@ fn z_of(row) { row - (level().rows - 1) / 2.0 }
 
 fn across() { max(level().rows, level().cols) * 1.18 + 1.5 }
 
-fn look() { camera_flat(2.4, 11.0, 9.0, 0.0, 0.25, 0.0, across()); }
+// (The pond is larger, and in its own part, when they're side by side)
+fn look() {
+    let part = shown_part(0);
+    if part == () { camera_flat(2.4, 11.0, 9.0, 0.0, 0.25, 0.0, across()); return; }
+    let wide = across() / part[2]; let to = (0.5 - part[0] - part[2] / 2.0) * wide; let up = (part[1] + part[3] / 2.0 - 0.565 - 0.025 * part[2]) * wide;
+    let x = to * 0.966 - up * 0.195; let y = up * 0.655; let z = to * -0.258 - up * 0.73;
+    camera_flat(2.4 + x, 11.0 + y, 9.0 + z, x, 0.25 + y, z, wide);
+}
 
 fn draw() {
     look();

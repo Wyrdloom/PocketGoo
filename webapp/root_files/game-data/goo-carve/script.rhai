@@ -335,7 +335,7 @@ fn help_says() {
     if step.why == "pin" { return ["This pin is in the wrong place.", "Take it out."]; }
     let clue = this.clues[step.row]; let n = clue / 4; let groups = clue % 4;
     let gone = step.gone.len(); let keep = step.keep.len();
-    let blocks = if n == 1 { "1 block" } else { n + " blocks" };
+    let blocks = if n == 1 { "1 block" } else { counted(n, "block") };
     switch step.why {
         "none" => ["This row has a 0.", "None of it stays."],
         "done" => ["This row keeps " + blocks + ", and has " + (if n == 1 { "it." } else { "them all." }), "The rest can go."],
@@ -563,7 +563,7 @@ fn on_spot(id) {
 
 fn status() { "" }
 fn finished() { false }
-fn share() { if this.trek.reached < 2 { return ""; } "I woke " + (this.trek.reached - 1) + " statues and won " + this.trek_total() + " stars." }
+fn share() { if this.trek.reached < 2 { return ""; } "I woke " + counted((this.trek.reached - 1), "statue") + " and won " + counted(this.trek_total(), "star") + "." }
 
 /* ---- The demo ---- */
 
@@ -760,7 +760,9 @@ fn draw_place(land, look) {
             0 => { for i in 0..9 { let x = (i - 4) * 2.6 + luck(i) * 1.2; solid_ball(#{ x: x, y: y + 0.7, z: -9.0 - luck(i + 5) * 4.0, w: 3.4, h: 2.6 + luck(i + 9) * 2.0, d: 3, color: if i % 2 == 0 { "#58b86a" } else { "#6ccc78" }, look: "grass" }); } for i in 0..8 { let x = (i - 3.5) * 1.5; solid_can(#{ x: x, y: y + 0.4, z: -3.0 - luck(i) * 2.0, w: 0.1, h: 0.9, color: "#3f9a55" }); solid_ball(#{ x: x, y: y + 0.95, z: -3.0 - luck(i) * 2.0, size: 0.5, color: ["#ff9ac4", "#ffd046", "#ffffff"][i % 3] }); } }
             1 => { for i in 0..4 { let x = [-7.0, -4.6, 5.2, 7.4][i]; solid_can(#{ x: x, y: y + 0.8, z: -6, w: 0.6, h: 3.2, round: 0.1, color: "#8a6fb0", look: "wood" }); solid_can(#{ x: x, y: y + 2.4, z: -6, w: 0.75, h: 0.25, round: 0.08, color: "#ffffff" }); } solid_can(#{ x: 8, y: y + 3.6, z: -16, w: 2.4, h: 8, top: 0.7, color: "#ffffff" }); solid_can(#{ x: 8, y: y + 3.6, z: -16, w: 2.3, h: 2, top: 0.95, color: "#ff6b5e" }); solid_can(#{ x: 8, y: y + 8.3, z: -16, w: 2, h: 1.6, top: 0, color: "#ff6b5e" }); }
             2 => { solid_ball(#{ x: -5.6, y: y + 1.3, z: -6, size: 2.6, color: "#ff6b5e" }); solid_can(#{ x: -5.6, y: y + 1.3, z: -6, w: 2.64, h: 0.5, round: 0.1, color: "#ffffff" }); for i in 0..3 { solid_block(#{ x: 5.4 + (i % 2) * 0.3, y: y + 0.8 + i * 1.6, z: -6, w: 1.6, h: 1.6, d: 1.6, turn: i * 17, round: 0.12, color: ["#4aa8f5", "#ffd046", "#5fca62"][i] }); } solid_block(#{ x: 0, y: y + 4.6, z: -13, w: 40, h: 0.5, d: 2, color: "#cbb8f0" }); for i in 0..9 { solid_block(#{ x: (i - 4) * 1.7, y: y + 5.9, z: -13, w: 1.3, h: 1.7 + luck(i) * 1.0, d: 1.2, round: 0.1, color: ["#ff9ac4", "#4aa8f5", "#ffd046", "#3fc9bb"][i % 4] }); } }
-            _ => { for i in 0..4 { let x = [-8.4, -5.4, 5.4, 8.4][i]; let z = if i == 0 || i == 3 { -10 } else { -6 }; solid_can(#{ x: x, y: y + 6, z: z, w: 1.3, h: 13, color: "#efdcea", look: "stone" }); solid_block(#{ x: x, y: y + 0.35, z: z, w: 1.9, h: 0.7, d: 1.9, round: 0.1, color: "#d8bfd6" }); } solid_block(#{ x: 0, y: y + 5, z: -16, w: 7, h: 9, d: 0.3, color: "#ffe6b0", look: "glow" }); for x in [-1.8, 0, 1.8] { solid_block(#{ x: x, y: y + 5, z: -15.8, w: 0.25, h: 9, d: 0.3, color: "#8f78b8" }); } solid_block(#{ x: 0, y: y + 5.6, z: -15.8, w: 7, h: 0.25, d: 0.3, color: "#8f78b8" }); }
+            _ => { for i in 0..4 { let x = [-8.4, -5.4, 5.4, 8.4][i]; let z = if i == 0 || i == 3 { -10 } else { -6 }; solid_can(#{ x: x, y: y + 6, z: z, w: 1.3, h: 13, color: "#efdcea", look: "stone" }); solid_block(#{ x: x, y: y + 0.35, z: z, w: 1.9, h: 0.7, d: 1.9, round: 0.1, color: "#d8bfd6" }); } // A tall window with a round top, set in a stone frame
+                solid_can(#{ x: 0, y: y + 9.5, z: -16.3, w: 8.4, h: 0.4, d: 8.4, tilt: 90, color: "#d8bfd6" }); solid_block(#{ x: 0, y: y + 5, z: -16.3, w: 8.4, h: 9, d: 0.4, color: "#d8bfd6" }); solid_block(#{ x: 0, y: y + 0.4, z: -15.9, w: 9.4, h: 0.6, d: 1.0, round: 0.1, color: "#efdcea" }); solid_can(#{ x: 0, y: y + 9.5, z: -16, w: 7, h: 0.3, tilt: 90, color: "#ffe6b0", look: "glow" }); for a in [-50.0, 0.0, 50.0] { put_rod(sin(a.to_radians()) * 1.75, y + 9.5 + cos(a.to_radians()) * 1.75, -15.8, 0.22, 3.5, "#8f78b8", 0, -a); }
+                solid_block(#{ x: 0, y: y + 5, z: -16, w: 7, h: 9, d: 0.3, color: "#ffe6b0", look: "glow" }); for x in [-1.8, 0, 1.8] { solid_block(#{ x: x, y: y + 5, z: -15.8, w: 0.25, h: 9, d: 0.3, color: "#8f78b8" }); } for up in [3.4, 6.4, 9.4] { solid_block(#{ x: 0, y: y + up, z: -15.8, w: 7, h: 0.25, d: 0.3, color: "#8f78b8" }); } }
         }
         end_model();
     }

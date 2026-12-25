@@ -3,6 +3,7 @@
  "order": 2,
  "category": "Arcade",
  "demo": true,
+ "music": "goo-quest",
  "icon": "map",
  "description": "A role-playing adventure in six chapters. Walk the gray Goo Lands, make friends, and mix your colors in quick, clever battles.",
  "keywords": "rpg, role playing, adventure, turn based, battles, party, story, chapters, quest, friends, 3d, puzzles, bosses, tower, colors",

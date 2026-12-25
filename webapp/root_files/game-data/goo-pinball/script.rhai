@@ -445,7 +445,7 @@ fn lose() {
     if this.mode == "party" {
         this.left -= 1;
         if this.left <= 0 { this.screen = "end"; this.fresh_best = this.score > this.best[this.table]; this.best[this.table] = max(this.best[this.table], this.score); return; }
-        this.quip = [this.table_data().host, if this.left == 1 { "Last goo. Take your time." } else { this.left + " goos left." }, 3.0];
+        this.quip = [this.table_data().host, if this.left == 1 { "Last goo. Take your time." } else { counted(this.left, "goo") + " left." }, 3.0];
     } else {
         this.lost += 1;
         this.quip = [this.table_data().host, content("oops")[this.lost % content("oops").len()], 3.0];

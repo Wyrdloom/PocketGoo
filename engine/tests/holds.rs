@@ -28,7 +28,11 @@ fn moments(id: &str) -> Vec<(usize, u64, String)> {
             // (Aimed at for a picture, a finger is still down)
             player.pointer(PointerPhase::Cancel, 0.0, 0.0).unwrap();
             player.let_go();
-            all.push((level, seed, player.save()));
+            let saved = player.save();
+            // (A step with nothing to do before its picture stands where the one before it did)
+            if all.iter().all(|(_, _, other)| *other != saved) {
+                all.push((level, seed, saved));
+            }
         }
         play(&mut player, &step["show"]);
     }
@@ -55,19 +59,15 @@ fn changed(a: &Value, b: &Value) -> Vec<String> {
 }
 
 /// What goes on by itself after a press from one place to another was saved halfway, if anything does.
-/// `idle` is how the game stands a moment later with no finger there. `player` has the game open, to press on: opening it
-/// takes longer than all the rest. What was saved then opens anew each time.
-fn goes_on(id: &str, player: &mut Player, (level, seed, saved): &(usize, u64, String), idle: &Value, from: (f32, f32), to: (f32, f32)) -> Result<Option<String>, String> {
-    let reopen = |saved: &str| -> Result<Player, String> {
-        let mut player = open(id, *level, *seed)?;
-        player.set_today(20_800);
-        player.restore(saved)?;
-        Ok(player)
-    };
+/// `before` is how the game stands in what was `saved`, and `idle` how it does a moment later with no finger there. `player` has the game open, to press on, and `other`
+/// has it open to go on with what was saved: opening it, and drawing it for the first time, takes longer than all the rest.
+fn goes_on(player: &mut Player, other: &mut Player, (saved, before): (&str, &Value), idle: &Value, from: (f32, f32), to: (f32, f32)) -> Result<Option<String>, String> {
     player.pointer(PointerPhase::Cancel, 0.0, 0.0)?;
     player.let_go();
-    player.restore(saved)?;
-    let before = player.state();
+    // (Put back as it was, which draws nothing, as opening a save does. Only what wasn't there before needs that)
+    if player.state() != *before && (player.act(&json!(["set", before])).is_err() || player.state() != *before) {
+        player.restore(saved)?;
+    }
     player.pointer(PointerPhase::Down, from.0, from.1)?;
     for part in 1..=4 {
         let part = part as f32 / 4.0;
@@ -79,10 +79,10 @@ fn goes_on(id: &str, player: &mut Player, (level, seed, saved): &(usize, u64, St
     player.pointer(PointerPhase::Up, to.0, to.1)?;
     let after = player.state();
     // What holds: it's there while the finger is down, and as it was before once it's lifted
-    let lifted = changed(&before, &after);
+    let lifted = changed(before, &after);
     // (What changes with no finger there at all only happened to come back)
-    let moves = changed(&before, idle);
-    let holds: Vec<String> = changed(&before, &held).into_iter().filter(|key| !lifted.contains(key) && !moves.contains(key)).collect();
+    let moves = changed(before, idle);
+    let holds: Vec<String> = changed(before, &held).into_iter().filter(|key| !lifted.contains(key) && !moves.contains(key)).collect();
     if holds.is_empty() {
         return Ok(None);
     }
@@ -91,12 +91,12 @@ fn goes_on(id: &str, player: &mut Player, (level, seed, saved): &(usize, u64, St
     for key in &holds {
         let_go["state"][key] = before.get(key).cloned().unwrap_or(Value::Null);
     }
-    let on = |saved: &str| -> Result<Value, String> {
-        let mut player = reopen(saved)?;
+    let mut on = |saved: &str| -> Result<Value, String> {
+        other.restore(saved)?;
         for _ in 0..20 {
-            player.frame(0.05)?;
+            other.frame(0.05)?;
         }
-        Ok(player.state())
+        Ok(other.state())
     };
     let (kept, free) = (on(&half)?, on(&let_go.to_string())?);
     let other: Vec<String> = changed(&kept, &free).into_iter().filter(|key| !holds.contains(key)).collect();
@@ -117,32 +117,35 @@ fn nothing_held_when_a_game_was_saved_goes_on_by_itself() {
         }
         let mut random = Random::new(7);
         let mut seen = std::collections::BTreeMap::new();
-        for (n, moment) in moments(id).iter().enumerate() {
-            let mut player = open(id, moment.0, moment.1).unwrap();
+        let moments = moments(id);
+        let new = || {
+            let mut player = open(id, moments[0].0, moments[0].1).unwrap();
             player.set_today(20_800);
-            player.restore(&moment.2).unwrap();
+            player
+        };
+        let (mut player, mut other) = (new(), new());
+        for (n, (_, _, saved)) in moments.iter().enumerate() {
+            if player.is_finished() {
+                player = new();
+            }
+            player.restore(saved).unwrap();
+            let before = player.state();
             let high = player.height();
             let spots: Vec<(f32, f32)> = (0..player.spots().len()).map(|i| spot_at(&player, i)).collect();
-            let idle = {
-                let mut player = open(id, moment.0, moment.1).unwrap();
-                player.set_today(20_800);
-                player.restore(&moment.2).unwrap();
-                for _ in 0..4 {
-                    player.frame(0.02).unwrap();
-                }
-                player.state()
-            };
+            for _ in 0..4 {
+                player.frame(0.02).unwrap();
+            }
+            let idle = player.state();
             // (Every kind of hold that 14 presses find in some game, 8 find too)
             for press in 0..8 {
                 // (A game that a press finished takes no more of them)
                 if player.is_finished() {
-                    player = open(id, moment.0, moment.1).unwrap();
-                    player.set_today(20_800);
+                    player = new();
                 }
                 let from = if press % 3 == 0 && !spots.is_empty() { spots[random.below(spots.len())] } else { (random.part() as f32, random.part() as f32 * high) };
                 // (Some to the edge, where a drag takes the view along)
                 let to = if press % 5 == 4 { (0.97, from.1) } else if press % 2 == 0 { (from.0 + 0.3 * (random.part() as f32 - 0.5), from.1 + 0.3 * (random.part() as f32 - 0.5)) } else { from };
-                match goes_on(id, &mut player, moment, &idle, from, to) {
+                match goes_on(&mut player, &mut other, (saved, &before), &idle, from, to) {
                     Ok(None) => {}
                     Ok(Some(what)) | Err(what) => {
                         seen.insert(what, (n, from, to));

@@ -95,7 +95,7 @@ fn on_key(key) {
 
 fn stars() { let used = this.slides + (this.hints ?? 0); if used <= this.least { 3 } else if used <= this.least * 3 / 2 + 1 { 2 } else { 1 } }
 
-fn finished() { if this.out > 0 { #{ won: true, text: if this.slides <= this.least { "Out in " + this.slides + " slides, the fewest there are!" + with_hints(this.hints) } else { "Out in " + this.slides + " slides. It can be done in " + this.least + "." + with_hints(this.hints) } } } else { false } }
+fn finished() { if this.out > 0 { #{ won: true, text: if this.slides <= this.least { "Out in " + counted(this.slides, "slide") + ", the fewest there are!" + with_hints(this.hints) } else { "Out in " + counted(this.slides, "slide") + ". It can be done in " + this.least + "." + with_hints(this.hints) } } } else { false } }
 
 fn status() { this.slides + (if this.slides == 1 { " slide" } else { " slides" }) + ". It can be done in " + this.least }
 
@@ -128,8 +128,8 @@ fn draw() {
     solid_block(#{ x: 0, y: -0.2, z: 0, w: 6.1, h: 0.2, d: 6.1, color: "lot", look: "road" });
     // The road out, and the kerb around the rest
     let ez = this.exit - 2.5;
-    solid_block(#{ x: 5.0, y: -0.22, z: ez, w: 4.2, h: 0.2, d: 1.15, color: "road", look: "road" });
-    for k in 0..3 { solid_block(#{ x: 3.7 + k * 0.8, y: -0.115, z: ez, w: 0.4, h: 0.02, d: 0.07, color: "yellow" }); }
+    solid_block(#{ x: 9.4, y: -0.22, z: ez, w: 13.0, h: 0.2, d: 1.15, color: "road", look: "road" });
+    for k in 0..15 { solid_block(#{ x: 3.7 + k * 0.8, y: -0.115, z: ez, w: 0.4, h: 0.02, d: 0.07, color: "yellow" }); }
     solid_block(#{ x: 0, y: -0.05, z: -3.2, w: 6.7, h: 0.4, d: 0.28, round: 0.06, color: "kerb", look: "stone" });
     solid_block(#{ x: 0, y: -0.05, z: 3.2, w: 6.7, h: 0.4, d: 0.28, round: 0.06, color: "kerb", look: "stone" });
     solid_block(#{ x: -3.2, y: -0.05, z: 0, w: 0.28, h: 0.4, d: 6.7, round: 0.06, color: "kerb", look: "stone" });

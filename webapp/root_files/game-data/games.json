@@ -269,7 +269,7 @@
         "id": "goo-tower",
         "name": "Goo Tower",
         "category": "Puzzle",
-        "description": "Stack wobbly jelly blocks as high as they'll go. Place every color without letting three fall.",
+        "description": "Stack wobbly jelly blocks as high as they'll go. Drop them neatly for glue, and mind the wind and the swinging crane.",
         "icon": "layers",
         "theme": "primary"
     },
@@ -957,7 +957,7 @@
         "id": "goo-lords",
         "name": "Goo Lords",
         "category": "Strategy",
-        "description": "Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Six story missions, seen from both sides.",
+        "description": "Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Nine story missions, seen from both sides.",
         "icon": "flag",
         "theme": "secondary"
     },
@@ -1032,6 +1032,14 @@
         "category": "Strategy",
         "description": "Spread your goo across the board and turn the other side's to yours.",
         "icon": "virus",
+        "theme": "secondary"
+    },
+    {
+        "id": "goo-mart",
+        "name": "Goo Mart",
+        "category": "Strategy",
+        "description": "Run a cozy 3D store. Where you put each shelf decides what goos find, what they pick up on the way, and what you earn.",
+        "icon": "store",
         "theme": "secondary"
     },
     {
@@ -1346,7 +1354,7 @@
         "id": "goo-valley",
         "name": "Goo Valley",
         "category": "Relax",
-        "description": "Run a cozy goo farm in 3D. Grow crops, build a village, cook, and fill your neighbors' orders at your own pace.",
+        "description": "Run a cozy goo farm in 3D. Grow crops, cook, and fill orders for six neighbors who become your friends, all at your own pace.",
         "icon": "house",
         "theme": "success"
     },

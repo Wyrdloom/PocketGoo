@@ -7,7 +7,7 @@
     "description": "Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.",
     "keywords": "mines, minefield, flags, sweeper, logic",
     "how": [
-        "Tap a sleeping goo to wake it. A friendly one hops away and leaves a number: how many of the 8 around it are grumpy.",
+        "Tap a sleeping goo to wake it. Pressed the wrong one? Slide to the right one before you let go. A friendly one hops away and leaves a number: how many of the 8 around it are grumpy.",
         "Think one is grumpy? Hold it to plant a flag, or turn on **Flag** and tap.",
         "Tap a number that has all its flags to wake the rest around it.",
         "Wake every friendly goo to win. Every field can be cleared without guessing."
@@ -72,7 +72,7 @@
         "splat": { "wave": "sawtooth", "from": 220, "to": 60, "time": 0.35, "volume": 0.35 }
     },
     "pieces": [
-        { "type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 9, "cols": 9, "line": "line" },
+        { "type": "grid", "aim": true, "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 9, "cols": 9, "line": "line" },
         {
             "type": "button",
             "id": "flag",

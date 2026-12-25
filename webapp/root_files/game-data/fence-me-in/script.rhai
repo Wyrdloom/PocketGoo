@@ -251,7 +251,7 @@ fn status() {
     for i in 0..this.nums.len() { if this.nums[i] >= 0 && this.around[i].contains(s) { near.push(this.nums[i]); } }
     words + ". " + (if s < lying { "Row line " + (s / this.w + 1) + ", column " + (s % this.w + 1) } else { "Row " + ((s - lying) / (this.w + 1) + 1) + ", column line " + ((s - lying) % (this.w + 1) + 1) }) + ": " + ["open", "fence", "cross"][this.set[s]] + if near.len() == 0 { "" } else if near.len() == 1 { ", beside a " + near[0] } else { ", between " + near[0] + " and " + near[1] }
 }
-fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Fence Me In: closed " + n + if n == 1 { " loop" } else { " loops" } + ", " + this.trek_total() + " stars" } }
+fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Fence Me In: closed " + n + if n == 1 { " loop" } else { " loops" } + ", " + counted(this.trek_total(), "star") } }
 
 /* ---- What a demo does ---- */
 fn watch_start() { this.trek_away(); }
@@ -264,10 +264,38 @@ fn step_press(tip) {
 
 /* ---- Drawing ---- */
 
+// The map's field at night: hills under the moon, a fence that isn't closed yet, and those who'd like to sleep in it
+fn draw_meadow(field) {
+    let page = this.trek.page; let dark = field.glass.sub_string(0, 7); let grass = mix(dark, "#3fae62", 0.62);
+    camera(0, 9.0, 19, 0, 2.6, 0, 42);
+    sky(mix(dark, "#080618", 0.6), mix(dark, "#ffffff", 0.18)); haze(mix(dark, "#ffffff", 0.18), 34, 80); sunlight(0.4, 0.8, 0.5, 0.8);
+    if model("night field", page) {
+        solid_block(#{ x: 0, y: -0.5, z: -6, w: 90, h: 1, d: 60, color: grass });
+        // (Mown in bands: it looks soft, and is far lighter work for a phone than blades of grass)
+        for i in 0..9 { solid_block(#{ x: 0, y: 0.004, z: 11.0 - i * 3.0, w: 90, h: 0.012, d: 1.5, color: mix(grass, "#ffffff", 0.07) }); }
+        for i in 0..7 { let x = (i - 3) * 8.4 + luck(i + page * 5) * 2.0; let big = 9.0 + luck(i + 30) * 6.0; solid_ball(#{ x: x, y: -0.8, z: -17.0 - (i % 2) * 5.0, w: big * 1.5, h: big * 0.8, d: big * 0.7, color: mix(grass, dark, 0.25 + (i % 2) * 0.2) }); }
+        for i in 0..6 { let s = if i % 2 == 0 { 1 } else { -1 }; let x = s * (6.6 + luck(i + 3) * 10.0); let z = 2.0 - i * 1.6; solid_tree(#{ x: x, y: 0, z: z, w: 1.9, h: 2.9, color: mix(grass, "#2f7f70", 0.5), trunk: "#5a4668", seed: i }); }
+        for i in 0..14 { let x = (luck(i + 50) - 0.5) * 26.0; let z = 7.0 - luck(i + 80) * 13.0; solid_ball(#{ x: x, y: 0.12, z: z, size: 0.22, color: field.goos[i % 4] }); }
+        // Posts, and the ropes between them, all but one
+        for k in 0..2 { for i in 0..9 {
+            let x = (i - 4) * 2.2; let z = -4.6 + k * 8.4;
+            solid_can(#{ x: x, y: 0.6, z: z, w: 0.26, h: 1.3, round: 0.08, color: field.post }); solid_ball(#{ x: x, y: 1.32, z: z, size: 0.36, color: field.post });
+            if i < 8 && (k == 0 || i != 5) { for y in [0.5, 0.95] { solid_can(#{ x: x + 1.1, y: y, z: z, w: 0.13, h: 2.2, roll: 90, color: field.rope }); } }
+        } }
+        end_model();
+    }
+    solid_model("night field", #{ x: 0, y: 0, z: 0 });
+    glow(0.03, 0.2, 0.26, 0.26, 0.13, fade("#fff2c4", 0.35)); plain_oval(0.11, 0.28, 0.1, 0.1, "#fff2c4"); plain_oval(0.13, 0.3, 0.022, 0.022, "#f0dca0"); plain_oval(0.165, 0.335, 0.016, 0.016, "#f0dca0");
+    for i in 0..8 { solid_ball(#{ x: (luck(i + 7) - 0.5) * 24.0 + wave(0.3, i) * 0.8, y: 1.4 + luck(i + 17) * 2.6 + wave(0.5, i * 2.0) * 0.3, z: 4.0 - luck(i + 27) * 10.0, size: 0.13 + abs(wave(0.9, i)) * 0.07, color: "#ffe98a", look: "glow" }); }
+    for i in 0..if spare()[0] > 0.3 { 9 } else { 7 } {
+        let x = [-3.6, 0.2, 3.4, -1.7, 1.9, -7.4, 7.3, -11.4, 11.6][i]; let z = [-2.6, -3.0, -1.8, 0.9, 1.6, -0.6, 0.6, 2.0, -1.6][i];
+        solid_goo(#{ name: "sheep" + i, x: x, y: 0, z: z, size: 1.25, color: field.goos[i % field.goos.len()], mood: if i % 3 == 0 { "asleep" } else { "happy" } });
+    }
+}
 fn draw() {
     let field = this.field_now();
     if this.on_map() {
-        for i in 0..7 { let x = 0.06 + luck(i + this.trek.page * 9) * 0.8; let y = 0.3 + i * 0.145; if x > 0.3 && x < 0.6 { x += 0.32; } goo(#{ name: "sheep" + i, x: x, y: y, size: 0.09, color: field.goos[i % field.goos.len()], mood: if i % 3 == 0 { "asleep" } else { "happy" } }); }
+        this.draw_meadow(field);
         this.draw_trek(); this.draw_talk(); return;
     }
     this.draw_board(field);
@@ -336,3 +364,6 @@ fn spots() { this.logic_spots([]) }
 fn on_spot(id) { this.logic_spot(id) }
 fn on_key(key) { this.logic_key(key) }
 fn finished() { false }
+
+// On a phone held sideways: the board, then the rest beside it
+fn sideways() { let at = this.place(); this.logic_sideways([at[0] - 0.04, at[1] - 0.04, this.w * at[2] + 0.08, this.h * at[2] + 0.08], []) }

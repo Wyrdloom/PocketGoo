@@ -1,8 +1,8 @@
-<webui-data data-page-title="Goo Lords" data-page-subtitle="" data-page-description="Play Goo Lords free. Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Six story missions, seen from both sides." data-page-image="/img/games/goo-lords/share.jpg" data-page-image-alt="Goo Lords, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Goo Lords" data-page-subtitle="" data-page-description="Play Goo Lords free. Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Nine story missions, seen from both sides." data-page-image="/img/games/goo-lords/share.jpg" data-page-image-alt="Goo Lords, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-lords"></app-game>
 
-Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Six story missions, seen from both sides.
+Gather crystals, build a home for your goos, and lead a small army over a map you uncover. Nine story missions, seen from both sides.
 
 *Strategy game: real time strategy, rts, base building, army, gather, build, fog, campaign, missions, story, king of gloom, crystals, towers, 2.5d*
 

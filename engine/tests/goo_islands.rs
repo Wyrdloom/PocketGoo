@@ -586,3 +586,84 @@ fn a_round_trip_trades_by_itself() {
     sea.press("clear");
     assert_eq!(sea.state()["crew"][0]["stops"], json!([]));
 }
+
+/// Somebody met at sea rides along to another island and pays there, a wind blows for a while, and an odd thing gets its mark.
+#[test]
+fn goos_met_at_sea_ride_along_and_help() {
+    let met = |id: &str, button: &str| {
+        let mut sea = Sea::new(4);
+        while sea.game.spots().iter().any(|s| s.id == "skip") { sea.press("skip"); }
+        let mut isles = sea.state()["isles"].clone();
+        for i in 0..3 { (isles[i]["put"], isles[i]["found"], isles[i]["due"], isles[i]["shops"]) = (json!(true), json!(true), json!({}), json!([1, 0])); }
+        let data: Value = serde_json::from_str(&read("goo-islands", "game.json")).unwrap();
+        let n = data["content"]["callers"].as_array().unwrap().iter().position(|c| c["id"] == id).unwrap();
+        sea.put(json!({ "coins": 500, "goal": 7, "isles": isles, "x": 12.0, "z": 3.0, "caller": { "n": n, "open": true, "on": 0 } }));
+        sea.press(button);
+        sea
+    };
+    let mut sea = met("drift", "answer 0");
+    let ride = sea.state()["ride"].clone();
+    let had = sea.n("coins");
+    sea.press("rider");
+    for _ in 0..240 {
+        if sea.state()["mode"] == "land" { break; }
+        sea.wait(0.5);
+    }
+    assert_eq!((&sea.state()["here"], &sea.state()["ride"]), (&ride["to"], &json!(null)));
+    assert!(sea.n("coins") >= had + ride["pay"].as_f64().unwrap());
+
+    let mut sea = met("gale", "answer 0");
+    assert!(sea.n("gust") > 0.0);
+    sea.wait(sea.n("gust") + 1.0);
+    assert!(sea.n("gust") <= 0.0);
+
+    let sea = met("maps", "answer 0");
+    assert_eq!(sea.state()["finds"].as_array().unwrap().iter().filter(|f| f["seen"] == true).count(), 1);
+}
+
+/// Past the last goal, each new island brings a wish: something an island can be brought, built, or found, and it pays once.
+#[test]
+fn goos_have_wishes_past_the_last_goal() {
+    let mut sea = Sea::new(6);
+    let mut isles = sea.state()["isles"].clone();
+    for isle in isles.as_array_mut().unwrap() {
+        (isle["found"], isle["put"], isle["due"], isle["pride"]) = (json!(true), json!(true), json!({}), json!(2));
+        (isle["shops"], isle["huts"]) = (json!([1, 1]), json!([2, 1]));
+    }
+    let known: Vec<&String> = sea.goods.as_object().unwrap().keys().collect();
+    let known = json!(known);
+    let goals = open("goo-islands", 0, 1).unwrap().state()["isles"].as_array().unwrap().len();
+    assert_eq!(goals, 8);
+    // (A ninth island that's settled)
+    let mut ninth = isles[3].clone();
+    (ninth["name"], ninth["x"], ninth["z"]) = (json!("Test Rock"), json!(60.0), json!(40.0));
+    isles.as_array_mut().unwrap().push(ninth);
+    let mut kinds = std::collections::BTreeSet::new();
+    let mut last = String::new();
+    for _ in 0..24 {
+        sea.put(json!({ "isles": isles, "known": known, "goal": 99, "wish": null, "wish_at": 8, "coins": 1000, "hold": {}, "caller": null, "aim": null }));
+        for _ in 0..200 { sea.wait(0.1); if !sea.state()["wish"].is_null() { break; } }
+        let wish = sea.state()["wish"].clone();
+        let what = wish["what"].as_str().expect("a wish").to_string();
+        assert_ne!(what, last);
+        kinds.insert(what.clone());
+        last = what.clone();
+        if what == "bring" && !kinds.contains("brought") {
+            kinds.insert("brought".into());
+            let i = wish["i"].as_u64().unwrap() as usize;
+            let had = sea.state()["coins"].as_i64().unwrap();
+            let mut hold = json!({});
+            hold[wish["g"].as_str().unwrap()] = wish["n"].clone();
+            sea.to_sea();
+            sea.put(json!({ "hold": hold, "x": isles[i]["x"].as_f64().unwrap() + 12.0, "z": isles[i]["z"].as_f64().unwrap() + 12.0 }));
+            assert!(sea.go(i));
+            for _ in 0..200 { sea.wait(0.1); if sea.state()["wish"].is_null() { break; } }
+            assert!(sea.state()["wish"].is_null(), "{wish} was brought");
+            assert!(sea.state()["coins"].as_i64().unwrap() >= had + wish["pay"].as_i64().unwrap());
+            sea.wait(8.0);
+            assert!(sea.state()["wish"].is_null(), "The next wish waits for the next island");
+            sea.to_sea();
+        }
+    }
+    assert!(kinds.len() >= 5, "{kinds:?}");
+}

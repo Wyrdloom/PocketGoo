@@ -600,11 +600,24 @@ fn next_press() {
 /* ---- What can be pressed ---- */
 
 fn high() { 1.6 }
+// How much there is on each side of the view, in views, when it's enough to use, as on a phone held sideways. Then what happened
+// and the buttons have the left, and the goos have the rest of the width, where everything they say is larger
+fn beside() { let b = spare()[0]; if b < 0.75 { 0.0 } else { min(b, 1.2) } }
+fn part_size() { min((beside() * 2.0 + 1.0) * 0.4, 1.3) }
+fn part_x(x) { let b = beside(); if b == 0.0 { x } else { 0.005 - b + x * part_size() } }
+// A box in the left part: where it is on the view when it's upright, and its height from top to bottom when it isn't
+fn part_box(x, y, w, h, top, tall) { if beside() == 0.0 { #{ x: x, y: y, w: w, h: h } } else { #{ x: part_x(x), y: top, w: w * part_size(), h: tall } } }
+fn back_box() { part_box(0.02, 0.02, 0.13, 0.1, 0.02, 0.13) }
+fn hint_box() { part_box(0.85, 0.02, 0.13, 0.1, 0.02, 0.13) }
+fn clear_box() { part_box(0.03, 1.41, 0.25, 0.135, 1.4, 0.17) }
+fn check_box() { part_box(0.31, 1.41, 0.66, 0.135, 1.4, 0.17) }
+fn more_box() { part_box(0.3, 1.47, 0.4, 0.11, 1.42, 0.135) }
+fn says_box(lift) { part_box(0.02, 1.36 - lift, 0.96, 0.232 + lift, 0.84, 0.74) }
 // (What's certain can take two lines, and then the goos stand a little lower)
 fn sure_words(g) { let sure = ""; for f in g.notes { sure += (if sure == "" { "" } else { " " }) + note_words(g, f); } sure }
-fn row_box(g, i) { let from = if sure_words(g).len() > 40 { 0.368 } else { 0.328 }; let h = min((1.362 - from) / g.n, 0.25); #{ y: from + (1.362 - from - h * g.n) / 2.0 + i * h, h: h } }
+fn row_box(g, i) { if beside() > 0.0 { let h = min(1.56 / g.n, 0.42); return #{ y: 0.02 + (1.56 - h * g.n) / 2.0 + i * h, h: h }; } let from = if sure_words(g).len() > 40 { 0.368 } else { 0.328 }; let h = min((1.362 - from) / g.n, 0.25); #{ y: from + (1.362 - from - h * g.n) / 2.0 + i * h, h: h } }
 // The goos move up over what happened, to leave room for a long piece of reasoning
-fn lift() { if this.why != () || (this.tone == "hint" && this.says.len() > 120) { 0.185 } else { 0.0 } }
+fn lift() { if beside() > 0.0 { 0.0 } else if this.why != () || (this.tone == "hint" && this.says.len() > 120) { 0.185 } else { 0.0 } }
 fn mark_word(m) { switch m { 1 => "Honest", 2 => "Fibbing", 4 => "Muddled", _ => "Mark" } }
 fn map_of() {
     let names = []; for c in content("cases" + (this.page + 1)) { names.push(c.title); }
@@ -632,18 +645,19 @@ fn spots() {
     }
     let g = this.g();
     if g.over && this.why == () { return card_spots(this.end_buttons()); }
-    let all = [#{ id: "leave", x: 0.02, y: 0.02, w: 0.13, h: 0.1, label: "Back" }];
-    if this.why != () { all.push(#{ id: "more", x: 0.3, y: 1.47, w: 0.4, h: 0.11, label: if this.why.done { "Close" } else { "Go on" } }); return all; }
-    all.push(#{ id: "hint", x: 0.85, y: 0.02, w: 0.13, h: 0.1, label: "Hint" });
+    let all = [back_box() + #{ id: "leave", label: "Back" }];
+    if this.why != () { all.push(more_box() + #{ id: "more", label: if this.why.done { "Close" } else { "Go on" } }); return all; }
+    all.push(hint_box() + #{ id: "hint", label: "Hint" });
+    let wide = beside() > 0.0; let left = if wide { part_x(1.0) } else { 0.0 }; let far = if wide { 0.98 + beside() } else { 0.98 };
     for i in 0..g.n {
-        let b = row_box(g, i);
+        let b = row_box(g, i); let first = if wide { min(b.h * 1.05, 0.34) } else { 0.215 };
         b.y -= this.lift();
         let who = called(g, i);
-        all.push(#{ id: "who" + i, x: 0.02, y: b.y, w: 0.215, h: b.h - 0.008, label: who + if g.did == i { ", did it" } else if g.out.contains(i) { ", didn't do it" } else { "" } + if g.items[i] >= 0 { ", has " + item_name(g.items[i]) } else { "" } });
-        all.push(#{ id: "mark" + i, x: 0.24, y: b.y, w: 0.74, h: b.h - 0.008, label: who + " says: " + line_of(g, i) + " " + (if g.marks[i] == 0 { "Not marked" } else { "Marked " + kind_word(g.marks[i]) }) });
+        all.push(#{ id: "who" + i, x: left + 0.02, y: b.y, w: first, h: b.h - 0.008, label: who + if g.did == i { ", did it" } else if g.out.contains(i) { ", didn't do it" } else { "" } + if g.items[i] >= 0 { ", has " + item_name(g.items[i]) } else { "" } });
+        all.push(#{ id: "mark" + i, x: left + first + 0.025, y: b.y, w: far - left - first - 0.025, h: b.h - 0.008, label: who + " says: " + line_of(g, i) + " " + (if g.marks[i] == 0 { "Not marked" } else { "Marked " + kind_word(g.marks[i]) }) });
     }
-    if this.says != "" { all.push(#{ id: "hush", x: 0.02, y: 1.36 - this.lift(), w: 0.96, h: 0.23 + this.lift(), label: this.says + " Tap to close" }); }
-    else { all.push(#{ id: "check", x: 0.31, y: 1.41, w: 0.66, h: 0.135, label: "Close the case" }); all.push(#{ id: "clear", x: 0.03, y: 1.41, w: 0.25, h: 0.135, label: "Clear the notes" }); }
+    if this.says != "" { let b = says_box(this.lift()); if !wide { b.h -= 0.002; } all.push(b + #{ id: "hush", label: this.says + " Tap to close" }); }
+    else { all.push(check_box() + #{ id: "check", label: "Close the case" }); all.push(clear_box() + #{ id: "clear", label: "Clear the notes" }); }
     all
 }
 
@@ -729,7 +743,7 @@ fn share() {
     let stars = earned(g);
     let out = "Goo Detective, " + (if this.mode == "today" { date_of(g.day).name } else if this.mode == "case" { "case " + this.now } else { "a " + this.mode + " case" }) + ": " + g.title + "\n";
     for i in 0..3 { out += if i < stars { "★" } else { "☆" }; }
-    out += "\n" + (if g.helps == 0 { "No hints" } else if g.helps == 1 { "1 hint" } else { "" + g.helps + " hints" });
+    out += "\n" + (if g.helps == 0 { "No hints" } else if g.helps == 1 { "1 hint" } else { counted(g.helps, "hint") });
     if this.mode == "today" && this.streak_now() > 1 { out += ", " + this.streak_words() + " in a row"; }
     out
 }
@@ -865,7 +879,7 @@ fn draw_home() {
     rect(b[1].x, b[1].y, b[1].w, b[1].h, 0.05, "case");
     glass(b[1].x + 0.075, b[1].y + 0.068, 0.085);
     text("The Forty Cases", 0.53, b[1].y + 0.058, 0.06, "light");
-    text(if this.best.len() == 0 { "Start with number 1" } else { "Solved " + this.best.len() + " of 40, with " + stars + " stars" }, 0.53, b[1].y + 0.112, 0.038, "light");
+    text(if this.best.len() == 0 { "Start with number 1" } else { "Solved " + this.best.len() + " of 40, with " + counted(stars, "star") }, 0.53, b[1].y + 0.112, 0.038, "light");
     rect(0.2, 1.022, 0.6, 0.082, 0.041, "shade"); text("New cases, without end", 0.5, 1.064, 0.046, "light");
     for i in 0..3 {
         let s = b[2 + i];
@@ -906,14 +920,21 @@ fn draw_play() {
     let place = this.place_now();
     if model("step" + place) { make_step(place); end_model(); }
     let list = if this.talking() { [] } else { this.spots() };
-    rect(0.02, 0.02, 0.13, 0.1, 0.045, "shade"); sign("arrow", 0.055, 0.04, 0.06, 0.06, "light", 180);
-    badge(if this.mode == "today" { date_of(g.day).name } else if this.mode == "case" { "Case " + this.now } else { ["Small Case", "Medium Case", "Large Case"][sizes().index_of(this.mode)] }, 0.165, 0.0275, 0.38);
-    star_badge(earned(g), 0.56, 0.0275, 0.275);
-    if !g.over { rect(0.85, 0.02, 0.13, 0.1, 0.045, "shade"); let x = 0.915; plain_oval(x - 0.028, 0.034, 0.056, 0.056, "gold"); plain_rect(x - 0.014, 0.084, 0.028, 0.022, 0.006, "light"); }
+    let wide = beside() > 0.0; let z = if wide { part_size() } else { 1.0 }; let top = if wide { 0.0425 } else { 0.0275 };
+    let b = back_box(); rect(b.x, b.y, b.w, b.h, 0.045, "shade"); sign("arrow", b.x + b.w / 2.0 - 0.03, b.y + b.h / 2.0 - 0.03, 0.06, 0.06, "light", 180);
+    badge(if this.mode == "today" { date_of(g.day).name } else if this.mode == "case" { "Case " + this.now } else { ["Small Case", "Medium Case", "Large Case"][sizes().index_of(this.mode)] }, part_x(0.165), top, 0.38 * z);
+    star_badge(earned(g), part_x(0.56), top, 0.275 * z);
+    if !g.over { let b = hint_box(); rect(b.x, b.y, b.w, b.h, 0.045, "shade"); let x = b.x + b.w / 2.0; let y = b.y + b.h / 2.0; plain_oval(x - 0.028, y - 0.036, 0.056, 0.056, "gold"); plain_rect(x - 0.014, y + 0.014, 0.028, 0.022, 0.006, "light"); }
     let lift = this.lift();
     let up = glide("lift", lift);
     // What happened, and what's certain
-    if lift == 0.0 {
+    if wide {
+        let sure = sure_words(g); let x = part_x(0.02); let w = 0.96 * z; let mid = x + w / 2.0;
+        rect(x, 0.185, w, 0.63, 0.055, "paper");
+        text(g.title, mid, 0.25, fits(g.title, w - 0.12, 0.078), "ink");
+        text_box(g.what, x + 0.05, 0.3, w - 0.1, if sure == "" { 0.46 } else { 0.24 }, 0.062, "soft");
+        if sure != "" { plain_rect(x + 0.03, 0.56, w - 0.06, 0.215, 0.04, "#ffe08a"); plain_sign("star", x + 0.055, 0.635, 0.065, 0.065, "#c07a10"); text_box(sure, x + 0.135, 0.57, w - 0.185, 0.195, 0.062, "ink"); }
+    } else if lift == 0.0 {
         let sure = sure_words(g); let two = sure.len() > 40; let more = if two { 0.04 } else { 0.0 };
         rect(0.03, 0.135, 0.94, 0.182 + more, 0.04, "paper");
         text(g.title, 0.5, 0.166, fits(g.title, 0.86, 0.052), "ink");
@@ -923,7 +944,7 @@ fn draw_play() {
     let shown = if this.why != () { this.why.d } else { () };
     for i in 0..g.n {
         let b = row_box(g, i);
-        b.y -= up;
+        b.y -= if wide { 0.0 } else { up };
         let p = content("goos")[g.cast[i]];
         let k = if shown != () { if one_bit(shown.k[i]) { shown.k[i] } else { 0 } } else { g.marks[i] };
         let did = if shown != () { shown.c == 1 << i } else { g.did == i };
@@ -932,36 +953,42 @@ fn draw_play() {
         // The step it stands on
         let foot = scene_y(b.y + h, 0.0);
         solid_model("step" + place, #{ y: foot });
-        let s = min(h * 0.72, 0.19);
-        if g.items[i] >= 0 && h < 0.2 { s *= 0.86; }
+        let from = if wide { part_x(1.0) } else { 0.0 }; let first = if wide { min(b.h * 1.05, 0.34) } else { 0.215 };
+        let s = min(h * 0.72, if wide { 0.27 } else { 0.19 });
+        if g.items[i] >= 0 && h < (if wide { 0.3 } else { 0.2 }) { s *= 0.86; }
         let mood = if g.over { if g.c == i { "surprised" } else if g.k[i] == 2 { "worried" } else { "joy" } } else if k == 2 { "worried" } else if k == 1 { "joy" } else { "happy" };
-        let x = scene_x(0.034 + s * 0.56, b.y + h, 0.02);
-        if did { solid_can(#{ x: x, y: foot + 0.02, z: 0.02, w: 1.12, h: 0.05, color: "#ffd84a", look: "glow" }); }
+        let x = scene_x(from + 0.034 + s * 0.56, b.y + h, 0.02);
+        if did { solid_can(#{ x: x, y: foot + 0.02, z: 0.02, w: if wide { s * 1.3 * scene_size(b.y + h, 0.02) } else { 1.12 }, h: 0.05, color: "#ffd84a", look: "glow" }); }
         let looks = #{ name: "row" + g.cast[i], x: x, y: foot + 0.01, z: 0.02, size: s * scene_size(b.y + h, 0.02), color: if out { mix(p.color, "#8b8798", 0.6) } else { p.color }, mood: if did && !g.over { "surprised" } else { mood }, clear: 0.45 };
         solid_goo(looks);
-        if g.items[i] >= 0 { let t = min(s * 0.56, 0.085); let thing = content("things")[g.items[i]]; plain_oval(0.216 - t / 2.0 - 0.008, b.y, t + 0.016, t + 0.016, "ink"); plain_oval(0.216 - t / 2.0 - 0.004, b.y + 0.004, t + 0.008, t + 0.008, "#fffdf6"); worn_picture(thing[0], 0.216 - t / 2.0 + t * 0.06, b.y + 0.008 + t * 0.06, t * 0.88, thing[2]); }
-        if did { glass(0.07, b.y + h * 0.7, s * 0.44); }
-        if out { let t = s * 0.4; plain_oval(0.034, b.y + h * 0.18, t, t, "shade"); plain_sign("cross", 0.034 + t * 0.22, b.y + h * 0.18 + t * 0.22, t * 0.56, t * 0.56, "light"); }
+        if g.items[i] >= 0 { let t = min(s * 0.56, if wide { 0.13 } else { 0.085 }); let right = from + first + 0.001; let thing = content("things")[g.items[i]]; plain_oval(right - t / 2.0 - 0.008, b.y, t + 0.016, t + 0.016, "ink"); plain_oval(right - t / 2.0 - 0.004, b.y + 0.004, t + 0.008, t + 0.008, "#fffdf6"); worn_picture(thing[0], right - t / 2.0 + t * 0.06, b.y + 0.008 + t * 0.06, t * 0.88, thing[2]); }
+        if did { glass(from + 0.07 * if wide { 1.4 } else { 1.0 }, b.y + h * 0.7, s * 0.44); }
+        if out { let t = s * 0.4; plain_oval(from + 0.034, b.y + h * 0.18, t, t, "shade"); plain_sign("cross", from + 0.034 + t * 0.22, b.y + h * 0.18 + t * 0.22, t * 0.56, t * 0.56, "light"); }
         // What it says, in a bubble with its name, and what you think of it
-        let left = 0.262; let w = 0.716; let top = b.y + 0.004; let tall = h - 0.01;
+        let left = from + first + 0.047; let w = if wide { 0.98 + beside() - left } else { 0.716 }; let top = b.y + 0.004; let tall = h - 0.01;
+        let part = if wide { 0.2 } else { 0.144 }; let big = if wide { min(h / 0.25, 1.35) } else { 1.0 };
         plain_triangle(left - 0.026, b.y + h * 0.52, 0.05, 0.034, "paper");
         rect(left, top, w, tall, 0.032, "paper");
-        text_left(p.who, left + 0.024, top + 0.03, 0.038, p.dark);
-        text_box(line_of(g, i), left + 0.012, top + 0.05, 0.556, tall - 0.057, 0.0455, "ink");
-        plain_rect(left + 0.572, top, w - 0.572, tall - 0.012, 0.03, ["#ebe7f2", "#d6f2dd", "#ffdfe0", "", "#ecdffa"][k]);
-        let m = min(tall * 0.62, 0.105); let mid = left + 0.644;
+        text_left(p.who, left + 0.024, top + 0.03 * big, 0.038 * big, p.dark);
+        text_box(line_of(g, i), left + 0.012, top + 0.05 * big, w - part - 0.016, tall - 0.007 - 0.05 * big, if wide { 0.075 } else { 0.0455 }, "ink");
+        plain_rect(left + w - part, top, part, tall - 0.012, 0.03, ["#ebe7f2", "#d6f2dd", "#ffdfe0", "", "#ecdffa"][k]);
+        let m = min(tall * 0.62, 0.105 * big); let mid = left + w - part / 2.0;
         draw_mark(mid - m / 2.0, top + tall * 0.43 - m / 2.0 - 0.008, m, k);
-        text(mark_word(k), mid, top + tall * 0.43 + m / 2.0 + 0.012, 0.034, ["soft", "#146b36", "#b0233a", "", "#6a35a5"][k]);
+        text(mark_word(k), mid, top + tall * 0.43 + m / 2.0 + 0.012 * big, 0.034 * big, ["soft", "#146b36", "#b0233a", "", "#6a35a5"][k]);
     }
     if this.why != () {
-        rect(0.02, 1.15, 0.96, 0.44, 0.045, "button"); rect(0.03, 1.16, 0.94, 0.42, 0.038, "paper");
-        text_box(this.why.words, 0.055, 1.172, 0.89, 0.285, 0.043, "ink");
+        if wide { let b = says_box(0.0); rect(b.x, b.y, b.w, b.h, 0.055, "button"); rect(b.x + 0.012, b.y + 0.012, b.w - 0.024, b.h - 0.024, 0.045, "paper"); text_box(this.why.words, b.x + 0.045, b.y + 0.03, b.w - 0.09, 0.53, 0.062, "ink"); }
+        else {
+            rect(0.02, 1.15, 0.96, 0.44, 0.045, "button"); rect(0.03, 1.16, 0.94, 0.42, 0.038, "paper");
+            text_box(this.why.words, 0.055, 1.172, 0.89, 0.285, 0.043, "ink");
+        }
         draw_button(spot_named(list, "more"), if this.why.done { "I See!" } else { "Go On" });
     } else if this.says != "" && !this.talking() {
         let ink = switch this.tone { "bad" => "bad", "new" => "plum", "hint" => "button", _ => "shade" };
-        rect(0.02, 1.36 - lift, 0.96, 0.232 + lift, 0.045, ink); rect(0.03, 1.37 - lift, 0.94, 0.212 + lift, 0.038, "paper");
-        text_box(this.says, 0.055, 1.375 - lift, 0.89, 0.165 + lift, 0.043, "ink");
-        text("Tap to close", 0.5, 1.557, 0.034, "soft");
+        let b = says_box(lift);
+        rect(b.x, b.y, b.w, b.h, 0.045, ink); rect(b.x + 0.01, b.y + 0.01, b.w - 0.02, b.h - 0.02, 0.038, "paper");
+        text_box(this.says, b.x + 0.035, b.y + if wide { 0.03 } else { 0.015 }, b.w - 0.07, b.h - if wide { 0.13 } else { 0.067 }, if wide { 0.062 } else { 0.043 }, "ink");
+        text("Tap to close", b.x + b.w / 2.0, b.y + b.h - if wide { 0.055 } else { 0.035 }, 0.034 * z, "soft");
     } else if !g.over && list.len() > 0 {
         draw_button(spot_named(list, "clear"), "Clear", "off", true);
         let ready = g.did >= 0 && !g.marks.contains(0);

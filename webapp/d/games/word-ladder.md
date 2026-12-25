@@ -16,7 +16,7 @@ Turn one word into another, changing one letter at a time and making a word at e
 <app-guide>
 <app-guide-step number="1" image="/img/games/word-ladder/1.webp" ratio="0.735">
 
-Type a word that's one letter different from the last one.
+Tap a letter of the last word and type what it becomes, or type the whole new word.
 
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/word-ladder/2.webp" ratio="0.735">

@@ -65,7 +65,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 ## Tips
 
 - Try each new color with itself as well as with the others.
-- Look at the shelf for gaps before mixing at random.
+- Tap an empty place on the shelf to learn half of what grows there.
 - The first color makes the petals and the second the heart, in the order the goos stand in.
 - A plant nobody has seen yet, grown for a visitor, is worth two hearts.
 - Not sure what a visitor means? After two tries they give a clearer clue.

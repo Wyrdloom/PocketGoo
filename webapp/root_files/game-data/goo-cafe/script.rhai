@@ -1,6 +1,9 @@
 // Goo Café. A day is a few groups of one or two guests. Each says what they'd like (`want`: a cup, a drink, up to two
 // things on top, and maybe a treat), the player makes it from memory on the `tray`, and nobody is ever cross about it.
 //
+// From the 24th guest on, each morning has a `special`, shown once on the board (phase "board"). Guests ask for it by name
+// (`ask`), later with something changed, and later still for yesterday's (`before`).
+//
 // `phase` is where the visit is: in (walking up), tell (the order is shown), make, happy (it was just served), leave (going to
 // a table), close (the day's over), or shop. Regulars (content.regulars) tell the next part of their story at each visit
 // and leave a present after the fifth. `own` has each thing for the café, with which of its three colors it has.
@@ -11,7 +14,7 @@ fn start(puzzle) {
     let game = #{
         day: 1, served: 0, coins: 0, own: #{}, visits: #{}, had: #{}, gifts: [], row: 0, best: 0, hearts: 0,
         phase: "in", t: 0.0, groups: [], who: [], at: 0, tray: (), asked: false, peek: false, seated: [], says: "", gain: 0,
-        earned: 0, by_heart: 0, came: 0, all: 0, page: 0, last: "", shelf: [], version: 1,
+        earned: 0, by_heart: 0, came: 0, all: 0, page: 0, last: "", shelf: [], version: 1, special: (), before: (),
         note: "", note_time: 0.0, talk: [], told: [], said: 0, quiet: 0.0
     };
     game.tray = no_order();
@@ -81,14 +84,45 @@ fn open_day() {
         this.groups.push(if two { [folk.pop(), folk.pop()] } else { [folk.pop()] });
     }
     this.seated = []; this.earned = 0; this.by_heart = 0; this.came = 0; this.all = n;
+    this.new_special();
+    if this.special != () { this.who = []; this.t = 1.0; this.says = ""; this.phase = "board"; sound("new"); this.tell("special"); return; }
     this.next_group();
+}
+
+/* ---- The special ---- */
+
+fn new_special() {
+    if this.served < 24 { return; }
+    this.before = this.special;
+    let w = this.new_order();
+    if w.tops.is_empty() { w.tops.push(this.choose_of("tops")); }
+    if w.treat == "" { w.treat = this.choose_of("treats"); }
+    let names = content("specials");
+    this.special = #{ name: names[(this.day * 3) % names.len()], want: w };
+}
+// Another of a kind than those there are already
+fn another(kind, not) { let all = []; for p in content(kind) { if p.from <= this.served && !not.contains(p.id) { all.push(p.id); } } pick(all) }
+// The special as somebody asks for it: [what they'd like, how they say it]
+fn ask_special() {
+    if this.before != () && this.served >= 60 && random(6) == 0 { return [this.before.want, this.before.name + ", like yesterday!"]; }
+    let name = this.special.name;
+    let w = this.special.want;
+    if this.served < 36 || random(2) == 0 { return [w, name + ", please!"]; }
+    switch random(4) {
+        0 => { w.cup = this.another("cups", [w.cup]); [w, name + ", but in " + part_of("cups", w.cup).words + "."] }
+        1 => { w.drink = this.another("drinks", [w.drink]); [w, name + ", but make it " + low(part_of("drinks", w.drink).words) + "."] }
+        2 => { let old = w.tops[0]; w.tops[0] = this.another("tops", w.tops); [w, name + ", but with " + part_of("tops", w.tops[0]).words + ", not " + part_of("tops", old).words + "."] }
+        _ => { let old = w.treat; w.treat = this.another("treats", [old]); [w, name + ", but with " + part_of("treats", w.treat).words + ", not " + part_of("treats", old).words + "."] }
+    }
 }
 fn next_group() {
     this.at = 0; this.says = ""; this.t = 0.0;
     if this.groups.is_empty() { this.who = []; this.phase = "close"; sound("new"); return; }
     this.who = this.groups.remove(0);
     // (An order is made up only now, so what's new on the shelves is asked for at once)
-    for i in 0..this.who.len() { if this.who[i].want == () { this.who[i].want = this.new_order(); } }
+    for i in 0..this.who.len() { if this.who[i].want == () {
+        if this.special != () && random(2) == 0 { let one = this.ask_special(); this.who[i].want = one[0]; this.who[i].ask = one[1]; } else { this.who[i].want = this.new_order(); }
+    } }
     this.asked = false; this.peek = false; this.tray = no_order();
     this.phase = "in";
     sound("door");
@@ -127,7 +161,7 @@ fn serve() {
     this.who[this.at].glad = whole;
     if whole {
         this.says = pick(content("right"));
-        if !this.asked { coins += setting("tip"); this.by_heart += 1; this.row += 1; this.best = max(this.best, this.row); this.hearts += 1; }
+        if !this.asked { coins += setting("tip") * if (guest.ask ?? "") != "" { 2 } else { 1 }; this.by_heart += 1; this.row += 1; this.best = max(this.best, this.row); this.hearts += 1; }
         sound("yum");
         fireworks_at(this.stand_x(this.at));
     } else {
@@ -180,12 +214,28 @@ fn set_shelf() {
     this.shelf = [];
     for kind in ["cups", "drinks", "tops", "treats"] { let row = []; for p in content(kind) { if p.from <= this.served { row.push(#{ kind: kind, id: p.id, name: p.name, color: p.color ?? "light" }); } } this.shelf.push(row); }
 }
-fn item_box(r, i, n) { let w = min(0.94 / max(n, 1), 0.22); [0.5 - w * n / 2.0 + i * w, 1.022 + r * 0.14, w, 0.139] }
+fn item_box(r, i, n) { let row = item_row(r, n); [row[0] + i * row[1], row[2], row[1], row[3]] }
+// Where the first of so many things on a shelf begins, how wide each is, and where the shelf is on the view
+fn item_row(r, n) {
+    let b = beside();
+    if b > 0.0 { let w = min((0.42 + b) / max(n, 1), 0.34); return [shelf_mid(r) - w * n / 2.0, w, 1.01 + r / 2 * 0.235, 0.233]; }
+    let w = min(0.94 / max(n, 1), 0.22); [0.5 - w * n / 2.0, w, 1.022 + r * 0.14, 0.139]
+}
 fn is_on(kind, id) { switch kind { "cups" => this.tray.cup == id, "drinks" => this.tray.drink == id, "tops" => this.tray.tops.contains(id), _ => this.tray.treat == id } }
 
-fn things_page() { let all = content("things"); all.extract(this.page * 8, 8) }
-fn thing_box(i) { [0.03 + (i % 4) * 0.235, 1.01 + (i / 4) * 0.235, 0.235, 0.233] }
+// How many things stand on one of the shop's two shelves, how many pages of them there are, and what's on this one
+fn in_row() { if beside() == 0.0 { 4 } else { limit(((0.94 + beside() * 2.0) / 0.235).floor().to_int(), 4, 12) } }
+fn pages() { let n = in_row() * 2; (content("things").len() + n - 1) / n }
+fn first_thing() { this.page % pages() * in_row() * 2 }
+fn things_page() { let all = content("things"); all.extract(this.first_thing(), in_row() * 2) }
+fn thing_box(i) { let n = in_row(); let w = (0.94 + beside() * 2.0) / n; [0.03 - beside() + (i % n) * w, 1.01 + (i / n) * 0.235, w, 0.233] }
+fn page_box() { #{ x: 0.05, y: 1.48, w: 0.36, h: 0.095 } }
+fn next_box() { if pages() > 1 { #{ x: 0.5, y: 1.48, w: 0.45, h: 0.095 } } else { #{ x: 0.25, y: 1.48, w: 0.5, h: 0.095 } } }
 
+// (A screen on its side is low, so they're larger there)
+fn got_box() { if beside() > 0.0 { #{ x: 0.24, y: 0.862, w: 0.52, h: 0.145 } } else { #{ x: 0.27, y: 0.895, w: 0.46, h: 0.105 } } }
+fn ask_box() { if beside() > 0.0 { #{ x: -0.2, y: 0.862, w: 0.42, h: 0.145 } } else { #{ x: 0.025, y: 0.895, w: 0.24, h: 0.09 } } }
+fn serve_box() { if beside() > 0.0 { #{ x: 0.78, y: 0.862, w: 0.42, h: 0.145 } } else { #{ x: 0.725, y: 0.895, w: 0.25, h: 0.09 } } }
 fn end_buttons() { [["next", "Next day"], ["shop", "Shop"]] }
 
 fn spots() {
@@ -194,15 +244,15 @@ fn spots() {
     if this.phase == "close" { return card_spots(end_buttons()); }
     if this.phase == "shop" {
         let list = this.things_page();
-        for i in 0..list.len() { let b = thing_box(i); let g = list[i]; all.push(#{ id: "thing" + (this.page * 8 + i), x: b[0], y: b[1], w: b[2], h: b[3], label: g.name + if g.id in this.own { ", change its color" } else { ", " + g.price + " coins" } }); }
-        all.push(#{ id: "page", x: 0.05, y: 1.48, w: 0.36, h: 0.095, label: "More things" });
-        all.push(#{ id: "next", x: 0.5, y: 1.48, w: 0.45, h: 0.095, label: "Next day" });
+        for i in 0..list.len() { let b = thing_box(i); let g = list[i]; all.push(#{ id: "thing" + (this.first_thing() + i), x: b[0], y: b[1], w: b[2], h: b[3], label: g.name + if g.id in this.own { ", change its color" } else { ", " + counted(g.price, "coin") } }); }
+        if pages() > 1 { all.push(page_box() + #{ id: "page", label: "More things" }); }
+        all.push(next_box() + #{ id: "next", label: "Next day" });
         return all;
     }
-    if this.phase == "tell" || this.peek { return [#{ id: "got", x: 0.27, y: 0.895, w: 0.46, h: 0.105, label: "Got it" }]; }
+    if this.phase == "tell" || this.phase == "board" || this.peek { return [got_box() + #{ id: "got", label: "Got it" }]; }
     if this.phase == "make" {
-        all.push(#{ id: "ask", x: 0.025, y: 0.895, w: 0.24, h: 0.09, label: "Ask again" });
-        all.push(#{ id: "serve", x: 0.725, y: 0.895, w: 0.25, h: 0.09, label: "Serve" });
+        all.push(ask_box() + #{ id: "ask", label: "Ask again" });
+        all.push(serve_box() + #{ id: "serve", label: "Serve" });
         for r in 0..4 { let row = this.shelf[r]; for i in 0..row.len() { let b = item_box(r, i, row.len()); all.push(#{ id: "put " + row[i].kind + " " + row[i].id, x: b[0], y: b[1], w: b[2], h: b[3], label: row[i].name }); } }
     }
     all
@@ -216,12 +266,12 @@ fn on_spot(id) {
     if at[0] == "put" { this.put(at[1], at[2]); return "keep"; }
     if id.starts_with("thing") { this.buy(parse_int(id.sub_string(5))); return "keep"; }
     switch id {
-        "got" => { sound("tap"); if this.phase == "tell" { this.phase = "make"; } this.peek = false; }
+        "got" => { sound("tap"); if this.phase == "board" { this.next_group(); return "keep"; } if this.phase == "tell" { this.phase = "make"; } this.peek = false; }
         "ask" => { sound("tap"); this.asked = true; this.peek = true; }
         "serve" => this.serve(),
         "next" => { sound("tap"); this.day += 1; this.open_day(); }
         "shop" => { sound("tap"); this.phase = "shop"; this.page = 0; this.tell("shop"); }
-        "page" => { sound("tap"); this.page = (this.page + 1) % 3; }
+        "page" => { sound("tap"); this.page = (this.page + 1) % pages(); }
         _ => return false
     }
     "keep"
@@ -256,7 +306,7 @@ fn on_key(key) {
     if this.talk_key(key) { return true; }
     if this.talking() { return false; }
     if key == " " {
-        if this.phase == "tell" || this.peek { this.on_spot("got"); } else if this.phase == "make" { this.serve(); } else if this.phase == "close" || this.phase == "shop" { this.on_spot("next"); } else { return false; }
+        if this.phase == "tell" || this.phase == "board" || this.peek { this.on_spot("got"); } else if this.phase == "make" { this.serve(); } else if this.phase == "close" || this.phase == "shop" { this.on_spot("next"); } else { return false; }
         return true;
     }
     if key == "h" && this.phase == "make" { this.on_spot("ask"); return true; }
@@ -281,25 +331,36 @@ fn finished() { false }
 fn status() {
     switch this.phase {
         "tell" => "What would they like?",
+        "board" => "Today's special is " + this.special.name,
         "make" => "Make " + this.who[this.at].name + "'s order",
         "close" => "Closed for today",
         "shop" => "Fit out the café",
         _ => "Day " + this.day
     }
 }
-fn share() { if this.served == 0 { "" } else { "My Goo Café is open for day " + this.day + ". I've served " + this.served + " guests, " + this.best + " in a row by heart!" } }
+fn share() { if this.served == 0 { "" } else { "My Goo Café is open for day " + this.day + ". I've served " + counted(this.served, "guest") + ", " + this.best + " in a row by heart!" } }
 
 /* ---- Places: the scene is seen from above at 28 degrees, 6 wide ---- */
 
 fn look() { camera_flat(0, 10.776, 16.92, 0, 1.386, -0.736, 6); }
+// How much there is on each side of the view, in views, when it's enough to use, as on a phone held sideways. Then the café is
+// wider, with everything farther apart, and the four shelves stand two and two on the shop's two, with everything on them larger
+fn beside() { let b = spare()[0]; if b < 0.5 { 0.0 } else { min(b, 1.3) } }
+fn long() { min(1.0 + beside() * 1.3, 2.3) }
+fn out(x) { x * long() }
+fn shelf_mid(r) { let b = beside(); if b == 0.0 { 0.5 } else { 0.5 + (0.235 + b / 2.0) * if r % 2 == 0 { -1 } else { 1 } } }
+// How far to the front one of the four shelves is, and how far down the view
+fn shelf_z(r) { if beside() == 0.0 { step_z(r) } else { step_z(r / 2 * 2) } }
+fn shelf_at(r) { if beside() == 0.0 { row_at(r) } else { shop_row(r / 2) } }
 // How high something must be to be seen at a height on the view, when it's this far to the front
 fn high_at(v, z) { (1.57 - (v - 0.8) * 6.0 + z * 0.469) / 0.883 }
 fn step_z(r) { 0.98 + r * 0.86 }
 // How far down the view a shelf is: four of them, or two for the shop
 fn row_at(r) { 1.093 + r * 0.14 }
 fn shop_row(r) { 1.135 + r * 0.235 }
-fn stand_x(i) { if this.who.len() == 1 { 0.0 } else { [-1.25, 1.25][i] } }
-fn table_at(i) { [[-1.6, -2.45], [1.6, -2.45], [-1.6, -4.55], [1.6, -4.55]][i] }
+fn stand_x(i) { if this.who.len() == 1 { 0.0 } else { [-1.25, 1.25][i] * if beside() > 0.0 { 1.7 } else { 1.0 } } }
+fn bubble_x(i) { if this.who.len() == 1 { 0.0 } else { [-1.47, 1.47][i] * if beside() > 0.0 { 1.45 } else { 1.0 } } }
+fn table_at(i) { [out(if i % 2 == 0 { -1.6 } else { 1.6 }), if i < 2 { -2.45 } else { -4.55 }] }
 fn seat_at(s) { let t = table_at(s / 2); [t[0] + if s % 2 == 0 { -0.68 } else { 0.68 }, t[1] - 0.05] }
 
 /* ---- Cups, drinks, and treats, for a cup about 1 wide ---- */
@@ -411,6 +472,11 @@ fn draw_order(slot, w, x, y, z, size, more) {
 
 /* ---- The café ---- */
 
+// A cloth over a table, hanging down a little all around
+fn lay_cloth(x, y, z, c) {
+    solid_can(#{ x: x, y: y + 0.67, z: z, w: 1.12, h: 0.16, top: 0.93, color: c }); solid_can(#{ x: x, y: y + 0.742, z: z, w: 1.02, h: 0.02, color: mix(c, "#ffffff", 0.45) });
+    for i in 0..12 { let a = i * 0.5236; put_ball(x + sin(a) * 0.55, y + 0.59, z + cos(a) * 0.55, 0.1, "#ffffff"); }
+}
 fn build_thing(kind, c) {
     switch kind {
         "table" | "table2" | "table3" | "table4" => {
@@ -430,6 +496,10 @@ fn build_thing(kind, c) {
         "piano" => { stand_box(0, 0, -0.12, 1.2, 1.15, 0.4, c); stand_box(0, 0.52, 0.18, 1.2, 0.14, 0.4, c); for s in [-1, 1] { put_can(s * 0.52, 0.26, 0.3, 0.09, 0.52, c); } put_box(0, 0.67, 0.22, 1.06, 0.03, 0.26, "#ffffff"); for i in 0..9 { if i % 4 != 3 { put_box(-0.46 + i * 0.115, 0.7, 0.17, 0.05, 0.04, 0.14, "#2a2230"); } } put_box(0.05, 0.92, 0.1, 0.44, 0.28, 0.03, "#fffaf0"); stand_can(0, 0, 0.75, 0.4, 0.36, 1.0, "#c8506a"); }
         "tree" => { stand_can(0, 0, 0, 0.44, 0.4, 1.25, "#f4f0ff"); put_can(0, 0.7, 0, 0.09, 0.7, "#8a5a3c"); for b in [[0, 1.25, 0, 0.74], [-0.24, 1.08, 0.08, 0.46], [0.25, 1.1, 0.05, 0.48]] { solid_ball(#{ x: b[0], y: b[1], z: b[2], size: b[3], color: "#4aa85a", look: "grass" }); } for i in 0..6 { let a = i * 1.05; solid_ball(#{ x: sin(a) * 0.32, y: 1.12 + (i % 3) * 0.15, z: 0.24 + cos(a) * 0.16, w: 0.15, h: 0.18, d: 0.15, color: c }); } }
         "cakes" => { stand_can(0, 0, 0, 0.4, 0.07, 1.0, c); put_can(0, 0.24, 0, 0.09, 0.42, c); solid_can(#{ x: 0, y: 0.46, z: 0, w: 0.86, h: 0.06, color: c }); solid_can(#{ x: 0, y: 0.6, z: 0, w: 0.62, h: 0.24, round: 0.04, color: "#c8804f" }); solid_can(#{ x: 0, y: 0.74, z: 0, w: 0.64, h: 0.08, round: 0.04, color: "#ff9ab8" }); for i in 0..6 { put_ball(sin(i * 1.05) * 0.24, 0.82, cos(i * 1.05) * 0.24, 0.1, "#e0243f"); } solid_ball(#{ x: 0, y: 0.72, z: 0, w: 0.86, h: 0.8, d: 0.86, color: fade("#e8f8ff", 0.25), look: "jelly" }); put_ball(0, 1.14, 0, 0.12, c); }
+        "tray" => { solid_can(#{ x: 0, y: 0.42, z: 0, w: 1.0, h: 0.07, round: 0.03, tilt: 65, color: c }); solid_can(#{ x: 0, y: 0.44, z: 0.03, w: 0.84, h: 0.05, tilt: 65, color: "#fffaf4" }); }
+        "counter" => { stand_box(0, 0, 0, 1.3, 0.66, 0.5, c); stand_box(0, 0.66, 0, 1.44, 0.1, 0.64, "#fff6ea"); for i in 0..4 { put_box(-0.48 + i * 0.32, 0.34, 0.26, 0.05, 0.5, 0.03, mix(c, "#ffffff", 0.25)); } }
+        "cloths" => { put_can(0, 0.3, 0, 0.13, 0.6, "#8a5a5a"); solid_can(#{ x: 0, y: 0.03, z: 0, w: 0.5, h: 0.06, color: "#8a5a5a" }); lay_cloth(0, 0, 0, c); }
+        "garden" => { solid_ball(#{ x: 0, y: 0.02, z: 0, w: 1.2, h: 0.24, d: 0.7, color: "#6fc06a", look: "grass" }); put_can(0, 0.4, 0, 0.12, 0.6, "#7a5238"); for b in [[0, 0.92, 0.6], [-0.27, 0.74, 0.42], [0.27, 0.74, 0.42]] { put_ball(b[0], b[1], 0, b[2], c); } }
         "lights" => { for i in 0..13 { let x = (i - 6) * 0.47; let y = -abs(sin(i * 0.785)) * 0.24; solid_star(#{ x: x, y: y, z: 0, size: 0.19, d: 0.06, color: c, look: "glow" }); } }
         _ => {}
     }
@@ -442,11 +512,11 @@ fn places_of(kind) {
         "rug" => [[0, 0, -3.5, 0]], "plant" => [[-2.68, 0, -1.35, 0]], "curtains" => [[-1.62, 2.2, -6.05, 0], [1.62, 2.2, -6.05, 0]],
         "machine" => [[-2.3, 0.94, -0.12, 0]], "cakes" => [[2.35, 0.94, -0.12, 0]], "clock" => [[0, 2.33, -6.05, 0]],
         "books" => [[-2.75, 0, -5.9, 0]], "fire" => [[0, 0, -5.9, 0]], "tank" => [[2.72, 0, -3.5, 0]], "piano" => [[2.62, 0, -5.75, 0]], "tree" => [[-2.7, 0, -3.5, 0]],
-        "lights" => [[0, 3.62, -5.95, 0]], _ => []
+        "lights" => if beside() == 0.0 { [[0, 3.62, -5.95, 0]] } else { [[-2.9, 3.62, -5.95, 0], [0, 3.62, -5.95, 0], [2.9, 3.62, -5.95, 0]] }, _ => []
     }
 }
 // How large one is drawn on the shop's shelves
-fn small(kind) { switch kind { "piano" | "fire" => 0.45, "rug" => 0.3, "lights" => 0.27, "curtains" => 0.38, "books" | "plant" | "tree" => 0.42, "lamps" => 0.55, "flowers" => 1.35, "table2" | "table3" | "table4" => 0.46, "clock" => 0.85, "tank" => 0.55, "machine" | "cakes" => 0.62, _ => 0.5 } }
+fn small(kind) { switch kind { "piano" | "fire" => 0.45, "rug" => 0.3, "lights" => 0.27, "curtains" => 0.38, "books" | "plant" | "tree" => 0.42, "lamps" => 0.55, "flowers" => 1.35, "table2" | "table3" | "table4" => 0.46, "clock" => 0.85, "tank" => 0.55, "machine" | "cakes" => 0.62, "counter" => 0.42, _ => 0.5 } }
 fn thing_color(id) { for g in content("things") { if g.id == id { return g.colors[this.own[id] ?? 0]; } } "#ffffff" }
 
 fn build_gift(id) {
@@ -467,30 +537,36 @@ fn draw_cafe() {
     // (While an order's shown, light comes from the player, so its card throws no shadow over the room)
     let front = glide("front", if this.phase == "tell" || this.peek { 1.0 } else { 0.0 });
     sunlight(-0.45 + front * 0.4, 0.85 - front * 0.35, 0.75 + front * 0.17, 1.0 - part * 0.22);
-    if model("room", this.version) {
+    let room = "room " + (long() * 20.0).round().to_int();
+    if model(room, this.version) {
         let paint_on = "paint" in this.own;
         let wall = if paint_on { this.thing_color("paint") } else { "wall" };
         put_box(0, 5, -6.4, 34, 14, 0.4, wall);
         // Panels up to the windows
         put_box(0, 0.55, -6.15, 34, 1.1, 0.12, mix(wall, "#6a3048", 0.35)); put_box(0, 1.12, -6.1, 34, 0.09, 0.2, "#fff3e4");
-        for i in -12..13 { put_box(i * 0.6 + 0.3, 0.55, -6.07, 0.05, 1.0, 0.04, mix(wall, "#6a3048", 0.5)); }
+        // (No more of them than are seen)
+        let far = if beside() == 0.0 { 7.2 } else { (0.5 + beside()) * 6.0 + 1.2 }; let n = (far / 0.6).ceiling().to_int();
+        for i in -n..n + 1 { put_box(i * 0.6 + 0.3, 0.55, -6.07, 0.05, 1.0, 0.04, mix(wall, "#6a3048", 0.5)); }
         put_box(0, -0.2, -3, 34, 0.4, 7, "floor");
         if "tiles" in this.own { let c = this.thing_color("tiles"); put_box(0, -0.195, -3, 34, 0.41, 7, c); for r in 0..7 { for i in -8..8 { put_box(i * 1.6 + (r % 2) * 0.8 + 0.4, 0.0, -5.6 + r * 0.8, 0.79, 0.04, 0.79, mix(c, "#8a4a60", 0.3)); } } }
         else { for r in 0..8 { put_box(0, 0.0, -5.7 + r * 0.8, 34, 0.02, 0.05, "floor2"); } }
         // Window frames
-        for s in [-1, 1] { let x = s * 1.62; for k in [-1, 1] { put_box(x + k * 0.62, 2.2, -6.12, 0.1, 1.4, 0.16, "#fffaf2"); put_box(x, 2.2 + k * 0.68, -6.12, 1.34, 0.1, 0.16, "#fffaf2"); } put_box(x, 2.2, -6.12, 0.06, 1.3, 0.1, "#fffaf2"); put_box(x, 1.46, -6.0, 1.5, 0.08, 0.34, "#fffaf2", 0.02); }
+        for s in [-1, 1] { let x = out(s * 1.62); for k in [-1, 1] { put_box(x + k * 0.62, 2.2, -6.12, 0.1, 1.4, 0.16, "#fffaf2"); put_box(x, 2.2 + k * 0.68, -6.12, 1.34, 0.1, 0.16, "#fffaf2"); } put_box(x, 2.2, -6.12, 0.06, 1.3, 0.1, "#fffaf2"); put_box(x, 1.46, -6.0, 1.5, 0.08, 0.34, "#fffaf2", 0.02); }
         // The counter, and the four shelves before it
-        put_box(0, 0.42, -0.05, 34, 0.86, 0.95, "counter", 0.04); put_box(0, 0.9, -0.05, 34, 0.09, 1.12, "top", 0.03);
-        for i in -14..15 { put_box(i * 0.5, 0.5, 0.44, 0.06, 0.7, 0.03, mix("counter", "#ffffff", 0.12)); }
+        let front = if "counter" in this.own { this.thing_color("counter") } else { "counter" }; put_box(0, 0.42, -0.05, 34, 0.86, 0.95, front, 0.04); put_box(0, 0.9, -0.05, 34, 0.09, 1.12, "top", 0.03);
+        let n = (far / 0.5).floor().to_int(); for i in -n..n + 1 { put_box(i * 0.5, 0.5, 0.44, 0.06, 0.7, 0.03, mix(front, "#ffffff", 0.12)); }
         put_box(0, -6, 5.0, 34, 6, 1.5, "counter");
         // The tray's place
-        solid_can(#{ x: 0, y: 0.95, z: -0.05, w: 1.5, h: 0.05, round: 0.02, color: "#e8a0b0" }); solid_can(#{ x: 0, y: 0.975, z: -0.05, w: 1.32, h: 0.02, color: "#ffd0da" });
+        solid_can(#{ x: 0, y: 0.95, z: -0.05, w: 1.5, h: 0.05, round: 0.02, color: if "tray" in this.own { this.thing_color("tray") } else { "#e8a0b0" } }); solid_can(#{ x: 0, y: 0.975, z: -0.05, w: 1.32, h: 0.02, color: if "tray" in this.own { "#fffaf4" } else { "#ffd0da" } });
+        if "tray" in this.own { let c = this.thing_color("tray"); for i in 0..16 { let a = i * 0.3927; put_ball(sin(a) * 0.72, 0.985, cos(a) * 0.72 - 0.05, 0.09, c); } }
+        // A garden to look out on
+        if "garden" in this.own { let c = this.thing_color("garden"); for s in [-1, 1] { let x = out(s * 1.62); put_box(x + s * 0.26, 1.84, -6.13, 0.07, 0.6, 0.02, "#7a5238"); for b in [[0.26, 2.3, 0.44], [0.08, 2.14, 0.32], [0.44, 2.12, 0.3]] { solid_ball(#{ x: x + s * b[0], y: b[1], z: -6.12, w: b[2], h: b[2], d: 0.05, color: c }); } for i in 0..5 { solid_ball(#{ x: x - 0.5 + i * 0.25, y: 1.6 + (i % 2) * 0.08, z: -6.1, w: 0.14, h: 0.14, d: 0.05, color: if i % 2 == 0 { "#ffffff" } else { c } }); } } }
         // Everything that was bought, and what regulars left
         build_all(this.own, this.gifts);
         end_model();
     }
-    solid_model("room", #{});
-    let shop = this.phase == "shop";
+    solid_model(room, #{});
+    let shop = this.phase == "shop" || beside() > 0.0;
     let name = if shop { "shop steps" } else { "steps" };
     if model(name) {
         for r in 0..(if shop { 2 } else { 4 }) { let z = step_z(r * if shop { 2 } else { 1 }); let y = high_at(if shop { shop_row(r) } else { row_at(r) }, z); put_box(0, y - 1.5, z - 0.6, 34, 3.0, 1.72, "step", 0.04); put_box(0, y - 0.03, z + 0.26, 34, 0.06, 0.03, "band"); }
@@ -498,20 +574,21 @@ fn draw_cafe() {
     }
     solid_model(name, #{});
     let day = mix("#8fd6ff", if part > 0.6 { "#ff9f6a" } else { "#ffe2a8" }, max(part - 0.25, 0.0) * 1.3);
-    for s in [-1, 1] { let x = s * 1.62; put_box(x, 2.2, -6.2, 1.2, 1.3, 0.05, day); put_ball(x + 0.3 - part * 0.5, 2.62 - part * 0.55, -6.2, 0.26, "#fff6d0"); solid_ball(#{ x: x - 0.2, y: 1.56, z: -6.16, w: 1.0, h: 0.5, d: 0.06, color: mix("#7cc86a", "#5a4a80", part * 0.55) }); solid_ball(#{ x: x + 0.36, y: 1.54, z: -6.13, w: 0.6, h: 0.36, d: 0.06, color: mix("#5fb05a", "#4a3a70", part * 0.55) }); }
-    if "fire" in this.own { let f = wave(5.0, 0.0) * 0.06; for i in 0..3 { solid_can(#{ x: (i - 1) * 0.2, y: 0.36 + (i % 2) * 0.1, z: -5.85, w: 0.24, h: 0.4 + (i % 2) * 0.18 + f * (1 - (i % 2) * 2), top: 0, color: ["#ff8a2f", "#ffc83d", "#ff7a2a"][i], look: "glow" }); } }
+    for s in [-1, 1] { let x = out(s * 1.62); put_box(x, 2.2, -6.2, 1.2, 1.3, 0.05, day); put_ball(x + 0.3 - part * 0.5, 2.62 - part * 0.55, -6.2, 0.26, "#fff6d0"); solid_ball(#{ x: x - 0.2, y: 1.56, z: -6.16, w: 1.0, h: 0.5, d: 0.06, color: mix("#7cc86a", "#5a4a80", part * 0.55) }); solid_ball(#{ x: x + 0.36, y: 1.54, z: -6.13, w: 0.6, h: 0.36, d: 0.06, color: mix("#5fb05a", "#4a3a70", part * 0.55) }); }
+    if "fire" in this.own { draw_flames(0.0, 0.2, -5.85, 0.56); }
     if "cat" in this.own { solid_goo(#{ name: "cat", x: 0.0, y: 0.04, z: -3.0, w: 0.62, h: 0.4, turn: -20, color: this.thing_color("cat"), mood: "asleep", wears: ["cat_ears", "curly_tail"] }); }
-    if "tank" in this.own { for i in 0..2 { let a = wave(0.7, i * 2.5); solid_fish(#{ x: 2.72, y: 0.75 + i * 0.22, z: -3.5 + a * 0.26, size: 0.24, turn: if wave(0.7, i * 2.5 + 1.57) > 0.0 { 0 } else { 180 }, color: ["#ff8a3d", "#ffe14a"][i], swim: wave(6.0, i) }); } }
+    if "tank" in this.own { for i in 0..2 { let a = wave(0.7, i * 2.5); solid_fish(#{ x: out(2.72), y: 0.75 + i * 0.22, z: -3.5 + a * 0.26, size: 0.24, turn: if wave(0.7, i * 2.5 + 1.57) > 0.0 { 0 } else { 180 }, color: ["#ff8a3d", "#ffe14a"][i], swim: wave(6.0, i) }); } }
 }
 // (Its own function, so each thing's model is made of what it's made of here)
 fn build_all(own, gifts) {
     for g in content("things") {
         let which = own[g.id];
         if which == () { continue; }
-        for p in places_of(g.id) { lay_out(g.id, g.colors[which], p[0], p[1], p[2]); }
+        for p in places_of(g.id) { lay_out(g.id, g.colors[which], out(p[0]), p[1], p[2]); }
+        if g.id == "cloths" { for i in 0..4 { if i == 0 || own[["", "table2", "table3", "table4"][i]] != () { let t = table_at(i); lay_cloth(t[0], 0, t[1], g.colors[which]); } } }
         if g.id == "flowers" { let n = 1; for k in ["table2", "table3", "table4"] { if k in own { n += 1; } } for i in 0..n { let t = table_at(i); if own[["", "table2", "table3", "table4"][i]] != () || i == 0 { lay_out("flowers", g.colors[which], t[0], 0.745, t[1] - 0.2); } } }
     }
-    lay_out("table", "#ff9a5a", -1.6, 0, -2.45);
+    lay_out("table", "#ff9a5a", out(-1.6), 0, -2.45);
     if !gifts.is_empty() { put_box(0, 1.62, -6.0, 1.95, 0.07, 0.4, "#fff3e4", 0.02); let i = 0; for id in gifts { solid_model("gift " + id, #{ x: -0.84 + i * 0.24, y: 1.66, z: -5.95, size: 0.36 }); i += 1; } }
 }
 fn lay_out(kind, c, x, y, z) { solid_model("thing " + kind, #{ x: x, y: y, z: z }); }
@@ -545,7 +622,7 @@ fn draw_people() {
         if this.phase == "in" {
             // Up the middle from the door, one after the other
             let p = limit(this.t * 1.25 - i * 0.25, 0.0, 1.0); p = p * p * (3.0 - 2.0 * p);
-            draw_guest(w, 4.2 + (x - 4.2) * p, abs(sin(p * 15.7)) * 0.2 * (1.0 - p * 0.6) + 0.4 * p, -1.6 + p * 0.55, 1.62, -50.0 * (1.0 - p), more);
+            let from = if beside() > 0.0 { 9.5 } else { 4.2 }; draw_guest(w, from + (x - from) * p, abs(sin(p * 15.7)) * 0.2 * (1.0 - p * 0.6) + 0.4 * p, -1.6 + p * 0.55, 1.62, -50.0 * (1.0 - p), more);
             continue;
         }
         if this.phase == "leave" {
@@ -568,49 +645,66 @@ fn draw_people() {
 fn draw_bubble(i) {
     let w = this.who[i];
     let two = this.who.len() > 1;
-    let mid = if two { [-1.47, 1.47][i] } else { 0.0 };
+    let mid = this.bubble_x(i);
     let wide = if two { 2.75 } else { 3.5 };
     let g = grow("bubble" + this.day + "-" + this.came + "-" + i + this.peek);
     let z = 1.4;
     let v = 0.405;
     solid_block(#{ x: mid, y: high_at(v, z), z: z, w: wide * g, h: 2.15 * g, d: 0.12, round: 0.05, tilt: -28, color: fade("#fff9f0", 0.97), look: "glow" });
     for k in 0..2 { solid_ball(#{ x: this.stand_x(i) + (mid - this.stand_x(i)) * (0.3 + k * 0.4), y: high_at(0.685 - k * 0.047, z), z: z, w: 0.2 + k * 0.14, h: 0.2 + k * 0.12, d: 0.1, color: fade("#fff9f0", 0.97), look: "glow" }); }
-    if w.usual && !this.peek { return; }
-    draw_order("want" + i, w.want, mid + if w.want.treat != "" { -0.06 } else { 0.0 }, high_at(0.475, z + 1.3), z + 1.3, (if two { 1.12 } else { 1.3 }) * g * if w.want.cup == "glass" { 0.8 } else if w.want.cup == "mug" && !w.want.tops.is_empty() { 0.84 } else { 1.0 }, #{});
+    if (w.usual || (w.ask ?? "") != "") && !this.peek { return; }
+    draw_order("want" + i, w.want, mid + if w.want.treat != "" { -0.06 } else { 0.0 }, high_at(0.475, z + 1.3), z + 1.3, (if two { 1.12 } else { 1.3 }) * g * if w.want.cup == "glass" { 0.8 } else if !w.want.tops.is_empty() { 0.84 } else { 1.0 }, #{});
+}
+
+// The morning's board, with the special on it
+fn draw_board() {
+    let z = 1.4;
+    let g = grow("board" + this.day);
+    solid_block(#{ x: 0, y: high_at(0.44, z), z: z, w: 4.5 * g, h: 3.25 * g, d: 0.16, round: 0.08, tilt: -28, color: "top" });
+    solid_block(#{ x: 0, y: high_at(0.44, z + 0.12), z: z + 0.12, w: 4.2 * g, h: 2.95 * g, d: 0.1, round: 0.05, tilt: -28, color: "#2c4a48" });
+    let w = this.special.want;
+    draw_order("special", w, -0.06, high_at(0.545, z + 1.5), z + 1.5, 1.1 * g * if w.cup == "glass" { 0.8 } else if w.cup == "mug" { 0.84 } else { 1.0 }, #{});
+}
+fn draw_board_words() {
+    text("Today's special", 0.5, 0.252, 0.04, "light");
+    let name = this.special.name;
+    text(name, 0.5, 0.306, fits(name, 0.6, 0.06), "gold");
+    text_box(order_words(this.special.want), 0.2, 0.575, 0.6, 0.085, 0.038, "light");
 }
 
 /* ---- Drawing ---- */
 
 fn draw_shelves() {
+    let more = if beside() > 0.0 { 1.5 } else { 1.0 };
     for r in 0..4 {
-        let z = step_z(r); let y = high_at(row_at(r), z);
-        let row = this.shelf[r];
+        let z = shelf_z(r); let y = high_at(shelf_at(r), z);
+        let row = this.shelf[r]; let at = item_row(r, row.len());
         for i in 0..row.len() {
             let p = row[i];
-            let b = item_box(r, i, row.len());
             let name = "shelf " + p.id;
             if model(name) { switch p.kind { "cups" => { build_cup(p.id, 0, ""); } "drinks" => build_jar(p.id, p.color), "tops" => build_top(p.id, 0, 0.02, 0.66, 0), _ => build_treat(p.id, 0, 0, false) } end_model(); }
             let on = this.is_on(p.kind, p.id);
             let size = switch p.kind { "cups" => if p.id == "glass" { 0.44 } else { 0.56 }, "drinks" => 0.5, "tops" => 0.78, _ => 0.72 };
-            solid_model(name, #{ x: (b[0] + b[2] / 2.0 - 0.5) * 6.0, y: y + if on { 0.08 + abs(wave(4.0, 0.0)) * 0.05 } else { 0.0 }, z: z, size: size * if on { 1.1 } else { 1.0 } });
+            solid_model(name, #{ x: (at[0] + (i + 0.5) * at[1] - 0.5) * 6.0, y: y + if on { 0.08 + abs(wave(4.0, 0.0)) * 0.05 } else { 0.0 }, z: z, size: size * more * if on { 1.1 } else { 1.0 } });
         }
     }
 }
 fn draw_shelf_names() {
     // A shelf with nothing on it yet says what's coming
-    for r in 2..4 { if this.shelf[r].is_empty() { let p = content(["cups", "drinks", "tops", "treats"][r])[0]; let n = p.from - this.served; text(p.name + " after " + n + (if n == 1 { " more guest" } else { " more guests" }), 0.5, row_at(r) - 0.012, 0.034, "off"); } }
-    for r in 0..4 { let row = this.shelf[r]; for i in 0..row.len() {
-        let p = row[i]; let b = item_box(r, i, row.len()); let v = row_at(r) + 0.047;
+    for r in 2..4 { if this.shelf[r].is_empty() { let p = content(["cups", "drinks", "tops", "treats"][r])[0]; let n = p.from - this.served; text(p.name + " after " + n + (if n == 1 { " more guest" } else { " more guests" }), shelf_mid(r), shelf_at(r) - 0.012, 0.034, "off"); } }
+    let wide = beside() > 0.0; let high = if wide { 0.044 } else { 0.034 };
+    for r in 0..4 { let row = this.shelf[r]; let at = item_row(r, row.len()); let w = at[1]; let v = shelf_at(r) + if wide { 0.06 } else { 0.047 }; for i in 0..row.len() {
+        let p = row[i]; let x = at[0] + i * w;
         let on = this.is_on(p.kind, p.id);
-        if on { rect(b[0] + 0.004, v - 0.019, b[2] - 0.008, 0.038, 0.017, "button"); }
-        text(p.name, b[0] + b[2] / 2.0, v + 0.001, min(0.034, (b[2] - 0.012) * 1.75 / p.name.len()), if on { "light" } else { "ink" });
+        if on { rect(x + 0.004, v - high * 0.56, w - 0.008, high * 1.12, high / 2.0, "button"); }
+        text(p.name, x + w / 2.0, v + 0.001, min(high, (w - 0.012) * 1.75 / p.name.len()), if on { "light" } else { "ink" });
     } }
 }
 
 fn draw_shop_shelves() {
     let list = this.things_page();
     for i in 0..list.len() {
-        let g = list[i]; let b = thing_box(i); let r = i / 4;
+        let g = list[i]; let b = thing_box(i); let r = i / in_row();
         let z = step_z(r * 2); let y = high_at(shop_row(r), z);
         let x = (b[0] + b[2] / 2.0 - 0.5) * 6.0;
         let s = small(g.id);
@@ -625,15 +719,15 @@ fn draw_shop_shelves() {
 fn draw_shop_words() {
     let list = this.things_page();
     for i in 0..list.len() {
-        let g = list[i]; let b = thing_box(i); let v = shop_row(i / 4) + 0.082; let mid = b[0] + b[2] / 2.0;
+        let g = list[i]; let b = thing_box(i); let v = shop_row(i / in_row()) + 0.082; let mid = b[0] + b[2] / 2.0;
         let has = g.id in this.own;
         let words = if has { g.name } else { "" + g.price };
         let can = this.coins >= g.price;
         if has { text(words, mid, v - 0.036, min(0.031, (b[2] - 0.02) * 1.75 / words.len()), "ink"); sign("check", mid - 0.015, v - 0.016, 0.03, 0.03, "good"); for k in 0..3 { plain_oval(b[0] + b[2] - 0.034, v - 0.19 + k * 0.03, 0.022, 0.022, if this.own[g.id] == k { "ink" } else { g.colors[k] }); } }
         else { let w = coins_wide(g.price, 0.034); rect(mid - w / 2.0 - 0.02, v - 0.021, w + 0.04, 0.042, 0.02, if can { "good" } else { "off" }); coins_text(g.price, mid - w / 2.0, v, 0.034, "light"); text(g.name, mid, v - 0.036, min(0.031, (b[2] - 0.02) * 1.75 / g.name.len()), "ink"); }
     }
-    draw_button(#{ x: 0.05, y: 1.48, w: 0.36, h: 0.095 }, "More things", "off", true);
-    draw_button(#{ x: 0.5, y: 1.48, w: 0.45, h: 0.095 }, "Next day", "button", true);
+    if pages() > 1 { draw_button(page_box(), "More things", "off", true); }
+    draw_button(next_box(), "Next day", "button", true);
 }
 
 // What to want next: something for the shelves that's close, something for the café, or a longer row of orders by heart
@@ -654,28 +748,30 @@ fn draw() {
     let asks = this.phase == "tell" || this.peek;
     if this.phase == "shop" { this.draw_shop_shelves(); } else { this.draw_shelves(); }
     if this.phase == "make" && !this.peek { draw_order("tray", this.tray, 0, 0.98, -0.02, 0.62, #{}); }
+    if this.phase == "board" { this.draw_board(); }
     if asks { for i in 0..this.who.len() { if this.who[i].got == () { this.draw_bubble(i); } } }
 
-    badge("Day " + this.day, 0.02, 0.014, 0.23);
-    coin_badge(short(this.coins), 0.72, 0.014, 0.26);
+    badge("Day " + this.day, 0.02 - beside(), 0.014, 0.23);
+    coin_badge(short(this.coins), 0.72 + beside(), 0.014, 0.26);
     // Who's still to come today
     for i in 0..this.all { let x = 0.5 + (i - (this.all - 1) / 2.0) * 0.052; plain_oval(x - 0.018, 0.038, 0.036, 0.036, "shade"); if i < this.came { sign("check", x - 0.013, 0.044, 0.026, 0.026, "gold"); } }
     this.draw_goal();
 
     if this.phase == "shop" { this.draw_shop_words(); } else { this.draw_shelf_names(); }
+    if this.phase == "board" { this.draw_board_words(); draw_button(got_box(), "Got it!", "button", true); }
     if asks {
         for i in 0..this.who.len() {
             let w = this.who[i]; if w.got != () { continue; }
             let two = this.who.len() > 1;
-            let mid = if two { [0.255, 0.745][i] } else { 0.5 }; let wide = if two { 0.4 } else { 0.55 };
-            if w.usual && !this.peek { text_box("The usual, please!", mid - wide / 2.0, 0.28, wide, 0.2, 0.06, "ink"); sign("heart", mid - 0.03, 0.47, 0.06, 0.06, "button"); }
+            let mid = 0.5 + this.bubble_x(i) / 6.0; let wide = if two { 0.4 } else { 0.55 };
+            if (w.usual || (w.ask ?? "") != "") && !this.peek { text_box(if w.usual { "The usual, please!" } else { w.ask }, mid - wide / 2.0, 0.28, wide, 0.2, 0.06, "ink"); sign(if w.usual { "heart" } else { "star" }, mid - 0.03, 0.47, 0.06, 0.06, if w.usual { "button" } else { "gold" }); }
             else { text(if this.peek { "I said..." } else if w.id != "" { "Hello! It's " + (if w.name.starts_with("A ") { "only me" } else { w.name }) + "." } else { content("hello")[(this.day + this.came + i) % 5] }, mid, 0.252, if two { 0.026 } else { 0.036 }, "off"); text_box(order_words(w.want), mid - wide / 2.0, 0.507, wide, 0.082, if two { 0.034 } else { 0.041 }, "ink"); }
         }
-        draw_button(#{ x: 0.27, y: 0.895, w: 0.46, h: 0.105 }, "Got it!", "button", true);
+        draw_button(got_box(), "Got it!", "button", true);
     } else if this.phase == "make" {
-        draw_button(#{ x: 0.025, y: 0.895, w: 0.24, h: 0.09 }, "Ask again", "off", true);
+        draw_button(ask_box(), "Ask again", "off", true);
         let ready = this.tray.cup != "" && this.tray.drink != "";
-        draw_button(#{ x: 0.725, y: 0.895, w: 0.25, h: 0.09 }, "Serve", "button", ready);
+        draw_button(serve_box(), "Serve", "button", ready);
         // Whose it is, when there are two
         if this.who.len() > 1 { let x = 0.5 + this.stand_x(this.at) / 6.0; let b = wave(3.0, 0.0) * 0.006; sign("arrow", x - 0.032, 0.545 + b, 0.064, 0.064, "gold", 90); }
     }
@@ -685,7 +781,7 @@ fn draw() {
         rect(0.4, 0.41 - up, 0.2, 0.07, 0.034, "shade"); coins_text(this.gain, 0.445, 0.446 - up, 0.05 * g, "light");
     }
     if this.phase == "close" {
-        let says = "" + this.earned + " coins today" + if this.by_heart > 0 { ", and " + this.by_heart + " by heart" } else { "" };
+        let says = counted(this.earned, "coin") + " today" + if this.by_heart > 0 { ", and " + this.by_heart + " by heart" } else { "" };
         draw_card(#{ title: "Closing time", good: true, says: says, goo: "hero", mood: "joy", stars: () }, end_buttons());
     }
     this.draw_note(0.2);
@@ -699,7 +795,7 @@ fn watch_start() { this.watch_set(0); this.talk = []; this.coins = 60 + random(2
 fn next_press() {
     switch this.phase {
         // (As long as it takes to read)
-        "tell" => #{ act: ["spot", "got"], aim: 2.6 },
+        "tell" | "board" => #{ act: ["spot", "got"], aim: 2.6 },
         "make" => {
             let want = this.who[this.at].want; let has = this.tray;
             if has.cup != want.cup { return ["spot", "put cups " + want.cup]; }
@@ -713,8 +809,8 @@ fn next_press() {
             this.acts += 1;
             if this.acts > 4 { return "next"; }
             let list = this.things_page();
-            for i in 0..list.len() { if !(list[i].id in this.own) && list[i].cost <= this.coins { return #{ act: ["spot", "thing" + (this.page * 8 + i)], aim: 1.2, rest: 2.0 }; } }
-            #{ act: ["spot", if this.acts == 4 { "thing" + (this.page * 8 + 1) } else { "page" }], rest: 1.6 }
+            for i in 0..list.len() { if !(list[i].id in this.own) && list[i].price <= this.coins { return #{ act: ["spot", "thing" + (this.first_thing() + i)], aim: 1.2, rest: 2.0 }; } }
+            #{ act: ["spot", if this.acts == 4 || pages() == 1 { "thing" + (this.first_thing() + this.acts) } else { "page" }], rest: 1.6 }
         }
         _ => ()
     }

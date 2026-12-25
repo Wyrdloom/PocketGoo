@@ -426,7 +426,7 @@ fn share() {
     let line = ""; for i in 0..3 { line += if i < this.won { "⭐" } else { "▫️" }; }
     (if this.trek.level == 0 { "Sneaky Goo, " + date_of(this.trek.day).name } else { "Sneaky Goo, " + this.trek_name().to_lower() }) + "\n" + line + if this.spotted == 0 { " and nobody saw me" } else { " and spotted " + this.times(this.spotted) }
 }
-fn times(n) { if n == 1 { "once" } else if n == 2 { "twice" } else { "" + n + " times" } }
+fn times(n) { if n == 1 { "once" } else if n == 2 { "twice" } else { counted(n, "time") } }
 
 /* ---- Drawing ---- */
 

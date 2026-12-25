@@ -53,6 +53,7 @@ fn make(plan) {
 }
 
 fn set_stage() {
+    this.more = 0;
     let n = this.stage;
     let kinds = this.kinds();
     this.goals = [];
@@ -396,8 +397,8 @@ fn settle() {
     this.idle = 0.0;
     if this.is_met() {
         this.phase = "won";
-        this.gift = ["hammer", "swirl", "brush"][this.stage % 3];
-        this.tools[this.gift] += 1;
+        this.gift = if (this.more ?? 0) > 0 { "" } else { ["hammer", "swirl", "brush"][this.stage % 3] };
+        if this.gift != "" { this.tools[this.gift] += 1; }
         sound("win");
         for i in 0..6 { burst(0.15 + i * 0.14, 0.5 + (i % 2) * 0.2, "k" + i, 16); }
         return;
@@ -412,7 +413,9 @@ fn is_met() {
 }
 
 fn go_on() {
-    if this.phase == "won" { this.stage += 1; }
+    // Out of moves, it goes on with a few more, and only the gift is lost
+    if this.phase == "lost" { this.phase = "rest"; this.idle = 0.0; this.moves += 5; this.more = (this.more ?? 0) + 1; sound("make"); if this.find_move() == () { this.mix_up(); } return; }
+    this.stage += 1;
     this.set_stage();
     sound("make");
 }
@@ -606,14 +609,18 @@ fn draw() {
         rect(0.11, 0.52, 0.78, 0.56, 0.05, "panel");
         if this.phase == "won" {
             text("Level " + this.stage + " done!", 0.5, 0.61, 0.09, "done");
-            goo(#{ name: "cheer", x: 0.2, y: 0.69, size: 0.18, color: "k0", mood: "joy" });
-            picture(this.gift, 0.55, 0.69, 0.13, 0.13, "k1", 0);
-            text("+1", 0.74, 0.76, 0.08, "ink");
+            goo(#{ name: "cheer", x: if this.gift == "" { 0.4 } else { 0.2 }, y: 0.68, size: 0.18, color: "k0", mood: "joy" });
+            if this.gift == "" { text("No extra moves next time wins a gift", 0.5, 0.9, 0.038, "ink"); } else {
+                picture(this.gift, 0.55, 0.69, 0.13, 0.13, "k1", 0);
+                text("+1", 0.74, 0.76, 0.08, "ink");
+            }
         } else {
             text("Out of moves", 0.5, 0.61, 0.09, "k0");
-            goo(#{ name: "cheer", x: 0.4, y: 0.68, size: 0.2, color: "k1", mood: "sad" });
+            goo(#{ name: "cheer", x: 0.4, y: 0.66, size: 0.2, color: "k1", mood: "worried" });
+            let left = 0; for g in this.goals { left += max(g.left, 0); }
+            text((if left < 10 { "Only " } else { "" }) + left + " to go!", 0.5, 0.895, 0.045, "ink");
         }
         rect(0.24, 0.93, 0.52, 0.12, 0.05, "button");
-        text(if this.phase == "won" { "Next level" } else { "Try again" }, 0.5, 0.992, 0.062, "ink");
+        text(if this.phase == "won" { "Next level" } else { "5 more moves" }, 0.5, 0.992, 0.062, "ink");
     }
 }

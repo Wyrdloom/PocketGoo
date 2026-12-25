@@ -107,6 +107,18 @@
     let mixed;
     let echoes;
     let hiss;
+    let loudness;
+    // How loud the player wants sounds (app-sound-volume). The ear hears twice as loud where the number is far more than that.
+    const wantedVolume = () => (webui.getData('session-sound-volume') ?? 1) ** 2;
+    const speaker = () => {
+        if (!loudness) {
+            loudness = audio.createGain();
+            loudness.gain.value = wantedVolume();
+            loudness.connect(audio.destination);
+        }
+        return loudness;
+    };
+    document.addEventListener('sound-volume', () => { if (loudness) loudness.gain.value = wantedVolume(); });
     // Browsers only let a page make a sound once it's been pressed, and Safari only from inside that press.
     const wakeAudio = () => {
         if (!window.AudioContext) return false;
@@ -120,7 +132,7 @@
         mixed = audio.createDynamicsCompressor();
         mixed.threshold.value = -14;
         mixed.ratio.value = 5;
-        mixed.connect(audio.destination);
+        mixed.connect(speaker());
         return mixed;
     };
     const echo = () => {
@@ -145,7 +157,7 @@
         return one;
     };
     // The second part is when it starts, and how it differs from the sound itself.
-    const playTone = (sound, { start = audio.currentTime, up = 0, time: long, loud = 1, to: out = audio.destination } = {}) => {
+    const playTone = (sound, { start = audio.currentTime, up = 0, time: long, loud = 1, to: out = speaker() } = {}) => {
         const { wave = 'sine', from = 440, to = from, time = 0.12, volume = 0.3, rise = 0, hold = 0, muffle = 0, thick = 0, wobble = 0, echo: far = 0 } = sound;
         const length = Math.min(Math.max(long ?? time, 0.02), long ? 6 : 2);
         const end = start + length;
@@ -234,7 +246,7 @@
        `playGame({ data, script, like })`, where `like` is the game of ours whose picture shows until Start.
        The game runs in a worker of its own, and this shows what's around it. */
     webui.define("app-game", {
-        preload: 'icon toggle-icon app:favorite app:next-daily',
+        preload: 'icon toggle-icon app:favorite app:next-daily app:music',
         attr: ['src'],
         constructor() {
             const t = this;
@@ -246,10 +258,17 @@
             t._new = find('[name="new"]');
             t._another = find('[name="another"]');
             t._next = find('app-next-daily');
+            t._tell = find('.tell');
             t._exit = find('[name="exit"]');
             t._today = find('[name="today"]');
             t._start = find('[name="start"]');
             t._showMe = find('[name="demo"]');
+            t._songs = find('[name="songs"]');
+            // (The panel is part of the page, so a game that fills the screen lets go of it first)
+            t._songs.addEventListener('click', async () => {
+                await t.setFull(false);
+                webui.openSharedDrawer('Jukebox', '<app-jukebox></app-jukebox>');
+            });
             t._preview = find('.board img');
             t._how = find('.how');
             t._marks = find('.marks');
@@ -259,6 +278,7 @@
             t._timer = find('[role="timer"]');
             t._levels = find('[name="level"]');
             t._sound = find('.sound');
+            t._music = find('app-music');
             t._full = find('.full');
             t._favorite = find('app-favorite');
             t._shares = [...t.template.querySelectorAll('webui-share')];
@@ -299,8 +319,15 @@
                 if (t._id) webui.setData(`session-level-${t._id}`, t._levels.selectedIndex);
                 t.open(t._daily);
             });
+            t._onVolume = () => { if (t._sound.value === !!webui.getData('session-game-quiet')) t._sound.value = !webui.getData('session-game-quiet'); };
             t._sound.value = !webui.getData('session-game-quiet');
-            t._sound.addEventListener('change', () => webui.setData('session-game-quiet', !t._sound.value));
+            document.addEventListener('sound-volume', t._onVolume);
+            t._sound.addEventListener('change', () => {
+                webui.setData('session-game-quiet', !t._sound.value);
+                // (Turned on with the volume at nothing, it would still be silent)
+                if (t._sound.value && webui.getData('session-sound-volume') === 0) webui.setData('session-sound-volume', 1);
+                document.dispatchEvent(new CustomEvent('sound-volume'));
+            });
             document.addEventListener('visibilitychange', t._onVisibility);
             window.addEventListener('hashchange', t._onHash);
             window.addEventListener('gamepadconnected', t._onPad);
@@ -325,11 +352,17 @@
             window.removeEventListener('hashchange', t._onHash);
             window.removeEventListener('gamepadconnected', t._onPad);
             document.removeEventListener('daily-again', t._onAgain);
+            document.removeEventListener('sound-volume', t._onVolume);
             t.keep();
             t.runTimer();
+            t.playMusic(false);
             // (Moving the element disconnects it for a moment too, so only stop the game if it stays away)
             clearTimeout(t._leaving);
-            t._leaving = setTimeout(() => { if (!t.isConnected) t.stop(); }, 1000);
+            t._leaving = setTimeout(() => {
+                if (t.isConnected) return;
+                t.stop();
+                t.playMusic(false, '');
+            }, 1000);
         },
         reconnected() {
             const t = this;
@@ -339,8 +372,11 @@
             window.addEventListener('hashchange', t._onHash);
             window.addEventListener('gamepadconnected', t._onPad);
             document.addEventListener('daily-again', t._onAgain);
+            document.addEventListener('sound-volume', t._onVolume);
+            t._onVolume();
             t.watchPad();
             if (!t._worker && t._game) t.open(t._daily);
+            t.playMusic(t.hasAttribute('started'));
             t.runTimer();
         },
         /* Plays a game that isn't in a folder, such as one being made. */
@@ -349,6 +385,11 @@
             return this.open(true);
         },
         playSound(sound) { playSound(sound); },
+        /* The game's own song, if it has one and music is on (app-music plays it). It goes on after the end of a game, and
+           waits while the game does. */
+        playMusic(playing, song = this._game?.music || '') {
+            document.dispatchEvent(new CustomEvent('music', { detail: { by: this, song, playing, moment: this._moment } }));
+        },
         playNotes(music, sounds) { playNotes(music, sounds, this._beat ??= {}); },
         /* Ends the game's worker, and everything the game was doing with it. */
         stop() {
@@ -579,6 +620,8 @@
             t.showPreview(t._given ? t._given.like : src.split('/').pop());
             t._ready = false;
             t.runTimer();
+            t._moment = {};
+            t.playMusic(false);
             t._paused = t._again = t._demo = false;
             t._showMe.disabled = true;
             t._showMe.innerText = 'Demo';
@@ -607,7 +650,20 @@
                 const keeps = game.daily === false && game.keep === true;
                 t._saveAs = !t._id ? '' : t._daily ? `session-daily-${name}` : keeps ? `session-keep-${name}` : '';
                 t._bestAs = t._id ? `session-best-${name}` : '';
-                const saved = t._saveAs ? webui.getData(t._saveAs) : null;
+                let saved = t._saveAs ? webui.getData(t._saveAs) : null;
+                if (keeps && daily && saved?.solved && game.whole) {
+                    const board = await t.giveBack({ data, script, level, seed: saved.seed, words }).catch(error => {
+                        console.error('app-game', error);
+                        return '';
+                    });
+                    if (load !== t._load) return;
+                    if (board) webui.setData(t._saveAs, saved = { seed: saved.seed, played: saved.played, solved: false, board });
+                    else {
+                        // A new game then, in a new worker. What was kept stays until it's played, so the next visit tries again
+                        t.stop();
+                        saved = null;
+                    }
+                }
                 const goOn = keeps && daily && saved?.board && !saved.solved;
                 const seed = t._daily ? todaysSeed() : goOn ? saved.seed : randomSeed();
                 const kept = saved?.seed === seed ? saved : null;
@@ -633,6 +689,18 @@
                 t.removeAttribute('aria-busy');
                 t.fail(error);
             }
+        },
+        /* Some kept games used to end once everything was done, and now go on. Only that they had been finished was kept, not
+           what was in them, so whoever finished one gets it back as `whole` in its game.json says, over a new game's start. */
+        async giveBack(game) {
+            this.wake();
+            await this.ask('open', { ...game, saved: '' });
+            const board = JSON.parse(await this.ask('save'));
+            Object.assign(board.state, this._game.whole);
+            const whole = JSON.stringify(board);
+            // (Only one that opens is given back)
+            await this.ask('open', { ...game, saved: whole });
+            return whole;
         },
         /* What somebody made in this game and sent in its address, such as a track. It's shown once, so New Game and coming
            back from another game are the player's own. The part after # never reaches a server. */
@@ -669,6 +737,8 @@
             t._new.lastElementChild.innerText = `New ${kindOf(game) === 'puzzle' ? 'Puzzle' : 'Game'}`;
             t._today.lastElementChild.innerText = `Daily ${kindOf(game) === 'puzzle' ? 'Puzzle' : 'Game'}`;
             t._sound.hidden = !Object.keys(game.sounds || {}).length;
+            t._music.hidden = !game.music || game.music === 'none';
+            t._songs.hidden = game.music === 'none';
             t._showMe.hidden = !game.demo;
             if (key !== t._setUpFor) {
                 t._setUpFor = key;
@@ -689,6 +759,10 @@
             if (!t._sound.hidden && t._sound.value) {
                 for (const name of status.sounds) playSound(game.sounds[name]);
                 if (status.music) t.playNotes(status.music, game.sounds);
+            }
+            if (status.moment) {
+                t._moment = status.moment;
+                if (started) t.playMusic(true);
             }
             t._undo.disabled = t._reset.disabled = !status.undo || !started;
             t._pause.disabled = !t._ready;
@@ -756,6 +830,10 @@
             // (A game being made in the Creator has no others around it)
             t._next.hidden = !over || !t._id;
             if (over && t._id) document.dispatchEvent(new CustomEvent('daily-done', { detail: { id: t._id } }));
+            // (What to do next comes under the board, which can be past the end of a phone's screen. Scrolled smoothly, it stopped partway)
+            if (over && t.hasAttribute('started') && !t.hasAttribute('full')) requestAnimationFrame(() => requestAnimationFrame(() => {
+                t._tell.scrollIntoView?.({ block: 'nearest' });
+            }));
         },
         /* What the Share buttons send: the game, or how it went. A game being made in the Creator has no page to share. */
         offerShare(words) {
@@ -774,9 +852,10 @@
             t.setAttribute('started', '');
             t._paused = false;
             t._ready = true;
-            t.send('play', { on: true, fine: !!navigator.webdriver, calm: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
+            t.send('play', { on: true, fine: !!navigator.webdriver, calm: webui.reducedMotion ?? !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
             t.say('');
             t.show(t._last);
+            t.playMusic(true);
             t.runTimer();
             t._canvas.focus({ preventScroll: true });
             t.showAll();
@@ -793,7 +872,8 @@
             t._demo = true;
             t.setAttribute('started', '');
             t.setAttribute('demo', '');
-            t._showMe.innerText = 'Stop Demo';
+            // (In full screen, where the buttons are small, only its first word shows)
+            t._showMe.replaceChildren('Stop ', webui.create('span', { text: 'Demo' }));
             // Off the board, which is what's being watched, and in the place of Pause, which has nothing to do then. It
             // isn't the player's game, so no day, time, or sharing of it either.
             t._pause.hidden = true;
@@ -804,9 +884,10 @@
             t._timer.hidden = true;
             for (const share of t._shares) share.hidden = true;
             t.send('demo', { on: true });
-            t.send('play', { on: true, fine: !!navigator.webdriver, calm: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
+            t.send('play', { on: true, fine: !!navigator.webdriver, calm: webui.reducedMotion ?? !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
             t.say('Watching a demo');
             t.show(t._last);
+            t.playMusic(true);
             t.showAll();
         },
         /* Scrolls just enough for the whole board to be seen, once the buttons around it have changed: on a phone, a tall
@@ -831,6 +912,7 @@
             t.runTimer();
             t.removeAttribute('started');
             t.send('play', { on: false });
+            t.playMusic(false);
             t.offer('Continue');
             t.show(t._last);
             t.say('Paused');
@@ -961,6 +1043,7 @@
 <div class="bar choices">
 <label hidden><span>Level</span><select name="level"></select></label>
 <webui-toggle-icon class="sound" hidden icon-on="volume" icon-off="volume-xmark" title-on="Turn sound off" title-off="Turn sound on"></webui-toggle-icon>
+<app-music hidden></app-music>
 <app-favorite></app-favorite>
 <webui-share class="share" compact hidden></webui-share>
 <webui-toggle-icon class="full" icon-on="compress" icon-off="expand" title-on="Leave full screen" title-off="Play in full screen"></webui-toggle-icon>
@@ -987,6 +1070,7 @@
 </div>
 <button name="start" type="button" disabled>Start</button>
 <button name="demo" type="button" hidden disabled>Demo</button>
+<button name="songs" type="button"><webui-icon icon="music"></webui-icon> Jukebox</button>
 </div>
 </div>
 </div>
@@ -1002,10 +1086,24 @@
 .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
 .bars { display:flex; flex-wrap:wrap; gap:0 8px; justify-content:space-between; }
 /* (Level gives way before anything moves to a line of its own, and never stretches across one) */
-.choices { flex-wrap:nowrap; gap:2px; justify-content:flex-end; flex:1 1 260px; min-width:0; }
+.choices { flex-wrap:nowrap; gap:2px; justify-content:flex-end; flex:1 1 400px; min-width:0; }
 .choices label { margin-right:6px; }
 .choices select { max-width:300px; }
 .choices > :not(label) { flex:none; }
+/* On a phone the switches sit closer, and the menu says by itself what it is, so it keeps room for its text. */
+@media (max-width:480px) {
+/* (With larger text the menu gets a row of its own, rather than being squeezed to nothing) */
+.choices { --toggle-icon-padding:3px; --favorite-padding:3px; flex-wrap:wrap; }
+.choices label { flex:1 1 6em; min-width:6em; max-width:300px; }
+.choices label span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
+/* On a phone held sideways there's little height, so it all goes in one row where it fits. */
+@media (max-height:500px) and (min-width:780px) {
+:host(:not([full])) .bars { margin-inline:-40px; }
+.choices { --toggle-icon-padding:3px; --favorite-padding:3px; flex-basis:330px; }
+.choices label { min-width:6em; }
+.choices label span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
 .choices:has(label[hidden]) { flex-basis:auto; }
 .bar webui-icon { display:none; }
 button, select { font:inherit; min-height:44px; padding:0 14px; border:0; border-radius:var(--corners, 8px); background:var(--color-button, #0b78ce); color:var(--color-button-offset, #fff); cursor:pointer; }
@@ -1021,7 +1119,7 @@ webui-toggle-icon { font-size:1.4em; }
 .tell webui-share::part(button) { border-radius:14px; }
 /* (As quiet as the buttons on either side of it) */
 .share::part(button) { font-size:1.4em; color:inherit; background:none; }
-.tell { display:none; margin:8px 0; }
+.tell { display:none; margin:8px 0; scroll-margin-block:16px; }
 :host([finished]) .tell, :host([tells]) .tell, :host([daily-over]) .tell { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; }
 /* (A game that ended with a card has its button there) */
 :host(:not([finished])) [name="another"], :host([over]) [name="another"], :host(:not([daily-over])) [name="exit"] { display:none; }
@@ -1034,6 +1132,9 @@ webui-toggle-icon { font-size:1.4em; }
 [name="start"] { position:relative; }
 .sheet [name="demo"] { pointer-events:auto; min-width:120px; min-height:44px; margin-top:14px; font-size:1.1em; }
 :host([started]:not([demo])) [name="demo"] { visibility:hidden; }
+/* (Only while the game waits, so it's never in the way of playing) */
+.sheet [name="songs"]:not([hidden]) { display:flex; align-items:center; justify-content:center; gap:8px; pointer-events:auto; min-width:120px; min-height:44px; font-size:1.1em; }
+:host(:not([resume])) .sheet [name="songs"]:not([hidden]), :host([started]) .sheet [name="songs"]:not([hidden]), :host([over]) .sheet [name="songs"]:not([hidden]) { display:none; }
 :host([demo]) [name="start"] { display:none; }
 [name="start"]::after { content:""; position:absolute; inset:0; border:3px solid #fff; border-radius:inherit; opacity:0; pointer-events:none; }
 .board img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; clip-path:inset(0 round var(--corners, 8px)); }
@@ -1054,6 +1155,7 @@ color:var(--color-background-offset, #fff); background:var(--color-background, #
 :host([full]) .choices { flex:none; }
 :host([full]) .bar { flex-wrap:nowrap; gap:6px; margin:0; }
 :host([full]) .bar button { display:grid; place-items:center; width:44px; padding:0; font-size:1.2em; }
+:host([full]) .bar [name="demo"] { width:auto; padding:0 12px; font-size:1em; }
 :host([full]) .bar button webui-icon { display:inline-block; }
 :host([full]) .bar button span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 :host([full][started]) .choices label { display:none; }
@@ -1065,11 +1167,20 @@ color:var(--color-background-offset, #fff); background:var(--color-background, #
 :host([full]) canvas { touch-action:none; }
 /* On a phone on its side, the bar goes beside the board. */
 @media (orientation:landscape) and (max-height:560px) {
-:host([full]) { grid-template:auto auto minmax(0, 1fr) auto / 116px minmax(0, 1fr); }
+:host([full]) { grid-template:auto auto minmax(0, 1fr) auto / 7.25rem minmax(0, 1fr); }
 :host([full]) .bar { flex-wrap:wrap; }
+/* (Or the last switches would lie under the board, the one that leaves full screen too) */
+:host([full]) .choices { flex:0 1 auto; max-width:100%; justify-content:flex-start; }
 :host([full]) .info { flex-direction:column; align-items:center; }
 :host([full]) .place { grid-area:1 / 2 / -1 / 3; }
 :host([full]) [role="status"] { grid-area:3 / 1; overflow:auto; }
+/* (Once it's over, how it ended and what to do next stand under the board, where there's room for them) */
+:host([full]:is([finished], [daily-over])) { grid-template:auto minmax(0, 1fr) auto auto / 7.25rem minmax(0, 1fr); }
+:host([full]:is([finished], [daily-over])) .bars { grid-area:1 / 1 / -1 / 2; align-self:start; }
+:host([full]:is([finished], [daily-over])) .info, :host([full]:is([finished], [daily-over])) .bar button:disabled { display:none; }
+:host([full]:is([finished], [daily-over])) .place { grid-area:1 / 2 / 3 / 3; }
+:host([full]:is([finished], [daily-over])) [role="status"] { grid-area:3 / 2; justify-self:center; padding:4px 14px; font-size:1em; }
+:host([full]:is([finished], [daily-over])) .tell { grid-area:4 / 2; }
 }
 /* How it ended. A solved puzzle stays in sight with a banner under it, and any other end gets a card over its board. */
 /* (Presses go through it to the board, except on its button) */

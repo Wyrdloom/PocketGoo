@@ -21,7 +21,7 @@ Choose a color, then tap or drag over the cells with its number.
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/color-by-number/2.webp" ratio="0.769">
 
-Cells with the color you've chosen are shaded.
+Cells with the color you've chosen are shaded, and the last three of a color get a ring.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/color-by-number/3.webp" ratio="0.769">

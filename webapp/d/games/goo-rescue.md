@@ -44,6 +44,11 @@ Some floors crumble. Draw a new floor under the goos to catch them.
 Lines are made of goo, and there's only so much. Use less to earn more stars.
 
 </app-guide-step>
+<app-guide-step number="7" image="/img/games/goo-rescue/7.webp" ratio="0.667">
+
+Stuck? **Hint** shows a line that works.
+
+</app-guide-step>
 </app-guide>
 
 Press **New Game** whenever you'd like a fresh start.
@@ -54,9 +59,9 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move the pencil with the arrow keys and hold Space to draw. Let go of Space to start. R starts the level again.
+On a keyboard: move the pencil with the arrow keys and hold Space to draw. Let go of Space to start. R starts the level again, and H shows a hint. M opens the map.
 
-With a controller, on a phone or a computer: move the pencil with the stick or D-pad and hold A to draw. Let go to start. Y starts the level again. Start pauses.
+With a controller, on a phone or a computer: move the pencil with the stick or D-pad and hold A to draw. Let go to start. Y starts the level again, and X shows a hint. B opens the map. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -67,6 +72,7 @@ With a controller, on a phone or a computer: move the pencil with the stick or D
 - Look at where everything will come from before you draw.
 - A line with a slope sends rocks and lava away.
 - Against bugs, leave no gaps. Touch the ground on both sides.
+- **Map** goes back to any level, for the stars you missed.
 
 </webui-content>
 </webui-tabs>

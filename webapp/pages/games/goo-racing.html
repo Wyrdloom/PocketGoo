@@ -41,7 +41,7 @@
 		window.webuiCdn = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:3180/' : webuiLocal ? '/webui-cdn/' : 'https://cdn.myfi.ws/';
 		document.write('<link href="' + webuiCdn + 'css/webui.min.css" rel="stylesheet" />');
 	</script>
-	<link href="css/app.min.css?v=a2bb7e3645" rel="stylesheet" />
+	<link href="css/app.min.css?v=3acba1d73f" rel="stylesheet" />
 	<script>document.write('<script src="' + webuiCdn + 'webui/loader.min.js"></' + 'script>');</script>
 
 	<!-- Prerendered pages from webapp_post_build prerender. Release builds copy them to the site root. -->
@@ -74,6 +74,8 @@
 	<link rel="preload" as="script" href="/wc/game.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/guide.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/guide-step.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/jukebox.min.js" crossorigin="anonymous" />
+	<link rel="preload" as="script" href="/wc/music.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/next-daily.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="/wc/social-links.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/alerts.min.js" crossorigin="anonymous" />
@@ -98,7 +100,7 @@
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/site-search.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/tabs.min.js" crossorigin="anonymous" />
 	<link rel="preload" as="script" href="https://cdn.myfi.ws/webui/toggle-icon.min.js" crossorigin="anonymous" />
-	<meta name="webui-prerender" content="eecf72470a">
+	<meta name="webui-prerender" content="4132f6128c">
 </head>
 
 <body>
@@ -123,7 +125,7 @@
 <p>Pick up three stars to earn a boost. Press Boost to use one.</p>
 
 
-<p>Drive over the yellow arrows for a free burst of speed, and go around puddles of goo.</p>
+<p>Drive over the yellow arrows for a free burst of speed, and go around puddles of goo. Some races have ramps, snails crossing the road, or goo rain, which leaves more puddles every lap.</p>
 
 
 <p>Stay close behind a kart and its slipstream soon throws you past it. A gift box helps you catch up, or gives you a boost.</p>
@@ -146,6 +148,7 @@
 <ul>
 <li>Press Boost just before Go, and not sooner, for a flying start.</li>
 <li>Save a boost for a straight. In a bend it only pushes you wide.</li>
+<li>A boost bowls a snail off the road and earns a star. A kart in the air passes over everything.</li>
 <li>Bumping a rival slows whoever hits from behind.</li>
 <li>The inside of a bend is shorter, but the stars are often on the outside.</li>
 </ul>
@@ -175,9 +178,22 @@
 			</webui-feedback>
 			<span class="help-place" aria-hidden="true"></span>
 			<webui-alerts title="View your notifications" data-title="My Alerts" data-toggleclass=".shared|open"></webui-alerts>
-			<webui-myfi-info sign-in-label="Sign In">
+			<webui-myfi-info always-open header="Player Panel">
 				<template slot="panel-content">
 					<app-my-panel></app-my-panel>
+				</template>
+				<template slot="settings-content">
+					<section>
+						<h3>Theme</h3>
+						<webui-theme-selector panel>
+							<option value="" data-scheme="dark" data-colors="#333333 #dc1c1c #c13131 #2e54ff #7d0b77 #0b78ce #0b78ce">Pocket Goo</option>
+							<option value="sea" data-scheme="dark" data-colors="#10283d #0f6d8c #0e6f93 #3a4fc4 #7a3b9e #0b78ce #0b78ce">Deep Sea</option>
+							<option value="meadow" data-scheme="dark" data-colors="#1d3324 #2a7a32 #23752c #1b6e78 #8a4b12 #23752c #23752c">Goo Meadow</option>
+							<option value="grape" data-scheme="dark" data-colors="#2b1f3d #7a3cc0 #7a3cc0 #2e54ff #a02470 #7a3cc0 #7a3cc0">Grape</option>
+							<option value="cloud" data-scheme="light" data-colors="#eef3f8 #b81414 #b81414 #2747d6 #7d0b77 #0a67b0 #0a67b0">Cloud</option>
+							<option value="contrast" data-scheme="dark" data-colors="#000000 #000000 #ffe24a #8fd3ff #ffb3f0 #ffe24a #ffe24a">High Contrast</option>
+						</webui-theme-selector>
+					</section>
 				</template>
 			</webui-myfi-info>
 			<webui-site-search placeholder="Search for a game"></webui-site-search>

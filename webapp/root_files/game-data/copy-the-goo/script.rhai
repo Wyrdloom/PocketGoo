@@ -235,7 +235,7 @@ fn share() {
     }
     if this.trek.reached < 2 { return ""; }
     let got = 0; for s in this.trek.stars { got += s; }
-    "I dressed " + min(this.trek.reached - 1, 30) + " goos from memory and won " + got + " stars."
+    "I dressed " + counted(min(this.trek.reached - 1, 30), "goo") + " from memory and won " + counted(got, "star") + "."
 }
 
 /* ---- Drawing ---- */
@@ -459,7 +459,7 @@ fn draw_checks() {
     }
     if !this.all_checked() { return; }
     let wrong = this.wrong_ones();
-    let words = if this.stars == 0 { "Not quite. What's right stays on." } else if wrong == 0 { "A perfect copy!" } else if wrong == 1 { "One part was different." } else { wrong + " parts were different." };
+    let words = if this.stars == 0 { "Not quite. What's right stays on." } else if wrong == 0 { "A perfect copy!" } else if wrong == 1 { "One part was different." } else { counted(wrong, "part") + " were different." };
     rect(0.08, 0.17, 0.84, if this.stars > 0 { 0.2 } else { 0.1 }, 0.045, paint("shade"));
     text(words, 0.5, 0.222, fits(words, 0.76, 0.052), if wrong == 0 { paint("star") } else { paint("light") });
     if this.stars > 0 { for i in 0..3 { let g = (if i < this.stars { grow("star" + i + "-" + this.tries) } else { 1.0 }) * 0.085; sign("star", 0.5 + (i - 1) * 0.1 - g / 2.0, 0.312 - g / 2.0, g, g, if i < this.stars { paint("star") } else { "#ffffff38" }); } }

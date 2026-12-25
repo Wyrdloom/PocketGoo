@@ -480,7 +480,7 @@ fn status() {
 }
 fn finished() { false }
 fn share() {
-    if this.trek.level <= this.best.len() && this.best[this.trek.level - 1] > 0 { "I tidied " + this.name + " in " + this.best[this.trek.level - 1] + " pushes in Goo Pusher!" } else { this.trek_total() + " stars in Goo Pusher!" }
+    if this.trek.level <= this.best.len() && this.best[this.trek.level - 1] > 0 { "I tidied " + this.name + " in " + this.best[this.trek.level - 1] + " pushes in Goo Pusher!" } else { counted(this.trek_total(), "star") + " in Goo Pusher!" }
 }
 
 /* ---- Drawing ---- */

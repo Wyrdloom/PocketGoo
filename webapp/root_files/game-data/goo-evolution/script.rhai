@@ -37,8 +37,8 @@ fn by_hand() { this.road <= content("roads").len() }
 fn guard() { if this.by_hand() { this.land().guard } else { "The guard" } }
 
 fn build() {
-    this.phase = "run"; this.time = 0.0; this.wait = 0.0; this.x = 0.0; this.z = 0.0; this.aim = 0.0; this.grab = (); this.choice = []; this.blown = 0.0;
-    this.power = 10 + this.traits.start * 8 + this.help(); this.shell = this.traits.shell; this.form = form_of(this.power); this.hurt = 0.0; this.next = 0;
+    this.helped = false; this.phase = "run"; this.time = 0.0; this.wait = 0.0; this.x = 0.0; this.z = 0.0; this.aim = 0.0; this.grab = (); this.choice = []; this.blown = 0.0;
+    this.power = 10 + this.traits.start * 8 + this.help(); this.full = 0; this.shell = this.traits.shell; this.form = form_of(this.power); this.hurt = 0.0; this.next = 0;
     this.rows = [];
     if this.by_hand() { this.lay_out(); } else { this.make_up(); }
 }
@@ -92,7 +92,17 @@ fn put_gates(words, z, best) {
     max(through(pair[0], best), through(pair[1], best))
 }
 
+// What a made road has plenty of: the idea of the one it looks like, and from road 21 another with it
+fn ideas() {
+    let look = (this.road - 1) % 10; let all = ["", "foes", "spikes", "balls", "times", "wind", "holes", "swap", "fog", "mix"];
+    let ideas = [all[look]];
+    if this.road > 20 { ideas.push(all[1 + (look + this.road / 10 * 3) % 8]); }
+    if ideas.contains("mix") { ideas += ["wind", "holes", "swap"]; }
+    ideas
+}
+
 fn make_up() {
+    let ideas = this.ideas();
     let best = 10.0;
     let z = -13.0;
     let turns = 6 + min(this.road, 5);
@@ -102,22 +112,35 @@ fn make_up() {
         let side = if random(2) == 0 { -1.0 } else { 1.0 };
         let worth = max((best * 0.03).round().to_int(), 1);
         let bend = random() * 1.4 - 0.7;
+        // (Half the road is gone here, and the drops lead over the other half)
+        let hole = i % 2 == 1 && ideas.contains("holes");
+        if hole { bend = 0.0; this.rows.push(#{ kind: "hole", z: ((z - 2.0) / 4.0).floor() * 4.0 + 2.0, side: if side > 0.0 { -1 } else { 1 }, long: 8.0, done: false }); }
+        if i % 2 == 0 && ideas.contains("wind") { this.rows.push(#{ kind: "wind", z: z + 2.0, way: if random(2) == 0 { -1 } else { 1 }, long: 13.0, done: false }); }
         for k in 0..6 { this.rows.push(#{ kind: "drop", z: z - k * 1.05, x: limit(side * 1.4 + bend * (k - 2.5) * 0.4, -2.2, 2.2), n: worth, done: false }); best += worth; }
         // Something in the way, or somebody
         let mid = z - 8.0;
         let what = random(3);
-        if i == 0 || what == 0 {
+        if i % 3 != 2 { if ideas.contains("foes") { what = 0; } else if ideas.contains("spikes") { what = 1; } else if ideas.contains("balls") { what = 2; } }
+        if hole {
+            let n = max((best * (0.25 + random() * 0.2)).round().to_int(), 2);
+            this.rows.push(#{ kind: "foes", z: mid - 3.0, x: side * 1.3, n: n, big: false, done: false });
+            best += n / 3;
+        } else if i == 0 || what == 0 {
             let n = max((best * (0.25 + random() * 0.2)).round().to_int(), 2);
             let more = max((best * (1.7 + random())).round().to_int(), 20);
             let s = if random(2) == 0 { -1.3 } else { 1.3 };
             this.rows.push(#{ kind: "foes", z: mid, x: s, n: n, big: false, done: false });
             this.rows.push(#{ kind: "foes", z: mid - 0.1, x: -s, n: more, big: true, done: false });
             best += n / 3;
-        } else if what == 1 { this.rows.push(#{ kind: "spikes", z: mid, x: (random(3) - 1) * 1.75, done: false }); }
+        } else if what == 1 {
+            let at = random(3);
+            this.rows.push(#{ kind: "spikes", z: mid, x: (at - 1) * 1.75, done: false });
+            if ideas.contains("spikes") { this.rows.push(#{ kind: "spikes", z: mid, x: ((at + 1) % 3 - 1) * 1.75, done: false }); }
+        }
         else { this.rows.push(#{ kind: "ball", z: mid, x: 0.0, start: random() * 6.0, fast: 1.2 + min(this.road * 0.08, 1.0), done: false }); }
         // Two gates
         let pair = this.gates(best, i, times);
-        this.rows.push(#{ kind: "gates", z: z - 14.5, gates: pair, done: false });
+        this.rows.push(#{ kind: "gates", z: z - 14.5, gates: pair, swap: ideas.contains("swap") && i % 2 == 0, done: false });
         if pair[0].op == "x" || pair[1].op == "x" { times += 1; }
         best = max(through(pair[0], best), through(pair[1], best)) * 1.0;
         z -= 19.0;
@@ -131,7 +154,7 @@ fn gates(best, i, times) {
     let add = max((best * (0.25 + random() * 0.25) / 5.0).round().to_int() * 5, 5);
     let less = max((best * (0.05 + random() * 0.1) / 5.0).round().to_int() * 5, 5);
     if less >= add { add = less + 5; }
-    let good = if times < 3 && i % 3 == 1 { #{ op: "x", n: 2 } } else { #{ op: "+", n: add } };
+    let good = if times < 3 && i % 3 == 1 || times < 4 && i % 3 == 2 && this.ideas().contains("times") { #{ op: "x", n: 2 } } else { #{ op: "+", n: add } };
     let other = switch random(4) { 0 => #{ op: "+", n: less }, 1 => if good.op == "x" { #{ op: "+", n: add } } else { #{ op: "+", n: less } }, 2 => #{ op: "-", n: less }, _ => #{ op: "/", n: 2 } };
     if random(2) == 0 { [good, other] } else { [other, good] }
 }
@@ -171,11 +194,13 @@ fn spots() {
     let all = [];
     if this.can_map() { all.push(this.map_button()); }
     if this.wait > 0.0 || this.phase == "run" || this.phase == "clash" { return all; }
-    if this.phase == "lost" { return all + card_spots([["again", "Try again", "Try this road again"]]); }
+    if this.phase == "lost" { return all + card_spots(lost_buttons()); }
     if this.choice.len() == 0 { all.push(#{ id: "go", x: 0.2, y: 0.88, w: 0.6, h: 0.13, label: "Road " + (this.road + 1) }); all.push(#{ id: "again", x: 0.2, y: 1.04, w: 0.6, h: 0.11, label: "Run this road again" }); return all; }
     for i in 0..this.choice.len() { all.push(#{ id: "t" + i, x: 0.09, y: 0.6 + i * 0.235, w: 0.82, h: 0.215, label: about(this.choice[i]).name + ". " + about(this.choice[i]).says }); }
     all
 }
+
+fn lost_buttons() { [["on", "Go on, 1 star", "Squeeze past the guard and go on, with one star"], ["again", "Try again", "Try this road again, with more power"]] }
 
 fn go_to(n) { if n != this.road { this.tries = 0; } this.road = n; this.build(); this.tell("road" + n); }
 
@@ -190,6 +215,7 @@ fn on_spot(id) {
         this.go_to(n);
         return "fresh";
     }
+    if id == "on" { if this.phase != "lost" { return false; } this.helped = true; this.power = this.king; this.settle(); return "fresh"; }
     if id == "again" { sound("tap"); this.build(); return "fresh"; }
     if id == "go" { sound("tap"); this.go_to(this.road + 1); return "fresh"; }
     if !id.starts_with("t") { return false; }
@@ -250,9 +276,9 @@ fn on_frame(seconds) {
         if r.kind == "drop" {
             // Drops within reach fly to it
             let far = distance(r.x, r.z, this.x, this.z);
-            if far < 0.6 { this.rows[i].done = true; this.gain(max((r.n * (1.0 + this.traits.lucky * 0.25)).round().to_int(), r.n)); sound("drop"); }
+            if far < 0.6 { this.rows[i].done = true; this.gain(max((r.n * (1.0 + this.traits.lucky * 0.25)).round().to_int(), r.n)); sound("drop"); this.in_row(r.n); }
             else if far < reach + 0.35 { let by = min(seconds * 13.0 / far, 1.0); this.rows[i].x += (this.x - r.x) * by; this.rows[i].z += (this.z - r.z) * by; }
-            else if r.z > this.z + 1.5 { this.rows[i].done = true; }
+            else if r.z > this.z + 1.5 { this.rows[i].done = true; this.full = 0; }
             continue;
         }
         if r.z < this.z { continue; }
@@ -278,8 +304,8 @@ fn on_frame(seconds) {
                 if up >= 0 { this.gain(up); } else { this.power = now; this.form = min(this.form, form_of(now)); }
                 this.say(label_of(gate), if more { "good" } else { "poor" });
             }
-            "spikes" => if abs(r.x - this.x) < 1.05 { this.hit(); },
-            "ball" => if abs(ball_at(r, this.time) - this.x) < 0.95 { this.hit(); },
+            "spikes" => this.pass_by(abs(r.x - this.x), 1.05),
+            "ball" => this.pass_by(abs(ball_at(r, this.time) - this.x), 0.95),
             _ => if abs(r.x - this.x) < 1.15 {
                 if this.power >= r.n { let got = max((r.n * (0.34 + this.traits.hungry * 0.15)).round().to_int(), 1); this.gain(got); sound("eat"); this.say("+" + got, "light"); this.pop(r.x, r.z, "foe"); }
                 else if this.shell > 0 { this.shell -= 1; this.hurt = 0.7; sound("hit"); this.say("Shell!", "good"); }
@@ -299,6 +325,26 @@ fn gain(n) {
     if f > this.form { this.form = f; sound("evolve"); this.say("Evolved!", "star"); this.pop(this.x, this.z, "star"); }
 }
 
+// Six drops one after the other, with none left out, give half as much again
+fn in_row(n) {
+    this.full = (this.full ?? 0) + 1;
+    if this.full < 6 { return; }
+    this.full = 0;
+    this.gain(n * 3);
+    sound("gate");
+    rise("All six! +" + n * 3, 0.5, 0.8, 0.065, "star");
+}
+
+// Past something that hurts: right through it, or so close that it's worth a little
+fn pass_by(far, wide) {
+    if far < wide { this.hit(); return; }
+    if far > wide + 0.32 { return; }
+    let more = max(this.power / 25, 1);
+    this.gain(more);
+    sound("gate");
+    this.say("Close one! +" + more, "star");
+}
+
 fn hit() {
     if this.shell > 0 { this.shell -= 1; this.hurt = 0.7; sound("hit"); this.say("Shell!", "good"); return; }
     let less = max(this.power / 4, 1);
@@ -313,7 +359,7 @@ fn settle() {
     this.wait = 0.9;
     if this.power < this.king { this.phase = "lost"; this.tries = (this.tries ?? 0) + 1; sound("lose"); return; }
     this.phase = "won"; this.tries = 0; sound("win"); this.pop(0.0, this.end, "king"); this.pop(0.0, this.end, "star"); shake(0.8);
-    this.won = if this.power >= this.goal(3) { 3 } else if this.power >= this.goal(2) { 2 } else { 1 };
+    this.won = if this.helped == true { 1 } else if this.power >= this.goal(3) { 3 } else if this.power >= this.goal(2) { 2 } else { 1 };
     if this.by_hand() {
         while this.stars.len() < this.road { this.stars.push(0); }
         this.stars[this.road - 1] = max(this.stars[this.road - 1], this.won);
@@ -474,7 +520,7 @@ fn draw() {
     if this.phase == "map" { this.draw_map(); return; }
     this.look();
     let land = this.land();
-    let fog = if this.by_hand() && land.fog != () { land.fog } else { 0.0 };
+    let fog = if land.fog != () { land.fog } else if !this.by_hand() && this.ideas().contains("fog") { 15.0 } else { 0.0 };
     let clear = this.phase != "run";
     sky(land.sky, land.low);
     if fog > 0.0 { haze(land.low, 12.0, 34.0); } else { haze(land.low, 24.0, 46.0); }
@@ -614,10 +660,10 @@ fn over() {
     }
     if this.talking() { return; }
     // The road's name, as it begins
-    if this.phase == "run" && this.time < 3.0 && this.by_hand() { rect(0.14, 0.2, 0.68, 0.09, 0.045, "shade"); text(this.land().name, 0.48, 0.246, 0.055, "light"); }
+    if this.phase == "run" && this.time < 3.0 { let name = if this.by_hand() { this.land().name } else { this.land().theme }; rect(0.14, 0.2, 0.68, 0.09, 0.045, "shade"); text(name, 0.48, 0.246, fits(name, 0.62, 0.055), "light"); }
     if this.time < 5.0 && this.phase == "run" && this.road == 1 { hint("Slide left and right", 1.445); }
     if this.phase == "lost" && this.wait <= 0.0 {
-        draw_card(#{ title: this.guard() + " was stronger", good: false, goo: "hero", says: this.power + " against " + this.king + ". Next time, begin with " + (10 + this.traits.start * 8 + this.help()) }, [["again", "Try again"]]);
+        draw_card(#{ title: this.guard() + " was stronger", good: false, goo: "hero", says: this.power + " against " + this.king + ". Next time, begin with " + (10 + this.traits.start * 8 + this.help()) }, lost_buttons());
     } else if this.phase == "won" && this.wait <= 0.0 {
         let new_one = this.choice.len() > 0;
         rect(0.05, 0.33, 0.9, if new_one { 1.0 } else { 0.86 }, 0.06, "#1d1538f2");

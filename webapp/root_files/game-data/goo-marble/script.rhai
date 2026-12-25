@@ -179,7 +179,7 @@ fn on_key(key) {
 }
 fn status() { if this.on_map() { "" } else { this.trek_name() + ", " + this.maze.name + ". Sparks: " + this.got() + " of " + this.sparks.len() + ". Falls: " + this.falls } }
 fn finished() { false }
-fn share() { let n = this.trek_total(); if n > 0 { n + " stars in the hanging mazes of Goo Marble!" } else { "" } }
+fn share() { let n = this.trek_total(); if n > 0 { counted(n, "star") + " in the hanging mazes of Goo Marble!" } else { "" } }
 
 /* ---- Mazes without end ---- */
 
@@ -249,7 +249,7 @@ fn draw() {
     this.draw_moving(l);
     this.draw_goo();
     this.draw_words();
-    if this.phase == "done" { this.draw_trek_end(#{ title: if this.won == 3 { "Splendid!" } else { "You're out!" }, good: true, stars: this.won, goo: "hero", says: if this.got() < this.sparks.len() { "You found " + this.got() + " of 3 sparks" } else if this.falls > 1 { "You fell " + this.falls + " times. Once is fine" } else { "Every spark, and hardly a fall" } }); }
+    if this.phase == "done" { this.draw_trek_end(#{ title: if this.won == 3 { "Splendid!" } else { "You're out!" }, good: true, stars: this.won, goo: "hero", says: if this.got() < this.sparks.len() { "You found " + this.got() + " of 3 sparks" } else if this.falls > 1 { "You fell " + counted(this.falls, "time") + ". Once is fine" } else { "Every spark, and hardly a fall" } }); }
     if demo() && this.phase == "done" { this.draw_demo_plan("light"); }
     this.draw_talk();
 }
@@ -261,9 +261,9 @@ fn draw_far(l) {
     if model("isles " + this.maze.land) {
         for i in 0..11 {
             let x = (luck(i + 60) - 0.5) * 30.0; let z = i * 3.6 - 20.0; let y = -luck(i + 70) * 3.0; let w = 3.2 + luck(i + 80) * 3.0;
-            solid_can(#{ x: x, y: y - 1.1, z: z, w: w * 0.62, h: 2.6, top: 1.55, round: 0.2, color: mix(l.side, l.sky[1], 0.45), look: "glow" });
-            solid_can(#{ x: x, y: y + 0.3, z: z, w: w, h: 0.5, round: 0.22, color: mix(mix(l.floor, l.wall, 0.5), l.sky[1], 0.3), look: "glow" });
-            solid_can(#{ x: x + w * 0.16, y: y + 0.56, z: z - w * 0.12, w: w * 0.5, h: 0.4, round: 0.18, color: mix(mix(l.floor, l.wall, 0.25), l.sky[1], 0.25), look: "glow" });
+            solid_can(#{ x: x, y: y - 1.1, z: z, w: w * 0.62, h: 2.6, top: 1.55, round: 0.2, color: l.side, look: "stone" }); solid_can(#{ x: x + w * 0.05, y: y - 2.7, z: z, w: w * 0.3, h: 2.2, top: 1.9, round: 0.15, color: mix(l.side, "#1a1040", 0.15), look: "stone" });
+            solid_can(#{ x: x, y: y + 0.3, z: z, w: w, h: 0.5, round: 0.2, color: mix(l.floor, l.wall, 0.5), look: if this.maze.land == 0 { "grass" } else { "stone" } });
+            solid_can(#{ x: x + w * 0.16, y: y + 0.56, z: z - w * 0.12, w: w * 0.5, h: 0.4, round: 0.18, color: mix(l.floor, l.wall, 0.25), look: if this.maze.land == 0 { "grass" } else { "stone" } });
             if i % 2 == 0 { solid_tree(#{ x: x - w * 0.2, y: y + 0.5, z: z + w * 0.12, w: 1.3, h: 1.9, color: mix(l.wall, "#5fbf6a", 0.6), trunk: "#7a5a4a", seed: i + 3 }); }
         }
         end_model();
@@ -277,11 +277,11 @@ fn draw_maze(l) {
         if s.slide != () || s.spin != () { continue; }
         let map = #{ x: s.x, y: s.y, z: s.z, w: s.w, h: s.h, d: s.d ?? s.w };
         switch s.show {
-            "floor" => { map.w -= 0.02; map.d -= 0.02; map.round = 0.1; map.color = l.floor; solid_block(map); map.y -= 0.36; map.h = 0.42; map.w -= 0.24; map.d -= 0.24; map.round = 0.18; map.color = l.side; solid_block(map); }
+            "floor" => { map.w -= 0.02; map.d -= 0.02; map.round = 0.1; map.color = l.floor; solid_block(map); map.y -= 0.36; map.h = 0.42; map.w -= 0.24; map.d -= 0.24; map.round = 0.18; map.color = l.side; map.look = "stone"; solid_block(map); }
             "ice" => { map.round = 0.08; map.color = "#8fe4ff"; map.look = "jelly"; solid_block(map); }
             "mud" => { map.round = 0.12; map.color = "#8a5a3c"; solid_block(map); }
             "wall" => { map.w -= 0.06; map.d -= 0.06; map.round = 0.16; map.color = l.wall; solid_block(map); map.y += 0.4; map.h = 0.1; map.w -= 0.3; map.d -= 0.3; map.round = 0.05; map.color = mix(l.wall, "#ffffff", 0.35); solid_block(map); }
-            "rail" => { map.round = 0.06; map.color = l.rail; solid_block(map); }
+            "rail" => { map.round = 0.06; map.color = l.rail; solid_block(map); map.y += map.h / 2.0; map.h = 0.07; map.w += 0.06; map.d += 0.06; map.round = 0.03; map.color = l.trim; solid_block(map); }
             "bumper" => { map.round = 0.1; map.color = "#ff5f9a"; map.remove("d"); solid_can(map); map.y += 0.05; map.h = 0.2; map.w += 0.12; map.color = "#ffffff"; solid_can(map); }
             "hub" => { map.round = 0.1; map.color = l.trim; map.remove("d"); solid_can(map); }
             _ => {}
@@ -290,7 +290,7 @@ fn draw_maze(l) {
     // Squares of a slightly different color, so it's plain how far things are, and what's painted on the floor
     for f in 0..this.maze.floors.len() { let rows = this.maze.floors[f]; let y = at_y(f) + 0.004; for r in 0..rows.len() { for c in 0..rows[r].len() {
         let s = rows[r].sub_string(c, 1); let x = this.at_x(c); let z = at_z(r);
-        if is_floor(s) && s != "i" && s != "m" && s != "#" && (r + c) % 2 == 0 { solid_block(#{ x: x, y: y, z: z, w: 1.4, h: 0.012, d: 1.4, color: mix(l.floor, "#ffffff", 0.22) }); }
+        if is_floor(s) && s != "i" && s != "m" && s != "#" { let light = (r + c) % 2 == 0; solid_block(#{ x: x, y: y - 0.02, z: z, w: 1.38, h: 0.05, d: 1.38, round: 0.02, color: if light { mix(l.floor, "#ffffff", 0.3) } else { mix(l.floor, l.wall, 0.16) }, look: "stone" }); }
         if s == "m" { for k in 0..3 { solid_ball(#{ x: x + (luck(r * 9 + c + k) - 0.5) * 0.9, y: y, z: z + (luck(r * 5 + c + k * 7) - 0.5) * 0.9, w: 0.4, h: 0.1, d: 0.34, color: "#a87450" }); } }
         if s == "S" { solid_can(#{ x: x, y: y + 0.01, z: z, w: 1.1, h: 0.03, color: l.trim }); solid_can(#{ x: x, y: y + 0.02, z: z, w: 0.8, h: 0.03, color: "#ffffff" }); }
         let turn = switch s { "^" => 0, ">" => -90, "v" => 180, "<" => 90, _ => () };
@@ -344,9 +344,28 @@ fn draw_words() {
 fn spots_map() { #{ id: "map", x: 0.03, y: 0.03, w: 0.12, h: 0.12, label: "The map of mazes" } }
 fn draw_sky_map() {
     let h = view_height(); let l = content("lands")[["meadow", "canyon", "frost", "gloom"][this.trek.page]];
-    plain_rect(0, 0, 1, h, mix(l.sky[0], l.sky[1], 0.35)); glow(-0.3, h * 0.55, 1.6, 0.9, 0.4, fade(l.sky[1], 0.7));
-    for i in 0..5 { let x = luck(i + this.trek.page * 7) * 0.8 + wave(0.2, i) * 0.02; let y = 0.25 + i * 0.22; oval(x, y, 0.24, 0.07, fade("#ffffff", 0.35)); oval(x + 0.05, y - 0.035, 0.13, 0.09, fade("#ffffff", 0.35)); }
-    for p in this.trek_map().places { rect(p[0] - 0.12, p[1] + 0.03, 0.24, 0.07, 0.035, l.side); rect(p[0] - 0.13, p[1] + 0.005, 0.26, 0.055, 0.027, l.floor); }
+    // The sky you roll in, and an island under each maze
+    camera_flat(0, 13, 13, 0, 0, 0, 12);
+    sky(l.sky[0], l.sky[1]); sunlight(l.sun[0], l.sun[1], l.sun[2], l.sun[3]);
+    let grass = if this.trek.page == 0 { "grass" } else { "stone" }; let name = "stop isle " + this.trek.page;
+    if model(name) {
+        solid_can(#{ x: 0, y: -0.85, z: 0, w: 1.7, h: 1.3, top: 1.6, round: 0.15, color: l.side, look: "stone" }); solid_can(#{ x: 0.1, y: -1.9, z: 0, w: 0.8, h: 1.2, top: 2.0, round: 0.12, color: mix(l.side, "#1a1040", 0.18), look: "stone" });
+        solid_can(#{ x: 0, y: -0.1, z: 0, w: 3.1, h: 0.36, round: 0.16, color: mix(l.floor, l.wall, 0.45), look: grass });
+        solid_tree(#{ x: -1.05, y: 0.05, z: -0.75, w: 0.8, h: 1.25, color: mix(l.wall, "#5fbf6a", 0.6), trunk: "#7a5a4a", seed: this.trek.page + 2 });
+        solid_ball(#{ x: 1.1, y: 0.12, z: -0.6, size: 0.5, color: l.side, look: "stone" }); solid_ball(#{ x: 0.72, y: 0.1, z: -0.95, size: 0.32, color: l.side, look: "stone" });
+        end_model();
+    }
+    let i = 0;
+    for p in this.trek_map().places { let g = on_ground(p[0], p[1] + 0.045, 0); if g != () { solid_model(name, #{ x: g.x, y: wave(0.6, i * 1.7) * 0.05, z: g.z, turn: i * 70 }); } i += 1; }
+    if model("map clouds " + this.trek.page) {
+        for i in 0..16 {
+            let across = if i < 6 { (luck(i + 11) - 0.5) * 12.0 } else { (if i % 2 == 0 { 1 } else { -1 }) * (7.0 + luck(i + 11) * 9.0) };
+            let z = (i % 8 - 3.5) * 3.0; let big = 1.8 + luck(i + 40) * 2.0;
+            for k in 0..3 { solid_ball(#{ x: across + (k - 1) * big * 0.5, y: (k % 2) * 0.3, z: z, w: big, h: big * 0.45, d: big * 0.7, color: mix("#ffffff", l.sky[1], 0.25) }); }
+        }
+        end_model();
+    }
+    solid_model("map clouds " + this.trek.page, #{ x: wave(0.12, 0) * 0.8, y: -5.5, z: 0 });
     this.draw_trek();
 }
 

@@ -820,8 +820,9 @@ fn draw() {
 
 fn draw_menu() {
     let high = view_height();
-    rect(-1.6, -0.6, 4.2, high + 1.2, 0.0, "#1b235078");
-    text("Goo Hockey", 0.5, 0.2, 0.145, "light");
+    // (Only the part behind the words is dark, so the rink and its crowd stay bright)
+    glow(-0.1, 0.02, 1.2, high - 0.1, 0.35, "#1b2350b0");
+    text("Goo Hockey", 0.504, 0.21, 0.145, "#1b2350b0"); text("Goo Hockey", 0.5, 0.2, 0.145, "light");
     goo(#{ name: "menu you", x: 0.12, y: 0.31, size: 0.24, color: "blue", mood: "joy", look_x: 0.6 });
     goo(#{ name: "menu puck", x: 0.43, y: 0.4, size: 0.14, color: "puck", mood: "surprised", foot: 0 });
     goo(#{ name: "menu foe", x: 0.64, y: 0.31, size: 0.24, color: "red", mood: "happy", eyes: "slits", look_x: -0.6 });

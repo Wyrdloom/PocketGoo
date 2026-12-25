@@ -791,10 +791,9 @@ fn draw_pour() {
         solid_can(#{ x: p[0], y: 0.13, z: p[1], w: 1.5, h: 0.1, round: 0.04, color: if c.picked == i { "star" } else { "light" }, look: if c.picked == i { "glow" } else { "plain" } });
         for k in 0..j.len() {
             let look = content("pours")[j[k]]; let y = 0.36 + up + k * 0.55 + 0.25;
-            solid_can(#{ x: p[0], y: y, z: p[1], w: 1.08, h: 0.56, round: 0.06, color: look[0], look: "jelly" });
+            solid_can(#{ x: p[0], y: y, z: p[1], w: 1.14, h: 0.55, round: 0.015, color: look[0], look: "jelly" });
         }
-        solid_can(#{ x: p[0], y: 0.25 + up + tall / 2.0, z: p[1], w: 1.26, h: tall + 0.1, round: 0.12, color: fade("#e4f4ff", 0.22) });
-        solid_can(#{ x: p[0], y: 0.3 + up + tall, z: p[1], w: 1.36, h: 0.1, round: 0.05, color: fade("#ffffff", 0.55) });
+        draw_jar(p[0], 0.2 + up, p[1], 1.26, tall + 0.1);
         if full { solid_goo(#{ name: "jar goo" + i, x: p[0], y: 0.32 + up + tall, z: p[1], size: 0.8, color: content("pours")[j[0]][0], mood: "joy" }); }
     }
     // A sign for each color, so nobody has to go by color alone
@@ -1231,7 +1230,7 @@ fn kind_spots() {
         8 => for i in 0..c.jars.len() { let p = this.jar_x(i); let says = if c.jars[i].len() == 0 { "empty" } else { "" }; for k in 0..c.jars[i].len() { says = content("pours")[c.jars[i][k]][2] + (if k > 0 { ", " } else { "" }) + says; } all.push(spot_around("k" + i, p[0], 1.1, p[1], 0.2, 0.3, "Jar " + (i + 1) + ": " + says)); },
         9 => for i in 0..c.count { let p = this.singer_place(i); all.push(spot_around("k" + i, p[0], 0.8, p[1], 0.3, 0.27, content("singers")[i][3])); },
         11 => for r in 0..c.size { for k in 0..c.size { let b = this.picture_box(r, k); b.id = "k" + (r * c.size + k); b.label = "Row " + (r + 1) + ", column " + (k + 1) + if c.on[r][k] { ", filled" } else { "" }; all.push(b); } },
-        12 => for i in 0..4 { let b = this.option_box(i); b.id = "k" + i; b.label = "" + c.rounds[c.at].options[i] + " blocks"; all.push(b); },
+        12 => for i in 0..4 { let b = this.option_box(i); b.id = "k" + i; b.label = counted(c.rounds[c.at].options[i], "block"); all.push(b); },
         _ => {}
     }
     all

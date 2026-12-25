@@ -4,9 +4,19 @@
 // `things` starts with the walls, then the pins still in, then what moves: #{ kind, x, y, size or w and h, ... }.
 
 fn start(puzzle) {
-    let game = #{ room: first_level() - 1, stars: [], pins: [], things: [], left: 0.0, calm: 0.0, time: 0.0, gems: 0, saved: 0, hero: #{ x: 0.0, y: 0.0 }, phase: "play", pulled: 0, ending: 0.0, quiet: 0.0, by: "" };
+    let game = #{ room: first_level() - 1, stars: [], pins: [], things: [], left: 0.0, calm: 0.0, time: 0.0, gems: 0, saved: 0, hero: #{ x: 0.0, y: 0.0 }, phase: "play", pulled: 0, ending: 0.0, quiet: 0.0, by: "", trek: new_trek() };
     game.build();
     game
+}
+
+// Its map, with ten rooms to a page. Past the last page they just count on
+fn journey() { let pages = []; for i in 0..4 { pages.push("Rooms " + (i * 10 + 1) + " to " + (i * 10 + 10)); } #{ pages: pages, each: 10, called: "Room", daily: false, back: "Back" } }
+fn begin(n) { this.room = n - 1; this.build(); }
+// A game kept from before there was a map has every star it won on it
+fn catch_up() {
+    if this.trek != () { return; }
+    this.trek = new_trek();
+    this.trek.stars = this.stars; this.trek.reached = max(this.stars.len(), this.room) + 1;
 }
 
 // A made room. Things wait behind pins in two or three columns, over a room of one of these kinds:
@@ -86,7 +96,7 @@ fn build() {
     let plan = make_level(this.room + 1);
     this.pins = plan.pins;
     this.things = [];
-    this.gems = 0; this.saved = 0; this.phase = "play"; this.pulled = 0; this.calm = 0.0; this.left = 0.0; this.ending = 0.0; this.quiet = 0.0; this.by = "";
+    this.gems = 0; this.saved = 0; this.phase = "play"; this.pulled = 0; this.calm = 0.0; this.left = 0.0; this.ending = 0.0; this.quiet = 0.0; this.by = ""; this.order = plan.order; this.out = []; this.tip = ();
     let wide = plan.rows[0].len();
     let high = plan.rows.len();
     // The stone, in as few boxes as it takes
@@ -122,11 +132,14 @@ fn build() {
 
 /* ---- Playing ---- */
 
-fn buttons() { if this.phase == "won" { [["next", "Next", "Next room"], ["again", "Again", "Play this room again"]] } else { [["again", "Try again"]] } }
+fn buttons() { if this.phase == "won" { [["next", "Next", "Next room"], ["again", "Again", "Play this room again"], ["map", "Map"]] } else { [["again", "Try again"], ["show", "Show me", "Try again, with a hint"]] } }
+fn hint_button() { #{ id: "hint", x: 0.335, y: 0.03, w: 0.27, h: 0.085, label: "Show which pin to pull" } }
 fn spots() {
+    this.catch_up();
+    if this.on_map() { return this.trek_spots(); }
     if this.phase != "play" { return card_spots(this.buttons()); }
-    let all = [];
-    if this.pulled > 0 { all.push(#{ id: "again", x: 0.33, y: 1.385, w: 0.34, h: 0.095, label: "Start this room again" }); }
+    let all = [hint_button()];
+    if this.pulled > 0 { all.push(#{ id: "again", x: 0.33, y: 1.385, w: 0.34, h: 0.095, label: "Start this room again" }); } else { all.push(#{ id: "map", x: 0.33, y: 1.385, w: 0.34, h: 0.095, label: "Map of the rooms" }); }
     for t in this.things {
         if t.kind != "pin" { continue; }
         let p = this.pins[t.pin];
@@ -144,8 +157,13 @@ fn spots() {
 fn knob(p) { if p[1] == p[3] { [p[0] + (if p[0] > p[2] { 0.55 } else { -0.55 }), p[1]] } else { [p[0], p[1] + (if p[1] > p[3] { 0.55 } else { -0.55 })] } }
 
 fn on_spot(id) {
-    if id == "again" { sound("tap"); this.build(); return true; }
-    if id == "next" { sound("tap"); this.room += 1; this.build(); return true; }
+    this.catch_up();
+    if this.on_map() { return this.trek_spot(id); }
+    if id == "map" { sound("tap"); this.trek.level = this.room + 1; this.tip = (); this.open_trek(); return "keep"; }
+    if id == "again" { sound("tap"); return this.trek_play(this.room + 1); }
+    if id == "next" { sound("tap"); return this.trek_play(this.room + 2); }
+    if id == "show" { this.build(); return this.hint_pressed(); }
+    if id == "hint" { return this.hint_pressed(); }
     // (Won already, a moment before the card: one more pin could only spoil it)
     if this.is_sure() { return "keep"; }
     let pin = parse_int(id.sub_string(3));
@@ -153,6 +171,8 @@ fn on_spot(id) {
         if this.things[i].kind == "pin" && this.things[i].pin == pin {
             this.things.remove(i);
             this.pulled += 1;
+            if this.out != () { this.out.push(pin); }
+            this.tip = ();
             this.calm = 0.0;
             this.quiet = 0.0;
             sound("pull");
@@ -164,7 +184,29 @@ fn on_spot(id) {
     false
 }
 
+// The first press rings the next pin of an order that works, and the next one pulls it. Once another was pulled before its
+// turn, the room starts over
+fn hint_pressed() {
+    if this.is_sure() { return "keep"; }
+    let tip = this.tip;
+    if tip != () {
+        if tip.pin == () { this.build(); return this.hint_pressed(); }
+        if this.calm > 0.7 || this.quiet > 4.0 { return this.on_spot("pin" + tip.pin); }
+        this.tip.says = "Let everything settle first";
+        return "keep";
+    }
+    let out = this.out; let order = this.order ?? []; let good = out != () && out.len() <= order.len();
+    if good { for i in 0..out.len() { if out[i] != order[i] { good = false; } } }
+    // (All of them are out, and what they let go is on its way)
+    if good && out.len() == order.len() { if this.quiet < 6.0 { return "keep"; } good = false; }
+    sound("idea");
+    this.tip = if good { #{ pin: order[out.len()], says: if out.len() == 0 { "This one first. Hint again pulls it" } else { "Now this one. Hint again pulls it" } } } else { #{ says: "Another pin should go first. Hint again starts over" } };
+    "keep"
+}
+
 fn on_frame(seconds) {
+    this.catch_up();
+    if this.on_map() { return false; }
     this.time += seconds;
     if demo() { if this.demo_level(seconds) { return true; } this.demo_pull(seconds); }
     if this.phase == "won" || this.phase == "lost" { return true; }
@@ -262,12 +304,15 @@ fn demo_pull(seconds) {
 // The pin it's about to pull
 fn demo_pin() { if demo() && this.auto != () && this.phase == "play" && this.auto.way != () && this.auto.way.len() > 0 && this.auto.rest > 0.1 { this.auto.way[0] } else { -1 } }
 
+// The pin that a hint or the demo means
+fn meant() { if this.tip != () && this.tip.pin != () && this.phase == "play" { this.tip.pin } else { this.demo_pin() } }
 fn earned() { if this.saved * 6 >= this.gems * 5 { 3 } else if this.saved * 2 >= this.gems { 2 } else { 1 } }
 
 fn end_well() {
     this.phase = "won";
     while this.stars.len() <= this.room { this.stars.push(0); }
     this.stars[this.room] = max(this.stars[this.room], this.earned());
+    this.trek.level = this.room + 1; this.trek_won(this.earned());
     sound("win");
     fireworks(["gem1", "gem2", "gem3", "hero"], 0.5);
 }
@@ -283,14 +328,17 @@ fn end_badly(by) {
 
 fn is_sure() { this.phase == "play" && this.ending > 0.0 && this.saved * 4 >= this.gems }
 fn on_key(key) {
+    if this.on_map() { return this.trek_key(key); }
+    if key == "m" { for s in this.spots() { if s.id == "map" { return this.on_spot("map"); } } return false; }
     if key == "r" { this.build(); return true; }
+    if key == "h" && this.phase == "play" { return this.hint_pressed(); }
     // (Space and Enter would press the only button left, and start over a room that's about to be won)
     (key == " " || key == "Enter") && this.is_sure()
 }
 
 fn finished() { false }
 
-fn status() { "Room " + (this.room + 1) + ". " + this.saved + " of " + this.gems + " gems" }
+fn status() { this.catch_up(); if this.on_map() { return "The map. " + counted(this.trek_total(), "star") + " so far"; } "Room " + (this.room + 1) + ". " + this.saved + " of " + this.gems + " gems" }
 
 /* ---- Drawing ---- */
 
@@ -308,8 +356,9 @@ fn draw() {
     let middle = up((0.75 - 0.225) / unit());
     camera_flat(5.5, middle, 20.0, 5.5, middle, 0.0, across);
     solid_block(#{ x: 5.5, y: up(6.5), z: -1.3, w: 10.9, h: 12.9, d: 0.4, color: "back", look: "stone" });
-    solid_block(#{ x: 5.5, y: up(13.75), z: -0.4, w: 30, h: 1.5, d: 4, color: "grass", look: "grass" });
+    solid_block(#{ x: 5.5, y: up(17.0), z: -0.4, w: 70, h: 8.0, d: 4, color: "grass", look: "grass" });
     for i in 0..5 { solid_block(#{ x: 0.75 + i * 2.375, y: up(-0.3), z: -0.2, w: 1.3, h: 0.7, d: 1.5, round: 0.08, color: "stone", look: "stone" }); }
+    if this.on_map() { this.draw_trek(); return; }
     let drops = 0;
     for t in this.things {
         let y = up(t.y);
@@ -334,8 +383,15 @@ fn draw() {
     solid_goo(#{ name: "hero", x: hero.x, y: up(hero.y + 0.5), z: 0.2, w: 1.0, h: 0.95, turn: if hero.x < 4 { 18 } else { -10 }, color: "hero", mood: if lost { "dizzy" } else if this.phase == "won" || changed("saved", this.saved) > 0.0 { "joy" } else { "happy" } });
 
     badge("Room " + (this.room + 1), 0.03, 0.03, 0.27);
-    badge(this.saved + "/" + this.gems + " gems", 0.64, 0.03, 0.33);
-    if this.phase == "play" && this.pulled > 0 { rect(0.33, 1.385, 0.34, 0.095, 0.045, "button"); text("Try again", 0.5, 1.433, 0.044, "light"); }
+    badge(this.saved + "/" + counted(this.gems, "gem"), 0.64, 0.03, 0.33);
+    if this.phase == "play" {
+        draw_button(hint_button(), "Hint");
+        if this.tip != () {
+            if this.tip.pin != () { let k = seen_at(knob(this.pins[this.tip.pin])); let g = 0.1 + 0.012 * wave(1.4, 0); ring(k[0] - g / 2, k[1] - g / 2, g, g, 0.02, "ink"); ring(k[0] - g / 2 + 0.004, k[1] - g / 2 + 0.004, g - 0.008, g - 0.008, 0.012, "hint"); }
+            hint(this.tip.says, 0.17);
+        }
+    }
+    if this.phase == "play" { rect(0.33, 1.385, 0.34, 0.095, 0.045, "button"); text(if this.pulled > 0 { "Try again" } else { "Map" }, 0.5, 1.433, 0.044, "light"); }
     if this.phase == "won" || lost {
         let says = if !lost { "Treasure!" } else { switch this.by { "lava" => "The lava got through", "spike" => "It reached your goo", "rock" => "Mind the rock!", _ => "Too few gems left" } };
         draw_card(#{ title: says, good: !lost, stars: if !lost { this.earned() }, goo: "hero" }, this.buttons());
@@ -349,6 +405,6 @@ fn pin(t) {
     let end = [p[2] * 1.0, p[3] * 1.0];
     let long = distance(k[0], k[1], end[0], end[1]);
     solid_can(#{ x: (k[0] + end[0]) / 2, y: up((k[1] + end[1]) / 2), z: 0.75, w: 0.24, h: long, round: 0.08, roll: if flat { 90 } else { 0 }, color: "pin" });
-    solid_ball(#{ x: k[0], y: up(k[1]), z: 0.95, size: if this.demo_pin() == t.pin { 0.76 + 0.08 * sin(this.time * 9.0) } else { 0.62 }, color: if this.demo_pin() == t.pin { "light" } else { "knob" } });
+    solid_ball(#{ x: k[0], y: up(k[1]), z: 0.95, size: if this.meant() == t.pin { 0.76 + 0.08 * sin(this.time * 9.0) } else { 0.62 }, color: if this.meant() == t.pin { "light" } else { "knob" } });
     solid_ball(#{ x: k[0], y: up(k[1]), z: 1.2, size: 0.3, color: "bad" });
 }

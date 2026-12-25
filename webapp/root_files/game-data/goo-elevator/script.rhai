@@ -70,7 +70,7 @@ fn join(from, to, wish) {
     this.sent += 1; if wish != "" { this.wished += 1; }
     this.goos.push(#{ id: this.sent, from: from, to: to, wish: wish, had: false, pal: -1, at: "wait", x: -6.2, y: from * 1.0, lift: 0, seat: 0, left: this.plan[3] * 1.0, stops: 0, t: 0.0, kind: this.dice(12) });
 }
-fn mark_wish(i) { if !this.goos[i].had { this.goos[i].had = true; this.granted += 1; this.goos[i].t = 1.2; let at = this.view(this.goos[i].x, this.goos[i].y * this.step_up() + 1.0); burst(at[0], at[1], "pink", 10); sound("wish"); } }
+fn mark_wish(i) { if !this.goos[i].had { this.goos[i].had = true; this.granted += 1; this.goos[i].t = 1.2; let at = this.view(this.out(this.goos[i].x), this.goos[i].y * this.step_up() + 1.0); burst(at[0], at[1], "pink", 10); sound("wish"); } }
 
 /* ---- Riding ---- */
 
@@ -114,7 +114,7 @@ fn board(i) {
     for k in 0..this.goos.len() {
         let g = this.goos[k]; if g.at != "wait" || g.from != f || taken.len() >= seats() { continue; }
         let seat = 0; while taken.contains(seat) { seat += 1; } taken.push(seat);
-        if g.left < 5.0 { let at = this.view(g.x, f * this.step_up() + 1.0); rise("Just in time!", limit(at[0], 0.25, 0.75), at[1], 0.055, "#4a2a90"); }
+        if g.left < 5.0 { let at = this.view(this.out(g.x), f * this.step_up() + 1.0); rise("Just in time!", limit(at[0], 0.25 - beside(), 0.75 + beside()), at[1], 0.055, "#4a2a90"); }
         this.goos[k].at = "ride"; this.goos[k].lift = i; this.goos[k].seat = seat; this.lifts[i].open = max(this.lifts[i].open, 0.4); sound("hop");
         if g.pal >= 0 { for m in 0..this.goos.len() { if this.goos[m].id == g.pal && this.goos[m].at == "ride" && this.goos[m].lift == i { this.mark_wish(k); this.mark_wish(m); } } }
     }
@@ -189,12 +189,12 @@ fn spots() {
     if this.on_map() { return this.trek_spots(); }
     if this.trek.screen == "end" { return this.trek_end_spots(); }
     if this.won > 0 { return []; }
-    [#{ id: "map", x: 0.03, y: 0.03, w: 0.12, h: 0.1, label: "Open the map" }]
+    [#{ id: "map", x: if beside() > 0.0 { 0.02 - beside() } else { 0.03 }, y: 0.03, w: 0.12, h: 0.1, label: "Open the map" }]
 }
 fn on_spot(id) { if this.talk_spot(id) { return "keep"; } if this.trek.screen == "play" && id == "map" { sound("tap"); this.open_trek(); return "keep"; } this.trek_spot(id) }
 fn status() { "" }
 fn finished() { false }
-fn share() { if this.trek.screen != "end" { return ""; } let line = ""; for i in 0..3 { line += if i < this.won { "⭐" } else { "▫️" }; } "Goo Elevator, " + this.trek_name() + "\n" + line + " " + this.home + " rides, " + this.granted + " of " + this.wished + " wishes" }
+fn share() { if this.trek.screen != "end" { return ""; } let line = ""; for i in 0..3 { line += if i < this.won { "⭐" } else { "▫️" }; } "Goo Elevator, " + this.trek_name() + "\n" + line + " " + counted(this.home, "ride") + ", " + this.granted + " of " + this.wished + " wishes" }
 
 /* ---- A demo ---- */
 
@@ -236,44 +236,71 @@ fn demo_next(i) {
 
 /* ---- Drawing ---- */
 
-fn set_view() { camera_flat(0.0, 11.2, 20.0, 0.0, 7.35, 0.0, 10.9); }
+// On a wide screen the halls are longer, so the house fills it, and what's over it goes to its sides. How far the screen
+// goes on beside the view, or 0 when there's too little for that
+fn beside() { let b = spare()[0]; if b < 0.5 { 0.0 } else { min(b, 1.3) } }
+fn seen_wide() { if beside() > 0.0 { 9.3 } else { 10.9 } }
+// How many times as long the halls are
+fn long() { let b = beside(); if b == 0.0 { 1.0 } else { limit(((0.5 + b - 0.36) * seen_wide() - 1.2) / 4.0, 1.0, 2.6) } }
+// Where a place in the hall is seen: what's at the lifts stays, and the rest lies farther out
+fn out(x) { this.out_by(x, long()) }
+fn out_by(x, k) { let edge = this.shaft(this.lifts.len() - 1) + 1.1; if abs(x) <= edge { x } else if x > 0 { edge + (x - edge) * k } else { -edge + (x + edge) * k } }
+fn set_view() { let w = seen_wide(); let up = if w < 10.0 { 6.75 } else { 7.35 }; camera_flat(0.0, up + 3.85, 20.0, 0.0, up, 0.0, w); }
+// Goos are as large as their floor has room for
+fn goo_size() { limit(this.step_up() * 0.54, 0.9, 1.15) }
 fn view(x, y) { set_view(); let at = on_screen(x, y, 0.6); if at == () { [0.5, 0.5] } else { [at.x, at.y] } }
 fn floor_color(f) { this.house.floors[f] }
 
 fn draw_house() {
     let n = this.floors(); let h = this.step_up(); let night = this.look == 2; let garden = this.house.garden;
     sunlight(-0.28, 0.3, 0.9, if night { 0.86 } else { 1.0 });
-    if model("house " + this.look + " " + garden) {
+    if !night { sky(["#4aa6f0", "#ff9f7a"][this.look], ["#e4f5ff", "#fff0cf"][this.look]); }
+    let k = long(); let half = this.out_by(5.15, k); let named = "house " + this.look + " " + garden + " " + (k * 20.0).round().to_int();
+    if model(named) {
         let edge = ["#f7f1ff", "#fff3e0", "#dfe6ff"][this.look]; let trim = ["#7a5cc8", "#e0564e", "#3a56b0"][this.look];
-        let fx = if this.lifts.len() > 1 { 3.08 } else { 2.7 };
+        let fx = this.out_by(if this.lifts.len() > 1 { 3.08 } else { 2.7 }, k); let door = half - 0.8; let glass = this.out_by(-3.6, k); let lamps = if k > 1.3 { [this.out_by(-1.95, k), this.out_by(3.7, k), this.out_by(-4.7, k)] } else { [-1.95] };
         for f in 0..n {
-            let y = f * h; let c = this.floor_color(f); let wall = mix(c, "#ffffff", 0.45);
-            put_box(0, y + h / 2.0, -1.15, 10.3, h, 0.3, wall); put_box(0, y - 0.03, 0.1, 10.3, 0.16, 2.6, edge); put_box(0, y + 0.18, -0.98, 10.0, 0.16, 0.06, mix(c, "#1d2a50", 0.25));
+            let y = f * h; let c = this.floor_color(f); let wall = mix(c, "#ffffff", 0.3); let low = mix(c, "#1d2a50", 0.22);
+            put_box(0, y + h / 2.0, -1.15, half * 2.0, h, 0.3, wall); put_box(0, y - 0.03, 0.1, half * 2.0, 0.16, 2.6, edge); put_box(0, y - 0.03, 1.4, half * 2.0, 0.07, 0.04, "#ffc83d");
+            // (Striped paper over a paneled foot, and a carpet along the hall)
+            for k in 0..((half * 2.0 - 0.7) / 0.6).to_int() + 1 { put_box(-half + 0.35 + k * 0.6, y + h * 0.66, -0.995, 0.26, h * 0.64, 0.02, mix(wall, "#ffffff", 0.22)); }
+            put_box(0, y + h * 0.18, -0.97, half * 2.0 - 0.3, h * 0.32, 0.06, low); for k in 0..((half * 2.0 - 0.7) / 0.96).to_int() + 1 { put_box(-half + 0.35 + k * 0.96, y + h * 0.18, -0.93, 0.8, h * 0.2, 0.05, mix(c, "#1d2a50", 0.1), 0.02); } put_box(0, y + h * 0.35, -0.94, half * 2.0 - 0.3, 0.07, 0.12, edge, 0.02);
+            put_box(0, y + 0.055, 0.35, half * 2.0 - 0.1, 0.03, 1.5, mix(trim, c, 0.35)); for z in [-0.33, 1.03] { put_box(0, y + 0.06, z, half * 2.0 - 0.1, 0.035, 0.09, "#ffd98a"); }
+            // A picture, and a lamp that hangs over the hall
+            let px = if this.lifts.len() > 1 { 0.0 } else { this.out_by(1.78, min(k, 1.5)) }; put_box(px, y + h * 0.58, -0.95, 0.56, h * 0.32, 0.08, "#ffc83d", 0.03); put_box(px, y + h * 0.58, -0.91, 0.42, h * 0.32 - 0.14, 0.06, ["#5fc8ff", "#ffe0a0", "#c8b4ff", "#a8ecc0"][f % 4]); put_ball(px + 0.05 * (f % 3 - 1), y + h * 0.54, -0.89, 0.2, ["#ff7ab0", "#4fb84a", "#ff8a5a"][f % 3]);
+            for lx in lamps { put_rod(lx, y + h - 0.25, 0.0, 0.03, 0.46, "#5a6088", 0, 0); solid_can(#{ x: lx, y: y + h - 0.48, z: 0.0, w: 0.46, h: 0.16, top: 0.4, round: 0.03, color: trim }); put_lamp(lx, y + h - 0.57, 0.0, 0.2, "#fff0b0"); }
             // A door to step out at, a window, and what makes each floor its own
-            put_box(4.35, y + h * 0.36, -0.95, 0.95, h * 0.68, 0.12, edge, 0.05); put_box(4.35, y + h * 0.35, -0.9, 0.76, h * 0.62, 0.12, mix(c, "#1d2a50", 0.38), 0.05); put_ball(4.1, y + h * 0.33, -0.8, 0.09, "#ffd84a");
+            put_box(door, y + h * 0.36, -0.95, 0.95, h * 0.68, 0.12, edge, 0.05); put_box(door, y + h * 0.35, -0.9, 0.76, h * 0.62, 0.12, mix(c, "#1d2a50", 0.38), 0.05); put_ball(door - 0.25, y + h * 0.33, -0.8, 0.09, "#ffd84a");
             if f == garden { for k in 0..5 { let x = fx - 0.7 + k * 0.36; stand_can(x, y + 0.05, -0.55, 0.34, 0.26, 1.15, "#d86a4a"); put_ball(x, y + 0.5, -0.55, 0.36, "#4fb84a"); put_ball(x + 0.03, y + 0.72, -0.45, 0.22, ["#ff7ab0", "#ffd84a", "#ffffff"][k % 3]); } }
             else if f == 0 { put_box(fx, y + 0.35, -0.55, 1.5, 0.6, 0.5, trim, 0.08); put_box(fx, y + 0.68, -0.52, 1.65, 0.1, 0.62, edge, 0.04); put_ball(fx + 0.4, y + 0.8, -0.45, 0.2, "#ffd84a"); }
             else if f % 3 == 1 { put_box(fx, y + 0.42, -0.6, 1.5, 0.42, 0.7, trim, 0.14); put_box(fx, y + 0.72, -0.85, 1.5, 0.6, 0.28, trim, 0.14); for s in [-1, 1] { put_box(fx + s * 0.76, y + 0.5, -0.55, 0.24, 0.5, 0.75, mix(trim, "#ffffff", 0.2), 0.1); } }
             else if f % 3 == 2 { put_box(fx, y + 0.62, -0.8, 1.4, 1.1, 0.4, mix(trim, "#ffffff", 0.35), 0.04); for r in 0..2 { for k in 0..6 { put_box(fx - 0.5 + k * 0.2, y + 0.42 + r * 0.46, -0.55, 0.13, 0.34, 0.1, ["#ff6f6f", "#ffd84a", "#5fc8ff", "#8fe08a"][(k + r + f) % 4]); } } }
             else { stand_can(fx, y + 0.05, -0.6, 0.5, 0.4, 1.2, edge); put_ball(fx, y + 0.75, -0.6, 0.75, "#4fb84a"); put_ball(fx - 0.25, y + 0.95, -0.5, 0.45, "#6fd06a"); }
-            put_box(-3.6, y + h * 0.6, -0.97, 1.5, h * 0.4, 0.06, edge, 0.04); put_box(-3.6, y + h * 0.6, -0.94, 1.34, h * 0.4 - 0.16, 0.06, if night { "#ffe9a0" } else { "#a8e4ff" }, 0.03);
+            for gx in if k > 1.6 { [glass - 1.9, glass + 1.5, fx + 2.6] } else { [glass] } {
+            put_box(gx, y + h * 0.5, -0.94, 1.3, h * 0.5, 0.1, edge, 0.04); put_box(gx, y + h * 0.5, -0.9, 1.1, h * 0.5 - 0.2, 0.08, if night { "#2f438f" } else { "#8fd8ff" }, 0.02); put_box(gx, y + h * 0.5, -0.86, 0.06, h * 0.5 - 0.2, 0.05, edge); put_box(gx, y + h * 0.5, -0.86, 1.1, 0.05, 0.05, edge);
+            for s in [-1, 1] { put_box(gx + s * 0.68, y + h * 0.49, -0.82, 0.3, h * 0.5, 0.14, trim, 0.06); put_box(gx + s * 0.7, y + h * 0.42, -0.76, 0.34, 0.06, 0.12, "#ffd98a", 0.02); } put_rod(gx, y + h * 0.77, -0.78, 0.07, 1.9, "#ffc83d", 0, 90);
+            }
         }
-        for i in 0..this.lifts.len() { let x = this.shaft(i); put_box(x, tall() / 2.0, -0.92, 2.1, tall(), 0.12, "#2c3560"); for s in [-1, 1] { put_box(x + s * 1.06, tall() / 2.0, -0.5, 0.12, tall(), 0.9, trim, 0.03); put_can(x + s * 0.8, tall() / 2.0, -0.8, 0.07, tall(), "#8a94b8"); } }
-        for s in [-1, 1] { put_box(s * 5.2, tall() / 2.0, 0.1, 0.24, tall(), 2.6, trim); }
-        put_box(0, tall() + 0.12, 0.1, 10.8, 0.3, 2.9, trim, 0.08); for k in 0..9 { put_ball(-4.8 + k * 1.2, tall() + 0.34, 1.2, 0.34, edge); }
+        for i in 0..this.lifts.len() { let x = this.shaft(i); put_box(x, tall() / 2.0, -0.92, 2.1, tall(), 0.12, "#2c3560"); for s in [-1, 1] { put_box(x + s * 1.06, tall() / 2.0, -0.5, 0.12, tall(), 0.9, trim, 0.03); put_can(x + s * 0.8, tall() / 2.0, -0.8, 0.07, tall(), "#8a94b8"); } for f in 0..n { put_box(x, f * h + h - 0.16, 0.0, 2.24, 0.22, 0.24, trim, 0.04); put_box(x, f * h + h - 0.27, 0.08, 1.98, 0.05, 0.14, "#ffc83d", 0.02); put_lamp(x, f * h + h - 0.16, 0.14, 0.13, "#ffe9a0"); } }
+        for s in [-1, 1] { put_box(s * (half + 0.05), tall() / 2.0, 0.1, 0.24, tall(), 2.6, trim); }
+        put_box(0, tall() + 0.12, 0.1, half * 2.0 + 0.5, 0.3, 2.9, trim, 0.08); for k in 0..((half * 2.0 - 0.7) / 1.2).to_int() + 1 { put_ball(-half + 0.35 + k * 1.2, tall() + 0.34, 1.2, 0.34, edge); }
         end_model();
     }
-    solid_model("house " + this.look + " " + garden, #{ x: 0, y: 0, z: 0 });
+    solid_model(named, #{ x: 0, y: 0, z: 0 });
     if night {
-        if model("night") { put_box(0, 8, -4.2, 40, 60, 0.2, "#1f2a66"); for k in 0..60 { put_lamp((luck(k * 3 + 1) - 0.5) * 24.0, 8.0 + luck(k * 5 + 2) * 16.0, -4.0, 0.05 + luck(k) * 0.07, "#fff6d0"); } put_lamp(4.2, 13.6, -4.0, 0.9, "#ffe9a0"); end_model(); }
+        if model("night") { put_box(0, 8, -4.2, 40, 60, 0.2, "#1f2a66"); for k in 0..60 { put_lamp((luck(k * 3 + 1) - 0.5) * 24.0, 8.0 + luck(k * 5 + 2) * 16.0, -4.0, 0.05 + luck(k) * 0.07, "#fff6d0"); }  end_model(); }
         solid_model("night", #{ x: 0, y: 0, z: 0 });
+        // The moon, where nothing hides it
+        if long() > 1.2 { put_lamp(half + 2.4, 12.4, -4.0, 1.3, "#ffe9a0"); } else { put_lamp(4.2, 13.6, -4.0, 0.9, "#ffe9a0"); }
     }
-    solid_block(#{ x: 0, y: -0.75, z: 0, w: 30, h: 1.3, d: 8, color: if night { "#3f6a7a" } else { "#79c653" }, look: "grass" });
+    solid_block(#{ x: 0, y: -3.1, z: 0, w: 64, h: 6.0, d: 8, color: if night { "#3f6a7a" } else { "#79c653" }, look: "grass" });
 }
 fn draw_lift(i) {
     let l = this.lifts[i]; let h = this.step_up(); let x = this.shaft(i); let y = l.y * h; let c = if this.lifts.len() > 1 && this.mine == i { "#ffd84a" } else { "#ffe9a0" };
     solid_block(#{ x: x, y: y + 0.07, z: 0.0, w: 1.94, h: 0.14, d: 1.5, round: 0.04, color: c }); solid_block(#{ x: x, y: y + h * 0.8, z: 0.0, w: 1.94, h: 0.14, d: 1.5, round: 0.04, color: c });
-    solid_block(#{ x: x, y: y + h * 0.43, z: -0.72, w: 1.86, h: h * 0.74, d: 0.06, color: "#fff6d8" });
+    solid_block(#{ x: x, y: y + h * 0.43, z: -0.72, w: 1.86, h: h * 0.74, d: 0.06, color: "#d8536a" });
+    solid_block(#{ x: x, y: y + h * 0.27, z: -0.67, w: 1.86, h: h * 0.38, d: 0.05, color: "#a83a56" }); solid_block(#{ x: x, y: y + h * 0.47, z: -0.64, w: 1.86, h: 0.07, d: 0.08, round: 0.02, color: c }); solid_block(#{ x: x, y: y + h * 0.62, z: -0.66, w: 0.8, h: h * 0.22, d: 0.05, round: 0.03, color: "#cfeaff" });
+    solid_can(#{ x: x, y: y + h * 0.74, z: 0.1, w: 0.5, h: 0.05, color: "#fff3c0", look: "glow" });
     for s in [-1, 1] { solid_block(#{ x: x + s * 0.93, y: y + h * 0.43, z: 0.68, w: 0.09, h: h * 0.74, d: 0.09, color: c }); }
     solid_can(#{ x: x, y: (y + h * 0.8 + tall()) / 2.0, z: -0.3, w: 0.06, h: max(tall() - y - h * 0.8, 0.02), color: "#aab2cc" });
     // A gate that slides aside
@@ -282,18 +309,18 @@ fn draw_lift(i) {
 }
 fn goo_colors() { ["#ff8fb8", "#ffc04a", "#8fe08a", "#b48cff", "#ff8a5a", "#5fd8d0", "#f0e060", "#ff9ae0", "#9ab8ff", "#c8e06a", "#e8a07a", "#d0d8f0"] }
 fn draw_goo(g) {
-    let h = this.step_up(); let looks = [["bow"], ["top_hat", "monocle"], ["sprout"], ["glasses"], ["fox_ears", "fox_tail"], ["beanie"], ["party_hat"], ["bunny_ears"], ["scarf"], ["straw_hat"], ["moustache"], ["headphones"]];
+    let h = this.step_up(); let size = this.goo_size(); let looks = [["bow"], ["top_hat", "monocle"], ["sprout"], ["glasses"], ["fox_ears", "fox_tail"], ["beanie"], ["party_hat"], ["bunny_ears"], ["scarf"], ["straw_hat"], ["moustache"], ["headphones"]];
     let mood = if g.at == "out" { "joy" } else if g.at == "stairs" { "angry" } else if g.wish == "quiet" { "sleepy" } else if g.at == "wait" && g.left < 9.0 { "worried" } else if g.t > 0.0 { "joy" } else { "happy" };
     let turn = if g.at == "out" { if g.x > 4.1 { 180 } else { 60 } } else if g.at == "stairs" { -70 } else if g.at == "wait" { 25 } else { 0 };
-    solid_goo(#{ name: "rider" + g.id, x: g.x, y: g.y * h + if g.at == "ride" { 0.14 } else { 0.05 } + if g.at == "wait" && g.left < 9.0 { max(wave(9.0, g.id), 0.0) * 0.1 } else { 0.0 }, z: if g.at == "ride" { 0.12 + g.seat % 2 * 0.25 } else { 0.55 }, size: 0.68, color: goo_colors()[g.kind], mood: mood, wears: looks[g.kind], turn: turn });
+    solid_goo(#{ name: "rider" + g.id, x: if g.at == "ride" { this.shaft(g.lift) + (g.x - this.shaft(g.lift)) * size } else { this.out(g.x) }, y: g.y * h + if g.at == "ride" { 0.14 } else { 0.05 } + if g.at == "wait" && g.left < 9.0 { max(wave(9.0, g.id), 0.0) * 0.1 } else { 0.0 }, z: if g.at == "ride" { [-0.2, 0.3][g.seat % 2] } else { 0.55 + (g.id % 2) * 0.25 }, size: size, color: goo_colors()[g.kind], mood: mood, wears: looks[g.kind], turn: turn });
 }
 fn wish_sign(w) { switch w { "pal" => "heart", "quiet" => "moon", _ => "flower" } }
 fn wish_color(w) { switch w { "pal" => "#ff6f9f", "quiet" => "#8fa8ff", _ => "#ff9f3a" } }
 // Where somebody's going, over their head: the floor's number in its color, with a wish beside it
 fn draw_bubble(g) {
     if g.at != "wait" && g.at != "ride" { return; }
-    let h = this.step_up(); let up = if g.at == "ride" { 1.12 + g.seat % 2 * 0.3 } else { 1.12 }; let at = this.view(g.x, g.y * h + min(up, h - 0.3)); let x = at[0]; let y = at[1]; let s = if g.at == "ride" { 0.046 } else { 0.056 };
-    if x < 0.02 { return; }
+    let h = this.step_up(); let up = this.goo_size() * 1.12 + 0.36 + if g.at == "ride" { g.seat % 2 * 0.3 } else { 0.0 }; let at = this.view(if g.at == "ride" { g.x } else { this.out(g.x) }, g.y * h + min(up, h - 0.12)); let x = at[0]; let y = at[1]; let s = (if g.at == "ride" { 0.046 } else { 0.056 }) * if beside() > 0.0 { 1.25 } else { 1.0 };
+    if x < 0.02 - beside() { return; }
     let c = this.floor_color(g.to);
     rect(x - s / 2.0 - 0.004, y - s / 2.0 - 0.004, s + 0.008, s + 0.008, 0.016, "light"); rect(x - s / 2.0, y - s / 2.0, s, s, 0.013, mix(c, "#1d2a50", 0.3)); text("" + (g.to + 1), x, y, s * 0.8, "light");
     if g.wish != "" && !g.had { let w = s * 0.72; plain_oval(x + s * 0.2, y - s * 0.95, w, w, "light"); sign(wish_sign(g.wish), x + s * 0.2 + w * 0.17, y - s * 0.95 + w * 0.17, w * 0.66, w * 0.66, wish_color(g.wish)); }
@@ -302,7 +329,7 @@ fn draw_bubble(g) {
 fn draw_plates() {
     let h = this.step_up(); let wanted = []; wanted.pad(this.floors(), false); for g in this.goos { if g.at == "ride" { wanted[g.to] = true; } }
     for f in 0..this.floors() {
-        let at = this.view(5.05, f * h + h * 0.62); let r = 0.034; let x = 0.955; let y = at[1]; let c = this.floor_color(f);
+        let at = this.view(5.05, f * h + h * 0.62); let r = 0.034; let x = if beside() > 0.0 { this.view(this.out(5.15) + 0.2, 0.0)[0] + 0.05 } else { 0.955 }; let y = at[1]; let c = this.floor_color(f);
         if wanted[f] { glow(x - r * 1.5, y - r * 1.5, r * 3.0, r * 3.0, r, "gold"); }
         plain_oval(x - r - 0.005, y - r - 0.005, r * 2.0 + 0.01, r * 2.0 + 0.01, if wanted[f] { "gold" } else { "light" }); plain_oval(x - r, y - r, r * 2.0, r * 2.0, mix(c, "#1d2a50", 0.3)); text("" + (f + 1), x, y, 0.045, "light");
         if f == this.house.garden { sign("flower", x - 0.02, y + r + 0.004, 0.04, 0.04, "#ff9f3a"); }
@@ -313,8 +340,11 @@ fn draw_plates() {
     }
 }
 fn draw_top() {
-    rect(0.03, 0.03, 0.12, 0.1, 0.035, paint("shade")); for i in 0..3 { rect(0.06, 0.056 + i * 0.019, 0.06, 0.01, 0.005, "light"); }
-    badge(this.trek_name(), 0.17, 0.037, 0.3); badge("check", "good", "" + this.home + "/" + this.plan[1], 0.485, 0.037, 0.225); star_badge(this.stars_now(), 0.725, 0.037, 0.245);
+    // (At the left end of a wide screen, one under the other)
+    let b = beside(); let a = if b > 0.0 { 0.02 - b } else { 0.03 };
+    rect(a, 0.03, 0.12, 0.1, 0.035, paint("shade")); for i in 0..3 { rect(a + 0.03, 0.056 + i * 0.019, 0.06, 0.01, 0.005, "light"); }
+    if b > 0.0 { badge(this.trek_name(), a, 0.15, 0.3); badge("check", "good", "" + this.home + "/" + this.plan[1], a, 0.255, 0.225); star_badge(this.stars_now(), a, 0.36, 0.245); }
+    else { badge(this.trek_name(), 0.17, 0.037, 0.3); badge("check", "good", "" + this.home + "/" + this.plan[1], 0.485, 0.037, 0.225); star_badge(this.stars_now(), 0.725, 0.037, 0.245); }
     if this.line_left > 0.0 { lines_in_pill(this.line, 0.185); }
     else if this.trek.level == 1 && !this.touched && this.goos.len() > 0 { let g = this.goos[0]; hint(if g.at == "wait" { "Tap floor " + (g.from + 1) + " to pick somebody up" } else { "Now tap floor " + (g.to + 1) }, 0.185); }
     else if this.trek.level == 1 && this.home == 0 && this.goos.len() > 0 && this.goos[0].at == "ride" { hint("Now tap floor " + (this.goos[0].to + 1), 0.185); }

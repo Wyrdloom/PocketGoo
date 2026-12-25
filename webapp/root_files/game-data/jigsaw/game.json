@@ -1,19 +1,21 @@
 {
     "name": "Jigsaw",
     "order": 2,
+    "music": "paper-boats",
     "icon": "puzzle-piece",
     "description": "Put a picture back together, with 16, 36, or 64 pieces. There is a new goo picture nearly every time.",
     "keywords": "picture puzzle, pieces",
     "how": [
         "Drag each piece from the tray to where it goes in the picture.",
         "You can tap a piece and then its place instead.",
-        "A piece only stays where it belongs. Take all the time you like."
+        "A piece only stays where it belongs. Take all the time you like.",
+        "**Peek** shows the picture faintly, **Sides** marks the pieces that go around the edge, and **Hint** shows where one goes. Press it again to put it in."
     ],
     "tips": [
-        "Start with the corners and edges, which have the fewest places to go.",
+        "Start with the corners and edges, which have the fewest places to go. **Sides** marks them.",
         "Then work by color. Pieces from one part of the picture go together."
     ],
-    "keys": "Move with the arrow keys, press Enter to choose a piece, then Enter again on its place.",
+    "keys": "Move with the arrow keys, press Enter to choose a piece, then Enter again on its place. P peeks at the picture, E marks the sides, and H gives a hint.",
     "background": "backdrop",
     "backdrop": "goo",
     "height": 1.62,
@@ -32,8 +34,8 @@
             {"name": "balloon", "after": 0, "chance": 0.3}
         ]
     },
-    "colors": { "backdrop": "#c3b0f5", "paper": "#fdf6e6", "ink": "#3a2d3f", "wood": "#7a58c8a6", "board": "#ffffff59", "loose": "#7a58c84d", "line": "#ffffffa6", "chosen": "#1546c0" },
-    "sounds": {
+    "colors": {"hint": "#ffd84e", "button": "#5a3fa8", "faint": "#e9e0fbc8", "dim": "#8a6fd0a0",  "backdrop": "#c3b0f5", "paper": "#fdf6e6", "ink": "#3a2d3f", "wood": "#7a58c8a6", "board": "#ffffff59", "loose": "#7a58c84d", "line": "#ffffffa6", "chosen": "#1546c0" },
+    "sounds": {"done": {"wave": "triangle", "from": 440, "to": 990, "time": 0.4, "volume": 0.35}, 
         "pick": { "wave": "sine", "from": 420, "to": 480, "time": 0.05, "volume": 0.2 },
         "place": { "wave": "triangle", "from": 340, "to": 520, "time": 0.1, "volume": 0.4 },
         "no": { "wave": "square", "from": 170, "to": 140, "time": 0.1, "volume": 0.1 }

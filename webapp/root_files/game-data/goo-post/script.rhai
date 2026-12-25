@@ -245,6 +245,14 @@ fn row() {
     let hint = if this.tip == () { "Hint" } else if this.tip.house < 0 { "Take back" } else { "Do it" }; let none = this.order.len() == 0;
     riddle_row([["undo", 1, "Undo", "Take the last stop back", none], ["again", 1, "Clear", "Plan the whole round again", none], ["hint", 1.1, hint, if this.tip == () { "Show the next good stop" } else { "Do what the hint says" }], ["go", 1.5, "Set off", "Walk the round", !this.is_whole()]])
 }
+// On a phone held sideways: the village, and beside it the name, the day, and the buttons
+fn sideways() { if this.trek.screen != "play" || this.talking() { () } else { [[0.0, 0.12, 1.0, 1.06], [0.02, 0.025, 0.96, 0.09], [0.02, 1.2, 0.96, 0.225], [0.02, 1.43, 0.96, 0.155]] } }
+fn look() {
+    let part = shown_part(0);
+    if part == () { camera_flat(0, 22.29, 1.15 + 20.07, 0, 0, 1.15, wide()); return; }
+    let across = wide() / part[2]; let x = (0.5 - part[0] - part[2] / 2.0) * across; let up = (part[1] + (0.8 - 0.12) * part[2] - 0.8) * across;
+    camera_flat(x, 22.29 + up * 0.669, 21.22 - up * 0.743, x, up * 0.669, 1.15 - up * 0.743, across);
+}
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.on_map() { return this.trek_spots(); }
@@ -254,9 +262,9 @@ fn spots() {
         let places = houses(this.rows());
         for h in 0..12 {
             let p = this.on_tile(places[h], 0.4); let i = this.order.index_of(h); let words = this.who(h).name;
-            if i >= 0 { words += ", stop " + (i + 1) + " at " + this.legs[i].at + " minutes"; } else if this.plan.mail.contains(h) { words += ", has mail"; } else { words += ", no mail"; }
+            if i >= 0 { words += ", stop " + (i + 1) + " at " + counted(this.legs[i].at, "minute"); } else if this.plan.mail.contains(h) { words += ", has mail"; } else { words += ", no mail"; }
             for q in this.plan.pairs { if q[0] == h { words += ", something to fetch for " + this.who(q[1]).name; } if q[1] == h { words += ", waits for something from " + this.who(q[0]).name; } }
-            if this.bed_time(h) < 9999 { words += ", goes to bed at " + this.bed_time(h) + " minutes"; }
+            if this.bed_time(h) < 9999 { words += ", goes to bed at " + counted(this.bed_time(h), "minute"); }
             all.push(#{ id: "h" + h, x: p.x - 0.07, y: p.y - 0.06, w: 0.14, h: 0.115, label: words });
         }
         all += this.row();
@@ -280,9 +288,9 @@ fn on_key(key) {
     switch key { "z" | "Backspace" => this.on_spot("undo"), "r" => this.on_spot("again"), "h" => this.on_spot("hint"), "g" => this.on_spot("go"), "m" => this.on_spot("map"), _ => false }
 }
 
-fn status() { if this.on_map() { "" } else { this.trek_name() + ". " + this.order.len() + " of " + this.plan.mail.len() + " stops, " + this.minutes + " minutes. Dark after " + this.dark } }
+fn status() { if this.on_map() { "" } else { this.trek_name() + ". " + this.order.len() + " of " + this.plan.mail.len() + " stops, " + counted(this.minutes, "minute") + ". Dark after " + this.dark } }
 fn finished() { false }
-fn share() { if this.trek.screen == "end" { "I took the mail to " + this.order.len() + " houses in " + this.minutes + " minutes, in Goo Post! The best is " + this.plan.best + "." } else { this.trek_total() + " stars in Goo Post!" } }
+fn share() { if this.trek.screen == "end" { "I took the mail to " + counted(this.order.len(), "house") + " in " + counted(this.minutes, "minute") + ", in Goo Post! The best is " + this.plan.best + "." } else { counted(this.trek_total(), "star") + " in Goo Post!" } }
 
 /* ---- What a demo does: stop after stop of the shortest round, as hints find them, and off it goes ---- */
 fn watch_start() { this.trek_away(); }
@@ -308,7 +316,7 @@ fn day_gone() { if this.trek.screen == "end" { min(1.15, this.minutes * 1.0 / th
 
 fn draw() {
     let page = if this.on_map() { this.trek.page } else { this.village }; let v = content("villages")[page];
-    camera_flat(0, 22.29, 1.15 + 20.07, 0, 0, 1.15, 7.5);
+    look();
     let gone = this.day_gone(); let dusk = max(0.0, min(1.0, (gone - 0.45) / 0.6));
     sky(mix(v.sky[0], "#1a1a4a", dusk), mix(v.sky[1], "#ff8a5a", dusk * (1.0 - dusk) * 2.0)); sunlight(-0.55 + gone * 0.9, 0.85 - dusk * 0.45, 0.45, 0.95 - dusk * 0.6);
     let lit = dusk > 0.45;
@@ -318,7 +326,7 @@ fn draw() {
     this.draw_houses(page, v, lit);
     if this.on_map() { plain_rect(-2.0, -1.0, 5.0, 4.0, "#1b1a4858"); this.draw_trek(); this.draw_talk(); return; }
     this.draw_round(v);
-    if this.trek.screen == "end" { if !this.talking() { this.draw_trek_end(#{ title: if this.minutes > this.dark { "Home by lantern!" } else if this.minutes <= this.plan.best && !this.any_late() { "The best round!" } else { "Home before dark!" }, good: true, stars: this.won, goo: "hero", says: this.minutes + " minutes" + (if this.any_late() { ", but somebody was asleep." } else if this.minutes > this.plan.best { ". The best round takes " + this.plan.best + "." } else if this.won < 3 { " with " + this.hints + " hints. Fewer earn more stars." } else { ". Nobody can do it in fewer." }) }); } this.draw_talk(); return; }
+    if this.trek.screen == "end" { if !this.talking() { this.draw_trek_end(#{ title: if this.minutes > this.dark { "Home by lantern!" } else if this.minutes <= this.plan.best && !this.any_late() { "The best round!" } else { "Home before dark!" }, good: true, stars: this.won, goo: "hero", says: counted(this.minutes, "minute") + (if this.any_late() { ", but somebody was asleep." } else if this.minutes > this.plan.best { ". The best round takes " + this.plan.best + "." } else if this.won < 3 { " with " + counted(this.hints, "hint") + ". Fewer earn more stars." } else { ". Nobody can do it in fewer." }) }); } this.draw_talk(); return; }
     if this.talking() { this.draw_talk(); return; }
     this.draw_words();
 }
@@ -444,7 +452,7 @@ fn draw_words() {
     rect(x, y + 0.035, w, 0.036, 0.018, "#4a4a86"); plain_rect(x + w * 0.8, y + 0.035, w * 0.2 - 0.012, 0.036, "#15143a");
     let part = min(1.0, now / whole); if part > 0.03 { rect(x, y + 0.035, w * part, 0.036, 0.018, if now > this.dark { "bad" } else { "star" }); }
     sign("sun", 0.052, y + 0.02, 0.066, 0.066, "star"); sign("moon", x + w * 0.8 - 0.024, y + 0.026, 0.05, 0.05, "#ffffff"); text("" + (now + 0.001).to_int(), 0.9, y + 0.055, 0.056, "#ffffff");
-    let words = if this.walking { if this.hurry { "Off you go!" } else { "Tap to hurry" } } else if this.tip != () { this.tip.says } else if this.says_time > 0.0 { this.says } else if this.order.len() == 0 { "Tap the houses in the order you'll go" } else if this.is_whole() { this.minutes + " minutes. Set off, or try another order" } else { "Last stop: " + this.who(this.order[this.order.len() - 1]).name + ", minute " + this.minutes };
+    let words = if this.walking { if this.hurry { "Off you go!" } else { "Tap to hurry" } } else if this.tip != () { this.tip.says } else if this.says_time > 0.0 { this.says } else if this.order.len() == 0 { "Tap the houses in the order you'll go" } else if this.is_whole() { counted(this.minutes, "minute") + ". Set off, or try another order" } else { "Last stop: " + this.who(this.order[this.order.len() - 1]).name + ", minute " + this.minutes };
     text(words, 0.5, y + 0.137, fits(words, 0.86, 0.047), "#ffffff");
     if this.walking { return; }
     let all = this.row(); draw_riddle_row(all, #{ hint: "good", "go": if this.is_whole() { paint("button") } else { paint("shade") } }, if this.tip != () { "hint" } else if this.is_whole() { "go" } else { "" });

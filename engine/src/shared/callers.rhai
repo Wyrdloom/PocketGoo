@@ -70,7 +70,7 @@ fn caller_spots() {
     let all = [#{ id: "caller later", x: 0.84, y: y - 0.5, w: 0.12, h: 0.1, label: "Let them wait" }];
     for i in 0..2 {
         let cost = this.caller_coins(picks[i].cost ?? 0);
-        all.push(#{ id: "answer " + i, x: 0.03 + i * 0.475, y: y, w: 0.465, h: 0.25, label: picks[i].says + ", " + this.caller_pick_words(picks[i])[1] + if picks[i].gives == "coins" || picks[i].gives == "later" { " coins" } else { "" } + if cost > 0 { ", costs " + cost + " coins" } else { "" } });
+        all.push(#{ id: "answer " + i, x: 0.03 + i * 0.475, y: y, w: 0.465, h: 0.25, label: picks[i].says + ", " + this.caller_pick_words(picks[i])[1] + if picks[i].gives == "coins" || picks[i].gives == "later" { " coins" } else { "" } + if cost > 0 { ", costs " + counted(cost, "coin") } else { "" } });
     }
     all
 }
@@ -138,7 +138,7 @@ fn draw_caller() {
     for i in 0..2 {
         let b = spots[i + 1]; let pick = c.picks[i];
         let down = if pressing(b.id) { 0.005 } else { 0.0 };
-        if this.caller.on == i && this.keys { rect(b.x - 0.008, b.y - 0.008, b.w + 0.016, b.h + 0.016, 0.05, paint("gold")); }
+        if this.caller.on == i && this.keys == true { rect(b.x - 0.008, b.y - 0.008, b.w + 0.016, b.h + 0.016, 0.05, paint("gold")); }
         rect(b.x + down, b.y + down, b.w - down * 2.0, b.h - down * 2.0, 0.045, paint("light"));
         let mid = b.x + b.w / 2.0; let ink = paint("ink");
         text(pick.says, mid, b.y + 0.06, fits(pick.says, b.w - 0.04, 0.046), ink);

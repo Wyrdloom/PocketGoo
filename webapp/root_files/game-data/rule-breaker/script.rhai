@@ -263,6 +263,12 @@ fn row() {
     all.push(["hint", 1, if this.back >= 0 { "Back " + (this.past.len() - this.back) } else if this.tip >= 0 { "Do it" } else { "Hint" }, if this.back >= 0 { "Go back to where the way out was left" } else if this.tip >= 0 { "Make the turn that's shown" } else { "Show a good turn" }]);
     riddle_row(all)
 }
+// On a phone held sideways: the board, and beside it the name over the buttons
+fn sideways() {
+    if this.trek.screen != "play" || this.talking() || this.book { return (); }
+    let s = this.size(); let o = this.corner(); let w = this.wide * s + 0.05; let h = this.deep * s + 0.05;
+    [[o[0] - 0.025, o[1] - 0.025, w, h], [0.02, 0.02, 0.96, 0.14], [0.02, 1.24, 0.96, 0.24]]
+}
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.on_map() { return this.trek_spots(); }
@@ -350,7 +356,7 @@ fn on_key(key) {
 
 fn status() { if this.on_map() { "" } else { this.trek_name() + ", " + this.name + ". Turns: " + this.past.len() + if this.nobody() { ". Nobody's left to move" } else { "" } } }
 fn finished() { false }
-fn share() { let stars = this.trek_total(); if this.trek.screen == "end" && this.won > 0 { "I broke the rules of " + this.name + " in " + this.past.len() + " turns in Rule Breaker!" } else { stars + " stars in Rule Breaker!" } }
+fn share() { let stars = this.trek_total(); if this.trek.screen == "end" && this.won > 0 { "I broke the rules of " + this.name + " in " + counted(this.past.len(), "turn") + " in Rule Breaker!" } else { counted(stars, "star") + " in Rule Breaker!" } }
 
 /* ---- The demo ---- */
 

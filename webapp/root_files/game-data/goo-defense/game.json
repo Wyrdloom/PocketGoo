@@ -22,7 +22,8 @@
         "Goos with shields shrug off small hits. Use wizards, or upgraded cannons.",
         "A goo with a bow falls into two when it pops, so keep a slimer near.",
         "The map button takes you back to any of the eight maps, to win more stars.",
-        "After the eighth map, there's always another. They get harder as you go."
+        "After the eighth map, there's always another, a little harder. You choose something to take along to each.",
+        "After the eighth map, goos who get through make the next waves a little weaker."
     ],
     "keys": "Move between squares with the arrow keys and press Enter to place or choose. 1 to 4 pick a tower, N calls the next wave, F goes faster, M opens the map, and R lets the goo rain fall, or skips the story.",
     "pad_how": "Move between squares with the stick or D-pad and press A to place or choose. RB goes to the buttons and back, Y calls the next wave, and X goes faster.",
@@ -294,6 +295,7 @@
     "category": "Strategy",
     "start_over": "Go back to the first map? You'll lose your stars.",
     "content": {
+        "stronger": {"9": 1.05, "10": 1.1, "12": 1.2, "13": 1.16, "14": 1.16, "24": 1.4, "26": 1.16, "29": 1.16, "32": 1.08, "42": 1.4, "47": 1.32, "52": 1.08, "53": 1.08, "54": 1.4, "57": 1.32, "59": 1.16, "68": 1.08},
         "lands": [
             {
                 "name": "Green Meadow",
@@ -1067,6 +1069,13 @@
                     "The King ran home, but his captains haven't given up. Let's see how long we can hold them off!"
                 ]
             ]
-        }
+        },
+        "gifts": [
+            {"id": "rain", "name": "More Rain", "says": "The cloud fills twice as fast", "sign": "cloud"},
+            {"id": "reach", "name": "Long Reach", "says": "Towers reach further", "sign": "arrow"},
+            {"id": "strong", "name": "Hard Hits", "says": "Towers hit harder", "sign": "bolt"},
+            {"id": "rich", "name": "Rich Start", "says": "150 more crystals", "sign": "gem"},
+            {"id": "gold", "name": "Golden Goos", "says": "A golden goo in every wave", "sign": "star"}
+        ]
     }
 }

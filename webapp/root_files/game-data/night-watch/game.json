@@ -522,5 +522,6 @@
             }
         ]
     },
-    "demo": true
+    "demo": true,
+    "music": "night-lights"
 }

@@ -129,12 +129,12 @@ fn steps_from(at) {
 fn spots() {
     let all = [];
     if this.over || !this.hand.is_empty() || this.rivals_turn() { return all; }
-    look();
+    look(); let half = press_half();
     for i in 0..13 {
         if !this.can_scoop(i) { continue; }
         let p = place(i);
         let at = on_screen(p[0], 0.2, p[1]);
-        all.push(#{ id: "b" + i, x: at.x - 0.18, y: at.y - 0.082, w: 0.36, h: 0.164, label: "Bowl " + (i % 7 + 1) + ", " + this.bowls[i].len() + " goos" + if this.goes_again(i) { ", go again" } else { "" } });
+        all.push(#{ id: "b" + i, x: at.x - half[0], y: at.y - half[1], w: half[0] * 2.0, h: half[1] * 2.0, label: "Bowl " + (i % 7 + 1) + ", " + counted(this.bowls[i].len(), "goo") + if this.goes_again(i) { ", go again" } else { "" } });
     }
     all
 }
@@ -170,7 +170,11 @@ fn score() { this.bowls[6].len() }
 
 /* ---- Drawing ---- */
 
-fn look() { camera(0, 17.0, 11.6, 0, 0, -0.3, 23.4); }
+// Half of how wide and high a bowl's place to press is
+fn press_half() { if on_side() { [0.1, 0.18] } else { [0.18, 0.082] } }
+// With room beside the view, the board lies on its side, larger, with your bowls in front and your home at the right
+fn on_side() { spare()[0] > 0.7 }
+fn look() { if on_side() { camera(-11.0, 17.0, 0, 0.7, 0, 0, 15.7); } else { camera(0, 17.0, 11.6, 0, 0, -0.3, 23.4); } }
 // The middle of a bowl or a home, as [x, z]
 fn place(i) { if i == 6 { [0.0, 4.75] } else if i == 13 { [0.0, -4.75] } else if i < 6 { [-1.45, -3.1 + i * 1.24] } else { [1.45, 3.1 - (i - 7) * 1.24] } }
 // Where the k-th goo of a bowl sits, from its middle, and how high
@@ -307,7 +311,7 @@ fn draw_little(id, i, k, glad, carried) {
     // (It hops over the rim on its way)
     let y = glide("y" + id, s[1]) + if carried { 0.0 } else { min(far, 1.4) * 0.55 };
     let mood = if carried { "surprised" } else if far > 0.3 { "joy" } else if glad { "joy" } else { ["happy", "happy", "sleepy"][id % 3] };
-    solid_goo(#{ name: "goo" + id, x: x, y: y, z: z, size: 0.62, color: "g" + id % 6, mood: mood, eyes: if id % 7 == 0 { "one" } else { "round" }, clear: 0.3, turn: (id * 47 % 50) - 25 });
+    solid_goo(#{ name: "goo" + id, x: x, y: y, z: z, size: 0.62, color: "g" + id % 6, mood: mood, eyes: if id % 7 == 0 { "one" } else { "round" }, clear: 0.3, turn: (id * 47 % 50) - if on_side() { 115 } else { 25 } });
 }
 
 fn draw() {
@@ -328,7 +332,8 @@ fn draw() {
         let p = place(this.demo_bowl);
         let at = on_screen(p[0], 0.2, p[1]);
         let w = 0.008 * wave(3.0, 0.0);
-        frame(at.x - 0.18 - w, at.y - 0.082 - w, 0.36 + w * 2.0, 0.164 + w * 2.0, 0.08, 0.011, "gold");
+        let half = press_half();
+        frame(at.x - half[0] - w, at.y - half[1] - w, (half[0] + w) * 2.0, (half[1] + w) * 2.0, 0.08, 0.011, "gold");
     }
     // How many are in each bowl, on its outer edge
     for i in 0..13 {

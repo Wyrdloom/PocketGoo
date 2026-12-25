@@ -41,7 +41,7 @@ When trains jam, tap the red sign to see why. Lifting one off the track is free.
 </app-guide-step>
 <app-guide-step number="6" image="/img/games/goo-railways/6.webp" ratio="0.625">
 
-Finish the goals in time, with happy goos, for all three stars. Your own railway goes on without end.
+Finish the goals in time, with happy goos, for all three stars. On later lines two goos have a wish, and you choose whose comes first. Your own railway goes on without end.
 
 </app-guide-step>
 </app-guide>

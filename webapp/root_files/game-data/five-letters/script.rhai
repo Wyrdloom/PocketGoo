@@ -1,6 +1,7 @@
 // Five Letters: find the hidden word in six tries. Each letter is a goo that says how close it is.
 // `screen` is "home" or "play", and `mode` which of the two games is on: "today" or "more" (practice). Both keep their own
 // `tries`, so either can be left and gone back to. `shown` counts up as the last try's goos turn over, one by one.
+// A practice word's `shows` are the places a hint has shown, up to two.
 // Don't change the order of content's `pool`: the day decides which word is next in it.
 
 fn theme() { #{ button: "go", star: "gold", panel: "milk" } }
@@ -28,7 +29,7 @@ fn next_word() {
         if min(apart, size - apart) > 30 { break; }
     }
     this.number += 1;
-    this.more = #{ word: pool_word(this.turn), tries: [] };
+    this.more = #{ word: pool_word(this.turn), tries: [], shows: [] };
 }
 fn is_guess(word) { is_word(word) && !content("never").contains(word.to_lower()) }
 
@@ -54,11 +55,36 @@ fn known() {
         let m = marks(g.tries[i], g.word);
         for k in 0..5 { let c = g.tries[i].sub_string(k, 1); all[c] = max(all[c] ?? 0, m[k]); }
     }
+    for i in g.shows ?? [] { all[g.word.sub_string(i, 1)] = 2; }
     all
 }
 fn solved(g) { g.tries.len() > 0 && g.tries[g.tries.len() - 1] == g.word }
 fn over(g) { solved(g) || g.tries.len() == 6 }
 fn turning() { this.shown < 5.0 }
+
+/* ---- Hints, for practice only: each shows a letter in its place ---- */
+
+// The places that aren't known yet
+fn hidden(g) {
+    let all = [];
+    for i in 0..5 {
+        let c = g.word.sub_string(i, 1); let seen = (g.shows ?? []).contains(i);
+        for t in g.tries { if t.sub_string(i, 1) == c { seen = true; } }
+        if !seen { all.push(i); }
+    }
+    all
+}
+fn can_hint() { this.screen == "play" && this.mode == "more" && !demo() && !over(this.more) && (this.more.shows ?? []).len() < 2 && this.hidden(this.more).len() > 1 }
+fn hint_spot() { #{ id: "hint", x: 0.71, y: 0.0225, w: 0.27, h: 0.085, label: "Hint: show a letter in its place. " + (2 - (this.more.shows ?? []).len()) + " left" } }
+fn hint_now() {
+    let all = this.hidden(this.more); let i = all[random(all.len())];
+    let shows = this.more.shows ?? []; shows.push(i); this.more.shows = shows;
+    if this.turning() { this.turned(); }
+    this.says = "Letter " + (i + 1) + " is " + this.more.word.sub_string(i, 1);
+    sound("near");
+    let x = 0.18 + (i + 0.5) * 0.128; burst(x, 0.135 + (this.more.tries.len() + 0.5) * 0.128, "gold", 12);
+    "keep"
+}
 
 /* ---- Playing ---- */
 
@@ -94,8 +120,10 @@ fn enter() {
 fn finish() {
     let g = this[this.mode];
     let won = solved(g);
-    this.played += 1;
-    if won { this.found += 1; this.counts[g.tries.len() - 1] += 1; fireworks(["right", "near", "gold", "wait"], 0.35); sound("won"); } else { sound("lost"); }
+    // (A word that a hint helped with stays out of the tally)
+    let own = (g.shows ?? []).is_empty();
+    if own { this.played += 1; }
+    if won { if own { this.found += 1; this.counts[g.tries.len() - 1] += 1; } fireworks(["right", "near", "gold", "wait"], 0.35); sound("won"); } else { sound("lost"); }
     if this.mode == "today" { this.keep_day(g.day, if won { 2 } else { 1 }); }
 }
 
@@ -131,20 +159,25 @@ fn spots() {
     let list = if over(this[this.mode]) { if this.turning() { [] } else { this.end_buttons() } } else {
         let know = this.known();
         let keys = keys_at();
+        if !over(this[this.mode]) { for i in 0..this.typed.len() { keys.push(#{ id: "typed" + i, x: 0.18 + i * 0.128, y: 0.135 + this[this.mode].tries.len() * 0.128, w: 0.128, h: 0.128, label: "Take back " + this.typed.sub_string(i, 1) }); } }
         for i in 0..keys.len() { let k = know[keys[i].id]; if k != () { keys[i].label += [", not in the word", ", somewhere else in the word", ", in the right place"][k]; } }
         keys
     };
+    if this.can_hint() { list.push(this.hint_spot()); }
     list.push(#{ id: "leave", x: 0.02, y: 0.02, w: 0.13, h: 0.09, label: "Back" });
     list
 }
 
 fn on_spot(id) {
     this.says = "";
+    // (A letter of the word that's tapped goes back)
+    if id.starts_with("typed") { let i = parse_int(id.sub_string(5)); if i >= this.typed.len() { return false; } this.typed = this.typed.sub_string(0, i) + this.typed.sub_string(i + 1); sound("tap"); return "keep"; }
     switch id {
         "today" => { this.open_today(); this.screen = "play"; this.typed = ""; sound("tap"); }
         "more" => { this.open_more(); this.screen = "play"; this.typed = ""; sound("tap"); }
         "again" => { this.mode = "more"; this.open_more(); sound("tap"); }
         "home" | "leave" => { if this.screen == "play" && this.turning() { this.turned(); } this.screen = "home"; this.typed = ""; this.shown = 9.0; sound("tap"); }
+        "hint" => { if !this.can_hint() { return false; } return this.hint_now(); }
         "enter" => this.enter(),
         "back" => { if this.typed == "" { return false; } this.typed = this.typed.sub_string(0, this.typed.len() - 1); sound("tap"); }
         _ => { if this.typed.len() == 5 { return false; } this.typed += id; sound("key"); }
@@ -155,6 +188,7 @@ fn on_spot(id) {
 fn on_key(key) {
     if this.screen != "play" || over(this[this.mode]) { return false; }
     if key == "Enter" { return this.on_spot("enter"); }
+    if key == "?" || key == "/" { return if this.can_hint() { this.on_spot("hint") } else { false }; }
     if key == "Backspace" { return this.on_spot("back"); }
     if key.len() == 1 && "abcdefghijklmnopqrstuvwxyz".contains(key) { return this.on_spot(key.to_upper()); }
     false
@@ -280,7 +314,7 @@ fn draw_play() {
     rect(0.02, 0.02, 0.13, 0.09, 0.045, "deep");
     sign("arrow", 0.055, 0.035, 0.06, 0.06, "light", 180);
     badge(if this.mode == "today" { date_of(g.day).name } else { "Practice " + this.number }, 0.18, 0.0225, 0.5);
-    badge("sun", paint("gold"), "" + this.streak_now(), 0.71, 0.0225, 0.27);
+    if this.mode == "today" { badge("sun", paint("gold"), "" + this.streak_now(), 0.71, 0.0225, 0.27); } else if this.can_hint() { draw_button(this.hint_spot(), "Hint", "calm", true); }
 
     let size = 0.128;
     let left = 0.5 - size * 2.5;
@@ -297,6 +331,7 @@ fn draw_play() {
                 letter_goo("g" + r + i, g.tries[r].sub_string(i, 1), x + size * (1.0 - squash) / 2.0, y + size * (1.0 - squash) / 2.0, size * squash, if turned { m[i] } else { 3 });
             } else {
                 dent(x + 0.007, y + 0.007, size - 0.014, size - 0.014, 0.03, "empty");
+                if r == n && i >= this.typed.len() && !over(g) && (g.shows ?? []).contains(i) { text(g.word.sub_string(i, 1), x + size / 2.0, y + size * 0.52, size * 0.56, "gold"); sign("star", x + size * 0.62, y + size * 0.08, size * 0.3, size * 0.3, "gold", 12); }
                 if r == n && !over(g) && i < this.typed.len() { let s = size * grow("typed" + r + i + this.typed.sub_string(i, 1)); letter_goo("g" + r + i, this.typed.sub_string(i, 1), x + (size - s) / 2.0, y + (size - s) / 2.0, s, 3); }
             }
         }
@@ -326,10 +361,16 @@ fn draw_end(g) {
     rect(0.055, 0.955, 0.89, 0.425, 0.048, "milk");
     let found = if demo() { "Found it!" } else { "You found it!" };
     text(if won { ["In one? Wow!", "Two tries! Amazing!", found, found, found, "Just in time!"][g.tries.len() - 1] } else { "The word was" }, 0.5, 1.01, 0.058, if won { "good" } else { "ink" });
-    if won { text(if this.mode == "today" { "Your streak: " + this.streak_words() } else { "In " + g.tries.len() + if g.tries.len() == 1 { " try" } else { " tries" } }, 0.5, 1.115, 0.056, "ink"); }
+    if won { text(if this.mode == "today" { "Your streak: " + this.streak_words() } else { "In " + g.tries.len() + (if g.tries.len() == 1 { " try" } else { " tries" }) + if (g.shows ?? []).is_empty() { "" } else { ", with " + counted(g.shows.len(), "hint") } }, 0.5, 1.115, 0.056, "ink"); }
     else { for i in 0..5 { letter_goo("was" + i, g.word.sub_string(i, 1), 0.245 + i * 0.102, 1.05, 0.1, 4); } }
     text(if this.mode == "today" { if won { "A new word comes at midnight" } else { "Playing counts too. Your streak: " + this.streak_words() } } else if won { "There's always another" } else { "A tricky one. The next is yours." }, 0.5, 1.187, 0.038, "ink");
     let b = this.end_buttons();
     draw_button(b[0], b[0].label, "go", true);
     draw_button(b[1], b[1].label, "tool", true);
+}
+
+// On a phone held sideways: the tries, then the top row and the letters beside them
+fn sideways() {
+    if this.screen == "home" || (over(this[this.mode]) && !this.turning()) { return (); }
+    [[0.015, 0.12, 0.835, 0.81], [0.01, 0.01, 0.98, 0.11], [0.005, 0.95, 0.99, 0.46]]
 }

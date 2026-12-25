@@ -7,7 +7,7 @@ fn column_of(id) { if id.starts_with("c") { parse_int(id.sub_string(1, 1)) } els
 // Whether a card goes on another in a column: one lower, and of the other color
 fn goes_down_on(card, on) { on % 13 == card % 13 + 1 && (on / 13) % 2 != (card / 13) % 2 }
 fn cards_home() { this.home[0] + this.home[1] + this.home[2] + this.home[3] }
-fn home_label(suit) { ["Spades", "Hearts", "Clubs", "Diamonds"][suit] + ", " + this.home[suit] + " cards" }
+fn home_label(suit) { ["Spades", "Hearts", "Clubs", "Diamonds"][suit] + ", " + counted(this.home[suit], "card") }
 
 // Takes the card at a spot to its suit's pile, if it's next
 fn go_home(id) {

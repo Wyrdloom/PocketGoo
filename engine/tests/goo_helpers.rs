@@ -306,3 +306,30 @@ fn no_press_after_the_last_move_loses_the_win() {
         assert_eq!(play(&mut game, &answer, 1500)["phase"], "won");
     });
 }
+
+/// What the hints of a level show, and nothing else, gets it won: each job at its place, in their order, once what it waits for is so.
+#[test]
+fn hints_alone_win_levels() {
+    let stages = [4, 8, 11, 15, 20, 21, 23, 24, 29, 38];
+    let wrong = each(0, stages.len() as u64 - 1, |i| {
+        let mut game = at(stages[i as usize]);
+        let mut shown = Vec::new();
+        // (After the last one they all go)
+        for _ in 0..40 {
+            press_spot(&mut game, "hint");
+            game.items(false).unwrap();
+            let now = game.state()["pointed"].as_array().unwrap().clone();
+            if now.is_empty() { break; }
+            assert_eq!(now.len(), shown.len() + 1);
+            shown = now;
+        }
+        let mut steps = Vec::new();
+        for h in &shown {
+            if !h["after"].is_null() { steps.push(h["after"].clone()); }
+            for _ in 0..number(&h["many"]) { steps.push(if h["way"].is_null() { json!([h["job"], h["x"], h["y"]]) } else { json!([h["job"], h["x"], h["y"], h["way"]]) }); }
+        }
+        let end = play(&mut game, &steps, 1800);
+        (end["phase"] != "won").then(|| format!("{}: {} with {} home, {} lost: {steps:?}", stages[i as usize], end["phase"], end["home"], end["gone"]))
+    });
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

@@ -8,7 +8,7 @@
     "keywords": "anagrams, jumbled letters, spelling",
     "how": [
         "Tap letters to spell a word of three letters or more, then press **Enter**.",
-        "Each letter tile can be used once in a word.",
+        "Each letter tile can be used once in a word. Tap one in your word to put it back.",
         "Fill all the places to win. One word uses every letter, and it counts as three.",
         "**Mix** moves the letters around, which often helps. **Hint** gives the start of a word that's still to find."
     ],

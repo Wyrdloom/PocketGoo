@@ -1,7 +1,8 @@
 // Goo Bridge. The race goes toward smaller z. Island `i` starts at `starts[i]` and is 9 long, and after it comes water with
 // three bridges, `gaps[i]` planks long each. `bridges[i][lane][k]` is who laid plank `k`, or -1. `racers` are the player (0) and
 // two others: #{ x, z, planks, isle, safe, ... }. `slots[i]` has the places where planks lie, and `back`, when they return. A plank of 9 is a stone that
-// anybody can step on. `gold[i]` is an island's golden stack, which is anybody's, and a ball rolls across the end of some islands.
+// anybody can step on. `wings[i]` is where an island has a pair of wings, for a few seconds of speed, and when they're back, and
+// `raft` is the lane of the raft in the last water. `gold[i]` is an island's golden stack, which is anybody's, and a ball rolls across the end of some islands.
 
 fn start(puzzle) {
     let game = #{ race: 1, stars: 0, trek: new_trek() };
@@ -20,6 +21,12 @@ fn step() { 0.62 }
 fn place_now() { (this.race - 1) / 2 % 4 }
 fn tint(name) { let p = this.place_now(); if p == 0 { name } else { name + p } }
 fn balls() { this.race > 3 }
+// More to think about in the later races: wings from the seventh, a goo that comes after your planks from the ninth, and a raft
+// from the eleventh
+fn has_wings() { this.race > 6 }
+fn chases() { this.race > 8 }
+fn raft_z() { let i = this.gaps.len() - 1; let from = this.starts[i] - long(); let far = this.gaps[i] * step() - 1.8; from - 0.9 - far * (0.5 - 0.5 * cos(this.time * 0.42)) }
+fn on_raft(isle, lane, z) { (this.raft ?? -1) == lane && isle == this.gaps.len() - 1 && abs(z - this.raft_z()) < 0.95 }
 fn ball_x(i) { sin(this.time * 1.15 + i * 2.0) * 3.9 }
 fn ball_z(i) { this.starts[i] - 7.95 }
 fn lanes() { [-2.7, 0.0, 2.7] }
@@ -28,6 +35,7 @@ fn pace(who) { if who == 0 { 3.7 } else { min(2.35 + this.race * 0.12 + who * 0.
 fn build() {
     this.phase = "ready"; this.time = 0.0; this.wait = 0.0; this.count = 2.4; this.stick_up(); this.place = 0;
     let isles = 2 + min(this.race / 2, 2);
+    this.wings = []; this.raft = -1; this.chase = 0.0;
     this.starts = []; this.gaps = []; this.bridges = []; this.slots = []; this.gold = []; this.stars = 0; this.winner = 0;
     let z = 0.0;
     for i in 0..isles {
@@ -47,9 +55,14 @@ fn build() {
         let there = [];
         for k in 0..24 { there.push(#{ x: -3.5 + (k % 6) * 1.4, z: z - 2.0 - (k / 6) * 1.65, who: who[k], back: 0.0 }); }
         this.slots.push(there);
+        this.wings.push(#{ x: [-3.2, 3.2][(this.race + i) % 2], z: z - 7.0, back: if this.has_wings() && (this.race + i) % 2 == 1 { 0.0 } else { -1.0 } });
         z -= long() + gap * step();
     }
     this.end = z;
+    if this.race > 10 && this.race % 2 == 1 {
+        this.raft = random(3);
+        for k in 0..this.gaps[isles - 1] { this.bridges[isles - 1][this.raft][k] = -1; }
+    }
     this.racers = [];
     for i in 0..3 { this.racers.push(#{ x: [0.0, -2.7, 2.7][i], z: -0.7, planks: 0, isle: 0, safe: 0.0, way: 0.0, want: 4 + random(3), lane: [1, 0, 2][i], to: (), going: false, stuck: 0.0, home: 0 }); }
 }
@@ -104,7 +117,14 @@ fn on_frame(seconds) {
     let push = this.steer();
     let dx = push[0];
     let dz = push[1];
+    // The raft takes along whoever stands on it
+    if (this.raft ?? -1) >= 0 {
+        let was = this.raft_z(); this.time += seconds; let by = this.raft_z() - was; this.time -= seconds;
+        let me = this.racers[0];
+        if me.z < this.starts[me.isle] - long() && this.on_raft(me.isle, me.lane, me.z) { this.racers[0].z += by; }
+    }
     this.walk(0, dx, dz, seconds);
+    this.chase = max((this.chase ?? 0.0) - seconds, 0.0);
     for i in 1..3 { if this.phase == "race" { let to = this.think(i, seconds); this.walk(i, to[0], to[1], seconds); } }
     this.bumps();
     if this.phase == "race" { this.roll_over(); }
@@ -117,11 +137,12 @@ fn lane_at(x) { for l in 0..3 { if abs(x - lanes()[l]) < 0.62 { return l; } } -1
 fn walk(i, dx, dz, seconds) {
     let me = this.racers[i];
     this.racers[i].safe = max(me.safe - seconds, 0.0);
+    if (me.fast ?? 0.0) > 0.0 { this.racers[i].fast = me.fast - seconds; }
     let far = distance(0, 0, dx, dz);
     if far < 0.15 { return; }
     if far > 1.0 { dx /= far; dz /= far; }
     this.racers[i].way = atan(dx, dz).to_degrees();
-    let by = this.pace(i) * seconds * (if me.safe > 1.4 { 0.35 } else { 1.0 });
+    let by = this.pace(i) * seconds * (if (me.fast ?? 0.0) > 0.0 { 1.45 } else { 1.0 }) * (if me.safe > 1.4 { 0.35 } else { 1.0 });
     let x = me.x + dx * by;
     let z = me.z + dz * by;
     let isle = me.isle;
@@ -141,6 +162,10 @@ fn walk(i, dx, dz, seconds) {
             if isle + 1 >= this.gaps.len() { this.racers[i].z = z; this.arrive(i); return; }
             this.racers[i].isle += 1;
             if i == 0 { sound("far"); this.say(i, "Island " + (isle + 2), "light"); }
+        } else if this.on_raft(isle, lane, z) {
+            // (Afloat: no planks needed)
+        } else if this.on_raft(isle, lane, me.z) && me.planks == 0 && this.bridges[isle][lane][k] != i {
+            z = me.z;
         } else if this.bridges[isle][lane][k] != i && this.bridges[isle][lane][k] != 9 {
             if me.planks > 0 { this.racers[i].planks -= 1; this.bridges[isle][lane][k] = i; if i == 0 { sound("lay"); } }
             else { z = max(z, edge - k * step() + 0.02); z = max(z, me.z - by); if z < edge - k * step() { z = me.z; } this.racers[i].stuck += seconds; }
@@ -160,6 +185,12 @@ fn walk(i, dx, dz, seconds) {
                 if at != () { burst(at.x, at.y, "star", 16); }
                 if i == 0 { sound("gold"); this.say(0, "+4 planks!", "star"); }
             }
+        }
+        let wings = if this.wings == () { () } else { this.wings[isle] };
+        if wings != () && wings.back >= 0.0 && wings.back <= this.time && (i == 0 || this.race > 8) && distance(wings.x, wings.z, x, z) < 0.8 {
+            this.wings[isle].back = this.time + 16.0;
+            this.racers[i].fast = 5.0;
+            if i == 0 { sound("gold"); this.say(0, "Wings!", "star"); }
         }
         for s in 0..24 {
             let slot = this.slots[isle][s];
@@ -213,6 +244,13 @@ fn think(i, seconds) {
     let isle = me.isle;
     let edge = this.starts[isle] - long();
     if me.home != isle { this.racers[i].home = isle; this.racers[i].going = false; this.racers[i].want = 4 + random(5); this.racers[i].to = (); }
+    // The purple one comes after somebody with fewer planks who's close, for a moment, and then has better things to do
+    if i == 1 && this.chases() && me.z > edge {
+        let you = this.racers[0];
+        let near = you.isle == isle && you.z > edge && you.planks > 2 && you.planks < me.planks && you.safe <= 0.0 && me.safe <= 0.0;
+        if near && this.chase <= 0.0 && distance(you.x, you.z, me.x, me.z) < 3.4 { this.chase = 9.0; this.look(); rise_at("Hee hee!", me.x, 1.5, me.z, 0.06, "light"); sound("cheeky"); }
+        if near && this.chase > 6.8 { return [(you.x - me.x) * 3.0, (you.z - me.z) * 3.0]; }
+    }
     if !me.going && me.planks >= me.want {
         // The bridge it has most of already, and then any that's free
         let best = -1000;
@@ -246,7 +284,7 @@ fn arrive(i) {
 }
 
 fn finished() { false }
-fn status() { "Race " + this.race + ". " + this.racers[0].planks + " planks, on island " + (this.racers[0].isle + 1) + " of " + this.gaps.len() }
+fn status() { "Race " + this.race + ". " + counted(this.racers[0].planks, "plank") + ", on island " + (this.racers[0].isle + 1) + " of " + this.gaps.len() }
 
 /* ---- A demo ---- */
 
@@ -307,6 +345,11 @@ fn isle(i, from) {
             let g = this.gold[i];
             for k in 0..4 { solid_block(#{ x: g.x, y: 0.12 + k * 0.17, z: g.z, w: 0.86, h: 0.15, d: 0.34, round: 0.04, turn: this.time * 60.0 + k * 24, color: "star", look: "glow" }); }
         }
+        if this.wings != () && this.wings[i].back >= 0.0 && this.wings[i].back <= this.time {
+            let w = this.wings[i]; let up = 0.62 + sin(this.time * 3.0) * 0.08; let flap = 24.0 + sin(this.time * 9.0) * 22.0;
+            solid_ball(#{ x: w.x, y: up, z: w.z, w: 0.34, h: 0.34, color: "star", look: "glow" });
+            for side in [-1, 1] { for k in 0..3 { solid_ball(#{ x: w.x + side * (0.26 + k * 0.15), y: up + 0.05 + k * 0.05 * flap / 24.0, z: w.z, w: 0.36 - k * 0.05, h: 0.13, d: 0.24, roll: side * flap, color: "light" }); } }
+        }
         if this.balls() { let x = this.ball_x(i); solid_ball(#{ x: x, y: 0.62, z: this.ball_z(i), size: 1.25, roll: -x * 92.0, color: this.tint("rock"), look: "stone" }); }
     } else {
         // The flag at the end
@@ -331,6 +374,12 @@ fn plank(who, x, y, z, w, d, turn, seed) {
 
 fn draw_bridges(i, edge) {
     let gap = this.gaps[i];
+    if (this.raft ?? -1) >= 0 && i == this.gaps.len() - 1 {
+        let x = lanes()[this.raft]; let z = this.raft_z();
+        for k in 0..5 { solid_can(#{ x: x, y: -0.1, z: z - 0.76 + k * 0.38, w: 0.36, h: 1.36, roll: 90, color: "trunk", look: "wood", seed: k }); }
+        for side in [-1, 1] { solid_block(#{ x: x + side * 0.42, y: 0.07, z: z, w: 0.1, h: 0.06, d: 1.8, color: "star" }); }
+        solid_can(#{ x: x + 0.6, y: 0.5, z: z - 0.7, w: 0.07, h: 1.1, color: "light" }); solid_block(#{ x: x + 0.6 + 0.2, y: 0.9, z: z - 0.7, w: 0.36, h: 0.26, d: 0.04, turn: sin(this.time * 3.0) * 12.0, color: "flag" });
+    }
     for l in 0..3 {
         let x = lanes()[l];
         // The posts say where a bridge can go
@@ -351,6 +400,7 @@ fn draw_racer(i) {
     if me.safe > 0.0 && this.phase == "race" && (this.time * 9.0).to_int() % 3 == 0 { return; }
     let win = (this.phase == "won" && i == 0) || (this.phase == "lost" && i == this.winner);
     solid_goo(#{ name: "racer" + i, x: me.x, y: if win { 0.3 } else { 0.0 }, z: me.z, w: 0.95, h: 0.95, color: "c" + i, turn: if win { 0.0 } else { me.way }, mood: if win { "joy" } else if me.safe > 1.4 { "dizzy" } else { "happy" }, eyes: ["round", "one", "slits"][i], wears: if win { ["crown"] } else { [] } });
+    if (me.fast ?? 0.0) > 0.0 { let a = me.way * 0.0174533; for side in [-1, 1] { solid_ball(#{ x: me.x + cos(a) * side * 0.6, y: 0.6 + sin(this.time * 22.0) * 0.08, z: me.z - sin(a) * side * 0.6, w: 0.5, h: 0.12, d: 0.3, turn: me.way, roll: side * (20.0 + sin(this.time * 22.0) * 25.0), color: "light" }); } }
     // Its planks, in a stack on its back
     let back = me.way * 0.0174533;
     for k in 0..min(me.planks, 22) { plank(i, me.x - sin(back) * 0.5, 0.32 + k * 0.13, me.z - cos(back) * 0.5, 0.74, 0.27, me.way, k + 1); }
@@ -374,6 +424,9 @@ fn over() {
         } else if this.time < 7.0 && this.race == 1 { hint("Slide to walk. Take the flat blue planks", 1.405); }
         else if this.time < 7.0 && this.race == 2 { hint("Gray stones are for everybody", 1.405); }
         else if this.time < 7.0 && this.race == 4 { hint("Mind the rolling balls", 1.405); }
+        else if this.time < 7.0 && this.race == 7 { hint("Wings make you fast for a while", 1.405); }
+        else if this.time < 7.0 && this.race == 9 { hint("The purple one is after your planks!", 1.405); }
+        else if this.time < 7.0 && this.race == 11 { hint("Ride the raft: it needs no planks", 1.405); }
     } else if this.wait <= 0.0 {
         let won = this.phase == "won";
         let card = #{ title: if won { if demo() { "First home!" } else { "You're first!" } } else { (if demo() { "Came " } else { "You came " }) + (if this.place == 2 { "second" } else { "third" }) }, good: this.place < 3, goo: "c0", mood: if won { "joy" } else if this.place == 2 { "happy" } else { "sad" }, wears: if won { ["crown"] } else { [] } };

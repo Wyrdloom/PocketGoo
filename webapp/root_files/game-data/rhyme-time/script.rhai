@@ -160,6 +160,14 @@ fn show_end() {
 
 fn has_grid() { !this.on_map() && !this.talking() && this.phase == "play" }
 fn book_pages() { max((this.book.len() + 1) / 2, 1) }
+// On a phone held sideways: the words, and beside them the buttons, the verse, and what was said last
+fn sideways() {
+    if !this.has_grid() { return (); }
+    // (Only the rows with words, so a small level's are larger)
+    let first = 0; while first < 5 && this.rows[first].all(|w| w == "") { first += 1; }
+    let last = 5; while last > first && this.rows[last].all(|w| w == "") { last -= 1; }
+    [[0.02, 0.498 + first * 0.16, 0.96, (last - first + 1) * 0.16 + 0.015], [0.03, 0.03, 0.94, 0.12], [0.27, 0.165, 0.71, 0.33], [0.02, 1.475, 0.96, 0.09]]
+}
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.on_map() {
@@ -243,9 +251,9 @@ fn describe(row, col) {
 fn status() { "" }
 fn finished() { false }
 fn share() {
-    if this.trek.level == 0 && this.phase == "won" { return "Today's Rhyme Time: " + this.sets.len() + " verses and " + this.stars_now() + " of 3 stars" + if this.hints == 0 { ", without a hint." } else { "." }; }
+    if this.trek.level == 0 && this.phase == "won" { return "Today's Rhyme Time: " + counted(this.sets.len(), "verse") + " and " + this.stars_now() + " of 3 stars" + if this.hints == 0 { ", without a hint." } else { "." }; }
     if this.trek.reached < 2 { return ""; }
-    "I found " + this.book.len() + " little verses in Rhyme Time and won " + this.trek_total() + " stars."
+    "I found " + this.book.len() + " little verses in Rhyme Time and won " + counted(this.trek_total(), "star") + "."
 }
 
 /* ---- The demo ---- */

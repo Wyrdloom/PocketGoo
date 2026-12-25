@@ -60,8 +60,12 @@ mod dominoes;
 mod doodle;
 #[path = "dots_and_fences.rs"]
 mod dots_and_fences;
+#[path = "drags.rs"]
+mod drags;
 #[path = "fence_me_in.rs"]
 mod fence_me_in;
+#[path = "fingers.rs"]
+mod fingers;
 #[path = "finish_the_picture.rs"]
 mod finish_the_picture;
 #[path = "five_a_day.rs"]
@@ -128,6 +132,8 @@ mod goo_fleet;
 mod goo_golf;
 #[path = "goo_grapple.rs"]
 mod goo_grapple;
+#[path = "goo_harvest.rs"]
+mod goo_harvest;
 #[path = "goo_heights.rs"]
 mod goo_heights;
 #[path = "goo_helpers.rs"]
@@ -152,6 +158,10 @@ mod goo_league;
 mod goo_lords;
 #[path = "goo_marble.rs"]
 mod goo_marble;
+#[path = "goo_mart.rs"]
+mod goo_mart;
+#[path = "goo_merge.rs"]
+mod goo_merge;
 #[path = "goo_mold.rs"]
 mod goo_mold;
 #[path = "goo_mystery_manor.rs"]
@@ -186,6 +196,8 @@ mod goo_split;
 mod goo_spread;
 #[path = "goo_station.rs"]
 mod goo_station;
+#[path = "goo_studio.rs"]
+mod goo_studio;
 #[path = "goo_submarine.rs"]
 mod goo_submarine;
 #[path = "goo_tactics.rs"]
@@ -200,6 +212,8 @@ mod goo_train;
 mod goo_tug;
 #[path = "goo_typist.rs"]
 mod goo_typist;
+#[path = "goo_valley.rs"]
+mod goo_valley;
 #[path = "goo_workshop.rs"]
 mod goo_workshop;
 #[path = "goo_zoo.rs"]
@@ -210,6 +224,8 @@ mod guides;
 mod hexes;
 #[path = "higher_or_lower.rs"]
 mod higher_or_lower;
+#[path = "hints.rs"]
+mod hints;
 #[path = "holds.rs"]
 mod holds;
 #[path = "kept_wins.rs"]
@@ -278,6 +294,10 @@ mod shadow_goo;
 mod shared;
 #[path = "show.rs"]
 mod show;
+#[path = "sideways.rs"]
+mod sideways;
+#[path = "small_helps.rs"]
+mod small_helps;
 #[path = "sneaky_goo.rs"]
 mod sneaky_goo;
 #[path = "soft.rs"]
@@ -290,6 +310,8 @@ mod squares;
 mod sticky_climb;
 #[path = "sum_squares.rs"]
 mod sum_squares;
+#[path = "targets.rs"]
+mod targets;
 #[path = "tidy_up.rs"]
 mod tidy_up;
 #[path = "time_twin.rs"]
@@ -308,6 +330,8 @@ mod track;
 mod true_or_goo;
 #[path = "tumble.rs"]
 mod tumble;
+#[path = "twists.rs"]
+mod twists;
 #[path = "two_goos.rs"]
 mod two_goos;
 #[path = "vessel.rs"]

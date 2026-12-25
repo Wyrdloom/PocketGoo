@@ -82,6 +82,17 @@ test('a game of the site opens, is changed, and is still there after a reload', 
     await expect(creator(page).getByText('My Loners')).toBeVisible();
 });
 
+test('a song is chosen for a game, and its switch is beside the board', async ({ page }) => {
+    await openCreator(page);
+    await expect(creator(page).getByRole('button', { name: 'Turn music on', exact: true })).toBeHidden();
+    const song = creator(page).getByLabel('Song');
+    await song.selectOption({ label: 'Puddle Hop (Cheerful)' });
+    await expect(creator(page).getByRole('button', { name: 'Turn music on', exact: true })).toBeVisible();
+    await expect(saved(page)).toHaveText('Saved in this browser');
+    await song.selectOption({ label: 'None of its own' });
+    await expect(creator(page).getByRole('button', { name: 'Turn music on', exact: true })).toBeHidden();
+});
+
 for (const id of ['goo-racing', 'goo-match', 'goo-defense', 'goo-tower', 'goo-studio', 'goo-realms', 'goo-valley', 'goo-outpost', 'goo-factory', 'turned-around']) test(`the larger game ${id} opens in every tab and can be started`, async ({ page }) => {
     await openCreator(page, `/create?game=${id}`);
     for (const each of await creator(page).getByRole('tab').all()) {

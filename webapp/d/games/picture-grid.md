@@ -21,7 +21,7 @@ The numbers beside a row or column are the lengths of its runs of filled cells, 
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/picture-grid/2.webp" ratio="0.862">
 
-Tap or drag to fill cells. Tap again to clear one.
+Tap or drag to fill cells. A drag keeps to one row or column, and shows how long it is. Tap again to clear one.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/picture-grid/3.webp" ratio="0.862">
@@ -32,6 +32,11 @@ Turn on **Cross**, or hold a cell, to mark cells you know are empty.
 <app-guide-step number="4" image="/img/games/picture-grid/4.webp" ratio="0.862">
 
 A row or column's numbers turn green when its runs match. **Hint** points at a line to look at.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/picture-grid/5.webp" ratio="0.862">
+
+Some levels tell you less. A **?** says nothing about its line, and a number on a gold bead says only how many cells are filled in all.
 
 </app-guide-step>
 </app-guide>
@@ -57,6 +62,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad, press
 - Start with the biggest numbers. A run longer than half its row always covers the middle.
 - Cross out cells you know are empty. They tell you as much as the filled ones do.
 - Go back and forth between rows and columns. Each cell you fill helps the line that crosses it.
+- A line with a **?** is worked out from the lines that cross it, so leave it for later.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="book">Solving Nonograms</webui-button>

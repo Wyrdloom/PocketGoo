@@ -311,25 +311,30 @@ fn on_frame(seconds) {
 
 fn row() {
     let hint = if this.tip == () { "Hint" } else if this.tip.wrong { "Take out" } else { "Do it" };
-    riddle_row([["again", 1, "Empty", "Ask everybody to come out again", !this.at.some(|r| r >= 0)], ["maybe", 1.1, "Maybe", if this.pencil { "Stop marking rooms" } else { "Mark rooms a guest might take" }], ["hint", 1.3, hint, if this.tip == () { "Show the next room that's certain, and why" } else { "Do what the hint says" }]])
+    let all = riddle_row([["again", 1, "Empty", "Ask everybody to come out again", !this.at.some(|r| r >= 0)], ["maybe", 1.1, "Maybe", if this.pencil { "Stop marking rooms" } else { "Mark rooms a guest might take" }], ["hint", 1.3, hint, if this.tip == () { "Show the next room that's certain, and why" } else { "Do what the hint says" }]]);
+    // (Held sideways they're wider, and lie under what a guest wants)
+    let b = beside(); if b > 0.0 { let a = side_at(b); for i in 0..all.len() { all[i].x = a[0] + all[i].x * a[1]; all[i].w *= a[1]; all[i].y = 1.375; all[i].h = 0.195; } }
+    all
 }
+fn map_spot() { let b = beside(); if b == 0.0 { #{ id: "map", x: 0.03, y: 0.03, w: 0.12, h: 0.12, label: "The map" } } else { let a = side_at(b); #{ id: "map", x: a[0] + 0.03 * a[1], y: 0.025, w: 0.195, h: 0.195, label: "The map" } } }
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.on_map() { return this.trek_spots(); }
     if this.trek.screen == "end" { return this.trek_end_spots(); }
     let all = [];
-    if this.won > 0 { return [#{ id: "map", x: 0.03, y: 0.03, w: 0.12, h: 0.12, label: "The map" }]; }
-    all.push(#{ id: "street", x: 0.0, y: 0.94, w: 1.0, h: 0.22, label: "The street outside" });
+    if this.won > 0 { return [map_spot()]; }
+    let at = hotel_at(); let k = at[1];
+    all.push(#{ id: "street", x: at[0], y: at[2] + 0.94 * k, w: k, h: 0.22 * k, label: "The street outside" });
     let g = this.plan;
     for r in 0..g.feats.len() {
         if g.feats[r] == -2 { continue; }
-        let b = this.room_box(r); let i = this.guest_in(r);
+        let b = this.room_box_at(at, r); let i = this.guest_in(r);
         b.id = "r" + r; b.drag = i >= 0;
         b.label = "Room " + (r + 1) + ", " + floor_name(g, r / g.c) + (if g.feats[r] >= 0 { ", with " + content("feats")[g.feats[r]] } else { "" }) + if i >= 0 { ", " + this.who(i).name + if this.feels(i) == 2 { ", who isn't happy" } else { "" } } else { ", empty" };
         all.push(b);
     }
-    for i in 0..this.at.len() { if this.at[i] < 0 { let p = this.wait_place(i); all.push(#{ id: "g" + i, x: p.x - 0.066, y: p.y - 0.115, w: 0.132, h: 0.13, drag: true, label: this.who(i).name + ", " + this.wishes(i) }); } }
-    all.push(#{ id: "map", x: 0.03, y: 0.03, w: 0.12, h: 0.12, label: "The map" });
+    for i in 0..this.at.len() { if this.at[i] < 0 { let p = this.wait_place(at, i); all.push(#{ id: "g" + i, x: p.x - 0.066 * k, y: p.y - 0.115 * k, w: 0.132 * k, h: 0.13 * k, drag: true, label: this.who(i).name + ", " + this.wishes(i) }); } }
+    all.push(map_spot());
     all += this.row();
     all
 }
@@ -406,28 +411,43 @@ fn status() {
     this.trek_name() + ". " + n + " of " + this.at.len() + " guests in their rooms"
 }
 fn finished() { false }
-fn share() { if this.trek.screen == "end" { "All " + this.at.len() + " guests are happy tonight, in " + this.moves + " moves" + (if this.hints > 0 { " and " + this.hints + if this.hints == 1 { " hint" } else { " hints" } } else { "" }) + ", in Goo Hotel!" } else { this.trek_total() + " stars in Goo Hotel!" } }
+fn share() { if this.trek.screen == "end" { "All " + counted(this.at.len(), "guest") + " are happy tonight, in " + counted(this.moves, "move") + (if this.hints > 0 { " and " + this.hints + if this.hints == 1 { " hint" } else { " hints" } } else { "" }) + ", in Goo Hotel!" } else { counted(this.trek_total(), "star") + " in Goo Hotel!" } }
 
 /* ---- Drawing ---- */
 
-fn look_at() { camera_flat(0, 11.4, 22.0, 0, 1.6, 0, 10); }
+// How much there is on each side of the view, in views, when it's enough to use, as on a phone held sideways. Then the hotel is
+// larger and at the left, and everything that's said and pressed is at the right
+fn beside() { let b = spare()[0]; if b < 0.75 { 0.0 } else { min(b, 1.2) } }
+// Where the hotel is on the view: [left, times as large, top]
+fn hotel_at() { let b = beside(); if b == 0.0 { [0.0, 1.0, 0.0] } else { let k = min((b * 2.0 + 0.98) * 0.52, 1.45); [0.01 - b, k, 1.585 - 1.16 * k] } }
+// The same for what's at the right: [left, times as wide]
+fn side_at(b) { let k = b * 2.0 + 0.96 - min((b * 2.0 + 0.98) * 0.52, 1.45); k = min(k, 1.62); [0.99 + b - k, k] }
+fn look_at() {
+    if this.on_map() || beside() == 0.0 { camera_flat(0, 11.4, 22.0, 0, 1.6, 0, 10); return; }
+    // (It looks at a place beside the hotel, so the hotel is where hotel_at says)
+    let a = hotel_at(); let x = ((0.5 - a[0]) / a[1] - 0.5) * 10.0; let up = (0.8 - (0.8 - a[2]) / a[1]) * 10.0;
+    camera_flat(x, 11.4 + up * 0.9135, 22.0 - up * 0.4068, x, 1.6 + up * 0.9135, up * -0.4068, 10.0 / a[1]);
+}
 fn room_wide(g) { [0, 4.0, 3.9, 2.85][g.c] }
 fn room_high(g) { [0, 3.2, 2.75, 2.3, 1.78][g.f] }
 fn room_place(g, r) { [(r % g.c - (g.c - 1) / 2.0) * room_wide(g), r / g.c * room_high(g) + 0.15] }
 // Where a room is seen (the camera never moves, so this is worked out by hand: 10 across, tipped by a little)
-fn on_view(x, y, z) { let up = 0.9135; let down = 0.4068; #{ x: 0.5 + x / 10.0, y: 0.8 - ((y - 1.6) * up - z * down) / 10.0 } }
-fn room_box(r) { let g = this.plan; let p = room_place(g, r); let w = room_wide(g); let h = room_high(g); let a = on_view(p[0] - w / 2.0, p[1] + h, 0.0); let b = on_view(p[0] + w / 2.0, p[1], 0.0); #{ x: a.x + 0.004, y: a.y + 0.004, w: b.x - a.x - 0.008, h: b.y - a.y - 0.008 } }
+fn on_view(x, y, z) { seen_at(hotel_at(), x, y, z) }
+fn seen_at(at, x, y, z) { let up = 0.9135; let down = 0.4068; #{ x: at[0] + (0.5 + x / 10.0) * at[1], y: at[2] + (0.8 - ((y - 1.6) * up - z * down) / 10.0) * at[1] } }
+fn room_box(r) { this.room_box_at(hotel_at(), r) }
+fn room_box_at(at, r) { let g = this.plan; let p = room_place(g, r); let w = room_wide(g); let k = at[1]; let x = at[0] + (0.5 + (p[0] - w / 2.0) / 10.0) * k; let y = at[2] + (0.8 - (p[1] + room_high(g) - 1.6) * 0.09135) * k; #{ x: x + 0.004, y: y + 0.004, w: w * 0.1 * k - 0.008, h: room_high(g) * 0.09135 * k - 0.008 } }
 // Where a guest waits in the street: each has its own place, in two rows when there are many
 fn wait_at(i) { let n = this.at.len(); let two = n > 6; let each = if two { (n + 1) / 2 } else { n }; let row = if two && i >= each { 1 } else { 0 }; let many = if row == 1 { n - each } else { each }; let c = i - row * each; [(c - (many - 1) / 2.0) * min(1.6, 9.2 / each) + (if two { row * 0.4 - 0.2 } else { 0.0 }), 0.0, if two { 2.5 + row * 2.5 } else { 3.6 }] }
-fn wait_place(i) { let p = this.wait_at(i); on_view(p[0], 0.0, p[2]) }
+fn wait_place(at, i) { let p = this.wait_at(i); seen_at(at, p[0], 0.0, p[2]) }
 
 fn draw() {
     let land = if this.on_map() { this.trek.page } else { this.land };
     let look = content("hotels")[land];
     this.look_at();
     sky(look.sky[0], look.sky[1]); sunlight(-0.45, 0.75, 0.6, 0.72);
-    if model("town" + land) { draw_town(look, land); end_model(); }
-    solid_model("town" + land, #{ x: 0, y: 0, z: 0 });
+    let wide = beside() > 0.0; let town = (if wide { "wide town" } else { "town" }) + land;
+    if model(town) { draw_town(look, land, wide); end_model(); }
+    solid_model(town, #{ x: 0, y: 0, z: 0 });
     if this.on_map() {
         // The hotel stands behind its map, with a light in every window
         if model("front" + land) { draw_front(look, land); end_model(); }
@@ -438,21 +458,24 @@ fn draw() {
     let g = this.plan; let lit = 0; for r in this.at { if r >= 0 { lit += 1 << r; } }
     if model("hotel", this.setup * 8192 + lit) { this.draw_hotel(look, land, lit); end_model(); }
     solid_model("hotel", #{ x: 0, y: 0, z: 0 });
-    let sign = on_view(0.0, room_high(g) * g.f + 0.15 + 0.32, 0.55); text("HOTEL", sign.x, sign.y, 0.056, if this.at.contains(-1) { "#ffb0c8" } else { "#ffe066" });
+    // (Fires sway, so they aren't part of it)
+    if model("fire") { draw_flames(0.0, 0.0, 0.0, 1.0); end_model(); }
+    let s = min(1.0, room_high(g) * 0.44); for r in 0..g.feats.len() { if g.feats[r] == 1 { let p = room_place(g, r); solid_model("fire", #{ x: p[0] + room_wide(g) * 0.27, y: p[1] + 0.06 + 0.16 * s, z: -1.03, size: 0.46 * s * (1.0 + wave(5.1, r) * 0.07), sway: 0.09 }); } }
+    let sign = on_view(0.0, room_high(g) * g.f + 0.15 + 0.32, 0.55); text("HOTEL", sign.x, sign.y, 0.056 * hotel_at()[1], if this.at.contains(-1) { "#ffb0c8" } else { "#ffe066" });
     this.draw_guests();
     this.draw_marks();
-    if this.trek.screen == "end" { if !this.talking() { this.draw_trek_end(#{ title: ["Good night!", "Sleep well!", "Sweet dreams!"][this.won - 1], good: true, stars: this.won, goo: "hero", says: "In " + this.moves + " moves" + if this.hints > 0 { " and " + this.hints + if this.hints == 1 { " hint" } else { " hints" } } else { "" } + if this.won < 3 { ". Fewer earn more stars." } else { "." } }); } this.draw_talk(); return; }
+    if this.trek.screen == "end" { if !this.talking() { this.draw_trek_end(#{ title: ["Good night!", "Sleep well!", "Sweet dreams!"][this.won - 1], good: true, stars: this.won, goo: "hero", says: "In " + counted(this.moves, "move") + if this.hints > 0 { " and " + this.hints + if this.hints == 1 { " hint" } else { " hints" } } else { "" } + if this.won < 3 { ". Fewer earn more stars." } else { "." } }); } this.draw_talk(); return; }
     if this.talking() { this.draw_talk(); return; }
     this.draw_words();
 }
 
 // The street with its lamps, and the hills behind
-fn draw_town(look, land) {
+fn draw_town(look, land, wide) {
     solid_block(#{ x: 0, y: -0.5, z: 3.0, w: 60, h: 1, d: 6.4, color: look.street, look: "stone" });
     solid_block(#{ x: 0, y: -0.53, z: -6.2, w: 60, h: 1, d: 12, color: look.grass, look: "grass" });
     for z in [0.0, 6.2] { solid_block(#{ x: 0, y: 0.0, z: z, w: 60, h: 0.2, d: 0.24, round: 0.05, color: mix(look.street, "#ffffff", 0.5) }); }
     solid_block(#{ x: 0, y: -0.53, z: 15.0, w: 60, h: 1, d: 18, color: look.grass, look: "grass" });
-    for i in 0..9 { let x = i * 3.4 - 13.6; solid_ball(#{ x: x, y: -1.0, z: -9.0 - luck(i) * 3.0, w: 6.0 + luck(i + 5) * 3.0, h: 5.0 + luck(i + 3 + land) * 5.0, d: 4.0, color: mix(look.grass, look.sky[1], 0.35 + luck(i) * 0.2), look: "grass" }); }
+    for i in 0..if wide { 12 } else { 9 } { let x = i * 3.4 - 13.6; solid_ball(#{ x: x, y: -1.0, z: -9.0 - luck(i) * 3.0, w: 6.0 + luck(i + 5) * 3.0, h: 5.0 + luck(i + 3 + land) * 5.0, d: 4.0, color: mix(look.grass, look.sky[1], 0.35 + luck(i) * 0.2), look: "grass" }); }
     for s in [-1, 1] {
         solid_can(#{ x: s * 4.72, y: 1.1, z: 1.7, w: 0.14, h: 2.2, color: "#3a3358" }); solid_ball(#{ x: s * 4.72, y: 2.35, z: 1.7, size: 0.5, color: "#ffe08a", look: "glow" });
         for i in 0..3 { let x = s * (6.0 + i * 1.7); if land == 1 { grow_palm(x, 0.0, -1.0 + i * 0.7, 1.0, 3.4 + i * 0.4, s * 0.5); } else if land == 2 { solid_tree(#{ x: x, y: 0, z: -1.0 + i * 0.7, w: 1.7, h: 3.6 + i * 0.5, color: look.tree, trunk: "#6a4a3c", seed: i + 3, kind: "pine" }); } else { solid_tree(#{ x: x, y: 0, z: -1.0 + i * 0.7, w: 2.1, h: 3.2 + i * 0.4, color: look.tree, trunk: "#6a4a3c", seed: i * 3 + land }); } }
@@ -491,7 +514,7 @@ fn draw_hotel(look, land, lit) {
 fn draw_feat(kind, x, y, z, s, on) {
     switch kind {
         0 => { stand_box(x, y + 0.1 * s, z, 1.15 * s, 0.5 * s, 0.7 * s, "#ffffff"); solid_block(#{ x: x, y: y + 0.6 * s, z: z, w: 0.98 * s, h: 0.06, d: 0.54 * s, color: "#6fd0f5" }); for i in 0..5 { put_ball(x + (i - 2) * 0.2 * s, y + (0.68 + (i % 2) * 0.08) * s, z + 0.08, 0.26 * s, "#f2fbff"); } put_can(x + 0.5 * s, y + 0.8 * s, z, 0.09 * s, 0.4 * s, "#ffc83d"); }
-        1 => { stand_box(x, y, z - 0.3, 1.1 * s, 1.15 * s, 0.5 * s, "#b5564a", "stone"); put_box(x, y + 0.42 * s, z + 0.0, 0.66 * s, 0.66 * s, 0.1, "#2a1420"); stand_box(x, y + 1.12 * s, z - 0.25, 1.3 * s, 0.12 * s, 0.7 * s, "#7a4a30", "wood"); for i in 0..3 { solid_can(#{ x: x + (i - 1) * 0.17 * s, y: y + (0.32 + (i % 2) * 0.1) * s, z: z + 0.1, w: 0.24 * s, h: (0.4 + (i % 2) * 0.2) * s, top: 0.05, color: ["#ff8a2a", "#ffd23f", "#ff5a2a"][i], look: "glow" }); } }
+        1 => { stand_box(x, y, z - 0.3, 1.1 * s, 1.15 * s, 0.5 * s, "#b5564a", "stone"); put_box(x, y + 0.42 * s, z + 0.0, 0.66 * s, 0.66 * s, 0.1, "#2a1420"); stand_box(x, y + 1.12 * s, z - 0.25, 1.3 * s, 0.12 * s, 0.7 * s, "#7a4a30", "wood"); for i in 0..2 { put_rod(x, y + (0.14 + i * 0.08) * s, z + 0.12, 0.1 * s, 0.5 * s, "#7a4a30", 0, 82 + i * 16); } }
         2 => { stand_box(x, y + 0.1 * s, z - 0.2, 1.15 * s, 0.95 * s, 0.4 * s, "#3a2450"); put_box(x, y + 0.58 * s, z + 0.12, 1.05 * s, 0.1 * s, 0.34 * s, "#ffffff"); for i in 0..5 { put_box(x + (i - 2) * 0.2 * s, y + 0.64 * s, z + 0.06, 0.08 * s, 0.07 * s, 0.2 * s, "#1b1236"); } put_box(x, y + 0.85 * s, z + 0.02, 0.4 * s, 0.26 * s, 0.03, "#fff7e0"); }
         3 => { for a in [-1, 1] { put_rod(x + a * 0.2 * s, y + 0.32 * s, z, 0.08 * s, 0.7 * s, "#7a4a30", 0.0, a * 18.0); } put_rod(x + 0.04 * s, y + 0.82 * s, z, 0.32 * s, 1.0 * s, "#6fb4ff", 0.0, -52.0); put_rod(x + 0.36 * s, y + 1.07 * s, z, 0.4 * s, 0.24 * s, "#ffc83d", 0.0, -52.0); }
         4 => { stand_box(x, y, z - 0.1, 1.05 * s, 0.34 * s, 0.6 * s, "#7a4a30", "wood"); solid_block(#{ x: x, y: y + 0.72 * s, z: z - 0.1, w: 1.0 * s, h: 0.74 * s, d: 0.5 * s, round: 0.06, color: "#58c8f0" }); for i in 0..2 { put_egg(x + (i * 0.44 - 0.22) * s, y + (0.64 + i * 0.2) * s, z + 0.17, 0.26 * s, 0.17 * s, 0.08, ["#ff8a2a", "#ff5fa0"][i]); solid_can(#{ x: x + (i * 0.44 - 0.4) * s, y: y + (0.64 + i * 0.2) * s, z: z + 0.17, w: 0.16 * s, h: 0.12 * s, top: 0.1, roll: -90, color: ["#ff8a2a", "#ff5fa0"][i] }); } put_can(x + 0.36 * s, y + 0.55 * s, z + 0.16, 0.08 * s, 0.34 * s, "#3fbf6a"); }
@@ -505,7 +528,7 @@ fn draw_front(look, land) {
 }
 
 fn draw_guests() {
-    let g = this.plan; let held = drag(); let moving = -1;
+    let g = this.plan; let held = drag(); let moving = -1; let seen = hotel_at(); let k = seen[1];
     if held != () && this.won == 0 && (is_place(held.id, "g") || is_place(held.id, "r")) { moving = this.guest_of(held.id); }
     let small = min(1.32, min(room_high(g) * 0.66, room_wide(g) * 0.5));
     for i in 0..this.at.len() {
@@ -513,7 +536,7 @@ fn draw_guests() {
         if r >= 0 { let q = room_place(g, r); p = [q[0] - (if g.feats[r] >= 0 { room_wide(g) * 0.17 } else { 0.0 }), q[1] + 0.07, -0.55]; }
         let n = "" + this.setup + " " + i;
         let mood = if this.won > 0 { "joy" } else if feels == 2 { "angry" } else if r >= 0 && feels == 1 { who.settled } else { who.mood };
-        if moving == i { p = [p[0] + held.dx * 10.0, p[1] + 0.3 - held.dy * 10.0 / 0.9135, 2.2]; mood = "surprised"; for a in ["x", "y", "z"] { glide_from(a + n, p[["x", "y", "z"].index_of(a)]); } }
+        if moving == i { p = [p[0] + held.dx * 10.0 / k, p[1] + 0.3 - held.dy * 10.0 / 0.9135 / k, 2.2]; mood = "surprised"; for a in ["x", "y", "z"] { glide_from(a + n, p[["x", "y", "z"].index_of(a)]); } }
         let x = glide("x" + n, p[0] * 1.0); let y = glide("y" + n, p[1] * 1.0); let z = glide("z" + n, p[2] * 1.0);
         let hop = if this.won > 0 { abs(wave(3.0 + i * 0.2, i)) * 0.16 } else if this.chosen == i && moving != i { abs(wave(2.4, 0)) * 0.12 } else { 0.0 };
         let map = #{ name: "guest " + n, x: x, y: y + hop, z: z, size: glide("s" + n, size), color: who.color, mood: mood, wears: who.wears, eyes: who.eyes ?? "round", clear: who.clear ?? 0.6 };
@@ -521,23 +544,23 @@ fn draw_guests() {
         if who.marks != () { map.marks = who.marks; map.mark = who.mark; }
         solid_goo(map);
         if this.chosen == i { solid_can(#{ x: x, y: y + 0.02, z: z, w: size * 1.15, h: 0.05, color: "#ffe066", look: "glow" }); }
-        if r >= 0 && moving != i { this.live(who.does, i, x, y, z, size, feels); }
+        if r >= 0 && moving != i { this.live(who.does, seen, i, x, y, z, size); }
     }
 }
 // What each guest gets up to in its room, once it's in
-fn live(does, i, x, y, z, s, feels) {
-    let t = this.time * 0.6 + i * 0.37;
-    for k in 0..3 {
-        let u = (t + k * 0.333) % 1.0; let side = ((k % 2) * 2 - 1) * (0.35 + 0.1 * k) * s; let up = y + s * (0.7 + u * 0.75); let fade_by = 1.0 - u;
-        let p = on_view(x + side + sin(u * 6.0 + k) * 0.08, up, z + 0.3); let d = 0.034 * fade_by + 0.008;
+fn live(does, seen, i, x, y, z, s) {
+    let k = seen[1]; let t = this.time * 0.6 + i * 0.37;
+    for n in 0..3 {
+        let u = (t + n * 0.333) % 1.0; let side = ((n % 2) * 2 - 1) * (0.35 + 0.1 * n) * s; let up = y + s * (0.7 + u * 0.75); let fade_by = 1.0 - u;
+        let p = seen_at(seen, x + side + sin(u * 6.0 + n) * 0.08, up, z + 0.3); let d = (0.034 * fade_by + 0.008) * k;
         switch does {
-            "snow" => { let q = on_view(x + side * 1.3, y + s * (1.5 - u * 1.4), z + 0.3); plain_sign("flower", q.x - 0.012, q.y - 0.012, 0.024, 0.024, "#e8faff", t * 90.0); }
-            "spark" => plain_oval(p.x - d / 3.0, p.y - d / 3.0, d * 0.66, d * 0.66, ["#ffb52e", "#ff6a2a", "#ffe066"][k]),
-            "notes" => { plain_oval(p.x - 0.01, p.y, 0.018, 0.014, "#fff2a8"); line(p.x + 0.007, p.y + 0.006, p.x + 0.007, p.y - 0.026, 0.004, "#fff2a8"); }
-            "zzz" => text("z", p.x + 0.02, p.y, 0.018 + u * 0.03, fade("#e6dcff", fade_by)),
+            "snow" => { let q = seen_at(seen, x + side * 1.3, y + s * (1.5 - u * 1.4), z + 0.3); plain_sign("flower", q.x - 0.012 * k, q.y - 0.012 * k, 0.024 * k, 0.024 * k, "#e8faff", t * 90.0); }
+            "spark" => plain_oval(p.x - d / 3.0, p.y - d / 3.0, d * 0.66, d * 0.66, ["#ffb52e", "#ff6a2a", "#ffe066"][n]),
+            "notes" => { plain_oval(p.x - 0.01 * k, p.y, 0.018 * k, 0.014 * k, "#fff2a8"); line(p.x + 0.007 * k, p.y + 0.006 * k, p.x + 0.007 * k, p.y - 0.026 * k, 0.004 * k, "#fff2a8"); }
+            "zzz" => text("z", p.x + 0.02 * k, p.y, (0.018 + u * 0.03) * k, fade("#e6dcff", fade_by)),
             "hearts" => sign("heart", p.x - d / 2.0, p.y - d / 2.0, d, d, "#ff6fa0"),
             "leaves" => plain_sign("leaf", p.x - d / 2.0, p.y - d / 2.0, d, d, "#9fe66a", u * 200.0),
-            "bubbles" => ring(p.x - d / 2.0, p.y - d / 2.0, d, d, 0.004, "#c8f6ff"),
+            "bubbles" => ring(p.x - d / 2.0, p.y - d / 2.0, d, d, 0.004 * k, "#c8f6ff"),
             "stars" => plain_sign("star", p.x - d / 2.0, p.y - d / 2.0, d, d, "#ffe066", u * 120.0),
             _ => plain_sign("cloud", p.x - d / 2.0, p.y - d / 2.0, d * 1.2, d, fade("#8f6fc0", fade_by))
         }
@@ -546,23 +569,23 @@ fn live(does, i, x, y, z, s, feels) {
 
 // Room numbers, marks, what a hint points at, and those who aren't happy
 fn draw_marks() {
-    let g = this.plan; let playing = this.trek.screen == "play" && this.won == 0;
+    let g = this.plan; let playing = this.trek.screen == "play" && this.won == 0; let at = hotel_at(); let z = at[1];
     for r in 0..g.feats.len() {
-        let b = this.room_box(r);
+        let b = this.room_box_at(at, r);
         if g.feats[r] == -2 { continue; }
-        rect(b.x + 0.008, b.y + 0.01, 0.052, 0.042, 0.014, "#1b1236c0"); text("" + (r + 1), b.x + 0.034, b.y + 0.032, 0.034, "#ffe9b0");
+        rect(b.x + 0.008 * z, b.y + 0.01 * z, 0.052 * z, 0.042 * z, 0.014 * z, "#1b1236c0"); text("" + (r + 1), b.x + 0.034 * z, b.y + 0.032 * z, 0.034 * z, "#ffe9b0");
         if !playing { continue; }
         let k = 0;
-        for i in 0..this.at.len() { if this.at[i] < 0 && (this.marks[i] & (1 << r)) != 0 { let q = 0.05; goo(#{ name: "mark" + i + " " + r, x: b.x + 0.066 + (k % 4) * 0.046, y: b.y + 0.008 + (k / 4) * 0.045, size: q, color: this.who(i).color, eyes: this.who(i).eyes ?? "round", loose: 0 }); k += 1; } }
+        for i in 0..this.at.len() { if this.at[i] < 0 && (this.marks[i] & (1 << r)) != 0 { let q = 0.05 * z; goo(#{ name: "mark" + i + " " + r, x: b.x + (0.066 + (k % 4) * 0.046) * z, y: b.y + (0.008 + (k / 4) * 0.045) * z, size: q, color: this.who(i).color, eyes: this.who(i).eyes ?? "round", loose: 0 }); k += 1; } }
         let i = this.guest_in(r);
-        if i >= 0 && this.feels(i) == 2 { sign("cross", b.x + b.w - 0.056, b.y + 0.01, 0.046, 0.046, "bad"); } else if i >= 0 && this.feels(i) == 1 { sign("heart", b.x + b.w - 0.054, b.y + 0.012, 0.042, 0.042, "#ff6fa0"); }
-        if this.tip != () && this.tip.room == r { let w = 0.012 + 0.004 * wave(2.0, 0); frame(b.x, b.y, b.w, b.h, 0.02, w, if this.tip.wrong { "bad" } else { "star" }); }
+        if i >= 0 && this.feels(i) == 2 { sign("cross", b.x + b.w - 0.056 * z, b.y + 0.01 * z, 0.046 * z, 0.046 * z, "bad"); } else if i >= 0 && this.feels(i) == 1 { sign("heart", b.x + b.w - 0.054 * z, b.y + 0.012 * z, 0.042 * z, 0.042 * z, "#ff6fa0"); }
+        if this.tip != () && this.tip.room == r { let w = (0.012 + 0.004 * wave(2.0, 0)) * z; frame(b.x, b.y, b.w, b.h, 0.02, w, if this.tip.wrong { "bad" } else { "star" }); }
         else if this.chosen >= 0 && i < 0 { frame(b.x + 0.004, b.y + 0.004, b.w - 0.008, b.h - 0.008, 0.018, 0.005, "#ffffff70"); }
     }
 }
 
 fn draw_words() {
-    let g = this.plan; let used = this.moves + this.hints;
+    let g = this.plan; let used = this.moves + this.hints; let b = beside(); if b > 0.0 { this.draw_side(side_at(b), used); return; }
     draw_map_button(#{ x: 0.03, y: 0.03, w: 0.12, h: 0.12 });
     badge(this.trek_name(), 0.17, 0.03, 0.3); badge("Moves " + used, 0.485, 0.03, 0.24);
     star_badge(this.stars_now(), 0.74, 0.03, 0.23);
@@ -571,11 +594,22 @@ fn draw_words() {
     let b = spot_named(this.row(), "maybe"); goo(#{ name: "maybe", x: b.x + b.w / 2.0 - 0.033, y: b.y + 0.014, size: 0.066, color: "star", mood: "worried", loose: 0.4 });
     // What the chosen guest wants, or the hint's reasons
     let y = 1.175;
-    if this.chosen < 0 {
-        if this.says_time > 0.0 { hint(this.says, 1.3); } else { hint(if this.at.contains(-1) { "Tap a guest to hear its wishes" } else if this.moves == 0 { "The keys are mixed up. Who has the wrong room?" } else { "Tap a guest to see what's wrong" }, 1.3); }
-        return;
+    if this.chosen < 0 { hint(this.what_to_do(), 1.3); return; }
+    let who = this.who(this.chosen); let lines = this.lines_now();
+    rect(0.03, y, 0.94, 0.245, 0.04, paint("shade")); rect(0.038, y + 0.008, 0.924, 0.229, 0.034, paint("panel"));
+    let step = min(0.056, 0.155 / lines.len());
+    text_left(who.name + this.title_end(), 0.07, y + 0.046, 0.046, mix(who.color, "#1b1236", 0.6));
+    for i in 0..lines.len() {
+        let l = lines[i]; let at = y + 0.097 + i * step; let s = l[0] % 3; let own = l[0] < 3;
+        if s == 1 { sign("check", 0.062, at - 0.017, 0.034, 0.034, "good"); } else if s == 2 { sign("cross", 0.062, at - 0.017, 0.034, 0.034, "bad"); } else { plain_oval(0.07, at - 0.009, 0.018, 0.018, if own { who.color } else { "#b8b0d0" }); }
+        text_left(l[1], 0.108, at, fits(l[1], 0.83, min(0.042, step * 0.84)), if own { "ink" } else { "#6d6286" });
     }
-    let who = this.who(this.chosen); let lines = [];
+}
+fn what_to_do() { if this.says_time > 0.0 { this.says } else if this.at.contains(-1) { "Tap a guest to hear its wishes" } else if this.moves == 0 { "The keys are mixed up. Who has the wrong room?" } else { "Tap a guest to see what's wrong" } }
+fn title_end() { if this.tip == () { "" } else if this.tip.wrong { " can't stay here" } else { " goes in room " + (this.tip.room + 1) } }
+// What's said about whoever is chosen, up to five lines, each with how it stands (3 more when it's somebody else's wish)
+fn lines_now() {
+    let g = this.plan; let lines = [];
     if this.tip != () { for l in this.tip.lines { lines.push([if this.tip.wrong { 2 } else { 1 }, l]); } }
     else {
         for clue in g.clues { if clue[1] == this.chosen { lines.push([this.stands(clue), this.wish(clue)]); } }
@@ -583,12 +617,39 @@ fn draw_words() {
         if lines.len() == 0 { lines.push([3, "is happy anywhere"]); }
     }
     if lines.len() > 5 { lines.truncate(5); }
-    rect(0.03, y, 0.94, 0.245, 0.04, paint("shade")); rect(0.038, y + 0.008, 0.924, 0.229, 0.034, paint("panel"));
-    let step = min(0.056, 0.155 / lines.len());
-    text_left(who.name + if this.tip != () { if this.tip.wrong { " can't stay here" } else { " goes in room " + (this.tip.room + 1) } } else { "" }, 0.07, y + 0.046, 0.046, mix(who.color, "#1b1236", 0.6));
-    for i in 0..lines.len() {
-        let l = lines[i]; let at = y + 0.097 + i * step; let s = l[0] % 3; let own = l[0] < 3;
-        if s == 1 { sign("check", 0.062, at - 0.017, 0.034, 0.034, "good"); } else if s == 2 { sign("cross", 0.062, at - 0.017, 0.034, 0.034, "bad"); } else { plain_oval(0.07, at - 0.009, 0.018, 0.018, if own { who.color } else { "#b8b0d0" }); }
-        text_left(l[1], 0.108, at, fits(l[1], 0.83, min(0.042, step * 0.84)), if own { "ink" } else { "#6d6286" });
+    lines
+}
+// All of that beside the hotel, on a phone held sideways: [left, times as wide]
+fn draw_side(a, used) {
+    let k = a[1]; let l = a[0] + 0.03 * k; let w = 0.94 * k; let mid = l + w / 2.0;
+    draw_map_button(map_spot());
+    let x = l + 0.225; let room = (w - 0.265) / 3.1;
+    rect(x, 0.055, room * 1.15, 0.135, 0.066, paint("shade")); text(this.trek_name(), x + room * 0.575, 0.125, fits(this.trek_name(), room * 1.15 - 0.06, 0.076), paint("light")); x += room * 1.15 + 0.02;
+    rect(x, 0.055, room * 0.95, 0.135, 0.066, paint("shade")); text("Moves " + used, x + room * 0.475, 0.125, fits("Moves " + used, room * 0.95 - 0.06, 0.076), paint("light")); x += room * 0.95 + 0.02;
+    rect(x, 0.055, room, 0.135, 0.066, paint("shade")); let stars = this.stars_now(); let step = (room - 0.04) / 3.0; let size = min(step * 0.92, 0.108);
+    for i in 0..3 { sign("star", x + 0.02 + step * (i + 0.5) - size / 2.0, 0.122 - size / 2.0, size, size, if i < stars { paint("star") } else { fade(paint("light"), 0.22) }); }
+    if this.won > 0 { side_hint("Good night, everybody!", mid, w); return; }
+    for s in this.row() {
+        if this.tip != () && s.id == "hint" { let by = 0.01 + 0.008 * wave(1.2, 0); rect(s.x - by, s.y - by, s.w + by * 2.0, s.h + by * 2.0, 0.072, paint("star")); }
+        rect(s.x, s.y, s.w, s.h, 0.065, if s.id == "hint" { "good" } else if s.id == "maybe" && this.pencil { paint("button") } else { paint("shade") });
+        let ink = if s.off { fade(paint("light"), 0.35) } else { paint("light") }; let y = s.y + s.h / 2.0;
+        // (Its sign before its word)
+        let size = fits(s.says, s.w - 0.15, 0.068); let from = s.x + s.w / 2.0 - (s.says.len() * size * 0.62 + 0.1) / 2.0;
+        if s.id == "maybe" { goo(#{ name: "maybe", x: from - 0.008, y: y - 0.047, size: 0.088, color: "star", mood: "worried", loose: 0.4 }); } else { riddle_sign(s.id, from + 0.037, y, ink); }
+        text(s.says, from + 0.1 + s.says.len() * size * 0.31, y + 0.003, size, ink);
+    }
+    if this.chosen < 0 { side_hint(this.what_to_do(), mid, w); return; }
+    // Whoever is chosen, large, and what it wants
+    let who = this.who(this.chosen); let lines = this.lines_now(); let n = lines.len(); let step = 0.115; let high = 0.36 + n * step; let y = 0.79 - high / 2.0;
+    rect(l, y, w, high, 0.065, paint("shade")); rect(l + 0.012, y + 0.012, w - 0.024, high - 0.024, 0.054, paint("panel"));
+    let look = #{ name: "chosen " + this.plan.cast[this.chosen], x: l + 0.06, y: y + 0.085, size: 0.2, color: who.color, eyes: who.eyes ?? "round", loose: 0.5, mood: if this.feels(this.chosen) == 2 { "angry" } else { "happy" } };
+    goo_wearing(look, who.wears ?? []);
+    let title = who.name + this.title_end(); text_left(title, l + 0.31, y + 0.2, fits(title, w - 0.36, 0.092), mix(who.color, "#1b1236", 0.6));
+    let size = 0.074; for line in lines { size = fits(line[1], w - 0.2, size); }
+    for i in 0..n {
+        let line = lines[i]; let at = y + 0.375 + i * step; let s = line[0] % 3; let own = line[0] < 3;
+        if s == 1 { sign("check", l + 0.05, at - 0.033, 0.066, 0.066, "good"); } else if s == 2 { sign("cross", l + 0.05, at - 0.033, 0.066, 0.066, "bad"); } else { plain_oval(l + 0.066, at - 0.017, 0.034, 0.034, if own { who.color } else { "#b8b0d0" }); }
+        text_left(line[1], l + 0.145, at, size, if own { "ink" } else { "#6d6286" });
     }
 }
+fn side_hint(words, x, w) { let size = fits(words, w - 0.12, 0.074); let wide = min(words.len() * size * 0.54 + 0.12, w); rect(x - wide / 2.0, 0.715, wide, 0.15, 0.072, paint("shade")); text(words, x, 0.792, size, paint("light")); }

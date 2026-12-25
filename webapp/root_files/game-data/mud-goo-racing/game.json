@@ -1,6 +1,7 @@
 {
  "name": "Mud & Goo Racing",
  "demo": true,
+ "music": "goo-grand-prix",
  "order": 0,
  "icon": "flag",
  "description": "Race on mud, water, ice, and bridges, fling goo at your rivals, and build your own vehicle from parts. Two can play on one screen.",

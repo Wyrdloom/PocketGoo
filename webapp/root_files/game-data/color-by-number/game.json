@@ -6,7 +6,7 @@
     "keywords": "colour, painting, pixel art, coloring",
     "how": [
         "Choose a color, then tap or drag over the cells with its number.",
-        "Cells with the color you've chosen are shaded.",
+        "Cells with the color you've chosen are shaded, and the last three of a color get a ring.",
         "Tapping a cell with another number switches to that color.",
         "There are five pictures, and New Picture draws another one every time. Each waits where you left it."
     ],

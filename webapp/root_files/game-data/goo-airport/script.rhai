@@ -334,23 +334,22 @@ fn lands() { [#{ grass: "#79c653", tree: "#4aa648", road: "#5b6078", wall: "#fff
 fn draw_field() {
     let l = this.lands(); let port = this.port;
     if port.night == true { sunlight(-0.4, 0.8, 0.35, 0.32); } else { sunlight(-0.45, 0.8, 0.35, 1.0); }
-    // A mown field in stripes, with long grass around it, or on an island at Windy Cape
+    // A mown field in stripes, as far as is seen, or on an island at Windy Cape
     let isle = this.look == 3;
     let side = if port.flip == true { "b" } else { "" };
     if model("field " + this.look + side) {
         if isle { solid_block(#{ x: 0, y: -0.22, z: 0.1, w: 10.7, h: 0.4, d: 16.6, round: 0.2, color: "#f3dfa8", look: "sand" }); }
         let wide = if isle { 9.7 } else { 11.4 }; let n = if isle { 12 } else { 26 }; let deep = 1.28;
-        for i in 0..n { solid_block(#{ x: 0, y: -0.05, z: (i - (n - 1) / 2.0) * deep, w: wide, h: 0.12, d: deep, color: mix(l.grass, l.tree, if i % 2 == 0 { 0.34 } else { 0.12 }), look: "road" }); }
+        for i in 0..n { solid_block(#{ x: 0, y: -0.05, z: (i - (n - 1) / 2.0) * deep, w: if isle { wide } else { 40.0 }, h: 0.12, d: deep, color: mix(l.grass, l.tree, if i % 2 == 0 { 0.34 } else { 0.12 }), look: "road" }); }
         // Clover in patches, and longer tufts at their edges
         for i in 0..16 { let x = (luck(i * 7 + 1) - 0.5) * (wide - 2.4); let z = (luck(i * 3 + 9) - 0.5) * 14.0; for k in 0..3 { solid_can(#{ x: x + (luck(i * 3 + k) - 0.5) * 0.9, y: 0.004 + k * 0.002, z: z + (luck(i * 5 + k + 40) - 0.5) * 0.7, w: 0.6 + luck(i + k * 9) * 0.7, h: 0.03, color: mix(l.grass, l.tree, 0.42), look: "road" }); } }
         for i in 0..46 { let x = (luck(i * 3 + 1) - 0.5) * (wide - 0.6); let z = (luck(i * 5 + 2) - 0.5) * 15.0; put_can(x, 0.03, z, 0.1, 0.05, ["#fff6d0", "#ffd0e0", "#ffe27a"][i % 3]); }
         let t = port.hall; let s = port.strips[0];
-        solid_block(#{ x: t[0], y: 0.02, z: t[1] + 0.35, w: 2.9, h: 0.07, d: 2.2, round: 0.03, color: mix(l.road, "#ffffff", 0.28) });
-        let dx = s[0] - t[0]; let dz = s[1] - t[1]; solid_block(#{ x: t[0] + dx / 2.0, y: 0.015, z: t[1] + dz / 2.0, w: 0.62, h: 0.07, d: distance(0, 0, dx, dz), turn: atan(dx, dz) * 57.2958, color: mix(l.road, "#ffffff", 0.28) });
+        solid_block(#{ x: t[0], y: 0.02, z: t[1] + 0.35, w: 2.9, h: 0.07, d: 2.2, round: 0.03, color: mix(l.road, "#ffffff", 0.28) }); for i in 0..5 { solid_block(#{ x: t[0] - 1.16 + i * 0.58, y: 0.065, z: t[1] + 1.2, w: 0.05, h: 0.02, d: 0.42, color: "#ffe27a" }); }
+        let dx = s[0] - t[0]; let dz = s[1] - t[1]; solid_block(#{ x: t[0] + dx / 2.0, y: 0.015, z: t[1] + dz / 2.0, w: 0.62, h: 0.07, d: distance(0, 0, dx, dz), turn: atan(dx, dz) * 57.2958, color: mix(l.road, "#ffffff", 0.28) }); solid_block(#{ x: t[0] + dx / 2.0, y: 0.055, z: t[1] + dz / 2.0, w: 0.06, h: 0.02, d: distance(0, 0, dx, dz), turn: atan(dx, dz) * 57.2958, color: "#ffe27a" });
         end_model();
     }
-    if isle { solid_block(#{ x: 0, y: -0.5, z: 0, w: 34, h: 0.4, d: 44, color: "#2f9fdc", look: "water", flow: this.time }); }
-    else { for s in [-1, 1] { solid_block(#{ x: s * 11.4, y: -0.3, z: 0, w: 11.8, h: 0.64, d: 44, color: l.tree, look: "grass" }); } }
+    if isle { solid_block(#{ x: 0, y: -0.5, z: 0, w: 70, h: 0.4, d: 44, color: "#2f9fdc", look: "water", flow: this.time }); }
     solid_model("field " + this.look + side, #{ x: 0, y: 0, z: 0 });
     if port.water != () { let w = port.water; solid_can(#{ x: w[0], y: 0.02, z: w[1], w: w[2] + 0.9, d: w[3] + 0.9, h: 0.1, color: "#f0dca0", look: "sand" }); solid_can(#{ x: w[0], y: 0.06, z: w[1], w: w[2], d: w[3], h: 0.1, color: "#3aa8e0", look: "water", flow: this.time }); }
     plane_models();
@@ -361,13 +360,21 @@ fn draw_field() {
             else if s[4] == 1 { for k in 0..7 { for side in [-1, 1] { let f = (k / 6.0 - 0.5) * s[3]; put_ball(s[0] + w[0] * f + w[1] * side * 0.72, 0.18, s[1] + w[1] * f - w[0] * side * 0.72, 0.24, if k % 2 == 0 { c } else { "#ffffff" }); } } }
             else {
                 solid_block(#{ x: s[0], y: 0.03, z: s[1], w: 1.62, h: 0.1, d: s[3] + 0.5, turn: s[2], color: "#e8ecf4" }); solid_block(#{ x: s[0], y: 0.05, z: s[1], w: 1.44, h: 0.1, d: s[3] + 0.32, turn: s[2], color: l.road });
-                for k in 0..6 { let f = (k - 2.5) / 6.0 * s[3]; solid_block(#{ x: s[0] + w[0] * f, y: 0.08, z: s[1] + w[1] * f, w: 0.1, h: 0.06, d: s[3] * 0.08, turn: s[2], color: "#ffffff" }); }
+                for k in 0..6 { let f = (k - 2.5) / 7.6 * s[3]; solid_block(#{ x: s[0] + w[0] * f, y: 0.08, z: s[1] + w[1] * f, w: 0.09, h: 0.06, d: s[3] * 0.07, turn: s[2], color: "#ffffff" }); }
+                // (Bars across both ends, where wheels touch down, the marks they leave, and a line along each side)
+                for e in [-1, 1] {
+                    for k in 0..6 { let f = e * (s[3] * 0.5 - 0.2); let q = (k - 2.5) * 0.2; solid_block(#{ x: s[0] + w[0] * f + w[1] * q, y: 0.08, z: s[1] + w[1] * f - w[0] * q, w: 0.1, h: 0.06, d: 0.46, turn: s[2], color: "#ffffff" }); }
+                    for q in [-0.22, 0.22] { let f = e * s[3] * 0.3; solid_block(#{ x: s[0] + w[0] * f + w[1] * q, y: 0.075, z: s[1] + w[1] * f - w[0] * q, w: 0.08, h: 0.06, d: s[3] * 0.26, turn: s[2], color: mix(l.road, "#1a1c2c", 0.4) }); }
+                    solid_block(#{ x: s[0] + w[1] * e * 0.66, y: 0.08, z: s[1] - w[0] * e * 0.66, w: 0.05, h: 0.06, d: s[3] + 0.2, turn: s[2], color: "#ffffff" });
+                    let f = e * (s[3] * 0.5 + 0.27); solid_block(#{ x: s[0] + w[0] * f, y: 0.09, z: s[1] + w[1] * f, w: 1.62, h: 0.08, d: 0.1, turn: s[2], color: c });
+                }
                 for k in 0..6 { for side in [-1, 1] { let f = (k / 5.0 - 0.5) * s[3]; put_lamp(s[0] + w[0] * f + w[1] * side * 0.84, 0.14, s[1] + w[1] * f - w[0] * side * 0.84, 0.13, "#ffe9a0"); } }
             }
         }
         for i in 0..port.hills.len() { let h = port.hills[i]; solid_can(#{ x: h[0], y: 0.9, z: h[1], w: h[2] * 2.0, h: 2.0, top: 0.42, round: 0.3, color: "#8a7a94", look: "rock" }); solid_can(#{ x: h[0] + 0.1, y: 1.95, z: h[1], w: h[2] * 0.84, h: 0.75, top: 0.25, round: 0.15, color: "#ffffff" }); put_bush(h[0] - h[2] * 0.8, 0.1, h[1] + h[2] * 0.5, 0.8, 0.6, l.tree); put_bush(h[0] + h[2] * 0.7, 0.1, h[1] + h[2] * 0.7, 0.6, 0.5, l.tree); }
         // The hall, and its tower
-        let t = port.hall; stand_box(t[0], 0, t[1], 2.0, 0.8, 1.0, l.wall); stand_box(t[0], 0.78, t[1], 2.15, 0.16, 1.15, l.roof); for k in -2..3 { put_box(t[0] + k * 0.38, 0.42, t[1] + 0.51, 0.24, 0.34, 0.05, "#7fd0ff", 0.03); }
+        let t = port.hall; stand_box(t[0], 0, t[1], 2.0, 0.8, 1.0, l.wall); stand_box(t[0], 0.78, t[1], 2.15, 0.16, 1.15, l.roof); for k in -2..3 { put_box(t[0] + k * 0.38, 0.44, t[1] + 0.5, 0.31, 0.42, 0.05, "#ffffff", 0.03); put_box(t[0] + k * 0.38, 0.44, t[1] + 0.52, 0.22, 0.32, 0.05, "#5fb8f0", 0.03); }
+        put_box(t[0], 0.9, t[1] - 0.02, 1.85, 0.08, 0.86, mix(l.roof, "#ffffff", 0.25), 0.03); for k in 0..3 { put_box(t[0] - 0.75 + k * 0.42, 0.98, t[1] - 0.12, 0.26, 0.14, 0.3, "#dfe5f2", 0.03); put_can(t[0] - 0.75 + k * 0.42, 1.06, t[1] - 0.12, 0.2, 0.04, "#8a94b0"); } put_box(t[0], 0.7, t[1] + 0.68, 2.0, 0.05, 0.34, mix(l.roof, "#ffffff", 0.45), 0.02);
         stand_can(t[0] + 0.62, 0.7, t[1] - 0.1, 0.42, 1.3, 0.8, l.wall); solid_can(#{ x: t[0] + 0.62, y: 2.1, z: t[1] - 0.1, w: 0.7, h: 0.34, top: 1.2, color: "#7fd0ff" }); solid_can(#{ x: t[0] + 0.62, y: 2.36, z: t[1] - 0.1, w: 0.95, h: 0.16, top: 0.7, color: l.roof }); put_lamp(t[0] + 0.62, 2.52, t[1] - 0.1, 0.16, "#ff6a5a");
         end_model();
     }

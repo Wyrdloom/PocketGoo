@@ -21,7 +21,7 @@ Tap one of your bowls to scoop up all its goos. They hop out one by one, into ea
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/mancala/2.webp" ratio="0.625">
 
-The way goes down your side, into your home at the bottom, and up the other side. Their home is skipped.
+The way goes along your side, into your home at its end, and back along the other side. Their home is skipped.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/mancala/3.webp" ratio="0.625">

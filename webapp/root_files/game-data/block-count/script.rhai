@@ -4,6 +4,8 @@
 /* ---- Ten questions, as every quiz has them. ask() makes `q`, with its `options`, the `answer` among them, and `why` ---- */
 
 fn start(puzzle) { quiz_start() }
+// On a phone held sideways: the blocks (where only the scene shows), and beside them how it goes, the answers, and the question
+fn sideways() { if this.done { () } else { [[0.0, 9.0, 1.0, 0.86], [0.02, 0.02, 0.96, 0.2], [0.03, 1.05, 0.94, 0.18], [0.02, 1.255, 0.96, 0.225]] } }
 fn spots() { this.quiz_spots() }
 fn on_key(key) { this.quiz_key(key) }
 fn on_spot(id) { this.quiz_spot(id) }
@@ -24,7 +26,13 @@ fn host(x, y, s, mood) {
 }
 
 // Seen from above one corner. `across` and `up` are how far from the middle of the view, with the whole view 10 wide
-fn look() { camera_flat(20.0, 17.0, 20.0, 0.0, 0.0, 0.0, 10.0); }
+// How wide the view is in the scene, and how far the blocks move across and up: with the parts side by side they're larger, in theirs
+fn aim() {
+    let part = shown_part(0); if part == () { return [10.0, 0.0, 0.0]; }
+    let wide = 10.0 / part[2];
+    [wide, (part[0] + part[2] / 2.0 - 0.5) * wide, (0.75 - part[1] - part[3] / 2.0) * wide - 1.5]
+}
+fn look() { camera_flat(20.0, 17.0, 20.0, 0.0, 0.0, 0.0, aim()[0]); }
 fn place(across, up) {
     let r = 0.7071068;
     let h = 28.2842712;
@@ -87,7 +95,7 @@ fn seen_tops(pile) {
     true
 }
 
-fn quiz_name(n, i) { n + " blocks" }
+fn quiz_name(n, i) { counted(n, "block") }
 fn quiz_says(q) { let said = if q.fill == true { "How many more blocks fill the crate, " + q.tall + " high? From the back, " } else { "How many blocks? From the back, " }; let first = true; for row in q.pile { said += (if first { "" } else { "; " }); first = false; for c in 0..row.len() { said += (if c > 0 { ", " } else { "" }) + row[c]; } } said + " high." }
 
 fn draw() {
@@ -98,7 +106,7 @@ fn draw() {
     let size = min(6.6 / (n * 1.42), 7.4 / (n * 0.86 + q.high * 0.86));
     let apart = if q.fill == true || this.picked < 0 { 0.0 } else { quiz_ease(min(this.quiz_shown() / 0.4, 1.0)) * size * 0.32 };
     // (It makes room above for the layers as they come apart)
-    let at = place(0.0, 1.55 - q.high * size * 0.3 - apart * (q.high - 1) * 0.9);
+    let to = aim(); let at = place(to[1], to[2] + 1.55 - q.high * size * 0.3 - apart * (q.high - 1) * 0.9);
     solid_block(#{ x: at[0], y: at[1] - 0.12, z: at[2], w: n * size + 0.5, h: 0.24, d: n * size + 0.5, round: 0.08, color: fade("board", 0.6), look: "jelly" });
     let tops = [];
     let fill = q.fill == true;

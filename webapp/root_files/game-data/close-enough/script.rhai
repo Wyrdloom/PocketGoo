@@ -187,7 +187,7 @@ fn status() {
     if this.tops.screen != "play" || this.talking() { return ""; }
     if this.phase == "ask" { return if demo() { "Question: " } else { "" } + this.q.says + if demo() { " The guess: " } else { " Your guess: " } + with_unit(this.value_at(this.place), this.q.unit); }
     if this.phase == "show" { return ""; }
-    "It's " + with_unit(this.q.answer, this.q.unit) + ". " + this.q.why + if demo() { " That's " } else { " You get " } + this.got[0] + " points."
+    "It's " + with_unit(this.q.answer, this.q.unit) + ". " + this.q.why + if demo() { " That's " } else { " You get " } + counted(this.got[0], "point") + "."
 }
 fn finished() { false }
 fn place_words() { ["first", "second", "third", "last"][this.my_rank() - 1] }
@@ -233,7 +233,7 @@ fn draw() {
     }
     if over {
         let rank = this.my_rank();
-        this.draw_day_card(#{ title: [if demo() { "First place!" } else { "You came first!" }, "Second place!", "Third place", "Close, but last"][rank - 1], good: true, stars: this.stars_now(), goo: "hero", mood: if rank < 3 { "joy" } else { "happy" }, says: this.sums[0] + " points of 700" }, this.topic_end_buttons(), this.tops.topic == -2);
+        this.draw_day_card(#{ title: [if demo() { "First place!" } else { "You came first!" }, "Second place!", "Third place", "Close, but last"][rank - 1], good: true, stars: this.stars_now(), goo: "hero", mood: if rank < 3 { "joy" } else { "happy" }, says: counted(this.sums[0], "point") + " of 700" }, this.topic_end_buttons(), this.tops.topic == -2);
         this.draw_talk(); return;
     }
     draw_topics_button();

@@ -65,6 +65,8 @@ fn box(place) {
     #{ x: 0.5 - (row + 1) * 0.0705 + (place - first(row)) * 0.141 + 0.0035, y: 0.015 + row * 0.092, w: 0.134, h: 0.187 }
 }
 
+// On a phone held sideways: the pyramid, and beside it the stars, the pile, and the hint
+fn sideways() { [[0.005, 0.005, 0.99, 0.755], [0.72, 0.84, 0.24, 0.09], [0.325, 0.775, 0.35, 0.215], [0.04, 0.82, 0.24, 0.13]] }
 fn spots() {
     let list = [];
     for place in 0..28 {
@@ -73,7 +75,7 @@ fn spots() {
             list.push(#{ id: "p" + place, x: b.x, y: b.y, w: b.w, h: b.h, label: card_name(this.pyramid[place]) + (if this.picked == "p" + place { ", chosen" } else { "" }) });
         }
     }
-    if this.stock.len() > 0 || (this.passes > 1 && this.waste.len() > 0) { list.push(#{ id: "s", x: 0.34, y: 0.79, w: 0.134, h: 0.187, label: if this.stock.len() > 0 { "Pile, " + this.stock.len() + " cards" } else { "Turn the pile over" } }); }
+    if this.stock.len() > 0 || (this.passes > 1 && this.waste.len() > 0) { list.push(#{ id: "s", x: 0.34, y: 0.79, w: 0.134, h: 0.187, label: if this.stock.len() > 0 { "Pile, " + counted(this.stock.len(), "card") } else { "Turn the pile over" } }); }
     if this.waste.len() > 0 { list.push(#{ id: "w", x: 0.526, y: 0.79, w: 0.134, h: 0.187, label: card_name(this.waste[this.waste.len() - 1]) + (if this.picked == "w" { ", chosen" } else { "" }) }); }
     list.push(#{ id: "hint", x: 0.05, y: 0.83, w: 0.22, h: 0.11, label: "Hint" });
     list
@@ -136,6 +138,12 @@ fn on_spot(id) {
         sound("home");
         return true;
     }
+    // (Two that don't go together show what they make)
+    if this.picked != "" {
+        let sum = this.worth(id) + this.worth(this.picked);
+        let b = if id == "w" { #{ x: 0.526, y: 0.79 } } else { box(parse_int(id.sub_string(1))) };
+        rise("" + this.worth(this.picked) + " + " + this.worth(id) + " = " + sum, limit(b.x + 0.067, 0.2, 0.8), max(b.y, 0.1), 0.055, "glow");
+    }
     this.picked = id;
     sound("move");
     "keep"
@@ -166,7 +174,10 @@ fn can_pair() {
     false
 }
 
+// What goes with a card, by what it's worth
+fn needs(n) { let m = 13 - n; switch m { 1 => "an ace", 8 => "an 8", 11 => "a jack", 12 => "a queen", _ => "a " + m } }
 fn status() {
+    if this.picked != "" { return "That one is " + this.worth(this.picked) + ". It needs " + needs(this.worth(this.picked)) + "."; }
     if this.stock.len() == 0 && this.passes < 2 && !this.can_pair() { return "No pairs are left. Undo, or deal again."; }
     "Cards left: " + (28 - this.taken) + ". Pile: " + this.stock.len()
 }

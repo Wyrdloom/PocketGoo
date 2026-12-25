@@ -1,0 +1,166 @@
+{
+ "title": "Corner Caf\u00e9",
+ "mood": "Cozy",
+ "tempo": 116,
+ "beats_per_bar": 4,
+ "gain": 0.53,
+ "instruments": {
+  "bass": {
+   "sound": "bass",
+   "gain": 0.75
+  },
+  "comp": {
+   "sound": "guitar",
+   "gain": 0.34
+  },
+  "piano": {
+   "sound": "piano",
+   "gain": 0.66
+  },
+  "clar": {
+   "sound": "clarinet",
+   "gain": 0.44
+  },
+  "hat": {
+   "sound": "shaker",
+   "gain": 0.3
+  },
+  "vibes": {
+   "sound": "glass",
+   "gain": 0.24
+  }
+ },
+ "sections": [
+  {
+   "name": "Open",
+   "bars": 4,
+   "gain": 1.3
+  },
+  {
+   "name": "Regulars",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Morning",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Rain",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Regulars again",
+   "bars": 8,
+   "gain": 0.88
+  },
+  {
+   "name": "Rain again",
+   "bars": 8,
+   "gain": 1
+  },
+  {
+   "name": "Last cup",
+   "bars": 8,
+   "gain": 1
+  }
+ ],
+ "loop_from": 1,
+ "tracks": [
+  {
+   "name": "Bass",
+   "instrument": "bass",
+   "gain": 1,
+   "parts": [
+    "walkA",
+    "walkA",
+    "walkA",
+    "walkB",
+    "walkA",
+    "walkB",
+    "walkA"
+   ]
+  },
+  {
+   "name": "Guitar",
+   "instrument": "comp",
+   "gain": 1,
+   "parts": [
+    "compA",
+    "compA",
+    "compA",
+    "compB",
+    "compA",
+    "compB",
+    "compA"
+   ]
+  },
+  {
+   "name": "Piano",
+   "instrument": "piano",
+   "gain": 1,
+   "parts": [
+    "",
+    "cafe",
+    "",
+    "",
+    "cafe",
+    "rainy",
+    ""
+   ]
+  },
+  {
+   "name": "Clarinet",
+   "instrument": "clar",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "cafe",
+    "rainy",
+    "",
+    "",
+    "cafe"
+   ]
+  },
+  {
+   "name": "Glass",
+   "instrument": "vibes",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "",
+    "",
+    "cafe",
+    "",
+    ""
+   ]
+  },
+  {
+   "name": "Brush",
+   "instrument": "hat",
+   "gain": 1,
+   "parts": [
+    "",
+    "",
+    "hat",
+    "hat",
+    "hat",
+    "hat",
+    ""
+   ]
+  }
+ ],
+ "patterns": {
+  "walkA": "Eb2:1@0.8 G2:1@0.6 Bb2:1@0.7 D2:2/3@0.6 D2:1/3@0.35 | C2:1@0.8 Eb2:1@0.6 G2:1@0.7 G2:2/3@0.6 G2:1/3@0.35 | F2:1@0.8 Ab2:1@0.6 C3:1@0.7 C3:2/3@0.6 C3:1/3@0.35 | Bb2:1@0.8 D3:1@0.6 F3:1@0.7 F2:2/3@0.6 F2:1/3@0.35 | Eb2:1@0.8 G2:1@0.6 Bb2:1@0.7 D2:2/3@0.6 D2:1/3@0.35 | C2:1@0.8 Eb2:1@0.6 G2:1@0.7 G2:2/3@0.6 G2:1/3@0.35 | F2:1@0.8 Ab2:1@0.6 C3:1@0.7 C3:2/3@0.6 C3:1/3@0.35 | Bb2:1@0.8 D3:1@0.6 F3:1@0.7 F2:2/3@0.6 F2:1/3@0.35",
+  "walkB": "Ab2:1@0.8 C3:1@0.6 Eb3:1@0.7 Ab2:2/3@0.6 Ab2:1/3@0.35 | G2:1@0.8 Bb2:1@0.6 D3:1@0.7 G2:2/3@0.6 G2:1/3@0.35 | F2:1@0.8 Ab2:1@0.6 C3:1@0.7 C3:2/3@0.6 C3:1/3@0.35 | Bb2:1@0.8 D3:1@0.6 F3:1@0.7 Bb2:2/3@0.6 Bb2:1/3@0.35 | Ab2:1@0.8 C3:1@0.6 Eb3:1@0.7 Ab2:2/3@0.6 Ab2:1/3@0.35 | G2:1@0.8 Bb2:1@0.6 D3:1@0.7 G2:2/3@0.6 G2:1/3@0.35 | F2:1@0.8 Ab2:1@0.6 C3:1@0.7 C3:2/3@0.6 C3:1/3@0.35 | Bb2:1@0.8 D3:1@0.6 F3:1@0.7 Bb2:2/3@0.6 Bb2:1/3@0.35",
+  "compA": "r:2/3 Bb3+D4+Eb4+G4:1/3@0.5 r:1 r:2/3 Bb3+D4+Eb4+G4:4/3@0.55 | r:2/3 Bb3+C4+Eb4+G4:1/3@0.5 r:1 r:2/3 Bb3+C4+Eb4+G4:4/3@0.55 | r:2/3 Ab3+C4+Eb4+F4:1/3@0.5 r:1 r:2/3 Ab3+C4+Eb4+F4:4/3@0.55 | r:2/3 Ab3+Bb3+D4+F4:1/3@0.5 r:1 r:2/3 Ab3+Bb3+D4+F4:4/3@0.55 | r:2/3 Bb3+D4+Eb4+G4:1/3@0.5 r:1 r:2/3 Bb3+D4+Eb4+G4:4/3@0.55 | r:2/3 Bb3+C4+Eb4+G4:1/3@0.5 r:1 r:2/3 Bb3+C4+Eb4+G4:4/3@0.55 | r:2/3 Ab3+C4+Eb4+F4:1/3@0.5 r:1 r:2/3 Ab3+C4+Eb4+F4:4/3@0.55 | r:2/3 Ab3+Bb3+D4+F4:1/3@0.5 r:1 r:2/3 Ab3+Bb3+D4+F4:4/3@0.55",
+  "compB": "r:2/3 Ab3+C4+Eb4+G4:1/3@0.5 r:1 r:2/3 Ab3+C4+Eb4+G4:4/3@0.55 | r:2/3 Bb3+D4+F4+G4:1/3@0.5 r:1 r:2/3 Bb3+D4+F4+G4:4/3@0.55 | r:2/3 Ab3+C4+Eb4+F4:1/3@0.5 r:1 r:2/3 Ab3+C4+Eb4+F4:4/3@0.55 | r:2/3 Ab3+Bb3+D4+F4:1/3@0.5 r:1 r:2/3 Ab3+Bb3+D4+F4:4/3@0.55 | r:2/3 Ab3+C4+Eb4+G4:1/3@0.5 r:1 r:2/3 Ab3+C4+Eb4+G4:4/3@0.55 | r:2/3 Bb3+D4+F4+G4:1/3@0.5 r:1 r:2/3 Bb3+D4+F4+G4:4/3@0.55 | r:2/3 Ab3+C4+Eb4+F4:1/3@0.5 r:1 r:2/3 Ab3+C4+Eb4+F4:4/3@0.55 | r:2/3 Ab3+Bb3+D4+F4:1/3@0.5 r:1 r:2/3 Ab3+Bb3+D4+F4:4/3@0.55",
+  "cafe": "G4:2/3 Bb4:1/3 Eb5:1 D5:2/3 Bb4:1/3 G4:1 | Eb5:1 C5:2/3 G4:1/3 Bb4:2 | Ab4:2/3 C5:1/3 Eb5:1 F5:2/3 Eb5:1/3 C5:1 | D5:1 Bb4:2/3 Ab4:1/3 F4:1 r:1 | G4:2/3 Bb4:1/3 Eb5:1 G5:2/3 F5:1/3 Eb5:1 | G5:1 Eb5:2/3 C5:1/3 Eb5:1 r:1 | C5:2/3 Eb5:1/3 Ab5:1 G5:2/3 F5:1/3 Eb5:1 | D5:1 F5:1 Bb4:1 r:1",
+  "rainy": "C5:2 Eb5:1 G5:1 | F5:1 D5:2 r:1 | Ab5:1 F5:1 Eb5:1 C5:1 | D5:3 r:1 | Eb5:2 C5:1 Ab4:1 | Bb4:1 D5:2 r:1 | C5:1 F5:1 Ab5:1 F5:1 | D5:2 Bb4:1 r:1",
+  "hat": "r:1 x:2/3@0.6 x:1/3@0.35 r:1 x:2/3@0.6 x:1/3@0.35"
+ }
+}

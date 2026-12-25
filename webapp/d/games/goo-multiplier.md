@@ -41,7 +41,7 @@ Steer around spinning blades and gaps in the road. They take only the goos they 
 </app-guide-step>
 <app-guide-step number="6" image="/img/games/goo-multiplier/6.webp" ratio="0.667">
 
-At the end of the road, you need more goos than the king has.
+At the end of the road, you need more goos than the king has. Steer out of the shadow before he strikes: a king who misses loses some of his.
 
 </app-guide-step>
 </app-guide>
@@ -69,6 +69,9 @@ With a controller, on a phone or a computer: steer with the stick or D-pad, and 
 - Adding is best while your army is small, and multiplying once it's large.
 - You can always win a stage by taking the better gate each time.
 - A ? gate gives you ×4 or ÷2. Take it when you're far behind, or when you have plenty.
+- Gates with golden posts change places. They stay put for the last few steps.
+- Guards hold only one side of the road. Go around them, or pay with a few goos to reach the friends behind.
+- Each king strikes in his own way. One of them changes sides at the last moment.
 - The more goos you have left after the king, the more stars you get.
 
 </webui-content>

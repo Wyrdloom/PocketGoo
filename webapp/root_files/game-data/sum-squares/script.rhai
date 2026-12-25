@@ -104,10 +104,10 @@ fn tip_words(tip) {
     switch tip.why {
         "mistake" => "This " + tip.number + " can't be right. Take it out?",
         "last" => "This " + line + " has one empty square, and needs " + tip.rest + " more.",
-        "line" => if tip.numbers.len() == tip.empty { "This " + line + " needs " + tip.rest + " from " + tip.empty + " squares. Only " + listed(tip.numbers, "and") + " can still do that." } else { "This " + line + " needs " + tip.rest + " from " + tip.empty + " squares. Which numbers can still go in this one?" },
+        "line" => if tip.numbers.len() == tip.empty { "This " + line + " needs " + tip.rest + " from " + counted(tip.empty, "square") + ". Only " + listed(tip.numbers, "and") + " can still do that." } else { "This " + line + " needs " + tip.rest + " from " + counted(tip.empty, "square") + ". Which numbers can still go in this one?" },
         "both" => "The row leaves " + listed(tip.across_leaves, "or") + " for this square, and the column " + listed(tip.down_leaves, "or") + ".",
         "only" => if tip.empty == 1 { "There's one " + tip.number + " left, and only one square that can take it." } else { "There are " + tip.empty + " of the " + tip.number + " left, and just as many squares that can take one." },
-        _ => "This " + line + " needs " + tip.rest + " from " + tip.empty + " squares. Check what the lines across it leave for each one."
+        _ => "This " + line + " needs " + tip.rest + " from " + counted(tip.empty, "square") + ". Check what the lines across it leave for each one."
     }
 }
 fn after_words(tip) {
@@ -220,3 +220,6 @@ fn draw_host(won) {
         let words = this.needs(down, if down { this.col } else { this.row }); text_left(words, 0.42, y, fits(words, 0.56, 0.05), switch state { "right" => "good", "wrong" => "#c4202c", _ => "ink" });
     }
 }
+
+// On a phone held sideways: the board, then the host, the numbers in two rows, and the tools beside it
+fn sideways() { [[0.015, 0.2, 0.97, 0.99], [0.02, 0.0, 0.96, 0.19], [0.03, 1.2, 0.522, 0.16], [0.552, 1.2, 0.418, 0.16], [0.02, 1.37, 0.96, 0.115]] }

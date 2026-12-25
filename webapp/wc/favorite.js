@@ -153,7 +153,7 @@
 :host { display:none; align-items:center; position:relative; }
 :host([ready]) { display:inline-flex; }
 /* (Not in the colors of the tile it's on) */
-webui-toggle-icon { --toggle-icon-padding:10px; --theme-color:transparent; --theme-color-offset:currentColor; font-size:1.4em; }
+webui-toggle-icon { --toggle-icon-padding:var(--favorite-padding, 10px); --theme-color:transparent; --theme-color-offset:currentColor; font-size:1.4em; }
 webui-toggle-icon[enabled] { --theme-color-offset:#ff6b86; }
 .count { cursor:pointer; margin-left:-6px; padding-right:10px; font-weight:bold; font-variant-numeric:tabular-nums; }
 .count:empty { display:none; }

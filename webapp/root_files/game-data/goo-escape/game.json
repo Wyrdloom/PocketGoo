@@ -9,19 +9,22 @@
         "Goo flows downhill through whatever you open. Lead it to the home with the flag.",
         "Fill the home to win the level. Not every drop has to make it.",
         "Lava destroys goo, so dig around it. Rock can't be dug at all.",
-        "Goo that touches a star picks it up. Try to get all three."
+        "Goo that touches a star picks it up. Try to get all three.",
+        "Stuck? **Hint** shows where a tunnel can go."
     ],
     "tips": [
         "Plan the whole tunnel first, and open the pool last.",
         "Tunnels that slope gently keep the goo together.",
-        "You can't fill a tunnel back in, so stay well away from lava."
+        "You can't fill a tunnel back in, so stay well away from lava.",
+        "**Map** goes back to any level, for the stars you missed."
     ],
-    "keys": "Move the shovel with the arrow keys, and hold Space to dig. R starts the level again.",
-    "pad_how": "Move the shovel with the stick or D-pad, and hold A to dig. Y starts the level again.",
+    "keys": "Move the shovel with the arrow keys, and hold Space to dig. R starts the level again, and H shows a hint. M opens the map.",
+    "pad_how": "Move the shovel with the stick or D-pad, and hold A to dig. Y starts the level again, and X shows a hint. B opens the map.",
     "pad": {
         "a": " ",
         "y": "r",
-        "rb": ""
+        "x": "h",
+        "b": "m", "rb": ""
     },
     "background": "sky",
     "backdrop": "meadow",
@@ -50,6 +53,7 @@
         ]
     },
     "colors": {
+        "hint": "#ffe45c",
         "sky": "#bfe4ff",
         "dirt": "#c98d4e",
         "dirt2": "#b57a3e",
@@ -124,6 +128,7 @@
             "time": 0.6,
             "volume": 0.3
         },
+        "idea": { "wave": "sine", "from": 520, "to": 780, "time": 0.16, "volume": 0.3 },
         "tap": {
             "wave": "sine",
             "from": 400,

@@ -300,3 +300,9 @@ fn draw_end(g) {
     draw_button(b[0], b[0].label, "go", true);
     draw_button(b[1], b[1].label, "tool", true);
 }
+
+// On a phone held sideways: the words, then the top row, the buttons, and the host beside them
+fn sideways() {
+    if this.screen == "home" || over(this[this.mode]) { return (); }
+    [[0.01, 0.125, 0.98, 0.745], [0.01, 0.01, 0.98, 0.11], [0.01, 0.875, 0.98, 0.145], [0.01, 1.06, 0.98, 0.3]]
+}

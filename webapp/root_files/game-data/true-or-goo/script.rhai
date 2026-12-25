@@ -45,6 +45,11 @@ fn on_frame(seconds) {
     if this.grip == () && this.tug != 0.0 { this.tug *= max(1.0 - seconds * 12.0, 0.0); if abs(this.tug) < 0.002 { this.tug = 0.0; } }
     true
 }
+// On a phone held sideways: the card, and beside it how it goes, whoever tells it (part 2, on the stage), their words, and the buttons
+fn sideways() {
+    if this.talking() || this.topics_home() || this.tops.screen == "end" { return (); }
+    [[0.03, 0.575, 0.94, 0.675], [0.03, 0.025, 0.94, 0.12], [0.03, 9.0, 0.94, 0.62], [0.03, 0.483, 0.94, 0.085], [0.03, 1.262, 0.94, 0.215]]
+}
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.topics_home() { return this.topic_spots(); }
@@ -147,7 +152,10 @@ fn draw() {
 fn draw_stage(key, color) {
     let over = this.tops.screen == "end";
     let up = glide("up", if !over { 0.0 } else if this.tops.topic == -2 { 1.75 } else { 1.0 });
-    camera(0, 1.7, 9.0, 0, -1.05 - up * 1.75, 0, 45);
+    // (The stage is larger, and in its own part, when they're side by side)
+    let part = shown_part(2);
+    if part == () { camera(0, 1.7, 9.0, 0, -1.05 - up * 1.75, 0, 45); }
+    else { let x = (0.5 - part[0] - part[2] / 2.0) * 5.1; let y = (part[1] + part[3] / 2.0 - 0.21) * 4.0; camera(x, 1.7 + y, 9.0, x, y - 1.05, 0, 33); }
     sky(mix(color, "#1a1240", 0.72), mix(color, "#2a1c5c", 0.4)); sunlight(-0.35, 0.8, 0.6, 0.95);
     if model("theater") {
         solid_block(#{ y: -0.4, z: 0, w: 22, h: 0.8, d: 9, color: "#6d5bb8", look: "stone" });

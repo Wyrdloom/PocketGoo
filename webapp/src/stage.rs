@@ -101,6 +101,8 @@ impl Stage {
             }
             self.painted = Some(player.round());
         }
+        let [beside, over] = margin(player, size);
+        player.set_spare([beside, over * player.height()])?;
         let items = player.items(focused)?;
         self.scene = player.scene();
         let look = look(player, shown, size);

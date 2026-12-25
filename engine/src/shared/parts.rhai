@@ -159,7 +159,7 @@ fn shop_spots(items, y, h) {
     let all = [];
     let n = items.len();
     let w = (0.94 - (n - 1) * 0.018) / n;
-    for i in 0..n { let it = items[i]; all.push(#{ id: it.id, x: 0.03 + i * (w + 0.018), y: y, w: w, h: h, label: it.name + if it.price == () { ", as good as it gets" } else { ", " + it.price + " coins" } }); }
+    for i in 0..n { let it = items[i]; all.push(#{ id: it.id, x: 0.03 + i * (w + 0.018), y: y, w: w, h: h, label: it.name + if it.price == () { ", as good as it gets" } else { ", " + counted(it.price, "coin") } }); }
     all
 }
 fn draw_shop(items, coins, y, h) {
@@ -213,3 +213,18 @@ fn has_hushed(words) { let h = hidden_word(words); for w in content("hushed") { 
 
 /// "1 move" or "3 moves": a number and its word, for a word that takes an s.
 fn counted(n, word) { "" + n + " " + word + if n == 1 { "" } else { "s" } }
+
+// The camera for a scene that has a part of its own when the parts are side by side: whatever it shows from `top` down in the
+// view upright, it shows in part `n` then, as much larger. `eye` and `at` are [x, y, z], as for `camera`
+fn camera_in(n, top, eye, at, angle) {
+    let part = shown_part(n);
+    if part == () { camera(eye[0], eye[1], eye[2], at[0], at[1], at[2], angle); return; }
+    let size = part[2]; let half = view_height() / 2.0; let wide = tan(angle / 114.59156) / size;
+    let back = [eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]]; let far = sqrt(back[0] * back[0] + back[1] * back[1] + back[2] * back[2]);
+    for k in 0..3 { back[k] /= far; }
+    let flat = sqrt(back[0] * back[0] + back[2] * back[2]); let right = [back[2] / flat, 0.0, -back[0] / flat];
+    let up = [back[1] * right[2], flat, -back[1] * right[0]];
+    let x = -(part[0] + 0.5 * size - 0.5) * wide * far * 2.0; let y = (part[1] + (half - top) * size - half) * wide * far * 2.0;
+    for k in 0..3 { let by = right[k] * x + up[k] * y; eye[k] += by; at[k] += by; }
+    camera(eye[0], eye[1], eye[2], at[0], at[1], at[2], 114.59156 * atan(wide));
+}

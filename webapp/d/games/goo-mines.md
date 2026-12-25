@@ -16,7 +16,7 @@ Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones 
 <app-guide>
 <app-guide-step number="1" image="/img/games/goo-mines/1.webp" ratio="0.87">
 
-Tap a sleeping goo to wake it. A friendly one hops away and leaves a number: how many of the 8 around it are grumpy.
+Tap a sleeping goo to wake it. Pressed the wrong one? Slide to the right one before you let go. A friendly one hops away and leaves a number: how many of the 8 around it are grumpy.
 
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/goo-mines/2.webp" ratio="0.87">

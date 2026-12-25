@@ -69,6 +69,7 @@ With a controller, on a phone or a computer: steer with the stick or D-pad. X go
 - Watch the little cloud over an island. It shows what it's out of.
 - The wind turns slowly. With it behind you, you sail a good deal faster.
 - Your boats go on earning while you're away, for up to a day.
+- Goos you meet at sea may ask for something. Both answers are good, and some want a ride to another island. Far out, goos on the islands have wishes too.
 
 </webui-content>
 </webui-tabs>

@@ -275,6 +275,8 @@ fn hand_places() {
     }
     all
 }
+// On a phone held sideways: the table and your hand, and beside them the others
+fn sideways() { [[0.02, 0.5, 0.96, 1.0], [0.0, 0.0, 1.0, 0.49]] }
 fn spots() {
     let all = [];
     if this.phase == "round" { if !this.over && this.wait <= 0.0 { all.push(#{ id: "on", x: 0.25, y: 0.86, w: 0.5, h: 0.125, label: "Next round", key: "n" }); } return all; }
@@ -397,11 +399,13 @@ fn back(x, y, w, tilt) {
 /* ---- Drawing the table ---- */
 fn draw_table() {
     glow(0.02, 0.4, 0.96, 0.62, 0.2, fade("#000000", 0.35));
-    oval(0.045, 0.43, 0.91, 0.55, "rim"); oval(0.07, 0.45, 0.86, 0.5, "glass");
+    // (On a phone held sideways the table is at the top of the screen, so it's a little flatter)
+    let y = if is_sideways() { 0.512 } else { 0.43 }; let h = 0.98 - y; let mid = y + h / 2.0 - 0.005;
+    oval(0.045, y, 0.91, h, "rim"); oval(0.07, y + 0.02, 0.86, h - 0.05, "glass");
     // Which way play goes: arrows that drift around the edge
     for k in 0..3 {
-        let a = (k * 120 + 30) * 0.01745 + wave(0.5, 0) * 0.25 * this.way; let x = 0.5 + sin(a) * 0.405; let y = 0.7 - cos(a) * 0.225;
-        plain_sign("arrow", x - 0.024, y - 0.024, 0.048, 0.048, fade("#ffffff", 0.4), a * 57.3 + if this.way > 0 { 0 } else { 180 });
+        let a = (k * 120 + 30) * 0.01745 + wave(0.5, 0) * 0.25 * this.way; let x = 0.5 + sin(a) * 0.405; let at = mid - cos(a) * (h / 2.0 - 0.05);
+        plain_sign("arrow", x - 0.024, at - 0.024, 0.048, 0.048, fade("#ffffff", 0.4), a * 57.3 + if this.way > 0 { 0 } else { 180 });
     }
 }
 fn draw_seat(side) {
@@ -431,7 +435,7 @@ fn draw() {
     this.draw_table();
     for side in 1..this.hands.len() { this.draw_seat(side); }
     // Every card has a place, also in the pile and in the others' hands, so it glides from there to the next
-    for side in 1..this.hands.len() { let s = seat(side, this.hands.len() - 1); for card in this.hands[side] { glide(card + "x", s.x - 0.08); glide(card + "y", s.y); } }
+    for side in 1..this.hands.len() { let s = seat(side, this.hands.len() - 1); for card in this.hands[side] { glide(card + "x", if is_sideways() { 0.86 } else { s.x - 0.08 }); glide(card + "y", if is_sideways() { 0.52 } else { s.y }); } }
     let px = 0.225; let py = 0.59; let w = 0.162;
     let n = this.pile.len();
     for i in max(n - 6, 0)..n { glide(this.pile[i] + "x", px); glide(this.pile[i] + "y", py); }

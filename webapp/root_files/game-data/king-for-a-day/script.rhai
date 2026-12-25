@@ -64,7 +64,7 @@ fn story_of(memory) { let word = memory.split(" ")[0]; switch word { "dragon" =>
 fn answer(side) {
     if this.phase != "visit" || this.walk < 0.5 { return false; }
     let a = this.now[side];
-    this.side = side; this.said_back = a[1]; this.phase = "reply"; this.lean = 0.0; this.grab = ();
+    this.side = side; this.said_back = a[1]; this.phase = "reply"; this.grab = ();
     this.long = 1.6 + a[1].len() * 0.05; this.left = this.long;
     for i in 0..4 { this.moods[i] = limit(this.moods[i] + a[2][i], 0, most()); }
     sound(if side == "y" { "yes" } else { "no" });
@@ -124,6 +124,10 @@ fn on_frame(seconds) {
     if this.talk_frame(seconds) { return true; }
     let step = min(seconds, 0.05);
     this.walk = min(this.walk + step * 1.5, 1.0);
+    // (Somebody kept while a finger leaned them opens with none)
+    if this.grab != () && fingers().len() == 0 { this.grab = (); }
+    // Let go of, whoever leans comes back to the middle
+    if this.grab == () && this.lean != 0.0 { this.lean *= exp(-9.0 * step); if abs(this.lean) < 0.01 { this.lean = 0.0; } }
     if this.phase == "reply" && this.page < 0 { this.left -= step; if this.left <= 0.0 { this.move_on(); } }
     true
 }
@@ -215,11 +219,11 @@ fn on_key(key) {
     false
 }
 // Sliding the visitor to a side answers, too
-fn on_press(x, y) { if !this.playing() || y < 0.3 || y > 1.33 { return false; } this.grab = x; this.lean = 0.0; "keep" }
+fn on_press(x, y) { if !this.playing() || y < 0.3 || y > 1.33 { return false; } this.grab = x - this.lean * 0.24; "keep" }
 fn on_move(x, y) { if this.grab == () { return false; } this.lean = limit((x - this.grab) / 0.24, -1.0, 1.0); "keep" }
 fn on_release(x, y) {
     if this.grab == () { return false; }
-    let lean = this.lean; this.grab = (); this.lean = 0.0;
+    let lean = this.lean; this.grab = ();
     if lean > 0.75 { this.answer("y"); } else if lean < -0.75 { this.answer("n"); }
     "keep"
 }
@@ -310,7 +314,7 @@ fn reply_mood() { let e = this.now[this.side][2]; if this.muddle != "" { "surpri
 
 fn draw_moods() {
     rect(0.02, 0.02, 0.96, 0.172, 0.04, paint("shade"));
-    let lean = if this.lean > 0.35 { "y" } else if this.lean < -0.35 { "n" } else { "" };
+    let lean = if this.phase != "visit" { "" } else if this.lean > 0.35 { "y" } else if this.lean < -0.35 { "n" } else { "" };
     for i in 0..4 {
         let x = 0.035 + i * 0.234; let v = this.moods[i]; let key = mood_keys()[i]; let edge = v <= 3 || v >= most() - 3;
         let pop = changed("mood" + i, v);

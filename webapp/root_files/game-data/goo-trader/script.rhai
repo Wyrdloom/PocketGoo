@@ -356,7 +356,7 @@ fn befriend(i, n) {
 /* ---- Goals ---- */
 
 fn goal_now(q) { let g = this.l.goals[q]; let most = 0; for t in this.towns { most = max(most, t.hearts); } min(switch g.k { "bring" => this.goals[q], "heart" => most, "letters" => this.letters, "riders" => this.riders, _ => this.goals[q] }, g.n) }
-fn goal_says(g, towns) { switch g.k { "bring" => "Sell " + g.n + " " + lower(good_of(g.g).name) + " in " + towns[g.t].name, "heart" => "Win " + g.n + " hearts in one town", "letters" => "Deliver " + g.n + " letters", "riders" => "Take " + g.n + " riders home", _ => "Earn " + g.n + " coins from trading" } }
+fn goal_says(g, towns) { switch g.k { "bring" => "Sell " + g.n + " " + lower(good_of(g.g).name) + " in " + towns[g.t].name, "heart" => "Win " + counted(g.n, "heart") + " in one town", "letters" => "Deliver " + counted(g.n, "letter"), "riders" => "Take " + g.n + " riders home", _ => "Earn " + counted(g.n, "coin") + " from trading" } }
 fn first_goal() { for q in 0..this.goals.len() { if this.goal_now(q) < this.l.goals[q].n { return q; } } -1 }
 fn check_goals() {
     let left = 0;
@@ -480,7 +480,7 @@ fn set_off(to) {
     let r = this.road_to(to);
     if r < 0 { sound("no"); this.say_so("No road goes straight there from here"); return; }
     let why = this.shut(r);
-    if why != "" { sound("no"); this.say_so(if why == "snow" { "Snow has shut the pass until spring" } else { "Win " + this.roads[r].gate + " hearts at either end to use this road" }); return; }
+    if why != "" { sound("no"); this.say_so(if why == "snow" { "Snow has shut the pass until spring" } else { "Win " + counted(this.roads[r].gate, "heart") + " at either end to use this road" }); return; }
     let q = this.roads[r]; let long = track_long(this.lay(r)); let stops = [];
     // What happens on the way: one thing at most, besides a toll
     let v = luck(this.trips * 17 + this.land * 3 + 1);
@@ -514,7 +514,7 @@ fn next_fair() {
     for f in this.l.fairs { let d = this.fair_on(f); if d < 0.0 && -d < near && f.up > 1.0 { near = -d; best = f; } }
     if best == () { return "The roads look clear."; }
     let g = ""; for k in 0..best.g.len() { g += (if k == 0 { "" } else if k == best.g.len() - 1 { " and " } else { ", " }) + lower(good_of(best.g[k]).name); }
-    best.name + " is in " + max(near.round().to_int(), 1) + " days. " + this.towns[best.t].name + " will want " + g + "."
+    best.name + " is in " + counted(max(near.round().to_int(), 1), "day") + ". " + this.towns[best.t].name + " will want " + g + "."
 }
 // Begins whatever is at this place on the road
 fn halt(s) {
@@ -547,7 +547,7 @@ fn answer(id) {
     this.meet = ();
     if m.kind == "toll" {
         if m.picks[parse_int(id.sub_string(4))] == m.right { this.flags.songs = (this.flags.songs ?? 0) + 1; this.cheer(0.2); sound("sing"); this.say_so(if this.flags.songs == 4 { "He'll never ask you for a toll again" } else { "What a voice! Over you go, for free" }); }
-        else { let pay = min(this.coins, 6); this.coins -= pay; sound("coins"); this.say_so(if pay == 0 { "He laughs so hard that he lets you over" } else { "That didn't rhyme. The toll is " + pay + " coins" }); }
+        else { let pay = min(this.coins, 6); this.coins -= pay; sound("coins"); this.say_so(if pay == 0 { "He laughs so hard that he lets you over" } else { "That didn't rhyme. The toll is " + counted(pay, "coin") }); }
         return;
     }
     if m.kind == "sit" {
@@ -561,7 +561,7 @@ fn answer(id) {
     if does.flag != () { this.flags[does.flag] = this.trips; }
     if does.ride != () { this.bag.push(#{ kind: "rider", to: m.town, pay: 10, who: "child", by: this.day + 9.0, dot: true }); this.say_so("Dot climbs up beside you"); }
     if does.give != () { let i = this.cheapest(); if i >= 0 { this.load.remove(i); this.settle(); this.cheer(0.2); this.say_so("Thank you! I won't forget it"); } }
-    if does.coins != () { this.coins += does.coins; this.gain += does.coins; sound("coins"); this.say_so("+" + does.coins + " coins"); }
+    if does.coins != () { this.coins += does.coins; this.gain += does.coins; sound("coins"); this.say_so("+" + counted(does.coins, "coin")); }
     if does.treat != () { this.treats = limit(this.treats + does.treat, 0, 6); if does.treat > 0 { sound("glad"); } }
     if does.cheer != () { this.spirits = 1.0; sound("sing"); }
     if does.late != () { this.pass_time(does.late); }
@@ -702,7 +702,7 @@ fn spots() {
     let all = [#{ id: "goals", x: 0.03, y: 0.13, w: 0.94, h: 0.09, label: "Goals" }];
     if this.sheet == "board" {
         let jobs = this.towns[this.here].jobs;
-        for k in 0..jobs.len() { all.push(#{ id: "job" + k, x: 0.05, y: 1.1 + k * 0.155, w: 0.9, h: 0.14, label: "Take the " + jobs[k].kind + " to " + this.towns[jobs[k].to].name + " for " + jobs[k].pay + " coins" }); }
+        for k in 0..jobs.len() { all.push(#{ id: "job" + k, x: 0.05, y: 1.1 + k * 0.155, w: 0.9, h: 0.14, label: "Take the " + jobs[k].kind + " to " + this.towns[jobs[k].to].name + " for " + counted(jobs[k].pay, "coin") }); }
         all.push(#{ id: "shut", x: 0.05, y: 1.455, w: 0.42, h: 0.115, label: "Back" }); all.push(#{ id: "rest", x: 0.53, y: 1.455, w: 0.42, h: 0.115, label: "Rest until tomorrow" });
         return all;
     }
@@ -1454,7 +1454,7 @@ fn draw_pick() {
     }
     if shop && this.trips < 2 { hint("Tap the cart to put it there", 0.94); }
 }
-fn age_says(d) { if d < 1.0 { "today" } else if d < 2.0 { "a day old" } else { d.to_int() + " days old" } }
+fn age_says(d) { if d < 1.0 { "today" } else if d < 2.0 { "a day old" } else { counted(d.to_int(), "day") + " old" } }
 
 fn draw_board() {
     let t = this.towns[this.here];
@@ -1562,7 +1562,7 @@ fn draw_book() {
     rect(0.0, 1.06, 1.0, 0.58, 0.06, paint("panel"));
     let i = this.look_at; let t = this.towns[i]; let r = this.road_to(i);
     text_left(t.name, 0.04, 1.112, 0.054, "ink");
-    let says = if i == this.here { if demo() { "The cart is here" } else { "You are here" } } else if r < 0 { "No road straight there" } else { let q = this.shut(r); if q == "snow" { "Snow has shut the pass" } else if q == "gate" { "Friends only: " + this.roads[r].gate + " hearts" } else { let d = this.days_of(r) / (1.0 + this.parts[3] * 0.14); let bumps = this.roads[r].rough.len(); ((d * 10.0).round() / 10.0) + " days" + if bumps == 0 { ", smooth" } else if bumps == 1 { ", a rough part" } else { ", " + bumps + " rough parts" } } };
+    let says = if i == this.here { if demo() { "The cart is here" } else { "You are here" } } else if r < 0 { "No road straight there" } else { let q = this.shut(r); if q == "snow" { "Snow has shut the pass" } else if q == "gate" { "Friends only: " + counted(this.roads[r].gate, "heart") } else { let d = this.days_of(r) / (1.0 + this.parts[3] * 0.14); let bumps = this.roads[r].rough.len(); ((d * 10.0).round() / 10.0) + " days" + if bumps == 0 { ", smooth" } else if bumps == 1 { ", a rough part" } else { ", " + bumps + " rough parts" } } };
     text_right(says, 0.96, 1.114, fits(says, 0.42, 0.037), if r >= 0 && this.shut(r) != "" { "bad" } else { "soft" });
     text_left("Wants", 0.04, 1.2, 0.034, "soft"); text_left("Sells", 0.04, 1.36, 0.034, "soft");
     let page = this.seen[i];

@@ -173,7 +173,7 @@ fn look_of(i) { looks()[(i + this.trek.level) % 5] }
 // With every friend found, it says what's still down there before anybody goes home without it
 fn hidden() {
     let left = this.dive.pearls.len() - this.pearls.len();
-    let all = if left == 0 { "" } else if left == 1 { "a pearl" } else { "" + left + " pearls" };
+    let all = if left == 0 { "" } else if left == 1 { "a pearl" } else { counted(left, "pearl") };
     if this.treasure { all } else if all == "" { "a chest" } else { all + " and a chest" }
 }
 fn told_left() { this.chain.len() + this.saved == this.friends.len() && this.hidden() != "" }
@@ -466,7 +466,7 @@ fn draw() {
     this.draw_sea(e); this.draw_ground(e);
     if this.on_map() { plain_rect(-1.6, -0.6, 4.2, 2.8, "#0c1c4a99"); if this.talking() { this.draw_talk(); return; } this.draw_trek(); return; }
     this.draw_home(); this.draw_things(); this.draw_foes(); this.draw_ping(e); this.draw_sub();
-    if this.trek.screen == "end" { let n = this.dive.pearls.len(); this.draw_trek_end(#{ title: ["All Home!", "Well Explored!", "Every Last Pearl!"][this.won - 1], good: true, stars: this.won, goo: "hero", says: if this.treasure { "Found: " + this.dive.what } else if this.pearls.len() < n { "" + (n - this.pearls.len()) + " pearls and a chest are still down there" } else { "There's still a chest down there" } }); this.draw_talk(); return; }
+    if this.trek.screen == "end" { let n = this.dive.pearls.len(); this.draw_trek_end(#{ title: ["All Home!", "Well Explored!", "Every Last Pearl!"][this.won - 1], good: true, stars: this.won, goo: "hero", says: if this.treasure { "Found: " + this.dive.what } else if this.pearls.len() < n { counted((n - this.pearls.len()), "pearl") + " and a chest are still down there" } else { "There's still a chest down there" } }); this.draw_talk(); return; }
     if this.talking() { this.draw_talk(); return; }
     this.draw_top(); this.draw_stick();
 }

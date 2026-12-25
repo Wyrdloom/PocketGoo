@@ -46,7 +46,7 @@ Let friends on parachutes land. They rebuild a house, or give you 100 points.
 </app-guide-step>
 <app-guide-step number="7" image="/img/games/goo-sky-guard/7.webp" ratio="0.667">
 
-You get points for every house and splat you have left after a wave. If the last house falls, you try the same wave again.
+You get points for every house and splat you have left after a wave. The last house has an umbrella, which holds once a wave. If that house falls too, you try the same wave again.
 
 </app-guide-step>
 </app-guide>

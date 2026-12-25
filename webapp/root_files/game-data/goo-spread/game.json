@@ -14,9 +14,10 @@
     "tips": [
         "Growing beside a blob adds one. Leaping only moves one, so leap when it takes several of the other side's.",
         "Fill the holes inside your own goo, since they're where the other side can do the most harm.",
-        "Near the end, count what each move gains. The last few cells often decide it."
+        "Near the end, count what each move gains. The last few cells often decide it.",
+        "Before the first move, press the name in the middle for another board. Nobody can land on a stone."
     ],
-    "keys": "Move with the arrow keys and press Enter to choose a blob, then Enter again where it should go.",
+    "keys": "Move with the arrow keys and press Enter to choose a blob, then Enter again where it should go. Before the first move, B changes the board.",
     "background": "backdrop",
     "backdrop": "meadow",
     "height": 1.26,
@@ -39,7 +40,9 @@
         "board": "#ffffff70",
         "board2": "#e6dcff70",
         "line": "#ffffff40",
-        "ghost1": "#2f7ce0b0", "ghost2": "#ee4a40b8", "dot": "#c4202c99"
+        "ghost1": "#2f7ce0b0", "ghost2": "#ee4a40b8", "dot": "#c4202c99",
+        "stone": "#6d6f92",
+        "stone2": "#9a9dbf"
     },
     "pictures": {},
     "sounds": {
@@ -73,6 +76,14 @@
                 "win": ["All is gloom. I should feel happier."],
                 "lose": ["Driven out by a cheerful goo. Again."]
             } }
+        ],
+        "places": [
+            {"name": "Open field", "rows": [".......", ".......", ".......", ".......", ".......", ".......", "......."]},
+            {"name": "Four stones", "rows": [".......", ".......", "..#.#..", ".......", "..#.#..", ".......", "......."]},
+            {"name": "The well", "rows": [".......", ".......", "...#...", "..###..", "...#...", ".......", "......."]},
+            {"name": "Gates", "rows": ["...#...", ".......", "...#...", "#.#.#.#", "...#...", ".......", "...#..."]},
+            {"name": "Stepping stones", "rows": [".......", ".#...#.", ".......", "...#...", ".......", ".#...#.", "......."]},
+            {"name": "The wall", "rows": [".......", "...#...", "...#...", ".......", "...#...", "...#...", "......."]}
         ]
     },
     "settings": {}

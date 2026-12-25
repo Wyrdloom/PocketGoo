@@ -514,7 +514,7 @@ fn finished() { false }
 fn status() {
     if this.screen != "play" || this.b == () { return ""; }
     if this.phase == "gift" { return "Choose a gift."; }
-    "Floor " + this.floor + " of 6. " + this.hearts + " hearts, " + this.coins + " coins." + if this.danger().contains(this.me) { " Something is about to land here!" } else { "" }
+    "Floor " + this.floor + " of 6. " + counted(this.hearts, "heart") + ", " + counted(this.coins, "coin") + "." + if this.danger().contains(this.me) { " Something is about to land here!" } else { "" }
 }
 fn today_over() { this.screen == "end" && this.mode == "today" && this.day == today() }
 fn share() {
@@ -540,7 +540,7 @@ fn small_models() {
     if model("whoosh") { for i in 0..3 { let a = i * 2.094; solid_ball(#{ x: sin(a) * 0.14, y: 0.26, z: cos(a) * 0.14, size: 0.3, color: "#e8f6ff" }); solid_ball(#{ x: sin(a + 0.8) * 0.26, y: 0.24, z: cos(a + 0.8) * 0.26, size: 0.17, color: "#a8d8ff" }); } end_model(); }
     if model("berry") { solid_ball(#{ y: 0.24, w: 0.4, h: 0.42, d: 0.4, color: "bad" }); for i in 0..5 { let a = i * 1.257; solid_ball(#{ x: sin(a) * 0.11, y: 0.45, z: cos(a) * 0.11, w: 0.2, h: 0.06, d: 0.1, turn: a * 57.3 - 90, color: "#58c06a" }); } end_model(); }
 }
-fn torch(x, y, z) { solid_can(#{ x: x, y: y, z: z, w: 0.12, h: 0.42, top: 1.5, round: 0.03, color: "#5a4a70" }); solid_ball(#{ x: x, y: y + 0.34, z: z, w: 0.2, h: 0.32, d: 0.2, color: "#ffb040", look: "glow" }); solid_ball(#{ x: x, y: y + 0.3, z: z, size: 0.15, color: "#fff2b0", look: "glow" }); }
+fn torch(x, y, z) { solid_can(#{ x: x, y: y, z: z, w: 0.12, h: 0.42, top: 1.5, round: 0.03, color: "#5a4a70" }); draw_flames(x, y + 0.2, z, 0.34); }
 fn make_floor(b, t, last) {
     solid_block(#{ x: 0, y: -2.4, z: 0, w: 40, h: 0.4, d: 40, color: t.dark });
     for q in 0..56 {

@@ -1,6 +1,7 @@
 {
     "name": "Pyramid",
     "demo": true,
+    "music": "midnight-deck",
     "order": 3,
     "category": "Cards",
     "icon": "triangle",

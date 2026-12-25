@@ -349,7 +349,7 @@ fn clear_away(all) {
         if about(k) != () { back += about(k).cost / 2; } else if is_road(k) { back += 2; }
         for j in this.cells_of(k, first) { this.k[j] = ""; this.lv[j] = 0; this.out[j] = 0; this.why[j] = ""; this.touch(j); }
     }
-    if back > 0 { this.coins += back; this.say_so("Cleared, with " + back + " coins back"); }
+    if back > 0 { this.coins += back; this.say_so("Cleared, with " + counted(back, "coin") + " back"); }
     this.dirty = true;
     sound("clear");
     this.gather();
@@ -592,7 +592,7 @@ fn settle() {
 
 /* ---- Goals and ranks ---- */
 
-fn goal_now() { let all = content("goals"); if this.goal < all.len() { all[this.goal] } else { let n = this.goal - all.len(); if n % 2 == 0 { let want = min(2500 + n * 125, 5000); #{ star: 5, what: "people", n: want, says: "Grow to " + want + " goos", pay: 1500 + n * 200 } } else { #{ star: 5, what: "joy", n: min(66 + n, 85), says: "Bring the city's joy up to " + min(66 + n, 85), pay: 2000 + n * 200 } } } }
+fn goal_now() { let all = content("goals"); if this.goal < all.len() { all[this.goal] } else { let n = this.goal - all.len(); if n % 2 == 0 { let want = min(2500 + n * 125, 5000); #{ star: 5, what: "people", n: want, says: "Grow to " + counted(want, "goo"), pay: 1500 + n * 200 } } else { #{ star: 5, what: "joy", n: min(66 + n, 85), says: "Bring the city's joy up to " + min(66 + n, 85), pay: 2000 + n * 200 } } } }
 fn goal_at(goal) {
     switch goal.what {
         "road" => { let n = 0; for i in 0..this.k.len() { if is_road(this.k[i]) && this.land[i] != "r" { n += 1; } } n }
@@ -649,6 +649,7 @@ fn advise() {
             if this.wants[top] > 0.25 && empty[top] < 2 { list.push([["morehomes", "moreshops", "morework"][top], -1]); }
         }
     }
+    if this.goal == 0 { list = [["first", -1]]; }
     if list.len() == 0 { list.push(["fine", -1]); }
     let a = says[list[0][0]];
     this.advice = #{ id: list[0][0], who: a[0], says: a[1], tool: a[2], i: list[0][1] };
@@ -674,8 +675,37 @@ fn take_advice() {
     if a.tool == "" { return; }
     if a.tool == "sheet" { this.sheet = "build"; } else { this.pick_tool(a.tool); }
 }
+// For a town's first goals, squares that are good for what's in hand: on from the end of the road, or beside it
+fn good_places(tool) {
+    if this.star > 0 || this.city != 1 || (tool != "road" && tool != "home" && tool != "shop") || (tool == "road" && this.goal > 0) { return []; }
+    let all = [];
+    for i in 0..this.k.len() {
+        let c = i % this.cols;
+        let by = [];
+        if c > 0 { by.push(i - 1); } if c + 1 < this.cols { by.push(i + 1); } if i >= this.cols { by.push(i - this.cols); } if i + this.cols < this.k.len() { by.push(i + this.cols); }
+        let roads = []; for j in by { if is_road(this.k[j]) { roads.push(j); } }
+        if tool == "road" {
+            if !is_road(this.k[i]) || roads.len() != 1 || by.len() < 4 { continue; }
+            let on = i;
+            for n in 0..6 { on += i - roads[0]; if on >= 0 && on < this.k.len() && this.land[on] != "~" && this.cannot(tool, on) == "" { all.push(on); } else { break; } }
+            return all;
+        }
+        if roads.len() > 0 && this.land[i] == "." && this.cannot(tool, i) == "" { all.push(i); if all.len() >= 12 { return all; } }
+    }
+    all
+}
+fn draw_places() {
+    if this.tool == "" || this.strokes.len() > 0 || this.stroke.len() > 0 { return; }
+    let all = this.places ?? [];
+    for n in 0..all.len() {
+        let i = all[n]; let size = (0.022 + 0.008 * wave(1.2, n * -0.7)) * 8.6 / this.wide;
+        let x = this.sx(i % this.cols + 0.5, i / this.cols + 0.5); let y = this.sy(i % this.cols + 0.5, this.high_of(i), i / this.cols + 0.5);
+        if y > 0.3 && y < 1.26 { oval(x - size, y - size, size * 2.0, size * 2.0, "white2"); }
+    }
+}
 fn pick_tool(tool) {
     if this.tool == tool { tool = ""; }
+    this.places = this.good_places(tool);
     this.tool = tool; this.strokes = []; this.stroke = []; this.sheet = ""; this.pen = false;
 }
 
@@ -873,7 +903,7 @@ fn go_on_by(seconds) {
 }
 
 fn finished() { false }
-fn status() { content("ranks")[this.star] + ", day " + this.day + ", " + this.people + " goos" }
+fn status() { content("ranks")[this.star] + ", day " + this.day + ", " + counted(this.people, "goo") }
 
 /* ---- What can be pressed ---- */
 
@@ -896,7 +926,7 @@ fn spots() {
             for n in 0..6 { let id = tools()[n]; all.push(#{ id: "tool " + id, x: 0.026 + n * 0.1592, y: bar_y(), w: 0.152, h: 0.147, label: switch id { "road" => "Lay a road", "home" => "Mark out homes", "shop" => "Mark out shops", "work" => "Mark out workshops", "build" => "Buildings", _ => "Clear away" } }); }
             if this.strokes.len() > 0 {
                 all.push(#{ id: "undo", x: 0.026, y: strip_y() - 0.012, w: 0.2, h: 0.108, label: "Take back the last part" });
-                all.push(#{ id: "pay", x: 0.236, y: strip_y() - 0.012, w: 0.53, h: 0.108, label: (if this.tool == "clear" { "Clear it" } else { "Build it, " + this.plan_cost() + " coins" }) });
+                all.push(#{ id: "pay", x: 0.236, y: strip_y() - 0.012, w: 0.53, h: 0.108, label: (if this.tool == "clear" { "Clear it" } else { "Build it, " + counted(this.plan_cost(), "coin") }) });
                 all.push(#{ id: "drop", x: 0.776, y: strip_y() - 0.012, w: 0.2, h: 0.108, label: "Leave it" });
             } else if this.tool != "" { all.push(#{ id: "drop", x: 0.776, y: strip_y() - 0.012, w: 0.2, h: 0.108, label: "Put it away" }); }
             else if this.advice != () { all.push(#{ id: "advice", x: 0.026, y: strip_y() - 0.012, w: 0.948, h: 0.108, label: this.advice.says }); }
@@ -909,7 +939,7 @@ fn spots() {
         }
         "build" => {
             let list = this.cards();
-            for i in 0..list.len() { let a = about(list[i]); all.push(#{ id: "make " + list[i], x: 0.035 + (i % 4) * 0.2345, y: top + 0.105 + (i / 4) * 0.205, w: 0.226, h: 0.195, label: a.name + ", " + if a.star > this.star { "with your next rank" } else { "" + a.cost + " coins. " + a.about } }); }
+            for i in 0..list.len() { let a = about(list[i]); all.push(#{ id: "make " + list[i], x: 0.035 + (i % 4) * 0.2345, y: top + 0.105 + (i / 4) * 0.205, w: 0.226, h: 0.195, label: a.name + ", " + if a.star > this.star { "with your next rank" } else { counted(a.cost, "coin") + ". " + a.about } }); }
         }
         "lot" => {
             all.push(#{ id: "remove", x: 0.05, y: 1.455, w: 0.4, h: 0.1, label: "Clear it away" });
@@ -1026,7 +1056,7 @@ fn choose(i) {
     i = this.first_of(i);
     // (A bubble hangs over a square, so a press on it lands on the one behind)
     if this.k[i] == "" || is_road(this.k[i]) { for b in this.bubbles { if b[0] == i + this.cols || b[0] == i + this.cols + 1 { i = b[0]; } } }
-    if this.k[i] == "" || is_road(this.k[i]) { if this.land[i] == "r" || is_road(this.k[i]) { let n = this.busy[i / this.cols][i % this.cols].to_int(); this.say_so(if n > 0 { "" + n + " goos go by here a day" } else { "A quiet road" }); } return; }
+    if this.k[i] == "" || is_road(this.k[i]) { if this.land[i] == "r" || is_road(this.k[i]) { let n = this.busy[i / this.cols][i % this.cols].to_int(); this.say_so(if n > 0 { counted(n, "goo") + " go by here a day" } else { "A quiet road" }); } return; }
     this.tap = i;
     this.sheet = "lot";
     this.look_at(i);
@@ -1365,8 +1395,8 @@ fn rivers() {
         }
         // On past the edge of the land
         let first = points[0]; let last = points[points.len() - 1];
-        if first[0] < 1.0 { for n in 1..6 { points.insert(0, [first[0] - n * 2.0, first[1] + sin(n * 0.9) * 0.9]); } }
-        if last[0] > long - 1.0 { for n in 1..6 { points.push([last[0] + n * 2.0, last[1] + sin(n * 0.9) * 0.9]); } }
+        if first[0] < 1.0 { for n in 1..12 { points.insert(0, [first[0] - n * 2.0, first[1] + sin(n * 0.9) * 0.9]); } }
+        if last[0] > long - 1.0 { for n in 1..12 { points.push([last[0] + n * 2.0, last[1] + sin(n * 0.9) * 0.9]); } }
         for n in 0..points.len() { if one[0] == 0 { points[n] = [points[n][1], points[n][0]]; } }
         smooth.push(points);
     }
@@ -1379,7 +1409,7 @@ fn land_model() {
     let cols = this.cols;
     let rows = this.rows;
     // Wild land all around, and the town's own a little higher
-    solid_block(#{ x: cols / 2.0, y: -0.54, z: rows / 2.0, w: cols + 44, h: 1.0, d: rows + 44, color: "wild", look: "grass" });
+    solid_block(#{ x: cols / 2.0, y: -0.54, z: rows / 2.0, w: cols + 90, h: 1.0, d: rows + 90, color: "wild", look: "grass" });
     solid_block(#{ x: cols / 2.0, y: -0.5, z: rows / 2.0, w: cols + 0.5, h: 1.0, d: rows + 0.5, round: 0.12, color: "lawn", look: "grass" });
     // Hills, as few blocks as there can be
     let land = []; for r in 0..rows { land.push(this.land.extract(r * cols, cols)); }
@@ -1387,7 +1417,9 @@ fn land_model() {
     // The river, smooth from bend to bend, between banks a little higher than its water
     let n = 0;
     for path in this.rivers() {
-        let name = "river " + this.city + " " + n;
+        // (Named for its course too: a demo's next town can have the same number, and was given the last one's river)
+        let course = 0.0; for p in path { course = (course * 1.7 + p[0] + p[1] * 3.1) % 9973.0; }
+        let name = "river " + this.city + " " + n + " " + course;
         if track(name) { for p in path { track_point(p[0], 0.05, p[1]); } end_track(); }
         solid_track(name, #{ wide: 2.36, rail: 0.2, color: "sand", floor: "water", look: "water" });
         for p in path { solid_can(#{ x: p[0], y: 0.0, z: p[1], w: 2.04, h: 0.09, color: "water", look: "water" }); }
@@ -1754,7 +1786,7 @@ fn draw_sheet() {
                 let ink = if number == this.city { "white2" } else { "ink" };
                 text(mini[0], mid, b.y + 0.496, fits(mini[0], b.w - 0.04, 0.044), ink);
                 let says = this.town_says(number);
-                text(if says == () { if n < 3 { "New land" } else { "Land " + number } } else { content("ranks")[says[0]] + ", " + short(says[1]) + " goos" }, mid, b.y + 0.55, 0.034, ink);
+                text(if says == () { if n < 3 { "New land" } else { "Land " + number } } else { content("ranks")[says[0]] + ", " + counted(short(says[1]), "goo") }, mid, b.y + 0.55, 0.034, ink);
             }
             _ => {}
         }
@@ -1796,7 +1828,7 @@ fn draw_sheet() {
 fn draw() {
     this.draw_scene();
     lift(0);
-    if this.view != "" { this.draw_view(); } else { this.draw_bubbles(); }
+    if this.view != "" { this.draw_view(); } else { this.draw_places(); this.draw_bubbles(); }
     this.draw_top();
     if this.talking() { this.draw_talk(); return; }
     if this.away != () { this.draw_welcome("moss"); return; }

@@ -337,7 +337,7 @@ fn end_lay() {
     let l = this.lay;
     this.lay = ();
     if l == () || l.way.len() == 0 || l.fresh != true { return; }
-    if l.cost > this.b.coins { this.say("That needs " + (l.cost - this.b.coins) + " more coins"); sound("no"); return; }
+    if l.cost > this.b.coins { this.say("That needs " + (l.cost - this.b.coins) + if l.cost - this.b.coins == 1 { " more coin" } else { " more coins" }); sound("no"); return; }
     for i in 0..l.way.len() {
         let q = l.way[i];
         let mask = 0;
@@ -373,7 +373,7 @@ fn take_up(q) {
     }
     this.b.coins += back_coins; this.b.spent -= back_coins;
     sound("take");
-    this.say("You got all " + back_coins + " coins back");
+    this.say("You got all " + counted(back_coins, "coin") + " back");
     this.changed_track();
 }
 
@@ -498,7 +498,7 @@ fn new_train(stops) {
     while look < 7 && this.b.trains.some(|t| t.look == look) { look += 1; }
     let cost = train_price() + wag.len() * wagon_price();
     if cost > this.b.coins && wag.len() == 2 { wag.remove(1); cost -= wagon_price(); }
-    if cost > this.b.coins { this.say("This train costs " + cost + " coins"); sound("no"); return; }
+    if cost > this.b.coins { this.say("This train costs " + counted(cost, "coin")); sound("no"); return; }
     this.b.coins -= cost;
     this.b.trains.push(#{ id: id, look: look, stops: stops, next: 0, wag: wag, fast: 0, paid: cost, load: [], st: "off", yard: -1, slot: 0, leg: (), far: 0.0, v: 0.0, rest: 0.0, face: 1, waited: 0.0, stuck: false, why: "", from: this.b.time });
     this.serve();
@@ -544,7 +544,7 @@ fn sell(i) {
     this.b.trains.remove(i);
     if this.follow == t.id { this.follow = 0; }
     this.serve();
-    this.say("You got all " + t.paid + " coins back");
+    this.say("You got all " + counted(t.paid, "coin") + " back");
 }
 
 fn slot_in(y, end) {
@@ -662,7 +662,7 @@ fn arrive(i) {
         if one.from == y || !wants.contains(one.g) { stay.push(one); continue; }
         off += 1;
         let far = this.far_between(one.from, y);
-        if one.g == "goo" { let cross = one.cross == true; pay += (2.0 + far * 0.45) * if cross { 0.5 } else { 1.0 }; if cross { this.b.grumpy += 1.0; } else { this.b.happy += 1.0; } }
+        if one.g == "goo" { let cross = one.cross == true; pay += (2.0 + far * 0.45) * if cross { 0.5 } else { 1.0 } * if this.boosted("fare") { 2.0 } else { 1.0 }; if cross { this.b.grumpy += 1.0; } else { this.b.happy += 1.0; } }
         else if is_made(one.g) { pay += 5.0 + far * 0.6; }
         else { pay += 1.0 + far * 0.25; this.b.st[y].store += 1; }
         this.b.count[one.g] = (this.b.count[one.g] ?? 0) + 1;
@@ -735,8 +735,9 @@ fn goal_have(g) {
 }
 fn goal_words(g) {
     switch g.k {
-        "bring" => if g.what == "goo" { "Give " + g.n + " goos a ride" + if g.to == () { "" } else { " to " + this.b.all[g.to].name } } else { "Bring " + g.n + " " + many(g.what) + " to " + if g.to == () { "town" } else { this.b.all[g.to].name } },
-        "earn" => "Earn " + g.n + " coins",
+        "bring" => if g.what == "goo" { "Give " + counted(g.n, "goo") + " a ride" + if g.to == () { "" } else { " to " + this.b.all[g.to].name } } else { "Bring " + g.n + " " + many(g.what) + " to " + if g.to == () { "town" } else { this.b.all[g.to].name } },
+        "earn" => "Earn " + counted(g.n, "coin"),
+        "choose" => "Two goos have a wish. Choose one!",
         _ => "Help " + (if g.to == () { "a town" } else { this.b.all[g.to].name }) + " grow to size " + g.n
     }
 }
@@ -747,6 +748,7 @@ fn check_goal() {
     sound("goal");
     let pays = g.pay ?? 0;
     this.b.coins += pays;
+    if g.gift != () { this.b.boost = #{ k: g.gift, till: this.b.time + 240.0 }; fireworks(["gold", "t0", "t1", "t3"], 0.5); }
     if this.b.free == true { this.b.asks += 1; this.ask(); }
     let g2 = this.goal_now();
     if g2 == () { this.phase = "win"; this.wait = 1.8; this.sheet = (); this.picks = (); this.lay = (); this.press = (); fireworks(["gold", "t0", "t1", "t3"], 0.5); return; }
@@ -759,7 +761,8 @@ fn check_goal() {
         this.near = false;
         this.look_at(s.c + 0.5, s.r * 1.0);
         this.say(if new_ones.len() > 1 { s.name + " and " + this.b.st[new_ones[1]].name + " are here now!" } else { s.name + " is here now!" });
-    } else { this.say(if pays > 0 { "Well done! +" + pays + " coins" } else { "Well done!" }); }
+    } else if g.gift != () { this.say(gift_words(g.gift) + " for 3 days, and +" + counted(pays, "coin") + "!"); }
+    else { this.say(if pays > 0 { "Well done! +" + counted(pays, "coin") } else { "Well done!" }); }
     if g2.tale != () { this.tell(g2.tale); }
 }
 fn stars_now() { [true, this.b.days == 0 || this.day() <= this.b.days, this.cheer() >= 0.75] }
@@ -842,7 +845,8 @@ fn on_frame(seconds) {
 fn pass(seconds) {
     // (The days only count from the first train)
     if this.b.trains.len() > 0 && this.phase == "play" { this.b.time += seconds; }
-    for i in 0..this.b.trains.len() { this.move_train(i, seconds); }
+    let quick = if this.boosted("fast") { 1.5 } else { 1.0 };
+    for i in 0..this.b.trains.len() { this.move_train(i, seconds * quick); }
     this.b.soon += seconds;
     if this.b.soon < 0.25 { return; }
     for i in 0..this.b.st.len() { this.make_things(i, this.b.soon); }
@@ -885,6 +889,8 @@ fn swap_world() {
 // Another thing somebody asks for, a little more each time
 fn ask() {
     let k = this.b.asks;
+    // (With every station open, there's a choice)
+    if k > 8 { this.b.goals.push(#{ k: "choose", n: 1, two: this.two_wishes() }); return; }
     let options = ["goo"];
     for s in this.b.all { if s.at > this.b.goal { continue; } let g = sorts(s.k).gives; if is_made(g) { options.push(g); } }
     let what = if k > 0 && k <= 8 && this.b.all.len() > 0 { let new_one = "goo"; for s in this.b.all { if s.at == this.b.goal { let g = sorts(s.k).gives; if is_made(g) { new_one = g; } } } new_one } else { options[random(options.len())] };
@@ -892,6 +898,44 @@ fn ask() {
     if k > 3 && k % 4 == 0 { this.b.goals.push(#{ k: "earn", n: 300 + k * 90, pay: 60 + k * 20 }); }
     else { this.b.goals.push(#{ k: "bring", what: what, n: min(n, 90), pay: 80 + k * 20 }); }
 }
+
+// Two wishes from two goos, for different things. A wish is a goal with `who`, what they say, and maybe a gift for everybody
+fn two_wishes() {
+    let k = this.b.asks; let all = shuffled(content("askers")); let two = [];
+    for a in all {
+        if two.len() == 2 { break; }
+        if two.len() == 1 && (a.id == this.b.last_wish || two[0].what == (a.what ?? "")) { continue; }
+        let g = #{ k: a.k, what: a.what ?? "", who: a.id, pay: 120 + min(k, 40) * 22 };
+        if a.gift != () { g.gift = a.gift; g.pay = g.pay * 3 / 5; }
+        if a.k == "earn" { g.n = 300 + min(k, 40) * 60; two.push(g); continue; }
+        if a.what != () && !this.b.st.some(|s| sorts(s.k).gives == a.what) { continue; }
+        let towns = [];
+        for i in 0..this.b.st.len() { let s = this.b.st[i]; if is_town(s.k) && (a.k != "grow" || s.size < 5) { towns.push(i); } }
+        if towns.len() == 0 { continue; }
+        g.to = pick(towns);
+        g.n = if a.k == "grow" { this.b.st[g.to].size + 1 } else if a.what == "goo" { min(14 + k, 50) } else { min(8 + k / 2, 30) };
+        two.push(g);
+    }
+    // (There's always work that pays)
+    while two.len() < 2 { two.push(#{ k: "bring", what: "goo", who: "fair", n: min(20 + k, 70), pay: 120 + min(k, 40) * 22 }); }
+    two
+}
+fn asker(id) { for a in content("askers") { if a.id == id { return a; } } content("askers")[0] }
+fn choose_wish(i) {
+    let g = this.goal_now();
+    if g == () || g.k != "choose" { return; }
+    let g = g.two[i];
+    this.b.goals[this.b.goal] = g; this.b.last_wish = g.who;
+    this.b.base = 0;
+    if g.k != "grow" { this.b.base = this.goal_have(g); }
+    this.sheet = ();
+    sound("whistle");
+    if g.to != () { let s = this.b.st[g.to]; this.near = false; this.look_at(s.c + 0.5, s.r * 1.0); }
+    this.say(this.asker(g.who).thanks);
+}
+// A gift that lasts three days: "fast" trains, or "fare", twice the fare from goos
+fn boosted(k) { this.b.boost != () && this.b.boost.k == k && this.b.time < this.b.boost.till }
+fn gift_words(k) { if k == "fast" { "Fast trains" } else { "Double fares" } }
 
 /* ---- Maps the game makes ---- */
 
@@ -908,13 +952,33 @@ fn make(plan) {
     if map == () { return (); }
     let good = sorts(kinds[3]).gives;
     map.goals = [#{ k: "bring", what: "goo", n: 10 }, #{ k: "bring", what: good, n: 10 + (plan.hard * 8.0).to_int() }];
-    if kinds.len() > 4 { map.goals.push(#{ k: "bring", what: "goo", to: 4, n: 14 + (plan.hard * 10.0).to_int() }); }
+    // Then two goos have a wish, and the player chooses. What comes last differs from line to line
+    let two = line_wishes(kinds, good, plan.hard); let grows = two.some(|g| g.k == "grow");
+    map.goals.push(#{ k: "choose", n: 1, two: two });
     if kinds.len() > 6 { map.goals.push(#{ k: "bring", what: sorts(kinds[6]).gives, n: 12 + (plan.hard * 6.0).to_int() }); }
-    else { map.goals.push(#{ k: "earn", n: 300 + (plan.hard * 300.0).to_int() }); }
+    else if kinds.len() > 4 {
+        let last = random(if grows { 2 } else { 3 });
+        map.goals.push(if last == 0 { #{ k: "earn", n: 300 + (plan.hard * 300.0).to_int() } } else if last == 1 { #{ k: "bring", what: good, to: random(2), n: 8 + (plan.hard * 5.0).to_int() } } else { #{ k: "grow", n: 3 } });
+    }
     map.coins = 380;
     map.days = 6 + map.goals.len() * 2;
     map.name = "Line " + plan.number;
     map
+}
+// Two goos who ask for different things on a line the game makes, for its newest town when there is one
+fn line_wishes(kinds, good, hard) {
+    let two = []; let to = if kinds.len() > 4 && is_town(kinds[4]) { 4 } else { random(2) };
+    for a in shuffled(content("askers")) {
+        if two.len() == 2 { break; }
+        let what = a.what ?? "";
+        if (what != "" && what != "goo" && what != good) || two.some(|g| g.k == a.k && g.what == what) { continue; }
+        let g = #{ k: a.k, what: what, who: a.id, pay: 90 };
+        if a.gift != () { g.gift = a.gift; g.pay = 50; }
+        if a.k == "earn" { g.n = 220 + (hard * 200.0).to_int(); }
+        else { g.to = to; g.n = if a.k == "grow" { 2 } else if what == "goo" { 14 + (hard * 10.0).to_int() } else { 8 + (hard * 5.0).to_int() }; }
+        two.push(g);
+    }
+    two
 }
 // A land with stations set apart, rivers around them, hills, and woods. Everywhere can be reached, since a bridge or a tunnel goes anywhere
 fn lay_land(w, h, kinds, land, rivers, hills, woods, at) {
@@ -1258,7 +1322,7 @@ fn spots() {
     if this.phase == "map" { let all = map_spots(this.way_map()); all.push(own_spot()); return all; }
     if this.phase == "won" { return card_spots(win_buttons()); }
     if this.phase == "win" { return []; }
-    if this.away != () { return [#{ id: "take", x: 0.14, y: card_top() + 0.54, w: 0.72, h: 0.13, label: "Take " + this.away.coins + " coins" }]; }
+    if this.away != () { return [#{ id: "take", x: 0.14, y: card_top() + 0.54, w: 0.72, h: 0.13, label: "Take " + counted(this.away.coins, "coin") }]; }
     let all = [];
     if this.picks != () { return [#{ id: "done", x: 0.52, y: 1.46, w: 0.44, h: 0.11, label: "Done" }, #{ id: "cancel", x: 0.04, y: 1.46, w: 0.44, h: 0.11, label: "Cancel" }]; }
     if this.sheet != () { return this.sheet_spots(); }
@@ -1315,11 +1379,12 @@ fn offers() {
         "track" => [["pass", "Passing place", 40, coins >= 40 && this.pass_at(s.q) != ()], ["up", "Take up this line", (), true]],
         "pass" => [["drop", "Take it away", (), true]],
         "jam" => { let all = [["lift", "Lift a train off", (), this.b.jam.len() > 0]]; let y = this.jam_station(); if y >= 0 { all.push(["second", "2nd platform, " + this.b.st[y].name, 60, coins >= 60]); } all }
-        "goal" => if this.b.free == true { [] } else { [["restart", "Begin this line again", (), true]] },
+        "goal" => if (this.goal_now() ?? #{ k: "" }).k == "choose" { let two = this.goal_now().two; [["wish0", this.goal_words(two[0]), (), true], ["wish1", this.goal_words(two[1]), (), true]] } else if this.b.free == true { [] } else { [["restart", "Begin this line again", (), true]] },
         _ => []
     }
 }
 fn offer_box(i, n) { #{ x: if n == 1 { 0.04 } else { 0.04 + i * 0.47 }, y: 1.44, w: if n == 1 { 0.92 } else { 0.45 }, h: 0.125 } }
+fn wish_box(i) { #{ x: 0.03, y: 1.2 + i * 0.195, w: 0.94, h: 0.185 } }
 fn sheet_spots() {
     let s = this.sheet;
     let all = [];
@@ -1328,17 +1393,17 @@ fn sheet_spots() {
         if i < 0 { this.sheet = (); return []; }
         let t = this.b.trains[i];
         for k in 0..3 { all.push(#{ id: "w" + k, x: 0.04 + k * 0.155, y: 1.235, w: 0.145, h: 0.13, label: if k >= t.wag.len() { if k == t.wag.len() { "Add a wagon for 30 coins" } else { "Room for a wagon" } } else if t.wag[k] == "seat" { "A carriage with seats. Press for a truck" } else { "A truck. Press to take it off" } }); }
-        all.push(#{ id: "speed", x: 0.52, y: 1.235, w: 0.44, h: 0.13, label: if t.fast == 2 { "As fast as it gets" } else { "Faster, " + speed_price(t.fast) + " coins" } });
+        all.push(#{ id: "speed", x: 0.52, y: 1.235, w: 0.44, h: 0.13, label: if t.fast == 2 { "As fast as it gets" } else { "Faster, " + counted(speed_price(t.fast), "coin") } });
         all.push(#{ id: "stops", x: 0.04, y: 1.44, w: 0.29, h: 0.125, label: "Change its stops" });
         all.push(#{ id: "watch", x: 0.355, y: 1.44, w: 0.29, h: 0.125, label: "Ride along" });
-        all.push(#{ id: "sell", x: 0.67, y: 1.44, w: 0.29, h: 0.125, label: "Give it back for all " + t.paid + " coins" });
+        all.push(#{ id: "sell", x: 0.67, y: 1.44, w: 0.29, h: 0.125, label: "Give it back for all " + counted(t.paid, "coin") });
     } else if s.k == "trains" {
         let n = this.b.trains.len();
         for i in 0..min(n, 8) { all.push(#{ id: "t" + i, x: 0.04 + (i % 4) * 0.235, y: 1.2 + i / 4 * 0.18, w: 0.215, h: 0.165, label: "Train " + (i + 1) + ", " + this.train_says(i) }); }
         if n < 8 { all.push(#{ id: "add", x: 0.04 + (n % 4) * 0.235, y: 1.2 + n / 4 * 0.18, w: 0.215, h: 0.165, label: "New train" }); }
     } else {
         let list = this.offers();
-        for i in 0..list.len() { let b = offer_box(i, list.len()); b.id = list[i][0]; b.label = list[i][1] + if list[i][2] == () { "" } else { ", " + list[i][2] + " coins" }; all.push(b); }
+        for i in 0..list.len() { let b = if list[i][0].starts_with("wish") { wish_box(i) } else { offer_box(i, list.len()) }; b.id = list[i][0]; b.label = list[i][1] + if list[i][2] == () { "" } else { ", " + counted(list[i][2], "coin") }; all.push(b); }
     }
     all.push(#{ id: "shut", x: 0.86, y: 1.095, w: 0.1, h: 0.09, label: "Close" });
     all
@@ -1372,7 +1437,7 @@ fn sheet_spot(id) {
             "speed" => {
                 if t.fast >= 2 { return false; }
                 let price = speed_price(t.fast);
-                if this.b.coins < price { this.say("A faster engine costs " + price + " coins"); sound("no"); return "keep"; }
+                if this.b.coins < price { this.say("A faster engine costs " + counted(price, "coin")); sound("no"); return "keep"; }
                 this.b.coins -= price; this.b.trains[i].paid += price; this.b.trains[i].fast += 1; sound("whistle");
             },
             "stops" => { sound("tap"); this.sheet = (); this.says_for = 0.0; this.picks = #{ id: t.id, stops: t.stops }; },
@@ -1389,6 +1454,8 @@ fn sheet_spot(id) {
         return "keep";
     }
     switch id {
+        "wish0" => this.choose_wish(0),
+        "wish1" => this.choose_wish(1),
         "new" => {
             if this.b.trains.len() >= 8 { this.say("Eight trains is the most a line can have"); sound("no"); return "keep"; }
             if this.b.coins < 130 { this.say("A train costs 130 coins"); sound("no"); return "keep"; }
@@ -1478,8 +1545,9 @@ fn draw() {
     let z = this.cz + 0.065 * this.zoom / 0.79;
     camera_flat(this.cx, 14, z + 10.864, this.cx, 0, z, this.zoom);
     sky(l.mist, l.mist);
-    // What can be seen now, in squares
-    let view = [this.cx - this.zoom * 0.5 - 1.5, this.cz - this.zoom * 0.95 - 1.0, this.cx + this.zoom * 0.5 + 1.5, this.cz + this.zoom * 1.1 + 2.0];
+    // What can be seen now, in squares. A wide screen shows twice as much across, as long as there's not too much track to draw
+    let across = this.zoom * (if this.b.lines.len() < 120 { 1.0 } else { 0.5 }) + 1.5;
+    let view = [this.cx - across, this.cz - this.zoom * 0.95 - 1.0, this.cx + across, this.cz + this.zoom * 1.1 + 2.0];
     this.draw_land(l, view);
     this.draw_rails(l, view);
     for i in 0..this.b.st.len() { let s = this.b.st[i]; if s.c > view[0] - 2.0 && s.c < view[2] + 2.0 && s.r > view[1] && s.r < view[3] + 2.0 { this.draw_station(i, s, l); } }
@@ -1495,7 +1563,7 @@ fn draw() {
         draw_card(#{ title: this.b.name + " runs!", good: true, stars: this.won_stars, goo: "hero", wears: ["top_hat"], says: if this.won_stars == 3 { "On time, with happy goos" } else if !on[2] { "Happier goos earn another star" } else { "Done by day " + this.b.days + " earns another star" } }, win_buttons());
     }
     if this.away != () {
-        draw_card(#{ title: "Welcome back!", good: true, goo: "fern", wears: ["top_hat"], says: "Your trains earned " + this.away.coins + " coins" }, [["take", "Take " + this.away.coins]]);
+        draw_card(#{ title: "Welcome back!", good: true, goo: "fern", wears: ["top_hat"], says: "Your trains earned " + counted(this.away.coins, "coin") }, [["take", "Take " + this.away.coins]]);
     }
     this.draw_talk();
 }
@@ -1992,6 +2060,11 @@ fn draw_hud() {
     goo(#{ name: "cheer", x: 0.703, y: 0.037, size: 0.07, color: "g2", mood: if c >= 0.88 { "joy" } else if c >= 0.75 { "happy" } else if c > 0.5 { "worried" } else { "angry" } });
     text((c * 100.0).round().to_int() + "%", 0.868, 0.074, 0.048, "light");
     if this.phase != "play" || this.talking() { return; }
+    if this.b.boost != () && this.b.time < this.b.boost.till {
+        let left = ((this.b.boost.till - this.b.time) / 80.0).to_int() + 1;
+        rect(0.03, 0.135, 0.56, 0.08, 0.04, "shade"); sign(if this.b.boost.k == "fast" { "bolt" } else { "heart" }, 0.05, 0.151, 0.048, 0.048, "gold");
+        text_left(gift_words(this.b.boost.k) + ", " + left + if left == 1 { " day" } else { " days" }, 0.112, 0.176, 0.038, "light");
+    }
     if this.picks != () { this.draw_picks(); }
     else if this.sheet != () { this.draw_sheet(); }
     else {
@@ -2036,6 +2109,7 @@ fn draw_goal() {
     if g == () { return; }
     let have = min(this.goal_have(g), g.n);
     rect(0.03, 1.365, 0.94, 0.085, 0.042, "shade");
+    if g.k == "choose" { rect(0.03, 1.365, 0.94, 0.085, 0.042, fade("build", 0.75 + wave(2.5, 0) * 0.2)); sign("heart", 0.065, 1.38, 0.056, 0.056, "light"); text(this.goal_words(g), 0.54, 1.41, fits(this.goal_words(g), 0.78, 0.045), "light"); return; }
     let full = 0.924 * have / g.n;
     if full > 0.07 { rect(0.038, 1.373, full, 0.069, 0.034, fade("good", 0.85)); }
     if g.k == "bring" { icon(g.what, 0.085, 1.408, 0.055); } else { sign(if g.k == "earn" { "gem" } else { "sun" }, 0.058, 1.381, 0.054, 0.054, "gold"); }
@@ -2114,7 +2188,8 @@ fn draw_sheet() {
         else if s.k == "jam" { title = if this.b.jam.len() > 0 { "A jam" } else { "All clear" }; color = if this.b.jam.len() > 0 { "bad" } else { "good" }; says = if this.b.jam.len() > 0 { this.jam_words() } else { "Every train can go on" }; }
         else { title = this.b.name; }
         if s.k == "goal" {
-            if this.b.free == true { let g = this.goal_now(); let w = this.goal_words(g); text(w, 0.5, 1.25, fits(w, 0.88, 0.05), "ink"); text("Pays " + g.pay + " coins. Something new opens with many of them", 0.5, 1.33, 0.034, "soft"); text("Your trains go on earning while you're away", 0.5, 1.39, 0.034, "soft"); }
+            if (this.goal_now() ?? #{ k: "" }).k == "choose" { title = "Whose wish comes first?"; this.draw_wishes(); }
+            else if this.b.free == true { let g = this.goal_now(); let w = this.goal_words(g); text(w, 0.5, 1.25, fits(w, 0.88, 0.05), "ink"); text(if g.who != () { "Pays " + counted(g.pay, "coin") + if g.gift != () { ", and " + gift_words(g.gift).to_lower() + " for 3 days" } else { "" } } else { "Pays " + counted(g.pay, "coin") + ". Something new opens with many of them" }, 0.5, 1.33, 0.034, "soft"); text("Your trains go on earning while you're away", 0.5, 1.39, 0.034, "soft"); }
             else {
                 let on = this.stars_now();
                 let words = ["Do all " + this.b.goals.len() + " goals (now on " + min(this.b.goal + 1, this.b.goals.len()) + ")", "Finish by day " + this.b.days, "Keep cheer at 75% or more"];
@@ -2124,12 +2199,26 @@ fn draw_sheet() {
         else { text(says, 0.5, if s.k == "station" { 1.36 } else { 1.3 }, fits(says, 0.9, 0.04), "ink"); }
         let list = this.offers();
         let boxes = this.sheet_spots();
-        for i in 0..list.len() { draw_offer(boxes[i], list[i][1], list[i][2], if list[i][0] == "up" || list[i][0] == "drop" || list[i][0] == "restart" { "off" } else if list[i][0] == "lift" || list[i][0] == "new" { "good" } else { "button" }, list[i][3]); }
+        for i in 0..list.len() { if list[i][0].starts_with("wish") { continue; } draw_offer(boxes[i], list[i][1], list[i][2], if list[i][0] == "up" || list[i][0] == "drop" || list[i][0] == "restart" { "off" } else if list[i][0] == "lift" || list[i][0] == "new" { "good" } else { "button" }, list[i][3]); }
     }
     if title != "" { text_left(title, 0.05, 1.142, fits(title, 0.76, 0.055), color); }
     rect(0.87, 1.1, 0.085, 0.085, 0.042, "faint"); sign("cross", 0.888, 1.118, 0.049, 0.049, "ink");
 }
 
+fn draw_wishes() {
+    let two = this.goal_now().two;
+    for i in 0..2 {
+        let g = two[i]; let b = wish_box(i); let a = this.asker(g.who);
+        let d = if pressing("wish" + i) { 0.005 } else { 0.0 };
+        rect(b.x + d, b.y + d, b.w - d * 2.0, b.h - d * 2.0, 0.045, "faint");
+        goo_wearing(#{ name: "wish" + i, x: b.x + 0.025, y: b.y + 0.045, size: 0.115, color: a.color, mood: "happy" }, a.wears);
+        let words = a.says; let what = this.goal_words(g);
+        text_left(words, b.x + 0.165, b.y + 0.038, fits(words, 0.75, 0.037), "soft");
+        text_left(what, b.x + 0.165, b.y + 0.091, fits(what, 0.75, 0.046), "ink");
+        oval(b.x + 0.165, b.y + 0.124, 0.042, 0.042, "gold"); text_left("" + g.pay, b.x + 0.218, b.y + 0.147, 0.042, "ink");
+        if g.gift != () { sign(if g.gift == "fast" { "bolt" } else { "heart" }, b.x + 0.38, b.y + 0.122, 0.046, 0.046, "build"); text_left(gift_words(g.gift) + " for 3 days", b.x + 0.435, b.y + 0.147, 0.038, "ink"); }
+    }
+}
 fn draw_lines() {
     let map = this.way_map();
     draw_map_of(map);

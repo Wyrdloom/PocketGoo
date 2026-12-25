@@ -317,8 +317,11 @@ fn play(zoo: &mut Zoo, careful: bool) {
     }
 }
 
-fn run(seed: u64, careful: bool, minutes: f64, mut each: impl FnMut(&Zoo)) -> Zoo {
-    let mut zoo = Zoo::begun(seed);
+fn run(seed: u64, careful: bool, minutes: f64, each: impl FnMut(&Zoo)) -> Zoo {
+    run_on(Zoo::begun(seed), careful, minutes, each)
+}
+
+fn run_on(mut zoo: Zoo, careful: bool, minutes: f64, mut each: impl FnMut(&Zoo)) -> Zoo {
     while zoo.seconds < minutes * 60.0 && zoo.n("lands") < 4.0 {
         play(&mut zoo, careful);
         zoo.wait(4.0);
@@ -328,6 +331,31 @@ fn run(seed: u64, careful: bool, minutes: f64, mut each: impl FnMut(&Zoo)) -> Zo
     zoo.hush();
     zoo.overview();
     zoo
+}
+
+/// How many visitors there are, once no home is found to have more goos than fit.
+fn crowd(zoo: &Zoo) -> usize {
+    let s = zoo.state();
+    for h in 0..12 { assert!(list(&s["goos"]).iter().filter(|g| g["h"] == h).count() <= 3); }
+    list(&s["folk"]).len()
+}
+
+/// A zoo after 5 or 9 minutes of care, and the most visitors it had at once. It's played once, for every test that needs one.
+fn grown(minutes: usize) -> (Zoo, usize) {
+    static SAVED: std::sync::OnceLock<Vec<(f64, String, usize)>> = std::sync::OnceLock::new();
+    let saved = SAVED.get_or_init(|| {
+        let (mut zoo, mut most, mut saved) = (Zoo::begun(3), 0, Vec::new());
+        for minutes in [5.0, 9.0] {
+            zoo = run_on(zoo, true, minutes, |zoo| most = most.max(crowd(zoo)));
+            saved.push((zoo.seconds, zoo.game.save(), most));
+        }
+        saved
+    });
+    let (seconds, save, most) = &saved[usize::from(minutes == 9)];
+    let mut zoo = Zoo::new(3);
+    assert!(zoo.game.restore(save).unwrap());
+    zoo.seconds = *seconds;
+    (zoo, *most)
 }
 
 #[test]
@@ -391,12 +419,8 @@ fn an_egg_hatches_in_the_first_moments() {
 /// Care opens every land, and never leaves anybody without a home or the meadow.
 #[test]
 fn care_opens_every_land() {
-    let mut most = 0;
-    let zoo = run(3, true, 70.0, |zoo| {
-        let s = zoo.state();
-        for h in 0..12 { assert!(list(&s["goos"]).iter().filter(|g| g["h"] == h).count() <= 3); }
-        most = most.max(list(&s["folk"]).len());
-    });
+    let (zoo, mut most) = grown(9);
+    let zoo = run_on(zoo, true, 70.0, |zoo| most = most.max(crowd(zoo)));
     println!("every land after {:.0} minutes, with {} kinds and {} coins", zoo.seconds / 60.0, zoo.kinds(), zoo.n("coins"));
     assert_eq!(zoo.n("lands"), 4.0, "{:.0} minutes, {} kinds, {} coins", zoo.seconds / 60.0, zoo.kinds(), zoo.n("coins"));
     assert!(zoo.seconds > 15.0 * 60.0, "it was all over in {:.0} minutes", zoo.seconds / 60.0);
@@ -405,7 +429,7 @@ fn care_opens_every_land() {
 
 #[test]
 fn never_looking_at_a_bubble_does_clearly_worse() {
-    let (good, bad) = (run(5, true, 9.0, |_| {}), run(5, false, 9.0, |_| {}));
+    let (good, bad) = (grown(9).0, run(3, false, 9.0, |_| {}));
     let joy = |zoo: &Zoo| { let s = zoo.state(); let all: Vec<f64> = list(&s["goos"]).iter().map(|g| g["joy"].as_f64().unwrap()).collect(); all.iter().sum::<f64>() / all.len() as f64 };
     println!("kinds {} and {}, pay {:.0} and {:.0}, joy {:.0} and {:.0}", good.kinds(), bad.kinds(), good.n("avg"), bad.n("avg"), joy(&good), joy(&bad));
     assert!(good.n("avg") > bad.n("avg") * 1.4 && joy(&good) > joy(&bad) + 20.0 && good.kinds() > bad.kinds());
@@ -612,7 +636,7 @@ fn a_saved_zoo_goes_on_as_it_was() {
 
 /// Comes back at a time, and says what's waiting to be collected.
 fn back_at(saved: &str, now: i64) -> (Player, f64) {
-    let mut game = open("goo-zoo", 0, 9).unwrap();
+    let mut game = open("goo-zoo", 0, 3).unwrap();
     game.set_clock(now);
     assert!(game.restore(saved).unwrap());
     game.frame(0.05).unwrap();
@@ -622,7 +646,7 @@ fn back_at(saved: &str, now: i64) -> (Player, f64) {
 
 #[test]
 fn a_zoo_earns_while_away_for_a_day_at_most() {
-    let mut zoo = run(9, true, 5.0, |_| {});
+    let (mut zoo, _) = grown(5);
     let nests = list(&zoo.state()["nests"]).clone();
     if nests.is_empty() { zoo.set(json!({ "nests": [{ "g": zoo.state()["goos"][0]["g"], "from": vec![0; 14], "fresh": -1, "a": "Pip", "b": "Dot", "ca": 1, "cb": 2, "t": 30.0, "all": 30.0 }] })); }
     let saved = zoo.game.save();

@@ -50,7 +50,7 @@ fn catch_up() {
 /* ---- Days and nights ---- */
 
 fn new_day(n) {
-    this.day = n; this.phase = "day"; this.wait = 0.0; this.night = 0.0; this.pan = 0.0;
+    this.day = n; this.relit = false; this.phase = "day"; this.wait = 0.0; this.night = 0.0; this.pan = 0.0;
     this.stick_up(); this.dizzy = 0.0; this.work = 0.0; this.fire = 0.0; this.stood = 0.0; this.way = 0.0;
     this.foes = []; this.shots = []; this.coming = [];
     this.x = 0.0; this.z = 5.4;
@@ -160,7 +160,24 @@ fn stops() { map_places(10, 0.2, 0.42, 0.6, 0.8) }
 
 fn map_button() { #{ id: "map", x: 0.03, y: 0.215, w: 0.12, h: 0.12, label: "Map of nights" } }
 fn map() { let names = []; for n in content("nights") { names.push(n.name); } #{ each: "Night", places: stops(), names: names, stars: this.stars, reached: this.reached, now: this.day, far: "Night " + this.reached, far_color: "flag", far_says: "Night " + this.reached + ", after the ship", back_says: "Back to night " + this.day } }
-fn buttons() { [["on", if this.phase == "won" { "Day " + (this.day + 1) } else { "Try day " + this.day + " again" }]] }
+fn buttons() { if this.phase == "won" { [["on", "Day " + (this.day + 1)]] } else { [["light", "Light it again", "Light it again, and hold the rest of the night for one star"], ["on", "Try day " + this.day, "Try day " + this.day + " again"]] } }
+
+// The lamp flares up: whoever is there is blown back to the shore, and the night goes on from where it was. It's worth one star then
+fn light_again() {
+    this.relit = true;
+    this.hp = max(this.full() / 2, 1);
+    this.phase = "night"; this.wait = 0.0; this.shots = []; this.dizzy = 0.0;
+    for i in 0..this.foes.len() {
+        let f = this.foes[i]; let out = max(distance(f.x, f.z, 0.0, 0.0), 0.1);
+        if out < 9.0 { this.foes[i].x = f.x / out * 9.0; this.foes[i].z = f.z / out * 9.0; this.foes[i].hurt = 0.4; }
+        this.foes[i].hp = f.hp * 0.7;
+    }
+    this.look();
+    let at = on_screen(0.0, 3.0, 0.0);
+    if at != () { burst(at.x, at.y, "gold", 40); }
+    rise("The light is back!", 0.5, 0.42, 0.08, "gold");
+    sound("dawn");
+}
 fn spots() {
     this.catch_up();
     if this.talking() { return [#{ id: "skip", x: 0.75, y: 1.43, w: 0.21, h: 0.09, label: "Skip this part of the story" }]; }
@@ -179,7 +196,7 @@ fn on_key(key) {
     if this.phase == "map" { if key == "m" || key == "Escape" { return this.on_spot("close"); } return false; }
     if key == "m" && this.phase != "night" && this.wait <= 0.0 { return this.on_spot("map"); }
     if key == " " && this.phase == "day" { return this.on_spot("defend"); }
-    if key == " " && this.phase != "night" && this.wait <= 0.0 { return this.on_spot("on"); }
+    if key == " " && this.phase != "night" && this.wait <= 0.0 { return this.on_spot(this.buttons()[0][0]); }
     false
 }
 
@@ -196,6 +213,7 @@ fn on_spot(id) {
         return true;
     }
     sound("tap");
+    if id == "light" { if this.phase != "lost" { return false; } this.light_again(); return true; }
     if id == "map" { this.before = this.phase; this.phase = "map"; this.stick_up(); return true; }
     if this.phase == "map" {
         if id == "close" { this.phase = this.before; return true; }
@@ -277,7 +295,7 @@ fn held() {
     this.foes = []; this.shots = []; this.coming = [];
     this.phase = "won"; this.wait = 0.8; this.stick_up();
     let part = this.hp * 1.0 / this.full();
-    this.won = if part >= 0.8 { 3 } else if part >= 0.4 { 2 } else { 1 };
+    this.won = if this.relit == true { 1 } else if part >= 0.8 { 3 } else if part >= 0.4 { 2 } else { 1 };
     if this.day <= 10 {
         while this.stars.len() < this.day { this.stars.push(0); }
         this.stars[this.day - 1] = max(this.stars[this.day - 1], this.won);
@@ -836,7 +854,10 @@ fn over() {
         this.look();
         if this.crate != () { point_out(this.crate, "star", "gold"); }
         if this.lost != () && this.lost.found != true { point_out(this.lost, "heart", "bad"); }
+        // (Only the closest one says what it costs, or they'd cover one another. A plus is over the others there's enough for)
         let here = this.beside();
+        let near = here; let best = 1000.0;
+        if here < 0 { for i in 0..this.sites.len() { let s = this.sites[i]; if cost(s) == () { continue; } let p = ring_of(s); let far = distance(p[0], p[1], this.x, this.z); if far < best { best = far; near = i; } } }
         for i in 0..this.sites.len() {
             let s = this.sites[i];
             let c = cost(s);
@@ -845,6 +866,10 @@ fn over() {
             let at = on_screen(p[0], 0.1, p[1]);
             if at == () || at.y < 0.25 || at.y > 1.36 { continue; }
             let big = i == here;
+            if i != near {
+                if this.wood >= c[0] - s.paid[0] && this.stone >= c[1] - s.paid[1] { oval(at.x - 0.024, at.y - 0.024, 0.048, 0.048, "shade"); rect(at.x - 0.014, at.y - 0.003, 0.028, 0.006, 0.003, "gold"); rect(at.x - 0.003, at.y - 0.014, 0.006, 0.028, 0.003, "gold"); }
+                continue;
+            }
             price_tag(at.x, at.y + 0.055, if big { 0.062 } else { 0.044 }, c[0] - s.paid[0], c[1] - s.paid[1]);
             if big { let words = (if s.level == 0 { "Build " } else { "Upgrade " }) + named(s.kind).to_lower(); rect(at.x - 0.23, at.y - 0.17, 0.46, 0.066, 0.033, "shade"); text(words, at.x, at.y - 0.135, 0.038, "light"); }
         }

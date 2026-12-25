@@ -5,7 +5,8 @@
         {"fresh": true, "do": [["set", {"level": 0, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2], ["pull", 0.75, 1.3, 0.75, 1.15, 0.65, 0.9, 0.5, 0.7, 0.35, 0.525], ["wait", 2.2]], "show": []},
         {"fresh": true, "do": [["set", {"level": 3, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2], ["pull", 0.725, 1.3, 0.6, 1.15, 0.465, 0.95, 0.45, 0.7, 0.4, 0.525], ["wait", 6.0]], "show": []},
         {"fresh": true, "do": [["set", {"level": 5, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2]], "show": [["aim", 0.225, 1.3, 0.2, 1.1, 0.25, 0.95, 0.45, 0.9, 0.68, 0.8, 0.715, 0.675, 0.4, 0.525]]},
-        {"fresh": true, "do": [["set", {"level": 8, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2], ["pull", 0.25, 1.3, 0.25, 1.1, 0.2, 0.75, 0.2, 0.525], ["wait", 1.8]], "show": []}
+        {"fresh": true, "do": [["set", {"level": 8, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2], ["pull", 0.25, 1.3, 0.25, 1.1, 0.2, 0.75, 0.2, 0.525], ["wait", 1.8]], "show": []},
+        {"fresh": true, "do": [["spot", "hint"], ["wait", 0.5]], "show": []}
     ],
     "preview": [["set", {"level": 4, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2], ["pull", 0.5, 1.3, 0.5, 1.15, 0.25, 0.8, 0.2, 0.525], ["pull", 0.5, 1.15, 0.725, 0.8, 0.775, 0.525], ["wait", 3.2]]
 }

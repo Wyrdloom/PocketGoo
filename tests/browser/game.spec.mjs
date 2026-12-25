@@ -411,6 +411,72 @@ test('starting a kept game over asks first, and only then lets go of what was bu
     await expect(told(page)).toHaveText('Pink goo wearing sprout');
 });
 
+/* Nothing is drawn, for what's about more than the picture: a machine without a graphics card takes seconds over every picture of a 3D game. */
+const undrawn = async page => {
+    await page.route('**/game-worker.js', async route => {
+        const script = await readFile(new URL('../../webapp/src-js/game-worker.js', import.meta.url), 'utf8');
+        await route.fulfill({ contentType: 'text/javascript', body: `${script}
+            for (const name of ['drawArrays', 'drawArraysInstanced', 'drawElements', 'drawElementsInstanced']) WebGL2RenderingContext.prototype[name] = () => { };` });
+    });
+};
+
+/* Goo Garden and Goo Realms once ended when everything was done, and only that they'd been finished was kept. They go on now, so
+   whoever finished one gets it back, and keeps it from then on. */
+for (const [id, whole] of [
+    ['goo-garden', state => state.found.length === 42 && state.hearts >= 43],
+    ['goo-realms', state => state.reached === 3 && state.stars.every(stars => stars > 0) && state.level > 1],
+]) test(`${id} is given back to whoever had finished it, and stays`, async ({ page }) => {
+    const kept = () => page.evaluate(id => webui.getData(`session-keep-${id}`), id);
+    const isWhole = async () => { const now = await kept(); return !now.solved && whole(JSON.parse(now.board).state); };
+    await undrawn(page);
+    await openPage(page, '/games/loners');
+    await page.evaluate(id => webui.setData(`session-keep-${id}`, { seed: 77, played: 61000, solved: true }), id);
+    for (let visit = 0; visit < 2; visit++) {
+        await openPage(page, `/games/${id}`);
+        await begin(page, 'Continue');
+        // (As it's kept when the page closes)
+        await page.locator('app-game').evaluate(el => el.keep());
+        expect(await isWhole()).toBe(true);
+    }
+    // A new one is still theirs to begin, once they've been asked
+    await button(page, 'New Game').click();
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    await begin(page);
+    await page.locator('app-game').evaluate(el => el.keep());
+    expect(await isWhole()).toBe(false);
+});
+
+test('a game that can\'t be given back opens as a new one, and is given back on a later visit', async ({ page }) => {
+    await undrawn(page);
+    const id = 'goo-garden';
+    const record = { seed: 77, played: 61000, solved: true };
+    const kept = () => page.evaluate(id => webui.getData(`session-keep-${id}`), id);
+    // The worker's answer to one thing fails, as many times as `failing` says
+    const fail = (act, failing) => page.evaluate(([act, failing]) => {
+        const send = Worker.prototype.postMessage;
+        Worker.prototype.postMessage = function (message, ...more) {
+            if (message.act === act && failing-- > 0) this.onmessage({ data: { id: message.id, failed: 'broken for a test' } });
+            else send.call(this, message, ...more);
+        };
+    }, [act, failing]);
+    await openPage(page, '/games/loners');
+    await page.evaluate(([id, record]) => webui.setData(`session-keep-${id}`, record), [id, record]);
+    for (const act of ['open', 'save']) {
+        await openPage(page, '/games/loners');
+        await expect(button(page, 'Start')).toBeEnabled();
+        await fail(act, 1);
+        await page.evaluate(id => webui.navigateTo(`/games/${id}`), id);
+        await expect(page.locator('app-game[src$="goo-garden"]:not([aria-busy])')).toBeVisible();
+        await expect(button(page, 'Start')).toBeEnabled();
+        // Leaving without playing keeps the record
+        await page.locator('app-game').evaluate(el => el.keep());
+        expect(await kept()).toEqual(record);
+    }
+    await openPage(page, `/games/${id}`);
+    await expect(button(page, 'Continue')).toBeEnabled();
+    expect(JSON.parse((await kept()).board).state.found).toHaveLength(42);
+});
+
 /* What the browser keeps of the player's: boards, times, and best results. (Coins are part of a kept board.) */
 const keptOf = (page, id) => page.evaluate(id => Object.fromEntries([`session-daily-${id}`, `session-keep-${id}`, `session-best-${id}`].map(key => [key, JSON.stringify(webui.getData(key) ?? null)])), id);
 async function watchDemo(page) {
@@ -484,6 +550,23 @@ test('full screen shows only the game and one bar of its buttons, and Escape lea
     await button(page, 'Leave full screen').click();
     await expect.poll(isFull).toBe(false);
     await expect(button(page, 'Play in full screen')).toBeVisible();
+});
+
+test('on a phone on its side, no switch lies under the board in full screen, and it can be left', async ({ page }) => {
+    await page.setViewportSize({ width: 785, height: 400 });
+    await openPage(page, '/games/sudoku');
+    await begin(page);
+    await button(page, 'Play in full screen').click();
+    await expect.poll(() => page.locator('app-game').evaluate(el => el.matches(':fullscreen'))).toBe(true);
+    // (Until the bar stands beside the board)
+    await expect.poll(() => page.locator('app-game').evaluate(el => {
+        const at = part => el.shadowRoot.querySelector(part).getBoundingClientRect();
+        const board = at('.place');
+        const switches = [...el.shadowRoot.querySelectorAll('.choices > *')].map(one => one.getBoundingClientRect()).filter(one => one.width);
+        return switches.length > 2 && switches.every(one => one.right <= board.left && one.bottom <= innerHeight);
+    })).toBe(true);
+    await button(page, 'Leave full screen').click();
+    await expect.poll(() => page.locator('app-game').evaluate(el => el.matches(':fullscreen'))).toBe(false);
 });
 
 test('in full screen the board is in the middle of a wide canvas, and presses land on its cells', async ({ page }) => {
@@ -641,6 +724,8 @@ test('an address with no page shows app-lost, with ways back to the games', asyn
 });
 
 test('sharing sends the game, then how it went, and saves a picture with neither the board nor its answer, and another game is a press away', async ({ page }) => {
+    // (So short that what comes under the board starts out of sight. Set before the board is there, which shrinks to fit it)
+    await page.setViewportSize({ width: 360, height: 560 });
     await openGame(page);
     const share = page.locator('app-game .share');
     await expect(share).toHaveAttribute('text', 'Play Loners free in your browser');
@@ -659,8 +744,17 @@ test('sharing sends the game, then how it went, and saves a picture with neither
         return { name: file.name, type: file.type, width, height };
     });
     expect(picture).toEqual({ name: 'pocket-goo-loners.jpg', type: 'image/jpeg', width: 1080, height: 1080 });
-    // A daily game that's over has its next one beside Share, which begins with that one press
-    await expect(button(page, 'Next Daily Challenge')).toBeVisible();
+    // A daily game that's over has its next one beside Share, which begins with that one press, and comes into sight by itself
+    await expect(button(page, 'Next Daily Challenge')).toBeInViewport({ ratio: 1 });
+    // All of it stays on the screen of a phone on its side, in full screen
+    const before = page.viewportSize();
+    await page.setViewportSize({ width: 740, height: 360 });
+    await button(page, 'Play in full screen').click();
+    for (const name of ['Next Daily Challenge', 'Play Another', 'Exit', 'Leave full screen']) await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+    await expect(result).toBeInViewport({ ratio: 1 });
+    await expect(canvas).toBeInViewport({ ratio: 1 });
+    await button(page, 'Leave full screen').click();
+    await page.setViewportSize(before);
     await button(page, 'Play Another').click();
     await expect(page.locator('app-game').getByText('Extra puzzle')).toBeVisible();
     await expect(button(page, 'Pause')).toBeEnabled();

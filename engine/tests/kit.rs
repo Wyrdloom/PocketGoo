@@ -64,7 +64,7 @@ fn rectangles_have_one_solution() {
             let puzzle = made("rectangles", &json!({ "rows": size, "cols": size }), seed);
             let at = |v: &Value| v.as_u64().unwrap() as usize;
             let clues: Vec<_> = puzzle["clues"].as_array().unwrap().iter().map(|c| (at(&c["row"]), at(&c["col"]), at(&c["size"]))).collect();
-            assert_eq!(kit::rectangle_solutions(size, size, &clues, 2).len(), 1);
+            assert_eq!(kit::rectangle_solutions(&vec![vec![false; size]; size], &clues, 2).len(), 1);
         }
     }
 }

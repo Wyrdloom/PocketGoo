@@ -75,7 +75,7 @@ fn wish_words(w) {
     switch w.kind {
         "who" => "A picture of " + fish_of(w.id).name,
         "long" => "Somebody longer than " + w.n + " cm",
-        "hour" => w.n + " visits in the " + hour_name(w.hour),
+        "hour" => counted(w.n, "visit") + " in the " + hour_name(w.hour),
         "look" => w.n + " with " + w.look,
         _ => w.n + " calm visits"
     }
@@ -512,14 +512,14 @@ fn draw_sight(kind) {
 
 fn draw_water(w) {
     let deep = if this.is_night() { mix(w.deep, "#050a20", 0.45) } else { w.deep };
-    solid_block(#{ x: 0, y: -1.6, z: -2, w: 24, h: 0.6, d: 24, color: deep });
+    solid_block(#{ x: 0, y: -1.6, z: -2, w: 60, h: 0.6, d: 24, color: deep });
     // Everybody's shadow lies under the top of the water, and is as long as they are
     for s in this.shadows {
         if s.does == "held" { continue; }
         let far = if this.line != () && this.line.does == "bite" && this.shadows[this.line.who].id == s.id { 0.1 } else { 0.0 };
         solid_fish(#{ x: s.x, y: -0.32 + far, z: s.z, size: s.size * 1.25, color: mix(deep, "#000010", 0.55), mark: mix(deep, "#000010", 0.4), pattern: "plain", turn: s.turn, swim: s.swim });
     }
-    solid_block(#{ x: 0, y: -0.25, z: -2, w: 24, h: 0.5, d: 24, color: fade(w.water, 0.42), look: "water", flow: this.time * 0.35 });
+    solid_block(#{ x: 0, y: -0.25, z: -2, w: 60, h: 0.5, d: 24, color: fade(w.water, 0.42), look: "water", flow: this.time * 0.35 });
     for s in this.splashes {
         let part = s[2] / 0.9;
         for i in 0..2 { let size = (0.3 + part * 1.1 + i * 0.25) * s[3]; solid_can(#{ x: s[0], y: 0.012 + i * 0.004, z: s[1], w: size, h: 0.012, color: fade("#ffffff", (1.0 - part) * 0.3) }); }
@@ -634,7 +634,7 @@ fn draw_photo() {
     let p = this.photo; let f = fish_of(p.id); let h = view_height(); let up = min(p.t / 0.5, 1.0); let hop = sin(up * 3.1416) * 0.5;
     let look = #{ name: "star", x: 0, y: 3.15 + hop + wave(1.6, 0) * 0.05, z: 4.2, size: 1.7 + min(p.long, 70) * 0.008, foot: 0, color: f.color, marks: f.marks, mark: f.mark, mood: "joy", turn: wave(0.9, 0) * 14.0, wears: goo_wears(f) };
     solid_goo(look);
-    if p.t < 0.25 { plain_rect(0, 0, 1, h, fade("#ffffff", 1.0 - p.t * 4.0)); }
+    if p.t < 0.25 { plain_rect(-1.6, -0.6, 4.2, h + 1.2, fade("#ffffff", 1.0 - p.t * 4.0)); }
     let y = h - 0.73;
     if p.fresh { let g = grow("new" + this.visits); rect(0.5 - 0.17 * g, 0.12, 0.34 * g, 0.1 * g, 0.045, "#ff4f8f"); text("New!", 0.5, 0.12 + 0.052 * g, 0.066 * g, "light"); }
     if p.opens != "" { hint(p.opens, 0.31); }
@@ -650,18 +650,22 @@ fn draw_photo() {
 /* ---- The map and the book ---- */
 
 fn draw_waters() {
-    sky("#5fb4f5", "#d6f1ff"); let h = view_height();
+    let h = view_height();
+    // The water you were at last, behind them all
+    let here = waters()[this.water]; look_here(); this.draw_air(here); this.draw_land(here); this.draw_water(here);
+    plain_rect(-1.6, -0.6, 4.2, h + 1.2, "#0d1f3f4a");
     let g = ["#7fd06a", "#f0a860", "#cfe8f8", "#8a6cc0", "#ffe2a0"];
-    rect(0.14, 0.035, 0.72, 0.13, 0.05, "shade"); text("Goo Fishing", 0.5, 0.082, 0.062, "light"); text(this.met() + " of 40 met, " + this.stars_all() + " stars", 0.5, 0.135, 0.036, "#d8e4ff");
+    rect(0.14, 0.035, 0.72, 0.13, 0.05, "shade"); text("Goo Fishing", 0.5, 0.082, 0.062, "light"); text(this.met() + " of 40 met, " + counted(this.stars_all(), "star"), 0.5, 0.135, 0.036, "#d8e4ff");
     for s in this.water_spots() {
         let i = parse_int(s.id.sub_string(5)); let w = waters()[i]; let open = this.is_open(i);
-        rect(s.x, s.y, s.w, s.h, 0.06, if open { g[i] } else { mix(g[i], "#8f93a8", 0.7) });
-        pool(s.x + 0.025, s.y + 0.022, 0.27, s.h - 0.044, 0.06, if open { w.water } else { "#7f86a0" });
+        rect(s.x, s.y + 0.012, s.w, s.h, 0.06, mix(if open { g[i] } else { "#2c3a63" }, "#101a3c", 0.45)); rect(s.x, s.y, s.w, s.h, 0.06, if open { g[i] } else { "#33446f" });
+        rect(s.x + 0.02, s.y + 0.017, 0.28, s.h - 0.034, 0.062, if open { mix(g[i], "#ffffff", 0.55) } else { "#46598a" });
+        pool(s.x + 0.029, s.y + 0.026, 0.262, s.h - 0.052, 0.055, if open { w.water } else { mix(w.water, "#33446f", 0.55) });
         if open { let f = (); for one in all_fish() { if one.waters[0] == i && this.book[one.id] != () { f = one; } } if f != () { goo(#{ name: "on" + i, x: s.x + 0.1, y: s.y + 0.035 + wave(1.2, i) * 0.006, size: 0.12, color: f.color, marks: f.marks, mark: f.mark, foot: 0 }); } else { draw_flat_fish(s.x + 0.16, s.y + s.h / 2.0, 0.13, mix(w.water, "#000020", 0.45)); } }
         else { rect(s.x + 0.125, s.y + 0.09, 0.075, 0.06, 0.015, "#e8e9f2"); frame(s.x + 0.138, s.y + 0.052, 0.049, 0.065, 0.024, 0.012, "#e8e9f2"); }
-        let ink = if i == 3 && open { "light" } else { "ink" };
+        let ink = if i == 3 || !open { "light" } else { "ink" };
         text_left(w.name, s.x + 0.33, s.y + 0.066, 0.056, ink);
-        text_left(if open { w.says } else { "Meet " + w.opens + " goos to open" }, s.x + 0.33, s.y + 0.113, 0.036, ink);
+        text_left(if open { w.says } else { "Meet " + counted(w.opens, "goo") + " to open" }, s.x + 0.33, s.y + 0.113, 0.036, ink);
         if open { for k in 0..this.all_in(i) { plain_oval(s.x + 0.33 + k * 0.042, s.y + 0.143, 0.028, 0.028, if k < this.met_in(i) { "#ff5f8f" } else { fade("#2b2340", 0.22) }); } }
     }
     let b = spot_named(this.spots(), "book"); if b != () { draw_button(b, if demo() { "The Book" } else { "Your Book" }, "#ff7a5c", true); }

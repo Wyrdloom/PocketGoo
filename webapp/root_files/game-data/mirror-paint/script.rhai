@@ -284,3 +284,9 @@ fn demo_painting(n) {
     for way in one[2] { plan += [["spot", "way" + way], ["wait", 1.4]]; }
     plan + [["spot", "way" + one[0]], ["wait", 0.8], ["spot", "keep"], ["wait", 6.0], ["spot", "spin"], ["wait", 4.0], ["spot", "gallery"], ["wait", 2.0], ["spot", "back"], ["spot", "clean"], ["spot", "paper"]]
 }
+
+// On a phone held sideways: the paper, then the buttons and the brushes beside it
+fn sideways() {
+    if this.talking() || this.screen != "paint" { return (); }
+    [[0.0, 0.106, 1.0, 0.939], [0.01, 0.01, 0.98, 0.095], [0.02, 1.06, 0.96, 0.29], [0.02, 1.38, 0.96, 0.145]]
+}

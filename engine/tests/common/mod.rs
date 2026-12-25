@@ -2,7 +2,7 @@
 #![allow(dead_code)]
 
 use fabric_engine_web::{Player, PointerPhase};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::{fs, path::PathBuf};
 
 fn folder() -> PathBuf {
@@ -49,6 +49,71 @@ pub fn one_in(some: u64) -> u64 {
     if std::env::var("LONG").is_ok() { 1 } else { some }
 }
 
+/// A match of the cup (`shared/versus.rhai`), with those before it won. Its story has been told, as it is the first time.
+pub fn cup_at(id: &str, n: usize, seed: u64) -> Player { cup_after(id, n, 0, seed) }
+/// The same after so many matches lost in a row to each goo.
+pub fn cup_after(id: &str, n: usize, lost: i64, seed: u64) -> Player {
+    let mut game = open(id, 0, seed).unwrap();
+    let mut vs = game.state()["vs"].clone();
+    vs["stars"] = json!(vec![1; n]);
+    vs["lost"] = json!([lost, lost, lost, lost]);
+    game.act(&json!(["set", { "vs": vs }])).unwrap();
+    press_spot(&mut game, "cup");
+    press_spot(&mut game, &format!("stop{}", n + 1));
+    assert!(!game.state()["talk"].as_array().unwrap().is_empty(), "{id}: match {} has no story", n + 1);
+    skip_talk(&mut game);
+    game
+}
+pub fn skip_talk(game: &mut Player) { while game.spots().iter().any(|s| s.id == "skip") { press_spot(game, "skip"); } }
+
+/// A match against each of the cup's two hardest goos.
+pub const HARDEST: [usize; 2] = [6, 7];
+
+/// Somebody plays a cup's match until it's won, pressing Try again after each that isn't. Gives how many matches that took.
+pub fn wins_in_the_end(id: &str, n: usize, seed: u64, most: usize, mut play: impl FnMut(&mut Player, u64)) -> usize {
+    let mut game = cup_at(id, n, seed);
+    for tries in 1..=most {
+        let before = game.state()["vs"].clone();
+        let lost = before["lost"][before["foe"].as_u64().unwrap() as usize].as_i64().unwrap();
+        assert_eq!(before["news"].as_f64().unwrap() > 0.0, lost > 1, "it's told when the goo is sleepy, and only then");
+        play(&mut game, seed * 100 + tries as u64);
+        skip_talk(&mut game);
+        for _ in 0..30 { game.frame(0.05).unwrap(); }
+        let vs = game.state()["vs"].clone();
+        let now = vs["lost"][vs["foe"].as_u64().unwrap() as usize].as_i64().unwrap();
+        if vs["winner"] == 1 {
+            assert_eq!((now, vs["stars"].as_array().unwrap().len()), (0, n + 1), "it's wide awake again after a win");
+            assert!(lost < 2 || vs["won_stars"].as_i64().unwrap() < 3, "the third star is for beating it wide awake");
+            return tries;
+        }
+        assert_eq!((now, vs["stars"].as_array().unwrap().len()), ((lost + i64::from(vs["winner"] == 2)).min(9), n));
+        press_spot(&mut game, "again");
+        skip_talk(&mut game);
+    }
+    panic!("{id}: match {} isn't won after {most} tries", n + 1);
+}
+
+/// For whoever doesn't lose twice in a row, a cup's match is the same as ever, and so is every match outside the cup.
+pub fn stays_the_same(id: &str, n: usize, seed: u64, play: impl Fn(&mut Player, u64)) {
+    let end = |mut game: Player| {
+        play(&mut game, seed);
+        let mut state = game.state();
+        state.as_object_mut().unwrap().retain(|key, _| !["vs", "talk", "said", "told"].contains(&key.as_str()));
+        state
+    };
+    assert!(end(cup_after(id, n, 0, seed)) == end(cup_after(id, n, 1, seed)), "{id}: one lost match changes the next one");
+    let solo = |lost: i64| {
+        let mut game = open(id, 0, seed).unwrap();
+        let mut vs = game.state()["vs"].clone();
+        (vs["lost"], vs["arena"], vs["foe"]) = (json!([lost, lost, lost, lost]), json!(n), json!(2));
+        game.act(&json!(["set", { "vs": vs }])).unwrap();
+        press_spot(&mut game, "solo");
+        press_spot(&mut game, "play");
+        game
+    };
+    assert!(end(solo(0)) == end(solo(9)), "{id}: a match outside the cup got easier");
+}
+
 /// Does a number of things at once, on every processor, and gives what each gave, in order.
 pub fn many<T: Send>(count: usize, each: impl Fn(usize) -> T + Sync) -> Vec<T> {
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -62,6 +127,18 @@ pub fn many<T: Send>(count: usize, each: impl Fn(usize) -> T + Sync) -> Vec<T> {
     });
     all.sort_by_key(|(i, _)| *i);
     all.into_iter().map(|(_, made)| made).collect()
+}
+
+/// Whether at least `need` of `all` tries go well, for a check that asks for no more than that. Only as many are played as
+/// it takes to be sure either way, a few at once, and always the same ones.
+pub fn enough(need: usize, all: usize, each: impl Fn(usize) -> bool + Sync) -> bool {
+    let (mut well, mut played) = (0, 0);
+    while well < need && need - well <= all - played {
+        let next = need - well;
+        well += many(next, |i| each(played + i)).into_iter().filter(|went| *went).count();
+        played += next;
+    }
+    well >= need
 }
 
 /// The processor time this thread has used, which other programs don't add to, or the clock's where that isn't told.
@@ -234,14 +311,18 @@ pub fn keeps_its_wins_from(id: &str, done: impl Fn(&Value) -> bool, play: impl F
     let mut lost = std::collections::BTreeMap::<_, Vec<_>>::new();
     for (i, saved) in some.iter().enumerate() {
         assert!(player.restore(saved).unwrap());
-        player.items(false).unwrap();
         // (What a controller's buttons press, the letters most games use, and everything there is to tap)
         // (All but the button that starts over, and its key: that's what whoever presses it asks for)
         let keys = [" ", "Enter", "Escape", "Backspace", "m", "e", "q", "1", "ArrowLeft"].map(|key| (true, key.to_string()));
         let spots: Vec<_> = player.spots().iter().filter(|spot| spot.id != "again").map(|spot| (false, spot.id.clone())).collect();
+        // How it stands with nothing pressed, from where it's won: a press that leaves it just like that can't lose it
+        for _ in 0..2 {
+            player.frame(0.05).unwrap();
+        }
+        let idle = player.save();
+        let idle_wins = comes_to(&mut player, won, 20.0);
         for (is_key, what) in keys.into_iter().chain(spots) {
             player.restore(saved).unwrap();
-            player.items(false).unwrap();
             // (Twice, as somebody in a hurry does)
             for _ in 0..2 {
                 if is_key {
@@ -251,6 +332,9 @@ pub fn keeps_its_wins_from(id: &str, done: impl Fn(&Value) -> bool, play: impl F
                     press_spot(&mut player, &what);
                 }
                 player.frame(0.05).unwrap();
+            }
+            if idle_wins && player.save() == idle {
+                continue;
             }
             // (Longer than it takes by itself, since a button may have slowed the game down)
             if comes_to(&mut player, won, 20.0) {
@@ -278,15 +362,26 @@ pub fn keeps_its_wins_from(id: &str, done: impl Fn(&Value) -> bool, play: impl F
     certain.len()
 }
 
-/// The computer plays everything in a demo, so nothing it shows calls a side "You".
+/// Words that count one thing as many, such as "1 blocks", which `counted(n, "block")` gets right. A name's number is no
+/// count, as in "Player 1 wins".
+fn miscounts(words: &str) -> bool {
+    let words: Vec<&str> = words.split_whitespace().collect();
+    words.windows(2).enumerate().any(|(i, pair)| {
+        let many = pair[1].trim_end_matches(|c: char| c.is_ascii_punctuation());
+        let name = i > 0 && words[i - 1].chars().all(char::is_alphabetic) && (words[i - 1] == "of" || words[i - 1].starts_with(char::is_uppercase));
+        pair[0].trim_start_matches('+') == "1" && !name && many.len() > 3 && many.chars().all(|c| c.is_ascii_lowercase()) && many.ends_with('s') && many != "works" && !["ss", "us", "is"].iter().any(|end| many.ends_with(end))
+    })
+}
+
+/// The computer plays everything in a demo, so nothing it shows calls a side "You". What it shows also counts right.
 pub fn calls_nobody_you(player: &mut Player) {
     let called = |s: &str| s == "You" || s == "YOU" || s == "Yours" || s.starts_with("You:") || s == "You won!" || s.contains("Your turn") || s.starts_with("You win") || s.starts_with("You scored") || s.starts_with("You got ")
         || s.strip_prefix("You came ").is_some_and(|place| place.starts_with(|c: char| c.is_ascii_digit()));
     for item in player.items(false).unwrap() {
-        if let fabric_engine_web::Item::Text(text) = item { assert!(!called(&text.text), "a demo says {:?}", text.text); }
+        if let fabric_engine_web::Item::Text(text) = item { assert!(!called(&text.text) && !miscounts(&text.text), "a demo says {:?}", text.text); }
     }
     let status = player.status().unwrap().status;
-    assert!(!called(&status) && !status.starts_with("You "), "a demo's status says {status:?}");
+    assert!(!called(&status) && !status.starts_with("You ") && !miscounts(&status), "a demo's status says {status:?}");
 }
 
 /// For a game of questions by topic: with every other question in the player's open round, so that one let through would soon

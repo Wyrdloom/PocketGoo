@@ -40,6 +40,8 @@ pub struct Board {
     pub near: f32,
     /// A press shows where it is, can slide to another cell, and counts on letting go.
     pub aim: bool,
+    /// Holding a cell does something of its own.
+    pub holds: bool,
 }
 
 impl Board {
@@ -132,10 +134,15 @@ pub struct Input {
     /// Which finger `held` is for, and what the other fingers hold.
     finger: u32,
     others: Vec<(u32, Held, (f32, f32))>,
+    /// A press beside a small spot counts for it. (Where the script takes presses anywhere, only those it does nothing with.)
+    pub reaches: bool,
 }
 
 /// How far a press moves, in game units, before it's a drag.
 const DRAG_FROM: f32 = 0.02;
+
+/// How much room a finger needs, in game units: about 40 px on a phone. Anything smaller is reached from just beside it.
+const FINGER: f32 = 0.1;
 
 impl Input {
     pub fn new(board: Option<Board>) -> Self {
@@ -197,10 +204,31 @@ impl Input {
         self.held.iter().chain(self.others.iter().map(|other| &other.1)).find_map(|held| if let Held::Aim(at) = held { at.clone() } else { None })
     }
 
-    /// The spot to aim at whose middle is nearest, when it's no further off than the spot is long.
+    /// A small spot so close beside a press that it's what was meant.
+    pub fn beside<'a>(&self, x: f32, y: f32, spots: &'a [Spot]) -> Option<&'a Spot> {
+        let off = |spot: &Spot| {
+            let past = |at: f32, from: f32, size: f32| (from - at).max(at - from - size).max(0.0);
+            let (dx, dy) = (past(x, spot.x, spot.w), past(y, spot.y, spot.h));
+            (dx <= (FINGER - spot.w) / 2.0 + 1e-6 || dx == 0.0).then_some(())?;
+            (dy <= (FINGER - spot.h) / 2.0 + 1e-6 || dy == 0.0).then_some(dx.hypot(dy))
+        };
+        if self.board.and_then(|board| board.cell_at(x, y)).is_some() || spots.iter().any(|spot| spot.aim && spot.has(x, y)) { return None; }
+        let near = spots.iter().filter(|spot| !spot.aim).filter_map(|spot| Some((off(spot)?, spot)));
+        near.min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, spot)| spot)
+    }
+
+    /// The spot a finger presses: what's right under it, or a small one beside it.
+    fn under<'a>(&self, x: f32, y: f32, spots: &'a [Spot]) -> Option<&'a Spot> {
+        let beside = || if self.reaches { self.beside(x, y, spots) } else { None };
+        spots.iter().rev().find(|spot| !spot.aim && spot.has(x, y)).or_else(beside)
+    }
+
+    /// The spot to aim at whose middle is nearest, when it's no further off than the spot is long, nor a finger past a long one.
     fn aim_at(&self, x: f32, y: f32, spots: &[Spot]) -> Option<Focus> {
         let far = |spot: &Spot| (x - spot.middle().0).hypot(y - spot.middle().1);
-        let near = spots.iter().filter(|spot| spot.aim && far(spot) <= spot.w.max(spot.h)).min_by(|a, b| far(a).total_cmp(&far(b)));
+        let past = |at: f32, from: f32, size: f32| (from - at).max(at - from - size).max(0.0);
+        let close = |spot: &Spot| far(spot) <= spot.w.max(spot.h).max(FINGER / 2.0) && past(x, spot.x, spot.w).hypot(past(y, spot.y, spot.h)) <= FINGER;
+        let near = spots.iter().filter(|spot| spot.aim && close(spot)).min_by(|a, b| far(a).total_cmp(&far(b)));
         near.map(|spot| Focus::Spot(spot.id.clone())).or_else(|| self.board.filter(|board| board.aim).and_then(|board| board.aimed_at(x, y)))
     }
 
@@ -217,7 +245,7 @@ impl Input {
         match phase {
             PointerPhase::Down => {
                 // (What's drawn last is on top)
-                if let Some(spot) = spots.iter().rev().find(|spot| !spot.aim && spot.has(x, y)) {
+                if let Some(spot) = self.under(x, y, spots) {
                     if !spot.button {
                         self.focus = Some(Focus::Spot(spot.id.clone()));
                     }
@@ -276,28 +304,22 @@ impl Input {
                 Some(Held::Cell { dragging: true, .. }) => return vec![Event::DragEnd],
                 Some(Held::Cell { at, .. }) if cell == Some(at) => return vec![Event::Tap(at.0, at.1)],
                 Some(Held::Spot { id, moved: true, from, .. }) => {
-                    let other = |spot: &&Spot| !spot.button && spot.id != id;
-                    // Dropped beside something, it goes to what it covers most of.
-                    let near = || {
-                        let own = spots.iter().find(|spot| spot.id == id)?;
-                        let (left, top) = (own.x + x - from.0, own.y + y - from.1);
-                        let shared = |spot: &Spot| {
-                            let wide = (left + own.w).min(spot.x + spot.w) - left.max(spot.x);
-                            let high = (top + own.h).min(spot.y + spot.h) - top.max(spot.y);
-                            wide.max(0.0) * high.max(0.0)
-                        };
-                        spots.iter().filter(other).filter(|spot| shared(spot) > 0.0).max_by(|a, b| shared(a).total_cmp(&shared(b)))
-                    };
-                    let over = spots.iter().rev().filter(other).find(|spot| spot.has(x, y)).or_else(near);
-                    return vec![Event::Drop { id, over: over.map(|spot| spot.id.clone()).unwrap_or_default() }];
+                    let over = Self::dropped_on(&id, (x - from.0, y - from.1), (x, y), spots).map(|spot| spot.id.clone()).unwrap_or_default();
+                    return vec![Event::Drop { id, over }];
                 }
-                Some(Held::Spot { id, button, .. }) if spots.iter().rev().find(|spot| spot.has(x, y)).is_some_and(|spot| spot.id == id) => {
+                Some(Held::Spot { id, button, .. }) if self.under(x, y, spots).is_some_and(|spot| spot.id == id) => {
                     return vec![if button { Event::Button(id) } else { Event::Spot(id) }];
                 }
                 Some(Held::Free { first: true, .. }) => return vec![Event::Release(x, y)],
                 _ => {}
             },
             PointerPhase::Long => {
+                // (A cell that's aimed at can be held too, when that does something)
+                if let (Some(Held::Aim(Some(Focus::Cell(row, col)))), Some(true)) = (&self.held, self.board.map(|board| board.holds)) {
+                    let at = (*row, *col);
+                    self.held = None;
+                    return vec![Event::Long(at.0, at.1)];
+                }
                 if let (Some(Held::Cell { dragging: false, .. }) | None, Some(cell)) = (&self.held, cell) {
                     self.held = None;
                     self.focus = Some(Focus::Cell(cell.0, cell.1));
@@ -318,6 +340,35 @@ impl Input {
             },
         }
         Vec::new()
+    }
+
+    /// What a dragged spot would be dropped on: what the finger is on, or else what it covers most of.
+    pub fn dropped_on<'a>(id: &str, moved: (f32, f32), at: (f32, f32), spots: &'a [Spot]) -> Option<&'a Spot> {
+        let other = |spot: &&Spot| !spot.button && spot.id != id;
+        let near = || {
+            let own = spots.iter().find(|spot| spot.id == id)?;
+            let (left, top) = (own.x + moved.0, own.y + moved.1);
+            let shared = |spot: &Spot| {
+                let wide = (left + own.w).min(spot.x + spot.w) - left.max(spot.x);
+                let high = (top + own.h).min(spot.y + spot.h) - top.max(spot.y);
+                wide.max(0.0) * high.max(0.0)
+            };
+            spots.iter().filter(other).filter(|spot| shared(spot) > 0.0).max_by(|a, b| shared(a).total_cmp(&shared(b)))
+        };
+        spots.iter().rev().filter(other).find(|spot| spot.has(at.0, at.1)).or_else(near)
+    }
+
+    /// Where the finger is that drags a spot.
+    pub fn dragged_at(&self) -> Option<(f32, f32)> {
+        let dragging = |held: &Held| matches!(held, Held::Spot { moved: true, .. });
+        if self.held.as_ref().is_some_and(dragging) { return Some(self.at); }
+        self.others.iter().find(|other| dragging(&other.1)).map(|other| other.2)
+    }
+
+    /// The finger on something that can be carried.
+    pub fn carrier(&self) -> Option<u32> {
+        let holds = self.held.iter().map(|held| (self.finger, held)).chain(self.others.iter().map(|other| (other.0, &other.1)));
+        holds.into_iter().find_map(|(finger, held)| matches!(held, Held::Spot { drag: true, .. }).then_some(finger))
     }
 
     /// The spot being dragged, and how far it has moved.

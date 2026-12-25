@@ -6,7 +6,8 @@
         {"fresh": true, "do": [["set", {"level": 1, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2], ["pull", 0.4, 1.035, 0.41, 0.83, 0.47, 0.66], ["wait", 1.1]], "show": []},
         {"fresh": true, "do": [["set", {"level": 8, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2], ["pull", 0.225, 1.035, 0.25, 0.875, 0.5, 0.77, 0.75, 0.875, 0.775, 1.035], ["wait", 1.6]], "show": []},
         {"fresh": true, "do": [["set", {"level": 3, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2], ["pull", 0.23, 1.015, 0.5, 1.045, 0.77, 1.015], ["wait", 0.9]], "show": []},
-        {"fresh": true, "do": [["set", {"level": 4, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2]], "show": [["aim", 0.28, 1.035, 0.295, 0.87, 0.5, 0.81, 0.705, 0.87, 0.72, 1.035]]}
+        {"fresh": true, "do": [["set", {"level": 4, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2]], "show": [["aim", 0.28, 1.035, 0.295, 0.87, 0.5, 0.81, 0.705, 0.87, 0.72, 1.035]]},
+        {"fresh": true, "do": [["spot", "hint"], ["wait", 0.5]], "show": []}
     ],
     "preview": [["set", {"level": 8, "phase": "lost", "wait": 0}], ["spot", "again"], ["wait", 0.2], ["pull", 0.225, 1.035, 0.25, 0.875, 0.5, 0.77, 0.75, 0.875, 0.775, 1.035], ["wait", 1.0]]
 }

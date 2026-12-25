@@ -1,5 +1,6 @@
 // Goo Racing: karts on a winding track. `d` is how far along the track something is, in all its laps together, and `x` how
-// far right of its middle. The track is made of segments, each with its own bend and height.
+// far right of its middle. `twist` is what this race has that others don't: 1 ramps, 2 snails that cross the road, 3 goo rain, which
+// leaves more puddles in every lap. `air` is how high a kart that took a ramp is. The track is made of segments, each with its own bend and height.
 
 fn long() { 2.4 }   // one segment
 fn half() { 4.0 }   // half the road
@@ -51,7 +52,7 @@ fn start(puzzle) {
     #{
         bends: bends, highs: highs, turns: turns, rivals: rivals, d: 2.0, x: 0.0, speed: 0.0, heading: 0.0, steer: 0.0,
         wait: 3.6, time: 0.0, lap: 1, stars: 0, boosts: 1, boost: 0.0, slow: 0.0, bump: 0.0, got: [], place: 6, path: [], pressed: false, over: 0.0, won: false,
-        early: 0.0, draft: 0.0
+        early: 0.0, draft: 0.0, twist: random(4), air: 0.0, up: 0.0
     }
 }
 
@@ -72,6 +73,11 @@ fn thing_on(i) {
     let n = i % this.bends.len();
     if i < 0 || n < 8 { return (); }
     let lane = [-2.2, 0.0, 2.2][n / 9 % 3];
+    let twist = this.twist ?? 0;
+    if twist == 1 && n % 40 == 21 { return #{ kind: "ramp", x: [-1.9, 1.9][n / 40 % 2] }; }
+    if twist == 2 && n % 26 == 13 { return #{ kind: "snail", x: sin(this.time * 0.7 + n) * 2.7 }; }
+    // (One more kind of place for a puddle each lap)
+    if twist == 3 && i / this.bends.len() > 0 && n % 27 == 12 || twist == 3 && i / this.bends.len() > 1 && n % 27 == 22 { return #{ kind: "puddle", x: [-1.9, 1.7, 0.0][n / 27 % 3] }; }
     if n % 9 < 3 { return #{ kind: "star", x: lane }; }
     if n % 31 == 5 { return #{ kind: "pad", x: [-1.8, 1.8][n / 31 % 2] }; }
     if n % 41 == 24 { return #{ kind: "gift", x: [0.0, -2.0, 2.0][n / 41 % 3] }; }
@@ -163,12 +169,16 @@ fn on_frame(seconds) {
     this.speed += limit(want - this.speed, -22.0 * seconds, setting("speed_up") * (if this.boost > 0.0 { 3.0 } else { 1.0 }) * seconds);
     let was = this.d;
     this.d += this.speed * seconds;
+    if (this.air ?? 0.0) > 0.0 {
+        this.up -= 13.0 * seconds; this.air += this.up * seconds;
+        if this.air <= 0.0 { this.air = 0.0; this.boost = max(this.boost, 0.7); shake(0.25); sound("boost"); rise("What a landing!", 0.5, 0.72, 0.08, "star"); burst(0.5, 1.12, "light", 12); }
+    }
 
     for i in (was / long()).to_int()..=(this.d / long()).to_int() {
         let thing = this.thing_on(i);
         let at = (i + 0.5) * long();
         if thing == () || at < was || at >= this.d { continue; }
-        if abs(thing.x - this.x) > 1.25 { continue; }
+        if abs(thing.x - this.x) > 1.25 || ((this.air ?? 0.0) > 0.3 && thing.kind != "star") { continue; }
         switch thing.kind {
             "star" => {
                 this.got.push(i);
@@ -181,6 +191,12 @@ fn on_frame(seconds) {
                 this.got.push(i);
                 burst(0.5 + (thing.x - this.x) * 0.08, 0.95, "star", 22);
                 this.open_gift();
+            }
+            "ramp" => { this.up = 6.5; this.air = 0.02; sound("ready"); this.cheer(1.2); sound("cheer"); }
+            "snail" => {
+                this.got.push(i);
+                if this.boost > 0.0 { this.stars = min(this.stars + 1, 2); sound("pass"); burst(0.5, 0.95, "mint", 24); rise("Whee! +1 star", 0.5, 0.72, 0.075, "star"); }
+                else { this.slow = 0.7; sound("bump"); shake(0.3); rise("Excuse me!", 0.5, 0.72, 0.075, "light"); }
             }
             "pad" => { this.boost = max(this.boost, 0.8); sound("boost"); }
             _ => { if this.boost <= 0.0 { this.slow = 0.9; sound("splash"); burst(0.5, 1.1, "puddle", 16); } }
@@ -242,7 +258,7 @@ fn drive(seconds) {
         // Passed, and close by
         if this.over <= 0.0 && r.was != () && r.was > 0.0 && gap <= 0.0 && abs(r.x - this.x) < 2.6 { rise(nth(ahead_of(this.rivals, this.d)), 0.5, 0.5, 0.1, "star"); sound("pass"); }
         r.was = gap;
-        if this.over <= 0.0 && abs(gap) < 1.9 && abs(r.x - this.x) < 1.35 {
+        if this.over <= 0.0 && (this.air ?? 0.0) < 0.5 && abs(gap) < 1.9 && abs(r.x - this.x) < 1.35 {
             let side = if r.x >= this.x { 1.0 } else { -1.0 };
             r.x += side * 3.4 * seconds;
             this.x -= side * 3.4 * seconds;
@@ -332,11 +348,11 @@ fn kart(name, p, turn, body, color, wears, mood, flame) {
     };
     // Dark under the kart, so it's plain that it stands on the track
     let m = put.call(0.0, 0.03, 0.0);
-    solid_block(#{ x: m[0], y: m[1], z: m[2], w: 1.3, h: 0.005, d: 2.1, turn: t, tilt: slope, color: fade("ink", 0.35) });
-    for side in [-1, 1] { for b in [-0.66, 0.68] {
+    if p.len() < 6 { solid_block(#{ x: m[0], y: m[1], z: m[2], w: 1.3, h: 0.005, d: 2.1, turn: t, tilt: slope, color: fade("ink", 0.35) }); }
+    if p.len() < 6 { for side in [-1, 1] { for b in [-0.66, 0.68] {
         m = put.call(side * 0.72, 0.04, b);
         solid_ball(#{ x: m[0], y: m[1], z: m[2], w: 0.6, h: 0.01, d: 0.85, turn: t, tilt: slope, color: fade("ink", 0.45) });
-    } }
+    } } }
     m = put.call(0.0, 0.36, 0.0);
     solid_block(#{ x: m[0], y: m[1], z: m[2], w: 1.15, h: 0.34, d: 1.9, round: 0.16, turn: t, tilt: slope, color: body });
     m = put.call(0.0, 0.42, -0.95);
@@ -353,10 +369,21 @@ fn kart(name, p, turn, body, color, wears, mood, flame) {
         if flame {
             m = put.call(side * 0.3, 0.4, 1.25 + random_part(this.time, side) * 0.2);
             let long = 0.75 + random_part(this.time, side + 5) * 0.35;
-            solid_ball(#{ x: m[0], y: m[1], z: m[2], w: 0.36, h: 0.36, d: long * 1.5, turn: t, tilt: slope, color: fade("boost", 0.75), look: "glow" });
-            solid_ball(#{ x: m[0], y: m[1], z: m[2] - 0.12, w: 0.22, h: 0.22, d: long, turn: t, tilt: slope, color: "pad", look: "glow" });
+            // (Fire that comes to a point, with a hot middle)
+            m = put.call(side * 0.3, 0.36, 1.06 + long * 0.7);
+            solid_can(#{ x: m[0], y: m[1], z: m[2], w: 0.36, h: long * 1.4, top: 0, turn: t, tilt: 90 + slope, color: fade("boost", 0.8), look: "glow" });
+            m = put.call(side * 0.3, 0.36, 1.08 + long * 0.42);
+            solid_can(#{ x: m[0], y: m[1], z: m[2], w: 0.22, h: long * 0.84, top: 0, turn: t, tilt: 90 + slope, color: "pad", look: "glow" });
         }
+        // Its pipes, the posts of its wing, a side pod, and its rear lights
+        m = put.call(side * 0.3, 0.36, 1.0); solid_can(#{ x: m[0], y: m[1], z: m[2], w: 0.24, h: 0.26, turn: t, tilt: 90 + slope, color: "hub" });
+        m = put.call(side * 0.4, 0.66, 0.92); solid_block(#{ x: m[0], y: m[1], z: m[2], w: 0.07, h: 0.24, d: 0.16, turn: t, tilt: slope, color: "wheel" });
+        m = put.call(side * 0.65, 0.8, 0.92); solid_block(#{ x: m[0], y: m[1], z: m[2], w: 0.07, h: 0.26, d: 0.44, round: 0.03, turn: t, tilt: slope, color: "light" });
+        m = put.call(side * 0.5, 0.42, 0.94); solid_ball(#{ x: m[0], y: m[1], z: m[2], w: 0.15, h: 0.13, d: 0.1, turn: t, tilt: slope, color: "rail", look: "glow" });
     }
+    // A bumper, and a stripe from its nose to its seat
+    m = put.call(0.0, 0.2, 1.0); solid_block(#{ x: m[0], y: m[1], z: m[2], w: 1.0, h: 0.1, d: 0.12, round: 0.04, turn: t, tilt: slope, color: "hub" });
+    m = put.call(0.0, 0.55, -0.72); solid_block(#{ x: m[0], y: m[1], z: m[2], w: 0.22, h: 0.04, d: 0.9, round: 0.015, turn: t, tilt: slope, color: "light" });
     m = put.call(0.0, 0.5, 0.16);
     solid_goo(#{ name: name, x: m[0], y: m[1], z: m[2], w: 0.95, h: 0.92, turn: t + 180, tilt: -slope, color: fade(color, 0.92), wears: wears, mood: mood, loose: 0.5 });
 }
@@ -419,6 +446,8 @@ fn draw() {
             solid_block(#{ x: x + c * side * (half() + 0.1), y: y + 0.07, z: z + s * side * (half() + 0.1), w: 0.5, h: 0.6, d: long() + 0.1, round: if k < 9 { 0.2 } else { 0 }, turn: turn, tilt: tilt, color: if i % 2 == 0 { "rail" } else { "rail2" } });
         }
         if i % 4 == 0 { solid_block(#{ x: x, y: y + 0.01, z: z, w: 0.16, h: 0.02, d: 1.5, turn: turn, tilt: tilt, color: "hint" }); }
+        // A line along each edge, and two darker tracks where the karts run
+        if k < 24 { for side in [-1, 1] { let out = side * (half() - 0.42); solid_block(#{ x: x + c * out, y: y + 0.008, z: z + s * out, w: 0.13, h: 0.012, d: long() + 0.05, turn: turn, tilt: tilt, color: mix(l.road, "light", 0.62) }); if k < 14 { let out = side * half() * 0.42; solid_block(#{ x: x + c * out, y: y + 0.006, z: z + s * out, w: 0.5, h: 0.01, d: long() + 0.05, turn: turn, tilt: tilt, color: mix(l.road, "ink", 0.2) }); } } }
 
         let thing = this.thing_on(i);
         if thing != () && !this.got.contains(i) {
@@ -426,6 +455,18 @@ fn draw() {
             let tz = z + s * thing.x;
             switch thing.kind {
                 "star" => solid_star(#{ x: tx, y: y + 0.75, z: tz, w: 0.85, h: 0.85, d: 0.32, turn: turn + this.time * 160.0 + i * 25.0, color: "star" }),
+                "ramp" => {
+                    let lean = atan(0.9, long()) * 57.29578;
+                    solid_block(#{ x: tx, y: y + 0.3, z: tz, w: 2.5, h: 0.14, d: 2.6, round: 0.04, turn: turn, tilt: tilt + lean, color: "boost" });
+                    for a in [-1, 1] { solid_block(#{ x: tx + c * a * 1.0 + s * 0.7, y: y + 0.22, z: tz + s * a * 1.0 - c * 0.7, w: 0.2, h: 0.6, d: 0.7, turn: turn, color: "wood" }); solid_block(#{ x: tx + c * a * 0.4, y: y + 0.39, z: tz + s * a * 0.4, w: 0.95, h: 0.04, d: 0.3, turn: turn + a * -35, tilt: tilt + lean, color: "light" }); }
+                }
+                "snail" => {
+                    let way = if cos(this.time * 0.7 + (i % n)) > 0.0 { 1.0 } else { -1.0 };
+                    solid_goo(#{ name: "snail" + i, x: tx + c * way * 0.65, y: y, z: tz + s * way * 0.65, w: 0.8, h: 0.95, turn: turn + way * 75, color: "mint", mood: "sleepy" });
+                    solid_ball(#{ x: tx - c * way * 0.1, y: y + 0.08, z: tz - s * way * 0.1, w: 1.9, h: 0.36, d: 0.8, turn: turn, color: "mint", look: "jelly" });
+                    solid_can(#{ x: tx - c * way * 0.25, y: y + 0.75, z: tz - s * way * 0.25, w: 1.25, h: 0.6, round: 0.2, turn: turn, tilt: 90, color: "rail" });
+                    solid_can(#{ x: tx - c * way * 0.25, y: y + 0.75, z: tz - s * way * 0.25, w: 0.7, h: 0.74, round: 0.15, turn: turn, tilt: 90, color: "rail2" });
+                }
                 "gift" => {
                     let up = y + 0.75 + sin(this.time * 3.0) * 0.1;
                     solid_block(#{ x: tx, y: up, z: tz, w: 0.95, h: 0.95, d: 0.95, round: 0.12, turn: this.time * 80.0, color: "boost", look: "glow" });
@@ -440,6 +481,8 @@ fn draw() {
                 _ => {
                     solid_ball(#{ x: tx, y: y, z: tz, w: 2.3, h: 0.14, d: 1.7, turn: turn, color: "puddle", look: "jelly" });
                     solid_ball(#{ x: tx + c * 0.9, y: y, z: tz + s * 0.9, w: 1.0, h: 0.18, d: 1.0, color: "puddle", look: "jelly" });
+                    // (Bubbles in it, and light on them)
+                    for b in [[-0.6, 0.3, 0.34], [0.1, -0.3, 0.26], [0.7, 0.35, 0.3], [-0.2, 0.45, 0.18]] { let big = b[2] * (1.0 + wave(1.3, i + b[0] * 5.0) * 0.12); solid_ball(#{ x: tx + c * b[0] - s * b[1], y: y + 0.07, z: tz + s * b[0] + c * b[1], w: big, h: big * 0.7, d: big, color: mix("puddle", "light", 0.35), look: "jelly" }); }
                 }
             }
         }
@@ -492,6 +535,9 @@ fn draw() {
         this.kart("rival" + i, this.spot_at(far, r.x), limit(r.to - r.x, -1.0, 1.0) * -7.0, r.color, r.color, [r.wears], "happy", false);
     }
     let mood = if this.over > 0.0 { if this.won { "joy" } else { "sad" } } else if this.slow > 0.0 || this.bump > 0.2 { "worried" } else { "joy" };
+    // (A sixth part leaves out the dark under it, as it's off the road)
+    if (this.air ?? 0.0) > 0.15 { me.push(true); }
+    me[1] += this.air ?? 0.0; me[4] += limit((this.up ?? 0.0) * 3.0, -12.0, 18.0) * (if (this.air ?? 0.0) > 0.0 { 1.0 } else { 0.0 });
     this.kart("me", me, this.steer * -13.0, "kart", "goo", ["straw_hat"], mood, this.boost > 0.0);
     // The air rushing by behind another kart
     if (this.draft ?? 0.0) > 0.15 { for k in 0..6 { let y = 0.5 + (k * 0.37 + this.time * 2.0) % 1.0 * 0.6; let x = if k % 2 == 0 { 0.1 + k * 0.03 } else { 0.9 - k * 0.03 }; line(x, y, x + (x - 0.5) * 0.12, y + 0.1, 0.007, fade("light", min(this.draft, 0.7))); } }
@@ -522,7 +568,7 @@ fn draw() {
     if this.wait > 0.0 {
         let left = this.wait.ceiling().to_int() - 1;
         text_on_scene(if left > 0 { "" + left } else { "Go!" }, 0.5, 0.55, 0.3, "light");
-        hint("Boost just before Go for a flying start", 0.8);
+        hint(["Boost just before Go for a flying start", "Ramps today! Fly over puddles and karts", "Snails today! Go around, or boost through", "Goo rain! More puddles every lap"][this.twist ?? 0], 0.8);
     } else if this.time < 0.8 { text_on_scene("Go!", 0.5, 0.55, 0.3, "light"); }
     if this.over > 0.0 { text_on_scene(if this.won { if demo() { "Blue wins!" } else { "You won!" } } else { nth(this.place) + " place" }, 0.5, 0.5, 0.17, "light"); }
 }
@@ -550,11 +596,11 @@ fn demo_steer(bend) {
     let here = (this.d / long()).to_int();
     for i in here..here + 8 {
         let thing = this.thing_on(i);
-        if thing != () && thing.kind != "puddle" && !this.got.contains(i) && (i + 0.5) * long() > this.d { want = thing.x; break; }
+        if thing != () && thing.kind != "puddle" && thing.kind != "snail" && !this.got.contains(i) && (i + 0.5) * long() > this.d { want = thing.x; break; }
     }
     for i in here..here + 7 {
         let thing = this.thing_on(i);
-        if thing != () && thing.kind == "puddle" && this.boost <= 0.0 && (i + 0.5) * long() > this.d && abs(want - thing.x) < 1.6 { want = thing.x + if thing.x > 0.0 { -2.2 } else { 2.2 }; }
+        if thing != () && (thing.kind == "puddle" || thing.kind == "snail") && this.boost <= 0.0 && (i + 0.5) * long() > this.d && abs(want - thing.x) < 1.6 { want = thing.x + if thing.x > 0.0 { -2.2 } else { 2.2 }; }
     }
     for o in this.rivals { let gap = o.d - this.d; if gap > -0.5 && gap < 3.0 && abs(o.x - want) < 1.5 { want = o.x + if o.x > 0.0 { -1.9 } else { 1.9 }; } }
     want = limit(want, -2.9, 2.9);
