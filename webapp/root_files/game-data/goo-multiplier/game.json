@@ -7,20 +7,25 @@
     "how": [
         "Slide your finger to steer your army left and right.",
         "Go through the better of two gates. Blue ones make your army larger, and red ones make it smaller.",
+        "Run past the golden goos to bring them along.",
         "Each red goo in your way takes one of yours with it.",
-        "Steer around the spinning blades. They take only the goos they touch.",
+        "Steer around spinning blades and gaps in the road. They take only the goos they touch.",
         "At the end of the road, you need more goos than the king has."
     ],
     "tips": [
+        "The map takes you back to any stage for the stars you missed.",
         "Do the math before the gate. With 12 goos, ×3 beats +20. With 8, it doesn't.",
         "Adding is best while your army is small, and multiplying once it's large.",
-        "You can always win a stage by taking the better gate each time."
+        "You can always win a stage by taking the better gate each time.",
+        "A ? gate gives you ×4 or ÷2. Take it when you're far behind, or when you have plenty.",
+        "The more goos you have left after the king, the more stars you get."
     ],
-    "keys": "Steer with the left and right arrow keys, or A and D. Press Space to go on.",
-    "pad_how": "Steer with the stick or D-pad, and press A to go on.",
-    "pad": { "a": " ", "rb": "" },
+    "keys": "Steer with the left and right arrow keys, or A and D. Press Space to go on. M opens the map.",
+    "pad_how": "Steer with the stick or D-pad, and press A to go on. Y opens the map.",
+    "pad": { "a": " ", "rb": "", "y": "m" },
     "background": "haze",
     "height": 1.5,
+    "demo": true,
     "undo": false,
     "daily": false,
     "timer": false,
@@ -30,11 +35,15 @@
     "colors": {
         "haze": "#c9e6fb", "sky": "#4f9be8", "goo": "#2f8bff", "foe": "#e8434b", "king": "#9b4de0", "road": "#a99cc4", "edge": "#83749f", "sea": "#3fa5e6",
         "rock": "#a3a0b5", "grass": "#6fbf3f", "leaves": "#4f9a3f", "trunk": "#85532f", "good": "#2f9bff", "bad": "#f0453a", "post": "#5b4f83", "steel": "#dfe5ee",
-        "ink": "#3a2d3f", "panel": "#fffffff0", "shade": "#2b2140b0", "light": "#ffffff", "gold": "#ffc928", "button": "#2f6fb3"
+        "ink": "#3a2d3f", "panel": "#fffffff0", "shade": "#2b2140b0", "light": "#ffffff", "gold": "#ffc928", "odd": "#9b4de0", "star": "#ffc928",
+        "haze1": "#ffd9b0", "sky1": "#f08a5a", "sea1": "#f2b45f", "grass1": "#d9a83f", "leaves1": "#6f9a3a", "road1": "#c98f7a", "edge1": "#9a5f5f", "king1": "#d9562f",
+        "haze2": "#eef6ff", "sky2": "#7fb4ea", "sea2": "#8fd0ee", "grass2": "#f4f8ff", "leaves2": "#7fb8b0", "road2": "#a9bcd6", "edge2": "#7088ad", "king2": "#2fa9c9",
+        "haze3": "#6a4f9e", "sky3": "#1f1a55", "sea3": "#3b2f8a", "grass3": "#3f7a6a", "leaves3": "#b0508f", "road3": "#8478b8", "edge3": "#554a8a", "king3": "#c03a8a", "button": "#2f6fb3"
     },
     "sounds": {
         "good": { "wave": "triangle", "from": 520, "to": 1200, "time": 0.22, "volume": 0.3 },
         "bad": { "wave": "sawtooth", "from": 300, "to": 120, "time": 0.25, "volume": 0.25 },
+        "friend": { "wave": "sine", "from": 620, "to": 990, "time": 0.09, "volume": 0.22 },
         "pop": { "wave": "sine", "from": 500, "to": 240, "time": 0.06, "volume": 0.2 },
         "win": { "wave": "triangle", "from": 440, "to": 1320, "time": 0.5, "volume": 0.35 },
         "lose": { "wave": "sawtooth", "from": 260, "to": 45, "time": 0.6, "volume": 0.3 },

@@ -2,7 +2,6 @@ use crate::{
     PointerPhase, Random, cards,
     data::{BACKDROPS, ButtonPiece, GameData, GridPiece, Piece},
     input::{Board, Event, Focus, Input, Spot},
-    kit,
     scene::Scene,
     script::{Script, from_json, to_json},
     shape::{Align, Item, Kind},
@@ -10,6 +9,8 @@ use crate::{
 use rhai::{Dynamic, INT, Map};
 use serde::Serialize;
 use serde_json::{Value, json};
+
+mod watch;
 
 /// The longest `link` a game's address can have.
 const MOST_LINK: usize = 2000;
@@ -62,6 +63,9 @@ pub struct Player {
     won: bool,
     result: String,
     moving: bool,
+    /// The demo that's playing, when the script leaves its presses to the engine, and whether it's pressing right now.
+    watch: Option<watch::Watch>,
+    hand: bool,
 }
 
 fn is_link(link: &str) -> bool {
@@ -84,26 +88,19 @@ impl Player {
     pub fn new(data: &str, script: &str, level: usize, seed: u64, words: &str) -> Result<Self, String> {
         let data = GameData::read(data)?;
         let level = data.levels.get(level).cloned().map_or_else(|| json!({}), Value::Object);
-        let puzzle = if data.maker.is_empty() {
-            json!({ "seed": seed & 0xFFFF_FFFF_FFFF })
-        } else {
-            kit::make(&data.maker, &level, &Value::Object(data.content.clone()), words, seed)?
-        };
+        let puzzle = Self::make_puzzle(&data, &level, words, seed)?;
         let script = Script::new(script, &data, &level, words)?;
         for needed in ["start", "draw", "finished"] {
             if !script.has(needed) {
                 return Err(format!("The script needs a function named {needed}"));
             }
         }
-        // A puzzle maker can choose the board's size, then the level, then the grid piece.
-        let size = |name: &str, own: usize| {
-            [&puzzle, &level].iter().find_map(|from| from.get(name)?.as_u64()).map_or(own, |v| (v as usize).clamp(1, 40))
-        };
-        let board = data.grid().map(|g| Board { x: g.x, y: g.y, w: g.w, h: g.h, rows: size("rows", g.rows), cols: size("cols", g.cols), near: g.near, aim: g.aim });
+        let board = Self::board_of(&data, &puzzle, &level);
         if let Some(b) = board {
             script.world.grid.set(([b.x, b.y, b.w, b.h], b.rows, b.cols));
         }
         *script.world.random.borrow_mut() = Some(Random::new(seed ^ 0x5CA1_AB1E));
+        *script.world.puzzle.borrow_mut() = from_json(&puzzle);
         let mut this = Dynamic::from(Map::new());
         let start = script.call("start", &mut this, vec![from_json(&puzzle)])?;
         let mut player = Self {
@@ -123,10 +120,26 @@ impl Player {
             won: false,
             result: String::new(),
             moving: false,
+            watch: None,
+            hand: false,
         };
         player.moving = player.script.has("on_frame");
         player.look()?;
         Ok(player)
+    }
+
+    /// A puzzle maker can choose the board's size, then the level, then the grid piece.
+    pub(crate) fn board_of(data: &GameData, puzzle: &Value, level: &Value) -> Option<Board> {
+        let size = |name: &str, own: usize| [puzzle, level].iter().find_map(|from| from.get(name)?.as_u64()).map_or(own, |v| (v as usize).clamp(1, 40));
+        data.grid().map(|g| Board { x: g.x, y: g.y, w: g.w, h: g.h, rows: size("rows", g.rows), cols: size("cols", g.cols), near: g.near, aim: g.aim })
+    }
+
+    fn set_board(&mut self, board: Option<Board>) {
+        if let Some(b) = board {
+            self.script.world.grid.set(([b.x, b.y, b.w, b.h], b.rows, b.cols));
+        }
+        self.input = Input::new(board);
+        self.grid = board;
     }
 
     /// The puzzle being played, with its solution when its maker gives one.
@@ -141,6 +154,11 @@ impl Player {
             Ok(self.script.call("make", &mut this, vec![plan.into()])?)
         };
         self.script.world.make(number, None, make).map(|level| to_json(&level)).map_err(|e| format!("Level {number}: {e}"))
+    }
+
+    /// The seed of the level its maker made last, if it had one, and at which try, for finding a recipe's `known`.
+    pub fn tried(&self) -> Option<(Option<u64>, u64)> {
+        self.script.world.tried()
     }
 
     /// How many levels made by hand come before its level maker's.
@@ -182,7 +200,7 @@ impl Player {
     }
 
     pub fn is_finished(&self) -> bool {
-        self.finished
+        self.finished && self.watch.is_none()
     }
 
     pub fn has_won(&self) -> bool {
@@ -215,17 +233,19 @@ impl Player {
 
     /// What the page shows now. Takes the sounds made since it was last asked.
     pub fn status(&mut self) -> Result<Status, String> {
-        let status = if self.script.has("status") { self.script.call("status", &mut self.state, vec![])?.to_string() } else { String::new() };
-        let share = if self.script.has("share") { self.script.call("share", &mut self.state, vec![])?.to_string() } else { String::new() };
-        let link = if self.script.has("link") { self.script.call("link", &mut self.state, vec![])?.to_string() } else { String::new() };
+        let status = if self.script.has("status") { self.words("status")? } else { String::new() };
+        // (Nobody shares how a demo went)
+        let share = if self.script.has("share") && !self.script.world.demo.get() { self.words("share")? } else { String::new() };
+        let link = if self.script.has("link") { self.words("link")? } else { String::new() };
         if !is_link(&link) {
             return Err(format!("link gives letters, digits, - and _ only, and {MOST_LINK} of them at most"));
         }
         let score = if self.script.has("score") { self.script.call("score", &mut self.state, vec![])?.as_int().ok() } else { None };
         Ok(Status {
             undo: self.can_undo(),
-            finished: self.finished,
-            won: self.won,
+            // (A demo goes on by itself, so it never ends for the page)
+            finished: self.is_finished(),
+            won: self.won && self.watch.is_none(),
             result: self.result.clone(),
             status,
             share,
@@ -236,6 +256,15 @@ impl Player {
             music: self.script.world.music.take(),
             grabs: self.grabs(),
         })
+    }
+
+    /// What one of the script's functions that give words says.
+    fn words(&mut self, name: &str) -> Result<String, String> {
+        let said = self.script.call(name, &mut self.state, vec![])?;
+        if said.is_map() || said.is_array() {
+            return Err(format!("{name}() gives words, not a list or a map"));
+        }
+        Ok(said.to_string())
     }
 
     /// Where a touch is the game's: all of a board things move freely on, a grid that's dragged over, and what can be
@@ -381,6 +410,11 @@ impl Player {
         Ok(world.items.take())
     }
 
+    /// How many times the game was started over, each of which needs its painting made again.
+    pub fn round(&self) -> i64 {
+        self.script.world.round.get()
+    }
+
     /// What to draw now, in order. `focused` shows where the keyboard is.
     pub fn items(&mut self, focused: bool) -> Result<Vec<Item>, String> {
         let world = self.script.world.clone();
@@ -420,6 +454,7 @@ impl Player {
                 }
             }
         }
+        self.draw_watch()?;
         let mut items = world.items.take();
         let mut effects = world.effects.borrow_mut();
         effects.settle();
@@ -429,7 +464,9 @@ impl Player {
 
     fn draw_grid(&self) -> Result<(), String> {
         let (Some(grid), Some(board)) = (self.data.grid(), self.input.board) else { return Ok(()) };
-        self.grid_shapes(grid, board).map_err(|e| e.to_string())
+        // (A demo may be at another level, with a board of another size)
+        let (_, rows, cols) = self.script.world.grid.get();
+        self.grid_shapes(grid, Board { rows, cols, ..board }).map_err(|e| e.to_string())
     }
 
     fn grid_shapes(&self, grid: &GridPiece, b: Board) -> Result<(), Box<rhai::EvalAltResult>> {
@@ -538,7 +575,7 @@ impl Player {
 
     /// The same for one of several fingers, each with its own number.
     pub fn touch(&mut self, finger: u32, phase: PointerPhase, x: f32, y: f32) -> Result<bool, String> {
-        if self.finished && phase != PointerPhase::Cancel {
+        if (self.finished || (self.script.world.demo.get() && !self.hand)) && phase != PointerPhase::Cancel {
             return Ok(false);
         }
         let was = (self.input.dragged().is_some(), self.input.focus.clone());
@@ -549,13 +586,17 @@ impl Player {
         *self.script.world.pressing.borrow_mut() = pressing;
         *self.script.world.aimed.borrow_mut() = self.input.aimed();
         *self.script.world.fingers.borrow_mut() = self.input.fingers();
+        // (Something let go of is where the finger was last, whether that was ever drawn or not)
+        if self.input.dragged().is_some() {
+            *self.script.world.drag.borrow_mut() = self.drag_map();
+        }
         let changed = self.run(events)?;
         Ok(changed || was.0 || self.input.dragged().is_some() || was.1 != self.input.focus || matches!(phase, PointerPhase::Down | PointerPhase::Up))
     }
 
     /// Passes a key in, named as the browser names it, or `Jump`, which goes between the board and its buttons. False when the game has no use for it.
     pub fn key(&mut self, key: &str) -> Result<bool, String> {
-        if self.finished {
+        if self.finished || (self.script.world.demo.get() && !self.hand) {
             return Ok(false);
         }
         if key == "Jump" {
@@ -623,9 +664,16 @@ impl Player {
         }
         // (A long gap, such as after the page was hidden, would carry things through walls)
         let step = f64::from(seconds.clamp(0.0, 0.05));
-        let more = self.script.call("on_frame", &mut self.state, vec![step.into()])?;
-        self.moving = more.as_bool() == Ok(true);
-        self.look()?;
+        if self.script.has("on_frame") {
+            let more = self.script.call("on_frame", &mut self.state, vec![step.into()])?;
+            // (A demo never comes to rest, even where the game waits for the player)
+            self.moving = more.as_bool() == Ok(true) || self.script.world.demo.get();
+            // (With no on_frame, only a press changes what can be pressed, and each one looks for itself)
+            self.look()?;
+        }
+        if self.watch.is_some() {
+            self.watch(step as f32)?;
+        }
         if !self.finished {
             self.check()?;
         }

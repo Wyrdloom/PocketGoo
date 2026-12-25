@@ -1,8 +1,8 @@
-<webui-data data-page-title="Odd One Out" data-page-subtitle="" data-page-description="Play Odd One Out free in your browser. One blob isn't like the others. Find it before the time runs out, again and again." data-page-image="/img/games/odd-one-out/share.jpg" data-page-image-alt="Odd One Out, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Odd One Out" data-page-subtitle="" data-page-description="Play Odd One Out free in your browser. One blob isn't like the others. Find it before time runs out, start a run, and look out for the parties." data-page-image="/img/games/odd-one-out/share.jpg" data-page-image-alt="Odd One Out, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/odd-one-out"></app-game>
 
-One blob isn't like the others. Find it before the time runs out, again and again.
+One blob isn't like the others. Find it before time runs out, start a run, and look out for the parties.
 
 *Memory game: spot the difference, find, quick eyes*
 
@@ -14,24 +14,24 @@ One blob isn't like the others. Find it before the time runs out, again and agai
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/odd-one-out/1.webp" ratio="0.943">
+<app-guide-step number="1" image="/img/games/odd-one-out/1.webp" ratio="0.909">
 
-One blob is paler, smaller, tilted, or missing an eye. Tap it.
-
-</app-guide-step>
-<app-guide-step number="2" image="/img/games/odd-one-out/2.webp" ratio="0.943">
-
-Each one you find gives you a little more time.
+One blob is paler, smaller, tilted, sad, or different in some other way. Tap it.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/odd-one-out/3.webp" ratio="0.943">
+<app-guide-step number="2" image="/img/games/odd-one-out/2.webp" ratio="0.909">
 
-A wrong tap costs two seconds.
+Each one you find gives you a little more time, and finding it quickly gives more.
 
 </app-guide-step>
-<app-guide-step number="4" image="/img/games/odd-one-out/4.webp" ratio="0.943">
+<app-guide-step number="3" image="/img/games/odd-one-out/3.webp" ratio="0.909">
 
-The groups get bigger and the differences smaller.
+A wrong tap costs two seconds and ends your run. After five in a row, each one counts twice.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/odd-one-out/4.webp" ratio="0.909">
+
+Every sixth round is a party with three to find. Later crowds come in many colors, or won't stand still.
 
 </app-guide-step>
 </app-guide>
@@ -55,8 +55,8 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 ## Tips
 
 - Look at the whole group before you check blobs one by one. The odd one often stands out.
-- Check one thing at a time: color, then size, then tilt, then eyes.
-- Don't guess. A wrong tap costs two seconds.
+- Check one thing at a time: size, then tilt, then eyes, then mouth.
+- Don't guess once your run counts double. A wrong tap costs more than a slow one.
 
 </webui-content>
 </webui-tabs>

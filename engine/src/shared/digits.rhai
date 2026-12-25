@@ -151,3 +151,34 @@ fn digits_draw() {
     // (Again, over the cells' colors)
     grid_lines();
 }
+
+// What a demo does next, for the game's next_press(): the closest square that only one digit fits in, or that's the only place
+// for its digit in a row, a column, or a box
+fn digits_demo() {
+    let at = this.digits_sure();
+    if this.row == at[0] && this.col == at[1] { return #{ act: ["spot", "" + this.solution[at[0]][at[1]]], aim: 0.45, rest: 0.25 }; }
+    #{ act: ["cell"] + at, aim: 0.3, rest: 0.15 }
+}
+fn digits_sure() {
+    // (The one that's chosen stays, until it's filled)
+    if this.sure != () && this.digits[this.sure[0]][this.sure[1]] == 0 { return this.sure; }
+    let n = this.size; let high = setting("box_rows"); let wide = setting("box_cols");
+    let used = []; used.pad(n * 3, 0);
+    for r in 0..n { for c in 0..n { let bit = 1 << this.digits[r][c]; for i in [r, n + c, n * 2 + r / high * high + c / wide] { used[i] = used[i] | bit; } } }
+    let empty = []; let once = []; once.pad(n * 3, 0); let more = once;
+    for r in 0..n { for c in 0..n {
+        if this.digits[r][c] != 0 { continue; }
+        let sets = [r, n + c, n * 2 + r / high * high + c / wide]; let gone = used[sets[0]] | used[sets[1]] | used[sets[2]];
+        for i in sets { more[i] = more[i] | (once[i] & (gone ^ -1)); once[i] = once[i] | (gone ^ -1); }
+        empty.push([r, c, gone, sets]);
+    } }
+    let best = (); let near = 999;
+    for e in empty {
+        let bit = 1 << this.solution[e[0]][e[1]]; let all = (1 << (n + 1)) - 2;
+        let sure = (e[2] & all) == all - bit; for i in e[3] { if (more[i] & bit) == 0 { sure = true; } }
+        let far = abs(e[0] - this.row) + abs(e[1] - this.col) + if sure { 0 } else { 100 };
+        if far < near { near = far; best = [e[0], e[1]]; }
+    }
+    this.sure = best;
+    best
+}

@@ -112,6 +112,7 @@ fn round_begins() {
     if this.round % 2 == 1 { this.world.gift = true; }
     this.world.tide = this.round >= 4;
     this.phase = if this.vs_two() && this.round > 1 { "pass" } else { "plan" };
+    this.hand = ();
     if !this.vs_two() { this.mind = new_mind(this.arena_rows(), this.world, this.vs_foe()); }
 }
 fn lock_in() {
@@ -136,16 +137,19 @@ fn add(what, way) {
 
 fn on_frame(seconds) {
     this.time += seconds;
+    // A demo leaves whatever was going on, and the shared code starts its own matches, against the hardest goo
+    if demo() && this.demoing != true { this.demoing = true; this.vs.screen = "menu"; this.talk = []; }
     if this.vs_frame(seconds) { return true; }
     if !this.vs_two() && this.mind != () && !this.mind.done { this.think(40); }
     if this.phase == "wait" && this.mind.done { this.show_begins(); }
+    if demo() && this.phase == "plan" { this.demo_moves(seconds); }
     if this.phase == "show" {
         this.t += seconds;
         let e = this.now; let cues = [];
         // What's heard, in its time
         if this.heard == 0 && this.t > 0.35 { this.heard = 1; for s in 0..2 { switch this.plans[s][this.beat][0] { "step" => sound("step"), "leap" => sound("leap"), "shield" => sound("shield"), _ => {} } } if e.bump { sound("bump"); } }
         if this.heard == 1 && this.t > 0.95 { this.heard = 2; if e.jets[0] != () || e.jets[1] != () { sound("jet"); } if e.rings[0] || e.rings[1] { sound("ring"); shake(0.15); } }
-        if this.heard == 2 && this.t > 1.25 { this.heard = 3; if e.back[0] || e.back[1] { sound("shield"); } if e.hurt[0] || e.hurt[1] { sound("hurt"); } if e.got > 0 { sound("heart"); } }
+        if this.heard == 2 && this.t > 1.25 { this.heard = 3; if e.back[0] || e.back[1] { sound("shield"); } if e.hurt[0] || e.hurt[1] { sound("hurt"); if e.hurt[1] || this.vs_two() { sound("cheer"); } } if e.got > 0 { sound("heart"); } }
         if this.t >= 1.95 {
             this.world = e.world; this.t = 0.0; this.heard = 0; this.beat += 1;
             let h = this.world.hearts;
@@ -216,6 +220,30 @@ fn think(budget) {
         }
     }
     this.mind = m;
+}
+
+/* ---- A demo ---- */
+// Blue's moves are chosen as a goo's are, from the board at the start of the round turned half around, and then put in one at a
+// time, as a person would
+fn demo_moves(seconds) {
+    if this.hand == () {
+        let w = this.world; let turn = |at| [6 - at[0], 4 - at[1]];
+        let world = #{ at: [turn.call(w.at[1]), turn.call(w.at[0])], hearts: [w.hearts[1], w.hearts[0]], gift: w.gift, tide: w.tide };
+        this.hand = #{ mind: new_mind(this.arena_rows(), world, this.vs_foe()), wait: 1.2 };
+    }
+    if !this.hand.mind.done {
+        if !this.mind.done { return; }
+        let red = this.mind; this.mind = this.hand.mind; this.think(40); this.hand.mind = this.mind; this.mind = red;
+        return;
+    }
+    this.hand.wait -= seconds;
+    if this.hand.wait > 0.0 { return; }
+    this.hand.wait = 0.65;
+    let n = this.plans[0].len();
+    if n == 3 { this.lock_in(); return; }
+    let m = this.hand.mind.plan[n];
+    if m[0] == "ring" || m[0] == "shield" || this.choice != m[0] { this.choose(m[0]); }
+    else { this.add(m[0], (m[1] + 2) % 4); }
 }
 
 /* ---- Presses and keys ---- */
@@ -311,7 +339,7 @@ fn make_court(n) {
     } }
     // What stands around
     for i in 0..18 {
-        let turn = if i % 2 == 0 { 1.0 } else { -1.0 }; let k = i / 2; let s = 0.6 + luck(k * 7 + n) * 0.5; let x = turn * (3.65 + luck(k * 3 + n * 5) * 1.0); let z = turn * (-4.4 + k * 1.05);
+        let turn = if i % 2 == 0 { 1.0 } else { -1.0 }; let k = i / 2; let s = 0.6 + luck(k * 7 + n) * 0.5; let x = turn * (5.4 + luck(k * 3 + n * 5) * 1.0); let z = turn * (-4.4 + k * 1.05);
         switch a.around {
             "trees" => solid_tree(#{ x: x, y: -1.1, z: z, w: 1.3 * s, h: 1.6 * s, color: "leaves", trunk: "wood", seed: i + n * 30 }),
             "pines" => solid_tree(#{ x: x, y: -1.1, z: z, w: 1.1 * s, h: 1.9 * s, kind: "pine", color: "#3f8f6a", trunk: "wood", seed: i + n * 30 }),
@@ -321,6 +349,14 @@ fn make_court(n) {
         }
     }
     end_model();
+}
+
+// Those who watch, on benches on both sides of the court. They know no more than what's shown, so they give no plan away
+fn draw_crowd(a) {
+    let two = this.vs_two(); let glad = 0.0; let sad = false;
+    if this.vs.screen == "over" { glad = if this.vs.winner == 1 || two { 1.0 } else { 0.2 }; }
+    else if this.phase == "show" && this.t > 1.05 { let hurt = this.now.hurt; if hurt[1] || two && hurt[0] { glad = 1.0; } else if hurt[0] { sad = true; } }
+    for s in [-1, 1] { draw_stand(#{ x: s * 3.4, y: -1.1, z: 0.2, turn: -s * 90, seats: 8, rows: 2, size: 0.74, color: mix(a.block, "#ffffff", 0.35), glad: glad, sad: sad, key: this.vs.arena * 2 + (s + 1) / 2 }); }
 }
 
 // A smooth part from 0 to 1, between two moments
@@ -369,6 +405,7 @@ fn draw() {
     let a = this.vs_arena(); let n = this.vs.arena; let high = view_height(); let rows = this.arena_rows();
     look(); sky(a.sky[0], a.sky[1]); sunlight(-0.4, 0.8, 0.35, 0.85);
     make_court(n); solid_model("court" + n, #{});
+    this.draw_crowd(a);
     let playing = this.phase == "show"; let beat_now = if playing { this.beat + 1 } else { 0 };
     for r in 0..7 { for c in 0..5 {
         let t = tile(rows, r, c); let x = sx(c); let z = sz(r);
@@ -410,7 +447,7 @@ fn draw_panel(planning) {
     draw_hold(this.hold_spot());
     if this.talking() { return; }
     if this.phase == "pass" { draw_pass(this.vs_look(this.turn)); return; }
-    rect(-0.6, 1.085, 2.2, high, 0.05, "shade");
+    rect(-1.6, 1.085, 4.2, high, 0.05, "shade");
     if this.phase == "plan" {
         let look = this.vs_look(this.turn); let plan = this.plans[this.turn - 1];
         for k in 0..3 { let on = k == plan.len(); let x = 0.215 + k * 0.173; draw_card_of(if k < plan.len() { plan[k] } else { () }, x, 1.105, 0.163, 0.13, look.color, false); if on { frame(x, 1.105, 0.163, 0.13, 0.028, 0.007, "star"); } if k >= plan.len() { text("" + (k + 1), x + 0.0815, 1.172, 0.06, "#ffffff70"); } }
@@ -425,7 +462,7 @@ fn draw_panel(planning) {
             }
         }
         let n = plan.len();
-        let says = if n == 3 { "Press Go when it looks right" } else if n == 2 && this.world.tide == true { "The edge floods on move 3!" } else { #{ step: "Step to a square beside you", leap: "Leap two squares, over anything", jet: "Spray a straight line, any way", ring: "Splashes all around you", shield: "Sends a jet back" }[this.choice] };
+        let says = if n == 3 { "Press Go when it looks right" } else if n == 2 && this.world.tide == true { "The edge floods on move 3!" } else { #{ step: "Step to a square beside " + (if demo() { "Blue" } else { "you" }), leap: "Leap two squares, over anything", jet: "Spray a straight line, any way", ring: "Splashes all around you", shield: "Sends a jet back" }[this.choice] };
         text(says, 0.5, 1.525, 0.042, "light");
     } else if this.phase == "show" || this.phase == "wait" {
         // Both sides' cards, each face down until it's played

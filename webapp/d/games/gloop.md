@@ -14,24 +14,24 @@ Merge matching number blobs, two at a time, until only one is left.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/gloop/1.webp" ratio="1">
+<app-guide-step number="1" image="/img/games/gloop/1.webp" ratio="0.885">
 
 Drag a blob onto a neighbor with the same number. They become one blob worth double.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/gloop/2.webp" ratio="1">
+<app-guide-step number="2" image="/img/games/gloop/2.webp" ratio="0.885">
 
 The cell a blob leaves dries up, so nothing can move there again.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/gloop/3.webp" ratio="1">
+<app-guide-step number="3" image="/img/games/gloop/3.webp" ratio="0.885">
 
 You can also tap a blob, then the neighbor to merge it into.
 
 </app-guide-step>
-<app-guide-step number="4" image="/img/games/gloop/4.webp" ratio="1">
+<app-guide-step number="4" image="/img/games/gloop/4.webp" ratio="0.885">
 
-Keep going until one blob is left. Every puzzle can be done.
+Keep going until one blob is left. Every puzzle can be done, and **Hint** shows a blob to move, or says when to undo.
 
 </app-guide-step>
 </app-guide>
@@ -44,7 +44,7 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 ## Controls
 
-On a keyboard: move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into.
+On a keyboard: move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into. Press H for a hint.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
@@ -57,6 +57,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - Look for the blobs with only one neighbor they can merge with, and plan around them.
 - Every merge dries up a cell, so work from the edges in and don't cut the board in two.
 - The last blob is the sum of them all. Two halves of it have to meet at the end.
+- Going on with the same blob makes a chain.
 
 </webui-content>
 </webui-tabs>

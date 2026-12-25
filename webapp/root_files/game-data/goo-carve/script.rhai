@@ -565,6 +565,63 @@ fn status() { "" }
 fn finished() { false }
 fn share() { if this.trek.reached < 2 { return ""; } "I woke " + (this.trek.reached - 1) + " statues and won " + this.trek_total() + " stars." }
 
+/* ---- The demo ---- */
+
+fn watch_start() { this.trek_away(); }
+// Where a cube is seen, or ()
+fn seen_cube(c) {
+    this.look_at_it();
+    let how = this.stands(); let all = this.shown();
+    if all[c] == 0 { return (); }
+    for side in 0..3 { for out in [-1, 1] {
+        let at = this.side_seen(how, #{ at: c, side: side, out: out });
+        if at == () || at.y > this.strip_y() - 0.06 { continue; }
+        let hit = cube_at(all, how, at.x, at.y);
+        if hit != () && hit.at == c { return [at.x, at.y]; }
+    } }
+    ()
+}
+// The layers are drawn off with the slider under the block
+fn peel_press(n) { let y = this.strip_y(); let now = this.peel.n; let far = this.deepest(); #{ act: ["pull", 0.2 + 0.6 * now / far, y, 0.2 + 0.6 * n / far, y], aim: 0.4, rest: 0.4 } }
+fn next_press() {
+    if this.phase == "done" { if this.end_seen != true { this.end_seen = true; return ["wait", 2.5]; } return #{ act: ["spot", "on"], aim: 0.6, rest: 1.0 }; }
+    this.end_seen = false;
+    if this.phase != "carve" || this.falls.len() > 0 { return (); }
+    if this.seen_level != this.trek.level { this.seen_level = this.trek.level; this.todo = []; this.turned = 0; this.steps = 0; return ["wait", 1.0]; }
+    // It holds still before anything is hit
+    if abs(this.push[0]) + abs(this.push[1]) > 1.0 || abs(this.size - this.to_size) > 0.08 { return (); }
+    for k in 0..3 { if abs(this.mid[k] - this.to_mid[k]) > 0.12 { return (); } }
+    let cubes = this.cubes;
+    this.todo = this.todo.filter(|t| cubes[t[0]] == 1);
+    if this.todo.len() == 0 {
+        // A row is looked at first, with why some of it goes or stays
+        if this.peel.n > 0 { return this.peel_press(0); }
+        let asked = this.asked; this.ask(); this.asked = asked;
+        if this.help == () { return "next"; }
+        for c in this.help.gone { this.todo.push([c, "hammer"]); } for c in this.help.keep { this.todo.push([c, "pin"]); }
+        this.turned = 0; this.steps += 1;
+        return ["wait", if this.steps < 4 { 3.0 } else { 1.1 }];
+    }
+    if this.help != () { this.help = (); this.version += 1; }
+    for t in this.todo {
+        let at = this.seen_cube(t[0]);
+        if at == () { continue; }
+        this.turned = 0;
+        if this.tool != t[1] { return #{ act: ["spot", t[1]], aim: 0.4, rest: 0.2 }; }
+        return #{ act: ["press", at[0], at[1]], aim: 0.32, rest: 0.18 };
+    }
+    // Hidden behind others: the block turns, then layers come off, and then it's reached by itself
+    this.turned += 1;
+    if this.turned == 1 { return #{ act: ["pull", 0.7, 0.8, 0.35, 0.72], aim: 0.3, rest: 0.5 }; }
+    if this.turned < 2 + this.long(this.peel.side) && this.peel.n < this.deepest() {
+        let was = this.peel; let c = this.todo[0][0];
+        for n in was.n + 1..this.deepest() + 1 { this.peel_to(n); let at = this.seen_cube(c); if at != () { this.peel.n = was.n; return this.peel_press(n); } }
+        this.peel = was; this.version += 1;
+    }
+    for t in this.todo { this.falls.push([t[0], t[1], 0.0]); }
+    ["wait", 0.4]
+}
+
 /* ---- Drawing ---- */
 
 fn color_of(letter) { #{ r: "#ff6b5e", g: "#5fca62", b: "#4aa8f5", y: "#ffd046", o: "#ff9a3d", p: "#ff9ac4", v: "#a57cf5", w: "#fbf7ff", k: "#4a4470", n: "#a8707e", t: "#3fc9bb", s: "#ffd9c4", G: "#2f9e6a" }[letter] ?? "#ffffff" }

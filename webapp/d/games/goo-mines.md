@@ -57,6 +57,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad, press
 - When a number has as many goos around it as it says, all of them are grumpy.
 - When a number already has all its flags, everything else around it is safe.
 - Compare two numbers side by side. What one of them sees and the other doesn't often settles a cell.
+- **Hint** shows which numbers to look at. Press it again to see what they settle.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="book">Clearing Without Guessing</webui-button>

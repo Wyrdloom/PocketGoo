@@ -26,15 +26,20 @@ Go through the better of two gates. Blue ones make your army larger, and red one
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/goo-multiplier/3.webp" ratio="0.667">
 
-Each red goo in your way takes one of yours with it.
+Run past the golden goos to bring them along.
 
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/goo-multiplier/4.webp" ratio="0.667">
 
-Steer around the spinning blades. They take only the goos they touch.
+Each red goo in your way takes one of yours with it.
 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-multiplier/5.webp" ratio="0.667">
+
+Steer around spinning blades and gaps in the road. They take only the goos they touch.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-multiplier/6.webp" ratio="0.667">
 
 At the end of the road, you need more goos than the king has.
 
@@ -49,9 +54,9 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: steer with the left and right arrow keys, or A and D. Press Space to go on.
+On a keyboard: steer with the left and right arrow keys, or A and D. Press Space to go on. M opens the map.
 
-With a controller, on a phone or a computer: steer with the stick or D-pad, and press A to go on. Start pauses.
+With a controller, on a phone or a computer: steer with the stick or D-pad, and press A to go on. Y opens the map. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -59,9 +64,12 @@ With a controller, on a phone or a computer: steer with the stick or D-pad, and 
 
 ## Tips
 
+- The map takes you back to any stage for the stars you missed.
 - Do the math before the gate. With 12 goos, ×3 beats +20. With 8, it doesn't.
 - Adding is best while your army is small, and multiplying once it's large.
 - You can always win a stage by taking the better gate each time.
+- A ? gate gives you ×4 or ÷2. Take it when you're far behind, or when you have plenty.
+- The more goos you have left after the king, the more stars you get.
 
 </webui-content>
 </webui-tabs>

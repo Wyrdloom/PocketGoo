@@ -2,17 +2,22 @@
     "name": "Goo Garden",
     "order": 3,
     "icon": "seedling",
-    "description": "Mix two colors of goo to grow a plant, and collect all 21.",
-    "keywords": "flowers, plants, collect, mixing",
+    "description": "Mix two colors of goo to grow a plant, for visitors with odd wishes. There are 42 to find, half of them only by moonlight.",
+    "keywords": "flowers, plants, collect, mixing, visitors, moonlight, wishes",
     "how": [
         "Tap two colors of goo to mix them and grow a plant. You can mix a color with itself.",
         "Every mix grows a different plant, and each new one goes on your shelf.",
         "Find enough plants and new colors of goo turn up.",
-        "Tap a plant on the shelf to see it again and what grew it. Your garden waits for you between visits."
+        "Tap a plant on the shelf to see it again and what grew it. Your garden waits for you between visits.",
+        "Visitors come by with a wish. Grow a plant that fits it, or take one from the shelf, and they leave you hearts, which bring presents for your garden.",
+        "After eight plants the moon can rise. By moonlight every mix grows something else, so there are 21 more to find."
     ],
     "tips": [
         "Try each new color with itself as well as with the others.",
-        "Look at the shelf for gaps before mixing at random."
+        "Look at the shelf for gaps before mixing at random.",
+        "The first color makes the petals and the second the heart, in the order the goos stand in.",
+        "A plant nobody has seen yet, grown for a visitor, is worth two hearts.",
+        "Not sure what a visitor means? After two tries they give a clearer clue."
     ],
     "keys": "Move with the arrow keys and press Enter to choose a color.",
     "background": "backdrop",
@@ -35,7 +40,8 @@
         "goo3": "#4a90d9",
         "goo4": "#6cc05a",
         "goo5": "#a06cd5",
-        "goo6": "#ffffff"
+        "goo6": "#ffffff",
+        "night": "#1c2152", "moonlight": "#fff3c4", "paper2": "#fffffff2", "mill": "#e8dcef", "snail": "#e9b98a", "shade": "#1d1538c8", "light": "#ffffff"
     },
     "pictures": {
         "petal": [ { "kind": "petal", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
@@ -45,6 +51,10 @@
     },
     "sounds": {
         "pick": { "wave": "sine", "from": 420, "to": 520, "time": 0.08, "volume": 0.3 },
+        "hello": { "wave": "sine", "from": 520, "to": 700, "time": 0.14, "volume": 0.25 },
+        "hm": { "wave": "sine", "from": 330, "to": 280, "time": 0.18, "volume": 0.25 },
+        "love": { "wave": "triangle", "from": 520, "to": 1180, "time": 0.5, "volume": 0.35 },
+        "moon": { "wave": "sine", "from": 700, "to": 350, "time": 0.6, "volume": 0.3 },
         "grow": { "wave": "sine", "from": 260, "to": 520, "time": 0.4, "volume": 0.35 },
         "new": { "wave": "triangle", "from": 440, "to": 1040, "time": 0.45, "volume": 0.4 }
     },
@@ -71,13 +81,27 @@
             "Meadow Star",
             "Plum Pansy",
             "Twilight Tulip",
-            "Snow Orchid"
+            "Snow Orchid",
+            "Ember Ghost", "Owl's Trumpet", "Candle Poppy", "Velvet Hush", "Night Marmalade", "Bat's Bonnet", "Moss Lantern", "Firefly Cup", "Goblin Bell", "Moonmint", "Sleepy Thistle", "Lamplighter", "Tide Star", "Deep Sigh", "Whisper Fern",
+            "Dusk Rose", "Honeymoon", "Star Puddle", "Hush Clover", "Midnight Muffin", "Moonpearl"
+        ],
+        "presents": [[1, "a butterfly"], [4, "two toadstools"], [8, "a snail"], [13, "a string of lanterns"], [19, "two more butterflies"], [26, "a windmill"], [34, "a jar of fireflies"], [43, "a rainbow"]],
+        "guests": [
+            { "who": "Pip", "color": "goo2", "eyes": "round", "wears": ["party_hat"], "thanks": "It matches my hat. Sort of!" },
+            { "who": "Bramble", "color": "goo4", "eyes": "round", "wears": ["glasses"], "thanks": "I'll write it all down." },
+            { "who": "Granny Marl", "color": "goo1", "eyes": "slits", "wears": ["bow"], "thanks": "Lovely, dear. Eat something." },
+            { "who": "Nib", "color": "goo3", "eyes": "one", "wears": [], "thanks": "I only have one eye, and it's crying." },
+            { "who": "Captain Squish", "color": "goo5", "eyes": "round", "wears": ["monocle"], "thanks": "Arr. It's very pretty. Arr." },
+            { "who": "Tumble", "color": "gardener", "eyes": "round", "wears": ["scarf"], "thanks": "I'll only drop it once or twice." },
+            { "who": "The King of Gloom", "color": "goo5", "eyes": "slits", "wears": ["crown"], "thanks": "Tell nobody I smiled." },
+            { "who": "Sprig", "color": "goo4", "eyes": "round", "wears": ["sprout"], "thanks": "We could be cousins!" }
         ]
     },
     "category": "Relax",
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Start a new garden? You'll lose the plants you've collected.",
     "settings": {}
 }

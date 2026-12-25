@@ -971,6 +971,95 @@ fn live(seconds) {
 fn finished() { false }
 fn status() { "Day " + this.day + ", " + this.season_name().to_lower() + ", " + this.goos.len() + " goos" }
 
+/* ---- A demo: a colony well under way, dug and furnished further ---- */
+
+fn watch_start() {
+    this.stage = 1;
+    this.pebbles = 400; this.gems = 30; this.food = 60;
+    // Twelve spaces dug already, and most of them made into rooms
+    for n in 0..12 { let at = -1; for i in 0..24 { if at < 0 && this.can_dig(i) { at = i; } } if at >= 0 { this.open_up(at); } }
+    let rooms = ["garden", "beds", "moss", "spring", "garden", "pantry", "workshop"];
+    for i in 0..24 {
+        if rooms.len() == 0 { break; }
+        let s = this.t[i];
+        if s.d && s.k == "" && i != 1 && !(content("friends")[s.f] != () && !s.met) { this.build(i, rooms[0]); rooms.remove(0); }
+    }
+    for n in 3..6 { let g = a_goo(n, 1, 1.3 + n * 0.1); g.w = 0.2 * n; this.goos.push(g); }
+    this.pebbles = 130; this.gems = 8; this.food = 45; this.goal = 10; this.dropped = 0.0;
+    this.talk = []; this.said = 0; this.sheet = ""; this.pick = -1; this.note = ""; this.note_time = 0.0;
+    this.survey();
+    this.base = 0;
+    this.look = 0.05;
+    this.tip = #{ start: this.time, did: 0, room: 0.0, job: -1, seen: 0.0 };
+}
+// What a new space had best be made into
+fn want_room(i) {
+    let all = this.choices(i);
+    let n = this.goos.len();
+    let wants = ["well", "crystal"];
+    if this.beds() <= n { wants.push("beds"); }
+    if this.count_of("playroom") == 0 { wants.push("playroom"); }
+    if this.count_of("moss") * 4 < n { wants.push("moss"); }
+    if this.count_of("garden") * 3 < n { wants.push("garden"); }
+    wants += ["song", "spring", "workshop", "garden", "moss", "pantry"];
+    for k in wants { if all.contains(k) && this.can_pay(k) { return k; } }
+    ""
+}
+// A press on a space where no goo is in the way, scrolling to it first when it's out of view
+fn press_space(i, aim) {
+    let y = this.sy(i / 4 + 0.5);
+    if y < 0.3 || y > 1.36 { this.show_space(i); return ["wait", 0.7]; }
+    for part in [0.5, 0.22, 0.8, 0.36, 0.66] {
+        let x = sx(i % 4 + part);
+        if this.goo_at(x, y - 0.02) < 0 { return #{ act: ["press", x, y - 0.02], aim: aim, rest: 0.7 }; }
+    }
+    ["wait", 0.4]
+}
+fn next_press() {
+    switch this.sheet {
+        "friend" => return if this.food >= content("friends")[this.t[this.pick].f].likes { #{ act: ["spot", "feed"], aim: 1.4, rest: 1.2 } } else { ["spot", "close"] },
+        "trade" => return if this.event == "trader" && this.food >= this.trade_cost() { #{ act: ["spot", "swap"], aim: 1.4 } } else { ["spot", "close"] },
+        "build" => { let k = this.want_room(this.pick); return if k == "" { ["spot", "close"] } else { #{ act: ["spot", "make " + k], aim: 1.3, rest: 1.0 } }; }
+        "room" => {
+            let room = this.t[this.pick];
+            let cost = this.better_cost(this.pick);
+            if room.lv == 1 && this.pebbles >= cost[0] && this.gems >= cost[1] { return #{ act: ["spot", "better"], aim: 1.4, rest: 1.2 }; }
+            return #{ act: ["spot", "close"], aim: 1.2 };
+        }
+        "goo" => return if this.tip.job >= 0 { #{ act: ["spot", "send"], aim: 2.0 } } else { ["spot", "close"] },
+        _ => {}
+    }
+    if this.send >= 0 { let press = this.press_space(this.tip.job, 1.0); if this.send >= 0 && press.type_of() == "map" { this.tip.job = -1; } return press; }
+    if this.time - this.tip.start > 70.0 { return "next"; }
+    if this.event == "trader" && this.food >= this.trade_cost() && this.sy(-0.75) > 0.2 { return ["spot", "trader"]; }
+    for i in 0..44 {
+        let s = this.t[i];
+        if s.d && !s.met && content("friends")[s.f] != () && this.food >= content("friends")[s.f].likes { return this.press_space(i, 0.9); }
+    }
+    for i in 0..44 {
+        let s = this.t[i];
+        if s.d && s.k == "" && i != 1 && s.f != "heart" && !(content("friends")[s.f] != () && !s.met) && this.want_room(i) != "" { return this.press_space(i, 1.0); }
+    }
+    let marked = 0;
+    for s in this.t { if s.mark && !s.d { marked += 1; } }
+    if marked < 2 { for i in 0..44 { if this.can_dig(i) && !this.t[i].mark { return this.press_space(i, 0.9); } } }
+    // While they dig: a look at where air and warmth reach, a goo given a job, a room made better, and time sped up
+    this.tip.did += 1;
+    switch this.tip.did {
+        1 => return ["spot", "air"],
+        2 => return ["wait", 2.0],
+        3 => return ["spot", "air"],
+        4 => { for i in 0..44 { if this.t[i].k == "garden" { this.tip.job = i; } } return ["spot", "who"]; }
+        5 => return ["spot", "fast"],
+        6 => return ["wait", 3.0],
+        7 => return ["spot", "warm"],
+        8 => return ["wait", 2.0],
+        9 => return ["spot", "warm"],
+        10 => { for i in 0..44 { let s = this.t[i]; if s.k != "" && s.lv == 1 && this.pebbles >= this.better_cost(i)[0] && this.gems >= this.better_cost(i)[1] { return this.press_space(i, 1.0); } } return (); }
+        _ => { if this.tip.did > 14 { this.tip.did = 0; } return ["wait", 1.5]; }
+    }
+}
+
 /* ---- Drawing: the hill ---- */
 
 // How dark it is outside, from 0 to 1

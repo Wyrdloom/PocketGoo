@@ -368,6 +368,7 @@ fn make(plan) {
     let also = "";
     for i in 0..1 + (plan.hard * 2.0).to_int() { also += pick(["f", "s", "l", "r", "d"]); }
     let made = #{ name: pick(["Wobbly", "Dizzy", "Whistling", "Tumbling", "Giggling", "Sleepy", "Roly-Poly", "Hidden", "Bouncy", "Moonlit"]) + " " + pick(["Way", "Descent", "Corner", "Tower", "Ramble", "Slide", "Staircase", "Ravine", "Spiral", "Road"]), land: ["meadow", "beach", "snow", "night"].index_of(plan.land), size: [size, size], at: [at[0], at[1], start_level, at[3]], way: words, also: also, goos: 1 };
+    if plan.known { return made; }
     // Rolled down once, to be sure that it gets there with both stars
     let all = lay_chain(made.at, made.way, 1);
     let whole = all.pieces; whole.append(all.missing);
@@ -848,6 +849,7 @@ fn on_frame(seconds) {
     let moving = this.note_time > 0.0;
     this.note_frame(seconds);
     this.time += seconds;
+    if this.trek_ahead() { moving = true; }
     if this.pinch_frame() { moving = true; }
     if this.trek.screen == "home" { this.yaw += seconds * 0.12; if this.run == () { this.roll_out(); } }
     if this.run != () {
@@ -949,6 +951,9 @@ fn ridden() {
 }
 fn move_eye(seconds) {
     let to = this.middle();
+    // (While building, it comes closer to where the next piece goes)
+    let end = if this.trek.screen == "play" && this.run == () && this.mode != "show" { this.next_end() } else { () };
+    if end != () { to[3] *= 0.84; let on = [end[0] + 0.5, end[3] * step_high(), end[1] + 0.5]; for i in 0..3 { to[i] = to[i] * 0.7 + on[i] * 0.3; } }
     let wider = to[3] - this.span;
     this.span += wider * min(seconds * 3.0, 1.0);
     let part = min(seconds * 4.0, 1.0);
@@ -958,10 +963,14 @@ fn move_eye(seconds) {
             let v = distance(0, 0, g.ax, g.az);
             let dx = g.ax; let dz = g.az;
             if g.at == "air" { dx = g.vx; dz = g.vz; v = distance(0, 0, dx, dz); } else if g.v < 0.0 { dx = -dx; dz = -dz; }
-            if v > 0.3 && g.at != "cup" { let want = atan(-dx, -dz); let off = atan(sin(want - this.yaw), cos(want - this.yaw)); this.yaw += off * min(seconds * 2.4, 1.0); }
+            if this.lift == () { this.lift = 0.0; this.lifted = 0.0; this.aside = 0.0; this.heading = this.yaw; }
+            if v > 0.3 && g.at != "cup" { this.heading = atan(-dx, -dz); }
+            this.find_sight(g, this.heading);
+            this.lifted += (this.lift - this.lifted) * min(seconds * 4.0, 1.0);
+            if (v > 0.3 && g.at != "cup") || this.aside != 0.0 { let want = this.heading + this.aside; let off = atan(sin(want - this.yaw), cos(want - this.yaw)); this.yaw += off * min(seconds * (if this.aside != 0.0 { 3.6 } else { 2.4 }), 1.0); }
             to = [g.x, g.y + 0.2, g.z]; part = min(seconds * 7.0, 1.0);
         }
-    } else if this.chosen >= 0 && this.run == () {
+    } else if this.chosen >= 0 && this.run == () && end == () {
         // (A little toward what's being worked on)
         let p = this.pieces[this.chosen]; to = [to[0] * 0.75 + (p[1] + 0.5) * 0.25, to[1] * 0.75 + p[3] * 0.5 * 0.25, to[2] * 0.75 + (p[2] + 0.5) * 0.25];
     }
@@ -972,18 +981,64 @@ fn move_eye(seconds) {
     this.moved += off * min(seconds * 3.0, 1.0);
     far > 0.01 || abs(off) > 0.01 || abs(wider) > 0.02
 }
+// What's over each square, as [from, to] in height, for what could come between the camera and whoever it rides with
+fn covers() {
+    if this.cover != () && this.cover_for == this.mark { return this.cover; }
+    let all = #{};
+    for i in 0..this.pieces.len() {
+        let p = this.pieces[i]; let low = p[3] * step_high(); let high = low + tall(p[0]) * step_high() + 0.12;
+        // (Under a bowl it's open)
+        low += if p[0] == 9 { 0.8 } else { -0.12 };
+        for s in squares(p) { let key = "" + s[0] + "," + s[1]; if !(key in all) { all[key] = []; } all[key].push([low, high, i]); }
+    }
+    this.cover = all; this.cover_for = this.mark;
+    all
+}
+// How much is in the way of a look at a place, from so far round and so high up. What's there itself doesn't count
+fn in_sight(all, x, y, z, yaw, tip) {
+    let own = -1; let here = all["" + x.floor().to_int() + "," + z.floor().to_int()];
+    if here != () { for c in here { if y > c[0] - 0.1 && y < c[1] { own = c[2]; } } }
+    let sx = sin(yaw) * cos(tip); let sy = sin(tip); let sz = cos(yaw) * cos(tip); let far = 4.6 * this.zoom + 1.0; let sum = 0;
+    for k in 0..10 {
+        let d = 0.5 + (far - 0.5) * k / 9.0; let at = y + sy * d;
+        let there = all["" + (x + sx * d).floor().to_int() + "," + (z + sz * d).floor().to_int()];
+        if there != () { for c in there { if c[2] != own && at > c[0] && at < c[1] { sum += if k > 6 { 2 } else { 1 }; break; } } }
+    }
+    sum
+}
+// Riding along, it goes higher or round to a side where nothing is between them, and stays there until something is
+fn find_sight(g, way) {
+    let all = this.covers(); let x = g.x + sin(way) * -0.3; let z = g.z + cos(way) * -0.3; let y = g.y + 0.2;
+    let best = this.in_sight(all, x, y, z, way + this.aside, 0.5 + this.lift);
+    if best == 0 { return; }
+    // (First from where it already is, so it needn't swing round behind something)
+    let now = atan(sin(this.yaw - way), cos(this.yaw - way));
+    for c in [[0.0, 0.0], [this.lifted, now], [0.0, now], [-0.4, now], [0.35, 0.0], [0.7, 0.0], [0.0, 0.8], [0.0, -0.8], [0.35, 0.8], [0.35, -0.8], [0.7, 1.5], [0.7, -1.5], [0.0, 1.6], [0.0, -1.6], [-0.4, 0.0], [-0.4, 0.8], [-0.4, -0.8], [-0.4, 1.6], [-0.4, -1.6], [0.0, 2.5], [0.0, -2.5], [-0.4, 2.5], [-0.4, -2.5]] {
+        let sum = this.in_sight(all, x, y, z, way + c[1], 0.5 + c[0]);
+        if sum < best { best = sum; this.lift = c[0]; this.aside = c[1]; if sum == 0 { return; } }
+    }
+}
 fn look_at_it() {
     let far = this.span * (if this.trek.screen == "home" { 3.0 } else { 3.05 }) * this.zoom + 1.0;
     let tip = this.tip;
     // Riding along is much closer, and lower
     let m = this.moved;
-    far = far * (1.0 - m) + 4.6 * this.zoom * m; tip = tip * (1.0 - m) + 0.5 * m;
+    far = far * (1.0 - m) + 4.6 * this.zoom * m; tip = tip * (1.0 - m) + (0.5 + (this.lifted ?? 0.0)) * m;
     let e = this.eye;
     // (The shelf covers the lower part of the view, so what's looked at goes above its middle)
     let low = if this.trek.screen == "home" { 0.02 } else if this.run != () { 0.03 } else { 0.1 } * far;
     let ux = -sin(this.yaw) * sin(tip); let uz = -cos(this.yaw) * sin(tip);
     let tx = e[0] - ux * low; let ty = e[1] - cos(tip) * low; let tz = e[2] - uz * low;
-    camera(tx + sin(this.yaw) * cos(tip) * far, max(ty + sin(tip) * far, 0.3), tz + cos(this.yaw) * cos(tip) * far, tx, ty, tz, 40);
+    let cx = tx + sin(this.yaw) * cos(tip) * far; let cy = max(ty + sin(tip) * far, 0.3); let cz = tz + cos(this.yaw) * cos(tip) * far;
+    // (Riding along, it goes over the roof of a start and the ball of a twister, never through them)
+    if m > 0.0 { for p in this.pieces {
+        if p[0] != 0 && p[0] != 8 { continue; }
+        let at = if p[0] == 8 { turned(0.5, -0.5, p[4]) } else { [0.0, 0.0] };
+        let off = distance(cx, cz, p[1] + 0.5 + at[0], p[2] + 0.5 + at[1]);
+        let mid = p[3] * step_high() + if p[0] == 8 { 2.4 } else { 1.4 };
+        if off < 1.2 && cy > mid - 1.6 { cy = max(cy, mid + sqrt(1.44 - off * off)); }
+    } }
+    camera(cx, cy, cz, tx, ty, tz, 40);
 }
 
 // Two fingers closer together or further apart
@@ -1639,4 +1694,21 @@ fn draw_map(look) {
     // Zip waits at the races
     let places = this.trek_map().places;
     for q in [3, 7] { let p = places[q]; goo_wearing(#{ name: "zip" + q, x: p[0] + 0.045, y: p[1] - 0.115, size: 0.08, color: goo_look(7).color, eyes: "slits", mood: "happy" }, ["crown"]); }
+}
+
+/* ---- A demo: it puts every missing piece back, one after another down the track, and rides along ---- */
+
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    let next = this.trek_demo(); if next != () { return next; }
+    if this.run != () { return if this.ride { () } else { #{ act: ["spot", "ride"], aim: 0.5 } }; }
+    if this.tries > 0 { return "next"; }
+    let there = this.pieces.map(|p| p.extract(0, 5));
+    for f in this.fix {
+        if there.contains(f.extract(0, 5)) { continue; }
+        let list = this.shelf_list(); let i = 0; while list[i][0] != f[0] { i += 1; }
+        if i < this.shelf || i > this.shelf + 4 { return #{ act: ["spot", "more"], aim: 0.4, rest: 0.3 }; }
+        return #{ act: ["spot", "piece" + i], aim: 1.0, rest: 0.7 };
+    }
+    #{ act: ["spot", "roll"], aim: 0.9 }
 }

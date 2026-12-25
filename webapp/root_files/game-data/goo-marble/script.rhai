@@ -96,6 +96,7 @@ fn lay_course() {
 /* ---- Rolling ---- */
 
 fn on_frame(seconds) {
+    if demo() { this.demo_frame(seconds); }
     if this.talk_frame(seconds) { return true; }
     this.note_time = max(this.note_time - seconds, 0.0);
     if this.on_map() { return false; }
@@ -104,7 +105,8 @@ fn on_frame(seconds) {
     // How far it's tipped: by a finger from where it came down, or by keys. It follows quickly, and never at once
     let want = [0.0, 0.0];
     let some = fingers();
-    if some.len() > 0 { let f = some[0]; want = [(f.x - f.from_x) / 0.2, (f.y - f.from_y) / 0.2]; }
+    if demo() { want = this.demo_tip(); }
+    else if some.len() > 0 { let f = some[0]; want = [(f.x - f.from_x) / 0.2, (f.y - f.from_y) / 0.2]; }
     else { if held("ArrowLeft") { want[0] -= 1.0; } if held("ArrowRight") { want[0] += 1.0; } if held("ArrowUp") { want[1] -= 1.0; } if held("ArrowDown") { want[1] += 1.0; } }
     let far = distance(0, 0, want[0], want[1]); if far > 1.0 { want[0] /= far; want[1] /= far; }
     let part = min(seconds * 9.0, 1.0);
@@ -239,7 +241,7 @@ fn draw() {
     this.lay_course();
     let l = content("lands")[this.maze.land];
     this.look_here();
-    sky(l.sky[0], l.sky[1]); haze(l.sky[1], 22, 60); sunlight(l.sun[0], l.sun[1], l.sun[2], l.sun[3]);
+    sky(l.sky[0], l.sky[1]); haze(l.sky[1], 20, 42); sunlight(l.sun[0], l.sun[1], l.sun[2], l.sun[3]);
     let name = "maze" + this.version % 2;
     if model(name, this.version) { this.draw_maze(l); end_model(); }
     this.draw_far(l);
@@ -248,12 +250,25 @@ fn draw() {
     this.draw_goo();
     this.draw_words();
     if this.phase == "done" { this.draw_trek_end(#{ title: if this.won == 3 { "Splendid!" } else { "You're out!" }, good: true, stars: this.won, goo: "hero", says: if this.got() < this.sparks.len() { "You found " + this.got() + " of 3 sparks" } else if this.falls > 1 { "You fell " + this.falls + " times. Once is fine" } else { "Every spark, and hardly a fall" } }); }
+    if demo() && this.phase == "done" { this.draw_demo_plan("light"); }
     this.draw_talk();
 }
 
 // What drifts by far below
 fn draw_far(l) {
     let low = -this.maze.floors.len() * drop() - 7.0;
+    // Islands that hang down there, each with a hill or a tree
+    if model("isles " + this.maze.land) {
+        for i in 0..11 {
+            let x = (luck(i + 60) - 0.5) * 30.0; let z = i * 3.6 - 20.0; let y = -luck(i + 70) * 3.0; let w = 3.2 + luck(i + 80) * 3.0;
+            solid_can(#{ x: x, y: y - 1.1, z: z, w: w * 0.62, h: 2.6, top: 1.55, round: 0.2, color: mix(l.side, l.sky[1], 0.45), look: "glow" });
+            solid_can(#{ x: x, y: y + 0.3, z: z, w: w, h: 0.5, round: 0.22, color: mix(mix(l.floor, l.wall, 0.5), l.sky[1], 0.3), look: "glow" });
+            solid_can(#{ x: x + w * 0.16, y: y + 0.56, z: z - w * 0.12, w: w * 0.5, h: 0.4, round: 0.18, color: mix(mix(l.floor, l.wall, 0.25), l.sky[1], 0.25), look: "glow" });
+            if i % 2 == 0 { solid_tree(#{ x: x - w * 0.2, y: y + 0.5, z: z + w * 0.12, w: 1.3, h: 1.9, color: mix(l.wall, "#5fbf6a", 0.6), trunk: "#7a5a4a", seed: i + 3 }); }
+        }
+        end_model();
+    }
+    solid_model("isles " + this.maze.land, #{ x: 0, y: low - 3.5, z: 0 });
     for i in 0..9 { let x = (luck(i) - 0.5) * 34.0 + wave(0.12, i) * 1.5; let z = (luck(i + 20) - 0.6) * 34.0 + this.view[2]; let big = 2.4 + luck(i + 40) * 3.0; for k in 0..3 { solid_ball(#{ x: x + (k - 1) * big * 0.55, y: low - luck(i + 9) * 5.0 + (k % 2) * 0.3, z: z, w: big, h: big * 0.42, d: big * 0.7, color: fade(mix("#ffffff", l.sky[1], 0.35), 0.8) }); } }
 }
 
@@ -333,4 +348,45 @@ fn draw_sky_map() {
     for i in 0..5 { let x = luck(i + this.trek.page * 7) * 0.8 + wave(0.2, i) * 0.02; let y = 0.25 + i * 0.22; oval(x, y, 0.24, 0.07, fade("#ffffff", 0.35)); oval(x + 0.05, y - 0.035, 0.13, 0.09, fade("#ffffff", 0.35)); }
     for p in this.trek_map().places { rect(p[0] - 0.12, p[1] + 0.03, 0.24, 0.07, 0.035, l.side); rect(p[0] - 0.13, p[1] + 0.005, 0.26, 0.055, 0.027, l.floor); }
     this.draw_trek();
+}
+
+/* ---- A demo: it goes to the nearest spark, then the button, then the way out ---- */
+fn demo_tour() { [3, 5, 14, 10, 8, 13, 9] }
+fn demo_frame(seconds) { this.demo_trek(seconds, this.phase == "done"); }
+// Where the goo is: [floor, row, column]
+fn square_of(b) { let f = this.maze.floors.len() - 1; for i in 0..this.maze.floors.len() { if b.y > at_y(i) - 0.3 { f = i; break; } } [f, (b.z / wide()).round().to_int(), (b.x / wide() + this.wide_c).round().to_int()] }
+// The shortest way over one floor to the first of these that it can get to: squares as [row, column]
+fn demo_way(at) {
+    let f = at[0]; let from = #{}; let line = [[at[1], at[2]]]; from[at[1] + " " + at[2]] = (); let i = 0; let found = #{};
+    let left = this.sparks.filter(|s| !s[3] && s[0] == f).map(|s| s[1] + " " + s[2]);
+    while i < line.len() {
+        let p = line[i]; i += 1; let s = this.letter(f, p[0], p[1]);
+        let kind = if left.contains(p[0] + " " + p[1]) { "*" } else if s == "*" || (s == "B" && this.pressed) { "" } else { s };
+        if !(kind in found) { found[kind] = p; }
+        if s == "=" { continue; }
+        for w in [[0, 1], [1, 0], [0, -1], [-1, 0]] {
+            let r = p[0] + w[0]; let c = p[1] + w[1]; let to = this.letter(f, r, c);
+            if to == " " || to == "#" || to == "o" || (to == "D" && this.open < 1.0) || (r + " " + c) in from { continue; }
+            from[r + " " + c] = p; line.push([r, c]);
+        }
+    }
+    let to = found["*"] ?? found["B"] ?? found["G"] ?? found["="];
+    let way = []; while to != () { way.insert(0, to); to = from[to[0] + " " + to[1]]; }
+    way
+}
+// How it tips the maze: along the way as far as it's straight, slower before a corner, and against what carries it off
+fn demo_tip() {
+    if this.phase != "roll" { return [0.0, 0.0]; }
+    let b = this.ball; let at = this.square_of(b); let key = "" + at + this.got() + this.pressed + (this.open < 1.0);
+    if this.auto.key != key { let way = this.demo_way(at); if way.len() > 0 { this.auto.way = way; this.auto.key = key; } }
+    let way = this.auto.way;
+    if way == () { return [0.0, 0.0]; }
+    let k = min(1, way.len() - 1);
+    let off = if way.len() > 1 && way[1][0] == way[0][0] { abs(b.z - at_z(way[0][0])) } else { abs(b.x - this.at_x(way[0][1])) };
+    // (Into the lane first)
+    if off > 0.3 && way.len() > 1 { k = 0; } else { while k > 0 && k + 1 < way.len() && way[k + 1][0] - way[k][0] == way[k][0] - way[k - 1][0] && way[k + 1][1] - way[k][1] == way[k][1] - way[k - 1][1] { k += 1; } }
+    let x = this.at_x(way[k][1]) - b.x; let z = at_z(way[k][0]) - b.z; let far = max(distance(0, 0, x, z), 0.001);
+    let slick = this.letter(at[0], at[1], at[2]) == "i";
+    let fast = min(sqrt(far) * if slick { 1.5 } else { 2.2 }, if slick { 2.6 } else { 4.2 });
+    [(x / far * fast - b.vx) * 0.55, (z / far * fast - b.vz) * 0.55]
 }

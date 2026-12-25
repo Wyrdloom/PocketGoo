@@ -325,3 +325,43 @@ fn a_tap_on_a_fence_that_is_there_builds_nothing() {
         assert_eq!(built(&player), before + 1, "{}", spot.id);
     }
 }
+
+#[test]
+fn a_demo_plays_game_after_game_by_itself() {
+    // (From the Easy level, with its small board: a demo plays the hardest)
+    let mut player = open(GAME, 0, 4).unwrap();
+    player.set_demo(true);
+    let (mut frames, mut games, mut shortest, mut shown) = (0, 0, f64::MAX, 0.0_f64);
+    let (mut built, mut again) = ([false; 2], false);
+    let mut was_over = false;
+    while games < 2 {
+        player.frame(0.05).unwrap();
+        frames += 1;
+        // (What it shows is drawn without a fault)
+        player.items(false).unwrap();
+        assert!(frames < 60_000, "the demo is stuck: {}", player.state());
+        let state = player.state();
+        assert_eq!(state["size"], 5);
+        if state["demo_pick"].as_i64().unwrap() >= 0 {
+            shown += 0.05;
+        } else if shown > 0.0 {
+            shortest = shortest.min(shown);
+            shown = 0.0;
+        }
+        if let Some(last) = state["last"].as_i64().filter(|f| *f >= 0) {
+            built[state["fences"][last as usize].as_u64().unwrap() as usize - 1] = true;
+        }
+        again |= state["row"].as_i64().unwrap() > 1;
+        let over = state["over"] == true;
+        if over && !was_over {
+            games += 1;
+        }
+        was_over = over;
+        // (Nothing pressed reaches it, and it never ends for the page)
+        assert!(!player.pointer(PointerPhase::Down, 0.5, 0.5).unwrap() && !player.key("Enter").unwrap());
+        assert!(!player.is_finished() && player.spots().is_empty());
+    }
+    assert_eq!(built, [true; 2], "a side never built");
+    assert!(again, "nobody closed gardens one after another");
+    assert!(shortest > 0.6, "it built after only {shortest}s");
+}

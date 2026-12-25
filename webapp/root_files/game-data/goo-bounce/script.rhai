@@ -19,7 +19,7 @@ fn start(puzzle) {
     let game = #{
         v: 1, trek: new_trek(), diary: new_diary(), told: [], talk: [], said: 0, quiet: 0.0,
         time: 0.0, phase: "plan", night: #{}, nets: [], hits: [], fly: [], trace: [], lit: [], drops: 0, wait: 0.0, air: 0.0, version: 0, draft: (), from: (), hold: -1, part: "", moved: false,
-        cursor: [5.0, 6.0, 0.0, 1], keys: false, clue: (), won: 0, why: ""
+        cursor: [5.0, 6.0, 0.0, 1], keys: false, clue: (), won: 0, why: "", bot: ()
     };
     game.trek.screen = "map";
     game.set_night(1);
@@ -77,6 +77,7 @@ fn drop() {
     sound("drop");
 }
 fn on_frame(seconds) {
+    if demo() { this.demo_step(min(seconds, 0.05)); }
     if this.trek.screen != "play" { this.time += seconds; return true; }
     this.lay_out();
     if this.talk_frame(seconds) { this.time += seconds; return true; }
@@ -133,6 +134,159 @@ fn all_asleep() {
 }
 fn ended() { this.trek.screen = "end"; if this.trek.level == trek_last() { this.tell("end"); } }
 fn begin(n) { this.set_night(n); if n > 1 && n <= trek_last() && n == trek_first(trek_page(n)) { this.tell("page" + trek_page(n)); } }
+
+/* ---- The demo: somebody who knows the way, taking their time ---- */
+
+// `steps` is what's still to be done before the drop, `t` how long the present one has taken, and `later` a net that's drawn
+// while the goo is in the air
+fn demo_step(step) {
+    if this.bot == () {
+        this.bot = #{ steps: [], t: 0.0, later: (), looked: false, peek: 0 };
+        // (It starts past the night the player would open next, so as not to give it away, and never plays today's)
+        this.trek.reached += 1; this.trek.screen = "map"; this.trek.page = trek_page(this.trek.reached);
+    }
+    this.keys = false;
+    this.bot.t += step;
+    let t = this.bot.t;
+    if this.talking() { if t > 1.4 + this.talk[this.said][1].len() * 0.02 { this.go_on(); this.bot.t = 0.0; } return; }
+    if this.on_map() {
+        // It looks over the next page once, then plays on
+        let look = !this.bot.looked && this.trek.reached > 1 && this.trek.page < journey().pages.len() - 1;
+        if look && this.bot.peek == 0 && t > 1.2 { this.trek_spot("after"); this.bot.peek = 1; this.bot.t = 0.0; }
+        else if this.bot.peek == 1 { if t > 1.3 { this.trek_spot("before"); this.bot.peek = 2; this.bot.t = 0.0; } }
+        else if t > 1.4 {
+            this.bot.looked = true;
+            this.demo_go("play");
+        }
+        return;
+    }
+    if this.trek.screen == "end" {
+        // Every fourth night it goes back by way of the map
+        if t > 2.4 { this.demo_go(if this.trek.level % 4 == 0 { "map" } else { "on" }); }
+        return;
+    }
+    if this.phase == "fly" { this.demo_in_air(); return; }
+    if this.phase != "plan" { this.bot.t = 0.0; return; }
+    if this.bot.steps.len() == 0 { this.demo_think(); return; }
+    let now = this.bot.steps[0];
+    let done = false;
+    switch now.act {
+        "wait" => done = t >= now.long,
+        "bulb" => { this.show_clue(); done = true; }
+        "draw" => {
+            done = t >= 1.0;
+            this.demo_draw(now.net, t);
+            if done { this.demo_put(now.net); }
+        }
+        "drag" => {
+            let part = demo_ease(t / 0.9); let n = now.from;
+            for i in 0..4 { n[i] += (now.net[i] - n[i]) * part; }
+            this.hold = 0; this.part = "all"; this.moved = true; this.draft = n; this.from = [n[0], n[1]];
+            if t >= 0.9 { this.nets[0] = now.net; this.demo_let_go(); sound("net"); this.changed_nets(); done = true; }
+        }
+        "tap" => { this.nets.remove(now.i); this.hits = []; sound("off"); this.changed_nets(); done = true; }
+        "drop" => {
+            // Things that move have to be where they were when the way was found
+            let moving = this.night.things.some(|x| x[0] == "slide" || x[0] == "mobile");
+            let to_go = ((this.night.at - this.time) % 4.0 + 4.0) % 4.0;
+            if !moving { this.drop(); done = true; }
+            else if to_go <= step { this.time += to_go; this.drop(); done = true; }
+        }
+        _ => done = true
+    }
+    if done { this.bot.steps.remove(0); this.bot.t = 0.0; }
+}
+fn demo_go(id) { this.trek_spot(id); this.bot.steps = []; this.bot.later = (); this.bot.peek = 0; this.bot.t = 0.0; }
+fn demo_ease(t) { let t = limit(t, 0.0, 1.0); t * t * (3.0 - 2.0 * t) }
+fn demo_draw(n, t) {
+    let part = demo_ease(t);
+    this.hold = -1; this.part = "new"; this.moved = true; this.from = [n[0], n[1]];
+    this.draft = [n[0], n[1], n[0] + (n[2] - n[0]) * part, n[1] + (n[3] - n[1]) * part];
+}
+fn demo_let_go() { this.draft = (); this.from = (); this.hold = -1; this.moved = false; }
+fn demo_put(n) { this.nets.push(n); this.demo_let_go(); this.clue = (); sound("net"); this.changed_nets(); }
+fn demo_same(a, b) { distance(a[0], a[1], b[0], b[1]) < 0.01 && distance(a[2], a[3], b[2], b[3]) < 0.01 }
+
+fn demo_in_air() {
+    let later = this.bot.later;
+    if later == () || this.air < later.start { this.bot.t = 0.0; return; }
+    let part = (this.air - later.start) / later.long;
+    this.demo_draw(later.net, part);
+    if part >= 1.0 { this.demo_put(later.net); this.bot.later = (); }
+}
+
+// What to do on a night: take away what doesn't belong, put up what's missing, and drop. A night's first try also shows off
+// one of the things a player can do
+fn demo_think() {
+    // (A night that won't be done, which shouldn't happen, is left behind)
+    if this.drops >= 8 { if this.trek.level == 0 { this.open_trek(); this.bot.t = 0.0; } else { this.demo_go("on"); } return; }
+    this.demo_let_go(); this.bot.later = ();
+    let way = [];
+    for n in this.night.answer { way.push(upright(tidy(n))); }
+    // Missed twice: it feels its way to nets that are a little different
+    if this.drops >= 2 {
+        for k in 0..8 {
+            let off = [];
+            for n in way { let m = n; for j in 0..4 { m[j] += (random() - 0.5) * 0.3; } off.push(upright(tidy(m))); }
+            if all_home(this.night, off, this.night.at) { way = off; break; }
+        }
+    }
+    let steps = [#{ act: "wait", long: 0.9 }];
+    let kept = [];
+    let i = 0;
+    for n in this.nets {
+        if way.some(|w| demo_same(w, n)) { kept.push(n); i += 1; } else { steps.push(#{ act: "tap", i: i }); steps.push(#{ act: "wait", long: 0.4 }); }
+    }
+    let todo = way; todo.retain(|w| !kept.some(|n| demo_same(w, n)));
+    let first = this.drops == 0 && this.nets.len() == 0 && todo.len() > 0;
+    // A net the goo gets to late can wait until it's falling
+    let late = -1; let when = 1.25;
+    if this.drops == 0 {
+        for k in 0..todo.len() {
+            let n = todo[k]; let touch = 99.0;
+            for g in 0..this.night.goos.len() {
+                let points = trial(this.night, way, g, this.night.at).points;
+                for p in 0..points.len() { if demo_near(n, points[p]) { touch = min(touch, p * 0.05); break; } }
+            }
+            if touch < 99.0 && touch > when { late = k; when = touch; }
+        }
+    }
+    if late >= 0 { let long = min(when - 0.45, 1.0); this.bot.later = #{ net: todo[late], start: 0.15, long: long }; todo.remove(late); }
+    if first && todo.len() > 0 {
+        let n = todo[0];
+        let side = if n[0] + n[2] > 10.0 { -0.9 } else { 0.9 };
+        switch this.trek.level % 5 {
+            2 => {
+                // Tilted wrong, then turned by its end
+                let off = tidy([n[0], n[1], n[2], n[3] + if n[3] > 8.4 { -0.8 } else { 0.8 }]);
+                steps.push(#{ act: "draw", net: off }); steps.push(#{ act: "wait", long: 0.6 }); steps.push(#{ act: "drag", from: off, net: n });
+                todo.remove(0);
+            }
+            0 => {
+                // Put up to one side, then moved over by its middle
+                let off = [n[0] + side, n[1], n[2] + side, n[3]];
+                steps.push(#{ act: "draw", net: off }); steps.push(#{ act: "wait", long: 0.6 }); steps.push(#{ act: "drag", from: off, net: n });
+                todo.remove(0);
+            }
+            4 => {
+                // Second thoughts: tapped away and drawn again
+                let up = if max(n[1], n[3]) > 8.2 { -1.1 } else { 1.1 };
+                steps.push(#{ act: "draw", net: [n[0], n[1] + up, n[2], n[3] + up] }); steps.push(#{ act: "wait", long: 0.7 }); steps.push(#{ act: "tap", i: 0 }); steps.push(#{ act: "wait", long: 0.4 });
+            }
+            3 => { steps.push(#{ act: "bulb" }); steps.push(#{ act: "wait", long: 1.4 }); }
+            _ => {}
+        }
+    }
+    for n in todo { steps.push(#{ act: "draw", net: n }); steps.push(#{ act: "wait", long: 0.45 }); }
+    steps.push(#{ act: "wait", long: 0.3 }); steps.push(#{ act: "drop" });
+    this.bot.steps = steps; this.bot.t = 0.0;
+}
+// Whether a goo at a point would touch a net, or nearly
+fn demo_near(n, p) {
+    let dx = n[2] - n[0]; let dy = n[3] - n[1];
+    let k = limit(((p[0] - n[0]) * dx + (p[1] - n[1]) * dy) / max(dx * dx + dy * dy, 0.01), 0.0, 1.0);
+    distance(p[0], p[1], n[0] + dx * k, n[1] + dy * k) < goo_size() / 2.0 + 0.35
+}
 
 /* ---- Nets ---- */
 
@@ -391,8 +545,8 @@ fn make(plan) {
     }
     if things.len() < 2 { return; }
     for t in things { night.things.push(t); }
-    // It has to need its nets, and to work for a hand that's a little off
-    if trial(night, [], 0, 0.0).bed || !all_home(night, nets, 0.0) || steady(night, nets, 0.0, 6) < 4 { return; }
+    // It has to need its nets, and to work for a hand that's a little off. (A try noted in game.json does)
+    if !plan.known && (trial(night, [], 0, 0.0).bed || !all_home(night, nets, 0.0) || steady(night, nets, 0.0, 6) < 4) { return; }
     night.answer = nets; night.lights = lights_on(night, nets, 0.0);
     night
 }

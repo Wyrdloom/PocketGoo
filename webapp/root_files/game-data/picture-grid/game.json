@@ -1,6 +1,7 @@
 {
     "name": "Picture Grid",
     "order": 7,
+    "demo": true,
     "category": "Puzzle",
     "icon": "image",
     "description": "Use the counts beside each row and column to fill in cells and uncover a hidden picture.",
@@ -9,14 +10,14 @@
         "The numbers beside a row or column are the lengths of its runs of filled cells, in order, with at least one empty cell between runs.",
         "Tap or drag to fill cells. Tap again to clear one.",
         "Turn on **Cross**, or hold a cell, to mark cells you know are empty.",
-        "A row or column's numbers turn green when its runs match."
+        "A row or column's numbers turn green when its runs match. **Hint** points at a line to look at."
     ],
     "tips": [
         "Start with the biggest numbers. A run longer than half its row always covers the middle.",
         "Cross out cells you know are empty. They tell you as much as the filled ones do.",
         "Go back and forth between rows and columns. Each cell you fill helps the line that crosses it."
     ],
-    "keys": "Move with the arrow keys, press Enter to fill a cell, and F to cross it out.",
+    "keys": "Move with the arrow keys, press Enter to fill a cell, and F to cross it out. Press H for a hint.",
     "pad_how": "Move with the stick or D-pad, press A to fill a cell, and X to cross it out.",
     "pad": { "x": "f" },
     "background": "backdrop",
@@ -26,7 +27,9 @@
     "maker": "counts",
     "levels": [{"name": "8 by 8", "group": "8"}, {"name": "5 by 5", "group": "5"}, {"name": "10 by 10", "group": "10"}],
     "colors": {
-        "backdrop": "#f7b3cb", "frame": "#c8507fa6", "paper": "#ffffff80",
+        "backdrop": "#f7b3cb",
+        "frame": "#c8507fa6",
+        "paper": "#ffffff80",
         "ink": "#3a2d3f",
         "cell": "#ffffffa6",
         "line": "#7d7086",
@@ -34,18 +37,24 @@
         "done": "#bfe3c0",
         "cross": "#8a7f92",
         "tool": "#5b4f63",
-        "tooltext": "#ffffff"
+        "tooltext": "#ffffff",
+        "hint": "#e8590c"
     },
     "pictures": {
         "square": [{"kind": "rect", "x": 0.08, "y": 0.08, "w": 0.84, "h": 0.84, "color": "tint"}]
     },
     "sounds": {
         "fill": { "wave": "triangle", "from": 380, "to": 460, "time": 0.05, "volume": 0.25 },
-        "cross": { "wave": "sine", "from": 300, "to": 260, "time": 0.04, "volume": 0.2 }
+        "cross": { "wave": "sine", "from": 300, "to": 260, "time": 0.04, "volume": 0.2 },
+        "idea": { "wave": "sine", "from": 520, "to": 760, "time": 0.14, "volume": 0.3 },
+        "line1": { "wave": "triangle", "from": 523, "to": 784, "time": 0.14, "volume": 0.35 },
+        "line2": { "wave": "triangle", "from": 523, "to": 1046, "time": 0.2, "volume": 0.4 }
     },
     "pieces": [
         {
-            "type": "grid", "frame": "frame", "floor": "paper",
+            "type": "grid",
+            "frame": "frame",
+            "floor": "paper",
             "x": 0.24,
             "y": 0.24,
             "w": 0.75,
@@ -57,16 +66,41 @@
             "thick_rows": 5,
             "thick_cols": 5
         },
-        { "type": "button", "id": "fill", "picture": "square", "text": "Fill", "x": 0.24, "y": 1.02, "w": 0.36, "h": 0.11, "key": "x", "fill": "tool", "color": "tooltext" },
+        {
+            "type": "button",
+            "id": "fill",
+            "picture": "square",
+            "text": "Fill",
+            "x": 0.24,
+            "y": 1.02,
+            "w": 0.36,
+            "h": 0.11,
+            "key": "x",
+            "fill": "tool",
+            "color": "tooltext"
+        },
         {
             "type": "button",
             "id": "cross",
-            "picture": "cross", "text": "Cross",
+            "picture": "cross",
+            "text": "Cross",
             "x": 0.63,
             "y": 1.02,
             "w": 0.36,
             "h": 0.11,
             "key": "c",
+            "fill": "tool",
+            "color": "tooltext"
+        },
+        {
+            "type": "button",
+            "id": "hint",
+            "text": "Hint",
+            "x": 0.012,
+            "y": 1.02,
+            "w": 0.205,
+            "h": 0.11,
+            "key": "h",
             "fill": "tool",
             "color": "tooltext"
         }

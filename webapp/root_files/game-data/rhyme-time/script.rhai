@@ -175,7 +175,8 @@ fn spots() {
 }
 fn on_spot(id) {
     if this.talk_spot(id) { return "keep"; }
-    switch id {
+    // (The end card has an "on" too, which goes to the next level)
+    if this.on_map() || id == "read" || id == "hint" { switch id {
         "book" => { this.book_at = 0; sound("tap"); return "keep"; }
         "shut" => { this.book_at = -1; sound("tap"); return "keep"; }
         "back" => { this.book_at = max(this.book_at - 1, 0); sound("tap"); return "keep"; }
@@ -183,7 +184,7 @@ fn on_spot(id) {
         "read" => { this.show_end(); return "keep"; }
         "hint" => { return if this.give_hint() { "keep" } else { false }; }
         _ => {}
-    }
+    } }
     this.trek_spot(id)
 }
 fn on_drag(row, col, first) {
@@ -247,6 +248,20 @@ fn share() {
     "I found " + this.book.len() + " little verses in Rhyme Time and won " + this.trek_total() + " stars."
 }
 
+/* ---- The demo ---- */
+
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    if this.phase == "won" { if this.end_seen != true { this.end_seen = true; return ["wait", 2.5]; } return #{ act: ["spot", "on"], aim: 0.6, rest: 1.0 }; }
+    if this.phase != "play" { return (); }
+    if this.end_seen != false { this.end_seen = false; return ["wait", 1.6]; }
+    // The longest chain first, which leaves the fewest words to choose from
+    let best = -1; for i in 0..this.sets.len() { if this.sets[i].done == 0 && (best < 0 || this.sets[i].at.len() > this.sets[best].at.len()) { best = i; } }
+    if this.looked != best + this.done * 10 { this.looked = best + this.done * 10; return ["wait", if this.done == 0 { 0.4 } else { 2.6 }]; }
+    let act = ["drag"]; for at in this.sets[best].at { act += at; }
+    #{ act: act, aim: 1.0, rest: 0.4 }
+}
+
 /* ---- Drawing ---- */
 
 fn see(up) { camera(0, 1.55 - up * 0.5, 9.6, 0, -2.0 - up * 1.35, 0, 45); }
@@ -305,7 +320,7 @@ fn draw() {
     see(if map { 0.0 } else { glide("up", if this.phase == "won" { 1.0 } else { 0.0 }) });
     draw_place(this.land_now());
     if map {
-        rect(-0.5, -0.5, 2.0, 2.8, 0.0, "#1c17405c");
+        rect(-1.6, -0.5, 4.2, 2.8, 0.0, "#1c17405c");
         if this.book_at >= 0 { this.draw_book(); return; }
         this.draw_trek();
         let s = this.spots(); if !this.talking() { draw_button(s[s.len() - 1], "Your verses: " + this.book.len(), "#7a5fd0", true); }

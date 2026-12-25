@@ -14,24 +14,24 @@ Draw one trail through every cell, passing the numbered stops in order.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/slime-trail/1.webp" ratio="1">
+<app-guide-step number="1" image="/img/games/slime-trail/1.webp" ratio="0.885">
 
 Drag from stop 1 to draw a trail, one cell at a time.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/slime-trail/2.webp" ratio="1">
+<app-guide-step number="2" image="/img/games/slime-trail/2.webp" ratio="0.885">
 
 Pass the stops in order, end at the last one, and cover every cell once.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/slime-trail/3.webp" ratio="1">
+<app-guide-step number="3" image="/img/games/slime-trail/3.webp" ratio="0.885">
 
 The trail can't cross itself or go through a wall.
 
 </app-guide-step>
-<app-guide-step number="4" image="/img/games/slime-trail/4.webp" ratio="1">
+<app-guide-step number="4" image="/img/games/slime-trail/4.webp" ratio="0.885">
 
-Drag back along the trail, or tap a cell on it, to shorten it.
+Drag back along the trail, or tap a cell on it, to shorten it. **Hint** says whether you're still on the right way.
 
 </app-guide-step>
 </app-guide>
@@ -44,7 +44,7 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 ## Controls
 
-On a keyboard: draw the trail with the arrow keys. Going back the way you came shortens it.
+On a keyboard: draw the trail with the arrow keys. Going back the way you came shortens it. Press H for a hint.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 

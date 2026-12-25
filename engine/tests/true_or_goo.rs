@@ -121,3 +121,7 @@ fn a_swipe_answers_only_when_it_goes_far_enough() {
     game.key("ArrowRight").unwrap();
     assert_eq!(game.state()["picked"], true);
 }
+
+/// The player's open round stays out of a demo, whichever of its questions they're on.
+#[test]
+fn a_demo_leaves_the_players_questions() { demo_leaves_the_players_questions("true-or-goo", enter(8)); }

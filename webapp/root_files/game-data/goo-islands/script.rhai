@@ -572,6 +572,72 @@ fn on_frame(seconds) {
 fn finished() { false }
 fn status() { "" }
 
+/* ---- A demo: a trade well under way, out to settle the next island ---- */
+
+fn watch_start() {
+    this.talk = []; this.said = 0;
+    this.known = ["fruit", "rope", "cloth", "wool", "honey", "lantern", "mushroom", "crystal"];
+    for i in 0..4 {
+        let l = this.isles[i];
+        l.found = true; l.put = true; l.huts = [2, 1]; l.shops = [2, 1]; l.jetty = 1; l.due = #{};
+        l.stock = #{}; l.stock[l.makes[0]] = 14.0; l.stock[l.makes[1]] = 10.0;
+        for g in l.wants { l.pantry[g] = 9.0; }
+        this.isles[i] = l;
+    }
+    this.coins = 2400; this.room = 2; this.sails = 2; this.lamp = 1;
+    this.upgrade("up crew"); this.upgrade("up crew");
+    this.crew[0].stops = [0, 1];
+    this.hold = #{ mushroom: 8 };
+    this.goal = 13; this.aim = ();
+    this.x = 21.0; this.z = -67.0; this.head = 1.62; this.yaw = 1.62; this.mode = "sea"; this.sheet = ""; this.note = ""; this.note_time = 0.0;
+    this.tip = #{ start: this.time, built: [], route: 0, bought: false };
+}
+fn next_press() {
+    if this.away != () { return ["spot", "take"]; }
+    if this.sheet == "find" { return #{ act: ["spot", "shut"], aim: 1.8 }; }
+    if this.sheet == "boats" { return ["spot", "shut"]; }
+    if this.mode == "chart" {
+        // The second boat gets a round trip of its own
+        let stops = this.crew[1].stops;
+        if this.pick != 1 && stops.len() < 2 { return ["spot", "who 1"]; }
+        for i in [2, 0] { if !stops.contains(i) && this.charted().contains(i) { return ["spot", "isle " + i]; } }
+        return #{ act: ["spot", "shut"], aim: 2.0 };
+    }
+    if this.mode == "sea" {
+        if this.tip.route == 0 && this.time - this.tip.start > 16.0 { this.tip.route = 1; return ["spot", "chart"]; }
+        if this.path.len() > 0 { return (); }
+        let near = this.near_isle();
+        if near >= 0 && near == this.goal_isle() { return ["spot", "ashore"]; }
+        if this.time - this.tip.start > 100.0 { return "next"; }
+        return #{ act: ["spot", "goal"], aim: 0.9 };
+    }
+    let l = this.isles[this.here];
+    if this.plot != "" {
+        if !this.tip.bought && this.can_build(l) && this.coins >= price_of(l, this.plot) { this.tip.bought = true; return #{ act: ["spot", "build"], aim: 1.3, rest: 1.8 }; }
+        this.tip.bought = false;
+        return ["spot", "unplot"];
+    }
+    if this.time - this.tip.start > 100.0 { return "next"; }
+    let goal = this.goal_now();
+    if l.put {
+        // What the goal's island still waits for, when it's made here
+        if goal.what == "settle" || (goal.what == "pride" && this.isles[goal.i].pride == 1) {
+            let due = this.isles[goal.i].due;
+            for k in 0..2 {
+                let g = l.makes[k];
+                if l.shops[k] > 0 && due[g] != () && (this.hold[g] ?? 0) < due[g] && (l.stock[g] ?? 0.0) >= 1.0 && held_now(this.hold) < hold_size(this.room) { return ["spot", "load " + g]; }
+            }
+        }
+        if (goal.what == "pride" && goal.i == this.here && l.pride == 0) { return ["spot", "plot pride"]; }
+        // Something gets built at each island it calls on
+        if !this.tip.built.contains(this.here) {
+            this.tip.built.push(this.here);
+            for p in ["shop1", "shop0", "hut0", "jetty"] { if level_of(l, p) < most_of(p) && this.coins >= price_of(l, p) { return ["spot", "plot " + p]; } }
+        }
+    }
+    #{ act: ["spot", "sail"], aim: 0.9, rest: 0.8 }
+}
+
 /* ---- Pressing things ---- */
 
 fn look_land(l) { camera(l.x, 10.6, l.z + 14.6, l.x, 0.0, l.z + 2.75, 40); }

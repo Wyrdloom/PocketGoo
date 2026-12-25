@@ -64,6 +64,56 @@ pub fn many<T: Send>(count: usize, each: impl Fn(usize) -> T + Sync) -> Vec<T> {
     all.into_iter().map(|(_, made)| made).collect()
 }
 
+/// The processor time this thread has used, which other programs don't add to, or the clock's where that isn't told.
+pub fn worked() -> std::time::Duration {
+    static BEGAN: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    let began = BEGAN.get_or_init(std::time::Instant::now);
+    std::fs::read_to_string("/proc/thread-self/schedstat").ok().and_then(|all| all.split(' ').next()?.parse().ok()).map_or_else(|| began.elapsed(), std::time::Duration::from_nanos)
+}
+
+/// The `content` of a game's file, read once: a bot looks things up in it all the time.
+pub fn content_of(id: &str) -> &'static Value {
+    static READ: std::sync::Mutex<Vec<(String, &'static Value)>> = std::sync::Mutex::new(Vec::new());
+    let mut all = READ.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, content)) = all.iter().find(|(name, _)| name == id) {
+        return content;
+    }
+    let content = serde_json::from_str::<Value>(&read(id, "game.json")).unwrap()["content"].take();
+    all.push((id.to_string(), Box::leak(Box::new(content))));
+    all[all.len() - 1].1
+}
+
+/// A player whose state is only turned into JSON again once something may have changed it. A bot that asks one question
+/// after another about a large game spends most of its time on that otherwise.
+pub struct Seen {
+    player: Player,
+    state: std::cell::OnceCell<std::rc::Rc<Value>>,
+}
+
+impl Seen {
+    pub fn new(player: Player) -> Self {
+        Self { player, state: Default::default() }
+    }
+
+    pub fn state(&self) -> std::rc::Rc<Value> {
+        self.state.get_or_init(|| self.player.state().into()).clone()
+    }
+}
+
+impl std::ops::Deref for Seen {
+    type Target = Player;
+    fn deref(&self) -> &Player {
+        &self.player
+    }
+}
+
+impl std::ops::DerefMut for Seen {
+    fn deref_mut(&mut self) -> &mut Player {
+        self.state.take();
+        &mut self.player
+    }
+}
+
 pub fn spot_at(player: &Player, index: usize) -> (f32, f32) {
     player.spots()[index].middle()
 }
@@ -138,8 +188,9 @@ pub fn won_so_far(state: &Value) -> i64 {
 
 /// Lets time go by until a win is kept, at most so many seconds, and says whether it is.
 fn comes_to(player: &mut Player, won: i64, seconds: f32) -> bool {
-    for _ in 0..(seconds / 0.05) as usize {
-        if won_so_far(&player.state()) >= won {
+    for turn in 0..(seconds / 0.05) as usize {
+        // (Looking at the whole state takes longer than a moment does, and a win that's kept stays kept)
+        if turn % 4 == 0 && won_so_far(&player.state()) >= won {
             return true;
         }
         player.frame(0.05).unwrap();
@@ -225,4 +276,42 @@ pub fn keeps_its_wins_from(id: &str, done: impl Fn(&Value) -> bool, play: impl F
     println!("{id}: {} moments between the last move and the win, tried at {}", certain.len(), some.len());
     assert!(lost.is_empty(), "{id}: a win that was certain is lost by these at these moments: {lost:?}");
     certain.len()
+}
+
+/// The computer plays everything in a demo, so nothing it shows calls a side "You".
+pub fn calls_nobody_you(player: &mut Player) {
+    let called = |s: &str| s == "You" || s == "YOU" || s == "Yours" || s.starts_with("You:") || s == "You won!" || s.contains("Your turn") || s.starts_with("You win") || s.starts_with("You scored") || s.starts_with("You got ")
+        || s.strip_prefix("You came ").is_some_and(|place| place.starts_with(|c: char| c.is_ascii_digit()));
+    for item in player.items(false).unwrap() {
+        if let fabric_engine_web::Item::Text(text) = item { assert!(!called(&text.text), "a demo says {:?}", text.text); }
+    }
+    let status = player.status().unwrap().status;
+    assert!(!called(&status) && !status.starts_with("You "), "a demo's status says {status:?}");
+}
+
+/// For a game of questions by topic: with every other question in the player's open round, so that one let through would soon
+/// turn up, a demo's rounds have none of them.
+pub fn demo_leaves_the_players_questions(id: &str, mut game: Player) {
+    let content = serde_json::from_str::<Value>(&read(id, "game.json")).unwrap()["content"].clone();
+    let own: Vec<Value> = content["topics"].as_array().unwrap().iter().enumerate()
+        .flat_map(|(t, topic)| (0..content[topic[0].as_str().unwrap()].as_array().unwrap().len()).step_by(2).map(move |i| serde_json::json!([t, i])))
+        .collect();
+    game.act(&serde_json::json!(["spot", "topic0"])).unwrap();
+    let mut tops = game.state()["tops"].clone();
+    tops["list"] = serde_json::json!(own);
+    game.act(&serde_json::json!(["set", { "tops": tops }])).unwrap();
+    game.set_demo(true);
+    let mut shown = std::collections::HashSet::new();
+    for frame in 0.. {
+        assert!(frame < 20_000, "{id}: only {} questions shown", shown.len());
+        game.frame(0.05).unwrap();
+        let state = game.state();
+        if game.watched().0 > 0 && state["tops"]["screen"] == "play" {
+            let at = &state["q"]["at"];
+            assert!(!own.contains(at), "{id}: a demo shows the player's question {at}");
+            shown.insert(at.to_string());
+        }
+        if game.watched().0 > 2 { break; }
+    }
+    assert!(shown.len() >= 7, "{id}: {shown:?}");
 }

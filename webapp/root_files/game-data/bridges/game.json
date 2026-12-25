@@ -2,6 +2,7 @@
  "name": "Bridges",
  "category": "Puzzle",
  "order": 0,
+ "demo": true,
  "icon": "nodes",
  "description": "Join the islands with one or two bridges each way, until everyone has enough. 40 lagoons, one a day, and no guessing.",
  "keywords": "hashi, hashiwokakero, bridge puzzle, islands, connect, numbers, logic puzzle, deduction, brain teaser, daily, one answer",

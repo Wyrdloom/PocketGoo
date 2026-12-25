@@ -1,8 +1,8 @@
-<webui-data data-page-title="Goo Hopper" data-page-subtitle="" data-page-description="Play Goo Hopper free in your browser. Hop from ledge to ledge as the ground speeds up. How far can you get?" data-page-image="/img/games/goo-hopper/share.jpg" data-page-image-alt="Goo Hopper, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Goo Hopper" data-page-subtitle="" data-page-description="Play Goo Hopper free in your browser. Hop from ledge to ledge through five lands, over springs, cracks, and lifts, as the ground speeds up. How far can you get?" data-page-image="/img/games/goo-hopper/share.jpg" data-page-image-alt="Goo Hopper, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-hopper"></app-game>
 
-Hop from ledge to ledge as the ground speeds up. How far can you get?
+Hop from ledge to ledge through five lands, over springs, cracks, and lifts, as the ground speeds up. How far can you get?
 
 *Arcade game: runner, jumping, platforms, endless*
 
@@ -26,7 +26,17 @@ Tap again while you're in the air for a second hop.
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/goo-hopper/3.webp" ratio="0.769">
 
-Land on the ledges. A fall ends the run, and it gets faster as you go.
+Land on the ledges, and gather berries on the way. Golden ones take both hops, and count as three.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/goo-hopper/4.webp" ratio="0.769">
+
+A bubble brings you back up after a fall. Ten berries make another. A fall with no bubble left ends the run.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/goo-hopper/5.webp" ratio="0.769">
+
+Toadstools throw you far, cracked ledges soon give way, and ledges with lamps go up and down.
 
 </app-guide-step>
 </app-guide>
@@ -51,6 +61,8 @@ With a controller, on a phone or a computer: press A to hop. Start pauses.
 
 - Save the second hop. It's your rescue when the first one falls short.
 - Look ahead to the next ledge and not at your goo, more so as it speeds up.
+- Run right over a toadstool instead of hopping past it. The gap after one is wide.
+- In a bubble, tap to pop it early when there's a good ledge below.
 
 </webui-content>
 </webui-tabs>

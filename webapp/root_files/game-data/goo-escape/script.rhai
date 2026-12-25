@@ -171,8 +171,10 @@ fn on_spot(id) {
 
 fn on_frame(seconds) {
     this.wait = max(this.wait - seconds, 0.0);
+    if demo() && this.demo_level(seconds) { this.time += seconds; return true; }
     if this.phase != "play" { return this.wait > 0.0; }
     this.time += seconds;
+    if demo() { this.demo_digs(seconds); }
     let dx = 0.0;
     let dy = 0.0;
     if held("ArrowLeft") || held("a") { dx -= 1.0; }
@@ -245,6 +247,28 @@ fn step() {
     }
 }
 
+/* ---- A demo ---- */
+
+// Levels far on, that nobody is about to play: true while there's nothing to do but look at a card or a new level
+fn demo_level(seconds) {
+    if this.auto == () { this.auto = #{ t: 0.0, on: "" }; this.level = 40 + random(400); this.build(); }
+    if this.auto.on != this.phase + this.level { this.auto.on = this.phase + this.level; this.auto.t = 0.0; this.auto.at = 0; this.auto.way = (); }
+    this.auto.t += seconds;
+    if this.phase == "won" || this.phase == "lost" { if this.auto.t > 3.5 { this.level += 1; this.build(); sound("tap"); } return true; }
+    false
+}
+// Digs each tunnel from the home up, so the pool is opened last
+fn demo_digs(seconds) {
+    if this.auto.way == () { this.auto.way = []; for d in make_level(this.level + 1).digs { d.reverse(); this.auto.way.push(d); } this.shovel = this.auto.way[0][0]; this.auto.at = 0; }
+    this.keys = this.auto.way.len() > 0;
+    if this.auto.t < 1.6 || !this.keys { return; }
+    let way = this.auto.way[0]; let left = 5.5 * min(seconds, 0.05); let to = way[this.auto.at]; let far = distance(this.shovel[0], this.shovel[1], to[0], to[1]);
+    let on = if far <= left { to } else { [this.shovel[0] + (to[0] - this.shovel[0]) / far * left, this.shovel[1] + (to[1] - this.shovel[1]) / far * left] };
+    // (On its way to where a tunnel begins, it doesn't dig)
+    if this.auto.at > 0 { this.dig(on[0], on[1]); } else { this.shovel = on; }
+    if far <= left { this.auto.at += 1; if this.auto.at >= way.len() { this.auto.way.remove(0); this.auto.at = 0; } }
+}
+
 fn earned() { let n = 0; for f in this.found { if f { n += 1; } } n }
 fn finished() { false }
 fn status() { "Level " + (this.level + 1) + ". " + min(this.saved, this.need()) + " of " + this.need() + " drops home, " + this.earned() + " of 3 stars" }
@@ -259,7 +283,7 @@ fn draw() {
     let t = top();
     let high = this.ground.len();
     // The ground, with grass on top and small stones in it
-    plain_rect(-0.05, t - 0.01, 1.1, 1.5, "dirt");
+    lay([[-1, 0, 22, 32]], 0.0, -0.2, "dirt");
     for i in 1..70 {
         let x = (i * 37 % 100) / 100.0;
         let y = t + 0.05 + (i * 61 % 127) / 100.0;
@@ -269,7 +293,8 @@ fn draw() {
     // Tunnels, with round ends: their edges, then inside, a little lower so the roof is in shadow
     let caves = stretches(this.ground, 0, 0);
     lay(caves, 0.31, 0.0, "rim");
-    lay(caves, 0.17, 0.08, "cave");
+    lay(caves, 0.17, 0.08, mix("cave", "rim", 0.12));
+    lay(caves, 0.08, 0.2, mix("cave", "rim", 0.4));
     for l in this.lava {
         let hot = 0.35 + 0.3 * sin(this.time * 3.0 + l[0] * 1.3 + l[1]);
         plain_oval((l[0] - 0.2) * u, t + (l[1] - 0.12) * u, u * 1.4, u * 1.4, mix("lava", "lava2", hot));
@@ -284,7 +309,7 @@ fn draw() {
         let row = this.ground[y];
         for x in 0..20 {
             let n = (x * 7 + y * 3) % 5;
-            if n < 2 && row[x] == 2 { let s = u * (0.9 + n * 0.25); oval((x + 0.5) * u - s / 2, t + (y + 0.45) * u - s / 2, s, s * 0.8, if n == 0 { "rock2" } else { "rock" }); }
+            if n < 2 && row[x] == 2 { let s = u * (0.9 + n * 0.25); oval((x + 0.5) * u - s / 2, t + (y + 0.45) * u - s / 2, s, s * 0.8, if n == 0 { "rock2" } else { mix("rock", "rockedge", 0.12) }); }
         }
     }
     // Turf over it all, hanging down in tufts, with blades that sway

@@ -1,6 +1,7 @@
 {
  "name": "Goo Detective",
  "order": 1,
+ "demo": true,
  "category": "Puzzle",
  "one_a_day": true,
  "icon": "magnifying-glass",

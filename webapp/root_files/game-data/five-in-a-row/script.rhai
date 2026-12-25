@@ -54,6 +54,7 @@ fn on_tap(row, col) {
 }
 
 fn on_frame(seconds) {
+    if demo() { return this.demo_frame(seconds); }
     let more = this.rival_frame(seconds);
     if !this.met { this.met = true; this.rival_says("start"); return true; }
     if this.over || !this.rivals_turn() { return more; }
@@ -67,14 +68,54 @@ fn on_frame(seconds) {
     true
 }
 
+/* ---- The demo ---- */
+// The game plays itself: each side's place lights up for a moment before its goo goes there, and a new game follows each
+// one, with the other side starting it.
+
+// A demo is Blue against the King of Gloom, both as good as the King. (These replace the shared ones.)
+fn skill() { if demo() { 3 } else { level().skill } }
+fn rival() { if demo() { return content("rivals")[2]; } let n = level().rival; if n == () { () } else { content("rivals")[n] } }
+fn rivals_turn() { this.turn == 2 && rival() != () }
+fn side_look(side) {
+    let foe = rival();
+    if side == 1 { #{ who: if foe == () || demo() { "Blue" } else { "You" }, color: if has_color("blue") { "blue" } else { "#2f8bff" }, eyes: "round" } } else { foe ?? #{ who: "Red", color: if has_color("red") { "red" } else { "#e5483f" }, eyes: "slits", hat: "flower", hat_color: "#ffd23f" } }
+}
+
+fn demo_new(first) {
+    let fresh = start(());
+    for key in fresh.keys() { this[key] = fresh[key]; }
+    this.turn = first; this.demo_on = true; this.demo_first = first; this.demo_pick = (); this.demo_wait = 1.2; this.met = true;
+    this.rival_says("start");
+}
+fn demo_frame(seconds) {
+    if this.demo_on != true { this.demo_new(1); }
+    this.rival_frame(seconds);
+    if this.demo_pick != () {
+        this.demo_wait -= seconds;
+        if this.demo_wait <= 0.0 {
+            let at = this.demo_pick;
+            this.demo_pick = ();
+            this.put(at[0], at[1]);
+            this.demo_wait = if this.over { 4.0 } else { 0.35 };
+        }
+        return true;
+    }
+    this.demo_wait -= seconds;
+    if this.over { if this.demo_wait <= 0.0 { this.demo_new(3 - this.demo_first); } return true; }
+    // (The first goo goes somewhere near the middle, so no two games are the same)
+    let choice = if this.count == 0 { [4 + random(3), 4 + random(3)] } else { this.think() };
+    if choice != () && this.demo_wait <= 0.0 { this.demo_pick = choice; this.demo_wait = 1.0; }
+    true
+}
+
 /* ---- The rival ---- */
 // Sprig sees a five coming, and little else. Granny Marl looks at what each place makes and stops, most of the time. The King plays both sides
 // some turns ahead, a few positions each frame.
 
 fn think() {
-    let skill = level().skill;
+    let skill = skill();
     if skill == 3 {
-        let found = this.look_ahead("fives", "steps_from", [this.board, 2], #{ ahead: 8, now: 4, most: 420, near: 4 });
+        let found = this.look_ahead("fives", "steps_from", [this.board, this.turn], #{ ahead: 8, now: 4, most: 420, near: 4 });
         return if found.done { pick(found.steps)[0] } else { () };
     }
     if this.wait > 0.0 { return (); }
@@ -111,14 +152,15 @@ fn steps_from(at) {
 /* ---- Telling ---- */
 
 fn finished() {
-    if !this.over { return false; }
+    if demo() || !this.over { return false; }
     if this.won == 0 { return "A draw. The board is full."; }
     #{ won: this.won == 1 || rival() == (), text: side_does(this.won, "win!", "wins!") }
 }
 fn told() {
     if this.over { return if this.won == 0 { "A draw" } else { "Five in a row!" }; }
-    if this.rivals_turn() { return side_look(2).who + " is thinking…"; }
-    let turn = if rival() == () { side_look(this.turn).who + "'s turn" } else { "Your turn" };
+    if demo() && this.hot.len() == 0 { return side_look(this.turn).who + "'s turn"; }
+    if this.rivals_turn() && !demo() { return side_look(2).who + " is thinking…"; }
+    let turn = if rival() == () || demo() { side_look(this.turn).who + "'s turn" } else { "Your turn" };
     if this.hot.len() > 0 { turn + ". Stop the four!" } else { turn }
 }
 fn status() { if this.over { "" } else { this.told() } }
@@ -129,11 +171,16 @@ fn describe(row, col) { let side = this.board[row][col]; if side == 0 { "Empty" 
 fn draw() {
     this.draw_rivals(0.02, this.told(), ["", ""]);
     let s = cell(0, 0).w;
+    // Woven in stripes both ways, so rows and columns are easy to follow
+    let one = cell(0, 0); let end = cell(size() - 1, size() - 1);
+    for i in 0..size() { if i % 2 == 1 { let c = cell(i, 0); plain_rect(one.x, c.y, end.x + end.w - one.x, c.h, "weave"); } }
+    for i in 0..size() { if i % 2 == 1 { let c = cell(0, i); plain_rect(c.x, one.y, c.w, end.y + end.h - one.y, "weave"); } }
     for at in [[2, 2], [2, 8], [5, 5], [8, 2], [8, 8]] { let c = cell(at[0], at[1]); plain_oval(c.x + s * 0.42, c.y + s * 0.42, s * 0.16, s * 0.16, "dots"); }
     let looks = [side_look(1), side_look(2)];
     // Where a finger is: its row and column light up, past the finger too, and a pale goo waits there
-    let at = aimed();
-    if at != () && !this.over && !this.rivals_turn() {
+    // (In a demo, the place about to be taken)
+    let at = if demo() { if this.demo_pick != () { #{ row: this.demo_pick[0], col: this.demo_pick[1] } } else { () } } else { aimed() };
+    if at != () && !this.over && (demo() || !this.rivals_turn()) {
         let a = cell(0, 0); let b = cell(size() - 1, size() - 1); let c = cell(at.row, at.col);
         let free = this.board[at.row][at.col] == 0; let look = looks[this.turn - 1];
         let glow = fade(if free { look.color } else { "shade" }, 0.22);

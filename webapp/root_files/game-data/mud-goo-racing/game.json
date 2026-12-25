@@ -1,5 +1,6 @@
 {
  "name": "Mud & Goo Racing",
+ "demo": true,
  "order": 0,
  "icon": "flag",
  "description": "Race on mud, water, ice, and bridges, fling goo at your rivals, and build your own vehicle from parts. Two can play on one screen.",
@@ -2210,7 +2211,7 @@
     }
    }
   ],
-  "made": 1
+  "made": 2
  },
  "colors": {
   "grass": "#6fae3c",
@@ -2294,6 +2295,16 @@
   "bridge4": "#93a3c9"
  },
  "sounds": {
+  "cheer": {
+   "wave": "noise",
+   "from": 700,
+   "to": 1500,
+   "time": 1.4,
+   "volume": 0.3,
+   "rise": 0.25,
+   "hold": 0.3,
+   "muffle": 2600
+  },
   "tick": {
    "wave": "sine",
    "from": 440,

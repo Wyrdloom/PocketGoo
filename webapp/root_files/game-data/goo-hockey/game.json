@@ -1,5 +1,6 @@
 {
  "name": "Goo Hockey",
+ "demo": true,
  "category": "Arcade",
  "two_players": true,
  "order": 24,
@@ -21,7 +22,7 @@
  "start_over": "Start the Bubble Cup over? You'll lose your stars and hats.",
  "settings": {"goals": 4, "slow_after": 30},
  "colors": {"deep": "#1b2350", "blue": "#2f8bff", "red": "#ff5a4f", "puck": "#ffd23e", "puck2": "#ff8fd0", "sprout": "#5cc24a", "bram": "#b06a3c", "zuzu": "#ffb02e", "king": "#8a4fd8", "whistle": "#ff8f4a", "light": "#ffffff", "ink": "#2b2340", "shade": "#141a40d0", "panel": "#fffffff2", "star": "#ffc83d", "good": "#2f9e55", "bad": "#e0455a", "button": "#2f7de0", "off": "#7c7a9c", "path": "#dfe8ff", "leaves0": "#4fa83c", "tile": "#ffffff1c", "chosen": "#ffffff52", "sticky": "#a04fd0", "honey": "#f2a51f"},
- "sounds": {"tap": {"wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.25}, "hit": {"wave": "sine", "from": 330, "to": 150, "time": 0.09, "volume": 0.4}, "smack": {"wave": "triangle", "from": 520, "to": 170, "time": 0.12, "volume": 0.5}, "wall": {"wave": "sine", "from": 220, "to": 140, "time": 0.06, "volume": 0.2}, "boing": {"wave": "triangle", "from": 300, "to": 720, "time": 0.14, "volume": 0.3}, "goal": {"wave": "triangle", "from": 392, "to": 1180, "time": 0.45, "volume": 0.4}, "missed": {"wave": "sine", "from": 300, "to": 120, "time": 0.4, "volume": 0.3}, "count": {"wave": "sine", "from": 520, "to": 520, "time": 0.12, "volume": 0.3}, "start": {"wave": "triangle", "from": 700, "to": 1050, "time": 0.25, "volume": 0.35}, "surprise": {"wave": "triangle", "from": 600, "to": 1500, "time": 0.35, "volume": 0.3}, "whoosh": {"wave": "sine", "from": 900, "to": 260, "time": 0.22, "volume": 0.25}, "win": {"wave": "triangle", "from": 440, "to": 1320, "time": 0.7, "volume": 0.4}, "lose": {"wave": "sine", "from": 360, "to": 170, "time": 0.6, "volume": 0.3}},
+ "sounds": {"cheer": {"wave": "noise", "from": 700, "to": 1500, "time": 1.4, "volume": 0.3, "rise": 0.25, "hold": 0.3, "muffle": 2600}, "tap": {"wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.25}, "hit": {"wave": "sine", "from": 330, "to": 150, "time": 0.09, "volume": 0.4}, "smack": {"wave": "triangle", "from": 520, "to": 170, "time": 0.12, "volume": 0.5}, "wall": {"wave": "sine", "from": 220, "to": 140, "time": 0.06, "volume": 0.2}, "boing": {"wave": "triangle", "from": 300, "to": 720, "time": 0.14, "volume": 0.3}, "goal": {"wave": "triangle", "from": 392, "to": 1180, "time": 0.45, "volume": 0.4}, "missed": {"wave": "sine", "from": 300, "to": 120, "time": 0.4, "volume": 0.3}, "count": {"wave": "sine", "from": 520, "to": 520, "time": 0.12, "volume": 0.3}, "start": {"wave": "triangle", "from": 700, "to": 1050, "time": 0.25, "volume": 0.35}, "surprise": {"wave": "triangle", "from": 600, "to": 1500, "time": 0.35, "volume": 0.3}, "whoosh": {"wave": "sine", "from": 900, "to": 260, "time": 0.22, "volume": 0.25}, "win": {"wave": "triangle", "from": 440, "to": 1320, "time": 0.7, "volume": 0.4}, "lose": {"wave": "sine", "from": 360, "to": 170, "time": 0.6, "volume": 0.3}},
  "pieces": [],
  "content": {
   "tables": [

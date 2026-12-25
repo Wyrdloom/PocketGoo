@@ -23,6 +23,9 @@ pub struct GameData {
     /// little way past the view's edges too, unless there are solid things.
     #[serde(default)]
     pub backdrop: String,
+    /// What's said when it's solved, for a script that has no words of its own.
+    #[serde(default)]
+    pub solved: String,
     /// The view is 1 wide and this high.
     #[serde(default = "one")]
     pub height: f32,

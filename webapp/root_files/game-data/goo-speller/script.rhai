@@ -59,13 +59,6 @@ fn new_letter(count) {
     }
     "E"
 }
-// A word with every letter moved on by one, as the words that never belong here are kept in `content`
-fn hidden_word(word) {
-    let abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZA"; let out = "";
-    for letter in word.to_upper() { let i = abc.index_of(letter); if i >= 0 { out += abc.sub_string(i + 1, 1); } }
-    out
-}
-fn has_hushed(words) { let h = hidden_word(words); for w in content("hushed") { if h.contains(w) { return true; } } false }
 fn is_kind(word) { !has_hushed(word) && !content("quiet").contains(hidden_word(word)) }
 // Whether the letters spell something they shouldn't, by chance, in a row either way or down a column
 fn board_is_kind() {
@@ -87,11 +80,12 @@ fn refill() {
         if tries > 6 { empty = []; for r in 0..5 { for c in 0..5 { if this.kinds[r][c] != "ice" { empty.push([r, c]); } } } }
     }
 }
-// Whether there are that many words, and a hint of four letters or so
+// Whether there are that many words, and a hint of four letters or so. (Looking whether a word is kind takes the longest, so no more
+// of them are looked at than it takes)
 fn look_for_words(least) {
     let found = find_words(this.open_letters(), 8, 3, 7);
     let four = (); let count = 0;
-    for i in 0..found.len() { let f = found[found.len() - 1 - i]; if f.word.len() > 4 && four != () && count >= least { break; } if is_kind(f.word) { count += 1; if four == () || (four.word.len() < 4 && f.word.len() < 6) { four = f; } } }
+    for i in 0..found.len() { let f = found[found.len() - 1 - i]; if count >= least && four != () { if f.word.len() > 4 || four.word.len() > 3 { break; } if f.word.len() < 4 { continue; } } if is_kind(f.word) { count += 1; if four == () || (four.word.len() < 4 && f.word.len() < 6) { four = f; } } }
     this.tip = []; this.tip_way = if four == () { [] } else { four.cells };
     count >= least
 }
@@ -231,6 +225,7 @@ fn mix_letters() {
 
 fn on_frame(seconds) {
     this.time += seconds;
+    if demo() { if this.demo_trek(seconds, 12, this.phase == "won") { return true; } if !this.on_map() { this.demo_spell(seconds); } }
     if this.talk_frame(seconds) { return true; }
     if this.on_map() { return true; }
     if this.says_time > 0.0 { this.says_time -= seconds; }
@@ -254,6 +249,36 @@ fn on_frame(seconds) {
     true
 }
 fn stars_now() { if this.naps > 0 { 1 } else if this.hearts > 3 { 3 } else { 2 } }
+
+/* ---- A demo ---- */
+
+// Finds the word that hits hardest, traces it letter by letter, looks at it, and throws it
+fn demo_spell(seconds) {
+    let auto = this.auto;
+    if this.phase != "play" || this.film.len() > 0 { auto.rest = 0.0; auto.word = (); auto.found = (); this.auto = auto; return; }
+    auto.rest = (auto.rest ?? 0.0) + seconds;
+    if auto.word == () && auto.rest > 0.7 {
+        // (Some of the words at a time, so no moment takes long)
+        if auto.found == () { auto.found = find_words(this.open_letters(), 8, 3, 7); auto.best = 0.0; auto.good = (); this.auto = auto; return; }
+        let best = auto.best; let some = auto.found.extract(0, 40); auto.found = auto.found.extract(some.len());
+        for f in some {
+            if !is_kind(f.word) { continue; }
+            this.way = f.cells; let hit = this.hit_now(f.word) * 1.0 + if f.word.len() > 5 && this.hearts < 5 { 4.0 } else { 0.0 };
+            // (Gloom goes before it bursts, and ice when it's near)
+            for at in f.cells { let kind = this.kinds[at[0]][at[1]]; if kind == "gloom" { hit += 9.0; } }
+            if hit > best { best = hit; auto.good = f.cells; }
+        }
+        this.way = []; auto.best = best;
+        if auto.found.len() > 0 { this.auto = auto; return; }
+        auto.word = auto.good; auto.found = (); auto.rest = 0.0;
+        if auto.word == () { this.on_spot("mix"); }
+    }
+    if auto.word != () && auto.rest > 0.34 {
+        if this.way.len() < auto.word.len() { let at = auto.word[this.way.len()]; this.reach(at[0], at[1]); auto.rest = 0.0; }
+        else if auto.rest > 0.8 { auto.word = (); auto.rest = 0.0; this.send(); }
+    }
+    this.auto = auto;
+}
 
 /* ---- Pressing ---- */
 
@@ -319,7 +344,7 @@ fn on_key(key) {
 }
 fn describe(row, col) {
     let kind = this.kinds[row][col];
-    this.letters[row][col] + (switch kind { "gold" => ", golden", "ice" => ", frozen", "gloom" => ", gloomy, " + this.counts[row][col] + " words left", _ => "" }) + if this.way.contains([row, col]) { ", in your word " + this.word() } else { "" }
+    this.letters[row][col] + (switch kind { "gold" => ", golden", "ice" => ", frozen", "gloom" => ", gloomy, " + counted(this.counts[row][col], "word") + " left", _ => "" }) + if this.way.contains([row, col]) { ", in your word " + this.word() } else { "" }
 }
 fn status() { "" }
 fn finished() { false }
@@ -410,11 +435,11 @@ fn draw() {
     see(if map { 0.0 } else { glide("up", if this.phase == "won" { 1.0 } else { 0.0 }) });
     draw_place(this.land_now());
     if map {
-        rect(-0.5, -0.5, 2.0, 2.8, 0.0, "#1f164266");
+        rect(-1.6, -0.5, 4.2, 2.8, 0.0, "#1f164266");
         this.draw_trek(); this.draw_talk(); return;
     }
     this.draw_goos();
-    if this.phase == "won" { this.draw_trek_end(#{ title: content("foes")[this.plan.foe].who + " cheered up!", good: true, stars: this.stars_now(), goo: "hero", says: this.words + if this.words == 1 { " word: " + this.best } else { " words. Your longest was " + this.best } }); this.draw_talk(); return; }
+    if this.phase == "won" { this.draw_trek_end(#{ title: content("foes")[this.plan.foe].who + " cheered up!", good: true, stars: this.stars_now(), goo: "hero", says: this.words + if this.words == 1 { " word: " + this.best } else { (if demo() { " words. The longest was " } else { " words. Your longest was " }) + this.best } }); this.draw_talk(); return; }
     this.draw_top();
     this.draw_strip();
     this.draw_board();

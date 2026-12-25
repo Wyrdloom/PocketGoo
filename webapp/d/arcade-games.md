@@ -66,7 +66,7 @@ You're sleepwalking, and you only choose when to turn. Get home to bed with one 
 <app-game-tile game="goo-hopper" icon="arrow" image="/img/games/goo-hopper/preview.webp" theme="warning">
 <a slot="name" href="/games/goo-hopper">Goo Hopper</a>
 
-Hop from ledge to ledge as the ground speeds up. How far can you get?
+Hop from ledge to ledge through five lands, over springs, cracks, and lifts, as the ground speeds up. How far can you get?
 
 </app-game-tile>
 <app-game-tile game="goo-realms" icon="shield" image="/img/games/goo-realms/preview.webp" theme="warning">
@@ -90,7 +90,7 @@ Steer a small yellow submarine through the dark. Send out sonar rings, find lost
 <app-game-tile game="stack-up" icon="layers" image="/img/games/stack-up/preview.webp" theme="warning">
 <a slot="name" href="/games/stack-up">Stack Up</a>
 
-Drop each sliding block onto the tower. Whatever hangs over is cut off.
+Drop each sliding block onto the tower, past clouds and up to the stars. Whatever hangs over is cut off.
 
 </app-game-tile>
 <app-game-tile game="goo-airport" icon="plane" image="/img/games/goo-airport/preview.webp" theme="warning">
@@ -114,13 +114,13 @@ Lead a goo army through gates that multiply it, and arrive with enough to beat t
 <app-game-tile game="slime-snake" icon="spool" image="/img/games/slime-snake/preview.webp" theme="warning">
 <a slot="name" href="/games/slime-snake">Slime Snake</a>
 
-Eat berries and grow without running into the walls or yourself.
+Eat berries, grow, and wriggle down the burrow to a new field, past hedges, open edges, and your own tail.
 
 </app-game-tile>
 <app-game-tile game="goo-popper" icon="crosshairs" image="/img/games/goo-popper/preview.webp" theme="warning">
 <a slot="name" href="/games/goo-popper">Goo Popper</a>
 
-Aim and shoot goo to pop groups of three or more of the same color.
+Aim, shoot, and pop groups of three to wake the friends asleep in the goo, over 24 boards and wild ones without end.
 
 </app-game-tile>
 <app-game-tile game="sticky-climb" icon="arrows-move" image="/img/games/sticky-climb/preview.webp" theme="warning">
@@ -132,7 +132,7 @@ Pull back, let go, and stick. Fling a stretchy goo from wall to wall, up a tower
 <app-game-tile game="brick-splat" icon="table" image="/img/games/brick-splat/preview.webp" theme="warning">
 <a slot="name" href="/games/brick-splat">Brick Splat</a>
 
-Bounce a ball of goo off your paddle to break every brick.
+Bounce a goo off your paddle through 24 walls, with gifts to catch, friends to wake, and grumpy ones to send packing.
 
 </app-game-tile>
 <app-game-tile game="goo-bounce" icon="moon" image="/img/games/goo-bounce/preview.webp" theme="warning">

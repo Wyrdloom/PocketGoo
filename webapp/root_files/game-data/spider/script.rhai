@@ -128,7 +128,7 @@ fn spots() {
 fn on_spot(id) {
     this.dealt = false;
     if id == "s" { return this.deal_row(); }
-    if id == "hint" { sound("tap"); this.hint = this.find_hint(); return "keep"; }
+    if id == "hint" { sound("tap"); if this.hint != () && this.hint.from >= 0 && this.hint.more == false { this.hint.more = true; } else { this.hint = this.find_hint(); this.hint.more = false; } return "keep"; }
     if !id.contains("-") { return false; }
     // A tapped card goes where it fits best, and when it doesn't, any other part of its run may
     let from = column_of(id);
@@ -164,6 +164,18 @@ fn on_drop(id, over) {
 fn on_key(key) {
     if key == "h" || key == "d" { return this.on_spot(if key == "h" { "hint" } else { "s" }); }
     false
+}
+
+/* ---- A demo: every deal has a way that wins, which it follows, asking for a hint now and then ---- */
+// (What tells one deal from another, so a demo never deals today's, or the player's)
+fn watch_key() { "" + level().suits + " " + this.deal }
+fn next_press() {
+    let next = this.known();
+    if next == () { return "next"; }
+    if this.at % 25 == 0 && (this.hint == () || (this.hint.more == false && this.hint.from >= 0)) { return #{ act: ["spot", "hint"], aim: 0.5, rest: 0.9 }; }
+    if next[0] < 0 { return #{ act: ["spot", "s"], aim: 0.6, rest: 0.4 }; }
+    let from = next[0]; let count = next[1]; let to = next[2]; let n = this.up[to].len();
+    #{ act: ["carry", "c" + from + "-" + (this.up[from].len() - count), if n == 0 { "c" + to } else { "c" + to + "-" + (n - 1) }], aim: 0.45, rest: 0.15 }
 }
 
 /* ---- Hints ---- */
@@ -289,6 +301,8 @@ fn draw_hint() {
         let n = this.up[it.from].len() - it.count;
         let y = this.top(it.from, n);
         frame(left(it.from) - 0.004, y - 0.004, w + 0.008, h + 0.008 + (it.count - 1) * this.gap(it.from), 0.013, pulse, "glow");
+        // (Where they go comes with the second press)
+        if it.more == false { lines_in_pill(it.says, floor_y() - 0.065); return; }
         let to = this.up[it.to].len();
         let end = if to == 0 { 0.018 } else { this.top(it.to, to - 1) };
         frame(left(it.to) - 0.004, end - 0.004, w + 0.008, h + 0.008, 0.013, pulse, "aim");

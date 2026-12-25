@@ -1,8 +1,10 @@
 // Gloop: equal neighbors merge into one worth double, and the cell left behind dries up.
 // `blobs` has each cell's number, 0 for a dry one. `picked` is the blob chosen, or ().
+// `way` is the merges the puzzle was made with, `moves` those made so far, and `chain` how many in a row went on with the
+// same blob. `tip` is what a hint points at.
 
 fn start(puzzle) {
-    #{ rows: puzzle.rows, cols: puzzle.cols, blobs: puzzle.blobs, picked: (), pop: () }
+    #{ rows: puzzle.rows, cols: puzzle.cols, blobs: puzzle.blobs, picked: (), pop: (), way: puzzle.solution, moves: [], chain: 0, tip: (), hints: 0, looking: false }
 }
 
 fn beside(a, row, col) { abs(a.row - row) + abs(a.col - col) == 1 }
@@ -15,14 +17,19 @@ fn merge(row, col) {
     this.blobs[row][col] = worth * 2;
     this.blobs[from.row][from.col] = 0;
     this.picked = ();
+    this.tip = (); this.looking = false;
+    if this.moves != () { this.moves.push([from.row, from.col, row, col]); }
+    // (A blob that goes on merging makes a chain)
+    let last = this.pop;
+    this.chain = if last != () && ((last.row == from.row && last.col == from.col) || (last.row == row && last.col == col)) { (this.chain ?? 0) + 1 } else { 1 };
     this.pop = #{ row: row, col: col, from: from };
     let c = cell(row, col);
     let step = 0;
     let v = worth * 2;
     while v > 1 { v /= 2; step += 1; }
-    burst(c.x + c.w / 2, c.y + c.h / 2, "goo" + (step % 8 + 1), 12);
-    rise("+" + worth * 2, c.x + c.w / 2, c.y, 0.07, "ink");
-    sound("merge");
+    burst(c.x + c.w / 2, c.y + c.h / 2, "goo" + (step % 8 + 1), 10 + min(this.chain, 8) * 4);
+    rise(if this.chain > 2 { "Chain of " + this.chain + "!" } else { "" + worth * 2 }, limit(c.x + c.w / 2, 0.2, 0.8), max(c.y, 0.06), 0.065 + min(this.chain, 8) * 0.004, "ink");
+    sound("merge" + min(this.chain, 6));
     true
 }
 
@@ -63,7 +70,67 @@ fn can_merge() {
     false
 }
 
-fn finished() { this.left() == 1 }
+// A hint first shows which blob to move, and then where to
+fn on_button(id) {
+    if this.tip != () { if this.tip.more { return false; } this.tip.more = true; sound("idea"); return "keep"; }
+    this.hints = (this.hints ?? 0) + 1;
+    this.picked = ();
+    // Every merge so far may be one of those the puzzle was made with, and then the rest of them still work
+    let on = this.way != () && this.moves != ();
+    if on { for m in this.moves { if !this.way.contains(m) { on = false; break; } } }
+    if on { for m in this.way { if !this.moves.contains(m) { this.point(m); return "keep"; } } }
+    this.looking = true;
+    "keep"
+}
+fn point(m) { this.tip = #{ from: [m[0], m[1]], to: [m[2], m[3]], more: false, says: "" }; sound("idea"); }
+
+// All the merges there are, as [the merge, the board after it], with the board as one list
+fn steps_from(at) {
+    let cols = this.cols; let count = 0; let all = [];
+    for i in 0..at.len() {
+        let worth = at[i]; if worth == 0 { continue; }
+        count += 1;
+        for to in [if i % cols + 1 < cols { i + 1 } else { -1 }, i + cols, if i % cols > 0 { i - 1 } else { -1 }, i - cols] {
+            if to < 0 || to >= at.len() || at[to] != worth { continue; }
+            let next = at; next[i] = 0; next[to] = worth * 2;
+            // (The smallest first, since they have the fewest left to meet)
+            all.push([[i / cols, i % cols, to / cols, to % cols], next, worth]);
+        }
+    }
+    if count == 1 { return true; }
+    all.sort(|a, b| a[2] - b[2]);
+    all.map(|s| [s[0], s[1]])
+}
+
+fn on_frame(seconds) {
+    if this.looking != true { return false; }
+    let flat = []; for row in this.blobs { flat += row; }
+    let found = this.search_deep("gloop", "steps_from", flat, 12);
+    if !found.done && found.known < 12000 { return true; }
+    this.looking = false;
+    if found.steps.len() > 0 && found.left > 0 { this.point(found.steps[0][0]); } else {
+        this.tip = #{ from: (), more: true, says: if found.done { "It can't be finished from here any more. Undo, and ask again." } else { "I see no way on from here. Undo a few, and ask again." } };
+        sound("back");
+    }
+    true
+}
+
+// What a demo does: the merges the board was made with
+fn next_press() {
+    for m in this.way { if !this.moves.contains(m) {
+        if this.moves.is_empty() && this.tip == () { this.point(m); return ["wait", 1.2]; }
+        return #{ act: ["drag"] + m, aim: 0.5, rest: 0.35 };
+    } }
+}
+fn words() {
+    let left = this.left();
+    if this.looking == true { "Let me think..." }
+    else if this.tip != () { if this.tip.says != "" { this.tip.says } else if this.tip.more { "Merge these two next." } else { "This one has somewhere to go. Press Hint again to see where." } }
+    else if left > 1 && !this.can_merge() { "Nothing can merge now. Undo, and try another way." }
+    else { "" + left + (if left == 1 { " blob left" } else { " blobs left" }) }
+}
+
+fn finished() { if this.left() > 1 { false } else { #{ won: true, text: "One big blob. Well done!" + with_hints(this.hints) } } }
 
 fn status() {
     let left = this.left();
@@ -109,4 +176,6 @@ fn draw() {
             text(worth, x, y - side * 0.31, side * (if worth > 99 { 0.32 } else { 0.42 }), "ink");
         }
     }
+    if this.tip != () && this.tip.from != () { ring_cells(if this.tip.more { [this.tip.from, this.tip.to] } else { [this.tip.from] }, "hint"); }
+    draw_nudge(this.words());
 }

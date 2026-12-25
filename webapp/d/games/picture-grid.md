@@ -31,7 +31,7 @@ Turn on **Cross**, or hold a cell, to mark cells you know are empty.
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/picture-grid/4.webp" ratio="0.862">
 
-A row or column's numbers turn green when its runs match.
+A row or column's numbers turn green when its runs match. **Hint** points at a line to look at.
 
 </app-guide-step>
 </app-guide>
@@ -44,7 +44,7 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 ## Controls
 
-On a keyboard: move with the arrow keys, press Enter to fill a cell, and F to cross it out.
+On a keyboard: move with the arrow keys, press Enter to fill a cell, and F to cross it out. Press H for a hint.
 
 With a controller, on a phone or a computer: move with the stick or D-pad, press A to fill a cell, and X to cross it out. Start pauses, and LB takes back a step.
 

@@ -3,7 +3,7 @@
     "steps": [
         {"fresh": true, "do": [["wait", 0.1]], "show": []},
         {"fresh": true, "do": [["set", {"hard": 2}], ["spot", "1"], ["wait", 1.6]], "show": []},
-        {"fresh": true, "do": [["spot", "2"]], "show": []}
+        {"fresh": true, "do": [["spot", "2"]], "show": [["spot", "rule"]]}
     ],
     "preview": [["set", {"hard": 2}], ["spot", "1"], ["wait", 1.6]]
 }

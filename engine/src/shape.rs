@@ -59,6 +59,8 @@ pub struct Shape {
     pub plain: bool,
     /// A hollow in the board, rather than something on it.
     pub sunk: bool,
+    /// Earth, with a grain that goes with the ground when it scrolls. This is how far down the ground's top is.
+    pub earthy: Option<f32>,
     /// How far the edge fades out, for shadows and glows.
     pub soft: f32,
     /// How far above the board it is, which gives it a longer shadow.
@@ -83,7 +85,7 @@ impl Shape {
         } else {
             return None;
         };
-        let soft = lift * 1.2 + 0.0025;
+        let soft = lift * 1.9 + 0.003;
         if self.kind == Kind::Piece {
             return Some(Self { y: self.y + lift * 0.9, soft, lift: 0.0, ..*self });
         }
@@ -92,13 +94,13 @@ impl Shape {
             let [r, g, b, _] = self.color;
             return Some(Self { y: self.y + lift * 0.9, soft: soft * 1.2, lift: 0.0, plain: true, color: [r * 0.42, g * 0.42, b * 0.42, 0.42], ..*self });
         }
-        Some(Self { y: self.y + lift * 0.9, soft, lift: 0.0, plain: true, sunk: false, color: [0.09, 0.05, 0.14, 0.38], ..*self })
+        Some(Self { y: self.y + lift * 1.15, soft, lift: 0.0, plain: true, sunk: false, color: [0.09, 0.05, 0.16, 0.42], ..*self })
     }
 }
 
 impl Default for Shape {
     fn default() -> Self {
-        Self { kind: Kind::Rect, x: 0.0, y: 0.0, w: 0.0, h: 0.0, round: 0.0, angle: 0.0, line: 0.0, third: [0.0; 2], outer: 7, color: [0.0, 0.0, 0.0, 1.0], plain: false, sunk: false, soft: 0.0, lift: 0.0 }
+        Self { kind: Kind::Rect, x: 0.0, y: 0.0, w: 0.0, h: 0.0, round: 0.0, angle: 0.0, line: 0.0, third: [0.0; 2], outer: 7, color: [0.0, 0.0, 0.0, 1.0], plain: false, sunk: false, earthy: None, soft: 0.0, lift: 0.0 }
     }
 }
 

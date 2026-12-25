@@ -1,8 +1,8 @@
-<webui-data data-page-title="Pairs" data-page-subtitle="" data-page-description="Play Pairs free in your browser. Turn over cards two at a time and find every pair." data-page-image="/img/games/pairs/share.jpg" data-page-image-alt="Pairs, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Pairs" data-page-subtitle="" data-page-description="Play Pairs free in your browser. Turn over cards two at a time and find every pair, or try restless cards that move and sets of three." data-page-image="/img/games/pairs/share.jpg" data-page-image-alt="Pairs, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/pairs"></app-game>
 
-Turn over cards two at a time and find every pair.
+Turn over cards two at a time and find every pair, or try restless cards that move and sets of three.
 
 *Memory game: concentration, matching cards, pelmanism*
 
@@ -26,7 +26,12 @@ If they match, they stay. If they don't, remember them, because they turn back.
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/pairs/3.webp" ratio="0.806">
 
-Find every pair in as few turns as you can.
+Find every pair in as few turns as you can, for up to three stars.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/pairs/4.webp" ratio="0.806">
+
+**Restless** cards trade places after every miss, and in **Threes** you look for three alike.
 
 </app-guide-step>
 </app-guide>
@@ -52,6 +57,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - Turn over a card you haven't seen first. If you know its match, you've got a pair.
 - Work across the board in order, so you remember places as well as pictures.
 - Say each picture and where it is. Words help it stick.
+- When restless cards move, one of the two you just saw is always on its way. Follow it with your eyes.
 
 </webui-content>
 </webui-tabs>

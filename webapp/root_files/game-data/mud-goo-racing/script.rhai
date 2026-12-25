@@ -11,7 +11,7 @@ fn start(puzzle) {
     let game = #{
         screen: "map", track: 1, stars: [], reached: 1, season: 1, players: 1, rivals_on: true, own_gas: false, made: content("made"), seen: clock(), talk: [], said: 0, told: [], quiet: 0.0, time: 0.0,
         shops: [new_garage(0), new_garage(1)], who: 0, tab: 0, auto: false,
-        people: 0, tries: 0, note: "", noted: 0.0, stars_now: 0, wide: 1.95, land: #{}, laps: 4, named: "", rails: [], fans: [], some: [], bars: [], path: [], pools: [], cars: [], kits: [], lag: 0.0, blobs: [], drops: [], puffs: [], marks: [], coins: [], laid: 0, wait: 0.0, race: 0.0, over: 0.0, late: 0.0, order: [], was: [#{}, #{}], tap: [#{}, #{}], pay: [], lead: 0.0
+        people: 0, tries: 0, note: "", noted: 0.0, stars_now: 0, wide: 1.95, land: #{}, laps: 4, named: "", rails: [], fans: [], stands: [], cheers: 0.0, some: [], bars: [], path: [], pools: [], cars: [], kits: [], lag: 0.0, blobs: [], drops: [], puffs: [], marks: [], coins: [], laid: 0, wait: 0.0, race: 0.0, over: 0.0, late: 0.0, order: [], was: [#{}, #{}], tap: [#{}, #{}], pay: [], lead: 0.0
     };
     game.look_up();
     game.show_track(1);
@@ -24,7 +24,7 @@ fn start(puzzle) {
 fn catch_up() {
     this.made = content("made");
     if this.own_gas == () { this.own_gas = false; }
-    this.laid = 0;
+    this.laid = 0; this.cheers = 0.0;
     this.look_up();
     let was = this.screen;
     if was == "race" { this.screen = "race"; this.set_grid(); }
@@ -118,16 +118,28 @@ fn lay_out(n) {
         // (Above 0 where it bends to the right)
         this.path.push([a[0], a[1], a[2], x, z, a[3], long, atan(x * z2 - z * x2, x * x2 + z * z2)]);
     }
-    // Goos who come to watch
-    this.fans = [];
-    for k in 0..40 {
+    // Goos who come to watch: on benches where there's room for one, and by themselves
+    this.fans = []; this.stands = [];
+    for k in 0..90 {
+        let bench = k < 60; if bench && this.stands.len() > 3 { continue; }
         let i = (luck(k * 4.4 + n) * n2).to_int();
         let s = if k % 2 == 0 { 1.0 } else { -1.0 };
-        let p = this.path[i];
-        let x = p[0] - p[4] * s * (this.wide + 1.35); let z = p[2] + p[3] * s * (this.wide + 1.35);
-        if this.fans.len() < 5 && abs(x) < 8.6 && z > -12.5 && this.is_clear(x, z, -1, this.wide + 1.1) { let near = false; for f in this.fans { if distance(f[0], f[1], x, z) < 2.0 { near = true; } } if !near { this.fans.push([x, z, atan(p[0] - x, p[2] - z) * 57.29578, k]); } }
+        let p = this.path[i]; let far = this.wide + if bench { 1.15 } else { 1.35 };
+        let x = p[0] - p[4] * s * far; let z = p[2] + p[3] * s * far;
+        if this.fans.len() > 4 || p[1] > 0.8 || abs(x) > if bench { 5.2 } else { 6.0 } || z < -9.0 || z > 9.5 || !this.is_clear(x, z, -1, far - 0.25) { continue; }
+        // (Both ends of a bench are clear of the road too)
+        if bench && !(this.is_clear(x + p[3] * 2.0, z + p[4] * 2.0, -1, far - 0.3) && this.is_clear(x - p[3] * 2.0, z - p[4] * 2.0, -1, far - 0.3)) { continue; }
+        if this.taken(x, z, if bench { 5.0 } else { 2.0 }) { continue; }
+        let one = [x, z, atan(p[0] - x, p[2] - z) * 57.29578, k]; if bench { this.stands.push(one); } else { this.fans.push(one); }
     }
     this.laid = n;
+}
+
+// Whether somebody who watches is near a place
+fn taken(x, z, far) {
+    for f in this.fans { if distance(f[0], f[1], x, z) < far { return true; } }
+    for f in this.stands { if distance(f[0], f[1], x, z) < max(far, 2.9) { return true; } }
+    false
 }
 
 // How high the ground is on a piece, part of the way along it
@@ -136,6 +148,46 @@ fn ground(i, part) { let n = this.path.len(); let a = this.path[i][1]; a + (this
 fn road_at(i, part, side) {
     let p = this.path[i];
     [p[0] + p[3] * p[6] * part - p[4] * side, this.ground(i, part), p[2] + p[4] * p[6] * part + p[3] * side, atan(-p[3], -p[4])]
+}
+
+/* ---- A demo ---- */
+// It plays the cup from the first race, season after season, against rivals at their best: it reads what's said, buys the
+// build that suits each track, paints it, and races. `auto` drives, fires, drops, and boosts
+fn demo_on(seconds) {
+    if this.demoing != true {
+        this.demoing = true; this.auto = true; this.players = 1; this.who = 0; this.own_gas = false; this.talk = []; this.told = [];
+        this.season = max(this.season, 4); this.reached = 1; this.stars = []; this.tries = 0; this.shops[0].coins = 9000;
+        this.todo = []; this.shown = 0.0;
+        this.show_track(1); this.tell("start");
+        return;
+    }
+    if this.talking() { if line_lasted() > 2.2 { this.go_on(); } return; }
+    if this.screen == "race" { this.shown = 0.0; return; }
+    this.shown += seconds;
+    switch this.screen {
+        "map" => if this.shown > 2.0 { this.shown = 0.0; this.plan_garage(); this.on_spot("garage"); }
+        "garage" => if this.shown > 0.9 {
+            this.shown = 0.0;
+            if this.todo == () || this.todo.len() == 0 { this.on_spot("race"); return; }
+            let next = this.todo.remove(0);
+            this.on_spot(next);
+        }
+        "end" => if this.shown > 4.5 {
+            this.shown = 0.0;
+            // (On to the next race, won or lost)
+            if this.track >= this.rails.len() { this.new_season(); return; }
+            this.track += 1; this.reached = max(this.reached, this.track);
+            this.plan_garage(); this.on_spot("garage");
+        }
+        _ => {}
+    }
+}
+// What it presses in the garage before the race: a ready-made build, the largest engine, and new paint
+fn plan_garage() {
+    // (Which ready-made build for each track, chosen by racing them all)
+    let set = [0, 1, 0, 2, 1, 3, 2, 3][(this.track - 1) % 8];
+    let n = this.season + this.track;
+    this.todo = ["slot0", "part" + set, "slot4", "part2", "slot8", "color" + n % content("paints").len(), "stripe" + n % 4, "hood" + (1 + n % (content("hoods").len() - 1)), "race"];
 }
 
 /* ---- A race ---- */
@@ -177,7 +229,7 @@ fn set_grid() {
     this.was = [#{}, #{}]; this.tap = [#{}, #{}];
     this.cars = []; this.kits = [];
     let track = track_of(this.track);
-    for p in 0..this.people { this.kits.push(kit_of(this.shops[p].build, p, ["You", "Player 2"][p], content("drivers")[p])); }
+    for p in 0..this.people { this.kits.push(kit_of(this.shops[p].build, p, [if demo() { "Blue" } else { "You" }, "Player 2"][p], content("drivers")[p])); }
     let all = content("rivals");
     if this.people < 2 || this.rivals_on {
         for k in 0..(4 - this.people) {
@@ -190,6 +242,8 @@ fn set_grid() {
             this.kits.push(kit);
         }
     }
+    // (A demo's driver is as quick as the best rival)
+    if demo() && this.people == 1 { this.kits[0].skill = 1.16; }
     for kit in this.kits { this.cars.push(car_of(kit)); }
     // The last on the grid are the people, side by side
     let n = this.path.len();
@@ -286,6 +340,7 @@ fn on_frame(seconds) {
     if now - this.seen > 5 && this.screen == "race" && this.race > 0.0 { this.wait = 3.0; }
     this.seen = now;
     this.time += seconds;
+    if demo() { this.demo_on(seconds); }
     if this.talk_frame(seconds) { return true; }
     if this.noted > 0.0 { this.noted -= seconds; }
     if this.screen != "race" && this.screen != "map" { return true; }
@@ -306,7 +361,7 @@ fn race_on(seconds) {
         for p in 0..this.people { this.wants(p); }
         return;
     }
-    this.race += seconds;
+    this.race += seconds; this.cheers = max(this.cheers - seconds, 0.0);
     for k in 0..this.cars.len() {
         if this.cars[k].out > 0.0 { this.come_back(k, seconds); continue; }
         let person = this.cars[k].human >= 0 && !this.auto && this.cars[k].done == 0;
@@ -319,7 +374,9 @@ fn race_on(seconds) {
     if this.blobs.len() > 0 { this.blobs_on(seconds); }
     if this.drops.len() > 0 { this.drops_on(seconds); }
     this.coins_on(seconds);
+    let was = []; for k in 0..this.people { was.push(this.cars[k].place); }
     this.places();
+    for k in 0..this.people { if this.cars[k].place < was[k] && this.race > 2.0 { this.cheers = 1.4; if this.cars[k].place == 1 { this.noise("cheer"); } } }
     // It ends when everybody watching is done
     let still = false;
     for k in 0..max(this.people, 1) { if this.cars[k].done == 0 { still = true; } }
@@ -353,8 +410,8 @@ fn new_lap(k) {
         let place = this.order.len();
         this.cars[k].done = place;
         this.cars[k].mood = if place == 1 { "joy" } else { "happy" }; this.cars[k].feel = 99.0;
-        if c.human >= 0 { sound(if place == 1 { "win" } else { "lap" }); this.say_at(c, nth(place) + "!", 0.11, "gold"); }
-    } else if c.human >= 0 && c.done == 0 { sound("lap"); if c.laps == laps - 1 { rise("Last lap!", 0.5, 0.7, 0.1, "light"); } }
+        if c.human >= 0 { this.cheers = 4.0; sound("cheer"); sound(if place == 1 { "win" } else { "lap" }); this.say_at(c, nth(place) + "!", 0.11, "gold"); }
+    } else if c.human >= 0 && c.done == 0 { sound("lap"); this.cheers = 2.0; if c.laps == laps - 1 { rise("Last lap!", 0.5, 0.7, 0.1, "light"); } }
 }
 fn nth(n) { n.to_string() + switch n { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" } }
 
@@ -762,8 +819,7 @@ fn scenery(land) {
         let v = luck(k * 5.3);
         let kind = if v < 0.42 { "tree" } else if v < 0.62 { "rock" } else if v < 0.8 { "bush" } else { "post" };
         let room = if kind == "tree" { 3.5 } else { 3.0 };
-        let taken = false; for f in this.fans { if distance(f[0], f[1], x, z) < 1.7 { taken = true; } }
-        if taken { continue; }
+        if this.taken(x, z, 1.7) { continue; }
         if !this.is_clear(x, z, -1, room) || put > 74 { continue; }
         if inside && kind == "tree" && !this.is_clear(x, z - 1.5, -1, 3.2) { kind = "bush"; }
         put += 1;
@@ -819,7 +875,11 @@ fn draw_race() {
     if model(name) { this.make_track(); end_model(); }
     solid_model(name, #{ });
     for w in this.pools { solid_block(#{ x: w[0], y: -0.32, z: w[1], w: this.wide * 2.0 - 0.02, h: 0.52, d: w[2] - 0.3, turn: w[3] * 57.29578, color: fade(land.water, 0.45), look: "water", flow: this.time * 0.5 }); }
-    for f in this.fans { let k = f[3] % 5; solid_goo(#{ name: "fan" + f[3], x: f[0], y: -0.1 + max(wave(5.0, f[3]), 0.0) * 0.25, z: f[1], size: 0.95, turn: f[2], color: ["pink", "gold", "sky", "goo", "violet"][k], wears: [["beanie"], ["party_hat"], ["flowers"], ["bow"], ["top_hat"]][k], mood: "joy" }); }
+    // (They're up for whoever plays passing somebody or jumping, and at the line)
+    let up = this.cheers > 0.0 || this.over > 0.0; for k in 0..this.people { if this.cars[k].up { up = true; } }
+    let glad = if up { 1.0 } else { 0.25 };
+    for f in this.stands { draw_stand(#{ x: f[0], y: -0.1, z: f[1], turn: f[2], seats: 4, rows: 1, size: 0.95, gap: 0.98, full: 1.0, color: land.rail, key: this.track * 100 + f[3], glad: glad }); }
+    if this.fans.len() > 0 { draw_fans(this.fans.map(|f| [f[0], -0.1, f[1], f[2]]), #{ size: 0.95, key: this.track * 100 + 99, glad: glad }); }
     for m in this.marks { let s = sin(m[3]); let c = cos(m[3]); for a in [-0.42, 0.42] { solid_block(#{ x: m[0] + c * a, y: m[1] + 0.015, z: m[2] - s * a, w: 0.17, h: 0.012, d: 0.5, turn: m[3] * 57.29578, color: fade("ink", min(m[4], 1.0) * 0.32) }); } }
     for i in 0..this.coins.len() {
         let c = this.coins[i];
@@ -1208,7 +1268,7 @@ fn status() {
 fn draw() {
     if this.screen == "garage" { this.draw_garage(); } else { this.draw_race(); }
     if this.screen != "garage" { this.weather(); }
-    if this.talking() { if this.screen == "garage" { plain_rect(0.0, 0.0, 1.0, 1.6, 0.0, "#1d1538b0"); } this.draw_talk(); return; }
+    if this.talking() { if this.screen == "garage" { plain_rect(-1.6, -0.5, 4.2, 2.6, 0.0, "#1d1538b0"); } this.draw_talk(); return; }
     switch this.screen { "map" => this.draw_map(), "garage" => (), "end" => this.draw_end(), _ => this.draw_hud() }
 }
 
@@ -1264,7 +1324,7 @@ fn draw_end() {
     let buttons = this.end_buttons();
     let title = ""; let says = "";
     if this.people == 1 {
-        title = if one.place == 1 { "You won!" } else { "You came " + nth(one.place) };
+        title = if one.place == 1 { if demo() { "Blue wins!" } else { "You won!" } } else { (if demo() { "Blue" } else { "You" }) + " came " + nth(one.place) };
         says = if one.found > 0 { "Prize " + one.prize + " + " + one.found + " found = " + (one.prize + one.found) + " coins" } else { "Prize: " + one.prize + " coins" };
     } else {
         let two = this.pay[1];
@@ -1419,7 +1479,7 @@ fn draw_garage() {
             let o = some[parse_int(id.sub_string(4))];
             text(o[1], b.x + b.w / 2.0, b.y + 0.225, fits(o[1], b.w - 0.02, 0.042), paint("light"));
             if o[3] { sign("check", b.x + b.w / 2.0 - 0.026, b.y + 0.248, 0.052, 0.05, paint("light")); }
-            else if o[4] { text("Yours", b.x + b.w / 2.0, b.y + 0.272, 0.037, paint("light")); }
+            else if o[4] { text(if demo() { "Blue's" } else { "Yours" }, b.x + b.w / 2.0, b.y + 0.272, 0.037, paint("light")); }
             else { let on = o[2] <= shop.coins; rect(b.x + 0.012, b.y + 0.247, b.w - 0.024, 0.052, 0.024, if on { paint("good") } else { paint("off") }); text("" + o[2], b.x + b.w / 2.0 + 0.018, b.y + 0.274, 0.038, paint("light")); sign("sun", b.x + b.w / 2.0 - 0.055, b.y + 0.257, 0.033, 0.033, paint("star")); }
         }
         else if id.starts_with("color") { let c = content("paints")[parse_int(id.sub_string(5))]; if build.color == c { rect(b.x - 0.004, b.y - 0.004, b.w + 0.008, b.h + 0.008, 0.03, paint("light")); } rect(b.x + 0.004, b.y + 0.004, b.w - 0.008, b.h - 0.008, 0.025, c); if build.color == c { sign("check", b.x + 0.022, b.y + 0.03, 0.042, 0.042, paint("light")); } }

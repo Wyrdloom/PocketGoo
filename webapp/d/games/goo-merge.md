@@ -36,7 +36,12 @@ Drag goos to other squares to line them up. Keep swords in front and wands behin
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-merge/5.webp" ratio="0.645">
 
-Press Fight and watch. Beat everyone on the other side to reach the next stage.
+Press Fight, and beat everyone on the other side to reach the next stage.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-merge/6.webp" ratio="0.645">
+
+In a fight a bucket fills with goo. Tip it over the other side once, when they stand close together.
 
 </app-guide-step>
 </app-guide>
@@ -62,7 +67,8 @@ With a controller, on a phone or a computer: choose with the stick or D-pad and 
 - A merged goo is a little stronger than the two it was made from, so merge whenever you can.
 - Your goos always come back after a battle.
 - If you lose, you still get coins. Add a goo or two and try again.
-- Every fifth stage has a boss.
+- Shield goos join from stage 4. They barely hit, but they stand a long time, so put them right in front.
+- Every fifth stage has a boss, who leaves a gift. Choose what suits your team, since you keep it for good.
 
 </webui-content>
 </webui-tabs>

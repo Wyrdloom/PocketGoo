@@ -1,6 +1,7 @@
 {
     "name": "Unscramble",
     "order": 4,
+    "demo": true,
     "category": "Word",
     "icon": "shuffle",
     "description": "See how many words you can make from a handful of letters.",
@@ -8,15 +9,15 @@
     "how": [
         "Tap letters to spell a word of three letters or more, then press **Enter**.",
         "Each letter tile can be used once in a word.",
-        "Find the number of words shown to win. One word uses every letter.",
-        "**Mix** moves the letters around, which often helps."
+        "Fill all the places to win. One word uses every letter, and it counts as three.",
+        "**Mix** moves the letters around, which often helps. **Hint** gives the start of a word that's still to find."
     ],
     "tips": [
         "Try common endings, such as S, ED, ER, and ING, when you have the letters.",
         "Swap the first letter of a word you've found. CAT gives BAT, HAT, and MAT.",
         "Press Mix when you're stuck. The same letters in a new order show new words."
     ],
-    "keys": "Type a word and press Enter. Press Backspace to take back a letter.",
+    "keys": "Type a word and press Enter. Press Backspace to take back a letter, and ? for a hint.",
     "pad_how": "Move with the stick or D-pad and press A to choose a letter. Press Y to enter the word, and B to take back a letter.",
     "pad": { "a": " ", "y": "Enter" },
     "background": "backdrop",
@@ -41,7 +42,7 @@
         "list": "#ffffff99",
         "faint": "#7a6f80",
         "tile": "#ffd97a",
-        "blank": "#ffffff80"
+        "blank": "#f7a9bcb3"
     },
     "pictures": {
         "mix": [{"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[0.0, 0.22], [0.62, 0.22], [0.62, 0.04], [1.0, 0.31], [0.62, 0.58], [0.62, 0.4], [0.0, 0.4]], "color": "tint"}, {"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[1.0, 0.6], [0.38, 0.6], [0.38, 0.42], [0.0, 0.69], [0.38, 0.96], [0.38, 0.78], [1.0, 0.78]], "color": "tint"}]
@@ -49,7 +50,8 @@
     "sounds": {
         "pick": { "wave": "sine", "from": 440, "to": 500, "time": 0.05, "volume": 0.2 },
         "word": { "wave": "triangle", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 },
-        "no": { "wave": "square", "from": 150, "to": 120, "time": 0.12, "volume": 0.12 }
+        "no": { "wave": "square", "from": 150, "to": 120, "time": 0.12, "volume": 0.12 },
+        "whole": { "wave": "triangle", "from": 523, "to": 1568, "time": 0.4, "volume": 0.45 }
     },
     "pieces": [
         {
@@ -58,21 +60,45 @@
             "text": "Del",
             "x": 0.02,
             "y": 1.04,
-            "w": 0.29,
+            "w": 0.2325,
             "h": 0.13,
             "key": "Backspace",
             "fill": "key",
             "color": "keytext",
             "label": "Delete"
         },
-        { "type": "button", "id": "mix", "picture": "mix", "text": "Mix", "x": 0.355, "y": 1.04, "w": 0.29, "h": 0.13, "key": "", "fill": "key", "color": "keytext" },
+        {
+            "type": "button",
+            "id": "mix",
+            "picture": "mix",
+            "text": "Mix",
+            "x": 0.2625,
+            "y": 1.04,
+            "w": 0.2325,
+            "h": 0.13,
+            "key": "",
+            "fill": "key",
+            "color": "keytext"
+        },
+        {
+            "type": "button",
+            "id": "hint",
+            "text": "Hint",
+            "x": 0.505,
+            "y": 1.04,
+            "w": 0.2325,
+            "h": 0.13,
+            "key": "?",
+            "fill": "key",
+            "color": "keytext"
+        },
         {
             "type": "button",
             "id": "enter",
             "text": "Enter",
-            "x": 0.69,
+            "x": 0.7475,
             "y": 1.04,
-            "w": 0.29,
+            "w": 0.2325,
             "h": 0.13,
             "key": "Enter",
             "fill": "tool",

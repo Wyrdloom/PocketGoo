@@ -97,6 +97,7 @@ fn share() { if this.screen == "show" { "I finished the squiggle of " + date_of(
 /* ---- Time and buttons ---- */
 
 fn on_frame(seconds) {
+    if demo() { this.demo_frame(seconds); }
     if this.talk_frame(seconds) { return true; }
     this.time += seconds; this.note_frame(seconds); this.mind_day();
     this.idea_time = max(this.idea_time - seconds, 0.0);
@@ -243,5 +244,44 @@ fn draw_show() {
 }
 fn draw() {
     if this.screen == "album" { this.draw_album(); } else if this.screen == "show" { this.draw_show(); } else { this.draw_paint(); }
+    this.draw_demo_plan(content("inks")[this.art.color]);
     this.draw_talk();
+}
+
+/* ---- A demo: it finishes squiggles of long ago, never the ones of today or tomorrow ---- */
+fn demo_frame(seconds) {
+    if this.auto != () && !this.demo_plays(seconds) { return; }
+    let n = if this.auto == () { 0 } else { this.auto.n + 1 };
+    if n % 6 == 0 { this.demo_open(n); this.told.push("start"); }
+    let all = demo_pictures().filter(|one| one[0] != squiggle_of(today()).name && one[0] != squiggle_of(today() + 1).name);
+    let one = all[n % all.len()];
+    // (A day whose squiggle is this one, the right way up)
+    let day = 9000 + n * 40; while squiggle_of(day).name != one[0] || day_dice(day, 4, 1) != 0 || day_dice(day, 2, 3) != 0 { day += 1; }
+    this.sketch_set([]); this.day = day; this.idea = 0;
+    let plan = [["wait", 1.2], ["spot", "idea"], ["wait", 1.2]];
+    let was = ["", -1, -1];
+    for s in one[1] {
+        if s[0] != was[0] { plan.push(["spot", "brush_" + s[0]]); }
+        if s[1] != was[1] { plan.push(["spot", "ink" + s[1]]); }
+        if s[2] != was[2] { plan.push(["spot", "wide" + s[2]]); }
+        was = s;
+        plan.push(["line", on_squiggle(day, if s.len() > 4 { s[3] } else { demo_curve(s[3]) })]);
+    }
+    this.auto.n = n; this.auto.plan = plan + [["wait", 0.8], ["spot", "done"], ["wait", 12.5], ["spot", "album"], ["wait", 2.0], ["spot", "back"]];
+}
+// Points around a squiggle, turned and placed as it is on its day
+fn on_squiggle(day, points) {
+    let turn = (day_dice(day, 21, 2) - 10) * 0.012; let size = 0.5 + day_dice(day, 10, 4) * 0.012; let cx = 0.5 + (day_dice(day, 21, 5) - 10) * 0.007; let cy = 0.48 + (day_dice(day, 21, 6) - 10) * 0.006;
+    points.map(|p| [cx + (p[0] * cos(turn) - p[1] * sin(turn)) * size, cy + (p[0] * sin(turn) + p[1] * cos(turn)) * size])
+}
+// What some squiggles turn into: their strokes as [brush, color, width, points], and a fifth for one with corners
+fn demo_pictures() {
+    let dot = |x, y| [[x, y], [x + 0.012, y + 0.004]];
+    let sun = |x, y| [[x, y - 0.11], [x + 0.1, y - 0.04], [x + 0.08, y + 0.08], [x - 0.06, y + 0.09], [x - 0.11, y - 0.02], [x, y - 0.11]];
+    [
+        ["spiral", [["goo", 1, 2, [[-0.6, 0.47], [-0.4, 0.43], [-0.1, 0.42], [0.25, 0.43], [0.5, 0.36], [0.62, 0.12], [0.66, -0.02]]], ["goo", 1, 0, [[0.64, -0.05], [0.6, -0.22]]], ["goo", 1, 0, [[0.68, -0.04], [0.76, -0.2]]], ["beads", 11, 1, dot.call(0.6, -0.24)], ["beads", 11, 1, dot.call(0.77, -0.22)], ["beads", 2, 1, [[-0.22, -0.1], [-0.1, -0.24], [0.08, -0.26], [0.24, -0.14], [0.3, 0.04]]], ["goo", 3, 2, [[-0.76, 0.57], [-0.3, 0.55], [0.3, 0.57], [0.76, 0.55]]], ["beads", 6, 2, [[-0.6, 0.55], [-0.2, 0.53], [0.2, 0.55], [0.6, 0.54]]]]],
+        ["zigzag", [["fill", 4, 1, [[-0.5, 0.17], [-0.3, -0.17], [-0.1, 0.18], [0.1, -0.17], [0.3, 0.18], [0.5, -0.17], [0.72, 0.2], [0.72, 0.5], [-0.72, 0.5], [-0.72, 0.4]], 1], ["fill", 2, 1, sun.call(-0.5, -0.42)], ["goo", 9, 1, [[-0.36, -0.03], [-0.3, 0.02], [-0.24, -0.04]]], ["goo", 9, 1, [[0.04, -0.03], [0.1, 0.02], [0.16, -0.04]]], ["goo", 3, 2, [[-0.75, 0.55], [-0.3, 0.46], [0.2, 0.54], [0.75, 0.46]]], ["fill", 6, 1, [[-0.1, 0.5], [-0.08, 0.3], [0.03, 0.24], [0.14, 0.3], [0.17, 0.5], [-0.1, 0.5]]], ["beads", 11, 1, dot.call(-0.02, 0.36)], ["beads", 11, 1, dot.call(0.08, 0.36)], ["goo", 10, 0, [[0.3, -0.45], [0.36, -0.5], [0.42, -0.45], [0.48, -0.5], [0.54, -0.45]]]]],
+        ["cloud", [["beads", 9, 2, [[-0.34, 0.02], [-0.1, -0.16], [0.12, -0.04], [0.32, 0.0]]], ["goo", 10, 1, [[-0.42, 0.13], [-0.3, 0.27], [-0.1, 0.24], [0.1, 0.29], [0.3, 0.24], [0.44, 0.07]]], ["fill", 11, 1, [[0.36, -0.13], [0.52, -0.2], [0.66, -0.08], [0.63, 0.1], [0.46, 0.12], [0.36, -0.12]]], ["line", 11, 2, [[-0.22, 0.27], [-0.23, 0.46]]], ["line", 11, 2, [[0.18, 0.28], [0.2, 0.46]]], ["beads", 9, 1, dot.call(0.5, -0.05)], ["beads", 9, 1, dot.call(0.59, -0.04)], ["goo", 3, 2, [[-0.76, 0.55], [-0.2, 0.52], [0.3, 0.55], [0.76, 0.52]]], ["fill", 2, 1, sun.call(-0.58, -0.44)]]],
+        ["bump", [["fill", 3, 1, [[-0.29, 0.17], [-0.23, 0.02], [-0.17, -0.1], [-0.09, -0.19], [0.0, -0.23], [0.09, -0.19], [0.17, -0.1], [0.23, 0.02], [0.29, 0.17], [-0.29, 0.18]]], ["goo", 7, 2, [[0.3, 0.17], [0.42, 0.12], [0.52, -0.02], [0.57, -0.06]]], ["beads", 11, 1, dot.call(0.57, -0.09)], ["goo", 7, 2, [[-0.18, 0.26], [-0.2, 0.36]]], ["goo", 7, 2, [[0.16, 0.26], [0.18, 0.36]]], ["beads", 2, 2, [[-0.1, -0.06], [0.0, -0.12], [0.1, -0.06]]], ["beads", 2, 2, [[-0.16, 0.09], [0.0, 0.05], [0.16, 0.09]]], ["goo", 4, 2, [[-0.76, 0.5], [-0.4, 0.44], [0.0, 0.5], [0.4, 0.44], [0.76, 0.5]]], ["fill", 2, 1, sun.call(0.5, -0.46)]]]
+    ]
 }

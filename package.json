@@ -11,6 +11,7 @@
     "test:ui": "playwright test --project=live-cdn --ui",
     "test:report": "playwright show-report",
     "games": "node tools/games.mjs",
+    "tests": "node tools/tests.mjs",
     "screenshots": "playwright test --config playwright.screenshots.config.mjs"
   },
   "devDependencies": {

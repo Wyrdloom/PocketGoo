@@ -11,7 +11,8 @@ fn start(puzzle) {
         places: [], folk: [], crew: [], mess: [], rows: first_rows(), lots: [0, 0, 0], missed: #{ food: 0, drink: 0, rest: 0, ride: 0 },
         sheet: "", pick: 0, lot: 1, tool: "", cur: [24, 3], keys: false, cx: 24.0, cz: 1.0, aim: (), far: false, from: (), laying: false,
         edit: (), trip: (), end: (), note: "", note_time: 0.0, time: 0.0, tick: 0.0, next_goo: 1.0, fast: false, away: (), thought: (),
-        counts: #{}, rides: [], busy: [], rests: [], still: [], pretty: [], talk: [], said: 0, quiet: 0.0, told: [], stick: (), pull: [0.0, 0.0], last_seen: (), began: false
+        counts: #{}, rides: [], busy: [], rests: [], still: [], pretty: [], talk: [], said: 0, quiet: 0.0, told: [], stick: (), pull: [0.0, 0.0], last_seen: (), began: false, invited: 0,
+        caller: (), met: [], owed: [], call_in: 40.0, last_call: -1
     };
     // A few things that were growing here already
     for at in [["tree", 19, 3], ["tree", 28, 2], ["tree", 17, 6], ["tree", 30, 5], ["flowers", 22, 5], ["flowers", 25, 5], ["flowers", 22, 2], ["flowers", 25, 2]] { let p = park.new_place(at[0], at[1], at[2], 0); p.made = -9.0; park.places.push(p); }
@@ -989,6 +990,7 @@ fn piece_spots() {
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.away != () { return card_spots([["take", "Collect"]]); }
+    if this.asking() { return this.caller_spots(); }
     if this.end != () { return card_spots([["on", "Done"], ["again", "Again"]]); }
     if this.trip != () { return [#{ id: "beside", x: 0.03, y: 1.46, w: 0.44, h: 0.11, label: if this.trip.beside { "Front seat" } else { "Watch from beside" } }, #{ id: "off", x: 0.73, y: 1.46, w: 0.24, h: 0.11, label: "Get off" }]; }
     let all = [];
@@ -1011,6 +1013,7 @@ fn spots() {
         all.push(#{ id: "rides", x: 0.345, y: bar_y(), w: 0.3, h: 0.125, label: "Coasters" });
         all.push(#{ id: "help", x: 0.66, y: bar_y(), w: 0.15, h: 0.125, label: "Helpers" });
         all.push(#{ id: "fast", x: 0.825, y: bar_y(), w: 0.145, h: 0.125, label: if this.fast { "Normal speed" } else { "Go faster" } });
+        let caller = this.caller_button(0.864, 0.44); if caller != () { all.push(caller); }
         return all;
     }
     let top = this.sheet_top();
@@ -1053,6 +1056,7 @@ fn car_cost(p) { [90, 180, 320, 520, 0][p.cars - 1] }
 
 fn on_spot(id) {
     if this.talk_spot(id) { return "keep"; }
+    if this.caller_spot(id) { return "keep"; }
     let at = id.split(" ");
     let n = this.at_place(this.pick);
     switch at[0] {
@@ -1108,7 +1112,7 @@ fn top_of(p) { this.look(); if is_track(p.k) { on_screen(p.x + 4.4, 2.6, front()
 
 fn on_press(x, y) {
     if this.trip != () { this.hands_up(); return "keep"; }
-    if this.talking() || this.away != () || this.end != () || y < 0.21 { return false; }
+    if this.talking() || this.away != () || this.asking() || this.end != () || y < 0.21 { return false; }
     if this.edit != () { if y > 1.1 { return false; } this.from = [x, y, this.edit.turn, 0.0, false]; return "keep"; }
     if y > this.sheet_top() { return false; }
     this.keys = false;
@@ -1198,6 +1202,8 @@ fn on_key(key) {
     let yes = key == "Enter" || key == " ";
     let back = key == "Backspace" || key == "Escape";
     if this.away != () { if yes { return this.on_spot("take") != false; } return false; }
+    if this.can_call() && this.caller_key(key) { return true; }
+    if this.asking() { return false; }
     if this.end != () { if yes || back { this.on_spot("on"); return true; } return false; }
     if this.trip != () { if yes || key == "ArrowUp" { this.hands_up(); return true; } if back { this.on_spot("off"); return true; } if key == "v" || key == "r" { this.on_spot("beside"); return true; } return false; }
     if this.edit != () {
@@ -1225,6 +1231,20 @@ fn on_key(key) {
     true
 }
 
+/* ---- Callers (see callers.rhai) ---- */
+
+fn can_call() { this.sheet == "" && this.tool == "" && this.edit == () && this.trip == () && this.end == () }
+fn caller_words(what, n) { if what == "cheer" { ["heart", "+" + n + " cheer"] } else { ["flower", n + " visitors"] } }
+fn caller_gives(what, n) {
+    if what == "cheer" {
+        this.mood = min(this.mood + n, 100.0);
+        for i in 0..this.folk.len() { this.folk[i].c = min(this.folk[i].c + n * 2.0, 100.0); this.folk[i].wish = "joy"; this.folk[i].wish_t = 3.0; }
+        return;
+    }
+    // They come through the gate one after another, in the morning when it's late (see go_on_by)
+    this.invited = (this.invited ?? 0) + n;
+}
+
 /* ---- Each moment ---- */
 
 fn on_frame(seconds) {
@@ -1236,6 +1256,7 @@ fn on_frame(seconds) {
     if this.talk_frame(seconds) || this.away != () || this.end != () { return true; }
     if this.trip != () { this.on_trip(seconds); return true; }
     if this.edit != () { this.edit_eye(seconds); return true; }
+    if this.can_call() && this.callers_frame(seconds) { return true; }
     if this.aim != () {
         let part = min(seconds * 6.0, 1.0);
         this.cx += (this.aim[0] - this.cx) * part; this.cz += (this.aim[1] - this.cz) * part;
@@ -1280,6 +1301,7 @@ fn go_on_by(seconds) {
     this.next_goo -= seconds;
     if this.next_goo <= 0.0 {
         this.next_goo = 0.7 + random() * 1.1;
+        if (this.invited ?? 0) > 0 && this.t > 8.8 && this.t < 18.0 && this.folk.len() < setting("crowd") { this.invited -= 1; this.next_goo = 0.35; let one = this.new_goo(); one.c = 80.0; this.folk.push(one); return; }
         if this.t > 8.8 && this.t < 19.8 && this.folk.len() < min(this.draws().to_int(), setting("crowd") - 24 + min(this.star, 4) * 6) { let one = this.new_goo(); this.folk.push(one); }
     }
 }
@@ -1902,7 +1924,7 @@ fn draw_trip() {
     badge("" + (v * 7.0).to_int() + " km/h", 0.03, 0.03, 0.3);
     badge("" + (at.y * 3.0).to_int() + " m up", 0.67, 0.03, 0.3);
     if this.trip.wait > 0.0 { let name = this.name_of(p); text(name, 0.5, 0.42, fits(name, 0.9, 0.11), "light"); text("Hold on!", 0.5, 0.54, 0.07, "gold"); }
-    else if this.trip.gone < 6.0 { hint("Tap to put your hands up!", 1.38); }
+    else if this.trip.gone < 6.0 && !demo() { hint("Tap to put your hands up!", 1.38); }
     for b in this.spots() { plate(b, if b.id == "beside" { "ridec" } else { "shade" }); text(if b.id == "off" { "Get Off" } else if this.trip.beside { "Front Seat" } else { "Watch From Beside" }, b.x + b.w / 2.0, b.y + b.h / 2.0, fits(b.label, b.w - 0.05, 0.043), "light"); }
 }
 fn draw_building() {
@@ -1985,5 +2007,57 @@ fn draw() {
         plate(b, "good"); text("Done", b.x + b.w / 2.0, b.y + b.h / 2.0, 0.052, "light");
         return;
     }
-    if this.sheet == "" { this.draw_bar(spots); } else { this.draw_sheet(spots); }
+    if this.asking() { this.draw_caller(); return; }
+    if this.sheet == "" { this.draw_bar(spots); this.draw_caller_button(0.864, 0.44); } else { this.draw_sheet(spots); }
+}
+
+/* ---- A demo ---- */
+// A park with rides already is looked after: something new is built beside a path, and then somebody rides a coaster
+
+fn watch_start() {
+    this.watch_set(0); this.told = content("tale").keys(); this.coins = 3000 + random(2000); this.lot = random(2); this.cx = [17.0, 24.0, 31.0][random(3)];
+    // (All of it has stood here for a while, so nothing is still being put up)
+    for p in this.places { p.made = -9.0; }
+    this.find_doors();
+    // (The whole park first, and a ride)
+    this.plan = ["zoom", ["wait", 3.0], "zoom", "rides", ["wait", 1.2], "ride"];
+}
+fn next_press() {
+    if this.asking() { return this.watch_answer(); }
+    if this.end != () { return #{ act: ["spot", "on"], aim: 3.0 }; }
+    if this.trip != () { return if this.trip.arms <= 0.0 && this.trip.v > 5.0 { #{ act: ["press", 0.5, 0.75], aim: 0.0, rest: 2.0 } } else { () }; }
+    if this.tool != "" {
+        let at = this.watch_place(this.tool);
+        if at == () || this.acts > 40 { return ["spot", "ready"]; }
+        this.acts += 40;
+        return at;
+    }
+    let next = this.from_plan();
+    if next != () { return next; }
+    if this.sheet != "" { return ["spot", "close"]; }
+    for n in this.rides { if this.places[n].st == "broken" { let at = mark_at(this.places[n]); if at != () && at.x > 0.08 && at.x < 0.92 && at.y > 0.3 && at.y < 1.3 { return #{ act: ["press", at.x, at.y], aim: 1.0 }; } } }
+    if this.caller != () { return ["spot", "caller"]; }
+    this.acts = this.acts % 40 + 1;
+    switch this.acts {
+        1 | 3 | 6 => { let all = []; for k in ["balloons", "slush", "buns", "ice", "flowers", "tree", "fountain"] { if content(k).star <= this.star && this.cost_of(k) <= this.coins { all.push(k); } } this.plan = ["build", "make " + all[random(all.len())]]; }
+        // (Along the rides, and back at the end of them)
+        2 | 5 => { return if this.cx > 32.0 { ["pull", 0.2, 0.9, 0.75, 0.9] } else { ["pull", 0.8, 0.9, 0.25, 0.9] }; }
+        4 => { this.plan = ["rides", ["wait", 1.2], "ride"]; }
+        7 => { this.plan = ["zoom", ["wait", 3.0], "zoom"]; }
+        _ => return "next"
+    }
+    this.from_plan()
+}
+// Where a thing goes: the free place nearest to the middle of the view, beside a path
+fn watch_place(k) {
+    this.look();
+    let best = (); let least = 9.0;
+    for z in 0..8 { for x in max(this.cx.to_int() - 6, 1)..min(this.cx.to_int() + 7, 47) {
+        if this.can_place(k, x, z) != "" || !(this.is_path(x, z + 1) || this.is_path(x, z - 1)) { continue; }
+        let at = on_screen(x + 0.5, 0.25, z + 0.5);
+        if at == () || at.x < 0.08 || at.x > 0.8 || at.y < 0.4 || at.y > 1.35 { continue; }
+        let far = abs(at.x - 0.5) + abs(at.y - 0.85);
+        if far < least { least = far; best = ["press", at.x, at.y]; }
+    } }
+    best
 }

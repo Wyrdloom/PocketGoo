@@ -11,9 +11,12 @@ fn kind_of(card) { let k = card % 100; if k >= 80 { k - 80 + 13 } else { k % 20 
 fn family_of(card) { let k = card % 100; if k >= 80 { -1 } else { k / 20 } }
 fn kind_name(kind) { if kind < 9 { "" + (kind + 1) } else { ["Nap", "Turnabout", "Splash", "Gift", "Any Goo", "Rainbow"][kind - 9] } }
 fn name_of(card) { let f = family_of(card); if f < 0 { kind_name(kind_of(card)) } else { families()[f] + " " + kind_name(kind_of(card)) } }
-fn sides() { level().goos + 1 }
-fn goo_of(side) { content("goos")[side - 1] }
-fn who(side) { if side == 0 { "You" } else { goo_of(side).who } }
+// How many sit down at a new match (a demo has the whole table, the hardest one)
+fn sides() { if demo() { 4 } else { level().goos + 1 } }
+// (A demo plays your cards as The King would)
+fn goo_of(side) { content("goos")[if side == 0 { 2 } else { side - 1 }] }
+fn you(side) { side == 0 && !demo() }
+fn who(side) { if side == 0 { if demo() { "Blue" } else { "You" } } else { goo_of(side).who } }
 
 fn start(puzzle) {
     let game = #{ hands: [], heap: [], pile: [], family: 0, way: 1, turn: 0, phase: "play", wait: 1.2, to_say: 0.0, called: true, crowns: [], first: 0, round: 0, card: -1, last_taken: -1, dry: [], quip: "", quip_of: 0, quip_left: 0.0, says: "", winner: -1, over: false, turns: 0 };
@@ -44,7 +47,7 @@ fn order_of(card) { (card % 100) * 10 + card / 100 }
 fn top() { this.heap[this.heap.len() - 1] }
 fn matches(card, top, family) { let f = family_of(card); f < 0 || f == family || (family_of(top) >= 0 && kind_of(card) == kind_of(top)) }
 fn can_play(card) { matches(card, this.top(), this.family) }
-fn after(side) { (side + this.way + sides()) % sides() }
+fn after(side) { (side + this.way + this.hands.len()) % this.hands.len() }
 fn any_fits(side) { for card in this.hands[side] { if this.can_play(card) { return true; } } false }
 
 // Takes cards from the pile, which is made again from the heap when it runs out
@@ -83,10 +86,10 @@ fn act(side, kind) {
     let next = this.after(side);
     let skip = false;
     switch kind {
-        9 => { this.says = who(next) + if next == 0 { " nap for a turn" } else { " naps for a turn" }; skip = true; }
-        10 => { this.way = 0 - this.way; next = this.after(side); this.says = "The other way around!"; if sides() == 2 { skip = true; this.says = "Around, and back to " + if side == 0 { "you" } else { who(side) }; } }
-        11 => { this.take_cards(next, 2); this.says = who(next) + if next == 0 { " get splashed. Two more cards" } else { " gets splashed. Two more cards" }; skip = true; if next > 0 { this.quip_from(next, "ouch"); } }
-        14 => { for other in 0..sides() { if other != side { this.take_cards(other, 1); } } this.says = "Rainbow! A card for everybody else"; }
+        9 => { this.says = who(next) + if you(next) { " nap for a turn" } else { " naps for a turn" }; skip = true; }
+        10 => { this.way = 0 - this.way; next = this.after(side); this.says = "The other way around!"; if this.hands.len() == 2 { skip = true; this.says = "Around, and back to " + if you(side) { "you" } else { who(side) }; } }
+        11 => { this.take_cards(next, 2); this.says = who(next) + if you(next) { " get splashed. Two more cards" } else { " gets splashed. Two more cards" }; skip = true; if next > 0 { this.quip_from(next, "ouch"); } }
+        14 => { for other in 0..this.hands.len() { if other != side { this.take_cards(other, 1); } } this.says = "Rainbow! A card for everybody else"; }
         _ => {}
     }
     if kind > 8 && side > 0 && kind != 12 { this.quip_from(side, "act"); }
@@ -98,7 +101,7 @@ fn give(side, card) {
     let to = this.after(side);
     this.hands[side].remove(this.hands[side].index_of(card)); this.hands[to].push(card);
     this.hands[0].sort(|a, b| order_of(a) - order_of(b));
-    this.says = who(side) + (if side == 0 { " give " } else { " gives " }) + (if to == 0 { "you" } else { who(to) }) + " a card";
+    this.says = who(side) + (if you(side) { " give " } else { " gives " }) + (if you(to) { "you" } else { who(to) }) + " a card";
     sound("gift");
     this.turn = to;
     this.check_last(side);
@@ -116,7 +119,7 @@ fn end_call(caught) {
     if caught {
         this.take_cards(side, 1);
         this.says = who(side) + " forgot to say it! One more card";
-        if side > 0 { this.quip_from(side, "ouch"); } else { this.quip_from(1 + random(level().goos), "caught"); }
+        if side > 0 { this.quip_from(side, "ouch"); } else { this.quip_from(1 + random(this.hands.len() - 1), "caught"); }
         sound("oh");
     }
     this.card = -1; this.phase = "play"; this.wait = 0.9;
@@ -131,7 +134,7 @@ fn draw_one() {
 fn win_round(side) {
     this.winner = side; this.phase = "round"; this.wait = 1.0; this.crowns[side] += 1; this.first = side;
     this.over = this.crowns[side] == 2;
-    if side == 0 { fireworks(["c0", "c1", "c2", "c3"], 0.4); sound("won"); this.quip_from(1 + random(level().goos), "lose"); } else { sound("oh"); this.quip_from(side, "win"); }
+    if side == 0 { fireworks(["c0", "c1", "c2", "c3"], 0.4); sound("won"); this.quip_from(1 + random(this.hands.len() - 1), "lose"); } else { sound("oh"); this.quip_from(side, "win"); }
 }
 
 /* ---- The goos ---- */
@@ -178,7 +181,68 @@ fn goo_plays() {
 
 /* ---- Playing ---- */
 fn yours() { this.turn == 0 && this.wait <= 0.0 && !this.over }
+/* ---- A demo: it plays by itself, for every side, at the full table ---- */
+// What it's about to press is marked for a second first. It says "Last card!" in time, catches goos that forget, keeps a
+// card that goes on everything when it draws one, and deals match after match for ever.
+
+fn demo_begin() {
+    let games = if this.auto == () { 0 } else { this.auto.games + 1 };
+    let next = start(());
+    for key in next.keys() { this[key] = next[key]; }
+    this.auto = #{ games: games, t: 0.0, pick: "", on: "" };
+}
+// Marks what's next, and presses it a second later
+fn demo_choose(id) {
+    if this.auto.pick != id { this.auto.pick = id; this.auto.t = 0.0; sound("tap"); }
+    else if this.auto.t >= 1.0 { this.auto.pick = ""; this.auto.t = 0.0; this.on_spot(id); }
+}
+fn demo_turn() {
+    let hand = this.hands[0];
+    if this.phase == "family" {
+        let chosen = this.card;
+        this.demo_choose("f" + pick_family(hand.filter(|c| c != chosen)));
+    } else if this.phase == "gift" { this.demo_choose("c" + hand.index_of(pick_gift(hand))); }
+    else if this.phase == "drawn" {
+        this.demo_choose(if family_of(this.card) < 0 && hand.len() > 2 { "keep" } else { "c" + hand.index_of(this.card) });
+    } else {
+        // (Chosen once, so it doesn't change its mind while it's marked)
+        if this.auto.pick == "" {
+            let card = pick_card(hand, this.table_of(0));
+            this.demo_choose(if card < 0 { "pile" } else { "c" + hand.index_of(card) });
+        } else { this.demo_choose(this.auto.pick); }
+    }
+}
+fn demo_frame(seconds) {
+    if this.auto == () { this.demo_begin(); }
+    this.auto.t += seconds;
+    if this.quip_left > 0.0 { this.quip_left -= seconds; }
+    if this.round == 1 && this.turns == 0 && this.quip == "" { this.quip_from(1, "start"); }
+    // (How long what's on the table has been there)
+    let now = this.phase + this.turn + "." + this.turns;
+    if this.auto.on != now { this.auto.on = now; this.auto.t = 0.0; this.auto.pick = ""; }
+    if this.wait > 0.0 { this.wait -= seconds; return true; }
+    if this.phase == "round" {
+        if this.over { if this.auto.t > 6.0 { this.demo_begin(); } }
+        else if this.auto.t > 4.0 { this.on_spot("on"); }
+        return true;
+    }
+    if this.phase == "call" {
+        this.to_say -= seconds;
+        if this.card == 0 && !this.called { if this.auto.t > 1.0 { this.on_spot("call"); } }
+        else if !this.called && this.auto.t > 1.3 { this.on_spot("catch"); }
+        else if this.to_say <= 0.0 { this.end_call(false); }
+        return true;
+    }
+    if this.turn > 0 { this.goo_plays(); return true; }
+    // (A moment to look at the table first)
+    if this.auto.pick != "" || this.auto.t > 0.6 { this.demo_turn(); }
+    true
+}
+// Around whatever a demo is about to press
+fn demo_mark(x, y, w, h) { frame(x - 0.012, y - 0.012, w + 0.024, h + 0.024, 0.03, 0.01 + abs(wave(5.0, 0)) * 0.004, "gold"); }
+
 fn on_frame(seconds) {
+    if demo() { return this.demo_frame(seconds); }
     if this.quip_left > 0.0 { this.quip_left -= seconds; }
     if this.round == 1 && this.turns == 0 && this.quip == "" { this.quip_from(1, "start"); }
     if this.wait > 0.0 { this.wait -= seconds; return true; }
@@ -195,7 +259,7 @@ fn on_frame(seconds) {
     this.quip_left > 0.0
 }
 fn call_button() { #{ id: "call", x: 0.2, y: 0.885, w: 0.6, h: 0.12, label: "Last card!", key: "l" } }
-fn seat(side) { let n = level().goos; #{ x: [[0.5], [0.27, 0.73], [0.18, 0.5, 0.82]][n - 1][side - 1], y: if n == 3 && side != 2 { 0.27 } else { 0.21 } } }
+fn seat(side, n) { #{ x: [[0.5], [0.27, 0.73], [0.18, 0.5, 0.82]][n - 1][side - 1], y: if n == 3 && side != 2 { 0.27 } else { 0.21 } } }
 fn row_sizes() {
     let n = this.hands[0].len();
     if n < 8 { [n] } else if n < 21 { [n - n / 2, n / 2] } else { [n - n / 3 * 2, n / 3, n / 3] }
@@ -216,7 +280,7 @@ fn spots() {
     if this.phase == "round" { if !this.over && this.wait <= 0.0 { all.push(#{ id: "on", x: 0.25, y: 0.86, w: 0.5, h: 0.125, label: "Next round", key: "n" }); } return all; }
     if this.phase == "call" {
         if this.card == 0 { all.push(call_button()); }
-        else if !this.called { let s = seat(this.card); all.push(#{ id: "catch", x: s.x - 0.14, y: s.y - 0.13, w: 0.28, h: 0.3, label: "Catch " + who(this.card) + ", who forgot to say last card", key: "l" }); }
+        else if !this.called { let s = seat(this.card, this.hands.len() - 1); all.push(#{ id: "catch", x: s.x - 0.14, y: s.y - 0.13, w: 0.28, h: 0.3, label: "Catch " + who(this.card) + ", who forgot to say last card", key: "l" }); }
         return all;
     }
     if !this.yours() { return all; }
@@ -255,14 +319,14 @@ fn on_spot(id) {
 
 /* ---- Telling ---- */
 fn finished() {
-    if !this.over || this.wait > 0.0 { return false; }
+    if demo() || !this.over || this.wait > 0.0 { return false; }
     #{ won: this.winner == 0, text: if this.winner == 0 { "Two crowns! You win the match." } else { who(this.winner) + " wins the match. Another game?" } }
 }
 fn told() {
-    if this.phase == "round" { return who(this.winner) + if this.winner == 0 { " win the round!" } else { " wins the round" }; }
-    if this.phase == "call" { return if this.card == 0 { "Quick, say it!" } else if this.called { who(this.card) + " has one card left" } else { who(this.card) + " forgot to say it. Tap them!" }; }
+    if this.phase == "round" { return who(this.winner) + if demo() && this.over { " wins the match!" } else if you(this.winner) { " win the round!" } else { " wins the round" }; }
+    if this.phase == "call" { return if you(this.card) { "Quick, say it!" } else if this.called { who(this.card) + " has one card left" } else { who(this.card) + " forgot to say it. Tap them!" }; }
     if this.says != "" && (this.wait > 0.0 || this.turn > 0 || this.says.starts_with("Needs")) { return this.says; }
-    if this.turn > 0 { return who(this.turn) + " is thinking"; }
+    if this.turn > 0 || demo() { return who(this.turn) + " is thinking"; }
     if this.phase == "family" { return "Which family is next?"; }
     if this.phase == "gift" { return "Pick a card to give to " + who(this.after(0)); }
     if this.phase == "drawn" { return "It fits! Play it, or keep it"; }
@@ -341,7 +405,7 @@ fn draw_table() {
     }
 }
 fn draw_seat(side) {
-    let s = seat(side); let goo_it = goo_of(side); let n = this.hands[side].len(); let on = this.turn == side && this.phase != "round" && this.phase != "call";
+    let s = seat(side, this.hands.len() - 1); let goo_it = goo_of(side); let n = this.hands[side].len(); let on = this.turn == side && this.phase != "round" && this.phase != "call";
     let size = 0.2 + if on { abs(wave(3.0, 0)) * 0.008 } else { 0.0 };
     let forgot = this.phase == "call" && this.card == side && !this.called;
     if on || forgot { glow(s.x - 0.17, s.y - 0.16, 0.34, 0.34, 0.12, fade(if forgot { "gold" } else { "#ffffff" }, 0.45)); }
@@ -365,9 +429,9 @@ fn draw_family_mark() {
 }
 fn draw() {
     this.draw_table();
-    for side in 1..sides() { this.draw_seat(side); }
+    for side in 1..this.hands.len() { this.draw_seat(side); }
     // Every card has a place, also in the pile and in the others' hands, so it glides from there to the next
-    for side in 1..sides() { let s = seat(side); for card in this.hands[side] { glide(card + "x", s.x - 0.08); glide(card + "y", s.y); } }
+    for side in 1..this.hands.len() { let s = seat(side, this.hands.len() - 1); for card in this.hands[side] { glide(card + "x", s.x - 0.08); glide(card + "y", s.y); } }
     let px = 0.225; let py = 0.59; let w = 0.162;
     let n = this.pile.len();
     for i in max(n - 6, 0)..n { glide(this.pile[i] + "x", px); glide(this.pile[i] + "y", py); }
@@ -387,6 +451,9 @@ fn draw() {
         let x = glide(card + "x", p.x); let y = glide(card + "y", p.y - if mine && live && this.phase != "gift" { 0.024 } else { 0.0 });
         face(card, x, y, p.w, live);
     }
+    let marked = if this.auto == () { "" } else { this.auto.pick };
+    if marked.starts_with("c") { let p = places[parse_int(marked.sub_string(1))]; demo_mark(p.x, p.y - 0.024, p.show, p.w * 1.45); }
+    else if marked == "pile" { demo_mark(px - 0.025, py - 0.025, w + 0.03, w * 1.45 + 0.03); }
     for c in 0..this.crowns[0] { sign("crown", 0.03 + c * 0.075, 0.915, 0.07, 0.058, "gold"); }
 
     if this.quip_left > 0.0 && this.quip != "" { this.draw_quip(); }
@@ -394,6 +461,7 @@ fn draw() {
         rect(0.03, 0.51, 0.94, 0.34, 0.05, "shade"); text("Which family is next?", 0.5, 0.55, 0.046, "light");
         for f in 0..4 { let x = 0.055 + f * 0.2275; rect(x, 0.59, 0.2075, 0.23, 0.04, family_color(f)); sign(family_sign(f), x + 0.045, 0.612, 0.118, 0.118, "paper"); text(families()[f], x + 0.104, 0.778, 0.044, "light"); }
         draw_button(#{ x: 0.34, y: 0.9, w: 0.32, h: 0.1 }, "Not yet", "soft", true);
+        if marked.starts_with("f") { demo_mark(0.055 + parse_int(marked.sub_string(1)) * 0.2275, 0.59, 0.2075, 0.23); }
         return;
     }
     if this.phase == "call" && this.card == 0 {
@@ -403,13 +471,13 @@ fn draw() {
         return;
     }
     if this.phase == "round" && !this.over && this.wait <= 0.0 { draw_button(#{ x: 0.25, y: 0.86, w: 0.5, h: 0.125 }, "Next round", "good", true); return; }
-    if this.phase == "drawn" && mine { draw_button(#{ x: 0.3, y: 0.9, w: 0.4, h: 0.1 }, "Keep it", "blue", true); return; }
+    if this.phase == "drawn" && mine { draw_button(#{ x: 0.3, y: 0.9, w: 0.4, h: 0.1 }, "Keep it", "blue", true); if marked == "keep" { demo_mark(0.3, 0.9, 0.4, 0.1); } return; }
     let words = this.told(); let size = fits(words, 0.66, 0.042); let wide = min(words.len() * size * 0.55 + 0.08, 0.76);
     rect(0.5 - wide / 2.0, 0.925, wide, 0.07, 0.035, if mine { "good" } else { "shade" }); text(words, 0.5, 0.962, size, "light");
 }
 fn draw_quip() {
-    let s = seat(this.quip_of); let size = fits(this.quip, 0.86, 0.04); let wide = this.quip.len() * size * 0.54 + 0.07;
+    let s = seat(this.quip_of, this.hands.len() - 1); let size = fits(this.quip, 0.86, 0.04); let wide = this.quip.len() * size * 0.54 + 0.07;
     let x = limit(s.x - wide / 2.0, 0.02, 0.98 - wide);
-    let top = if level().goos == 3 && this.quip_of != 2 { 0.055 } else { 0.0 };
+    let top = if this.hands.len() == 4 && this.quip_of != 2 { 0.055 } else { 0.0 };
     rect(x, 0.012, wide, 0.07, 0.034, "paper"); plain_rect(s.x - 0.014, 0.066, 0.028, 0.028, 0.004, "paper", 45); text(this.quip, x + wide / 2.0, 0.049, size, "ink");
 }

@@ -28,12 +28,14 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Open a new café from scratch? You'll lose this one, and everybody's stories.",
     "settings": {"part": 3, "tip": 5},
     "levels": [],
     "pieces": [],
     "pictures": {},
     "content": {
+        "demo": [{"told":["start","shop","all"],"served":80,"own":{"table2":0,"lamps":1,"rug":2,"plant":0,"curtains":1,"table3":2,"paint":0,"machine":1,"clock":2,"books":0,"flowers":1,"fire":2,"table4":0,"tiles":1,"cat":2,"lights":0,"tank":1,"piano":2,"tree":0,"cakes":1},"gifts":["posy","tock","biscuit","barnacle","hum","knot","wren","king"]}],
         "cups": [
             {"id": "mug", "name": "Mug", "words": "a mug", "from": 0},
             {"id": "glass", "name": "Glass", "words": "a tall glass", "from": 0},

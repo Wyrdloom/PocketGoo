@@ -3,6 +3,9 @@
 
 fn start(puzzle) {
     let cards = deck();
+    // (A demo's deals are ones the hints were seen to win. Cards are taken from the end)
+    let deal = if demo() { pick(watch_deals(level().draw)) } else { () };
+    if deal != () { cards = []; for c in 0..52 { cards.push(c); } cards = shuffled(cards, deal); }
     let down = [];
     let up = [];
     for i in 0..7 {
@@ -11,7 +14,71 @@ fn start(puzzle) {
         down.push(column);
         up.push([cards.pop()]);
     }
-    #{ stock: cards, waste: [], home: [0, 0, 0, 0], down: down, up: up, finishing: false, wait: 0.0 }
+    #{ stock: cards, waste: [], home: [0, 0, 0, 0], down: down, up: up, finishing: false, wait: 0.0, tip: (), hints: 0, deal: deal }
+}
+
+/* ---- A demo: it shows what the hint would, and does it ---- */
+fn watch_deals(draw) { if draw == 1 { [227, 41, 212, 216, 206, 265, 282, 91] } else { [272, 15, 53, 41, 123, 176, 133, 54] } }
+fn watch_key() { "" + this.deal }
+fn next_press() {
+    // (A deal that goes on far too long is given up, so the demo never goes around for good)
+    this.turns = (this.turns ?? 0) + 1;
+    if this.turns > 600 { return "next"; }
+    if this.finishing { return (); }
+    if this.all_open() { return ["spot", "finish"]; }
+    let best = this.best_move();
+    if best == () { return if this.stock.len() + this.waste.len() > 0 { ["spot", "s"] } else { "next" }; }
+    let from = best[0]; let to = best[1];
+    if from == "s" { return #{ act: ["spot", "s"], aim: 0.3, rest: 0.25 }; }
+    this.tip = #{ from: from, to: to, more: true, says: best[2] };
+    if to.starts_with("h") { return #{ act: ["spot", from], aim: 0.6, rest: 0.25 }; }
+    let i = column_of(to); let n = this.up[i].len();
+    #{ act: ["carry", from, if n == 0 { to } else { to + "-" + (n - 1) }], aim: 0.6, rest: 0.25 }
+}
+
+/* ---- Hints: first the card, then where it goes ---- */
+
+// The best thing to do now, as [the spot to take from, the spot it goes to, words], or nothing
+fn best_move() {
+    let ends = [];
+    if this.waste.len() > 0 { ends.push("w"); }
+    for i in 0..7 { if this.up[i].len() > 0 { ends.push("c" + i + "-" + (this.up[i].len() - 1)); } }
+    // Home first, unless a lower card of the other color may still need it
+    for id in ends {
+        let card = this.cards_at(id)[0]; let suit = card / 13; let n = card % 13;
+        if this.home[suit] == n && (n < 2 || (this.home[(suit + 1) % 4] >= n - 1 && this.home[(suit + 3) % 4] >= n - 1)) { return [id, "h" + suit, "This one can go home."]; }
+    }
+    // Then what turns over a covered card, from the fullest column
+    let best = (); let most = 0;
+    for i in 0..7 {
+        if this.up[i].len() == 0 || this.down[i].len() <= most { continue; }
+        for to in 0..7 { if to != i && this.fits_column(this.up[i][0], to) { most = this.down[i].len(); best = ["c" + i + "-0", "c" + to, "This would turn a card over."]; break; } }
+    }
+    if best != () { return best; }
+    // A column that a king could use
+    if this.waste.len() > 0 { let card = this.waste[this.waste.len() - 1]; for to in 0..7 { if this.fits_column(card, to) { return ["w", "c" + to, "This one fits in a column."]; } } }
+    for id in ends { let card = this.cards_at(id)[0]; if this.home[card / 13] == card % 13 { return [id, "h" + card / 13, "This one can go home."]; } }
+    // Part of a column, when what's under it then goes home
+    for i in 0..7 { for n in 1..this.up[i].len() {
+        let under = this.up[i][n - 1];
+        if this.home[under / 13] != under % 13 { continue; }
+        for to in 0..7 { if to != i && this.fits_column(this.up[i][n], to) { return ["c" + i + "-" + n, "c" + to, "What's under this one could go home."]; } }
+    } }
+    // A card further down the pile
+    for card in this.pile_shows() {
+        let fits = this.home[card / 13] == card % 13;
+        for to in 0..7 { if this.fits_column(card, to) { fits = true; } }
+        if fits { return ["s", "s", "There's still one for you in the pile."]; }
+    }
+    ()
+}
+
+// The cards that come to the top when the pile is gone through, and once more from its start
+fn pile_shows() {
+    let order = this.waste; let i = this.stock.len() - 1; while i >= 0 { order.push(this.stock[i]); i -= 1; }
+    let all = []; let n = order.len(); if n == 0 { return all; }
+    for first in [this.waste.len(), 0] { let at = first; while at < n { at = min(n, at + level().draw); all.push(order[at - 1]); } }
+    all
 }
 
 fn left(i) { 0.011 + i * 0.1405 }
@@ -89,6 +156,7 @@ fn go_column(id, i) {
 }
 
 fn on_spot(id) {
+    this.tip = ();
     this.dealt = id == "s";
     if id == "s" {
         if this.stock.len() == 0 {
@@ -111,6 +179,7 @@ fn on_spot(id) {
 }
 
 fn on_drop(id, over) {
+    this.tip = ();
     this.dealt = false;
     if over.starts_with("h") { return this.go_home(id); }
     let to = column_of(over);
@@ -122,9 +191,20 @@ fn all_open() {
     this.stock.len() == 0 && this.waste.len() < 2
 }
 
-fn shows(id) { this.all_open() && !this.finishing }
+fn shows(id) { if id == "hint" { return !this.all_open(); } this.all_open() && !this.finishing }
 
-fn on_button(id) { this.finishing = true; true }
+fn on_button(id) {
+    if id == "hint" {
+        if this.tip != () { if this.tip.more { return false; } this.tip.more = true; sound("idea"); return "keep"; }
+        let best = this.best_move();
+        this.hints = (this.hints ?? 0) + 1;
+        this.tip = if best == () { #{ from: "", to: "", more: true, says: "I see nothing good from here. Undo a few and try another way." } } else { #{ from: best[0], to: best[1], more: best[0] == "s", says: best[2] } };
+        sound("idea");
+        return "keep";
+    }
+    this.finishing = true;
+    true
+}
 
 fn on_frame(seconds) {
     let ids = if this.waste.len() > 0 { ["w"] } else { [] };
@@ -132,9 +212,9 @@ fn on_frame(seconds) {
     this.finish_cards(seconds, ids)
 }
 
-fn finished() { this.home == [13, 13, 13, 13] }
+fn finished() { if this.home == [13, 13, 13, 13] { #{ won: true, text: "Every card is home!" + with_hints(this.hints) } } else { false } }
 
-fn status() { "Pile: " + this.stock.len() + ". Home: " + this.cards_home() + " of 52" }
+fn status() { if this.tip != () { return this.tip.says; } "Pile: " + this.stock.len() + ". Home: " + this.cards_home() + " of 52" }
 
 fn draw() {
     let w = wide();
@@ -170,6 +250,16 @@ fn draw() {
         for card in this.cards_at(moving) {
             hold_card(card, x + held.dx, y + held.dy + n * 0.06, w, h);
             n += 1;
+        }
+    }
+    if !this.all_open() {
+        draw_nudge(if this.tip != () { this.tip.says } else { "" + this.cards_home() + " of 52 home" });
+        if this.tip != () {
+            for s in this.spots() {
+                // (A column's place to go is its last card)
+                let here = s.id == this.tip.from || (this.tip.more && (s.id == this.tip.to || (this.tip.to.starts_with("c") && column_of(s.id) == column_of(this.tip.to) && s.id.ends_with("-" + (this.up[column_of(s.id)].len() - 1)))));
+                if here { let by = 0.003 + 0.004 * wave(1.6, 0); frame(s.x - by, s.y - by, s.w + by * 2.0, s.h + by * 2.0, 0.02, 0.012, if s.id == this.tip.from { "hint" } else { "hint2" }); }
+            }
         }
     }
 }

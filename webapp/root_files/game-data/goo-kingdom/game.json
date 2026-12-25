@@ -34,6 +34,7 @@
  "daily": false,
  "timer": false,
  "keep": true,
+    "demo": true,
  "start_over": "Start a new kingdom? You'll lose this one, and the endings you've found.",
  "settings": {},
  "levels": [],
@@ -358,6 +359,7 @@
   }
  },
  "content": {
+        "demo": [{"talk":[],"told":["start","send","open1","open2","open3","done0","done1","done2","done3"],"line":[],"open":3,"season":9,"have":[44,61,38,52],"team":["sprig","pebble","glim","tumble"],"lands":[{"p":100,"law":0,"sad":-1,"deco":0,"came":0},{"p":64,"law":2,"sad":-1,"deco":0,"came":0},{"p":58,"law":1,"sad":-1,"deco":0,"came":0},{"p":0,"law":-1,"sad":-1,"deco":0,"came":0}]},{"talk":[],"told":["start","send","open1","open2","open3","done0","done1","done2","done3"],"line":[],"open":4,"season":17,"have":[58,42,46,61],"team":["sprig","pebble","glim","tumble","king"],"lands":[{"p":100,"law":0,"sad":-1,"deco":0,"came":0},{"p":100,"law":2,"sad":-1,"deco":0,"came":0},{"p":88,"law":1,"sad":-1,"deco":0,"came":0},{"p":66,"law":1,"sad":-1,"deco":0,"came":0}]}],
   "people": {
    "you": {
     "who": "You",

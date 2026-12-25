@@ -220,3 +220,89 @@ fn no_press_after_the_last_move_loses_the_win() {
         assert!(won);
     });
 }
+
+#[test]
+fn a_demo_plays_every_arena_by_itself() {
+    let mut game = open("paint-fight", 0, 4).unwrap();
+    // (Whatever was being looked at, it starts from the menu)
+    press_spot(&mut game, "solo");
+    game.set_demo(true);
+    let (mut frames, mut matches, mut was_over) = (0, 0, false);
+    let (mut splats, mut used, mut claimed, mut fell, mut rose) = ([0; 2], 0, false, false, false);
+    let mut was = [(10.0, 24.0), (10.0, 2.0)];
+    while matches <= ARENAS {
+        game.frame(0.05).unwrap();
+        frames += 1;
+        // (What it shows is drawn without a fault)
+        if frames % 10 == 0 { game.items(false).unwrap(); }
+        assert!(frames < 30_000, "the demo is stuck: {}", game.state());
+        let state = game.state();
+        // (Nothing pressed reaches it, and no story waits to be read)
+        assert!(!game.pointer(PointerPhase::Down, 0.88, 1.5).unwrap() && !game.key("Enter").unwrap());
+        assert!(!game.is_finished() && state["talk"].as_array().unwrap().is_empty());
+        let screen = state["vs"]["screen"].as_str().unwrap();
+        if screen == "play" {
+            assert_eq!(state["vs"]["foe"], 3, "it isn't the hardest goo");
+            assert_eq!(state["vs"]["arena"], matches % ARENAS);
+            for s in 0..2 {
+                let goo = &state["goos"][s];
+                let now = (num(&goo["x"]), num(&goo["z"]));
+                if state["phase"] == "play" {
+                    if num(&goo["air"]) > 0.36 { splats[s] += 1; }
+                    // (Through a door, to the same place across)
+                    if state["vs"]["arena"] == 3 && (now.0 - was[s].0).hypot(now.1 - was[s].1) > 3.0 { used += 1; }
+                }
+                was[s] = now;
+            }
+            claimed |= state["owners"].as_array().unwrap().iter().any(|f| f[2].as_i64() != Some(0));
+            fell |= state["fallen"].as_i64() == Some(3);
+            rose |= state["up"] == true;
+        }
+        let over = screen == "over";
+        if over && !was_over {
+            matches += 1;
+            println!("arena {}: {:?} covered", state["vs"]["arena"], state["count_of"]);
+        }
+        was_over = over;
+    }
+    println!("splats {splats:?}, doors {used}");
+    assert!(splats[0] > 5 && splats[1] > 5, "a side hardly splatted: {splats:?}");
+    assert!(used > 0, "no door was ever used");
+    assert!(claimed && fell && rose, "a fountain, the falling edge, or the walls were never seen: {claimed} {fell} {rose}");
+    assert!(game.state()["goos"][0]["at"].is_array(), "blue's thumb doesn't show");
+}
+
+/// Two computer painters once only painted over each other along the far wall, and never got to the near half.
+#[test]
+fn the_computer_keeps_moving_and_covers_both_halves() {
+    // (The first arena, at the frame rate and among the seeds that videos are filmed with)
+    many(3, |i| {
+        let seed = [3, 4, 7][i];
+        let mut game = open("paint-fight", 0, seed).unwrap();
+        game.set_demo(true);
+        let mut was: Option<(f64, [(f64, f64); 2])> = None;
+        let mut farthest = [0.0_f64; 2];
+        for _ in 0..3000 {
+            game.frame(1.0 / 30.0).unwrap();
+            let state = game.state();
+            if state["phase"] != "play" { continue; }
+            let time = num(&state["time"]);
+            let now = [0, 1].map(|s| (num(&state["goos"][s]["x"]), num(&state["goos"][s]["z"])));
+            let (since, from) = *was.get_or_insert((time, now));
+            for s in 0..2 { farthest[s] = farthest[s].max((now[s].0 - from[s].0).hypot(now[s].1 - from[s].1)); }
+            // Every few seconds, each has got somewhere
+            if time - since >= 4.0 {
+                assert!(farthest[0] > 3.0 && farthest[1] > 3.0, "seed {seed}: one stayed in one spot before {time:.0} s: {farthest:?}");
+                (was, farthest) = (Some((time, now)), [0.0; 2]);
+            }
+            if time >= 30.0 {
+                for half in [0..13, 13..26] {
+                    let bare = half.clone().flat_map(|r| (0..20).map(move |c| (r, c))).filter(|&(r, c)| state["floor"][r][c] == 0).count();
+                    assert!(bare < 50, "seed {seed}: {bare} squares of rows {half:?} are still bare at 30 s");
+                }
+                return;
+            }
+        }
+        panic!("seed {seed}: the match never got to 30 s");
+    });
+}

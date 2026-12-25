@@ -1,6 +1,7 @@
 {
  "name": "Daily Path",
  "order": 0,
+ "demo": true,
  "icon": "map",
  "description": "Cross a small field in the fewest steps, over ice, falling planks, and a sleepy cow. A new one each day, the same for everybody.",
  "keywords": "daily puzzle, path puzzle, shortest path, fewest moves, sliding puzzle, ice puzzle, logic, daily challenge, 3d",

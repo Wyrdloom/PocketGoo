@@ -33,8 +33,8 @@ fn seen(game: &mut Player) -> (Vec<Place>, Vec<(u32, Place)>) {
     game.items(false).unwrap();
     let scene = game.scene().unwrap();
     let cups = scene.solids.iter().filter(|s| s.form == Form::Can && (is(s.color, [0xe8, 0x41, 0x5f]) || is(s.color, [0xbf, 0xe6, 0xff]))).map(|s| s.at).collect();
-    // (Fumble is far larger)
-    let goos = scene.solids.iter().filter(|s| s.form == Form::Goo && s.face.is_some() && s.size[0] < 1.0).map(|s| ((s.color[0] * 255.0) as u32, s.at)).collect();
+    // (Fumble is far larger, and those who watch sit behind the table)
+    let goos = scene.solids.iter().filter(|s| s.form == Form::Goo && s.face.is_some() && s.size[0] < 1.0 && s.at[2] > -3.5).map(|s| ((s.color[0] * 255.0) as u32, s.at)).collect();
     (cups, goos)
 }
 

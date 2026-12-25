@@ -211,7 +211,7 @@ fn quiz_boxes() { [[0.1, 0.5, 0.2, 0.2], [0.4, 0.5, 0.2, 0.2], [0.7, 0.5, 0.2, 0
 fn quiz_name(option, i) { "" + option }
 fn quiz_says(q) { "One more than " + q.options[0] + "." }
 fn host(x, y, size, mood) { goo(#{ x: x, y: y, size: size, color: "#3366cc", mood: if mood == "" { "happy" } else { mood } }); }
-fn draw() { if this.quiz_top() { return; } this.quiz_cards(); this.quiz_host("Which is one more?"); }
+fn draw() { if this.quiz_top() { return; } this.quiz_cards(); this.quiz_host("Which is one more?"); this.quiz_outs(); }
 fn finished() { this.quiz_end() }
 fn status() { this.quiz_status() }
 fn spots() { this.quiz_spots() }
@@ -220,27 +220,75 @@ fn on_key(key) { this.quiz_key(key) }
 fn on_frame(seconds) { this.quiz_frame(seconds) }
 "##;
 
-/// A right answer goes on by itself and a wrong one waits, no question comes twice, and the tenth ends it.
+fn quiz(seed: u64) -> Player {
+    let data = json!({ "name": "Test", "background": "#ffffff", "height": 1.5, "levels": [{ "name": "One", "hard": 1 }] });
+    Player::new(&data.to_string(), QUIZ, 0, seed, "").unwrap()
+}
+
+fn spot_ids(game: &mut Player) -> Vec<String> {
+    game.items(true).unwrap();
+    game.spots().iter().map(|s| s.id.clone()).collect()
+}
+
+/// A right answer goes on by itself, a wrong one gives a second look and then waits, no question comes twice, and the tenth
+/// ends it.
 #[test]
 fn a_quiz_asks_ten_different_questions() {
-    let data = json!({ "name": "Test", "background": "#ffffff", "height": 1.5, "levels": [{ "name": "One", "hard": 1 }] });
-    let mut game = Player::new(&data.to_string(), QUIZ, 0, 3, "").unwrap();
+    let mut game = quiz(3);
     for at in 0..10 {
-        game.items(true).unwrap();
-        assert_eq!((game.state()["at"].as_i64(), game.spots().len()), (Some(at), 3));
-        let wrong = at % 5 == 2;
-        game.key(if wrong { "1" } else { "2" }).unwrap();
-        game.items(true).unwrap();
-        let ids: Vec<_> = game.spots().iter().map(|s| s.id.as_str()).collect();
-        assert_eq!(ids, if wrong { vec!["next"] } else { vec![] });
+        assert_eq!((game.state()["at"].as_i64(), spot_ids(&mut game).len()), (Some(at), 4));
+        // The third is right on the second look, and the eighth isn't at all.
+        if at % 5 == 2 {
+            game.key("1").unwrap();
+            assert_eq!(spot_ids(&mut game), ["1", "2"]);
+            game.key("1").unwrap();
+            assert_eq!(game.state()["picked"], -1, "what's out can't be chosen");
+        }
+        let wrong = at == 7;
+        game.key(if wrong { "3" } else { "2" }).unwrap();
+        assert_eq!(spot_ids(&mut game), if wrong { vec!["next"] } else { vec![] });
         for _ in 0..40 { game.frame(0.05).unwrap(); }
         assert_eq!(game.state()["at"].as_i64(), Some(if wrong { at } else { at + 1 }));
         if wrong { game.key("n").unwrap(); }
     }
     let seen = game.state()["seen"].as_array().unwrap().iter().map(Value::to_string).collect::<std::collections::BTreeSet<_>>();
-    assert_eq!((seen.len(), game.state()["right"].as_i64()), (10, Some(8)));
+    assert_eq!((seen.len(), game.state()["right"].as_i64(), game.state()["second"].as_i64()), (10, Some(8), Some(1)));
     let status = game.status().unwrap();
     assert!(status.finished && status.won, "{status:?}");
+}
+
+/// Ruling one out takes a wrong answer away, three times in a round, and never the last wrong one.
+#[test]
+fn a_quiz_rules_out_only_wrong_answers() {
+    for seed in 1..9 {
+        let mut game = quiz(seed);
+        for left in [2, 1, 0] {
+            game.key("h").unwrap();
+            assert_eq!(game.state()["clues"], left);
+            let ids = spot_ids(&mut game);
+            assert!(ids.len() == 2 && ids.contains(&"1".to_string()), "{ids:?}");
+            game.key("h").unwrap();
+            assert_eq!(game.state()["clues"], left);
+            game.key("2").unwrap();
+            for _ in 0..40 { game.frame(0.05).unwrap(); }
+        }
+        assert!(!spot_ids(&mut game).contains(&"rule".to_string()));
+        assert_eq!(game.state()["right"], 3);
+    }
+}
+
+/// A round saved before there were second looks can be played on.
+#[test]
+fn a_quiz_from_before_second_looks_goes_on() {
+    let mut game = quiz(3);
+    let mut saved: Value = serde_json::from_str(&game.save()).unwrap();
+    for name in ["outs", "gone", "second", "run", "clues", "says", "since"] {
+        assert!(saved["state"].as_object_mut().unwrap().remove(name).is_some(), "{name}");
+    }
+    assert!(game.restore(&saved.to_string()).unwrap());
+    for key in ["1", "2"] { spot_ids(&mut game); game.key(key).unwrap(); }
+    for _ in 0..40 { game.frame(0.05).unwrap(); }
+    assert_eq!((&game.state()["at"], &game.state()["second"]), (&json!(1), &json!(1)));
 }
 
 /// Saves from before the story kept how long a line had been there still go on.
@@ -471,12 +519,14 @@ fn somebody_talking_wears_their_clothes() {
 }
 
 #[test]
-fn an_end_cards_goo_wears_what_it_is_given() {
-    let card = |wears: &str| {
-        let script = format!(r##"fn start(puzzle) {{ #{{}} }} fn draw() {{ draw_card(#{{ title: "Done", good: true, stars: 2, goo: "#33aa66", wears: {wears} }}, [["on", "Next"]]); }} fn finished() {{ false }}"##);
+fn an_end_cards_goo_wears_what_it_is_given_and_it_can_have_no_buttons() {
+    let card = |wears: &str, buttons: &str| {
+        let script = format!(r##"fn start(puzzle) {{ #{{}} }} fn draw() {{ draw_card(#{{ title: "Done", good: true, stars: 2, goo: "#33aa66", wears: {wears} }}, {buttons}); }} fn finished() {{ false }}"##);
         Player::new(r##"{ "name": "Card", "background": "#ffffff", "height": 1.5 }"##, &script, 0, 5, "").unwrap().items(true).unwrap().len()
     };
-    assert!(card(r#"["crown"]"#) > card("[]"));
+    let next = r#"[["on", "Next"]]"#;
+    assert!(card(r#"["crown"]"#, next) > card("[]", next));
+    assert!(card("[]", "[]") > 0);
 }
 
 /// Pages of two and three levels, with everything a journey can change, and none a day.
@@ -733,7 +783,7 @@ fn a_paper_to_draw_on_keeps_undoes_and_goes_by_link() {
     "#;
     let mut player = Player::new(&data, &script, 0, 1, "").unwrap();
     let count = |player: &Player| player.state()["art"]["lines"].as_array().unwrap().len();
-    let mut spot = |player: &mut Player, id: &str| { player.items(false).unwrap(); player.act(&json!(["spot", id])).unwrap(); };
+    let spot = |player: &mut Player, id: &str| { player.items(false).unwrap(); player.act(&json!(["spot", id])).unwrap(); };
     spot(&mut player, "ink2");
     player.act(&json!(["pull", 0.2, 0.2, 0.6, 0.4])).unwrap();
     spot(&mut player, "brush_drip");
@@ -760,4 +810,52 @@ fn a_paper_to_draw_on_keeps_undoes_and_goes_by_link() {
     player.key_up("ArrowRight");
     player.key("Enter").unwrap();
     assert!(count(&player) > all.as_array().unwrap().len());
+}
+
+#[test]
+fn a_crowd_sits_on_its_stand_in_the_teams_colors_and_jumps_when_glad() {
+    let script = r##"
+        fn start(puzzle) { #{ glad: 0.0, away: false } }
+        fn on_frame(seconds) { true }
+        fn finished() { false }
+        fn draw() {
+            camera(0, 3, 12, 0, 1, 0, 40);
+            draw_stand(#{ x: 0, y: 0, z: 0, seats: 6, rows: 2, full: 1.0, flags: false, glad: this.glad, colors: if this.away { ["#00ff00"] } else { ["#ff0000"] } });
+            draw_fans([[3, 0, 0], [4, 0, 1, 90]], #{ colors: ["#0000ff"], flags: false });
+        }
+    "##;
+    let mut game = Player::new(r##"{ "name": "Test", "description": "A test", "how": ["Watch"], "background": "#ffffff", "height": 1 }"##, script, 0, 1, "").unwrap();
+    let goos = |game: &mut Player| {
+        game.frame(0.02).unwrap();
+        game.animate(0.02);
+        game.items(false).unwrap();
+        game.scene().unwrap().solids.iter().filter(|s| s.face.is_some()).map(|s| (s.at, s.color)).collect::<Vec<_>>()
+    };
+    let still = goos(&mut game);
+    assert_eq!(still.len(), 14, "twelve seats, and two who stand about");
+    let of = |all: &[([f32; 3], [f32; 4])], part: usize| all.iter().filter(|(_, c)| c[part] > 0.9 && c.iter().take(3).sum::<f32>() < 1.1).count();
+    assert_eq!((of(&still, 0), of(&still, 2)), (12, 2));
+    let top = |all: &[([f32; 3], [f32; 4])]| all.iter().map(|(at, _)| at[1]).fold(0.0, f32::max);
+    let quiet = (0..50).map(|_| top(&goos(&mut game))).fold(0.0, f32::max);
+    game.act(&json!(["set", { "glad": 1.0 }])).unwrap();
+    let glad = (0..50).map(|_| top(&goos(&mut game))).fold(0.0, f32::max);
+    assert!(glad > quiet + 0.15, "quiet {quiet}, glad {glad}");
+    // Another team's side
+    game.act(&json!(["set", { "away": true }])).unwrap();
+    assert_eq!(of(&goos(&mut game), 1), 12);
+}
+
+#[test]
+fn one_of_a_thing_has_no_s() {
+    let script = r##"
+        fn start(puzzle) { #{ n: 0 } }
+        fn draw() { }
+        fn finished() { false }
+        fn status() { counted(this.n, "move") }
+    "##;
+    let mut game = Player::new(r##"{ "name": "Test", "description": "A test", "how": ["Watch"], "background": "#ffffff", "height": 1 }"##, script, 0, 1, "").unwrap();
+    for (n, said) in [(0, "0 moves"), (1, "1 move"), (2, "2 moves")] {
+        game.act(&json!(["set", { "n": n }])).unwrap();
+        assert_eq!(game.status().unwrap().status, said);
+    }
 }

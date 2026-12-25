@@ -128,6 +128,42 @@ fn on_frame(seconds) {
     true
 }
 
+/* ---- The demo ---- */
+
+// The end of a week, with a few memories in the album already
+fn watch_start() {
+    this.hush();
+    this.day = 4; this.total = 30; this.stars = [3, 2, 3];
+    for m in shuffled(content("memories")).extract(0, 9) { this.found.push(m.id); }
+}
+// How well an answer leaves the moods, less being better
+fn judge(a) {
+    let bad = 0;
+    for i in 0..4 { let v = this.moods[i] + a[2][i]; bad += (v - 10) * (v - 10) + if v < 4 || v > most() - 4 { 200 } else { 0 }; }
+    if a.len() > 3 { bad - 14 } else { bad }
+}
+fn next_press() {
+    if this.page >= 0 {
+        // A look at a memory in the album
+        if this.look != "" { this.read = true; return #{ act: ["spot", "unlook"], aim: 2.4, rest: 0.6 }; }
+        for s in this.spots() { if this.read != true && s.id.starts_with("m ") { return #{ act: ["spot", s.id], aim: 1.2, rest: 0.4 }; } }
+        if this.read != true && this.page < 3 { return #{ act: ["spot", "after"], aim: 0.8, rest: 0.6 }; }
+        this.read = true;
+        return #{ act: ["spot", "shut"], aim: 0.8, rest: 0.4 };
+    }
+    if this.phase == "week" { if this.end_seen != true { this.end_seen = true; return ["wait", 4.0]; } return "next"; }
+    if this.phase == "evening" {
+        if this.end_seen != this.day { this.end_seen = this.day; this.read = false; return ["wait", 3.0]; }
+        return #{ act: ["spot", if this.read == false { "album" } else { "on" }], aim: 0.8, rest: 0.8 };
+    }
+    if this.phase != "visit" || this.walk < 1.0 { return (); }
+    if this.end_seen != this.total { this.end_seen = this.total; return ["wait", 1.2 + this.now.s.len() * 0.028]; }
+    let yes = this.judge(this.now.y) <= this.judge(this.now.n);
+    // Slid to the side of the answer, or the answer is pressed
+    if this.total % 3 == 2 { return #{ act: ["spot", if yes { "yes" } else { "no" }], aim: 1.0, rest: 0.4 }; }
+    #{ act: ["pull", 0.5, 0.86, if yes { 0.76 } else { 0.24 }, 0.86, if yes { 0.8 } else { 0.2 }, 0.84], aim: 0.5, rest: 0.4 }
+}
+
 /* ---- Touch and keys ---- */
 
 fn memory_pages() { [["Friends' Stories", 0, 12], ["More Stories", 12, 12], ["Muddled Days", 24, 8], ["Weeks to Remember", 32, 6]] }
@@ -345,7 +381,7 @@ fn draw_got() {
 }
 fn draw_album() {
     let p = memory_pages()[this.page]; let list = content("memories"); let people = content("people");
-    plain_rect(-0.6, -0.4, 2.2, 2.6, "#241b4ae6");
+    plain_rect(-1.6, -0.4, 4.2, 2.6, "#241b4ae6");
     rect(0.05, 0.035, 0.9, 0.13, 0.05, paint("shade")); text(p[0], 0.5, 0.08, 0.06, "light");
     text("" + this.found.len() + " of " + list.len() + " memories", 0.5, 0.133, 0.036, "gold");
     for i in 0..p[2] {
@@ -363,7 +399,7 @@ fn draw_album() {
     }
     if this.look != "" {
         let m = memory(this.look); let who = people[m.who];
-        plain_rect(-0.6, -0.4, 2.2, 2.6, "#1a1238b0");
+        plain_rect(-1.6, -0.4, 4.2, 2.6, "#1a1238b0");
         rect(0.07, 0.35, 0.86, 0.94, 0.06, "panel"); rect(0.1, 0.38, 0.8, 0.4, 0.045, mix(who.color, "#ffffff", 0.55));
         goo_wearing(#{ name: "look " + m.id, x: 0.36, y: 0.45, size: 0.28, color: who.color, eyes: who.eyes ?? "round", mood: "joy" }, who.wears);
         sign(m.sign, 0.76, 0.65, 0.1, 0.1, "gold");

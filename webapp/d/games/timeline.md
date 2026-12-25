@@ -26,7 +26,7 @@ Its year is shown once it's placed. A wrong guess goes where it should have gone
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/timeline/3.webp" ratio="0.667">
 
-Place all seven to finish.
+Place all seven to finish. They start far apart and end up close together, and two nudges can close off half the places.
 
 </app-guide-step>
 </app-guide>
@@ -39,7 +39,7 @@ Everyone gets the same daily game, and a new one starts at midnight. Press **New
 
 ## Controls
 
-On a keyboard: move with the arrow keys and press Enter to place the event.
+On a keyboard: move with the arrow keys and press Enter to place the event. Press H for a nudge.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses.
 

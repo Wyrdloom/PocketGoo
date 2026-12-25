@@ -1,9 +1,11 @@
 // Goo Merge. Your side is 5 squares across and 3 deep, and theirs the same, behind it. A team is #{ id, kind, level, at },
-// where kind is "sword" or "wand" and `at` is a square from 0, front row first. In a fight, `fighters` has everyone's places.
+// where kind is "sword", "wand", or "shield" and `at` is a square from 0, front row first. In a fight, `fighters` has everyone's places.
 // A goo of level 1 is worth 1, and each level is worth twice the one before. A stage's other side is worth `worth(stage)`.
+// Each boss that's beaten leaves a gift to choose, counted in `gifts` by its id in the content. In a fight, `splash` is how full
+// the one bucket of goo is that can be tipped over the other side.
 
 fn start(puzzle) {
-    let game = #{ stage: 1, coins: setting("coins"), team: [], foes: [], fighters: [], shots: [], next_id: 1, chosen: -1, phase: "plan", time: 0.0, turn: 0, wait: 0.0, paid: 0, merges: 0, squares: [] };
+    let game = #{ stage: 1, coins: setting("coins"), team: [], foes: [], fighters: [], shots: [], next_id: 1, chosen: -1, phase: "plan", time: 0.0, turn: 0, wait: 0.0, paid: 0, merges: 0, gifts: #{}, offers: [], splash: 0.0, squares: [] };
     game.meet();
     look();
     for i in 0..15 {
@@ -35,7 +37,7 @@ fn meet() {
         let level = level_of(if many == 1 { left } else { left / many * (0.7 + random() * 0.8) });
         while boss && [6, 7, 8].contains(order[i]) { i += 1; }
         if i >= order.len() { break; }
-        this.foe(if order[i] >= 5 && random() < 0.6 { "wand" } else { "sword" }, level, order[i], false);
+        this.foe(if order[i] >= 5 && random() < 0.6 { "wand" } else if this.stage > 7 && order[i] < 5 && random() < 0.35 { "shield" } else { "sword" }, level, order[i], false);
         left -= 2.0 ** (level - 1);
         many -= 1;
         i += 1;
@@ -56,32 +58,66 @@ fn who(at) { for i in 0..this.team.len() { if this.team[i].at == at { return i; 
 fn free() { for at in if this.team.len() < 15 { [2, 1, 3, 0, 4, 7, 6, 8, 5, 9, 12, 11, 13, 10, 14] } else { [] } { if this.who(at) < 0 { return at; } } -1 }
 fn free_back() { for at in [7, 6, 8, 5, 9, 12, 11, 13, 10, 14, 2, 1, 3, 0, 4] { if this.who(at) < 0 { return at; } } -1 }
 
+/* ---- Gifts from bosses, and the kinds there are ---- */
+
+// (Shield goos join at the fourth stage)
+fn kinds() { if this.stage > 3 { ["sword", "wand", "shield"] } else { ["sword", "wand"] } }
+fn buy_box(i) { let n = this.kinds().len(); let w = if n == 2 { 0.29 } else { 0.212 }; #{ x: 0.03 + i * (w + 0.0155), w: w } }
+fn fight_box() { if this.kinds().len() == 2 { #{ x: 0.65, w: 0.32 } } else { #{ x: 0.716, w: 0.254 } } }
+fn gift(id) { (this.gifts ?? #{})[id] ?? 0 }
+fn gifts_due() { let had = 0; for n in (this.gifts ?? #{}).values() { had += n; } (this.stage - 1) / 5 - had }
+fn offer() {
+    this.phase = "gift";
+    this.offers = [];
+    let all = content("gifts").map(|g| g.id);
+    for i in 0..3 { this.offers.push(all.remove(random(all.len()))); }
+    sound("gift");
+}
+fn gift_named(id) { for g in content("gifts") { if g.id == id { return g; } } () }
+
 /* ---- Planning ---- */
 
 fn look() { camera(0.0, 12.6, 9.2, 0.0, 0.0, 0.62, 29); }
 
 fn buttons() { [["on", if this.phase == "won" { "Stage " + this.stage } else { "Get ready again" }]] }
 fn spots() {
-    if this.phase == "fight" { return []; }
+    if this.phase == "fight" { return [#{ id: "splash", x: 0.2, y: 1.365, w: 0.6, h: 0.155, label: if (this.splash ?? 0.0) >= 1.0 { "Tip the bucket" } else { "The bucket is still filling" } }]; }
+    if this.phase == "gift" { let all = []; for i in 0..3 { let g = gift_named(this.offers[i]); all.push(#{ id: "gift" + i, x: 0.08, y: 0.55 + i * 0.215, w: 0.84, h: 0.195, label: g.name + ". " + g.says }); } return all; }
     if this.phase != "plan" { return if this.wait > 0.0 { [] } else { card_spots(this.buttons()) }; }
     let all = this.squares;
     for i in 0..all.len() {
         let t = this.who(i);
-        all[i].label = if t < 0 { "Empty square " + (i + 1) } else { (if this.team[t].kind == "sword" { "Sword goo " } else { "Wand goo " }) + this.team[t].level };
+        all[i].label = if t < 0 { "Empty square " + (i + 1) } else { switch this.team[t].kind { "sword" => "Sword goo ", "shield" => "Shield goo ", _ => "Wand goo " } + this.team[t].level };
         all[i].drag = t >= 0;
     }
-    all.push(#{ id: "sword", x: 0.03, y: 1.365, w: 0.29, h: 0.155, label: "Add a sword goo for " + this.price() + " coins" });
-    all.push(#{ id: "wand", x: 0.34, y: 1.365, w: 0.29, h: 0.155, label: "Add a wand goo for " + this.price() + " coins" });
-    all.push(#{ id: "fight", x: 0.65, y: 1.365, w: 0.32, h: 0.155, label: "Fight" });
+    let i = 0;
+    for kind in this.kinds() { let b = this.buy_box(i); all.push(#{ id: kind, x: b.x, y: 1.365, w: b.w, h: 0.155, label: "Add a " + kind + " goo for " + this.price() + " coins" }); i += 1; }
+    let b = this.fight_box();
+    all.push(#{ id: "fight", x: b.x, y: 1.365, w: b.w, h: 0.155, label: "Fight" });
     all
 }
 
-fn on_key(key) { if key == "f" && this.phase == "plan" { this.on_spot("fight") } else { false } }
+fn on_key(key) { if key == "f" && this.phase == "plan" { this.on_spot("fight") } else if key == "f" && this.phase == "fight" { this.on_spot("splash") } else { false } }
 
 fn on_spot(id) {
     switch id {
-        "on" => { this.phase = "plan"; this.fighters = []; sound("tap"); return true; }
-        "sword" | "wand" => return this.buy(id),
+        "on" => { this.phase = "plan"; this.fighters = []; sound("tap"); if this.gifts_due() > 0 { this.offer(); } return true; }
+        "gift0" | "gift1" | "gift2" => {
+            let g = this.offers[parse_int(id.sub_string(4))];
+            if this.gifts == () { this.gifts = #{}; }
+            this.gifts[g] = this.gift(g) + 1;
+            this.phase = "plan"; this.offers = [];
+            sound("win"); fireworks(["l1", "gold", "l3", "l7"], 0.7);
+            // (Somebody with a long way behind them has a few to choose)
+            if this.gifts_due() > 0 { this.offer(); }
+            return true;
+        }
+        "splash" => {
+            if (this.splash ?? 0.0) < 1.0 { sound("no"); return true; }
+            this.tip();
+            return true;
+        }
+        "sword" | "wand" | "shield" => return this.buy(id),
         "fight" => {
             if this.team.len() == 0 { sound("no"); rise("Add a goo first", 0.5, 1.2, 0.06, "warn"); return true; }
             this.begin_fight();
@@ -129,7 +165,7 @@ fn put(from, to) {
 }
 
 fn buy(kind) {
-    let at = if kind == "sword" { this.free() } else { this.free_back() };
+    let at = if kind != "wand" { this.free() } else { this.free_back() };
     if at < 0 { sound("no"); rise("Merge to make room", 0.5, 1.2, 0.06, "warn"); return true; }
     if this.coins < this.price() { sound("no"); rise("Fight for more coins", 0.5, 1.2, 0.06, "warn"); return true; }
     this.coins -= this.price();
@@ -142,16 +178,41 @@ fn buy(kind) {
 /* ---- Fighting ---- */
 
 fn begin_fight() {
-    this.phase = "fight"; this.chosen = -1; this.time = 0.0; this.shots = []; this.fighters = [];
+    this.phase = "fight"; this.splash = 0.0; this.chosen = -1; this.time = 0.0; this.shots = []; this.fighters = [];
     for side in [true, false] {
         for t in if side { this.team } else { this.foes } {
             let p = place(t.at, side);
             let boss = !side && t.boss == true;
-            let hp = 10.0 * strong(t.level) * (if t.kind == "wand" { 0.6 } else { 1.0 });
-            this.fighters.push(#{ id: t.id, mine: side, kind: t.kind, level: t.level, boss: boss, x: p[0], z: p[1], hp: hp, most: hp, next: 0.5 + random() * 0.3, hurt: 0.0, lunge: 0.0, look: 0.0, to: -1, dx: 0.0, dz: if side { -1.0 } else { 1.0 } });
+            let more = if side { 1.0 + 0.12 * this.gift(t.kind) } else { 1.0 };
+            let hp = 10.0 * strong(t.level) * (switch t.kind { "wand" => 0.6, "shield" => 2.1, _ => 1.0 }) * (if t.kind == "shield" { more } else { 1.0 });
+            this.fighters.push(#{ id: t.id, mine: side, kind: t.kind, level: t.level, boss: boss, x: p[0], z: p[1], hp: hp, most: hp, hits: if t.kind == "shield" { 0.45 } else { more }, next: 0.5 + random() * 0.3, hurt: 0.0, lunge: 0.0, look: 0.0, to: -1, dx: 0.0, dz: if side { -1.0 } else { 1.0 } });
         }
     }
     sound("go");
+}
+
+// The bucket tips over wherever most of the other side stand close together
+fn tip() {
+    this.splash = -1.0;
+    let best = (); let most = -1.0;
+    for f in this.fighters {
+        if f.mine { continue; }
+        let sum = 0.0;
+        for o in this.fighters { if !o.mine && distance(o.x, o.z, f.x, f.z) < 1.6 { sum += 1.0; } }
+        if sum > most { most = sum; best = [f.x, f.z]; }
+    }
+    if best == () { return; }
+    let much = 7.0 * strong(max(this.best() - 1, 1)) * (1.0 + 0.4 * this.gift("bucket"));
+    for i in 0..this.fighters.len() {
+        let f = this.fighters[i];
+        if f.mine || distance(f.x, f.z, best[0], best[1]) >= 1.6 { continue; }
+        this.fighters[i].hp -= much; this.fighters[i].hurt = 0.4; this.fighters[i].next += 0.8;
+    }
+    look();
+    let at = on_screen(best[0], 0.4, best[1]);
+    burst(at.x, at.y, "l2", 60); burst(at.x, at.y, "l1", 40);
+    rise("Splat!", limit(at.x, 0.2, 0.8), at.y - 0.05, 0.1, "light");
+    shake(0.6); sound("splat");
 }
 
 fn wide(f) { if f.boss == true { 1.5 } else { 0.78 + min(f.level, 10) * 0.025 } }
@@ -161,6 +222,7 @@ fn on_frame(seconds) {
     if this.phase != "fight" { return this.wait > 0.0; }
     seconds = min(seconds, 0.05);
     this.time += seconds;
+    if (this.splash ?? 0.0) >= 0.0 && this.splash < 1.0 { this.splash = min((this.splash ?? 0.0) + seconds / 2.5, 1.0); if this.splash >= 1.0 { sound("full"); } }
     let n = this.fighters.len();
     for i in 0..n {
         let f = this.fighters[i];
@@ -189,7 +251,7 @@ fn on_frame(seconds) {
         let reach = if f.kind == "wand" { 4.6 } else { (wide(f) + wide(o)) / 2.0 + 0.2 };
         if near > reach { f.x += f.dx * 2.3 * seconds; f.z += f.dz * 2.3 * seconds; }
         else if f.next <= 0.0 {
-            let much = 2.0 * strong(f.level);
+            let much = 2.0 * strong(f.level) * (f.hits ?? 1.0);
             f.lunge = 0.2;
             if f.kind == "wand" {
                 f.next = 0.95;
@@ -254,7 +316,7 @@ fn fall() {
     for f in this.fighters { if f.mine { mine += 1; } else { theirs += 1; } }
     if theirs == 0 {
         this.phase = "won"; this.wait = 0.9;
-        this.paid = prize(this.stage);
+        this.paid = (prize(this.stage) * (1.0 + 0.1 * this.gift("prize")) / 10.0).round().to_int() * 10;
         this.coins += this.paid;
         this.stage += 1;
         this.meet();
@@ -322,7 +384,7 @@ fn draw() {
 
     if this.phase == "fight" {
         for f in this.fighters {
-            let push = sin(f.lunge / 0.2 * 3.1416) * 0.28 * (if f.kind == "sword" { 1.0 } else { -0.4 });
+            let push = sin(f.lunge / 0.2 * 3.1416) * 0.28 * (if f.kind != "wand" { 1.0 } else { -0.4 });
             one(f, f.x + f.dx * push, f.z + f.dz * push, f.mine, atan(f.dx, f.dz) * 57.29578, wide(f), if f.hurt > 0.0 { "surprised" } else { "angry" });
         }
         for s in this.shots { solid_ball(#{ x: s.x, y: 0.5, z: s.z, size: 0.26, color: if s.mine { "shot" } else { "badshot" }, look: "glow" }); }
@@ -363,23 +425,79 @@ fn over() {
     coin_badge(short(this.coins), 0.66, 0.03, 0.31);
     if this.phase == "plan" {
         let i = 0;
-        for kind in ["sword", "wand"] {
-            let x = 0.03 + i * 0.31;
+        for kind in this.kinds() {
+            let b = this.buy_box(i);
+            let x = b.x;
             let can = this.coins >= this.price() && this.team.len() < 15;
-            rect(x, 1.365, 0.29, 0.155, 0.04, if can { "button" } else { "off" });
-            goo(#{ name: "buy" + kind, x: x + 0.015, y: 1.385, size: 0.11, color: tint(this.grade()), mood: "happy", loose: 0.3 });
-            if kind == "sword" { line(x + 0.135, 1.455, x + 0.18, 1.395, 0.012, "light"); line(x + 0.133, 1.43, x + 0.158, 1.449, 0.01, "gold"); }
-            else { line(x + 0.14, 1.455, x + 0.168, 1.415, 0.011, "trunk"); oval(x + 0.156, 1.385, 0.036, 0.036, "star"); }
-            text(short(this.price()), x + 0.215, 1.482, 0.042, "light");
-            text("Lv " + this.grade(), x + 0.235, 1.413, 0.036, "light");
+            let small = b.w < 0.25;
+            rect(x, 1.365, b.w, 0.155, 0.04, if can { "button" } else { "off" });
+            let g = if small { 0.085 } else { 0.11 };
+            goo(#{ name: "buy" + kind, x: x + 0.015, y: 1.495 - g, size: g, color: tint(this.grade()), mood: "happy", loose: 0.3 });
+            worn_picture(kind, x + g + 0.012, 1.382, 0.062, "");
+            text(short(this.price()), x + b.w - (if small { 0.052 } else { 0.075 }), 1.482, if small { 0.036 } else { 0.042 }, "light");
+            text("Lv " + this.grade(), x + b.w - (if small { 0.042 } else { 0.055 }), 1.413, if small { 0.03 } else { 0.036 }, "light");
             i += 1;
         }
-        rect(0.65, 1.365, 0.32, 0.155, 0.04, if this.team.len() > 0 { "go" } else { "off" });
-        text("Fight!", 0.81, 1.443, 0.07, "light");
+        let b = this.fight_box();
+        rect(b.x, 1.365, b.w, 0.155, 0.04, if this.team.len() > 0 { "go" } else { "off" });
+        text("Fight!", b.x + b.w / 2.0, 1.443, if b.w < 0.3 { 0.06 } else { 0.07 }, "light");
+        if this.stage == 4 && !this.team.some(|t| t.kind == "shield") { hint("New: shield goos! Hard to knock over", 1.272); }
         if this.team.len() == 0 { hint("Add goos to your side", 1.272); }
+    }
+    if this.phase == "fight" {
+        // The bucket fills, and then it wants to be tipped
+        let full = this.splash ?? 0.0;
+        if full >= 0.0 {
+            let on = full >= 1.0;
+            let up = if on { 0.008 * (1.0 + wave(3.0, 0.0)) } else { 0.0 };
+            rect(0.2 - up, 1.365 - up, 0.6 + up * 2.0, 0.155 + up * 2.0, 0.05, if on { "l1" } else { "shade" });
+            if !on { bar(full, 0.38, 1.465, 0.38, 0.03, "l2"); }
+            let x = 0.225; let y = 1.392;
+            rect(x + 0.012, y + 0.02, 0.086, 0.085, 0.02, "stone"); oval(x + 0.004, y + 0.004, 0.102, 0.04, "tile"); oval(x + 0.014, y + 0.01, 0.082, 0.028 + 0.012 * full, "l2");
+            text(if on { "Tip it!" } else { "Goo bucket" }, if on { 0.56 } else { 0.57 }, if on { 1.443 } else { 1.42 }, if on { 0.075 } else { 0.046 }, "light");
+        }
+    }
+    if this.phase == "gift" {
+        rect(0.04, 0.36, 0.92, 0.88, 0.06, "shade"); rect(0.055, 0.375, 0.89, 0.85, 0.05, "panel");
+        text("The boss left a gift!", 0.5, 0.43, 0.062, "ink"); text("Choose one to keep for good", 0.5, 0.492, 0.04, "ink");
+        for i in 0..3 {
+            let g = gift_named(this.offers[i]); let y = 0.55 + i * 0.215;
+            rect(0.08, y, 0.84, 0.195, 0.045, "button");
+            oval(0.1, y + 0.03, 0.135, 0.135, "light");
+            if g.wear != () { worn_picture(g.wear, 0.12, y + 0.05, 0.095, ""); } else { sign(g.sign, 0.122, y + 0.053, 0.09, 0.09, g.color); }
+            text_left(g.name, 0.26, y + 0.07, 0.054, "light"); text_left(g.says, 0.26, y + 0.13, fits(g.says, 0.6, 0.038), "light");
+            let had = this.gift(g.id); if had > 0 { text_right("x" + (had + 1), 0.9, y + 0.07, 0.045, "gold"); }
+        }
     }
     if (this.phase == "won" || this.phase == "lost") && this.wait <= 0.0 {
         let won = this.phase == "won";
         draw_card(#{ title: if won { "Victory!" } else { "So close!" }, good: won, goo: "l1", says: "+" + short(this.paid) + " coins" }, this.buttons());
     }
+}
+
+/* ---- A demo ---- */
+// The stage before a boss is gone into with coins to spend: two alike are merged, a goo is added, and then they fight
+
+fn watch_start() {
+    this.stage = [4, 9, 14, 19][random(4)]; this.team = []; this.meet();
+    let left = worth(this.stage) * 0.8; let i = 0;
+    for at in [2, 7, 1, 3, 6, 8] { let level = max(level_of(left * [0.3, 0.3, 0.2, 0.2, 0.15, 0.15][i]), 1); this.team.push(#{ id: this.next_id, kind: if at > 4 { "wand" } else { this.kinds()[if at == 2 { this.kinds().len() - 1 } else { 0 }] }, level: level, at: at }); this.next_id += 1; i += 1; }
+    this.coins = this.price() * 7; this.acts = 0;
+}
+fn next_press() {
+    if this.phase == "fight" { return if (this.splash ?? 0.0) >= 1.0 { #{ act: ["spot", "splash"], aim: 0.6 } } else { () }; }
+    if this.phase == "gift" { return #{ act: ["spot", "gift" + random(3)], aim: 2.0 }; }
+    if this.phase != "plan" {
+        if this.wait > 0.0 { return (); }
+        this.acts += 1;
+        return if this.acts > 3 { ["wait", 1.5] } else { #{ act: ["spot", "on"], aim: 2.5 } };
+    }
+    if this.acts > 2 { return "next"; }
+    for a in this.team { for b in this.team { if a.at > b.at && a.kind == b.kind && a.level == b.level { return ["carry", "c" + a.at, "c" + b.at]; } } }
+    if this.coins >= this.price() && this.free() >= 0 {
+        // Whoever there's a match for comes first
+        let few = ""; for t in this.team { if t.level == this.grade() { few = t.kind; } }
+        return #{ act: ["spot", if few != "" { few } else { this.kinds()[random(this.kinds().len())] }], aim: 0.6 };
+    }
+    #{ act: ["spot", "fight"], aim: 1.0 }
 }

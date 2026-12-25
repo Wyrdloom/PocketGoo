@@ -19,11 +19,11 @@ struct Look {
     joy: Vec<f64>,
     why: Vec<String>,
     out: Vec<i64>,
-    state: Value,
+    state: std::rc::Rc<Value>,
 }
 
 impl Look {
-    fn new(game: &Player) -> Self {
+    fn new(game: &Seen) -> Self {
         let state = game.state();
         let words = |name: &str| state[name].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect::<Vec<_>>();
         let whole = |name: &str| state[name].as_array().unwrap().iter().map(|v| v.as_i64().unwrap()).collect::<Vec<_>>();
@@ -90,24 +90,24 @@ impl Look {
     }
 }
 
-fn content(name: &str) -> Value {
-    serde_json::from_str::<Value>(&read("goo-city", "game.json")).unwrap()["content"][name].clone()
+fn content(name: &str) -> &'static Value {
+    &content_of("goo-city")[name]
 }
 
 struct Town {
-    game: Player,
+    game: Seen,
     seconds: f64,
     /// The town's first square of road, which streets are measured from.
     base: usize,
-    things: Value,
-    goals: Value,
+    things: &'static Value,
+    goals: &'static Value,
 }
 
 impl Town {
     fn new(seed: u64) -> Self {
         let mut game = open("goo-city", 0, seed).unwrap();
         game.set_clock(NOON);
-        let mut town = Self { game, seconds: 0.0, base: 0, things: content("things"), goals: content("goals") };
+        let mut town = Self { game: Seen::new(game), seconds: 0.0, base: 0, things: content("things"), goals: content("goals") };
         town.hush();
         town.press("fast");
         town.settle_in();
@@ -426,9 +426,10 @@ fn carelessness_does_clearly_worse() {
         careless.wait(2.5);
         turn += 1;
     }
-    let of = |t: &Town| (t.n("people"), t.n("star"), t.n("cheer"));
+    // (Not by its joy: a camp wants neither water nor schools, so it can be as glad as a town many times its size)
+    let of = |t: &Town| (t.n("people"), t.n("star"));
     let (a, b) = (of(&careful), of(&careless));
-    assert!(a.0 > b.0 * 1.8 && a.1 > b.1 && a.2 > b.2, "careful {a:?}, careless {b:?}");
+    assert!(a.0 > b.0 * 2.5 && a.1 > b.1, "careful {a:?}, careless {b:?}");
 }
 
 /// Everything wrong at once and no coins at all: no power, no water, slime about, and everyone moved out. Clearing is free
@@ -438,10 +439,10 @@ fn every_bad_state_can_be_mended_with_no_coins() {
     let mut t = run(5, 1, 6.0, goals_to(3) + 2.0);
     let before = t.look();
     let kinds: Vec<Value> = before.k.iter().map(|k| if ["wheel", "pump", "fizz", "sun", "tank"].contains(&k.as_str()) { json!("") } else { json!(k) }).collect();
-    // (What was two squares wide leaves nothing behind)
+    // (What was two squares wide leaves nothing behind, and a new round begins, which looks at what's left)
     let kinds: Vec<Value> = kinds.iter().map(|k| if k == "+" { json!("") } else { k.clone() }).collect();
     let slimes: Vec<Value> = (0..before.k.len()).filter(|&i| before.k[i] == "home").take(6).enumerate().map(|(n, i)| json!({ "i": i, "id": 9000 + n, "left": 60.0 })).collect();
-    t.game.act(&json!(["set", { "k": kinds, "coins": 0, "purse": 0.0, "dirty": true, "slimes": slimes }])).unwrap();
+    t.game.act(&json!(["set", { "k": kinds, "coins": 0, "purse": 0.0, "dirty": true, "slimes": slimes, "step": 0 }])).unwrap();
     let mut most_out = 0;
     for _ in 0..24 {
         t.wait(2.0);
@@ -499,12 +500,12 @@ fn a_saved_town_goes_on_as_it_was() {
     let mut again = open("goo-city", 0, 7).unwrap();
     again.set_clock(NOON);
     assert!(again.restore(&saved).unwrap());
-    assert_eq!(again.state(), t.game.state());
+    assert_eq!(again.state(), *t.game.state());
     for _ in 0..600 {
         t.game.frame(0.05).unwrap();
         again.frame(0.05).unwrap();
     }
-    assert_eq!(again.state(), t.game.state());
+    assert_eq!(again.state(), *t.game.state());
 }
 
 /// Comes back at a time, and says what's waiting to be collected.
@@ -558,7 +559,7 @@ fn keys_alone_can_build() {
 /// Every made land has room, a road to begin with, and a river beside open ground.
 #[test]
 fn made_lands_can_all_be_played() {
-    let mut game = open("goo-city", 0, 1).unwrap();
+    let mut game = Seen::new(open("goo-city", 0, 1).unwrap());
     while game.spots().iter().any(|s| s.id == "skip") { press_spot(&mut game, "skip"); }
     press_spot(&mut game, "town");
     press_spot(&mut game, "lands");
@@ -605,7 +606,7 @@ fn how_a_town_goes() {
             println!("{:5.1} min day {:3} star {} goal {:2} goos {:4} jobs {:4} coins {:6} +{:.0} -{} joy {} out {} sizes {sizes:?} h{} s{} w{} power {} water {} wants {} why {why:?}", t.seconds / 60.0, l.n("day"), l.n("star"), now.0, l.n("people"), l.n("jobs"), l.n("coins"), l.n("income"), l.n("upkeep"), l.n("cheer"), l.out.iter().sum::<i64>(), l.count("home"), l.count("shop"), l.count("work"), l.state["power"], l.state["water"], l.state["wants"].as_array().unwrap().iter().map(|w| format!("{:.1} ", w.as_f64().unwrap())).collect::<String>());
         }
         if let Ok(at) = std::env::var("KEEP_AT") && l.n("goal") >= at.parse().unwrap() {
-            std::fs::write(std::env::var("KEEP").unwrap(), serde_json::to_string(&t.game.state()).unwrap()).unwrap();
+            std::fs::write(std::env::var("KEEP").unwrap(), serde_json::to_string(&*t.game.state()).unwrap()).unwrap();
             break;
         }
         if l.n("star") == 5.0 { break; }

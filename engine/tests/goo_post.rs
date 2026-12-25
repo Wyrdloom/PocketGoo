@@ -50,8 +50,10 @@ struct Round { far: Vec<Vec<i64>>, mail: Vec<usize>, pairs: Vec<(usize, usize)>,
 fn round(game: &Player) -> Round {
     let p = game.state()["plan"].clone();
     let n = |v: &Value| v.as_i64().unwrap();
+    let mut village = Village::of(n(&p["village"]) as usize);
+    if let Ok(shut) = usize::try_from(n(&p["shut"])) { village.rows[shut / 7][shut % 7] = 'x'; }
     Round {
-        far: Village::of(n(&p["village"]) as usize).minutes(),
+        far: village.minutes(),
         mail: p["mail"].as_array().unwrap().iter().map(|v| n(v) as usize).collect(),
         pairs: p["pairs"].as_array().unwrap().iter().map(|v| (n(&v[0]) as usize, n(&v[1]) as usize)).collect(),
         asleep: p["asleep"].as_array().unwrap().iter().map(|v| (n(&v[0]) as usize, n(&v[1]))).collect(),
@@ -163,6 +165,23 @@ fn hints_lead_to_the_best_round_from_any_plan() {
     });
 }
 
+/// On some days a place of the road is dug up. It's never at a door, nobody is cut off, and it makes the round longer.
+#[test]
+fn a_dug_up_road_makes_another_round_best() {
+    each([15, 19, 25, 29, 35, 39, 44].into_iter(), |level| {
+        let game = at_round(level);
+        let p = game.state()["plan"].clone();
+        let shut = usize::try_from(p["shut"].as_i64().unwrap()).unwrap_or_else(|_| panic!("round {level} has nothing dug up"));
+        let village = Village::of(p["village"].as_u64().unwrap() as usize);
+        assert!((0..13).all(|h| village.step(h) != ((shut / 7) as i32, (shut % 7) as i32)), "round {level}");
+        let dug = round(&game);
+        assert!(dug.far.iter().flatten().all(|&far| far >= 0), "round {level} cuts somebody off");
+        let open = Round { far: village.minutes(), ..round(&game) };
+        assert!(dug.best().0 > open.best().0, "round {level}");
+    });
+    for level in [1, 5, 14, 28] { assert_eq!(at_round(level).state()["plan"]["shut"], -1, "round {level}"); }
+}
+
 #[test]
 fn what_has_to_come_first_comes_first() {
     let mut game = at_round(29);
@@ -259,7 +278,7 @@ fn a_plan_and_a_walk_go_on_from_a_save() {
 fn keys_alone_plan_and_walk_a_round() {
     let mut game = at_round(1);
     let mail = round(&game).mail.len();
-    let mut key = |game: &mut Player, key: &str| { game.key(key).unwrap(); game.key_up(key); };
+    let key = |game: &mut Player, key: &str| { game.key(key).unwrap(); game.key_up(key); };
     // Around the village with the arrows, choosing whatever house still has mail
     let mut random = Random::new(4);
     for _ in 0..900 {

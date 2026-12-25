@@ -45,7 +45,8 @@ fn start(puzzle) {
         t: 0.0, time: 0.0, beat: 0.0, beats: 0, stopped: 0, day_time: 0.0, size: (), redo: false, rise: 0.0, sun: [0.0, 1.0, 0.0], bright: 1.0, sun_time: 0.0, trouble: 0.0, rest: 0.0,
         sheet: "", pick: (), sel: -1, hand: -1, fits: #{}, cur: -1, keys: false, fast: false, land: (), ships: [], due: 4.0, walk: (), finger: (), fly: 0.0, new_sky: false, fixed: 0,
         earned: 0, last_day: 0, day: 1, avg: 0.0, note: "", note_time: 0.0, away: (), last_seen: (),
-        talk: [], said: 0, quiet: 0.0, told: [], stick: (), pull: [0.0, 0.0]
+        talk: [], said: 0, quiet: 0.0, told: [], stick: (), pull: [0.0, 0.0],
+        deal: 1.0, caller: (), met: [], owed: [], call_in: 40.0, last_call: -1
     };
     game.sky_now = orbit_of(0);
     let mid = middle_cell();
@@ -254,7 +255,8 @@ fn try_out(k, c, d) {
 
 // (Everything costs more in a farther orbit, where visitors pay more)
 fn far_away() { [1.0, 1.4, 2.4, 3.6][min(this.orbit, 3)] + max(this.orbit - 3, 0) * 1.2 }
-fn cost_of(k) { let about = content(k); let cost = about.cost * (1.0 + this.count_of(k) * setting("dearer")) * this.far_away(); (cost / 5.0).round().to_int() * 5 }
+// (`deal` is 0.5 when somebody showed how to build the next one for less)
+fn cost_of(k) { let about = content(k); let cost = about.cost * (1.0 + this.count_of(k) * setting("dearer")) * this.far_away() * (this.deal ?? 1.0); (cost / 5.0).round().to_int() * 5 }
 
 fn build(k) {
     let at = this.pick;
@@ -262,6 +264,7 @@ fn build(k) {
     if this.pieces.len() >= this.most() { sound("no"); this.say_so("That's all this orbit has room for"); return; }
     let cost = this.cost_of(k);
     if !this.spend(cost) { return; }
+    this.deal = 1.0;
     this.ids += 1;
     let piece = a_piece(this.ids, k, at[0], at[2]);
     piece.paid = cost;
@@ -462,6 +465,19 @@ fn mend(i, coins) {
     if coins > 0 { this.fixed += 1; this.pay(i, coins); sound("goal"); }
 }
 
+/* ---- Callers (see callers.rhai) ---- */
+
+fn can_call() { this.sheet == "" && this.walk == () && this.hand < 0 && this.fly <= 0.0 }
+fn caller_ready() { this.goal > 1 || this.orbit > 0 }
+fn caller_words(what, n) { if what == "calm" { ["check", "No repairs"] } else { ["star", "Half-price piece"] } }
+fn caller_gives(what, n) {
+    if what != "calm" { this.deal = 0.5; return; }
+    // Whatever stopped goes again, and nothing else does for a good while
+    for i in 0..this.pieces.len() { this.pieces[i].shut = 0.0; }
+    this.trouble = -1.0 * n;
+    this.survey();
+}
+
 /* ---- Goals and orbits ---- */
 
 fn orbit_of(n) {
@@ -621,6 +637,7 @@ fn bar_y() { 1.452 }
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.away != () { return card_spots([["take", "Collect"]]); }
+    if this.asking() { return this.caller_spots(); }
     if this.fly > 0.0 { return []; }
     if this.walk != () { return [#{ id: "crew", x: 0.2, y: bar_y(), w: 0.6, h: 0.115, label: "Leave it to the crew" }]; }
     if this.hand >= 0 { return [#{ id: "back", x: 0.3, y: bar_y(), w: 0.4, h: 0.115, label: "Put it back" }]; }
@@ -630,6 +647,7 @@ fn spots() {
         if what[0] == "fly" { all.push(#{ id: "fly", x: 0.03, y: bar_y(), w: 0.72, h: 0.125, label: "Fly on to the next orbit" }); }
         else if what[0] != "" { all.push(#{ id: what[0], x: 0.03, y: bar_y(), w: 0.72, h: 0.125, label: what[2] + ": " + what[3] }); }
         all.push(#{ id: "fast", x: 0.77, y: bar_y(), w: 0.2, h: 0.125, label: if this.fast { "Normal speed" } else { "Go faster" } });
+        let caller = this.caller_button(0.864, 0.24); if caller != () { all.push(caller); }
         return all;
     }
     let top = this.sheet_top();
@@ -665,6 +683,7 @@ fn on_spot(id) {
     this.keys = false;
     this.rest = 0.0;
     if this.talk_spot(id) { return "keep"; }
+    if this.caller_spot(id) { return "keep"; }
     let at = id.split(" ");
     switch at[0] {
         "take" => { this.take_away(); }
@@ -700,7 +719,7 @@ fn choose(c, d) {
 }
 
 fn on_press(x, y) {
-    if this.away != () || this.fly > 0.0 { this.from = (); return false; }
+    if this.away != () || this.asking() || this.fly > 0.0 { this.from = (); return false; }
     this.rest = 0.0;
     if this.walk != () { this.finger = [x, y]; return "keep"; }
     if y < 0.21 || y > this.sheet_top() { this.from = (); return false; }
@@ -757,6 +776,8 @@ fn on_key(key) {
     if this.talk_key(key) { return true; }
     if this.talking() || this.fly > 0.0 { return false; }
     if this.away != () { if key == "Enter" || key == " " { this.take_away(); return true; } return false; }
+    if this.can_call() && this.caller_key(key) { return true; }
+    if this.asking() { return false; }
     this.rest = 0.0;
     if this.walk != () { if key == "Backspace" || key == "Escape" { this.walk = (); return true; } return key == "ArrowUp" || key == "ArrowDown" || key == "ArrowLeft" || key == "ArrowRight"; }
     switch key {
@@ -893,7 +914,7 @@ fn on_frame(seconds) {
     this.welcome_back();
     let talking = this.talk_frame(seconds);
     if this.see(min(seconds * 6.0, 1.0)) || this.stale { this.find_marks(); }
-    if talking || this.away != () || this.fly > 0.0 { return true; }
+    if talking || this.away != () || this.fly > 0.0 || (this.can_call() && this.callers_frame(seconds)) { return true; }
     this.rest += seconds;
     if this.land != () {
         this.land.t += seconds;
@@ -1496,5 +1517,38 @@ fn draw() {
     if this.talking() { this.draw_talk(); return; }
     if this.away != () { this.draw_welcome("hero"); return; }
     if this.walk != () { this.draw_walk(); }
+    if this.asking() { this.draw_caller(); return; }
+    if this.can_call() { this.draw_caller_button(0.864, 0.24); }
     if this.sheet == "" { this.draw_bar(); } else { this.draw_sheet(); }
+}
+
+/* ---- A demo ---- */
+
+// A station that's well under way gets a few more pieces, each where it fits best, and then flies on to the next orbit
+
+fn watch_start() { this.watch_set(0); this.told = content("tale").keys(); this.coins = 5000; this.fast = true; this.rest = 0.0; this.yaw = random(360) * 1.0; this.stale = true; }
+fn next_press() {
+    if this.asking() { return this.watch_answer(); }
+    if this.fly > 0.0 || this.land != () { return (); }
+    if this.walk != () { return #{ act: ["spot", "crew"], aim: 2.5 }; }
+    if this.hand >= 0 { return ["spot", "back"]; }
+    if this.sheet == "build" {
+        let best = "close"; let most = 0.0;
+        for k in this.kinds() { let n = this.fits[k] - this.count_of(k) * 6.0; if this.cost_of(k) <= this.coins && n > most { most = n; best = "make " + k; } }
+        return #{ act: ["spot", best], aim: 1.1, rest: 1.2 };
+    }
+    if this.sheet != "" { return #{ act: ["spot", "close"], aim: 1.6 }; }
+    if this.caller != () { return ["spot", "caller"]; }
+    this.acts += 1;
+    // (Somebody watching sees one orbit after another)
+    if this.acts % 9 == 0 {
+        if this.acts > 9 { return "next"; }
+        this.goal = this.sky_now.goals.len();
+        return #{ act: ["spot", "fly"], aim: 1.2, rest: 3.5 };
+    }
+    if this.stopped > 0 && this.acts % 2 == 0 { return ["spot", "fix"]; }
+    if this.acts % 3 == 0 || this.pieces.len() >= this.most() { return ["pull", 0.25, 0.9, 0.75, 0.86]; }
+    let best = (); let least = 9.0;
+    for m in this.marks { let far = abs(m[1] - 0.5) + abs(m[2] - 0.7) + luck(m[0] + this.acts) * 0.25; if m[2] < 1.35 && far < least { least = far; best = m; } }
+    if best == () { ["pull", 0.3, 0.9, 0.7, 0.8] } else { ["press", best[1], best[2]] }
 }

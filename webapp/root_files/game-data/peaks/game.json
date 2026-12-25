@@ -1,5 +1,6 @@
 {
     "name": "Peaks",
+    "demo": true,
     "order": 5,
     "category": "Cards",
     "icon": "mountain",

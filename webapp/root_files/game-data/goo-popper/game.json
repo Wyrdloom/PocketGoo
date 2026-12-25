@@ -1,56 +1,99 @@
 {
     "name": "Goo Popper",
+    "demo": true,
     "order": 4,
     "icon": "crosshairs",
-    "description": "Aim and shoot goo to pop groups of three or more of the same color.",
-    "keywords": "bubble shooter, marbles, match three",
+    "description": "Aim, shoot, and pop groups of three to wake the friends asleep in the goo, over 24 boards and wild ones without end.",
+    "keywords": "bubble shooter, marbles, match three, levels, daily, endless",
     "how": [
-        "Drag to aim and let go to shoot, or tap where you want to shoot.",
-        "Three or more of a color touching will pop, and anything left hanging falls with them.",
+        "Drag to aim and let go to shoot, or tap where you want to shoot. The ring shows where it will stick.",
+        "Three or more of a color touching will pop, and anything left hanging falls. Free every friend asleep in a bubble to win.",
         "Shots bounce off the sides.",
         "**Swap** trades your goo for the next one. After five shots that pop nothing, more goo comes down.",
-        "Clear all the goo before it reaches the line."
+        "Bring down ten at once for a special goo: a sunny one pops every group it touches, and a grumpy one goes off with a bang."
     ],
     "tips": [
-        "Aim for the goo that others hang from. What's left hanging falls too, however much there is.",
+        "Aim for the goo that friends hang from. Whatever is left hanging falls, however much there is.",
+        "Fewer shots win more stars. The top shows how many you have for the stars you'd get now.",
         "Use the sides to bounce a shot in behind the front row.",
-        "Press Swap before you waste a shot. Five that pop nothing bring more goo down."
+        "Stone never pops, but it falls when nothing holds it.",
+        "Changed your mind? Slide your finger down below your goo and let go, and nothing is thrown."
     ],
-    "keys": "Aim with the left and right arrow keys, press Space to shoot, and S to swap.",
-    "pad_how": "Aim with the stick or D-pad, press A to shoot, and X to swap.",
-    "pad": { "a": " ", "x": "s", "rb": "" },
+    "keys": "Aim with the left and right arrow keys, press Space to shoot, S to swap, and M for the map.",
+    "pad_how": "Aim with the stick or D-pad, press A to shoot, X to swap, and B for the map.",
+    "pad": {"a": " ", "b": "m", "x": "s", "rb": ""},
     "background": "backdrop",
     "backdrop": "meadow",
-    "height": 1.36,
-    "solved": "All popped!",
-    "settings": { "misses": 5, "deepest": 13 },
-    "levels": [{"name": "Easy", "colors": 3}, {"name": "Medium", "colors": 4}, {"name": "Hard", "colors": 5}],
-    "colors": {
-        "backdrop": "#bfe4ff", "paper": "#fdf6e6",
-        "ink": "#3a2d3f",
-        "key": "#5b4f63",
-        "keytext": "#ffffff",
-        "tool": "#2f6fb3",
-        "tooltext": "#ffffff",
-        "wood": "#7a58c8", "dish": "#a98be8", "edge": "#d9304c",
-        "goo1": "#e2574c",
-        "goo2": "#4a90d9",
-        "goo3": "#e8c23a",
-        "goo4": "#58b04a",
-        "goo5": "#a06cd5"
-    },
+    "height": 1.5,
+    "settings": {"misses": 5, "deepest": 13},
+    "levels": [],
+    "colors": {"backdrop": "#bfe4ff", "paper": "#fdf6e6", "ink": "#3a2d3f", "key": "#5b4f63", "keytext": "#ffffff", "tool": "#2f6fb3", "tooltext": "#ffffff", "wood": "#7a58c8", "dish": "#a98be8", "edge": "#d9304c", "goo1": "#e2574c", "goo2": "#4a90d9", "goo3": "#e8c23a", "goo4": "#58b04a", "goo5": "#a06cd5", "stone": "#8d8a9c", "friend": "#ff8ac0", "sun": "#ffb92e", "bang": "#4a4468"},
     "pictures": {
-        "mix": [{"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[0.0, 0.22], [0.62, 0.22], [0.62, 0.04], [1.0, 0.31], [0.62, 0.58], [0.62, 0.4], [0.0, 0.4]], "color": "tint"}, {"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[1.0, 0.6], [0.38, 0.6], [0.38, 0.42], [0.0, 0.69], [0.38, 0.96], [0.38, 0.78], [1.0, 0.78]], "color": "tint"}]
+        "mix": [
+            {"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[0.0, 0.22], [0.62, 0.22], [0.62, 0.04], [1.0, 0.31], [0.62, 0.58], [0.62, 0.4], [0.0, 0.4]], "color": "tint"},
+            {"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[1.0, 0.6], [0.38, 0.6], [0.38, 0.42], [0.0, 0.69], [0.38, 0.96], [0.38, 0.78], [1.0, 0.78]], "color": "tint"}
+        ]
     },
     "sounds": {
-        "shoot": { "wave": "sine", "from": 300, "to": 500, "time": 0.08, "volume": 0.25 },
-        "pop": { "wave": "sine", "from": 500, "to": 1000, "time": 0.16, "volume": 0.4 },
-        "stick": { "wave": "triangle", "from": 240, "to": 200, "time": 0.08, "volume": 0.25 },
-        "miss": { "wave": "sawtooth", "from": 200, "to": 60, "time": 0.4, "volume": 0.3 }
+        "shoot": {"wave": "sine", "from": 300, "to": 500, "time": 0.08, "volume": 0.25},
+        "stick": {"wave": "triangle", "from": 240, "to": 200, "time": 0.08, "volume": 0.25},
+        "miss": {"wave": "sawtooth", "from": 200, "to": 60, "time": 0.4, "volume": 0.3},
+        "pop0": {"wave": "sine", "from": 500, "to": 1000, "time": 0.18, "volume": 0.4},
+        "pop1": {"wave": "sine", "from": 500, "to": 1000, "time": 0.18, "volume": 0.4},
+        "pop2": {"wave": "sine", "from": 590, "to": 1180, "time": 0.18, "volume": 0.4},
+        "pop3": {"wave": "sine", "from": 660, "to": 1320, "time": 0.18, "volume": 0.4},
+        "pop4": {"wave": "sine", "from": 790, "to": 1580, "time": 0.18, "volume": 0.4},
+        "pop5": {"wave": "sine", "from": 900, "to": 1800, "time": 0.18, "volume": 0.4},
+        "bang": {"wave": "sawtooth", "from": 150, "to": 45, "time": 0.35, "volume": 0.32},
+        "gift": {"wave": "triangle", "from": 440, "to": 1100, "time": 0.3, "volume": 0.35},
+        "friend": {"wave": "sine", "from": 392, "to": 1175, "time": 0.35, "volume": 0.4},
+        "win": {"wave": "triangle", "from": 523, "to": 1568, "time": 0.5, "volume": 0.4},
+        "tap": {"wave": "sine", "from": 420, "to": 520, "time": 0.05, "volume": 0.25}
     },
-    "pieces": [{"type": "button", "id": "swap", "picture": "mix", "text": "Swap", "x": 0.72, "y": 1.23, "w": 0.24, "h": 0.09, "key": "s", "fill": "tool", "color": "tooltext"}],
+    "pieces": [
+        {"type": "button", "id": "swap", "picture": "mix", "text": "Swap", "x": 0.72, "y": 1.36, "w": 0.24, "h": 0.09, "key": "s", "fill": "tool", "color": "tooltext"}
+    ],
     "category": "Arcade",
     "undo": false,
     "daily": false,
-    "timer": false
+    "timer": false,
+    "keep": true,
+    "one_a_day": true,
+    "start_over": "Go back to the first board? You'll lose your stars.",
+    "recipe": {
+        "first": "boards",
+        "hardest": 30,
+        "tries": 10,
+        "choices": [
+            {"name": "shape", "of": ["patches", "patches", "stripes", "columns", "slopes", "waves", "rings"]}
+        ]
+    },
+    "content": {
+        "boards": [
+            {"name": "First Friend", "colors": 3, "par": 6, "rows": ["aaaabbbbccc", "aaaabbbbccc", "aaaabbbbccc", "...abFbb..."]},
+            {"name": "Three Swings", "colors": 3, "par": 10, "rows": ["aaaabbbbccc", "aaaabbbbccc", "aaa.bbb.ccc", "aaa.bbb.ccc", ".F...F...F."]},
+            {"name": "Layer Cake", "colors": 3, "par": 8, "rows": ["aaaaaaaaaaa", "aaaaaaaaaaa", "bbbbbbbbbbb", "bbbbbbbbbbb", "ccccccccccc", ".cFccFccFc."]},
+            {"name": "The Slope", "colors": 3, "par": 7, "rows": ["aaabbbcccaa", "aabbbcccaa.", "abbbcccaa..", "bbbcccaaF..", "bbcccFa....", "bcFcaa....."]},
+            {"name": "The Necklace", "colors": 3, "par": 16, "rows": ["aabbccaabbc", "aabbccaabbc", ".abb...abb.", "..bbc.aab..", "...FccaF...", "....cFa...."]},
+            {"name": "The Big Bunch", "colors": 3, "par": 12, "rows": ["aaaabbbbccc", ".abbbbcccc.", ".bbbccccaa.", "..cFccaFa..", "..ccaaaab..", "...aaFbb...", "....Fbb....", "....bbc...."]},
+            {"name": "Pebbles", "colors": 4, "par": 17, "rows": ["aaabbbcccdd", "aaabbbcccdd", "bbScccddSaa", "bbbccSdddaa", "ccFdddaaFbb", "cccddFaaabb"]},
+            {"name": "Two Towers", "colors": 4, "par": 5, "rows": ["aaaaaabbbbb", "aaaaaabbbbb", "bbbb...cccc", "bbbb...cccc", "ccFc...dFdd", "cccc...dddd", "dddd...aaaa", "dFdd...aaFa"]},
+            {"name": "The Smile", "colors": 4, "par": 17, "rows": ["aabbccddaab", "bbccddaabbc", "ccdFaabFccd", "ddaa...cdda", "aab.....aab", "bbccddaabbc", "...daFbb..."]},
+            {"name": "Hanging Garden", "colors": 4, "par": 15, "rows": ["aabbccddaab", "aabbccddaab", ".b.c.d.a.b.", ".b.c.d.a.b.", ".b.c.d.a.b.", ".F.c.d.a.F.", "...F.d.F...", ".....F....."]},
+            {"name": "Zebra", "colors": 4, "par": 10, "rows": ["aaaaaaaaaaa", "bbbbdbbbbab", "ccccccccacc", "ddSddddaSdd", "aabadFabaaa", "bbbbbbdbbbb", "ccFcccccFcc"]},
+            {"name": "The Old Wall", "colors": 4, "par": 24, "rows": ["aabbccddaab", "aabbccddaab", "bbccddaabbc", "bSScSdSaSSc", "ccddaabbccd", "cFddaFbbcFd", "daaFbaccdda"]},
+            {"name": "Honeycomb", "colors": 4, "par": 24, "rows": ["aaabbbcccdd", "aaabbbcccdd", "ccFdddaaFab", "cccdddcaabb", "aaabbFcccdd", "aaabbbaccdd", "ccFdddaaFab"]},
+            {"name": "The Cave", "colors": 4, "par": 6, "rows": ["ccbbaaabbcc", "ccbbaaabbcc", "ccbbbbbbbcc", "ccb.....bcc", "Fcc.....ccF", "ccc.....ccc", "dFd.....dFd", "dd.......dd"]},
+            {"name": "Stepping Stones", "colors": 4, "par": 6, "rows": ["aaabbbcccdd", "aSbbcScddSa", "bbccbdddaaa", "cccSddaSabb", "cdddaaabbbc", "ddaaFbbbccF", "aFababcFcdd"]},
+            {"name": "The Hourglass", "colors": 4, "par": 8, "rows": ["ccbbaaabbcc", ".ccbbabbcc.", "..ccbFbcc..", "...ccbcc...", "....ccc....", "...ddFdd...", "..aadddaa..", ".bbaadaabb.", "ccbFaaaFbcc"]},
+            {"name": "The Ribbon", "colors": 4, "par": 9, "rows": ["bbccddaabbc", "bccddaabbcc", "bccddSabbcc", "bbccdFaabbc", "abbccddaabb", "cabbccddaab", "aabbcFddaab", "bbFcddaaFbc"]},
+            {"name": "The Lantern", "colors": 4, "par": 6, "rows": ["cbaadddaabc", "..adcccda..", ".adccSccda.", ".adcSaScda.", ".adcbFbcda.", ".adcbabcda.", ".adFcbcFda.", "..adcccda..", "...adFda..."]},
+            {"name": "Five Colors", "colors": 5, "par": 16, "rows": ["aabbccddeea", "babbccddeea", "ceddeeaabbc", "ccddeeaabbc", "eeaabbccdde", "eFaabFccdFe"]},
+            {"name": "The Fort", "colors": 5, "par": 20, "rows": ["aabbccddeea", "aabbccddeea", "aabbccddeea", "bSSSddeSSSb", "bbccddeeaab", "bbFcddeeFab", "cc.......bc", "Fc.......bF"]},
+            {"name": "Two Ways Up", "colors": 5, "par": 6, "rows": ["aabbccddeea", "abbccdcddee", "bbccddccdde", "bccddFbccdd", "ccddeSbbccd", "cdFeeSabFcc", "d..eaaaa..c", "d..aaFea..b"]},
+            {"name": "The Snowdrop", "colors": 5, "par": 4, "rows": ["ccbbaaabbcc", "dccbbabbccd", ".dccbbbccd.", ".ddScbcSdd.", ".FddcccddF.", "...ddSdd...", "...FdddF...", "....ede....", "....eFe...."]},
+            {"name": "Patchwork", "colors": 5, "par": 9, "rows": ["aaaccceeebb", "aaacccceebb", "ddSaaaccSee", "dddacacccee", "bbbFddbFacc", "bbbddSaaacc", "ebebbbdddaa", "eFebbFaddFa"]},
+            {"name": "All the Way Down", "colors": 5, "par": 13, "rows": ["aaaabbbbccc", "aaaabbbbccc", "bbbbcFccddd", "bbbbacccddd", "cSccddddeSe", "ccccdFddeee", "dddSeeeSaaa", "ddddeeeeaaa", "FeeFaaaFbbF"]}
+        ]
+    }
 }

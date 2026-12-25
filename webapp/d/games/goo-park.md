@@ -54,7 +54,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: drag to look around. With the keyboard, move the frame with the arrow keys and press Enter to choose. B builds, R opens the rides, H hires helpers, F makes time go faster, and Backspace closes. While building track, the arrow keys add pieces, Enter goes straight, Backspace takes one off, J joins, and 1 to 5 add the special pieces.
+On a keyboard: drag to look around. With the keyboard, move the frame with the arrow keys and press Enter to choose. B builds, R opens the rides, H hires helpers, C talks to whoever has a question, F makes time go faster, and Backspace closes. While building track, the arrow keys add pieces, Enter goes straight, Backspace takes one off, J joins, and 1 to 5 add the special pieces.
 
 With a controller, on a phone or a computer: move the frame with the stick or D-pad and press A to choose. RB goes to the buttons and back, X builds, Y opens the rides, and B closes. While building track, the D-pad adds pieces, A goes straight, and B takes one off. Start pauses.
 
@@ -69,6 +69,7 @@ With a controller, on a phone or a computer: move the frame with the stick or D-
 - Goos who scare easily stay away from scary rides, so keep something gentle too.
 - Look at the bubbles over their heads. They show what goos wish for.
 - Nothing you build is ever lost, and the park goes on earning while you're away, for up to a day.
+- Somebody with a question waits as long as you like, and may come back because of what you said.
 
 </webui-content>
 </webui-tabs>

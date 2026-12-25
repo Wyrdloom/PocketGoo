@@ -2,6 +2,7 @@
  "name": "Goo Railways",
  "order": 5,
  "category": "Strategy",
+ "demo": true,
  "icon": "train",
  "description": "Drag track between towns, mines, and farms, put trains on it, and keep the goos of the Goo Lands moving.",
  "keywords": "train, trains, railway, railroad, rail, tycoon, tracks, transport, simulation, sim, network, builder, model railway, idle, logistics",

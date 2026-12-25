@@ -1,14 +1,14 @@
 use crate::ground::Ground;
 use crate::skins::Skins;
 use crate::paint;
-use crate::{renderer::program, shaders::FACE};
+use crate::{renderer::{Program, program}, shaders::FACE};
 use fabric_engine_web::dark::{BRIGHTEST, Dark, LIGHTS};
 use fabric_engine_web::shade::{DOTS, Shade};
 use fabric_engine_web::sea::TINTS;
 use fabric_engine_web::{Air, Camera, Form, Look, Scene, Tints};
 use std::{collections::HashSet, rc::Rc};
 use wasm_bindgen::JsValue;
-use web_sys::{WebGl2RenderingContext as Gl, WebGlBuffer, WebGlFramebuffer, WebGlProgram, WebGlRenderbuffer, WebGlTexture, WebGlVertexArrayObject};
+use web_sys::{WebGl2RenderingContext as Gl, WebGlBuffer, WebGlFramebuffer, WebGlRenderbuffer, WebGlTexture, WebGlVertexArrayObject};
 
 /// Numbers sent for each solid: its place, size, color, turns, shape, and face.
 const EACH: usize = 24;
@@ -428,7 +428,9 @@ vec3 made_of(vec3 color, inout vec3 way, vec3 eye) {
         float coarse = away > 0.0 ? texture(u_tufts, lie * wide * 0.33).r : 0.0;
         float lit = mix(high > 0.0 ? high : blade.x * 0.25, 0.42 + 0.55 * coarse, away);
         if (!ball && !top && u_shell >= 0.0) lit = max(lit, 0.34 + 0.2 * noise(lie * 6.0));
-        vec3 low = color * (leaves ? vec3(0.30, 0.46, 0.44) : mix(vec3(0.27, 0.44, 0.40), vec3(0.17, 0.31, 0.30), ball ? 0.0 : clamp(u_small - 1.0, 0.0, 1.0))), tips = min(color * vec3(1.24, 1.18, 0.92) + vec3(0.07, 0.07, 0.01), 1.0);
+        // (Strong greens and yellows are calmed a little, or a lawn is louder than what stands on it)
+        color = mix(vec3(dot(color, vec3(0.3, 0.59, 0.11))), color, 0.89) * 0.96;
+        vec3 low = color * (leaves ? vec3(0.30, 0.46, 0.44) : mix(vec3(0.34, 0.50, 0.46), vec3(0.24, 0.39, 0.38), ball ? 0.0 : clamp(u_small - 1.0, 0.0, 1.0))), tips = min(color * vec3(1.15, 1.15, 0.98) + vec3(0.05, 0.06, 0.03), 1.0);
         color = mix(low, tips, smoothstep(0.0, leaves ? 0.85 : 0.74, lit)) * (1.0 + 0.24 * slope * (1.0 - away));
         color *= mix(vec3(0.80, 0.90, 0.86), vec3(1.10, 1.04, 0.94), smoothstep(0.25, 0.75, patches + (blade.y - 0.5) * 0.7 * (1.0 - away)));
         color *= 0.95 + 0.14 * smoothstep(0.5, 0.8, gust);
@@ -548,7 +550,15 @@ float lit_by_sun() {
     vec3 at = v_shade.xyz * 0.5 + 0.5;
     if (any(greaterThan(abs(at - 0.5), vec3(0.499)))) return 1.0;
     float sum = 0.0;
-    for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) sum += texture(u_shadow, vec3(at.xy + vec2(x, y) * 1.7 / 2048.0, at.z - 0.002));
+    if (u_shell > 0.0) { // (Blades hide how smooth its edge is, so four looks do)
+        for (int i = 0; i < 4; i++) sum += texture(u_shadow, vec3(at.xy + (vec2(i & 1, i >> 1) - 0.5) * 2.6 / 2048.0, at.z - 0.002));
+        return sum / 4.0;
+    }
+    // (Its corners first. Most places are all in the sun or all in the shade, and need no more looks)
+    for (int i = 0; i < 4; i++) sum += textureLod(u_shadow, vec3(at.xy + (vec2(i & 1, i >> 1) * 2.0 - 1.0) * 1.7 / 2048.0, at.z - 0.002), 0.0);
+    if (sum <= 0.0 || sum >= 4.0) return sum / 4.0;
+    for (int i = -1; i <= 1; i++) sum += textureLod(u_shadow, vec3(at.xy + vec2(i, 0) * 1.7 / 2048.0, at.z - 0.002), 0.0);
+    for (int i = -1; i <= 1; i += 2) sum += textureLod(u_shadow, vec3(at.xy + vec2(0, i) * 1.7 / 2048.0, at.z - 0.002), 0.0);
     return sum / 9.0;
 }
 // Water that falls: in streaks, white where it breaks, thin at its edges, and in rings of foam where it lands
@@ -620,8 +630,9 @@ void main() {
     float under = pool < 0 ? 0.0 : u_deeps[pool].a - v_place.y;
     if (pool >= 0) place.xz += (texture(u_water, v_place.xz * 0.16 + vec2(u_time * 0.02, -u_time * 0.03)).gb - 0.5) * min(under, 0.5) * 0.5;
     bool jelly = goo || (v_look.x > 4.5 && v_look.x < 5.5);
-    float shadow = lit_by_sun();
     if (v_look.x > 6.5 || (v_look.x > 0.5 && v_look.x < 4.5)) color = made_of(color, way, eye);
+    // (After that, since most dots of grass's layers have gone by now)
+    float shadow = lit_by_sun();
     if (v_goo.y > 7.5 && v_goo.x < 0.5 && v_goo.z < -1.5) color = counted(color);
     float glows = 0.0;
     if (goo && v_own > 0.5) { // what's on its skin
@@ -675,6 +686,8 @@ void main() {
             solid = mix(solid, 1.0, clamp(rim * 1.2 + 0.85 * smoothstep(0.25, 0.7, wet), 0.0, 1.0));
         } else {
             color = color * (around + vec3(0.72, 0.65, 0.52) * sun);
+            // (A wide pool of light on anything smooth, so a bare floor or wall is never one flat color from side to side)
+            if (v_look.x < 0.5) color *= 0.90 + 0.30 * pow(max(dot(way, normalize(u_sun + eye)), 0.0), 9.0) * (0.35 + 0.65 * shadow);
             // What's around it shows in its shine: the sky, the ground, and a bright window of light by the sun.
             vec3 back = reflect(-eye, way);
             float gloss = v_look.x < 0.5 ? 1.0 : v_look.x > 6.5 ? 0.1 : v_look.x > 3.5 ? 1.5 : v_look.x < 1.5 ? 0.35 : 0.12;
@@ -784,6 +797,8 @@ void main() {
         // (A bright line where the water touches it)
         color += (1.0 - color) * 0.45 * smoothstep(0.035, 0.0, under) * (1.0 - smoothstep(0.7, 0.9, way.y));
     }
+    // (Light past the brightest a color can be spills into the rest of it, so it pales as it does in life)
+    color += max(max(color.r, max(color.g, color.b)) - 1.0, 0.0) * 0.16;
     //SHORE
     if (u_haze.a > 0.5 && u_eye.w > 0.5) color = mix(min(color, 1.0), u_haze.rgb, smoothstep(u_hazy.x, u_hazy.y, distance(u_eye.xyz, v_place)));
     // (Light held in goo adds to what's seen through it, so two colors don't turn to mud)
@@ -808,29 +823,121 @@ void main() {
     gl_Position = vec4(v_at * 2.0 - 1.0, 0.0, 1.0);
 }";
 
-const COPY: &str = r"#version 300 es
+/// How far away a dot is, in views.
+const AWAY: &str = r"#version 300 es
 precision highp float;
+uniform highp sampler2D u_depth;
+uniform vec4 u_lens; // as the shade has it
+float away(ivec2 dot_at) {
+    float deep = texelFetch(u_depth, clamp(dot_at, ivec2(0), textureSize(u_depth, 0) - 1), 0).r;
+    return (u_lens.y != 0.0 ? u_lens.y / (deep * 2.0 - 1.0 - u_lens.x) : deep * 2.0 * u_lens.x) / u_lens.w;
+}
+";
+
+/// What's soft in the picture, at half its size: the light that spills from what's brightest, four times as strong, and
+/// how much light reaches each place, with the pattern it was worked out in smoothed away.
+const SOFT: &str = r"
 in vec2 v_at;
 uniform sampler2D u_from;
+uniform sampler2D u_nooks;
+uniform float u_shaded; // 1 when there is such a picture
 out vec4 o_color;
 void main() {
-    vec4 seen = textureLod(u_from, v_at, 0.0);
-    // Light spills a little from what's brightest, and colors are deepened, like a picture developed well.
     vec3 glow = vec3(0.0);
     for (int i = 0; i < 4; i++) {
         float level = 3.0 + float(i), far = exp2(level) * 0.5;
         vec2 step = far / vec2(textureSize(u_from, 0));
         vec3 soft = (textureLod(u_from, v_at + step, level).rgb + textureLod(u_from, v_at - step, level).rgb + textureLod(u_from, v_at + step * vec2(1, -1), level).rgb + textureLod(u_from, v_at + step * vec2(-1, 1), level).rgb) * 0.25;
-        glow += max(soft - 0.68, 0.0) * 0.2;
+        glow += max(soft - 0.68, 0.0) * 0.8;
     }
+    float open = 1.0;
+    if (u_shaded > 0.5) {
+        // (Four looks, each between four dots, cover just the four by four that its pattern takes. What's much nearer or
+        // farther has a shade of its own, which would leave a pale rim)
+        ivec2 cell = ivec2(gl_FragCoord.xy);
+        vec2 many = vec2(textureSize(u_nooks, 0));
+        float here = away(cell * 2), all = 0.0;
+        open = 0.0;
+        for (int i = 0; i < 4; i++) {
+            ivec2 off = ivec2(i & 1, i >> 1) * 2;
+            float part = max(1.0 - abs(away((cell + off) * 2 - 1) - here) * 40.0, 0.001);
+            open += textureLod(u_nooks, vec2(cell + off) / many, 0.0).r * part;
+            all += part;
+        }
+        open /= all;
+    }
+    o_color = vec4(min(glow, 1.0), open);
+}";
+
+const COPY: &str = r"
+in vec2 v_at;
+uniform sampler2D u_from;
+uniform sampler2D u_soft; // the light that spills, and how much reaches each place
+uniform float u_shaded;
+out vec4 o_color;
+void main() {
+    vec4 seen = textureLod(u_from, v_at, 0.0);
+    // Light spills a little from what's brightest, and colors are deepened, like a picture developed well.
+    vec3 glow = textureLod(u_soft, v_at, 0.0).rgb * 0.25;
     vec3 color = seen.a > 0.0 ? min(seen.rgb / seen.a, 1.0) : vec3(0.0);
+    if (u_shaded > 0.5) {
+        // (From the four around it, but not from what's much nearer or farther)
+        vec2 at = gl_FragCoord.xy * 0.5 - 0.25, part = fract(at);
+        ivec2 cell = ivec2(at), most = textureSize(u_soft, 0) - 1;
+        float here = away(ivec2(gl_FragCoord.xy)), open = 0.0, all = 0.0;
+        for (int i = 0; i < 4; i++) {
+            ivec2 off = ivec2(i & 1, i >> 1), one = min(cell + off, most);
+            vec2 share = mix(1.0 - part, part, vec2(off));
+            float much = (share.x * share.y + 0.01) * max(1.0 - abs(away(one * 2) - here) * 40.0, 0.001);
+            open += texelFetch(u_soft, one, 0).a * much;
+            all += much;
+        }
+        color *= mix(vec3(0.26, 0.20, 0.36), vec3(1.0), open / all);
+    }
     color = mix(color, color * color * (3.0 - 2.0 * color), 0.32);
-    float gray = dot(color, vec3(0.3, 0.59, 0.11));
-    color = clamp(mix(vec3(gray), color, 1.14), 0.0, 1.0);
+    // (Dull colors are deepened, and strong ones left as they are, or they'd run together at their brightest)
+    float gray = dot(color, vec3(0.3, 0.59, 0.11)), strong = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
+    color = clamp(mix(vec3(gray), color, 1.16 - 0.18 * strong), 0.0, 1.0);
     vec2 off = v_at - 0.5;
     color *= 1.0 - 0.28 * dot(off, off);
     color += glow * (1.0 - color);
     o_color = vec4(color * seen.a, seen.a);
+}";
+
+/// How much light gets into each place: less where things meet, under what overhangs, and in corners, so everything sits on
+/// what it stands on. It looks at places in pairs, one on each side. On a flat surface the two are as far in front as behind,
+/// however it's tilted, and in a corner both are nearer.
+const NOOKS: &str = r"#version 300 es
+precision highp float;
+uniform highp sampler2D u_depth;
+uniform vec4 u_lens; // from depth to distance: its two numbers, or how far it sees and 0 with no perspective. Then how far away what the camera looks at is, and how wide the view is there
+uniform vec2 u_hazy;
+out vec4 o_color;
+const float REACH = 0.05; // how far around it looks, in views
+const int ORDER[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+void main() {
+    ivec2 most = textureSize(u_depth, 0) - 1, here = min(ivec2(gl_FragCoord.xy) * 2, most);
+    float deep = texelFetch(u_depth, here, 0).r;
+    o_color = vec4(1.0);
+    if (deep >= 1.0) return;
+    bool lens = u_lens.y != 0.0;
+    float away = lens ? u_lens.y / (deep * 2.0 - 1.0 - u_lens.x) : u_lens.z;
+    // What a step in depth is here, and how far to look, both in the scene and in dots
+    float unit = lens ? 2.0 * away * away / -u_lens.y : 2.0 * u_lens.x, wide = REACH * u_lens.w;
+    float near = lens ? u_lens.z / away : 1.0, dots = min(REACH * near, 0.09) * float(most.x);
+    wide *= min(1.0, 0.09 / (REACH * near));
+    ivec2 cell = ivec2(gl_FragCoord.xy) & 3;
+    float turn = float(ORDER[cell.y * 4 + cell.x]) / 16.0, shut = 0.0;
+    for (int i = 0; i < 5; i++) {
+        float part = (float(i) + 0.35 + 0.6 * turn) / 5.0, angle = (float(i) * 0.618 + turn) * 3.14159;
+        ivec2 off = ivec2(vec2(cos(angle), sin(angle)) * max(part * dots, 1.5));
+        float one = (deep - texelFetch(u_depth, clamp(here + off, ivec2(0), most), 0).r) * unit, two = (deep - texelFetch(u_depth, clamp(here - off, ivec2(0), most), 0).r) * unit;
+        // (What's far in front of it is something else, and takes no light from it)
+        float held = smoothstep(wide * 3.0, wide * 1.2, max(one, two));
+        shut += clamp((one + two) / (2.0 * part * wide) - 0.06, 0.0, 1.0) * held * (1.2 - 0.5 * part);
+    }
+    shut = min(shut / 5.0 * 1.1, 0.8) * (1.0 - smoothstep(u_hazy.x, u_hazy.y, away));
+    o_color = vec4(vec3(1.0 - shut), 1.0);
 }";
 
 /// What doesn't move, drawn before and kept, with how far away each dot of it is, so what moves goes behind and in front
@@ -909,13 +1016,23 @@ void main() {
     if (u_space > 0.5) { o_color = vec4(min(deep_space(way), 1.0), 1.0); return; }
     float up = max(way.y, 0.0);
     vec3 color = mix(u_low, u_top, 1.0 - exp(-up * 4.5));
-    vec2 over = way.xz / (up + 0.16) * 1.1 + vec2(-u_time * 0.02, u_time * 0.006);
-    float cloud = noise(over) * 0.5 + noise(over * 2.1 + 7.0) * 0.28 + noise(over * 4.3 + 3.0) * 0.15 + noise(over * 9.0) * 0.07;
-    float thick = smoothstep(0.48, 0.7, cloud) * smoothstep(0.02, 0.16, up);
-    // (Clouds are bright on the side the sun is on, and shaded on the other)
-    vec2 sunward = over + vec2(-0.35, 0.3);
-    float behind = noise(sunward) * 0.5 + noise(sunward * 2.1 + 7.0) * 0.28;
-    color = mix(color, mix(mix(u_top, u_low, 0.6) * 0.92, vec3(1.0), smoothstep(0.12, -0.1, behind - cloud * 0.78 + 0.02) * 0.5 + 0.5), thick * 0.92);
+    if (up > 0.02) {
+        vec2 over = way.xz / (up + 0.16) * 1.1 + vec2(-u_time * 0.02, u_time * 0.006);
+        float cloud = noise(over) * 0.5 + noise(over * 2.1 + 7.0) * 0.28 + noise(over * 4.3 + 3.0) * 0.15 + noise(over * 9.0) * 0.07;
+        float thick = smoothstep(0.48, 0.7, cloud) * smoothstep(0.02, 0.16, up);
+        // (Clouds are bright on the side the sun is on, and shaded on the other)
+        vec2 sunward = over + vec2(-0.35, 0.3);
+        float behind = noise(sunward) * 0.5 + noise(sunward * 2.1 + 7.0) * 0.28;
+        color = mix(color, mix(mix(u_top, u_low, 0.6) * 0.92, vec3(1.0), smoothstep(0.12, -0.1, behind - cloud * 0.78 + 0.02) * 0.5 + 0.5), thick * 0.92);
+    }
+    // Far below, banks of mist drift by, so a scene that hangs in the air, seen from above, isn't on one flat color
+    float down = max(-way.y, 0.0);
+    if (down > 0.1) {
+        vec2 under = way.xz / (down + 0.12) * 1.9 + vec2(u_time * 0.012, -u_time * 0.008);
+        float bank = noise(under) * 0.55 + noise(under * 2.3 + 5.0) * 0.3 + noise(under * 5.1 + 11.0) * 0.15;
+        vec3 dim = mix(u_low, u_top, 0.45) * 0.86, bright = min(u_low * 1.14 + 0.05, 1.0);
+        color = mix(color, mix(dim, bright, smoothstep(0.34, 0.66, bank)), 0.75 * smoothstep(0.1, 0.5, down));
+    }
     color += vec3(0.28, 0.22, 0.12) * exp(-length(way - u_sun) * 2.6);
     o_color = vec4(color, 1.0);
 }";
@@ -964,6 +1081,11 @@ struct Sheet {
     color: WebGlRenderbuffer,
     depth: WebGlRenderbuffer,
     texture: WebGlTexture,
+    /// How far each dot is, and how much light gets there.
+    deep: WebGlTexture,
+    nooks: (WebGlFramebuffer, WebGlTexture),
+    /// The light that spills, and the shade, smoothed.
+    soft: (WebGlFramebuffer, WebGlTexture),
 }
 
 /// All that says how a solid thing looks, but for a goo's face, to tell whether it changed.
@@ -1002,10 +1124,11 @@ struct Run {
 
 /// Draws solid things with a sun and its shadows. Made only for games that have some.
 pub struct Solids {
-    program: WebGlProgram,
-    dark: WebGlProgram,
-    copy: WebGlProgram,
-    sky: WebGlProgram,
+    program: Program,
+    dark: Program,
+    copy: Program,
+    soft: Program,
+    sky: Program,
     layout: WebGlVertexArrayObject,
     plain: WebGlVertexArrayObject,
     each: WebGlBuffer,
@@ -1027,8 +1150,9 @@ pub struct Solids {
     before: (Option<Camera>, HashSet<Key>),
     /// How many drawings in a row the camera has been where it is.
     pub settled: u32,
-    keep: WebGlProgram,
-    water: WebGlProgram,
+    keep: Program,
+    nooks: Program,
+    water: Program,
     /// How much color each part of the scene has, and what that was made from.
     tints: (WebGlTexture, Option<Rc<Tints>>),
     /// The light of its lamps, and what that was made from.
@@ -1094,9 +1218,11 @@ impl Solids {
         Ok(Self {
             program: program(gl, VERTEX, &FRAGMENT.concat())?,
             dark: program(gl, VERTEX, DARK)?,
-            copy: program(gl, COPY_VERTEX, COPY)?,
+            copy: program(gl, COPY_VERTEX, &[AWAY, COPY].concat())?,
+            soft: program(gl, COPY_VERTEX, &[AWAY, SOFT].concat())?,
             sky: program(gl, COPY_VERTEX, SKY)?,
             keep: program(gl, COPY_VERTEX, KEPT)?,
+            nooks: program(gl, COPY_VERTEX, NOOKS)?,
             water: program(gl, COPY_VERTEX, WATER)?,
             tints: (tints(gl, Gl::R8, TINTS)?, None),
             lamps: (tints(gl, Gl::RGBA8, LIGHTS)?, None),
@@ -1130,6 +1256,11 @@ impl Solids {
             gl.delete_renderbuffer(Some(&old.color));
             gl.delete_renderbuffer(Some(&old.depth));
             gl.delete_texture(Some(&old.texture));
+            gl.delete_texture(Some(&old.deep));
+            for (frame, texture) in [&old.nooks, &old.soft] {
+                gl.delete_framebuffer(Some(frame));
+                gl.delete_texture(Some(texture));
+            }
         }
         let none = || JsValue::from("WebGL2 has no room to draw on");
         let (wide, high) = size;
@@ -1152,7 +1283,24 @@ impl Solids {
             gl.tex_parameteri(Gl::TEXTURE_2D, name, value as i32);
         }
         gl.framebuffer_texture_2d(Gl::FRAMEBUFFER, Gl::COLOR_ATTACHMENT0, Gl::TEXTURE_2D, Some(&texture), 0);
-        self.sheet = Some(Sheet { size, many, one, color, depth, texture });
+        let plain = |format: u32, (wide, high): (i32, i32), smooth: u32, place: u32| {
+            let texture = gl.create_texture().ok_or_else(none)?;
+            gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
+            gl.tex_storage_2d(Gl::TEXTURE_2D, 1, format, wide, high);
+            for (name, value) in [(Gl::TEXTURE_MIN_FILTER, smooth), (Gl::TEXTURE_MAG_FILTER, smooth), (Gl::TEXTURE_WRAP_S, Gl::CLAMP_TO_EDGE), (Gl::TEXTURE_WRAP_T, Gl::CLAMP_TO_EDGE)] {
+                gl.tex_parameteri(Gl::TEXTURE_2D, name, value as i32);
+            }
+            gl.framebuffer_texture_2d(Gl::FRAMEBUFFER, place, Gl::TEXTURE_2D, Some(&texture), 0);
+            Ok::<_, JsValue>(texture)
+        };
+        let deep = plain(Gl::DEPTH_COMPONENT24, size, Gl::NEAREST, Gl::DEPTH_ATTACHMENT)?;
+        let nooks = gl.create_framebuffer().ok_or_else(none)?;
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&nooks));
+        let nooks = (nooks, plain(Gl::R8, half(size), Gl::LINEAR, Gl::COLOR_ATTACHMENT0)?);
+        let soft = gl.create_framebuffer().ok_or_else(none)?;
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&soft));
+        let soft = (soft, plain(Gl::RGBA8, half(size), Gl::LINEAR, Gl::COLOR_ATTACHMENT0)?);
+        self.sheet = Some(Sheet { size, many, one, color, depth, texture, deep, nooks, soft });
         Ok(())
     }
 
@@ -1360,13 +1508,15 @@ impl Solids {
         gl.bind_vertex_array(Some(&self.layout));
         gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&self.each));
         gl.buffer_data_with_array_buffer_view(Gl::ARRAY_BUFFER, &js_sys::Float32Array::from(numbers.as_slice()), Gl::DYNAMIC_DRAW);
-        let run = |program: &WebGlProgram, wanted: &dyn Fn(&Run) -> bool, shadows: bool| {
+        let run = |program: &Program, wanted: &dyn Fn(&Run) -> bool, shadows: bool| {
             gl.use_program(Some(program));
-            for &Run { mesh, first, all, shaded, .. } in runs.iter().filter(|run| wanted(run)) {
+            for &Run { mesh, first, all, shaded, clear, .. } in runs.iter().filter(|run| wanted(run)) {
                 let many = if shadows { shaded } else { all };
                 if many == 0 {
                     continue;
                 }
+                // (What's hardly there, such as a beam of light, doesn't shade what's behind it)
+                gl.depth_mask(clear < 2);
                 if mesh / 2 >= SHAPES {
                     if let (Some(skins), Some(shape)) = (&self.skins, scene.shapes.get(mesh / 2 - SHAPES)) {
                         skins.draw(gl, shape, shadows, ((first * EACH * 4) as i32, many as i32), (PARTS, EACH as i32 * 4));
@@ -1381,6 +1531,7 @@ impl Solids {
                 }
                 gl.draw_arrays_instanced(Gl::TRIANGLES, start, count, many as i32);
             }
+            gl.depth_mask(true);
         };
         // (In steps, so nothing swims on the grass when the camera moves in a little)
         let small = match (shadow_reach(&camera), camera.angle > 0.0) {
@@ -1393,13 +1544,13 @@ impl Solids {
         let (sun, bright) = scene.air.sun.unwrap_or((light(), 1.0));
         let lit = self.sunlight(scene, sun);
         let seen = camera.matrix(height, scene.air.haze.map_or(0.0, |(_, _, far)| far * 1.05));
-        let matrices = |program: &WebGlProgram, seen: &[f32; 16], time: f32, shells: u32| {
+        let matrices = |program: &Program, seen: &[f32; 16], time: f32, shells: u32| {
             gl.use_program(Some(program));
-            gl.uniform_matrix4fv_with_f32_array(gl.get_uniform_location(program, "u_seen").as_ref(), false, seen);
-            gl.uniform1f(gl.get_uniform_location(program, "u_time").as_ref(), time);
-            gl.uniform1f(gl.get_uniform_location(program, "u_small").as_ref(), small);
-            gl.uniform1f(gl.get_uniform_location(program, "u_shell").as_ref(), if shells == 0 { -1.0 } else { 0.0 });
-            gl.uniform_matrix4fv_with_f32_array(gl.get_uniform_location(program, "u_lit").as_ref(), false, &lit);
+            gl.uniform_matrix4fv_with_f32_array(program.at(gl, "u_seen").as_ref(), false, seen);
+            gl.uniform1f(program.at(gl, "u_time").as_ref(), time);
+            gl.uniform1f(program.at(gl, "u_small").as_ref(), small);
+            gl.uniform1f(program.at(gl, "u_shell").as_ref(), if shells == 0 { -1.0 } else { 0.0 });
+            gl.uniform_matrix4fv_with_f32_array(program.at(gl, "u_lit").as_ref(), false, &lit);
         };
         // The ground: what's in front of the camera, and what's near enough for its grass or its shadow to be seen
         let ground = self.ground.as_ref();
@@ -1443,13 +1594,13 @@ impl Solids {
             gl.disable(Gl::DEPTH_TEST);
             gl.use_program(Some(&self.sky));
             gl.bind_vertex_array(Some(&self.plain));
-            gl.uniform1i(gl.get_uniform_location(&self.sky, "u_noise").as_ref(), 1);
-            gl.uniform1f(gl.get_uniform_location(&self.sky, "u_time").as_ref(), calm);
+            gl.uniform1i(self.sky.at(gl, "u_noise").as_ref(), 1);
+            gl.uniform1f(self.sky.at(gl, "u_time").as_ref(), calm);
             let [side, up, ahead] = camera.rays(height);
             for (name, v) in [("u_side", side), ("u_up", up), ("u_ahead", ahead), ("u_top", [top[0], top[1], top[2]]), ("u_low", [low[0], low[1], low[2]]), ("u_sun", scene.air.sun.map_or([-0.485, 0.452, -0.754], |(way, _)| way))] {
-                gl.uniform3f(gl.get_uniform_location(&self.sky, name).as_ref(), v[0], v[1], v[2]);
+                gl.uniform3f(self.sky.at(gl, name).as_ref(), v[0], v[1], v[2]);
             }
-            gl.uniform1f(gl.get_uniform_location(&self.sky, "u_space").as_ref(), f32::from(u8::from(scene.air.space)));
+            gl.uniform1f(self.sky.at(gl, "u_space").as_ref(), f32::from(u8::from(scene.air.space)));
             gl.draw_arrays(Gl::TRIANGLE_STRIP, 0, 4);
             gl.bind_vertex_array(Some(&self.layout));
             gl.enable(Gl::DEPTH_TEST);
@@ -1458,7 +1609,7 @@ impl Solids {
         // (The ground has a program of its own, which needs to know all the same)
         for program in ground.map(|g| &g.program).into_iter().chain(self.skins.as_ref().map(|s| &s.program)).chain([&self.program]) {
             matrices(program, &seen, time, self.shells);
-            let at = |name: &str| gl.get_uniform_location(program, name);
+            let at = |name: &str| program.at(gl, name);
             gl.active_texture(Gl::TEXTURE0);
             gl.bind_texture(Gl::TEXTURE_2D, Some(&self.shadow.1));
             gl.uniform1i(at("u_shadow").as_ref(), 0);
@@ -1532,7 +1683,7 @@ impl Solids {
                 None => gl.uniform4f(at("u_tinted").as_ref(), 0.0, 0.0, 1.0, 0.0),
             }
         }
-        let at = |name: &str| gl.get_uniform_location(&self.program, name);
+        let at = |name: &str| self.program.at(gl, name);
         // What's not see-through: all that's kept, or all that isn't
         let solid = |kept: bool, time: f32, shells: u32| {
             matrices(&self.program, &seen, time, shells);
@@ -1577,7 +1728,7 @@ impl Solids {
             clean();
             gl.use_program(Some(&self.keep));
             gl.bind_vertex_array(Some(&self.plain));
-            let at = |name: &str| gl.get_uniform_location(&self.keep, name);
+            let at = |name: &str| self.keep.at(gl, name);
             for (unit, name, texture) in [(0, "u_shadow", &self.shadow.1), (7, "u_from", &kept.color), (8, "u_depth", &kept.depth), (9, "u_shade", &kept.shade.1)] {
                 gl.active_texture(Gl::TEXTURE0 + unit);
                 gl.bind_texture(Gl::TEXTURE_2D, Some(texture));
@@ -1614,7 +1765,7 @@ impl Solids {
                 gl.generate_mipmap(Gl::TEXTURE_2D);
                 if let Some(skins) = &self.skins {
                     gl.use_program(Some(&skins.program));
-                    gl.uniform1f(gl.get_uniform_location(&skins.program, "u_soft").as_ref(), 1.0);
+                    gl.uniform1f(skins.program.at(gl, "u_soft").as_ref(), 1.0);
                     gl.use_program(Some(&self.program));
                 }
                 gl.uniform1f(at("u_soft").as_ref(), 1.0);
@@ -1628,7 +1779,7 @@ impl Solids {
         if scene.air.sea.is_some() {
             gl.use_program(Some(&self.water));
             gl.bind_vertex_array(Some(&self.plain));
-            let at = |name: &str| gl.get_uniform_location(&self.water, name);
+            let at = |name: &str| self.water.at(gl, name);
             let [right, up, _] = camera.axes();
             let across = if camera.angle > 0.0 { shadow_reach(&camera) } else { camera.wide };
             let gone = |way: [f32; 3]| (0..3).map(|i| camera.from[i] * way[i]).sum::<f32>() / across;
@@ -1650,14 +1801,51 @@ impl Solids {
 
         gl.bind_framebuffer(Gl::READ_FRAMEBUFFER, Some(&sheet.many));
         gl.bind_framebuffer(Gl::DRAW_FRAMEBUFFER, Some(&sheet.one));
-        gl.blit_framebuffer(0, 0, size.0, size.1, 0, 0, size.0, size.1, Gl::COLOR_BUFFER_BIT, Gl::NEAREST);
-        gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
-        gl.use_program(Some(&self.copy));
+        // (The shade where things meet goes when grass loses its first layers, on a device that's slow to draw)
+        let shaded = self.shells >= SHELLS;
+        gl.blit_framebuffer(0, 0, size.0, size.1, 0, 0, size.0, size.1, Gl::COLOR_BUFFER_BIT | if shaded { Gl::DEPTH_BUFFER_BIT } else { 0 }, Gl::NEAREST);
         gl.bind_vertex_array(Some(&self.plain));
+        let [a, b, looked, across] = camera.lens(scene.air.haze.map_or(0.0, |(_, _, far)| far * 1.05));
+        let (wide, high) = half(size);
+        gl.viewport(0, 0, wide, high);
+        gl.disable(Gl::BLEND);
+        if shaded {
+            let at = |name: &str| self.nooks.at(gl, name);
+            gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&sheet.nooks.0));
+            gl.use_program(Some(&self.nooks));
+            gl.bind_texture(Gl::TEXTURE_2D, Some(&sheet.deep));
+            gl.uniform1i(at("u_depth").as_ref(), 0);
+            gl.uniform4f(at("u_lens").as_ref(), a, b, looked, across);
+            let (start, end) = scene.air.haze.map_or((1e6, 2e6), |(_, start, end)| (start, end));
+            gl.uniform2f(at("u_hazy").as_ref(), start, end);
+            gl.draw_arrays(Gl::TRIANGLE_STRIP, 0, 4);
+        }
+        // Then what's soft, at half the size, and all of it together
         gl.bind_texture(Gl::TEXTURE_2D, Some(&sheet.texture));
         gl.generate_mipmap(Gl::TEXTURE_2D);
-        gl.uniform1i(gl.get_uniform_location(&self.copy, "u_from").as_ref(), 0);
-        gl.draw_arrays(Gl::TRIANGLE_STRIP, 0, 4);
+        for (program, frame, name, texture) in [(&self.soft, Some(&sheet.soft.0), "u_nooks", &sheet.nooks.1), (&self.copy, None, "u_soft", &sheet.soft.1)] {
+            let at = |name: &str| program.at(gl, name);
+            if frame.is_none() {
+                gl.enable(Gl::BLEND);
+                gl.viewport(0, 0, size.0, size.1);
+            }
+            gl.bind_framebuffer(Gl::FRAMEBUFFER, frame);
+            gl.use_program(Some(program));
+            for (unit, name, texture) in [(8, "u_depth", &sheet.deep), (7, name, texture), (0, "u_from", &sheet.texture)] {
+                gl.active_texture(Gl::TEXTURE0 + unit);
+                gl.bind_texture(Gl::TEXTURE_2D, Some(texture));
+                gl.uniform1i(at(name).as_ref(), unit as i32);
+            }
+            gl.uniform4f(at("u_lens").as_ref(), a, b, looked, across);
+            gl.uniform1f(at("u_shaded").as_ref(), f32::from(u8::from(shaded)));
+            gl.draw_arrays(Gl::TRIANGLE_STRIP, 0, 4);
+        }
+        // (Or the next frame would draw on what it's still ready to read)
+        for unit in [8, 7] {
+            gl.active_texture(Gl::TEXTURE0 + unit);
+            gl.bind_texture(Gl::TEXTURE_2D, None);
+        }
+        gl.active_texture(Gl::TEXTURE0);
         Ok(())
     }
 
@@ -1670,6 +1858,10 @@ impl Solids {
         // (A camera sees from 0 to 6 times as far as what it looks at, so this one looks further than it needs)
         Camera { from, to: camera.to, angle: 0.0, wide: reach * 2.0, up: fabric_engine_web::UPRIGHT }.matrix(1.0, 0.0)
     }
+}
+
+fn half((wide, high): (i32, i32)) -> (i32, i32) {
+    ((wide + 1) / 2, (high + 1) / 2)
 }
 
 /// Somewhere to draw how far things are from the sun.

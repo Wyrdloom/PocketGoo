@@ -74,7 +74,17 @@ fn on_button(id) {
     false
 }
 
-fn finished() { this.found.len() == this.words.len() }
+// What a demo does: word after word
+fn watch_key() { this.theme }
+fn next_press() {
+    for i in 0..this.words.len() { if !this.found.contains(i) {
+        if this.looked != i { this.looked = i; return ["wait", 0.9]; }
+        let act = ["drag"]; for at in this.words[i].cells { act += at; }
+        return #{ act: act, aim: 0.9, rest: 0.5 };
+    } }
+}
+
+fn finished() { let all = this.found.len() == this.words.len(); if all && demo() { #{ won: true, text: "All found!" } } else { all } }
 
 fn status() {
     let word = this.spelled();
@@ -98,6 +108,10 @@ fn path(cells, color) {
 
 fn draw() {
     let colors = ["goo1", "goo2", "goo3", "goo4", "goo5", "goo6"];
+    // A tray that holds the beads, each in its own hollow
+    let one = cell(0, 0); let end = cell(this.rows - 1, this.cols - 1);
+    tray(one.x, one.y, end.x + end.w - one.x, end.y + end.h - one.y, "tray", "rim");
+    for row in 0..this.rows { for col in 0..this.cols { let c = cell(row, col); dent_oval(c.x + c.w * 0.05, c.y + c.h * 0.05, c.w * 0.9, c.h * 0.9, 0.0, "hollow"); } }
     for i in this.found { path(this.words[i].cells, colors[i % 6]); }
     path(this.trail, "trail");
     let size = cell(0, 0).w;

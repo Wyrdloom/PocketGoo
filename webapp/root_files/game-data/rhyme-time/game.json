@@ -2,6 +2,7 @@
  "name": "Rhyme Time",
  "category": "Word",
  "order": 0,
+ "demo": true,
  "icon": "messages",
  "one_a_day": true,
  "description": "Link touching words that rhyme into one chain, and mind the ones that only look alike. Each chain earns a funny little verse.",

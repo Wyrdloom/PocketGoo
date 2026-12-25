@@ -977,6 +977,11 @@
                 "url": "/games/goo-studio"
             },
             {
+                "name": "Goo Theater",
+                "icon": "microphone",
+                "url": "/games/goo-theater"
+            },
+            {
                 "name": "Goo Valley",
                 "icon": "house",
                 "url": "/games/goo-valley"

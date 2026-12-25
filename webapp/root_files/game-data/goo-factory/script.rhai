@@ -247,8 +247,25 @@ fn on_frame(seconds) {
 }
 
 fn finished() { false }
-fn status() { let n = 0; for b in this.belts { if b.len() > 0 { n += 1; } } "Factory " + this.stage + ". " + n + " of " + this.links.len() + " belts laid, " + this.used() + " pieces used" + (if this.keys { ". Row " + (this.at[0] + 1) + ", column " + (this.at[1] + 1) + this.what_at() } else { "" }) }
+fn status() { let n = 0; for b in this.belts { if b.len() > 0 { n += 1; } } "Factory " + this.stage + ". " + n + " of " + this.links.len() + " belts laid, " + counted(this.used(), "piece") + " used" + (if this.keys { ". Row " + (this.at[0] + 1) + ", column " + (this.at[1] + 1) + this.what_at() } else { "" }) }
 fn what_at() { let n = this.node_at(this.at[0], this.at[1]); if n < 0 { return if this.wall_at(this.at[0], this.at[1]) { ", junk" } else if this.belt_at(this.at[0], this.at[1]) >= 0 { ", a belt" } else { "" }; } let n = this.nodes[n]; ", " + n.color + (switch n.kind { "in" => " chute", "make" => " machine", _ => " crate" }) }
+
+/* ---- The demo ---- */
+
+fn watch_start() { this.stage = 60 + random(90); this.build(); }
+fn next_press() {
+    if this.phase == "run" || this.wait > 0.0 { return (); }
+    if this.phase == "won" { if this.end_seen != true { this.end_seen = true; return ["wait", 3.0]; } return "next"; }
+    if this.end_seen != false { this.end_seen = false; return ["wait", 1.6]; }
+    // Each machine gets what it takes first, and then its own belt out
+    for i in 0..this.belts.len() {
+        if this.belts[i].len() > 0 { continue; }
+        let act = ["pull"];
+        for at in this.answer[i] { act += this.seen(at[0], at[1]); }
+        return #{ act: act, aim: 1.1, rest: 0.7 };
+    }
+    "next"
+}
 
 /* ---- Drawing ---- */
 

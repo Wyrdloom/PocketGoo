@@ -2,20 +2,36 @@
     "name": "Echo",
     "order": 2,
     "icon": "broadcast",
-    "description": "Watch and listen, then repeat the pattern. It grows by one every round.",
+    "description": "Four goos sing, and you sing it back. The song grows every round, and some rounds have a twist.",
     "keywords": "repeat the pattern, sounds, sequence",
-    "how": ["Watch the pads light up, then tap them in the same order.", "Every round adds one more to the end.", "One wrong pad ends the game."],
-    "tips": [
-        "Say the colors or places under your breath as they light up.",
-        "Group a long pattern into threes, the way you would a phone number.",
-        "Listen as well as watch. The sounds are a second way to remember."
+    "how": [
+        "Watch the goos light up, then tap them in the same order.",
+        "Every round adds one more to the end of the song.",
+        "A wrong one costs a heart, and you hear the song again. Five clean rounds in a row win a heart back.",
+        "Later rounds have twists: goos trade places, the song goes backward, or it's sung without a sound."
     ],
-    "keys": "Press 1 to 4, or move with the arrow keys and press Enter.",
+    "tips": [
+        "Say the shapes under your breath as they light up.",
+        "Group a long song into threes, the way you would a phone number.",
+        "When two goos trade places, follow the goos and not the corners.",
+        "For a backward round, start with the last three, while they're still fresh."
+    ],
+    "keys": "Press 1 to 4 for the goo in each corner, or move with the arrow keys and press Enter.",
     "background": "backdrop",
     "backdrop": "glow",
-    "height": 1.0,
+    "height": 1.12,
     "levels": [],
-    "colors": { "backdrop": "#c9b6ff", "paper": "#fdf6e6", "ink": "#3a2d3f", "pad1": "#c4402f", "pad2": "#b07a10", "pad3": "#2f6fb3", "pad4": "#3f8a2e" },
+    "colors": {
+        "backdrop": "#c9b6ff",
+        "paper": "#fdf6e6",
+        "ink": "#3a2d3f",
+        "pad1": "#c4402f",
+        "pad2": "#b07a10",
+        "pad3": "#2f6fb3",
+        "pad4": "#3f8a2e",
+        "panel": "#ffffffc0",
+        "gone": "#3a2d3f30"
+    },
     "pictures": {
         "circle": [ { "kind": "oval", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
         "star": [ { "kind": "star", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ],
@@ -27,12 +43,15 @@
         "pad2": { "wave": "sine", "from": 330, "to": 330, "time": 0.3, "volume": 0.45 },
         "pad3": { "wave": "sine", "from": 392, "to": 392, "time": 0.3, "volume": 0.45 },
         "pad4": { "wave": "sine", "from": 523, "to": 523, "time": 0.3, "volume": 0.45 },
-        "wrong": { "wave": "sawtooth", "from": 140, "to": 90, "time": 0.5, "volume": 0.3 }
+        "wrong": { "wave": "sawtooth", "from": 140, "to": 90, "time": 0.5, "volume": 0.3 },
+        "swap": { "wave": "sine", "from": 300, "to": 620, "time": 0.35, "volume": 0.3 },
+        "encore": { "wave": "triangle", "from": 523, "to": 1046, "time": 0.5, "volume": 0.4 }
     },
     "pieces": [],
     "daily": false,
     "timer": false,
     "category": "Memory",
     "undo": false,
-    "settings": {}
+    "settings": {},
+    "demo": true
 }

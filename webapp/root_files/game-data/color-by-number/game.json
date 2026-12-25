@@ -2,7 +2,7 @@
     "name": "Color by Number",
     "order": 4,
     "icon": "paintbrush",
-    "description": "Fill in a picture one numbered color at a time.",
+    "description": "Fill in a picture one numbered color at a time, with stars that splash paint all around.",
     "keywords": "colour, painting, pixel art, coloring",
     "how": [
         "Choose a color, then tap or drag over the cells with its number.",
@@ -11,6 +11,7 @@
         "There are five pictures, and New Picture draws another one every time. Each waits where you left it."
     ],
     "tips": [
+        "A cell with a star holds extra paint. Fill it, and the same color splashes onto everything around it.",
         "Do the largest areas first by dragging, and the picture starts to show early.",
         "Finish one color before the next, so no single cells are left behind to hunt for."
     ],
@@ -37,8 +38,9 @@
             {"name": "sun", "after": 0, "chance": 0.5}
         ]
     },
-    "colors": { "backdrop": "#ffa9b4", "frame": "#d8487ca6", "paper": "#ffffffb8", "ink": "#3a2d3f", "line": "#b9718a80", "near": "#e3d3f0", "faint": "#7a6f80", "good": "#2f7a24", "chosen": "#1546c0" },
+    "colors": { "backdrop": "#ffa9b4", "frame": "#d8487ca6", "paper": "#ffffffb8", "ink": "#3a2d3f", "line": "#b9718a80", "near": "#e3d3f0", "star": "#ffd24a", "faint": "#7a6f80", "good": "#2f7a24", "chosen": "#1546c0" },
     "sounds": {
+        "splash": { "wave": "sine", "from": 300, "to": 900, "time": 0.22, "volume": 0.35 },
         "fill": { "wave": "sine", "from": 420, "to": 500, "time": 0.04, "volume": 0.2 },
         "done": { "wave": "triangle", "from": 440, "to": 880, "time": 0.25, "volume": 0.4 }
     },
@@ -174,5 +176,6 @@
     "daily": false,
     "timer": false,
     "keep": true,
-    "settings": {}
+    "settings": {},
+    "demo": true
 }

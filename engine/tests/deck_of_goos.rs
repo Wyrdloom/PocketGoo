@@ -360,3 +360,40 @@ fn cards_can_be_dragged_too() {
     game.act(&json!(["carry", "h0", "e1"])).unwrap();
     assert_eq!((hp(&game, 0), hp(&game, 1)), (was.0, was.1 - 12));
 }
+
+#[test]
+fn a_demo_plays_by_itself() {
+    let mut game = open("deck-of-goos", 0, 5).unwrap();
+    game.set_demo(true);
+    let (mut frames, mut battles, mut fighting) = (0, 0, false);
+    let mut seen = std::collections::BTreeSet::new();
+    while battles < 3 {
+        frames += 1;
+        assert!(frames < 20_000, "it stopped going on: {}", game.state());
+        game.frame(0.05).unwrap();
+        if frames % 10 == 0 {
+            common::calls_nobody_you(&mut game);
+            game.scene().unwrap();
+        }
+        let state = game.state();
+        let mode = state["mode"].as_str().unwrap().to_string();
+        if state["over_it"] != "" {
+            seen.insert(state["over_it"].as_str().unwrap().to_string());
+        }
+        if state["b"]["squishes"].as_i64().is_some_and(|n| n > 0) {
+            seen.insert("squish".into());
+        }
+        if fighting && mode != "battle" && mode != "home" {
+            battles += 1;
+        }
+        fighting = mode == "battle";
+        seen.insert(mode);
+        assert!(!game.is_finished());
+        assert!(!game.pointer(fabric_engine_web::PointerPhase::Down, 0.5, 0.5).unwrap());
+    }
+    println!("{frames} frames, {seen:?}");
+    assert_eq!(game.state()["run"]["crown"], 5);
+    for what in ["home", "book", "deck", "doors", "battle", "prize", "squish"] {
+        assert!(seen.contains(what), "{what} was never shown: {seen:?}");
+    }
+}

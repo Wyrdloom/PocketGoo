@@ -608,6 +608,39 @@ fn status() { "" }
 fn finished() { false }
 fn share() { if this.trek.reached < 2 { return ""; } "I woke " + (this.trek.reached - 1) + " shadows and won " + this.trek_total() + " stars." }
 
+/* ---- The demo ---- */
+
+fn watch_start() { this.trek_away(); }
+// How far a thing still is from right as [turn, tilt, roll], in the order they're undone, as the camera sees it
+fn to_undo(i) {
+    let a = this.frame_turn(); let h = this.held[i];
+    if this.plan.turns != 2 { return turn_by(turn_by(turn_by([a, 0.0, 0.0], 0, 0, h[2]), 0, h[1], 0), h[0] - a, 0, 0); }
+    // (One that can't be rolled is tilted back first, by however much leaves it upright)
+    let best = 0.0; let least = 999.0;
+    for step in [3.0, 0.3] { let mid = best; for k in -24..=24 { let now = turn_by(h, 0, mid + k * step, 0); let off = abs(now[1]) + abs(now[2]); if off > 180.0 { off = 360.0 - off; } if off < least { least = off; best = mid + k * step; } } }
+    [turn_by(h, 0, best, 0)[0], -best, 0.0]
+}
+fn next_press() {
+    let h = view_height();
+    if this.phase == "done" { if this.end_seen != true { this.end_seen = true; return ["wait", 2.5]; } return #{ act: ["spot", "on"], aim: 0.6, rest: 1.0 }; }
+    if this.phase != "turn" { return (); }
+    if this.end_seen != false { this.end_seen = false; return ["wait", 1.6]; }
+    this.push = [0.0, 0.0, 0.0]; this.ready();
+    if this.squeeze_off() > 0.03 { return #{ act: ["pull", this.strip_at(), h - 0.22, 0.46, h - 0.22], aim: 0.8, rest: 0.4 }; }
+    if this.lamp_off() > 0.02 { return #{ act: ["pull", this.strip_at(), h - 0.22, 0.5 + this.plan.lamp / 0.6 * 0.36, h - 0.22], aim: 0.8, rest: 0.4 }; }
+    let i = this.picked;
+    if this.held.len() > 1 && this.right_way(i)[1] < 2.0 { i = 1 - i; }
+    if this.right_way(i)[1] < 1.0 { return (); }
+    let off = this.to_undo(i); let upright = this.plan.turns == 2;
+    if abs(off[0]) < 2.0 && abs(off[1]) < 2.0 { let by = limit(-off[2] / 190.0, -0.8, 0.8); return #{ act: ["pull", 0.5 - by / 2.0, h - 0.07, 0.5 + by / 2.0, h - 0.07], aim: 0.7, rest: 0.0 }; }
+    // From its own half of the picture, when there are two
+    let many = this.held.len() > 1; let least = if many && i == 1 { 0.54 } else { 0.08 }; let most = if many && i == 0 { 0.46 } else { 0.92 };
+    let right = -off[0] / 210.0; let down = -off[1] / 210.0;
+    let x = limit(0.5 - right / 2.0, least, most); let y = 0.85 - down / 2.0; let to = limit(x + right, 0.04, 0.96);
+    let act = if upright { ["pull", x, y, x, y + down, to, y + down] } else if abs(to - x - right) > 0.001 { ["pull", x, y, to, y] } else { ["pull", x, y, to, y, to, y + down] };
+    #{ act: act, aim: 0.8, rest: 0.0 }
+}
+
 /* ---- Drawing ---- */
 
 // Where the light falls: the middle of the picture on the wall, how wide it's shown, and where the pile hangs

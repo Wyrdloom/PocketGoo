@@ -36,7 +36,7 @@ Tap the pile to turn over a card you can use. You can go through the pile three 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/pyramid/5.webp" ratio="1">
 
-Clear the pyramid to win. Not every deal can be won.
+Clear the pyramid to win. Every deal can be won. Doing it before the pile runs out gives 3 stars, and each new time through takes one away.
 
 </app-guide-step>
 </app-guide>
@@ -49,7 +49,7 @@ Everyone gets the same daily game, and a new one starts at midnight. Press **New
 
 ## Controls
 
-On a keyboard: move with the arrow keys and press Enter to choose a card or turn over the pile.
+On a keyboard: move with the arrow keys and press Enter to choose a card or turn over the pile. Press H for a hint.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 
@@ -62,6 +62,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - Look for pairs that uncover two cards at once.
 - Take the kings away as soon as they're open. They need no partner.
 - Before you use a card from the pile, check whether the same pair can be made inside the pyramid.
+- Take as many as you can between two turns of the pile. **Hint** points out a pair, or the pile when there's none.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="book">Which Solitaire?</webui-button>

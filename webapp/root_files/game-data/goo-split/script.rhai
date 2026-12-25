@@ -328,6 +328,24 @@ fn square_at(x, y) { let p = this.place_at(x, y); [p.x.floor().to_int(), (this.h
 fn goo_wide(size) { 0.6 + min(size, 5) * 0.09 }
 fn goo_tall(size) { 0.56 + min(size, 4) * 0.1 }
 
+/* ---- A demo ---- */
+
+// Shows the hint's next move, and then does it by hand: a drag for one goo's way, and a swipe for a cut
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    if this.phase == "won" { if this.demo_seen == this.trek.level { return #{ act: ["spot", "on"], aim: 0.6, rest: 1.0 }; } this.demo_seen = this.trek.level; return ["wait", 2.5]; }
+    if this.on_map() || this.phase != "play" || this.film.len() > 0 || this.left == -2 { return (); }
+    // (A goo that was dragged may have gone another way than the hint's. Then it goes back, and does just what the hint says)
+    if this.left < 0 { this.demo_sure = true; return #{ act: ["spot", "undo"], aim: 1.2 }; }
+    if this.tip == () { this.give_hint(); if this.at == this.demo_at { this.demo_sure = true; } this.demo_at = this.at; return ["wait", 0.7]; }
+    let t = this.tip; let g = this.goo_with(t.id);
+    if this.demo_sure == true || g == () { this.demo_sure = false; this.ask_hint(); return ["wait", 0.6]; }
+    let from = this.seen(g.x + 0.5, this.high() - g.y - 1.0 + goo_tall(g.size) / 2.0); let one = 1.0 / this.across();
+    if t.cut > 0 { let x = from[0] + (t.cut * 1.0 / g.size - 0.5) * goo_wide(g.size) * one; return #{ act: ["pull", x, from[1] - one * 0.95, x, from[1] + one * 0.95], aim: 0.8 }; }
+    let to = this.seen(t.x + 0.5, this.high() - t.y - 0.5);
+    #{ act: ["pull", from[0], from[1], to[0], to[1]], aim: 0.6 }
+}
+
 /* ---- Pressing ---- */
 
 fn cut_choices() {
@@ -507,12 +525,12 @@ fn draw() {
             for i in 0..2 { let s = min(b.w * 0.44, 0.05 + two[i] * 0.013); let x = b.x + b.w * [0.27, 0.73][i]; goo(#{ name: "cut" + n + i, x: x - s / 2.0, y: b.y + 0.105 - s, size: s, color: "goo" + g.color, mood: "happy", loose: 0 }); text("" + two[i], x, b.y + 0.138, 0.046, "light"); }
         }
     }
-    if this.phase == "won" && !this.talking() { this.draw_trek_end(#{ title: if this.moves <= this.plan.par { "All in one piece!" } else { "You're out!" }, good: true, stars: this.earned(), goo: "goo" + this.now.goos[0].color, says: this.moves + if this.moves == 1 { " move" } else { " moves" } + if this.earned() < 3 { ". " + (this.plan.par + 1) + " or fewer give 3 stars" } else { "" } }); }
+    if this.phase == "won" && !this.talking() { this.draw_trek_end(#{ title: if this.moves <= this.plan.par { "All in one piece!" } else if demo() { "Out at last!" } else { "You're out!" }, good: true, stars: this.earned(), goo: "goo" + this.now.goos[0].color, says: this.moves + if this.moves == 1 { " move" } else { " moves" } + if this.earned() < 3 { ". " + (this.plan.par + 1) + " or fewer give 3 stars" } else { "" } }); }
     this.draw_talk();
 }
 
 fn draw_rooms_map() {
-    rect(-0.6, -0.6, 2.2, view_height() + 1.2, 0.0, "#1d1538a8");
+    rect(-1.6, -0.6, 4.2, view_height() + 1.2, 0.0, "#1d1538a8");
     this.draw_trek();
 }
 

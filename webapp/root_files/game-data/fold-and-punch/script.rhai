@@ -7,6 +7,7 @@ fn spots() { this.quiz_spots() }
 fn on_key(key) { this.quiz_key(key) }
 fn on_spot(id) { this.quiz_spot(id) }
 fn on_frame(seconds) { this.quiz_frame(seconds) }
+fn next_press() { this.quiz_demo() }
 fn finished() { this.quiz_end() }
 fn status() { this.quiz_status() }
 
@@ -88,7 +89,7 @@ fn ask(hard, at) {
         options = shuffled(options);
         let answer = 0;
         for i in 0..4 { if holes_key(options[i]) == answer_key { answer = i; } }
-        return #{ steps: steps, folds: folds, spots: spots, options: options, answer: answer, why: "The punch went through " + right.len() + " layers" + (if spots.len() > 1 { " in all" } else { "" }) + ". Open the last fold first.", key: "" + folds + spots };
+        return #{ steps: steps, folds: folds, spots: spots, options: options, answer: answer, why: "The punch went through " + right.len() + " layers" + (if spots.len() > 1 { " in all" } else { "" }) + ". Open the last fold first.", nudge: "It went through " + right.len() + " layers. Open the last fold first.", show: 1.2 + 0.6 * many, key: "" + folds + spots };
     }
     throw "No sheet could be made";
 }
@@ -126,7 +127,10 @@ fn draw() {
         } }
         let e = edges(lies);
         for l in [[e[1], e[0], e[3], e[0]], [e[1], e[2], e[3], e[2]], [e[1], e[0], e[1], e[2]], [e[3], e[0], e[3], e[2]]] { line(x + l[0] * u, y + l[1] * u, x + l[2] * u, y + l[3] * u, 0.006, "line"); }
-        if i < many {
+        // Once it's answered, the paper opens again fold by fold, and every hole gets its twin
+        let open = this.picked >= 0 && this.quiz_shown() >= (many - i) * 0.6;
+        if i == many || open { for k in 0..16 { if q.spots.contains(q.steps[many][k]) { let p = lies[k]; hole(x + (p[1] + 0.5) * u, y + (p[0] + 0.5) * u, u * (if i == many { 1.0 } else { grow("hole" + this.at + "-" + i) })); } } }
+        if i < many && !open {
             let f = q.folds[i];
             let side = f.way == "left" || f.way == "right";
             for k in 0..5 { let a = (if side { e[0] } else { e[1] }) + (k + 0.15) * (if side { e[2] - e[0] } else { e[3] - e[1] }) / 5.0; let b = a + (if side { e[2] - e[0] } else { e[3] - e[1] }) * 0.14; if side { line(x + f.at * u, y + a * u, x + f.at * u, y + b * u, 0.008, "fold"); } else { line(x + a * u, y + f.at * u, x + b * u, y + f.at * u, 0.008, "fold"); } }
@@ -138,7 +142,7 @@ fn draw() {
             let slide = u * 0.1 * wave(2.4, i * 0.8);
             let big = u * 1.5;
             sign("arrow", ax - big / 2.0 + d[0] * slide, ay - big / 2.0 + d[1] * slide, big, big, "fold", switch f.way { "right" => 0, "left" => 180, "down" => 90, _ => 270 });
-        } else { for p in q.spots { hole(x + (p[1] + 0.5) * u, y + (p[0] + 0.5) * u, u); } }
+        }
     }
     this.quiz_cards();
     this.quiz_host("What does it look like opened?");
@@ -150,4 +154,5 @@ fn draw() {
         sheet(x, y, w);
         for p in q.options[i] { hole(x + (p[1] + 0.5) * w / 4, y + (p[0] + 0.5) * w / 4, w / 4); }
     }
+    this.quiz_outs();
 }

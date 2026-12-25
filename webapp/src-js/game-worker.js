@@ -172,6 +172,10 @@ const actions = {
         }
         show();
     },
+    demo({ on }) {
+        stage.demo(on);
+        tell(stage.status());
+    },
     size({ width, height }) {
         stage.resize(width, height);
         show();

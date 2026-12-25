@@ -1,5 +1,6 @@
 {
  "name": "Dots and Fences",
+ "demo": true,
  "category": "Strategy",
  "order": 32,
  "icon": "square",

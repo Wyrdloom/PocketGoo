@@ -182,6 +182,39 @@ fn along(g) {
         _ => [0, 1]
     }
 }
+// What to do about the goal next, in the first two missions: words, a place in the land to point at, or a button
+fn next_step() {
+    let g = this.goal_now();
+    if demo() || g == () || this.mission > 2 || this.placing != "" || this.phase != "play" { return (); }
+    let all = this.b.all;
+    let first = if this.sel.len() > 0 { all.place_of("id", this.sel[0]) } else { -1 };
+    let one = if first >= 0 { all[first].kind } else { "" };
+    if g.kind == "have" {
+        let helper = ();
+        for t in all {
+            if t.side != "you" { continue; }
+            if t.kind == g.what && t.done != () && t.done < 1.0 { return #{ says: "The " + g.what + " is on its way. Your other helpers go on gathering." }; }
+            if helper == () && t.kind == "worker" { helper = t; }
+        }
+        if one == "worker" { return #{ button: "o" + g.what }; }
+        if helper == () || one != "" { return (); }
+        return #{ says: "Tap a helper. Then pick the " + g.what + " here, and tap the grass.", at: [helper.x, helper.size + 0.5, helper.z] };
+    }
+    if g.kind == "fighters" {
+        let you = this.b.tally.you;
+        for t in all {
+            if t.side != "you" || t.kind != "yard" || t.done < 1.0 { continue; }
+            if t.queue.len() > 0 { return if one == "" { #{ says: "Somebody is learning to fight in your yard. You can call for more." } } else { () }; }
+            if you.goos >= you.room { return if one == "" { #{ says: "There's no room for more goos. Tap a helper, and build another burrow." } } else { () }; }
+            if one == "yard" { return #{ button: "oguard" }; }
+            if one != "" { return (); }
+            return #{ says: "Tap your yard, and call for fighters.", at: [t.x, 2.6, t.z] };
+        }
+        return ();
+    }
+    if g.kind == "pop" && one == "" { return #{ says: "Press the button with the shield to choose every fighter. Then lead them there.", button: "fighters" }; }
+    ()
+}
 fn check_goal() {
     let g = this.goal_now();
     if g == () { return; }
@@ -428,7 +461,7 @@ fn hurt(j, much, from) {
     if f.side == "you" {
         this.b.struck_at = this.b.time;
         // Told once in a while, unless you're looking already
-        if this.b.time - this.b.warned > 14.0 { this.b.warned = this.b.time; let s = this.seen_at(f.x, 0.0, f.z); if s[0] < 0.0 || s[0] > 1.0 || s[1] < 0.1 || s[1] > 1.2 { sound("alarm"); this.say(if f.site { "They're at your buildings!" } else { "Your goos are being bumped!" }); this.b.trouble = [f.x, f.z, this.b.time]; } }
+        if this.b.time - this.b.warned > 14.0 { this.b.warned = this.b.time; let s = this.seen_at(f.x, 0.0, f.z); if s[0] < 0.0 || s[0] > 1.0 || s[1] < 0.1 || s[1] > 1.2 { sound("alarm"); this.say(if demo() { if f.site { "They're at the buildings!" } else { "Goos are being bumped!" } } else if f.site { "They're at your buildings!" } else { "Your goos are being bumped!" }); this.b.trouble = [f.x, f.z, this.b.time]; } }
     } else if this.b.ai != () && (f.site || f.kind == "worker") { this.b.ai.alarm = [f.x, f.z, this.b.time]; }
     if f.site { return; }
     // Whoever stands about goes after somebody shooting from afar
@@ -984,6 +1017,112 @@ fn on_key(key) {
 }
 fn finished() { false }
 
+/* ---- A demo: a battle that's well under way ---- */
+
+fn watch_start() {
+    let n = [4, 4, 2, 6][random(4)];
+    this.begin(n);
+    this.talk = []; this.said = 0; this.wait = 0.0;
+    // (The night's first raid is nearly here)
+    if n == 4 { this.b.time = 48.0; this.b.kept_at = 48.0; this.b.goal_at = 48.0; }
+    this.b.store.you = [700, 600];
+    let at = this.b.home;
+    let troops = ["guard", "guard", "guard", "guard", "guard", "slinger", "slinger", "slinger", "slinger", "mender", "big"];
+    let room = places_near(this.b.open, at[0], at[1] + if n == 6 { -3.0 } else { 3.0 }, troops.len(), 0.85);
+    for i in 0..min(troops.len(), room.len()) { this.add_thing("you", troops[i], room[i][0], room[i][1]); }
+    // Beds enough for all of them, and a yard where there's none yet
+    this.uncover_now(); this.count();
+    for kind in ["yard", "burrow", "burrow"] {
+        if kind == "yard" && this.b.tally.you.has.yard != () { continue; }
+        let size = stats(kind).size.to_int();
+        let spot = this.best_place(size, at[0] - 3.0, at[1], "you", 8);
+        if spot != () { this.add_site("you", kind, spot[0], spot[1]); }
+    }
+    this.b.all.find_foes();
+    this.uncover_now(); this.count(); this.make_mini();
+    this.go_to(at[0], at[1] + 1.0);
+    this.tip = #{ start: this.b.time, job: 0, look: 0.0, tries: 0, built: 0 };
+}
+// The middle of the fighters, or of those who are at it
+fn army() {
+    let x = 0.0; let z = 0.0; let n = 0; let busy = [0.0, 0.0, 0];
+    for t in this.b.all {
+        if t.side != "you" || t.site || !fights(t.kind) { continue; }
+        x += t.x; z += t.z; n += 1;
+        if t.foe != () { busy[0] += t.x; busy[1] += t.z; busy[2] += 1; }
+    }
+    if busy[2] > 0 { return [busy[0] / busy[2], busy[1] / busy[2]]; }
+    if n == 0 { this.b.home } else { [x / n, z / n] }
+}
+// A press on a place in the land, moving the view to it first when it can't be pressed
+fn press_land(x, z, aim) {
+    let s = this.seen_at(x, 0.0, z);
+    if s[0] < 0.05 || s[0] > 0.93 || s[1] < 0.27 || s[1] > 1.15 || (s[0] > 0.72 && s[1] < 0.43) {
+        this.tip.tries += 1;
+        if this.tip.tries > 2 { this.tip.tries = 0; this.tip.job += 1; return ["wait", 0.2]; }
+        this.go_to(x, z);
+        return ["wait", 0.5];
+    }
+    this.tip.tries = 0;
+    #{ act: ["press", s[0], s[1]], aim: aim, rest: 0.7 }
+}
+fn next_press() {
+    if this.phase == "won" || this.phase == "lost" { if this.tip.job < 0 { return "next"; } this.tip.job = -1; return ["wait", 4.0]; }
+    if this.phase == "map" { return ["spot", "close"]; }
+    if this.phase != "play" { return (); }
+    if this.b.time - this.tip.start > 70.0 { return "next"; }
+    // Between orders, the view stays with the fighters
+    if this.b.time < this.tip.look { let at = this.army(); this.go_to(this.cx + (at[0] - this.cx) * 0.6, this.cz + (at[1] - this.cz) * 0.6); return ["wait", 0.7]; }
+    let you = this.b.tally.you;
+    let builds = missions()[this.mission - 1].builds;
+    let first = if this.sel.len() > 0 { this.b.all.place_of("id", this.sel[0]) } else { -1 };
+    let chosen = if first >= 0 { this.b.all[first].kind } else { "" };
+    switch this.tip.job % 4 {
+        1 => {
+            let kind = if this.tip.built % 2 == 0 { "tower" } else { "burrow" };
+            if !builds.contains(kind) || !this.can_pay("you", cost(kind)) || you.workers == 0 { this.tip.job += 1; return ["wait", 0.2]; }
+            if chosen != "worker" { return ["spot", "idle"]; }
+            if this.placing == "" { return ["spot", "o" + kind]; }
+            let n = stats(kind).size.to_int();
+            let spot = this.best_place(n, this.b.home[0] + 3.0, this.b.home[1] - 2.0, "you", 6);
+            if spot == () { this.tip.job += 1; return ["spot", "none"]; }
+            let press = this.press_land(spot[1] + n / 2.0, spot[0] + n / 2.0, 1.0);
+            if press.type_of() == "map" { this.tip.job += 1; this.tip.built += 1; this.tip.look = this.b.time + 3.0; }
+            return press;
+        }
+        3 => {
+            let yard = ();
+            for t in this.b.all { if t.side == "you" && t.kind == "yard" && t.done >= 1.0 { yard = t; break; } }
+            if yard == () || you.goos >= you.room || !this.can_pay("you", cost("guard")) { this.tip.job += 1; return ["wait", 0.2]; }
+            if first < 0 || this.sel[0] != yard.id { return this.press_land(yard.x, yard.z, 0.8); }
+            this.tip.job += 1; this.tip.look = this.b.time + 2.0;
+            return #{ act: ["spot", "o" + if this.can_pay("you", cost("slinger")) { "slinger" } else { "guard" }], aim: 1.0, rest: 0.8 };
+        }
+        _ => {
+            if you.fighters == 0 { this.tip.job += 1; return ["wait", 0.5]; }
+            if chosen == "" || !fights(chosen) || this.sel.len() < 2 { this.go_to(this.army()[0], this.army()[1]); return ["spot", "fighters"]; }
+            // At whoever is nearest, or else toward the other side's home
+            let at = this.army();
+            let to = (); let near = 999.0;
+            let base = ();
+            for t in this.b.all {
+                if t.side != "foe" { continue; }
+                let far = distance(t.x, t.z, at[0], at[1]);
+                if !t.site && this.is_seen(t.x, t.z) && far < near { near = far; to = t; }
+                if t.site && (base == () || t.kind == "hearth") { base = t; }
+            }
+            if to == () { to = base; }
+            let x = if to == () { this.b.home[0] } else { to.x }; let z = if to == () { this.b.home[1] + 2.0 } else { to.z };
+            // (One order gets them part of the way when it's far)
+            let far = distance(x, z, at[0], at[1]);
+            if far > 12.0 { x = at[0] + (x - at[0]) * 12.0 / far; z = at[1] + (z - at[1]) * 12.0 / far; }
+            let press = this.press_land(x, z, 0.8);
+            if press.type_of() == "map" { this.tip.job += 1; this.tip.look = this.b.time + 4.0; }
+            return press;
+        }
+    }
+}
+
 /* ---- Drawing ---- */
 
 fn color_of(side, kind) { if this.is_gloom(side) { switch kind { "worker" => "grab", "slinger" => "spit", "mender" => "hex", "big" => "lump", _ => "grump" } } else { switch kind { "worker" => "helper", "slinger" => "sling", "mender" => "mend", "big" => "boulder", _ => "hero" } } }
@@ -1231,6 +1370,12 @@ fn draw_hud() {
     this.draw_mini();
     if this.talking() { return; }
     this.draw_panel(gloom);
+    let step = this.next_step();
+    if step != () {
+        let bob = wave(4.0, 0.0);
+        for b in all { if b.id == step.button { frame(b.x - 0.004, b.y - 0.004, b.w + 0.008, b.h + 0.008, 0.034, 0.011 + bob * 0.003, "gold"); } }
+        if step.at != () { let s = this.seen_at(step.at[0], step.at[1], step.at[2]); if s[0] > 0.03 && s[0] < 0.97 && s[1] > 0.3 && s[1] < 1.15 { sign("arrow", s[0] - 0.045, s[1] - 0.1 + bob * 0.01, 0.09, 0.09, "gold", 90); } }
+    }
     if this.still { rect(0.15, 0.44, 0.7, 0.1, 0.05, "shade"); text("Paused. You can still give orders", 0.5, 0.49, 0.036, "light"); }
     if this.says_for > 0.0 { let w = min(this.says.len() * 0.0225 + 0.1, 0.94); rect(0.5 - w / 2.0, 1.095, w, 0.085, 0.042, "shade"); text(this.says, 0.5, 1.139, fits(this.says, w - 0.06, 0.042), "light"); }
 }
@@ -1283,7 +1428,8 @@ fn draw_panel(gloom) {
     let box_it = |x, w| { rect(x, 1.335, w, 0.245, 0.03, "shade"); };
     if this.sel.len() == 0 {
         rect(0.018, 1.335, 0.964, 0.245, 0.03, "shade");
-        text_box("Tap a goo or a building. Hold a finger down, then draw a loop, to choose many.", 0.07, 1.35, 0.86, 0.215, 0.043, "light");
+        let step = this.next_step();
+        text_box(if step != () && step.says != () { step.says } else { "Tap a goo or a building. Hold a finger down, then draw a loop, to choose many." }, 0.07, 1.35, 0.86, 0.215, 0.043, "light");
         return;
     }
     if this.placing != "" {

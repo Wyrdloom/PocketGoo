@@ -61,12 +61,54 @@ fn build(f) {
 fn count(side) { let n = 0; for g in this.gardens { if g == side { n += 1; } } n }
 
 fn on_frame(seconds) {
+    if demo() { return this.demo_frame(seconds); }
     let more = this.rival_frame(seconds);
     if !this.met { this.met = true; this.rival_says("start"); return true; }
     if this.wait > 0.0 { this.wait -= seconds; more = true; }
     if this.over || !this.rivals_turn() { return more; }
     let f = this.think();
     if f >= 0 && this.wait <= 0.0 { this.build(f); }
+    true
+}
+
+/* ---- The demo ---- */
+// The game plays itself: each side's fence shows under its color for a moment before it's built, and a new game follows
+// each one, with the other side starting it.
+
+// A demo is Blue against the King of Gloom, both as good as the King. (These replace the shared ones.)
+fn skill() { if demo() { 3 } else { level().skill } }
+fn rival() { if demo() { return content("rivals")[2]; } let n = level().rival; if n == () { () } else { content("rivals")[n] } }
+fn rivals_turn() { this.turn == 2 && rival() != () }
+fn side_look(side) {
+    let foe = rival();
+    if side == 1 { #{ who: if foe == () || demo() { "Blue" } else { "You" }, color: if has_color("blue") { "blue" } else { "#2f8bff" }, eyes: "round" } } else { foe ?? #{ who: "Red", color: if has_color("red") { "red" } else { "#e5483f" }, eyes: "slits", hat: "flower", hat_color: "#ffd23f" } }
+}
+
+fn demo_new(first) {
+    let fresh = start(());
+    for key in fresh.keys() { this[key] = fresh[key]; }
+    // (The biggest board, whichever was being played)
+    let n = 5;
+    this.size = n;
+    let fences = []; fences.pad(2 * n * (n + 1), 0);
+    let gardens = []; gardens.pad(n * n, 0);
+    this.fences = fences; this.gardens = gardens; this.sides = gardens;
+    this.turn = first; this.wait = 0.0; this.demo_on = true; this.demo_first = first; this.demo_pick = -1; this.demo_wait = 1.2; this.met = true;
+    this.rival_says("start");
+}
+fn demo_frame(seconds) {
+    if this.demo_on != true { this.demo_new(1); }
+    this.rival_frame(seconds);
+    if this.demo_pick >= 0 {
+        this.demo_wait -= seconds;
+        if this.demo_wait <= 0.0 { let f = this.demo_pick; this.demo_pick = -1; this.build(f); this.demo_wait = if this.over { 4.0 } else { 0.35 }; }
+        return true;
+    }
+    this.demo_wait -= seconds;
+    if this.over { if this.demo_wait <= 0.0 { this.demo_new(3 - this.demo_first); } return true; }
+    // (It thinks while the last move is still being looked at)
+    let f = this.think();
+    if f >= 0 && this.demo_wait <= 0.0 { this.demo_pick = f; this.demo_wait = if this.row > 0 { 0.7 } else { 1.0 }; }
     true
 }
 
@@ -77,7 +119,7 @@ fn on_frame(seconds) {
 
 fn think() {
     let n = this.size;
-    let skill = level().skill;
+    let skill = skill();
     if this.wait > 0.0 && skill < 3 { return -1; }
     let open = [];
     let closing = [];
@@ -248,7 +290,7 @@ fn ends(n, f) {
 }
 fn spots() {
     let all = [];
-    if this.over || this.rivals_turn() { return all; }
+    if demo() || this.over || this.rivals_turn() { return all; }
     let n = this.size;
     let s = step_of(n);
     for f in 0..this.fences.len() {
@@ -273,7 +315,7 @@ fn on_spot(id) {
 /* ---- Telling ---- */
 
 fn finished() {
-    if !this.over || this.wait > 0.0 { return false; }
+    if demo() || !this.over || this.wait > 0.0 { return false; }
     let a = this.count(1);
     let b = this.count(2);
     if this.won == 0 { return "A draw, " + a + " gardens each."; }
@@ -282,6 +324,7 @@ fn finished() {
 fn told() {
     if this.over { return "Every garden is taken"; }
     if this.rivals_turn() { return side_look(2).who + if this.row > 0 { " builds again…" } else { " is thinking…" }; }
+    if demo() { return side_look(this.turn).who + "'s turn" + if this.row > 0 { " again" } else { "" }; }
     (if rival() == () { side_look(this.turn).who + "'s turn" } else { "Your turn" }) + if this.row > 0 { " again" } else { "" }
 }
 fn status() { if this.over { "" } else { this.told() + ". " + side_look(1).who + " " + this.count(1) + ", " + side_look(2).who + " " + this.count(2) } }
@@ -306,14 +349,15 @@ fn draw() {
         }
     }
     // Open places, then what's built
-    let may = !this.over && !this.rivals_turn();
+    let may = !this.over && (demo() || !this.rivals_turn());
     let long = this.fences.len();
     for f in 0..long {
         let e = ends(n, f);
         if this.fences[f] == 0 { for k in 1..5 { let t = k / 5.0; let r = if may { 0.0055 } else { 0.004 }; plain_oval(e[0] + (e[2] - e[0]) * t - r, e[1] + (e[3] - e[1]) * t - r, r * 2.0, r * 2.0, "gap"); } }
     }
     // The fence a finger is at, to build on letting go
-    let at = aimed();
+    // (In a demo, the fence about to be built)
+    let at = if demo() { if this.demo_pick != () && this.demo_pick >= 0 { #{ id: "f" + this.demo_pick } } else { () } } else { aimed() };
     if at != () && may {
         let e = ends(n, parse_int(at.id.sub_string(1))); let color = looks[this.turn - 1].color;
         line(e[0], e[1], e[2], e[3], 0.075, fade("#ffffff", 0.85)); line(e[0], e[1], e[2], e[3], 0.042, fade(color, 0.75));

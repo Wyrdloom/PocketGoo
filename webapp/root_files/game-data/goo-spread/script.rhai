@@ -1,21 +1,31 @@
-// Goo Spread: grow beside your goo, or leap two cells. Goo beside where you land joins your side. Player 1 is you.
+// Goo Spread: grow beside your goo, or leap two cells. Goo beside where you land joins your side. Player 1
+// is you, and 2 a rival, who talks (shared/rivals), or a friend.
+
+fn side_name(player) { side_look(player).who }
 
 fn start(puzzle) {
     let board = table(7, 7, 0);
     board[6][0] = 1; board[0][6] = 1; board[0][0] = 2; board[6][6] = 2;
-    #{ board: board, turn: 1, wait: 0.0, from: (), last: (), slide: 0.0, says: "", over: false }
+    #{ board: board, turn: 1, wait: 0.0, from: (), last: (), slide: 0.0, says: "", over: false, won: 0, met: false, quip: "", quip_left: 0.0 }
 }
 
 fn on_tap(row, col) { this.choose_move("spread", row, col) }
 
 fn on_frame(seconds) {
+    if demo() && this.demo_games == () { this.demo_new(); }
+    let talks = this.rival_frame(seconds);
     if this.slide > 0.0 { this.slide = max(this.slide - seconds * 5.0, 0.0); return true; }
-    this.computer_plays("spread", seconds)
+    if demo() { this.demo_moves(seconds); return true; }
+    this.computer_plays("spread", seconds) || talks
 }
 
 fn play(step) {
+    let theirs = this.side_count(3 - this.turn);
     this.board = play_move("spread", this.board, step, this.turn);
+    let took = theirs - this.side_count(3 - this.turn);
     sound("take");
+    if took > 0 { let c = cell(step.row, step.col); let color = side_look(this.turn).color; burst(c.x + c.w / 2.0, c.y + c.h / 2.0, color, 6 + took * 4); rise("+" + took, c.x + c.w / 2.0, c.y, 0.05 + took * 0.006, "light"); }
+    if took > 2 { sound("careful"); this.rival_says(if this.turn == 2 { "good" } else { "ouch" }); }
     this.last = step;
     this.slide = 1.0;
     this.from = ();
@@ -23,22 +33,31 @@ fn play(step) {
     this.says = "";
     this.turn = 3 - this.turn;
     if moves("spread", this.board, this.turn).len() == 0 {
-        if moves("spread", this.board, 3 - this.turn).len() == 0 { this.over = true; return; }
+        if moves("spread", this.board, 3 - this.turn).len() == 0 { this.ends(); return; }
         this.says = side_name(this.turn) + " had no move. ";
         this.turn = 3 - this.turn;
         // With one side gone, nothing can change who has won.
-        if this.side_count(3 - this.turn) == 0 { this.over = true; }
+        if this.side_count(3 - this.turn) == 0 { this.ends(); }
     }
 }
 
-fn finished() { if !this.over || this.slide > 0.0 { false } else { this.sides_end() } }
+fn ends() {
+    this.over = true;
+    this.won = this.side_ahead();
+    this.rival_says(if this.won == 2 { "win" } else { "lose" });
+    sound(if this.won == 2 && rival() != () { "lose" } else { "win" });
+}
 
+fn finished() { if demo() { return false; } if !this.over || this.slide > 0.0 { false } else { this.sides_end() } }
+
+fn told() { if this.over { if this.won == 0 { "A draw" } else { side_does(this.won, "win!", "wins!") } } else { this.says + this.whose_turn() } }
 fn status() { this.sides_told() }
 
 fn describe(row, col) { switch this.board[row][col] { 0 => "Empty", 1 => side_name(1), _ => side_name(2) } }
 
 fn draw() {
     let won = this.side_ahead();
+    this.draw_rivals(0.02, this.told(), [this.side_count(1), this.side_count(2)]);
     if this.from != () { let c = cell(this.from.row, this.from.col); plain_rect(c.x, c.y, c.w, c.h, "glow"); }
     for row in 0..7 {
         for col in 0..7 {
@@ -54,7 +73,7 @@ fn draw() {
             }
             let g = 0.84 * grow("" + row + "-" + col + "-" + piece);
             let mood = if won > 0 { if won == piece { "joy" } else { "sad" } } else if this.from != () && this.from.row == row && this.from.col == col { "surprised" } else { "" };
-            goo(#{ name: "p" + row + "-" + col, x: x + c.w * (1.0 - g) / 2, y: y + c.h * (1.0 - g) / 2, w: c.w * g, h: c.h * g, color: if piece == 1 { "me" } else { "you" }, eyes: if piece == 1 { "round" } else { "slits" }, mood: mood });
+            side_piece(piece, #{ name: "p" + row + "-" + col, x: x + c.w * (1.0 - g) / 2, y: y + c.h * (1.0 - g) / 2, w: c.w * g, h: c.h * g, mood: mood });
         }
     }
     if this.from != () {
@@ -75,4 +94,56 @@ fn draw() {
             }
         }
     }
+    if demo() && this.aim != () { let c = cell(this.aim.row, this.aim.col); ring(c.x, c.y, c.w, c.h, 0.014, "#ffd97a"); }
+    this.demo_banner();
+}
+
+/* ---- A demo: the computer plays both sides, match after match, you against the King of Gloom ---- */
+
+fn rival() { let n = if demo() { 2 } else { level().rival }; if n == () { () } else { content("rivals")[n] } }
+fn computers() { !demo() && level().ahead > 0 && this.turn == 2 }
+fn whose_turn() {
+    if demo() { return if this.turn == 1 { side_name(1) + "'s turn" } else { side_name(2) + " is thinking" }; }
+    if this.computers() { side_name(2) + " is thinking" } else if level().ahead > 0 { "Your turn" } else { side_name(this.turn) + "'s turn" }
+}
+
+// A match from the start, whatever was on the board before
+fn demo_new() {
+    let games = this.demo_games ?? -1;
+    let fresh = start(());
+    for key in fresh.keys() { this[key] = fresh[key]; }
+    this.demo_games = games + 1;
+    this.aim = (); this.demo_t = 0.0; this.cheered = false; this.quiet = 0;
+}
+
+// Thinks a moment, shows the move for a second, and makes it. A finished match stays in sight before the next one
+fn demo_moves(seconds) {
+    this.demo_t += seconds;
+    if this.over {
+        if !this.cheered { this.cheered = true; fireworks(["#ffc928", side_look(if this.won == 2 { 2 } else { 1 }).color, "#ffffff"], 0.45); }
+        if this.demo_t > 4.5 { this.demo_new(); }
+    } else if this.aim == () {
+        if this.demo_t > 0.35 {
+            this.aim = best_move("spread", this.board, this.turn, 3);
+            this.from = this.aim.from;
+            this.demo_t = 0.0;
+            sound("place");
+        }
+    } else if this.demo_t > 1.05 {
+        let step = this.aim;
+        this.aim = ();
+        this.demo_t = 0.0;
+        // (Blobs could leap to and fro for ever, so a match where nothing changes is counted up)
+        let was = this.side_count(1) * 100 + this.side_count(2);
+        this.play(step);
+        this.quiet = if was == this.side_count(1) * 100 + this.side_count(2) { this.quiet + 1 } else { 0 };
+        if !this.over && this.quiet >= 12 { this.ends(); }
+    }
+}
+
+fn demo_banner() {
+    if !demo() || !this.over || (this.demo_t ?? 0.0) < 0.8 { return; }
+    let words = if this.won == 0 { "A draw!" } else { side_does(this.won, "win!", "wins!") };
+    rect(0.08, 0.66, 0.84, 0.15, 0.06, "#181d4ae8");
+    text(words, 0.5, 0.737, fits(words, 0.76, 0.08), "#ffffff");
 }

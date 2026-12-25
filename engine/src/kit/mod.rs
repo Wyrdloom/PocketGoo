@@ -7,7 +7,7 @@ mod counts;
 mod jars;
 mod merge;
 mod mines;
-mod parking;
+pub mod parking;
 mod path;
 mod pipes;
 mod rectangles;

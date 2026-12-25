@@ -4,7 +4,7 @@
 // (A to L), whose doors are at a road beside them.
 //
 // `plan` is a round: village, mail (the houses), pairs ([from, to]: what's fetched at one is for the other), asleep ([house,
-// minute] it goes to bed), and best, the shortest round there is, which `shortest` proves by looking at every set of houses.
+// minute] it goes to bed), shut (a place where the road is dug up that day, or -1), and best, the shortest round there is, which `shortest` proves by looking at every set of houses.
 
 fn theme() { #{ button: "#e8553f", good: "#2f9e55", star: "#ffc83d", path: "#fff0c4", shade: "#22204ae0" } }
 fn journey() { let pages = []; for v in content("villages") { pages.push(v.name); } #{ pages: pages, each: 10, called: "Round", wild: "Extra round", more: "Extra rounds" } }
@@ -29,6 +29,12 @@ fn tile(rows, at) { rows[at / 7].sub_string(at % 7, 1) }
 fn beside(at, way) { let r = at / 7; let c = at % 7; switch way { 0 => if r > 0 { at - 7 } else { -1 }, 1 => if c < 6 { at + 1 } else { -1 }, 2 => if r < 8 { at + 7 } else { -1 }, _ => if c > 0 { at - 1 } else { -1 } } }
 fn slide_way(t) { ["^", ">", "v", "<"].index_of(t) }
 fn is_road(t) { t == "#" || t == "=" || slide_way(t) >= 0 }
+// A village's map with one place of its roads dug up, or none
+fn open_rows(village, shut) {
+    let rows = content("villages")[village].rows;
+    if shut != () && shut >= 0 { let row = rows[shut / 7]; let c = shut % 7; rows[shut / 7] = row.sub_string(0, c) + "x" + row.sub_string(c + 1); }
+    rows
+}
 // Where each house stands, with the post office last
 fn houses(rows) { let all = []; all.pad(13, -1); for at in 0..63 { let i = "ABCDEFGHIJKLP".index_of(tile(rows, at)); if i >= 0 { all[i] = at; } } all }
 // The way a house's door looks: toward the player if there's a road, or else to a side
@@ -89,13 +95,27 @@ fn nearest(plan, far) {
 
 fn make(plan) {
     let n = plan.number; let page = if n > 40 { (n - 1) % 4 } else { (n - 1) / 10 }; let late = (n - 1) % 10;
-    let g = #{ village: page, mail: [], pairs: [], asleep: [], best: 0, by_near: 0 };
+    let g = #{ village: page, mail: [], pairs: [], asleep: [], shut: -1, best: 0, by_near: 0 };
     let far = distances(content("villages")[page].rows);
     let many = if n > 40 { 8 + random(2) } else { [3, 5, 5, 6][page] + late * [4, 3, 3, 3][page] / 9 }; if n == 1 { many = 3; }
     let all = shuffled([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]); g.mail = all.extract(0, many);
     let pairs = if page == 2 || (n > 40 && page == 3) { 1 + (if late > 3 { 1 } else { 0 }) + (if late > 7 { 1 } else { 0 }) } else { 0 };
     for i in 0..pairs { g.pairs.push([g.mail[i * 2], g.mail[i * 2 + 1]]); }
     let first = shortest(g, far, 12, 0, g.mail, []); if first == () { return (); }
+    if is_dug(n) {
+        // Somewhere on what would have been the shortest round, but not at a door. Every house can still be reached
+        let rows = open_rows(page, -1); let w = ways(rows); let doors = []; for at in houses(rows) { doors.push(doorstep(rows, at)); }
+        let can = []; let at = 12;
+        for h in first.order + [12] { for t in way_between(w, rows, at, h) { if !doors.contains(t) && !can.contains(t) { can.push(t); } } at = h; }
+        if can.is_empty() { return (); }
+        for at in shuffled(can) {
+            let then = distances(open_rows(page, at)); let cut = false; for line in then { if line.contains(-1) { cut = true; break; } }
+            if !cut { g.shut = at; far = then; break; }
+        }
+        if g.shut < 0 { return (); }
+        let round = shortest(g, far, 12, 0, g.mail, []); if round == () || round.total <= first.total { return (); }
+        first = round;
+    }
     if page == 3 {
         // Those in the middle of the shortest round go to bed before it gets there, whichever way around it goes
         for i in 0..1 + (if late > 3 { 1 } else { 0 }) + (if late > 7 { 1 } else { 0 }) { let h = first.order[many / 2 + [0, -1, 1][i]]; let t = far[12][h] + random(4) + i * 2; g.asleep.push([h, t]); }
@@ -111,22 +131,26 @@ fn make(plan) {
 
 /* ---- Playing ---- */
 
+// Two rounds in each village after the first have a road dug up, and so do some of the extra ones
+fn is_dug(n) { n > 10 && if n > trek_last() { n % 5 == 4 } else { n % 10 == 5 || n % 10 == 9 } }
+
 fn load(n) {
     this.plan = if n == 0 { make_level(41 + today() % 4, today()) } else { make_level(n) };
-    this.village = this.plan.village; this.far = distances(content("villages")[this.village].rows);
+    this.village = this.plan.village; this.far = distances(this.rows());
     this.order = []; this.hints = 0; this.tip = (); this.walking = false; this.won = 0; this.end = 0.0; this.gone = 0.0; this.rest = 0.0; this.next = 0; this.hurry = false; this.says_time = 0.0; this.setup += 1;
     this.dark = this.plan.best + max(3, this.plan.best * 3 / 10); this.work_out();
 }
 fn begin(n) {
     this.load(n);
     if n > trek_last() { this.tell("wild"); } else if n > 1 && n % 10 == 1 { this.tell("land" + this.village); }
+    if (this.plan.shut ?? -1) >= 0 { this.tell("dug"); }
 }
 fn who(i) { content("villages")[this.village].people[i] }
 fn say(words) { this.says = words; this.says_time = 3.5; }
 fn way_between(w, rows, a, b) { let all = houses(rows); let from = doorstep(rows, all[a]); let at = doorstep(rows, all[b]); let back = spread(w, from)[1]; let line = [at]; while at != from { at = back[at]; line.push(at); } line.reverse(); line }
 // The minutes and the way of what's planned so far
 fn work_out() {
-    this.legs = []; let t = 0; let at = 12; let rows = content("villages")[this.village].rows; let w = ways(rows);
+    this.legs = []; let t = 0; let at = 12; let rows = this.rows(); let w = ways(rows);
     for h in this.order { t += this.far[at][h]; this.legs.push(#{ way: way_between(w, rows, at, h), at: t }); at = h; }
     if this.order.len() == this.plan.mail.len() { t += this.far[at][12]; this.legs.push(#{ way: way_between(w, rows, at, 12), at: t }); }
     this.minutes = t;
@@ -260,9 +284,20 @@ fn status() { if this.on_map() { "" } else { this.trek_name() + ". " + this.orde
 fn finished() { false }
 fn share() { if this.trek.screen == "end" { "I took the mail to " + this.order.len() + " houses in " + this.minutes + " minutes, in Goo Post! The best is " + this.plan.best + "." } else { this.trek_total() + " stars in Goo Post!" } }
 
+/* ---- What a demo does: stop after stop of the shortest round, as hints find them, and off it goes ---- */
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    let next = this.trek_demo();
+    if next != () { return next; }
+    if this.walking { return (); }
+    if this.is_whole() { return #{ act: ["spot", "go"], aim: 0.8 }; }
+    if this.tip == () { this.hint_now(); this.hints = 0; return ["wait", 0.9]; }
+    #{ act: ["spot", "h" + this.tip.house], aim: 0.6, rest: 0.4 }
+}
+
 /* ---- Drawing ---- */
 
-fn rows() { content("villages")[this.village].rows }
+fn rows() { open_rows(this.village, this.plan.shut) }
 fn wide() { 7.5 }
 fn tile_x(at) { at % 7 - 3.0 }
 fn tile_z(at) { at / 7 - 4.0 }
@@ -279,6 +314,7 @@ fn draw() {
     let lit = dusk > 0.45;
     if model("village" + page) { draw_ground(v); end_model(); }
     solid_model("village" + page, #{ x: 0, y: 0, z: 0 });
+    if !this.on_map() && (this.plan.shut ?? -1) >= 0 { this.draw_dug(this.plan.shut); }
     this.draw_houses(page, v, lit);
     if this.on_map() { plain_rect(-2.0, -1.0, 5.0, 4.0, "#1b1a4858"); this.draw_trek(); this.draw_talk(); return; }
     this.draw_round(v);
@@ -287,6 +323,16 @@ fn draw() {
     this.draw_words();
 }
 
+// Where the road is dug up: a hole, boards across, and somebody at work in it
+fn draw_dug(at) {
+    let x = tile_x(at); let z = tile_z(at);
+    solid_can(#{ x: x, y: 0.09, z: z, w: 0.86, h: 0.07, round: 0.03, color: "#5a3f35" });
+    solid_goo(#{ name: "digger", x: x, y: 0.05 + 0.05 * abs(wave(1.4, 0.0)), z: z, size: 0.56, color: "#ffa83a", mood: "happy", wears: ["helmet"] });
+    for s in [-1, 1] {
+        for i in 0..4 { solid_block(#{ x: x + (i - 1.5) * 0.23, y: 0.34, z: z + s * 0.42, w: 0.23, h: 0.16, d: 0.06, color: if i % 2 == 0 { "#e8402f" } else { "#ffffff" } }); }
+        for i in [-1, 1] { put_box(x + i * 0.36, 0.17, z + s * 0.42, 0.06, 0.34, 0.06, "#3a3358"); }
+    }
+}
 fn draw_ground(v) {
     solid_block(#{ x: 0, y: -0.6, z: 0, w: 40, h: 1, d: 40, color: v.sea, look: v.sea_look });
     solid_block(#{ x: 0, y: -0.3, z: 0, w: 7.5, h: 0.5, d: 9.5, round: 0.24, color: v.grass, look: "grass" });

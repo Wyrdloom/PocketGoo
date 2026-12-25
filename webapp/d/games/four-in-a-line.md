@@ -14,17 +14,17 @@ Drop your pieces and be first to get four in a line. Play the computer or a frie
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/four-in-a-line/1.webp" ratio="1.149">
+<app-guide-step number="1" image="/img/games/four-in-a-line/1.webp" ratio="0.893">
 
 Tap a column to drop a piece into it.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/four-in-a-line/2.webp" ratio="1.149">
+<app-guide-step number="2" image="/img/games/four-in-a-line/2.webp" ratio="0.893">
 
 Four in a line wins, across, down, or corner to corner.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/four-in-a-line/3.webp" ratio="1.149">
+<app-guide-step number="3" image="/img/games/four-in-a-line/3.webp" ratio="0.893">
 
 Pick a level to play the computer, or **Two players** to share the screen.
 

@@ -242,3 +242,43 @@ fn a_finger_can_slide_to_the_right_square() {
     let board = board(&player);
     assert_eq!((board[4][4], board[5][6]), (0, 1));
 }
+
+#[test]
+fn a_demo_plays_game_after_game_by_itself() {
+    // (From the Easy level: a demo plays the King against himself)
+    let mut player = open(GAME, 0, 4).unwrap();
+    player.set_demo(true);
+    let (mut frames, mut games, mut shortest, mut shown) = (0, 0, f64::MAX, 0.0_f64);
+    let (mut warned, mut moved, mut was_over) = (false, [false; 2], false);
+    while games < 2 {
+        player.frame(0.05).unwrap();
+        frames += 1;
+        // (What it shows is drawn without a fault)
+        if frames % 10 == 0 { player.items(false).unwrap(); }
+        assert!(frames < 60_000, "the demo is stuck: {}", player.state());
+        let state = player.state();
+        if !state["demo_pick"].is_null() {
+            shown += 0.05;
+        } else if shown > 0.0 {
+            shortest = shortest.min(shown);
+            shown = 0.0;
+        }
+        if let Some(row) = state["last"]["row"].as_u64() {
+            let col = state["last"]["col"].as_u64().unwrap() as usize;
+            moved[state["board"][row as usize][col].as_u64().unwrap() as usize - 1] = true;
+        }
+        warned |= state["hot"].as_array().is_some_and(|h| !h.is_empty());
+        let over = state["over"] == true;
+        if over && !was_over {
+            games += 1;
+            println!("game {games}: {} goos, won by {}", state["count"], state["won"]);
+        }
+        was_over = over;
+        // (Nothing pressed reaches it, and it never ends for the page)
+        assert!(!player.pointer(PointerPhase::Down, 0.5, 0.7).unwrap() && !player.key("Enter").unwrap());
+        assert!(!player.is_finished());
+    }
+    assert_eq!(moved, [true; 2], "a side never moved");
+    assert!(warned, "nobody was ever one short of five");
+    assert!(shortest > 0.9, "it moved after only {shortest}s");
+}

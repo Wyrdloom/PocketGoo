@@ -55,13 +55,8 @@ fn top_at(c, r) { let h = this.high_at(c, r); if h > 6 { 0.0 } else { h * rise_o
 fn stand(x, z, turn, big) {
     let a = turn * 0.0174533; let s = size_of(big); let sn = sin(a); let cs = cos(a);
     let ax = cs * 0.25 * s; let az = -sn * 0.25 * s; let bx = sn * 0.08 * s; let bz = cs * 0.08 * s;
-    let y = -1;
-    for i in 0..4 {
-        let m = if i < 2 { 1.0 } else { -1.0 }; let n = if i % 2 == 0 { 1.0 } else { -1.0 };
-        let h = this.high_at((x + ax * m + bx * n).floor().to_int(), (z + az * m + bz * n).floor().to_int());
-        if h > 6 || (y >= 0 && h != y) { return -1; }
-        y = h;
-    }
+    let y = this.hs.level_under(x, z, [ax, az], [bx, bz]);
+    if y > 6 || y < 0 { return -1; }
     for t in this.things { if t[0] != 2 && distance(x, z, t[1] + 0.5, t[2] + 0.5) < 0.34 + 0.25 * s { return -1; } }
     y
 }
@@ -687,6 +682,7 @@ fn on_frame(seconds) {
     if this.press != () && fingers().len() == 0 { this.press = (); this.stroke = (); }
     if this.talk_frame(seconds) { this.move_eye(seconds); return true; }
     let moving = this.note_time > 0.0;
+    if this.trek_ahead() { moving = true; }
     this.note_frame(seconds); this.time += seconds;
     if this.pinch_frame() { moving = true; }
     if this.pen_frame(seconds) { moving = true; }
@@ -1396,4 +1392,20 @@ fn draw_plan(code, x, y, w) {
     let all = letters();
     for n in plan.lines { let px = n.x / 100.0; let pz = n.z / 100.0; let a = n.h; for i in 0..n.s.len() { let v = all.index_of(n.s.sub_string(i, 1)); if i > 0 { let t = (v % 31 - 15) * 2; let m = (a + t / 2.0) * 0.0174533; a += t; px += sin(m) * 0.44; pz += cos(m) * 0.44; } if i % 2 == 0 { plain_oval(x + px * k - 0.005, y + pz * k - 0.005, 0.01, 0.01, paint_of(n.p, i)); } } }
     for t in plan.things { plain_oval(x + (t[1] + 0.1) * k, y + (t[2] + 0.1) * k, k * 0.8, k * 0.8, switch t[0] { 0 => "hero", 1 => "star", 3 => "#2fb6a8", 4 => "roller", _ => "#ff7ac0" }); }
+}
+
+/* ---- A demo: it draws the room's own way, and gives the first one a push ---- */
+
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    let next = this.trek_demo(); if next != () { return next; }
+    if this.run != () { return (); }
+    if this.tries > 0 { return "next"; }
+    let n = if this.at.len() < 2 { 0 } else { this.lines.len() };
+    if n >= this.way.len() { return #{ act: ["spot", "push"], aim: 0.9 }; }
+    if this.time < 1.5 { return ["wait", 1.0]; }
+    this.look_at_it();
+    let act = ["pull"];
+    for p in this.way[n] { let at = on_screen(p[0], this.top_at(p[0].floor().to_int(), p[1].floor().to_int()), p[1]); act.push(at.x); act.push(at.y); }
+    #{ act: act, aim: 1.4 }
 }

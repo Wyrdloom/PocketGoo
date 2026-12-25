@@ -2,6 +2,7 @@
  "name": "Close Enough",
  "category": "Trivia",
  "order": 4,
+ "demo": true,
  "icon": "ruler",
  "one_a_day": true,
  "description": "How long, how old, how many? Slide to your best guess and beat three goos who guess too. 210 questions and a daily seven.",

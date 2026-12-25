@@ -30,6 +30,7 @@
  "timer": false,
  "keep": true,
  "solved": "You win!",
+ "demo": true,
  "levels": [
   {
    "name": "Easy",

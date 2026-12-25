@@ -14,7 +14,7 @@ fn start(puzzle) {
         last: "", winner: -1, power: (), next_power: 12.0, past: [], past_wait: 0.0, half: 0.0, side_in: 0, quiet: 0.0, upright: false, steps: 0,
         talk: [], said: 0, told: [], hold_from: "play"
     };
-    game.demo();
+    game.attract();
     game
 }
 
@@ -34,7 +34,7 @@ fn turned() { this.mode == "two" && !this.upright }
 /* ---- Beginning, scoring, and ending ---- */
 
 // Behind the menu, two goos play by themselves
-fn demo() {
+fn attract() {
     this.show = true; this.phase = "menu"; this.table = random(8);
     this.pads = [new_pad(0, 2), new_pad(1, 2)];
     this.score = [0, 0]; this.games = [0, 0];
@@ -70,7 +70,7 @@ fn new_puck(x, z, vx, vz, name) { #{ x: x, z: z, vx: vx, vz: vz, name: name, gia
 fn scored(side, at) {
     this.score[side] += 1;
     this.pads[side].joy = 1.6; this.pads[1 - side].joy = -1.6;
-    if !this.show { sound(if side == 0 || this.mode == "two" { "goal" } else { "missed" }); shake(0.3); }
+    if !this.show { sound(if side == 0 || this.mode == "two" { "goal" } else { "missed" }); shake(0.3); if side == 0 || this.mode == "two" { sound("cheer"); } }
     look_at(this);
     let there = on_screen(at.x, 0.1, if side == 0 { -1.5 } else { 1.5 });
     if there != () { burst(there.x, there.y, if at.name == "a" { "puck" } else { "puck2" }, 26); }
@@ -113,7 +113,20 @@ fn play_round(n) {
 
 /* ---- Moments of play ---- */
 
+// A demo: the hardest goo at both ends, match after match, around the tables
+fn demo_match() {
+    this.mode = "solo"; this.foe = content("foes").len() - 1; this.rest = 0.0;
+    this.begin_match();
+    this.pads = [new_pad(0, this.foe), new_pad(1, this.foe)];
+}
+fn demo_on(seconds) {
+    if this.demoing != true { this.demoing = true; this.talk = []; this.demo_match(); return; }
+    if this.phase == "hold" { this.phase = this.hold_from; }
+    if this.phase == "over" { this.rest += seconds; if this.rest > 4.0 { this.table = (this.table + 1) % content("tables").len(); this.demo_match(); } }
+}
+
 fn on_frame(seconds) {
+    if demo() { this.demo_on(seconds); }
     if this.talk_frame(seconds) { return true; }
     this.time += seconds;
     if this.phase == "hold" { return true; }
@@ -547,7 +560,7 @@ fn on_spot(id) {
         "hold" => this.stop_for_now(),
         "on" => { this.phase = this.hold_from; },
         "hat" => { let i = this.hats.index_of(this.hat); this.hat = this.hats[(i + 1) % this.hats.len()]; }
-        "menu" | "close" => if this.show { this.phase = "menu"; } else { this.demo(); }
+        "menu" | "close" => if this.show { this.phase = "menu"; } else { this.attract(); }
         _ => {
             if this.phase == "map" { let n = map_choice(this.cup_map(), id); if n > 0 { this.play_round(n - 1); } }
             else if id.starts_with("t") { this.table = parse_int(id.sub_string(1)); }
@@ -672,8 +685,20 @@ fn draw_table() {
     }
 }
 
+// Those who watch: a few behind each goal, and benches along both sides, which a wide page has room for
+fn draw_crowd() {
+    let joy = this.pads[0].joy; let two = this.mode == "two";
+    let glad = if joy > 0.0 || two && joy < 0.0 { 1.0 } else { 0.0 }; let sad = joy < 0.0 && !two;
+    let t = this.the_table(); let color = mix(t.rail, "#ffffff", 0.5);
+    let places = [];
+    // (Behind the near goal only their backs would show, unless somebody sits at the other end too)
+    for end in if two { [-1, 1] } else { [-1] } { for side in [-1, 1] { for p in [[0.68, 2.06], [0.9, 1.99], [1.1, 1.88]] { places.push([side * p[0], -0.55, end * p[1], if end > 0 { 180.0 } else { 0.0 }]); } } }
+    draw_fans(places, #{ size: 0.24, flags: false, glad: glad, sad: sad, key: 3 });
+    for s in [-1, 1] { draw_stand(#{ x: s * 1.62, y: -0.6, z: 0.0, turn: -s * 90, seats: 8, rows: 2, size: 0.32, color: color, glad: glad, sad: sad, key: s + 5 }); }
+}
+
 fn side_color(s) { if s == 0 { "blue" } else if this.show || this.mode == "two" { "red" } else { content("foes")[if this.pads[1].level < 0 { this.foe } else { this.pads[1].level }].color } }
-fn side_name_of(s) { if this.mode == "two" { if s == 0 { "Blue" } else { "Red" } } else if s == 0 { "You" } else { content("foes")[this.foe].who } }
+fn side_name_of(s) { if this.mode == "two" { if s == 0 { "Blue" } else { "Red" } } else if s == 0 { if demo() { "Blue" } else { "You" } } else { content("foes")[this.foe].who } }
 fn side_wears(s) { if s == 0 { if this.hat == "" { [] } else { [this.hat] } } else if this.show || this.mode == "two" { ["bow"] } else { content("foes")[if this.pads[1].level < 0 { this.foe } else { this.pads[1].level }].wears } }
 fn side_eyes(s) { if s == 0 { "round" } else if this.show || this.mode == "two" { "slits" } else { content("foes")[if this.pads[1].level < 0 { this.foe } else { this.pads[1].level }].eyes } }
 
@@ -764,12 +789,13 @@ fn face_of(s, x, y, size, mood) { goo(#{ name: "face of" + s + x, x: x, y: y, si
 fn draw() {
     look_at(this);
     this.draw_table();
+    this.draw_crowd();
     this.draw_pads();
     let high = view_height();
     switch this.phase {
         "menu" => this.draw_menu(),
         "pick" => this.draw_pick(),
-        "map" => { rect(-0.6, -0.6, 2.2, high + 1.2, 0.0, "#1b2350d8"); let map = this.cup_map(); draw_map_of(map); for i in 0..8 { let who = content("foes")[content("cup")[i][0]].who; text(who, map.places[i][0], map.places[i][1] + 0.118, 0.034, "light"); } }
+        "map" => { rect(-1.6, -0.6, 4.2, high + 1.2, 0.0, "#1b2350d8"); let map = this.cup_map(); draw_map_of(map); for i in 0..8 { let who = content("foes")[content("cup")[i][0]].who; text(who, map.places[i][0], map.places[i][1] + 0.118, 0.034, "light"); } }
         _ => {
             this.draw_score();
             if this.phase == "count" {
@@ -778,9 +804,9 @@ fn draw() {
                 if !this.talking() { this.call_out(n, n, says, "star"); }
             } else if this.phase == "goal" {
                 if this.mode == "two" { this.call_out(if this.last == 1 { "Goal!" } else { "Your serve" }, if this.last == 0 { "Goal!" } else { "Your serve" }, "", "star"); }
-                else { let words = if this.last == 0 { "Goal!" } else { this.side_name_of(1) + " scores" }; this.call_out(words, words, if this.last == 0 { "" } else { "Your serve" }, "star"); }
+                else { let words = if this.last == 0 { "Goal!" } else { this.side_name_of(1) + " scores" }; this.call_out(words, words, if this.last == 0 || demo() { "" } else { "Your serve" }, "star"); }
             } else if this.phase == "between" {
-                let near = if this.last == 0 { "You win this one!" } else if this.mode == "two" { "So close!" } else { this.side_name_of(1) + " wins this one" };
+                let near = if this.last == 0 { if demo() { "Blue wins this one" } else { "You win this one!" } } else if this.mode == "two" { "So close!" } else { this.side_name_of(1) + " wins this one" };
                 let far = if this.last == 1 { "You win this one!" } else { "So close!" };
                 this.call_out(far, near, if this.games[0] == this.games[1] { "One game each. The next one decides" } else { "One more wins the match" }, "star");
             }
@@ -794,7 +820,7 @@ fn draw() {
 
 fn draw_menu() {
     let high = view_height();
-    rect(-0.6, -0.6, 2.2, high + 1.2, 0.0, "#1b235078");
+    rect(-1.6, -0.6, 4.2, high + 1.2, 0.0, "#1b235078");
     text("Goo Hockey", 0.5, 0.2, 0.145, "light");
     goo(#{ name: "menu you", x: 0.12, y: 0.31, size: 0.24, color: "blue", mood: "joy", look_x: 0.6 });
     goo(#{ name: "menu puck", x: 0.43, y: 0.4, size: 0.14, color: "puck", mood: "surprised", foot: 0 });
@@ -812,7 +838,7 @@ fn hat_words(hat) { if hat == "" { "Wearing nothing" } else { "Wearing: " + swit
 
 fn draw_pick() {
     let high = view_height();
-    rect(-0.6, -0.6, 2.2, high + 1.2, 0.0, "#1b2350e6");
+    rect(-1.6, -0.6, 4.2, high + 1.2, 0.0, "#1b2350e6");
     text("Choose a table", 0.5, 0.08, 0.07, "light");
     for b in this.spots() {
         if b.id.starts_with("t") && b.id.len() == 2 {
@@ -844,7 +870,7 @@ fn draw_pick() {
 }
 
 fn draw_hold() {
-    rect(-0.6, -0.6, 2.2, view_height() + 1.2, 0.0, "#1b235090");
+    rect(-1.6, -0.6, 4.2, view_height() + 1.2, 0.0, "#1b235090");
     text("Taking a break", 0.5, 0.6, 0.085, "light");
     for b in this.spots() { draw_button(b, if b.id == "on" { "Keep playing" } else { "Leave" }, if b.id == "on" { "button" } else { "off" }, true); }
 }
@@ -873,8 +899,8 @@ fn draw_over() {
     }
     let won = this.winner == 0;
     let foe = this.side_name_of(1);
-    let says = if won { if this.mode == "cup" && this.round == 7 { "The Bubble Cup is yours!" } else { "You beat " + foe + ", " + games + "." } } else { foe + " wins, " + games + ". Try once more!" };
-    let card = #{ title: if won { "You win!" } else { "So close!" }, good: won, says: says, goo: if won { "blue" } else { this.side_color(1) }, mood: "joy" };
+    let says = if demo() { this.side_name_of(if won { 0 } else { 1 }) + " wins the match, " + games + "." } else if won { if this.mode == "cup" && this.round == 7 { "The Bubble Cup is yours!" } else { "You beat " + foe + ", " + games + "." } } else { foe + " wins, " + games + ". Try once more!" };
+    let card = #{ title: if demo() { this.side_name_of(if won { 0 } else { 1 }) + " wins!" } else if won { "You win!" } else { "So close!" }, good: won || demo(), says: says, goo: if won { "blue" } else { this.side_color(1) }, mood: "joy" };
     if this.won_round >= 0 { card.stars = this.won_round; }
     draw_card(card, this.over_buttons());
 }

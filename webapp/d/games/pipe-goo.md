@@ -14,19 +14,19 @@ Turn the pipes until the goo flows from the tank to every last one.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/pipe-goo/1.webp" ratio="1">
+<app-guide-step number="1" image="/img/games/pipe-goo/1.webp" ratio="0.885">
 
 Tap a pipe to turn it. Hold it to turn it the other way.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/pipe-goo/2.webp" ratio="1">
+<app-guide-step number="2" image="/img/games/pipe-goo/2.webp" ratio="0.885">
 
 Goo flows from the tank through every pipe joined to it.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/pipe-goo/3.webp" ratio="1">
+<app-guide-step number="3" image="/img/games/pipe-goo/3.webp" ratio="0.885">
 
-Join every pipe on the board to win.
+Join every pipe on the board to win. **Hint** points at one that isn't right yet.
 
 </app-guide-step>
 </app-guide>
@@ -39,7 +39,7 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 ## Controls
 
-On a keyboard: move with the arrow keys, press Enter to turn a pipe, and F to turn it the other way.
+On a keyboard: move with the arrow keys, press Enter to turn a pipe, and F to turn it the other way. Press H for a hint.
 
 With a controller, on a phone or a computer: move with the stick or D-pad, press A to turn a pipe, and X to turn it the other way. Start pauses, and LB takes back a step.
 
@@ -52,6 +52,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad, press
 - Begin at the edges. A pipe there can't point off the board, which often leaves one way to turn it.
 - A straight pipe along an edge has to run along it.
 - Two dead ends never point at each other, because that would cut them off from everything else.
+- Get the far pipes ready first, and then let the goo rush through them all at once.
 
 </webui-content>
 </webui-tabs>

@@ -1,17 +1,54 @@
 // Goo Riders: a goo races along a bridge in 3D. `far` is how far it has come, which is towards -Z in the scene.
 // Lanes are -1, 0, and 1. `things` are what's on the bridge ahead: #{ kind, at, lane }, nearest first.
+// A "roller" goes to and fro between its lane and `other`, which is always the lane beside it.
 
 fn start(puzzle) {
     let game = #{
-        far: 0.0, speed: level().speed, lane: 0, x: 0.0, y: 0.0, up: 0.0, duck: 0.0,
+        far: 0.0, speed: pace_of().speed, lane: 0, x: 0.0, y: 0.0, up: 0.0, duck: 0.0,
         size: 3, safe: 0.0, bubble: false, magnet: 0.0, stars: 0,
-        things: [], gaps: [], next: 16.0, rows: 0, from: (), over: false, ended: 0.0
+        things: [], gaps: [], next: 16.0, rows: 0, from: (), over: false, ended: 0.0, goal: goal_of(0), goals: 0, had: 0
     };
     game.build();
     game
 }
 
 fn wide() { 1.35 }
+// How fast it is. (A demo has its own)
+fn pace_of() { if demo() { #{ speed: 11.0, fastest: 17.0 } } else { level() } }
+
+// Every 240 meters the way leads into another land, with its own colors
+fn land_long() { 240.0 }
+fn land_at(at) { max((at / land_long()).to_int(), 0) % 4 }
+fn land_name(n) { ["The Goo Falls", "Sunset Canyon", "The Snowy Cliffs", "Candy Night"][n] }
+// What there is to do in each land, for 10 more stars: grab stars, grab high ones, get out of the way late, or bump into nothing
+fn goal_of(n) { let more = n / 4; let all = [["star", 15 + more * 5], ["high_star", 6 + more * 2], ["close", 2 + more], ["clean", 1]]; #{ kind: all[n % 4][0], many: all[n % 4][1], got: 0, state: "" } }
+fn goal_words(goal) { if goal.kind == "clean" { return "No bumps here"; } let what = switch goal.kind { "star" => "Stars: ", "high_star" => "High stars: ", _ => "Close ones: " }; what + min(goal.got, goal.many) + " of " + goal.many }
+fn land_now() { max((this.far / land_long()).to_int(), 0) }
+fn count(kind) {
+    if this.goal == () || this.goal.kind != kind || this.goal.state != "" { return; }
+    this.goal.got += 1;
+    if this.goal.got < this.goal.many { return; }
+    this.goal.state = "done"; this.goals = (this.goals ?? 0) + 1; this.stars += 10;
+    rise("Goal! +10", 0.5, 0.36, 0.085, "star"); sound("land"); sound("cheer"); this.cheers = 2.5;
+}
+// Splat, and on again from the start of the same land, with a bubble to help. What was gathered in it is gathered once more
+fn ride_on() {
+    this.top = this.score(); this.longest = this.meters();
+    let at = this.land_now() * land_long();
+    this.far = at; this.next = at + 16.0; this.things = []; this.gaps = []; this.rush = (); this.moved = -99.0; this.soon = 0.0;
+    this.stars = this.had ?? 0; this.goals = this.goals_had ?? 0; this.goal = goal_of(this.land_now());
+    this.size = 3; this.bubble = true; this.magnet = 0.0; this.safe = 0.0; this.y = 0.0; this.up = 0.0; this.duck = 0.0; this.lane = 0; this.x = 0.0; this.from = ();
+    this.over = false; this.ended = 0.0; this.speed = min(pace_of().speed + at * 0.018, pace_of().fastest);
+    this.build();
+}
+fn meters() { max(this.longest ?? 0, this.far.to_int()) }
+
+fn tint(name, at) { let n = land_at(at); if n == 0 { name } else { name + n } }
+// The color of the air, which changes little by little on the way in
+fn air(name) {
+    let part = (this.far % land_long()) / 14.0;
+    if part >= 1.0 || this.far < land_long() { tint(name, this.far) } else { mix(tint(name, this.far - 20.0), tint(name, this.far), part) }
+}
 
 /* ---- What's ahead ---- */
 
@@ -24,8 +61,20 @@ fn build() {
     while this.next < this.far + 62.0 {
         let at = this.next;
         let hard = min(this.rows / 40.0, 1.0);
-        let pace = min(level().speed + at * 0.018, level().fastest);
+        let pace = min(pace_of().speed + at * 0.018, pace_of().fastest);
         let free = random(3) - 1;
+        if at % land_long() < 30.0 && at > 60.0 && this.rush != land_at(at) {
+            // Each land begins with nothing but stars, and a spring to reach the high ones
+            this.rush = land_at(at);
+            let turn = if free == 0 { 1 } else { -free };
+            this.star_line(at, free);
+            this.star_line(at + 7.0, 0);
+            this.star_line(at + 14.0, turn);
+            this.put("spring", at + 21.0, turn);
+            for i in 0..5 { this.put("high_star", at + 21.0 + pace * 0.12 * (i + 1), turn); }
+            this.next += 24.0 + pace * 1.4;
+            continue;
+        }
         let pick = random();
         if this.rows % 9 == 6 {
             let gifts = ["drop", "magnet", "bubble"];
@@ -44,6 +93,9 @@ fn build() {
             this.put("high_star", at, free);
         } else if pick < 0.55 + 0.35 * hard {
             for lane in -1..2 { if lane != free { this.put(if random(2) == 0 { "rock" } else { "crate" }, at, lane); } }
+            this.star_line(at + 0.5, free);
+        } else if at > land_long() && pick < 0.72 + 0.1 * hard && free != 0 {
+            this.things.push(#{ kind: "roller", at: at, lane: 0, other: -free, swing: random() * 6.0 });
             this.star_line(at + 0.5, free);
         } else {
             let lane = (free + 2) % 3 - 1;
@@ -70,11 +122,13 @@ fn steer(way) {
         "left" | "right" => {
             let to = limit(this.lane + (if way == "left" { -1 } else { 1 }), -1, 1);
             if to == this.lane { return false; }
+            this.moved = this.far;
             this.lane = to;
             sound("lane");
         }
         "up" => {
-            if this.y > 0.05 || this.up != 0.0 { return false; }
+            // (Pressed just before landing, it jumps as soon as it's down)
+            if this.y > 0.05 || this.up != 0.0 { this.soon = 0.18; return true; }
             this.up = setting("jump");
             this.duck = 0.0;
             sound("jump");
@@ -109,6 +163,7 @@ fn on_release(x, y) {
 }
 
 fn on_key(key) {
+    if this.over { return if this.ended >= 1.0 && this.done != true && (key == " " || key == "Enter") { this.on_spot("on") } else { false }; }
     let way = switch key {
         "ArrowLeft" | "a" => "left", "ArrowRight" | "d" => "right",
         "ArrowUp" | "w" | " " => "up", "ArrowDown" | "s" => "down", _ => return false
@@ -130,6 +185,7 @@ fn hurt() {
     this.show_at(this.x, this.y + 0.5, this.far, if this.bubble { "bubble" } else { "goo" }, 22);
     shake(0.6);
     this.safe = 1.3;
+    if this.goal != () && this.goal.kind == "clean" { this.goal.state = "missed"; }
     if this.bubble { this.bubble = false; sound("hit"); return; }
     this.size -= 1;
     if this.size > 0 { sound("hit"); return; }
@@ -137,13 +193,17 @@ fn hurt() {
     sound("splat");
 }
 
+fn x_of(t) { if t.kind == "roller" { (t.lane + (t.other - t.lane) * (0.5 + 0.5 * sin(this.far * 0.22 + t.swing))) * wide() } else { t.lane * wide() } }
+
 fn meet(thing) {
-    let here = abs(thing.lane * wide() - this.x) < 0.75;
+    let x = this.x_of(thing);
+    let here = abs(x - this.x) < 0.75;
     switch thing.kind {
         "star" | "high_star" => {
             let high = if thing.kind == "star" { 0.0 } else { 1.1 };
             if this.magnet <= 0.0 && (!here || abs(this.y - high) > 0.85) { return false; }
             this.stars += 1;
+            this.count("star"); if thing.kind == "high_star" { this.count("high_star"); }
             this.show_at(if this.magnet > 0.0 { this.x } else { thing.lane * wide() }, high + 0.6, thing.at, "star", 5);
             sound("star");
             true
@@ -159,9 +219,27 @@ fn meet(thing) {
             sound("gift");
             true
         }
+        "spring" => {
+            if !here || this.y > 0.5 { return false; }
+            this.up = setting("jump") * 1.2; this.duck = 0.0;
+            this.show_at(this.x, 0.3, thing.at, "magnet", 14);
+            sound("spring");
+            false
+        }
         "beam" => { if this.duck <= 0.0 && this.y < 1.9 { this.hurt(); } false }
         _ => {
-            if !here || (thing.kind == "crate" && this.y > 0.55) { return false; }
+            if !here {
+                // Out of its way at the last moment
+                if abs(x - this.x) < 1.5 && this.safe <= 0.0 && this.far - (this.moved ?? -99.0) < this.speed * 0.32 {
+                    this.stars += 2; this.moved = -99.0;
+                    this.count("close");
+                    rise("Close! +2", 0.5, 0.62, 0.07, "star");
+                    this.cheers = 1.2;
+                    sound("close");
+                }
+                return false;
+            }
+            if thing.kind == "crate" && this.y > 0.55 { return false; }
             let broken = this.safe <= 0.0;
             this.hurt();
             broken
@@ -170,15 +248,23 @@ fn meet(thing) {
 }
 
 fn on_frame(seconds) {
+    if demo() { if this.auto == () { this.demo_fresh(); } if this.demo_wait(seconds, this.over, 3.5) { this.on_spot("on"); } this.demo_ride(); }
     if this.over {
         this.ended += seconds;
         this.y = max(this.y - seconds * 3.0, 0.0);
         return this.ended < 1.0;
     }
     seconds = min(seconds, 0.05);
-    this.speed = min(level().speed + this.far * 0.018, level().fastest);
+    this.speed = min(pace_of().speed + this.far * 0.018, pace_of().fastest);
+    this.cheers = max((this.cheers ?? 0.0) - seconds, 0.0);
     let was = this.far;
     this.far += this.speed * seconds;
+    if (was / land_long()).to_int() < (this.far / land_long()).to_int() {
+        this.count("clean");
+        this.goal = goal_of(this.land_now()); this.had = this.stars; this.goals_had = this.goals ?? 0;
+        rise(land_name(land_at(this.far)), 0.5, 0.45, 0.085, "star"); sound("land"); sound("cheer"); this.cheers = 2.5;
+    }
+    this.soon = max((this.soon ?? 0.0) - seconds, 0.0);
     this.duck = max(this.duck - seconds, 0.0);
     this.safe = max(this.safe - seconds, 0.0);
     this.magnet = max(this.magnet - seconds, 0.0);
@@ -188,7 +274,7 @@ fn on_frame(seconds) {
     this.up -= setting("gravity") * seconds;
     this.y += this.up * seconds;
     let floor = this.safe > 0.0 || !this.over_gap(this.far);
-    if this.y <= 0.0 && this.y > -0.45 && floor { this.y = 0.0; this.up = 0.0; }
+    if this.y <= 0.0 && this.y > -0.45 && floor { this.y = 0.0; this.up = 0.0; if this.soon > 0.0 { this.soon = 0.0; this.steer("up"); } }
     if this.y < -1.2 {
         // It springs back out of a gap, a little smaller.
         this.hurt();
@@ -203,15 +289,53 @@ fn on_frame(seconds) {
     true
 }
 
-fn score() { this.far.to_int() + this.stars * 10 }
+// (Riding on never makes it less)
+fn score() { max(this.top ?? 0, this.far.to_int() + this.stars * 10) }
 
-fn finished() { if this.over && this.ended >= 1.0 { "Splat! You rode " + this.far.to_int() + " meters and grabbed " + this.stars + (if this.stars == 1 { " star." } else { " stars." }) } else { false } }
+fn buttons() { [["on", "Ride On"], ["done", "Finish", "Finish this ride"]] }
+fn spots() { if this.over && this.ended >= 1.0 && this.done != true { card_spots(this.buttons()) } else { [] } }
+fn on_spot(id) { sound("gift"); if id == "done" { this.done = true; } else { this.ride_on(); } "keep" }
+
+fn finished() { if this.done == true { "You rode " + this.meters() + " meters and grabbed " + this.stars + (if this.stars == 1 { " star" } else { " stars" }) + (if (this.goals ?? 0) > 0 { ", with " + this.goals + (if this.goals == 1 { " goal." } else { " goals." }) } else { "." }) } else { false } }
 
 fn status() {
     let has = "Stars: " + this.stars + ". Goo: " + this.size + " of 3";
     if this.bubble { has += ". Bubble"; }
     if this.magnet > 0.0 { has += ". Magnet"; }
     has
+}
+
+/* ---- A demo ---- */
+
+// It looks half a second to a second ahead: over to the lane with the most to grab and nothing in the way, over crates and gaps, and under beams
+fn demo_ride() {
+    if this.over || this.y < -0.05 { return; }
+    let far = this.far; let pace = this.speed; let soon = pace * 0.95; let low = this.y < 0.05;
+    let cost = [0.0, 0.0, 0.0]; let jump = false; let duck = false; let first = 99.0;
+    for t in this.things {
+        let left = t.at - far;
+        if left < -0.4 { continue; }
+        if left > soon + 3.0 { break; }
+        switch t.kind {
+            "beam" => if left - 0.45 < pace * 0.16 { duck = true; },
+            "star" => cost[t.lane + 1] -= 1.0,
+            "high_star" => { cost[t.lane + 1] -= 1.5; if t.lane == this.lane && left > pace * 0.2 && left < pace * 0.4 { jump = true; } }
+            "drop" | "magnet" | "bubble" | "spring" => cost[t.lane + 1] -= 6.0,
+            _ => if left < soon {
+                first = min(first, left);
+                for l in 0..3 {
+                    let there = if t.kind == "roller" { (l == 1 || l - 1 == t.other) } else { l - 1 == t.lane };
+                    if there { cost[l] += if t.kind == "crate" { 7.0 } else { 30.0 }; if t.kind == "crate" && l - 1 == this.lane && left - 0.45 < pace * 0.26 { jump = true; } }
+                }
+            }
+        }
+    }
+    for g in this.gaps { if g.from > far && g.from - far < pace * 0.1 { jump = true; duck = false; } }
+    let best = this.lane;
+    for l in -1..2 { if cost[l + 1] + abs(l - this.lane) * 0.6 < cost[best + 1] + abs(best - this.lane) * 0.6 { best = l; } }
+    // (One lane at a time, and only while there's room to)
+    if best != this.lane && abs(this.x - this.lane * wide()) < 0.3 && first > pace * 0.2 { this.steer(if best < this.lane { "left" } else { "right" }); }
+    if duck { if this.duck < 0.15 { this.steer("down"); } } else if jump && low && this.up <= 0.0 { this.steer("up"); }
 }
 
 /* ---- Drawing ---- */
@@ -222,7 +346,22 @@ fn look() {
 }
 
 fn tree(x, y, z, size, n) {
-    solid_tree(#{ x: x, y: y, z: z, w: size * 1.7, h: size * 1.85, color: if n % 4 == 0 { "blossom" } else { "leaves" }, trunk: "dark_wood", seed: n });
+    let far = -z;
+    solid_tree(#{ x: x, y: y, z: z, w: size * 1.7, h: size * 1.85, color: if n % 4 == 0 { tint("blossom", far) } else { tint("leaves", far) }, trunk: "dark_wood", seed: n });
+}
+
+// Goos sit and watch on an island beside the bridge, every so often, on one side and then the other. They're up for a jump, a
+// close one, a goal, and a new land
+fn stand_side(n) { if n % 2 == 0 { 1 } else { -1 } }
+fn stand_near(z, side) { let n = (-z / 60.0).to_int(); stand_side(n) == side && abs(-z - n * 60.0 - 30.0) < 8.5 }
+fn draw_stands() {
+    let n = ((this.far + 27.0) / 60.0).to_int(); let at = n * 60.0 + 30.0;
+    if at > this.far + 50.0 { return; }
+    let side = stand_side(n); let x = side * 6.3;
+    solid_can(#{ x: x, y: -5.6, z: -at, w: 7.4, h: 10.0, top: 1.12, color: tint("rock", at), look: "stone" });
+    solid_can(#{ x: x, y: -0.6, z: -at, w: 8.6, h: 0.5, round: 0.22, color: tint("grass", at), look: "grass" });
+    let up = (this.cheers ?? 0.0) > 0.0 || this.y > 0.5;
+    draw_stand(#{ x: x - side * 0.6, y: -0.38, z: -at + 0.4, turn: side * -48, seats: 5, rows: 2, size: 1.05, color: "magnet", key: n % 4, glad: if up { 1.0 } else { 0.25 }, sad: this.safe > 0.6 && !up });
 }
 
 // Rocky islands, trees, and falls of goo on both sides.
@@ -233,23 +372,24 @@ fn scenery() {
             let k = n * 2 + (side + 1) / 2;
             let x = side * (5.6 + luck(k) * 3.5);
             let z = -(n * 7.0 + luck(k + 50) * 3.0);
+            if stand_near(z, side) { continue; }
             let top = -2.2 + luck(k + 90) * 3.0;
             let size = 3.4 + luck(k + 20) * 2.4;
-            solid_can(#{ x: x, y: top - 5.0, z: z, w: size, h: 10.0, top: 1.25, color: "rock", look: "stone" });
-            solid_can(#{ x: x, y: top + 0.1, z: z, w: size * 1.32, h: 0.55, round: 0.25, color: "grass", look: "grass" });
+            solid_can(#{ x: x, y: top - 5.0, z: z, w: size, h: 10.0, top: 1.25, color: tint("rock", -z), look: "stone" });
+            solid_can(#{ x: x, y: top + 0.1, z: z, w: size * 1.32, h: 0.55, round: 0.25, color: tint("grass", -z), look: "grass" });
             tree(x + side * 0.3, top + 0.3, z, 1.1 + luck(k + 33) * 0.9, k);
-            if k % 2 == 0 { solid_ball(#{ x: x - side * size * 0.42, y: top + 0.5, z: z + 0.8, w: 0.9, h: 0.6, color: "rock", look: "stone" }); }
+            if k % 2 == 0 { solid_ball(#{ x: x - side * size * 0.42, y: top + 0.5, z: z + 0.8, w: 0.9, h: 0.6, color: tint("rock", -z), look: "stone" }); }
             if k % 3 == 0 {
                 // A cliff behind, with goo pouring over it
                 let high = 7.0 + luck(k + 70) * 4.0;
-                solid_block(#{ x: side * 15.0, y: high / 2 - 6.0, z: z - 2.0, w: 7.0, h: high + 6.0, d: 9.0, round: 1.2, color: "rock", look: "stone" });
-                solid_block(#{ x: side * 15.0, y: high - 2.8, z: z - 2.0, w: 7.6, h: 0.9, d: 9.6, round: 0.4, color: "grass", look: "grass" });
-                solid_block(#{ x: side * 14.2, y: high / 2 - 5.9, z: z + 2.45, w: 3.2, h: high + 6.4, d: 0.5, round: 0.2, color: "falls", look: "water", flow: this.far * 0.12 });
-                solid_block(#{ x: side * 11.35, y: high / 2 - 5.9, z: z - 2.0, w: 0.5, h: high + 6.4, d: 3.6, round: 0.2, color: "falls", look: "water", flow: this.far * 0.12 });
+                solid_block(#{ x: side * 15.0, y: high / 2 - 6.0, z: z - 2.0, w: 7.0, h: high + 6.0, d: 9.0, round: 1.2, color: tint("rock", -z), look: "stone" });
+                solid_block(#{ x: side * 15.0, y: high - 2.8, z: z - 2.0, w: 7.6, h: 0.9, d: 9.6, round: 0.4, color: tint("grass", -z), look: "grass" });
+                solid_block(#{ x: side * 14.2, y: high / 2 - 5.9, z: z + 2.45, w: 3.2, h: high + 6.4, d: 0.5, round: 0.2, color: tint("falls", -z), look: "water", flow: this.far * 0.12 });
+                solid_block(#{ x: side * 11.35, y: high / 2 - 5.9, z: z - 2.0, w: 0.5, h: high + 6.4, d: 3.6, round: 0.2, color: tint("falls", -z), look: "water", flow: this.far * 0.12 });
             }
         }
     }
-    solid_block(#{ x: 0, y: -8.0, z: -this.far - 30.0, w: 90, h: 0.5, d: 110, color: "falls", look: "water", flow: this.far * 0.04 });
+    solid_block(#{ x: 0, y: -8.0, z: -this.far - 30.0, w: 90, h: 0.5, d: 110, color: this.air("falls"), look: "water", flow: this.far * 0.04 });
 }
 
 fn bridge() {
@@ -266,19 +406,19 @@ fn bridge() {
             if n % 12 == 0 { solid_can(#{ x: s * side * 0.8, y: -4.2, z: -at, w: 0.36, h: 8.0, color: "dark_wood", look: "wood" }); }
         }
         // Goo has run over the rail here and there.
-        if luck(n + 13) > 0.8 { solid_ball(#{ x: side, y: 0.66, z: -at - 1.0, w: 0.42, h: 0.34, d: 1.1, color: "falls", look: "jelly" }); }
+        if luck(n + 13) > 0.8 { solid_ball(#{ x: side, y: 0.66, z: -at - 1.0, w: 0.42, h: 0.34, d: 1.1, color: tint("falls", at), look: "jelly" }); }
     }
     // A stone arch over the way, now and then
     let arch = ((this.far / 60.0).to_int() + 1) * 60.0;
     for s in [-1, 1] {
-        solid_block(#{ x: s * 3.3, y: 0.6, z: -arch, w: 1.3, h: 8.0, d: 1.5, round: 0.2, color: "rock", look: "stone" });
-        solid_ball(#{ x: s * 3.3, y: 4.75, z: -arch, w: 2.0, h: 0.9, d: 2.0, color: "leaves", look: "grass" });
+        solid_block(#{ x: s * 3.3, y: 0.6, z: -arch, w: 1.3, h: 8.0, d: 1.5, round: 0.2, color: tint("rock", arch), look: "stone" });
+        solid_ball(#{ x: s * 3.3, y: 4.75, z: -arch, w: 2.0, h: 0.9, d: 2.0, color: tint("leaves", arch), look: "grass" });
     }
-    solid_block(#{ x: 0, y: 4.9, z: -arch, w: 8.4, h: 1.2, d: 1.7, round: 0.25, color: "rock", look: "stone" });
+    solid_block(#{ x: 0, y: 4.9, z: -arch, w: 8.4, h: 1.2, d: 1.7, round: 0.25, color: tint("rock", arch), look: "stone" });
 }
 
 fn thing(t) {
-    let x = t.lane * wide();
+    let x = this.x_of(t);
     let z = -t.at;
     let spin = this.far * 24.0 + t.at * 20.0;
     switch t.kind {
@@ -299,6 +439,15 @@ fn thing(t) {
         "rock" => {
             solid_can(#{ x: x, y: 0.95, z: z, w: 1.02, h: 1.9, top: 0.72, round: 0.2, color: "rock", look: "stone" });
             solid_ball(#{ x: x, y: 1.9, z: z, w: 0.86, h: 0.36, color: "leaves", look: "grass" });
+        }
+        "roller" => {
+            solid_can(#{ x: x, y: 0.62, z: z, w: 1.24, h: 1.0, turn: 90, tilt: 90, roll: x * 90.0, color: "crate", look: "wood" });
+            for s in [-1, 1] { solid_can(#{ x: x, y: 0.62, z: z + s * 0.36, w: 1.3, h: 0.12, tilt: 90, color: "dark_wood", look: "wood" }); solid_block(#{ x: x, y: 0.62, z: z + s * 0.52, w: 0.9, h: 0.16, d: 0.06, roll: -x * 90.0, color: "star" }); }
+            solid_block(#{ x: (t.lane + t.other) * wide() * 0.5, y: 0.03, z: z, w: wide() + 0.7, h: 0.05, d: 0.24, color: "dark_wood" });
+        }
+        "spring" => {
+            for i in 0..3 { solid_can(#{ x: x, y: 0.08 + i * 0.13, z: z, w: 0.66, h: 0.07, color: "steel" }); }
+            solid_can(#{ x: x, y: 0.46, z: z, w: 0.98, h: 0.14, round: 0.06, color: "magnet" });
         }
         "beam" => {
             solid_can(#{ x: 0, y: 1.42, z: z, w: 0.6, h: wide() * 3.0 + 1.0, roll: 90, color: "wood", look: "wood" });
@@ -352,9 +501,10 @@ fn rider() {
 
 fn draw() {
     this.look();
-    sky("sky", "haze");
-    haze("haze", 24.0, 58.0);
+    sky(this.air("sky"), this.air("haze"));
+    haze(this.air("haze"), 24.0, 58.0);
     this.scenery();
+    this.draw_stands();
     this.bridge();
     for t in this.things { if t.at < this.far + 56.0 { this.thing(t); } }
     this.rider();
@@ -364,8 +514,17 @@ fn draw() {
     text_left("" + this.stars, 0.15, 0.087, 0.066, "ink");
     rect(0.67, 0.03, 0.3, 0.11, 0.055, "panel");
     for i in 0..3 { goo(#{ x: 0.695 + i * 0.086, y: 0.048, size: 0.074, color: if i < this.size { "goo" } else { "gone" }, mood: if i < this.size { "happy" } else { "none" } }); }
+    if this.goal != () && !this.over {
+        let gone = this.goal.state;
+        rect(0.24, 0.155, 0.52, 0.075, 0.037, "panel");
+        sign(if gone == "done" { "check" } else if gone == "missed" { "cross" } else { "star" }, 0.26, 0.167, 0.05, 0.05, if gone == "done" { paint("good") } else { "ink" });
+        text(if gone == "done" { "Goal reached" } else if gone == "missed" { "Next goal ahead" } else { goal_words(this.goal) }, 0.53, 0.194, 0.042, "ink");
+    }
     if this.magnet > 0.0 {
         rect(0.35, 0.05, 0.3, 0.05, 0.025, "panel");
         plain_rect(0.36, 0.06, 0.28 * this.magnet / setting("magnet"), 0.03, "magnet");
+    }
+    if this.over && this.ended >= 1.0 && this.done != true {
+        draw_card(#{ title: "Splat! " + this.far.to_int() + " meters", good: false, goo: "goo", mood: "dizzy", says: "Go on from " + land_name(land_at(this.far)) }, this.buttons());
     }
 }

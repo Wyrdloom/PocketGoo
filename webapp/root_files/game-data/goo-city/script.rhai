@@ -41,7 +41,8 @@ fn start(puzzle) {
     let game = #{
         city: 1, cities: #{}, far_city: 4, sheet: "", tool: "", view: "", strokes: [], stroke: [], from: (), tap: -1, keys: false, cur: 0, pen: false, pen_from: 0, minis: (),
         cx: 0.0, cz: 0.0, wide: 8.6, zoom: 0, aim: (), fast: false, time: 0.0, page: 0,
-        talk: [], said: 0, quiet: 0.0, told: [], stick: (), pull: [0.0, 0.0], note: "", note_time: 0.0
+        talk: [], said: 0, quiet: 0.0, told: [], stick: (), pull: [0.0, 0.0], note: "", note_time: 0.0,
+        caller: (), met: [], owed: [], call_in: 40.0, last_call: -1
     };
     game.new_town(1);
     game.tell("start");
@@ -782,6 +783,29 @@ fn shoo(at) {
     sound("pop");
 }
 
+/* ---- Callers (see callers.rhai) ---- */
+
+// Lots beside a road that nobody has built on yet
+fn waiting_lots() {
+    let all = [];
+    for n in 0..this.lots.len() { let i = this.lots[n]; if (this.k[i] == "home" || this.k[i] == "shop") && this.lv[i] == 0 && this.out[i] == 0 && this.doors[n] >= 0 { all.push(i); } }
+    all
+}
+fn caller_fits(caller) {
+    if caller.has != () && this.count_of(caller.has) == 0 && this.count_of("stage") == 0 { return false; }
+    // (Whoever brings goos to live here comes when there's a lot for them)
+    caller.picks[0].gives != "movers" || this.waiting_lots().len() > 0
+}
+fn caller_words(what, n) { if what == "movers" { let lots = this.waiting_lots().len(); if lots == 0 { return ["", "+" + short(this.caller_coins(n * 12))]; } let n = min(n, lots); ["heart", if n == 1 { "1 lot built" } else { n + " lots built" }] } else { ["flower", "A festival"] } }
+fn caller_gives(what, n) {
+    if what != "movers" { this.festival(); return; }
+    let lots = this.waiting_lots();
+    // (When every lot was built on before they were answered, they bring coins)
+    if lots.len() == 0 { this.coins += this.caller_coins(n * 12); return; }
+    for j in 0..min(n, lots.len()) { let i = lots[j]; this.lv[i] = 1; this.grown.push([i, this.time]); this.touch(i); this.pop_up(i, if this.k[i] == "home" { "Moved in!" } else { "Open!" }, "good"); }
+    if lots.len() > 0 { this.look_at(lots[0]); }
+}
+
 /* ---- Cars, and goos out for a walk ---- */
 
 fn mind_cars() {
@@ -828,7 +852,7 @@ fn on_frame(seconds) {
     // (What has just been built is drawn by itself while it pops up, and then with the rest)
     while this.grown.len() > 0 && this.time - this.grown[0][1] > 0.8 { let i = this.grown.remove(0)[0]; this.touch(i); }
     this.welcome_back();
-    if this.talk_frame(seconds) || this.away != () { return true; }
+    if this.talk_frame(seconds) || this.away != () || (this.sheet == "" && this.callers_frame(seconds)) { return true; }
     for n in 0..if this.fast { 3 } else { 1 } { this.go_on_by(seconds); }
     true
 }
@@ -864,6 +888,7 @@ fn views() { ["", "joy", "power", "water", "traffic"] }
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.away != () { return card_spots([["take", "Collect"]]); }
+    if this.asking() { return this.caller_spots(); }
     let all = [];
     let top = this.sheet_top();
     switch this.sheet {
@@ -879,6 +904,7 @@ fn spots() {
             all.push(#{ id: "fast", x: 0.872, y: 0.222, w: 0.106, h: 0.1, label: if this.fast { "Normal speed" } else { "Go faster" } });
             all.push(#{ id: "view", x: 0.872, y: 0.33, w: 0.106, h: 0.1, label: "Another view" });
             all.push(#{ id: "zoom", x: 0.872, y: 0.438, w: 0.106, h: 0.1, label: if this.zoom < 2 { "See more" } else { "Go closer" } });
+            if this.tool == "" { let caller = this.caller_button(0.872, 0.57); if caller != () { all.push(caller); } }
             return all;
         }
         "build" => {
@@ -905,6 +931,7 @@ fn spots() {
 fn on_spot(id) {
     this.keys = false;
     if this.talk_spot(id) { return "keep"; }
+    if this.caller_spot(id) { return "keep"; }
     let at = id.split(" ");
     switch at[0] {
         "take" => this.take_away(),
@@ -956,7 +983,7 @@ fn draw_lands() {
 }
 
 fn on_press(x, y) {
-    if this.talking() || this.away != () || this.sheet != "" && y >= this.sheet_top() || this.sheet == "lands" { this.from = (); return false; }
+    if this.talking() || this.away != () || this.asking() || this.sheet != "" && y >= this.sheet_top() || this.sheet == "lands" { this.from = (); return false; }
     if this.sheet != "" { this.sheet = ""; this.from = (); return "keep"; }
     if y < 0.21 || y > strip_y() - 0.014 { this.from = (); return false; }
     this.keys = false;
@@ -1010,6 +1037,8 @@ fn on_key(key) {
     if this.talk_key(key) { return true; }
     if this.talking() { return false; }
     if this.away != () { if key == "Enter" || key == " " { this.take_away(); return true; } return false; }
+    if this.sheet == "" && this.tool == "" && this.caller_key(key) { return true; }
+    if this.asking() { return false; }
     if key == "Backspace" || key == "Escape" {
         if this.sheet != "" { this.sheet = if this.sheet == "lands" { "town" } else { "" }; }
         else if this.pen { this.pen = false; this.stroke = []; }
@@ -1771,5 +1800,82 @@ fn draw() {
     this.draw_top();
     if this.talking() { this.draw_talk(); return; }
     if this.away != () { this.draw_welcome("moss"); return; }
-    if this.sheet == "" { this.draw_bar(); } else { this.draw_sheet(); }
+    if this.sheet == "" { this.draw_bar(); if this.tool == "" { this.draw_caller_button(0.872, 0.57); } this.draw_caller(); } else { this.draw_sheet(); }
+}
+
+/* ---- A demo ---- */
+// A town that's well under way gets what it needs, then a new land is begun, and so on in turn. `auto` is how far it is
+
+fn watch_start() {
+    this.new_town(1);
+    this.watch_set(0);
+    // (Now and then a new land's beginning is shown)
+    if random(3) == 0 { this.new_town(2 + random(3)); }
+    this.told = content("tale").keys(); this.talk = [];
+    this.auto = #{ city: this.city, begun: 0, turn: 0, left: 0, want: "" };
+}
+fn watch_at(i, up) { ["press", this.sx(i % this.cols + 0.5, i / this.cols + 0.5), this.sy(i % this.cols + 0.5, up, i / this.cols + 0.5)] }
+fn next_press() {
+    if this.asking() { return this.watch_answer(); }
+    switch this.sheet {
+        "build" => { let a = about(this.auto.want); this.auto.left = 1; return ["spot", if a.star > this.star || a.cost > this.coins || (a.one == true && this.count_of(this.auto.want) > 0) { "close" } else { "make " + this.auto.want }]; }
+        "lot" => return ["spot", "close"],
+        _ => {}
+    }
+    // (Somebody who comes to a new land in a demo has saved up for it)
+    if this.auto.begun == 0 {
+        this.auto.begun = 1;
+        if this.star < 2 { this.star = 2; this.goal = 8; this.coins = 2500; }
+        return ["wait", 1.6];
+    }
+    if this.tool != "" {
+        this.auto.left -= 1;
+        let to = if this.auto.left >= 0 { this.watch_place(this.tool) } else { () };
+        if to != () { return if to.len() == 1 { this.watch_at(to[0], this.high_of(to[0])) } else { let a = this.watch_at(to[0], this.high_of(to[0])); let b = this.watch_at(to[1], this.high_of(to[1])); ["pull", a[1], a[2], b[1], b[2]] }; }
+        return ["spot", if this.strokes.len() > 0 { "pay" } else { "drop" }];
+    }
+    for s in this.slimes { let at = this.watch_at(s.i, 0.3); if at[1] > 0.05 && at[1] < 0.85 && at[2] > 0.25 && at[2] < 1.25 { return at; } }
+    if this.caller != () { return ["spot", "caller"]; }
+    this.auto.turn += 1;
+    // A new land begins with its streets
+    let jobs = if this.city == 1 { ["zoom", "home", "park", "shop", "view", "road", "home", "work", "zoom", "park"] } else { ["road", "home", "road", "wheel", "shop", "home", "work", "zoom", "park"] };
+    if this.auto.turn > jobs.len() { return "next"; }
+    let job = jobs[this.auto.turn - 1];
+    this.auto.want = job; this.auto.left = if job == "road" { 1 } else { 3 };
+    if job != "view" { this.view = ""; }
+    if job == "view" || job == "zoom" { return #{ act: ["spot", job], rest: 2.0 }; }
+    ["spot", if tools().contains(job) { "tool " + job } else { "tool build" }]
+}
+// Squares to press for a tool: the one nearest to the middle of the view that's beside a road, or for a road, where it begins and ends
+fn watch_place(tool) {
+    let best = (); let least = 99.0; let plan = this.planned();
+    for i in 0..this.k.len() {
+        let c = i % this.cols; let r = i / this.cols;
+        let x = this.sx(c + 0.5, r + 0.5); let y = this.sy(c + 0.5, 0.0, r + 0.5);
+        if x < 0.06 || x > 0.85 || y < 0.3 || y > 1.2 { continue; }
+        let far = abs(x - 0.45) + abs(y - 0.75);
+        if far >= least { continue; }
+        if tool == "road" {
+            if !is_road(this.k[i]) { continue; }
+            for d in [[1, 0], [0, 1], [-1, 0], [0, -1]] {
+                let end = i + (d[1] * this.cols + d[0]) * 5; let side = if d[0] == 0 { 1 } else { this.cols };
+                let at = this.watch_at(end, 0.0);
+                let free = at[1] > 0.08 && at[1] < 0.84 && at[2] > 0.31 && at[2] < 1.15;
+                for n in 1..6 {
+                    let a = c + d[0] * n; let b = r + d[1] * n;
+                    if !free || a < 1 || b < 1 || a >= this.cols - 1 || b >= this.rows - 1 { free = false; break; }
+                    let j = b * this.cols + a;
+                    // (A street isn't laid beside another)
+                    if this.land[j] == "~" || this.cannot("road", j) != "" || (n > 1 && (is_road(this.k[j - side]) || is_road(this.k[j + side]))) { free = false; }
+                }
+                if free { best = [i, end]; least = far; break; }
+            }
+            continue;
+        }
+        if this.k[i] != "" || plan.contains(i) || this.cannot(tool, i) != "" { continue; }
+        let near = tool == "wheel" || tool == "pump";
+        for j in [i - 1, i + 1, i - this.cols, i + this.cols] { if j >= 0 && j < this.k.len() && is_road(this.k[j]) { near = true; } }
+        if near { best = [i]; least = far; }
+    }
+    best
 }

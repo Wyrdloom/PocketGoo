@@ -71,6 +71,7 @@ fn check_end() {
 }
 
 fn on_frame(seconds) {
+    if demo() && this.over && this.wait <= 0.0 { return this.demo_again(seconds); }
     let more = this.rival_frame(seconds);
     if !this.met { this.met = true; this.rival_says("start"); return true; }
     if !this.hand.is_empty() {
@@ -79,6 +80,7 @@ fn on_frame(seconds) {
         return true;
     }
     if this.wait > 0.0 { this.wait -= seconds; if this.wait > 0.0 && (!this.rivals_turn() || this.over) { return true; } }
+    if demo() && !this.over { this.demo_scoops(seconds); return true; }
     if this.over || !this.rivals_turn() { return more; }
     let bowl = this.think();
     if bowl != () && this.wait <= 0.0 { this.scoop(bowl); }
@@ -90,14 +92,15 @@ fn on_frame(seconds) {
 // 14 counts, from the side whose turn it is.
 
 fn think() {
-    let skill = level().skill;
+    let skill = if demo() { 3 } else { level().skill };
+    let shift = (this.turn - 1) * 7;
     let at = [];
-    for i in 0..14 { at.push(this.bowls[(i + 7) % 14].len()); }
+    for i in 0..14 { at.push(this.bowls[(i + shift) % 14].len()); }
     if skill == 1 && this.wait > 0.0 { return (); }
     let how = switch skill { 1 => #{ ahead: 1, now: 60, most: 60, near: 7 }, 2 => #{ ahead: 2, now: 6, most: 200, near: 1.2 }, _ => #{ ahead: 9, now: 7, most: 620, near: 0 } };
     let found = this.look_ahead("sow", "steps_from", at, how);
     if !found.done { return (); }
-    pick(found.steps)[0] + 7
+    pick(found.steps)[0] + shift
 }
 fn steps_from(at) {
     let all = [];
@@ -150,7 +153,7 @@ fn on_key(key) {
 /* ---- Telling ---- */
 
 fn finished() {
-    if !this.over || this.wait > 0.0 { return false; }
+    if demo() || !this.over || this.wait > 0.0 { return false; }
     let a = this.bowls[6].len();
     let b = this.bowls[13].len();
     if this.won == 0 { return "A draw, 24 goos each."; }
@@ -158,7 +161,7 @@ fn finished() {
 }
 fn told() {
     if this.over { return "Everybody's home"; }
-    let whose = if this.rivals_turn() { side_look(2).who + " is thinking…" } else if rival() != () { "Your turn" } else { side_look(this.turn).who + "'s turn" };
+    let whose = if this.rivals_turn() { side_look(2).who + " is thinking…" } else if !demo() && rival() != () { "Your turn" } else { side_look(this.turn).who + "'s turn" };
     if !this.hand.is_empty() { return if this.hand.len() == 1 { "One to go" } else { this.hand.len() + " to go" }; }
     if this.says != "" && (this.wait > 0.0 || !this.rivals_turn()) { if this.says.contains("again") { this.says } else { this.says + " " + whose } } else { whose }
 }
@@ -320,6 +323,13 @@ fn draw() {
         for k in 0..b.len() { draw_little(b[k], i, k, glad, false); }
     }
     for k in 0..this.hand.len() { draw_little(this.hand[k], this.over_at, k, false, true); }
+    // (A demo shows which bowl it means to scoop)
+    if demo() && this.demo_bowl != () {
+        let p = place(this.demo_bowl);
+        let at = on_screen(p[0], 0.2, p[1]);
+        let w = 0.008 * wave(3.0, 0.0);
+        frame(at.x - 0.18 - w, at.y - 0.082 - w, 0.36 + w * 2.0, 0.164 + w * 2.0, 0.08, 0.011, "gold");
+    }
     // How many are in each bowl, on its outer edge
     for i in 0..13 {
         if i == 6 { continue; }
@@ -335,4 +345,38 @@ fn draw() {
         if can && level().skill == 1 && this.goes_again(i) { let g = 0.06 + 0.006 * wave(3.0, i); sign("star", at.x + out * 0.005 - g / 2.0, at.y - 0.066 - g / 2.0, g, g, "gold"); }
     }
     this.draw_rivals(0.02, this.told(), [glide("n1", this.bowls[6].len()).round().to_int(), glide("n2", this.bowls[13].len()).round().to_int()]);
+}
+
+/* ---- A demo ---- */
+// Both sides play as the King of Gloom does, showing each bowl they mean to scoop first, one game after another for ever
+
+fn rival() { let n = if demo() { 2 } else { level().rival }; if n == () { () } else { content("rivals")[n] } }
+fn rivals_turn() { this.turn == 2 && (demo() || level().rival != ()) }
+fn side_look(side) {
+    let foe = rival();
+    if side == 1 { #{ who: if foe == () || demo() { "Blue" } else { "You" }, color: "blue", eyes: "round" } } else { foe ?? #{ who: "Red", color: "red", eyes: "slits", hat: "flower", hat_color: "#ffd23f" } }
+}
+
+fn demo_scoops(seconds) {
+    if this.demo_bowl == () {
+        let bowl = this.think();
+        if bowl != () { this.demo_bowl = bowl; this.demo_t = 0.0; }
+        return;
+    }
+    this.demo_t += seconds;
+    if this.demo_t >= 1.1 { let bowl = this.demo_bowl; this.demo_bowl = (); if this.can_scoop(bowl) { this.scoop(bowl); } }
+}
+// Everybody stays home to be looked at for a while, and then the goos go back to their bowls
+fn demo_again(seconds) {
+    let more = this.rival_frame(seconds);
+    if this.demo_rest == () { this.demo_rest = 0.0; fireworks(["gold", "light", "blue"], 0.5); }
+    this.demo_rest += seconds;
+    if this.demo_rest < 4.0 { return true; }
+    let games = (this.demo_games ?? 0) + 1;
+    let fresh = start(0);
+    for key in fresh.keys() { this[key] = fresh[key]; }
+    this.demo_games = games; this.demo_rest = (); this.demo_bowl = ();
+    // (Each side starts in turn)
+    this.turn = 1 + games % 2;
+    true
 }

@@ -1,22 +1,24 @@
 {
     "name": "Higher or Lower",
     "order": 2,
+    "demo": true,
     "category": "Trivia",
     "icon": "scale-balanced",
     "description": "Which is taller, wider, or larger? Ten quick questions.",
     "keywords": "guess, bigger or smaller, numbers",
     "how": [
-        "Read the question, then tap your answer.",
-        "Both numbers are shown once you've answered.",
-        "There are ten questions. How many can you get right?"
+        "Read the question, then tap your answer. The first ones are easy, and the last ones are close calls worth 3 points each.",
+        "You have three stars. Tap **Double it?** before you answer to use one, and a right answer counts twice.",
+        "Both numbers are shown once you've answered. There are ten questions."
     ],
     "tips": [
         "Picture the two things side by side before you answer.",
+        "Doubling a late question you're sure of is worth far more than doubling an early one.",
         "Maps can mislead you. Many flat maps make countries far from the equator look larger than they are."
     ],
-    "keys": "Move with the arrow keys, press Enter to answer, and N for the next question.",
-    "pad_how": "Move with the stick or D-pad and press A to answer, and Y for the next question.",
-    "pad": { "y": "n" },
+    "keys": "Move with the arrow keys and press Enter to answer. Press D to double, and N for the next question.",
+    "pad_how": "Move with the stick or D-pad and press A to answer, X to double, and Y for the next question.",
+    "pad": { "x": "d", "y": "n" },
     "background": "backdrop",
     "backdrop": "goo",
     "height": 1.12,
@@ -38,10 +40,50 @@
     },
     "sounds": {
         "right": { "wave": "triangle", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 },
-        "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 }
+        "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 },
+        "pick": { "wave": "sine", "from": 500, "to": 640, "time": 0.08, "volume": 0.25 }
     },
     "pieces": [{"type": "button", "id": "next", "picture": "arrow", "text": "Next", "x": 0.3, "y": 0.96, "w": 0.4, "h": 0.13, "key": "n", "fill": "tool", "color": "tooltext"}],
     "content": {
+        "demo_items": [
+            { "name": "Kangchenjunga", "set": "mountains", "value": 8586 },
+            { "name": "Makalu", "set": "mountains", "value": 8485 },
+            { "name": "Mount Logan", "set": "mountains", "value": 5959 },
+            { "name": "Mount Rainier", "set": "mountains", "value": 4392 },
+            { "name": "Mount Kosciuszko", "set": "mountains", "value": 2228 },
+            { "name": "Scafell Pike", "set": "mountains", "value": 978 },
+            { "name": "Ganymede", "set": "planets", "value": 5268 },
+            { "name": "Titan", "set": "planets", "value": 5150 },
+            { "name": "Callisto", "set": "planets", "value": 4821 },
+            { "name": "The Moon", "set": "planets", "value": 3474 },
+            { "name": "Europa", "set": "planets", "value": 3122 },
+            { "name": "Triton", "set": "planets", "value": 2707 },
+            { "name": "Tokyo Skytree", "set": "buildings", "value": 634 },
+            { "name": "Petronas Towers", "set": "buildings", "value": 452 },
+            { "name": "Chrysler Building", "set": "buildings", "value": 319 },
+            { "name": "St Peter's Basilica", "set": "buildings", "value": 137 },
+            { "name": "Nelson's Column", "set": "buildings", "value": 52 },
+            { "name": "Christ the Redeemer", "set": "buildings", "value": 38 },
+            { "name": "Lithium", "set": "elements", "value": 3 },
+            { "name": "Nitrogen", "set": "elements", "value": 7 },
+            { "name": "Sodium", "set": "elements", "value": 11 },
+            { "name": "Calcium", "set": "elements", "value": 20 },
+            { "name": "Zinc", "set": "elements", "value": 30 },
+            { "name": "Platinum", "set": "elements", "value": 78 },
+            { "name": "Algeria", "set": "countries", "value": 2382 },
+            { "name": "Peru", "set": "countries", "value": 1285 },
+            { "name": "South Africa", "set": "countries", "value": 1221 },
+            { "name": "France", "set": "countries", "value": 552 },
+            { "name": "Germany", "set": "countries", "value": 357 },
+            { "name": "Portugal", "set": "countries", "value": 92 }
+        ],
+        "demo_sets": [
+            { "name": "mountains", "question": "Which mountain is higher?", "unit": "m" },
+            { "name": "planets", "question": "Which moon is wider?", "unit": "km" },
+            { "name": "buildings", "question": "Which stands taller?", "unit": "m" },
+            { "name": "elements", "question": "Which element has the higher atomic number?", "unit": "" },
+            { "name": "countries", "question": "Which country is larger?", "unit": "thousand km²" }
+        ],
         "sets": [
             { "name": "mountains", "question": "Which mountain is higher?", "unit": "m" },
             { "name": "planets", "question": "Which planet is wider?", "unit": "km" },

@@ -296,3 +296,44 @@ fn no_press_after_the_last_move_loses_the_win() {
         for _ in 0..40 { game.frame(0.05).unwrap(); common::moment(&game); }
     });
 }
+
+#[test]
+fn a_demo_plays_by_itself() {
+    let mut game = open("peaks", 0, 5).unwrap();
+    // The player would open scene 9 next, which the demo would show second
+    game.act(&json!(["set", { "trek": common::map_of(9, 1) }])).unwrap();
+    game.set_demo(true);
+    let (mut won, mut was, mut frames) = (vec![], false, 0);
+    let (mut story, mut mapped, mut hinted, mut wild, mut first) = (false, false, false, false, 0);
+    while won.len() < 3 {
+        frames += 1;
+        assert!(frames < 20_000, "it stopped going on after {won:?}: {}", game.state());
+        game.frame(0.05).unwrap();
+        if frames % 10 == 0 {
+            common::calls_nobody_you(&mut game);
+            game.scene().unwrap();
+        }
+        let state = game.state();
+        if state["trek"]["screen"] == "play" {
+            let level = state["trek"]["level"].as_i64().unwrap();
+            assert!(level != 0 && level != 9, "it showed today's scene, or the player's next: {level}");
+        }
+        story |= state["talk"].as_array().is_some_and(|t| !t.is_empty());
+        mapped |= state["trek"]["screen"] == "map";
+        hinted |= state["think"].as_i64().unwrap() > 0;
+        wild |= state["hand"].as_array().unwrap().iter().any(|c| c == -1);
+        if first == 0 && state["gone"].as_array().unwrap().iter().any(|g| g == 1) { first = frames; }
+        let done = state["phase"] == "won" && state["trek"]["screen"] == "play";
+        if done && !was {
+            won.push((state["trek"]["level"].as_i64().unwrap(), state["won"].as_i64().unwrap()));
+        }
+        was = done;
+        assert!(!game.is_finished());
+        assert!(!game.pointer(fabric_engine_web::PointerPhase::Down, 0.5, 0.5).unwrap());
+    }
+    println!("{won:?} {frames} frames, first card at {first}, wild {wild}");
+    assert!(story && mapped && hinted, "story {story}, map {mapped}, hint {hinted}");
+    assert!(first < 1000, "the first card came late");
+    assert_eq!(won.iter().map(|w| w.0).collect::<Vec<_>>(), [1, 10, 13]);
+    assert!(won.iter().all(|w| w.1 == 3), "it plays for three stars: {won:?}");
+}

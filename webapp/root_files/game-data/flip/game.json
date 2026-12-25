@@ -19,15 +19,17 @@
     "keys": "Move with the arrow keys and press Enter to place a piece.",
     "background": "backdrop",
     "backdrop": "meadow",
+    "height": 1.26,
     "daily": false,
+    "demo": true,
     "timer": false,
     "solved": "You win!",
-    "levels": [{"name": "Easy", "ahead": 1}, {"name": "Medium", "ahead": 3}, {"name": "Hard", "ahead": 5}, {"name": "Two players", "ahead": 0}],
+    "levels": [{"name": "Easy", "rival": 0, "ahead": 1}, {"name": "Medium", "rival": 1, "ahead": 3}, {"name": "Hard", "rival": 2, "ahead": 5}, {"name": "Two players", "ahead": 0}],
     "colors": {
+        "blue": "#2f8bff", "red": "#e5483f", "sprig": "#46b83f", "marl": "#e0568f", "king": "#8a35c9", "leaf": "#2f8f35", "gold": "#ffc928",
+        "shade": "#181d4ad8", "panel": "#ffffff", "light": "#ffffff",
         "backdrop": "#bfe4ff", "frame": "#1f8f86a6", "paper": "#ffffff40",
         "ink": "#3a2d3f",
-        "me": "#e2574c",
-        "you": "#4a90d9",
         "glow": "#ffd97a",
         "crown": "#ffd97a",
         "key": "#5b4f63",
@@ -37,7 +39,7 @@
         "board": "#4bb3b88c",
         "board2": "#57bdc18c",
         "line": "#ffffff33",
-        "ghost1": "#ee4a40b8", "ghost2": "#2f7ce0b0", "dot": "#2f4a2466",
+        "ghost1": "#2f7ce0b0", "ghost2": "#ee4a40b8", "dot": "#2f4a2466",
         "pad": "#8ccf62", "pad2": "#7cc254", "padedge": "#4f9440", "vein": "#b4e58c", "ripple": "#d8f7f4"
     },
     "pictures": {
@@ -51,9 +53,39 @@
     },
     "sounds": {
         "place": { "wave": "triangle", "from": 320, "to": 240, "time": 0.1, "volume": 0.35 },
+        "careful": { "wave": "triangle", "from": 520, "to": 700, "time": 0.14, "volume": 0.3 },
+        "lose": { "wave": "sine", "from": 360, "to": 180, "time": 0.5, "volume": 0.3 },
         "take": { "wave": "sine", "from": 300, "to": 520, "time": 0.12, "volume": 0.35 },
         "win": { "wave": "triangle", "from": 440, "to": 880, "time": 0.3, "volume": 0.4 }
     },
-    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 8, "cols": 8, "fill": "board", "fill2": "board2", "line": "line"}],
+    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.27, "w": 0.98, "h": 0.98, "rows": 8, "cols": 8, "fill": "board", "fill2": "board2", "line": "line"}],
+    "content": {
+        "rivals": [
+            { "who": "Sprig", "color": "sprig", "eyes": "slits", "hat": "leaf", "hat_color": "leaf", "lines": {
+                "start": ["Lily pads! Don't fall in.", "I like it when they turn over. Whee!", "Do we get to keep the frogs?"],
+                "good": ["Look how many! They like me!", "Flip, flip, flip!"],
+                "ouch": ["Hey! Those were mine!", "They all switched. Traitors!"],
+                "corner": ["I got a corner! It's cozy."],
+                "win": ["I have the most! I counted twice!"],
+                "lose": ["You have more. I counted on all my drips."]
+            } },
+            { "who": "Granny Marl", "color": "marl", "eyes": "slits", "hat": "cloud", "hat_color": "#ffffff", "lines": {
+                "start": ["Mind the edge, dear, it's wet.", "Patience first, dear. Pieces later.", "I used to do this with pancakes."],
+                "good": ["Over they go, like pancakes.", "Tidying up, dear."],
+                "ouch": ["Greedy now, sorry later, dear.", "My, my. All of those?"],
+                "corner": ["A corner, dear. Nobody moves me from a corner."],
+                "win": ["The pond is mine, dear. Do visit."],
+                "lose": ["Beautifully done, dear. I'm nearly proud."]
+            } },
+            { "who": "King of Gloom", "color": "king", "eyes": "slits", "hat": "crown", "hat_color": "gold", "lines": {
+                "start": ["Everyone changes sides sooner or later.", "The corners are the thing. Forget I said that.", "Even the lilies look gloomy tonight."],
+                "good": ["Welcome to the gloom, all of you.", "They come around to my view."],
+                "ouch": ["Enjoy them while they last.", "Take them. It's a trap. Perhaps."],
+                "corner": ["The corner is mine. Forever, in fact."],
+                "win": ["The pond has fallen. Quietly, as ponds do."],
+                "lose": ["Outflanked! By you! How… thrilling.", "My own pieces, waving at you. Hmph."]
+            } }
+        ]
+    },
     "settings": {}
 }

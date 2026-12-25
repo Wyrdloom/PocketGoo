@@ -31,6 +31,8 @@ fn bar_begins() {
     this.step = 0; this.judged = false; this.result = (); this.taps = [[], []]; for i in 0..=this.build() { this.taps[0].push(()); this.taps[1].push(()); }
     this.gold = if this.vs_arena().gold != () { (random() * 3.0).to_int() } else { -1 };
     if !this.vs_two() { this.mind = new_mind(this.vs_foe(), this.build(), this.calls[0], this.gold); }
+    // (A demo's blue side plays as a goo does, from what red called before)
+    this.hand = if demo() { new_mind(this.vs_foe(), this.build(), this.calls[1], this.gold) } else { () };
 }
 
 /* ---- The rules ---- */
@@ -77,7 +79,7 @@ fn on_bar_end() {
     // After a while, whoever is ahead has it
     if abs(this.pull) >= 0.999 || (this.bars >= 10 && abs(this.pull) > 0.001) {
         let side = if this.pull > 0.0 { 1 } else { 2 };
-        this.falls[side - 1] += 1; this.fell = 3 - side; this.fell_at = this.time; this.phase = "fall"; sound("splash"); shake(0.35); return;
+        this.falls[side - 1] += 1; this.fell = 3 - side; this.fell_at = this.time; this.phase = "fall"; sound("splash"); shake(0.35); if side == 1 || this.vs_two() { sound("cheer"); } return;
     }
     this.bar_begins();
 }
@@ -100,15 +102,24 @@ fn new_mind(foe, build, calls, gold) {
     #{ taps: taps }
 }
 fn mind_taps() {
-    for i in 0..this.mind.taps.len() {
-        let t = this.mind.taps[i];
-        if this.taps[1][i] == () && t[2] && this.time >= this.zero + i * this.long() + t[1] { this.taps[1][i] = [t[0], fit(t[1])]; this.hit[1] = [t[0], this.time]; }
+    this.taps_of(1, this.mind);
+    if demo() && this.hand != () { this.taps_of(0, this.hand); }
+}
+fn taps_of(side, mind) {
+    for i in 0..mind.taps.len() {
+        let t = mind.taps[i];
+        if this.taps[side][i] == () && t[2] && this.time >= this.zero + i * this.long() + t[1] {
+            this.taps[side][i] = [t[0], fit(t[1])]; this.hit[side] = [t[0], this.time];
+            if side == 0 { sound(if abs(t[1]) < 0.09 { "good" } else { "tap" }); }
+        }
     }
 }
 
 /* ---- Moments ---- */
 
 fn on_frame(seconds) {
+    // A demo leaves whatever was going on, and the shared code starts its own matches, against the hardest goo
+    if demo() && this.demoing != true { this.demoing = true; this.vs.screen = "menu"; this.talk = []; }
     if this.vs_frame(seconds) { return true; }
     this.time += seconds;
     this.new_fingers(); this.down = this.down.filter(|k| held(k));
@@ -200,7 +211,7 @@ fn make_place(n) {
     for k in 0..9 { let an = k * 0.698; put_can(sin(an) * 0.55, 0.05, cos(an) * 0.42, 0.95, 0.06, a.rim); }
     solid_can(#{ x: 0, y: 0.09, z: 0, w: 1.75, h: 0.03, color: a.puddle, look: "water" });
     for i in 0..26 {
-        let turn = if i % 2 == 0 { 1.0 } else { -1.0 }; let k = i / 2; let s = 0.65 + luck(k * 7 + n) * 0.6; let x = turn * (2.05 + luck(k * 3 + n * 5) * 1.5); let z = turn * (-5.4 + k * 0.92);
+        let turn = if i % 2 == 0 { 1.0 } else { -1.0 }; let k = i / 2; let s = 0.65 + luck(k * 7 + n) * 0.6; let x = turn * (4.9 + luck(k * 3 + n * 5) * 1.5); let z = turn * (-5.4 + k * 0.92);
         switch a.around {
             "trees" => if k % 3 == 2 { put_bush(x, 0, z, 0.9 * s, 0.6 * s, "leaves"); } else { solid_tree(#{ x: x + turn * 0.3, y: 0, z: z, w: 1.2 * s, h: 1.5 * s, color: "leaves", trunk: "wood", seed: i + n * 30 }); },
             "pines" => solid_tree(#{ x: x + turn * 0.2, y: 0, z: z, w: 1.0 * s, h: 1.8 * s, kind: "pine", color: a.leaf, trunk: "wood", seed: i + n * 30 }),
@@ -211,6 +222,15 @@ fn make_place(n) {
         }
     }
     end_model();
+}
+
+// Those who watch, on benches along both sides of the rope. A good pull gets some of them up, and a fall into the puddle all
+fn draw_crowd(a) {
+    let two = this.vs_two(); let glad = 0.0; let sad = false;
+    if this.vs.screen == "over" { glad = if this.vs.winner == 1 || two { 1.0 } else { 0.2 }; }
+    else if this.phase == "fall" { if this.fell == 2 || two { glad = 1.0; } else { sad = true; } }
+    else if this.result != () && this.time - this.result.at < 0.9 && (this.result.side == 1 || two && this.result.side == 2) { glad = 0.45; }
+    for s in [-1, 1] { draw_stand(#{ x: s * 2.55, y: 0.0, z: -0.4, turn: -s * 90, seats: 9, rows: 2, size: 0.78, color: mix(a.track, "#ffffff", 0.45), glad: glad, sad: sad, key: this.vs.arena * 2 + (s + 1) / 2 }); }
 }
 
 // How a side stands: what it last tapped, or what it did once the bar is judged
@@ -295,6 +315,7 @@ fn draw() {
     let a = this.vs_arena(); let n = this.vs.arena; let high = view_height(); let two = this.vs_two();
     look_at(this); sky(a.sky[0], a.sky[1]); sunlight(-0.4, 0.8, 0.35, a.sun ?? 0.88);
     make_place(n); solid_model("place" + n, #{});
+    this.draw_crowd(a);
     if a.wind != () { let w = wind(this.bar); for k in 0..7 { let z = ((this.time * 2.4 * w + k * 1.7) % 11.0 + 11.0) % 11.0 - 5.5; solid_block(#{ x: 1.9 * if k % 2 == 0 { 1 } else { -1 }, y: 0.9 + (k % 3) * 0.3, z: z, w: 0.05, h: 0.05, d: 0.9, round: 0.02, color: fade("#ffffff", 0.75) }); } }
     this.draw_rope(); this.draw_team(1); this.draw_team(0);
     if this.vs.screen == "menu" || this.vs.screen == "pick" || this.vs.screen == "map" || this.vs.screen == "over" { this.draw_vs(); return; }

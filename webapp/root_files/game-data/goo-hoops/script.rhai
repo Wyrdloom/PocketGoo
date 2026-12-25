@@ -120,6 +120,7 @@ fn few() { this.hoops.len() + 1 }
 fn some() { this.hoops.len() * 2 + 2 }
 
 fn on_frame(seconds) {
+    if demo() { this.demo_on(min(seconds, 0.05)); }
     this.cheer = max(this.cheer - seconds, 0.0);
     if this.trek.screen != "play" { this.time += seconds; return true; }
     this.lay_out();
@@ -162,7 +163,7 @@ fn fly_on(step) {
         let c = hoop_at(this.hoops[i], this.time);
         this.lit[i] = if this.players == 2 { this.turn } else { 1 };
         this.cheer = 1.6;
-        sound(if this.through > 1 { "double" } else { "hoop" });
+        sound(if this.through > 1 { "double" } else { "hoop" }); if this.through == 1 { sound("cheer"); }
         set_camera(); let at = on_screen(c[0], c[1], c[2]);
         if at != () { burst(at.x, at.y, "star", 18); burst(at.x, at.y, "hoop", 12); }
         if this.players == 2 { let n = hoop_worth(this.hoops[i]) * this.through; this.points[this.turn - 1] += n; rise_at("+" + n, c[0], c[1], c[2], 0.08, "star"); }
@@ -310,6 +311,119 @@ fn can_be_met(name, hoops, lit, times) {
         if toss != () && toss.score >= 2.4 { return true; }
     } } }
     false
+}
+
+/* ---- The demo ---- */
+// It plays a tour of the shows with the most to see (-1 is a match for two), and then encores without end.
+// Never today's, nor the show the player would open next, since that would give it away.
+// In `dm`: the place in the tour, how long until the next move, how long a line or a card has shown, and for a toss the
+// search, the plan, and where the aim was.
+
+fn demo_tour() { [6, 4, 8, 10, 12, 13, 14, -1, 16, 17, 23, 19, 24] }
+fn demo_entry(i) {
+    let tour = demo_tour();
+    let n = if i < tour.len() { tour[i] } else { trek_last() + 1 + i - tour.len() };
+    if n == this.dm.skip { n + 1 } else { n }
+}
+fn demo_wait(time) { this.dm.wait = time; this.dm.shown = 0.0; this.dm.find = (); this.dm.plan = (); }
+
+fn demo_on(step) {
+    if this.dm == () { this.dm = #{ i: 0, wait: 1.5, shown: 0.0, read: 0.0, find: (), plan: (), from: (), aimed: 0.0, shots: 0, fails: 0, skip: this.trek.reached }; this.trek.screen = "map"; }
+    // (Time to read each line of the story)
+    if this.talking() { this.dm.read += step; if this.dm.read >= 2.6 { this.dm.read = 0.0; this.go_on(); } return; }
+    if this.trek.screen == "play" { if this.phase == "aim" { this.demo_aim(step); } else { this.demo_wait(0.7); } return; }
+    if this.on_map() {
+        let n = this.demo_entry(this.dm.i);
+        this.dm.wait -= step;
+        // (The page is turned first, so the next place can be seen)
+        if n > 0 && this.dm.wait < 0.9 { this.trek.page = trek_page(n); }
+        if this.dm.wait > 0.0 { return; }
+        this.demo_wait(1.0); this.dm.shots = 0; this.dm.fails = 0; sound("tap");
+        if n < 0 { this.trek.page = 1; this.begin_duel(); } else { this.trek_play(n); }
+        return;
+    }
+    // The end card of a show or a match stays a while
+    this.dm.shown += step;
+    if this.dm.shown >= 3.2 { this.demo_next(); }
+}
+// On to the next of the tour: with the Next button when it's the next show, and by the map otherwise
+fn demo_next() {
+    this.dm.i += 1; this.dm.shots = 0; this.dm.fails = 0;
+    let n = this.demo_entry(this.dm.i);
+    this.demo_wait(1.0); sound("tap");
+    if this.trek.screen == "end" && n > 1 && n == this.trek.level + 1 { this.trek_play(n); } else { this.open_trek(); this.dm.wait = 1.8; }
+}
+
+fn demo_aim(step) {
+    if this.dm.wait > 0.0 { this.dm.wait -= step; return; }
+    if this.players == 1 && (this.tosses > this.some() + 6 || this.dm.fails > 3) { this.demo_next(); return; }
+    // Once in a while it asks the bulb, and tosses when the ring says so
+    if this.players == 1 && this.trek.level == 12 && this.tosses == 0 {
+        if this.tip != () {
+            if this.time + step >= this.tip.at { this.time = this.tip.at; this.toss(); }
+        } else if this.think == () { this.keys = false; this.ask(); this.think.since = -1.5; }
+        return;
+    }
+    if this.dm.plan == () { this.demo_search(); return; }
+    let p = this.dm.plan; let from = this.dm.from;
+    this.dm.aimed += step;
+    let k = min(this.dm.aimed / 0.75, 1.0); k = k * k * (3.0 - 2.0 * k);
+    this.keys = true;
+    this.yaw = from[0] + (p.yaw - from[0]) * k; this.power = from[1] + (p.power - from[1]) * k; this.spin = p.spin * k;
+    // (The aim is held a moment, and then for as long as it takes for what moves to come around)
+    if this.dm.aimed >= 1.15 && (this.demo_still() || this.time + step >= p.at) {
+        if !this.demo_still() { this.time = p.at; }
+        this.yaw = p.yaw; this.power = p.power; this.spin = p.spin;
+        this.dm.shots += 1; this.dm.plan = ();
+        this.toss();
+    }
+}
+fn demo_still() {
+    for h in this.hoops { if h.len() > 10 { return false; } }
+    for t in this.things { if t[0] == "big" || t[0] == "sail" || t.len() > 11 { return false; } }
+    true
+}
+// Looks for a toss, a few in each frame. In a match it takes the hoops in turn, the far ones first, and on a show with
+// something in the way it likes to bend one around it
+fn demo_search() {
+    if this.dm.find == () {
+        let only = ();
+        if this.players == 2 {
+            let order = []; for i in 0..this.hoops.len() { order.push(i); }
+            let hoops = this.hoops;
+            order.sort(|a, b| if hoops[a][3] < hoops[b][3] { -1 } else { 1 });
+            only = order[(this.dm.shots / 2 + this.dm.shots % 2) % order.len()];
+        }
+        let level = this.trek.level;
+        this.dm.find = #{ k: 0, best: (), base: this.time + 2.0, only: only, curve: this.players == 1 && this.tosses == 0 && (level == 10 || level == 14 || level == 8) };
+    }
+    let f = this.dm.find; let waits = waits(); let still = this.demo_still();
+    let lit = this.lit;
+    if f.only != () { for i in 0..lit.len() { lit[i] = if i == f.only { 0 } else { 1 }; } }
+    for s in 0..3 {
+        let w = f.k / 21;
+        if f.k % 21 == 0 && f.best != () && f.best.score >= 2.4 || w >= waits.len() || still && w >= 2 {
+            if f.best != () {
+                this.dm.find = ();
+                // (Too late for that moment, so it looks again)
+                if !still && f.best.at < this.time + 1.2 { return; }
+                this.dm.plan = f.best; this.dm.from = [this.yaw, this.power]; this.dm.aimed = 0.0; this.dm.fails = 0;
+                return;
+            }
+            if f.only != () || f.curve { f.only = (); f.curve = false; f.k = 0; this.dm.find = f; return; }
+            this.dm.find = (); this.dm.fails += 1; this.dm.wait = 0.4;
+            return;
+        }
+        // (A curve isn't looked for longer than this)
+        if f.curve && w >= 2 { f.curve = false; f.k = 0; continue; }
+        let spins = if f.curve { [-5.0, 5.0, -8.0, 8.0] } else { [0.0, -5.0, 5.0, -8.0, 8.0] };
+        let toss = good_toss("show", this.hoops, lit, f.base + waits[w], (f.k % 21) / 20.0, spins);
+        // (Two hoops in one toss beat a sure single one)
+        if toss != () && went_through("show", this.hoops, lit, toss.yaw, toss.power, toss.spin, toss.at) > 1 { toss.score += 2.0; }
+        f.best = better(f.best, toss);
+        f.k += 1;
+    }
+    this.dm.find = f;
 }
 
 /* ---- Touch and keys ---- */
@@ -573,12 +687,9 @@ fn draw_venue(land, cheering) {
     // Lamps on strings over the ring
     for i in 0..16 { let side = if i % 2 == 0 { -1.0 } else { 1.0 }; let z = -2.0 - (i / 2) * 2.6; let on = 0.5 + 0.5 * wave(1.2, i * 0.8); solid_ball(#{ x: side * (5.6 + sin(i * 1.3) * 0.2), y: 7.6 - sin((i / 2 % 4) * 0.785) * 0.7, z: z, size: 0.34, color: mix(["#ffd23f", "#ff8ab0", "#8fe0ff", "#a8f0a0"][i / 2 % 4], "#ffffff", on * 0.5), look: "glow" }); }
     // The crowd on its benches
-    for i in 0..10 {
-        let side = if i % 2 == 0 { -1.0 } else { 1.0 }; let row = i / 2; let z = -6.5 - row * 3.1; let x = side * (6.2 + (row % 2) * 0.5);
-        let hop = if cheering { abs(sin(this.time * 7.0 + i * 1.3)) * 0.5 } else { 0.0 };
-        solid_goo(#{ name: "crowd " + i, x: x, y: 0.75 + hop, z: z, size: 1.15, color: ["#ff8a5c", "#8fd160", "#58b8f0", "#ffd23f", "#c08fff", "#ff8ab0", "#5fd0b0"][(i * 3 + land) % 7], eyes: ["round", "one", "slits"][(i + land) % 3], turn: -side * 48, mood: if cheering { "joy" } else { "happy" }, wears: if i % 3 == 0 { ["party_hat"] } else if i % 4 == 1 { ["sprout"] } else { [] } });
-    }
-    let folk = this.phase == "aim";
+    let places = [];
+    for i in 0..20 { let side = if i % 2 == 0 { -1.0 } else { 1.0 }; let row = i / 2; let back = row % 2; places.push([side * (6.2 + back * 1.9), 0.72 + back * 0.88, -5.6 - row * 1.55, -side * 48.0]); }
+    draw_fans(places, #{ size: 1.1, glad: if cheering { 1.0 } else { 0.0 }, sad: this.phase == "next" && this.through == 0, key: land });
     solid_goo(#{ name: "hoopla", x: -4.4, y: 0.0, z: -3.2, size: 1.3, color: "#e0457a", wears: ["top_hat", "cape"], turn: 24, mood: if cheering { "joy" } else { "happy" } });
 }
 fn build_venue(land) {

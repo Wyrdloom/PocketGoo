@@ -2,6 +2,7 @@
  "name": "Lighthouses",
  "category": "Puzzle",
  "order": 0,
+ "demo": true,
  "icon": "anchor",
  "description": "Put up lighthouses until every wave is lit, and no two shine on each other. 40 bays, one a day, and no guessing.",
  "keywords": "light up, akari, lamps, bulbs, logic puzzle, deduction, grid, numbers, sea, night, brain teaser, daily, one answer, 2.5d",

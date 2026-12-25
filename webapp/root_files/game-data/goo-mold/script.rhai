@@ -66,10 +66,11 @@ fn shuffled_jobs(jobs) { let by = random(jobs.len()); let all = []; for i in 0..
 fn kind_of(job) { content("kinds")[job[0]] }
 fn job_now() { this.mold.jobs[min(this.job, this.mold.jobs.len() - 1)] }
 fn job_from() { if this.bands.len() > 0 { this.bands[this.bands.len() - 1] } else { 0.0 } }
-fn pressing() { this.finger && fingers().len() > 0 || held(" ") }
+fn pressing() { if demo() { return this.auto != () && this.auto.pour == true; } this.finger && fingers().len() > 0 || held(" ") }
 fn can_pour() { this.job < this.mold.jobs.len() && (this.phase == "ready" || this.phase == "pour" || this.phase == "rest") }
 
 fn on_frame(seconds) {
+    if demo() { this.demo_frame(seconds); }
     // (A finger that went without letting go, as in a game that was saved, holds nothing)
     if this.finger && fingers().len() == 0 { this.finger = false; }
     this.time += seconds;
@@ -427,5 +428,24 @@ fn draw() {
     } else {
         this.draw_trek_end(#{ title: ["It's awake!", "Lovely jelly!", "A perfect pour!"][this.stars - 1], good: true, stars: this.stars, goo: kind_of(this.mold.jobs[0])[1], says: if this.stars == 3 { "Right on every line." } else if this.slips > 0 { "Some of it was poured twice." } else { "Come even closer for more stars." } });
     }
+    this.draw_demo();
     this.draw_talk();
+}
+
+/* ---- A demo: it lets go once what's in the air will reach the line ---- */
+fn demo_tour() { [14, 28, 10, 24, 32] }
+fn demo_frame(seconds) {
+    if this.demo_trek(seconds, this.phase == "won") { return; }
+    if !this.can_pour() { this.auto.pour = false; this.auto.wait = 0.2; return; }
+    if this.phase == "ready" && this.auto.pour != true { if this.auto.job != this.job { this.auto.job = this.job; this.auto.wait = 1.0; return; } this.auto.pour = true; return; }
+    if this.auto.pour != true { return; }
+    let kind = kind_of(this.job_now()); let from = this.job_from();
+    let lands = this.level + this.flow * kind[3] / 13.5; for d in this.air { lands += d[1]; }
+    if from + (lands - from) * kind[5] >= this.job_now()[1] - 0.002 { this.auto.pour = false; }
+}
+// The finger that pours
+fn draw_demo() {
+    if !demo() || this.auto == () { return; }
+    if !this.on_map() && this.can_pour() { draw_finger(0.88, 1.2, if this.auto.pour == true { 1.0 } else { 0.0 }); }
+    this.draw_demo_plan("light");
 }

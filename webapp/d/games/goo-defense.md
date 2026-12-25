@@ -31,7 +31,7 @@ Cannons hit one goo at a time, slimers slow down a whole group, and wizards hit 
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/goo-defense/4.webp" ratio="0.625">
 
-Tap a tower to upgrade or sell it. Its circle shows how far it reaches.
+Tap a tower to upgrade or sell it. Its circle shows how far it reaches. For its best level, you choose one of two ways.
 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-defense/5.webp" ratio="0.625">
@@ -44,6 +44,11 @@ Every goo you stop gives you crystals. Call the next wave early for a few more. 
 Lamps join in the swamp. They don't shoot, but every tower right beside one shoots faster.
 
 </app-guide-step>
+<app-guide-step number="7" image="/img/games/goo-defense/7.webp" ratio="0.625">
+
+Popping goos fills the cloud at the top. When it's full, tap it, and goo rains on the ones closest to your crystal.
+
+</app-guide-step>
 </app-guide>
 
 Press **New Game** whenever you'd like a fresh start.
@@ -54,7 +59,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move between squares with the arrow keys and press Enter to place or choose. 1 to 4 pick a tower, N calls the next wave, F goes faster, M opens the map, and R skips the story.
+On a keyboard: move between squares with the arrow keys and press Enter to place or choose. 1 to 4 pick a tower, N calls the next wave, F goes faster, M opens the map, and R lets the goo rain fall, or skips the story.
 
 With a controller, on a phone or a computer: move between squares with the stick or D-pad and press A to place or choose. RB goes to the buttons and back, Y calls the next wave, and X goes faster. Start pauses.
 
@@ -64,6 +69,8 @@ With a controller, on a phone or a computer: move between squares with the stick
 
 ## Tips
 
+- Beside the countdown, you can see who comes in the next wave.
+- A golden goo tries to slip past now and then. It takes no hearts, and it drops a lot of crystals if you catch it.
 - Towers inside a bend can reach the path twice.
 - Put a slimer in front of your cannons, so goos spend longer in their reach.
 - Two upgraded towers in a good place beat four in poor ones.

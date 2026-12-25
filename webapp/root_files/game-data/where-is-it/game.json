@@ -1,6 +1,7 @@
 {
     "name": "Where Is It?",
     "order": 3,
+    "demo": true,
     "category": "Trivia",
     "icon": "globe",
     "description": "Drop a pin on the map where you think each city is, and see how close you got.",
@@ -8,16 +9,16 @@
     "how": [
         "Tap the map to drop a pin where you think the city is. Drag to move it.",
         "Press **Check** to see where it really is, and how far away you were.",
-        "Within 250 km scores 1,000 points. There are five places in a game."
+        "Within 250 km scores 1,000 points. **Clue** draws a circle around where to look, for half the points."
     ],
     "tips": [
         "Find the country's coast first, then think about whether the city is on it.",
         "Use places you already know as markers, and work out from them.",
         "Drag the pin to make small changes before you press Check."
     ],
-    "keys": "Move the pin with the arrow keys, press C to check, and N for the next place.",
-    "pad_how": "Move the pin with the stick or D-pad, press A to check, and Y for the next place.",
-    "pad": { "a": "c", "y": "n", "rb": "" },
+    "keys": "Move the pin with the arrow keys, press C to check, H for a clue, and N for the next place.",
+    "pad_how": "Move the pin with the stick or D-pad, press A to check, X for a clue, and Y for the next place.",
+    "pad": { "a": "c", "y": "n", "x": "h", "rb": "" },
     "background": "backdrop",
     "backdrop": "glow",
     "height": 0.78,
@@ -468,13 +469,64 @@
     },
     "sounds": {
         "right": { "wave": "triangle", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 },
-        "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 }
+        "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 },
+        "clue": { "wave": "sine", "from": 520, "to": 780, "time": 0.16, "volume": 0.3 }
     },
     "pieces": [
-        { "type": "button", "id": "check", "picture": "check", "text": "Check", "x": 0.3, "y": 0.64, "w": 0.4, "h": 0.12, "key": "c", "fill": "tool", "color": "tooltext" },
-        { "type": "button", "id": "next", "picture": "arrow", "text": "Next", "x": 0.3, "y": 0.64, "w": 0.4, "h": 0.12, "key": "n", "fill": "tool", "color": "tooltext" }
+        {
+            "type": "button",
+            "id": "check",
+            "picture": "check",
+            "text": "Check",
+            "x": 0.3,
+            "y": 0.64,
+            "w": 0.4,
+            "h": 0.12,
+            "key": "c",
+            "fill": "tool",
+            "color": "tooltext"
+        },
+        {
+            "type": "button",
+            "id": "next",
+            "picture": "arrow",
+            "text": "Next",
+            "x": 0.3,
+            "y": 0.64,
+            "w": 0.4,
+            "h": 0.12,
+            "key": "n",
+            "fill": "tool",
+            "color": "tooltext"
+        },
+        {
+            "type": "button",
+            "id": "clue",
+            "text": "Clue",
+            "x": 0.03,
+            "y": 0.64,
+            "w": 0.24,
+            "h": 0.12,
+            "key": "h",
+            "fill": "tool",
+            "color": "tooltext"
+        }
     ],
     "content": {
+        "demo": [
+            { "name": "Madrid, Spain", "lat": 40.42, "lon": -3.7 },
+            { "name": "Berlin, Germany", "lat": 52.52, "lon": 13.41 },
+            { "name": "Toronto, Canada", "lat": 43.65, "lon": -79.38 },
+            { "name": "Delhi, India", "lat": 28.61, "lon": 77.21 },
+            { "name": "Bogota, Colombia", "lat": 4.71, "lon": -74.07 },
+            { "name": "Melbourne, Australia", "lat": -37.81, "lon": 144.96 },
+            { "name": "Manila, Philippines", "lat": 14.6, "lon": 120.98 },
+            { "name": "Tehran, Iran", "lat": 35.69, "lon": 51.39 },
+            { "name": "Miami, USA", "lat": 25.76, "lon": -80.19 },
+            { "name": "Stockholm, Sweden", "lat": 59.33, "lon": 18.07 },
+            { "name": "Addis Ababa, Ethiopia", "lat": 9.03, "lon": 38.74 },
+            { "name": "Lisbon, Portugal", "lat": 38.72, "lon": -9.14 }
+        ],
         "places": [
             { "name": "Paris, France", "lat": 48.86, "lon": 2.35 },
             { "name": "London, England", "lat": 51.51, "lon": -0.13 },

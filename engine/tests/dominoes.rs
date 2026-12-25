@@ -400,3 +400,43 @@ fn how_long_the_king_thinks() {
         println!("{seats} at the table: {longest:.1?} at most");
     }
 }
+
+#[test]
+fn a_demo_plays_whole_games_by_itself() {
+    use fabric_engine_web::PointerPhase;
+    // (On the two players' level, where a goo still plays each side)
+    let mut player = open(GAME, FRIEND, 3).unwrap();
+    player.set_demo(true);
+    player.items(false).unwrap();
+    let mut seen = std::collections::BTreeSet::new();
+    let (mut frames, mut games, mut was_over, mut lifted, mut shortest, mut length) = (0, 0, false, 0.0_f64, f64::MAX, 0);
+    let all = ["draw", "carried", "upper end", "lower end", "pass", "next round", "two", "four"];
+    while games < 4 || !all.iter().all(|what| seen.contains(what)) {
+        player.frame(0.05).unwrap();
+        frames += 1;
+        assert!(frames < 200_000, "not everything was shown: {seen:?}, {games} games, {}", player.state());
+        if frames % 25 == 0 { player.items(false).unwrap(); }
+        assert!(!player.pointer(PointerPhase::Down, 0.5, 0.95).unwrap() && !player.key("d").unwrap());
+        let state = player.state();
+        assert!(!player.is_finished() && state["phase"] != "pass");
+        let seats = state["scores"].as_array().unwrap().len();
+        assert_eq!(state["hands"].as_array().unwrap().len(), seats);
+        seen.insert(if seats == 2 { "two" } else { "four" });
+        if state["auto"]["carry"] == true { seen.insert("carried"); }
+        if state["auto"]["press"] == true { seen.insert("draw"); }
+        if state["auto"]["move"].is_array() { lifted += 0.05; }
+        let line = state["line"].as_array().unwrap();
+        if line.len() > length && line.len() > 1 {
+            shortest = shortest.min(lifted);
+            seen.insert(if line.last().unwrap()["end"] == 0 { "upper end" } else { "lower end" });
+        }
+        if line.len() != length { lifted = 0.0; length = line.len(); }
+        if state["passes"].as_u64().unwrap() > 0 { seen.insert("pass"); }
+        if state["phase"] == "end" && state["over"] != true { seen.insert("next round"); }
+        let over = state["over"] == true;
+        if over && !was_over { games += 1; }
+        was_over = over;
+    }
+    println!("{games} games in {frames} frames, shortest {shortest:.2}s");
+    assert!(shortest > 0.9, "it played after showing the tile for only {shortest}s");
+}

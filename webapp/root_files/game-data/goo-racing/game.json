@@ -9,9 +9,11 @@
         "Bends push you to the outside, so steer into them and stay off the rails.",
         "Pick up three stars to earn a boost. Press Boost to use one.",
         "Drive over the yellow arrows for a free burst of speed, and go around puddles of goo.",
+        "Stay close behind a kart and its slipstream soon throws you past it. A gift box helps you catch up, or gives you a boost.",
         "Come first after three laps to win."
     ],
     "tips": [
+        "Press Boost just before Go, and not sooner, for a flying start.",
         "Save a boost for a straight. In a bend it only pushes you wide.",
         "Bumping a rival slows whoever hits from behind.",
         "The inside of a bend is shorter, but the stars are often on the outside."
@@ -23,6 +25,7 @@
     "height": 1.5,
     "undo": false,
     "daily": false,
+    "demo": true,
     "timer": false,
     "solved": "You won the race!",
     "settings": { "laps": 3, "top_speed": 25.0, "speed_up": 9.0, "steer": 7.0, "boost_time": 1.7, "rivals": 5 },
@@ -54,7 +57,9 @@
         "right": [ { "kind": "arrow", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ]
     },
     "sounds": {
+        "pass": { "wave": "triangle", "from": 660, "to": 990, "time": 0.14, "volume": 0.24 },
         "tick": { "wave": "sine", "from": 440, "to": 440, "time": 0.14, "volume": 0.3 },
+        "cheer": { "wave": "noise", "from": 700, "to": 1500, "time": 1.4, "volume": 0.3, "rise": 0.25, "hold": 0.3, "muffle": 2600 },
         "go": { "wave": "triangle", "from": 660, "to": 990, "time": 0.4, "volume": 0.35 },
         "star": { "wave": "triangle", "from": 880, "to": 1320, "time": 0.09, "volume": 0.22 },
         "ready": { "wave": "triangle", "from": 520, "to": 1200, "time": 0.28, "volume": 0.3 },

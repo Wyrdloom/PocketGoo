@@ -665,7 +665,8 @@ fn make(plan) {
     if plan.look == "stream" || second == "stream" { let c = mid[1] + 2; for r in 0..16 { if r > 0 { c = limit(c + random(3) - 1, mid[1] + 1, 12); } for k in [c, c + 1] { if k < 14 { rows[r][k] = switch rows[r][k] { "." => if random(3) == 0 { "=" } else { "~" }, "#" => "=", _ => rows[r][k] }; } } } }
     if plan.look == "wreck" { for r in mid[0]..mid[0] + 3 { for c in mid[1] - 2..mid[1] + 4 { if c >= 0 && c < 14 && !(r != mid[0] + 1 && (c == mid[1] - 2 || c == mid[1] + 3)) { rows[r][c] = "w"; } } } }
     let vents = [];
-    if plan.look == "vents" || second == "vents" { for i in 0..if plan.look == "vents" { 3 } else { 1 } { let at = if i == 0 { [mid[0] + 1, mid[1] + 1] } else { [random(16), random(14)] }; if rows[at[0]][at[1]] == "." || rows[at[0]][at[1]] == "#" { rows[at[0]][at[1]] = "O"; vents.push(at); } } }
+    // (A wreck lies over the middle, so its vent is just behind it)
+    if plan.look == "vents" || second == "vents" { for i in 0..if plan.look == "vents" { 3 } else { 1 } { let at = if i == 0 { [mid[0] + if plan.look == "wreck" { 3 } else { 1 }, mid[1] + 1] } else { [random(16), random(14)] }; if rows[at[0]][at[1]] == "." || rows[at[0]][at[1]] == "#" { rows[at[0]][at[1]] = "O"; vents.push(at); } } }
     if plan.look != "open" { for r in 0..16 { for c in 0..14 { if distance(6.5, 7.5, c, r * 0.9 + 0.75) + random() > 8.3 { rows[r][c] = "x"; } } } }
     let kinds = [];
     for k in ["weed", "twig", "cup", "fan", "bloom", "lamp", "kelp", "button", "tube", "raft"] { if k in all { kinds.push(k); } }
@@ -673,9 +674,9 @@ fn make(plan) {
     for k in content("folk").keys() { if k in all { guests.push([k, all[k]]); } }
     let l = #{ name: "", look: plan.look, rows: banked(as_text(rows)), plants: kinds, guests: guests, room: 0, light: 16, flow: [0.2, 1], vents: vents };
     // Somewhere on it there has to be a garden where everybody would stay
-    let needed = garden(l, all, mid);
-    if needed == 0 { return (); }
-    l.room = needed + plan.spare;
+    l.garden = garden(l, all, mid);
+    if l.garden.is_empty() { return (); }
+    l.room = l.garden.len() + plan.spare;
     let first = #{ stream: ["Drifting", "Running", "Winding"], stairs: ["Dim", "Sunken", "Twilight"], cold: ["Frosty", "Shivering", "Pale"], wreck: ["Creaky", "Forgotten", "Barnacle"], vents: ["Bubbling", "Steaming", "Glowing"], open: ["Wandering", "Far", "Bottomless"] }[plan.look];
     l.name = "The " + pick(first) + " " + pick(["Garden", "Hollow", "Bank", "Shoal", "Steps", "Meadow", "Corner", "Ledge"]);
     l
@@ -706,9 +707,9 @@ fn garden(l, all, mid) {
         }
         if !good { continue; }
         for p in sea.plants { if sea.trouble(p.kind, p.r, p.c, p.id) != "" { good = false; break; } }
-        if good && sea.all_settle() { return sea.plants.len(); }
+        if good && sea.all_settle() { return sea.plants.map(|p| [p.kind, p.r, p.c]); }
     }
-    0
+    []
 }
 // Whether everybody in l.guests would find a home, with all of them there
 fn all_settle() {
@@ -1197,7 +1198,7 @@ fn lay_web() {
 }
 fn web_at(kind) { for n in this.web { if n.kind == kind { return n; } } () }
 fn draw_web() {
-    plain_rect(-1.0, -1.0, 3.0, 4.0, "#08263fd8");
+    plain_rect(-2.0, -1.0, 5.0, 4.0, "#08263fd8");
     text("Who Needs Whom", 0.44, 0.085, 0.058, "light");
     rect(0.86, 0.03, 0.11, 0.11, 0.036, "glass"); text("×", 0.915, 0.083, 0.09, "light");
     let home = [];
@@ -1228,7 +1229,7 @@ fn draw_web() {
     text_box(folk_of(pick).says, 0.09, 1.468, 0.82, 0.062, 0.036, "ink");
 }
 fn draw_map() {
-    plain_rect(-1.0, -1.0, 3.0, 4.0, "#08263fe0");
+    plain_rect(-2.0, -1.0, 5.0, 4.0, "#08263fe0");
     text("The Gray Ocean", 0.5, 0.11, 0.075, "light");
     let n = 0;
     for i in 1..=6 { if this.is_done(i) { n += 1; } }
@@ -1289,4 +1290,34 @@ fn draw() {
         if this.reef == 1 && this.plants.is_empty() { hint(if this.chosen == "" { "Pick a plant" } else { "Tap a bright circle" }, 1.3); }
         else if this.reef == 1 && this.plants.len() == 1 && this.chosen == "" { hint("Drag to look around", 1.3); }
     }
+}
+
+/* ---- A demo ---- */
+// A reef past those made by hand, half planted: the rest of a garden where everybody would stay is planted, and they move in
+
+fn watch_start() {
+    this.told = content("tale").keys(); this.talk = []; this.saves = #{};
+    // (Now and then none can be made, and there is a reef made by hand instead, without its garden)
+    for i in 0..9 { this.enter(20 + random(260)); if this.l.garden != () { break; } }
+    this.light = 90.0; let all = this.l.garden;
+    for i in 0..all.len() / 4 { let g = all[i]; this.add_plant(g[0], g[1], g[2], 200.0); }
+    this.cx = at_x(all[0][2]); this.cz = at_z(all[0][1]); this.keep_in(); this.acts = 0;
+}
+fn next_press() {
+    if this.card == "won" { return "next"; }
+    if this.mode == "web" { return #{ act: ["spot", "close"], aim: 3.0 }; }
+    for g in this.l.garden {
+        if this.plant_at(g[1], g[2]) >= 0 { continue; }
+        if this.chosen != g[0] { return if this.light < plant_of(g[0]).cost { () } else { ["spot", "card " + g[0]] }; }
+        this.aim(); let at = on_screen(at_x(g[2]), floor_of(this.square(g[1], g[2])), at_z(g[1]));
+        return #{ act: ["press", at.x, at.y], aim: 1.0, rest: 0.9 };
+    }
+    // Everybody has what they need now, so there's time to look round
+    this.acts += 1;
+    if this.done && this.acts > 5 { return "next"; }
+    if this.chosen != "" { return ["spot", "card " + this.chosen]; }
+    if this.pick != () { return #{ act: ["spot", "shut"], aim: 2.6 }; }
+    if this.acts % 12 == 4 { return ["spot", "web"]; }
+    if this.acts % 4 == 1 { this.aim(); for f in this.folk { if f.state == "home" && luck(this.acts + f.kind.len()) > 0.4 { let s = on_screen(f.x, f.y + 0.3, f.z); if s.x > 0.1 && s.x < 0.9 && s.y > 0.25 && s.y < 1.2 { return ["press", s.x, s.y]; } } } }
+    ["wait", 1.5]
 }

@@ -207,7 +207,7 @@ fn answer(which) {
         t.long = t.gone + (t.long - t.gone) * (1.0 - (c.quick ?? 0.0));
     }
     this.teams[this.open] = t;
-    sound("post"); this.say_so("Your answer is on its way");
+    sound("post"); this.say_so(if demo() { "The answer is on its way" } else { "Your answer is on its way" });
 }
 // What an answer changes, in words
 fn effect_of(c) {
@@ -221,7 +221,7 @@ fn effect_of(c) {
 }
 
 fn pass_time(seconds) {
-    let away = if clock() == 0 { seconds } else { this.time_away(60 * 86400) };
+    let away = if clock() == 0 || demo() { seconds } else { this.time_away(60 * 86400) };
     if away <= 0.0 { return; }
     for i in 0..this.teams.len() {
         let was = cards_in(this.teams[i]); let out = !is_home(this.teams[i]);
@@ -398,8 +398,14 @@ fn begin_walk(land) {
 }
 // The most a walk can bring home, for its stars
 fn best_walk(w) {
+    let after = walk_table(w)[0];
+    let best = 0; for road in w.first { if w.light >= road[1] { best = max(best, after[road[0]][w.light - road[1]]); } }
+    best
+}
+// The most still to be had from each stop on, by the daylight there's left on getting there
+fn walk_table(w) {
     let most = w.light + 13;
-    let after = [];
+    let after = []; let all = [];
     for i in 0..6 {
         let r = 5 - i; let now = [];
         for c in 0..3 {
@@ -418,10 +424,9 @@ fn best_walk(w) {
             }
             now.push(list);
         }
-        after = now;
+        after = now; all.insert(0, now);
     }
-    let best = 0; for road in w.first { if w.light >= road[1] { best = max(best, after[road[0]][w.light - road[1]]); } }
-    best
+    all
 }
 fn walk_roads() { let w = this.walk; if w.r < 0 { w.first } else { w.stops[w.r][w.c].roads } }
 fn walk_place(r, c) { if r < 0 { [0.5, 1.345] } else if r > 5 { [0.5, 0.265] } else { let s = this.walk.stops[r][c]; [s.x, s.y] } }
@@ -683,6 +688,132 @@ fn on_key(key) {
     let id = switch key.to_lower() { "m" => "map", "w" => "walk", "c" => "cook", "g" => "gear", "f" => "shelf", "t" => "goos", _ => return false };
     this.on_spot(id);
     true
+}
+
+/* ---- The demo ---- */
+
+// An evening at a camp that knows the whole map and draws its own beyond it, so no part of the story is given away: one team
+// is just home, and another has written
+fn watch_start() {
+    this.hush(); this.told = ["start"];
+    for i in 0..story_places() { this.wins[i] = 1; }
+    let all = shuffled(content("goos").keys());
+    for k in all { this.join(k); }
+    for i in 0..this.goos.len() { this.goos[i].xp = 24 + random(20); this.goos[i].trips = 5 + random(12); }
+    for i in 0..14 { let a = all[random(all.len())]; let b = all[random(all.len())]; if a != b { this.bonds[pair_name(a, b)] = 3 + random(9); } }
+    for k in shuffled(gear_order()).extract(0, 10) { this.gear[k] = #{ n: 1, out: 0, wear: random(3) }; }
+    this.gear.rope = #{ n: 1, out: 0, wear: 3 };
+    for m in mats_order() { this.mats[m] = 5 + random(9); }
+    this.meals = #{ buns: 1, cakes: 1, soup: 1, cocoa: 1 }; this.curios = shuffled([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]).extract(0, 6);
+    this.made = 31 + random(12); this.more_places();
+    // (Somebody has been most of the way to each of them already)
+    for i in 0..this.beyond.len() { this.beyond[i].knew = 1 + random(4); }
+    for i in 0..2 {
+        this.here = this.place_of(this.beyond[i].n); this.picked = all.extract(i * 3, 3); this.packed = []; this.meal = "";
+        this.send(); this.teams[i].sure = max(this.teams[i].sure, 8);
+        this.teams[i].roll = if i == 0 { 0 } else { random(10) };
+    }
+    this.teams[0].gone = this.teams[0].long - 1.5;
+    let last = this.teams[1].cards.len() - 1; this.teams[1].gone = this.teams[1].cards[last].at + 1.0;
+    for i in 0..last { this.teams[1].cards[i].read = true; }
+    if this.teams[1].cards[last].ask < 0 { let c = random(content("choices").len()); this.teams[1].cards[last].ask = c; this.teams[1].cards[last].says = content("choices")[c].says; }
+    this.picked = []; this.note = ""; this.mode = "camp";
+    // (What the evening brings, in some order)
+    this.evening = ["home", "post", "trip"] + shuffled(["walk", "cook", "gear"]); this.table = []; this.chosen = ""; this.pages = 0;
+}
+fn watched_tap(id, aim) { #{ act: ["spot", id], aim: aim, rest: 0.5 } }
+fn next_press() {
+    switch this.mode {
+        "camp" => {
+            if this.evening.len() == 0 { return "next"; }
+            let what = this.evening[0];
+            if what == "home" { if !is_home(this.teams[0]) { return (); } this.evening.remove(0); return watched_tap("team 0", 1.4); }
+            this.evening.remove(0); this.chosen = "";
+            return watched_tap(switch what { "post" => "team 0", _ => what }, 1.2);
+        }
+        "home" => return watched_tap("next", 2.4),
+        "team" => {
+            for s in this.spots() { if s.id == "say 1" { return watched_tap("say " + this.better_answer(), 3.4); } }
+            this.pages += 1;
+            return if this.pages == 1 { ["wait", 1.6] } else { watched_tap("back", 0.6) };
+        }
+        "map" => {
+            if this.chosen == "sent" { return watched_tap("back", 0.8); }
+            let best = (); let least = 99;
+            for p in this.beyond { if this.is_busy(p.n) { continue; } let n = 0; for a in p.asks { n += a; } if n < least { least = n; best = p; } }
+            if best == () { return watched_tap("back", 0.8); }
+            this.picked = [];
+            return watched_tap("place " + best.n, 1.6);
+        }
+        "plan" => return this.next_pick(),
+        "lands" => return watched_tap("stroll " + random(5), 1.2),
+        "walk" => return this.next_step(),
+        "cook" => {
+            if this.cook == () {
+                if this.chosen == "cooked" { return watched_tap("back", 0.8); }
+                let best = "buns"; let most = -99; for m in ["buns", "cakes", "soup", "cocoa"] { let v = (this.mats[content("meals")[m].cost] ?? 0) - (this.meals[m] ?? 0) * 6; if v > most { most = v; best = m; } }
+                this.chosen = "cooked"; return watched_tap("make " + best, 1.4);
+            }
+            if this.cook.done { return watched_tap("served", 1.6); }
+            // The spoon is stirred as it comes over the green
+            if this.cook.t < 0.5 { return (); }
+            let then = this.cook; let now = this.cook; now.t += 0.3; this.cook = now; let at = this.needle_at(); this.cook = then;
+            return if abs(at - then.zone) < 0.075 { #{ act: ["spot", "stir"], aim: 0.25, rest: 0.1 } } else { () };
+        }
+        "gear" => {
+            if this.stitch >= 0 { return #{ act: ["spot", "sew " + this.stitch], aim: 0.25, rest: 0.15 }; }
+            if this.chosen == "made" { return watched_tap("back", 1.2); }
+            if this.chosen == "" { for k in gear_order() { if this.gear[k] != () && this.gear[k].wear >= 3 && this.gear[k].out == 0 { this.chosen = "mend"; return watched_tap("kind " + k, 1.0); } } this.chosen = "mended"; }
+            if this.chosen == "mend" { this.chosen = "mended"; return watched_tap("mend", 1.2); }
+            if this.chosen == "mended" { for k in gear_order() { if this.gear[k] == () && this.can_pay(this.cost_of(k)) { this.chosen = "make"; return watched_tap("kind " + k, 1.2); } } this.chosen = "made"; return ["wait", 0.6]; }
+            this.chosen = "made"; return watched_tap("build", 1.4);
+        }
+    }
+    "next"
+}
+// What makes it surer that they get there, and otherwise what brings home more
+fn better_answer() {
+    let t = this.teams[this.open]; let c = content("choices")[t.cards[this.card].ask];
+    let v = min(t.sure + (c.sure ?? 0), 10) - t.sure + (c.extra ?? 0) * 0.5 + (c.mats ?? 0) * 0.5 + (c.quick ?? 0.0);
+    if v > 0.0 { 1 } else { 0 }
+}
+fn how_good(who, packed, meal) { let f = this.forecast(this.here, who, packed, meal); f.sure * 10.0 - f.left * 4.0 + f.extra * 0.5 }
+// One goo after another, then a thing at a time, each the one that helps the forecast the most
+fn next_pick() {
+    let now = this.how_good(this.picked, this.packed, this.meal);
+    if this.picked.len() < 3 && (this.fc.sure < 10 || this.picked.len() < 2) {
+        let best = ""; let most = if this.picked.len() < 2 { -9999.0 } else { now + 0.6 };
+        for g in this.goos { if g.out || this.picked.contains(g.k) { continue; } let v = this.how_good(this.picked + [g.k], this.packed, this.meal); if v > most { most = v; best = g.k; } }
+        if best != "" { return watched_tap("goo " + best, 1.1); }
+    }
+    if this.fc.sure < 10 {
+        let best = (); let most = now + 0.6;
+        for t in this.things() {
+            let v = if t[0] == "eat" { if this.meal != "" { continue; } this.how_good(this.picked, this.packed, t[1]) } else { if this.packed.contains(t[1]) || this.packed.len() >= this.pack_room() { continue; } this.how_good(this.picked, this.packed + [t[1]], this.meal) };
+            if v > most { most = v; best = t; }
+        }
+        if best != () { return watched_tap(best[0] + " " + best[1], 1.0); }
+    }
+    this.chosen = "sent";
+    if this.why_not() != "" { return watched_tap("back", 0.8); }
+    watched_tap("send", 1.8)
+}
+// The way that brings home the most, while the daylight lasts
+fn next_step() {
+    let w = this.walk;
+    if w.end != "" { return watched_tap("done", 3.0); }
+    if w.move != () { return (); }
+    if this.table.len() == 0 || w.r < 0 { this.table = walk_table(w); }
+    let roads = this.walk_roads();
+    if w.asks {
+        let most = [-99, -99];
+        for deal in 0..2 { for road in roads { let left = w.light - deal - road[1]; if left >= 0 { most[deal] = max(most[deal], deal * 4 + if w.r == 5 { 0 } else { this.table[w.r + 1][road[0]][left] }); } } }
+        return watched_tap(if most[1] > most[0] { "yes" } else { "nope" }, 2.4);
+    }
+    let best = -1; let most = -999;
+    for road in roads { let left = w.light - road[1]; if left < 0 { continue; } let v = if w.r == 5 { 0 } else { this.table[w.r + 1][road[0]][left] }; if v > most { most = v; best = road[0]; } }
+    if best < 0 { return (); }
+    watched_tap("step " + best, 1.1)
 }
 
 /* ---- Words ---- */
@@ -1310,8 +1441,8 @@ fn draw_team() {
         rect(0.06, 1.27, 0.4, 0.15, 0.04, "tile"); text(q.stay, 0.26, 1.345, fits(q.stay, 0.36, 0.042), "ink");
         rect(0.48, 1.27, 0.46, 0.15, 0.04, "go"); text(q.other, 0.71, 1.318, fits(q.other, 0.42, 0.042), "light"); let e = effect_of(q); text(e, 0.71, 1.375, fits(e, 0.42, 0.036), "light");
     } else {
-        let line = if c.ask >= 0 { if c.picked == 1 { "You said: " + content("choices")[c.ask].other } else { "You left it to them, and they went on" } } else { "" };
-        if c.ask >= 0 && c.picked == 0 { line = "You said: " + content("choices")[c.ask].stay; }
+        let line = if c.ask >= 0 { if c.picked == 1 { (if demo() { "The answer: " } else { "You said: " }) + content("choices")[c.ask].other } else { if demo() { "It was left to them, and they went on" } else { "You left it to them, and they went on" } } } else { "" };
+        if c.ask >= 0 && c.picked == 0 { line = (if demo() { "The answer: " } else { "You said: " }) + content("choices")[c.ask].stay; }
         text(line, 0.5, 1.25, fits(line, 0.84, 0.036), "good"); bar(part, 0.12, 1.29, 0.76, 0.028, "good");
     }
     if this.card > 0 { rect(0.03, 1.45, 0.2, 0.11, 0.045, "#ffffff30"); sign("arrow", 0.1, 1.475, 0.06, 0.06, "light", 180); }
@@ -1424,7 +1555,7 @@ fn draw_walk() {
     else if w.end == "" && w.r < 0 { hint("Tap where to go. Suns are daylight.", 1.47); }
     else if w.end == "" { hint(if need > w.light { "Not enough daylight for the flag" } else { "Reach the flag before dark" }, 1.47); }
     if w.end == "dark" { rect(-2.0, -0.6, 5.0, 2.9, 0.0, "#140c3a90"); }
-    if w.end != "" { let n = 0; for g in w.got.keys() { n += w.got[g]; } let card = #{ title: if w.end == "flag" { "A lovely walk!" } else { "Home by moonlight" }, good: true, goo: "hero", mood: if w.end == "flag" { "joy" } else { "sleepy" }, says: if w.end == "flag" { "You carried " + n + " things home" } else { "Half of it fell out on the way: " + n + " left" } }; if w.end == "flag" { card.stars = w.stars; } draw_card(card, [["done", "Back to Camp"], ["more", "Again"]]); }
+    if w.end != "" { let n = 0; for g in w.got.keys() { n += w.got[g]; } let card = #{ title: if w.end == "flag" { "A lovely walk!" } else { "Home by moonlight" }, good: true, goo: "hero", mood: if w.end == "flag" { "joy" } else { "sleepy" }, says: if w.end == "flag" { if demo() { counted(n, "thing") + " carried home" } else { "You carried " + counted(n, "thing") + " home" } } else { "Half of it fell out on the way: " + n + " left" } }; if w.end == "flag" { card.stars = w.stars; } draw_card(card, [["done", "Back to Camp"], ["more", "Again"]]); }
 }
 
 /* ---- Cooking ---- */
@@ -1515,7 +1646,7 @@ fn draw_gears() {
     draw_gear(this.sel, 0.06, 1.11, 0.14);
     text_left(a.name, 0.23, 1.14, 0.052, "ink");
     let worn = g != () && g.wear >= 3;
-    let line = "+" + a.adds + " " + skill_name(a.skill).to_lower() + if g == () { "" } else if worn { ". Worn out: helps 1 less" } else { ". You have " + g.n }; text_left(line, 0.23, 1.2, fits(line, 0.7, 0.038), if worn { "bad" } else { "soft" });
+    let line = "+" + a.adds + " " + skill_name(a.skill).to_lower() + if g == () { "" } else if worn { ". Worn out: helps 1 less" } else { (if demo() { ". At camp: " } else { ". You have " }) + g.n }; text_left(line, 0.23, 1.2, fits(line, 0.7, 0.038), if worn { "bad" } else { "soft" });
     let full = g != () && g.n >= 3;
     if !full {
         let cost = this.cost_of(this.sel); let x = 0.07;
@@ -1548,7 +1679,7 @@ fn draw_shelf() {
 /* ---- Everyone ---- */
 
 fn draw_goos() {
-    night_sheet(); top("Your Explorers");
+    night_sheet(); top(if demo() { "The Explorers" } else { "Your Explorers" });
     let goos = content("goos"); let order = content("order");
     rect(0.72, 0.03, 0.25, 0.1, 0.048, paint("shade")); text(this.goos.len() + " of 12", 0.845, 0.082, 0.046, "light");
     for i in 0..12 {

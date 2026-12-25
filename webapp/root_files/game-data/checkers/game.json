@@ -19,33 +19,65 @@
     "keys": "Move with the arrow keys and press Enter to choose a piece, then Enter again where it should go.",
     "background": "backdrop",
     "backdrop": "goo",
+    "height": 1.26,
     "daily": false,
+    "demo": true,
     "timer": false,
     "solved": "You win!",
-    "levels": [{"name": "Easy", "ahead": 1}, {"name": "Medium", "ahead": 4}, {"name": "Hard", "ahead": 7}, {"name": "Two players", "ahead": 0}],
+    "levels": [{"name": "Easy", "rival": 0, "ahead": 1}, {"name": "Medium", "rival": 1, "ahead": 4}, {"name": "Hard", "rival": 2, "ahead": 7}, {"name": "Two players", "ahead": 0}],
     "colors": {
+        "blue": "#2f8bff", "red": "#e5483f", "sprig": "#46b83f", "marl": "#e0568f", "king": "#8a35c9", "leaf": "#2f8f35", "gold": "#ffc928",
+        "shade": "#181d4ad8", "panel": "#ffffff",
         "backdrop": "#b7a4f2", "frame": "#6a48b8a6", "paper": "#ffffff40",
         "ink": "#3a2d3f",
-        "me": "#e2574c",
-        "you": "#4a90d9",
         "glow": "#ffd97a",
         "crown": "#ffd97a",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "light": "#ffffff8c",
+        "pale": "#ffffff8c", "light": "#ffffff",
         "dark": "#4a3594a8",
-        "ghost1": "#e2574c80", "ghost2": "#4a90d980", "can": "#ffd97aaa"
+        "ghost1": "#2f7ce0b0", "ghost2": "#ee4a40b8", "can": "#ffd97aaa"
     },
     "pictures": {
         "crown": [ { "kind": "crown", "x": 0, "y": 0, "w": 1, "h": 1, "color": "crown" } ]
     },
     "sounds": {
         "place": { "wave": "triangle", "from": 320, "to": 240, "time": 0.1, "volume": 0.35 },
+        "careful": { "wave": "triangle", "from": 520, "to": 700, "time": 0.14, "volume": 0.3 },
+        "lose": { "wave": "sine", "from": 360, "to": 180, "time": 0.5, "volume": 0.3 },
         "take": { "wave": "sine", "from": 300, "to": 520, "time": 0.12, "volume": 0.35 },
         "win": { "wave": "triangle", "from": 440, "to": 880, "time": 0.3, "volume": 0.4 }
     },
-    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 8, "cols": 8, "fill": "light", "fill2": "dark"}],
+    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.27, "w": 0.98, "h": 0.98, "rows": 8, "cols": 8, "fill": "pale", "fill2": "dark"}],
+    "content": {
+        "rivals": [
+            { "who": "Sprig", "color": "sprig", "eyes": "slits", "hat": "leaf", "hat_color": "leaf", "lines": {
+                "start": ["Hop, hop! I love the hopping.", "Which way is forward? This way?", "I only step on the dark ones too!"],
+                "good": ["Boing! Two at once!", "Did you see that hop?"],
+                "ouch": ["Oh no, not Kevin!", "You jumped over my friends!"],
+                "king": ["I've got a crown! Bow! Please?"],
+                "win": ["I hopped you all! Good hopping!"],
+                "lose": ["You're a really good hopper."]
+            } },
+            { "who": "Granny Marl", "color": "marl", "eyes": "slits", "hat": "cloud", "hat_color": "#ffffff", "lines": {
+                "start": ["Back row stays home, dear. House rules.", "Hop to it, dear.", "I play for biscuits, usually."],
+                "good": ["Two for one, dear. Like the market.", "You left the gate open, dear."],
+                "ouch": ["Oh! I was fond of that one.", "Cheeky, dear."],
+                "king": ["A crown, dear. It suits me."],
+                "win": ["All packed away, dear. Good game."],
+                "lose": ["You jump like my sister, dear. She cheated."]
+            } },
+            { "who": "King of Gloom", "color": "king", "eyes": "slits", "hat": "moon", "hat_color": "gold", "lines": {
+                "start": ["You move first. Then you regret.", "I have one crown already. I want more.", "Step into my squares."],
+                "good": ["You had to jump. I knew you would.", "So few of you left."],
+                "ouch": ["My guards! Useless. Dear, but useless.", "That was a decoy. Probably."],
+                "king": ["Another king. We'll share the gloom."],
+                "win": ["The board is mine, and very empty."],
+                "lose": ["Dethroned. The chair was cold anyway.", "Not one left. You were thorough."]
+            } }
+        ]
+    },
     "settings": {}
 }

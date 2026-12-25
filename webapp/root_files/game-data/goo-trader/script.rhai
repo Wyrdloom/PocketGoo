@@ -186,18 +186,18 @@ fn tag(i, g) {
     if makes {
         m *= 0.72;
         let from = (); for w in t.turns.keys() { if t.turns[w] == g { from = w; } }
-        if from != () { m *= 0.82; why.push(["leaf", "Made from the " + lower(good_of(from).name) + " you brought", false]); }
+        if from != () { m *= 0.82; why.push(["leaf", "Made from the " + lower(good_of(from).name) + if demo() { " brought here" } else { " you brought" }, false]); }
         else { why.push(["leaf", "They make it right here", false]); }
         let k = t.took[g] ?? 0.0;
-        if k > 0.4 { m *= 1.0 + 0.07 * k; why.push(["arrow", "You've bought " + how_much(k) + " here lately", true]); }
+        if k > 0.4 { m *= 1.0 + 0.07 * k; why.push(["arrow", (if demo() { "Bought " } else { "You've bought " }) + how_much(k) + " here lately", true]); }
     } else {
         m *= 1.18;
         let far = this.far_from(i, g);
         m *= 1.0 + 0.1 * limit(far - 1.0, 0.0, 4.0);
         if far > 2.4 { why.push(["arrow", if far > 8.0 { "No open road from anybody who makes it" } else if this.season() == 3 && this.l.look == "heights" { "Snow makes it a long way to bring" } else { "It comes from far away" }, true]); }
         let k = t.sold[g] ?? 0.0;
-        if k > 0.4 { m *= max(1.0 - 0.085 * k, 0.4); why.insert(0, ["drop", if t.rival == g { "Sable sold a cartload here" } else { "You've sold " + how_much(k) + " here lately" }, false]); }
-        if t.hearts > 1 { m *= 1.0 + 0.02 * t.hearts; if t.hearts > 2 { why.push(["heart", "They like you here", true]); } }
+        if k > 0.4 { m *= max(1.0 - 0.085 * k, 0.4); why.insert(0, ["drop", if t.rival == g { "Sable sold a cartload here" } else { (if demo() { "Sold " } else { "You've sold " }) + how_much(k) + " here lately" }, false]); }
+        if t.hearts > 1 { m *= 1.0 + 0.02 * t.hearts; if t.hearts > 2 { why.push(["heart", if demo() { "They like the trader here" } else { "They like you here" }, true]); } }
     }
     let s = this.season();
     if a.dear == s { m *= 1.18; why.push([["flower", "sun", "leaf", "cloud"][s], season_name(s) + " makes it dear", true]); }
@@ -348,8 +348,8 @@ fn sell(i) {
 fn befriend(i, n) {
     let was = this.towns[i].hearts; if was >= 5 { return; }
     this.towns[i].hearts = min(was + n, 5);
-    rise(this.towns[i].name + " likes you", 0.5, 0.5, 0.05, "rose"); sound("glad");
-    for r in this.roads { if r.gate > 0 && (r.a == i || r.b == i) && was < r.gate && was + n >= r.gate { this.say_so("Friends in " + this.towns[i].name + " open a road for you"); } }
+    rise(this.towns[i].name + if demo() { " is glad" } else { " likes you" }, 0.5, 0.5, 0.05, "rose"); sound("glad");
+    for r in this.roads { if r.gate > 0 && (r.a == i || r.b == i) && was < r.gate && was + n >= r.gate { this.say_so("Friends in " + this.towns[i].name + " open a road" + if demo() { "" } else { " for you" }); } }
     this.measure(); this.check_goals();
 }
 
@@ -424,7 +424,7 @@ fn arrive(first) {
         if j.to != this.here { k += 1; continue; }
         this.bag.remove(k);
         let got = if this.day <= j.by { j.pay } else { max(j.pay / 2, 3) }; pay += got;
-        if j.kind == "letter" { this.letters += 1; says = "The letter is delivered: +" + got; } else { this.riders += 1; says = "Your rider is home: +" + got; if j.dot == true { this.flags.dot_home = this.trips; says = "Dot is home! Everybody cheers"; } }
+        if j.kind == "letter" { this.letters += 1; says = "The letter is delivered: +" + got; } else { this.riders += 1; says = (if demo() { "The rider is home: +" } else { "Your rider is home: +" }) + got; if j.dot == true { this.flags.dot_home = this.trips; says = "Dot is home! Everybody cheers"; } }
         this.befriend(this.here, 1);
     }
     if pay > 0 { this.coins += pay; this.gain += pay; sound("coins"); }
@@ -469,7 +469,7 @@ fn shake_hands() {
     let i = -1; for k in 0..this.load.len() { if this.load[k].g == t.g { i = k; } }
     if this.towns[this.here].makes.contains(t.g) { this.pick = #{ from: "shop", g: t.g }; } else if i >= 0 { this.pick = #{ from: "cart", i: i }; this.turn = this.load[i].t; }
     this.retag(); sound("goal");
-    this.say_so(if t.part > 0.005 { "Deal! " + (t.part * 100.0).round().to_int() + "% better for you" } else { "You shake hands on the usual price" });
+    this.say_so(if t.part > 0.005 { "Deal! " + (t.part * 100.0).round().to_int() + if demo() { "% better" } else { "% better for you" } } else { if demo() { "A handshake on the usual price" } else { "You shake hands on the usual price" } });
 }
 
 /* ---- On the road ---- */
@@ -565,7 +565,7 @@ fn answer(id) {
     if does.treat != () { this.treats = limit(this.treats + does.treat, 0, 6); if does.treat > 0 { sound("glad"); } }
     if does.cheer != () { this.spirits = 1.0; sound("sing"); }
     if does.late != () { this.pass_time(does.late); }
-    if does.news != () { for i in 0..this.towns.len() { let t = this.towns[i]; let page = this.seen[i]; for g in t.makes + t.wants { page[g] = [this.tag(i, g).price, this.day]; } this.seen[i] = page; } sound("news"); this.say_so("Today's prices are in your notebook"); }
+    if does.news != () { for i in 0..this.towns.len() { let t = this.towns[i]; let page = this.seen[i]; for g in t.makes + t.wants { page[g] = [this.tag(i, g).price, this.day]; } this.seen[i] = page; } sound("news"); this.say_so(if demo() { "Today's prices are in the notebook" } else { "Today's prices are in your notebook" }); }
     if does.flood != () { let w = this.towns[m.town].wants; let g = w[this.trips % w.len()]; this.towns[m.town].sold[g] = (this.towns[m.town].sold[g] ?? 0.0) + 3.0; this.towns[m.town].rival = g; }
 }
 fn meet_buttons() {
@@ -837,6 +837,151 @@ fn on_key(key) {
 }
 fn status() { "" }
 
+/* ---- The demo ---- */
+
+// A land from the level maker, some days in, with the most of what was asked for done
+fn watch_start() {
+    this.trips = 3 + random(20); this.parts = [1, 1, random(2), 1, 0]; this.treats = 4; this.stars = [3, 3, 2, 3];
+    this.flags = #{}; this.met = []; this.open_land(6 + random(40)); this.hush(); this.reached = this.land;
+    this.pass_time(4.0 + random() * 3.0);
+    this.coins = 170 + random(80);
+    for i in 0..this.towns.len() { this.towns[i].hearts = 1 + random(2); this.hear(i, this.day - 1.0 - random() * 3.0); }
+    this.l.goals.sort(|a, b| if a.k == "bring" && b.k != "bring" { -1 } else if a.k != "bring" && b.k == "bring" { 1 } else { 0 });
+    for q in 0..this.goals.len() { let g = this.l.goals[q]; switch g.k { "bring" => { this.goals[q] = g.n - if q == 0 { 2 } else { 0 }; } "letters" => { this.letters = g.n; } "riders" => { this.riders = g.n; } "heart" => { this.towns[1].hearts = g.n; } "coins" => { this.gain = g.n - 20; this.goals[q] = this.gain; } _ => {} } }
+    this.measure(); this.repack(); this.retag();
+    // (Something on the cart already, that this town wants)
+    let wants = this.towns[0].wants;
+    for k in 0..5 { let g = wants[k % 2]; let at = this.safe_place(g); if at != () { this.load.push(#{ g: g, t: at.t, x: at.x, y: at.y, c: at.c, paid: good_of(g).price, day: this.day - 1.0, visit: 0 }); this.repack(); } }
+    this.trade = #{ visit: -1 }; this.visits = 0;
+}
+// Where something can go so that nothing on the cart would come to harm: low, and toward the middle
+fn safe_place(g) {
+    let best = (); let least = 99.0; let wide = this.wide(); let high = this.high();
+    let was = 0; for m in this.marks { if m != "" { was += 1; } }
+    for t in 0..turns_of(g) {
+        let c = turned(good_of(g).shape, t); let s = size_of(c);
+        for x in 0..wide - s[0] + 1 {
+            let y = rest_at(this.load, c, x, wide, high); if y < 0 { continue; }
+            let cost = y * 1.0 + s[1] * 0.4 + t * 0.2 + abs(x + s[0] / 2.0 - wide / 2.0) * 0.1; if cost >= least { continue; }
+            let load = this.load; load.push(#{ g: g, x: x, y: y, c: c });
+            let bad = 0; for m in risks(load, wide, high, this.parts[2], this.rain_soon()).marks { if m != "" { bad += 1; } }
+            if bad <= was { least = cost; best = #{ x: x, y: y, t: t, c: c, tap: "sq" + (x + (s[0] - 1) / 2) + " 0" }; }
+        }
+    }
+    best
+}
+fn tap_on(id, aim) { #{ act: ["spot", id], aim: aim, rest: 0.45 } }
+// How many more of a good somebody in a town asked for
+fn asked(i, g) { for q in 0..this.goals.len() { let one = this.l.goals[q]; if one.k == "bring" && one.t == i && one.g == g { return max(one.n - this.goals[q], 0); } } 0 }
+fn told_price(i, g) { let p = this.seen[i][g]; if p == () { good_of(g).price * 1.1 } else { p[0] * 1.0 } }
+// What's asked for next: which good, where it's made, and where it goes
+fn errand() {
+    for q in 0..this.goals.len() {
+        let one = this.l.goals[q]; if one.k != "bring" || this.goals[q] >= one.n { continue; }
+        for i in 0..this.towns.len() {
+            if !this.towns[i].makes.contains(one.g) { continue; }
+            if this.is_made(this.towns[i], one.g) && this.count_of(one.g) == 0 && (this.towns[i].stock[one.g] ?? 0) < 1 {
+                // (It's made from something else, which comes first)
+                for from in this.towns[i].turns.keys() { for j in 0..this.towns.len() { if this.towns[j].makes.contains(from) { return #{ g: from, from: j, to: i }; } } }
+            }
+            return #{ g: one.g, from: i, to: one.t };
+        }
+    }
+    ()
+}
+// Where to go next and what to buy for it, by the prices in the notebook
+fn plan_trip() {
+    let job = this.errand(); let toward = -1;
+    if job != () { toward = if this.count_of(job.g) > 0 || this.here == job.from { job.to } else { job.from }; }
+    let best = #{ v: -999.0, to: -1, buy: [] };
+    for l in this.links() {
+        if this.shut(l[0]) != "" { continue; }
+        let to = l[1]; let days = max(this.days_of(l[0]), 0.6); let wants = this.towns[to].wants; let v = 0.0; let room = this.wide() * this.high() * 0.75; let coins = this.coins * 1.0; let buy = [];
+        for p in this.load { room -= p.c.len(); if wants.contains(p.g) { v += this.told_price(to, p.g); } }
+        if job != () && job.from == this.here && this.count_of(job.g) == 0 { for k in 0..limit(this.asked(job.to, job.g), 1, 3) { buy.push(job.g); room -= good_of(job.g).shape.len(); coins -= this.tag_here(job.g).price; } }
+        let n = #{};
+        while buy.len() < 6 {
+            let most = 0.0; let pick = ();
+            for g in this.towns[this.here].makes {
+                let have = n[g] ?? 0; let tag = this.tag_here(g); let size = good_of(g).shape.len(); let cost = tag.price * (1.0 + 0.06 * have);
+                if !wants.contains(g) || tag.left <= have || cost > coins || size > room { continue; }
+                let gain = this.told_price(to, g) * (1.0 - 0.085 * have) - cost + if this.asked(to, g) > have { 30.0 } else { 0.0 };
+                if gain > 2.0 && gain / size > most { most = gain / size; pick = [g, gain, cost, size]; }
+            }
+            if pick == () { break; }
+            n[pick[0]] = (n[pick[0]] ?? 0) + 1; buy.push(pick[0]); v += pick[1]; coins -= pick[2]; room -= pick[3];
+        }
+        for j in this.bag { if j.to == to { v += j.pay + 25.0; } }
+        if toward >= 0 && to != toward && this.apart[this.here][toward] > days + this.apart[to][toward] - 0.01 || to == toward { v += 220.0; }
+        v /= days;
+        if v > best.v { best.v = v; best.to = to; best.buy = buy; }
+    }
+    best
+}
+fn next_press() {
+    if this.sheet == "won" { if this.trade.over == true { return "next"; } this.trade.over = true; return ["wait", 3.5]; }
+    if this.mode == "road" {
+        if this.meet != () {
+            let m = this.meet;
+            return tap_on(switch m.kind { "toll" => "word" + m.picks.index_of(m.right), "sit" => if m.right == "treat" && this.treats < 1 { "sing" } else { m.right }, _ => "yes" }, 2.6);
+        }
+        // Slowly over the first rough ground, and wherever something may fall off
+        if this.load.len() > 0 && this.trip.eased != true && this.rough_ahead(this.trip.far - 1.0) { this.trip.easy = true; return if pressing("easy") { () } else { ["keep", 0.5, 1.475] }; }
+        if this.trip.easy == true { this.trip.easy = (); if this.first_marked("fall") < 0 { this.trip.eased = true; } return ["lift", 0.1]; }
+        return ();
+    }
+    if this.mode == "haggle" {
+        if this.talks.wait > 0.0 { return (); }
+        return if this.talks.over { tap_on("shake", 0.9) } else { tap_on(answer_for(this.talks.feels), 1.7) };
+    }
+    if this.trade.visit != this.visit { this.visits += 1; this.trade = #{ visit: this.visit, last: "", plan: (), board: false, parts: false, haggled: false }; }
+    if this.visits > 4 { return "next"; }
+    let t = this.trade; let town = this.towns[this.here];
+    if this.sheet == "board" {
+        for k in 0..town.jobs.len() { let j = town.jobs[k]; if (if j.kind == "rider" { this.riders_now() == 0 } else { this.bag.len() < 5 }) && this.apart[this.here][j.to] < 20.0 { return tap_on("job" + k, 1.0); } }
+        return tap_on("shut", 0.5);
+    }
+    if this.sheet == "parts" {
+        for k in [2, 4, 3, 0, 1] { let p = this.part_price(k); if t.part != true && p != () && this.coins > p + 90 { this.trade.part = true; return tap_on("part" + k, 1.2); } }
+        return tap_on("shut", 1.0);
+    }
+    if this.mode == "book" {
+        if this.look_at != t.plan.to { return tap_on("town" + t.plan.to, 1.2); }
+        return tap_on("leave", 1.3);
+    }
+    if this.mode != "town" || this.sheet != "" { return "next"; }
+    // What's wanted here is sold while it fetches a fair price, and what was asked for elsewhere is kept
+    let job = this.errand();
+    if t.plan == () {
+        for i in 0..this.load.len() {
+            let p = this.load[i]; let tag = this.tag_here(p.g);
+            if tag == () || tag.makes || (job != () && job.g == p.g && job.to != this.here && this.count_of(p.g) <= 2) { continue; }
+            if this.asked(this.here, p.g) == 0 && tag.price < good_of(p.g).price * if this.coins < 40 { 0.5 } else { 0.8 } { continue; }
+            this.trade.last = p.g;
+            return #{ act: ["carry", "sq" + (p.x + p.c[0][0]) + " " + (p.y + p.c[0][1]), "want " + p.g], aim: if t.last == p.g { 0.3 } else { 1.1 }, rest: 0.35 };
+        }
+        if !t.board && town.jobs.len() > 0 { this.trade.board = true; return tap_on("board", 0.7); }
+        this.trade.plan = this.plan_trip();
+        if this.trade.plan.to < 0 { return "next"; }
+        return ["wait", 0.4];
+    }
+    let buy = t.plan.buy;
+    if buy.len() > 0 {
+        let g = buy[0]; let tag = this.tag_here(g); let picked = this.pick != () && this.pick.from == "shop" && this.pick.g == g;
+        if this.pick != () && !picked { return tap_on("back", 0.4); }
+        if !t.haggled && !this.dealt { if picked { this.trade.haggled = true; return tap_on("haggle", 0.8); } return tap_on("make " + g, 0.9); }
+        let at = if tag.left < 1 || tag.price > this.coins { () } else { this.safe_place(g) };
+        if at == () { while this.trade.plan.buy.len() > 0 && this.trade.plan.buy[0] == g { this.trade.plan.buy.remove(0); } return if this.pick != () { tap_on("back", 0.4) } else { ["wait", 0.1] }; }
+        if at.t > 0 && !picked { return tap_on("make " + g, 0.6); }
+        if picked && this.turn != at.t { return tap_on("turn", 0.5); }
+        this.trade.plan.buy.remove(0); this.trade.last = g;
+        return if picked { tap_on(at.tap, 0.6) } else { #{ act: ["carry", "make " + g, at.tap], aim: if t.last == g { 0.3 } else { 0.8 }, rest: 0.35 } };
+    }
+    if this.pick != () { return tap_on("back", 0.4); }
+    if !t.parts { this.trade.parts = true; for k in 0..5 { let p = this.part_price(k); if p != () && this.coins > p + 90 { return tap_on("parts", 0.8); } } }
+    tap_on("book", 0.7)
+}
+
 /* ---- Small helpers for solid things ---- */
 
 fn bl(x, y, z, w, h, d, c) { solid_block(#{ x: x, y: y, z: z, w: w, h: h, d: d, round: 0.05, color: c }); }
@@ -1003,7 +1148,7 @@ fn chunk_model(cx, cz, far) {
     let name = if far { "high " } else { "wild " } + cx + " " + cz;
     let k = this.look_now(); let s = this.season();
     if !model(name, this.made_at()) { return name; }
-    for i in 0..if far { 15 } else { 34 } {
+    for i in 0..if far { 15 } else { 27 } {
         let n = (cx + 9) * 1301 + (cz + 9) * 373 + i * 17 + this.land * 97;
         let x = (cx + luck(n)) * 18.0; let z = (cz + luck(n + 5)) * 18.0; let v = luck(n + 11);
         if this.near_road(x, z, if i < 15 { 6.2 } else { 2.7 }) || this.near_town(x, z, 7.6) || this.in_front(x, z) || (this.l.river != () && abs(z - this.l.river) < 4.0) { continue; }
@@ -1417,7 +1562,7 @@ fn draw_book() {
     rect(0.0, 1.06, 1.0, 0.58, 0.06, paint("panel"));
     let i = this.look_at; let t = this.towns[i]; let r = this.road_to(i);
     text_left(t.name, 0.04, 1.112, 0.054, "ink");
-    let says = if i == this.here { "You are here" } else if r < 0 { "No road straight there" } else { let q = this.shut(r); if q == "snow" { "Snow has shut the pass" } else if q == "gate" { "Friends only: " + this.roads[r].gate + " hearts" } else { let d = this.days_of(r) / (1.0 + this.parts[3] * 0.14); let bumps = this.roads[r].rough.len(); ((d * 10.0).round() / 10.0) + " days" + if bumps == 0 { ", smooth" } else if bumps == 1 { ", a rough part" } else { ", " + bumps + " rough parts" } } };
+    let says = if i == this.here { if demo() { "The cart is here" } else { "You are here" } } else if r < 0 { "No road straight there" } else { let q = this.shut(r); if q == "snow" { "Snow has shut the pass" } else if q == "gate" { "Friends only: " + this.roads[r].gate + " hearts" } else { let d = this.days_of(r) / (1.0 + this.parts[3] * 0.14); let bumps = this.roads[r].rough.len(); ((d * 10.0).round() / 10.0) + " days" + if bumps == 0 { ", smooth" } else if bumps == 1 { ", a rough part" } else { ", " + bumps + " rough parts" } } };
     text_right(says, 0.96, 1.114, fits(says, 0.42, 0.037), if r >= 0 && this.shut(r) != "" { "bad" } else { "soft" });
     text_left("Wants", 0.04, 1.2, 0.034, "soft"); text_left("Sells", 0.04, 1.36, 0.034, "soft");
     let page = this.seen[i];
@@ -1484,13 +1629,13 @@ fn rival_cart(x, y, z, turn) {
 fn draw_meet() {
     let m = this.meet;
     if m.kind == "sit" { speech(#{ who: "Hodge won't budge", says: m.says, y: 1.09, h: 0.29, color: "hodge", mood: "sad", box: "light", ink: "ink", more: false, name: "sitter" }); }
-    else { let c = content("people")[m.who]; c.name = "meeter"; c.says = m.says; c.y = 1.07; c.h = 0.32; c.box = "light"; c.ink = "ink"; c.right = m.who != "you"; c.more = false; if c.mood == () { c.mood = "happy"; } speech(c); }
+    else { let c = content("people")[m.who]; if demo() && m.who == "you" { c.who = "Blue"; } c.name = "meeter"; c.says = m.says; c.y = 1.07; c.h = 0.32; c.box = "light"; c.ink = "ink"; c.right = m.who != "you"; c.more = false; if c.mood == () { c.mood = "happy"; } speech(c); }
     for b in this.meet_buttons() { let c = if b.id == "no" { "off" } else { "button" }; if m.kind == "sit" && b.id == "treat" { rect(b.x, b.y, b.w, b.h, 0.05, if this.treats > 0 { "button" } else { "off" }); draw_treat(b.x + 0.02, b.y + 0.036, 0.062); text("Treat", b.x + 0.175, b.y + 0.068, 0.043, "light"); } else { draw_button(b, b.label, c, true); } }
 }
 
 fn draw_lands() {
     let map = this.way_map(); let high = view_height();
-    rect(-1.0, -0.5, 3.0, high + 1.0, 0.0, "#3b2f73"); glow(-0.1, 0.1, 1.2, 1.0, 0.5, "#8a6fe060");
+    rect(-2.0, -0.5, 5.0, high + 1.0, 0.0, "#3b2f73"); glow(-0.1, 0.1, 1.2, 1.0, 0.5, "#8a6fe060");
     let tops = ["#6cc24a", "#8fb6d8", "#eccb86", "#d08a3a"];
     for k in 0..4 { let p = map.places[k]; oval(p[0] - 0.19, p[1] - 0.08, 0.38, 0.24, mix(tops[k], "#1d1538", 0.45)); oval(p[0] - 0.19, p[1] - 0.105, 0.38, 0.22, tops[k]); }
     draw_map_of(map);

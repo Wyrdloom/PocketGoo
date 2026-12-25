@@ -1,5 +1,6 @@
 {
  "name": "Goo Bowling",
+ "demo": true,
  "order": 0,
  "icon": "circle",
  "category": "Arcade",
@@ -189,6 +190,16 @@
    "to": 1400,
    "time": 0.8,
    "volume": 0.3
+  },
+  "cheer": {
+   "wave": "noise",
+   "from": 700,
+   "to": 1500,
+   "time": 1.4,
+   "volume": 0.34,
+   "rise": 0.25,
+   "hold": 0.3,
+   "muffle": 2600
   }
  },
  "content": {

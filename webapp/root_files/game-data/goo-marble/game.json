@@ -770,5 +770,6 @@
     "trim": "#ffb84a"
    }
   }
- }
+ },
+    "demo": true
 }

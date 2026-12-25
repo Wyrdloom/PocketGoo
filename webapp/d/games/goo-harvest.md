@@ -41,6 +41,11 @@ Stand by a signpost to pay for a new field. Crops there are worth more.
 </app-guide-step>
 <app-guide-step number="6" image="/img/games/goo-harvest/6.webp" ratio="0.645">
 
+Visitors stop in the yard and show what they'd like. Walk up to them with enough in your basket, and they pay three times what the barn does.
+
+</app-guide-step>
+<app-guide-step number="7" image="/img/games/goo-harvest/7.webp" ratio="0.645">
+
 What you cut grows back. Open all the fields and fill the order on the barn to finish the farm.
 
 </app-guide-step>
@@ -67,6 +72,8 @@ With a controller, on a phone or a computer: walk with the stick or D-pad. X, A,
 - Buy a larger basket first, and you'll walk to the barn less.
 - Go up and down a field, as if you were mowing a lawn.
 - Crops grow back while you're selling, so there's always something ripe.
+- Look for a star over the fields. The plant under it is golden, and worth a pocketful of coins.
+- Every three visitors you help, and every farm you finish, bring a chick who follows you around.
 - The order asks for each kind of crop, so don't only cut the best one.
 
 </webui-content>

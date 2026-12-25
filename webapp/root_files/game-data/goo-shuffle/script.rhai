@@ -268,7 +268,7 @@ fn choose(cup) {
     for i in 0..this.goos.len() { if this.goos[i] == cup { this.found[i] = true; this.right = true; } }
     // (Kept at once, so leaving before the end card doesn't lose it)
     if this.right && !this.found.contains(false) && this.round + 1 >= this.show.rounds { this.trek_won(this.stars_now()); }
-    sound(if this.right { "found" } else { "empty" });
+    sound(if this.right { "found" } else { "empty" }); if this.right && !this.found.contains(false) { sound("cheer"); }
     true
 }
 
@@ -424,10 +424,17 @@ fn draw() {
     if move != () { t = limit((this.wait - if this.phase == "trick" { 1.6 } else { 0.0 }) / this.time_of(move), 0.0, 1.0); if move.disc ?? false { disc += move.spin * t * t * (3.0 - 2.0 * t); } }
     solid_model("disc", #{ size: k, turn: disc, y: 0 });
     this.draw_fumble(move, map);
+    if !map { this.draw_crowd(k); }
     if map { this.draw_trek(); this.draw_talk(); return; }
     this.draw_cups(places_of(show), move, t);
     this.draw_words();
     this.draw_talk();
+}
+// Those who watch, beside Fumble. They keep still while the cups move, and none looks like Bean or Pea
+fn draw_crowd(k) {
+    let glad = if this.phase == "won" || this.phase == "lift" && this.right { 1.0 } else { 0.0 };
+    let places = []; for i in 0..6 { let s = if i % 2 == 0 { -1.0 } else { 1.0 }; places.push([s * (1.75 + (i / 2) * 0.85), -0.75, -4.1 * k + (i / 2) * 0.25, -s * 12.0]); }
+    draw_fans(places, #{ size: 1.0, flags: false, colors: ["#8f7ae8", "#ff8ab0", "#58b8f0"], glad: glad, sad: this.phase == "lift" && !this.right, key: 4 });
 }
 fn draw_fumble(move, map) {
     let busy = move != ();
@@ -485,7 +492,7 @@ fn draw_words() {
     if this.phase == "won" {
         if this.talking() { return; }
         let m = this.misses;
-        this.draw_trek_end(#{ title: if m == 0 { "Bravo!" } else { "Well watched!" }, good: true, stars: this.stars_now(), goo: "bean", says: if m == 0 { "You never lost sight of it." } else if m == 1 { "Only one slip." } else { "The goo got away " + m + " times." } });
+        this.draw_trek_end(#{ title: if m == 0 { "Bravo!" } else { "Well watched!" }, good: true, stars: this.stars_now(), goo: "bean", says: if m == 0 { if demo() { "Never lost sight of it." } else { "You never lost sight of it." } } else if m == 1 { "Only one slip." } else { "The goo got away " + m + " times." } });
         return;
     }
     draw_map_button(#{ x: 0.03, y: 0.03, w: 0.12, h: 0.12 });
@@ -517,4 +524,15 @@ fn draw_round_arrow(x, y) {
     let points = []; for i in 0..9 { let a = (i * 34.0 + 40.0) / 57.29578; points.push([x + sin(a) * 0.03, y - cos(a) * 0.03]); }
     tube(points, 0.011, "#ffffff");
     sign("arrow", x - 0.022, y - 0.05, 0.036, 0.036, "#ffffff", 10);
+}
+
+/* ---- A demo ---- */
+
+// (A try of its own, so it's never what the player sees next, and no story)
+fn watch_start() { this.tries = 1000 + random(90000); this.told = content("tale").keys(); this.hush(); this.trek_play(pick([9, 19, 24])); }
+
+fn next_press() {
+    let next = this.trek_demo(this.phase == "won"); if next != () { return next; }
+    if this.phase != "ask" { return (); }
+    #{ act: ["spot", "cup" + this.goos[this.found.index_of(false)]], aim: 1.0, rest: 0.3 }
 }

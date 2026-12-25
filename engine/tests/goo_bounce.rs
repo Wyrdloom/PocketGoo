@@ -272,3 +272,42 @@ fn no_press_after_the_last_bed_loses_the_win() {
         by_hand(&mut at_night(1), 1, 12).unwrap();
     });
 }
+
+#[test]
+fn a_demo_plays_by_itself() {
+    let mut game = open("goo-bounce", 0, 5).unwrap();
+    game.set_demo(true);
+    // Each night as it's won: [night, stars, drops]
+    let mut won: Vec<(i64, i64, i64)> = Vec::new();
+    let mut used = std::collections::BTreeSet::new();
+    let mut before = game.state();
+    for frame in 0..60_000 {
+        game.frame(0.05).unwrap();
+        if frame % 10 == 0 { common::calls_nobody_you(&mut game); }
+        // (Nothing pressed reaches it)
+        assert!(!game.pointer(fabric_engine_web::PointerPhase::Down, 0.5, 1.42).unwrap());
+        let state = game.state();
+        if state["trek"]["screen"] != "map" {
+            assert!(state["trek"]["level"].as_i64().unwrap() > 1, "it showed today's night, or the player's next: {}", state["trek"]);
+        }
+        let (nets, was) = (state["nets"].as_array().unwrap(), before["nets"].as_array().unwrap());
+        let same_night = state["trek"]["level"] == before["trek"]["level"];
+        if !state["draft"].is_null() {
+            used.insert(if state["hold"] == -1 { "drew" } else { "dragged" });
+            if state["phase"] == "fly" { used.insert("drew while it fell"); }
+        }
+        if same_night && nets.len() < was.len() { used.insert("tapped one away"); }
+        if !state["clue"].is_null() { used.insert("asked the bulb"); }
+        if state["said"] != before["said"] { used.insert("heard the story"); }
+        if state["trek"]["page"] != before["trek"]["page"] && state["trek"]["screen"] == "map" { used.insert("turned the map's page"); }
+        if state["trek"]["screen"] == "end" && before["trek"]["screen"] != "end" {
+            won.push((state["trek"]["level"].as_i64().unwrap(), state["won"].as_i64().unwrap(), state["drops"].as_i64().unwrap()));
+        }
+        before = state;
+        if won.len() == 8 { println!("{won:?} in {} seconds", frame / 20); break; }
+    }
+    assert_eq!(won.iter().map(|w| w.0).collect::<Vec<_>>(), [2, 3, 4, 5, 6, 7, 8, 9], "{won:?}, stuck at {}", before);
+    assert!(won.iter().all(|w| w.1 == 3 && w.2 == 1), "not every night was done at once with all its stars: {won:?}");
+    let all = ["asked the bulb", "dragged", "drew", "drew while it fell", "heard the story", "tapped one away", "turned the map's page"];
+    assert_eq!(used.into_iter().collect::<Vec<_>>(), all);
+}

@@ -31,6 +31,7 @@
  },
  "background": "night",
  "height": 1.62,
+ "demo": true,
  "undo": false,
  "daily": false,
  "timer": false,

@@ -2,6 +2,7 @@
  "name": "Time Twin",
  "category": "Puzzle",
  "order": 0,
+ "demo": true,
  "icon": "history",
  "description": "Walk, rewind time, and play beside your past self to open doors together. 40 rooms, and more without end.",
  "keywords": "time travel, rewind, clone, past self, twin, record, cooperation with yourself, doors, buttons, levers, logic, brain teaser, story, levels, 2.5d",
@@ -79,7 +80,7 @@
   "lands": [
    {"name": "The Sundial Garden", "sky": ["#4aa8f0", "#c8ecff"], "sun": [-0.5, 0.8, 0.45, 1], "rim": "#8a5fd0", "face": "#a993e6", "mark": "#ffffff", "under": "#7a58b8", "wall": ["#5fbf4a", "#6fce54"], "wall_look": "grass", "floor": ["#b9d6f7", "#9cc1ee"], "floor_look": "plain"},
    {"name": "The Hourglass Dunes", "sky": ["#ff8f7a", "#ffe0b0"], "sun": [-0.7, 0.6, 0.35, 1], "rim": "#2a9aa8", "face": "#4fc0c4", "mark": "#ffffff", "under": "#1f7f90", "wall": ["#f2715e", "#ff8468"], "wall_look": "stone", "floor": ["#ffcdb8", "#f7b49f"], "floor_look": "plain"},
-   {"name": "The Moonlit Wood", "sky": ["#141b52", "#3d4fa0"], "sun": [-0.5, 0.8, 0.4, 0.5], "rim": "#4a3f9a", "face": "#7f86d8", "mark": "#ffe9a0", "under": "#352d78", "wall": ["#5a63b8", "#6670c8"], "wall_look": "rock", "floor": ["#c9d4ff", "#aebcf4"], "floor_look": "plain"},
+   {"name": "The Moonlit Wood", "sky": ["#141b52", "#3d4fa0"], "sun": [-0.5, 0.8, 0.4, 0.8], "rim": "#4a3f9a", "face": "#7f86d8", "mark": "#ffe9a0", "under": "#352d78", "wall": ["#4fa39c", "#5fb3a6"], "wall_look": "rock", "floor": ["#c9d4ff", "#aebcf4"], "floor_look": "plain"},
    {"name": "The Great Clock", "sky": ["#3a1c62", "#a84f90"], "sun": [-0.45, 0.8, 0.5, 0.85], "rim": "#ffb93a", "face": "#7b4aa8", "mark": "#ffe08a", "under": "#4a2a78", "wall": ["#c2559a", "#d065a8"], "wall_look": "plain", "floor": ["#cdb0ee", "#b797e2"], "floor_look": "plain"}
   ],
   "people": {

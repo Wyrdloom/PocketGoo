@@ -6,7 +6,7 @@ fn theme() { #{ button: "go", star: "gold", panel: "milk" } }
 fn puzzles() { content("puzzles").len() }
 fn group_signs() { ["flower", "moon", "heart", "gem"] }
 
-fn start(puzzle) { #{ screen: "home", mode: "today", today: #{ day: -1 }, more: #{ day: -1 }, chosen: [], says: "", feel: "happy", since: 9.0, diary: new_diary(), done: #{} } }
+fn start(puzzle) { #{ screen: "home", mode: "today", today: #{ day: -1 }, more: if demo() { new_game(max(today(), puzzles()) - 1 - random(puzzles() - 1)) } else { #{ day: -1 } }, chosen: [], says: "", feel: "happy", since: 9.0, diary: new_diary(), done: #{} } }
 
 /* ---- Puzzles ---- */
 
@@ -69,8 +69,9 @@ fn check() {
     let rest = [];
     for w in g.tiles { if !this.chosen.contains(w) { rest.push(w); } }
     this[this.mode].tiles = rest;
-    this.chosen = [];
-    this.say("Yes, they belong together!", "joy");
+    // (The last four are chosen already, since nothing's left to sort out)
+    this.chosen = if rest.len() == 4 { rest } else { [] };
+    this.say(if rest.len() == 4 { "And the last four? Check them!" } else { "Yes, they belong together!" }, "joy");
     burst(0.5, 0.21 + g.found.len() * 0.18, "group" + (four[0] + 1), 26);
     sound("found");
     if over(this[this.mode]) { this.finish(); }
@@ -86,15 +87,22 @@ fn finish() {
     sound("won");
 }
 
-// Tells what one of the groups left shares. It's told again for nothing until that group is found
+// First two words that belong together, and asked again, what their group shares. Both are for one star, and it's told again
+// for nothing until that group is found. (`told` are the groups whose title was told; older games have only `hints`)
 fn hint_now() {
     let g = this[this.mode];
     let at = -1;
     for h in g.hints { if !g.found.contains(h) { at = h; } }
     if at < 0 {
         for i in 0..4 { if !g.found.contains(i) { at = i; break; } }
+        this[this.mode].told = g.told ?? g.hints;
         this[this.mode].hints.push(at);
+        let two = groups(g.n)[at].words;
+        this.say(two[0] + " and " + two[1] + " belong together", "happy");
+        sound("near");
+        return;
     }
+    if g.told != () && !g.told.contains(at) { this[this.mode].told.push(at); }
     this.say("Look for: " + groups(g.n)[at].title, "happy");
     sound("near");
 }
@@ -172,6 +180,23 @@ fn share() {
     if this.mode == "today" && this.streak_now() > 1 { words += ", " + this.streak_words() + " in a row"; }
     for t in g.tries { words += "\n"; for i in t[0] { words += ["▲", "●", "■", "★"][i]; } }
     words
+}
+
+/* ---- The demo ---- */
+
+// (start() gives a demo one of the days before today, by chance)
+fn watch_key() { if this.more.day < 0 || over(this.more) { this.open_more(); } "" + this.more.n }
+fn watch_start() { this.mode = "more"; this.screen = "play"; this.fresh_look(); }
+fn next_press() {
+    let g = this.more;
+    if over(g) { if this.end_seen != true { this.end_seen = true; return ["wait", 3.5]; } return "next"; }
+    let at = 0; while g.found.contains(at) { at += 1; }
+    // What four of them could share comes first, and then those four
+    if this.looks != at { let first = this.looks == (); this.looks = at; if first { return ["wait", 2.0]; } }
+    let group = groups(g.n)[at];
+    if this.chosen.len() == 0 && this.says != group.title + "?" { this.say(group.title + "?", "happy"); return ["wait", 1.7]; }
+    for w in group.words { if !this.chosen.contains(w) { return #{ act: ["spot", w], aim: 0.5, rest: 0.2 }; } }
+    #{ act: ["spot", "check"], aim: 0.6, rest: 1.4 }
 }
 
 /* ---- Drawing ---- */

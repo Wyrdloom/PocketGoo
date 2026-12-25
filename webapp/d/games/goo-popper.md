@@ -1,10 +1,10 @@
-<webui-data data-page-title="Goo Popper" data-page-subtitle="" data-page-description="Play Goo Popper free in your browser. Aim and shoot goo to pop groups of three or more of the same color." data-page-image="/img/games/goo-popper/share.jpg" data-page-image-alt="Goo Popper, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Goo Popper" data-page-subtitle="" data-page-description="Play Goo Popper free in your browser. Aim, shoot, and pop groups of three to wake the friends asleep in the goo, over 24 boards and wild ones without end." data-page-image="/img/games/goo-popper/share.jpg" data-page-image-alt="Goo Popper, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/goo-popper"></app-game>
 
-Aim and shoot goo to pop groups of three or more of the same color.
+Aim, shoot, and pop groups of three to wake the friends asleep in the goo, over 24 boards and wild ones without end.
 
-*Arcade game: bubble shooter, marbles, match three*
+*Arcade game: bubble shooter, marbles, match three, levels, daily, endless*
 
 <webui-page-help heading="How to Play Goo Popper" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
 <webui-tabs theme="info">
@@ -14,29 +14,29 @@ Aim and shoot goo to pop groups of three or more of the same color.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/goo-popper/1.webp" ratio="0.735">
+<app-guide-step number="1" image="/img/games/goo-popper/1.webp" ratio="0.667">
 
-Drag to aim and let go to shoot, or tap where you want to shoot.
-
-</app-guide-step>
-<app-guide-step number="2" image="/img/games/goo-popper/2.webp" ratio="0.735">
-
-Three or more of a color touching will pop, and anything left hanging falls with them.
+Drag to aim and let go to shoot, or tap where you want to shoot. The ring shows where it will stick.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/goo-popper/3.webp" ratio="0.735">
+<app-guide-step number="2" image="/img/games/goo-popper/2.webp" ratio="0.667">
+
+Three or more of a color touching will pop, and anything left hanging falls. Free every friend asleep in a bubble to win.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/goo-popper/3.webp" ratio="0.667">
 
 Shots bounce off the sides.
 
 </app-guide-step>
-<app-guide-step number="4" image="/img/games/goo-popper/4.webp" ratio="0.735">
+<app-guide-step number="4" image="/img/games/goo-popper/4.webp" ratio="0.667">
 
 **Swap** trades your goo for the next one. After five shots that pop nothing, more goo comes down.
 
 </app-guide-step>
-<app-guide-step number="5" image="/img/games/goo-popper/5.webp" ratio="0.735">
+<app-guide-step number="5" image="/img/games/goo-popper/5.webp" ratio="0.667">
 
-Clear all the goo before it reaches the line.
+Bring down ten at once for a special goo: a sunny one pops every group it touches, and a grumpy one goes off with a bang.
 
 </app-guide-step>
 </app-guide>
@@ -49,9 +49,9 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: aim with the left and right arrow keys, press Space to shoot, and S to swap.
+On a keyboard: aim with the left and right arrow keys, press Space to shoot, S to swap, and M for the map.
 
-With a controller, on a phone or a computer: aim with the stick or D-pad, press A to shoot, and X to swap. Start pauses.
+With a controller, on a phone or a computer: aim with the stick or D-pad, press A to shoot, X to swap, and B for the map. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -59,9 +59,11 @@ With a controller, on a phone or a computer: aim with the stick or D-pad, press 
 
 ## Tips
 
-- Aim for the goo that others hang from. What's left hanging falls too, however much there is.
+- Aim for the goo that friends hang from. Whatever is left hanging falls, however much there is.
+- Fewer shots win more stars. The top shows how many you have for the stars you'd get now.
 - Use the sides to bounce a shot in behind the front row.
-- Press Swap before you waste a shot. Five that pop nothing bring more goo down.
+- Stone never pops, but it falls when nothing holds it.
+- Changed your mind? Slide your finger down below your goo and let go, and nothing is thrown.
 
 </webui-content>
 </webui-tabs>

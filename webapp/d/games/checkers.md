@@ -14,22 +14,22 @@ Jump your way across the board. Play the computer at three levels, or a friend.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/checkers/1.webp" ratio="1">
+<app-guide-step number="1" image="/img/games/checkers/1.webp" ratio="0.794">
 
 Tap one of your pieces, then a dot to move there. Pieces move forward on the diagonals.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/checkers/2.webp" ratio="1">
+<app-guide-step number="2" image="/img/games/checkers/2.webp" ratio="0.794">
 
 Jump over a piece to take it. When you can jump, you have to, and one move can make several jumps.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/checkers/3.webp" ratio="1">
+<app-guide-step number="3" image="/img/games/checkers/3.webp" ratio="0.794">
 
 A piece that reaches the far side becomes a king, which can move both ways.
 
 </app-guide-step>
-<app-guide-step number="4" image="/img/games/checkers/4.webp" ratio="1">
+<app-guide-step number="4" image="/img/games/checkers/4.webp" ratio="0.794">
 
 Take or block every piece to win.
 

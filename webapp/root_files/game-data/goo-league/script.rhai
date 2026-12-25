@@ -525,7 +525,7 @@ fn goal(s, by) {
     this.men[by].goals += 1; this.men[by].fame += 3.0;
     this.hot[s] = this.at + 20.0;
     this.charge[1 - s] = min(this.charge[1 - s] + 0.12, 1.0);
-    this.play = "cheer"; this.wait = 2.4; this.big = ();
+    this.play = "cheer"; this.wait = 2.4; this.big = (); if s == 0 { sound("cheer"); }
     this.wall = [0.0, 0.0];
     for i in 0..10 { this.men[i].thin = false; this.men[i].out = false; }
     this.fx.push(#{ kind: "goal", x: 4.5, z: hoop_z(s), t: 0.0, words: "", color: "", side: s });
@@ -969,6 +969,73 @@ fn on_key(key) {
 fn finished() { false }
 fn status() { if this.cup != () { "Color Cup" } else { "Season " + this.season + ", " + this.the_division().name } }
 
+/* ---- The demo ---- */
+
+// A club in the middle of its years, with a few rooms built and more goos to choose from
+fn watch_start() {
+    this.hush(); this.told = ["start", "first", "up1", "up2", "up3", "cup", "end"];
+    for j in content("joins") { if this.have.len() < 11 && !this.have.contains(j[1]) { this.join(j[1], 1); } }
+    this.division = 1 + random(3); this.season = this.division + 1 + random(2); this.played = 20; this.won_ever = 11;
+    let need = this.the_division().power;
+    for id in this.have { let g = this.goos[id]; for k in ["f", "d", "g"] { g[k] = limit(((g[k] + need) / 2.0 + 0.9).round().to_int(), 1, 10); } g.mood = 2 + random(3); g.fresh = 0.75 + random() * 0.25; this.goos[id] = g; }
+    this.kit = random(10); this.trim = (this.kit + 1 + random(9)) % 10; this.first = random(8); this.second = random(8); this.shape = random(8); this.sign = random(8);
+    for r in shuffled(content("rooms")).extract(0, 1 + this.division) { this.built.push(r.id); }
+    this.need = 9 + this.built.len() * 4; this.cheers = this.need - 5;
+    this.new_season();
+    for i in 0..2 + random(4) { this.put_result(7, 1 + random(3), random(3)); this.put_result(i, random(2), random(3)); this.play_others(i); this.places.push(this.my_place()); this.round = i + 1; }
+    this.shown = 0;
+}
+fn shows(id) { for s in this.spots() { if s.id == id { return true; } } false }
+fn next_press() {
+    switch this.phase {
+        "home" => {
+            if this.matched == true { return "next"; }
+            this.shown += 1;
+            if this.shown == 1 { return ["wait", 1.6]; }
+            return #{ act: ["spot", ["table", "kit", "play"][min(this.shown - 2, 2)]], aim: 0.8, rest: 0.4 };
+        }
+        "table" => { return #{ act: ["spot", "back"], aim: 2.4, rest: 0.4 }; }
+        "kit" => { this.shown += 1; return #{ act: ["spot", switch this.shown { 4 => "marks " + random(7), 5 => "sign " + random(8), _ => "done" }], aim: 0.9, rest: 0.5 }; }
+        "team" => {
+            // The best of those who are rested, and a big move that suits them
+            this.shown += 1;
+            if this.shown < 10 { this.shown = 10; return #{ act: ["spot", "auto"], aim: 1.4, rest: 0.8 }; }
+            if this.shown == 11 { let m = this.moves_open(); return #{ act: ["spot", "move " + m[random(m.len())]], aim: 0.9, rest: 0.5 }; }
+            return #{ act: ["spot", "go"], aim: 0.9, rest: 0.6 };
+        }
+        "match" => return this.next_shout(),
+        "train" => {
+            let best = 0; let most = -1;
+            for i in 0..this.offers.len() { let n = 0; for w in this.offers[i].who { if this.five.contains(w) { n += 1; } } if n > most { most = n; best = i; } }
+            return #{ act: ["spot", "train " + best], aim: 1.8, rest: 0.6 };
+        }
+        "join" => { return #{ act: ["spot", "welcome"], aim: 2.0, rest: 0.5 }; }
+        "build" => { let r = this.rooms_left(); return #{ act: ["spot", "room " + r[random(r.len())].id], aim: 2.0, rest: 1.0 }; }
+    }
+    // After a match, a season, or a cup
+    this.matched = true;
+    #{ act: ["spot", "done"], aim: 3.0, rest: 0.5 }
+}
+fn next_shout() {
+    // Each shout beats one and loses to another
+    let want = answer_to(this.shouts[1]);
+    if this.play == "wait" { return #{ act: ["spot", want], aim: 1.6, rest: 0.4 }; }
+    if this.play == "swap" {
+        if this.out < 0 { let least = 0; for i in 1..5 { if this.men[i].e < this.men[least].e { least = i; } } return #{ act: ["spot", "out " + least], aim: 0.9, rest: 0.4 }; }
+        let best = ""; let most = -99.0; for id in this.have { if !this.on_pitch.contains(id) { let w = this.worth_now(id); if w > most { most = w; best = id; } } }
+        return #{ act: ["spot", "in " + best], aim: 0.9, rest: 0.4 };
+    }
+    if this.play != "on" { return (); }
+    if this.shouts[0] != want && this.breath <= 0.0 { return #{ act: ["spot", want], aim: 0.6, rest: 0.4 }; }
+    if this.charge[0] >= 1.0 && this.big == () {
+        let has = this.ball.at >= 0 && this.ball.at < 5;
+        if if this.moves[0] == "wall" { this.ball.at >= 5 && this.ball.z > 8.5 } else { has } { return #{ act: ["spot", "move"], aim: 0.25, rest: 0.6 }; }
+    }
+    if this.left < 45.0 && this.shows("swap") { return #{ act: ["spot", "swap"], aim: 0.6, rest: 0.4 }; }
+    if this.left < 38.0 && !this.fast { return #{ act: ["spot", "fast"], aim: 0.5, rest: 0.3 }; }
+    ()
+}
+
 /* ---- Drawing: small things ---- */
 
 fn draw_badge(shape, mark, c1, c2, x, y, s) {
@@ -1020,7 +1087,7 @@ fn draw_ground() {
         else { solid_block(#{ x: 4.5, y: -1.0, z: 6, w: 130, h: 0.9, d: 130, color: l.grass, look: "water", flow: 0.3 }); }
         solid_block(#{ x: 4.5, y: -0.3, z: 7, w: 18, h: 0.4, d: 22, round: 0.3, color: mix(l.stand, "#ffffff", 0.35), look: "plain" });
         solid_block(#{ x: 4.5, y: -0.08, z: 7, w: 9.7, h: 0.22, d: 14.7, round: 0.08, color: l.line });
-        for k in 0..7 { solid_block(#{ x: 4.5, y: -0.05, z: 1.0 + k * 2.0, w: 9.3, h: 0.2, d: 2.0, color: if k % 2 == 0 { l.turf } else { l.turf2 } }); }
+        for k in 0..7 { solid_block(#{ x: 4.5, y: -0.05, z: 1.0 + k * 2.0, w: 9.3, h: 0.2, d: 2.0, color: if k % 2 == 0 { mix(l.turf, "#ffffff", 0.1) } else { l.turf2 } }); }
         solid_can(#{ x: 4.5, y: 0.045, z: 7, w: 3.1, h: 0.02, color: l.line }); solid_can(#{ x: 4.5, y: 0.05, z: 7, w: 2.86, h: 0.022, color: l.turf2 });
         solid_block(#{ x: 4.5, y: 0.05, z: 7, w: 9.2, h: 0.02, d: 0.12, color: l.line });
         solid_can(#{ x: 4.5, y: 0.054, z: 7, w: 0.5, h: 0.026, color: l.line });
@@ -1060,36 +1127,19 @@ fn draw_hoop(z, color, side) {
     }
 }
 
-// The crowd, five to a piece, which stands up in a wave that goes around, and jumps for a goal
+// The crowd, which grows with the team's cheers, five goos at a time, and many of them in its colors
 fn draw_crowd() {
-    let l = this.the_division();
-    let own = [this.my_color(), this.my_trim(), "#ffd45a", "#ff8fb0", "#8fe08a", "#7fc8ff", "#c9a0ff"];
-    for v in 0..3 {
-        if model("fans " + v, this.kit * 10 + this.trim) {
-            for k in 0..5 { solid_goo(#{ x: -1.9 + k * 0.95 + (luck(v * 9 + k) - 0.5) * 0.2, y: 0, z: 0, size: 0.6 + luck(v * 5 + k) * 0.2, color: own[(v * 3 + k * 2) % (if v == 0 { 2 } else { 7 })], mood: if (k + v) % 2 == 0 { "joy" } else { "happy" } }); }
-            end_model();
-        }
-    }
-    let glad = if this.play == "cheer" && this.scorer < 5 || this.play == "over" && this.score[0] > this.score[1] { 0.5 } else if this.play == "cheer" { 0.12 } else { 0.2 };
-    let speed = if glad > 0.4 { 9.0 } else { 2.4 };
-    let n = 0;
-    let most = limit(7 + this.cheers / 3, 7, 30);
+    let l = this.the_division(); let my = this.my_color(); let trim = this.my_trim();
+    let over = this.play == "over"; let glad = if this.play == "cheer" && this.scorer < 5 || over && this.score[0] > this.score[1] { 1.0 } else if over { 0.3 } else { 0.08 };
+    let map = #{ size: 0.76, colors: [my, trim, "#ffd45a", my, "#ff8fb0", trim, "#7fc8ff"], glad: glad, sad: this.play == "cheer" && this.scorer >= 5 };
+    let most = limit(7 + this.cheers / 3, 7, 30); let n = 0; let sides = []; let back = [];
     for r in 0..min(l.rows, 3) {
-        for k in 0..3 { for s in [-1, 1] {
-            n += 1;
-            if n > most { return; }
-            let z = 1.8 + k * 4.9;
-            let up = max(sin(this.time * speed + (if s < 0 { z } else { 28.0 - z }) * 0.32 + r * 0.2), 0.0);
-            solid_model("fans " + (n % 3), #{ x: 4.5 + s * (5.9 + r * 0.85), y: 0.3 + r * 0.48 + up * up * glad, z: z, turn: s * -62 });
-        } }
-        for k in 0..2 {
-            n += 1;
-            if n > most { return; }
-            let x = 2.0 + k * 5.0;
-            let up = max(sin(this.time * speed + (14.0 + x) * 0.32 + r * 0.2), 0.0);
-            solid_model("fans " + (n % 3), #{ x: x, y: 0.3 + r * 0.48 + up * up * glad, z: -1.4 - r * 0.85 });
-        }
+        for k in 0..3 { for s in [-1, 1] { if n < most { n += 1; for i in 0..5 { sides.push([4.5 + s * (5.9 + r * 0.85), 0.3 + r * 0.48, 1.8 + k * 4.9 + (i - 2) * 0.95, s * -62.0]); } } } }
+        for k in 0..2 { if n < most { n += 1; for i in 0..5 { back.push([2.0 + k * 5.0 + (i - 2) * 0.95, 0.3 + r * 0.48, -1.4 - r * 0.85, 0.0]); } } }
     }
+    // (Two crowds, as one holds no more than 120)
+    map.key = 1; draw_fans(sides, map);
+    if !back.is_empty() { map.key = 2; draw_fans(back, map); }
 }
 
 fn mood_in(i, p) {
@@ -1170,7 +1220,7 @@ fn draw_top() {
         let x = if s == 0 { 0.03 } else { 0.55 };
         rect(x, 0.158, 0.42, 0.066, 0.033, this.shouts[s]);
         shout_sign(this.shouts[s], x + 0.02, 0.169, 0.044, "light");
-        text((if s == 0 { "You: " } else { "Them: " }) + shout_name(this.shouts[s]), x + 0.24, 0.193, 0.031, "light");
+        text((if s == 0 { if demo() { "Us: " } else { "You: " } } else { "Them: " }) + shout_name(this.shouts[s]), x + 0.24, 0.193, 0.031, "light");
     }
     for s in 0..2 { bar(this.charge[s], if s == 0 { 0.15 } else { 0.66 }, 0.095, 0.19, 0.022, "gold"); }
     if this.has_room("tower") && this.plan != this.shouts[1] && this.play == "on" { rect(0.55, 0.23, 0.28, 0.052, 0.026, "shade"); text("Next: " + shout_name(this.plan), 0.69, 0.257, 0.029, "light"); }
@@ -1373,7 +1423,7 @@ fn draw_team() {
         club_badge(c, 0.04, 0.035, 0.11);
         text_left("Against " + c.name, 0.19, 0.06, fits("Against " + c.name, 0.76, 0.055), "light");
         text_left("They like to " + shout_name(c.style) + ". " + shout_name(answer_to(c.style)) + " beats that.", 0.19, 0.115, 0.032, "gold");
-    } else { text("Your goos", 0.5, 0.075, 0.07, "light"); }
+    } else { text(if demo() { "The Goos" } else { "Your goos" }, 0.5, 0.075, 0.07, "light"); }
     // The one tapped last, in words
     let id = this.look_at;
     let c = content("goos")[id];
@@ -1433,7 +1483,7 @@ fn draw_table() {
             text_left(["First round", "Semi-final", "Final"][i], 0.3, y + 0.06, 0.045, "gold");
             club_badge(c, 0.09, y + 0.06, 0.16);
             text_left(c.name, 0.3, y + 0.13, fits(c.name, 0.5, 0.055), "light");
-            text_left(if i < this.cup.round { "You beat them" } else if i == this.cup.round { "Up next" } else { "Waiting" }, 0.3, y + 0.2, 0.038, "light");
+            text_left(if i < this.cup.round { if demo() { "Beaten" } else { "You beat them" } } else if i == this.cup.round { "Up next" } else { "Waiting" }, 0.3, y + 0.2, 0.038, "light");
             if i < this.cup.round { sign("check", 0.82, y + 0.09, 0.09, 0.09, "mint"); }
         }
         text("Lost one? Train once, and play it again.", 0.5, 1.22, 0.04, "light");
@@ -1495,7 +1545,7 @@ fn draw_after() {
     let r = this.last;
     let club = content("clubs")[r.foe];
     if r.won { flat_stage("#2a4fa8", "#7ad0a0"); } else if r.drawn { flat_stage("#3a3f8a", "#8a8fd8"); } else { flat_stage("#2d2558", "#6a6aa8"); }
-    text(if r.won { "You won!" } else if r.drawn { "A draw" } else { "They won this one" }, 0.5, 0.1, if r.won { 0.11 } else { 0.08 }, "light");
+    text(if r.won { if demo() { "A win!" } else { "You won!" } } else if r.drawn { "A draw" } else { "They won this one" }, 0.5, 0.1, if r.won { 0.11 } else { 0.08 }, "light");
     rect(0.1, 0.18, 0.8, 0.2, 0.06, "shade");
     this.my_badge(0.14, 0.215, 0.13); club_badge(club, 0.73, 0.215, 0.13);
     text(r.own + " - " + r.other, 0.5, 0.283, 0.13, "light");
@@ -1514,7 +1564,7 @@ fn draw_after() {
     let style = club.style;
     let says = if r.won { "+" + r.got + " cheers from the crowd" } else if r.most == answer_to(style) { "Right idea. A bit more training will do it." } else { "They like to " + shout_name(style) + ". Try " + shout_name(answer_to(style)) + "." };
     text_box(says, 0.06, 1.2, 0.88, 0.12, 0.046, "light");
-    if r.cup && !r.won { text("You can play it again after training", 0.5, 1.36, 0.042, "gold"); }
+    if r.cup && !r.won { text(if demo() { "It's played again after training" } else { "You can play it again after training" }, 0.5, 1.36, 0.042, "gold"); }
     draw_button(done_button(), "Go on", "good", true);
 }
 
@@ -1579,7 +1629,7 @@ fn draw_season() {
     let r = this.last;
     if r.up { flat_stage("#2a4fa8", "#ffd07a"); } else { flat_stage("#3a3f8a", "#8ab0d8"); }
     let what = content("divisions")[r.division];
-    text(if r.up { nth(r.place) + " place!" } else { "You came " + nth(r.place) }, 0.5, 0.09, 0.09, "light");
+    text(if r.up { nth(r.place) + " place!" } else { if demo() { nth(r.place) + " place" } else { "You came " + nth(r.place) } }, 0.5, 0.09, 0.09, "light");
     text(if r.up && r.division >= 3 { "That's a place in the Color Cup" } else if r.up { "Up to the " + content("divisions")[r.division + 1].name } else { "Everybody stays and has another season" }, 0.5, 0.165, 0.043, "gold");
     this.draw_rows(r.order, r.table, r.clubs, 0.2);
     draw_button(done_button(), "Go on", "good", true);

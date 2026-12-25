@@ -555,7 +555,7 @@
         "id": "goo-hopper",
         "name": "Goo Hopper",
         "category": "Arcade",
-        "description": "Hop from ledge to ledge as the ground speeds up. How far can you get?",
+        "description": "Hop from ledge to ledge through five lands, over springs, cracks, and lifts, as the ground speeds up. How far can you get?",
         "icon": "arrow",
         "theme": "warning"
     },
@@ -587,7 +587,7 @@
         "id": "stack-up",
         "name": "Stack Up",
         "category": "Arcade",
-        "description": "Drop each sliding block onto the tower. Whatever hangs over is cut off.",
+        "description": "Drop each sliding block onto the tower, past clouds and up to the stars. Whatever hangs over is cut off.",
         "icon": "layers",
         "theme": "warning"
     },
@@ -619,7 +619,7 @@
         "id": "slime-snake",
         "name": "Slime Snake",
         "category": "Arcade",
-        "description": "Eat berries and grow without running into the walls or yourself.",
+        "description": "Eat berries, grow, and wriggle down the burrow to a new field, past hedges, open edges, and your own tail.",
         "icon": "spool",
         "theme": "warning"
     },
@@ -627,7 +627,7 @@
         "id": "goo-popper",
         "name": "Goo Popper",
         "category": "Arcade",
-        "description": "Aim and shoot goo to pop groups of three or more of the same color.",
+        "description": "Aim, shoot, and pop groups of three to wake the friends asleep in the goo, over 24 boards and wild ones without end.",
         "icon": "crosshairs",
         "theme": "warning"
     },
@@ -643,7 +643,7 @@
         "id": "brick-splat",
         "name": "Brick Splat",
         "category": "Arcade",
-        "description": "Bounce a ball of goo off your paddle to break every brick.",
+        "description": "Bounce a goo off your paddle through 24 walls, with gifts to catch, friends to wake, and grumpy ones to send packing.",
         "icon": "table",
         "theme": "warning"
     },
@@ -1139,7 +1139,7 @@
         "id": "pairs",
         "name": "Pairs",
         "category": "Memory",
-        "description": "Turn over cards two at a time and find every pair.",
+        "description": "Turn over cards two at a time and find every pair, or try restless cards that move and sets of three.",
         "icon": "cards",
         "theme": "success"
     },
@@ -1147,7 +1147,7 @@
         "id": "echo",
         "name": "Echo",
         "category": "Memory",
-        "description": "Watch and listen, then repeat the pattern. It grows by one every round.",
+        "description": "Four goos sing, and you sing it back. The song grows every round, and some rounds have a twist.",
         "icon": "broadcast",
         "theme": "success"
     },
@@ -1155,7 +1155,7 @@
         "id": "odd-one-out",
         "name": "Odd One Out",
         "category": "Memory",
-        "description": "One blob isn't like the others. Find it before the time runs out, again and again.",
+        "description": "One blob isn't like the others. Find it before time runs out, start a run, and look out for the parties.",
         "icon": "magnifying-glass",
         "theme": "success"
     },
@@ -1163,7 +1163,7 @@
         "id": "quick-tap",
         "name": "Quick Tap",
         "category": "Memory",
-        "description": "Tap the numbers in order as fast as you can.",
+        "description": "Tap the numbers in order as fast as you can, up, down, in two teams, or while they trade places.",
         "icon": "stopwatch",
         "theme": "success"
     },
@@ -1235,7 +1235,7 @@
         "id": "color-sort",
         "name": "Color Sort",
         "category": "Relax",
-        "description": "Pour goo from jar to jar until every jar holds one color.",
+        "description": "Pour goo from jar to jar until every jar holds one color, or wake up sleepy goo that hides its color.",
         "icon": "potion",
         "theme": "success"
     },
@@ -1291,7 +1291,7 @@
         "id": "goo-garden",
         "name": "Goo Garden",
         "category": "Relax",
-        "description": "Mix two colors of goo to grow a plant, and collect all 21.",
+        "description": "Mix two colors of goo to grow a plant, for visitors with odd wishes. There are 42 to find, half of them only by moonlight.",
         "icon": "seedling",
         "theme": "success"
     },
@@ -1307,7 +1307,7 @@
         "id": "color-by-number",
         "name": "Color by Number",
         "category": "Relax",
-        "description": "Fill in a picture one numbered color at a time.",
+        "description": "Fill in a picture one numbered color at a time, with stars that splash paint all around.",
         "icon": "paintbrush",
         "theme": "success"
     },
@@ -1373,6 +1373,14 @@
         "category": "Relax",
         "description": "Pour goo into a mold and stop at the line. Some goo is quick, some keeps growing, and every mold wakes up at the end.",
         "icon": "droplet",
+        "theme": "success"
+    },
+    {
+        "id": "goo-theater",
+        "name": "Goo Theater",
+        "category": "Relax",
+        "description": "Put goos on a stage, choose their moves and lines, and play your show to a house that laughs, gasps, and throws roses.",
+        "icon": "microphone",
         "theme": "success"
     },
     {

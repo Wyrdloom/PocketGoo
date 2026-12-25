@@ -203,6 +203,12 @@ impl Effects {
         if self.calm { 0.0 } else { (self.time * speed + start).sin() }
     }
 
+    /// The time for things that go on moving by themselves, or nothing when calm.
+    pub fn moving(&mut self) -> Option<f32> {
+        self.alive |= !self.calm;
+        (!self.calm).then_some(self.time)
+    }
+
     /// The seconds until a goo next does something by itself, so nothing has to be drawn until then.
     pub fn rest(&self) -> Option<f32> {
         (!self.calm && !self.goos.is_empty()).then_some(self.rest.max(0.05))
@@ -331,6 +337,23 @@ impl Effects {
             text.size *= spring_out(words.age * 4.0);
             text.color[3] *= ((1.0 - words.age) * 3.0).min(1.0);
             text.align = Align::Center;
+            // (All of it stays in view, however long it is and however high it began)
+            let wide = text.text.chars().count() as f32 * text.size * 0.56;
+            if wide > 0.94 { text.size *= 0.94 / wide; }
+            // (On a wide screen, what rises beside the board stays there)
+            if (0.0..=1.0).contains(&text.x) {
+                let half = wide.min(0.94) / 2.0 + 0.03;
+                text.x = text.x.clamp(half, 1.0 - half);
+            }
+            text.y = text.y.max(text.size * 0.6 + 0.01);
+            // Pale words have a dark edge, so they can be read on snow, sand, and clouds too
+            let [red, green, blue, seen] = text.color;
+            if red * 0.3 + green * 0.59 + blue * 0.11 > 0.45 {
+                let far = text.size * 0.045;
+                for (x, y) in [(-far, -far), (far, -far), (-far, far), (far, far * 1.6)] {
+                    out.push(Item::Text(Text { x: text.x + x, y: text.y + y, color: [0.1, 0.07, 0.2, seen * 0.6], ..text.clone() }));
+                }
+            }
             out.push(Item::Text(text));
         }
     }

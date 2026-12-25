@@ -275,10 +275,22 @@ Draw a way down for every plane, seaplane, and copter without a close call, at f
 Run the lift in three tall houses. Take every goo to their floor before they get bored, and make small wishes come true.
 
 </app-game-tile>
+<app-game-tile game="goo-popper" icon="crosshairs" image="/img/games/goo-popper/preview.webp" theme="warning">
+<a slot="name" href="/games/goo-popper">Goo Popper</a>
+
+Aim, shoot, and pop groups of three to wake the friends asleep in the goo, over 24 boards and wild ones without end.
+
+</app-game-tile>
 <app-game-tile game="sticky-climb" icon="arrows-move" image="/img/games/sticky-climb/preview.webp" theme="warning">
 <a slot="name" href="/games/sticky-climb">Sticky Climb</a>
 
 Pull back, let go, and stick. Fling a stretchy goo from wall to wall, up a tower with 20 floors and a sky without end.
+
+</app-game-tile>
+<app-game-tile game="brick-splat" icon="table" image="/img/games/brick-splat/preview.webp" theme="warning">
+<a slot="name" href="/games/brick-splat">Brick Splat</a>
+
+Bounce a goo off your paddle through 24 walls, with gifts to catch, friends to wake, and grumpy ones to send packing.
 
 </app-game-tile>
 <app-game-tile game="goo-bounce" icon="moon" image="/img/games/goo-bounce/preview.webp" theme="warning">
@@ -380,13 +392,13 @@ Look at the room, blink, and find what a cheeky goo has moved, swapped, or taken
 <app-game-tile game="pairs" icon="cards" image="/img/games/pairs/preview.webp" theme="success">
 <a slot="name" href="/games/pairs">Pairs</a>
 
-Turn over cards two at a time and find every pair.
+Turn over cards two at a time and find every pair, or try restless cards that move and sets of three.
 
 </app-game-tile>
 <app-game-tile game="quick-tap" icon="stopwatch" image="/img/games/quick-tap/preview.webp" theme="success">
 <a slot="name" href="/games/quick-tap">Quick Tap</a>
 
-Tap the numbers in order as fast as you can.
+Tap the numbers in order as fast as you can, up, down, in two teams, or while they trade places.
 
 </app-game-tile>
 <app-game-tile game="timeline" icon="calendar" image="/img/games/timeline/preview.webp" theme="tertiary">

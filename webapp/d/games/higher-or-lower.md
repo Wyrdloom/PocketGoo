@@ -16,17 +16,17 @@ Which is taller, wider, or larger? Ten quick questions.
 <app-guide>
 <app-guide-step number="1" image="/img/games/higher-or-lower/1.webp" ratio="0.893">
 
-Read the question, then tap your answer.
+Read the question, then tap your answer. The first ones are easy, and the last ones are close calls worth 3 points each.
 
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/higher-or-lower/2.webp" ratio="0.893">
 
-Both numbers are shown once you've answered.
+You have three stars. Tap **Double it?** before you answer to use one, and a right answer counts twice.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/higher-or-lower/3.webp" ratio="0.893">
 
-There are ten questions. How many can you get right?
+Both numbers are shown once you've answered. There are ten questions.
 
 </app-guide-step>
 </app-guide>
@@ -39,9 +39,9 @@ Everyone gets the same daily game, and a new one starts at midnight. Press **New
 
 ## Controls
 
-On a keyboard: move with the arrow keys, press Enter to answer, and N for the next question.
+On a keyboard: move with the arrow keys and press Enter to answer. Press D to double, and N for the next question.
 
-With a controller, on a phone or a computer: move with the stick or D-pad and press A to answer, and Y for the next question. Start pauses.
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to answer, X to double, and Y for the next question. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -50,6 +50,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 ## Tips
 
 - Picture the two things side by side before you answer.
+- Doubling a late question you're sure of is worth far more than doubling an early one.
 - Maps can mislead you. Many flat maps make countries far from the equator look larger than they are.
 
 </webui-content>

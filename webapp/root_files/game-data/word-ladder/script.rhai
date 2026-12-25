@@ -1,8 +1,9 @@
 // Word Ladder: change one letter at a time to get from one word to another.
-// `steps` is the words so far, and `typed` the next one.
+// `steps` is the words so far, and `typed` the next one. `tip` is a hint for the word it was asked at: first which letter to
+// change, and then what to.
 
 fn start(puzzle) {
-    #{ from: puzzle.from.to_upper(), to: puzzle.to.to_upper(), best: puzzle.steps, answer: puzzle.solution, steps: [puzzle.from.to_upper()], typed: "", says: "", hints: 0 }
+    #{ from: puzzle.from.to_upper(), to: puzzle.to.to_upper(), best: puzzle.steps, answer: puzzle.solution, steps: [puzzle.from.to_upper()], typed: "", says: "", hints: 0, tip: (), looking: false }
 }
 
 fn last() { this.steps[this.steps.len() - 1] }
@@ -11,6 +12,46 @@ fn differ(a, b) {
     let count = 0;
     for i in 0..a.len() { if a.sub_string(i, 1) != b.sub_string(i, 1) { count += 1; } }
     count
+}
+
+// Every common word one letter away, for the search: [the step, the word]
+fn words_from(word) {
+    if word == this.to { return true; }
+    let known = content("words"); let low = word.to_lower(); let all = [];
+    for i in 0..low.len() {
+        let before = low.sub_string(0, i); let after = low.sub_string(i + 1);
+        for letter in "abcdefghijklmnopqrstuvwxyz" { let next = before + letter + after; if next != low && is_word(next) && known.contains(next) { let big = next.to_upper(); all.push([big, big]); } }
+    }
+    all
+}
+
+// The first press says which letter to change, and the second what to
+fn hint() {
+    if this.tip != () && this.tip.word == this.last() {
+        if this.tip.more { return; }
+        this.tip.more = true; this.hints += 1;
+        this.says = "Make it " + this.tip.next.sub_string(this.tip.at, 1) + ".";
+        sound("idea");
+        return;
+    }
+    this.looking = true;
+    this.says = "Let me think...";
+}
+
+// A little of the search each frame, so nothing waits for it
+fn on_frame(seconds) {
+    if this.looking != true { return false; }
+    let found = this.search("ladder to " + this.to, "words_from", this.last(), 12);
+    if !found.done { return true; }
+    this.looking = false;
+    if found.left < 1 { this.says = "I know no way on from " + this.last() + ". Take it back with Del."; sound("no"); return true; }
+    let next = found.steps[0][0]; let at = 0;
+    while next.sub_string(at, 1) == this.last().sub_string(at, 1) { at += 1; }
+    this.tip = #{ word: this.last(), next: next, at: at, more: false };
+    this.hints = (this.hints ?? 0) + 1;
+    this.says = "Change the " + ["first", "second", "third", "fourth", "fifth"][at] + " letter. " + found.left + (if found.left == 1 { " step to go." } else { " steps to go." });
+    sound("idea");
+    true
 }
 
 fn enter() {
@@ -27,6 +68,8 @@ fn enter() {
 
 fn on_button(id) {
     this.says = "";
+    if id == "hint" { this.typed = ""; this.hint(); return true; }
+    this.looking = false;
     switch id {
         "enter" => this.enter(),
         "back" => {
@@ -41,10 +84,23 @@ fn on_button(id) {
     true
 }
 
+// What a demo does: which letter to change, as a hint says it, and then the word
+fn next_press() {
+    let at = this.answer.map(|w| w.to_upper()); let i = at.index_of(this.last());
+    let next = at[if at[0] == this.from { i + 1 } else { i - 1 }];
+    if this.tip == () || this.tip.word != this.last() {
+        let k = 0; while next.sub_string(k, 1) == this.last().sub_string(k, 1) { k += 1; }
+        this.tip = #{ word: this.last(), next: next, at: k, more: true };
+        this.says = "Change the " + ["first", "second", "third", "fourth", "fifth"][k] + " letter.";
+        return ["wait", 1.3];
+    }
+    #{ act: ["spot", next.sub_string(this.typed.len(), 1).to_lower()], aim: 0.3, rest: 0.1 }
+}
+
 fn finished() {
     if this.last() != this.to { return false; }
     let took = this.steps.len() - 1;
-    #{ won: true, text: if took <= this.best { "Solved in " + took + " steps. It can't be done in fewer!" } else { "Solved in " + took + " steps. It can be done in " + this.best + "." } }
+    #{ won: true, text: "Solved in " + took + " steps" + (if this.hints > 0 { " and " + this.hints + (if this.hints == 1 { " hint" } else { " hints" }) } else { "" }) + (if took <= this.best { ". It can't be done in fewer!" } else { ". It can be done in " + this.best + "." }) }
 }
 
 fn status() { if this.says != "" { this.says } else { "Get from " + this.from + " to " + this.to + ". Steps: " + (this.steps.len() - 1) + ". Fewest: " + this.best } }
@@ -71,14 +127,22 @@ fn draw() {
     for side in [-1, 1] { rect(0.5 + side * half - 0.016, 0.0, 0.032, 0.945, 0.016, "rail"); }
     for i in 0..7 { plain_rect(0.5 - half, 0.08 + i * size, half * 2, 0.02, 0.008, "rung"); }
     let at = if this.last() == this.to { 0.02 + (min(this.steps.len(), 5) - 1) * size } else { 0.02 + (min(this.steps.len(), 5)) * size };
-    goo(#{ name: "climber", x: 0.5 - half - 0.155, y: glide("climber", at), size: 0.125, color: "climber" });
+    goo(#{ name: "climber", x: 0.5 - half - 0.155, y: glide("climber", at), size: 0.125, color: "climber", mood: if this.last() == this.to { "joy" } else if this.looking == true { "surprised" } else { "" } });
     for i in from..this.steps.len() {
         this.tiles(this.steps[i], glide("s" + i, y), size, if i == 0 { "end" } else { "tile" }, if i > 0 { this.steps[i - 1] } else { "" });
         y += size;
     }
     if this.last() != this.to {
         this.tiles(this.typed, y, size, "blank", "");
+        // The letter a hint is about
+        if this.tip != () && this.tip.word == this.last() && this.typed == "" {
+            let x = 0.5 - this.to.len() * size / 2 + this.tip.at * size; let by = 0.004 * wave(1.6, 0);
+            frame(x - by, y - by, size + by * 2.0, size + by * 2.0, size * 0.16, 0.012, "changed");
+            text(if this.tip.more { this.tip.next.sub_string(this.tip.at, 1) } else { "?" }, x + size / 2, y + size * 0.53, size * 0.5, fade("ink", 0.55));
+        }
         this.tiles(this.to, 0.8, size, "end", "");
+        // Letters that are in place already get a check
+        for i in 0..this.to.len() { if this.last().sub_string(i, 1) == this.to.sub_string(i, 1) { let x = 0.5 - this.to.len() * size / 2 + (i + 1) * size; let g = 0.05 * grow("in" + i + this.last()); oval(x - 0.018 - g / 2, 0.822 - g / 2, g, g, "rail"); plain_sign("check", x - 0.018 - g * 0.35, 0.822 - g * 0.35, g * 0.7, g * 0.7, "keytext"); } }
         if from > 0 { text_left("" + from + " more", 0.02, 0.05, 0.04, "ink"); }
     }
 }

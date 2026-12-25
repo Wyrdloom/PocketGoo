@@ -1,6 +1,6 @@
 //! The puzzle makers: every puzzle has exactly one answer, and the same seed always makes the same one.
 
-use fabric_engine_web::kit;
+use fabric_engine_web::{Player, kit};
 use serde_json::{Value, json};
 use std::time::Instant;
 
@@ -209,4 +209,43 @@ fn a_parking_lot_takes_as_many_slides_as_it_says() {
             assert_eq!(slides, least, "{level} {seed}");
         }
     }
+}
+
+/// A save has only its puzzle's seed, and a day's puzzle is everybody's, so however quickly lots are looked through, each seed
+/// has to give the lot it always gave.
+#[test]
+fn a_parking_lots_seed_always_gives_the_same_lot() {
+    let sizes = [(8, 4), (10, 9), (11, 14)];
+    for (level, seed, moves, wanted) in [
+        (0, 1, 7, "202 153d 442 122d 303d 142d 422 533"),
+        (0, 2, 4, "202 102 122 143d 222d 303d 032 152d"),
+        (0, 3, 7, "202 133d 042 142d 343d 522 253d 222d"),
+        (1, 1, 9, "202 242d 152d 423 042 033d 012 303d 322 352d"),
+        (1, 2, 12, "222 143d 302 402d 322 542 522 112d 442 422"),
+        (1, 3, 10, "212 142d 032d 232d 343d 512 153d 022d 042 422"),
+        (2, 1, 17, "222 032d 442d 333d 503 142d 103d 252d 012d 042 022d"),
+        (2, 2, 15, "202 003 053d 043d 222d 442 422 302d 512 542 342"),
+        (2, 3, 17, "212 143d 303 042 252d 422 412d 533 022d 442 032d"),
+    ] {
+        let (cars, least) = sizes[level];
+        let puzzle = made("parking", &json!({ "rows": 6, "cols": 6, "cars": cars, "moves": least }), seed);
+        let cars: Vec<_> = puzzle["cars"].as_array().unwrap().iter().map(|car| format!("{}{}{}{}", car["row"], car["col"], car["len"], if car["down"] == true { "d" } else { "" })).collect();
+        assert_eq!((puzzle["moves"].as_i64(), cars.join(" ").as_str()), (Some(moves), wanted), "{level} {seed}");
+    }
+}
+
+/// `narrowed` leaves the places that nothing said rules out, for things that are all in different ones.
+#[test]
+fn whats_said_of_things_narrows_down_where_they_are() {
+    let script = r#"
+        fn start(puzzle) {
+            // Four rooms in a row: 0 is right of 1, 2 is beside 0, and 3 isn't in the first
+            let right = [[0, 1, 2, 4], [2, 4, 8, 0]]; let beside = [[2, 5, 10, 4], [2, 5, 10, 4]];
+            #{ sure: narrowed([15, 1, 15, 14], [[right, 0, 1], [beside, 2, 0]]), open: narrowed([15, 15], []), alone: narrowed([3, 3, 7], []) }
+        }
+        fn draw() { }
+        fn finished() { false }
+    "#;
+    let game = Player::new(&json!({ "name": "Test", "background": "#ffffff" }).to_string(), script, 0, 1, "").unwrap();
+    assert_eq!(game.state(), json!({ "sure": [2, 1, 4, 8], "open": [15, 15], "alone": [3, 3, 4] }));
 }

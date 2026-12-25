@@ -11,6 +11,9 @@ fn step() { 0.016666667 }
 fn half_wide() { 1.9 }
 fn home() { 7.6 }
 fn front_pin() { -11.0 }
+// Where the lane ends, and the front of the padded wall on the other side of the pit
+fn lane_end() { -15.1 }
+fn pad() { -17.75 }
 
 fn start(puzzle) {
     let me = #{ screen: "menu", mode: "ten", talk: [], told: [], said: 0, time: 0.0, over: 0.0, phase: "aim", x: 0.0, aim: 0.0, power: 0.6, trick: "", sling: (), keys: false, lean: 0.0, goos: [], things: [], solids: [], doors: [], now: (), taken: 0,
@@ -75,7 +78,7 @@ fn begin_ten(friends, foe) {
     this.mode = "ten"; this.screen = "play"; this.friends = friends; this.foe = foe;
     this.players = [];
     for i in 0..friends { this.players.push(new_player("you", i)); }
-    if friends > 1 { this.players[0].name = "Blue"; }
+    if friends > 1 || demo() { this.players[0].name = "Blue"; }
     if foe > 0 { this.players.push(new_player("foe", foe - 1)); }
     this.turn = 0; this.frame = 0;
     this.now = #{ theme: "alley", parts: [["pins", 0, front_pin(), 4]], tricks: [], name: "Ten Pins" };
@@ -111,11 +114,11 @@ fn set_up() {
     for p in this.now.parts { if p[0] == "gap" { gaps.push(p); } }
     gaps.sort(|a, b| if a[1] > b[1] { -1 } else { 1 });
     let ends = []; for g in gaps { ends.push([from, g[1] + g[2] / 2.0]); from = g[1] - g[2] / 2.0; }
-    ends.push([from, -16.5]);
+    ends.push([from, lane_end()]);
     for e in ends { this.add_solid(0, -0.25, (e[0] + e[1]) / 2.0, half_wide() * 2.0, 0.5, e[0] - e[1], #{ show: "lane", grip: 0.35, bounce: 0.1 }); }
     // What's beside it, and behind the pins
-    for s in [-1, 1] { this.add_solid(s * 3.0, 0.0, -3.0, 0.4, 1.4, 28.0, #{ show: "side", bounce: 0.3 }); }
-    this.add_solid(0, 0.8, -17.6, 6.4, 3.4, 0.6, #{ show: "back", bounce: 0.05, grip: 1.0 });
+    for s in [-1, 1] { this.add_solid(s * 3.0, 0.0, -3.5, 0.4, 1.4, 29.0, #{ show: "side", bounce: 0.3 }); }
+    this.add_solid(0, 1.2, pad() - 0.3, 6.4, 5.0, 0.6, #{ show: "back", bounce: 0.0, grip: 0.0 });
     for p in this.now.parts { this.place(p); }
 }
 fn place(p) {
@@ -216,6 +219,8 @@ fn one_step() {
     let list = this.goos + this.things;
     if wind != 0.0 && !(this.goos.len() > 0 && this.goos[0].z < front_pin() + 1.0) { for i in 0..this.goos.len() { list[i].vx += wind * dt; } }
     list = tumble(list, #{ floor: -1.1, pull: 22, solids: this.moving_solids(this.time) }, dt);
+    // Past the end of the lane there's a pit, and what lands in it stays: the pad behind it takes all the speed out
+    for i in 0..list.len() { if list[i].z < lane_end() && list[i].vz > 0.0 { list[i].vz = 0.0; } }
     let n = this.goos.len(); let was = this.standing();
     this.goos = list.extract(0, n); this.things = list.extract(n);
     let hit = 0.0;
@@ -226,7 +231,7 @@ fn one_step() {
     if this.mode == "lane" && now == 0 && this.won == 0 { this.keep_lane(); }
     // It's over once all of it lies still, or after a while
     let still = true;
-    for g in this.goos { if g.z > -16.4 && g.y > -0.5 && distance(0, 0, g.vx, g.vz) > 0.35 { still = false; } }
+    for g in this.goos { if g.z > lane_end() && g.y > -0.5 && distance(0, 0, g.vx, g.vz) > 0.35 { still = false; } }
     for t in this.things { if !t.asleep && t.y > -0.5 && t.up > 0.2 { still = false; } }
     this.calm = if still { this.calm + dt } else { 0.0 };
     if (this.calm > 0.6 && this.rolled > 1.2) || this.rolled > 9.0 { this.rolled_out(); }
@@ -237,7 +242,8 @@ fn rolled_out() {
     this.phase = "after"; this.hush = 1.5;
     if this.mode == "lane" {
         let left = this.standing();
-        if left == 0 || this.won > 0 { this.lane_done(); return; }
+        // (A demo doesn't stay on a lane that won't come down)
+        if left == 0 || this.won > 0 || demo() && this.thrown >= 5 { this.lane_done(); return; }
         this.say(if fell == 0 { pick(content("misses")) } else { left + " to go!" });
         this.hush = 0.9;
         return;
@@ -247,8 +253,8 @@ fn rolled_out() {
     let these = frames_of(p.rolls)[this.frame];
     let k = these.len() - 1;
     let m = mark_of(these, k, this.frame);
-    if m == "X" { this.say("Strike!"); sound("strike"); fireworks(["star", "hero", "second", "light"], 0.5); if this.trick == "" && p.tricks.len() < 3 { for t in ["big", "split", "sticky"] { if !p.tricks.contains(t) { p.tricks.push(t); break; } } } }
-    else if m == "/" { this.say("Spare!"); sound("spare"); fireworks(["star", "light"], 0.5); }
+    if m == "X" { this.say("Strike!"); sound("strike"); sound("cheer"); fireworks(["star", "hero", "second", "light"], 0.5); if this.trick == "" && p.tricks.len() < 3 { for t in ["big", "split", "sticky"] { if !p.tricks.contains(t) { p.tricks.push(t); break; } } } }
+    else if m == "/" { this.say("Spare!"); sound("spare"); sound("cheer"); fireworks(["star", "light"], 0.5); }
     else { this.say(if fell == 0 { pick(content("misses")) } else { fell + if fell == 1 { " pin" } else { " pins" } }); }
     this.players[this.turn] = p;
     if this.frame == 9 && this.turn == this.players.len() - 1 && frame_done(these, 9) { this.keep_game(); }
@@ -266,7 +272,8 @@ fn go_on_playing() {
     this.next_roll();
 }
 fn game_done() {
-    this.frame = 9; this.turn = 0; this.screen = "end"; this.phase = "done"; sound("win");
+    this.show_wait = 5.0;
+    this.frame = 9; this.turn = 0; this.screen = "end"; this.phase = "done"; sound("win"); sound("cheer");
     this.keep_game();
     if this.foe > 0 && this.beats_foe() { this.tell("beat" + this.foe); }
 }
@@ -284,8 +291,9 @@ fn keep_lane() {
     this.reached = max(this.reached, this.lane + 1);
 }
 fn lane_done() {
+    this.show_wait = 4.0;
     if this.won == 0 { this.keep_lane(); }
-    this.screen = "end"; this.phase = "done"; sound("win"); fireworks(["star", "hero", "second", "light"], 0.5);
+    this.screen = "end"; this.phase = "done"; sound("win"); sound("cheer"); fireworks(["star", "hero", "second", "light"], 0.5);
     if this.lane == content("lanes").len() { this.tell("end"); }
 }
 // After a good many goos it's fine to go on
@@ -294,11 +302,16 @@ fn may_go_on() { this.mode == "lane" && this.phase == "aim" && this.thrown >= th
 /* ---- Time ---- */
 
 fn on_frame(seconds) {
+    if demo() { return this.demo_frame(seconds); }
     if this.talk_frame(seconds) { return true; }
     if this.screen != "play" { return false; }
+    this.play_frame(seconds)
+}
+fn play_frame(seconds) {
     this.note_time = max(this.note_time - seconds, 0.0);
     if this.phase == "aim" {
         this.time += seconds;
+        if demo() { this.demo_aims(seconds); return true; }
         if this.is_foe() { this.foe_aims(seconds); return true; }
         // Held keys move and turn it a little at a time
         let move = 0.0; if this.held_way("ArrowLeft") || pressing("left") { move -= 1.0; } if this.held_way("ArrowRight") || pressing("right") { move += 1.0; }
@@ -308,10 +321,10 @@ fn on_frame(seconds) {
     }
     if this.phase == "roll" {
         let lean = 0.0;
-        if !this.is_foe() {
+        if !this.is_foe() && !demo() {
             if this.held_way("ArrowLeft") { lean -= 1.0; } if this.held_way("ArrowRight") { lean += 1.0; }
             for f in fingers() { lean = if f.x < 0.4 { -1.0 } else if f.x > 0.6 { 1.0 } else { 0.0 }; }
-        } else if this.plan != () { lean = this.foe_leans(); }
+        } else if this.plan != () { lean = if demo() { this.demo_leans() } else { this.foe_leans() }; }
         this.lean = lean;
         this.over = min(this.over + seconds, 0.07);
         while this.over >= step() && this.phase == "roll" { this.over -= step(); this.one_step(); }
@@ -340,8 +353,8 @@ fn foe_aims(seconds) {
     if this.think > 1.5 { this.x = this.plan[0]; this.aim = this.plan[1]; this.power = this.plan[2]; this.throw_goo(); }
 }
 // Some of them lean too, back toward where they meant to go
-fn foe_leans() {
-    let much = content("foes")[this.players[this.turn].foe].leans;
+fn foe_leans() { this.leans_by(content("foes")[this.players[this.turn].foe].leans) }
+fn leans_by(much) {
     if much == 0.0 || this.goos.len() != 1 { return 0.0; }
     let g = this.goos[0]; if g.vz > -2.0 { return 0.0; }
     let miss = g.x + g.vx * (g.z - this.plan[4]) / -g.vz - this.plan[3];
@@ -363,6 +376,115 @@ fn good_roll(off) {
     }
     let true_x = to_x; to_x += wrong.call();
     [x, atan(to_x - x, home() - z), limit(0.72 + wrong.call() * 0.3, 0.3, 1.0), true_x, z]
+}
+
+/* ---- A demo ---- */
+// Both sides of ten pins play as the best of the computer's goos does, and then some trick lanes, and so on for ever. Each
+// roll shows where it's aimed for a second first, starts a little wide, and is leaned back in, so that it curves
+
+fn best_foe() { content("foes").len() - 1 }
+fn demo_match() {
+    this.trick = ""; this.charging = false; this.keys = false; this.note_time = 0.0; this.lanes_left = 0;
+    this.begin_ten(1, best_foe() + 1);
+    this.players[0].name = "Blue";
+}
+// The lanes made by hand, the liveliest first, and then those without end
+fn demo_lane(k) { let order = [11, 5, 8, 2, 12, 9, 4, 6, 10, 7, 3, 1]; if k < order.len() { order[k] } else { k + 1 } }
+fn demo_begin_lane() {
+    this.trick = "";
+    this.begin_lane(demo_lane(this.lanes_shown));
+    this.players[0].name = "Blue";
+    this.lanes_shown += 1; this.lanes_left -= 1;
+}
+fn demo_frame(seconds) {
+    if this.demo_run != true { this.demo_run = true; this.lanes_shown = 0; this.demo_match(); }
+    else if this.screen == "play" { this.play_frame(seconds); }
+    else {
+        this.show_wait -= seconds;
+        if this.show_wait <= 0.0 {
+            if this.screen == "end" && this.mode == "ten" {
+                // The map of the trick lanes shows for a moment, on the way to some of them
+                let n = demo_lane(this.lanes_shown);
+                this.reached = max(this.reached, n); this.page = limit((n - 1) / lanes_each(), 0, lane_pages() - 1);
+                this.lanes_left = 3; this.screen = "map"; this.show_wait = 2.0;
+            } else if this.screen == "map" || this.screen == "end" && this.lanes_left > 0 { this.demo_begin_lane(); }
+            else { this.demo_match(); }
+        }
+    }
+    // (Nobody is there to read the story)
+    if this.talking() { this.hush(); }
+    true
+}
+fn demo_aims(seconds) {
+    if this.plan == () { this.was_at = [this.x, this.aim, this.power]; this.trick = ""; this.plan = this.demo_plan(); this.think = 0.0; }
+    this.think += seconds;
+    let plan = this.plan;
+    if this.think > 0.3 && this.trick != plan[5] { this.trick = plan[5]; if this.trick != "" { sound(this.trick); } }
+    // It goes there the way a hand would, and then keeps still to be looked at
+    let part = limit((this.think - 0.3) / 0.8, 0.0, 1.0); part = part * part * (3.0 - 2.0 * part);
+    this.x = this.was_at[0] + (plan[0] - this.was_at[0]) * part;
+    this.aim = this.was_at[1] + (plan[1] - this.was_at[1]) * part;
+    this.power = this.was_at[2] + (plan[2] - this.was_at[2]) * part;
+    // (A door that slides is waited for)
+    if this.think > 2.1 && (this.think > 9.0 || this.doors_open(plan)) { this.throw_goo(); }
+}
+// Whether every door will be out of the way once the goo gets to it
+fn doors_open(plan) {
+    let pace = throw_speed(plan[2]);
+    for d in this.doors {
+        let s = this.solids[d[0]]; let far = home() - s.z;
+        let at = d[1] + (d[2] - d[1]) * (0.5 - 0.5 * cos((this.time + far / pace) / d[3] * 6.283185));
+        if abs(plan[0] + tan(plan[1]) * far - at) <= s.w / 2.0 + 0.55 { return false; }
+    }
+    true
+}
+// [where to stand, which way, how hard, where it should get to, how far down, the trick, where leaning may begin]
+fn demo_plan() {
+    let off = content("foes")[best_foe()].off;
+    let wrong = || (random() + random() - 1.0) * off * 0.5;
+    let left = this.things.filter(|t| t.show == "pin" && !fallen(t));
+    if left.len() == 0 { return [0.0, 0.0, 0.7, 0.0, front_pin(), "", 7.6]; }
+    let mid = 0.0; for t in left { mid += t.x / left.len(); }
+    let wide = 0.0; for t in left { wide = max(wide, abs(t.x - mid)); }
+    let best = left[0]; for t in left { if t.z - abs(t.x) * 0.1 > best.z - abs(best.x) * 0.1 { best = t; } }
+    let ten = this.mode == "ten"; let full = ten && left.len() >= 9;
+    let some = this.tricks(); let trick = "";
+    if full { let want = if this.frame == 1 { "sticky" } else if this.frame == 3 { "big" } else if this.frame == 5 { "split" } else { "" }; if some.contains(want) { trick = want; } }
+    else if left.len() > 1 && wide > 0.9 && some.contains("split") { trick = "split"; }
+    else if left.len() > 1 && some.contains("big") { trick = "big"; }
+    else if (left.len() > 2 || ten && left.len() > 1) && some.contains("sticky") { trick = "sticky"; }
+    let side = if random(2) == 0 { 1.0 } else { -1.0 };
+    let x = 0.0; let to = 0.0; let z = best.z + 0.5;
+    if full { x = side * 0.75; to = side * 0.12; }
+    else if ten { to = best.x - limit(mid - best.x, -0.34, 0.34) * 0.6; x = limit(to * 0.5 + side * 0.4, -1.2, 1.2); }
+    else {
+        // A trick lane: a new place to stand after each miss
+        x = if this.thrown == 0 && left.len() >= 9 { 0.75 } else { (random() + random() - 1.0) * 1.2 };
+        to = best.x + limit(mid - best.x, -0.3, 0.3) * 0.7;
+    }
+    if trick == "split" { to = mid; }
+    to += wrong.call() * if ten { 1.0 } else { 0.5 };
+    // Ten pins has nothing in the way, so it can start wide and curve back. (Halves can't be leaned)
+    let wide_of = if ten && trick != "split" { if x > to { -0.55 } else { 0.55 } } else { 0.0 };
+    let aim = limit(atan(to + wide_of - x, home() - z), -0.3, 0.3);
+    // Around what stands in the way: past it on the open side first, then over to the pin
+    let past = 7.6;
+    for s in this.solids {
+        if (s.show == "wall" || s.show == "post") && s.z > best.z {
+            let half = s.w / 2.0 + 0.5;
+            if abs(x + tan(aim) * (home() - s.z) - s.x) < half {
+                let by = if abs(s.x) < 0.2 { side } else if s.x > 0.0 { -1.0 } else { 1.0 };
+                by = limit(s.x + by * (half + 0.12), -1.7, 1.7);
+                x = limit(by, -1.35, 1.35); aim = atan(by - x, home() - s.z); past = s.z + 0.2;
+            }
+        }
+    }
+    let power = if past < 7.0 { 0.45 } else if ten { 0.85 } else { 0.75 };
+    [x, aim, limit(power + wrong.call() * 0.2, 0.3, 1.0), to, z, trick, past]
+}
+fn demo_leans() {
+    if this.goos.len() != 1 || this.goos[0].z >= this.plan[6] || this.goos[0].z <= this.plan[4] { return 0.0; }
+    this.leans_by(content("foes")[best_foe()].leans)
 }
 
 /* ---- Pressing things ---- */
@@ -400,7 +522,7 @@ fn spots() {
         return all;
     }
     let all = [#{ id: "menu", x: 0.03, y: 0.03, w: 0.11, h: 0.11, label: if this.mode == "ten" { "The menu" } else { "The map" } }];
-    if this.phase == "aim" && !this.is_foe() {
+    if this.phase == "aim" && (!this.is_foe() || demo()) {
         let some = this.tricks();
         for i in 0..some.len() { all.push(#{ id: "trick " + some[i], x: 0.5 + (i - some.len() / 2.0) * 0.2 + 0.01, y: h - 0.16, w: 0.18, h: 0.14, label: trick_name(some[i]) + if this.trick == some[i] { ", chosen" } else { "" } }); }
         if this.may_go_on() { all.push(#{ id: "leave", x: 0.27, y: 0.17, w: 0.46, h: 0.09, label: "Go on to the next lane, with one star" }); }
@@ -552,6 +674,7 @@ fn draw() {
     sunlight(t.sun[0], t.sun[1], t.sun[2], t.sun[3]);
     if model("hall " + this.now.theme) { this.draw_hall(t); end_model(); }
     solid_model("hall " + this.now.theme, #{ x: 0, y: 0, z: 0 });
+    this.draw_crowd(t);
     this.draw_lane(t);
     this.draw_things(t);
     this.draw_goos(t);
@@ -574,7 +697,7 @@ fn draw_hall(t) {
             solid_block(#{ x: s * 8.2, y: 3, z: -6, w: 0.8, h: 10, d: 44, color: t.wall, look: if this.now.theme == "gloom" { "stone" } else { "plain" } });
             for i in 0..6 {
                 let z = 6 - i * 5.0;
-                if this.now.theme == "gloom" { solid_can(#{ x: s * 6.6, y: 2, z: z, w: 1.1, h: 7, color: "#6d58a0", look: "stone" }); solid_can(#{ x: s * 5.6, y: 1.2, z: z, w: 0.4, h: 0.5, top: 1.3, color: "#3b2c5c" }); solid_can(#{ x: s * 5.6, y: 1.75, z: z, w: 0.36, h: 0.7, top: 0.05, color: "#ff9a3a", look: "glow" }); }
+                if this.now.theme == "gloom" { solid_can(#{ x: s * 6.6, y: 2, z: z, w: 1.1, h: 7, color: "#6d58a0", look: "stone" }); solid_can(#{ x: s * 5.6, y: 2.5, z: z, w: 0.4, h: 0.5, top: 1.3, color: "#3b2c5c" }); solid_can(#{ x: s * 5.6, y: 3.05, z: z, w: 0.36, h: 0.7, top: 0.05, color: "#ff9a3a", look: "glow" }); }
                 else { solid_block(#{ x: s * 7.6, y: 2.4, z: z, w: 0.2, h: 0.3, d: 3.6, round: 0.12, color: ["#ff5fa8", "#5fe0ff", "#ffd84a"][i % 3], look: "glow" }); solid_block(#{ x: s * 7.6, y: 3.6, z: z, w: 0.2, h: 0.16, d: 3.6, round: 0.08, color: ["#5fe0ff", "#ffd84a", "#ff5fa8"][i % 3], look: "glow" }); solid_star(#{ x: s * 7.5, y: 1.0, z: z, w: 1.1, h: 1.1, d: 0.2, turn: -s * 90, color: t.lamp, look: "glow" }); }
             }
         }
@@ -582,11 +705,38 @@ fn draw_hall(t) {
     // The front, where the goos wait
     solid_block(#{ x: 0, y: -0.3, z: 11.8, w: 6.4, h: 0.6, d: 3.6, round: 0.1, color: t.edge });
     // The house over the pins
-    for s in [-1, 1] { solid_block(#{ x: s * 3.35, y: 1.1, z: -13.6, w: 0.5, h: 4.6, d: 8.0, round: 0.12, color: t.edge }); }
+    for s in [-1, 1] { solid_block(#{ x: s * 3.35, y: 1.1, z: -14.7, w: 0.5, h: 4.6, d: 10.2, round: 0.12, color: t.edge }); }
     solid_block(#{ x: 0, y: 4.1, z: -9.7, w: 7.2, h: 1.5, d: 0.6, round: 0.25, color: t.sign });
     for i in 0..5 { solid_star(#{ x: (i - 2) * 1.3, y: 4.1, z: -9.36, w: 0.8, h: 0.8, d: 0.14, color: if i % 2 == 0 { t.lamp } else { "#ffffff" }, look: "glow" }); }
-    solid_block(#{ x: 0, y: 1.0, z: -17.6, w: 6.4, h: 5.0, d: 0.6, color: t.dark });
-    for s in [-1, 1] { solid_block(#{ x: s * 3.0, y: 0.0, z: -3, w: 0.4, h: 1.4, d: 28, round: 0.1, color: t.edge }); for i in 0..14 { solid_ball(#{ x: s * 3.0, y: 0.74, z: 10 - i * 2.0, size: 0.17, color: if i % 2 == 0 { t.lamp } else { "#ffffff" }, look: "glow" }); } }
+    solid_block(#{ x: 0, y: 1.2, z: pad() - 1.9, w: 6.4, h: 5.2, d: 0.6, color: t.dark });
+    // (A gallery over the pit, with a rail, and floors for the benches along the lane)
+    solid_block(#{ x: 0, y: -0.2, z: pad() - 0.95, w: 6.2, h: 2.0, d: 1.3, color: mix(t.dark, t.sign, 0.25) });
+    solid_block(#{ x: 0, y: 0.98, z: pad() - 0.3, w: 6.1, h: 0.62, d: 0.18, round: 0.08, color: t.edge }); solid_block(#{ x: 0, y: 1.32, z: pad() - 0.3, w: 6.2, h: 0.12, d: 0.26, round: 0.05, color: t.lamp, look: "glow" });
+    for s in [-1, 1] { solid_block(#{ x: s * 4.45, y: -0.55, z: -1.8, w: 2.3, h: 1.1, d: 16.6, round: 0.08, color: mix(t.edge, t.dark, 0.35) }); }
+    // The pit at the end of the lane, with a soft pad on the wall behind it
+    solid_block(#{ x: 0, y: -1.2, z: (lane_end() + pad()) / 2.0, w: 6.0, h: 0.2, d: lane_end() - pad() + 0.2, color: mix(t.dark, "#000000", 0.45) });
+    solid_block(#{ x: 0, y: -0.62, z: lane_end() - 0.03, w: 5.6, h: 0.96, d: 0.06, color: mix(t.dark, "#000000", 0.25) });
+    for i in 0..6 { solid_block(#{ x: (i - 2.5) * 0.93, y: -0.4, z: pad() - 0.12, w: 0.91, h: 1.4, d: 0.26, round: 0.12, color: if i % 2 == 0 { t.sign } else { mix(t.sign, t.dark, 0.35) } }); }
+    // A sunburst on the wall behind the pins, and lamps up the sides, so the pins stand out against something
+    for i in 0..9 { let a = (i - 4) * 0.36; solid_block(#{ x: sin(a) * 2.6, y: 0.9 + cos(a) * 2.6, z: pad() - 1.58, w: 0.62, h: 3.2, d: 0.04, roll: a * 57.29578, color: mix(t.dark, t.sign, if i % 2 == 0 { 0.62 } else { 0.4 }) }); }
+    solid_can(#{ x: 0, y: 1.1, z: pad() - 1.54, w: 2.7, h: 0.1, tilt: 90, color: mix(t.dark, t.lamp, 0.8), look: "glow" }); solid_can(#{ x: 0, y: 1.1, z: pad() - 1.48, w: 2.2, h: 0.1, tilt: 90, color: mix(t.dark, t.sign, 0.75) });
+    for s in [-1, 1] { for i in 0..3 { solid_block(#{ x: s * 3.05, y: 1.0, z: -10.6 - i * 2.2, w: 0.1, h: 2.8, d: 0.16, round: 0.04, color: if i % 2 == 0 { t.lamp } else { t.trim }, look: "glow" }); } }
+    for s in [-1, 1] { solid_block(#{ x: s * 3.0, y: 0.0, z: -3.5, w: 0.4, h: 1.4, d: 29, round: 0.1, color: t.edge }); for i in 0..14 { solid_ball(#{ x: s * 3.0, y: 0.74, z: 10 - i * 2.0, size: 0.17, color: if i % 2 == 0 { t.lamp } else { "#ffffff" }, look: "glow" }); } }
+}
+
+// Those who came to watch: on benches along the lane, and in a gallery over the pit, where they see the pins fall
+fn cheering() {
+    if this.screen == "end" { return 1.0; }
+    if this.note_time <= 0.0 || this.phase == "roll" { return 0.0; }
+    let left = this.standing();
+    if left == 0 || this.note == "Strike!" || this.note == "Spare!" { 1.0 } else { (this.taken - left) * 0.08 }
+}
+fn draw_crowd(t) {
+    let glad = this.cheering(); let sad = this.phase == "after" && this.note_time > 0.0 && glad == 0.0;
+    for s in [-1, 1] {
+        for k in 0..2 { draw_stand(#{ x: s * 4.0, y: 0.0, z: -5.4 + k * 8.4, turn: s * -90, seats: 8 - k * 2, rows: 2, size: 0.85, color: t.trim, glad: glad, sad: sad, key: k * 2 + s + 3 }); }
+    }
+    draw_stand(#{ x: 0, y: 0.72, z: pad() - 0.85, seats: 6, rows: 1, size: 0.86, gap: 0.92, full: 1.0, steps: false, glad: glad, sad: sad, key: 9 });
 }
 
 fn draw_lane(t) {
@@ -595,6 +745,8 @@ fn draw_lane(t) {
         switch s.show {
             "lane" => {
                 solid_block(#{ x: s.x, y: s.y, z: s.z, w: s.w, h: s.h, d: s.d, round: 0.05, color: t.lane });
+                // (Narrow boards, no two next to each other alike, with a groove between)
+                for k in 0..9 { solid_block(#{ x: (k - 4) * 0.39, y: 0.0015, z: s.z, w: 0.372, h: 0.006, d: s.d - 0.06, color: mix(t.lane, if k % 2 == 0 { "#ffffff" } else { t.floor }, 0.06 + luck(k + 3) * 0.13) }); }
                 for k in [-1, 1] { solid_block(#{ x: k * 1.82, y: 0.004, z: s.z, w: 0.1, h: 0.012, d: s.d - 0.1, color: t.trim, look: "glow" }); }
             }
             "wall" => { solid_block(#{ x: s.x, y: s.y, z: s.z, w: s.w, h: s.h, d: s.d, round: 0.08, color: "#ff7a5c" }); solid_block(#{ x: s.x, y: s.y + s.h / 2.0, z: s.z, w: s.w + 0.06, h: 0.12, d: s.d + 0.06, round: 0.05, color: "#ffffff" }); }
@@ -691,6 +843,7 @@ fn draw_words(t) {
     }
     if this.note_time > 0.0 { let g = grow("note" + this.thrown + this.note); let big = this.note == "Strike!" || this.note == "Spare!"; let size = if big { 0.15 } else { 0.07 }; let wide = min(this.note.len() * size * 0.56 + 0.1, 0.94); rect(0.5 - wide / 2.0 * g, 0.5 - size * 0.8 * g, wide * g, size * 1.6 * g, 0.05, if big { "#ff4f8f" } else { "shade" }); text(this.note, 0.5, 0.5, fits(this.note, 0.86, size) * g, "light"); }
     if this.phase != "aim" { return; }
+    if demo() { if this.think > 0.3 { rect(0.9, 0.55, 0.06, 0.5, 0.03, "shade"); let p = 0.48 * this.power; rect(0.91, 1.04 - p, 0.04, p, 0.02, if this.power > 0.8 { "#ff5f4f" } else { "#7fe08a" }); } if this.mode == "ten" { hint(this.players[this.turn].name + " rolls", h - 0.3); } return; }
     if this.is_foe() { hint(this.players[this.turn].name + " rolls", h - 0.3); return; }
     let sling = this.sling != () && this.sling.way == "up";
     if sling || this.charging { rect(0.9, 0.55, 0.06, 0.5, 0.03, "shade"); let p = 0.48 * this.power; rect(0.91, 1.04 - p, 0.04, p, 0.02, if this.power > 0.8 { "#ff5f4f" } else { "#7fe08a" }); }
@@ -718,15 +871,15 @@ fn draw_sheet() {
 
 fn draw_end() {
     if this.mode == "lane" {
-        draw_card(#{ title: if this.won > 1 { "All down!" } else { "Lane done" }, good: true, stars: this.won, goo: "hero", says: "You rolled " + this.thrown + if this.thrown == 1 { " goo" } else { " goos" } + if this.won < 3 { ". Three stars take " + this.now.stars[0] } else { "" } }, this.end_buttons());
+        draw_card(#{ title: if this.won > 1 { "All down!" } else { "Lane done" }, good: true, stars: this.won, goo: "hero", says: (if demo() { "Blue" } else { "You" }) + " rolled " + this.thrown + if this.thrown == 1 { " goo" } else { " goos" } + if this.won < 3 { ". Three stars take " + this.now.stars[0] } else { "" } }, this.end_buttons());
         return;
     }
     let mine = total_of(this.players[0].rolls); let best = 0; let who = 0;
     for i in 0..this.players.len() { let n = total_of(this.players[i].rolls); if n > best { best = n; who = i; } }
     let same = 0; for p in this.players { if total_of(p.rolls) == best { same += 1; } }
-    let title = if this.players.len() == 1 { "You scored " + mine } else if same > 1 { "It's a tie!" } else if this.foe > 0 { if who == 0 { "You win!" } else { this.players[1].name + " wins" } } else { this.players[who].name + " wins!" };
-    let says = if this.players.len() == 1 { if mine >= this.best { "Your best yet" } else { "Your best is " + this.best } } else { let w = ""; for i in 0..this.players.len() { w += (if i > 0 { ", " } else { "" }) + this.players[i].name + " " + total_of(this.players[i].rolls); } w };
-    draw_card(#{ title: title, good: this.foe == 0 || who == 0, goo: this.players[who].color, says: says }, this.end_buttons());
+    let title = if this.players.len() == 1 { (if demo() { "Blue" } else { "You" }) + " scored " + mine } else if same > 1 { "It's a tie!" } else if this.foe > 0 && !demo() { if who == 0 { "You win!" } else { this.players[1].name + " wins" } } else { this.players[who].name + " wins!" };
+    let says = if this.players.len() == 1 { if mine >= this.best { if demo() { "A new best" } else { "Your best yet" } } else { (if demo() { "The best is " } else { "Your best is " }) + this.best } } else { let w = ""; for i in 0..this.players.len() { w += (if i > 0 { ", " } else { "" }) + this.players[i].name + " " + total_of(this.players[i].rolls); } w };
+    draw_card(#{ title: title, good: this.foe == 0 || who == 0 || demo(), goo: this.players[who].color, says: says }, this.end_buttons());
 }
 
 fn draw_menu() {
@@ -743,7 +896,7 @@ fn draw_menu() {
         if s.id.starts_with("friends") { let n = parse_int(s.id.sub_string(7)); rect(s.x, s.y, s.w, s.h, 0.045, "light"); let c = ["hero", "second", "third", "fourth"]; for k in 0..n { goo(#{ name: "fr" + n + k, x: s.x + 0.14 - n * 0.031 + k * 0.062, y: s.y + 0.012, size: 0.062, color: c[k], loose: 0.3 }); } text(n + " friends", s.x + 0.14, s.y + 0.1, 0.04, "ink"); }
     }
     text("Against the computer", 0.5, 0.678, 0.042, "light"); text("On one screen, taking turns", 0.5, 1.0, 0.042, "light");
-    if this.best > 0 { text("Your best: " + this.best, 0.5, 1.235, 0.045, "#ffe89a"); }
+    if this.best > 0 { text((if demo() { "Best: " } else { "Your best: " }) + this.best, 0.5, 1.235, 0.045, "#ffe89a"); }
 }
 fn draw_lane_map() {
     if this.page == 0 { plain_rect(0, 0, 1, view_height(), "#8fd4ff"); pool(0, 0.95, 1, 0.7, 0.05, "#2f9fd0"); } else { plain_rect(0, 0, 1, view_height(), "#4a3488"); for i in 0..10 { sign("star", luck(i) * 0.95, luck(i + 30) * 1.2, 0.03, 0.03, fade("#ffe89a", 0.6)); } }

@@ -361,3 +361,31 @@ fn no_press_after_the_last_move_loses_the_win() {
         race(&mut game, Hands::Careful);
     });
 }
+
+#[test]
+fn a_demo_plays_race_after_race_by_itself() {
+    let mut game = open("mud-goo-racing", 0, 3).unwrap();
+    game.set_demo(true);
+    let (mut places, mut shopped, mut told, mut frames) = (Vec::new(), false, false, 0);
+    let mut last = String::new();
+    // (The whole cup, and on into the next season)
+    while !(game.state()["season"] == 5 && game.state()["screen"] == "race") {
+        game.frame(0.05).unwrap();
+        if frames % 10 == 0 { common::calls_nobody_you(&mut game); }
+        frames += 1;
+        if frames % 10 != 0 { continue; }
+        let state = game.state();
+        let screen = state["screen"].as_str().unwrap().to_string();
+        shopped |= screen == "garage";
+        told |= !state["talk"].as_array().unwrap().is_empty();
+        if screen == "end" && last != "end" { places.push((state["track"].as_i64().unwrap(), state["pay"][0]["place"].as_i64().unwrap(), state["shops"][0]["build"]["drive"].as_str().unwrap().to_string())); }
+        last = screen;
+        assert!(frames < 80_000, "it stopped: {places:?} {state}");
+        assert!(!game.pointer(fabric_engine_web::PointerPhase::Down, 0.5, 0.95).unwrap());
+    }
+    println!("{places:?}");
+    assert!(shopped && told);
+    assert_eq!(places.len(), TRACKS as usize, "{places:?}");
+    assert!(places.iter().filter(|one| one.1 <= 3).count() >= 6, "it doesn't race like somebody good: {places:?}");
+    for drive in DRIVES { assert!(places.iter().any(|one| one.2 == drive), "{drive} was never used: {places:?}"); }
+}

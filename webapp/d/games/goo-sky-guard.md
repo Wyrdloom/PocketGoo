@@ -41,7 +41,12 @@ Purple blobs split into three on the way down, and dark ones need two bursts. Ca
 </app-guide-step>
 <app-guide-step number="6" image="/img/games/goo-sky-guard/6.webp" ratio="0.667">
 
-You get points for every house and splat you have left after a wave. When the last house is gone, the village has fallen.
+Let friends on parachutes land. They rebuild a house, or give you 100 points.
+
+</app-guide-step>
+<app-guide-step number="7" image="/img/games/goo-sky-guard/7.webp" ratio="0.667">
+
+You get points for every house and splat you have left after a wave. If the last house falls, you try the same wave again.
 
 </app-guide-step>
 </app-guide>
@@ -54,9 +59,9 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move the sight with the arrow keys and press Space to launch.
+On a keyboard: move the sight with the arrow keys and press Space to launch. M opens the map.
 
-With a controller, on a phone or a computer: move the sight with the stick or D-pad. A launches. Start pauses.
+With a controller, on a phone or a computer: move the sight with the stick or D-pad. A launches. Y opens the map. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -64,10 +69,13 @@ With a controller, on a phone or a computer: move the sight with the stick or D-
 
 ## Tips
 
+- The map takes you back to any wave for the stars you missed.
 - Wait until two or three blobs are close together, and catch them with one burst.
 - Pop the purple ones high up, before they split.
 - A blob that's going to land on an empty lot does no harm. Let it.
 - The outer slingshots are faster at reaching the corners.
+- One splat that pops five blobs gives a splat back to every slingshot.
+- Every fifth wave brings a giant. Its lights show how many more bursts it needs.
 
 </webui-content>
 </webui-tabs>

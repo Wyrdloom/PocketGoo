@@ -150,8 +150,9 @@ fn playing() { let n = 0; for b in this.balls { if b.mode != "lane" { n += 1; } 
 /* ---- Time ---- */
 
 fn on_frame(seconds) {
+    if demo() { this.demo_frame(seconds); }
     if this.talk_frame(seconds) { return true; }
-    if this.screen != "play" { return false; }
+    if this.screen != "play" { return demo(); }
     this.lay_course();
     this.look_hands();
     this.aims = this.wanted().map(|w| [w[1], w[2]]);
@@ -199,6 +200,7 @@ fn look_hands() {
     let l = held("ArrowLeft") || held("a") || held("z"); let r = held("ArrowRight") || held("d") || held("m");
     for f in fingers() { if f.x < 0.5 { l = true; } else { r = true; } }
     if held(" ") || held("ArrowDown") { if this.waiting() { r = true; } }
+    if demo() { l = this.auto.hands[0]; r = this.auto.hands[1]; }
     if (l && !this.left_on) || (r && !this.right_on) {
         sound("flip");
         // The lights in the lanes move along with every flip
@@ -528,6 +530,7 @@ fn draw() {
     this.draw_parts(t);
     this.draw_balls(t);
     this.draw_words(t);
+    this.draw_demo();
     this.draw_talk();
 }
 
@@ -536,9 +539,15 @@ fn draw_still(t) {
     solid_block(#{ x: 0, y: -1.6, z: 0, w: 70, h: 2.2, d: 70, color: t.ground, look: t.ground_look });
     solid_block(#{ x: 0, y: -0.28, z: 0.3, w: 11.2, h: 0.5, d: 20.2, round: 0.24, color: t.frame });
     solid_block(#{ x: 0, y: -0.06, z: 0.3, w: 10.6, h: 0.12, d: 19.6, round: 0.05, color: t.floor });
+    // A paler field inside a deep border
+    solid_block(#{ x: middle(), y: 0.0, z: 2.9, w: 8.0, h: 0.008, d: 13.4, round: 0.0, color: mix(t.floor, t.inlay, 0.45) });
+    solid_can(#{ x: middle(), y: 0.0, z: -3.6, w: 8.0, h: 0.008, color: mix(t.floor, t.inlay, 0.45) });
     // Inlays: rings around the middle, and rays from the flippers
     for i in 0..4 { solid_can(#{ x: middle(), y: 0.004 + i * 0.004, z: -3.4, w: 7.6 - i * 1.7, h: 0.012, color: if i % 2 == 0 { t.inlay } else { t.floor } }); }
     for i in 0..7 { let a = (i - 3) * 0.3; solid_block(#{ x: middle() + sin(a) * 4.6, y: 0.003, z: 7.2 - cos(a) * 4.6, w: 0.16, h: 0.012, d: 4.2, turn: -a * 57.29578, color: t.inlay }); }
+    // Stars down the middle, which light up nothing and fill the bare part
+    for i in 0..4 { solid_star(#{ x: middle() + [-1.7, 1.7, -0.85, 0.85][i], y: 0.012, z: [2.6, 2.6, 4.2, 4.2][i], w: 1.0 - (i / 2) * 0.25, h: 1.0 - (i / 2) * 0.25, d: 0.012, tilt: -90, color: mix(t.inlay, t.trim, 0.3) }); }
+    solid_star(#{ x: middle(), y: 0.012, z: 1.2, w: 1.5, h: 1.5, d: 0.012, tilt: -90, color: mix(t.inlay, t.sling, 0.45) });
     solid_block(#{ x: 4.6, y: 0.006, z: 2.6, w: 0.75, h: 0.016, d: 12.2, color: t.inlay });
     for i in 0..5 { for s in [-1, 1] { solid_block(#{ x: 4.6 + s * 0.13, y: 0.018, z: 6.4 - i * 2.2, w: 0.42, h: 0.016, d: 0.13, turn: s * -40.0, color: t.trim }); } }
     let k = 0;
@@ -705,6 +714,11 @@ fn draw_balls(t) {
         let k = b.hurt ?? 0.0;
         let map = #{ name: "ball" + b.n, x: b.x, y: y, z: b.z, w: size * (1.0 + k * 0.28), h: size * (1.0 - k * 0.24), color: if b.friend == true { "friend" } else { "hero" }, eyes: if b.friend == true { "one" } else { "round" }, foot: 0.0, tilt: -42, loose: 0.8, clear: 0.35, mood: if b.mode == "lane" { "happy" } else if k > 0.4 { "dizzy" } else if v > 13.0 { "surprised" } else if b.z > 5.5 && b.vz > 2.0 { "worried" } else { "joy" } };
         if b.mode == "lane" { map.h = size * (1.0 - this.power * 0.35); map.w = size * (1.0 + this.power * 0.22); map.mood = if this.power > 0.6 { "worried" } else { "happy" }; map.z = b.z + this.power * 0.3; }
+        // A pale light under it, and a tail behind a fast one, so it's never lost on a dark table
+        if b.mode == "play" {
+            solid_can(#{ x: b.x, y: 0.05, z: b.z + 0.05, w: size * 1.6, h: 0.06, round: 0.03, color: "#eaf6ff", look: "glow" });
+            if v > 4.0 { for i in 1..4 { solid_ball(#{ x: b.x - b.vx * i * 0.022, y: y + size * 0.34, z: b.z - b.vz * i * 0.022, size: size * (0.86 - i * 0.18), color: fade("#ffffff", 0.42 - i * 0.1) }); } }
+        }
         solid_goo(map);
         if this.safe > 0.0 && b.mode == "play" && b.friend != true { solid_ball(#{ x: b.x, y: y + size * 0.5, z: b.z, size: size * 1.35, color: fade("#e8fbff", 0.16 + 0.1 * min(this.safe, 1.0)) }); }
     }
@@ -755,7 +769,7 @@ fn draw_end(t) {
         return;
     }
     let s = t.stars;
-    let says = if this.lost == 0 { "And you never lost a goo!" } else if this.won < 3 { "You lost " + this.lost + ". " + (if this.won == 2 { "Three" } else { "Two" }) + " stars allow " + (if this.won == 2 { s[0] } else { s[1] }) + "." } else { "You lost only " + this.lost + "." };
+    let says = if demo() { if this.lost == 0 { "And not one goo got away!" } else { "Goos that rolled away: " + this.lost } } else if this.lost == 0 { "And you never lost a goo!" } else if this.won < 3 { "You lost " + this.lost + ". " + (if this.won == 2 { "Three" } else { "Two" }) + " stars allow " + (if this.won == 2 { s[0] } else { s[1] }) + "." } else { "You lost only " + this.lost + "." };
     draw_card(#{ title: t.cheer, good: true, stars: this.won, goo: "hero", says: says }, this.end_buttons());
 }
 
@@ -797,4 +811,36 @@ fn draw_isle(t, i) {
     solid_ball(#{ x: 0, y: 0.7, z: 0.1, size: 0.36, color: t.sling });
     let k = 0;
     for s in t.isle { k += 1; let one = #{ scenery: [[s[0], s[1], s[2], s[3], s[4]]] }; this.scenery(one); }
+}
+
+/* ---- A demo: it joins a table's tale halfway, and hits a goo that comes down over a flipper ---- */
+
+fn demo_table(n) { this.demo_open(n); this.begin(n % 4, "tale"); this.mission = 3; this.hush(); this.auto.hands = [false, false]; this.auto.spot = 1.2; }
+fn demo_frame(seconds) {
+    if this.auto == () { this.demo_table(0); }
+    if this.talk.len() > 0 { this.hush(); }
+    if this.screen == "end" {
+        if this.demo_waits(seconds) { return; }
+        if this.auto.aim == "on" { this.demo_table(this.auto.n + 1); }
+        else if this.auto.aim == "end" { this.auto.ring = card_spots(this.end_buttons())[0]; this.demo_aims("on", 0.8); }
+        else { this.demo_aims("end", 3.2); }
+        return;
+    }
+    let hands = [false, false]; let far = true; let waits = true;
+    for b in this.balls { if b.z > 4.0 { far = false; } if b.mode != "lane" { waits = false; } }
+    // (Never quite the same moment twice, so the goos go everywhere)
+    if far { this.auto.spot = 0.8 + random() * 0.75; }
+    if waits { hands[1] = this.ready && this.power < 0.35 + (this.next % 4) * 0.15; }
+    else { for b in this.balls {
+        if b.mode != "play" { continue; }
+        let x = b.x - middle(); let lies = 6.12 + max(2.3 - abs(x), 0.0) * 0.53;
+        if b.z + b.vz * 0.04 > lies - 0.2 && b.z < lies + 0.5 && b.vz > -1.0 && abs(x) < if b.vz > 6.0 { 1.9 } else { this.auto.spot } { hands[if x > 0.0 { 1 } else { 0 }] = true; }
+    } }
+    this.auto.hands = hands;
+}
+// The thumbs, at both sides
+fn draw_demo() {
+    if !demo() || this.auto == () { return; }
+    if this.screen == "play" { let y = view_height() - 0.16; draw_finger(0.1, y, this.left_part); draw_finger(0.9, y, max(this.right_part, this.power)); }
+    this.draw_demo_plan("light");
 }

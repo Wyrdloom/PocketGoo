@@ -33,6 +33,7 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Start again with four goos? You'll lose everyone you've found.",
     "settings": {
         "mix_time": 1.15

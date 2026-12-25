@@ -1,6 +1,7 @@
 {
     "name": "Goo Tactics",
     "order": 3,
+    "demo": true,
     "category": "Strategy",
     "icon": "chess-pawn",
     "description": "Lead a small squad of goos, turn by turn. See what every foe will do next, then stretch, stick, bounce, and split your way out of it.",

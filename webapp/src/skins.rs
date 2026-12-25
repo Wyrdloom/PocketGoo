@@ -1,8 +1,8 @@
-use crate::renderer::program;
+use crate::renderer::{Program, program};
 use fabric_engine_web::{doodle::DOTS, soft::{EACH, Soft}};
 use std::{collections::HashMap, rc::Rc};
 use wasm_bindgen::JsValue;
-use web_sys::{WebGl2RenderingContext as Gl, WebGlBuffer, WebGlProgram, WebGlTexture, WebGlVertexArrayObject};
+use web_sys::{WebGl2RenderingContext as Gl, WebGlBuffer, WebGlTexture, WebGlVertexArrayObject};
 
 /// How many drawings go side by side in the picture that holds them all, and how many of those there are.
 const ACROSS: usize = 6;
@@ -101,8 +101,8 @@ struct Made {
 
 /// Draws soft shapes: the ones a script made of parts, or of a drawing.
 pub struct Skins {
-    pub program: WebGlProgram,
-    pub dark: WebGlProgram,
+    pub program: Program,
+    pub dark: Program,
     made: HashMap<usize, Made>,
     drawings: Option<WebGlTexture>,
 }
@@ -198,7 +198,7 @@ impl Skins {
         let program = if dark { &self.dark } else { &self.program };
         gl.use_program(Some(program));
         gl.bind_vertex_array(Some(&made.layout));
-        let at = |name: &str| gl.get_uniform_location(program, name);
+        let at = |name: &str| program.at(gl, name);
         gl.uniform3f(at("u_low").as_ref(), shape.low[0], shape.low[1], shape.low[2]);
         gl.uniform3f(at("u_high").as_ref(), shape.high[0], shape.high[1], shape.high[2]);
         if !dark {

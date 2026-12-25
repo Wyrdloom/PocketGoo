@@ -205,25 +205,87 @@ fn a_saved_game_carries_on_as_it_was() {
     });
 }
 
-/// `cargo test --release -- --ignored --nocapture how_long` prints each game's slowest opening and drawing.
+/// The slowest of a few things, in thousandths of a second of processor time, and which it was.
+#[derive(Default)]
+struct Slowest { all: Vec<(f64, String)> }
+
+impl Slowest {
+    fn time<T>(&mut self, what: impl std::fmt::Display, run: impl FnOnce() -> T) -> T {
+        let began = common::worked();
+        let given = run();
+        self.all.push(((common::worked() - began).as_secs_f64() * 1000.0, what.to_string()));
+        given
+    }
+    fn worst(&self) -> (f64, &str) {
+        self.all.iter().max_by(|a, b| a.0.total_cmp(&b.0)).map_or((0.0, "-"), |(took, what)| (*took, what))
+    }
+    fn usual(&self) -> f64 { self.all.iter().map(|(took, _)| took).sum::<f64>() / self.all.len().max(1) as f64 }
+}
+
+/// Opening a game, going to later levels of its own, and its demo's frames, each with the longest wait there is.
+fn waits(id: &str, levels: usize) -> [Slowest; 3] {
+    use serde_json::json;
+    let [mut opens, mut goes, mut frames] = [Slowest::default(), Slowest::default(), Slowest::default()];
+    for level in 0..levels {
+        for seed in [1, 2, 3, 20_811, 20_812] { opens.time(format_args!("level {level} seed {seed}"), || open(id, level, seed).unwrap()); }
+    }
+    let data: serde_json::Value = serde_json::from_str(&common::read(id, "game.json")).unwrap();
+    let game = open(id, 0, 1).unwrap();
+    let first = game.levels_by_hand() + 1;
+    let numbers: Vec<u64> = (0..12).chain((12..200).step_by(9)).collect();
+    if !data["recipe"].is_null() {
+        for n in &numbers { goes.time(format_args!("made {}", first + n), || game.made_level(first + n).ok()); }
+    }
+    let start = game.state();
+    if start["trek"]["reached"].is_number() {
+        let mut go = |spot: &str, n: u64, day: u64| {
+            let mut game = open(id, 0, 1).unwrap();
+            game.set_today(day as i64);
+            let mut set = json!({ "trek": common::map_of(n as i64, 0) });
+            if start["talk"].is_array() { set["talk"] = json!([]); }
+            game.act(&json!(["set", set])).unwrap();
+            let Some((x, y)) = game.spots().iter().find(|s| s.id == spot).map(|s| s.middle()) else { return };
+            game.pointer(PointerPhase::Down, x, y).unwrap();
+            goes.time(format_args!("{spot} {}", if spot == "today" { day } else { n }), || { game.pointer(PointerPhase::Up, x, y).unwrap(); game.frame(0.02).unwrap(); });
+        };
+        for n in (1..60).step_by(3).chain((60..200).step_by(20)) { go("play", n, 20_811); }
+        for day in 20_811..20_831 { go("today", 2, day); }
+    }
+    for stage in [2, 3, 5, 7, 11, 16, 24, 40, 70, 99] {
+        let Some((set, button)) = later(id, stage) else { break };
+        let mut game = open(id, 0, stage as u64).unwrap();
+        if game.act(&json!(["set", set])).is_err() { continue; }
+        game.items(false).unwrap();
+        let press = match button { "Enter" => json!(["key", "Enter"]), "a cell" => json!(["cell", 0, 0]), spot => json!(["spot", spot]) };
+        goes.time(format_args!("stage {stage}"), || game.act(&press).unwrap());
+    }
+    let mut game = open(id, 0, 1).unwrap();
+    game.set_demo(true);
+    for frame in 0..2400 {
+        frames.time(format_args!("{:.1} s", f64::from(frame) * 0.05), || { game.frame(0.05).unwrap(); game.items(false).unwrap(); let _ = game.scene(); });
+    }
+    [opens, goes, frames]
+}
+
+/// Prints how long a player waits, by the processor's time, with the longest waits first. GAMES=one,two picks some.
 #[test]
 #[ignore = "It only prints times"]
 fn how_long_games_take() {
-    for (id, levels) in games() {
-        let (mut open_time, mut draw_time) = (std::time::Duration::ZERO, std::time::Duration::ZERO);
-        for level in 0..levels {
-            for seed in 1..6 {
-                let began = std::time::Instant::now();
-                let mut player = open(&id, level, seed).unwrap();
-                open_time = open_time.max(began.elapsed());
-                play_wildly(&mut player, &mut Random::new(seed), 30).unwrap();
-                let began = std::time::Instant::now();
-                player.items(true).unwrap();
-                draw_time = draw_time.max(began.elapsed());
-            }
-        }
-        println!("{id}: opens in {open_time:.1?}, draws in {draw_time:.1?}");
-    }
+    let some = std::env::var("GAMES").unwrap_or_default();
+    let all: Vec<_> = games().into_iter().filter(|(id, _)| some.is_empty() || some.split(',').any(|one| one == id)).collect();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let done = std::sync::Mutex::new(Vec::new());
+    // (Only a few at once, since they slow each other down)
+    std::thread::scope(|scope| for _ in 0..4 { scope.spawn(|| while let Some((id, levels)) = all.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+        let Ok(parts) = std::panic::catch_unwind(|| waits(id, *levels)) else { continue };
+        let worst = parts.iter().map(|part| part.worst().0).fold(0.0, f64::max);
+        let said = ["opens", "goes on", "demo"].iter().zip(&parts).map(|(name, part)| format!("{name} {:.0} ms, at worst {:.0} ({})", part.usual(), part.worst().0, part.worst().1)).collect::<Vec<_>>();
+        eprintln!("{id}: {worst:.0} ms");
+        done.lock().unwrap().push((worst, format!("{id}: {}", said.join("; "))));
+    }); });
+    let mut done = done.into_inner().unwrap();
+    done.sort_by(|a, b| b.0.total_cmp(&a.0));
+    for (_, line) in done { println!("{line}"); }
 }
 
 /// Whatever can be pressed can be reached with only a controller's stick, A, and the button that goes between the board
@@ -321,4 +383,63 @@ fn reset_never_takes_earlier_stages_away() {
         again.reset().unwrap();
         assert_eq!(again.state()["stage"], 5);
     }
+}
+
+/// Saves made by another version of the games, such as the published one, open in this version and can be played on.
+/// OLD is a folder with its game-data: `git archive HEAD webapp/root_files/game-data | tar -x -C /some/folder`, then
+/// `OLD=/some/folder/webapp/root_files/game-data cargo test --release --test all -- --ignored saves_of_another`. GAME=id limits it.
+#[test]
+#[ignore = "Needs the games of another version"]
+fn saves_of_another_version_can_be_played_on() {
+    let old = std::path::PathBuf::from(std::env::var("OLD").expect("OLD is a folder with another version's game-data"));
+    let words = std::fs::read_to_string(old.join("words.txt")).unwrap_or_default();
+    each_game(|id, level| {
+        let read = |name: &str| std::fs::read_to_string(old.join(id).join(name)).ok();
+        let (Some(data), Some(script)) = (read("game.json"), read("script.rhai")) else { return Ok(()) };
+        if read("game.json") == Some(common::read(id, "game.json")) && script == common::read(id, "script.rhai") {
+            return Ok(());
+        }
+        let was: serde_json::Value = serde_json::from_str(&data).map_err(|e| e.to_string())?;
+        if level >= was["levels"].as_array().map_or(1, |all| all.len().max(1)) {
+            return Ok(());
+        }
+        // (A short run or a puzzle that was begun may start again, but what a game keeps for good may not)
+        let kept = was["keep"] == true;
+        let guide: serde_json::Value = serde_json::from_str(&read("guide.json").unwrap_or_default()).unwrap_or_default();
+        let new = |seed: u64| Player::new(&data, &script, level, seed, &words).map(|mut player| { player.set_today(20_800); player });
+        // At the start, after wild play, and at each place its guide shows
+        let mut saves = Vec::new();
+        for seed in 1..=3 {
+            let Ok(mut player) = new(seed) else { return Err(String::from("The old version doesn't open on this engine")) };
+            saves.push((seed, "at the start".to_string(), player.save()));
+            for more in 1..=2 {
+                if play_wildly(&mut player, &mut Random::new(seed), 40).is_err() { break; }
+                saves.push((seed, format!("after {} wild steps", more * 40), player.save()));
+            }
+        }
+        if guide["level"].as_u64().unwrap_or(0) == level as u64 {
+            let seed = guide["seed"].as_u64().unwrap_or(1);
+            let mut player = new(seed)?;
+            let preview = serde_json::json!({ "fresh": true, "do": guide["preview"] });
+            for (n, step) in guide["steps"].as_array().into_iter().flatten().chain([&preview]).enumerate() {
+                if step["fresh"] == true { player = new(seed)?; }
+                for part in ["do", "show"] {
+                    if step[part].as_array().into_iter().flatten().any(|action| player.act(action).is_err()) { break; }
+                    saves.push((seed, format!("at guide step {n}, {part}"), player.save()));
+                }
+            }
+        }
+        let mut wrong = Vec::new();
+        for (seed, place, saved) in &saves {
+            let mut player = open(id, level, *seed)?;
+            player.set_today(20_800);
+            match player.restore(saved) {
+                Ok(true) => if let Err(error) = play_wildly(&mut player, &mut Random::new(*seed), 60) { wrong.push(format!("{place} (seed {seed}): {error}")); },
+                Ok(false) if !kept => {}
+                Ok(false) => wrong.push(format!("{place} (seed {seed}): it isn't opened, so what was kept is lost")),
+                Err(error) => wrong.push(format!("{place} (seed {seed}): {error}")),
+            }
+        }
+        if wrong.is_empty() { Ok(()) } else { Err(format!("{} of {} saves: {}", wrong.len(), saves.len(), wrong.into_iter().take(3).collect::<Vec<_>>().join("; "))) }
+    });
 }

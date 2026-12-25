@@ -21,7 +21,7 @@ Tap two free tiles with the same picture or number to take them away.
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/tile-pairs/2.webp" ratio="0.893">
 
-A tile is free when nothing is on top of it and its left or right side is open. The others are shaded.
+A tile is free when nothing is on top of it and its left or right side is open. The others are shaded. Tiles the last pair set free are pale green.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/tile-pairs/3.webp" ratio="0.893">
@@ -32,6 +32,11 @@ A tile is free when nothing is on top of it and its left or right side is open. 
 <app-guide-step number="4" image="/img/games/tile-pairs/4.webp" ratio="0.893">
 
 Every stack can be cleared.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/tile-pairs/5.webp" ratio="0.893">
+
+A pair with a tile that was just set free makes a **chain**. How long can you keep one going?
 
 </app-guide-step>
 </app-guide>
@@ -57,6 +62,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - Take tiles from the top and the long rows first, because they hold back the most.
 - When three matching tiles are free, take the two that open up more.
 - Look one step ahead: what will be free once this pair is gone?
+- Mixing costs more stars than a hint does, and undoing is free.
 
 </webui-content>
 </webui-tabs>

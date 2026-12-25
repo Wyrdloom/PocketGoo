@@ -2,6 +2,7 @@
  "name": "Mirror Light",
  "category": "Puzzle",
  "order": 0,
+ "demo": true,
  "icon": "lightbulb",
  "description": "Turn mirrors to send colored light to sleepy crystals. Beams bend, split, and mix. 40 caves, then deeper ones without end.",
  "keywords": "laser, light, beam, mirrors, reflect, refraction, prism, color mixing, crystals, logic puzzle, brain teaser, cave, story, levels, 2.5d",

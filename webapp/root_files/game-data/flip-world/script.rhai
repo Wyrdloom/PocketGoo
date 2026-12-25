@@ -259,6 +259,17 @@ fn status() {
 fn finished() { false }
 fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Flip World: tumbled out of " + n + " rooms, " + this.trek_total() + " stars" } }
 
+/* ---- What a demo does: the way out it knows, with a slide around the room for each turn ---- */
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    let next = this.trek_demo();
+    if next != () { return next; }
+    if this.won > 0 || this.act != () { return (); }
+    if this.past == "" && this.tip == "" { this.tip = this.known.sub_string(0, 1); return ["wait", 1.6]; }
+    this.tip = this.known.sub_string(this.past.len(), 1);
+    #{ act: if this.tip == "l" { ["pull", 0.66, 0.4, 0.34, 0.4] } else { ["pull", 0.34, 0.4, 0.66, 0.4] }, aim: 0.7, rest: 0.3 }
+}
+
 /* ---- Drawing ---- */
 
 fn reach() { let n = this.hall.wide - 2; n / 2.0 + 0.92 }
@@ -470,7 +481,7 @@ fn draw_place(land, page, foot) {
 fn draw_words() {
     let h = view_height();
     if this.trek.screen == "end" {
-        if !this.talking() { this.draw_trek_end(#{ title: ["You're out!", "Nicely turned!", "Head over heels!"][this.won - 1], good: true, stars: this.won, goo: "hero", says: riddle_tells(this.past.len(), "turn", this.hints, this.plan.par) }); }
+        if !this.talking() { this.draw_trek_end(#{ title: [if demo() { "Out at last!" } else { "You're out!" }, "Nicely turned!", "Head over heels!"][this.won - 1], good: true, stars: this.won, goo: "hero", says: riddle_tells(this.past.len(), "turn", this.hints, this.plan.par) }); }
         return;
     }
     if this.talking() { return; }

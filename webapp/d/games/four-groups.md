@@ -31,7 +31,7 @@ When all four are right, they become one goo, which says what they share. When o
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/four-groups/4.webp" ratio="0.704">
 
-Stuck? **Hint** says what one of the groups shares, for one star. Mistakes cost stars too, but never end the puzzle.
+Stuck? **Hint** names two words that belong together, for one star, and pressed again, says what they share. Mistakes cost stars too, but never end the puzzle.
 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/four-groups/5.webp" ratio="0.704">

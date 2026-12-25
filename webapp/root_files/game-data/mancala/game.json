@@ -1,5 +1,6 @@
 {
  "name": "Mancala",
+ "demo": true,
  "category": "Strategy",
  "order": 31,
  "icon": "seedling",

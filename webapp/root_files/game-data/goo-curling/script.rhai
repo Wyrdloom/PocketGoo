@@ -49,7 +49,7 @@ fn next_turn() {
     let windy = this.vs_arena().windy;
     if windy != () { let blow = 0.35 + random() * 0.65; this.wind = windy * blow * if this.wind > 0.0 { -1.0 } else { 1.0 }; } else { this.wind = 0.0; }
 }
-fn computers_turn() { this.turn == 2 && !this.vs_two() }
+fn computers_turn() { demo() || this.turn == 2 && !this.vs_two() }
 
 // Where the targets are, as [x, z, scale]. One that moves goes on after each goo, so this is where it is for the one that's
 // thrown now, and target_next where it will be after it
@@ -191,7 +191,7 @@ fn count_on() {
     let by = this.points[0] - this.points[1];
     if this.round >= 2 && (by != 0 || this.round >= 5) {
         let side = if by > 0 { 1 } else if by < 0 { 2 } else { 0 };
-        sound(if side == 1 || this.vs_two() { "win" } else { "lose" });
+        sound(if side == 1 || this.vs_two() { "win" } else { "lose" }); if side == 1 || this.vs_two() { sound("cheer"); }
         this.match_over(side, if this.round > 2 { 1 } else if by > 1 { 3 } else { 2 }, "" + max(this.points[0], this.points[1]) + " to " + min(this.points[0], this.points[1]) + if this.round > 2 { ", after an extra round" } else { "" });
         return;
     }
@@ -232,7 +232,7 @@ fn on_frame(seconds) {
 
 // What the goo that slid made of it
 fn react() {
-    for one in worth(this.goos, this.targets_at(this.step + 1)) { if one[1].contains(this.now) { this.joy[this.turn - 1] = 1.2; if this.says == "" { this.says = pick(["Right in there!", "Lovely!", "Closest now!", "What a slide!"]); } return; } }
+    for one in worth(this.goos, this.targets_at(this.step + 1)) { if one[1].contains(this.now) { this.joy[this.turn - 1] = 1.2; if this.turn == 1 || this.vs_two() { sound("cheer"); } if this.says == "" { this.says = pick(["Right in there!", "Lovely!", "Closest now!", "What a slide!"]); } return; } }
 }
 
 fn aim_by_keys(seconds) {
@@ -257,13 +257,19 @@ fn who_sweeps(seconds) {
     let mine = (); for g in this.goos { if g.id == this.now { mine = g; } }
     if mine == () || mine.rest || this.breath <= 0.0 { return; }
     if this.computers_turn() {
-        // It sweeps when its goo has become slower than it meant it to be there
-        if this.plan != () && this.plan.sweeps && this.plan.pace.len() > 0 {
-            let want = 0.0; for p in this.plan.pace { if p[0] >= mine.z { want = p[1]; } }
-            this.sweeping = want > 0.0 && distance(0, 0, mine.vx, mine.vz) < want - 0.05 && mine.z < -2.0;
-            let off = 0.0; for p in this.plan.pace { if p[0] >= mine.z { off = p[2] - mine.x; } }
-            this.sweep = if abs(off) > 0.05 { if off > 0.0 { 1 } else { -1 } } else { 0 };
-        }
+        // It slides a little softly, then its sweepers bring the goo up to the way it meant it to go, and keep it there
+        let plan = this.plan;
+        if plan == () || plan.pace.len() == 0 || mine.z > -1.2 { return; }
+        let want = (); for p in plan.pace { if p[0] < mine.z { break; } want = p; }
+        if want == () { return; }
+        // (What it misjudged about the slide it misjudges here too, but for the part it notices)
+        let blind = 1.0 - plan.sweeps.sees;
+        let slow = want[1] * (1.0 + plan.miss[1] * blind) - distance(0, 0, mine.vx, mine.vz);
+        let off = want[2] - plan.miss[0] * blind * mine.z - mine.x;
+        plan.busy = slow > if plan.busy ?? false { 0.02 } else { plan.sweeps.slack };
+        this.plan = plan;
+        this.sweeping = plan.busy;
+        this.sweep = if off > 0.05 { 1 } else if off < -0.05 { -1 } else { 0 };
     } else {
         let two = this.vs_two();
         let press = pressed(this.turn, two, "Enter") || pressed(this.turn, two, " ");
@@ -284,8 +290,10 @@ fn who_sweeps(seconds) {
 
 /* ---- The computer ---- */
 
-// It tries slides out, a few steps in each frame, and takes the one that leaves the ice best for it, then does it as well as it
-// can: `off` is how far to the side it may miss at the target, and `pace` how much too hard or soft it may be
+// It tries slides out, a few steps in each frame, and takes the one that leaves the ice best for whoever's turn it is, then does it as well as it
+// can: `off` is how far to the side it may miss at the target, and `pace` how much too hard or soft it may be. `sweeps` is how
+// its sweepers help: `soft` is how much slower it slides for them, `slack` how much too slow the goo gets before they start,
+// and `sees` how much of its own miss they put right, from 0 to 1
 fn begin_plan() {
     let foe = this.vs_foe();
     let all = [];
@@ -296,7 +304,7 @@ fn begin_plan() {
     }
     // Knocking away what's in the way, straight or a little to the side of it
     let others = [];
-    for g in this.goos { if g.side == 1 { let near = 99.0; for t in after { near = min(near, distance(g.x, g.z, t[0], t[1])); } others.push([near, g.x, g.z]); } }
+    for g in this.goos { if g.side != this.turn { let near = 99.0; for t in after { near = min(near, distance(g.x, g.z, t[0], t[1])); } others.push([near, g.x, g.z]); } }
     others.sort(|a, b| if a[0] < b[0] { -1 } else if a[0] > b[0] { 1 } else { 0 });
     let knocks = [];
     for i in 0..min(others.len(), 3) { let o = others[i]; for dx in [0.0, 0.2, -0.2] { for more in [1.0, 2.0] { knocks.push(aim_for(o[1] + dx, o[2], more, phases[(i + 1) % phases.len()])); } } }
@@ -333,7 +341,7 @@ fn think(seconds) {
                     } else { plan.chosen = plan.best.shot; break; }
                 }
                 let shot = plan.list[plan.at]; let v = speed_of(shot.power);
-                let goos = this.goos; goos.push(#{ x: 0.0, y: 0.31, z: 0.0, vx: sin(shot.aim) * v, vy: 0.0, vz: -cos(shot.aim) * v, size: 0.62, side: 2, id: -1, rest: false, on: true });
+                let goos = this.goos; goos.push(#{ x: 0.0, y: 0.31, z: 0.0, vx: sin(shot.aim) * v, vy: 0.0, vz: -cos(shot.aim) * v, size: 0.62, side: this.turn, id: -1, rest: false, on: true });
                 plan.run = #{ goos: goos, time: shot.when * gate_time(), pace: [] };
             }
             let run = plan.run; let goos = run.goos; let still = false;
@@ -346,7 +354,7 @@ fn think(seconds) {
             }
             run.goos = goos; plan.run = run;
             if still {
-                let is_worth = value(goos, targets);
+                let is_worth = value(goos, targets, this.turn);
                 if plan.best == () || is_worth > plan.best.worth { plan.best = #{ shot: plan.list[plan.at], worth: is_worth, pace: run.pace }; }
                 plan.at += 1; plan.run = ();
             }
@@ -357,10 +365,10 @@ fn think(seconds) {
     if plan.miss == () {
         let foe = this.vs_foe();
         plan.miss = [bell() * foe.off / 15.0, bell() * foe.pace];
-        plan.pace = if foe.sweeps { plan.best.pace } else { [] };
+        plan.pace = plan.best.pace;
     }
     // It turns to where it means to go, and draws back
-    let to_aim = plan.chosen.aim + plan.miss[0]; let to_power = limit((speed_of(plan.chosen.power) * (1.0 + plan.miss[1]) - 3.4) / 5.0, 0.0, 1.0);
+    let to_aim = plan.chosen.aim + plan.miss[0]; let to_power = limit((speed_of(plan.chosen.power) * (1.0 + plan.miss[1]) - plan.sweeps.soft - 3.4) / 5.0, 0.0, 1.0);
     let part = min(seconds * 6.0, 1.0);
     this.aim += (to_aim - this.aim) * part; this.power += (to_power - this.power) * part;
     this.plan = plan;
@@ -372,10 +380,10 @@ fn think(seconds) {
 // A number around 0, seldom beyond 2
 fn bell() { (random() + random() + random() + random() - 2.0) * 1.7 }
 // How good the ice is for side 2: the points it would have, and a little for each goo that's close
-fn value(goos, targets) {
+fn value(goos, targets, side) {
     let sum = 0.0;
-    for one in worth(goos, targets) { let n = one[1].len() * 1.0; sum += if one[0] == 2 { n } else { -n }; }
-    for g in goos { let near = 99.0; for t in targets { near = min(near, distance(g.x, g.z, t[0], t[1])); } let by = exp(-near * 0.9) * 0.9; sum += if g.side == 2 { by } else { -by }; }
+    for one in worth(goos, targets) { let n = one[1].len() * 1.0; sum += if one[0] == side { n } else { -n }; }
+    for g in goos { let near = 99.0; for t in targets { near = min(near, distance(g.x, g.z, t[0], t[1])); } let by = exp(-near * 0.9) * 0.9; sum += if g.side == side { by } else { -by }; }
     sum
 }
 
@@ -423,7 +431,8 @@ fn look() { let c = this.cam; camera(0, c[1], c[0], 0, 0, c[2], c[3]); }
 fn move_camera(seconds) {
     let to = [6.4, 8.2, -6.0, 34.0];
     if this.vs.screen == "menu" || this.vs.screen == "pick" || this.vs.screen == "map" { to = [-7.4, 5.6, -14.6, 40.0]; }
-    else if this.phase == "count" || this.vs.screen == "over" { to = [-9.8, 10.2, -14.7, 33.0]; }
+    else if this.vs.screen == "over" { to = [5.0, 9.4, -13.0, 34.0]; }
+    else if this.phase == "count" { to = [-9.8, 10.2, -14.7, 33.0]; }
     else if this.phase == "slide" || this.phase == "rest" {
         let z = -15.0;
         for g in this.goos { if g.id == this.now { z = min(g.z, 0.0); } }
@@ -450,6 +459,15 @@ fn make_rink(n) {
     for k in 0..5 { put_box(-2.0 + k * 1.0, 0.001, -8.2, 0.46, 0.002, 21.2, mix(a.ice, "#ffffff", 0.1)); }
     // Marks that brooms and runners left, which shine a little
     for k in 0..34 { let x = -2.2 + luck(k + n * 50) * 4.4; let z = 1.8 - luck(k * 3 + n * 7) * 20.0; solid_block(#{ x: x, y: 0.0025, z: z, w: 0.018, h: 0.002, d: 0.5 + luck(k * 5) * 1.5, turn: (luck(k * 7 + n) - 0.5) * 70, color: mix(a.ice, "#ffffff", 0.55) }); }
+    // Frost along both sides, thicker here and there, and a large snowflake frozen into the ice before the target
+    let frost = mix(a.ice, "#ffffff", 0.42);
+    for side in [-1, 1] { for k in 0..43 { let w = 0.36 + luck(k * 3 + n * 11 + side * 60) * 0.42; put_can(side * 2.55, 0.004, 2.1 - k * 0.5, w * 1.5, 0.004, frost); } put_box(side * 2.45, 0.004, -8.2, 0.2, 0.004, 21.1, frost); }
+    let flake = mix(a.ice, "#ffffff", 0.36);
+    for k in 0..6 {
+        let an = k * 1.0472; let turn = k * 60.0;
+        solid_block(#{ x: sin(an) * 0.78, y: 0.004, z: -4.1 + cos(an) * 0.78, w: 0.1, h: 0.002, d: 1.36, turn: turn, color: flake });
+        for f in [[0.72, 0.42], [1.12, 0.3]] { for side in [-1, 1] { let bend = an + side * 0.87; solid_block(#{ x: sin(an) * f[0] + sin(bend) * f[1] * 0.5, y: 0.004, z: -4.1 + cos(an) * f[0] + cos(bend) * f[1] * 0.5, w: 0.075, h: 0.002, d: f[1], turn: turn + side * 50.0, color: flake }); } }
+    }
     // The lines: where a goo is let go, and the one it has to pass
     put_box(0, 0.004, -0.0, 5.1, 0.004, 0.07, a.ring); put_box(0, 0.004, -7.6, 5.1, 0.004, 0.13, a.core);
     put_box(0, 0.003, -11.0, 0.05, 0.003, 13.0, fade(a.ring, 0.6));
@@ -478,6 +496,8 @@ fn make_rink(n) {
         let side = if i % 2 == 0 { 1 } else { -1 };
         let x = side * (4.1 + luck(i * 3 + n * 31) * 4.6); let z = 3.0 - (i / 2) * 2.6 + luck(i * 7 + n) * 1.2;
         let s = 0.8 + luck(i * 11 + n) * 0.7;
+        // (Behind the benches, where there are any)
+        if z < -5.5 && z > -17.5 { x += side * 2.9; }
         put_egg(x + 0.4, -0.22, z + 0.3, 2.4 * s, 0.5, "#ffffff");
         switch n {
             1 if i % 3 == 0 => grow_toadstool(x, -0.05, z, 1.1 * s, a.color),
@@ -489,6 +509,15 @@ fn make_rink(n) {
     // Lanterns along the ice
     for k in 0..5 { for side in [-1, 1] { let z = 0.6 - k * 4.4; put_can(side * 3.35, 0.4, z, 0.1, 1.0, "wood"); put_box(side * 3.35, 0.95, z, 0.32, 0.07, 0.32, a.color, 0.02); put_lamp(side * 3.35, 1.12, z, 0.24, "#ffe08a"); put_can(side * 3.35, 1.3, z, 0.38, 0.16, a.color, 0.2); } }
     end_model();
+}
+
+// Those who came to watch, on benches in the snow on both sides of the target, and behind it
+fn draw_crowd(a) {
+    let two = this.vs_two(); let over = this.vs.screen == "over";
+    let glad = if over { if this.vs.winner == 1 || two { 1.0 } else { 0.2 } } else if this.joy[0] > 0.0 || two && this.joy[1] > 0.0 { 1.0 } else if this.joy[1] > 0.0 { 0.2 } else { 0.0 };
+    let sad = this.phase == "rest" && glad == 0.0 && this.gone.len() > 0 && (this.turn == 1 || two);
+    for s in [-1, 1] { draw_stand(#{ x: s * 4.15, y: -0.12, z: -12.0, turn: -s * 90, seats: 9, rows: 2, size: 0.8, color: a.color, glad: glad, sad: sad, key: this.vs.arena * 3 + s + 1 }); }
+    draw_stand(#{ x: 0, y: -0.12, z: -20.3, seats: 6, rows: 2, size: 0.8, color: a.color, glad: glad, sad: sad, key: this.vs.arena * 3 + 1 });
 }
 
 fn draw_target(t, name, seen) {
@@ -537,6 +566,7 @@ fn draw() {
     sky(a.sky[0], a.sky[1]); haze(a.sky[1], 24, 48); sunlight(-0.55, 0.62, 0.35, a.sun ?? 0.8);
     make_rink(n);
     solid_model("rink" + n, #{});
+    this.draw_crowd(a);
     // (After the last goo of a round, the target stays where it is)
     let playing = !(this.vs.screen == "menu" || this.vs.screen == "pick" || this.vs.screen == "map");
     let here = if this.phase == "count" || this.vs.screen == "over" { this.step } else { this.step + 1 };

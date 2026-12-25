@@ -198,7 +198,7 @@ void main() {
     bool oval = v_how.y > 0.5 && v_how.y < 1.5;
     bool triangle = v_how.y > 1.5 && !goo;
     bool plain = !goo && v_how.z > 0.5 && v_how.z < 1.5;
-    bool sunk = !goo && v_how.z > 1.5;
+    bool sunk = !goo && v_how.z > 1.5 && v_how.z < 2.5, earthy = !goo && v_how.z > 2.5;
     float edge; // below 0 inside the shape
     if (goo) {
         edge = goo_edge(p / half_size, v_how.x, v_how.z, v_how.w) * smallest;
@@ -231,6 +231,12 @@ void main() {
         float over = oval ? edge + 0.006 * max(-tall, 0.0) : from_box(p - vec2(0.003, 0.007), half_size, v_how.x);
         color = mix(color, deep * 0.55, 0.62 * smoothstep(-0.02, 0.004, over));
         color += (1.0 - color) * 0.45 * smoothstep(-0.0045, -0.001, edge) * smoothstep(0.2, 0.9, tall);
+    } else if (earthy) {
+        // (Broad soft patches, and a fine grain, both fixed to the ground)
+        vec2 there = v_at - vec2(0.0, v_how.w);
+        float patches = texture(u_noise, there * vec2(3.0, 4.6) / 64.0).r * 0.6 + texture(u_noise, there * vec2(9.0, 15.0) / 64.0 + 0.3).r * 0.4;
+        float grain = texture(u_noise, there * vec2(70.0, 90.0) / 64.0).r;
+        color *= 0.86 + 0.20 * patches + 0.08 * grain;
     } else if (!plain) {
         vec2 at = p / half_size;
         if (goo) {
@@ -453,10 +459,21 @@ vec3 backdrop(int kind, vec2 p, vec3 tint) {
         float fuzz = noise(p * vec2(210.0, 160.0)) * 0.5 + noise(p.yx * vec2(330.0, 270.0)) * 0.5;
         vec3 color = tint * (0.86 + 0.28 * fuzz) * (0.94 + 0.12 * noise(p * 9.0));
         float lamp = length((seen - vec2(0.42 + 0.03 * sin(u_time * 0.5), 0.28 + 0.02 * sin(u_time * 0.7))) / vec2(0.9, 1.0));
-        return color * (1.45 - 1.05 * lamp);
+        // (Woven in: small leaves in rows, and a large flower where the table is mostly empty, both in the felt's own color)
+        vec2 cell = p * 9.0 + vec2(0.0, 0.5 * mod(floor(p.x * 9.0), 2.0));
+        vec2 leaf = abs(fract(cell) - 0.5);
+        float weave = 0.035 * smoothstep(0.03, -0.03, length(leaf * vec2(1.7, 1.0)) - 0.2);
+        vec2 to = p - vec2(0.5, u_height * 0.69);
+        float far = length(to), turn = atan(to.y, to.x);
+        if (far < 0.36) {
+            float wide = 0.0035, petal = 0.2 + 0.055 * abs(cos(turn * 4.0)), inner = 0.095 + 0.03 * abs(sin(turn * 4.0));
+            float drawn = smoothstep(wide, 0.0, abs(far - petal)) + smoothstep(wide, 0.0, abs(far - inner)) + smoothstep(wide, 0.0, abs(far - 0.3)) + smoothstep(wide, 0.0, abs(far - 0.315)) * step(0.4, fract(turn * 11.4592));
+            weave = weave * smoothstep(0.3, 0.32, far) + 0.05 * smoothstep(petal, petal - 0.004, far) - 0.05 * smoothstep(inner, inner - 0.004, far) + 0.16 * min(drawn, 1.0);
+        }
+        return color * (1.0 + weave) * (1.45 - 1.05 * lamp);
     }
     if (kind == 5) { // goo that hangs from the top, and drops of it that rise, join, and part
-        vec3 color = mix(tint * 1.1 + 0.06, tint * mix(vec3(0.82), tint, 0.35), smoothstep(-0.1, 1.15, seen.y * 0.85 + seen.x * 0.2));
+        vec3 color = mix(tint * 1.1 + 0.06, pow(tint, vec3(1.45)) * 0.97, smoothstep(-0.1, 1.15, seen.y * 0.85 + seen.x * 0.2));
         float held = 0.0;
         vec2 slope = vec2(0.0);
         for (int i = 0; i < 13; i++) {
@@ -489,7 +506,7 @@ vec3 backdrop(int kind, vec2 p, vec3 tint) {
         return color * (1.0 - 0.24 * edge);
     }
     // Soft lights out of focus
-    vec3 color = mix(tint * 1.12 + 0.05, tint * mix(vec3(0.62), tint, 0.4), smoothstep(-0.1, 1.15, seen.y * 0.8 + seen.x * 0.25));
+    vec3 color = mix(tint * 1.12 + 0.05, pow(tint, vec3(1.7)) * 0.92, smoothstep(-0.1, 1.15, seen.y * 0.8 + seen.x * 0.25));
     float turn = atan((seen.x - 0.2) * more.x, seen.y * u_height * more.y + 0.35);
     color += 0.055 * smoothstep(0.35, 0.75, noise(vec2(turn * 16.0 + sin(u_time * 0.12) * 0.5, 2.0 + u_time * 0.12))) * (1.0 - seen.y) * (0.4 + tint);
     for (int i = 0; i < 16; i++) {

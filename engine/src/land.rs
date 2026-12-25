@@ -19,6 +19,11 @@ const SHUT_IN: usize = 4000;
 /// How many kinds of ground there can be.
 pub const KINDS: usize = 12;
 
+/// How much farther it is to a square's corner than to its side. It stays rounded: the exact number breaks ties between ways
+/// that are as long as each other differently, which changes the maps games already have.
+#[allow(clippy::approx_constant)]
+const ASLANT: f32 = 1.4142;
+
 /// A kind of ground: its color, the color of its cliffs, and what it looks made of (0 plain, 1 sand, 2 grass, 3 rock, 4 glowing).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Kind {
@@ -29,7 +34,7 @@ pub struct Kind {
 }
 const LOOKS: [&str; 5] = ["plain", "sand", "grass", "rock", "glow"];
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Land {
     /// A number no other land has, so a drawing of it can be kept.
     pub id: usize,
@@ -85,6 +90,12 @@ fn aside(p: [f32; 2], a: [f32; 2], b: [f32; 2]) -> (f32, f32) {
     let (dx, dz) = (b[0] - a[0], b[1] - a[1]);
     let t = (((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz).max(1e-6)).clamp(0.0, 1.0);
     ((p[0] - a[0] - dx * t).hypot(p[1] - a[1] - dz * t), t)
+}
+
+/// How far out a point is, made ragged by `times`: 1 with some noise that's never more than `most`. Working the noise out takes
+/// most of a land's time, so it's left out where even the most of it would leave the point well inside or well outside.
+fn ragged_by(q: f32, most: f32, [inside, outside]: [f32; 2], times: impl FnOnce() -> f32) -> f32 {
+    if q * (1.0 + most) < inside - 0.001 || q * (1.0 - most) > outside + 0.001 { q } else { q * times() }
 }
 
 fn soft(t: f32) -> f32 {
@@ -262,7 +273,7 @@ impl Land {
         let mut rises = |i: usize, j: usize, stands: &mut dyn FnMut(usize) -> bool| -> Option<f32> {
             let (c, r, nc, nr) = (i % cols, i / cols, j % cols, j / cols);
             let aslant = c != nc && r != nr;
-            let far = self.step * if aslant { 1.4142 } else { 1.0 };
+            let far = self.step * if aslant { ASLANT } else { 1.0 };
             let rise = (self.high[j].max(who.floats) - self.high[i].max(who.floats)) / far;
             // (A little to spare, since nobody walks exactly on the points)
             if rise > who.climb * 0.85 || !stands(j) || (aslant && !(stands(r * cols + nc) || stands(nr * cols + c))) {
@@ -347,7 +358,7 @@ impl Land {
             };
             for j in beside(i) {
                 let Some(rise) = rises(i, j, &mut stands) else { continue };
-                let far = self.step * if i % cols != j % cols && i / cols != j / cols { 1.4142 } else { 1.0 };
+                let far = self.step * if i % cols != j % cols && i / cols != j / cols { ASLANT } else { 1.0 };
                 // (Not along an edge, when there's room to keep off it)
                 go(j, far * (1.0 + rise.abs() * 0.5) * if *edges[j].get_or_insert_with(|| self.edge(j, who.climb, who.floats)) { 3.0 } else { 1.0 }, u16::MAX);
             }
@@ -543,7 +554,7 @@ impl World {
                             (best, h) = (off, pair[0][2] + (pair[1][2] - pair[0][2]) * t);
                         }
                     }
-                    let q = best / half * (1.0 + noise(x * 0.45, z * 0.45, seed + 3.0) * edge * 0.5);
+                    let q = ragged_by(best / half, edge.abs() * 0.51, [1.0, 1.0 + ease], || 1.0 + noise(x * 0.45, z * 0.45, seed + 3.0) * edge * 0.5);
                     (soft(1.0 - (q - 1.0) / ease), h)
                 });
             } else {
@@ -556,7 +567,8 @@ impl World {
                 lay([x - reach, z - reach, x + reach, z + reach], &|px, pz| {
                     let (dx, dz) = (px - x, pz - z);
                     let (a, b) = ((dx * cos + dz * sin) / w, (dz * cos - dx * sin) / d);
-                    let q = if square { a.abs().max(b.abs()) } else { a.hypot(b) } * (1.0 + noise(px * 0.22, pz * 0.22, seed) * edge + noise(px * 0.7, pz * 0.7, seed + 9.0) * edge * 0.35);
+                    let q = if square { a.abs().max(b.abs()) } else { a.hypot(b) };
+                    let q = ragged_by(q, edge.abs() * 1.36, [1.0 - ease.min(1.0), 1.0], || 1.0 + noise(px * 0.22, pz * 0.22, seed) * edge + noise(px * 0.7, pz * 0.7, seed + 9.0) * edge * 0.35);
                     (soft((1.0 - q) / ease.min(1.0)), level.unwrap_or(f32::NAN))
                 });
             }
@@ -642,6 +654,15 @@ pub fn register(engine: &mut Engine, world: &Rc<World>) {
         }
         w1.is_made("land", name);
         lands.insert(name.to_string(), Rc::new(land));
+        Ok(())
+    });
+    // `land_block("isle", solid)`: other round things to walk round, on a land that stays as it is
+    let w1 = world.clone();
+    engine.register_fn("land_block", move |name: &str, solid: Array| -> Made<()> {
+        let solid = solid.into_iter().map(|one| numbers::<3>(one, "Each solid thing on a land is [x, z, how wide from its middle]")).collect::<Made<_>>()?;
+        let mut lands = w1.lands.borrow_mut();
+        let land = lands.get_mut(name).ok_or_else(|| format!("There is no land named {name}"))?;
+        Rc::make_mut(land).block(solid);
         Ok(())
     });
     let w1 = world.clone();

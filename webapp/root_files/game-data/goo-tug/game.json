@@ -1,5 +1,6 @@
 {
  "name": "Goo Tug",
+ "demo": true,
  "category": "Arcade",
  "two_players": true,
  "order": 44,
@@ -59,6 +60,7 @@
   "wood": "#7a4a34"
  },
  "sounds": {
+  "cheer": {"wave": "noise", "from": 700, "to": 1500, "time": 1.4, "volume": 0.3, "rise": 0.25, "hold": 0.3, "muffle": 2600},
   "tap": {
    "wave": "sine",
    "from": 420,

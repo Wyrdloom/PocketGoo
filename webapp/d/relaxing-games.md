@@ -24,7 +24,7 @@ Build a marble run in 3D with loops, swirls, springs, and bells, let little goos
 <app-game-tile game="color-sort" icon="potion" image="/img/games/color-sort/preview.webp" theme="success">
 <a slot="name" href="/games/color-sort">Color Sort</a>
 
-Pour goo from jar to jar until every jar holds one color.
+Pour goo from jar to jar until every jar holds one color, or wake up sleepy goo that hides its color.
 
 </app-game-tile>
 <app-game-tile game="goo-reef" icon="anchor" image="/img/games/goo-reef/preview.webp" theme="success">
@@ -66,7 +66,7 @@ Put a picture back together, with 16, 36, or 64 pieces. There is a new goo pictu
 <app-game-tile game="goo-garden" icon="seedling" image="/img/games/goo-garden/preview.webp" theme="success">
 <a slot="name" href="/games/goo-garden">Goo Garden</a>
 
-Mix two colors of goo to grow a plant, and collect all 21.
+Mix two colors of goo to grow a plant, for visitors with odd wishes. There are 42 to find, half of them only by moonlight.
 
 </app-game-tile>
 <app-game-tile game="goo-lab" icon="potion" image="/img/games/goo-lab/preview.webp" theme="success">
@@ -78,7 +78,7 @@ Mix two goos and see who pops out. Fire and water make steam, and there are 215 
 <app-game-tile game="color-by-number" icon="paintbrush" image="/img/games/color-by-number/preview.webp" theme="success">
 <a slot="name" href="/games/color-by-number">Color by Number</a>
 
-Fill in a picture one numbered color at a time.
+Fill in a picture one numbered color at a time, with stars that splash paint all around.
 
 </app-game-tile>
 <app-game-tile game="goo-band" icon="music" image="/img/games/goo-band/preview.webp" theme="success">
@@ -127,6 +127,12 @@ Six short, funny tales told by goos, where you choose what happens next. Collect
 <a slot="name" href="/games/goo-mold">Goo Mold</a>
 
 Pour goo into a mold and stop at the line. Some goo is quick, some keeps growing, and every mold wakes up at the end.
+
+</app-game-tile>
+<app-game-tile game="goo-theater" icon="microphone" image="/img/games/goo-theater/preview.webp" theme="success">
+<a slot="name" href="/games/goo-theater">Goo Theater</a>
+
+Put goos on a stage, choose their moves and lines, and play your show to a house that laughs, gasps, and throws roses.
 
 </app-game-tile>
 <app-game-tile game="finish-the-picture" icon="pencil" image="/img/games/finish-the-picture/preview.webp" theme="success">

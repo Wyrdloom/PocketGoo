@@ -2,6 +2,7 @@
  "name": "Word Search",
  "category": "Word",
  "order": 0,
+ "demo": true,
  "icon": "search",
  "one_a_day": true,
  "description": "Slide over the words of a theme, then read the secret note in the letters that are left. 32 puzzles, one a day, and more without end.",

@@ -1,6 +1,7 @@
 {
     "name": "Codebreaker",
     "order": 5,
+    "demo": true,
     "category": "Word",
     "icon": "key",
     "description": "Crack a famous line where every letter has been swapped for another.",
@@ -9,15 +10,15 @@
         "Each small letter stands for another letter, the same one everywhere.",
         "Tap a letter in the line, then the letter you think it is.",
         "Start with short words and letters that show up often.",
-        "Letters on a green background are given. The first level gives you more."
+        "Letters on a green background are given. The first level gives you more. **Hint** finds a wrong guess, or tells you about a letter."
     ],
     "tips": [
         "A one-letter word is nearly always A or I.",
         "The most common three-letter word in English is THE, so look for a pattern that turns up more than once.",
         "Look at double letters and word endings. S, E, D, and T end a lot of words."
     ],
-    "keys": "Move with the arrow keys and press Enter to choose a letter, then type your guess.",
-    "pad_how": "Move with the stick or D-pad and press A to choose a letter. RB goes to the alphabet and back.",
+    "keys": "Move with the arrow keys and press Enter to choose a letter, then type your guess. Press ? for a hint.",
+    "pad_how": "Move with the stick or D-pad and press A to choose a letter. RB goes to the alphabet and back, and Y gives a hint.",
     "background": "backdrop",
     "backdrop": "goo",
     "height": 1.4,
@@ -25,8 +26,10 @@
     "maker": "cipher",
     "levels": [{"name": "Easy", "given": 5}, {"name": "Medium", "given": 3}, {"name": "Hard", "given": 1}],
     "colors": {
-        "backdrop": "#93dcb4", "paper": "#ffffffbf",
-        "reader": "#7cc45a", "ink": "#3a2d3f",
+        "backdrop": "#93dcb4",
+        "paper": "#ffffffbf",
+        "reader": "#7cc45a",
+        "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
@@ -37,7 +40,10 @@
         "own": "#1551b5",
         "code": "#6a5f70"
     },
-    "sounds": { "type": {"wave": "sine", "from": 420, "to": 460, "time": 0.04, "volume": 0.2} },
+    "sounds": {
+        "type": { "wave": "sine", "from": 420, "to": 460, "time": 0.04, "volume": 0.2 },
+        "idea": { "wave": "sine", "from": 520, "to": 760, "time": 0.14, "volume": 0.3 }
+    },
     "pieces": [
         { "type": "button", "id": "q", "text": "Q", "x": 0.008, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "q", "fill": "key", "color": "keytext" },
         { "type": "button", "id": "w", "text": "W", "x": 0.1065, "y": 0.97, "w": 0.0885, "h": 0.122, "key": "w", "fill": "key", "color": "keytext" },
@@ -67,11 +73,23 @@
         { "type": "button", "id": "m", "text": "M", "x": 0.648, "y": 1.24, "w": 0.0885, "h": 0.122, "key": "m", "fill": "key", "color": "keytext" },
         {
             "type": "button",
-            "id": "back",
-            "text": "Del",
+            "id": "hint",
+            "text": "Hint",
             "x": 0.7475,
             "y": 1.24,
-            "w": 0.245,
+            "w": 0.128,
+            "h": 0.122,
+            "key": "?",
+            "fill": "tool",
+            "color": "tooltext"
+        },
+        {
+            "type": "button",
+            "id": "back",
+            "text": "Del",
+            "x": 0.8835,
+            "y": 1.24,
+            "w": 0.109,
             "h": 0.122,
             "key": "Backspace",
             "fill": "tool",
@@ -119,5 +137,6 @@
             { "name": "We are such stuff as dre", "text": "We are such stuff as dreams are made on.", "by": "William Shakespeare" }
         ]
     },
-    "settings": {}
+    "settings": {},
+    "pad": { "y": "?" }
 }

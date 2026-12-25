@@ -303,6 +303,7 @@ fn call_back() {
 /* ---- Time ---- */
 
 fn on_frame(seconds) {
+    if demo() { this.demo_frame(seconds); }
     if this.talk_frame(seconds) { return true; }
     this.time += seconds;
     this.note_time = max(this.note_time - seconds, 0.0);
@@ -658,7 +659,7 @@ fn draw_paper() {
     }
     this.draw_note_at(0.98);
     if this.ask_face {
-        rect(0.0, 0.0, 1.0, 1.5, 0.0, "veil");
+        rect(-1.6, -0.5, 4.2, 2.6, 0.0, "veil");
         rect(0.05, 0.56, 0.9, 0.73, 0.06, "panel");
         goo(#{ name: "asks", x: 0.41, y: 0.58, size: 0.18, color: "hero", mood: "happy" });
         text("Does it have a face?", 0.5, 0.81, 0.058, "ink");
@@ -718,5 +719,36 @@ fn draw_homes() {
 
 fn draw() {
     if this.screen == "home" { this.draw_home(); } else if this.screen == "draw" { this.draw_paper(); } else if this.screen == "wake" { this.draw_wake(); } else { this.draw_homes(); }
+    this.draw_demo_plan(colors()[this.color]);
     this.draw_talk();
+}
+
+/* ---- A demo: it draws one goo after another, and lives with them ---- */
+fn demo_frame(seconds) {
+    if this.auto != () && !this.demo_plays(seconds) { return; }
+    let n = if this.auto == () { 0 } else { this.auto.n + 1 };
+    if n % 8 == 0 { this.demo_open(n); this.told += ["start", "king"]; }
+    this.auto.n = n; this.auto.plan = this.demo_doodle(n % 4);
+}
+// One goo's strokes as [tool, color, width, points], on half of the paper with the mirror on
+fn demo_doodle(n) {
+    let half = n != 2;
+    let strokes = [
+        // One with wings
+        [["fill", 5, 1, [[0.5, 0.28], [0.62, 0.31], [0.71, 0.45], [0.69, 0.62], [0.6, 0.72], [0.5, 0.74]]], ["fill", 6, 1, [[0.69, 0.45], [0.82, 0.24], [0.95, 0.3], [0.93, 0.47], [0.8, 0.57], [0.69, 0.52]]], ["line", 2, 1, [[0.55, 0.3], [0.57, 0.2], [0.64, 0.14]]], ["line", 1, 2, [[0.57, 0.73], [0.57, 0.82], [0.64, 0.84]]]],
+        // One that runs
+        [["fill", 1, 1, [[0.5, 0.2], [0.63, 0.23], [0.69, 0.35], [0.64, 0.48], [0.5, 0.52]]], ["fill", 2, 1, [[0.58, 0.23], [0.66, 0.07], [0.71, 0.27], [0.58, 0.23]]], ["line", 0, 2, [[0.57, 0.5], [0.6, 0.68], [0.57, 0.86], [0.66, 0.88]]], ["line", 1, 2, [[0.67, 0.4], [0.78, 0.47], [0.82, 0.38]]]],
+        // A long, low one
+        [["fill", 3, 1, [[0.08, 0.66], [0.13, 0.5], [0.25, 0.52], [0.36, 0.47], [0.48, 0.52], [0.6, 0.46], [0.7, 0.42], [0.8, 0.34], [0.92, 0.42], [0.93, 0.6], [0.84, 0.7], [0.5, 0.72], [0.2, 0.72], [0.08, 0.66]]], ["line", 2, 2, [[0.22, 0.6], [0.24, 0.62]]], ["line", 2, 2, [[0.4, 0.59], [0.42, 0.61]]], ["line", 2, 2, [[0.57, 0.6], [0.59, 0.62]]], ["line", 8, 1, [[0.2, 0.72], [0.2, 0.79]]], ["line", 8, 1, [[0.38, 0.72], [0.38, 0.79]]], ["line", 8, 1, [[0.56, 0.72], [0.56, 0.79]]], ["line", 8, 1, [[0.74, 0.71], [0.74, 0.79]]], ["line", 6, 1, [[0.83, 0.36], [0.86, 0.24]]]],
+        // A big one with a crown
+        [["fill", 4, 1, [[0.5, 0.2], [0.68, 0.24], [0.8, 0.45], [0.84, 0.72], [0.72, 0.84], [0.5, 0.84]]], ["fill", 7, 1, [[0.5, 0.56], [0.62, 0.59], [0.66, 0.7], [0.58, 0.79], [0.5, 0.8]]], ["fill", 2, 1, [[0.5, 0.07], [0.555, 0.15], [0.62, 0.08], [0.63, 0.23], [0.5, 0.22]]], ["line", 4, 2, [[0.79, 0.5], [0.91, 0.56], [0.94, 0.46]]], ["line", 5, 2, [[0.62, 0.84], [0.63, 0.92], [0.7, 0.92]]]]
+    ][n];
+    let plan = [["spot", "draw"]];
+    if this.mirror != half { plan.push(["spot", "mirror"]); }
+    let was = [];
+    for s in strokes {
+        if was != [s[0], s[1], s[2]] { plan += [["spot", "color" + s[1]], ["spot", s[0]], ["spot", "size" + s[2]]]; was = [s[0], s[1], s[2]]; }
+        plan.push(["line", if half && s[1] == 2 && s[3].len() < 6 && s[0] == "fill" { s[3] } else { demo_curve(s[3]) }]);
+    }
+    plan + [["wait", 0.6], ["spot", "wake"], ["spot", "face_yes"], ["wait", 3.4], ["spot", "on"], ["wait", 4.0], ["tap", [0.3, 0.7, 0.45, 0.6][n], 0.95], ["wait", 4.0]]
 }

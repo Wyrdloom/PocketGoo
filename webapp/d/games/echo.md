@@ -1,8 +1,8 @@
-<webui-data data-page-title="Echo" data-page-subtitle="" data-page-description="Play Echo free in your browser. Watch and listen, then repeat the pattern. It grows by one every round." data-page-image="/img/games/echo/share.jpg" data-page-image-alt="Echo, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Echo" data-page-subtitle="" data-page-description="Play Echo free in your browser. Four goos sing, and you sing it back. The song grows every round, and some rounds have a twist." data-page-image="/img/games/echo/share.jpg" data-page-image-alt="Echo, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/echo"></app-game>
 
-Watch and listen, then repeat the pattern. It grows by one every round.
+Four goos sing, and you sing it back. The song grows every round, and some rounds have a twist.
 
 *Memory game: repeat the pattern, sounds, sequence*
 
@@ -14,19 +14,24 @@ Watch and listen, then repeat the pattern. It grows by one every round.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/echo/1.webp" ratio="1">
+<app-guide-step number="1" image="/img/games/echo/1.webp" ratio="0.893">
 
-Watch the pads light up, then tap them in the same order.
-
-</app-guide-step>
-<app-guide-step number="2" image="/img/games/echo/2.webp" ratio="1">
-
-Every round adds one more to the end.
+Watch the goos light up, then tap them in the same order.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/echo/3.webp" ratio="1">
+<app-guide-step number="2" image="/img/games/echo/2.webp" ratio="0.893">
 
-One wrong pad ends the game.
+Every round adds one more to the end of the song.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/echo/3.webp" ratio="0.893">
+
+A wrong one costs a heart, and you hear the song again. Five clean rounds in a row win a heart back.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/echo/4.webp" ratio="0.893">
+
+Later rounds have twists: goos trade places, the song goes backward, or it's sung without a sound.
 
 </app-guide-step>
 </app-guide>
@@ -39,7 +44,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: press 1 to 4, or move with the arrow keys and press Enter.
+On a keyboard: press 1 to 4 for the goo in each corner, or move with the arrow keys and press Enter.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses.
 
@@ -49,9 +54,10 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 
 ## Tips
 
-- Say the colors or places under your breath as they light up.
-- Group a long pattern into threes, the way you would a phone number.
-- Listen as well as watch. The sounds are a second way to remember.
+- Say the shapes under your breath as they light up.
+- Group a long song into threes, the way you would a phone number.
+- When two goos trade places, follow the goos and not the corners.
+- For a backward round, start with the last three, while they're still fresh.
 
 </webui-content>
 </webui-tabs>

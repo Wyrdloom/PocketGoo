@@ -2,6 +2,7 @@
     "name": "Sudoku",
     "category": "Puzzle",
     "icon": "hashtag",
+    "demo": true,
     "description": "Fill every row, column, and box with the digits 1 to 9, at four levels from easy to expert.",
     "keywords": "numbers, logic, 9 by 9",
     "how": [

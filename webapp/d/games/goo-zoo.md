@@ -54,7 +54,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move with the arrow keys and press Enter to choose, or to crack an egg. E opens the eggs, M the meadow, H the helpers, B the book, and G sees who's at the gate. Q and R go to the land before and after. Hold Space to wave food. Backspace goes back.
+On a keyboard: move with the arrow keys and press Enter to choose, or to crack an egg. E opens the eggs, M the meadow, H the helpers, B the book, G sees who's at the gate, and C talks to whoever has a question. Q and R go to the land before and after. Hold Space to wave food. Backspace goes back.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose, or hold it to wave food. X opens the eggs, Y the book, B goes back, LT and RT go to the land before and after, and RB goes to the buttons and back. Start pauses.
 
@@ -71,6 +71,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - The Rare page of the book shows what each rare goo looks for. Make a home like that, leave room in it, and wait a moment.
 - Visitors pay for the goo they like best in each home. More parts and more joy both help.
 - The zoo goes on earning while you're away, for up to a day, and the eggs stay warm.
+- Somebody with a question waits as long as you like, and may come back because of what you said.
 
 </webui-content>
 </webui-tabs>

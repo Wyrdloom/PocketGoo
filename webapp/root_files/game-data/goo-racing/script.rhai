@@ -9,7 +9,7 @@ fn make(plan) {
     let track = [[16 + random(9), 0, 0]];
     let side = [-1, 1][random(2)];
     let high = 0.0;
-    let land = level();
+    let land = if demo() { #{ sharp: 0.041, hills: 0.6 } } else { level() };
     for i in 0..plan.bends {
         let hill = if random() < land.hills { (0.8 + random() * 2.0) * (if high > 1.5 { -1 } else if high < -0.5 { 1 } else { [-1, 1][random(2)] }) } else { 0.0 };
         high += hill;
@@ -50,7 +50,8 @@ fn start(puzzle) {
     }
     #{
         bends: bends, highs: highs, turns: turns, rivals: rivals, d: 2.0, x: 0.0, speed: 0.0, heading: 0.0, steer: 0.0,
-        wait: 3.6, time: 0.0, lap: 1, stars: 0, boosts: 1, boost: 0.0, slow: 0.0, bump: 0.0, got: [], place: 6, path: [], pressed: false, over: 0.0, won: false
+        wait: 3.6, time: 0.0, lap: 1, stars: 0, boosts: 1, boost: 0.0, slow: 0.0, bump: 0.0, got: [], place: 6, path: [], pressed: false, over: 0.0, won: false,
+        early: 0.0, draft: 0.0
     }
 }
 
@@ -73,9 +74,19 @@ fn thing_on(i) {
     let lane = [-2.2, 0.0, 2.2][n / 9 % 3];
     if n % 9 < 3 { return #{ kind: "star", x: lane }; }
     if n % 31 == 5 { return #{ kind: "pad", x: [-1.8, 1.8][n / 31 % 2] }; }
+    if n % 41 == 24 { return #{ kind: "gift", x: [0.0, -2.0, 2.0][n / 41 % 3] }; }
     if n % 23 == 16 { return #{ kind: "puddle", x: [1.6, -1.6, 0.4][n / 23 % 3] }; }
     ()
 }
+
+// Where goos sit and watch: on both sides of the start, and by the road now and then. What they'd stand on is left out
+fn stand_on(m, side) {
+    if m == 5 { return #{ rows: 3, seats: 7, key: side + 1 }; }
+    if m % 21 == 15 && m < this.bends.len() - 6 && (m / 21 % 2 == 0) == (side > 0) { return #{ rows: 2, seats: 6, key: 3 + m / 21 }; }
+    ()
+}
+fn stand_near(m, side) { for k in m - 3..m + 4 { if this.stand_on(k, side) != () { return true; } } false }
+fn cheer(long) { this.cheers = max(this.cheers ?? 0.0, long); }
 
 /* ---- Racing ---- */
 
@@ -97,16 +108,28 @@ fn on_key(key) {
 
 fn on_frame(seconds) {
     seconds = min(seconds, 0.05);
+    if demo() {
+        if this.demo_race == () { this.demo_new(0); }
+        else if this.over > 5.5 { this.demo_new(this.demo_race + 1); }
+    }
     if this.wait > 0.0 {
         let was = this.wait.ceiling();
         this.wait -= seconds;
-        if this.wait <= 0.6 { this.wait = 0.0; sound("go"); } else if this.wait.ceiling() != was || this.wait > 3.58 { sound("tick"); }
+        // Boost pressed just before the start, and not sooner, gives a flying one
+        let now = pressing("boost") || held(" ") || held("ArrowUp") || held("w") || (demo() && this.wait < 1.0);
+        if now && !this.pressed { this.early = this.wait; }
+        this.pressed = now;
+        if this.wait <= 0.6 {
+            this.wait = 0.0; sound("go");
+            if (this.early ?? 0.0) > 0.6 && this.early < 1.15 { this.boost = 1.3; this.speed = 9.0; sound("boost"); rise("Flying start!", 0.5, 0.8, 0.09, "star"); }
+        } else if this.wait.ceiling() != was || this.wait > 3.58 { sound("tick"); }
         return true;
     }
     let steps = 1;
     this.time += seconds;
+    this.cheers = max((this.cheers ?? 0.0) - seconds, 0.0);
     let top = setting("top_speed");
-    let press = pressing("boost");
+    let press = pressing("boost") && !demo();
     if press && !this.pressed { this.use_boost(); }
     this.pressed = press;
 
@@ -115,9 +138,16 @@ fn on_frame(seconds) {
     if held("ArrowLeft") || held("a") || pressing("left") { to -= 1.0; }
     if held("ArrowRight") || held("d") || pressing("right") { to += 1.0; }
     let bend = this.bend_at(this.d);
+    if demo() { to = this.demo_steer(bend); this.demo_boost(); }
     if this.over > 0.0 { to = limit(-this.x * 0.4 + bend * 25.0, -1.0, 1.0); }
     this.steer += limit(to - this.steer, -7.0 * seconds, 7.0 * seconds);
     this.x += (this.steer * setting("steer") * min(this.speed / 12.0, 1.0) - bend * this.speed * this.speed * 0.21) * seconds;
+
+    // Close behind another kart the air pulls it along, and soon throws it past
+    let behind = false;
+    for o in this.rivals { let gap = o.d - this.d; if gap > 1.9 && gap < 8.5 && abs(o.x - this.x) < 0.95 { behind = true; } }
+    this.draft = if behind && this.bump <= 0.0 && abs(this.x) < half() - 0.9 && this.boost <= 0.0 && this.over <= 0.0 { (this.draft ?? 0.0) + seconds } else { max((this.draft ?? 0.0) - seconds * 2.0, 0.0) };
+    if this.draft > 0.9 { this.draft = 0.0; this.boost = 0.75; sound("boost"); rise("Slipstream!", 0.5, 0.72, 0.08, "light"); }
 
     // Speed
     this.boost = max(this.boost - seconds, 0.0);
@@ -147,13 +177,20 @@ fn on_frame(seconds) {
                 rise("+1", 0.5 + (thing.x - this.x) * 0.08, 0.86, 0.06, "star");
                 if this.stars >= 3 { this.stars -= 3; if this.boosts < 3 { this.boosts += 1; sound("ready"); } }
             }
+            "gift" => {
+                this.got.push(i);
+                burst(0.5 + (thing.x - this.x) * 0.08, 0.95, "star", 22);
+                this.open_gift();
+            }
             "pad" => { this.boost = max(this.boost, 0.8); sound("boost"); }
             _ => { if this.boost <= 0.0 { this.slow = 0.9; sound("splash"); burst(0.5, 1.1, "puddle", 16); } }
         }
     }
     while this.got.len() > 40 { this.got.remove(0); }
 
+    let was = this.place;
     this.drive(seconds);
+    if this.place < was && this.time > 1.0 { this.cheer(1.3); if this.place == 1 { sound("cheer"); } }
 
     let lap = (this.d / this.lap_long()).to_int() + 1;
     if lap != this.lap && this.over <= 0.0 {
@@ -161,10 +198,21 @@ fn on_frame(seconds) {
         if lap > setting("laps") {
             this.over = 0.001;
             this.won = this.place == 1;
-        } else { sound("lap"); rise(if lap == setting("laps") { "Last lap!" } else { "Lap " + lap }, 0.5, 0.5, 0.13, "light"); }
+            this.cheer(9.0); sound("cheer");
+            if demo() && this.won { fireworks(["#ffc928", "#ff7a1a", "#ffffff"], 0.45); sound("ready"); }
+        } else { sound("lap"); this.cheer(2.2); sound("cheer"); rise(if lap == setting("laps") { "Last lap!" } else { "Lap " + lap }, 0.5, 0.5, 0.13, "light"); }
     }
     if this.over > 0.0 { this.over += seconds; }
-    this.over < 1.6
+    demo() || this.over < 1.6
+}
+
+// What a gift does depends on who needs it: those at the back catch up, and those in front get stars
+fn open_gift() {
+    if this.place > 2 {
+        for i in 0..this.rivals.len() { let gap = this.rivals[i].d - this.d; if gap > 0.0 && gap < 30.0 { this.rivals[i].slow = 0.9; } }
+        sound("splash"); rise("Goo on the road ahead!", 0.5, 0.62, 0.065, "puddle");
+    } else if this.boosts < 3 { this.boosts += 1; sound("ready"); rise("+1 boost", 0.5, 0.62, 0.08, "boost"); }
+    else { this.boost = max(this.boost, 1.2); sound("boost"); }
 }
 
 // The computer's karts
@@ -185,11 +233,15 @@ fn drive(seconds) {
         }
         // (Those far ahead ease off, and those far behind hurry)
         let near = limit((this.d - r.d) / 60.0, -1.0, 1.0);
-        let want = top * (r.skill + near * 0.09) * (1.0 - abs(this.bend_at(r.d)) * 1.6);
+        let want = top * (r.skill + near * 0.09) * (1.0 - abs(this.bend_at(r.d)) * 1.6) * (if (r.slow ?? 0.0) > 0.0 { 0.7 } else { 1.0 });
+        r.slow = max((r.slow ?? 0.0) - seconds, 0.0);
         r.speed += limit(want - r.speed, -14.0 * seconds, 8.4 * seconds);
         r.d += r.speed * seconds;
         r.x += limit(r.to - r.x, -2.6 * seconds, 2.6 * seconds);
         let gap = r.d - this.d;
+        // Passed, and close by
+        if this.over <= 0.0 && r.was != () && r.was > 0.0 && gap <= 0.0 && abs(r.x - this.x) < 2.6 { rise(nth(ahead_of(this.rivals, this.d)), 0.5, 0.5, 0.1, "star"); sound("pass"); }
+        r.was = gap;
         if this.over <= 0.0 && abs(gap) < 1.9 && abs(r.x - this.x) < 1.35 {
             let side = if r.x >= this.x { 1.0 } else { -1.0 };
             r.x += side * 3.4 * seconds;
@@ -205,10 +257,12 @@ fn drive(seconds) {
     if this.over <= 0.0 { this.place = ahead; }
 }
 
+fn ahead_of(rivals, d) { let n = 1; for o in rivals { if o.d > d { n += 1; } } n }
+
 fn nth(n) { n.to_string() + (switch n { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" }) }
 
 fn finished() {
-    if this.over < 1.6 { return false; }
+    if demo() || this.over < 1.6 { return false; }
     let time = (this.time * 10.0).round() / 10.0;
     #{ won: this.won, text: if this.won { "You won the race!" } else { "You came " + nth(this.place) + "." } + " Your time: " + time + " seconds." }
 }
@@ -314,7 +368,7 @@ fn tree(x, y, z, size, color) {
 }
 
 fn draw() {
-    let l = level();
+    let l = if demo() && this.demo_race != () { demo_track(this.demo_race) } else { level() };
     let count = 36;
     this.lay_out(count);
     let me = this.spot_at(0.0, this.x);
@@ -328,6 +382,8 @@ fn draw() {
 
     let i0 = (this.d / long()).to_int();
     let n = this.bends.len();
+    // (Those who watch are up at the start, for a pass, and at the line, and a few wave whenever)
+    let glad = if this.wait > 0.0 || (this.cheers ?? 0.0) > 0.0 || this.over > 0.0 { 1.0 } else { 0.25 };
     for k in 0..this.path.len() - 1 {
         let i = i0 + k - 2;
         let p = this.path[k];
@@ -370,6 +426,11 @@ fn draw() {
             let tz = z + s * thing.x;
             switch thing.kind {
                 "star" => solid_star(#{ x: tx, y: y + 0.75, z: tz, w: 0.85, h: 0.85, d: 0.32, turn: turn + this.time * 160.0 + i * 25.0, color: "star" }),
+                "gift" => {
+                    let up = y + 0.75 + sin(this.time * 3.0) * 0.1;
+                    solid_block(#{ x: tx, y: up, z: tz, w: 0.95, h: 0.95, d: 0.95, round: 0.12, turn: this.time * 80.0, color: "boost", look: "glow" });
+                    for a in [0, 90] { solid_block(#{ x: tx, y: up, z: tz, w: 0.24, h: 1.0, d: 1.0, turn: this.time * 80.0 + a, color: "light" }); }
+                }
                 "pad" => {
                     for j in 0..3 { for a in [-1, 1] {
                         let b = 0.7 - j * 0.7;
@@ -389,6 +450,13 @@ fn draw() {
             let k2 = m * 2 + (side + 1) / 2;
             let v = luck(k2);
             let out = half() + 3.5 + luck(k2 + 40) * 11.0;
+            let stand = this.stand_on(m, side);
+            // (Only the stands that are near enough to see who's there)
+            if stand != () && k < 25 {
+                let far = half() + 3.9;
+                draw_stand(#{ x: x + c * side * far, y: y - 0.05, z: z + s * side * far, turn: turn - side * 58, seats: stand.seats, rows: stand.rows, key: stand.key, size: 1.1, color: if side > 0 { "#ff8a5c" } else { "#5b8def" }, glad: glad, sad: this.slow > 0.0 && glad < 1.0 });
+            }
+            if out < half() + 10.0 && this.stand_near(m, side) { v = 1.0; }
             let sx = x + c * side * out;
             let sz = z + s * side * out;
             if v < 0.3 { tree(sx, y - 0.1, sz, 1.6 + luck(k2 + 9) * 1.4, l.leaves); }
@@ -425,6 +493,8 @@ fn draw() {
     }
     let mood = if this.over > 0.0 { if this.won { "joy" } else { "sad" } } else if this.slow > 0.0 || this.bump > 0.2 { "worried" } else { "joy" };
     this.kart("me", me, this.steer * -13.0, "kart", "goo", ["straw_hat"], mood, this.boost > 0.0);
+    // The air rushing by behind another kart
+    if (this.draft ?? 0.0) > 0.15 { for k in 0..6 { let y = 0.5 + (k * 0.37 + this.time * 2.0) % 1.0 * 0.6; let x = if k % 2 == 0 { 0.1 + k * 0.03 } else { 0.9 - k * 0.03 }; line(x, y, x + (x - 0.5) * 0.12, y + 0.1, 0.007, fade("light", min(this.draft, 0.7))); } }
 
     /* Over the scene */
     rect(0.03, 0.03, 0.27, 0.15, 0.05, "panel");
@@ -444,13 +514,57 @@ fn draw() {
     // Stars towards a boost, and boosts ready
     for i in 0..3 { picture("star", 0.71 + i * 0.075, 1.385, 0.07, 0.07, if i < this.stars { "star" } else { "hint" }, 0); }
     for i in 0..3 { picture("bolt", 0.72 + i * 0.075, 1.3, 0.05, 0.06, if i < this.boosts { "boost" } else { "hint" }, 0); }
-    if this.time < 6.0 {
-        picture("left", 0.05, 0.98, 0.13, 0.13, "hint", 0);
-        picture("right", 0.82, 0.98, 0.13, 0.13, "hint", 0);
+    // (In a demo the side being steered to lights up, as no finger shows)
+    if this.time < 6.0 || demo() {
+        picture("left", 0.05, 0.98, 0.13, 0.13, if demo() && this.steer < -0.15 { "light" } else { "hint" }, 0);
+        picture("right", 0.82, 0.98, 0.13, 0.13, if demo() && this.steer > 0.15 { "light" } else { "hint" }, 0);
     }
     if this.wait > 0.0 {
         let left = this.wait.ceiling().to_int() - 1;
-        text(if left > 0 { "" + left } else { "Go!" }, 0.5, 0.55, 0.3, "light");
-    } else if this.time < 0.8 { text("Go!", 0.5, 0.55, 0.3, "light"); }
-    if this.over > 0.0 { text(if this.won { "You won!" } else { nth(this.place) + " place" }, 0.5, 0.5, 0.17, "light"); }
+        text_on_scene(if left > 0 { "" + left } else { "Go!" }, 0.5, 0.55, 0.3, "light");
+        hint("Boost just before Go for a flying start", 0.8);
+    } else if this.time < 0.8 { text_on_scene("Go!", 0.5, 0.55, 0.3, "light"); }
+    if this.over > 0.0 { text_on_scene(if this.won { if demo() { "Blue wins!" } else { "You won!" } } else { nth(this.place) + " place" }, 0.5, 0.5, 0.17, "light"); }
+}
+
+/* ---- A demo: it races by itself against the fastest rivals, on one track after another ---- */
+
+// The three levels' looks, the hardest first
+fn demo_track(race) {
+    [#{ sky: "night_sky", low: "night_haze", ground: "night_ground", road: "slate", road2: "slate2", leaves: "night_leaves" },
+     #{ sky: "sky", low: "haze", ground: "grass", road: "track", road2: "track2", leaves: "leaves" },
+     #{ sky: "berry_sky", low: "berry_haze", ground: "berry_ground", road: "cream", road2: "cream2", leaves: "blossom" }][race % 3]
+}
+
+// A race from the start, whatever was on before
+fn demo_new(race) {
+    let fresh = start(#{ seed: random(1000000) });
+    for i in 0..fresh.rivals.len() { fresh.rivals[i].skill = 0.99 + i * 0.012; }
+    for key in fresh.keys() { this[key] = fresh[key]; }
+    this.demo_race = race;
+}
+
+// Takes the inside of bends, goes for stars, gifts, and arrows, and around puddles and karts
+fn demo_steer(bend) {
+    let want = limit(bend * 35.0, -1.4, 1.4);
+    let here = (this.d / long()).to_int();
+    for i in here..here + 8 {
+        let thing = this.thing_on(i);
+        if thing != () && thing.kind != "puddle" && !this.got.contains(i) && (i + 0.5) * long() > this.d { want = thing.x; break; }
+    }
+    for i in here..here + 7 {
+        let thing = this.thing_on(i);
+        if thing != () && thing.kind == "puddle" && this.boost <= 0.0 && (i + 0.5) * long() > this.d && abs(want - thing.x) < 1.6 { want = thing.x + if thing.x > 0.0 { -2.2 } else { 2.2 }; }
+    }
+    for o in this.rivals { let gap = o.d - this.d; if gap > -0.5 && gap < 3.0 && abs(o.x - want) < 1.5 { want = o.x + if o.x > 0.0 { -1.9 } else { 1.9 }; } }
+    want = limit(want, -2.9, 2.9);
+    let grip = setting("steer") * limit(this.speed / 12.0, 0.2, 1.0);
+    limit(((want - this.x) * 3.0 + bend * this.speed * this.speed * 0.21) / grip, -1.0, 1.0)
+}
+
+// A boost is for a straight
+fn demo_boost() {
+    if this.boosts < 1 || this.boost > 0.0 || this.time < 2.0 || this.over > 0.0 { return; }
+    for k in 0..9 { if abs(this.bend_at(this.d + k * long())) > 0.012 { return; } }
+    this.use_boost();
 }

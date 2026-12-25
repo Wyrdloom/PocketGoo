@@ -218,10 +218,24 @@ fn on_key(key) {
 
 fn status() {
     if this.on_map() { return ""; }
-    this.trek_name() + ", " + this.plan.name + ". Moves: " + this.past.len() + if this.hall.way == 1 { ". Your friend goes as in a mirror" } else { "" } + if this.state == "lost" { ". There's no way home from here" } else { "" }
+    this.trek_name() + ", " + this.plan.name + ". Moves: " + this.past.len() + if this.hall.way == 1 { (if demo() { ". The friend" } else { ". Your friend" }) + " goes as in a mirror" } else { "" } + if this.state == "lost" { ". There's no way home from here" } else { "" }
 }
 fn finished() { false }
 fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Two Goos: brought us both home on " + n + " islands, " + this.trek_total() + " stars" } }
+
+/* ---- The demo ---- */
+
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    let next = this.trek_demo();
+    if next != () { return next; }
+    if this.won > 0 || this.act != () { return (); }
+    let first = this.past == "" && this.tip < 0;
+    this.tip = "urdl".index_of(this.known.sub_string(this.past.len(), 1));
+    if first { return ["wait", 1.6]; }
+    let d = [[0.0, -0.1], [0.1, 0.0], [0.0, 0.1], [-0.1, 0.0]][this.tip];
+    #{ act: ["pull", 0.5 - d[0], 0.8 - d[1], 0.5 + d[0], 0.8 + d[1]], aim: 0.45, rest: 0.15 }
+}
 
 /* ---- Drawing ---- */
 

@@ -1,5 +1,6 @@
 // Color by Number: fill in every cell with its number's color. `drawing` is which picture, and `filled` the cells done.
-// The numbers come from the picture's own list of colors.
+// The numbers come from the picture's own list of colors. `stars` are a few cells, as row * 16 + column, whose paint splashes onto
+// everything around with the same number.
 
 fn start(puzzle) {
     // (The last one is a new picture every time)
@@ -7,7 +8,8 @@ fn start(puzzle) {
     let numbers = [];
     let letters = drawing.colors.keys();
     for row in drawing.rows { let line = []; for ch in row.to_chars() { line.push(letters.index_of("" + ch)); } numbers.push(line); }
-    #{ rows: drawing.rows.len(), numbers: numbers, letters: letters, colors: drawing.colors, filled: table(16, 16, false), color: 0, left: 256, says: "" }
+    let cells = []; for i in 0..256 { cells.push(i); }
+    #{ stars: shuffled(cells).extract(0, 8), rows: drawing.rows.len(), numbers: numbers, letters: letters, colors: drawing.colors, filled: table(16, 16, false), color: 0, left: 256, says: "" }
 }
 
 fn paint(n) { this.colors[this.letters[n]] }
@@ -145,6 +147,16 @@ fn fill(row, col) {
     if this.filled[row][col] || this.numbers[row][col] != this.color { return false; }
     this.filled[row][col] = true;
     this.left -= 1;
+    if (this.stars ?? []).contains(row * 16 + col) {
+        let n = 0;
+        for r in max(row - 3, 0)..min(row + 4, 16) { for c in max(col - 3, 0)..min(col + 4, 16) {
+            if !this.filled[r][c] && this.numbers[r][c] == this.color && distance(r, c, row, col) < 3.3 { this.filled[r][c] = true; this.left -= 1; n += 1; }
+        } }
+        let b = cell(row, col);
+        burst(b.x + b.w / 2, b.y + b.h / 2, this.paint(this.color), 40);
+        if n > 0 { rise("Splash!", limit(b.x, 0.2, 0.8), max(b.y - 0.03, 0.08), 0.08, "ink"); }
+        sound("splash");
+    }
     sound("fill");
     // On to the next color when this one is done.
     if this.waiting(this.color) == 0 {
@@ -170,19 +182,26 @@ fn on_tap(row, col) {
 
 fn on_drag(row, col, first) { this.fill(row, col) }
 
-fn finished() { this.left == 0 }
+fn on_frame(seconds) { if !demo() { return false; } this.demo_frame(seconds); true }
+
+fn finished() { this.left == 0 && !demo() }
 
 fn status() { "Color " + (this.color + 1) + ", " + this.color_name(this.color).to_lower() + ". Cells left: " + this.left }
 
 fn describe(row, col) { "Number " + (this.numbers[row][col] + 1) + (if this.filled[row][col] { ", filled" } else { "" }) }
 
 fn draw() {
+    let stars = this.stars ?? [];
+    let starry = table(16, 16, false); for at in stars { starry[at / 16][at % 16] = true; }
+    let done = this.left == 0;
     for r in 0..16 {
         for c in 0..16 {
             let b = cell(r, c);
             let n = this.numbers[r][c];
-            if this.filled[r][c] { let g = min(grow("f" + (r * 16 + c)), 1.0); rect(b.x + b.w * (1.0 - g) / 2, b.y + b.h * (1.0 - g) / 2, b.w * g, b.h * g, b.w * 0.16, this.paint(n)); } else {
+            // (A finished picture has a wave running over it)
+            if this.filled[r][c] { let g = min(grow("f" + (r * 16 + c)), 1.0) * (if done { 1.0 - max(wave(1.2, (r + c) * -0.22) - 0.75, 0.0) * 1.1 } else { 1.0 }); rect(b.x + b.w * (1.0 - g) / 2, b.y + b.h * (1.0 - g) / 2, b.w * g, b.h * g, b.w * 0.16, this.paint(n)); } else {
                 if n == this.color { plain_rect(b.x, b.y, b.w, b.h, "near"); }
+                if starry[r][c] { let k = b.w * 1.05; sign("star", b.x + (b.w - k) / 2, b.y + (b.h - k) / 2, k, k, "star"); }
                 text(n + 1, b.x + b.w / 2, b.y + b.h * 0.52, 0.034, if n == this.color { "ink" } else { "faint" });
             }
         }
@@ -198,4 +217,33 @@ fn draw() {
         if done { sign("check", b.x + b.w / 2 - 0.024, y - 0.024, 0.048, 0.048, "good"); } else { text(n + 1, b.x + b.w / 2, y + 0.002, 0.046, "ink"); }
         if n == this.color { frame(b.x + 0.002, b.y + 0.004, b.w - 0.004, b.h - 0.008, 0.024, 0.01, "chosen"); }
     }
+    if demo() { this.demo_marks(); }
+}
+
+/* ---- A demo: one color after another, in strokes ---- */
+fn demo_tour() { [2, 5, 1, 5, 4, 5, 3, 5, 0, 5] }
+fn demo_frame(seconds) {
+    if this.demo_waits(seconds) { return; }
+    if this.left == 0 { this.demo_ends("What a picture!"); return; }
+    let color = this.color;
+    if this.auto.color != color { this.auto.color = color; this.auto.wait = 0.6; return; }
+    // The nearest cell of this color, going along its row first
+    let from = this.auto.aim ?? [0, 0]; let best = ();
+    for r in 0..16 { for c in 0..16 {
+        if this.numbers[r][c] != color || this.filled[r][c] { continue; }
+        let far = abs(r - from[0]) * 1.5 + abs(c - from[1]);
+        if best == () || far < best[0] { best = [far, r, c]; }
+    } }
+    this.auto.aim = [best[1], best[2]];
+    this.fill(best[1], best[2]);
+    this.auto.wait = 0.05 + min(best[0], 8.0) * 0.02;
+}
+// Its brush, wet with the color, and how it went
+fn demo_marks() {
+    if this.auto != () && this.auto.aim != () && this.left > 0 {
+        let b = cell(this.auto.aim[0], this.auto.aim[1]);
+        let x = glide("brush x", b.x + b.w * 0.5); let y = glide("brush y", b.y + b.h * 0.5);
+        draw_brush(x, y, this.paint(this.color));
+    }
+    this.demo_banner(0.45);
 }

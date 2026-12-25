@@ -14,22 +14,22 @@ Trap the other side's pieces to flip them to yours. Most pieces at the end wins.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/flip/1.webp" ratio="1">
+<app-guide-step number="1" image="/img/games/flip/1.webp" ratio="0.794">
 
 Place a piece so that it traps a line of the other side's pieces between two of yours. They all flip to your color.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/flip/2.webp" ratio="1">
+<app-guide-step number="2" image="/img/games/flip/2.webp" ratio="0.794">
 
 The see-through goos show where you can play.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/flip/3.webp" ratio="1">
+<app-guide-step number="3" image="/img/games/flip/3.webp" ratio="0.794">
 
 A side with no move is passed over. When neither can move, the most pieces wins.
 
 </app-guide-step>
-<app-guide-step number="4" image="/img/games/flip/4.webp" ratio="1">
+<app-guide-step number="4" image="/img/games/flip/4.webp" ratio="0.794">
 
 Corners can never be flipped back.
 

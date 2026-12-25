@@ -395,7 +395,9 @@ fn name_squares() {
     }
     this.squares = all;
 }
-fn name_of(u) { if u.side == "goo" { if u.guest && u.kind == "guest" { "Little One" } else { content("goos")[u.kind].name } } else if u.side == "foe" { content("foes")[u.kind].name } else if u.kind == "pot" { "The paint pot" } else { "A cage" } }
+// (In a demo nobody is You)
+fn goo_name(kind) { if kind == "you" && demo() { "Blue" } else { content("goos")[kind].name } }
+fn name_of(u) { if u.side == "goo" { if u.guest && u.kind == "guest" { "Little One" } else { goo_name(u.kind) } } else if u.side == "foe" { content("foes")[u.kind].name } else if u.kind == "pot" { "The paint pot" } else { "A cage" } }
 
 // Where each square is on the screen. The camera never moves, so once for each mission is enough.
 fn find_places() {
@@ -956,7 +958,7 @@ fn spots() {
         "map" => { return map_spots(this.the_map()); }
         "won" | "lost" => { return card_spots(this.end_buttons()); }
         "grow" => {
-            for i in 0..this.picks.len() { let p = this.picks[i]; all.push(#{ id: "learn" + i, x: 0.05, y: 0.42 + i * 0.37, w: 0.9, h: 0.34, label: content("goos")[p[0]].name + ": " + lesson_words(p) }); }
+            for i in 0..this.picks.len() { let p = this.picks[i]; all.push(#{ id: "learn" + i, x: 0.05, y: 0.42 + i * 0.37, w: 0.9, h: 0.34, label: goo_name(p[0]) + ": " + lesson_words(p) }); }
             return all;
         }
         "camp" => {
@@ -965,7 +967,7 @@ fn spots() {
                 let k = this.known[i];
                 let s = camp_card(i);
                 s.id = "pick " + k;
-                s.label = content("goos")[k].name + if this.team.contains(k) { ", coming along" } else { ", staying behind" } + if this.tired.contains(k) { ", needs a rest" } else { "" };
+                s.label = goo_name(k) + if this.team.contains(k) { ", coming along" } else { ", staying behind" } + if this.tired.contains(k) { ", needs a rest" } else { "" };
                 all.push(s);
             }
             all.push(#{ id: "map", x: 0.04, y: 1.42, w: 0.29, h: 0.14, label: "Map of missions" });
@@ -1107,8 +1109,154 @@ fn status() {
         "grow" => "Somebody has learned something",
         "won" => "Mission " + this.stage + " done",
         "lost" => "Not this time",
-        _ => "Mission " + this.stage + ", " + this.mission().name
+        _ => { let name = this.mission().name; if name.starts_with("Mission ") { name } else { "Mission " + this.stage + ", " + name } }
     }
+}
+
+/* ---- The demo ---- */
+
+// A mission far past the castle, with a squad that has learned a lot
+fn watch_start() {
+    this.hush();
+    this.known = ["you", "tack", "boing", "pud", "dither", "squint"];
+    for k in this.known { this.grown[k] = #{ hearts: 2, hit: 1, pace: 1, skill: 1 }; }
+    this.team = ["you", "tack", pick(["pud", "boing"]), pick(["dither", "squint"])];
+    this.stage = 30 + random(60); this.reached = this.stage; this.drops = setting("jar") - 4;
+    for i in 0..12 { this.stars.push(3); }
+    if this.squad_size() < 4 { this.team.pop(); }
+    this.lay_out(); this.idle = []; this.steps = []; this.mind = ();
+}
+fn on_square(c, aim, rest) { #{ act: ["spot", "sq " + c % 8 + " " + c / 8], aim: aim, rest: rest } }
+fn next_press() {
+    switch this.phase {
+        "won" => { if this.end_seen != true { this.end_seen = true; return ["wait", 3.0]; } return #{ act: ["spot", "on"], aim: 0.7, rest: 0.6 }; }
+        "grow" => { return #{ act: ["spot", "learn" + random(this.picks.len())], aim: 1.6, rest: 0.8 }; }
+        "lost" => { if this.end_seen != true { this.end_seen = true; return ["wait", 3.0]; } return "next"; }
+        "camp" | "map" => { return "next"; }
+        "foes" => { this.idle = []; this.steps = []; this.mind = (); return (); }
+        _ => {}
+    }
+    if this.end_seen == true { return "next"; }
+    if this.fx.len() > 0 || this.units.some(|u| u.way.len() > 0) { return (); }
+    if this.steps.len() > 0 { return this.steps.remove(0); }
+    let idle = this.idle; let me = ();
+    for u in this.units { if me == () && this.can_lead(u) && !u.done && !idle.contains(u.id) { me = u; } }
+    if me == () { this.idle = []; return #{ act: ["spot", "end"], aim: 0.8, rest: 0.5 }; }
+    if this.picked != me.id { this.mind = (); return on_square(me.z * 8 + me.x, 0.4, 0.2); }
+    this.think_on(me);
+    ["wait", 0.0]
+}
+// Tries out one thing after another, a few for each frame: every square to go to, and then what can be done from the best ones
+fn think_on(me) {
+    let own = me.z * 8 + me.x;
+    if this.mind == () {
+        // (All the squares closest to where the squad is wanted, and a few of the others)
+        let far = this.steps_from(this.exits); let near = far;
+        if this.goal != "reach" { let foes = []; for u in this.units { if u.side != "goo" && u.kind != "pot" { foes.push(u.z * 8 + u.x); } } near = this.steps_from(foes); }
+        let line = this.reach; line.sort(|a, b| near[a] - near[b]);
+        let jobs = [#{ c: own }]; let k = 0; for c in line { if c != own && (k < 6 || k % 5 == 0) { jobs.push(#{ c: c }); } k += 1; }
+        this.mind = #{ jobs: jobs, at: 0, look: 0, places: [], best: (), far: far, hunt: this.hunted() };
+        return;
+    }
+    let m = this.mind;
+    if m.at >= m.jobs.len() && m.look < 5 {
+        // From each of the best squares, one a time, whom it could hit or use its trick on
+        if m.look == 0 {
+            let all = m.jobs; all.sort(|a, b| if a.v > b.v { -1 } else if a.v < b.v { 1 } else { 0 });
+            m.best = all[0]; m.places = all;
+        }
+        if m.look < m.places.len() {
+            let i = this.index(me.id); let kept = this.full; let c = m.places[m.look].c;
+            this.units[i].x = c % 8; this.units[i].z = c / 8;
+            for mode in ["hit", "skill"] {
+                if mode == "skill" && (m.look > 2 || me.cool > 0 || me.twin || content("goos")[me.kind].skill == "") { continue; }
+                let n = 0;
+                for a in this.find_aims(this.units[i], mode) { if n < 4 && (a.note != "land" || a.hurt > 0) { n += 1; m.jobs.push(#{ c: c, mode: mode, aim: a }); } }
+            }
+            this.units[i].x = me.x; this.units[i].z = me.z; this.full = kept;
+        }
+        m.look += 1; this.mind = m;
+        return;
+    }
+    for k in 0..2 { if m.at < m.jobs.len() { m.jobs[m.at].v = this.worth_of(m.jobs[m.at], me.id, m.far, m.hunt); if m.best != () && m.jobs[m.at].v > m.best.v { m.best = m.jobs[m.at]; } m.at += 1; } }
+    this.mind = m;
+    if m.at < m.jobs.len() || m.look < 5 { return; }
+    this.mind = ();
+    let to = m.best;
+    if to.c != own { this.steps.push(on_square(to.c, 0.7, 0.3)); }
+    if to.aim != () { if to.mode == "skill" { this.steps.push(#{ act: ["spot", "skill"], aim: 0.6, rest: 0.4 }); } this.steps.push(on_square(to.aim.at, 0.8, 0.5)); }
+    // (After splitting it can still hit somebody)
+    if to.aim == () || to.aim.note != "split" { this.idle.push(me.id); }
+}
+// How good it would be for the squad, with what the foes would then do counted in. Nothing stays changed
+fn worth_of(job, id, home, hunt) {
+    let kept = [this.units, this.coming, this.losses, this.full, this.ink];
+    let i = this.index(id); let more = 0.0;
+    this.units[i].x = job.c % 8; this.units[i].z = job.c / 8;
+    if job.aim != () {
+        let a = job.aim; let u = this.units[i]; let hit = [];
+        more = 0.02;
+        switch a.note {
+            "open" => { this.units.remove(this.index(a.id)); more = 40.0; }
+            "tug" => { let end = this.tugged(this.flood([job.c], this.skill_reach(u), 3), this.units[this.index(a.id)]); hit.push([a.id, end.takes, end.x, end.z]); }
+            "stick" => { this.units[this.index(a.id)].stuck = 1; }
+            "bubble" => { this.units[this.index(a.id)].bubble = true; }
+            "split" => { more = 3.0; }
+            "ink" => { this.ink = plus(a.at); }
+            "land" => {
+                this.units[i].x = a.at % 8; this.units[i].z = a.at / 8;
+                for f in this.units { let dx = f.x - a.at % 8; let dz = f.z - a.at / 8; if f.side == "foe" && abs(dx) + abs(dz) == 1 { let end = this.shove(f, dx, dz); hit.push([f.id, 1 + this.grown_in("boing", "skill") + end.takes, end.x, end.z]); } }
+            }
+            _ => { let f = this.units[this.index(a.id)]; let end = if u.kind == "boing" { this.shove(f, f.x - u.x, f.z - u.z) } else { f }; hit.push([a.id, a.hurt, end.x, end.z]); }
+        }
+        for h in hit {
+            let k = this.index(h[0]); let f = this.units[k];
+            if f.guard && a.note != "tug" { this.units[k].guard = false; more += 1.5; continue; }
+            this.units[k].hp -= h[1]; this.units[k].x = h[2]; this.units[k].z = h[3];
+            if this.units[k].hp <= 0 { this.units.remove(k); }
+        }
+    }
+    this.foresee();
+    if this.units.len() < kept[0].len() { hunt = this.hunted(); }
+    let v = more + this.worth_now(home, hunt);
+    this.units = kept[0]; this.coming = kept[1]; this.losses = kept[2]; this.full = kept[3]; this.ink = kept[4];
+    v
+}
+// Steps from every square to a foe, or to the one that counts
+fn hunted() { let all = []; for u in this.units { if u.side == "foe" && (this.goal != "boss" || u.boss) { all.push(u.z * 8 + u.x); } } this.steps_from(all) }
+fn worth_now(home, hunt) {
+    let goal = this.goal; let all = 0.0; let foes = 0; let bosses = 0; let here = 0;
+    for u in this.units { if u.side == "foe" { foes += 1; if u.boss { bosses += 1; } } }
+    if (goal == "all" && foes + this.later.len() == 0) || (goal == "boss" && bosses == 0) { return 10000.0; }
+    for u in this.units {
+        let less = this.losses["" + u.id] ?? 0; let stays = less < u.hp; less = min(less, u.hp); let c = u.z * 8 + u.x;
+        if u.side == "foe" {
+            let heavy = if u.boss && goal == "boss" { 3.5 } else { 2.0 };
+            all -= (u.hp - less) * heavy + if !stays { 0.0 } else if goal == "reach" || goal == "free" { 4.0 } else { 9.0 };
+        }
+        else if u.kind == "pot" { all += (u.hp - less) * 5.0 - if stays { 0.0 } else { 300.0 }; }
+        else if u.kind == "cage" { let to = this.steps_from([c]); let near = 40; for g in this.units { if g.side == "goo" { near = min(near, to[g.z * 8 + g.x]); } } all -= 60.0 + near * 3.0; }
+        else if !u.twin {
+            all += (u.hp - less) * 2.2 + if stays { 14.0 } else { 0.0 };
+            if this.exits.contains(c) { here += 1; if u.guest && goal == "free" { return 10000.0; } }
+            all -= switch goal { "reach" => home[c] * 2.2, "free" => if u.guest { home[c] * 3.0 + if stays { 0.0 } else { 300.0 } } else { 0.1 * min(hunt[c], 30) }, "hold" => 0.2 * min(hunt[c], 30), _ => 0.6 * min(hunt[c], 30) };
+        }
+    }
+    if goal == "reach" && here >= this.need { 10000.0 } else { all }
+}
+// Steps from every square to the nearest of some, over the ground alone
+fn steps_from(line) {
+    let far = []; far.pad(80, 40); for c in line { far[c] = 0; }
+    let k = 0;
+    while k < line.len() {
+        let c = line[k]; k += 1; let d = far[c] + 1; let x = c % 8; let h = this.high[c];
+        for w in 0..4 {
+            let n = switch w { 0 => { if x == 0 { continue; } c - 1 } 1 => { if x == 7 { continue; } c + 1 } 2 => { if c < 8 { continue; } c - 8 } _ => { if c > 71 { continue; } c + 8 } };
+            // (It's the way back that has to be climbed)
+            if far[n] > d && this.open[n] && h <= this.high[n] + 1 { far[n] = d; line.push(n); }
+        }
+    }
+    far
 }
 
 /* ---- Drawing. Square x, z is around x - 3.5, z - 4.5 in the scene, and a step up is 0.5. ---- */
@@ -1492,7 +1640,7 @@ fn draw_camp() {
         if on { frame(s.x, s.y, s.w, s.h, 0.04, 0.011, "good"); }
         goo(#{ name: "camp " + kind, x: s.x + s.w / 2.0 - 0.075, y: s.y + 0.03, size: 0.15, color: k.color, mood: if tired { "asleep" } else if on { "joy" } else { "sleepy" } });
         if on { sign("check", s.x + s.w - 0.066, s.y + 0.012, 0.052, 0.052, "good"); }
-        text(k.name, s.x + s.w / 2.0, s.y + 0.21, 0.046, "ink");
+        text(goo_name(kind), s.x + s.w / 2.0, s.y + 0.21, 0.046, "ink");
         let hp = k.hp + this.grown_in(kind, "hearts");
         plain_sign("heart", s.x + 0.03, s.y + 0.24, 0.036, 0.036, "bad");
         text_left("" + (if tired { (hp + 1) / 2 } else { hp }), s.x + 0.072, s.y + 0.259, 0.036, "ink");
@@ -1525,7 +1673,7 @@ fn draw_grow() {
         rect(0.05, y, 0.9, 0.34, 0.05, "panel");
         frame(0.05, y, 0.9, 0.34, 0.05, 0.009, k.color);
         goo(#{ name: "learner " + p[0], x: 0.085, y: y + 0.065, size: 0.2, color: k.color, mood: "joy" });
-        text_left(k.name, 0.33, y + 0.07, 0.056, "ink");
+        text_left(goo_name(p[0]), 0.33, y + 0.07, 0.056, "ink");
         if p[1] != "skill" { text_left(how[1], 0.33, y + 0.155, 0.075, how[3]); }
         else { text_box(k.learn, 0.32, y + 0.105, 0.44, 0.12, 0.05, "trick"); }
         let now = switch p[1] { "hearts" => k.hp, "hit" => k.hit, "pace" => k.pace, _ => 0 } + this.grown_in(p[0], p[1]);

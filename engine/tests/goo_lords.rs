@@ -497,3 +497,30 @@ fn no_press_after_the_last_move_loses_the_win() {
         assert_eq!(play(1, 1, true, 30.0).phase, "won");
     });
 }
+
+/// Somebody new is told what to do about each goal of the first mission, until they've chosen somebody to do it.
+#[test]
+fn the_first_mission_says_what_to_do_next() {
+    let said = |game: &mut Player, words: &str| {
+        game.items(false).unwrap().iter().any(|item| matches!(item, fabric_engine_web::Item::Text(t) if t.text.contains(words)))
+    };
+    let mut game = started(1);
+    assert!(said(&mut game, "Tap a helper"));
+    press_spot(&mut game, "idle");
+    assert!(!said(&mut game, "Tap a helper"), "still said with a helper chosen");
+    press_spot(&mut game, "none");
+    // The goals after that, with a yard that's done and room for more, then none, and then with enough fighters
+    let mut b = game.state()["b"].clone();
+    let mut yard = things(&b, "you", "hearth").next().unwrap().clone();
+    (yard["kind"], yard["id"], yard["done"], yard["queue"]) = (json!("yard"), json!(900), json!(1.0), json!([]));
+    b["all"].as_array_mut().unwrap().push(yard);
+    b["goal"] = json!(2);
+    game.act(&json!(["set", { "b": b }])).unwrap();
+    assert!(said(&mut game, "Tap your yard"));
+    b["tally"]["you"]["room"] = b["tally"]["you"]["goos"].clone();
+    game.act(&json!(["set", { "b": b }])).unwrap();
+    assert!(said(&mut game, "no room for more"));
+    b["goal"] = json!(3);
+    game.act(&json!(["set", { "b": b }])).unwrap();
+    assert!(said(&mut game, "button with the shield"));
+}

@@ -243,6 +243,7 @@
             t._new = find('[name="new"]');
             t._today = find('[name="today"]');
             t._start = find('[name="start"]');
+            t._showMe = find('[name="demo"]');
             t._preview = find('.board img');
             t._how = find('.how');
             t._marks = find('.marks');
@@ -274,6 +275,7 @@
             t._connected = true;
             t._preview.addEventListener('error', () => { t._preview.hidden = true; });
             t._start.addEventListener('click', () => t._again ? t.open(false, true) : t.begin());
+            t._showMe.addEventListener('click', () => t.demo());
             t._pause.addEventListener('click', () => t.pause());
             for (const press of ['click', 'keydown']) t.addEventListener(press, () => { if (!t._sound.hidden && t._sound.value) wakeAudio(); });
             t._undo.addEventListener('click', () => t.send('undo'));
@@ -556,9 +558,12 @@
             t.showPreview(t._given ? t._given.like : src.split('/').pop());
             t._ready = false;
             t.runTimer();
-            t._paused = t._again = false;
+            t._paused = t._again = t._demo = false;
+            t._showMe.disabled = true;
+            t._showMe.innerText = 'Demo';
+            t._start.after(t._showMe);
             t._told = t._made = '';
-            for (const flag of ['started', 'finished', 'over', 'won']) t.removeAttribute(flag);
+            for (const flag of ['started', 'finished', 'over', 'won', 'demo']) t.removeAttribute(flag);
             t._start.disabled = true;
             t.setAttribute('aria-busy', 'true');
             t.say('Getting the game ready...');
@@ -595,7 +600,7 @@
                 t._played = kept?.played || 0;
                 t._solvedBefore = !!kept?.solved;
                 t.offer(shown ? 'Watch' : t._solvedBefore ? 'Play Again' : t._played ? 'Continue' : 'Start');
-                t._start.disabled = false;
+                t._start.disabled = t._showMe.disabled = false;
                 t.removeAttribute('aria-busy');
                 t.say(!t._solvedBefore ? '' : game.timer === false ? 'You\'ve already finished this one. You can play it again.' : `You solved this one in ${timeText(t._played)}. It won't be timed again.`);
                 t.showTime();
@@ -642,6 +647,7 @@
             t._new.lastElementChild.innerText = `New ${kindOf(game) === 'puzzle' ? 'Puzzle' : 'Game'}`;
             t._today.lastElementChild.innerText = `Daily ${kindOf(game) === 'puzzle' ? 'Puzzle' : 'Game'}`;
             t._sound.hidden = !Object.keys(game.sounds || {}).length;
+            t._showMe.hidden = !game.demo;
             if (key !== t._setUpFor) {
                 t._setUpFor = key;
                 const levels = game.levels || [];
@@ -664,14 +670,14 @@
             }
             t._undo.disabled = t._reset.disabled = !status.undo || !started;
             t._pause.disabled = !t._ready;
-            t._pause.hidden = t.hasAttribute('over');
+            t._pause.hidden = !!t._demo || t.hasAttribute('over');
             const best = t._bestAs ? webui.getData(t._bestAs) || 0 : 0;
             const score = status.score ?? null;
             t._score.innerText = [status.status, score === null ? '' : `Score ${score}`, score !== null && best ? `Best ${best}` : ''].filter(part => part).join(' · ');
-            t.toggleAttribute('finished', status.finished && started);
+            t.toggleAttribute('finished', status.finished && started && !t._demo);
             // A game that goes on, such as one with a word for each day, can have a result to share without coming to an end.
-            t.toggleAttribute('tells', !!status.share && started);
-            if (status.share !== t._told || (status.link || '') !== t._made) {
+            t.toggleAttribute('tells', !!status.share && started && !t._demo);
+            if (!t._demo && (status.share !== t._told || (status.link || '') !== t._made)) {
                 t._told = status.share;
                 t._made = status.link || '';
                 t.offerShare(status.share || `Play ${game.name} free in your browser`);
@@ -740,7 +746,39 @@
             t.show(t._last);
             t.runTimer();
             t._canvas.focus({ preventScroll: true });
+            t.showAll();
             t.tell('begin', { solved: t._solvedBefore });
+        },
+        /* Has the game play itself, for somebody to watch. It isn't the player's go: nothing is timed, saved, or sent
+           anywhere. Pressed again, it gets a new game ready. */
+        demo() {
+            const t = this;
+            // (Back to the player's own board, in a game that keeps one)
+            if (t._demo) return t.open(t._daily || (t._game.daily === false && t._game.keep === true));
+            if (!t._worker || t._showMe.disabled) return;
+            t._demo = true;
+            t.setAttribute('started', '');
+            t.setAttribute('demo', '');
+            t._showMe.innerText = 'Stop Demo';
+            // Off the board, which is what's being watched, and in the place of Pause, which has nothing to do then. It
+            // isn't the player's game, so no day, time, or sharing of it either.
+            t._pause.hidden = true;
+            // (Nothing to take back either, and without them the bar stays one row)
+            t._undo.hidden = t._reset.hidden = true;
+            t._pause.before(t._showMe);
+            t._which.innerText = 'Demo';
+            t._timer.hidden = true;
+            for (const share of t._shares) share.hidden = true;
+            t.send('demo', { on: true });
+            t.send('play', { on: true, fine: !!navigator.webdriver, calm: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
+            t.say('Watching a demo');
+            t.show(t._last);
+            t.showAll();
+        },
+        /* Scrolls just enough for the whole board to be seen, once the buttons around it have changed: on a phone, a tall
+           one's last button would be below the fold. */
+        showAll() {
+            requestAnimationFrame(() => this._canvas?.scrollIntoView?.({ block: 'nearest' }));
         },
         /* Tells the page, such as a leaderboard, about the puzzle being played. */
         tell(event, more) {
@@ -914,6 +952,7 @@
 <div class="marks"></div>
 </div>
 <button name="start" type="button" disabled>Start</button>
+<button name="demo" type="button" hidden disabled>Demo</button>
 </div>
 </div>
 </div>
@@ -957,6 +996,9 @@ webui-toggle-icon { font-size:1.4em; }
 [name="start"] { pointer-events:auto; min-width:170px; min-height:62px; font-size:1.5em; border-radius:22px; }
 /* (A ring of light goes out from it, and the button itself holds still to be pressed) */
 [name="start"] { position:relative; }
+.sheet [name="demo"] { pointer-events:auto; min-width:120px; min-height:44px; margin-top:14px; font-size:1.1em; }
+:host([started]:not([demo])) [name="demo"] { visibility:hidden; }
+:host([demo]) [name="start"] { display:none; }
 [name="start"]::after { content:""; position:absolute; inset:0; border:3px solid #fff; border-radius:inherit; opacity:0; pointer-events:none; }
 .board img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; clip-path:inset(0 round var(--corners, 8px)); }
 :host([resume]) .board img { filter:blur(10px); }

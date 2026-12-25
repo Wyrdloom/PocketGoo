@@ -675,6 +675,22 @@ pub fn register(engine: &mut Engine, world: &Rc<World>) {
     });
     engine.register_fn("in_loop", |points: Array, x: D, y: D| Made::Ok(in_loop(&along(points)?, nums([x, y])?)));
     engine.register_fn("near", around_a_place);
+    // The number in a table that's under all four corners of a turned box, from its middle and how far its side and its front
+    // are from there, or -1 when they aren't all over the same number
+    engine.register_fn("level_under", |table: &mut Array, x: D, z: D, side: Array, front: Array| -> Made<INT> {
+        let real = |v: Option<&D>| -> Made<f64> { v.and_then(|v| v.as_float().or_else(|_| v.as_int().map(|n| n as f64)).ok()).ok_or_else(|| "level_under needs numbers".into()) };
+        let (x, z) = (real(Some(&x))?, real(Some(&z))?);
+        let (side, front) = ([real(side.first())?, real(side.get(1))?], [real(front.first())?, real(front.get(1))?]);
+        let mut level = None;
+        for (m, n) in [(1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)] {
+            let (col, row) = ((x + side[0] * m + front[0] * n).floor(), (z + side[1] * m + front[1] * n).floor());
+            if col < 0.0 || row < 0.0 { return Ok(-1); }
+            let Some(here) = table.get(row as usize).and_then(|r| r.read_lock::<Array>()?.get(col as usize)?.as_int().ok()) else { return Ok(-1) };
+            if level.is_some_and(|l| l != here) { return Ok(-1); }
+            level = Some(here);
+        }
+        Ok(level.unwrap_or(-1))
+    });
     engine.register_fn("in_way", |things: &mut Array, x: D, z: D, to_x: D, to_z: D, wide: D, side: D| {
         let [x, z, to_x, to_z, wide] = nums([x, z, to_x, to_z, wide])?.map(f64::from);
         in_the_way(things, [x, z], [to_x, to_z], wide, &side)

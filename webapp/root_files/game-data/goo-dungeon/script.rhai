@@ -26,12 +26,15 @@ fn start(puzzle) {
 fn next_of(q, d) { switch d { 0 => if q < 7 { -1 } else { q - 7 }, 1 => if q % 7 == 6 { -1 } else { q + 1 }, 2 => if q > 48 { -1 } else { q + 7 }, _ => if q % 7 == 0 { -1 } else { q - 1 } } }
 fn apart(a, b) { abs(a / 7 - b / 7) + abs(a % 7 - b % 7) }
 // How many steps each square is from one, around walls and holes, or 99
-fn far_from(cells, q) {
+fn far_from(cells, q) { far_from_all(cells, [q], -1) }
+// The same from the nearest of several, without going over the square `but`
+fn far_from_all(cells, line, but) {
     let far = []; for i in 0..56 { far.push(99); }
-    far[q] = 0; let line = [q]; let i = 0;
+    for q in line { far[q] = 0; }
+    let i = 0;
     while i < line.len() {
         let at = line[i]; i += 1;
-        for d in 0..4 { let n = next_of(at, d); if n >= 0 && cells[n] == 0 && far[n] == 99 { far[n] = far[at] + 1; line.push(n); } }
+        for d in 0..4 { let n = next_of(at, d); if n >= 0 && n != but && cells[n] == 0 && far[n] == 99 { far[n] = far[at] + 1; line.push(n); } }
     }
     far
 }
@@ -158,7 +161,7 @@ fn pop_at(q, color, many) { this.look(); let p = on_screen(x_of(q), 0.5, z_of(q)
 fn hurt_me(much) {
     if this.hearts <= 0 { return; }
     this.going = -1; this.next = -1;
-    if this.bubble { this.bubble = false; sound("pop"); this.pop_at(this.me, "#bff0ff", 14); this.say("Your bubble took that one."); return; }
+    if this.bubble { this.bubble = false; sound("pop"); this.pop_at(this.me, "#bff0ff", 14); this.say("The bubble took that one."); return; }
     this.hearts = max(this.hearts - much, 0); this.hurt = 0.5; sound("ouch"); shake(0.35); this.pop_at(this.me, "hero", 10);
 }
 // Takes hearts from a foe, and true when that was its last. Its coins are yours, whoever did it
@@ -198,18 +201,18 @@ fn foes_go() {
                 for q in f.plan[1] {
                     if f.kind == 2 || f.kind > 3 { this.pop_at(q, foe_kind(f.kind).color, 4); }
                     if q == this.me { this.hurt_me(if f.kind > 3 { 2 } else { 1 }); if f.kind != 2 && this.gifts.contains("prickles") { this.hurt_foe(id, 1); } }
-                    else { let o = this.foe_at(q); if o >= 0 && this.b.foes[o].id != id { this.hurt_foe(this.b.foes[o].id, 1); } }
+                    else { let o = this.foe_at(q); if o >= 0 && this.b.foes[o].id != id { this.say("They got each other!"); this.hurt_foe(this.b.foes[o].id, 1); } }
                 }
             }
             "charge" => {
                 sound("charge"); let at = f.q; let gone = false;
                 for q in f.plan[1] {
                     if q == this.me { this.hurt_me(if f.kind > 3 { 2 } else { 1 }); break; }
-                    let o = this.foe_at(q); if o >= 0 { this.hurt_foe(this.b.foes[o].id, 1); break; }
+                    let o = this.foe_at(q); if o >= 0 { this.say("They got each other!"); this.hurt_foe(this.b.foes[o].id, 1); break; }
                     at = q; if this.b.cells[q] == 2 { gone = true; }
                 }
                 let k = this.place_of_foe(id); this.b.foes[k].q = at; this.b.foes[k].rest = foe_kind(f.kind).rest;
-                if gone { sound("fall"); this.hurt_foe(id, 99); }
+                if gone { sound("fall"); this.say(foe_kind(f.kind).name + " forgot about the hole!"); this.hurt_foe(id, 99); }
             }
             _ => {}
         }
@@ -355,6 +358,78 @@ fn on_frame(seconds) {
     true
 }
 fn do_step(d) { if !this.ready() { return false; } this.going = -1; if this.due > 0.0 { this.next = d; return true; } this.step(d) }
+
+/* ---- A demo ---- */
+
+// A practice dungeon from its fourth floor, with a gift in hand
+fn watch_start() {
+    this.begin("more", 0, 30 + random(300)); this.told = ["start", "first"]; this.talk = []; this.gifts = ["strong"]; this.most = 5; this.hearts = 5; this.total = 0;
+    this.enter_floor(4); this.demo_still = [0, 0];
+}
+fn next_press() {
+    if this.screen == "end" { return if this.demo_shown == true { "next" } else { this.demo_shown = true; ["wait", 3.5] }; }
+    if this.phase == "gift" { let i = 0; for g in ["bubble", "heart", "whooshes", "boings"] { if this.offer.contains(g) { i = this.offer.index_of(g); break; } } return #{ act: ["spot", "gift" + i], aim: 1.4 }; }
+    if !this.ready() || this.due > 0.0 || this.pause > 0.0 { return (); }
+    if !this.aiming {
+        if this.most - this.hearts > 1 && this.berries > 0 { return ["spot", "berry"]; }
+        // How long nothing has gone, after which it takes a hit to get on
+        let left = this.b.foes.len() + this.b.things.len() + this.floor * 100;
+        if left != this.demo_still[0] { this.demo_still = [left, 0]; }
+        this.demo_still[1] += 1; let still = this.demo_still[1];
+        this.demo_way = this.demo_choose(if this.hearts < 3 || still < 13 { 1000 } else if still < 30 { 25 } else { 5 }, still < 60);
+    }
+    let way = this.demo_way;
+    if way == 9 { return ["spot", "whoosh"]; }
+    if way == 4 { return #{ act: ["spot", "wait"], aim: 0.4, rest: 0.2 }; }
+    if way > 4 && !this.aiming { return #{ act: ["spot", "boing"], aim: 0.6, rest: 0.2 }; }
+    let to = next_of(this.me, way % 5); if way > 4 { to = next_of(to, way % 5); }
+    this.look(); let p = on_screen(x_of(to), 0.1, z_of(to));
+    #{ act: ["press", p.x, p.y], aim: if this.calm() { 0.18 } else { 0.45 }, rest: 0.15 }
+}
+// The best turn, from what the foes show: 0 to 3 a step, 4 to wait, 5 to 8 a Boing, and 9 the Whoosh
+fn demo_choose(fear, patient) {
+    let foes = []; let awake = []; let boss = []; let things = [];
+    for f in this.b.foes { foes.push(f.q); if f.awake && patient { awake.push(f.q); } if f.kind == 5 { boss.push(f.q); } }
+    for t in this.b.things { things.push(t[0]); }
+    // First who's awake, then what lies about, then who's asleep, and then the stair
+    let goal = if awake.len() > 0 { awake } else if things.len() > 0 { things } else if foes.len() > 0 && patient { foes } else if boss.len() > 0 { boss } else { [this.b.stair] };
+    let last = goal[0] == this.b.stair; let far = far_from_all(this.b.cells, goal, if last { -1 } else { this.b.stair });
+    if far[this.me] == 99 { far = far_from_all(this.b.cells, [this.b.stair], -1); }
+    let best = 4; let most = this.demo_risk(this.me, -1, fear, patient) - 6;
+    for d in 0..4 {
+        let n = next_of(this.me, d); if n < 0 { continue; }
+        // (Over a hole, a wall, or somebody)
+        let over = next_of(n, d);
+        if this.boings > 0 && over >= 0 && this.b.cells[over] == 0 && !foes.contains(over) && (last || over != this.b.stair) {
+            let worth = this.demo_risk(over, -1, fear, patient) + (far[this.me] - far[over]) * 10 - 45; if worth > most { most = worth; best = d + 5; }
+        }
+        if this.b.cells[n] != 0 { continue; }
+        let i = this.foe_at(n); let worth = 0;
+        if i >= 0 {
+            let f = this.b.foes[i]; let heavy = f.kind > 3; let shut = over < 0 || this.b.cells[over] == 1 || foes.contains(over);
+            let gone = 2 + (if !heavy && shut { 1 } else { 0 }) >= f.hp || !heavy && over >= 0 && this.b.cells[over] == 2;
+            worth = this.demo_risk(this.me, if gone || !heavy { i } else { -1 }, fear, patient) + if gone { 60 } else { 35 };
+        } else { worth = this.demo_risk(n, -1, fear, patient) + (far[this.me] - far[n]) * 10 - if n == this.b.stair && !last { 500 } else { 0 }; }
+        if worth > most { most = worth; best = d; }
+    }
+    if this.whooshes > 0 {
+        let near = 0; for f in this.b.foes { if f.awake && max(abs(f.q / 7 - this.me / 7), abs(f.q % 7 - this.me % 7)) == 1 { near += 1; } }
+        if near > 1 || near == 1 && most < -800 { return 9; }
+    }
+    best
+}
+// What's going to land on a square, and who'd be beside it, without the foe `but`
+fn demo_risk(q, but, fear, patient) {
+    let worth = 0;
+    for i in 0..this.b.foes.len() {
+        if i == but { continue; }
+        let f = this.b.foes[i]; let heavy = f.kind > 3; let hits = f.plan[0] == "hit"; let r = abs(f.q / 7 - q / 7); let c = abs(f.q % 7 - q % 7);
+        if (hits || f.plan[0] == "charge") && f.plan[1].contains(q) { worth -= fear * if heavy { 2 } else { 1 }; }
+        if f.awake && !hits && if heavy { max(r, c) == 1 && f.rest < 2 && patient } else { f.plan[0] != "rest" && r + c == 1 } { worth -= 15; }
+    }
+    for d in 0..4 { let n = next_of(q, d); if n >= 0 && this.b.cells[n] == 0 && this.foe_at(n) < 0 { worth += 1; } }
+    worth
+}
 
 /* ---- Pressing ---- */
 
@@ -553,7 +628,7 @@ fn draw_play() {
     let w = min(0.05, 0.27 / this.most); for i in 0..this.most { sign("heart", 0.475 + i * w, 0.065, w * 0.95, w * 0.95, if i < this.hearts { "bad" } else { "#4a4270" }); }
     plain_oval(0.785, 0.062, 0.055, 0.055, "star"); text("" + this.coins, 0.895, 0.092, 0.05, "light");
     if this.phase == "gift" { this.draw_gifts(); return; }
-    if this.phase == "fell" { plain_rect(-0.2, -0.2, 1.4, h + 0.4, fade("#161233", limit(1.2 - this.pause, 0.0, 0.8))); text("Oof! A little nap…", 0.5, 0.75, 0.075, "light"); return; }
+    if this.phase == "fell" { plain_rect(-1.6, -0.6, 4.2, h + 1.2, fade("#161233", limit(1.2 - this.pause, 0.0, 0.8))); text("Oof! A little nap…", 0.5, 0.75, 0.075, "light"); return; }
     if this.phase == "won" { let words = "The " + worn_name(this.prize()).to_lower() + "!"; rect(0.08, 0.215, 0.84, 0.17, 0.07, paint("shade")); text(words, 0.5, 0.302, fits(words, 0.74, 0.085), "star"); return; }
     let many = [this.boings, this.whooshes, this.berries, -1];
     for i in 0..4 {
@@ -571,10 +646,11 @@ fn draw_play() {
     if this.aiming { hint("Which way? Slide or tap", h - 0.225); }
     else if this.says_time > 0.0 { hint(this.says, h - 0.225); }
     else if this.turns < 3 && this.floor == 1 { hint("Slide a finger to walk", h - 0.225); }
+    else if this.floor == 1 && this.results.len() + this.best_of.len() == 0 && this.b.foes.some(|f| f.awake) { hint("Walk into one to hit it", h - 0.225); }
 }
 fn draw_gifts() {
-    plain_rect(-0.2, 0.165, 1.4, 1.8, "#161233b0");
-    text("Down you go!", 0.5, 0.26, 0.085, "star"); text("Choose something for the way.", 0.5, 0.36, 0.05, "light");
+    plain_rect(-1.6, 0.165, 4.2, 1.8, "#161233b0");
+    text("Down you go!", 0.5, 0.26, 0.085, "star"); text("" + this.coins + " of " + this.total + " coins. Choose one to take along.", 0.5, 0.36, 0.045, "light");
     for i in 0..this.offer.len() {
         let b = gift_box(i); let g = content("gifts")[this.offer[i]];
         rect(b.x, b.y, b.w, b.h, 0.05, "#fffdf8"); rect(b.x + 0.02, b.y + 0.0225, 0.17, 0.17, 0.04, g[2]); sign(g[3], b.x + 0.055, b.y + 0.0575, 0.1, 0.1, "light");
@@ -615,7 +691,7 @@ fn draw_home() {
 }
 fn draw_shelf() {
     let t = content("cellars")[today() % 5];
-    plain_rect(-1.0, -0.6, 3.0, 3.2, mix(t.dark, t.wall, 0.35));
+    plain_rect(-2.0, -0.6, 5.0, 3.2, mix(t.dark, t.wall, 0.35));
     draw_back_button(); rect(0.17, 0.03, 0.8, 0.12, 0.045, paint("shade")); text("Lost things, found", 0.57, 0.092, 0.052, "light");
     text(if this.found.len() == 0 { "There's one at the bottom of each dungeon." } else { "Tap one to wear it." }, 0.5, 0.195, 0.042, "light");
     let lost = content("lost");
@@ -631,8 +707,13 @@ fn wear_flat(w, x, y, size) {
     let at = switch w { "flower" => [0.68, 0.48, 0.36], "scarf" | "bow_tie" => [0.3, 0.7, 0.4], "glasses" | "sunglasses" | "monocle" => [0.22, 0.27, 0.56], "moustache" => [0.31, 0.5, 0.38], "headphones" => [0.1, 0.02, 0.8], _ => [0.25, -0.2, 0.5] };
     worn_picture(w, x + size * at[0], y + size * at[1], size * at[2], "");
 }
+// What was found, and what the next star takes
+fn how_done() {
+    let need = (this.total * 7 + 9) / 10; let got = "" + this.coins + " of " + this.total + " coins";
+    if this.coins < need { got + ". " + need + " make a star" } else if this.falls > 0 { got + ". No naps make a star" } else { got + ", without a fall" }
+}
 fn draw_end() {
     this.look(); this.draw_floor();
-    draw_card(#{ title: worn_name(this.prize()) + "!", good: true, stars: this.stars, says: "" + this.coins + " of " + this.total + " coins, " + if this.falls == 0 { "without a fall" } else if this.falls == 1 { "and one nap" } else { "and " + this.falls + " naps" }, goo: "hero", mood: "joy" }, this.end_buttons());
+    draw_card(#{ title: worn_name(this.prize()) + "!", good: true, stars: this.stars, says: this.how_done(), goo: "hero", mood: "joy" }, this.end_buttons());
     wear_flat(this.prize(), 0.145, card_top() + 0.171, 0.22);
 }

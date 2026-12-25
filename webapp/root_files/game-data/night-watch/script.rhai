@@ -336,7 +336,7 @@ fn draw() {
         // Fireflies
         if day < 0.9 { for i in 0..7 { let x = sin(this.time * 0.21 + i * 2.3) * 3.6; let z = cos(this.time * 0.17 + i * 1.7) * 5.5; solid_ball(#{ x: x, y: 1.5 + sin(this.time * 0.9 + i) * 0.4, z: z, size: 0.09, color: "#f4ff9a", look: "glow" }); } }
     }
-    dark(#{ color: ["#3f4a92", "#434a94", "#4a5cab"][land], much: 0.86 * (1.0 - day), x: 0, z: -1, wide: 20, deep: 26, lamps: lamps });
+    dark(#{ color: ["#4a5ab0", "#4e58ae", "#566ac0"][land], much: 0.72 * (1.0 - day), x: 0, z: -1, wide: 20, deep: 26, lamps: lamps });
     if map { this.draw_trek(); } else { this.draw_words(); }
     this.draw_talk();
 }
@@ -371,4 +371,22 @@ fn draw_words() {
         text("Where is the one", 0.67, h - 0.155, 0.055, paint("ink")); let words = "with " + who[2] + "?"; text(words, 0.67, h - 0.085, fits(words, 0.52, 0.055), paint("ink"));
     }
     if this.phase == "ask" { rect(0.85, 0.03, 0.12, 0.12, 0.04, "#7a5cc8"); rect(0.885, 0.065, 0.05, 0.055, 0.012, "#ffe08a"); rect(0.878, 0.055, 0.064, 0.016, 0.006, "#ffffff"); rect(0.878, 0.115, 0.064, 0.016, 0.006, "#ffffff"); rect(0.899, 0.042, 0.022, 0.014, 0.005, "#ffffff"); }
+}
+
+/* ---- A demo ---- */
+
+// (A try of its own, so it's never what the player sees next, and no story)
+fn watch_start() { this.tries = 1000 + random(90000); this.told = content("tale").keys(); this.hush(); this.trek_play(pick([8, 18, 26])); }
+
+fn next_press() {
+    let next = this.trek_demo(this.phase == "won"); if next != () { return next; }
+    if this.phase == "ask" { return #{ act: ["spot", "place" + this.goos[this.order[this.asked]].at], aim: 1.0, rest: 0.3 }; }
+    // It goes round the hiding places, always on to the nearest one it hasn't lit
+    if this.phase != "seek" || distance(this.lamp[0], this.lamp[1], this.to[0], this.to[1]) > 0.05 { return (); }
+    if this.wait < 0.5 || this.lit == () { this.lit = []; }
+    let best = -1; let near = 99.0;
+    for p in 0..this.places.len() { let a = this.places[p]; let far = distance(this.lamp[0], this.lamp[1], a.x, a.z + 1.15); if far < near && !this.lit.contains(p) { near = far; best = p; } }
+    if best < 0 { this.lit = []; return (); }
+    this.lit.push(best);
+    #{ act: ["spot", "place" + best], aim: 0.35, rest: 0.55 }
 }

@@ -21,7 +21,7 @@ Type a word that's one letter different from the last one.
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/word-ladder/2.webp" ratio="0.735">
 
-Every step has to be a word. Changed letters are shown in yellow.
+Every step has to be a word. Changed letters are shown in yellow, and letters already in place at the bottom get a check.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/word-ladder/3.webp" ratio="0.735">
@@ -31,7 +31,7 @@ Reach the word at the bottom to win, in as few steps as you can.
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/word-ladder/4.webp" ratio="0.735">
 
-**Del** takes back a letter, or the last word when nothing is typed.
+**Del** takes back a letter, or the last word when nothing is typed. **Hint** says which letter to change, and pressed again, what to.
 
 </app-guide-step>
 </app-guide>
@@ -44,9 +44,9 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 ## Controls
 
-On a keyboard: type each word, and press Backspace to take one back.
+On a keyboard: type each word, and press Backspace to take one back. Press ? for a hint.
 
-With a controller, on a phone or a computer: move over the letters with the stick or D-pad and press A to type one. B takes one back. Start pauses.
+With a controller, on a phone or a computer: move over the letters with the stick or D-pad and press A to type one. B takes one back, and Y gives a hint. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>

@@ -14,22 +14,22 @@ Spread your goo across the board and turn the other side's to yours.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/goo-spread/1.webp" ratio="1">
+<app-guide-step number="1" image="/img/games/goo-spread/1.webp" ratio="0.794">
 
 Tap one of your blobs, then a cell to spread to.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/goo-spread/2.webp" ratio="1">
+<app-guide-step number="2" image="/img/games/goo-spread/2.webp" ratio="0.794">
 
-A filled dot is right beside it: the blob stays and grows a new one. A ring is two cells away: the blob leaps there and leaves its cell.
+A pale goo shows a cell right beside it: the blob stays and grows a new one there. An arrow points two cells away: the blob leaps there and leaves its cell.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/goo-spread/3.webp" ratio="1">
+<app-guide-step number="3" image="/img/games/goo-spread/3.webp" ratio="0.794">
 
 Any of the other side's blobs beside where you land become yours.
 
 </app-guide-step>
-<app-guide-step number="4" image="/img/games/goo-spread/4.webp" ratio="1">
+<app-guide-step number="4" image="/img/games/goo-spread/4.webp" ratio="0.794">
 
 When the board is full, the most blobs wins.
 

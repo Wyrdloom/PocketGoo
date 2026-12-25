@@ -1,8 +1,8 @@
 // Slime Trail: one trail from the first stop to the last, through every cell, passing the stops in order.
-// `trail` is the cells so far as [row, col].
+// `trail` is the cells so far as [row, col], `way` the only trail there is, and `tip` what a hint shows.
 
 fn start(puzzle) {
-    #{ rows: puzzle.rows, cols: puzzle.cols, stops: puzzle.stops, walls: puzzle.walls, trail: [puzzle.stops[0]] }
+    #{ rows: puzzle.rows, cols: puzzle.cols, stops: puzzle.stops, walls: puzzle.walls, trail: [puzzle.stops[0]], way: puzzle.solution, tip: (), hints: 0 }
 }
 
 // The number of the stop at a cell, or 0.
@@ -25,6 +25,7 @@ fn go_to(row, col) {
     if at >= 0 {
         if at == this.trail.len() - 1 { return false; }
         this.trail.truncate(at + 1);
+        this.tip = ();
         sound("back");
         return true;
     }
@@ -35,6 +36,7 @@ fn go_to(row, col) {
     // The last stop comes last of all.
     if stop == this.stops.len() && this.trail.len() + 1 < this.rows * this.cols { sound("no"); return false; }
     this.trail.push([row, col]);
+    this.tip = ();
     if stop > 0 { let c = cell(row, col); burst(c.x + c.w / 2, c.y + c.h / 2, "slime2", 14); }
     sound(if stop > 0 { "stop" } else { "step" });
     true
@@ -51,7 +53,37 @@ fn on_key(key) {
     if this.go_to(from[0] + way[0], from[1] + way[1]) { true } else { "keep" }
 }
 
-fn finished() { this.trail.len() == this.rows * this.cols }
+// How much of the trail is right
+fn right_so_far() { let n = 0; while n < this.trail.len() && this.trail[n] == this.way[n] { n += 1; } n }
+
+// A hint first says how far the trail is right, or a cell it comes through soon. The next one mends it, or shows the way there
+fn on_button(id) {
+    // (A puzzle begun before there were hints has to look its answer up)
+    if this.way == () { this.way = puzzle().solution; }
+    let good = this.right_so_far(); let long = this.trail.len();
+    if this.tip != () && !this.tip.more {
+        if good < long { this.trail.truncate(good); this.tip = (); sound("back"); return true; }
+        this.tip.more = true; this.tip.says = "Follow the drops."; sound("idea");
+        return "keep";
+    }
+    if this.tip != () { return false; }
+    this.hints = (this.hints ?? 0) + 1;
+    sound("idea");
+    this.tip = if good < long { #{ cells: [this.way[good - 1]], more: false, says: "It's right up to the ringed cell. Press Hint again to go back there." } } else {
+        let to = min(good + 3, this.way.len() - 1);
+        #{ cells: [this.way[to]], more: false, says: "All right so far! It comes through the ringed cell " + (to - good + 1) + (if to == good { " step" } else { " steps" }) + " from here." }
+    };
+    "keep"
+}
+// What a demo does: from stop to stop, without lifting the finger
+fn next_press() {
+    let act = ["drag"];
+    for i in this.trail.len() - 1..this.way.len() { let at = this.way[i]; act += at; if act.len() > 3 && this.stop_at(at[0], at[1]) > 0 { break; } }
+    #{ act: act, aim: 0.7, rest: 0.4 }
+}
+fn words() { if this.tip != () { return this.tip.says; } let left = this.rows * this.cols - this.trail.len(); if left == 0 { "There's slime everywhere!" } else { "" + left + (if left == 1 { " cell" } else { " cells" }) + " to go. Next stop: " + (this.reached() + 1) } }
+
+fn finished() { if this.trail.len() < this.rows * this.cols { false } else { #{ won: true, text: "Solved! There's slime everywhere." + with_hints(this.hints) } } }
 
 fn status() { "Cells: " + this.trail.len() + " of " + this.rows * this.cols }
 
@@ -84,4 +116,10 @@ fn draw() {
         goo(#{ name: "stop" + i, x: c.x + size * 0.15, y: c.y + size * 0.15, size: size * 0.7, color: "ink", mood: "none", foot: 0 });
         text(i + 1, c.x + size / 2, c.y + size * 0.52, size * 0.38, "#ffffff");
     }
+    if this.tip != () {
+        ring_cells(this.tip.cells, "hint");
+        // The way to it, in drops
+        if this.tip.more { let at = this.trail.len(); while at < this.way.len() { let c = cell(this.way[at][0], this.way[at][1]); plain_oval(c.x + c.w * 0.38, c.y + c.h * 0.38, c.w * 0.24, c.h * 0.24, "hint"); if this.way[at] == this.tip.cells[0] { break; } at += 1; } }
+    }
+    draw_nudge(this.words());
 }

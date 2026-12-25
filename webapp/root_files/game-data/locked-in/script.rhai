@@ -359,6 +359,52 @@ fn on_frame(seconds) {
     }
     true
 }
+/* ---- The demo ---- */
+
+// Only rooms the player got out of are shown, so nothing is given away. With none yet, it's how the first one begins
+fn watch_own() { let all = []; for i in 1..=room_count() { if (this.best["" + i] ?? 0) > 0 { all.push(i); } } all }
+fn watch_start(done) {
+    this.taste = done.len() == 0;
+    this.hush(); this.begin(if this.taste { 1 } else { done[random(done.len())] }); this.hush();
+}
+// The steps of a hint, one press at a time, each with its clue first
+fn next_press() {
+    if this.screen == "end" { if this.end_seen != true { this.end_seen = true; return ["wait", 3.0]; } return "next"; }
+    if this.leaving > 0.0 || this.rolling() < 3.0 { return (); }
+    if this.paper != "" || this.held != "" { if this.reads != true { this.reads = true; return ["wait", 2.4]; } return #{ act: ["spot", "close"], aim: 0.3, rest: 0.4 }; }
+    this.reads = false;
+    if this.end_seen == () { this.end_seen = false; return ["wait", 2.6]; }
+    let room = this.room_data(); let at = this.next_step(room);
+    if at < 0 { return "next"; }
+    if this.taste && at > 3 { if this.end_seen != true { this.end_seen = true; this.say_it("And then? Come in and find out!"); return ["wait", 4.0]; } return "next"; }
+    if this.todo == () || this.todo[0] != at { this.todo = [at]; this.say_it(room.steps[at][2]); return ["wait", 1.0 + room.steps[at][2].len() * 0.022]; }
+    if this.todo.len() == 1 { for act in room.steps[at][3].split("; ") { if act.ends_with("arrows padl") { this.todo += ["tap padl", "tap padu", "tap padu", "tap padl"]; } else { this.todo.push(act); } } }
+    let w = this.todo[1].split(" "); let id = w[w.len() - 1]; let item = "";
+    switch w[0] {
+        "till" => {
+            if this.fits_now(w[1]) { this.todo.remove(1); return ["wait", 0.1]; }
+            if w[2] == "crane" { id = if this.val("cx") < parse_int(w[1].sub_string(3)) { "cright" } else { "cleft" }; }
+        }
+        "maze" => { let ways = slides_from(this.val("k")); if ways.len() == 0 { return "next"; } id = ["kup", "kright", "kdown", "kleft"][ways[0]]; }
+        "use" => { item = w[1]; }
+        _ => {}
+    }
+    let part = this.part_named(if w[0] == "maze" { "kup" } else { id }); let all = []; for s in this.spots() { all.push(s.id); }
+    // What was pressed and changed nothing, as when something else lies over it, is done without a finger
+    let now = id + item + this.place + this.turn + this.v.to_json() + this.bag.len(); let again = this.did == now; this.did = now;
+    if this.place != part.see {
+        if this.place != "" { return #{ act: ["spot", "back"], aim: 0.35, rest: 0.6 }; }
+        let to = this.wall(this.place_named(part.see).w); let by = if to == 4 { 0.0 } else { (wall_how(to).turn - this.turn + 900.0) % 360.0 - 180.0 };
+        if abs(by) > 30.0 && !again { return #{ act: ["spot", if by > 0.0 { "right" } else { "left" }], aim: 0.3, rest: 0.45 }; }
+        if all.contains(part.see) && !again { return #{ act: ["spot", part.see], aim: 0.6, rest: 1.0 }; }
+        this.look_near(part.see); this.settle(); return ["wait", 1.0];
+    }
+    if w[0] != "till" && w[0] != "maze" { this.todo.remove(1); }
+    if !all.contains(id) || again && w[0] == "till" { if item != "" { this.use_on(item, id); } else { this.pick = ""; this.touch(id); } return ["wait", 0.6]; }
+    if item != "" { return #{ act: ["carry", "bag " + item, id], aim: 0.8, rest: 0.9 }; }
+    #{ act: ["spot", id], aim: if w[0] == "till" { 0.3 } else { 0.6 }, rest: if w[0] == "till" { 0.3 } else { 0.8 } }
+}
+
 fn finished() { false }
 fn status() { if this.screen == "room" && this.clock { minutes(this.time) } else { "" } }
 
@@ -377,6 +423,22 @@ fn egg(x, y, z, w, h, d, c, look) { solid_ball(#{ x: x, y: y + h / 2.0, z: z, w:
 fn can(x, y, z, w, h, top, c) { solid_can(#{ x: x, y: y + h / 2.0, z: z, w: w, h: h, top: top, round: min(w, h) * 0.08, color: c }); }
 fn can(x, y, z, w, h, top, c, look) { solid_can(#{ x: x, y: y + h / 2.0, z: z, w: w, h: h, top: top, round: min(w, h) * 0.06, color: c, look: look }); }
 fn rod(x, y, z, w, long, c, tilt, roll) { solid_can(#{ x: x, y: y, z: z, w: w, h: long, round: w * 0.3, color: c, tilt: tilt, roll: roll }); }
+// A hollow box with its foot at 0, so there's room in it once its lid is up, and bands down its front and back
+fn open_box(x, z, w, h, d, c, look, bands, band) {
+    let t = 0.08; let dark = dim(c, 0.62);
+    for s in [-1, 1] { bx(x, 0.0, z + s * (d - t) / 2.0, w, h, t, c, look); bx(x + s * (w - t) / 2.0, 0.0, z, t, h, d - 0.02, c, look); }
+    bx(x, 0.02, z, w - t, h * 0.5, d - t, dark);
+    for b in bands { for s in [-1, 1] { bx(b, -0.01, z + s * (d / 2.0 - 0.01), 0.16, h + 0.03, 0.07, band); } }
+}
+// An arched lid with its hinge at 0, made of staves: from below it's a dark lining with a rim
+fn arched_lid(x, w, d, c, look, bands, band) {
+    let r = d / 2.0; let n = 9; let t = 0.07;
+    let row = |x, w, r, t, c, look| { for i in 0..n { let a = 180.0 * (i + 0.5) / n; let to = a / 57.29578; solid_block(#{ x: x, y: sin(to) * (r - t / 2.0), z: d / 2.0 + cos(to) * (r - t / 2.0), w: w, h: t, d: 2.0 * r * 0.1763 * 1.04, round: 0.012, color: c, look: look, tilt: 90.0 - a }); } };
+    row.call(x, w, r, t, c, look);
+    for b in bands { row.call(b, 0.16, r + 0.025, 0.05, band, "plain"); }
+    for s in [-1, 1] { for i in 0..6 { let y = r * i / 6.0 * 0.95; let top = y + r / 6.0; let half = sqrt(max(r * r * 0.95 - top * top, 0.002)); bx(x + s * (w / 2.0 - 0.045), y, r, 0.05, r / 6.0 + 0.004, half * 2.0, c, look); } }
+    bx(x, 0.02, r, w - 0.1, 0.05, d - 0.12, dim(c, 0.62));
+}
 // A round plate that faces the room, and a ring made of beads or bolts
 fn plate(x, y, z, w, thick, c) { solid_can(#{ x: x, y: y, z: z, w: w, h: thick, round: thick * 0.3, color: c, tilt: 90 }); }
 fn plate(x, y, z, w, thick, c, look) { solid_can(#{ x: x, y: y, z: z, w: w, h: thick, round: thick * 0.3, color: c, tilt: 90, look: look }); }
@@ -399,8 +461,19 @@ fn put(w, name, x, y, z, how) {
 }
 fn put(w, name, x, y, z) { put(w, name, x, y, z, #{}); }
 fn spot_on(w, x, y, z) { let at = world(w, x, y, z); on_screen(at[0], at[1], at[2]) }
-fn mark(w, x, y, z, name, size, color) { let p = spot_on(w, x, y, z); if p == () || p.far < 0.5 { return; } let s = size / (0.728 * p.far); plain_sign(name, p.x - s / 2.0, p.y - s / 2.0, s, s, color); }
-fn mark(w, x, y, z, name, size, color, degrees) { let p = spot_on(w, x, y, z); if p == () || p.far < 0.5 { return; } let s = size / (0.728 * p.far); plain_sign(name, p.x - s / 2.0, p.y - s / 2.0, s, s, color, degrees); }
+// (A mark lies on its wall: from the side it's narrower and leans, as the wall does)
+fn mark(w, x, y, z, name, size, color) { mark(w, x, y, z, name, size, color, 0.0); }
+fn mark(w, x, y, z, name, size, color, degrees) {
+    let p = spot_on(w, x, y, z); if p == () || p.far < 0.5 { return; }
+    let s = size / (0.728 * p.far);
+    let l = spot_on(w, x - 0.05, y, z); let r = spot_on(w, x + 0.05, y, z); let t = spot_on(w, x, y + 0.05, z); let b = spot_on(w, x, y - 0.05, z);
+    if l == () || r == () || t == () || b == () || degrees != 0.0 { plain_sign(name, p.x - s / 2.0, p.y - s / 2.0, s, s, color, degrees); return; }
+    let across = [r.x - l.x, r.y - l.y]; let wide = hypot(across[0], across[1]); if wide < 0.0001 { return; }
+    let w2 = size * wide * 10.0; let h2 = size * abs(across[0] * (b.y - t.y) - across[1] * (b.x - t.x)) / wide * 10.0;
+    plain_sign(name, p.x - w2 / 2.0, p.y - h2 / 2.0, w2, h2, color, atan(across[1], across[0]) * 57.29578);
+}
+// On the front of a ring that turns, whose middle is at `z`: where it's seen best from a little above
+fn ring_mark(w, x, y, z, size, name, long) { mark(w, x, y + size * 0.17 * 0.3, z + size * 0.17 * 0.96, name, long, "ink"); }
 fn words_on(w, x, y, z, words, size, color) { let p = spot_on(w, x, y, z); if p == () || p.far < 0.5 { return; } text(words, p.x, p.y, size / (0.728 * p.far), color); }
 
 /* ---- Things for the bag, each about 1 across around its middle ---- */
@@ -536,6 +609,8 @@ fn draw_room() {
     let sun = (c.turn - 32.0) / 57.29578;
     sunlight(sin(sun) * 0.62, 0.85, cos(sun) * 0.62, 0.95);
     set_camera(c);
+    // (What's far below fades away, so the room stands out from it)
+    if this.n != 4 { haze(l.low, c.far + 5.0, c.far + 24.0); }
     if this.place == "" || c.far > 9.0 { this.draw_around(c); }
     this.draw_shell(c);
     shared_models();
@@ -597,6 +672,21 @@ fn turn_arrow(x, y, way) {
 // What's around the room, past its walls
 fn draw_around(c) {
     let t = this.time;
+    // The rest of the tall house, going down out of sight, with lights on in its windows
+    let l = this.land_look(); let house = "house" + land_of(this.n) + if this.n == 12 && this.val("m") > 0 { "m" } else { "" };
+    if model(house) {
+        solid_block(#{ x: 0, y: -7.7, z: 0, w: 4.9, h: 14.4, d: 4.9, round: 0.1, color: mix(l.wall, l.dark, 0.35) });
+        for f in 0..5 {
+            let y = -2.9 - f * 2.5; solid_block(#{ x: 0, y: y - 0.3, z: 0, w: 5.2, h: 0.2, d: 5.2, round: 0.06, color: l.trim });
+            for q in 0..4 { let a = q * 1.570796; for k in -1..2 {
+                let x = sin(a) * 2.46 + cos(a) * k * 1.45; let z = cos(a) * 2.46 - sin(a) * k * 1.45; let on = luck(f * 12 + q * 3 + k + 5) > 0.35;
+                solid_block(#{ x: x, y: y + 0.95, z: z, w: 0.86, h: 1.2, d: 0.1, round: 0.05, turn: q * 90, color: l.trim });
+                if on { solid_block(#{ x: x * 1.02, y: y + 0.95, z: z * 1.02, w: 0.66, h: 1.0, d: 0.1, round: 0.04, turn: q * 90, color: "#ffd98a", look: "glow" }); } else { solid_block(#{ x: x * 1.02, y: y + 0.95, z: z * 1.02, w: 0.66, h: 1.0, d: 0.1, round: 0.04, turn: q * 90, color: mix(l.dark, l.low, 0.3) }); }
+            } }
+        }
+        end_model();
+    }
+    solid_model(house, #{ x: 0, y: 0, z: 0 });
     switch land_of(this.n) {
         0 => {
             if model("seabed") {
@@ -611,7 +701,7 @@ fn draw_around(c) {
         }
         1 => {
             // Roofs of the town below, and clouds
-            if model("roofs") { for i in 0..20 { let a = i * 2.4; let r = 7.5 + luck(i) * 9.0; let x = sin(a) * r; let z = cos(a) * r; let y = -8.0 + luck(i + 4) * 2.4; let w = 2.0 + luck(i + 8) * 1.4; bx(x, y - 4.0, z, w, 4.0, w, ["#5d5aa8", "#7a5fb0", "#4f7a9f"][i % 3]); solid_can(#{ x: x, y: y + 0.9, z: z, w: w * 1.6, h: 1.8, top: 0.0, round: 0.0, color: ["#d0506a", "#4b9a8f", "#b0506a"][i % 3] }); for k in 0..2 { let b = k * 1.5708 + 0.4; solid_block(#{ x: x + sin(b) * w * 0.5, y: y - 0.9, z: z + cos(b) * w * 0.5, w: 0.4, h: 0.5, d: 0.4, round: 0.05, color: "#ffd98a", look: "glow" }); } } end_model(); }
+            if model("roofs") { for i in 0..34 { let a = i * 2.4; let r = 7.0 + i * 0.42; let x = sin(a) * r; let z = cos(a) * r; let y = -12.5 + luck(i + 4) * 3.0; let w = 2.0 + luck(i + 8) * 1.4; bx(x, y - 4.0, z, w, 4.0, w, ["#5d5aa8", "#7a5fb0", "#4f7a9f"][i % 3]); solid_can(#{ x: x, y: y + 0.9, z: z, w: w * 1.6, h: 1.8, top: 0.0, round: 0.0, color: ["#d0506a", "#4b9a8f", "#b0506a"][i % 3] }); for k in 0..2 { let b = k * 1.5708 + 0.4; solid_block(#{ x: x + sin(b) * w * 0.5, y: y - 0.9, z: z + cos(b) * w * 0.5, w: 0.4, h: 0.5, d: 0.4, round: 0.05, color: "#ffd98a", look: "glow" }); } } end_model(); }
             solid_model("roofs", #{ x: 0, y: 0, z: 0 });
             for i in 0..5 { let a = i * 1.3 + t * 0.012; let r = 10.0 + luck(i) * 3.0; for k in 0..3 { solid_ball(#{ x: sin(a) * r + (k - 1) * 0.9, y: -3.2 + luck(i + 2) * 6.0, z: cos(a) * r, w: 2.0 - abs(k - 1) * 0.5, h: 0.8 - abs(k - 1) * 0.2, d: 1.0, color: "#ffffffc0" }); } }
         }
@@ -829,14 +919,14 @@ fn room1(c, near) {
     }
     // The middle: the sea chest, with three rings that turn
     if this.shows(4, c) {
-    if model("r1 chest") { bx(0.0, 0.0, 0.0, 1.5, 0.66, 0.95, "#c8483c", "wood"); for x in [-0.62, 0.62] { bx(x, -0.01, 0.0, 0.16, 0.7, 1.0, brass); } bx(0.0, 0.18, 0.5, 0.86, 0.36, 0.1, "#2b3f5c"); end_model(); }
+    if model("r1 chest") { open_box(0.0, 0.0, 1.5, 0.66, 0.95, "#c8483c", "wood", [-0.62, 0.62], brass); bx(0.0, 0.18, 0.5, 0.86, 0.36, 0.1, "#2b3f5c"); end_model(); }
     put(4, "r1 chest", 0.0, 0.0, 0.0);
-    if model("r1 lid") { solid_can(#{ x: 0, y: 0.0, z: 0.48, w: 0.96, h: 1.5, round: 0.05, color: "#d85a4c", roll: 90, look: "wood" }); for x in [-0.62, 0.62] { solid_can(#{ x: x, y: 0.0, z: 0.48, w: 1.02, h: 0.16, round: 0.03, color: brass, roll: 90 }); } end_model(); }
+    if model("r1 lid") { arched_lid(0.0, 1.5, 0.96, "#d85a4c", "wood", [-0.62, 0.62], brass); end_model(); }
     let lid = glide("chest", if this.val("chest") > 0 { -72.0 } else { 0.0 });
     put(4, "r1 lid", 0.0, 0.66, -0.48, #{ tilt: lid });
     if this.val("chest") > 0 && this.val("got-wheel") == 0 { draw_item("wheel", #{ x: 0, y: 0.72, z: 0.02, turn: 0, tilt: -70, size: 0.8 }); }
     for i in 0..3 { put(4, "ring", -0.26 + i * 0.26, 0.36, 0.46, #{ tilt: glide("ring" + i, (this.val("r" + (i + 1)) + this.val("r" + (i + 1) + "t") * 5) * 72.0) }); }
-    if near == "chest" { for i in 0..3 { mark(4, -0.26 + i * 0.26, 0.36, 0.64, five()[this.val("r" + (i + 1))], 0.17, "ink"); } }
+    if near == "chest" { for i in 0..3 { ring_mark(4, -0.26 + i * 0.26, 0.36, 0.46, 1.0, five()[this.val("r" + (i + 1))], 0.16); } }
     if near == "port" && this.val("wound") > 2 {
         for i in 0..3 { let x = -0.56 + i * 0.56; let y = 1.72 + wave(1.3, i) * 0.03; let p = spot_on(1, x, y, 0.2); let s = 1.0 / (0.728 * p.far); line(p.x - 0.13 * s, p.y - 0.34 * s, p.x - 0.13 * s, p.y + 0.42 * s, 0.03 * s, "#7a4b3a"); plain_oval(p.x - 0.29 * s, p.y + 0.34 * s, 0.32 * s, 0.24 * s, "#e2574c"); rect(p.x - 0.12 * s, p.y - 0.34 * s, 0.42 * s, 0.4 * s, 0.02 * s, "#fff8e6"); plain_sign(["star", "drop", "moon"][i], p.x - 0.04 * s, p.y - 0.27 * s, 0.26 * s, 0.26 * s, "ink"); }
     }
@@ -968,7 +1058,7 @@ fn room2(c, near) {
         if this.val("cab") > 0 && this.val("got-valve") == 0 { let at = world(3, 1.3, 1.66, 1.06); draw_item("valve", #{ x: at[0], y: at[1], z: at[2], turn: 90, size: 0.8 }); }
         if this.val("cab") == 0 {
             for i in 0..3 { put(3, "ring", 0.97 + i * 0.33, 1.68, 0.98, #{ tilt: glide("num" + i, (this.val("d" + (i + 1)) + this.val("d" + (i + 1) + "t") * 6) * 60.0) }); put(3, tool(i), 0.97 + i * 0.33, 1.98, 1.12, #{ size: 0.26 }); }
-            if near == "locker" { for i in 0..3 { words_on(3, 0.97 + i * 0.33, 1.68, 1.17, "" + this.val("d" + (i + 1)), 0.26, "ink"); } }
+            if near == "locker" { for i in 0..3 { words_on(3, 0.97 + i * 0.33, 1.675, 1.143, "" + this.val("d" + (i + 1)), 0.2, "ink"); } }
         }
     }
     // The middle: a flywheel, which turns once there's steam
@@ -993,7 +1083,7 @@ fn flash_now() { let t = this.time % 6.0; let at = 0.4; for i in 0..4 { let long
 fn draw_scope() {
     let m = scope_mid(); let x = m[0]; let y = m[1]; let r = m[2];
     let t = this.time;
-    plain_rect(-0.2, -0.3, 1.4, 2.2, 0.0, "#120d33f0");
+    plain_rect(-1.6, -0.6, 4.2, 2.8, 0.0, "#120d33f0");
     plain_oval(x - r - 0.03, y - r - 0.03, r * 2.0 + 0.06, r * 2.0 + 0.06, "#e0a93a"); 
     let h = this.val("head");
     plain_oval(x - r, y - r, r * 2.0, r * 2.0, "#7fd0f5");
@@ -1075,7 +1165,7 @@ fn room3(c, near) {
         if this.val("cab") > 0 && this.val("got-cord") == 0 { let at = world(2, -1.2, 1.42, 1.02); draw_item("horn-cord", #{ x: at[0], y: at[1], z: at[2], turn: 180, size: 0.85 }); }
         if this.val("cab") == 0 {
             for i in 0..3 { put(2, "ring", -1.55 + i * 0.35, 1.42, 0.94, #{ tilt: glide("cnum" + i, (this.val("d" + (i + 1)) + this.val("d" + (i + 1) + "t") * 7) * 51.4) }); }
-            if near == "cab" { for i in 0..3 { words_on(2, -1.55 + i * 0.35, 1.42, 1.13, "" + this.val("d" + (i + 1)), 0.27, "ink"); let p = spot_on(2, -1.55 + i * 0.35, 1.82, 1.06); sight_mark(i, p.x, p.y, 0.5 / (0.728 * p.far)); } }
+            if near == "cab" { for i in 0..3 { words_on(2, -1.55 + i * 0.35, 1.415, 1.103, "" + this.val("d" + (i + 1)), 0.2, "ink"); let p = spot_on(2, -1.55 + i * 0.35, 1.82, 1.06); sight_mark(i, p.x, p.y, 0.5 / (0.728 * p.far)); } }
         }
         let wide = glide("door3", if this.leaving > 0.5 { -110.0 } else { 0.0 });
         if model("r3 door") { bx(0.82, 0.0, 0.0, 1.64, 2.7, 0.12, "#4fa9ad"); hoop(0.82, 1.9, 0.08, 0.6, 0.12, brass); plate(0.82, 1.9, 0.04, 0.54, 0.1, "#8fe0ff"); bx(0.82, 0.3, 0.07, 1.2, 0.8, 0.06, "#3b878f"); hoop(1.35, 1.2, 0.14, 0.3, 0.08, red); end_model(); }
@@ -1208,12 +1298,12 @@ fn room4(c, near) {
             stars_in([[0.0, 0.26], [-0.26, 0.0], [-0.14, -0.2], [0.0, -0.08], [0.14, -0.2], [0.26, 0.0]], p.x, p.y, s);
             stars_in([[0.0, -0.28], [0.17, 0.04], [0.1, 0.22], [-0.1, 0.22], [-0.17, 0.04]], p.x + 0.9 * s, p.y + 0.05 * s, s); }
         // The music box
-        if model("r4 box") { bx(0.0, 0.0, 0.0, 1.0, 0.44, 0.66, "#d0406c"); bx(0.0, 0.05, 0.33, 0.8, 0.34, 0.04, "#2c1f55"); end_model(); }
+        if model("r4 box") { open_box(0.0, 0.0, 1.0, 0.44, 0.66, "#d0406c", "plain", [], brass); bx(0.0, 0.1, 0.0, 0.92, 0.27, 0.58, dim("#d0406c", 0.62)); bx(0.0, 0.05, 0.33, 0.8, 0.34, 0.04, "#2c1f55"); end_model(); }
         put(3, "r4 box", -1.9, 0.84, 0.55);
         if model("r4 boxlid") { bx(0.0, 0.0, 0.33, 1.06, 0.12, 0.72, "#e86a92"); solid_ball(#{ x: 0, y: 0.16, z: 0.33, size: 0.16, color: brass }); end_model(); }
         put(3, "r4 boxlid", -1.9, 1.28, 0.22, #{ tilt: glide("musicbox", if this.val("box") > 0 { -80.0 } else { 0.0 }) });
         for i in 0..3 { put(3, "ring", -2.15 + i * 0.25, 1.06, 0.78, #{ tilt: glide("box" + i, (this.val("r" + (i + 1)) + this.val("r" + (i + 1) + "t") * 5) * 72.0), size: 0.86 }); }
-        if near == "box" { for i in 0..3 { mark(3, -2.15 + i * 0.25, 1.06, 0.95, five()[this.val("r" + (i + 1))], 0.15, "ink"); } }
+        if near == "box" { for i in 0..3 { mark(3, -2.15 + i * 0.25, 1.068, 0.93, five()[this.val("r" + (i + 1))], 0.115, "ink"); } }
         if this.val("box") > 0 && this.val("got-cheese") == 0 { let at = world(3, -1.9, 1.42, 0.55); draw_item("cheese", #{ x: at[0], y: at[1], z: at[2], turn: 90, size: 0.5 }); }
     }
     // The middle: tea, and a cake that somebody sliced with the wrong thing
@@ -1309,7 +1399,7 @@ fn room5(c, near) {
         let out = glide("r5drawer", this.val("drawer") * 0.7);
         put(3, "r5 drawer", -1.2, 0.65, 1.02 + out);
         for i in 0..3 { put(3, "ring", -1.53 + i * 0.33, 1.0, 1.0 + out, #{ tilt: glide("clk" + i, (this.val("d" + (i + 1)) + this.val("d" + (i + 1) + "t") * 12) * 30.0) }); }
-        if near == "drawer" && this.val("drawer") == 0 { for i in 0..3 { let v = this.val("d" + (i + 1)); words_on(3, -1.53 + i * 0.33, 1.0, 1.2, "" + if v == 0 { 12 } else { v }, 0.24, "ink"); let p = spot_on(3, -1.53 + i * 0.33, 1.29, 1.12); let s = 0.17 / (0.728 * p.far); clock_shape(i, p.x, p.y, s); } }
+        if near == "drawer" && this.val("drawer") == 0 { for i in 0..3 { let v = this.val("d" + (i + 1)); words_on(3, -1.53 + i * 0.33, 0.99, 1.163, "" + if v == 0 { 12 } else { v }, 0.165, "ink"); let p = spot_on(3, -1.53 + i * 0.33, 1.29, 1.12); let s = 0.17 / (0.728 * p.far); clock_shape(i, p.x, p.y, s); } }
         if this.val("drawer") > 0 && this.val("got-s") == 0 { let at = world(3, -1.2, 0.98, 1.36); draw_item("gear-s", #{ x: at[0], y: at[1], z: at[2], turn: 90, tilt: -60, size: 0.6 }); }
     }
     // The middle: a table whose top is a gear
@@ -1537,10 +1627,10 @@ fn room8(c, near) {
         if model("r8 cabdoor") { bx(0.82, -0.48, 0.0, 1.64, 0.96, 0.08, ice); bx(0.82, -0.2, 0.05, 1.1, 0.42, 0.06, "#1f4f86"); end_model(); }
         put(0, "r8 cabdoor", -2.32, 1.38, 1.0, #{ turn: glide("cab8", if this.val("cab") > 0 { -108.0 } else { 0.0 }) });
         if this.val("cab") > 0 && this.val("got-knob") == 0 { let at = world(0, -1.5, 1.34, 1.02); draw_item("knob", #{ x: at[0], y: at[1], z: at[2], size: 0.8 }); }
-        if this.val("cab") == 0 { for i in 0..3 { put(0, "ring", -1.83 + i * 0.33, 1.39, 0.94, #{ tilt: glide("lr" + i, (this.val("r" + (i + 1)) + this.val("r" + (i + 1) + "t") * 5) * 72.0) }); if near == "cab" { mark(0, -1.83 + i * 0.33, 1.39, 1.13, five()[this.val("r" + (i + 1))], 0.18, "ink"); } } }
+        if this.val("cab") == 0 { for i in 0..3 { put(0, "ring", -1.83 + i * 0.33, 1.39, 0.94, #{ tilt: glide("lr" + i, (this.val("r" + (i + 1)) + this.val("r" + (i + 1) + "t") * 5) * 72.0) }); if near == "cab" { mark(0, -1.83 + i * 0.33, 1.385, 1.1, five()[this.val("r" + (i + 1))], 0.125, "ink"); } } }
     }
     if this.shows(1, c) {
-        if model("r8 chest") { bx(0.7, 0.0, 0.6, 1.7, 0.8, 1.0, "#d86aa8"); for x in [0.1, 1.3] { bx(x, 0.0, 0.6, 0.16, 0.84, 1.05, brass); } for i in 0..5 { let x = -2.2 + i * 0.5; can(x, 0.0, 0.3, 0.3, 1.0 + luck(i) * 1.2, 0.6, "#f2fcff"); } bx(0.7, 1.6, 0.06, 2.6, 1.1, 0.1, "#ffffff"); for i in 0..4 { solid_ball(#{ x: -0.1 + i * 0.5, y: 2.0 + luck(i) * 0.3, z: 0.14, w: 0.5, h: 0.4, d: 0.08, color: ["#b8e4ff", "#ffd0e8", "#d0f5e0", "#fff0c0"][i] }); } end_model(); }
+        if model("r8 chest") { open_box(0.7, 0.6, 1.7, 0.8, 1.0, "#d86aa8", "plain", [0.1, 1.3], brass); for i in 0..5 { let x = -2.2 + i * 0.5; can(x, 0.0, 0.3, 0.3, 1.0 + luck(i) * 1.2, 0.6, "#f2fcff"); } bx(0.7, 1.6, 0.06, 2.6, 1.1, 0.1, "#ffffff"); for i in 0..4 { solid_ball(#{ x: -0.1 + i * 0.5, y: 2.0 + luck(i) * 0.3, z: 0.14, w: 0.5, h: 0.4, d: 0.08, color: ["#b8e4ff", "#ffd0e8", "#d0f5e0", "#fff0c0"][i] }); } end_model(); }
         put(1, "r8 chest", 0.0, 0.0, 0.0);
         if model("r8 lid") { bx(0.0, 0.0, 0.52, 1.76, 0.2, 1.06, "#ec8ac0"); end_model(); }
         put(1, "r8 lid", 0.7, 0.8, 0.08, #{ tilt: glide("c8", if done[0] { -70.0 } else { 0.0 }) });
@@ -1651,12 +1741,12 @@ fn room9(c, near) {
         put(1, "r9 list", 1.35, if fell { 0.42 } else { 2.1 }, if fell { 1.12 } else { 1.08 }, #{ tilt: if fell { -14 } else { 0 } });
         if !fell { let at = world(1, 1.35, 2.42, 1.16); draw_item("magnet", #{ x: at[0], y: at[1], z: at[2], turn: -90, roll: -90, size: 0.42 }); }
         // The lunch box, with three rings
-        if model("r9 lunch") { bx(0.0, 0.0, 0.0, 1.2, 0.56, 0.6, "#4fb89a"); bx(0.0, 0.08, 0.3, 0.98, 0.3, 0.04, "#1f4f46"); end_model(); }
+        if model("r9 lunch") { open_box(0.0, 0.0, 1.2, 0.56, 0.6, "#4fb89a", "plain", [], brass); bx(0.0, 0.1, 0.0, 1.12, 0.38, 0.52, dim("#4fb89a", 0.62)); bx(0.0, 0.08, 0.3, 0.98, 0.3, 0.04, "#1f4f46"); end_model(); }
         put(1, "r9 lunch", -1.4, 1.0, 0.5);
-        if model("r9 lunchlid") { bx(0.0, 0.0, 0.3, 1.24, 0.14, 0.64, "#66d0b0"); hoop(0.0, 0.16, 0.3, 0.3, 0.07, "#ffffff"); end_model(); }
+        if model("r9 lunchlid") { bx(0.0, 0.0, 0.3, 1.24, 0.14, 0.64, "#66d0b0"); for i in 0..9 { let a = (i - 4) * 0.3927; solid_can(#{ x: sin(a) * 0.15, y: 0.14 + cos(a) * 0.15, z: 0.3, w: 0.07, h: 0.07, round: 0.028, color: "#ffffff", roll: 90.0 + a * 57.29578 }); } end_model(); }
         put(1, "r9 lunchlid", -1.4, 1.56, 0.2, #{ tilt: glide("lunch", if this.val("lunch") > 0 { -78.0 } else { 0.0 }) });
         for i in 0..3 { put(1, "ring", -1.7 + i * 0.3, 1.23, 0.72, #{ tilt: glide("ln" + i, (this.val("d" + (i + 1)) + this.val("d" + (i + 1) + "t") * 6) * 60.0), size: 0.9 }); }
-        if near == "lunch" && this.val("lunch") == 0 { for i in 0..3 { words_on(1, -1.7 + i * 0.3, 1.23, 0.9, "" + this.val("d" + (i + 1)), 0.22, "ink"); let p = spot_on(1, -1.7 + i * 0.3, 1.49, 0.84); food_mark(i, p.x, p.y, 0.2 / (0.728 * p.far)); } }
+        if near == "lunch" && this.val("lunch") == 0 { for i in 0..3 { words_on(1, -1.7 + i * 0.3, 1.23, 0.867, "" + this.val("d" + (i + 1)), 0.19, "ink"); let p = spot_on(1, -1.7 + i * 0.3, 1.49, 0.84); food_mark(i, p.x, p.y, 0.2 / (0.728 * p.far)); } }
         if this.val("lunch") > 0 && this.val("got-fuse") == 0 { let at = world(1, -1.4, 1.66, 0.56); draw_item("fuse", #{ x: at[0], y: at[1], z: at[2], turn: -90, size: 0.6 }); }
     }
     if this.shows(2, c) {
@@ -1772,11 +1862,11 @@ fn room10(c, near) {
         if near == "statue" { words_on(1, 0.8, 2.6, 0.16, "Splashius the First", 0.12, "gold"); }
     }
     if this.shows(2, c) {
-        if model("r10 chest") { bx(0.7, 0.0, 0.6, 2.0, 0.9, 1.0, "#3fb0a8"); for x in [-0.1, 1.5] { bx(x, 0.0, 0.6, 0.18, 0.94, 1.05, gold); } bx(0.7, 0.24, 1.1, 1.2, 0.46, 0.05, "#1a1240"); rod(-1.5, 1.7, 0.3, 0.09, 1.5, gold, 0, 90); for i in 0..2 { bx(-1.8 + i * 0.62, 0.9, 0.36, 0.5, 0.86, 0.1, [pink, "#58b8f0"][i]); } can(-1.5, 0.0, 0.6, 0.8, 0.6, 1.1, "#e8b04a", "wood"); for i in 0..3 { rod(-1.68 + i * 0.18, 0.66, 0.6, 0.2, 0.7, [pink, "#ffffff", "#58d0c0"][i], 10, i * 14 - 14); } end_model(); }
+        if model("r10 chest") { open_box(0.7, 0.6, 2.0, 0.9, 1.0, "#3fb0a8", "plain", [-0.1, 1.5], gold); bx(0.7, 0.24, 1.1, 1.2, 0.46, 0.05, "#1a1240"); rod(-1.5, 1.7, 0.3, 0.09, 1.5, gold, 0, 90); for i in 0..2 { bx(-1.8 + i * 0.62, 0.9, 0.36, 0.5, 0.86, 0.1, [pink, "#58b8f0"][i]); } can(-1.5, 0.0, 0.6, 0.8, 0.6, 1.1, "#e8b04a", "wood"); for i in 0..3 { rod(-1.68 + i * 0.18, 0.66, 0.6, 0.2, 0.7, [pink, "#ffffff", "#58d0c0"][i], 10, i * 14 - 14); } end_model(); }
         put(2, "r10 chest", 0.0, 0.0, 0.0);
-        if model("r10 lid") { solid_can(#{ x: 0, y: 0.1, z: 0.52, w: 1.0, h: 2.06, round: 0.06, color: "#58c8c0", roll: 90 }); end_model(); }
+        if model("r10 lid") { arched_lid(0.0, 2.04, 1.04, "#58c8c0", "plain", [-0.8, 0.8], gold); end_model(); }
         put(2, "r10 lid", 0.7, 0.9, 0.08, #{ tilt: glide("ch10", if this.val("chest") > 0 { -84.0 } else { 0.0 }), size: 1.0 });
-        for i in 0..3 { put(2, "ring", 0.34 + i * 0.36, 0.48, 1.06, #{ tilt: glide("bt" + i, (this.val("r" + (i + 1)) + this.val("r" + (i + 1) + "t") * 5) * 72.0) }); if near == "chest" { mark(2, 0.34 + i * 0.36, 0.48, 1.26, five()[this.val("r" + (i + 1))], 0.2, "ink"); } }
+        for i in 0..3 { put(2, "ring", 0.34 + i * 0.36, 0.48, 1.06, #{ tilt: glide("bt" + i, (this.val("r" + (i + 1)) + this.val("r" + (i + 1) + "t") * 5) * 72.0) }); if near == "chest" { ring_mark(2, 0.34 + i * 0.36, 0.48, 1.06, 1.0, five()[this.val("r" + (i + 1))], 0.17); } }
         if this.val("chest") > 0 && this.val("got-soap") == 0 { let b = world(2, 0.7, 1.3, 0.7); draw_item("bubbles", #{ x: b[0], y: b[1], z: b[2], turn: 180, size: 0.8 }); }
     }
     if this.shows(3, c) {
@@ -1867,7 +1957,7 @@ fn room11(c, near) {
         if model("r11 drawer") { bx(0.0, 0.0, 0.0, 1.56, 0.68, 0.08, "#7ae0d4"); bx(0.0, 0.12, 0.05, 1.16, 0.44, 0.05, "#1a1240"); bx(0.0, 0.04, -0.4, 1.44, 0.05, 0.76, "#2f8f88"); end_model(); }
         let out = glide("dr11", this.val("drawer") * 0.6);
         put(3, "r11 drawer", -1.35, 0.75, 0.94 + out);
-        for i in 0..3 { put(3, "ring", -1.7 + i * 0.35, 1.09, 0.92 + out, #{ tilt: glide("sz" + i, (this.val("r" + (i + 1)) + this.val("r" + (i + 1) + "t") * 5) * 72.0) }); if near == "drawer" && this.val("drawer") == 0 { mark(3, -1.7 + i * 0.35, 1.09, 1.12, five()[this.val("r" + (i + 1))], 0.2, "ink"); } }
+        for i in 0..3 { put(3, "ring", -1.7 + i * 0.35, 1.09, 0.92 + out, #{ tilt: glide("sz" + i, (this.val("r" + (i + 1)) + this.val("r" + (i + 1) + "t") * 5) * 72.0) }); if near == "drawer" && this.val("drawer") == 0 { ring_mark(3, -1.7 + i * 0.35, 1.09, 0.92, 1.0, five()[this.val("r" + (i + 1))], 0.17); } }
         if this.val("drawer") > 0 && this.val("got-pebble") == 0 { let p = world(3, -1.35, 0.92, 1.24); draw_item("pebble", #{ x: p[0], y: p[1], z: p[2], size: 1.0 }); }
         if model("r11 door") { bx(0.84, 0.0, 0.0, 1.68, 2.76, 0.12, "#ff9ac8"); for y in [0.25, 1.45] { bx(0.84, y, 0.07, 1.36, 1.0, 0.05, "#ffb8da"); } bx(1.44, 1.16, 0.1, 0.24, 0.3, 0.06, gold); plate(1.44, 1.35, 0.14, 0.06, 0.04, "#2b2340"); bx(1.44, 1.24, 0.13, 0.03, 0.1, 0.04, "#2b2340"); end_model(); }
         put(3, "r11 door", 0.46, 0.02, 0.14, #{ turn: glide("out11", if this.leaving > 0.5 { -108.0 } else { 0.0 }) });
@@ -1933,7 +2023,7 @@ fn room12(c, near) {
             if this.val("got-bread") == 0 { let p = world(g, -0.8, 1.16, 0.64); draw_item("bread", #{ x: p[0], y: p[1], z: p[2], turn: 80, size: 0.74 }); }
             if this.val("got-key") == 0 { let p = world(g, 0.9, 1.86, 0.28); draw_item("key-left", #{ x: p[0], y: p[1], z: p[2], turn: 90, size: 0.5 }); }
         } else {
-            if model("r12 chest") { bx(0.0, 0.0, 0.7, 2.0, 0.9, 1.1, teal); for x in [-0.8, 0.8] { bx(x, 0.0, 0.7, 0.18, 0.94, 1.15, gold); } bx(0.0, 0.3, 1.26, 0.6, 0.5, 0.06, gold); plate(0.08, 0.56, 1.3, 0.13, 0.05, "#2b2340"); bx(-0.05, 0.53, 1.29, 0.22, 0.06, 0.05, "#2b2340"); bx(-0.1, 0.45, 1.29, 0.06, 0.1, 0.05, "#2b2340"); bx(0.0, 1.8, 0.05, 1.8, 0.9, 0.1, gold); bx(0.0, 1.88, 0.09, 1.64, 0.74, 0.06, "#ffb8da"); end_model(); }
+            if model("r12 chest") { open_box(0.0, 0.7, 2.0, 0.9, 1.1, teal, "plain", [-0.8, 0.8], gold); bx(0.0, 0.3, 1.26, 0.6, 0.5, 0.06, gold); plate(0.08, 0.56, 1.3, 0.13, 0.05, "#2b2340"); bx(-0.05, 0.53, 1.29, 0.22, 0.06, 0.05, "#2b2340"); bx(-0.1, 0.45, 1.29, 0.06, 0.1, 0.05, "#2b2340"); bx(0.0, 1.8, 0.05, 1.8, 0.9, 0.1, gold); bx(0.0, 1.88, 0.09, 1.64, 0.74, 0.06, "#ffb8da"); end_model(); }
             put(g, "r12 chest", 0.0, 0.0, 0.0);
             if model("r12 lid") { bx(0.0, 0.0, 0.56, 2.06, 0.24, 1.16, mix(teal, "#ffffff", 0.2)); end_model(); }
             put(g, "r12 lid", 0.0, 0.9, 0.14, #{ tilt: glide("ch12", if this.val("chest") > 0 { -74.0 } else { 0.0 }) });

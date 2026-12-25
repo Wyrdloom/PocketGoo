@@ -1,6 +1,6 @@
 // Goo Mines: a goo sleeps on every square. Wake all the friendly ones, and leave the grumpy ones (`goo`) asleep. A number
 // says how many of the goos around it are grumpy.
-// Each cell of `seen` is 0 (covered), 1 (uncovered), or 2 (flagged).
+// Each cell of `seen` is 0 (covered), 1 (uncovered), or 2 (flagged). `tip` is the numbers a hint points at, and what they settle.
 
 fn start(puzzle) {
     let near = table(puzzle.rows, puzzle.cols, 0);
@@ -13,7 +13,7 @@ fn start(puzzle) {
             }
         }
     }
-    let game = #{ rows: puzzle.rows, cols: puzzle.cols, goo: puzzle.mines, near: near, seen: table(puzzle.rows, puzzle.cols, 0), flagging: false, stepped: () };
+    let game = #{ rows: puzzle.rows, cols: puzzle.cols, goo: puzzle.mines, near: near, seen: table(puzzle.rows, puzzle.cols, 0), flagging: false, stepped: (), tip: (), hints: 0 };
     game.uncover(puzzle.start.row, puzzle.start.col);
     game
 }
@@ -46,6 +46,7 @@ fn flags_near(row, col) {
 }
 
 fn on_tap(row, col) {
+    this.tip = ();
     let seen = this.seen[row][col];
     if seen == 1 {
         // A number with all its flags placed uncovers the rest around it.
@@ -68,33 +69,87 @@ fn on_tap(row, col) {
 fn on_long(row, col) {
     let seen = this.seen[row][col];
     if seen == 1 { return false; }
+    this.tip = ();
     this.seen[row][col] = 2 - seen;
     sound("flag");
     true
 }
 
-fn on_button(id) { this.flagging = !this.flagging; true }
+fn on_button(id) { if id == "hint" { return this.hint(); } this.flagging = !this.flagging; true }
 
-fn lit(id) { this.flagging }
+fn lit(id) { id == "flag" && this.flagging }
+
+/* ---- Hints: first the numbers to look at, and pressed again, what they settle ---- */
+
+fn hint() {
+    if this.tip != () { if this.tip.more { return false; } this.tip.more = true; this.tip.says = this.tip.then; sound("idea"); return "keep"; }
+    this.hints = (this.hints ?? 0) + 1;
+    this.tip = this.look_closely();
+    this.tip.more = this.tip.at.is_empty();
+    sound("idea");
+    "keep"
+}
+
+// What a demo does: it looks at the numbers, and then does all that follows from them
+fn next_press() {
+    if this.todo == () { this.todo = []; }
+    while !this.todo.is_empty() && this.seen[this.todo[0][0]][this.todo[0][1]] != 0 { this.todo.remove(0); }
+    if this.todo.is_empty() {
+        if this.tip == () { this.hint(); this.hints = 0; return ["wait", if this.tip.more { 0.6 } else { 1.0 }]; }
+        if !this.tip.more { this.hint(); return ["wait", 0.7]; }
+        this.todo = this.tip.to;
+    }
+    let at = this.todo[0];
+    #{ act: [if this.goo[at[0]][at[1]] { "hold" } else { "cell" }] + at, aim: 0.35, rest: 0.25 }
+}
+fn look_closely() {
+    for row in 0..this.rows { for col in 0..this.cols { if this.seen[row][col] == 2 && !this.goo[row][col] { return #{ at: [], to: [[row, col]], says: "This one isn't grumpy. Take its flag away." }; } } }
+    // What each number still has to settle: the goos asleep around it, and how many of them are grumpy
+    let open = [];
+    for row in 0..this.rows { for col in 0..this.cols {
+        if this.seen[row][col] != 1 || this.near[row][col] == 0 { continue; }
+        let left = this.near[row][col];
+        let to = [];
+        for r in max(row - 1, 0)..min(row + 2, this.rows) { for c in max(col - 1, 0)..min(col + 2, this.cols) { if this.seen[r][c] == 2 { left -= 1; } else if this.seen[r][c] == 0 { to.push([r, c]); } } }
+        if to.is_empty() { continue; }
+        if left == 0 { return #{ at: [[row, col]], to: to, says: "Look at this number, and its flags.", then: "It has all its flags. The rest are friendly." }; }
+        if left == to.len() { return #{ at: [[row, col]], to: to, says: "How many goos sleep around this one?", then: "Just as many as it says. All grumpy!" }; }
+        open.push([[row, col], to, left]);
+    } }
+    // Two numbers side by side, where what only one of them sees is settled
+    let which = table(this.rows, this.cols, -1);
+    for i in 0..open.len() { let at = open[i][0]; which[at[0]][at[1]] = i; }
+    for a in open { for r in max(a[0][0] - 2, 0)..min(a[0][0] + 3, this.rows) { for c in max(a[0][1] - 2, 0)..min(a[0][1] + 3, this.cols) {
+        if which[r][c] < 0 || a[0] == [r, c] { continue; }
+        let b = open[which[r][c]];
+        let both = a[1]; let only = b[1].filter(|c| !both.contains(c));
+        if b[2] - a[2] != only.len() { continue; }
+        let other = b[1]; let free = a[1].filter(|c| !other.contains(c));
+        if !only.is_empty() { return #{ at: [a[0], b[0]], to: only, says: "Compare these two numbers.", then: "What only one of them sees is grumpy." }; }
+        if !free.is_empty() { return #{ at: [a[0], b[0]], to: free, says: "Compare these two numbers.", then: "What only one of them sees is friendly." }; }
+    } } }
+    // Anything else takes more numbers at once, so it's given away
+    for one in open { for c in one[1] { if !this.goo[c[0]][c[1]] { return #{ at: [], to: [c], says: "This one is friendly. It takes three numbers to see it." }; } } }
+    for row in 0..this.rows { for col in 0..this.cols { if this.seen[row][col] == 0 && !this.goo[row][col] { return #{ at: [], to: [[row, col]], says: "Count the grumpy ones left: this one is friendly." }; } } }
+    #{ at: [], to: [], says: "Every friendly goo is awake." }
+}
+
+// How many grumpy goos have no flag yet
+fn left() {
+    let left = 0;
+    for row in 0..this.rows { for col in 0..this.cols { if this.goo[row][col] { left += 1; } if this.seen[row][col] == 2 { left -= 1; } } }
+    left
+}
 
 fn finished() {
-    if this.stepped != () { return "Oh no! That goo was a grumpy one."; }
+    if this.stepped != () { return "Oh no! That goo was a grumpy one. Undo, and look again?"; }
     for row in 0..this.rows {
         for col in 0..this.cols { if !this.goo[row][col] && this.seen[row][col] != 1 { return false; } }
     }
-    true
+    #{ won: true, text: "Every friendly goo is awake!" + with_hints(this.hints) }
 }
 
-fn status() {
-    let left = 0;
-    for row in 0..this.rows {
-        for col in 0..this.cols {
-            if this.goo[row][col] { left += 1; }
-            if this.seen[row][col] == 2 { left -= 1; }
-        }
-    }
-    "Grumpy goos to flag: " + left
-}
+fn status() { if this.tip != () { this.tip.says } else { "Grumpy goos to flag: " + this.left() } }
 
 fn describe(row, col) {
     switch this.seen[row][col] {
@@ -115,6 +170,10 @@ fn draw() {
     let inks = ["ink", "near1", "near2", "near3", "near4", "near5", "near6", "near7", "near8"];
     let over = this.stepped != ();
     let going = [];
+    // Woven in stripes both ways, so rows and columns are easy to follow
+    let one = cell(0, 0); let end = cell(this.rows - 1, this.cols - 1);
+    for i in 0..this.rows { if i % 2 == 1 { let c = cell(i, 0); plain_rect(one.x, c.y, end.x + end.w - one.x, c.h, "weave"); } }
+    for i in 0..this.cols { if i % 2 == 1 { let c = cell(0, i); plain_rect(c.x, one.y, c.w, end.y + end.h - one.y, "weave"); } }
     for row in 0..this.rows {
         for col in 0..this.cols {
             let c = cell(row, col);
@@ -147,6 +206,10 @@ fn draw() {
         }
     }
     grid_lines();
+    if this.tip != () { ring_cells(if this.tip.more { this.tip.to } else { this.tip.at }, if this.tip.more { "hint2" } else { "hint" }); }
+    rect(0.475, 1.02, 0.51, 0.11, 0.035, "note");
+    if this.tip != () { text_box(this.tip.says, 0.49, 1.024, 0.48, 0.102, 0.037, "ink"); }
+    else { picture("flag", 0.51, 1.038, 0.07, 0.075, "near3"); let n = this.left(); text(if n == 0 { "All flagged" } else if n < 0 { "Too many flags" } else { "" + n + " to flag" }, 0.765, 1.077, 0.052, "ink"); }
     // Friendly goos hop up, happy to be awake, and are off
     for one in going {
         let c = one[0];

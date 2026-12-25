@@ -9,12 +9,15 @@
         "Every swing costs one, so pick your way to the great crystal at the bottom before you run out.",
         "Blocks with gems in them pay you. Go out of your way for them when you have swings to spare.",
         "A bomb in a block goes off when you dig it out, and breaks everything around it for free.",
+        "Look for goos stuck in the rock, who give you 2 swings when you free them, and for bottles, which give you 3.",
         "Between mines, spend your gems on a sharper pick, more swings, or a brighter lamp."
     ],
     "tips": [
         "There's always a way down with a few swings to spare.",
         "Black rock can't be broken, except by a bomb.",
         "A sharper pick takes one swing off the hardest blocks.",
+        "Break gems one after another, with no plain block in between, and they're worth two and then three times as much.",
+        "Every three friends you free give you one more swing in each mine.",
         "If you run out of swings, you keep half the gems you found."
     ],
     "keys": "Choose a block with the arrow keys, and press Enter to swing.",
@@ -25,14 +28,24 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Go back to the first mine? You'll lose your gems and upgrades.",
+    "content": {
+        "lands": [
+            { "name": "Moss Cellar", "says": "Good, honest rock", "color": "back", "twist": "" },
+            { "name": "Frost Hollow", "says": "Somebody left their bottles here", "color": "frost", "twist": "drinks" },
+            { "name": "Ember Pit", "says": "Bombs everywhere. Lovely!", "color": "ember", "twist": "bombs" },
+            { "name": "Star Cave", "says": "The walls are full of gems", "color": "starry", "twist": "gems" }
+        ],
+        "friends": [["Pebble", "gem3"], ["Mo", "good"], ["Dusty", "gem2"], ["Clink", "deep"], ["Nugget", "fuse"], ["Rubble", "crystal"], ["Flint", "gem1"], ["Marble", "dust"], ["Cobble", "gem3"], ["Slate", "stone"]]
+    },
     "settings": {
         "spare": 4
     },
     "colors": {
         "sky": "#2a2140",
         "low": "#4b3a66",
-        "back": "#4a3b52",
+        "back": "#4a3b52", "frost": "#355a78", "ember": "#6e3238", "starry": "#3b2f72",
         "dirt": "#b07a48",
         "stone": "#9a94ae",
         "hard": "#6d7391",
@@ -61,6 +74,9 @@
         "off": "#a9a3b8"
     },
     "sounds": {
+        "streak": { "wave": "triangle", "from": 700, "to": 1500, "time": 0.22, "volume": 0.35 },
+        "drink": { "wave": "sine", "from": 300, "to": 900, "time": 0.3, "volume": 0.35 },
+        "friend": { "wave": "triangle", "from": 520, "to": 1040, "time": 0.4, "volume": 0.4 },
         "hit": {
             "wave": "square",
             "from": 190,

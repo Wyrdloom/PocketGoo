@@ -1,8 +1,9 @@
 // Codebreaker: every letter of a quote was swapped for another. Work out which is which.
 // `guess` has the letter you think each code letter stands for, and `at` the code letter chosen.
+// `tip` is the code letter a hint is about, and `says` what it says.
 
 fn start(puzzle) {
-    let game = #{ text: puzzle.text, by: puzzle.by, answer: puzzle.solution, guess: #{}, given: puzzle.given, at: "", places: [] };
+    let game = #{ text: puzzle.text, by: puzzle.by, answer: puzzle.solution, guess: #{}, given: puzzle.given, at: "", places: [], tip: "", says: "", hints: 0 };
     for code in puzzle.given { game.guess[code] = puzzle.solution[code]; }
     // Lays the words out in lines that fit.
     let across = 14;
@@ -33,7 +34,35 @@ fn spots() {
     list
 }
 
-fn on_spot(id) { this.at = this.places[parse_int(id)].code; "keep" }
+fn on_spot(id) { this.says = ""; this.at = this.places[parse_int(id)].code; "keep" }
+
+// How often a code letter comes up
+fn count(code) { let n = 0; for place in this.places { if place.code == code { n += 1; } } n }
+
+// A hint shows a wrong guess, or the letter that's used most of those without one. Pressed again, it gives that one away
+fn hint() {
+    if this.tip != "" && this.tip == this.at {
+        let code = this.tip; let letter = this.answer[code];
+        for other in this.guess.keys() { if this.guess[other] == letter { this.guess.remove(other); } }
+        this.guess[code] = letter; this.given.push(code);
+        this.tip = ""; this.says = code + " stands for " + letter + ".";
+        sound("type"); this.next();
+        return true;
+    }
+    let best = ""; let most = 0;
+    for code in this.answer.keys() {
+        if code in this.guess {
+            if this.guess[code] != this.answer[code] { best = code; most = 0; break; }
+        } else { let n = this.count(code); if n > most { most = n; best = code; } }
+    }
+    if best == "" { return false; }
+    this.hints = (this.hints ?? 0) + 1;
+    this.at = best; this.tip = best;
+    let place = ""; let letter = this.answer[best];
+    this.says = if most == 0 { best + " doesn't stand for " + this.guess[best] + ". Hint again tells you." } else { best + " comes up " + (if most == 1 { "once" } else if most == 2 { "twice" } else { "" + most + " times" }) + ". It's a " + (if "AEIOU".contains(letter) { "vowel" } else { "consonant" }) + "." };
+    sound("idea");
+    "keep"
+}
 
 // On to the next code letter with no guess.
 fn next() {
@@ -47,6 +76,8 @@ fn next() {
 }
 
 fn on_button(id) {
+    if id == "hint" { return this.hint(); }
+    this.says = "";
     if this.at == "" || this.given.contains(this.at) { return false; }
     if id == "back" {
         if !(this.at in this.guess) { return false; }
@@ -67,19 +98,30 @@ fn on_button(id) {
     true
 }
 
+// What a demo does: the letter that's used most, as a hint finds it, and then what it stands for
+fn watch_key() { this.by + this.places.len() }
+fn next_press() {
+    if this.tip == "" { this.hint(); this.hints = 0; return ["wait", 1.2]; }
+    let code = this.tip;
+    if this.typed == code { this.tip = ""; return (); }
+    this.typed = code;
+    #{ act: ["spot", this.answer[code].to_lower()], aim: 0.6, rest: 0.4 }
+}
+
 fn finished() {
     for place in this.places {
         if place.code in this.answer && (!(place.code in this.guess) || this.guess[place.code] != this.answer[place.code]) { return false; }
     }
-    #{ won: true, text: "Cracked it! " + this.by + "." }
+    #{ won: true, text: "Cracked it! " + this.by + "." + with_hints(this.hints) }
 }
 
 fn status() {
+    if this.says != () && this.says != "" { return this.says; }
     for place in this.places { if place.code in this.answer && !(place.code in this.guess) { return "By " + this.by; } }
     if this.finished() == false { "Every letter has a guess, but it isn't right yet." } else { "" }
 }
 
-fn lit(id) { id.to_upper() in this.guess.values() }
+fn lit(id) { id != "hint" && id.to_upper() in this.guess.values() }
 
 fn draw() {
     rect(0.0, 0.0, 1.0, 0.945, 0.035, "paper");

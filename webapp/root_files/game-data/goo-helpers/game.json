@@ -2,6 +2,7 @@
  "name": "Goo Helpers",
  "category": "Puzzle",
  "order": 13,
+ "demo": true,
  "icon": "users",
  "description": "Little goos walk wherever their feet go. Give some of them jobs, such as bridge, digger, or cushion, to get the rest home safely.",
  "keywords": "jobs, rescue, crowd, walkers, bridge, dig, ladder, save them all, caves, levels, story, map, physics, puzzle, endless",

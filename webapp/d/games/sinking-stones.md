@@ -14,24 +14,24 @@ Hop across a pond of stones that sink behind you, until only one is left.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/sinking-stones/1.webp" ratio="1">
+<app-guide-step number="1" image="/img/games/sinking-stones/1.webp" ratio="0.885">
 
 Tap a stone beside the goo to hop to it.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/sinking-stones/2.webp" ratio="1">
+<app-guide-step number="2" image="/img/games/sinking-stones/2.webp" ratio="0.885">
 
 The stone it leaves sinks one step. The dots on a stone show how many steps are left, and at none it goes under for good.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/sinking-stones/3.webp" ratio="1">
+<app-guide-step number="3" image="/img/games/sinking-stones/3.webp" ratio="0.885">
 
 The goo can climb one step at a time, and drop down any number.
 
 </app-guide-step>
-<app-guide-step number="4" image="/img/games/sinking-stones/4.webp" ratio="1">
+<app-guide-step number="4" image="/img/games/sinking-stones/4.webp" ratio="0.885">
 
-Sink every stone but the last to win. If you get stuck, Undo as far back as you like.
+Sink every stone but the last to win. If you get stuck, Undo as far back as you like. **Hint** says whether it can still be done from where you are.
 
 </app-guide-step>
 </app-guide>
@@ -44,7 +44,7 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 ## Controls
 
-On a keyboard: hop with the arrow keys.
+On a keyboard: hop with the arrow keys. Press H for a hint.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 

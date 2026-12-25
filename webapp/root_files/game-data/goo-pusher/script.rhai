@@ -329,6 +329,7 @@ fn walk_on(seconds) {
 
 fn on_frame(seconds) {
     this.time += seconds;
+    if demo() { if this.demo_trek(seconds, 14, this.trek.screen == "end") { return true; } if this.trek.screen == "play" { this.demo_push(seconds); } }
     if this.trek.screen == "map" { return true; }
     if this.talk_frame(seconds) { return true; }
     if this.says_time > 0.0 { this.says_time -= seconds; }
@@ -343,6 +344,19 @@ fn on_frame(seconds) {
     if way < 0 { this.held = 0.0; } else { this.held += seconds; if this.held > 0.34 && this.act == () { this.held -= 0.11; this.step(way); } }
     if this.act == () { this.find_out(); }
     true
+}
+
+/* ---- A demo ---- */
+
+// Makes the pushes of the way home, showing where a crate goes before the first push of each run
+fn demo_push(seconds) {
+    if this.auto.setup != this.setup { this.auto.setup = this.setup; this.auto.rest = -1.0; this.auto.last = (); }
+    if this.won > 0 || this.act != () || this.walk.len() > 0 { this.auto.rest = max(this.auto.rest, 0.0); return; }
+    if this.way == () || this.way.len() == 0 { this.asked = !this.known; if this.known { this.auto.rest += seconds; if this.auto.rest > 3.0 { this.begin(this.trek.level + 1); this.trek.level += 1; } } return; }
+    this.auto.rest += seconds;
+    let p = this.way[0]; let d = dirs()[p[2]]; let same = this.auto.last == [p[0], p[1], p[2]];
+    if !same { this.shown = true; }
+    if this.auto.rest > if same { 0.04 } else { 0.9 } { this.auto.last = [p[0] + d[0], p[1] + d[1], p[2]]; this.auto.rest = 0.0; this.shown = false; this.shove(p[0], p[1], p[2], 1); }
 }
 
 /* ---- What the player does ---- */

@@ -1,12 +1,14 @@
 // Goo Valley. The land is 7 squares each way. `things` are what stands on it:
 // #{ kind, c, r } with `crop` and `at` (when it was planted, by the clock) for a field, or `job` and `at` for a building at work.
+// `goal` is the place in the content's goals of what to do next, `did` counts what was done toward it, and `caller` is somebody
+// passing along the fence with a present, #{ who, x, gave }. `skill` counts how often each crop was picked: it comes up sooner for it.
 
 fn size() { 7 }
 
 fn start(puzzle) {
     let game = #{
         things: [], stock: #{}, coins: setting("coins"), level: 1, points: 0, tab: "farm", seed: "wheat", build: "field", moving: -1, orders: [], squares: [],
-        me: [3.0, 5.2], to: [3.0, 5.2], turn: 0.0, last: 0, time: 0.0, note: "", note_time: 0.0, filled: 0
+        me: [3.0, 5.2], to: [3.0, 5.2], turn: 0.0, last: 0, time: 0.0, note: "", note_time: 0.0, filled: 0, goal: 0, did: #{}, caller: (), next_call: 35.0, skill: #{}
     };
     for i in 0..setting("fields") { game.things.push(#{ kind: "field", c: 2 + i % 2, r: 3 + i / 2, crop: if i < 2 { "wheat" } else { "" }, at: 0 }); }
     game.things.push(#{ kind: "tree", c: 6, r: 1 });
@@ -28,12 +30,27 @@ fn say(words) { this.note = words; this.note_time = 2.4; }
 fn cost_of(b) { b.cost + (if b.id == "field" { max(this.count_of("field") - setting("fields"), 0) * 5 } else { 0 }) }
 fn next_level() { 12 + this.level * this.level * 9 }
 
+// A crop picked often grows better: up to three stars, and each takes a sixth off the time it needs
+fn skill_steps() { [5, 15, 30] }
+fn skill_of(id) { let n = (this.skill ?? #{})[id] ?? 0; let stars = 0; for step in skill_steps() { if n >= step { stars += 1; } } stars }
+fn time_of(id) { let item = about_item(id); if item.needs != () { item.time } else { item.time * (6 - this.skill_of(id)) / 6 } }
+fn practice(id) {
+    if this.skill == () { this.skill = #{}; }
+    let had = this.skill_of(id);
+    this.skill[id] = (this.skill[id] ?? 0) + 1;
+    let has = this.skill_of(id);
+    if has == had { return; }
+    this.say(about_item(id).name + if has == 3 { " master! It grows in half the time" } else { " star " + has + "! It grows sooner now" });
+    this.note_time = 3.6;
+    sound("level"); burst(0.5, 0.3, "gold", 24);
+}
+
 // How far along a field or a building's work is, from 0 to 1. Things picked by the clock go on while you're away.
 fn part_done(t) {
     let id = if t.kind == "field" { t.crop } else { t.job };
     if id == () || id == "" { return 0.0; }
     if t.at == 0 { return 1.0; }
-    limit((clock() - t.at) * 1.0 / about_item(id).time, 0.0, 1.0)
+    limit((clock() - t.at) * 1.0 / this.time_of(id), 0.0, 1.0)
 }
 
 fn new_order(who) {
@@ -68,6 +85,69 @@ fn earn(points) {
         sound("level");
         for i in 0..5 { burst(0.15 + i * 0.17, 0.4, ["berry", "gold", "green", "blue", "violet"][i], 14); }
     }
+}
+
+/* ---- What to do next ---- */
+
+fn did(what, n) { if this.did == () { this.did = #{}; } this.did[what] = (this.did[what] ?? 0) + n; }
+fn goal() { let all = content("goals"); if (this.goal ?? 0) < all.len() { all[this.goal ?? 0] } else { () } }
+// How much of a goal is done: what's there already counts for levels, buildings, and orders
+fn goal_now(g) {
+    switch g.kind {
+        "level" => this.level,
+        "own" => this.count_of(g.of),
+        "filled" => this.filled,
+        _ => (this.did ?? #{})[g.kind + (g.of ?? "")] ?? 0
+    }
+}
+fn check_goal() {
+    let g = this.goal();
+    // (A valley that has come further skips what it's long past)
+    while g != () && (g.past ?? 99) < this.level { this.goal = (this.goal ?? 0) + 1; g = this.goal(); }
+    if g == () || this.goal_now(g) < g.n { return; }
+    this.goal = (this.goal ?? 0) + 1;
+    this.did = #{};
+    this.coins += g.pays;
+    rise("+" + g.pays + " coins", 0.5, 0.33, 0.065, "coin"); burst(0.5, 0.2, "coin", 20);
+    sound("coins");
+}
+
+/* ---- Somebody passing by ---- */
+
+fn callers(seconds) {
+    if this.caller == () {
+        this.next_call = (this.next_call ?? 20.0) - seconds;
+        if this.next_call <= 0.0 { this.caller = #{ who: random(content("callers").len()), x: -4.6, gave: 0.0 }; sound("tap"); }
+        return;
+    }
+    if this.caller.gave > 0.0 { this.caller.gave -= seconds; if this.caller.gave > 0.0 { return; } }
+    this.caller.x += seconds * 0.42;
+    if this.caller.x > 4.8 { this.caller = (); this.next_call = 60.0 + random(40); }
+}
+fn caller_box() {
+    look();
+    let at = on_screen(this.caller.x, 0.45, 3.35);
+    if at == () || at.x < 0.05 || at.x > 0.95 { () } else { #{ id: "caller", x: at.x - 0.08, y: at.y - 0.09, w: 0.16, h: 0.15, label: content("callers")[this.caller.who].name + ", passing by" } }
+}
+fn meet_caller() {
+    if this.caller.gave != 0.0 { return; }
+    let who = content("callers")[this.caller.who];
+    this.caller.gave = 2.6;
+    let b = this.caller_box();
+    // Seeds that come up right away, or coins
+    let bare = [];
+    for i in 0..this.things.len() { if this.things[i].kind == "field" && this.things[i].crop != "" && this.part_done(this.things[i]) < 1.0 { bare.push(i); } }
+    if who.gift == "rain" && bare.len() > 0 {
+        for i in bare { this.things[i].at = 0; }
+        for i in 0..5 { burst(0.15 + i * 0.17, 0.7, "water", 12); }
+        this.say(who.name + ": " + who.says); sound("level");
+    } else {
+        let coins = 6 + this.level * 4;
+        this.coins += coins;
+        this.say(who.name + ": " + (if who.gift == "rain" { "No crops to rain on? Have a coin." } else { who.says })); sound("coins");
+        if b != () { rise("+" + coins, limit(b.x + 0.08, 0.15, 0.85), b.y - 0.02, 0.06, "coin"); burst(b.x + 0.08, b.y + 0.05, "coin", 16); }
+    }
+    this.note_time = 3.2;
 }
 
 /* ---- What can be pressed ---- */
@@ -117,6 +197,7 @@ fn spots() {
             all[t.r * size() + t.c].label = label;
         }
     }
+    if this.caller != () { let b = this.caller_box(); if b != () { all.push(b); } }
     let i = 0;
     for tab in [["farm", "Farm"], ["build", "Build"], ["craft", "Craft"], ["orders", "Orders"]] {
         all.push(#{ id: "tab " + tab[0], x: 0.02 + i * 0.241, y: 1.46, w: 0.232, h: 0.12, label: tab[1] });
@@ -152,6 +233,7 @@ fn on_spot(id) {
         "tab" => this.open_tab(at[1]),
         "card" => this.press_card(at[1]),
         "swap" => { let i = parse_int(at[1]); this.orders[i] = this.new_order(this.orders[i].who + 1); sound("tap"); }
+        "caller" => this.meet_caller(),
         "at" => this.press_square(parse_int(at[1]), parse_int(at[2])),
         _ => return false
     }
@@ -216,6 +298,7 @@ fn pop_at(c, r, id) {
 fn collect(i) {
     let t = this.things[i];
     this.add(t.job, 1);
+    this.did("make" + t.job, 1);
     this.pop_at(t.c, t.r, t.job);
     this.earn(2);
     this.things[i].job = "";
@@ -234,25 +317,47 @@ fn press_square(c, r) {
         let t = this.things[i];
         let done = this.part_done(t) >= 1.0;
         if t.kind == "field" && t.crop != "" && done {
-            // A field gives two of what grew on it.
-            this.add(t.crop, 2);
+            // A field gives two of what grew on it, and now and then something enormous
+            let giant = random(14) == 0;
+            let n = if giant { 6 } else { 2 };
+            this.add(t.crop, n);
+            this.did("pick", n);
+            this.did("pick" + t.crop, n);
             let s = this.squares[r * size() + c];
+            if giant { burst(s[0] + s[2] / 2.0, s[1], "gold", 40); shake(0.25); this.say("A giant " + about_item(t.crop).name.to_lower() + "! That's worth six"); sound("level"); }
             burst(s[0] + s[2] / 2.0, s[1] + s[3] / 2.0, crop_color(t.crop), 10);
-            rise("+2", s[0] + s[2] / 2.0, s[1], 0.055, "light");
+            rise("+" + n, s[0] + s[2] / 2.0, s[1], 0.055, "light");
             this.things[i].crop = "";
             this.earn(1);
             sound("pick");
+            this.practice(t.crop);
             return;
         }
         if t.job != () && t.job != "" && done { this.collect(i); return; }
         if this.tab == "build" { this.moving = i; sound("tap"); return; }
         if t.kind == "field" {
-            if t.crop != "" { this.tell_time(t, t.crop); return; }
+            if t.crop != "" {
+                // Water does each planting good, once
+                if t.wet != true {
+                    let left = this.time_of(t.crop) - (clock() - t.at);
+                    this.things[i].wet = true;
+                    if t.at > 0 && left > 3 { this.things[i].at -= left * 3 / 10; }
+                    let s = this.squares[r * size() + c];
+                    burst(s[0] + s[2] / 2.0, s[1] + s[3] * 0.3, "water", 14);
+                    this.did("water", 1);
+                    sound("water");
+                    return;
+                }
+                this.tell_time(t, t.crop);
+                return;
+            }
             let seed = about_item(this.seed);
             if this.coins < seed.cost { sound("no"); this.say("Seeds cost " + seed.cost + " coins"); return; }
             this.coins -= seed.cost;
             this.things[i].crop = this.seed;
             this.things[i].at = clock();
+            this.things[i].wet = false;
+            this.did("plant", 1);
             sound("plant");
             return;
         }
@@ -277,7 +382,7 @@ fn crop_color(crop) { if crop == "wheat" { "gold" } else { crop } }
 
 fn tell_time(t, id) {
     let item = about_item(id);
-    let left = max(item.time - (clock() - t.at), 0);
+    let left = max(this.time_of(id) - (clock() - t.at), 0);
     this.say(item.name + ": " + (if left >= 90 { "" + (left + 30) / 60 + " minutes" } else { "" + left + " seconds" }) + " to go");
     sound("tap");
 }
@@ -292,6 +397,8 @@ fn on_frame(seconds) {
         for i in 0..this.things.len() { if this.things[i].at != () && this.things[i].at > now { this.things[i].at = now; } }
     }
     this.last = now;
+    this.check_goal();
+    this.callers(seconds);
     this.time += seconds;
     this.note_time = max(this.note_time - seconds, 0.0);
     let far = distance(this.me[0], this.me[1], this.to[0], this.to[1]);
@@ -359,6 +466,7 @@ fn draw_thing(t, part, time) {
             solid_block(#{ x: x, y: 0.04, z: z, w: 0.94, h: 0.14, d: 0.94, round: 0.05, color: "soil" });
             for i in 0..3 { solid_block(#{ x: x, y: 0.115, z: z - 0.28 + i * 0.28, w: 0.8, h: 0.03, d: 0.1, color: "soil2" }); }
             if t.crop != "" { draw_crop(t.crop, x, z, part); }
+            if t.wet == true && part < 1.0 { for i in 0..3 { solid_block(#{ x: x, y: 0.12, z: z - 0.14 + (i - 0.5) * 0.28, w: 0.8, h: 0.025, d: 0.07, color: "water", look: "jelly" }); } }
         }
         "tree" => draw_tree(x, z, 1.0),
         "flowers" => { for i in 0..7 { let a = i * 0.9; let far = if i == 0 { 0.0 } else { 0.3 }; solid_can(#{ x: x + cos(a) * far, y: 0.1, z: z + sin(a) * far, w: 0.04, h: 0.22, color: "stem" }); solid_ball(#{ x: x + cos(a) * far, y: 0.25, z: z + sin(a) * far, w: 0.2, h: 0.14, color: ["berry", "gold", "violet", "light"][i % 4] }); } }
@@ -426,6 +534,12 @@ fn draw() {
     let walks = distance(this.me[0], this.me[1], this.to[0], this.to[1]) > 0.03;
     solid_goo(#{ name: "farmer", x: this.me[0] - 3.0, y: 0.02 + if walks { abs(sin(this.time * 11.0)) * 0.16 } else { 0.0 }, z: this.me[1] - 3.0, w: 0.66, h: 0.7, turn: this.turn, color: "farmer", mood: if walks { "joy" } else { "happy" }, wears: ["straw_hat", "scarf"] });
 
+    if this.caller != () {
+        let who = content("callers")[this.caller.who];
+        let still = this.caller.gave > 0.0;
+        solid_goo(#{ name: "caller", x: this.caller.x, y: 0.02 + abs(sin(this.time * (if still { 9.0 } else { 6.0 }))) * (if still { 0.22 } else { 0.07 }), z: 3.35, w: 0.62, h: 0.64, turn: if this.caller.gave == 0.0 { 50 } else if still { 0 } else { 90 }, color: who.color, eyes: who.eyes, mood: if this.caller.gave != 0.0 { "joy" } else { "happy" }, wears: who.wears });
+    }
+
     /* Over the scene */
     if this.squares.len() > 0 {
         if this.tab == "build" {
@@ -454,7 +568,11 @@ fn draw() {
     rect(0.67, 0.03, 0.3, 0.1, 0.05, "panel");
     picture("coin", 0.685, 0.043, 0.074, 0.074, "ink", 0);
     text_left("" + this.coins, 0.775, 0.082, 0.056, "ink");
-    if this.note_time > 0.0 { rect(0.1, 0.16, 0.8, 0.085, 0.042, "shade"); text(this.note, 0.5, 0.205, 0.042, "light"); }
+    let g = this.goal();
+    if g != () { draw_goal_card(g, this.goal_now(g), this.goal ?? 0, 0.15, g.sign ?? "star"); }
+    // A present is waiting with whoever passes by
+    if this.caller != () && this.caller.gave == 0.0 { let b = this.caller_box(); if b != () { let y = b.y - 0.045 + wave(3.0, 0.0) * 0.006; oval(b.x + 0.045, y, 0.07, 0.07, "panel"); sign("heart", b.x + 0.061, y + 0.018, 0.038, 0.036, "bad"); } }
+    if this.note_time > 0.0 { let y = if g == () { 0.16 } else { 0.25 }; rect(0.04, y, 0.92, 0.085, 0.042, "shade"); text(this.note, 0.5, y + 0.045, fits(this.note, 0.88, 0.042), "light"); }
 
     rect(0.005, 1.15, 0.99, 0.445, 0.045, "shade");
     let i = 0;
@@ -484,8 +602,11 @@ fn draw_seed(id, b) {
     rect(b[0], b[1], b[2], b[3], 0.03, if this.seed == id { "button" } else if open { "panel" } else { "faint" });
     text(c.name, x, b[1] + 0.035, min(0.034, b[2] * 1.55 / c.name.len()), "ink");
     picture(id, x - 0.045, b[1] + 0.058, 0.09, 0.09, "ink", 0);
+    // (Its stars, once there's one)
+    let stars = this.skill_of(id);
+    if stars > 0 { for n in 0..3 { sign("star", b[0] + b[2] - 0.036, b[1] + 0.056 + n * 0.031, 0.03, 0.03, if n < stars { "gold" } else { "faint" }); } }
     if !open { text("Level " + c.level, x, b[1] + 0.2, 0.038, "ink"); return; }
-    text(time_words(c.time), x, b[1] + 0.165, 0.033, "ink");
+    text(time_words(this.time_of(id)), x, b[1] + 0.165, 0.033, "ink");
     if c.cost > 0 { picture("coin", x - 0.045, b[1] + 0.182, 0.032, 0.032, "ink", 0); text_left("" + c.cost, x - 0.005, b[1] + 0.199, 0.033, "ink"); } else { text("Free", x, b[1] + 0.199, 0.033, "ink"); }
     text("Have " + this.have(id), x, b[1] + 0.233, 0.033, "ink");
 }
@@ -538,4 +659,39 @@ fn draw_order(i, b) {
     }
     picture("coin", b[0] + 0.08, b[1] + 0.21, 0.042, 0.042, "ink", 0);
     text_left("" + o.pays, b[0] + 0.13, b[1] + 0.233, 0.046, "ink");
+}
+
+/* ---- A demo ---- */
+
+// A village is worked by somebody who knows how: crops picked and planted, orders filled, bread and jam made, and flowers planted
+
+fn watch_start() { this.watch_set(0); this.goal = 14; this.coins = 400 + random(300); this.skill = #{ wheat: 31, carrot: 16, berry: 6 }; this.next_call = 12.0; }
+fn next_press() {
+    let next = this.from_plan();
+    if next != () { return next; }
+    if this.squares.len() == 0 { return ["wait", 0.2]; }
+    if this.caller != () && this.caller.gave == 0.0 && this.caller.x > -2.0 && this.caller.x < 2.5 { return #{ act: ["spot", "caller"], aim: 0.5 }; }
+    this.acts += 1;
+    if this.acts > 26 { return "next"; }
+    let at = |t| "at " + t.c + " " + t.r;
+    // An order that can be filled comes first, then what's done, then what the orders need
+    for i in 0..3 { if this.can_fill(this.orders[i]) { this.plan = ["tab orders", #{ act: ["spot", "card " + i], aim: 1.2, rest: 1.0 }]; return this.from_plan(); } }
+    for t in this.things { if t.job != () && t.job != "" && this.part_done(t) >= 1.0 { return ["spot", at.call(t)]; } }
+    for t in this.things { if t.kind == "field" && t.crop != "" && this.part_done(t) >= 1.0 { return ["spot", at.call(t)]; } }
+    for r in content("recipes") {
+        let can = true; for id in r.needs.keys() { if this.have(id) < r.needs[id] { can = false; } }
+        for t in this.things { if can && t.kind == r.at && t.job == "" { this.plan = ["tab craft", #{ act: ["spot", "card " + r.id], aim: 1.2 }]; return this.from_plan(); } }
+    }
+    for t in this.things {
+        if t.kind != "field" || t.crop != "" { continue; }
+        let crop = ["wheat", "carrot", "berry"][t.r % 3];
+        if this.seed != crop { this.plan = ["tab farm", "card " + crop]; }
+        this.plan.push(at.call(t));
+        return this.from_plan();
+    }
+    if this.acts % 3 == 0 {
+        for i in 0..49 { let c = i * 5 % 7; let r = 1 + i / 7 % 6; if this.thing_at(c, r) < 0 { this.plan = ["tab build", "card " + ["flowers", "field", "tree", "lamp"][this.acts / 3 % 4], "at " + c + " " + r]; return this.from_plan(); } }
+    }
+    for t in this.things { if t.kind == "field" && t.crop != "" && t.wet != true { if this.tab != "farm" { this.plan = ["tab farm"]; } this.plan.push(at.call(t)); return this.from_plan(); } }
+    ["wait", 1.0]
 }

@@ -1,5 +1,6 @@
 {
     "name": "Chess",
+    "demo": true,
     "category": "Strategy",
     "two_players": true,
     "one_a_day": true,

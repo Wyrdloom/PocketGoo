@@ -9,13 +9,15 @@
         "Drag a goo onto another of the same kind and number to merge them into one that's a level higher.",
         "Goos with swords fight up close. Goos with wands shoot from far away, but they're easier to beat.",
         "Drag goos to other squares to line them up. Keep swords in front and wands behind.",
-        "Press Fight and watch. Beat everyone on the other side to reach the next stage."
+        "Press Fight, and beat everyone on the other side to reach the next stage.",
+        "In a fight a bucket fills with goo. Tip it over the other side once, when they stand close together."
     ],
     "tips": [
         "A merged goo is a little stronger than the two it was made from, so merge whenever you can.",
         "Your goos always come back after a battle.",
         "If you lose, you still get coins. Add a goo or two and try again.",
-        "Every fifth stage has a boss."
+        "Shield goos join from stage 4. They barely hit, but they stand a long time, so put them right in front.",
+        "Every fifth stage has a boss, who leaves a gift. Choose what suits your team, since you keep it for good."
     ],
     "keys": "Choose with the arrow keys and press Enter. To move or merge, press Enter on a goo, and then on another square. F starts the fight.",
     "pad_how": "Choose with the stick or D-pad and press A. To move or merge, press A on a goo, and then on another square. X starts the fight.",
@@ -28,7 +30,17 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Go back to the first stage? You'll lose your team and coins.",
+    "content": {
+        "gifts": [
+            { "id": "sword", "name": "Sharper swords", "says": "Sword goos hit 12% harder", "wear": "sword" },
+            { "id": "wand", "name": "Brighter wands", "says": "Wand goos hit 12% harder", "wear": "wand" },
+            { "id": "shield", "name": "Thicker shields", "says": "Shield goos stand 12% longer", "wear": "shield" },
+            { "id": "prize", "name": "Bigger prizes", "says": "10% more coins for every win", "sign": "gem", "color": "gold" },
+            { "id": "bucket", "name": "Bigger bucket", "says": "Your splat does much more", "sign": "drop", "color": "l2" }
+        ]
+    },
     "settings": {
         "coins": 400,
         "price": 100
@@ -77,6 +89,9 @@
         "chosen": "#ffe27a"
     },
     "sounds": {
+        "splat": { "wave": "sine", "from": 420, "to": 70, "time": 0.4, "volume": 0.5 },
+        "full": { "wave": "triangle", "from": 500, "to": 800, "time": 0.18, "volume": 0.35 },
+        "gift": { "wave": "triangle", "from": 600, "to": 1200, "time": 0.4, "volume": 0.35 },
         "tap": {
             "wave": "sine",
             "from": 400,

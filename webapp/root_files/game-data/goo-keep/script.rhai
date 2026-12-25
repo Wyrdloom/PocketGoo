@@ -936,6 +936,105 @@ fn next_goo() {
 }
 fn finished() { false }
 
+/* ---- A demo: a lair that's well under way, with heroes on the way ---- */
+
+fn watch_start() {
+    let n = [3, 5, 7][random(3)];
+    this.begin(n);
+    this.talk = []; this.said = 0; this.wait = 0.0;
+    // A wide cave dug out around the chair, with rooms, traps, and goos in it
+    let at = this.b.chair;
+    for r in at[0] - 3..at[0] + 6 { for c in at[1] - 5..at[1] + 6 { if this.is_soft(r, c) && this.b.land[r][c] == 'e' { this.b.land[r][c] = '.'; this.b.open[r][c] = '.'; this.changed_at(r, c); } } }
+    this.b.torches = [];
+    this.survey();
+    for want in [["n", 4], ["s", 4], ["h", 2]] { let left = want[1]; for spot in this.bare_floor() { if left > 0 { this.b.room[spot[0]][spot[1]] = want[0][0]; left -= 1; this.changed_at(spot[0], spot[1]); } } }
+    this.recount(); this.light_up(); this.make_mini();
+    this.b.coins = 500; this.b.snacks = 6.0;
+    let kinds = this.b.m.kinds;
+    for k in 0..4 { let kind = kinds[k % kinds.len()]; let spot = places_near(this.b.open, at[1] - 0.5 + k, at[0] + 2.5, 4, 0.7); this.add("goo", kind, spot[k][0], spot[k][1]); }
+    let laid = 0;
+    for spot in this.trap_places() { if laid < 3 { if this.lay_trap(spot[0], spot[1], this.b.m.traps[laid % this.b.m.traps.len()]) { laid += 1; } } }
+    this.b.coins = min(320, this.room_for_coins()); this.b.come = 14.0; this.b.next = 40.0; this.b.tip = 40.0;
+    this.note = ""; this.note_time = 0.0;
+    this.go_to(at[1] + 0.5, at[0] + 1.0);
+    this.tip = #{ step: 0, start: 0.0, left: 0, raids: 0, goo: false };
+}
+// Open floor with nothing on it, nearest the chair first
+fn bare_floor() {
+    let all = [];
+    let at = this.b.chair;
+    for far in 2..12 { for r in at[0] - far..at[0] + far + 1 { for c in at[1] - far..at[1] + far + 1 {
+        if max((r - at[0]).abs(), (c - at[1]).abs()) == far && this.is_open(r, c) && this.b.land[r][c] == '.' && this.b.room[r][c] == '.' && this.trap_on(r, c) < 0 { all.push([r, c]); }
+    } } }
+    all
+}
+// Where a trap may go, the way heroes come
+fn trap_places() {
+    let all = [];
+    for spot in this.bare_floor() {
+        let free = true;
+        for d in this.b.doors { if distance(d[0], d[1], spot[0], spot[1]) < 3.0 { free = false; } }
+        for t in this.b.traps { if (t.r - spot[0]).abs() + (t.c - spot[1]).abs() < 2 { free = false; } }
+        if free { all.push(spot); }
+    }
+    all
+}
+// A press on a square, moving the view to it first when a button or the edge is in the way
+fn press_square(r, c, up, aim) {
+    let at = this.seen_at(c + 0.5, up, r + 0.5);
+    if at == () || at.x < 0.08 || at.x > 0.72 || at.y < 0.3 || at.y > 1.1 { this.go_to(c + 0.8, r + 0.5); this.tip.left += 1; return ["wait", 0.5]; }
+    if this.tool == "" && this.goo_at(at.x, at.y, 0.065) >= 0 { return ["wait", 0.4]; }
+    #{ act: ["press", at.x, at.y], aim: aim, rest: 0.6 }
+}
+fn next_press() {
+    if this.phase == "won" { if this.tip.step < 0 { return "next"; } this.tip.step = -1; return ["wait", 5.0]; }
+    if this.phase == "map" { return ["spot", "close"]; }
+    if this.b.time > 85.0 { return "next"; }
+    let step = this.tip.step;
+    this.tip.step += 1;
+    switch step {
+        0 => return ["spot", "traps"],
+        1 => return ["spot", "trap " + this.b.m.traps[this.b.m.traps.len() - 1]],
+        2 => { let all = this.trap_places(); return if all.len() == 0 { () } else { this.press_square(all[0][0], all[0][1], 0.0, 1.0) }; }
+        3 => return ["spot", "traps"],
+        4 => return ["spot", "bell"],
+        5 => return ["spot", "rooms"],
+        6 => { let g = this.goal_now(); return ["spot", "room " + if g != () && g.kind == "room" { g.what } else if this.b.m.rooms.contains("w") { "w" } else { "n" }]; }
+        7 | 8 | 9 => { let all = this.bare_floor(); return if all.len() == 0 { () } else { this.press_square(all[0][0], all[0][1], 0.0, 0.5) }; }
+        10 => return ["spot", "rooms"],
+        _ => {}
+    }
+    // Heroes are followed, and one of the goos is carried to meet them
+    for t in this.b.all {
+        if t.who != "hero" || t.does == "flee" || t.does == "gone" { continue; }
+        this.go_to(t.x, t.z);
+        if !this.tip.goo {
+            for i in 0..this.b.all.len() {
+                let g = this.b.all[i];
+                if g.who != "goo" || g.does == "arrive" { continue; }
+                let from = this.seen_at(g.x, g.size * 0.5, g.z); let to = this.seen_at(t.x, 0.0, t.z + 1.0);
+                if from == () || to == () || from.y < 0.25 || from.y > 1.1 || to.y < 0.25 || to.y > 1.1 { continue; }
+                this.tip.goo = true;
+                return #{ act: ["pull", from.x, from.y, to.x, to.y], aim: 0.3, rest: 1.0 };
+            }
+        }
+        return ["wait", 0.6];
+    }
+    this.tip.goo = false;
+    if this.held > 0 { return ["spot", "back"]; }
+    if step % 9 == 3 && this.tray != "who" { return ["spot", "who"]; }
+    if this.tray == "who" { return #{ act: ["spot", "shut"], aim: 2.0 }; }
+    // Meanwhile the lair is dug further
+    if this.b.marks.len() < 5 {
+        let at = this.b.chair;
+        for far in 3..10 { for r in at[0] - far..at[0] + far + 1 { for c in at[1] - far..at[1] + far + 1 {
+            if this.is_soft(r, c) && !this.is_marked(r, c) && this.beside(r, c) != () { this.go_to(c + 0.8, r + 0.5); return this.press_square(r, c, 0.75, 0.6); }
+        } } }
+    }
+    this.go_to(this.b.chair[1] + 0.5, this.b.chair[0] + 1.0);
+    ["wait", 1.0]
+}
+
 /* ---- More lairs, without end ---- */
 
 // A hall that winds down from the door to a cave with the chair and the heap, and rock with things in it all around

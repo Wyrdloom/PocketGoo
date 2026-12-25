@@ -8,19 +8,23 @@
         "Swipe left or right to change lanes. You can also tap that side.",
         "Swipe up, or tap the middle, to jump over crates and gaps.",
         "Swipe down to squash flat and slide under beams.",
-        "Every hit makes your goo smaller, and a hit at its smallest ends the ride. Goo drops make it grow back.",
+        "There's another land every 240 meters, each with a goal worth 10 stars. From the second on, barrels roll between two lanes, and the third is clear.",
+        "Every hit makes your goo smaller, and a hit at its smallest is a splat. Ride on from the start of that land, or finish there. Goo drops make it grow back.",
         "A magnet pulls stars to you, and a bubble takes one hit for you."
     ],
     "tips": [
         "Look at the far end of the bridge and not at your goo. It gives you the most time.",
         "Go back to the middle lane when nothing is coming, so either side is one swipe away.",
-        "Swipe down in the air to land sooner, such as when a beam follows a gap."
+        "Swipe down in the air to land sooner, such as when a beam follows a gap.",
+        "Change lanes at the last moment and you get 2 more stars for a close one.",
+        "Every new land starts with a clear stretch full of stars, and a spring up to the high ones."
     ],
     "keys": "Use the arrow keys, or W, A, S, and D. Space jumps too.",
     "pad_how": "Change lanes with the stick or D-pad, press A to jump, and B to duck.",
     "pad": { "a": " ", "b": "ArrowDown", "rb": "" },
     "background": "haze",
     "height": 1.5,
+    "demo": true,
     "undo": false,
     "daily": false,
     "timer": false,
@@ -49,15 +53,22 @@
         "bubble": "#8fe0ff",
         "ink": "#3a2d3f",
         "panel": "#ffffffd9",
-        "gone": "#3a2d3f33"
+        "gone": "#3a2d3f33",
+        "haze1": "#ffd9a8", "sky1": "#ee8450", "falls1": "#ff9a5a", "rock1": "#b5654a", "grass1": "#d6a63c", "leaves1": "#7a9a3a", "blossom1": "#f0b03a",
+        "haze2": "#eaf4ff", "sky2": "#6fa9e8", "falls2": "#7fd0f2", "rock2": "#8f9fb8", "grass2": "#f3f8ff", "leaves2": "#5f9f94", "blossom2": "#dfeaf6",
+        "haze3": "#5b3f96", "sky3": "#1a1650", "falls3": "#ff6fb5", "rock3": "#6f5fa6", "grass3": "#3f8f7a", "leaves3": "#c0509a", "blossom3": "#5fc0d9"
     },
     "pictures": { "star": [{ "kind": "polygon", "color": "tint", "points": [[0.5, 0.03], [0.647, 0.328], [0.976, 0.375], [0.738, 0.607], [0.794, 0.935], [0.5, 0.78], [0.206, 0.935], [0.262, 0.607], [0.024, 0.375], [0.353, 0.328]] }] },
     "sounds": {
+        "cheer": { "wave": "noise", "from": 700, "to": 1500, "time": 1.4, "volume": 0.3, "rise": 0.25, "hold": 0.3, "muffle": 2600 },
         "lane": { "wave": "sine", "from": 340, "to": 420, "time": 0.07, "volume": 0.2 },
         "jump": { "wave": "sine", "from": 300, "to": 620, "time": 0.16, "volume": 0.35 },
         "duck": { "wave": "sine", "from": 420, "to": 200, "time": 0.14, "volume": 0.3 },
         "star": { "wave": "triangle", "from": 880, "to": 1320, "time": 0.09, "volume": 0.22 },
         "gift": { "wave": "triangle", "from": 520, "to": 1200, "time": 0.28, "volume": 0.3 },
+        "spring": { "wave": "sine", "from": 260, "to": 980, "time": 0.24, "volume": 0.32 },
+        "close": { "wave": "triangle", "from": 700, "to": 1050, "time": 0.09, "volume": 0.24 },
+        "land": { "wave": "triangle", "from": 392, "to": 1175, "time": 0.45, "volume": 0.3 },
         "hit": { "wave": "sawtooth", "from": 240, "to": 80, "time": 0.25, "volume": 0.3 },
         "splat": { "wave": "sawtooth", "from": 260, "to": 45, "time": 0.6, "volume": 0.35 }
     },

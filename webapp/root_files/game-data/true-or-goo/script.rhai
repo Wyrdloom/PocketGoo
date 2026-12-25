@@ -31,7 +31,7 @@ fn answer(choice) {
     let ok = this.was_right();
     this.marks.push(ok);
     this.topic_learn(this.q.at, ok);
-    if ok { sound("right"); burst(0.5, 0.62, "star", 22); } else { sound("splat"); shake(0.45); }
+    if ok { sound("right"); sound("cheer"); burst(0.5, 0.62, "star", 22); } else { sound("splat"); shake(0.45); }
 }
 
 /* ---- Pressing ---- */
@@ -90,12 +90,31 @@ fn on_key(key) {
     if this.phase == "ask" { return switch key { "ArrowLeft" => this.on_spot("goo"), "ArrowRight" => this.on_spot("true"), _ => false }; }
     if key == "Enter" || key == " " { this.on_spot("next") } else { false }
 }
-fn status() { if this.tops.screen != "play" || this.talking() { "" } else if this.phase == "ask" { this.q.says + " True or goo?" } else { (if this.was_right() { "Right! " } else { "No. " }) + (if this.q.good { "It's true. " } else { "It's goo. " }) + this.q.why } }
+fn status() { if this.tops.screen != "play" || this.talking() { "" } else if this.phase == "ask" { if demo() { "True or goo? " + this.q.says } else { this.q.says + " True or goo?" } } else { (if this.was_right() { "Right! " } else { "No. " }) + (if this.q.good { "It's true. " } else { "It's goo. " }) + this.q.why } }
 fn finished() { false }
 fn share() {
     if this.tops.screen != "end" || this.tops.topic != -2 { return ""; }
     let row = ""; for m in this.marks { row += if m { "🟢" } else { "🟣" }; }
     "Today's True or Goo: " + this.right_ones() + " of 10\n" + row
+}
+
+/* ---- A demo ---- */
+// It reads a fact and swipes its card, and is fooled once a round, to show the splat
+fn watch_key() { this.topic_key() }
+fn next_press() {
+    if this.talking() { return (); }
+    let next = this.topic_demo(); if next != () { return next; }
+    let now = "" + this.tops.at + this.phase;
+    if this.seen != now {
+        this.seen = now;
+        let words = if this.phase == "ask" { this.q.says } else { this.q.why };
+        return ["wait", 0.8 + words.len() * 0.035];
+    }
+    if this.phase == "told" { return ["spot", "next"]; }
+    let yes = if this.tops.at == 4 { !this.q.good } else { this.q.good };
+    // (Mostly by swiping, and now and then by the buttons)
+    if this.tops.at % 4 == 2 { return ["spot", if yes { "true" } else { "goo" }]; }
+    ["pull", 0.5, 0.9, if yes { 0.84 } else { 0.16 }, 0.9]
 }
 
 /* ---- Drawing ---- */
@@ -108,7 +127,7 @@ fn draw() {
     let key = if home || this.q.teller == () { "science" } else { this.q.teller };
     let color = topic_look(key);
     this.draw_stage(key, color);
-    if home { rect(-0.5, -0.5, 2.0, 2.6, 0.0, "#1f164277"); }
+    if home { rect(-1.6, -0.5, 4.2, 2.6, 0.0, "#1f164277"); }
     if home {
         this.draw_topics_title("True or Goo", "#35c4c0", "wizard_hat");
         this.draw_topics("Today's ten", "Done for today", "hero");
@@ -116,7 +135,7 @@ fn draw() {
     }
     if this.tops.screen == "end" {
         let n = this.right_ones(); let missed = 10 - n;
-        this.draw_day_card(#{ title: n + " of 10", good: true, stars: if n > 8 { 3 } else if n > 5 { 2 } else { 1 }, goo: "hero", mood: if n > 5 { "joy" } else { "happy" }, says: if missed == 0 { "Nobody fools you!" } else if missed == 1 { "The one you missed will come back" } else { "The " + missed + " you missed will come back" } }, this.topic_end_buttons(), this.tops.topic == -2);
+        this.draw_day_card(#{ title: n + " of 10", good: true, stars: if n > 8 { 3 } else if n > 5 { 2 } else { 1 }, goo: "hero", mood: if n > 5 { "joy" } else { "happy" }, says: if demo() { "Sorting truth from goo" } else if missed == 0 { "Nobody fools you!" } else if missed == 1 { "The one you missed will come back" } else { "The " + missed + " you missed will come back" } }, this.topic_end_buttons(), this.tops.topic == -2);
         this.draw_talk(); return;
     }
     this.draw_marks();
@@ -145,6 +164,7 @@ fn draw_stage(key, color) {
     solid_model("theater", #{});
     solid_block(#{ y: 2.4, z: -2.6, w: 10, h: 6, d: 0.2, color: mix(color, "#ffffff", 0.18) });
     for i in 0..9 { let a = i * 0.7; solid_star(#{ x: (luck(i) - 0.5) * 4.0, y: 1.2 + luck(i + 5) * 2.6, z: -2.4, w: 0.28, h: 0.28, d: 0.08, roll: 12 * wave(0.7, a), color: "#fff0b0" }); }
+    if !this.topics_home() { this.draw_audience(over); }
     if over {
         // (Some of them take a bow)
         let i = 0;
@@ -162,6 +182,13 @@ fn draw_stage(key, color) {
     let mood = if !told { if (this.time % 5.0) < 0.8 { "joy" } else { "happy" } } else if !ok { "joy" } else if this.q.good { "happy" } else { "surprised" };
     solid_goo(#{ name: "teller" + key, y: 1.0 + hop, z: 0.4, w: 1.75, h: 1.7, turn: 9 * wave(0.6, 0.0), color: color, wears: teller.wears, mood: mood });
     solid_can(#{ y: 0.5, z: 0.4, w: 2.4, h: 1.0, round: 0.1, color: "#ffd34d" });
+}
+// Those who watch from both sides of the stage, still while there's something to read
+fn draw_audience(over) {
+    let places = []; let first = if over { 2.5 } else { 1.62 };
+    for s in [-1, 1] { for i in 0..7 { places.push([s * (first + i * 0.6), 0.0, 0.15 - (i % 2) * 0.55, s * -28.0]); } }
+    let told = this.phase == "told" && this.shown < 2.6;
+    draw_fans(places, #{ size: 0.72, flags: false, glad: if over || told && this.was_right() { 1.0 } else { 0.0 }, sad: !over && told && !this.was_right(), key: if over { 2 } else { 1 } });
 }
 fn topic_look(key) { for t in content("topics") { if t[0] == key { return t[2]; } } "hero" }
 

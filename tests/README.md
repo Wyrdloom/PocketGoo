@@ -30,4 +30,4 @@ npm test
 - `helpers/` holds this site's own helpers for both tiers, when it has any. They import nothing from either tier's harness.
 - Test this site's own pages and components in `unit/{name}.test.mjs`, with `test`, `expect`, and `openPage` from `unit/support/site.mjs`. Only what needs a real browser goes in `browser/{name}.spec.mjs`, with the same helpers from `support/site.mjs`. A unit test that needs layout (`boundingBox`, `page.mouse`) fails with a message saying it belongs in `tests/browser`.
 
-Rust code in `webapp/src` is tested with `cargo test`. Components that call `webui.worker` need `webapp/pkg`, which `PowerShell/RunLocal.ps1` or `wasm-pack build --target web --out-dir pkg` (run in `webapp`) creates.
+Rust code in `webapp/src` and `engine/` is tested with `cargo test`. Every file in `engine/tests` runs in one program, `engine/tests/all.rs`, so run `npm run tests` after adding, renaming, or removing one. Run one by itself with `cargo test --test goo_zoo`. Components that call `webui.worker` need `webapp/pkg`, which `PowerShell/RunLocal.ps1` or `wasm-pack build --target web --out-dir pkg` (run in `webapp`) creates.

@@ -38,6 +38,7 @@
  "daily": false,
  "timer": false,
  "keep": true,
+ "demo": true,
  "start_over": "Start again from the first world? You'll lose your stars and the world you're in.",
  "settings": {},
  "levels": [],

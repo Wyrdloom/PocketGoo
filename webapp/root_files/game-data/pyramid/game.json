@@ -1,5 +1,6 @@
 {
     "name": "Pyramid",
+    "demo": true,
     "order": 3,
     "category": "Cards",
     "icon": "triangle",
@@ -10,14 +11,15 @@
         "An ace is 1, a jack is 11, and a queen is 12.",
         "A card is open once no card covers it.",
         "Tap the pile to turn over a card you can use. You can go through the pile three times.",
-        "Clear the pyramid to win. Not every deal can be won."
+        "Clear the pyramid to win. Every deal can be won. Doing it before the pile runs out gives 3 stars, and each new time through takes one away."
     ],
     "tips": [
         "Look for pairs that uncover two cards at once.",
         "Take the kings away as soon as they're open. They need no partner.",
-        "Before you use a card from the pile, check whether the same pair can be made inside the pyramid."
+        "Before you use a card from the pile, check whether the same pair can be made inside the pyramid.",
+        "Take as many as you can between two turns of the pile. **Hint** points out a pair, or the pile when there's none."
     ],
-    "keys": "Move with the arrow keys and press Enter to choose a card or turn over the pile.",
+    "keys": "Move with the arrow keys and press Enter to choose a card or turn over the pile. Press H for a hint.",
     "background": "backdrop",
     "backdrop": "felt",
     "height": 1.0,

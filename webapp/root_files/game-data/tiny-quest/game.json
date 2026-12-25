@@ -32,6 +32,7 @@
  "daily": false,
  "timer": false,
  "keep": true,
+    "demo": true,
  "start_over": "Start over? You'll lose every ending and snail you've found.",
  "settings": {},
  "levels": [],
@@ -4207,7 +4208,7 @@
     ]
    ],
    "props": [],
-   "text": "You got excited. Now you're out in front, which is a disaster. The line is just ahead!",
+   "text": "That was exciting. Now you're out in front, which is a disaster. The line is just ahead!",
    "picks": [
     {
      "w": "Turn round and run back",

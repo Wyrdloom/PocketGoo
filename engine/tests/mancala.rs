@@ -208,3 +208,36 @@ fn undo_and_a_saved_game_go_back_to_where_they_were() {
     assert_eq!(player.state()["bowls"], before);
     assert_eq!(player.state()["turn"], 1);
 }
+
+#[test]
+fn a_demo_plays_by_itself() {
+    let mut player = open(GAME, 0, 9).unwrap();
+    player.set_demo(true);
+    let (mut frames, mut games, mut again, mut caught, mut scoops) = (0, 0, false, false, [0, 0]);
+    let mut was = player.state();
+    let mut shown = 0.0_f64;
+    let mut shortest = f64::MAX;
+    while games < 3 {
+        player.frame(0.05).unwrap();
+        if frames % 10 == 0 { common::calls_nobody_you(&mut player); }
+        frames += 1;
+        assert!(frames < 100_000 && !player.is_finished(), "the demo is stuck: {}", player.state());
+        let state = player.state();
+        if !state["demo_bowl"].is_null() { shown += 0.05; }
+        if !was["demo_bowl"].is_null() && state["demo_bowl"].is_null() && state["over"] != true {
+            shortest = shortest.min(shown);
+            shown = 0.0;
+            let bowl = was["demo_bowl"].as_u64().unwrap() as usize;
+            scoops[bowl / 7] += 1;
+        }
+        let says = state["says"].as_str().unwrap();
+        again |= says.contains("again");
+        caught |= says.contains("Caught");
+        if was["over"] == true && state["over"] == false { games += 1; }
+        assert!(!player.key("1").unwrap());
+        was = state;
+    }
+    println!("scoops {scoops:?}, a bowl showed at least {shortest:.2}s");
+    assert!(scoops[0] > 5 && scoops[1] > 5 && again && caught);
+    assert!(shortest > 0.9);
+}

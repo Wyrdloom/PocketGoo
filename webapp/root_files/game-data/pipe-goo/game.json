@@ -3,19 +3,21 @@
     "order": 8,
     "category": "Puzzle",
     "icon": "gear",
+    "demo": true,
     "description": "Turn the pipes until the goo flows from the tank to every last one.",
     "keywords": "pipes, plumbing, rotate, connect",
     "how": [
         "Tap a pipe to turn it. Hold it to turn it the other way.",
         "Goo flows from the tank through every pipe joined to it.",
-        "Join every pipe on the board to win."
+        "Join every pipe on the board to win. **Hint** points at one that isn't right yet."
     ],
     "tips": [
         "Begin at the edges. A pipe there can't point off the board, which often leaves one way to turn it.",
         "A straight pipe along an edge has to run along it.",
-        "Two dead ends never point at each other, because that would cut them off from everything else."
+        "Two dead ends never point at each other, because that would cut them off from everything else.",
+        "Get the far pipes ready first, and then let the goo rush through them all at once."
     ],
-    "keys": "Move with the arrow keys, press Enter to turn a pipe, and F to turn it the other way.",
+    "keys": "Move with the arrow keys, press Enter to turn a pipe, and F to turn it the other way. Press H for a hint.",
     "pad_how": "Move with the stick or D-pad, press A to turn a pipe, and X to turn it the other way.",
     "pad": { "x": "f" },
     "background": "backdrop",
@@ -28,16 +30,42 @@
         { "name": "7 by 7", "rows": 7, "cols": 7 },
         { "name": "9 by 9", "rows": 9, "cols": 9 }
     ],
-    "colors": { "backdrop": "#2c7f95", "ink": "#3a2d3f", "goo": "#7cc142", "glass": "#a9c4d4",
+    "colors": {
+        "backdrop": "#2c7f95",
+        "ink": "#3a2d3f",
+        "goo": "#7cc142",
+        "glass": "#a9c4d4",
         "empty": "#e3eff4",
         "collar": "#7f97a8",
         "inside": "#d9e6ec",
-        "dry": "#c9c3cf" },
+        "dry": "#c9c3cf",
+        "tool": "#5b4f63",
+        "tooltext": "#ffffff",
+        "hint": "#ffb52e"
+    },
     "pictures": {},
     "sounds": {
         "turn": { "wave": "triangle", "from": 240, "to": 280, "time": 0.06, "volume": 0.25 },
-        "flow": { "wave": "sine", "from": 300, "to": 520, "time": 0.14, "volume": 0.35 }
+        "flow": { "wave": "sine", "from": 300, "to": 520, "time": 0.14, "volume": 0.35 },
+        "idea": { "wave": "sine", "from": 520, "to": 760, "time": 0.14, "volume": 0.3 },
+        "stream": { "wave": "sine", "from": 300, "to": 700, "time": 0.22, "volume": 0.38 },
+        "rush": { "wave": "sine", "from": 260, "to": 1000, "time": 0.4, "volume": 0.42 }
     },
-    "pieces": [{"type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6}],
-    "settings": {}
+    "pieces": [
+        { "type": "grid", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6 },
+        {
+            "type": "button",
+            "id": "hint",
+            "text": "Hint",
+            "x": 0.015,
+            "y": 1.008,
+            "w": 0.22,
+            "h": 0.11,
+            "key": "h",
+            "fill": "tool",
+            "color": "tooltext"
+        }
+    ],
+    "settings": {},
+    "height": 1.13
 }

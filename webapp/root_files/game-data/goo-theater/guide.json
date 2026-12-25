@@ -1,0 +1,310 @@
+{
+ "level": 0,
+ "seed": 1,
+ "preview": [
+  [
+   "set",
+   {
+    "talk": [],
+    "told": [
+     "start",
+     "edit",
+     "all"
+    ]
+   }
+  ],
+  [
+   "spot",
+   "shelf2"
+  ],
+  [
+   "spot",
+   "watch1"
+  ],
+  [
+   "wait",
+   8.2
+  ]
+ ],
+ "steps": [
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "edit",
+       "all"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "shows": [
+       "TBCFAAADFBBABABABARDBOAaEAEAVAEBAAABKApEECAAAAFAbFBMAcCAABDABHA-BEEAAAAIBMB",
+       "TADDDCMIICAAKAKAAAILCBBATAEGAAAABACACBAmDBGAFBCOAYEAPAAHBAA5ACMAlHAEA_ACFAZBEFAAABIBQB",
+       "",
+       "",
+       "",
+       ""
+      ]
+     }
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "slot2"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "edit",
+       "all"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "shows": [
+       "TBCFAAADFBBABABABARDBOAaEAEAVAEBAAABKApEECAAAAFAbFBMAcCAABDABHA-BEEAAAAIBMB",
+       "TADDDCMIICAAKAKAAAILCBBATAEGAAAABACACBAmDBGAFBCOAYEAPAAHBAA5ACMAlHAEA_ACFAZBEFAAABIBQB",
+       "",
+       "",
+       "",
+       ""
+      ]
+     }
+    ],
+    [
+     "spot",
+     "slot1"
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "spot",
+     "beat3"
+    ],
+    [
+     "wait",
+     1.0
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "tab_say"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "edit",
+       "all"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "shows": [
+       "TBCFAAADFBBABABABARDBOAaEAEAVAEBAAABKApEECAAAAFAbFBMAcCAABDABHA-BEEAAAAIBMB",
+       "TADDDCMIICAAKAKAAAILCBBATAEGAAAABACACBAmDBGAFBCOAYEAPAAHBAA5ACMAlHAEA_ACFAZBEFAAABIBQB",
+       "",
+       "",
+       "",
+       ""
+      ]
+     }
+    ],
+    [
+     "spot",
+     "slot0"
+    ],
+    [
+     "spot",
+     "beat0"
+    ],
+    [
+     "spot",
+     "tab_who"
+    ],
+    [
+     "spot",
+     "dressup"
+    ],
+    [
+     "spot",
+     "dress3"
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "wear3"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "edit",
+       "all"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "shows": [
+       "TBCFAAADFBBABABABARDBOAaEAEAVAEBAAABKApEECAAAAFAbFBMAcCAABDABHA-BEEAAAAIBMB",
+       "TADDDCMIICAAKAKAAAILCBBATAEGAAAABACACBAmDBGAFBCOAYEAPAAHBAA5ACMAlHAEA_ACFAZBEFAAABIBQB",
+       "",
+       "",
+       "",
+       ""
+      ]
+     }
+    ],
+    [
+     "spot",
+     "slot1"
+    ],
+    [
+     "spot",
+     "beat1"
+    ],
+    [
+     "wait",
+     2.2
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "move4"
+    ]
+   ]
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "edit",
+       "all"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "shows": [
+       "TBCFAAADFBBABABABARDBOAaEAEAVAEBAAABKApEECAAAAFAbFBMAcCAABDABHA-BEEAAAAIBMB",
+       "TADDDCMIICAAKAKAAAILCBBATAEGAAAABACACBAmDBGAFBCOAYEAPAAHBAA5ACMAlHAEA_ACFAZBEFAAABIBQB",
+       "",
+       "",
+       "",
+       ""
+      ]
+     }
+    ],
+    [
+     "spot",
+     "slot1"
+    ],
+    [
+     "spot",
+     "play"
+    ],
+    [
+     "wait",
+     15.6
+    ]
+   ],
+   "show": []
+  },
+  {
+   "fresh": true,
+   "do": [
+    [
+     "set",
+     {
+      "talk": [],
+      "told": [
+       "start",
+       "edit",
+       "all"
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "shows": [
+       "TBCFAAADFBBABABABARDBOAaEAEAVAEBAAABKApEECAAAAFAbFBMAcCAABDABHA-BEEAAAAIBMB",
+       "TADDDCMIICAAKAKAAAILCBBATAEGAAAABACACBAmDBGAFBCOAYEAPAAHBAA5ACMAlHAEA_ACFAZBEFAAABIBQB",
+       "",
+       "",
+       "",
+       ""
+      ]
+     }
+    ],
+    [
+     "set",
+     {
+      "stars": [
+       0,
+       1,
+       4
+      ]
+     }
+    ],
+    [
+     "spot",
+     "shelf1"
+    ]
+   ],
+   "show": [
+    [
+     "spot",
+     "goal6"
+    ]
+   ]
+  }
+ ]
+}

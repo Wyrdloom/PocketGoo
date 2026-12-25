@@ -26,12 +26,12 @@ One of the four below is the very same figure, turned around. The others only lo
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/turned-around/3.webp" ratio="0.667">
 
-Some of the wrong ones are mirror images, like your left and right hands. No turning makes those the same.
+The others are mirror images, like your left and right hands, or have a block out of place. When it says Mirror image, that's the one to find.
 
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/turned-around/4.webp" ratio="0.667">
 
-Tap the one that's the same.
+Tap your answer. The first wrong one is crossed out and gives you another look. Then the figure turns to show it.
 
 </app-guide-step>
 </app-guide>
@@ -57,6 +57,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - Find an end of the figure, and follow the blocks from there: two along, then up, then left.
 - Compare the longest straight piece first.
 - For a mirror image, everything fits until the last bend, which goes the wrong way.
+- Stuck? Rule one out, up to three times in a round. It crosses out a wrong answer and tells you where to look.
 
 </webui-content>
 </webui-tabs>

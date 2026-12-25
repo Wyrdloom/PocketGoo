@@ -8,7 +8,7 @@ fn journey() { #{ pages: content("fields").map(|s| s.name), each: 10, wild: "Far
 fn field_now() { let all = content("fields"); if this.on_map() { all[this.trek.page] } else { let n = this.trek.level; all[if n > trek_last() || n == 0 { this.setup % 4 } else { trek_page(n) }] } }
 
 fn start(puzzle) {
-    let game = new_board();
+    let game = new_logic();
     game.w = 1; game.h = 1; game.nums = [-1]; game.inside = [0]; game.set = [0]; game.right = [0]; game.around = []; game.ends = []; game.meet = []; game.ropes = []; game.press = (); game.tried = [];
     game.begin(1); game.trek.screen = "map"; game.talk = []; game.told = []; game.tell("start");
     game
@@ -23,7 +23,7 @@ fn set_up(text, way) {
     let i = -1;
     for c in text.to_chars() {
         if i >= 0 {
-            let k = i % n; let at = turned(k % w, k / w, w, h, way); let to = at[1] * wide + at[0];
+            let k = i % n; let at = logic_turned(k % w, k / w, w, h, way); let to = at[1] * wide + at[0];
             if i < n { if c != '.' { nums[to] = parse_int("" + c); } } else if c == 'i' { inside[to] = 1; }
         }
         i += 1;
@@ -68,9 +68,9 @@ fn lay_ropes() {
 
 fn take_back(step) { let i = step.len(); while i > 0 { i -= 1; this.set[step[i][0]] = step[i][1]; } this.lay_ropes(); }
 fn put(list) { let step = []; for s in list { step.push([s[0], this.set[s[0]]]); this.set[s[0]] = s[1]; } this.past.push(step); this.lay_ropes(); }
-fn put_side(s, to) { this.put([[s, to]]); sound(["back", "fence", "cross"][to]); this.after_step(); true }
+fn put_side(s, to) { this.put([[s, to]]); sound(["back", "fence", "cross"][to]); this.logic_after(); true }
 fn turn(s) { this.put_side(s, (this.set[s] + 1) % 3) }
-fn do_step(tip) { this.put(tip.set); sound(if tip.set[0][1] == 1 { "fence" } else { "cross" }); this.after_step(); }
+fn do_step(tip) { this.put(tip.set); sound(if tip.set[0][1] == 1 { "fence" } else { "cross" }); this.logic_after(); }
 
 /* ---- Hints: the easiest step there is, and why ---- */
 
@@ -213,7 +213,7 @@ fn on_move(x, y) {
         // (All that's drawn without lifting the finger is one step)
         let step = this.past.pop(); step.push([side, this.set[side]]); this.past.push(step);
         this.set[side] = draws; this.lay_ropes(); sound(if draws == 1 { "fence" } else { "back" });
-        this.after_step();
+        this.logic_after();
         if this.won > 0 { this.press = (); return true; }
     }
     true
@@ -253,6 +253,15 @@ fn status() {
 }
 fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Fence Me In: closed " + n + if n == 1 { " loop" } else { " loops" } + ", " + this.trek_total() + " stars" } }
 
+/* ---- What a demo does ---- */
+fn watch_start() { this.trek_away(); }
+fn next_press() { this.logic_demo() }
+fn step_press(tip) {
+    if tip.set.len() != 1 || tip.set[0][1] != 1 { return (); }
+    let s = tip.set[0][0]; let at = this.place(); let lying = this.w * (this.h + 1);
+    if s < lying { ["press", at[0] + (s % this.w + 0.5) * at[2], at[1] + s / this.w * at[2]] } else { s -= lying; let w = this.w + 1; ["press", at[0] + s % w * at[2], at[1] + (s / w + 0.5) * at[2]] }
+}
+
 /* ---- Drawing ---- */
 
 fn draw() {
@@ -262,8 +271,8 @@ fn draw() {
         this.draw_trek(); this.draw_talk(); return;
     }
     this.draw_board(field);
-    this.draw_top("host");
-    this.draw_bottom();
+    this.draw_logic_top("host");
+    this.draw_logic_bottom();
 }
 fn post_at(p, at) { let wide = this.w + 1; [at[0] + p % wide * at[2], at[1] + p / wide * at[2]] }
 fn draw_board(field) {
@@ -318,116 +327,12 @@ fn draw_side(k, at, color, what) {
     else if what == 3 { if flat { frame(mx - long / 2.0, my - thin / 2.0, long, thin, thin / 2.0, 0.008, color); } else { frame(mx - thin / 2.0, my - long / 2.0, thin, long, thin / 2.0, 0.008, color); } }
     else { let g = s * 0.36 + wave(2.0, 0) * 0.005; plain_oval(mx - g / 2.0, my - g / 2.0, g, g, color); plain_sign("cross", mx - g * 0.3, my - g * 0.3, g * 0.6, g * 0.6, "ink"); }
 }
-/* ---- Levels, the clock, hints, and the end: what every board of this kind has ---- */
-// The board itself writes set_up(text, way), which reads a level's letters, turned or seen from the other side by `way`
-// (0 to 7), is_done(), find_step(), which gives a hint as #{ why, says, set, look }, do_step(tip), take_back(step), and
-// words_now(). `past` is every step so far, `tip` the hint that shows, and `spent` the seconds it has taken.
+/* ---- Levels, the clock, hints, and the end are the shared logic boards' (logic_ and draw_logic_) ---- */
 
-fn new_board() {
-    #{ v: 1, trek: new_trek(), diary: new_diary(), told: [], talk: [], said: 0, quiet: 0.0, setup: 0, past: [], hints: 0, tip: (), says: "", says_time: 0.0, spent: 0.0, times: [], fastest: false, won: 0, end: 0.0, pick: -1 }
-}
-// A board past the last level: one that was worked out beforehand, and later on seen from its other sides
-fn make(plan) { let n = plan.number - trek_last() - 1; if n < 0 { n = plan.number; } board_at(n) }
-fn board_at(n) { let all = content("more"); let k = all.len(); #{ text: all[n % k], way: (n / k) % 8 } }
-fn begin(n) {
-    let one = if n == 0 { board_at(this.trek.day * 83 + 7) } else if n <= trek_last() { #{ text: content("levels")[n - 1], way: 0 } } else { make_level(n) };
-    if n == 0 { one.way = (this.trek.day / content("more").len() + 5) % 8; }
-    this.setup += 1; this.past = []; this.hints = 0; this.tip = (); this.says = ""; this.says_time = 0.0; this.spent = 0.0; this.won = 0; this.end = 0.0; this.pick = -1;
-    this.set_up(one.text, one.way);
-    if n > trek_last() { this.tell("wild"); } else if n > 0 { this.tell("level" + n); }
-}
-// Where a square goes when a board is seen from its other side: [column, row] of one that's w by h
-fn turned(x, y, w, h, way) { if way % 2 == 1 { x = w - 1 - x; } if way / 2 % 2 == 1 { y = h - 1 - y; } if way >= 4 { [y, x] } else { [x, y] } }
-
-fn say(words) { this.says = words; this.says_time = 3.2; }
-fn stars_now() { if this.hints == 0 { 3 } else if this.hints <= 3 { 2 } else { 1 } }
-// After every step. The win is kept here at once, and its card comes a moment later
-fn after_step() {
-    this.tip = ();
-    if this.won > 0 || !this.is_done() { return; }
-    this.won = this.stars_now(); this.end = 1.7; this.pick = -1; this.says_time = 0.0;
-    let n = this.trek.level; let took = max(this.spent.to_int(), 1);
-    this.fastest = false;
-    if n > 0 {
-        while this.times.len() < n { this.times.push(0); }
-        if this.times[n - 1] == 0 || took < this.times[n - 1] { this.fastest = this.times[n - 1] > 0; this.times[n - 1] = took; }
-    }
-    this.trek_won(this.won);
-    sound("all"); fireworks(["star", "hero", "light", "star"], 0.62);
-}
-fn undo_one() {
-    if this.won > 0 || this.past.len() == 0 { return false; }
-    this.take_back(this.past.pop()); this.tip = (); this.says_time = 0.0; sound("back");
-    true
-}
-fn all_back() {
-    if this.won > 0 || this.past.len() == 0 { return false; }
-    while this.past.len() > 0 { this.take_back(this.past.pop()); }
-    this.tip = (); this.says_time = 0.0; sound("back");
-    true
-}
-// The first press shows where to look and why, and the second does it
-fn hint() {
-    if this.won > 0 { return false; }
-    if this.tip != () { let tip = this.tip; this.do_step(tip); return true; }
-    let tip = this.find_step(); if tip == () { return false; }
-    this.tip = tip; this.hints += 1; this.says_time = 0.0; sound("idea");
-    true
-}
-
-fn on_frame(seconds) {
-    if this.talk_frame(seconds) || this.trek.screen != "play" { return true; }
-    if this.says_time > 0.0 { this.says_time -= seconds; }
-    if this.won == 0 { this.spent += seconds; return true; }
-    this.end -= seconds;
-    if this.end <= 0.0 { this.trek.screen = "end"; sound("win"); if this.trek.level == trek_last() { this.tell("end"); } }
-    true
-}
-
-fn spots() {
-    if this.talking() { return talk_spots(); }
-    if this.on_map() { return this.trek_spots(); }
-    if this.trek.screen == "end" { return this.trek_end_spots(); }
-    if this.won > 0 { return []; }
-    let none = this.past.len() == 0;
-    let all = [#{ id: "map", x: 0.03, y: 0.03, w: 0.12, h: 0.12, label: "The map" }];
-    for s in riddle_row([["undo", 1, "Undo", "Take back a step", none], ["again", 1, "Again", "Take back every step", none], ["hint", 1.2, if this.tip != () { "Do it" } else { "Hint" }, if this.tip != () { "Do what the hint says" } else { "Show where to look, and why" }]]) { all.push(s); }
-    all + this.more_spots()
-}
-fn on_spot(id) {
-    if this.talk_spot(id) { return "keep"; }
-    if this.trek.screen != "play" { return this.trek_spot(id); }
-    if this.won > 0 { return false; }
-    let done = switch id { "map" => { return this.trek_spot(id); } "undo" => this.undo_one(), "again" => this.all_back(), "hint" => this.hint(), _ => this.other_spot(id) };
-    if done { "keep" } else { false }
-}
-fn on_key(key) {
-    if this.talk_key(key) { return true; }
-    if this.trek.screen != "play" { return this.trek_key(key); }
-    if this.talking() { return false; }
-    if this.won > 0 { return true; }
-    switch key { "z" => this.on_spot("undo"), "r" => this.on_spot("again"), "h" => this.on_spot("hint"), "m" => this.on_spot("map"), _ => this.board_key(key) }
-}
+fn make(plan) { logic_board(plan) }
+fn begin(n) { this.logic_begin(n) }
+fn on_frame(seconds) { this.logic_frame(seconds) }
+fn spots() { this.logic_spots([]) }
+fn on_spot(id) { this.logic_spot(id) }
+fn on_key(key) { this.logic_key(key) }
 fn finished() { false }
-
-// The top: the map, the level, the clock, and the stars it would give. Below it the host, who says what a hint is about
-fn draw_top(color) {
-    draw_riddle_top(#{ x: 0.03, y: 0.03, w: 0.12, h: 0.12 }, this.trek_name(), minutes(this.spent), this.stars_now());
-    let tip = this.tip; let words = if this.won > 0 { host_joy() } else if tip != () { tip.says } else if this.says_time > 0.0 { this.says } else { this.words_now() };
-    goo(#{ name: "host", x: 0.03, y: 0.165, size: 0.125, color: color, mood: if this.won > 0 { "joy" } else if tip != () && tip.why == "mistake" { "worried" } else { "happy" }, look_x: 0.5, look_y: if tip != () { 1.0 } else { 0.3 } });
-    plain_rect(0.166, 0.205, 0.03, 0.03, 0.005, paint("panel"), 45);
-    rect(0.176, 0.163, 0.794, 0.125, 0.035, paint("panel"));
-    text_box(words, 0.196, 0.168, 0.754, 0.115, 0.041, paint("ink"));
-}
-fn draw_bottom() {
-    if this.trek.screen == "end" {
-        if this.talking() { this.draw_talk(); return; }
-        let n = this.trek.level;
-        let says = "It took " + minutes(this.spent) + (if this.fastest { ", your fastest yet" } else if n > 0 && n <= this.times.len() && this.times[n - 1] < this.spent.to_int() { ". Your fastest is " + minutes(this.times[n - 1]) } else { "" }) + ".";
-        if this.won < 3 { says += if this.won == 2 { " 3 stars take no hints." } else { " 2 stars take 3 hints at most." }; }
-        this.draw_trek_end(#{ title: ["Well done!", "Lovely work!", "All by yourself!"][this.won - 1], good: true, stars: this.won, goo: "hero", says: says });
-        return;
-    }
-    if this.won == 0 && !this.talking() { draw_riddle_row(this.spots().filter(|s| ["undo", "again", "hint"].contains(s.id)), #{ hint: paint("good") }, if this.tip != () { "hint" } else { "" }); }
-    this.draw_talk();
-}

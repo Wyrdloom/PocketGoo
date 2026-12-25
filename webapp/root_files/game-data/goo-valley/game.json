@@ -6,13 +6,16 @@
     "keywords": "farm, farming, village, crops, build, craft, cooking, cozy, 3d, relaxing",
     "how": [
         "In Farm, pick a seed and tap a bare field to plant it. Tap a ripe crop to pick it.",
+        "Tap something that's growing to water it. It's done sooner, once for each planting.",
         "In Orders, tap an order you have everything for. Neighbors pay in coins and help you reach the next level.",
         "In Build, pick something and tap free grass to place it. Tap something you've placed, then free grass, to move it.",
         "In Craft, turn crops into flour, jam, bread, and more once you have the right building.",
         "Crops and cooking go on while you're away, so come back whenever you like."
     ],
     "tips": [
-        "More fields earn more than anything else early on.",
+        "The card at the top says what to do next, and pays you when it's done.",
+        "Somebody walks along the fence now and then. Tap them to say hello, since they never come empty-handed.",
+        "More fields earn more than anything else early on.", "Grow one crop again and again to earn its stars. Each star makes it grow sooner.",
         "Plant slow crops before you leave and quick ones while you play.",
         "Don't like an order? Press its cross and another neighbor asks for something else."
     ],
@@ -24,15 +27,55 @@
     "timer": false,
     "keep": true,
     "start_over": "Start a new valley? You'll lose your farm, coins, and level.",
+    "demo": true,
     "settings": { "coins": 40, "fields": 4 },
     "levels": [],
     "content": {
+        "demo": [{"things":[{"kind":"field","c":1,"r":3,"crop":"wheat","at":0},{"kind":"field","c":2,"r":3,"crop":"wheat","at":0},{"kind":"field","c":3,"r":3,"crop":"carrot","at":0},{"kind":"field","c":1,"r":4,"crop":"carrot","at":0},{"kind":"field","c":2,"r":4,"crop":"berry","at":0},{"kind":"field","c":3,"r":4,"crop":"berry","at":0},{"kind":"field","c":1,"r":5,"crop":"pumpkin","at":0},{"kind":"field","c":2,"r":5,"crop":"pumpkin","at":0},{"kind":"field","c":3,"r":5,"crop":"star","at":0},{"kind":"mill","c":5,"r":2,"job":"","at":0},{"kind":"pot","c":5,"r":4,"job":"","at":0},{"kind":"oven","c":1,"r":1,"job":"","at":0},{"kind":"tree","c":6,"r":0},{"kind":"tree","c":0,"r":6},{"kind":"flowers","c":3,"r":1},{"kind":"flowers","c":6,"r":6},{"kind":"lamp","c":4,"r":2},{"kind":"pond","c":5,"r":5}],"level":6,"coins":320,"points":120,"orders":[{"who":0,"needs":{"wheat":3},"pays":14},{"who":1,"needs":{"jam":1,"carrot":4},"pays":85},{"who":2,"needs":{"pie":1},"pays":100}],"stock":{"wheat":6,"carrot":5,"berry":4,"pumpkin":2,"flour":2,"jam":1},"tab":"farm","me":[4.1,4.6],"to":[4.1,4.6]}],
+        "goals": [
+            {"kind": "pick", "n": 4, "says": "Tap the ripe wheat to pick it", "pays": 6, "sign": "leaf", "past": 2},
+            {"kind": "plant", "n": 3, "says": "Plant wheat in the bare fields", "pays": 6, "sign": "leaf", "past": 2},
+            {"kind": "water", "n": 3, "says": "Tap what's growing to water it", "pays": 8, "sign": "drop", "past": 3},
+            {"kind": "filled", "n": 1, "says": "Fill Plop's order for wheat", "pays": 10, "sign": "heart", "past": 3},
+            {"kind": "own", "of": "field", "n": 5, "says": "Build one more field", "pays": 10, "sign": "star", "past": 4},
+            {"kind": "level", "n": 2, "says": "Reach level 2", "pays": 15, "sign": "star", "past": 4},
+            {"kind": "pick", "of": "carrot", "n": 6, "says": "Grow 6 carrots", "pays": 15, "sign": "leaf", "past": 5},
+            {"kind": "filled", "n": 4, "says": "Fill 4 orders in all", "pays": 20, "sign": "heart", "past": 5},
+            {"kind": "own", "of": "mill", "n": 1, "says": "Build a mill by the stream", "pays": 20, "sign": "star", "past": 6},
+            {"kind": "make", "of": "flour", "n": 2, "says": "Grind 2 bags of flour", "pays": 20, "sign": "star", "past": 6},
+            {"kind": "own", "of": "flowers", "n": 3, "says": "Plant flowers in 3 places", "pays": 15, "sign": "flower", "past": 6},
+            {"kind": "level", "n": 3, "says": "Reach level 3 for berries", "pays": 25, "sign": "star", "past": 6},
+            {"kind": "pick", "of": "berry", "n": 6, "says": "Grow 6 berries", "pays": 25, "sign": "leaf", "past": 7},
+            {"kind": "own", "of": "pot", "n": 1, "says": "Build a kitchen", "pays": 30, "sign": "star", "past": 7},
+            {"kind": "make", "of": "jam", "n": 2, "says": "Cook 2 jars of jam", "pays": 35, "sign": "star", "past": 7},
+            {"kind": "own", "of": "field", "n": 8, "says": "Have 8 fields", "pays": 30, "sign": "leaf", "past": 8},
+            {"kind": "filled", "n": 12, "says": "Fill 12 orders in all", "pays": 50, "sign": "heart", "past": 8},
+            {"kind": "own", "of": "lamp", "n": 2, "says": "Light 2 lamps for the evenings", "pays": 30, "sign": "sun", "past": 8},
+            {"kind": "pick", "of": "pumpkin", "n": 8, "says": "Grow 8 pumpkins", "pays": 50, "sign": "leaf", "past": 9},
+            {"kind": "own", "of": "oven", "n": 1, "says": "Build an oven", "pays": 50, "sign": "star", "past": 9},
+            {"kind": "make", "of": "bread", "n": 3, "says": "Bake 3 loaves of bread", "pays": 60, "sign": "star", "past": 9},
+            {"kind": "make", "of": "pie", "n": 2, "says": "Bake 2 pies", "pays": 80, "sign": "star", "past": 10},
+            {"kind": "own", "of": "pond", "n": 1, "says": "Dig a pond for the frogs", "pays": 60, "sign": "drop", "past": 10},
+            {"kind": "pick", "of": "star", "n": 6, "says": "Grow 6 starfruit", "pays": 120, "sign": "star"},
+            {"kind": "filled", "n": 30, "says": "Fill 30 orders in all", "pays": 150, "sign": "heart"},
+            {"kind": "make", "of": "pie", "n": 6, "says": "Bake 6 pies for the harvest fair", "pays": 200, "sign": "star"},
+            {"kind": "level", "n": 10, "says": "Reach level 10", "pays": 250, "sign": "star"},
+            {"kind": "filled", "n": 60, "says": "Fill 60 orders in all", "pays": 400, "sign": "heart"},
+            {"kind": "level", "n": 15, "says": "Reach level 15", "pays": 600, "sign": "crown"}
+        ],
+        "callers": [
+            { "name": "Drizzle", "color": "blue", "eyes": "round", "wears": ["scarf"], "gift": "rain", "says": "A little rain for you! All grown" },
+            { "name": "Captain Squish", "color": "violet", "eyes": "round", "wears": ["straw_hat", "backpack"], "gift": "coins", "says": "Lovely fence. Have some coins!" },
+            { "name": "Granny Marl", "color": "red", "eyes": "slits", "wears": ["bow"], "gift": "coins", "says": "Buy yourself something warm, dear" },
+            { "name": "Tumble", "color": "mint", "eyes": "round", "wears": ["party_hat", "balloon"], "gift": "coins", "says": "I found these in my hat!" },
+            { "name": "The King of Gloom", "color": "berry", "eyes": "slits", "wears": ["crown", "cape"], "gift": "rain", "says": "Rain is my specialty. You're welcome" }
+        ],
         "crops": [
             { "id": "wheat", "name": "Wheat", "level": 1, "cost": 0, "time": 20, "worth": 3 },
             { "id": "carrot", "name": "Carrot", "level": 2, "cost": 1, "time": 60, "worth": 6 },
-            { "id": "berry", "name": "Berry", "level": 3, "cost": 2, "time": 180, "worth": 10 },
-            { "id": "pumpkin", "name": "Pumpkin", "level": 4, "cost": 4, "time": 600, "worth": 18 },
-            { "id": "star", "name": "Starfruit", "level": 6, "cost": 10, "time": 2400, "worth": 45 }
+            { "id": "berry", "name": "Berry", "level": 3, "cost": 2, "time": 120, "worth": 10 },
+            { "id": "pumpkin", "name": "Pumpkin", "level": 4, "cost": 4, "time": 300, "worth": 18 },
+            { "id": "star", "name": "Starfruit", "level": 6, "cost": 10, "time": 900, "worth": 45 }
         ],
         "recipes": [
             { "id": "flour", "name": "Flour", "at": "mill", "time": 30, "worth": 10, "needs": { "wheat": 2 } },
@@ -91,6 +134,7 @@
         "pond": [{ "kind": "oval", "x": 0.02, "y": 0.2, "w": 0.96, "h": 0.64, "color": "rock" }, { "kind": "oval", "x": 0.1, "y": 0.27, "w": 0.8, "h": 0.5, "color": "water" }]
     },
     "sounds": {
+        "water": { "wave": "sine", "from": 900, "to": 500, "time": 0.18, "volume": 0.22 },
         "tap": { "wave": "sine", "from": 420, "to": 520, "time": 0.07, "volume": 0.2 },
         "plant": { "wave": "sine", "from": 300, "to": 420, "time": 0.1, "volume": 0.28 },
         "pick": { "wave": "sine", "from": 480, "to": 860, "time": 0.12, "volume": 0.3 },

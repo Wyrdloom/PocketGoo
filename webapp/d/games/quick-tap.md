@@ -1,8 +1,8 @@
-<webui-data data-page-title="Quick Tap" data-page-subtitle="" data-page-description="Play Quick Tap free in your browser. Tap the numbers in order as fast as you can." data-page-image="/img/games/quick-tap/share.jpg" data-page-image-alt="Quick Tap, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Quick Tap" data-page-subtitle="" data-page-description="Play Quick Tap free in your browser. Tap the numbers in order as fast as you can, up, down, in two teams, or while they trade places." data-page-image="/img/games/quick-tap/share.jpg" data-page-image-alt="Quick Tap, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/quick-tap"></app-game>
 
-Tap the numbers in order as fast as you can.
+Tap the numbers in order as fast as you can, up, down, in two teams, or while they trade places.
 
 *Memory game: number table, speed, reaction*
 
@@ -16,12 +16,17 @@ Tap the numbers in order as fast as you can.
 <app-guide>
 <app-guide-step number="1" image="/img/games/quick-tap/1.webp" ratio="1">
 
-Find 1 and tap it, then 2, then 3, all the way to the end.
+Find 1 and tap it, then 2, then 3, all the way to the end. Quick taps in a row make a flow, and the notes climb with it.
 
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/quick-tap/2.webp" ratio="1">
 
 The clock is running. Try looking at the middle of the board and using the corners of your eyes.
+
+</app-guide-step>
+<app-guide-step number="3" image="/img/games/quick-tap/3.webp" ratio="1">
+
+Try the other levels too: count down, tap two teams in turn (1 with two eyes, then 1 with one eye), or find the numbers while they trade places.
 
 </app-guide-step>
 </app-guide>
@@ -46,6 +51,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 
 - Keep your eyes near the middle and let the next number come to you.
 - While you tap one number, start looking for the one after it.
+- When they trade places, the next number always stays put. Find it before you look further.
 
 </webui-content>
 </webui-tabs>

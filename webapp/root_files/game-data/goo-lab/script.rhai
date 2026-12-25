@@ -620,3 +620,30 @@ fn draw() {
     this.draw_words();
     this.draw_talk();
 }
+
+/* ---- A demo ---- */
+// A lab with many goos found: whoever a visitor wishes for is looked up on the shelves, and made of the two they come from
+
+fn watch_start() {
+    // (Everybody up to somewhere in the long list, and whoever comes from them is still to be found)
+    this.talk = []; this.told = content("tale").keys(); this.found = []; this.have = #{};
+    let all = content("goos"); let many = 60 + random(all.len() / 2);
+    for g in all {
+        let can = g.from.is_empty();
+        if this.found.len() < many { for p in g.from { let two = both(p); if (two[0] in this.have) && (two[1] in this.have) { can = true; break; } } }
+        if can { this.found.push(g.id); this.have[g.id] = 1; }
+    }
+    this.tally(); this.turn_to("all", 0); this.want = (); this.wish_for(); this.acts = 0;
+}
+fn next_press() {
+    if this.mix >= 0.0 || this.gift_time > 0.0 { return (); }
+    if this.came != () { return if this.acts >= 4 { "next" } else { #{ act: ["spot", "clear"], aim: 2.6 } }; }
+    if this.want == () { return "next"; }
+    let pair = both(this.want.pair);
+    let one = if this.on[0] == () { pair[0] } else { pair[1] };
+    for i in 0..this.view.len() { if this.view[i].id == one { if this.on[0] != () { this.acts += 1; } return #{ act: ["spot", "goo" + i], aim: 1.0 }; } }
+    // The shelf where that goo is, and then its page
+    let g = goo_of(one); let kinds = content("kinds");
+    if this.kind != g.kind { for i in 0..kinds.len() { if kinds[i][0] == g.kind { return ["spot", "kind" + i]; } } }
+    #{ act: ["spot", "after"], aim: 0.5 }
+}

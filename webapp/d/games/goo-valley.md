@@ -21,20 +21,25 @@ In Farm, pick a seed and tap a bare field to plant it. Tap a ripe crop to pick i
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/goo-valley/2.webp" ratio="0.625">
 
-In Orders, tap an order you have everything for. Neighbors pay in coins and help you reach the next level.
+Tap something that's growing to water it. It's done sooner, once for each planting.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/goo-valley/3.webp" ratio="0.625">
 
-In Build, pick something and tap free grass to place it. Tap something you've placed, then free grass, to move it.
+In Orders, tap an order you have everything for. Neighbors pay in coins and help you reach the next level.
 
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/goo-valley/4.webp" ratio="0.625">
 
-In Craft, turn crops into flour, jam, bread, and more once you have the right building.
+In Build, pick something and tap free grass to place it. Tap something you've placed, then free grass, to move it.
 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-valley/5.webp" ratio="0.625">
+
+In Craft, turn crops into flour, jam, bread, and more once you have the right building.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-valley/6.webp" ratio="0.625">
 
 Crops and cooking go on while you're away, so come back whenever you like.
 
@@ -59,7 +64,10 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 
 ## Tips
 
+- The card at the top says what to do next, and pays you when it's done.
+- Somebody walks along the fence now and then. Tap them to say hello, since they never come empty-handed.
 - More fields earn more than anything else early on.
+- Grow one crop again and again to earn its stars. Each star makes it grow sooner.
 - Plant slow crops before you leave and quick ones while you play.
 - Don't like an order? Press its cross and another neighbor asks for something else.
 

@@ -1,6 +1,7 @@
 {
  "name": "Goo Mystery Manor",
  "order": 1,
+ "demo": true,
  "category": "Puzzle",
  "icon": "key",
  "description": "A creaky manor to solve room by room. Find clues, open secret doors, catch the fibs, and name who did it. Every mystery is new.",

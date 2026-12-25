@@ -184,6 +184,17 @@ fn verses_gather_in_the_book() {
     assert_eq!(game.state()["book_at"], -1);
 }
 
+/// Next on the end card opens the next level. (The book's "next page" has the same name, and once took the press)
+#[test]
+fn next_goes_to_the_next_level() {
+    let mut game = enter(5, 0);
+    for way in ways(&game.state()) { drag(&mut game, &way); }
+    press_spot(&mut game, "read");
+    press_spot(&mut game, "on");
+    let state = game.state();
+    assert_eq!((&state["trek"]["level"], &state["phase"], &state["done"]), (&json!(6), &json!("play"), &json!(0)));
+}
+
 /// Whatever is pressed while the last verse is read, the win stays.
 #[test]
 fn no_press_after_the_last_chain_loses_the_win() {

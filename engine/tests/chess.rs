@@ -483,3 +483,59 @@ fn flat_pieces_are_a_switch_that_stays_and_plays_the_same() {
     press_spot(&mut player, "go_on");
     assert_eq!(look(&mut player), 12, "all six kinds are soft again, for both sides");
 }
+
+#[test]
+fn a_demo_plays_by_itself() {
+    let mut player = open("chess", 0, 2).unwrap();
+    // The player would open the sixth of the other puzzles next
+    player.act(&json!(["set", { "next_puzzle": 5 }])).unwrap();
+    player.set_demo(true);
+    let mut frames = 0;
+    let (mut solved, mut hinted, mut took, mut looked, mut flat, mut turned, mut cut) = (Vec::new(), false, false, false, false, false, false);
+    let mut was = player.state();
+    let (mut lit, mut shortest) = (0.0_f64, f64::MAX);
+    // Round to the start again: a puzzle, a game with the King looked back over, another puzzle, and two friends
+    while was["demo_act"].as_i64().unwrap_or(0) < 4 || was["screen"] != "play" {
+        player.frame(0.05).unwrap();
+        if frames % 10 == 0 { common::calls_nobody_you(&mut player); }
+        frames += 1;
+        assert!(frames < 60_000 && !player.is_finished(), "the demo is stuck: {}", player.state());
+        let mut state = player.state();
+        if state["screen"] == "play" {
+            assert_ne!(state["mode"], "today", "it showed today's puzzle");
+            assert!(state["mode"] != "more" || state["puzzle"] != 5, "it showed the player's next puzzle");
+        }
+        if state["from"].as_str().is_some_and(|from| !from.is_empty()) { lit += 0.05; }
+        if was["from"].as_str().is_some_and(|from| !from.is_empty()) && state["moves"] != was["moves"] { shortest = shortest.min(lit); lit = 0.0; }
+        if state["solved"] == true && was["solved"] != true { solved.push(state["mode"].as_str().unwrap().to_string()); }
+        hinted |= state["mode"] == "foe" && !state["hinted"].is_null();
+        took |= state["demo_took"] == true;
+        looked |= state["screen"] == "look" && state["judging"] == false;
+        flat |= state["mode"] == "two" && state["flat"] == true && state["screen"] == "play";
+        turned |= state["plum_up"] == true && state["mode"] == "two";
+        if state["mode"] == "foe" && state["screen"] != "home" { assert_eq!(state["foe"], 6, "it isn't the hardest goo"); }
+        assert!(!player.key("u").unwrap());
+        // (A whole game takes a long while, so the one with the King is brought to its end after some moves)
+        if !cut && state["mode"] == "foe" && state["screen"] == "play" && state["hinted"].is_null() && state["demo_took"] == true && state["demo_hinted"] == true && state["slide"] == 0.0 && state["moves"].as_str().unwrap().split(' ').count() >= 14 {
+            cut = true;
+            player.act(&json!(["set", { "over": true, "from": "", "demo_move": "" }])).unwrap();
+            state = player.state();
+        }
+        was = state;
+    }
+    println!("solved {solved:?}, a piece was lit at least {shortest:.2}s");
+    assert_eq!(solved, ["more", "more"]);
+    assert!(hinted && took && looked && flat && turned, "hint {hinted}, take back {took}, look back {looked}, flat {flat}, board turned {turned}");
+    assert!(shortest > 0.9);
+}
+
+#[test]
+fn a_game_after_a_solved_puzzle_can_be_played() {
+    let mut player = open("chess", 0, 1).unwrap();
+    player.act(&json!(["set", { "solved": true, "told": ["start", "champion"], "talk": [] }])).unwrap();
+    press_spot(&mut player, "foe1");
+    press_spot(&mut player, "gold");
+    assert_eq!(player.state()["solved"], false);
+    press_spot(&mut player, "e2");
+    assert_eq!(player.state()["from"], "e2");
+}

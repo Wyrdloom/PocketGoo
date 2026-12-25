@@ -480,11 +480,11 @@ fn draw_words() {
     let name = if this.trek.level > 0 && this.trek.level <= trek_last() { this.trek.level + ". " + this.plan.name } else { this.trek_name() };
     rect(0.19, 0.045, 0.62, 0.09, 0.045, paint("shade")); text(name, 0.5, 0.092, fits(name, 0.56, 0.05), paint("light"));
     let n = this.plan.rounds;
-    for i in 0..n { let x = 0.065 + i * 0.066; plain_oval(x - 0.03, h - 0.212, 0.06, 0.06, paint("shade")); sign("star", x - 0.021, h - 0.204, 0.042, 0.042, if i < this.round { "star" } else { "#ffffff50" }); }
+    for i in 0..n { let x = 0.5 + (i - (n - 1) / 2.0) * 0.066; plain_oval(x - 0.03, 0.147, 0.06, 0.06, paint("shade")); sign("star", x - 0.021, 0.155, 0.042, 0.042, if i < this.round { "star" } else { "#ffffff50" }); }
     if this.phase == "look" && !this.talking() {
         let b = #{ x: 0.3, y: h - 0.145, w: 0.4, h: 0.115 };
         draw_button(b, "Blink");
-        bar(1.0 - max(this.wait, 0.0) / this.look_time(), 0.34, h - 0.2, 0.62, 0.036, paint("star"));
+        bar(1.0 - max(this.wait, 0.0) / this.look_time(), 0.12, h - 0.2, 0.76, 0.036, paint("star"));
     }
     if this.phase == "find" {
         rect(0.85, 0.03, 0.12, 0.12, 0.04, "#7a5cc8"); sign("leaf", 0.88, 0.038, 0.06, 0.104, "#ffffff", 90); plain_oval(0.89, 0.07, 0.04, 0.04, "#2e2342"); plain_oval(0.905, 0.076, 0.013, 0.013, "#ffffff");
@@ -493,4 +493,17 @@ fn draw_words() {
     }
     if this.phase == "back" && this.wait > shut_time() * 1.5 && this.wait < 2.8 { hint("This is how it was", h - 0.075); }
     if this.phase == "right" { rect(0.04, h - 0.13, 0.92, 0.1, 0.05, paint("shade")); text(this.says, 0.5, h - 0.079, fits(this.says, 0.88, 0.055), paint("light")); }
+}
+
+/* ---- A demo ---- */
+
+// (A try of its own, so it's never what the player sees next, and no story)
+fn watch_start() { this.tries = 1000 + random(90000); this.told = content("tale").keys(); this.hush(); this.trek_play(pick([9, 19, 25])); }
+
+fn next_press() {
+    let next = this.trek_demo(this.phase == "won"); if next != () { return next; }
+    if this.phase == "look" { return if this.wait > 3.2 { ["spot", "blink"] } else { () }; }
+    if this.phase != "find" || this.wait < 0.9 { return (); }
+    let at = this.changes[this.found.index_of(false)].at;
+    #{ act: ["spot", "place" + at[at.len() - 1]], aim: 1.1, rest: 0.3 }
 }

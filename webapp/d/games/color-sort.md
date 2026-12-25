@@ -1,8 +1,8 @@
-<webui-data data-page-title="Color Sort" data-page-subtitle="" data-page-description="Play Color Sort free in your browser. Pour goo from jar to jar until every jar holds one color." data-page-image="/img/games/color-sort/share.jpg" data-page-image-alt="Color Sort, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Color Sort" data-page-subtitle="" data-page-description="Play Color Sort free in your browser. Pour goo from jar to jar until every jar holds one color, or wake up sleepy goo that hides its color." data-page-image="/img/games/color-sort/share.jpg" data-page-image-alt="Color Sort, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/color-sort"></app-game>
 
-Pour goo from jar to jar until every jar holds one color.
+Pour goo from jar to jar until every jar holds one color, or wake up sleepy goo that hides its color.
 
 *Relax game: colour, water sort, tubes, jars, pour*
 
@@ -25,6 +25,11 @@ Goo only goes on its own color, or into an empty jar, and a jar holds four.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/color-sort/3.webp" ratio="0.769">
+
+With sleepy goo, you only see what's on top. What's under it wakes up once you pour the rest away.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/color-sort/4.webp" ratio="0.769">
 
 Sort every color into its own jar. There's no clock, and you can undo as much as you like.
 
@@ -49,6 +54,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 
 ## Tips
 
+- With sleepy goo, dig down in the jars early, while there's still room to look around.
 - Empty jars are your room to work. Try not to fill the last one until you have to.
 - Look for a pour that uncovers a color you can already match somewhere else.
 - A jar that's nearly one color is worth finishing first, because it's then out of the way.

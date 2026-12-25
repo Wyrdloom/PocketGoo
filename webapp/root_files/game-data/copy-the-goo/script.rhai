@@ -254,6 +254,11 @@ fn draw_room(land) {
         let wall = ["#b46a9c", "#4f8fb0", "#4a3a8c"][land]; let trim = ["#ffe3c4", "#fff0cf", "#ffd34d"][land]; let floor = ["#8a4a7c", "#3d6f94", "#6a4fb4"][land];
         solid_block(#{ y: 3, z: -3.2, w: 24, h: 14, d: 0.4, color: wall });
         solid_block(#{ y: -0.5, z: 2, w: 24, h: 1, d: 12, color: floor });
+        // Boards that run toward us, and a round rug with a border under whoever stands there
+        for i in 0..19 { solid_block(#{ x: (i - 9) * 0.66, y: 0.002, z: 2, w: 0.63, h: 0.01, d: 12, color: mix(floor, if i % 2 == 0 { "#ffffff" } else { "#2a1238" }, 0.05 + luck(i + 4) * 0.12) }); }
+        let rug = ["#e2688f", "#ff8a6b", "#c2458f"][land];
+        for i in 0..4 { solid_can(#{ y: 0.012 + i * 0.007, z: 0.35, w: 5.6 - [0.0, 0.3, 1.3, 1.55][i], h: 0.02, round: 0.006, color: [trim, rug, mix(rug, trim, 0.55), mix(rug, "#2a1238", 0.12)][i] }); }
+        for i in 0..24 { let a = i * 0.261799; solid_ball(#{ x: sin(a) * 2.32, y: 0.03, z: 0.35 + cos(a) * 2.32, w: 0.17, h: 0.03, d: 0.17, color: trim }); }
         for i in 0..21 { solid_block(#{ x: (i - 10) * 0.62, y: 3.4, z: -2.99, w: 0.26, h: 12, d: 0.03, color: mix(wall, "#ffffff", 0.1) }); }
         solid_block(#{ y: 0.55, z: -2.95, w: 24, h: 1.1, d: 0.14, color: mix(wall, "#2a1238", 0.32) }); solid_block(#{ y: 1.13, z: -2.9, w: 24, h: 0.1, d: 0.2, round: 0.03, color: trim });
         switch land {
@@ -432,7 +437,7 @@ fn draw_checks() {
     let n = this.plan.parts.len();
     let known = content("parts");
     let look = this.plan.guests[this.ask].look;
-    badge(if this.plan.guests.len() > 1 { ["Left guest", "Right guest"][this.ask] } else { "Guest" }, 0.1, 0.93, 0.31); badge("Yours", 0.59, 0.93, 0.31);
+    badge(if this.plan.guests.len() > 1 { ["Left guest", "Right guest"][this.ask] } else { "Guest" }, 0.1, 0.93, 0.31); badge(if demo() { "Copy" } else { "Yours" }, 0.59, 0.93, 0.31);
     rect(0.01, 1.035, 0.98, 0.555, 0.045, paint("shade"));
     let w = min(0.94 / n, 0.24);
     let left = 0.5 - w * n / 2.0;
@@ -461,3 +466,16 @@ fn draw_checks() {
     let names = this.end_buttons(); let spots = this.end_spots();
     for i in 0..spots.len() { draw_button(spots[i], names[i][1], if i == 0 { paint("button") } else { paint("off") }, true); }
 }
+
+/* ---- A demo ---- */
+
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    if this.phase == "show" && this.all_checked() { return if this.wait < this.checks_done() + 2.6 { () } else { #{ act: ["spot", "on"], aim: 0.6, rest: 0.6 } }; }
+    if this.phase != "dress" { return (); }
+    if this.to_dress().len() == 0 { return #{ act: ["spot", "done"], aim: 0.8 }; }
+    // (A look at the shelf before each)
+    let p = this.plan.parts[this.part];
+    #{ act: ["spot", "wear" + this.options[p].index_of(this.plan.guests[this.ask].look[p])], aim: 0.75, rest: 0.55 }
+}
+fn checks_done() { 0.9 + this.plan.parts.len() * 0.32 }

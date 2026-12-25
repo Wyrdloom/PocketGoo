@@ -75,13 +75,8 @@ fn ground() {
     let v = this.isle + 1;
     if new_land("isle", v) {
         let d = isle_data(this.isle);
-        let how = #{ wide: d.wide, deep: d.deep, step: 0.6, base: -3.0, rough: 0.1, seed: d.seed, ragged: 0.22, kinds: colors_of(d.look), shore: #{ kind: "sand", over: "grass", to: 0.72 }, parts: d.parts };
-        land("isle", v, how);
-        let solid = [];
-        for s in scatter(d) { if s[5] > 0.0 { solid.push([s[1], s[2], s[5]]); } }
-        for b in d.blocks { solid.push(b); }
-        how.solid = solid;
-        land("isle", v, how);
+        // (Making an island makes its land too)
+        if new_land("isle", v) { lay_isle(v, d); }
     }
     if this.isle == 0 && new_land("cave", 1) {
         let c = content("cave");
@@ -92,6 +87,14 @@ fn ground() {
 
 // Trees, ferns, and stones: always the same ones on the same island. Each is [what, x, z, y, size, how wide it stands in the way].
 // They come in squares of 20 by 20, each made once
+// The land of an island, with what stands on it that nobody can walk through
+fn lay_isle(v, d) {
+    land("isle", v, #{ wide: d.wide, deep: d.deep, step: 0.6, base: -3.0, rough: 0.1, seed: d.seed, ragged: 0.22, kinds: colors_of(d.look), shore: #{ kind: "sand", over: "grass", to: 0.72 }, parts: d.parts });
+    let solid = [];
+    for s in scatter(d) { if s[5] > 0.0 { solid.push([s[1], s[2], s[5]]); } }
+    for b in d.blocks { solid.push(b); }
+    land_block("isle", solid);
+}
 fn scatter(d) { let all = []; for cx in 0..(d.wide / 20.0).to_int() + 1 { for cz in 0..(d.deep / 20.0).to_int() + 1 { all += scatter_at(d, cx, cz); } } all }
 fn scatter_at(d, cx, cz) {
     let all = []; let seed = d.seed; let left = cx * 20.0; let top = cz * 20.0; let clear = [];
@@ -198,8 +201,7 @@ fn make(plan) {
     let look = plan.look;
     let d = #{ name: name_of(n), wide: wide, deep: deep, look: look, seed: plan.seed % 900 + 7, parts: parts, things: things, blocks: blocks, clear: clear, start: begin, folk: [[["moth", "crab", "frog", "goat"][n % 4], spots[4][0] * 0.4 + cx * 0.6, spots[4][1] * 0.4 + cz * 0.6]], pieces: pieces };
     // Tried out before anybody goes there: everything can be walked to at low tide, once its gate is open
-    land("isle", -1, #{ wide: wide, deep: deep, step: 0.6, base: -3.0, rough: 0.1, seed: d.seed, ragged: 0.22, kinds: colors_of(look), shore: #{ kind: "sand", over: "grass", to: 0.72 }, parts: parts });
-    let solid = blocks.map(|b| b); for s in scatter(d) { if s[5] > 0.0 { solid.push([s[1], s[2], s[5]]); } }
+    lay_isle(n, d);
     let links = []; for t in things { if t[0] == "crack" || t[0] == "climb" { links.push([t[1], t[2], t[3].to[0], t[3].to[1]]); } }
     // (What grows where nobody gets to is left out, so long as there's enough of what's needed)
     let kept = []; let there = [];
@@ -207,7 +209,7 @@ fn make(plan) {
         let reach = switch t[0] { "boat" | "tower" => 2.4, "flat" | "spring" => 1.9, _ => 1.0 };
         let grows = about(t[0]) != ();
         if grows && land_high("isle", t[1], t[2]) < high_tide() + 0.05 { continue; }
-        let how = #{ size: 0.42, climb: 0.9, least: -0.7, avoid: solid, links: links, near: reach };
+        let how = #{ size: 0.42, climb: 0.9, least: -0.7, links: links, near: reach };
         if land_way("isle", begin, [t[1], t[2]], how).len() == 0 { if grows { continue; } return (); }
         // (And back again)
         if t[0] == "shard" && land_way("isle", [t[1], t[2]], begin, how).len() == 0 { return (); }
@@ -227,6 +229,8 @@ fn lose(k, n) { this.bag[k] = max(this.count(k) - n, 0); }
 fn about(k) { content("items")[k] }
 fn most_water() { if this.tools.contains("jug") { 5 } else { 3 } }
 fn has_flame() { this.power == "fire" || this.tools.contains("torch") || this.count("pepper") > 0 || this.count("stew") > 0 }
+// (In a demo the computer plays, so it says who Blue is rather than "you")
+fn named(says) { if demo() { for w in [["Your", "Blue's"], ["You have", "Blue has"], ["You can", "Blue can"], ["You float", "Blue floats"], ["You glow", "Blue glows"], ["You made", "Blue made"], ["you'll stick", "Blue will stick"], ["you want", "Blue wants"], ["you like", "Blue likes"], ["you'd like", "Blue would like"], ["make you quicker", "make Blue quicker"], ["hurt you.", "hurt."], ["your bed", "the bed"]] { says.replace(w[0], w[1]); } } says }
 // Makes sure there's a flame, eating something hot when there's no torch
 fn flame() { if this.power == "fire" || this.tools.contains("torch") { return; } if this.count("pepper") > 0 { this.eat("pepper"); } else { this.eat("stew"); } }
 
@@ -235,7 +239,7 @@ fn eat(k) {
     if a.food == () || this.count(k) < 1 { return; }
     this.lose(k, 1); this.ate = true; this.fresh = true;
     this.fed = min(this.fed + a.food, 1.0);
-    if a.power != () { this.power = a.power; this.left = a.lasts * 1.0; this.say_so(content("powers")[a.power].says); } else { this.say_so("Tasty!"); }
+    if a.power != () { this.power = a.power; this.left = a.lasts * 1.0; this.say_so(named(content("powers")[a.power].says)); } else { this.say_so("Tasty!"); }
     sound("eat"); this.flash = 1.0;
 }
 
@@ -949,7 +953,7 @@ fn go_through(i) {
 fn light_up() {
     if this.isle == 0 && !this.done.contains("stairs") { sound("no"); this.say_so("The stairs are broken. Mend them first"); return; }
     if this.isle == 0 && !this.tools.contains("lens") { sound("no"); this.say_so(if this.shards.len() == 10 { "Put the lens together on a flat stone first" } else { "It's dark, and its big lens is gone" }); return; }
-    if this.isle > 0 && this.shards.len() < this.all_shards() { sound("no"); this.say_so("It needs all its pieces. You have " + this.shards.len() + " of " + this.all_shards()); return; }
+    if this.isle > 0 && this.shards.len() < this.all_shards() { sound("no"); this.say_so(named("It needs all its pieces. You have " + this.shards.len() + " of " + this.all_shards())); return; }
     if !this.has_flame() { sound("no"); this.say_so("It needs a flame. A pepper would do"); return; }
     this.flame(); this.lit = true; this.fresh = true; this.flash = 1.0; sound("win");
     if this.isle == 0 { this.home_lit = true; this.tell("lit"); } else { this.best = max(this.best, this.isle); this.won += 1; fireworks(["gold", "hero", "leaf"], 0.5); this.say_so(this.info.name + " shines again!"); }
@@ -1062,6 +1066,74 @@ fn folk_step(dt) {
 
 fn finished() { false }
 fn status() { "" }
+
+/* ---- A demo ---- */
+
+// Well under way: at a camp with friends on the first island, or ashore on an island made later. It begins by making
+// something and putting it down, then does what's next
+fn watch_start() {
+    this.hush();
+    let home = random(2) == 0;
+    this.tools = ["torch", "flute", "digger", "chopper", "jug"];
+    this.told = ["start", "camp", "cave", "soak"]; this.pages = [0, 1, 2]; this.made = 9; this.ate = true; this.slept = true; this.moved = 9.0; this.day = 0.3;
+    this.bag = #{ wood: 6, stone: 4, leaf: 4, vine: 4, shell: 3, fruit: 2 };
+    if home {
+        this.friends = ["crab", "frog", "moth", "goat", "turtle"]; this.shards = [0, 7];
+        for c in [["campfire", 60.4, 88.2, 0], ["tent", 57.2, 87.4, 30], ["hammock", 64.2, 86.6, -14], ["lantern", 58.6, 90.6, 0], ["flag", 62.6, 85.6, 0], ["chime", 56.6, 91.6, 20]] {
+            this.camp.push(#{ m: #{ id: c[0], key: "a", from: [] }, x: c[1], z: c[2], y: land_high("isle", c[1], c[2]), turn: c[3], ripe: 0.0 });
+        }
+        this.x = 60.0; this.z = 91.0; this.face = 0.3; this.y = land_high("isle", this.x, this.z);
+    } else {
+        this.home_lit = true; this.lit = false;
+        this.land_on(1 + random(12));
+        this.shut = this.gates_shut();
+    }
+    this.plan = if home { ["leaf", "vine", "wood"] } else { ["stone", "wood"] };
+    this.mode = "stone"; this.slab = []; this.show = (); this.fresh = true;
+    this.began = this.time; this.tried = 0; this.tried_at = ""; this.peeked = 0;
+}
+
+fn next_press() {
+    if this.mode == "stone" {
+        if this.show != () { return #{ act: ["spot", "nice"], aim: 1.4, rest: 0.6 }; }
+        if this.plan.len() > 0 {
+            if this.slab.len() < this.plan.len() { return #{ act: ["spot", "item " + this.plan[this.slab.len()]], aim: 0.5, rest: 0.3 }; }
+            this.plan = [];
+            return ["spot", "make"];
+        }
+        if this.slab.len() > 1 { return ["spot", "make"]; }
+        return ["spot", "close"];
+    }
+    switch this.mode {
+        "bag" => { return if this.pieces.len() == 0 { ["spot", "close"] } else if this.page != 1 { ["spot", "tab 1"] } else { ["spot", "piece 0"] }; }
+        "map" => { return #{ act: ["spot", "close"], aim: 2.0, rest: 0.5 }; }
+        "sail" => { return ["spot", "sail " + (if this.isle == 0 { this.best + 1 } else if this.lit { this.isle + 1 } else { 0 })]; }
+        "ride" => { return ["spot", "shore " + (if this.next != () && this.next.to != () && this.next.to >= 0 { this.next.to } else { 0 })]; }
+        "ending" => { return ["spot", "end stay"]; }
+        "ended" => { return ["spot", "on"]; }
+        "reply" => { return ["spot", "say 0"]; }
+        "walk" | "put" => {}
+        _ => { return (); }
+    }
+    if this.mode == "put" {
+        // (It turns about until there's room in front)
+        if !this.can_put() { this.face += 0.9; return ["wait", 0.3]; }
+        return #{ act: ["spot", "do"], aim: 1.2, rest: 1.0 };
+    }
+    // What was just made goes down
+    if this.pieces.len() > 0 && this.peeked == 0 { this.peeked = 1; return ["spot", "bag"]; }
+    if this.peeked == 1 && this.pieces.len() == 0 { this.peeked = 2; return #{ act: ["spot", "map"], aim: 0.8, rest: 0.6 }; }
+    if this.time - this.began > 150.0 { return "next"; }
+    if this.lead || this.path.len() > 0 || this.asks != () || this.squeeze != () || this.drift != () || this.next == () { return (); }
+    // (Giving something to a shy friend: the big button, or else standing still while it comes closer)
+    if this.next.job == "still" { let d = this.deed(); return if d != () && d.id == "give" { ["spot", "do"] } else { ["wait", 1.0] }; }
+    // (Something that can't be got to, however often it's tried)
+    let at = this.next.says + " " + this.x.to_int() + " " + this.z.to_int() + " " + this.shards.len() + " " + this.things.len();
+    this.tried = if at == this.tried_at { this.tried + 1 } else { 0 };
+    this.tried_at = at;
+    if this.tried > 3 { return "next"; }
+    #{ act: ["spot", "goal"], aim: 0.7, rest: 0.8 }
+}
 
 /* ---- Pressing things ---- */
 
@@ -1469,7 +1541,8 @@ fn draw_world() {
     let c = this.hour(); let n = this.night();
     this.set_camera();
     if cave {
-        sky("dark", "dark"); haze("caveair", 16.0, 34.0); sunlight(-0.3, 0.9, 0.3, 0.25);
+        sky("dark", "dark"); haze("caveair", 16.0, 34.0); // (A demo is filmed, and watched on a small screen, so its cave is a little less dark)
+        sunlight(-0.3, 0.9, 0.3, if demo() { 0.6 } else { 0.25 });
         solid_land("cave");
         this.draw_dark(1.0);
     } else {
@@ -1505,6 +1578,7 @@ fn draw_dark(n) {
     let near = |a, x, z| abs(a.x - x) < 26.0 && abs(a.z - z) < 26.0;
     let mine = if this.power == "glow" { 8.5 } else if this.power == "fire" || this.tools.contains("torch") { 6.0 } else if cave { 3.6 } else { 4.6 };
     if this.friends.contains("moth") { mine += 1.8; }
+    if demo() && cave { mine += 3.0; }
     lamps.push([(this.x * 4.0).round() / 4.0, (this.z * 4.0).round() / 4.0, mine, if this.power == "glow" { "glowcap" } else { "myglow" }]);
     for i in this.close { let t = this.things[i]; if t.open ?? false { continue; } let far = switch t.k { "fire" => 6.0, "bud" => 2.0, "crystal" => 3.4, "glowcap" => 2.6, "shard" => 4.0, "door" => 4.0, "page" => 2.4, "flat" => 2.4, _ => 0.0 }; if t.back <= this.time && far > 0.0 { lamps.push([t.x, t.z, far, switch t.k { "fire" => "fire2", "crystal" => "gem2", "glowcap" => "glowcap", "shard" => "lensc", _ => "lamplight" }]); } }
     if !cave { for p in this.camp { if near.call(p, this.x, this.z) { let far = switch p.m.id { "campfire" => 9.0, "lantern" => 6.5, "torchpost" => 6.5, "tent" | "hut" => 4.0, _ => 0.0 }; if far > 0.0 { lamps.push([p.x, p.z, far, if p.m.id == "torchpost" { "gem2" } else { "warmglow" }]); } } } }
@@ -1608,7 +1682,7 @@ fn draw() {
     if this.mode != "map" { this.draw_you(); }
     if this.raining() && this.mode != "map" { for k in 0..26 { let t = (this.time * 2.2 + rnd(k, 1)) % 1.0; let x = (rnd(k, 2) * 1.2 - t * 0.1) ; line(x, t * 1.7 - 0.1, x - 0.012, t * 1.7 - 0.035, 0.003, "#e4f2ff70"); } }
     if this.power == "" && this.place == "isle" && land_kind("isle", this.x, this.z) == "snow" { for k in 0..16 { let t = (this.time * 0.22 + rnd(k, 7)) % 1.0; plain_oval(rnd(k, 8) + wave(0.5, k) * 0.03, t * 1.7 - 0.05, 0.014, 0.014, "#ffffffc0"); } }
-    if this.fade > 0.01 { rect(-0.6, -0.6, 2.2, 2.8, 0.0, fade("night1", min(this.fade, 1.0))); if this.mode == "sleep" { for k in 0..3 { text("z", 0.44 + k * 0.06, 0.78 - k * 0.07 + wave(1.0, k) * 0.01, 0.07 + k * 0.02, fade("light", min(this.fade, 1.0))); } } }
+    if this.fade > 0.01 { rect(-1.6, -0.6, 4.2, 2.8, 0.0, fade("night1", min(this.fade, 1.0))); if this.mode == "sleep" { for k in 0..3 { text("z", 0.44 + k * 0.06, 0.78 - k * 0.07 + wave(1.0, k) * 0.01, 0.07 + k * 0.02, fade("light", min(this.fade, 1.0))); } } }
     if this.talking() { this.draw_talk(); return; }
     switch this.mode {
         "walk" | "put" => { this.draw_hud(); }
@@ -1621,18 +1695,19 @@ fn draw() {
         "ended" => { this.draw_ended(); }
         _ => {}
     }
-    this.draw_note(0.24);
+    // (Under the badge of a power, when there is one)
+    this.draw_note(if this.left > 0.0 { 0.29 } else { 0.24 });
 }
 
 fn draw_hud() {
     let n = this.next;
     // What to do next, with pictures of what it takes
-    rect(0.02, 0.02, 0.7, 0.115, 0.05, paint("shade"));
     if n != () {
+        rect(0.02, 0.02, 0.7, 0.115, 0.05, paint("shade"));
         rect(0.03, 0.03, 0.095, 0.095, 0.04, "panel"); icon(n.icon, 0.037, 0.037, 0.081);
         let parts = n.parts;
-        if parts == () { text_box(n.says, 0.137, 0.028, 0.5, 0.1, 0.042, "light"); }
-        else { text_box(n.says, 0.137, 0.025, 0.5, 0.058, 0.036, "light"); let need = #{}; for i in 0..parts.len() { let p = parts[i]; need[p] = (need[p] ?? 0) + 1; let has = this.count(p) >= need[p]; let x = 0.15 + i * 0.075; icon(p, x, 0.08, 0.048); if has { sign("check", x + 0.03, 0.094, 0.034, 0.034, "good"); } } }
+        if parts == () { text_box(named(n.says), 0.137, 0.028, 0.5, 0.1, 0.042, "light"); }
+        else { text_box(named(n.says), 0.137, 0.025, 0.5, 0.058, 0.036, "light"); let need = #{}; for i in 0..parts.len() { let p = parts[i]; need[p] = (need[p] ?? 0) + 1; let has = this.count(p) >= need[p]; let x = 0.15 + i * 0.075; icon(p, x, 0.08, 0.048); if has { sign("check", x + 0.03, 0.094, 0.034, 0.034, "good"); } } }
         // (It leads the way)
         let on = this.lead; sign("arrow", 0.65, 0.052, 0.05, 0.05, if on { "gold" } else { "light" });
     }
@@ -1659,7 +1734,7 @@ fn draw_hud() {
     if this.left > 0.0 { let a = content("powers")[this.power]; badge(a.sign, this.my_color(), a.name, 0.02, 0.148, 0.34); bar(this.left / 120.0, 0.03, 0.238, 0.32, 0.03, this.my_color()); }
     if this.grip < 0.98 { bar(this.grip, 0.38, 0.62, 0.24, 0.04, if this.grip > 0.35 { "good" } else { "bad" }); }
     if this.rest < 0.25 || (this.dark_now() && this.rest < 0.5) { sign("moon", 0.885, 0.15, 0.05, 0.05, if this.rest < 0.12 { "red" } else { "lampglow" }); text("Sleepy", 0.91, 0.222, 0.034, "light"); }
-    if this.mode == "put" { let ok = this.can_put(); hint(if ok { "Walk to where you want it" } else { "Not here" }, 1.24); }
+    if this.mode == "put" { let ok = this.can_put(); hint(if ok { named("Walk to where you want it") } else { "Not here" }, 1.24); }
     else if this.stick == () && this.moved < 6.0 && this.path.len() == 0 { draw_stick_hint(0.42, 1.4); hint("Slide to walk, or tap a place", 1.18); }
     this.draw_stick();
 }
@@ -1671,11 +1746,11 @@ fn draw_stone() {
     panel(0.02, 0.13, 0.96, 1.45); cross_button(closer());
     if this.show != () {
         let m = this.show; let p = grow("made " + this.made);
-        text("You made", 0.5, 0.27, 0.05, "soft"); let name = name_made(m); text(name, 0.5, 0.36, fits(name, 0.84, 0.085), "ink");
+        text(named("You made"), 0.5, 0.27, 0.05, "soft"); let name = name_made(m); text(name, 0.5, 0.36, fits(name, 0.84, 0.085), "ink");
         for k in 0..8 { let q = k * 0.785 + this.tick * 0.6; sign("star", 0.5 + sin(q) * 0.31 - 0.03, 0.72 + cos(q) * 0.25 - 0.03, 0.06, 0.06, fade("gold", 0.8)); }
         oval(0.27, 0.49, 0.46, 0.46, "tile"); icon_made(m, 0.5 - 0.17 * p, 0.72 - 0.17 * p, 0.34 * p);
         let says = if m.id == "curio" { "An odd little thing. It would look nice at camp." } else if m.id == "pot" { "Put it down at camp, and it grows more. Water makes it quicker." } else { what_is(m.id).says };
-        text_box(says, 0.1, 1.02, 0.8, 0.18, 0.05, "ink");
+        text_box(named(says), 0.1, 1.02, 0.8, 0.18, 0.05, "ink");
         draw_button(#{ x: 0.2, y: 1.3, w: 0.6, h: 0.14 }, "Nice!");
         return;
     }
@@ -1689,13 +1764,13 @@ fn draw_stone() {
         draw_button(#{ x: 0.2, y: 0.72, w: 0.6, h: 0.13 }, if known { "Make " + name_made(m).to_lower() } else { "Make it" });
     } else { text(if this.slab.len() == 0 { "Tap something below" } else { "And one more?" }, 0.5, 0.785, 0.045, "soft"); }
     let have = this.carried();
-    if have.len() == 0 { text_box("Your bag is empty. Walk over things to pick them up.", 0.12, 1.0, 0.76, 0.2, 0.05, "soft"); }
+    if have.len() == 0 { text_box(named("Your bag is empty. Walk over things to pick them up."), 0.12, 1.0, 0.76, 0.2, 0.05, "soft"); }
     for i in 0..have.len() { let used = 0; for s in this.slab { if s == have[i] { used += 1; } } draw_tile(tile(i, 0.94), have[i], this.count(have[i]) - used, if used > 0 { "tileon" } else { "tile" }); }
 }
 
 fn draw_bag() {
     panel(0.02, 0.02, 0.96, 1.56); cross_button(closer());
-    text(["Your things", "To put down", "Found " + this.book.len() + " of " + book_keys().len(), "Stories and letters"][this.page], 0.44, 0.075, 0.058, "ink");
+    text([named("Your things"), "To put down", "Found " + this.book.len() + " of " + book_keys().len(), "Stories and letters"][this.page], 0.44, 0.075, 0.058, "ink");
     for t in tabs() { let on = t.id == "tab " + this.page; rect(t.x, t.y, t.w, t.h, 0.03, if on { "button" } else { "tile" }); text(t.label, t.x + t.w / 2.0, t.y + 0.046, 0.042, if on { "light" } else { "ink" }); }
     switch this.page {
         0 => {
@@ -1705,7 +1780,7 @@ fn draw_bag() {
             // Tools, which are never used up
             if this.tools.len() == 0 { text("No tools yet. A shell and some wood make one.", 0.5, 1.25, 0.038, "ink"); }
             for i in 0..this.tools.len() { let t = tool_tile(i); let id = this.tools[i]; rect(t.x, t.y, t.w, t.h, 0.025, if this.hat == id { "tileon" } else { "tile" }); icon(id, t.x + 0.011, t.y + 0.011, 0.074); }
-            text_left("Fed", 0.06, 1.42, 0.038, "soft"); bar(this.fed, 0.15, 1.4, 0.3, 0.04, "sunfruit"); text_left("Rested", 0.5, 1.42, 0.038, "soft"); bar(this.rest, 0.64, 1.4, 0.3, 0.04, "whale"); text("Both make you quicker. Neither can hurt you.", 0.5, 1.5, 0.034, "soft");
+            text_left("Fed", 0.06, 1.42, 0.038, "soft"); bar(this.fed, 0.15, 1.4, 0.3, 0.04, "sunfruit"); text_left("Rested", 0.5, 1.42, 0.038, "soft"); bar(this.rest, 0.64, 1.4, 0.3, 0.04, "whale"); text(named("Both make you quicker. Neither can hurt you."), 0.5, 1.5, 0.034, "soft");
         }
         1 => {
             if this.pieces.len() == 0 { text_box("Make something on a flat stone, and put it down wherever you like.", 0.12, 0.4, 0.76, 0.24, 0.05, "soft"); }
@@ -1740,7 +1815,7 @@ fn draw_chart() {
     let me = [this.x, this.z]; if this.place == "cave" { me = content("cave").shown; }
     let p = pin.call(me[0], me[1], land_high("isle", me[0], me[1])); if p != () { goo(#{ name: "map you", x: p.x - 0.036, y: p.y - 0.06, size: 0.072, color: "hero" }); }
     if this.isle == 0 { for l in content("labels") { let p = pin.call(l[1], l[2], land_high("isle", l[1], l[2]) + 0.5); if p != () { let w = l[0].len() * 0.0165 + 0.03; let x = max(w / 2.0 + 0.01, min(p.x, 0.99 - w / 2.0)); rect(x - w / 2.0, p.y - 0.018, w, 0.038, 0.016, fade("shadow", 0.6)); text(l[0], x, p.y + 0.002, 0.03, "light"); } } }
-    if n != () { rect(0.05, 1.45, 0.9, 0.1, 0.04, paint("shade")); text(n.says, 0.5, 1.502, fits(n.says, 0.84, 0.044), "light"); }
+    if n != () { rect(0.05, 1.45, 0.9, 0.1, 0.04, paint("shade")); text(named(n.says), 0.5, 1.502, fits(named(n.says), 0.84, 0.044), "light"); }
 }
 
 fn draw_sail() {

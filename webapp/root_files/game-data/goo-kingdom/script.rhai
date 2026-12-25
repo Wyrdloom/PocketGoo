@@ -514,6 +514,8 @@ fn status() { "" }
 
 /* ---- The scene by the Goo-Go-Round, where everybody comes to ask ---- */
 
+// (Snow covers the ground deeper than it covers a tree)
+fn season_ground(color, n) { if n % 4 == 3 { mix(color, "#eef4ff", 0.88) } else { season_color(color, n) } }
 fn season_color(color, n) { switch n % 4 { 0 => color, 1 => mix(color, "#ffe04a", 0.12), 2 => mix(color, "#e8902f", 0.34), _ => mix(color, "#eef4ff", 0.62) } }
 fn leaf_color(k, n) { switch n % 4 { 0 => if k % 3 == 0 { "#9be05a" } else { "#5cc048" }, 1 => if k % 2 == 0 { "#4faa3f" } else { "#6cc04a" }, 2 => ["#f0902f", "#e8603a", "#f5c03a"][k % 3], _ => if k % 2 == 0 { "#dfeaf8" } else { "#c9dcef" } } }
 fn pale(color, part) { mix("gray", color, part) }
@@ -530,8 +532,8 @@ fn draw_court() {
     let name = "court";
     let version = n % 4 + 4 * (part * 20.0).to_int() + 100 * this.open;
     if model(name, version) {
-        let ground = season_color("#6cc04a", n);
-        solid_block(#{ x: 0, y: -0.6, z: -8, w: 60, h: 1.2, d: 44, color: mix("gray", ground, 0.15 + part * 0.85), look: "grass" });
+        let ground = season_ground("#6cc04a", n);
+        solid_block(#{ x: 0, y: -0.6, z: -8, w: 60, h: 1.2, d: 44, color: if n % 4 == 3 { ground } else { mix("gray", ground, 0.15 + part * 0.85) }, look: "grass" });
         // Color begins here, where people meet
         solid_can(#{ x: 0, y: -0.02, z: 0.0, w: 8.5 + part * 9.0, h: 0.14, round: 0.05, color: ground, look: "grass" });
         // The four lands, far off, each as mended as it is
@@ -556,7 +558,7 @@ fn draw_court() {
 fn draw_far(i, x, up, z, n) {
     let land = content("lands")[i];
     let part = if i < this.open { limit(this.lands[i].p / 100.0, 0.0, 1.0) } else { 0.0 };
-    let c = pale(season_color(land.ground, n), part);
+    let c = pale(season_ground(land.ground, n), part);
     solid_ball(#{ x: x, y: -0.4 + up, z: z, w: 8.0, h: 3.6, d: 5.0, color: c, look: "grass" });
     switch i {
         0 => for k in 0..6 { solid_tree(#{ x: x - 2.4 + k * 0.95, y: up + 0.9 - abs(k - 2.5) * 0.18, z: z + 1.0 - (k % 2) * 0.7, w: 1.3, h: 1.9, color: pale(leaf_color(k, n), part), trunk: "wood", seed: k + 20 }); },
@@ -666,7 +668,7 @@ fn draw_map() {
     solid_block(#{ x: 0, y: -0.9, z: 0, w: 90, h: 1.0, d: 70, color: mix("graysea", "sea", 0.2 + glow * 0.8), look: "water", flow: this.spin / 40.0 });
     if model("middle", n % 4) {
         solid_can(#{ x: 0, y: -0.2, z: -0.1, w: 2.5, h: 0.8, top: 0.92, round: 0.1, color: "sand" });
-        solid_can(#{ x: 0, y: 0.1, z: -0.1, w: 2.25, h: 0.34, round: 0.08, color: season_color("#6cc04a", n), look: "grass" });
+        solid_can(#{ x: 0, y: 0.1, z: -0.1, w: 2.25, h: 0.34, round: 0.08, color: season_ground("#6cc04a", n), look: "grass" });
         // Bridges from the middle to each land
         for i in 0..4 {
             let l = content("lands")[i];
@@ -709,13 +711,13 @@ fn draw_land(i, n) {
             let z = land.z + o[1] * land.r;
             let w = o[2] * land.r * 2.0;
             solid_can(#{ x: x, y: -0.22, z: z, w: w * 1.04, h: 0.72, top: 0.95, round: 0.1, color: pale(land.shore, 0.55) });
-            solid_can(#{ x: x, y: 0.12, z: z, w: w * 0.95, h: 0.3 + k * 0.004, round: 0.09, color: season_color("gray", n), look: "grass" });
+            solid_can(#{ x: x, y: 0.12, z: z, w: w * 0.95, h: 0.3 + k * 0.004, round: 0.09, color: season_ground("gray", n), look: "grass" });
         }
         end_model();
     }
     solid_model("base" + i, #{});
     if part > 0.01 {
-        let c = season_color(land.ground, n);
+        let c = season_ground(land.ground, n);
         for k in 0..4 { let o = lobes[k]; solid_can(#{ x: land.x + o[0] * land.r * part * if i % 2 == 0 { 1.0 } else { -1.0 }, y: 0.15, z: land.z + o[1] * land.r * part, w: o[2] * land.r * 1.9 * part, h: 0.33 + k * 0.004, round: 0.09, color: c, look: "grass" }); }
     }
     let shade = (part * 24.0).to_int();
@@ -884,7 +886,7 @@ fn draw_reply() {
     let r = this.reply;
     draw_said(this.ask.who, r.says);
     rect(0.1, 1.125, 0.8, 0.085, 0.042, "shade");
-    text("You: " + r.words, 0.5, 1.169, min(0.042, 1.36 / (r.words.len() + 5)), "light");
+    text(if demo() { r.words } else { "You: " + r.words }, 0.5, 1.169, min(0.042, 1.36 / (r.words.len() + 5)), "light");
     let w = all_wide(r.does, 0.075);
     if w > 0.0 { rect(0.5 - w / 2.0 - 0.03, 1.235, w + 0.05, 0.12, 0.055, "shade"); draw_does(r.does, 0.5 - w / 2.0, 1.295, 0.075, false, false); }
     else if r.joins != "" || this.ask.law != () || this.ask.id == "crown" { hint(if this.ask.law != () { "It's a law from today" } else { "So that's settled" }, 1.29); }
@@ -905,6 +907,8 @@ fn draw_labels() {
         let name = lands[i].name;
         if i == 3 { if this.flags.contains("room_name") { name = "Castle of Room"; } else if this.flags.contains("home_name") { name = "Home"; } else if this.flags.contains("wobbly_name") { name = "Wobbly Castle"; } }
         y = p[1] + p[3] - 0.055;
+        // (Above the panel, when it reaches that far)
+        if this.phase == "job" { y = min(y, this.jobs_here()[0].y - 0.27); }
         rect(x - 0.205, y, 0.41, if l.p < 100 { 0.09 } else { 0.062 }, 0.03, if here { "button" } else { "shade" });
         text(name, x, y + 0.031, fits(name, 0.36, 0.041), "light");
         if l.p < 100 {
@@ -1016,7 +1020,7 @@ fn book_press(id) {
 }
 
 fn draw_book() {
-    plain_rect(-1.0, -0.5, 3.0, 3.0, "#1a1033a8");
+    plain_rect(-2.0, -0.5, 5.0, 3.0, "#1a1033a8");
     rect(0.02, 0.09, 0.96, 1.47, 0.05, "#7a4a86");
     rect(0.035, 0.2, 0.93, 1.345, 0.04, "#fffaf0");
     for k in 0..3 { rect(0.05 + k * 0.302, 0.115, 0.294, 0.1, 0.03, if this.book == k { "#fffaf0" } else { "#a677b4" }); text(["Friends", "Laws", "You"][k], 0.197 + k * 0.302, 0.163, 0.045, if this.book == k { "ink" } else { "light" }); }
@@ -1126,4 +1130,33 @@ fn draw() {
     if this.gift != () && this.talking() { let w = all_wide(this.gift, 0.06); rect(0.5 - w / 2.0 - 0.03, 0.3, w + 0.05, 0.1, 0.05, "shade"); draw_does(this.gift, 0.5 - w / 2.0, 0.35, 0.06, false, false); }
     this.draw_talk();
     if this.book >= 0 && !this.talking() { this.draw_book(); }
+}
+
+/* ---- A demo ---- */
+// Two seasons of a kingdom that's half mended: whoever comes to ask is answered, and the friends are sent where they're needed
+
+fn watch_start() { this.watch_set(random(2)); this.acts = this.season; this.call_court(); }
+fn next_press() {
+    switch this.phase {
+        "court" => {
+            // The answer that helps most with what there's least of
+            let list = this.ask.answers; let best = 0; let most = -999;
+            for k in 0..list.len() { let n = 0; for i in 0..4 { let much = (list[k].does ?? [0, 0, 0, 0])[i]; n += much * (110 - this.have[i]) / 20; } if n > most { most = n; best = k; } }
+            #{ act: ["spot", "a" + best], aim: 3.6 }
+        }
+        "reply" | "turn" => { if this.phase == "turn" && this.season >= this.acts + 2 && this.wait >= 3.0 { "next" } else { #{ act: ["press", 0.5, if this.phase == "turn" { 1.3 } else { 1.47 }], aim: 2.8 } } }
+        "send" => {
+            if this.picked == "" { return #{ act: ["spot", "end"], aim: 1.2 }; }
+            // A land that needs mending, and one more to gather in
+            let to = 0; let least = 100;
+            for i in 0..this.open { let n = this.lands[i].p; for w in this.jobs.values() { if w != () && w[0] == i { n += 30; } } if n < least { least = n; to = i; } }
+            ["spot", "land" + to]
+        }
+        "job" => {
+            let all = this.jobs_here();
+            #{ act: ["spot", if this.jobs.len() % 3 == 2 { "gather" } else { all[0].id }], aim: 1.2 }
+        }
+        "news" => (),
+        _ => "next"
+    }
 }

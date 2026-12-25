@@ -59,7 +59,8 @@ test('a game\'s help shows a numbered picture with each line of how to play it',
     await expect(steps).toHaveCount(how.length);
     for (const [i, line] of how.entries()) {
         const step = steps.nth(i);
-        await expect(step).toContainText(line);
+        // (Words in bold are written in ** and shown without them)
+        await expect(step).toContainText(line.replaceAll('**', ''));
         await expect(step).toHaveAttribute('role', 'listitem');
         await expect(step.locator('img')).toHaveAttribute('src', `/img/games/gloop/${i + 1}.webp`);
         await expect(step.locator('b')).toHaveText(`${i + 1}`);

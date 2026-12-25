@@ -31,7 +31,7 @@ Start with short words and letters that show up often.
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/codebreaker/4.webp" ratio="0.714">
 
-Letters on a green background are given. The first level gives you more.
+Letters on a green background are given. The first level gives you more. **Hint** finds a wrong guess, or tells you about a letter.
 
 </app-guide-step>
 </app-guide>
@@ -44,9 +44,9 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 ## Controls
 
-On a keyboard: move with the arrow keys and press Enter to choose a letter, then type your guess.
+On a keyboard: move with the arrow keys and press Enter to choose a letter, then type your guess. Press ? for a hint.
 
-With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose a letter. RB goes to the alphabet and back. Start pauses, and LB takes back a step.
+With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose a letter. RB goes to the alphabet and back, and Y gives a hint. Start pauses, and LB takes back a step.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>

@@ -41,6 +41,8 @@ fn draw_talk() {
     let line = this.talk[this.said];
     let who = content("people")[line[0]];
     if who.right == () { who.right = line[0] != "you"; }
+    // (In a demo the computer plays the hero, a blue goo, so nobody watching is "You")
+    if demo() && (line[0] == "you" || who.who == "You") { who.who = "Blue"; }
     if who.mood == () { who.mood = "happy"; }
     who.name = "talk " + line[0]; who.says = line[1]; who.y = high - 0.47; who.h = 0.31; who.box = paint("light"); who.ink = paint("ink");
     // (One with clothes is drawn first, wearing them, and the box with what they say comes over it)

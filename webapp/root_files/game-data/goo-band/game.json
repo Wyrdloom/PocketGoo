@@ -28,6 +28,7 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Start a new band? You'll lose this one, its songs, and everybody who joined.",
     "settings": {},
     "levels": [],

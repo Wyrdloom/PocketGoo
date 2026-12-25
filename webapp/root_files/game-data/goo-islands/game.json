@@ -33,6 +33,7 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Start on a new sea? You'll lose your islands, boats, and coins.",
     "settings": {
         "coins": 40,

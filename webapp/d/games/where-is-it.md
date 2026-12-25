@@ -26,7 +26,7 @@ Press **Check** to see where it really is, and how far away you were.
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/where-is-it/3.webp" ratio="1.282">
 
-Within 250 km scores 1,000 points. There are five places in a game.
+Within 250 km scores 1,000 points. **Clue** draws a circle around where to look, for half the points.
 
 </app-guide-step>
 </app-guide>
@@ -39,9 +39,9 @@ Everyone gets the same daily game, and a new one starts at midnight. Press **New
 
 ## Controls
 
-On a keyboard: move the pin with the arrow keys, press C to check, and N for the next place.
+On a keyboard: move the pin with the arrow keys, press C to check, H for a clue, and N for the next place.
 
-With a controller, on a phone or a computer: move the pin with the stick or D-pad, press A to check, and Y for the next place. Start pauses.
+With a controller, on a phone or a computer: move the pin with the stick or D-pad, press A to check, X for a clue, and Y for the next place. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>

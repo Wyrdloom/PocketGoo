@@ -5,26 +5,29 @@
     "description": "Gather planks in your color, build bridges from island to island, and get to the flag before the other goos.",
     "keywords": "bridge, race, planks, build, run, islands, rivals, 3d",
     "how": [
-        "Put your finger down and slide it to walk. Your goo picks up the blue planks it walks over.",
+        "Put your finger down and slide it to walk. Your goo picks up the flat blue planks it walks over. Logs and pairs of slats are for the others.",
         "Walk out over the water, and your planks are laid in front of you one at a time.",
-        "Out of planks? Go back for more. New ones appear where you took the last.",
-        "You can only cross on planks of your own color. Laying yours over somebody else's uses one up.",
+        "Out of planks? Go back for more. New ones appear where you took the last. A golden stack gives 4 to whoever comes first.",
+        "You can only cross on your own planks and on gray stones. Laying yours over somebody else's uses one up.",
         "Bump into a goo that carries fewer planks than you, and it drops them all. Watch out for those with more than you.",
-        "Be the first to reach the flag to win the race."
+        "Be the first to reach the flag to win the race. Coming second lets you go on too, with two stars. The map takes you back to any race for more."
     ],
     "tips": [
         "Take enough planks to finish a bridge in one or two trips.",
         "Pick a bridge nobody else is building.",
+        "A bridge with stones in it takes half as many planks, but the others know that too.",
+        "When a ball rolls across an island, wait for it to pass. It knocks half your planks away.",
         "A goo that just dropped its planks can't be bumped again for a moment.",
         "Early on, stay away from goos with tall stacks."
     ],
-    "keys": "Walk with the arrow keys or W, A, S, D.",
-    "pad_how": "Walk with the stick or D-pad.",
+    "keys": "Walk with the arrow keys or W, A, S, D. M opens the map.",
+    "pad_how": "Walk with the stick or D-pad. Y opens the map.",
     "pad": {
-        "rb": ""
+        "rb": "", "y": "m"
     },
     "background": "low",
     "height": 1.55,
+    "demo": true,
     "undo": false,
     "daily": false,
     "timer": false,
@@ -54,12 +57,16 @@
         "shade": "#1d1538c8",
         "button": "#2f6fb3",
         "bad": "#b3303a",
-        "star": "#ffc928",
+        "star": "#ffc928", "good": "#3f9f4a", "stone": "#c9c4d6",
+        "sky1": "#ef8a5c", "low1": "#ffdcb4", "sea1": "#e88f5a", "grass1": "#d8b24a", "sand1": "#c98f5f", "leaves1": "#5f9f4a", "rock1": "#a8705f",
+        "sky2": "#6fa8e6", "low2": "#eef6ff", "sea2": "#5f9fd6", "grass2": "#f2f7ff", "sand2": "#b9cbe0", "leaves2": "#7fb8b0", "rock2": "#90a4c4",
+        "sky3": "#1c1950", "low3": "#5f4a9a", "sea3": "#3a2f8c", "grass3": "#3f7a68", "sand3": "#7a6aa8", "leaves3": "#b0508f", "rock3": "#6f629c",
         "faint": "#cfc8d6",
         "stick": "#ffffff60",
         "petal": "#ffe0f0"
     },
     "sounds": {
+  "cheer": {"wave": "noise", "from": 700, "to": 1500, "time": 1.4, "volume": 0.3, "rise": 0.25, "hold": 0.3, "muffle": 2600},
         "pick": {
             "wave": "sine",
             "from": 520,
@@ -67,6 +74,7 @@
             "time": 0.06,
             "volume": 0.14
         },
+        "gold": { "wave": "triangle", "from": 620, "to": 1240, "time": 0.2, "volume": 0.24 },
         "lay": {
             "wave": "triangle",
             "from": 300,

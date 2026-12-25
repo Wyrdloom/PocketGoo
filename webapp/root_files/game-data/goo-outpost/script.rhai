@@ -4,10 +4,12 @@
 // The ten nights are in `content`: `foes` in the order they land (foe*3 for three, | for a pause), the `sides` they land on in
 // degrees (0 is nearest to you, 90 the right), a `twist` (flood, fog, dark, or ship), and `post`, a fair outpost for that day,
 // for whoever gets there without one of their own. After those, nights are put together from `later` and never end.
+// Every day a `crate` has washed up somewhere, and from the second on a `lost` goo waits to be found, who then follows with a
+// lantern, gathers, and throws. `saved` are the days whose lost goo has been found: they stay by the lighthouse.
 // `dawns` keeps the best outpost you've had on each morning, to go back to when the light goes out or from the map.
 
 fn start(puzzle) {
-    let game = #{ stars: [], reached: 1, dawns: [], talk: [], said: 0, told: [], quiet: 0.0, before: "day", won: 0, beaten: 0, time: 0.0, pan: 0.0 };
+    let game = #{ stars: [], reached: 1, dawns: [], talk: [], said: 0, told: [], quiet: 0.0, before: "day", won: 0, saved: [], beaten: 0, time: 0.0, pan: 0.0 };
     game.build();
     game.new_day(1);
     game
@@ -60,6 +62,11 @@ fn new_day(n) {
     this.tonight = a_night(n);
     this.clock = this.tonight.day;
     this.hp = this.full();
+    let a = luck(n * 7 + 3) * 6.283;
+    this.crate = #{ x: round2(sin(a) * 8.8), z: round2(cos(a) * 8.8) };
+    let b = a + 2.0 + luck(n * 5 + 1) * 2.2;
+    let found = (this.saved ?? []).contains(n);
+    this.lost = if n < 2 { () } else { #{ who: n % content("strays").len(), found: found, fire: 0.0, x: if found { 0.9 } else { round2(sin(b) * 8.6) }, z: if found { 5.9 } else { round2(cos(b) * 8.6) } } };
     this.tell("night" + n);
 }
 
@@ -203,6 +210,34 @@ fn on_spot(id) {
 
 fn dusk() { this.phase = "night"; this.coming = this.tonight.wave; this.night = 0.0; sound("night"); rise(this.tonight.name, 0.5, 0.42, 0.085, "light"); }
 
+/* ---- What the day brings: a crate from the sea, and a goo who's lost ---- */
+
+fn finds(seconds) {
+    if this.crate != () && this.dizzy <= 0.0 && distance(this.crate.x, this.crate.z, this.x, this.z) < 1.1 {
+        let more = 8 + min(this.day, 10) * 2;
+        let c = this.crate; this.crate = ();
+        switch this.day % 3 {
+            1 => { this.wood += more; this.say_at(c, "+" + more + " wood!", "gold"); }
+            2 => { this.stone += more; this.say_at(c, "+" + more + " stone!", "gold"); }
+            _ => { this.wood += more / 2; this.stone += more / 2; this.say_at(c, "+" + more / 2 + " of both!", "gold"); }
+        }
+        let at = on_screen(c.x, 0.5, c.z); if at != () { burst(at.x, at.y, "gold", 30); }
+        sound("build");
+    }
+    if this.lost == () { return; }
+    let l = this.lost;
+    let far = distance(l.x, l.z, this.x, this.z);
+    if l.found != true {
+        if far > 1.3 { return; }
+        this.lost.found = true;
+        if this.saved == () { this.saved = []; }
+        if !this.saved.contains(this.day) { this.saved.push(this.day); }
+        this.say_at(l, content("strays")[l.who].says, "light"); sound("dawn");
+        return;
+    }
+    if far > 1.25 { let by = min(4.4 * seconds, far - 1.2) / far; this.lost.x += (this.x - l.x) * by; this.lost.z += (this.z - l.z) * by; }
+}
+
 /* ---- Each moment ---- */
 
 fn on_frame(seconds) {
@@ -217,6 +252,7 @@ fn on_frame(seconds) {
     if !this.playing() { return true; }
     this.walk(seconds);
     this.gather(seconds);
+    this.finds(seconds);
     this.pay(seconds);
     this.huts(seconds);
     this.fly(seconds);
@@ -283,10 +319,12 @@ fn gather(seconds) {
         this.work = 0.3;
         this.nodes[i].left -= 1;
         if n.left == 1 { this.nodes[i].back = this.time + 16.0; }
-        if n.kind == "tree" { this.wood += 1; sound("chop"); } else { this.stone += 1; sound("mine"); }
+        // (With somebody along to carry, there's twice as much)
+        let much = if this.lost != () && this.lost.found == true { 2 } else { 1 };
+        if n.kind == "tree" { this.wood += much; sound("chop"); } else { this.stone += much; sound("mine"); }
         this.look();
         let at = on_screen(n.x, 1.0, n.z);
-        if at != () { burst(at.x, at.y, if n.kind == "tree" { "leaves" } else { "rock2" }, 6); rise("+1", at.x, at.y - 0.05, 0.045, "light"); }
+        if at != () { burst(at.x, at.y, if n.kind == "tree" { "leaves" } else { "rock2" }, 6); rise("+" + much, at.x, at.y - 0.05, 0.045, "light"); }
     }
 }
 
@@ -402,6 +440,10 @@ fn sees(s) { this.tonight.twist != "fog" || distance(s.x, s.z, this.x, this.z) <
 fn guard(seconds) {
     this.fire = max(this.fire - seconds, 0.0);
     if this.fire <= 0.0 && this.dizzy <= 0.0 { let f = this.closest(this.x, this.z, 4.6); if f != () { this.fire = 0.6; this.way = atan(f.x - this.x, f.z - this.z).to_degrees(); this.shoot(this.x, 0.5, this.z, f, 0.8 + this.sites[0].level * 0.4, true); } }
+    if this.lost != () && this.lost.found == true {
+        this.lost.fire = max(this.lost.fire - seconds, 0.0);
+        if this.lost.fire <= 0.0 { let f = this.closest(this.lost.x, this.lost.z, 4.2); if f != () { this.lost.fire = 1.1; this.shoot(this.lost.x, 0.5, this.lost.z, f, 0.7, true); } }
+    }
     for i in 1..7 {
         let s = this.sites[i];
         if s.level == 0 { continue; }
@@ -457,6 +499,91 @@ fn fly(seconds) {
     }
 }
 
+/* ---- A demo ---- */
+
+// A night well into the story, with the outpost its data gives for that day, which still has room to build
+fn watch_start() {
+    this.first = [3, 5, 6, 7, 9][random(5)];
+    this.stars = [];
+    for i in 1..this.first { this.stars.push(3); }
+    this.reached = this.first;
+    this.told = []; this.talk = []; this.said = 0; this.dawns = [];
+    this.new_day(this.first);
+    this.ended = 0; this.mapped = false; this.second = false;
+}
+
+// Where to walk by day: to whatever the next thing to build needs, and then to its ring
+fn demo_build() {
+    // A hut, a tower, a quarry, another tower, and then whatever has the lowest level
+    let next = -1;
+    for i in [7, 1, 4, 8] { if this.sites[i].level == 0 { next = i; break; } }
+    if next < 0 {
+        let least = 99;
+        for i in 0..this.sites.len() {
+            let s = this.sites[i];
+            let rank = s.level * 2 + if i == 0 || i > 6 { 1 } else { 0 };
+            if cost(s) != () && rank < least { least = rank; next = i; }
+        }
+    }
+    if next < 0 { return (); }
+    let s = this.sites[next];
+    let c = cost(s);
+    let kind = if c[0] - s.paid[0] > this.wood { "tree" } else if c[1] - s.paid[1] > this.stone && this.tonight.twist != "flood" { "rock" } else { "" };
+    if kind == "" { return ring_of(s); }
+    let best = 999.0; let at = ();
+    for n in this.nodes {
+        let far = distance(n.x, n.z, this.x, this.z);
+        if n.kind == kind && n.left > 0 && far < best { best = far; at = [n.x, n.z]; }
+    }
+    // (Beside it is near enough)
+    if at == () || best <= 1.3 { [this.x, this.z] } else { at }
+}
+
+// By night, a step back from whoever's too close, and else between the lighthouse and the nearest
+fn demo_guard() {
+    let f = this.closest(this.x, this.z, 99.0);
+    let near = (); let least = 999.0;
+    for o in this.foes { let out = distance(o.x, o.z, 0.0, 0.0); if out < least { least = out; near = o; } }
+    if f != () && distance(f.x, f.z, this.x, this.z) < 1.6 { return [this.x * 2.0 - f.x, this.z * 2.0 - f.z]; }
+    if near == () { return [this.x, this.z]; }
+    let far = max(distance(near.x, near.z, 0.0, 0.0), 0.1);
+    [near.x / far * 2.6, near.z / far * 2.6]
+}
+
+// It's asked at every moment, and walks with a thumb on the stick
+fn next_press() {
+    if this.talking() { this.pull = [0.0, 0.0]; this.go_on(); return ["wait", 0.1]; }
+    if this.phase == "map" {
+        let n = min(this.reached, 11);
+        return #{ act: ["spot", if n > 10 { "far" } else { "stop" + n }], aim: 1.2, rest: 0.8 };
+    }
+    if this.phase == "won" || this.phase == "lost" {
+        this.pull = [0.0, 0.0];
+        if this.wait > 0.0 { return (); }
+        if this.ended == 0 { this.ended = 1; return ["wait", 1.5]; }
+        // (Two nights, and then another game begins. The map is looked at between them)
+        if this.second == true { return "next"; }
+        if !this.mapped && this.phase == "won" { this.mapped = true; return #{ act: ["spot", "map"], aim: 1.2, rest: 1.5 }; }
+    }
+    if this.phase == "won" || this.phase == "lost" { return #{ act: ["spot", "on"], aim: 1.2, rest: 0.8 }; }
+    // (A new day or night is counted once it begins)
+    if this.ended == 1 { this.ended = 0; this.second = true; }
+    let to = ();
+    if this.phase == "day" {
+        to = this.demo_build();
+        // (It doesn't wait for dark: there's a fight to get on with)
+        if to == () || this.tonight.day - this.clock > 24.0 { this.pull = [0.0, 0.0]; return #{ act: ["spot", "defend"], aim: 0.8, rest: 0.5 }; }
+    } else {
+        to = this.demo_guard();
+    }
+    let dx = to[0] - this.x; let dz = to[1] - this.z;
+    // Around the lighthouse
+    if distance(this.x, this.z, 0.0, 0.0) < 1.7 && dx * this.x + dz * this.z < 0.0 { let turn = dx; dx = -this.z; dz = this.x; }
+    let long = distance(0, 0, dx, dz);
+    if long < 0.45 { this.demo_steer(0.0, 0.0); } else { this.demo_steer(dx / long, dz / long); }
+    ["wait", 0.06]
+}
+
 fn finished() { false }
 fn status() { if this.phase == "map" { return "Map of nights"; } (if this.phase == "night" { "Night " } else { "Day " }) + this.day + ", " + this.tonight.name + ". " + this.wood + " wood, " + this.stone + " stone, lighthouse " + this.hp + " of " + this.full() }
 
@@ -485,6 +612,7 @@ fn draw() {
     for s in this.tonight.sides { let a = s * 0.0174533; raft(sin(a) * 14.6, cos(a) * 14.6, s); }
     for n in this.nodes { this.draw_node(n); }
     for i in 0..this.sites.len() { this.draw_site(i); }
+    this.draw_finds(dark);
     for f in this.foes {
         let s = wide(f.kind);
         let away = f.loot != ();
@@ -499,6 +627,39 @@ fn draw() {
     // The ship: nearer all night, and then at the beach for good
     if this.day > 10 || (this.day == 10 && this.phase != "lost") { this.ship(if this.day > 10 || this.phase == "won" { 1.0 } else if this.phase == "night" { this.night / this.tonight.lasts } else { 0.0 }); }
     this.over();
+}
+
+// The crate, whoever is lost or follows along, and those who were found before, around the lighthouse
+fn draw_finds(dark) {
+    if this.crate != () {
+        let c = this.crate;
+        solid_block(#{ x: c.x, y: 0.36, z: c.z, w: 0.8, h: 0.62, d: 0.7, turn: 24, round: 0.05, color: "wood", look: "wood" });
+        solid_block(#{ x: c.x, y: 0.7, z: c.z, w: 0.86, h: 0.12, d: 0.76, turn: 24, round: 0.03, color: "dark", look: "wood" });
+        solid_star(#{ x: c.x, y: 1.35 + wave(2.4, 0.0) * 0.08, z: c.z, size: 0.42, d: 0.12, tilt: -30, turn: this.time * 60.0, color: "gold", look: "glow" });
+    }
+    let all = content("strays");
+    if this.lost != () && this.pan < 0.5 {
+        let l = this.lost; let who = all[l.who]; let found = l.found == true;
+        solid_goo(#{ name: "lost", x: l.x, y: if found { 0.0 } else { abs(wave(4.0, 1.0)) * 0.16 }, z: l.z, w: 0.68, h: 0.68, color: who.color, turn: if found { atan(this.x - l.x, this.z - l.z).to_degrees() } else { 0 }, mood: if !found { "worried" } else if this.phase == "night" { "angry" } else { "joy" }, wears: who.wears });
+        solid_ball(#{ x: l.x + 0.42, y: 0.42, z: l.z + 0.12, size: 0.2, color: "lamp", look: "glow" });
+    }
+    let k = 0;
+    for day in this.saved ?? [] {
+        if day == this.day || k > 7 { continue; }
+        let a = -0.5 - k * 0.27; let who = all[day % all.len()];
+        solid_goo(#{ name: "saved" + k, x: sin(a) * 2.35, y: if this.phase == "won" { abs(wave(6.0, k)) * 0.2 } else { 0.05 }, z: cos(a) * 2.35, w: 0.46, h: 0.46, color: who.color, turn: a.to_degrees() + 25, mood: if this.phase == "won" { "joy" } else if dark { "worried" } else { "happy" }, wears: who.wears });
+        k += 1;
+    }
+}
+
+// Where to look for them, at the edge of the view when they're outside it
+fn point_out(it, picture, color) {
+    let at = on_screen(it.x, 1.2, it.z);
+    let x = if at == () { 0.5 } else { limit(at.x, 0.075, 0.925) };
+    let y = if at == () { 1.32 } else { limit(at.y - 0.06, 0.3, 1.32) };
+    let s = 0.066 + wave(3.0, x) * 0.004;
+    oval(x - s / 2.0, y - s / 2.0, s, s, "light");
+    sign(picture, x - 0.021, y - 0.021, 0.042, 0.042, color);
 }
 
 fn raft(x, z, way) {
@@ -673,6 +834,8 @@ fn over() {
         rect(0.75, 0.12, 0.22, 0.08, 0.04, "shade");
         sign("sun", 0.77, 0.135, 0.052, 0.052, "gold"); text("" + max(this.clock.ceiling().to_int(), 0), 0.89, 0.162, 0.046, if this.clock < 6.0 { "gold" } else { "light" });
         this.look();
+        if this.crate != () { point_out(this.crate, "star", "gold"); }
+        if this.lost != () && this.lost.found != true { point_out(this.lost, "heart", "bad"); }
         let here = this.beside();
         for i in 0..this.sites.len() {
             let s = this.sites[i];

@@ -288,3 +288,27 @@ fn no_press_after_the_last_move_loses_the_win() {
         assert!(won);
     });
 }
+
+#[test]
+fn a_demo_plays_match_after_match_by_itself() {
+    let mut game = open("goo-hockey", 0, 3).unwrap();
+    // (The goos behind the menu aren't it)
+    game.set_demo(true);
+    game.frame(0.04).unwrap();
+    let table = game.state()["table"].as_u64().unwrap();
+    for n in 0..2 {
+        let mut frames = 0;
+        while game.state()["phase"] != "over" {
+            game.frame(0.04).unwrap();
+            frames += 1;
+            assert!(frames < 20_000, "match {n} never ended: {}", game.state());
+            assert!(!game.pointer(PointerPhase::Down, 0.5, 0.95).unwrap());
+        }
+        let state = game.state();
+        assert_eq!([state["pads"][0]["level"].clone(), state["pads"][1]["level"].clone()], [json!(3), json!(3)], "it isn't the hardest goo at both ends");
+        assert_eq!(state["show"], false);
+        for _ in 0..200 { game.frame(0.04).unwrap(); }
+        assert_ne!(game.state()["phase"], "over", "no next match began");
+        assert_eq!(game.state()["table"].as_u64().unwrap(), (table + n + 1) % 8);
+    }
+}

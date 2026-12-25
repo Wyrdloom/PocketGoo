@@ -2,7 +2,7 @@
 
 mod common;
 use common::*;
-use fabric_engine_web::{Player, Random};
+use fabric_engine_web::{Player, PointerPhase, Random};
 use serde_json::{Value, json};
 
 const COURTS: usize = 8;
@@ -248,4 +248,32 @@ fn no_press_after_the_last_move_loses_the_win() {
         });
         assert!(won);
     });
+}
+
+#[test]
+fn a_demo_plays_match_after_match_by_itself() {
+    let mut game = open("goo-duel", 0, 3).unwrap();
+    // (Pressed in the middle of somebody's two-player match, which it leaves)
+    press_spot(&mut game, "two");
+    press_spot(&mut game, "play");
+    game.set_demo(true);
+    let (mut used, mut frames, mut planned) = (std::collections::BTreeSet::new(), 0, false);
+    for court in 0..2 {
+        while game.state()["vs"]["screen"] != "over" || game.state()["vs"]["arena"] != court {
+            game.frame(0.05).unwrap();
+            let state = game.state();
+            planned |= state["phase"] == "plan" && state["plans"][0].as_array().unwrap().len() == 2;
+            if state["phase"] == "show" {
+                for side in 0..2 { for m in state["plans"][side].as_array().unwrap() { used.insert(format!("{side} {}", m[0].as_str().unwrap())); } }
+                skip_ahead(&mut game);
+            }
+            frames += 1;
+            assert!(frames < 20_000, "court {court} never ended: {state}");
+            assert!(!game.pointer(PointerPhase::Down, 0.5, 0.95).unwrap());
+        }
+        assert_eq!(game.state()["vs"]["foe"], 3, "it isn't the hardest goo");
+        assert_eq!(game.state()["vs"]["mode"], "solo");
+    }
+    assert!(planned, "blue's moves weren't put in one at a time");
+    for side in 0..2 { for trick in ["step", "leap", "jet", "ring", "shield"] { assert!(used.contains(&format!("{side} {trick}")), "{used:?}"); } }
 }

@@ -518,6 +518,8 @@ fn make(plan) {
         for k in 0..squares.len() { let l = t[4].sub_string(k, 1); words += if taken.contains(squares[k]) { l.to_lower() } else { l }; }
         made.trains[i][4] = words;
     }
+    // (Whether the trains can all get home was found out when its try was noted in game.json)
+    if plan.known { return made; }
     let board = build(made);
     if board.bad != "" { return; }
     board.most = 4;
@@ -776,6 +778,43 @@ fn guide_now() {
     }
     ()
 }
+
+/* ---- The demo ---- */
+
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    let next = this.trek_demo(); if next != () { return next; }
+    if this.seen_level != this.trek.level { this.seen_level = this.trek.level; this.tried = -1; return ["wait", 1.6]; }
+    let b = this.b;
+    if this.run != () {
+        if this.run.bump != () || this.run.home == this.run.trains.len() { return (); }
+        // The cows are up before the trains come, unless it counts on waiting for them
+        if this.plan != () && !this.plan.asleep { for i in 0..b.cows.len() { if this.run.cows[i].up == -1 && this.shows("cow" + i) { return #{ act: ["spot", "cow" + i], aim: 0.3, rest: 0.1 }; } } }
+        let turn = this.guide_now();
+        if turn != () { return this.turn_press(turn[0], 0.3, 0.1); }
+        // Nothing left to turn, so they can hurry
+        let beat = this.run.beat;
+        if !this.quick && beat > 3 && this.plan != () && !this.plan.list.some(|l| l[3] > beat) { return #{ act: ["spot", "quick"], aim: 0.5, rest: 0.2 }; }
+        return ();
+    }
+    if this.bumps > 1 { return "next"; }
+    // Track that's missing is drawn in one go, from the square before it to the one after
+    for i in 0..b.fix.len() {
+        let f = b.fix[i]; let c = b.cells[f[0]];
+        if c != () && (c.p.contains([f[1], f[2]]) || c.p.contains([f[2], f[1]])) { continue; }
+        if this.tried == i { this.give_hint(); return ["wait", 0.6]; }
+        this.tried = i;
+        let way = [b.next_to(f[0], f[1]), f[0], b.next_to(f[0], f[2])];
+        for k in i + 1..b.fix.len() { let g = b.fix[k]; if g[0] != way[way.len() - 1] || b.next_to(g[0], g[1]) != way[way.len() - 2] { break; } way.push(b.next_to(g[0], g[2])); }
+        let act = ["pull"]; for q in way { act += this.seen_at(q % b.w + 0.5, 0.0, q / b.w + 0.5); }
+        return #{ act: act, aim: 0.9, rest: 0.6 };
+    }
+    let turn = this.guide_now();
+    if turn != () { return this.turn_press(turn[0], 0.7, 0.4); }
+    #{ act: ["spot", "depart"], aim: 0.9, rest: 0.4 }
+}
+fn shows(id) { for s in this.spots() { if s.id == id { return true; } } false }
+fn turn_press(q, aim, rest) { if !this.shows("q" + q) { this.turn_points(q); return ["wait", rest]; } #{ act: ["spot", "q" + q], aim: aim, rest: rest } }
 
 /* ---- Pressing ---- */
 

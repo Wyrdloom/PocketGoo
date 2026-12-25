@@ -7,7 +7,7 @@
     "keywords": "infection, territory, two players, computer",
     "how": [
         "Tap one of your blobs, then a cell to spread to.",
-        "A filled dot is right beside it: the blob stays and grows a new one. A ring is two cells away: the blob leaps there and leaves its cell.",
+        "A pale goo shows a cell right beside it: the blob stays and grows a new one there. An arrow points two cells away: the blob leaps there and leaves its cell.",
         "Any of the other side's blobs beside where you land become yours.",
         "When the board is full, the most blobs wins."
     ],
@@ -19,15 +19,17 @@
     "keys": "Move with the arrow keys and press Enter to choose a blob, then Enter again where it should go.",
     "background": "backdrop",
     "backdrop": "meadow",
+    "height": 1.26,
     "daily": false,
+    "demo": true,
     "timer": false,
     "solved": "You win!",
-    "levels": [{"name": "Easy", "ahead": 1}, {"name": "Medium", "ahead": 2}, {"name": "Hard", "ahead": 3}, {"name": "Two players", "ahead": 0}],
+    "levels": [{"name": "Easy", "rival": 0, "ahead": 1}, {"name": "Medium", "rival": 1, "ahead": 2}, {"name": "Hard", "rival": 2, "ahead": 3}, {"name": "Two players", "ahead": 0}],
     "colors": {
+        "blue": "#2f8bff", "red": "#e5483f", "sprig": "#46b83f", "marl": "#e0568f", "king": "#8a35c9", "leaf": "#2f8f35", "gold": "#ffc928",
+        "shade": "#181d4ad8", "panel": "#ffffff", "light": "#ffffff",
         "backdrop": "#bfe4ff", "frame": "#7a58c8a6", "paper": "#ffffff33",
         "ink": "#3a2d3f",
-        "me": "#e2574c",
-        "you": "#4a90d9",
         "glow": "#ffd97a",
         "crown": "#ffd97a",
         "key": "#5b4f63",
@@ -37,14 +39,41 @@
         "board": "#ffffff70",
         "board2": "#e6dcff70",
         "line": "#ffffff40",
-        "ghost1": "#e2574c80", "ghost2": "#4a90d980", "dot": "#c4202c99"
+        "ghost1": "#2f7ce0b0", "ghost2": "#ee4a40b8", "dot": "#c4202c99"
     },
     "pictures": {},
     "sounds": {
         "place": { "wave": "triangle", "from": 320, "to": 240, "time": 0.1, "volume": 0.35 },
+        "careful": { "wave": "triangle", "from": 520, "to": 700, "time": 0.14, "volume": 0.3 },
+        "lose": { "wave": "sine", "from": 360, "to": 180, "time": 0.5, "volume": 0.3 },
         "take": { "wave": "sine", "from": 300, "to": 520, "time": 0.12, "volume": 0.35 },
         "win": { "wave": "triangle", "from": 440, "to": 880, "time": 0.3, "volume": 0.4 }
     },
-    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 7, "cols": 7, "fill": "board", "fill2": "board2", "line": "line"}],
+    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.27, "w": 0.98, "h": 0.98, "rows": 7, "cols": 7, "fill": "board", "fill2": "board2", "line": "line"}],
+    "content": {
+        "rivals": [
+            { "who": "Sprig", "color": "sprig", "eyes": "slits", "hat": "leaf", "hat_color": "leaf", "lines": {
+                "start": ["Spreading is what I do best!", "I'm going to be everywhere!", "Tag! You're goo!"],
+                "good": ["Now you're all me!", "Join the leaf club!"],
+                "ouch": ["Hey, give them back!", "They liked it here!"],
+                "win": ["I'm the whole floor!"],
+                "lose": ["You're everywhere! It tickles."]
+            } },
+            { "who": "Granny Marl", "color": "marl", "eyes": "slits", "hat": "cloud", "hat_color": "#ffffff", "lines": {
+                "start": ["No jumping on the good carpet, dear.", "Slow and sticky, dear.", "I raised nine. I know about spreading."],
+                "good": ["Come to Granny, all of you.", "There's always room for more, dear."],
+                "ouch": ["Taking my little ones, dear? Really?", "I'll have those back by supper."],
+                "win": ["A full house, dear. Just how I like it."],
+                "lose": ["You've filled the house, dear. Well done."]
+            } },
+            { "who": "King of Gloom", "color": "king", "eyes": "slits", "hat": "crown", "hat_color": "gold", "lines": {
+                "start": ["Gloom spreads. It's what it does.", "Every square will be mine. Politely.", "Jump, if you dare leave a hole."],
+                "good": ["Gloom, gloom, and more gloom.", "They look better in purple."],
+                "ouch": ["My loyal goos! Were they?", "An outrage. A tidy one."],
+                "win": ["All is gloom. I should feel happier."],
+                "lose": ["Driven out by a cheerful goo. Again."]
+            } }
+        ]
+    },
     "settings": {}
 }

@@ -691,3 +691,31 @@ fn draw() {
     this.draw_note(0.2);
     this.draw_talk();
 }
+
+/* ---- A demo ---- */
+// A day at a café that has nearly everything: each order is told, made from memory, and served, and something is bought at the end
+
+fn watch_start() { this.watch_set(0); this.talk = []; this.coins = 60 + random(200); this.day = 20 + random(30); this.set_shelf(); this.open_day(); }
+fn next_press() {
+    switch this.phase {
+        // (As long as it takes to read)
+        "tell" => #{ act: ["spot", "got"], aim: 2.6 },
+        "make" => {
+            let want = this.who[this.at].want; let has = this.tray;
+            if has.cup != want.cup { return ["spot", "put cups " + want.cup]; }
+            if has.drink != want.drink { return ["spot", "put drinks " + want.drink]; }
+            for id in want.tops { if !has.tops.contains(id) { return ["spot", "put tops " + id]; } }
+            if has.treat != want.treat { return ["spot", "put treats " + want.treat]; }
+            ["spot", "serve"]
+        }
+        "close" => { this.acts += 1; if this.acts > 1 { "next" } else { #{ act: ["spot", "shop"], aim: 3.0 } } }
+        "shop" => {
+            this.acts += 1;
+            if this.acts > 4 { return "next"; }
+            let list = this.things_page();
+            for i in 0..list.len() { if !(list[i].id in this.own) && list[i].cost <= this.coins { return #{ act: ["spot", "thing" + (this.page * 8 + i)], aim: 1.2, rest: 2.0 }; } }
+            #{ act: ["spot", if this.acts == 4 { "thing" + (this.page * 8 + 1) } else { "page" }], rest: 1.6 }
+        }
+        _ => ()
+    }
+}

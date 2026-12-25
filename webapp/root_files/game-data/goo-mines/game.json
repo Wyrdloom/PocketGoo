@@ -1,6 +1,7 @@
 {
     "name": "Goo Mines",
     "order": 6,
+    "demo": true,
     "category": "Puzzle",
     "icon": "flag",
     "description": "Goos sleep all over the field. Wake the friendly ones and leave the grumpy ones be. The numbers tell you which, so you never have to guess.",
@@ -14,7 +15,8 @@
     "tips": [
         "When a number has as many goos around it as it says, all of them are grumpy.",
         "When a number already has all its flags, everything else around it is safe.",
-        "Compare two numbers side by side. What one of them sees and the other doesn't often settles a cell."
+        "Compare two numbers side by side. What one of them sees and the other doesn't often settles a cell.",
+        "**Hint** shows which numbers to look at. Press it again to see what they settle."
     ],
     "keys": "Move with the arrow keys, press Enter to wake a goo, and F to flag it.",
     "pad_how": "Move with the stick or D-pad, press A to wake a goo, and X to flag it.",
@@ -31,9 +33,14 @@
         { "name": "Large", "rows": 14, "cols": 14, "mines": 38 }
     ],
     "colors": {
-        "backdrop": "#bfe4ff", "frame": "#2f86d6a6", "paper": "#ffffff59",
+        "backdrop": "#bfe4ff",
+        "frame": "#2f86d6a6", "weave": "#7fb3d02e",
+        "paper": "#f2fbf4d9",
         "ink": "#3a2d3f",
-        "cover": "#7cc4ef", "nest": "#a9d67e66", "marked": "#f2b04c", "grumpy": "#d8483c",
+        "cover": "#7cc4ef",
+        "nest": "#a9d67ea6",
+        "marked": "#f2b04c",
+        "grumpy": "#d8483c",
         "line": "#ffffffa6",
         "hit": "#ff9d8ed9",
         "goo": "#5fae3a",
@@ -46,7 +53,10 @@
         "near5": "#8a3a0c",
         "near6": "#0f6f73",
         "near7": "#2b2433",
-        "near8": "#5a5266"
+        "near8": "#5a5266",
+        "hint": "#f07d1a",
+        "hint2": "#8a4fe0",
+        "note": "#ffffffd9"
     },
     "pictures": {
         "flagpic": [{"kind": "rect", "x": 0.18, "y": 0.0, "w": 0.12, "h": 1.0, "color": "tint"}, {"kind": "polygon", "x": 0, "y": 0, "w": 1, "h": 1, "points": [[0.3, 0.05], [0.95, 0.3], [0.3, 0.56]], "color": "tint"}],
@@ -63,7 +73,31 @@
     },
     "pieces": [
         { "type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 9, "cols": 9, "line": "line" },
-        { "type": "button", "id": "flag", "picture": "flagpic", "text": "Flag", "x": 0.3, "y": 1.02, "w": 0.4, "h": 0.11, "key": "g", "fill": "tool", "color": "tooltext" }
+        {
+            "type": "button",
+            "id": "flag",
+            "picture": "flagpic",
+            "text": "Flag",
+            "x": 0.24,
+            "y": 1.02,
+            "w": 0.22,
+            "h": 0.11,
+            "key": "g",
+            "fill": "tool",
+            "color": "tooltext"
+        },
+        {
+            "type": "button",
+            "id": "hint",
+            "text": "Hint",
+            "x": 0.015,
+            "y": 1.02,
+            "w": 0.21,
+            "h": 0.11,
+            "key": "h",
+            "fill": "tool",
+            "color": "tooltext"
+        }
     ],
     "settings": {}
 }

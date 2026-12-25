@@ -2,6 +2,7 @@
  "name": "Two Goos",
  "category": "Puzzle",
  "order": 0,
+ "demo": true,
  "icon": "users",
  "description": "Two goos, tied by taffy: one swipe moves them both, and both must get home at once. 40 islands, then more without end.",
  "keywords": "two characters, move together, twins, mirror, sliding, ice, brain teaser, sokoban, logic puzzle, islands, story, levels, 2.5d",

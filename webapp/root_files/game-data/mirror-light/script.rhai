@@ -261,6 +261,29 @@ fn status() {
 fn finished() { false }
 fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Mirror Light: woke the crystals of " + n + " caves, " + this.trek_total() + " stars" } }
 
+/* ---- The demo ---- */
+
+// How far round a finger has to be from a mirror for it to turn to m, and where that is on the screen
+fn round_mirror(t, a) { let p = on_screen(t.x + 0.5 + sin(a) * 0.95, 0.3, t.y + 0.5 - cos(a) * 0.95); [limit(p.x, 0.02, 0.98), p.y] }
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    let next = this.trek_demo();
+    if next != () { return next; }
+    if this.won > 0 { return (); }
+    if this.tip < 0 {
+        // The mirror that light falls on already, and how it should go
+        for lit in [true, false] { for m in 0..this.set.len() { if this.tip < 0 && this.set[m] != this.right(m) && (this.got[this.mirrors[m]] != 0) == lit { this.tip = m; } } }
+        return if this.tip < 0 { () } else { ["wait", 1.3] };
+    }
+    this.look_at_it();
+    let t = this.things[this.mirrors[this.tip]]; let mid = on_screen(t.x + 0.5, 0.3, t.y + 0.5);
+    // Out from the mirror to where it points now, and round the short way
+    let from = this.set[this.tip]; let by = (this.right(this.tip) - from + 12) % 8 - 4;
+    let act = ["pull", mid.x, mid.y]; let n = abs(by) * 2;
+    for i in 0..=n { act += this.round_mirror(t, (from + by * i / (n * 1.0)) * 0.392699); }
+    #{ act: act, aim: 0.7, rest: 0.6 }
+}
+
 /* ---- Drawing ---- */
 
 fn look_at_it() {

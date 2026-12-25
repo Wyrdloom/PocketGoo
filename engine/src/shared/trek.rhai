@@ -2,7 +2,7 @@
 // The game writes journey(), which gives #{ pages: ["The Meadow", "The Pier"], each: 10, names: [...], wild: "Encore" },
 // with a name for every level or none, and begin(n), which sets level n up. Numbers past the last page's are levels
 // without end, and 0 is today's. It may also have called: "Hole" (what a level is, in place of Level), daily: false for a
-// game with none each day (and no diary), back: "Back" for a button that closes the map, more: "More holes" for the button after the
+// game with none each day (and no diary), no wild when the levels past the last just count on, back: "Back" for a button that closes the map, more: "More holes" for the button after the
 // last level (wild's own name, without it), and low: 0.15 for room the game
 // uses between the stops and the buttons. `each` is a list when the pages have different numbers of levels, and `names` may be
 // the name of the content's list of levels, such as "levels", when each of those has a name.
@@ -23,15 +23,29 @@ fn on_map() { this.trek.screen == "map" }
 fn trek_page(n) { let page = journey().pages.len() - 1; while page > 0 && n < trek_first(page) { page -= 1; } page }
 
 // What a level is called, for its badge: Today, Level 4, or Encore 2
-fn trek_name() { let n = this.trek.level; let last = trek_last(); if n == 0 { "Today" } else if n > last { journey().wild + " " + (n - last) } else { (journey().called ?? "Level") + " " + n } }
+fn trek_name() { let n = this.trek.level; let last = trek_last(); if n == 0 { "Today" } else if n > last && journey().wild != () { journey().wild + " " + (n - last) } else { (journey().called ?? "Level") + " " + n } }
 // The same with a name of its own, for the levels that have one: 4. The Long Way
 fn trek_title(name) { let n = this.trek.level; if n > 0 && n <= trek_last() { n + ". " + name } else { this.trek_name() } }
 
+// The next level is made ahead, a try each frame, while a card or the map is up, so opening it doesn't stop the picture. For
+// a game whose made levels follow its last one: on_frame calls it, and goes on while it's true
+fn trek_ahead() {
+    let n = switch this.trek.screen { "end" => this.trek.level + 1, "home" | "map" => this.trek.reached, _ => 0 };
+    n > trek_last() && !try_level(n - trek_last())
+}
 fn trek_play(n) {
     this.trek.screen = "play"; this.trek.level = n;
     if n == 0 { this.trek.day = today(); }
     this.begin(n);
     "fresh"
+}
+// The map for a game that had none and only counted its levels: `level` is the one it's on, `won` whether that's just been won, and
+// `sum` the stars won so far, which go to the latest levels, with one at least for each
+fn trek_from(level, won, sum) {
+    let trek = new_trek(); trek.level = level; trek.reached = if won { level + 1 } else { level };
+    for i in 1..trek.reached { trek.stars.push(1); sum -= 1; }
+    for i in 0..trek.stars.len() { let more = limit(sum, 0, 2); trek.stars[trek.stars.len() - 1 - i] += more; sum -= more; }
+    trek
 }
 fn open_trek() { this.trek.screen = "map"; let n = if this.trek.level == 0 { this.trek.reached } else { this.trek.level }; this.trek.page = trek_page(n); }
 
@@ -48,7 +62,7 @@ fn trek_won(stars) {
 fn trek_total() { let n = 0; for s in this.trek.stars { n += s; } n }
 
 // The end of a level: its buttons, what they do, and its card, which for today's has the streak under it
-fn trek_buttons() { if this.trek.level == 0 { [["map", "Map"], ["again", "Again"]] } else { [["on", if this.trek.level == trek_last() { let j = journey(); j.more ?? j.wild } else { "Next" }], ["again", "Again"], ["map", "Map"]] } }
+fn trek_buttons() { if this.trek.level == 0 { [["map", "Map"], ["again", "Again"]] } else { [["on", if this.trek.level == trek_last() { let j = journey(); j.more ?? j.wild ?? "Next" } else { "Next" }], ["again", "Again"], ["map", "Map"]] } }
 fn trek_end_spots() { day_card_spots(this.trek_buttons(), this.trek.level == 0) }
 fn draw_trek_end(card) { this.draw_day_card(card, this.trek_buttons(), this.trek.level == 0); }
 // The end card of a level or a round, which is higher for today's, to leave room for the week under it
@@ -60,14 +74,7 @@ fn day_card_spots(buttons, daily) {
 fn draw_day_card(card, buttons, daily) {
     if !daily { draw_card(card, buttons); return; }
     let y = card_top() - 0.16;
-    rect(0.06, y, 0.88, 0.72, 0.07, paint("shade")); rect(0.08, y + 0.02, 0.84, 0.68, 0.055, paint("panel"));
-    text(card.title, 0.5, y + 0.1, fits(card.title, 0.74, 0.075), paint("good"));
-    let wears = card.wears ?? [];
-    if card.goo != () { goo_wearing(#{ name: "card goo", x: 0.145, y: y + 0.17 + if wears.len() > 0 { 0.02 } else { 0.0 }, size: 0.22, color: card.goo, mood: card.mood ?? "joy" }, wears); }
-    for i in 0..3 { let g = (if i < card.stars { grow("card star" + i) } else { 1.0 }) * 0.136; sign("star", 0.485 + i * 0.145 - g / 2.0, y + 0.285 - g / 2.0, g, g, if i < card.stars { paint("star") } else { fade(paint("off"), 0.4) }); }
-    if card.says != () { text(card.says, 0.5, y + 0.455, fits(card.says, 0.76, 0.046), paint("ink")); }
-    let spots = day_card_spots(buttons, true);
-    for i in 0..spots.len() { draw_button(spots[i], buttons[i][1], if i == 0 { paint("button") } else { paint("off") }, true); }
+    draw_card_at(card, buttons, day_card_spots(buttons, true), y);
     this.draw_streak(y + 0.75, card.goo ?? paint("good"));
 }
 
@@ -82,7 +89,7 @@ fn trek_spots() {
     if this.trek.page < j.pages.len() - 1 { all.push(#{ id: "after", x: 0.84, y: 0.03, w: 0.13, h: 0.13, label: "The next page" }); }
     let daily = j.daily ?? true; let x = 0.05; let right = if daily { 0.57 } else { 0.95 };
     if j.back != () { let w = if daily { 0.2 } else { 0.28 }; all.push(#{ id: "shut", x: x, y: h - 0.165, w: w, h: 0.13, label: j.back }); x += w + 0.03; }
-    all.push(#{ id: "play", x: x, y: h - 0.165, w: right - x, h: 0.13, label: "Play " + if next > last { j.wild + " " + (next - last) } else { (j.called ?? "level").to_lower() + " " + next } });
+    all.push(#{ id: "play", x: x, y: h - 0.165, w: right - x, h: 0.13, label: "Play " + if next > last && j.wild != () { j.wild + " " + (next - last) } else { (j.called ?? "level").to_lower() + " " + next } });
     if daily { all.push(#{ id: "today", x: 0.6, y: h - 0.165, w: 0.35, h: 0.13, label: "Play today's, the same for everybody" }); }
     all
 }
@@ -107,13 +114,13 @@ fn trek_spot(id) {
     }
     false
 }
-// Keys on the map and on the end card: Space or Enter for the main button, the arrows for the pages, and T for today's, or R and M
+// Keys on the map and on the end card: Space or Enter for the main button, the arrows for the pages, T for today's, and M to go back, or R and M
 // for the end card's other two
 fn trek_key(key) {
     if this.talking() { return false; }
     let act = key == " " || key == "Enter"; let page = this.trek.page; let j = journey();
     let id = switch this.trek.screen {
-        "map" => if act { "play" } else if key == "t" && (j.daily ?? true) { "today" } else if key == "ArrowLeft" && page > 0 { "before" } else if key == "ArrowRight" && page < j.pages.len() - 1 { "after" } else { "" },
+        "map" => if act { "play" } else if key == "m" && j.back != () { "shut" } else if key == "t" && (j.daily ?? true) { "today" } else if key == "ArrowLeft" && page > 0 { "before" } else if key == "ArrowRight" && page < j.pages.len() - 1 { "after" } else { "" },
         "end" => if act { this.trek_buttons()[0][0] } else if key == "r" { "again" } else if key == "m" { "map" } else { "" },
         _ => ""
     };
@@ -137,4 +144,59 @@ fn draw_trek() {
             _ => {}
         }
     }
+}
+
+// A demo of a game with a map and a card at the end of each level. on_frame() starts with
+// `if demo() && this.demo_trek(seconds, 5, this.phase != "play") { return true; }`, where 5 is the level it begins with and the last says whether
+// a card is up. It sets that level up, waits at each card and goes on, every other time by way of the map. True when there's nothing more to do.
+fn demo_trek(seconds, first, over) {
+    if this.auto == () {
+        this.auto = #{ on: "", t: 0.0, cards: 0 };
+        this.trek = new_trek(); this.trek.reached = first;
+        for i in 1..first { this.trek.stars.push(3 - i % 2); }
+        this.trek_play(first);
+        return true;
+    }
+    if this.talking() {
+        if this.auto.on != "talk" + this.said { this.auto.on = "talk" + this.said; this.auto.t = 0.0; }
+        this.auto.t += seconds;
+        if this.auto.t > 2.4 { this.go_on(); }
+        return true;
+    }
+    let on = if this.on_map() { "map" } else if over { "card" } else { "play" };
+    if this.auto.on != on { this.auto.on = on; this.auto.t = 0.0; if on == "card" { this.auto.cards += 1; } }
+    this.auto.t += seconds;
+    if on == "map" { if this.auto.t > 2.5 { this.on_spot("play"); } return true; }
+    if on == "card" && this.auto.t > 3.5 {
+        let spots = this.spots();
+        // (It begins again before the levels get too hard to do well)
+        if this.trek.level >= first + 6 { this.auto = (); return true; }
+        if spots.len() > 0 { this.on_spot(if this.auto.cards % 2 == 1 && this.trek.stars.len() >= this.trek.level { "map" } else { spots[0].id }); return true; }
+    }
+    false
+}
+
+// For one without a map: true once a demo has shown the end of a game for `long` seconds, when it's time to go on
+fn demo_wait(seconds, over, long) {
+    if !over { this.auto.t = 0.0; return false; }
+    this.auto.t += seconds;
+    this.auto.t > long
+}
+// Everything as it is at the very start, but for `auto`
+fn demo_fresh() { let auto = this.auto ?? #{ t: 0.0 }; this.clear(); this.mixin(start(())); this.auto = auto; }
+
+// For the watch_start() of a demo: a level far past the last page's, which the player won't open next, with no story before it. It's
+// one of the first 300, whose tries a recipe can know, so nobody waits for it
+fn trek_away() {
+    this.hush();
+    this.trek_play(trek_last() + 100 + random(180));
+    this.hush();
+}
+// What a demo does about the end card, at the start of the game's next_press(), or () while a level is played
+fn trek_demo() { this.trek_demo(this.trek.screen == "end") }
+// The same for a game that knows by itself whether its card is up
+fn trek_demo(ended) {
+    if !ended { this.end_seen = false; return (); }
+    if this.end_seen != true { this.end_seen = true; return ["wait", 2.5]; }
+    #{ act: ["spot", "on"], aim: 0.6, rest: 1.0 }
 }

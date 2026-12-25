@@ -30,6 +30,7 @@
  },
  "background": "low",
  "height": 1.5,
+ "demo": true,
  "undo": false,
  "daily": false,
  "one_a_day": true,

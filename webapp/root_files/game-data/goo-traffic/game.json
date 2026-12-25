@@ -1,6 +1,7 @@
 {
     "name": "Goo Traffic",
     "order": 17,
+    "demo": true,
     "icon": "car",
     "description": "The parking lot is packed. Slide cars and trucks out of the way until the blue goo can drive out.",
     "keywords": "parking, cars, trucks, slide, traffic jam, unblock, logic, 3d",
@@ -9,15 +10,15 @@
         "Make room for the blue car, with the goo in sunglasses. It leaves by the road on the right.",
         "Trucks are three spaces long, so they need more room than cars.",
         "Clear everything in front of the blue car and slide it to the road to win.",
-        "The fewer slides you take, the more stars you get. Undo as far back as you like."
+        "The fewer slides you take, the more stars you get. Undo as far back as you like. **Hint** shows a car to slide, and pressed again, where to. Each counts as one slide."
     ],
     "tips": [
         "Look at what blocks the blue car, then at what blocks that.",
         "A slide counts once, however far it goes.",
         "Trucks that stand up and down in front of the exit usually have to go all the way to one end."
     ],
-    "keys": "Go to a car with the arrow keys and press Enter to take hold of it. Then the arrows slide it, and Enter lets go.",
-    "pad_how": "Go to a car with the stick or D-pad and press A to take hold of it. Then the stick slides it, and A lets go.",
+    "keys": "Go to a car with the arrow keys and press Enter to take hold of it. Then the arrows slide it, and Enter lets go. Press H for a hint.",
+    "pad_how": "Go to a car with the stick or D-pad and press A to take hold of it. Then the stick slides it, and A lets go. Press Y for a hint.",
     "background": "low",
     "height": 1.2,
     "solved": "Out on the open road!",
@@ -61,7 +62,10 @@
         "kerb": "#c9c4d4",
         "road": "#4c5266",
         "yellow": "#ffc93c",
-        "hero": "#2f8bff", "riderA": "#8fd16a", "riderB": "#ff9fc4", "riderC": "#ffc45c",
+        "hero": "#2f8bff",
+        "riderA": "#8fd16a",
+        "riderB": "#ff9fc4",
+        "riderC": "#ffc45c",
         "glass": "#26324a",
         "wheel": "#22242e",
         "hub": "#c9ced8",
@@ -83,37 +87,16 @@
         "hold": "#fff6c9",
         "shade": "#2b2140c0",
         "light": "#ffffff",
-        "faint": "#6a6480"
+        "faint": "#6a6480",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff"
     },
     "sounds": {
-        "slide": {
-            "wave": "triangle",
-            "from": 180,
-            "to": 240,
-            "time": 0.07,
-            "volume": 0.2
-        },
-        "no": {
-            "wave": "square",
-            "from": 130,
-            "to": 110,
-            "time": 0.1,
-            "volume": 0.1
-        },
-        "tap": {
-            "wave": "sine",
-            "from": 400,
-            "to": 560,
-            "time": 0.08,
-            "volume": 0.25
-        },
-        "out": {
-            "wave": "sawtooth",
-            "from": 120,
-            "to": 420,
-            "time": 0.5,
-            "volume": 0.18
-        }
+        "slide": { "wave": "triangle", "from": 180, "to": 240, "time": 0.07, "volume": 0.2 },
+        "no": { "wave": "square", "from": 130, "to": 110, "time": 0.1, "volume": 0.1 },
+        "tap": { "wave": "sine", "from": 400, "to": 560, "time": 0.08, "volume": 0.25 },
+        "out": { "wave": "sawtooth", "from": 120, "to": 420, "time": 0.5, "volume": 0.18 },
+        "idea": { "wave": "sine", "from": 520, "to": 780, "time": 0.16, "volume": 0.3 }
     },
     "pictures": {
         "star": [
@@ -166,17 +149,21 @@
         ]
     },
     "pieces": [
+        { "type": "grid", "x": 0.0714, "y": 0.228, "w": 0.7895, "h": 0.727, "rows": 6, "cols": 6, "lines": 0 },
         {
-            "type": "grid",
-            "x": 0.0714,
-            "y": 0.228,
-            "w": 0.7895,
-            "h": 0.727,
-            "rows": 6,
-            "cols": 6,
-            "lines": 0
+            "type": "button",
+            "id": "hint",
+            "text": "Hint",
+            "x": 0.5,
+            "y": 0.035,
+            "w": 0.19,
+            "h": 0.09,
+            "key": "h",
+            "fill": "tool",
+            "color": "tooltext"
         }
     ],
     "settings": {},
-    "category": "Puzzle"
+    "category": "Puzzle",
+    "pad": { "y": "h" }
 }

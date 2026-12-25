@@ -1,5 +1,6 @@
 {
  "name": "Backgammon",
+ "demo": true,
  "category": "Strategy",
  "order": 35,
  "icon": "sort",

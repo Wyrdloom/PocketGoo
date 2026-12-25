@@ -120,6 +120,11 @@ fn after_words(tip) {
     }
 }
 
+// What a demo does: the step a hint explains, and then its number
+fn next_press() {
+    if this.tip == () { this.on_button("hint"); this.hints = 0; return if this.tip == () { "next" } else { ["wait", 1.5] }; }
+    #{ act: ["spot", "" + this.tip.number], aim: 0.5, rest: 0.5 }
+}
 fn finished() { this.digits == this.solution }
 fn status() { this.digits_status() }
 fn describe(row, col) {

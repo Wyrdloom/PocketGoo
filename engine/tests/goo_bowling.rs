@@ -313,6 +313,51 @@ fn friends_take_turns_and_the_computer_rolls_by_itself() {
     assert!(!game.state()["players"][1]["rolls"].as_array().unwrap().is_empty() && game.state()["frame"] == 1);
 }
 
+/// Whatever goes over the end of the lane falls into the pit and stays there, however hard it's rolled.
+#[test]
+fn a_goo_falls_into_the_pit_and_never_comes_back() {
+    // (Past the pins on either side, and through them)
+    let rolls = [("", 1.0, 1.55), ("", 0.0, -1.5), ("big", 1.0, 0.0), ("split", 1.0, 0.0), ("sticky", 1.0, 0.3), ("", 0.6, 0.0)];
+    at_once(rolls.len(), |i| {
+        let (trick, power, x) = rolls[i];
+        let mut game = quiet(2);
+        press_spot(&mut game, "alone");
+        game.act(&json!(["set", { "trick": trick, "x": x, "aim": 0.0, "power": power, "charging": true }])).unwrap();
+        game.key(" ").unwrap();
+        game.key_up(" ");
+        let mut fell = std::collections::BTreeSet::new();
+        let mut lowest = f64::MAX;
+        while game.state()["phase"] == "roll" {
+            game.frame(0.0167).unwrap();
+            let state = game.state();
+            for (k, goo) in state["goos"].as_array().unwrap().iter().enumerate() {
+                if number(goo, "z") < -15.5 { fell.insert(k); }
+                assert!(!fell.contains(&k) || number(goo, "z") < -15.0, "{trick:?} at {power} came back out: {goo}");
+                if fell.contains(&k) { lowest = lowest.min(number(goo, "y") - number(goo, "size") / 2.0); }
+            }
+        }
+        assert!(!fell.is_empty(), "{trick:?} at {power} never reached the end: {}", game.state()["goos"]);
+        // (It may lie on the pins that fell in before it)
+        assert!(lowest < -0.5, "{trick:?} at {power} never fell: {lowest}");
+    });
+}
+
+/// The goos on the benches jump for a strike and not for a miss, and the rest of the time they sit and watch.
+#[test]
+fn the_crowd_cheers_for_a_strike() {
+    let mut game = quiet(1);
+    press_spot(&mut game, "alone");
+    let glad = |game: &mut Player, parts: Value| {
+        game.act(&json!(["set", parts])).unwrap();
+        // (How high the goos on the benches are over a while)
+        let high = |game: &mut Player| (0..20).map(|_| { game.frame(0.05).unwrap(); common::moment(game); game.animate(0.05); game.items(false).unwrap(); game.scene().unwrap().solids.iter().map(|s| s.at[1]).filter(|y| *y < 3.0).sum::<f32>() }).fold(f32::MIN, f32::max);
+        high(game)
+    };
+    let still = glad(&mut game, json!({ "phase": "after", "hush": 9.0, "note": "0", "note_time": 0.0 }));
+    let strike = glad(&mut game, json!({ "phase": "after", "hush": 9.0, "note": "Strike!", "note_time": 9.0 }));
+    assert!(strike > still + 10.0, "they don't jump: {still} and then {strike}");
+}
+
 // (The wobble from hitting a pin went on into the next turn, and stretched the waiting goo into a spike)
 #[test]
 fn a_goo_that_hit_a_pin_waits_for_its_next_roll_in_its_own_shape() {
@@ -419,4 +464,57 @@ fn prints_the_lanes_that_can_be_cleared() {
         }).unwrap_or(0)
     });
     println!("SEEDS {}", json!(good));
+}
+
+#[test]
+fn a_demo_plays_by_itself() {
+    let mut game = open("goo-bowling", 0, 3).unwrap();
+    game.set_demo(true);
+    let mut rolled = std::collections::BTreeSet::new();
+    let (mut leaned, mut split, mut frames, mut aimed, mut shortest) = ([false; 2], false, 0, 0.0_f64, f64::MAX);
+    let step = |game: &mut Player, frames: &mut usize| {
+        game.frame(0.05).unwrap();
+        *frames += 1;
+        assert!(*frames < 60_000, "the demo is stuck: {}", game.state());
+        game.state()
+    };
+    // A whole match of ten pins
+    let mut state = step(&mut game, &mut frames);
+    while state["screen"] != "end" {
+        let was = state["phase"].clone();
+        state = step(&mut game, &mut frames);
+        let turn = state["turn"].as_u64().unwrap() as usize;
+        if state["phase"] == "aim" { aimed += 0.05; }
+        if state["phase"] == "roll" {
+            if was == "aim" { shortest = shortest.min(aimed); aimed = 0.0; }
+            rolled.insert((turn, state["trick"].as_str().unwrap().to_string()));
+            leaned[turn] |= number(&state, "lean") != 0.0;
+            split |= state["goos"].as_array().unwrap().len() == 2;
+        }
+        // (Nothing pressed reaches it, and no story waits to be read)
+        assert!(!game.pointer(Down, 0.5, 1.2).unwrap() && !game.key(" ").unwrap());
+        assert!(state["talk"].as_array().is_none_or(|t| t.is_empty()), "the story shows: {state}");
+    }
+    let scores: Vec<i64> = state["players"].as_array().unwrap().iter().map(|p| {
+        let rolls: Vec<i64> = p["rolls"].as_array().unwrap().iter().map(|r| r.as_i64().unwrap()).collect();
+        score(&rolls)
+    }).collect();
+    println!("the demo scored {scores:?}, rolled {rolled:?}, aimed at least {shortest:.2}s");
+    assert_eq!(state["foe"], 3, "it isn't the hardest goo");
+    for turn in 0..2 {
+        for trick in ["", "big", "split", "sticky"] { assert!(rolled.contains(&(turn, trick.to_string())), "side {turn} never rolled {trick:?}: {rolled:?}"); }
+    }
+    assert!(split, "a goo never split");
+    assert_eq!(leaned, [true; 2], "a side never curved");
+    assert!(shortest > 1.8, "it rolled after only {shortest}s");
+    // Then some trick lanes, and another match
+    let (mut lanes, mut mapped) = (std::collections::BTreeSet::new(), false);
+    while !(state["mode"] == "ten" && state["screen"] == "play") {
+        state = step(&mut game, &mut frames);
+        mapped |= state["screen"] == "map";
+        if state["mode"] == "lane" { lanes.insert(state["lane"].as_i64().unwrap()); }
+    }
+    assert!(mapped, "the map never showed");
+    assert_eq!(lanes.into_iter().collect::<Vec<_>>(), [5, 8, 11]);
+    assert_eq!(state["players"][0]["rolls"].as_array().unwrap().len(), 0, "no new match began");
 }

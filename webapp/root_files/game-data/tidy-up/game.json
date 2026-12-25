@@ -201,5 +201,6 @@
         "no": {"wave": "triangle", "from": 300, "to": 220, "time": 0.14, "volume": 0.2},
         "wish": {"wave": "triangle", "from": 660, "to": 1320, "time": 0.3, "volume": 0.24, "echo": 0.25},
         "won": {"wave": "triangle", "from": 440, "to": 1320, "time": 0.5, "volume": 0.28, "echo": 0.2}
-    }
+    },
+    "demo": true
 }

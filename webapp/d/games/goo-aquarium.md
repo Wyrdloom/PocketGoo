@@ -64,6 +64,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - A goo's card gives a hint about its favorite thing.
 - Press the moon for night. Some goos glow in the dark.
 - In the book, each goo has three stars: one for growing up, one for its favorite thing, and one for a friend.
+- Now and then somebody dives in from the sea. Tap to say hello before they swim on. There are eight to meet.
 
 </webui-content>
 </webui-tabs>

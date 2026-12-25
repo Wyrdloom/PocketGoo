@@ -11,6 +11,8 @@
 // The state has vs: new_versus(). on_frame begins with `if this.vs_frame(seconds) { return true; }`, spots() with
 // `if this.vs_away() { return this.vs_spots(); }`, on_spot(id) with `if this.vs_spot(id) { return true; }`, on_key(key) with
 // `if this.vs_key(key) { return true; }`, and draw() ends with this.draw_vs(). A spot with the id hold stops for a moment.
+// For a demo (\"demo\": true in game.json), the computer must play side 1 too while demo() is true. Matches against the
+// hardest goo then start by themselves, one place after another.
 
 fn new_versus() { #{ screen: "menu", mode: "solo", arena: 0, foe: 0, round: 0, stars: [], hats: [""], hat: "", winner: 0, won_stars: 0, says: "", wait: 0.0, prize: "" } }
 fn vs_color(name) { if has_color(name) { name } else { #{ blue: "#2f8bff", red: "#ff5a4f", night: "#16244c" }[name] } }
@@ -22,7 +24,7 @@ fn vs_away() { this.vs.screen != "play" || this.talking() }
 
 // How a side looks: who, color, eyes, and wears
 fn vs_look(side) {
-    if side == 1 { return #{ who: if this.vs_two() { "Blue" } else { "You" }, color: vs_color("blue"), eyes: "round", wears: if this.vs.hat == "" { [] } else { [this.vs.hat] } }; }
+    if side == 1 { return #{ who: if this.vs_two() || demo() { "Blue" } else { "You" }, color: vs_color("blue"), eyes: "round", wears: if this.vs.hat == "" { [] } else { [this.vs.hat] } }; }
     if this.vs_two() { #{ who: "Red", color: vs_color("red"), eyes: "slits", wears: ["bow"] } } else { this.vs_foe() }
 }
 // Words such as "You win" and "Pip wins"
@@ -50,7 +52,24 @@ fn match_over(side, stars, words) {
     if side == 1 || this.vs_two() { fireworks([paint("star"), vs_color("blue"), vs_color("red")], 0.45); }
 }
 
+// A match with nobody to press anything: against the cup's last goo, and then at the next place
+fn vs_demo(seconds) {
+    // (Whatever was on when Demo was pressed, such as a match between two people, gives way to one of its own)
+    if !(this.vs.demoing ?? false) { this.vs.demoing = true; this.vs.screen = "menu"; this.talk = []; }
+    if this.vs.screen == "hold" { this.vs.screen = "play"; }
+    if this.vs.screen == "play" { return false; }
+    if this.vs.screen == "over" {
+        this.vs.wait -= seconds;
+        if this.vs.wait > -3.0 { return true; }
+        this.vs.arena = (this.vs.arena + 1) % content("arenas").len();
+    }
+    this.vs.mode = "solo"; this.vs.foe = content("cup")[content("cup").len() - 1][0];
+    this.vs_start();
+    true
+}
+
 fn vs_frame(seconds) {
+    if demo() { return this.vs_demo(seconds); }
     if this.talk_frame(seconds) { return true; }
     if this.vs.screen == "play" { return false; }
     this.vs.wait = max(this.vs.wait - seconds, 0.0);
@@ -153,12 +172,12 @@ fn draw_vs() {
         "menu" => this.draw_vs_menu(),
         "pick" => this.draw_vs_pick(),
         "map" => {
-            rect(-0.6, -0.6, 2.2, high + 1.2, 0.0, fade(night, 0.86));
+            rect(-1.6, -0.6, 4.2, high + 1.2, 0.0, fade(night, 0.86));
             let map = this.vs_map(); draw_map_of(map);
             let cup = content("cup"); let foes = content("foes");
             for i in 0..cup.len() { let who = foes[cup[i][0]].who; text(who, map.places[i][0], map.places[i][1] + 0.112, 0.034, paint("light")); }
         }
-        "hold" => { rect(-0.6, -0.6, 2.2, high + 1.2, 0.0, fade(night, 0.72)); text("Stopped for a moment", 0.5, high / 2.0 - 0.2, 0.07, paint("light")); let s = this.vs_spots(); if s.len() > 1 && s[0].id == "shut" { draw_button(s[0], "Keep playing"); draw_button(s[1], "Leave the match", paint("off"), true); } }
+        "hold" => { rect(-1.6, -0.6, 4.2, high + 1.2, 0.0, fade(night, 0.72)); text("Stopped for a moment", 0.5, high / 2.0 - 0.2, 0.07, paint("light")); let s = this.vs_spots(); if s.len() > 1 && s[0].id == "shut" { draw_button(s[0], "Keep playing"); draw_button(s[1], "Leave the match", paint("off"), true); } }
         "over" => if this.vs.wait <= 0.4 && !this.talking() {
             let won = this.vs.winner; let good = won == 1 || (won > 0 && this.vs_two());
             let look = this.vs_look(if won == 0 { 1 } else { won });
@@ -171,7 +190,7 @@ fn draw_vs() {
 }
 fn draw_vs_menu() {
     let high = view_height(); let words = versus();
-    rect(-0.6, -0.6, 2.2, high + 1.2, 0.0, fade(vs_color("night"), 0.42));
+    rect(-1.6, -0.6, 4.2, high + 1.2, 0.0, fade(vs_color("night"), 0.42));
     text(words.title, 0.5, high * 0.115, fits(words.title, 0.94, 0.15), paint("light"));
     this.vs_goo(1, "menu you", 0.16, high * 0.195, 0.27, "joy");
     let foe = content("foes")[2]; goo_wearing(#{ name: "menu foe", x: 0.57, y: high * 0.195, size: 0.27, color: foe.color, eyes: foe.eyes, mood: "happy", look_x: -0.6 }, foe.wears);
@@ -188,7 +207,7 @@ fn draw_vs_menu() {
 }
 fn draw_vs_pick() {
     let high = view_height(); let words = versus();
-    rect(-0.6, -0.6, 2.2, high + 1.2, 0.0, fade(vs_color("night"), 0.9));
+    rect(-1.6, -0.6, 4.2, high + 1.2, 0.0, fade(vs_color("night"), 0.9));
     text(words.pick, 0.5, 0.08, 0.07, paint("light"));
     for b in this.vs_spots() {
         if b.id.starts_with("arena") {

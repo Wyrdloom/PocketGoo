@@ -2,6 +2,7 @@
  "name": "Flip World",
  "category": "Puzzle",
  "order": 0,
+ "demo": true,
  "icon": "refresh",
  "description": "Turn the whole room, and everything loose falls the new way: you, stones, balloons, and keys. 40 rooms, then more.",
  "keywords": "rotate, rotating room, gravity, falling, turn the world, tilt, tumble, physics puzzle, balloons, stones, keys, brain teaser, story, levels, 2.5d",

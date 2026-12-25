@@ -1,6 +1,7 @@
 {
     "name": "Pattern Grid",
     "order": 22,
+    "demo": true,
     "icon": "grid",
     "description": "Nine squares follow a pattern, and one is missing. Work out the rules and pick the picture that belongs there.",
     "keywords": "matrix, matrices, pattern, logic, reasoning, visual, iq, brain teaser, shapes",
@@ -8,12 +9,13 @@
         "Look at the three rows. The last square is missing.",
         "Something changes along each row, or from row to row: the shape, how many there are, the size, or how dark they are.",
         "There can be more than one rule at once. Work out each by itself.",
-        "Tap the picture that fits all of them. After a wrong answer you can see the rules."
+        "Tap the picture that fits all of them. The first wrong one is crossed out and gives you another look."
     ],
     "tips": [
         "Look at one thing at a time: first only the shapes, then only how many, and so on.",
         "If nothing seems to change along a row, compare the columns.",
-        "Rule out answers as you find each rule."
+        "Rule out answers as you find each rule.",
+        "Stuck? Rule one out, up to three times in a round. It crosses out a wrong answer and tells you where to look."
     ],
     "keys": "Move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.",
     "pad_how": "Move with the stick or D-pad and press A to answer. Y goes on after a wrong answer.",

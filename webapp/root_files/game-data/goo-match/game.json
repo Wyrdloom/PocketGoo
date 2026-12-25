@@ -1,6 +1,7 @@
 {
     "name": "Goo Match",
     "order": 11,
+    "demo": true,
     "icon": "stacked-squares",
     "description": "Swap goos to line up three or more, set off rockets and bombs, and meet each level's goals before your moves run out.",
     "keywords": "match three, match 3, swap, jewels, candy, levels",

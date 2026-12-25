@@ -3,7 +3,9 @@
     "steps": [
         {"do": [["wait", 0.3]], "show": [["press", 0.5, 0.55]]},
         {"do": [["wait", 0.28]], "show": [["press", 0.5, 0.55]]},
-        {"do": [["wait", 1.0]]}
+        {"fresh": true, "do": [["set", {"far": 8.0, "berries": [{"x": 8.45, "y": 0.52, "gold": false}, {"x": 8.62, "y": 0.46, "gold": false}, {"x": 8.79, "y": 0.52, "gold": false}], "ledges": [{"x": 6, "w": 2.35, "y": 0.75, "kind": "", "land": 0}, {"x": 8.9, "w": 1, "y": 0.75, "kind": "", "land": 0}, {"x": 10.3, "w": 1, "y": 0.8, "kind": "", "land": 0}]}]]},
+        {"do": [["set", {"float": 0.4, "y": 0.5, "saves": 1, "eaten": 6}], ["wait", 0.1]]},
+        {"fresh": true, "do": [["set", {"far": 21.0, "land": 1, "berries": [], "ledges": [{"x": 19.5, "w": 2.25, "y": 0.8, "kind": "spring", "land": 1}, {"x": 22.35, "w": 1.2, "y": 0.72, "kind": "", "land": 1}]}]]}
     ],
-    "preview": [["wait", 0.3], ["press", 0.5, 0.55], ["wait", 0.25]]
+    "preview": [["set", {"far": 21.0, "land": 1, "eaten": 4, "berries": [{"x": 21.55, "y": 0.4, "gold": false}, {"x": 21.72, "y": 0.34, "gold": false}, {"x": 21.89, "y": 0.4, "gold": false}], "ledges": [{"x": 19.5, "w": 1.9, "y": 0.8, "kind": "spring", "land": 1}, {"x": 21.98, "w": 1.2, "y": 0.72, "kind": "", "land": 1}]}], ["wait", 0.12]]
 }

@@ -170,6 +170,7 @@ fn let_go_of() {
 }
 
 fn on_frame(seconds) {
+    if demo() { if this.demo_trek(seconds, 6, this.trek.screen == "end") { this.time += seconds; return true; } if this.trek.screen == "play" { this.lay_out(); this.demo_climb(seconds); } }
     // (A finger that went without letting go, as in a game that was saved, holds nothing)
     if this.sling != () && fingers().len() == 0 { this.sling = (); this.pulled = false; }
     if this.trek.screen != "play" { this.time += seconds; return true; }
@@ -370,6 +371,23 @@ fn think_on(many) {
 }
 fn good_end(r, think) { r.rest && r.touch != "thorn" && r.y > think.floor && r.y < think.goal + 6.0 }
 
+/* ---- A demo ---- */
+
+// Looks for a way on that takes the spark along, shows it, and flings
+fn demo_climb(seconds) {
+    if this.phase != "stick" { this.auto.asked = 0; this.auto.rest = 0.0; return; }
+    if this.think != () { return; }
+    if this.auto.asked == () { this.auto.asked = 0; this.auto.rest = 0.0; }
+    this.auto.rest += seconds;
+    if this.auto.asked == 0 || (this.failed ?? false) && this.auto.asked < 2 {
+        if this.since > 0.25 { this.failed = false; this.auto.asked += 1; this.auto.rest = 0.0; this.ask(this.auto.asked == 1); }
+        return;
+    }
+    if this.failed ?? false { this.aim = if this.ball.nx > 0.7 { 35.0 } else if this.ball.nx < -0.7 { -35.0 } else { this.demo_side() }; this.power = 0.9; this.failed = false; return; }
+    if this.auto.rest > if this.things[max(this.ball.thing, 0)][0] == "c" { 0.3 } else { 0.55 } { this.fling(); }
+}
+fn demo_side() { if this.ball.x < 5.0 { 25.0 } else { -25.0 } }
+
 /* ---- Touch and keys ---- */
 
 fn on_press(x, y) {
@@ -462,7 +480,7 @@ fn draw() {
     if this.trek.screen == "end" {
         let n = this.trek.level;
         let says = "" + this.sparks() + " of " + this.spark_count() + " sparks, " + this.flings + " flings (" + this.most_flings() + " for a star)";
-        this.draw_trek_end(#{ title: if n == 0 { "Up in time!" } else { ["You made it!", "Well climbed!", "Top of the tower!"][this.won - 1] }, good: true, stars: this.won, goo: "hero", says: says });
+        this.draw_trek_end(#{ title: if n == 0 { "Up in time!" } else { [if demo() { "Made it!" } else { "You made it!" }, "Well climbed!", "Top of the tower!"][this.won - 1] }, good: true, stars: this.won, goo: "hero", says: says });
         this.draw_talk();
         return;
     }

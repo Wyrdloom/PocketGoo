@@ -41,7 +41,7 @@ Drag cards, or tap one to send it where it fits best.
 </app-guide-step>
 <app-guide-step number="6" image="/img/games/spider/6.webp" ratio="0.714">
 
-Every deal can be won. **Hint** shows the next step of a way that wins. Once you go your own way, it shows what looks best, and how many steps to undo to get back to the sure one.
+Every deal can be won. **Hint** shows which cards to move next on a way that wins, and pressed again, where to. Once you go your own way, it shows what looks best, and how many steps to undo to get back to the sure one.
 
 </app-guide-step>
 </app-guide>

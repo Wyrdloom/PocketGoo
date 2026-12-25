@@ -2,6 +2,7 @@
  "name": "Rule Breaker",
  "category": "Puzzle",
  "order": 0,
+ "demo": true,
  "icon": "puzzle-piece",
  "description": "The rules are blocks on the board. Push them apart or together and change how the game works, in 46 levels and then more.",
  "keywords": "rules, change the rules, push blocks, logic puzzle, word blocks, sokoban, brain teaser, thinking game, undo, hints, daily puzzle, levels",

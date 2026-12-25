@@ -9,10 +9,13 @@
         "Choose colors for the goo and for what it wears from the row of dots.",
         "Drag across the goo to turn it around and see the back.",
         "Press the dice for a surprise look.",
-        "Tap a frame at the top to save a look there. Tap a saved look to wear it again."
+        "Tap a frame at the top to save a look there. Tap a saved look to wear it again.",
+        "Somebody always has a wish. Dress your goo the way they'd like and press Show, or pay no mind and dress as you please."
     ],
     "tips": [
         "A goo can wear one thing in each place, so a hat, glasses, a scarf, wings, and a wand all go together.",
+        "Not quite what they wanted? They tell you what's missing.",
+        "Everybody whose wish you grant comes to watch.",
         "Every mood has its own face. Try a crown with the sleepy one.",
         "To replace a saved look, clear it with the cross on its corner first."
     ],
@@ -25,10 +28,37 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Start again with a plain goo? You'll lose your saved looks.",
     "settings": {},
     "levels": [],
     "content": {
+        "wishes": [
+            {"color": "yellow", "wears": ["party_hat"], "says": "It's my birthday! What do I wear?", "parts": [{"any": ["party_hat", "crown", "bow"], "clue": "Something festive for my head?"}, {"any": ["balloon"], "clue": "Could I hold something that floats?"}]},
+            {"color": "orange", "wears": ["sunglasses"], "says": "I'm off to watch the sun go down by the sea.", "parts": [{"any": ["straw_hat"], "clue": "The sun gets in my eyes. A wide hat?"}, {"any": ["sunglasses"], "clue": "And something dark for my eyes?"}, {"any": ["room 1"], "clue": "Is this the sea? Try another Place."}]},
+            {"color": "violet", "wears": ["wizard_hat"], "says": "Make me look like I know magic.", "parts": [{"any": ["wizard_hat"], "clue": "The hat should be pointier. Much pointier."}, {"any": ["wand"], "clue": "What do I wave about?"}]},
+            {"color": "green", "wears": ["crown"], "says": "I want to be a frog. A royal one.", "parts": [{"any": ["color green", "color mint"], "clue": "Frogs are green, aren't they?"}, {"any": ["crown"], "clue": "And how will they know I'm royal?"}]},
+            {"color": "night", "wears": ["bat_wings"], "says": "I'm going to be ever so spooky tonight.", "parts": [{"any": ["bat_wings"], "clue": "What do spooky things fly with?"}, {"any": ["room 2"], "clue": "It should be dark. It's daytime here!"}, {"any": ["color night", "color violet", "color white"], "clue": "I'm too cheerful a color."}]},
+            {"color": "white", "wears": ["halo"], "says": "I've been good all year. Can you tell?", "parts": [{"any": ["halo"], "clue": "Something shiny over my head?"}, {"any": ["wings"], "clue": "And white, feathery ones on my back?"}]},
+            {"color": "pink", "wears": ["bow"], "says": "I'm going to be a bunny. Hop, hop.", "parts": [{"any": ["bunny_ears"], "clue": "The ears! Long ones!"}, {"any": ["puff_tail"], "clue": "What about behind me? Something round."}]},
+            {"color": "blue", "wears": ["helmet"], "says": "There's gold under that hill, I'm sure.", "parts": [{"any": ["helmet"], "clue": "Rocks fall. My poor head!"}, {"any": ["pickaxe"], "clue": "What do I dig with?"}]},
+            {"color": "red", "wears": ["cape"], "says": "Make me a hero. The kind that saves cats.", "parts": [{"any": ["cape"], "clue": "Heroes have something that flaps behind."}, {"any": ["mood joy", "mood happy"], "clue": "Heroes smile, I think."}, {"any": ["sword", "shield"], "clue": "Something brave in my hands?"}]},
+            {"color": "mint", "wears": ["scarf"], "says": "It's freezing out. Wrap me up!", "parts": [{"any": ["beanie"], "clue": "My head is cold."}, {"any": ["scarf"], "clue": "And my neck. Brrr."}]},
+            {"color": "orange", "wears": ["fox_ears"], "says": "I'd like to be sly and red and fluffy.", "parts": [{"any": ["fox_ears"], "clue": "Pointy ears, please."}, {"any": ["fox_tail"], "clue": "And the best tail in the forest."}, {"any": ["color orange", "color red"], "clue": "What color are foxes again?"}]},
+            {"color": "yellow", "wears": ["chef_hat"], "says": "I'm opening a bakery!", "parts": [{"any": ["chef_hat"], "clue": "Tall, white, and it means business."}, {"any": ["moustache"], "clue": "All good bakers have something under their nose."}]},
+            {"color": "violet", "wears": ["top_hat"], "says": "Tonight I sing for the whole town.", "parts": [{"any": ["room 3"], "clue": "Where's the stage?"}, {"any": ["top_hat"], "clue": "A tall hat, for the bow at the end."}, {"any": ["bow_tie"], "clue": "And something neat at my neck."}]},
+            {"color": "green", "wears": ["glasses"], "says": "I read a lot. I'd like to look it.", "parts": [{"any": ["glasses", "monocle"], "clue": "I can't see a word. My eyes!"}, {"any": ["bow_tie", "scarf"], "clue": "Something clever around the neck?"}]},
+            {"color": "green", "wears": ["spikes"], "says": "RAAAR. I'm a dinosaur.", "parts": [{"any": ["spikes"], "clue": "Dinosaurs have pointy backs."}, {"any": ["lizard_tail"], "clue": "And a tail to knock things over."}, {"any": ["mood angry"], "clue": "I should look much crosser."}]},
+            {"color": "blue", "wears": ["fish_tail"], "says": "I dreamt I lived under the sea.", "parts": [{"any": ["fish_tail"], "clue": "How would I swim?"}, {"any": ["color blue", "color mint"], "clue": "I was the color of the water."}]},
+            {"color": "pink", "wears": ["unicorn_horn"], "says": "I'm the only one of my kind. A magic one.", "parts": [{"any": ["unicorn_horn"], "clue": "There should be one horn. Just one."}, {"any": ["color white", "color pink"], "clue": "I think I was white. Or pink."}, {"any": ["curly_tail", "puff_tail", "fox_tail"], "clue": "And a tail with a swish."}]},
+            {"color": "yellow", "wears": ["antennae"], "says": "Bzzz. Guess what I am.", "parts": [{"any": ["color yellow"], "clue": "I'm yellow, mostly."}, {"any": ["antennae"], "clue": "Two wobbly things on top."}, {"any": ["wings", "butterfly_wings"], "clue": "I can't bzzz without wings."}]},
+            {"color": "red", "wears": ["horns"], "says": "I'm a tiny bit naughty. Show it.", "parts": [{"any": ["horns"], "clue": "Two little ones on my head."}, {"any": ["color red"], "clue": "And I'm always blushing."}]},
+            {"color": "night", "wears": [], "says": "I only want a nap.", "parts": [{"any": ["mood sleepy"], "clue": "My eyes are far too open."}, {"any": ["room 2"], "clue": "Could somebody turn off the sun?"}]},
+            {"color": "mint", "wears": ["shell"], "says": "I never hurry anywhere.", "parts": [{"any": ["shell"], "clue": "I carry my house along."}, {"any": ["size 2"], "clue": "And I'm wider than this."}]},
+            {"color": "orange", "wears": ["backpack"], "says": "I'm walking all the way to the mountains.", "parts": [{"any": ["backpack"], "clue": "Where do I put my sandwiches?"}, {"any": ["straw_hat", "beanie"], "clue": "A hat for the road?"}]},
+            {"color": "white", "wears": ["headphones"], "says": "I made a song. It goes boom, boom, boom.", "parts": [{"any": ["headphones"], "clue": "I can't hear the boom."}, {"any": ["sunglasses"], "clue": "And I'd like to look very, very cool."}]},
+            {"color": "violet", "wears": ["monocle"], "says": "I'm a pirate who lost an eye. Pretend!", "parts": [{"any": ["eyes one"], "clue": "I should have just the one eye."}, {"any": ["sword"], "clue": "And something to point at the horizon."}]}
+        ],
         "groups": [
             { "id": "body", "name": "Goo" },
             { "id": "head", "name": "Head", "things": ["party_hat", "top_hat", "crown", "straw_hat", "wizard_hat", "beanie", "chef_hat", "bow", "flowers", "halo", "horns", "headphones", "sprout", "helmet"] },
@@ -49,7 +79,7 @@
         "pink": "#ff77ae", "red": "#ef4d4d", "orange": "#ff9142", "yellow": "#ffc928", "green": "#62cf55", "mint": "#4fd6b8", "blue": "#45a8f5", "violet": "#a873f0", "white": "#f4f1fa", "night": "#4a4668",
         "haze": "#e4f4ff", "sky": "#6cbcf5", "grass": "#7cc24a", "leaves": "#5aa844", "dusk": "#ff8f7a", "dusk_low": "#ffe0b0", "sand": "#efb77c", "dark": "#191c48", "dark_low": "#4b4a92", "moss": "#3f7f78", "curtain": "#d13c5a", "curtain_low": "#f7b8a8", "boards": "#7d4fa8",
         "wood": "#8a5530", "stand": "#f6eedd", "stand2": "#ffb52e", "star": "#ffe27a", "rock": "#a3897b",
-        "ink": "#3a2d3f", "light": "#ffffff", "panel": "#ffffffe6", "shelf": "#2a2038c0", "button": "#ffb52e", "faint": "#d9d2df", "bad": "#ef4d63"
+        "ink": "#3a2d3f", "light": "#ffffff", "panel": "#ffffffe6", "shelf": "#2a2038c0", "button": "#ffb52e", "faint": "#d9d2df", "good": "#2f9e55", "bad": "#ef4d63"
     },
     "pictures": {
         "dice": [{ "kind": "rect", "x": 0.08, "y": 0.08, "w": 0.84, "h": 0.84, "round": 0.2, "color": "light" }, { "kind": "oval", "x": 0.24, "y": 0.24, "w": 0.18, "h": 0.18, "color": "ink" }, { "kind": "oval", "x": 0.58, "y": 0.24, "w": 0.18, "h": 0.18, "color": "ink" }, { "kind": "oval", "x": 0.41, "y": 0.41, "w": 0.18, "h": 0.18, "color": "ink" }, { "kind": "oval", "x": 0.24, "y": 0.58, "w": 0.18, "h": 0.18, "color": "ink" }, { "kind": "oval", "x": 0.58, "y": 0.58, "w": 0.18, "h": 0.18, "color": "ink" }],
@@ -57,6 +87,8 @@
         "cross": [ { "kind": "cross", "x": 0, "y": 0, "w": 1, "h": 1, "color": "tint" } ]
     },
     "sounds": {
+        "hm": { "wave": "sine", "from": 330, "to": 280, "time": 0.18, "volume": 0.22 },
+        "love": { "wave": "triangle", "from": 520, "to": 1400, "time": 0.5, "volume": 0.32 },
         "on": { "wave": "sine", "from": 420, "to": 780, "time": 0.12, "volume": 0.28 },
         "off": { "wave": "sine", "from": 560, "to": 320, "time": 0.1, "volume": 0.22 },
         "save": { "wave": "triangle", "from": 520, "to": 1200, "time": 0.35, "volume": 0.3 }

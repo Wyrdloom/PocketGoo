@@ -1,8 +1,9 @@
 // Pipe Goo: turn the pipes until goo reaches every one.
 // A pipe's openings are added up: up 1, right 2, down 4, left 8. `wet` marks the ones goo reaches.
+// `answer` is how they fit, and `tip` the pipe a hint points at.
 
 fn start(puzzle) {
-    let game = #{ rows: puzzle.rows, cols: puzzle.cols, pipes: puzzle.pipes, source: puzzle.source, wet: [], turns: 0, turning: (), angle: 0.0 };
+    let game = #{ rows: puzzle.rows, cols: puzzle.cols, pipes: puzzle.pipes, source: puzzle.source, wet: [], turns: 0, turning: (), angle: 0.0, answer: puzzle.solution, tip: (), hints: 0 };
     game.flow();
     game
 }
@@ -32,10 +33,51 @@ fn turn(row, col, back) {
     this.turning = [row, col];
     this.angle = if back { 1.0 } else { -1.0 };
     this.turns += 1;
+    this.tip = ();
+    let was = this.wet;
     this.flow();
-    sound(if this.wet[row][col] { "flow" } else { "turn" });
+    // Goo that rushes on through pipes that were ready for it
+    let more = 0;
+    for r in 0..this.rows { for c in 0..this.cols { if this.wet[r][c] && !was[r][c] { more += 1; let p = this.pipes[r][c]; if p == 1 || p == 2 || p == 4 || p == 8 { let a = cell(r, c); burst(a.x + a.w / 2, a.y + a.h / 2, "goo", 10); } } } }
+    if more > 3 { let a = cell(row, col); rise("+" + more, limit(a.x + a.w / 2, 0.1, 0.9), max(a.y, 0.06), 0.06 + min(more, 20) * 0.002, "#ffffff"); }
+    sound(if more > 7 { "rush" } else if more > 3 { "stream" } else if this.wet[row][col] { "flow" } else { "turn" });
     true
 }
+
+// A hint points at a pipe beside the goo that has to turn, or anywhere when those are right. Pressed again, it turns it
+fn on_button(id) {
+    // (A puzzle begun before there were hints has to look its answer up)
+    if this.answer == () { this.answer = puzzle().solution; }
+    if this.tip != () { let at = this.tip; this.turn(at[0], at[1], false); if this.pipes[at[0]][at[1]] != this.answer[at[0]][at[1]] { this.tip = at; } return true; }
+    let best = this.next_pipe();
+    if best == () { return false; }
+    this.tip = best;
+    this.hints = (this.hints ?? 0) + 1;
+    sound("idea");
+    "keep"
+}
+// A pipe that isn't right yet, beside the goo if there is one there
+fn next_pipe() {
+    let best = (); let near = 9;
+    for r in 0..this.rows { for c in 0..this.cols {
+        if this.pipes[r][c] == this.answer[r][c] { continue; }
+        let far = if this.wet[r][c] { 1 } else { 3 };
+        for way in [[-1, 0], [0, 1], [1, 0], [0, -1]] { let y = r + way[0]; let x = c + way[1]; if y >= 0 && x >= 0 && y < this.rows && x < this.cols && this.wet[y][x] { far = min(far, 2); } }
+        if far < near { near = far; best = [r, c]; }
+    } }
+    best
+}
+// What a demo does: it follows the goo, and turns each pipe the short way round
+fn next_press() {
+    let at = this.at_pipe;
+    if at == () || this.pipes[at[0]][at[1]] == this.answer[at[0]][at[1]] { at = this.next_pipe(); this.at_pipe = at; }
+    if at == () { return (); }
+    this.tip = at;
+    let pipe = this.pipes[at[0]][at[1]];
+    #{ act: [if (((pipe >> 1) | (pipe << 3)) & 15) == this.answer[at[0]][at[1]] { "hold" } else { "cell" }] + at, aim: 0.3, rest: 0.2 }
+}
+fn dry() { let n = 0; for row in this.wet { for wet in row { if !wet { n += 1; } } } n }
+fn words() { let n = this.dry(); if this.tip != () { "The ringed pipe isn't right yet. Hint again turns it for you." } else if n == 0 { "It flows!" } else { "" + n + (if n == 1 { " pipe is" } else { " pipes are" }) + " still dry" } }
 
 fn on_tap(row, col) { this.turn(row, col, false) }
 
@@ -50,14 +92,12 @@ fn on_frame(seconds) {
 }
 
 fn finished() {
-    for row in this.wet { for wet in row { if !wet { return false; } } }
-    true
+    if this.dry() > 0 { return false; }
+    #{ won: true, text: "It flows! Every pipe is full of goo, after " + this.turns + " turns." + with_hints(this.hints) }
 }
 
 fn status() {
-    let dry = 0;
-    for row in this.wet { for wet in row { if !wet { dry += 1; } } }
-    "Dry pipes: " + dry + ". Turns: " + this.turns
+    "Dry pipes: " + this.dry() + ". Turns: " + this.turns
 }
 
 fn describe(row, col) {
@@ -115,4 +155,6 @@ fn draw() {
             }
         }
     }
+    if this.tip != () { ring_cells([this.tip], "hint"); }
+    draw_nudge(this.words());
 }

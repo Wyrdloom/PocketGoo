@@ -1,6 +1,7 @@
 {
     "name": "Five a Day",
     "order": 4,
+    "demo": true,
     "category": "Trivia",
     "icon": "lightbulb",
     "description": "Five quick questions, new every day.",
@@ -42,6 +43,18 @@
     },
     "pieces": [{"type": "button", "id": "next", "picture": "arrow", "text": "Next", "x": 0.3, "y": 1.0, "w": 0.4, "h": 0.13, "key": "n", "fill": "tool", "color": "tooltext"}],
     "content": {
+        "demo": [
+            { "name": "How many days are in a leap year?", "answers": ["366", "365", "364", "360"] },
+            { "name": "How many wheels does a bicycle have?", "answers": ["2", "1", "3", "4"] },
+            { "name": "Which animal is known for its black and white stripes?", "answers": ["Zebra", "Leopard", "Giraffe", "Deer"] },
+            { "name": "How many sides does a triangle have?", "answers": ["3", "4", "5", "6"] },
+            { "name": "Which season comes after winter?", "answers": ["Spring", "Summer", "Autumn", "Monsoon"] },
+            { "name": "What do caterpillars turn into?", "answers": ["Butterflies", "Beetles", "Spiders", "Worms"] },
+            { "name": "How many zeros are in one thousand?", "answers": ["3", "2", "4", "5"] },
+            { "name": "Which shape has four equal sides and four right angles?", "answers": ["Square", "Rhombus", "Trapezoid", "Kite"] },
+            { "name": "What is a baby frog called?", "answers": ["Tadpole", "Cub", "Calf", "Larva"] },
+            { "name": "Which direction does the sun rise?", "answers": ["East", "West", "North", "South"] }
+        ],
         "questions": [
             { "name": "What is the largest planet in the solar system?", "answers": ["Jupiter", "Saturn", "Neptune", "Earth"] },
             { "name": "How many sides does a hexagon have?", "answers": ["6", "5", "7", "8"] },

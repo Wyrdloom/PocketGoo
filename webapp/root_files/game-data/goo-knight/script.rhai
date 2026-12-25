@@ -68,7 +68,9 @@ fn best_of(rooms, count) {
     let all = 1 << rooms.len();
     let best = [];
     for i in 0..all { best.push(0); }
-    best[0] = count;
+    let start = 0;
+    for i in 0..rooms.len() { if rooms[i].done { start |= 1 << i; } }
+    best[start] = count;
     let key = 0;
     for i in 0..rooms.len() { if rooms[i].kind == "key" { key = 1 << i; } }
     for done in 0..all {
@@ -251,7 +253,64 @@ fn finished() { false }
 fn status() {
     if this.phase == "map" { return "Map of " + content("lands")[this.page].name; }
     let king = this.towers[this.towers.len() - 1][0].n;
-    "Stage " + this.stage + ", " + this.land().name + ". You have " + this.hero + ", and the guard has " + king
+    "Stage " + this.stage + ", " + this.land().name + ". " + (if demo() { "Blue has " } else { "You have " }) + this.hero + ", and the guard has " + king
+}
+
+/* ---- A demo ---- */
+
+// Two stages at the end of a land, the second of them against its boss, who holds a friend
+fn watch_start() {
+    this.hush();
+    this.on_from = false;
+    this.watch_from([19, 29, 9][random(3)]);
+}
+
+// A land's ninth tower, with the map behind it as far as that
+fn watch_from(first) {
+    this.first = first;
+    this.stars = [];
+    for i in 1..this.first { this.stars.push(3); }
+    this.reached = this.first;
+    this.seen = false;
+    this.play_stage(this.first);
+}
+
+// The room that leaves the most once its tower is cleared, which is the way to three stars
+fn best_room() {
+    let rooms = this.towers[this.now];
+    let pick = -1;
+    let most = 0;
+    for i in 0..rooms.len() {
+        let room = rooms[i];
+        if room.done || barred(room, rooms) { continue; }
+        let count = after(this.hero, room, cleared(rooms));
+        if count == 0 { continue; }
+        rooms[i].done = true;
+        let end = best_of(rooms, count);
+        rooms[i].done = false;
+        if end > most { most = end; pick = i; }
+    }
+    pick
+}
+
+fn next_press() {
+    if this.phase == "map" {
+        let page = min(land_of(this.reached), 2);
+        let id = if this.page < page { "on" } else if this.reached > 30 { "far" } else { "stop" + this.reached };
+        return #{ act: ["spot", id], aim: 1.2, rest: 0.8 };
+    }
+    // (With the boss beaten too, the friend is seen free before another game begins)
+    if this.phase == "won" && this.stage > this.first {
+        if !this.seen { this.seen = true; return ["wait", 4.0]; }
+        // (Then another land's towers, once, so that none is seen twice for a long while)
+        if !this.on_from { this.on_from = true; this.watch_from((this.first + 10) % 30); return ["wait", 0.5]; }
+        return "next";
+    }
+    // (After the first, the map shows the stars won on the way)
+    if this.phase == "won" { return #{ act: ["spot", "map"], aim: 1.8, rest: 0.8 }; }
+    let i = this.best_room();
+    if this.phase == "lost" || i < 0 { return ["spot", "go"]; }
+    #{ act: ["spot", "room" + i], aim: 1.0, rest: 0.7 }
 }
 
 /* ---- Drawing ---- */

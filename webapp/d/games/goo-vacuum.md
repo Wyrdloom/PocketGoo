@@ -36,7 +36,12 @@ Small goos run from you, but larger ones chase you. If one catches you, you lose
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-vacuum/5.webp" ratio="0.625">
 
-Fill the bar to the line before time runs out to win the stage.
+Fill the bar before time runs out to win the stage. A clock gives you 8 seconds more, and a magnet pulls from further away.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-vacuum/6.webp" ratio="0.625">
+
+Catch the golden goo for a star. There's another star for having 10 seconds left.
 
 </app-guide-step>
 </app-guide>
@@ -49,9 +54,9 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move with the arrow keys or W, A, S, D.
+On a keyboard: move with the arrow keys or W, A, S, D. M opens the map.
 
-With a controller, on a phone or a computer: move with the stick or D-pad. Start pauses.
+With a controller, on a phone or a computer: move with the stick or D-pad. Y opens the map. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -59,9 +64,12 @@ With a controller, on a phone or a computer: move with the stick or D-pad. Start
 
 ## Tips
 
+- The map takes you back to any stage for the stars you missed.
 - Goos that look scared are small enough to absorb. Angry ones are not.
 - Go where things are close together, such as gardens, for the quickest start.
 - Leave far corners for later, when you're larger and faster.
+- Absorb 12 things without a pause to win 2 seconds.
+- The golden goo runs quickly. Drive it toward the edge.
 
 </webui-content>
 </webui-tabs>

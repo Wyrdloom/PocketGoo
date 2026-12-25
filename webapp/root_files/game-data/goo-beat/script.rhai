@@ -146,6 +146,13 @@ fn heard() { this.time - this.zero - this.delay }
 
 fn on_frame(seconds) {
     this.time += seconds;
+    if demo() {
+        if this.auto == () { this.speed = 2; this.delay = 0.0; this.talk = []; }
+        if this.demo_trek(seconds, 5, this.trek.screen == "end") { this.zero += if this.trek.screen == "play" && this.talking() { seconds } else { 0.0 }; return true; }
+        // Every drop just as it lands
+        let now = this.heard();
+        for d in this.drops.extract(this.from, 4) { if d[3] == "" && d[0] <= now + 0.02 && this.phase == "play" { this.tap(d[1]); } }
+    }
     if this.trek.screen == "delay" { this.click_on(); return true; }
     if this.trek.screen != "play" { return true; }
     if this.talk_frame(seconds) || this.paused { this.zero += seconds; return true; }
@@ -361,7 +368,7 @@ fn draw() {
     if this.trek.screen == "delay" { this.draw_delay(); return; }
     this.draw_band(beat);
     if this.trek.screen == "end" {
-        this.draw_trek_end(#{ title: ["You played it!", "Lovely rain!", "What a storm!"][this.won - 1], good: true, stars: this.won, goo: "hero", says: "" + this.share + "% in time, " + this.most + " in a row" });
+        this.draw_trek_end(#{ title: [if demo() { "Played it!" } else { "You played it!" }, "Lovely rain!", "What a storm!"][this.won - 1], good: true, stars: this.won, goo: "hero", says: "" + this.share + "% in time, " + this.most + " in a row" });
         this.draw_talk(); return;
     }
     if !this.talking() {
@@ -389,7 +396,7 @@ fn draw_top() {
     badge("star", "star", "" + this.streak, 0.7, 0.037, 0.27);
     // Counting in
     let left = (step_at(this.tune, this.speed, this.resume) - this.heard()) / this.beat_long();
-    if this.phase == "play" && left > 0.0 && !this.paused { let n = left.ceiling().to_int(); if n <= 4 { text("" + n, 0.5, 0.5, 0.2 + 0.06 * (left - left.floor()), "light"); } text(this.tune.says, 0.5, 0.68, 0.055, "light"); }
+    if this.phase == "play" && left > 0.0 && !this.paused { let n = left.ceiling().to_int(); if n <= 4 { text_on_scene("" + n, 0.5, 0.5, 0.2 + 0.06 * (left - left.floor()), "light"); } text_on_scene(this.tune.says, 0.5, 0.68, 0.055, "light"); }
 }
 
 fn draw_band(beat) {

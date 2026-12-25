@@ -36,7 +36,7 @@ Clear everything in front of the blue car and slide it to the road to win.
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-traffic/5.webp" ratio="0.833">
 
-The fewer slides you take, the more stars you get. Undo as far back as you like.
+The fewer slides you take, the more stars you get. Undo as far back as you like. **Hint** shows a car to slide, and pressed again, where to. Each counts as one slide.
 
 </app-guide-step>
 </app-guide>
@@ -49,9 +49,9 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 ## Controls
 
-On a keyboard: go to a car with the arrow keys and press Enter to take hold of it. Then the arrows slide it, and Enter lets go.
+On a keyboard: go to a car with the arrow keys and press Enter to take hold of it. Then the arrows slide it, and Enter lets go. Press H for a hint.
 
-With a controller, on a phone or a computer: go to a car with the stick or D-pad and press A to take hold of it. Then the stick slides it, and A lets go. Start pauses, and LB takes back a step.
+With a controller, on a phone or a computer: go to a car with the stick or D-pad and press A to take hold of it. Then the stick slides it, and A lets go. Press Y for a hint. Start pauses, and LB takes back a step.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>

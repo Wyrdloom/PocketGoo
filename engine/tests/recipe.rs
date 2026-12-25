@@ -18,6 +18,7 @@ fn on_key(key) {
     switch key {
         "n" => { this.level += 1; this.plan = make_level(this.level); }
         "again" => this.plan = make_level(this.level),
+        "ahead" => { this.dice = random(1000); this.tries = 1; while !try_level(this.level + 1) { this.tries += 1; } this.next = random(1000); }
         "own" => { this.dice = random(1000); this.plan = make_level(this.level); this.next = random(1000); }
         "plain" => { this.dice = random(1000); this.next = random(1000); }
         "seeded" => this.plan = [make_level(1, 5), make_level(1, 6), make_level(1, 5)],
@@ -162,4 +163,54 @@ fn seeded_levels_have_everything_now_and_then() {
     }
     let hats = plans.iter().filter(|p| p["hat"] == true).count();
     assert!((16..=48).contains(&hats), "{hats} hats");
+}
+
+#[test]
+fn a_level_made_ahead_a_try_at_a_time_is_the_same_level() {
+    let fussy = || game(json!({ "fussy": true, "never": false }), usual()).unwrap();
+    let (mut plain, mut ahead) = (fussy(), fussy());
+    let mut most = 0;
+    for number in 2..40 {
+        ahead.key("ahead").unwrap();
+        plain.key("plain").unwrap();
+        most = most.max(ahead.state()["tries"].as_u64().unwrap());
+        for game in [&mut plain, &mut ahead] { game.key("n").unwrap(); }
+        assert_eq!(ahead.state()["plan"], plain.state()["plan"], "level {number}");
+        assert_eq!(ahead.state()["next"], plain.state()["next"], "the game's own random numbers stay as they were");
+    }
+    assert!(most > 3, "some took several tries, but the most was {most}");
+}
+
+/// A recipe that knows the try each level comes from goes to it first, whether it's made at once or ahead, and one that's
+/// wrong about it still gives a level.
+#[test]
+fn a_recipe_that_knows_its_tries_gives_the_same_levels_at_once() {
+    let settings = || json!({ "fussy": true, "never": false });
+    let with = |known: Value| { let mut recipe = usual(); recipe["known"] = known; game(settings(), recipe).unwrap() };
+    let plain = game(settings(), usual()).unwrap();
+    let dice: Vec<Value> = (3..23).map(|n| plain.made_level(n).unwrap()["dice"].clone()).collect();
+    let tries: Vec<u64> = (3..23).map(|n| { plain.made_level(n).unwrap(); plain.tried().unwrap().1 }).collect();
+    let known = json!({ "levels": tries });
+    let (at_once, mut ahead) = (with(known.clone()), with(known));
+    for (i, number) in (3..23).enumerate() {
+        let level = at_once.made_level(number).unwrap();
+        assert_eq!((&level["dice"], &level["known"], at_once.tried()), (&dice[i], &json!(true), Some((None, tries[i]))), "level {number}");
+        ahead.act(&json!(["set", { "level": number - 1 }])).unwrap();
+        ahead.key("ahead").unwrap();
+        ahead.key("n").unwrap();
+        assert_eq!((&ahead.state()["tries"], &ahead.state()["plan"]["dice"], ahead.tried()), (&json!(1), &dice[i], Some((None, tries[i]))), "level {number}");
+    }
+    // Past those it knows, and where it's wrong, it looks through them all as ever
+    assert_eq!(at_once.made_level(30).unwrap(), plain.made_level(30).unwrap());
+    let wrong = tries.iter().position(|at| *at > 0).unwrap();
+    let old = with(json!({ "levels": vec![0; 20] }));
+    let level = old.made_level(3 + wrong as u64).unwrap();
+    assert_eq!((&level["dice"], &level["known"]), (&dice[wrong], &json!(false)));
+    // A day's level goes by its seed
+    let mut recipe = usual();
+    recipe["known"] = json!({ "from": 5, "days": [0] });
+    let mut days = game(calm(), recipe).unwrap();
+    days.key("seeded").unwrap();
+    let known: Vec<_> = days.state()["plan"].as_array().unwrap().iter().map(|level| level["known"].clone()).collect();
+    assert_eq!(known, [json!(true), json!(false), json!(true)]);
 }

@@ -257,3 +257,26 @@ fn no_press_after_the_last_move_loses_the_win() {
         assert!(won);
     });
 }
+
+#[test]
+fn a_demo_plays_match_after_match_by_itself() {
+    let mut game = open("goo-tug", 0, 3).unwrap();
+    // (Pressed in the middle of somebody's two-player match, which it leaves)
+    press_spot(&mut game, "two");
+    press_spot(&mut game, "play");
+    game.set_demo(true);
+    let (mut calls, mut frames) = (std::collections::BTreeSet::new(), 0);
+    for place in 0..2 {
+        while game.state()["vs"]["screen"] != "over" || game.state()["vs"]["arena"] != place {
+            game.frame(0.05).unwrap();
+            let state = game.state();
+            if state["result"].is_object() { for side in 0..2 { if let Some(call) = state["result"]["calls"][side].as_i64() { calls.insert((side, call)); } } }
+            frames += 1;
+            assert!(frames < 40_000, "place {place} never ended: {state}");
+            assert!(!game.pointer(PointerPhase::Down, 0.5, 0.95).unwrap());
+        }
+        assert_eq!(game.state()["vs"]["foe"], 3, "it isn't the hardest goo");
+        assert_eq!(game.state()["vs"]["mode"], "solo");
+    }
+    for side in 0..2 { for call in 0..3 { assert!(calls.contains(&(side, call)), "{calls:?}"); } }
+}

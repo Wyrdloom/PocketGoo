@@ -185,9 +185,9 @@ fn on_key(key) {
 }
 fn status() {
     if this.tops.screen != "play" || this.talking() { return ""; }
-    if this.phase == "ask" { return this.q.says + " Your guess: " + with_unit(this.value_at(this.place), this.q.unit); }
+    if this.phase == "ask" { return if demo() { "Question: " } else { "" } + this.q.says + if demo() { " The guess: " } else { " Your guess: " } + with_unit(this.value_at(this.place), this.q.unit); }
     if this.phase == "show" { return ""; }
-    "It's " + with_unit(this.q.answer, this.q.unit) + ". " + this.q.why + " You get " + this.got[0] + " points."
+    "It's " + with_unit(this.q.answer, this.q.unit) + ". " + this.q.why + if demo() { " That's " } else { " You get " } + this.got[0] + " points."
 }
 fn finished() { false }
 fn place_words() { ["first", "second", "third", "last"][this.my_rank() - 1] }
@@ -197,9 +197,28 @@ fn share() {
     "Today's Close Enough: " + this.sums[0] + " of 700, " + this.place_words() + " of four\n" + row
 }
 
+/* ---- A demo ---- */
+// It reads a question, slides to its guess, which is right or nearly, and sees how close everybody came
+fn watch_key() { this.topic_key() }
+fn next_press() {
+    if this.talking() { return (); }
+    let next = this.topic_demo(); if next != () { return next; }
+    if this.phase == "show" { return (); }
+    let now = "" + this.tops.at + this.phase;
+    if this.seen != now {
+        this.seen = now;
+        return ["wait", if this.phase == "ask" { 0.8 + this.q.says.len() * 0.035 } else { 1.0 + this.q.why.len() * 0.035 }];
+    }
+    if this.phase == "told" { return ["spot", "next"]; }
+    if this.slid == this.tops.at { return ["spot", "guess"]; }
+    this.slid = this.tops.at;
+    let to = limit(this.place_of(this.q.answer) + [0.0, 0.025, 0.0, -0.02, 0.012, 0.0, -0.015][this.tops.at], 0.0, 1.0);
+    ["pull", 0.0835 + this.place * 0.833, 0.9, 0.0835 + to * 0.833, 0.9]
+}
+
 /* ---- Drawing ---- */
 
-fn side(i) { if i == 0 { #{ who: "You", color: "hero", wears: [], eyes: "round" } } else { content("rivals")[i - 1] } }
+fn side(i) { if i == 0 { #{ who: if demo() { "Blue" } else { "You" }, color: "hero", wears: [], eyes: "round" } } else { content("rivals")[i - 1] } }
 fn lane(i) { [1.35, 0.35, -0.65, -1.65][i] }
 fn along(place) { (place - 0.5) * 4.998 }
 
@@ -207,14 +226,14 @@ fn draw() {
     let home = this.topics_home(); let over = this.tops.screen == "end";
     this.draw_scene(over);
     if home {
-        rect(-0.5, -0.5, 2.0, 2.6, 0.0, "#10294c66");
+        rect(-1.6, -0.5, 4.2, 2.6, 0.0, "#10294c66");
         this.draw_topics_title("Close Enough", "#ff9f43", "beanie");
         this.draw_topics("Today's seven", "Done for today", "hero");
         this.draw_talk(); return;
     }
     if over {
         let rank = this.my_rank();
-        this.draw_day_card(#{ title: ["You came first!", "Second place!", "Third place", "Close, but last"][rank - 1], good: true, stars: this.stars_now(), goo: "hero", mood: if rank < 3 { "joy" } else { "happy" }, says: this.sums[0] + " points of 700" }, this.topic_end_buttons(), this.tops.topic == -2);
+        this.draw_day_card(#{ title: [if demo() { "First place!" } else { "You came first!" }, "Second place!", "Third place", "Close, but last"][rank - 1], good: true, stars: this.stars_now(), goo: "hero", mood: if rank < 3 { "joy" } else { "happy" }, says: this.sums[0] + " points of 700" }, this.topic_end_buttons(), this.tops.topic == -2);
         this.draw_talk(); return;
     }
     draw_topics_button();
@@ -318,7 +337,7 @@ fn draw_line_words() {
         plain_rect(x - 0.02, at.y - 0.055, 0.04, 0.04, 0.005, "paper", 45);
         rect(left, at.y - 0.16, w, 0.125, 0.05, "paper");
         text(words, left + w / 2.0, at.y - 0.095, size, "ink");
-        if this.tops.at == 0 && this.marks.len() == 0 && this.place == this.snap(0.5) { hint("Slide to your best guess", 0.52); }
+        if this.tops.at == 0 && this.marks.len() == 0 && this.place == this.snap(0.5) && !demo() { hint("Slide to your best guess", 0.52); }
     } else if this.phase == "told" && this.quip != "" {
         let size = 0.04; let w = this.quip.len() * size * 0.54 + 0.07;
         rect(0.5 - w / 2.0, 0.478, w, 0.066, 0.033, "paper"); text(this.quip, 0.5, 0.513, size, "ink");

@@ -2,6 +2,7 @@
     "name": "Loners",
     "category": "Puzzle",
     "icon": "grid",
+    "demo": true,
     "description": "Place one loner in every row, column, and color, with no two touching.",
     "keywords": "logic, one per row, stars, queens",
     "how": [

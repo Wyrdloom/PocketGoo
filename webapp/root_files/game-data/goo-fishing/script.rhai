@@ -365,6 +365,60 @@ fn when_words(f) {
     ["Near the shore", "Halfway out", "Far out"][f.deep] + (if a == "" && b == "" { ", any time" } else { "" }) + (if a == "" { "" } else { ", in " + a }) + (if b == "" { "" } else { ", " + b }) + "."
 }
 
+/* ---- The demo ---- */
+
+// Some are met already, and so more waters are open
+fn watch_start() {
+    this.hush();
+    let some = shuffled(all_fish()).extract(0, 14 + random(16));
+    for f in some { this.book[f.id] = #{ n: 1 + random(4), best: f.long[0] + random(6), big: random(3) == 0, calm: random(2) == 0, fresh: false }; }
+    this.wishes = 4; this.hour = random(4); this.season = random(4); this.float = random(this.floats_open()); this.hat = 1 + random(2);
+    let open = 0; for i in 0..5 { if this.is_open(i) { open = i; } }
+    this.go_to_water(random(open + 1)); this.hush();
+    this.plan = shuffled(["nap", "book", "map"]);
+}
+fn seen_mark(x, z) { look_here(); let at = on_screen(x, 0.0, z); [at.x, at.y] }
+fn next_press() {
+    let l = this.line;
+    if this.screen == "photo" { if this.photo.t < 3.0 { return (); } this.shot = true; return #{ act: ["spot", "go"], aim: 0.5, rest: 0.8 }; }
+    if this.screen == "book" {
+        // Who else could be met here
+        for f in this.page_fish() { if this.looked != true && this.book[f.id] == () { this.looked = true; return #{ act: ["spot", "see " + f.id], aim: 1.4, rest: 2.4 }; } }
+        this.looked = true;
+        return #{ act: ["spot", "close"], aim: 0.8, rest: 0.6 };
+    }
+    if this.screen == "map" { let to = 0; for i in 0..5 { if this.is_open(i) && i != this.water { to = i; } } return #{ act: ["spot", "water" + to], aim: 1.2, rest: 0.8 }; }
+    if l != () {
+        let at = this.seen_mark(l.x, l.z);
+        switch l.does {
+            "bite" => { return #{ act: ["keep", at[0], at[1]], aim: 0.05, rest: 0.05 }; }
+            "wait" => { if l.who < 0 && l.wait > 9.0 { return #{ act: ["press", at[0], at[1]], aim: 0.4, rest: 0.5 }; } }
+            // Held to reel, and let go as soon as it's about to tug
+            "reel" => { return if l.tug || l.warn { ["lift", 0.05] } else { #{ act: ["keep", at[0], at[1]], aim: 0.0, rest: 0.05 } }; }
+        }
+        return ();
+    }
+    if this.shot == true {
+        // Between friends there's time for a nap, the book, or another water
+        this.shot = false;
+        if this.plan.len() == 0 { return "next"; }
+        this.looked = false;
+        return #{ act: ["spot", this.plan.pop()], aim: 0.8, rest: 1.0 };
+    }
+    // The float goes near somebody, best of all somebody new, but not on anybody's head
+    let best = (); let most = -99.0;
+    for s in this.shadows { if s.shy > 0.0 || s.does != "swim" { continue; } for i in 0..8 {
+        let x = s.x + sin(i * 0.785) * 1.25; let z = limit(s.z + cos(i * 0.785) * 1.25, -8.0, 1.2);
+        if abs(x) > wide_at(z) - 0.4 { continue; }
+        let good = (if this.book[s.id] == () { 6.0 } else { 0.0 }) + (if this.wish != () && this.wish.id == s.id { 4.0 } else { 0.0 }) - distance(x, z, s.to[0], s.to[1]) * 0.3;
+        for o in this.shadows { let far = distance(o.x, o.z, x, z); if far < 1.15 { good -= 20.0; } }
+        if good > most { most = good; best = [x, z]; }
+    } }
+    if best == () || most < -10.0 { return (); }
+    let from = this.seen_mark(this.mark[0], this.mark[1]); let to = this.seen_mark(best[0], best[1]);
+    #{ act: ["pull", from[0], from[1], to[0], to[1]], aim: 0.4, rest: 0.4 }
+}
+
 /* ---- Drawing ---- */
 
 fn look_here() { camera(0, 6.6, 10.6, 0, 0.35, -2.0, 36); }
@@ -610,7 +664,7 @@ fn draw_waters() {
         text_left(if open { w.says } else { "Meet " + w.opens + " goos to open" }, s.x + 0.33, s.y + 0.113, 0.036, ink);
         if open { for k in 0..this.all_in(i) { plain_oval(s.x + 0.33 + k * 0.042, s.y + 0.143, 0.028, 0.028, if k < this.met_in(i) { "#ff5f8f" } else { fade("#2b2340", 0.22) }); } }
     }
-    let b = spot_named(this.spots(), "book"); if b != () { draw_button(b, "Your Book", "#ff7a5c", true); }
+    let b = spot_named(this.spots(), "book"); if b != () { draw_button(b, if demo() { "The Book" } else { "Your Book" }, "#ff7a5c", true); }
 }
 fn draw_flat_fish(x, y, size, color) { oval(x - size * 0.42, y - size * 0.26, size * 0.72, size * 0.52, color); sign("heart", x + size * 0.12, y - size * 0.23, size * 0.46, size * 0.46, color, 90); }
 

@@ -146,6 +146,7 @@ fn right_part() { let all = this.right + this.wrong; if all == 0 { 100 } else { 
 
 fn on_frame(seconds) {
     this.time += seconds;
+    if demo() { if this.demo_trek(seconds, 12, this.phase == "won") { return true; } if !this.on_map() { this.demo_type(seconds); } }
     if this.talk_frame(seconds) { return true; }
     if this.on_map() { return true; }
     if this.says_time > 0.0 { this.says_time -= seconds; }
@@ -153,7 +154,7 @@ fn on_frame(seconds) {
     if this.phase == "cheer" { this.wait += seconds; if this.wait > 1.3 { this.show_end(); } return true; }
     if this.phase != "play" { return true; }
     // A key on the screen counts as it goes down, as on a keyboard, and not again when it's let go
-    let down = [];
+    let down = if demo() { this.down } else { [] };
     for c in "abcdefghijklmnopqrstuvwxyz" { let id = "k" + c; if pressing(id) { down.push(id); if !this.down.contains(id) { this.letter_type("" + c); } } }
     this.down = down;
     if this.phase != "play" { return true; }
@@ -175,6 +176,21 @@ fn show_end() {
     this.phase = "won"; this.wait = 0.0; this.film = [];
     sound("won"); fireworks(["star", "g0", "g1", "g3"], 0.35);
     if this.trek.level == trek_last() { this.tell("end"); }
+}
+
+/* ---- A demo ---- */
+
+// Types the lowest goo's word a key at a time, as fast as somebody who's good at it
+fn demo_type(seconds) {
+    if this.auto.rest == () { this.auto.rest = 0.0; }
+    this.auto.rest += seconds;
+    if this.auto.rest > 0.1 { this.down = []; }
+    if this.phase != "play" || this.goos.len() == 0 { return; }
+    let i = this.at_goo(this.target);
+    if this.auto.rest < if i < 0 { 0.55 } else { 0.19 } { return; }
+    if i < 0 { i = 0; for k in 1..this.goos.len() { if this.goos[k].y > this.goos[i].y { i = k; } } }
+    let letter = this.goos[i].words[0].sub_string(this.goos[i].n, 1);
+    this.letter_type(letter); this.down = ["k" + letter]; this.auto.rest = 0.0;
 }
 
 /* ---- Pressing ---- */
@@ -289,7 +305,7 @@ fn look_of(g) { if g.kind == "big" { "boss" } else if g.kind == "gift" { "gift" 
 fn draw() {
     draw_place(this.land_now());
     if this.on_map() {
-        rect(-0.5, -0.5, 2.0, 2.8, 0.0, "#151a4650");
+        rect(-1.6, -0.5, 4.2, 2.8, 0.0, "#151a4650");
         this.draw_trek();
         for s in this.speed_spots() { let i = parse_int(s.id.sub_string(5)); draw_button(s, speed_name(i), if i == this.speed { "#2f7de0" } else { "#4a4f86" }, true); if i == this.speed { sign("check", s.x + 0.012, s.y + 0.008, 0.045, 0.045, "star"); } }
         this.draw_talk(); return;

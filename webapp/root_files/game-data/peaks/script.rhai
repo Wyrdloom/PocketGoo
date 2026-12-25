@@ -146,7 +146,7 @@ fn take(i) {
     if this.streak > 2 { rise("x" + this.streak, at.x + at.w / 2.0, at.y, 0.05 + min(this.streak, 10) * 0.003, "gold"); }
     if this.streak == 3 && this.cards.some(|c| c[2] == "i") { this.say_so("On a roll! Ice breaks now"); }
     if this.cards[i][2] == "k" { sound("key"); this.say_so("The locks are open!"); }
-    if this.streak % 6 == 0 && this.wilds < 3 { this.wilds += 1; sound("wild"); this.say_so("Six in a row! A wild goo joins you"); }
+    if this.streak % 6 == 0 && this.wilds < 3 { this.wilds += 1; sound("wild"); this.say_so("Six in a row! A wild goo joins " + (if demo() { "Blue" } else { "you" })); }
     if this.left_over() == 0 { this.win(); }
 }
 fn win() {
@@ -277,6 +277,14 @@ fn on_key(key) {
     if id == "" { false } else { this.on_spot(id) }
 }
 fn on_frame(seconds) {
+    if !demo() { return this.play_frame(seconds); }
+    // (From the beginning, whatever was on when Demo was pressed)
+    if this.auto == () { this.demo_begin(); return true; }
+    this.play_frame(seconds);
+    this.demo_turn(seconds);
+    true
+}
+fn play_frame(seconds) {
     if this.talk_frame(seconds) { return true; }
     if this.on_map() { return false; }
     if this.wait > 0.0 { this.wait -= seconds; if this.wait <= 0.0 && this.trek.level == 32 { this.tell("end"); } }
@@ -293,7 +301,7 @@ fn status() {
     if this.phase == "won" { return "The scene is clear!"; }
     if this.is_out() { return "No card fits. Undo, or take five more cards."; }
     let hand = this.in_hand();
-    "In your hand: " + (if hand < 0 { "a wild goo" } else { card_name(hand) }) + ". Cards left: " + this.left_over() + ". Pile: " + this.pile.len()
+    (if demo() { "In Blue's hand: " } else { "In your hand: " }) + (if hand < 0 { "a wild goo" } else { card_name(hand) }) + ". Cards left: " + this.left_over() + ". Pile: " + this.pile.len()
 }
 fn share() { if this.trek_total() == 0 { "" } else { this.trek_total() + " stars in Peaks!" } }
 
@@ -459,4 +467,71 @@ fn draw_way() {
     this.look = min(this.trek.page, 3);
     this.draw_scene();
     this.draw_trek();
+}
+
+/* ---- A demo: it follows the way the deal was made, through every land, but never today's scene or the next one ---- */
+fn demo_begin() {
+    // (The scene the player would open next is passed over, as today's always is, so as not to give either away)
+    let skip = this.trek.reached;
+    let game = start(());
+    game.auto = #{ t: 0.0, count: 0, at: 0, stage: 0, hinted: false, wilded: false, skip: skip };
+    this = game;
+}
+// The scene to play after so many: one of each land, another of the second, and a Far Peak, and then the next of each
+fn demo_scene(count) {
+    let k = count % 6; let round = (count / 6) % 8;
+    let n = [1, 9, 13, 17, 25, 33][k] + round;
+    if n == this.auto.skip { n + 1 } else { n }
+}
+
+fn demo_turn(seconds) {
+    this.auto.t += seconds;
+    if this.talking() {
+        if this.auto.t > 2.0 { this.auto.t = 0.0; this.go_on(); }
+        return;
+    }
+    if this.on_map() {
+        if this.auto.t < 1.6 { return; }
+        let n = this.demo_scene(this.auto.count);
+        this.auto.t = 0.0; this.auto.stage = 0; this.auto.at = 0; this.auto.hinted = false; this.auto.wilded = false;
+        sound("tap");
+        this.trek_play(n);
+        return;
+    }
+    if this.phase == "won" {
+        if this.wait > 0.0 { this.auto.t = 0.0; return; }
+        if this.auto.t < 4.0 { return; }
+        this.auto.t = 0.0; this.auto.count += 1;
+        // The map, at the next scene, with the ones before it done
+        let n = this.demo_scene(this.auto.count);
+        this.on_spot("map");
+        this.trek.reached = n; this.trek.stars = []; this.trek.stars.pad(n - 1, 3);
+        this.trek.page = trek_page(n);
+        return;
+    }
+    if this.think > 0 { this.auto.t = 0.0; return; }
+    if this.auto.at >= this.way[1].len() { return; }
+    let step = this.way[1][this.auto.at];
+    switch this.auto.stage {
+        0 => {
+            if this.auto.t < 0.35 { return; }
+            this.auto.t = 0.0;
+            // It asks for a hint once a scene
+            if !this.auto.hinted && this.auto.at >= 3 { this.auto.hinted = true; this.on_spot("hint"); this.auto.stage = 2; return; }
+            // A wild goo goes on before the next card, which goes on it
+            if this.wilds > 0 && !this.auto.wilded && step < 100 { this.auto.wilded = true; this.on_spot("wild"); this.auto.stage = 3; return; }
+            this.hint = step; this.auto.stage = 1;
+        }
+        1 => {
+            if this.auto.t < 0.6 { return; }
+            this.auto.t = 0.0; this.auto.stage = 0; this.auto.at += 1; this.note = "";
+            this.on_spot(if step == 100 { "pile" } else { "p" + step });
+        }
+        2 => {
+            // (What the hint found is shown, as the way the demo goes on)
+            this.hint = step; this.auto.t = 0.0; this.auto.stage = 4;
+        }
+        3 => { if this.auto.t > 0.8 { this.auto.t = 0.0; this.auto.stage = 0; } }
+        _ => { if this.auto.t > 1.0 { this.auto.t = 0.0; this.auto.stage = 1; } }
+    }
 }

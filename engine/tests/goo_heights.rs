@@ -219,16 +219,35 @@ fn how_a_tower_goes() {
     }
 }
 
-/// A careful player reaches the observatory, with only so many goos on the way at once.
+/// Answers whoever has a question, with coins when that's free, and says how many coins that brought.
+fn answer(t: &mut Tower) -> f64 {
+    t.close();
+    if !t.has("caller") { return 0.0; }
+    t.press("caller");
+    let picks = content("callers")[t.game.state()["caller"]["n"].as_u64().unwrap() as usize]["picks"].clone();
+    let free = |i: usize| picks[i]["cost"].is_null();
+    let pick = (0..2).find(|&i| free(i) && picks[i]["gives"] == "coins").or_else(|| (0..2).find(|&i| free(i))).unwrap();
+    let had = t.n("coins");
+    t.press(&format!("answer {pick}"));
+    t.n("coins") - had
+}
+
+/// A careful player reaches the observatory, with only so many goos on the way at once. Callers' gifts stay a small part of
+/// what the tower earns.
 #[test]
 fn care_wins_the_observatory() {
     let (mut crowd, mut due) = (0, 0);
     let mut t = Tower::new(3);
     // (Five of its days are twenty minutes. Then the player is away for a night, as people are.)
     let mut nights = 0;
+    let (mut answers, mut gifts, mut earned, mut day) = (0, 0.0, 0.0, 1.0);
     while t.n("day") < 60.0 && t.n("star") < 5.0 {
         play(&mut t, true);
         t.wait(4.0);
+        t.hush();
+        let gift = answer(&mut t);
+        (answers, gifts) = (answers + i32::from(gift > 0.0), gifts + gift);
+        if t.n("day") > day { (day, earned) = (t.n("day"), earned + t.n("last_day")); }
         let s = t.game.state();
         crowd = crowd.max(s["goos"].as_array().unwrap().len());
         due = due.max(s["due"].as_array().unwrap().len());
@@ -239,6 +258,8 @@ fn care_wins_the_observatory() {
     }
     println!("observatory on day {} after {:.0} minutes and {nights} nights, {crowd} on the way at most, {due} waiting to go", t.n("day"), t.seconds / 60.0);
     assert!(t.n("star") == 5.0 && t.game.state()["dome"] == true, "careful play ended day {} with {} stars", t.n("day"), t.n("star"));
+    println!("{answers} callers brought {gifts} coins, and the rooms {earned}");
+    assert!(answers > 5 && gifts < earned * 0.2, "{answers} callers brought {gifts} coins, and the rooms {earned}");
     let most = content_setting("crowd") as usize + 40;
     assert!(crowd <= most, "{crowd} goos were on the way at once");
     assert!(due < 400, "{due} trips were waiting for room");

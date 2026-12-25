@@ -115,14 +115,6 @@ fn every_line() {
     }
     lines + back
 }
-// What never belongs on a board is kept in `content` with every letter moved on by one
-fn hidden_word(word) {
-    let abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZA"; let out = "";
-    for letter in word { let i = abc.index_of(letter); out += if i >= 0 { abc.sub_string(i + 1, 1) } else { "." }; }
-    out
-}
-fn has_hushed(lines) { let h = hidden_word(lines); for w in content("hushed") { if h.contains(w) { return true; } } false }
-
 /* ---- Finding words ---- */
 
 fn say(words) { this.says = words; this.says_time = 2.6; }
@@ -276,6 +268,20 @@ fn share() {
     "I found " + min(this.trek.reached - 1, trek_last()) + " hidden notes and won " + this.trek_total() + " stars."
 }
 
+/* ---- The demo ---- */
+
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    if this.phase == "won" { if this.end_seen != true { this.end_seen = true; return ["wait", 2.5]; } return #{ act: ["spot", "on"], aim: 0.6, rest: 1.0 }; }
+    if this.phase != "play" { return (); }
+    if this.end_seen != false { this.end_seen = false; return ["wait", 1.6]; }
+    for i in 0..this.words.len() {
+        let w = this.words[i]; if w.got > 0 { continue; }
+        if this.looked != i { this.looked = i; this.say("Looking for " + w.w); return ["wait", 1.1]; }
+        return #{ act: ["drag"] + w.at + end_of(w), aim: 0.8, rest: 0.4 };
+    }
+}
+
 /* ---- Drawing ---- */
 
 fn see(up) { camera(0, 1.55 - up * 0.5, 9.6, 0, -2.0 - up * 1.35, 0, 45); }
@@ -342,7 +348,7 @@ fn draw() {
     let map = this.on_map();
     see(if map { 0.0 } else { glide("up", if this.phase == "won" { 1.0 } else { 0.0 }) });
     draw_place(this.land_now());
-    if map { rect(-0.5, -0.5, 2.0, 2.8, 0.0, "#1c17405c"); this.draw_trek(); this.draw_talk(); return; }
+    if map { rect(-1.6, -0.5, 4.2, 2.8, 0.0, "#1c17405c"); this.draw_trek(); this.draw_talk(); return; }
     let t = content("themes")[this.plan.theme];
     let glad = this.phase != "play"; let wears = #{}; wears[t.wears] = "";
     let hop = if glad { abs(sin(this.time * 6.0)) * 0.16 } else { 0.0 };

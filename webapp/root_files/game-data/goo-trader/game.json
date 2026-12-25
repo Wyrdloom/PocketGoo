@@ -1,6 +1,7 @@
 {
     "name": "Goo Trader",
     "order": 2,
+    "demo": true,
     "category": "Strategy",
     "icon": "store",
     "description": "Run a wandering cart between towns: buy where a thing is cheap, pack it well, and sell it where it's wanted.",

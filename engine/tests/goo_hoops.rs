@@ -224,21 +224,15 @@ fn with_seeds(list: &str, k: usize, seed: Option<u64>) -> Player {
     set(&mut game, json!({ "talk": [], "told": told(), "trek": common::map_of(if list == "days" { 2 } else { 25 + k as i64 }, 0) }));
     game
 }
-/// The processor time this thread has used, which other programs don't add to, or the clock's where that isn't told.
-fn worked() -> std::time::Duration {
-    static BEGAN: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
-    let began = BEGAN.get_or_init(std::time::Instant::now);
-    std::fs::read_to_string("/proc/thread-self/schedstat").ok().and_then(|all| all.split(' ').next()?.parse().ok()).map_or_else(|| began.elapsed(), std::time::Duration::from_nanos)
-}
 /// Opens a made show, and says how long that took, or nothing when it isn't made at the first try.
 fn opened(list: &str, k: usize, seed: Option<u64>) -> Option<std::time::Duration> {
     let mut game = with_seeds(list, k, seed);
     let id = if list == "days" { "today" } else { "play" };
     let (x, y) = game.spots().iter().find(|spot| spot.id == id).unwrap().middle();
     game.pointer(PointerPhase::Down, x, y).unwrap();
-    let began = worked();
+    let began = common::worked();
     let went = game.pointer(PointerPhase::Up, x, y);
-    let took = worked() - began;
+    let took = common::worked() - began;
     // (When it can't be made, an old show takes its place, which has a name)
     (went.is_ok() && game.state()["trek"]["screen"] == "play" && game.state()["version"] != 1 && !by_hand(&game)).then_some(took)
 }
@@ -297,4 +291,51 @@ fn find_seeds() {
         });
         println!("SEEDS {list} {}", json!(found));
     }
+}
+
+#[test]
+fn a_demo_plays_by_itself() {
+    let mut game = open("goo-hoops", 0, 3).unwrap();
+    // The player would open show 6 next, which the tour starts with
+    game.act(&json!(["set", { "trek": common::map_of(6, 0) }])).unwrap();
+    game.set_demo(true);
+    let (mut won, mut shows, mut seconds) = (Vec::new(), Vec::new(), 0.0_f64);
+    let [mut bulb, mut curve, mut double, mut duel, mut story] = [false; 5];
+    let (mut tosses, mut misses, mut flying, mut aimed, mut shortest) = (0, 0, false, 0.0_f64, f64::MAX);
+    // To the second encore, past every show of the tour
+    while !won.contains(&26) {
+        game.frame(0.02).unwrap();
+        seconds += 0.02;
+        assert!(seconds < 900.0, "it got no further than {won:?} {}", game.state());
+        // (Nothing pressed reaches it)
+        assert!(!game.pointer(PointerPhase::Down, 0.5, 0.95).unwrap());
+        assert!(!game.key("m").unwrap());
+        let state = game.state();
+        let screen = state["trek"]["screen"].as_str().unwrap().to_string();
+        let level = state["trek"]["level"].as_i64().unwrap();
+        assert!(screen != "play" || state["players"] == 2 || (level != 0 && level != 6), "it showed today's show, or the player's next: {level}");
+        story |= state["talk"].as_array().is_some_and(|talk| !talk.is_empty());
+        bulb |= !state["tip"].is_null();
+        duel |= screen == "duel";
+        if screen == "play" && state["players"] == 1 && !shows.contains(&level) { shows.push(level); }
+        if screen == "end" && !won.contains(&level) { won.push(level); println!("{level} in {} tosses, at {seconds:.0}s", state["tosses"]); }
+        let flies = screen == "play" && state["phase"] == "fly";
+        if screen == "play" && state["phase"] == "aim" && !state["dm"]["plan"].is_null() { aimed += 0.02; }
+        if flies && !flying {
+            tosses += 1;
+            curve |= state["ball"]["curve"].as_f64().unwrap() != 0.0;
+            if aimed > 0.0 { shortest = shortest.min(aimed); }
+            aimed = 0.0;
+        }
+        if flying && !flies { misses += i32::from(state["through"] == 0); }
+        double |= state["through"].as_i64().unwrap() > 1;
+        flying = flies;
+    }
+    println!("{tosses} tosses, {misses} missed, {seconds:.0}s, shortest aim {shortest:.2}s");
+    for level in [7, 4, 8, 10, 12, 13, 14, 16, 17, 23, 19, 24, 25, 26] {
+        assert!(shows.contains(&level) && won.contains(&level), "show {level} wasn't won: {won:?}");
+    }
+    assert!(bulb && curve && double && duel && story, "bulb {bulb}, curve {curve}, double {double}, two players {duel}, story {story}");
+    assert!(misses * 8 < tosses, "{misses} of {tosses} missed");
+    assert!(shortest > 0.9, "an aim showed for only {shortest}s");
 }

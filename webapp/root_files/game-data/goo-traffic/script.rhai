@@ -1,8 +1,9 @@
 // Goo Traffic. Each of `cars` is #{ row, col, len, down }, from its top left square, and the first is the goo's. `held` is the
 // car being slid, and `grip` is how far along it the finger is. The puzzle's `moves` is the fewest slides it takes, and its `solution` has them.
+// `tip` is the slide a hint shows: #{ car, to, more }.
 
 fn start(puzzle) {
-    #{ cars: puzzle.cars, exit: puzzle.exit, least: puzzle.moves, slides: 0, held: -1, grip: 0, from: 0, by_key: false, out: 0 }
+    #{ cars: puzzle.cars, exit: puzzle.exit, least: puzzle.moves, slides: 0, held: -1, grip: 0, from: 0, by_key: false, out: 0, tip: (), hints: 0 }
 }
 
 fn car_at(r, c) {
@@ -12,6 +13,20 @@ fn car_at(r, c) {
     }
     -1
 }
+
+/* ---- A hint first shows the car to slide, and then where to ---- */
+fn on_button(id) {
+    if this.tip != () { if this.tip.more { return false; } this.tip.more = true; sound("idea"); return "keep"; }
+    this.held = -1; this.by_key = false;
+    let next = car_to_slide(this.cars, 6);
+    // (With the way open, the goo only has to drive)
+    if next == () { next = [0, 4]; }
+    this.tip = #{ car: next[0], to: next[1], more: false };
+    this.hints = (this.hints ?? 0) + 1;
+    sound("idea");
+    "keep"
+}
+fn shows(id) { this.out == 0 }
 
 fn along(i) { if this.cars[i].down { this.cars[i].row } else { this.cars[i].col } }
 
@@ -28,7 +43,7 @@ fn slide(i, to) {
         if car.down { this.cars[i].row = at; } else { this.cars[i].col = at; }
         moved = true;
     }
-    if moved { sound("slide"); }
+    if moved { sound("slide"); this.tip = (); }
     if i == 0 && at == 4 && this.out == 0 { this.out = 1; this.held = -1; sound("out"); }
     moved
 }
@@ -78,9 +93,9 @@ fn on_key(key) {
     true
 }
 
-fn stars() { if this.slides <= this.least { 3 } else if this.slides <= this.least * 3 / 2 + 1 { 2 } else { 1 } }
+fn stars() { let used = this.slides + (this.hints ?? 0); if used <= this.least { 3 } else if used <= this.least * 3 / 2 + 1 { 2 } else { 1 } }
 
-fn finished() { if this.out > 0 { #{ won: true, text: if this.slides <= this.least { "Out in " + this.slides + " slides, the fewest there are!" } else { "Out in " + this.slides + " slides. It can be done in " + this.least + "." } } } else { false } }
+fn finished() { if this.out > 0 { #{ won: true, text: if this.slides <= this.least { "Out in " + this.slides + " slides, the fewest there are!" + with_hints(this.hints) } else { "Out in " + this.slides + " slides. It can be done in " + this.least + "." + with_hints(this.hints) } } } else { false } }
 
 fn status() { this.slides + (if this.slides == 1 { " slide" } else { " slides" }) + ". It can be done in " + this.least }
 
@@ -89,6 +104,16 @@ fn describe(row, col) {
     if i < 0 { return "Empty"; }
     let car = this.cars[i];
     (if i == 0 { "The goo's car" } else if car.len == 3 { "Truck " + i } else { "Car " + i }) + (if car.down { ", slides up and down" } else { ", slides left and right" }) + (if this.held == i && this.by_key { ", held" } else { "" })
+}
+
+/* ---- What a demo does next: the slide, shown as a hint shows it ---- */
+fn next_press() {
+    if this.out > 0 { return (); }
+    let next = car_to_slide(this.cars, 6);
+    if next == () { next = [0, 4]; }
+    let car = this.cars[next[0]]; let by = next[1] - this.along(next[0]);
+    this.tip = #{ car: next[0], to: next[1], more: true };
+    #{ act: ["drag", car.row, car.col, car.row + if car.down { by } else { 0 }, car.col + if car.down { 0 } else { by }], aim: 1.0 }
 }
 
 /* ---- Drawing ---- */
@@ -123,10 +148,22 @@ fn draw() {
         }
     }
     for i in 0..this.cars.len() { this.draw_car(i); }
+    this.draw_tip();
     rect(0.03, 0.035, 0.44, 0.09, 0.045, "shade");
     text(this.slides + (if this.slides == 1 { " slide" } else { " slides" }), 0.25, 0.083, 0.052, "light");
     rect(0.72, 0.035, 0.25, 0.09, 0.045, "shade");
     for k in 0..3 { picture("star", 0.735 + k * 0.074, 0.044, 0.07, 0.07, if k < this.stars() { "yellow" } else { "faint" }); }
+}
+
+// The car a hint means, and then where it goes
+fn draw_tip() {
+    if this.tip == () { return; }
+    let car = this.cars[this.tip.car];
+    let at = if this.tip.more { this.tip.to } else { this.along(this.tip.car) };
+    let lift = 0.05 + 0.03 * wave(1.6, 0);
+    let mid = at + (car.len - 1) / 2.0 - 2.5; let line = (if car.down { car.col } else { car.row }) - 2.5;
+    solid_block(#{ x: if car.down { line } else { mid }, y: -0.06, z: if car.down { mid } else { line }, w: if car.down { 0.98 } else { car.len - 0.02 }, h: 0.05 + lift * 0.4, d: if car.down { car.len - 0.02 } else { 0.98 }, round: 0.02, color: "yellow", look: "glow" });
+    if this.tip.more { draw_way(if car.down { line } else { this.along(this.tip.car) + (car.len - 1) / 2.0 - 2.5 }, 1.0, if car.down { this.along(this.tip.car) + (car.len - 1) / 2.0 - 2.5 } else { line }, if car.down { if at > car.row { 2 } else { 0 } } else if at > car.col { 1 } else { 3 }, "yellow"); }
 }
 
 fn draw_car(i) {

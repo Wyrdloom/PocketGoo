@@ -189,6 +189,7 @@ fn on_spot(id) {
 fn on_frame(seconds) {
     this.time += seconds;
     this.quiet += seconds;
+    if demo() && this.demo_dig(seconds) { this.wait = max(this.wait - seconds, 0.0); return true; }
     if this.talking() { return true; }
     this.wait = max(this.wait - seconds, 0.0);
     this.hurt = max(this.hurt - seconds, 0.0);
@@ -196,7 +197,7 @@ fn on_frame(seconds) {
     if this.phase != "dig" { return true; }
     seconds = min(seconds, 0.05);
     // It goes one way at a time, the one that's pushed most
-    let push = this.steer();
+    let push = if demo() && !this.demo_ready() { [0.0, 0.0] } else { this.steer() };
     let dx = push[0];
     let dy = push[1];
     this.digging = false;
@@ -248,6 +249,87 @@ fn harm(much, says, noise) {
     let p = this.seen(this.x, this.y);
     rise(says, limit(p[0], 0.17, 0.83), p[1] - 0.1, 0.07, "light");
 }
+
+/* ---- A demo ---- */
+
+// Goes from site to site, from the third on, with what somebody there would have bought
+fn demo_dig(seconds) {
+    if this.auto == () {
+        this.auto = #{ t: 0.0, on: "", way: [], buy: "" };
+        this.talk = []; this.told = []; this.stars = [3, 3, 0, 0, 0, 0, 0, 0]; this.tiles = [3, 3, 0, 0, 0, 0, 0, 0]; this.reached = 3; this.coins = 90; this.trips = 5;
+        for id in upgrades() { this[id] = 1; }
+        this.play_site(3); this.hush();
+    }
+    let on = if this.talking() { "talk" + this.said } else if this.phase == "dig" && this.at_top() { "top" } else { this.phase };
+    if this.auto.on != on { this.auto.on = on; this.auto.t = 0.0; }
+    this.auto.t += seconds;
+    if this.talking() { if this.auto.t > 2.4 { this.go_on(); } return true; }
+    if this.phase == "won" { if this.auto.t > 4.0 { if this.site >= 8 { this.auto = (); } else { this.on_spot("on"); this.auto.way = []; } } return true; }
+    if this.to != () { return false; }
+    if this.at_top() {
+        // At the grass it's charged, and buys what it has least of
+        this.auto.way = [];
+        if this.auto.buy != "" { if this.auto.t > 1.2 { this.on_spot(this.auto.buy); this.auto.buy = ""; this.auto.t = 0.0; } this.demo_steer(0.0, 0.0); return true; }
+        let least = "";
+        for id in ["drill", "battery", "hold", "engine"] { if this[id] < 6 && (least == "" || this[id] < this[least]) { least = id; } }
+        if least != "" && this.price(least) <= this.coins { this.auto.buy = least; this.auto.t = 0.0; return true; }
+        if this.left < this.charge() || this.auto.t < 0.8 { this.demo_steer(0.0, 0.0); return false; }
+    }
+    // Gas that's lit is waited for two squares away
+    let hot = false; let c = this.x.round().to_int(); let r = this.y.round().to_int();
+    if this.fuses.len() > 0 { for f in this.fuses { if max(abs(f.c - c), abs(f.r - r)) < 2 { hot = true; } } if !hot { this.demo_steer(0.0, 0.0); this.auto.way = []; return false; } }
+    if this.auto.way.len() > 0 && this.auto.way[0] == [c, r] { this.auto.way.remove(0); }
+    let next = if this.auto.way.len() > 0 { this.auto.way[0] } else { () };
+    if next == () || hot && !(this.auto.fled ?? false) || abs(next[0] - c) + abs(next[1] - r) != 1 { this.auto.way = this.demo_way(c, r, hot); this.auto.fled = hot; if this.auto.way.len() == 0 { this.demo_steer(0.0, 0.0); return false; } next = this.auto.way[0]; }
+    if !hot { this.auto.fled = false; }
+    this.demo_steer((next[0] - c) * 1.0, (next[1] - r) * 1.0);
+    false
+}
+// Whether the thumb is pushed the way it means to go: one way at a time, so a turn is made before the next square
+fn demo_ready() {
+    if this.auto.way.len() == 0 { return false; }
+    let dx = this.auto.way[0][0] - this.x.round().to_int(); let dy = this.auto.way[0][1] - this.y.round().to_int(); let p = this.pull;
+    if dx != 0 { p[0] * dx > abs(p[1]) } else { p[1] * dy > abs(p[0]) }
+}
+// Whether a square is beside gas that's lit
+fn demo_hot(c, r) { for f in this.fuses { if max(abs(f.c - c), abs(f.r - r)) < 2 { return true; } } false }
+// The way to what's most worth the time and can be brought home on what's left of the battery, or home
+fn demo_way(c, r, hot) {
+    let high = this.ground.len(); let slow = 1.0 + this.drill * 0.55; let walk = 1.0 / this.pace(); let cost = [];
+    for kind in 0..13 { cost.push(walk + 0.06 + switch kind { 5 | 9 => 1000.0, 7 => walk, 8 => 5.0, 10 => if this.key { 0.0 } else { 1000.0 }, 11 => this.dig_time(11) + 7.5, 0 => 0.0, _ => this.dig_time(kind) }); }
+    // Row 0 is the grass
+    let far = []; far.pad((high + 1) * 10, 999.0); let from = []; from.pad(far.len(), -1); let here = (r + 1) * 10 + c; far[here] = 0.0; let line = [here]; let i = 0;
+    while i < line.len() {
+        let s = line[i]; i += 1; let sc = s % 10; let sr = s / 10; let d = far[s];
+        for w in 0..4 {
+            let n = switch w { 0 => if sr < high { s + 10 } else { -1 }, 1 => if sc < 9 { s + 1 } else { -1 }, 2 => if sc > 0 { s - 1 } else { -1 }, _ => s - 10 };
+            if n < 0 { continue; }
+            let to = d + if n < 10 { cost[0] } else { cost[this.ground[n / 10 - 1][n % 10]] };
+            if to < far[n] - 0.001 && to < 900.0 { far[n] = to; from[n] = s; line.push(n); }
+        }
+    }
+    let home = 0; for k in 1..10 { if far[k] < far[home] { home = k; } }
+    let to = home; let best = 0.0;
+    if hot {
+        let near = 999.0; for n in 0..far.len() { if far[n] < near && !this.demo_hot(n % 10, n / 10 - 1) { near = far[n]; to = n; } }
+    } else if !this.chest {
+        let tiles = false; for row in this.ore { if row.contains(7) { tiles = true; } }
+        let g = (this.goal[1] + 1) * 10 + this.goal[0]; let shut = far[g] > 900.0; let full = this.cargo.len() >= this.room(); let top = r < 0; let some = [];
+        for n in 10..far.len() {
+            let ore = this.ore[n / 10 - 1][n % 10]; let worth = 0.0;
+            if ore == 0 { if !shut || this.ground[n / 10 - 1][n % 10] != 8 || !this.demo_opens(n % 10, n / 10 - 1) { continue; } worth = 200.0; }
+            else { worth = switch ore { 9 => if tiles { 0.0 } else { 600.0 }, 8 => 400.0, 7 => 300.0, _ => if full { 0.0 } else { [0.0, 10.0, 25.0, 60.0, 150.0][ore] } }; }
+            worth /= far[n] + 1.0;
+            let back = far[n] + (far[home] + abs(n / 10 - r - 1) * walk) * 1.6 + 3.0;
+            if worth > best && far[n] < 900.0 && back < this.left + if top { 1.0 } else { 0.0 } { best = worth; to = n; }
+        }
+    }
+    let way = []; while to != here && to >= 0 { way.push([to % 10, to / 10 - 1]); to = from[to]; }
+    way.reverse();
+    way
+}
+// Boulders around what it's after are blown open with the gas beside them
+fn demo_opens(c, r) { for a in max(r - 1, 0)..min(r + 2, this.ground.len()) { for b in max(c - 1, 0)..min(c + 2, 10) { if this.ground[a][b] == 5 { return true; } } } false }
 
 /* ---- What the ground does by itself ---- */
 
@@ -485,7 +567,7 @@ fn draw() {
     }
     let down = top + first * u;
     if kinds.len() > 0 {
-        plain_rect(0.0, max(down, top), 1.0, kinds.len() * u, "dirt1");
+        lay([[1, 0, wide(), kinds.len()]], down, 0.0, 0.0, "dirt1");
         for k in 2..5 {
             let list = stretches(kinds, k, 99);
             lay(list, down, 0.05, -0.05, mix("dirt" + k, "light", 0.16));
@@ -510,7 +592,10 @@ fn draw() {
         // What's been dug out, with a dark edge and round ends
         let dug = stretches(holes, 1, 99);
         lay(dug, down, 0.1, 0.0, "edge");
-        lay(dug, down, 0.0, 0.05, "cave");
+        lay(dug, down, 0.0, 0.05, mix("cave", "edge", 0.45));
+        lay(dug, down, -0.03, 0.17, "cave");
+        // Stones in the wall at the back
+        for r in 0..kinds.len() { for c in 1..wide() + 1 { let n = ((r + first) * 7 + c * 5) % 6; if holes[r][c] == 1 && n < 2 { plain_oval((c - 1) * u + 0.02 + n * 0.02, down + r * u + 0.045, 0.036, 0.026, mix("cave", "light", 0.1)); } } }
         let deeps = stretches(pools, 1, 99);
         lay(deeps, down, 0.05, 0.02, mix("water", "edge", 0.45));
         lay(deeps, down, 0.0, 0.02, "water");
@@ -543,7 +628,7 @@ fn draw() {
 fn pale(color) { let lost = 0.6 * (8 - this.pieces()) / 8; if lost <= 0.0 { color } else { mix(color, "gray", lost) } }
 
 fn draw_top(top) {
-    plain_rect(-1.0, -1.0, 3.0, max(top + 1.0, 0.0), this.pale("sky"));
+    plain_rect(-2.0, -1.0, 5.0, max(top + 1.0, 0.0), this.pale("sky"));
     glow(0.72, top - 0.62, 0.16, 0.16, 0.1, this.pale("sun"));
     oval(0.74, top - 0.6, 0.12, 0.12, this.pale("sun"));
     for i in 0..3 { let x = ((i * 0.43 + this.time * 0.006) % 1.4) - 0.25; let y = top - 0.62 + (i * 0.11) % 0.2; sign("cloud", x, y, 0.24, 0.12, fade("cloud", 0.85)); }
@@ -717,11 +802,11 @@ fn popped(n, fresh) { if n == fresh { grow("piece" + n) } else { 1.0 } }
 
 // Where the pieces are put together, when one comes home
 fn draw_fair() {
-    plain_rect(-1.0, -1.0, 3.0, 3.0, this.pale("fair"));
+    plain_rect(-2.0, -1.0, 5.0, 3.0, this.pale("fair"));
     glow(0.04, 0.04, 0.2, 0.2, 0.12, this.pale("sun")); oval(0.07, 0.07, 0.14, 0.14, this.pale("sun"));
     for i in 0..3 { let x = ((i * 0.43 + this.time * 0.006) % 1.4) - 0.25; sign("cloud", x, 0.08 + (i * 0.11) % 0.2, 0.24, 0.12, fade("cloud", 0.85)); }
     for i in 0..7 { plain_oval(i * 0.36 - 0.9, 0.62 - (i % 2) * 0.06, 0.62, 0.7, this.pale(if i % 2 == 0 { "hill" } else { mix("hill", "grass", 0.4) })); }
-    plain_rect(-1.0, 0.85, 3.0, 2.0, this.pale("grass"));
+    plain_rect(-2.0, 0.85, 5.0, 2.0, this.pale("grass"));
     plain_oval(0.08, 0.8, 0.84, 0.17, this.pale(mix("grass", "edge", 0.2)));
     this.go_round(0.5, 0.82, 0.62, this.pieces() == 8);
     this.stand("digby", 0.12, 0.93, 0.15);
@@ -730,7 +815,7 @@ fn draw_fair() {
     if this.wait > 0.0 { return; }
     rect(0.05, 1.0, 0.9, 0.52, 0.06, "shade");
     rect(0.07, 1.02, 0.86, 0.48, 0.05, "panel");
-    text(if this.fresh { "Piece " + this.pieces() + " of 8 is home!" } else { "You found the treasure!" }, 0.5, 1.08, 0.058, "button");
+    text(if this.fresh { "Piece " + this.pieces() + " of 8 is home!" } else if demo() { "The treasure is found!" } else { "You found the treasure!" }, 0.5, 1.08, 0.058, "button");
     for i in 0..3 { let big = if i == 1 { 0.12 } else { 0.1 }; sign("star", 0.5 + (i - 1) * 0.13 - big / 2, 1.185 - big / 2, big, big, if i < this.won { "gold" } else { "closed" }); }
     text(if this.won < 3 { "+" + this.prize() + " coins. Tiles: " + (this.won - 1) + " of 2" } else { "+" + this.prize() + " coins, and both tiles" }, 0.5, 1.295, 0.044, "ink");
     rect(0.36, 1.36, 0.55, 0.13, 0.05, "button");
@@ -741,11 +826,11 @@ fn draw_fair() {
 
 // The sites lie on a path that goes down through the ground, under the Goo-Go-Round
 fn draw_map() {
-    plain_rect(-1.0, -1.0, 3.0, 2.0, this.pale("fair"));
+    plain_rect(-2.0, -1.0, 5.0, 2.0, this.pale("fair"));
     for i in 0..7 { plain_oval(i * 0.36 - 0.9, 0.36 - (i % 2) * 0.05, 0.62, 0.5, this.pale(if i % 2 == 0 { "hill" } else { mix("hill", "grass", 0.4) })); }
-    plain_rect(-1.0, 0.48, 3.0, 3.0, "dirt1");
+    plain_rect(-2.0, 0.48, 5.0, 3.0, "dirt1");
     for i in 0..3 { for k in 0..11 { plain_oval(-0.95 + k * 0.29, 0.7 + i * 0.2 + (k % 2) * 0.015, 0.36, 0.1, "dirt" + (i + 2)); } plain_rect(-1.0, 0.74 + i * 0.2, 3.0, 3.0, "dirt" + (i + 2)); }
-    plain_rect(-1.0, 0.47, 3.0, 0.035, this.pale("grass"));
+    plain_rect(-2.0, 0.47, 5.0, 0.035, this.pale("grass"));
     line(-1.0, 0.472, 2.0, 0.472, 0.01, this.pale("grass2"));
     this.go_round(0.5, 0.42, 0.33, false);
     let map = this.map();
@@ -820,6 +905,7 @@ fn over() {
                 let id = upgrades()[i];
                 let x = 0.03 + i * 0.238;
                 let cost = this.price(id);
+                if demo() && this.auto != () && this.auto.buy == id { rect(x - 0.012, 1.218, 0.25, 0.314, 0.045, "gold"); }
                 rect(x, 1.23, 0.226, 0.29, 0.035, "panel");
                 this.icon(id, x + 0.113, 1.292, 0.082);
                 text(named(id), x + 0.113, 1.367, 0.042, "ink");
@@ -834,7 +920,7 @@ fn over() {
     } else if this.wait <= 0.0 {
         rect(0.05, 0.72, 0.9, 0.8, 0.06, "shade");
         rect(0.07, 0.74, 0.86, 0.76, 0.05, "panel");
-        text("You found the treasure!", 0.5, 0.83, 0.062, "button");
+        text(if demo() { "The treasure is found!" } else { "You found the treasure!" }, 0.5, 0.83, 0.062, "button");
         this.draw_chest(0.36, 1.06, 0.2);
         goo(#{ name: "cheer", x: 0.52, y: 0.93, size: 0.22, color: "hero", mood: "joy" });
         text("+" + this.prize() + " coins", 0.5, 1.26, 0.056, "ink");

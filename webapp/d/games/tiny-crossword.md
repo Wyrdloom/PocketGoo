@@ -26,7 +26,7 @@ Tap the same cell again to switch between across and down.
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/tiny-crossword/3.webp" ratio="0.704">
 
-**Next** jumps to the next word with a gap, and **Check** marks any wrong letters.
+**Next** jumps to the next word with a gap, **Check** marks any wrong letters, and **Hint** fills in the letter you're at.
 
 </app-guide-step>
 </app-guide>

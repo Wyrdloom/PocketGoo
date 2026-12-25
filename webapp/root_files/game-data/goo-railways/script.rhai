@@ -829,6 +829,7 @@ fn on_frame(seconds) {
     if this.talk_frame(seconds) { return true; }
     if this.says_for > 0.0 { this.says_for -= seconds; }
     this.move_view(seconds);
+    if demo() && this.demo_to != () { let was = this.cz; this.look_at(this.cx, was + limit(this.demo_to - was, -seconds * 9.0, seconds * 9.0)); if abs(this.cz - was) < 0.001 { this.demo_to = (); } }
     if this.phase == "win" { this.wait -= seconds; if this.wait <= 0.0 { this.win(); } }
     if this.phase == "map" || this.phase == "won" { return true; }
     if this.b.free == true && this.away == () { this.come_back(); }
@@ -1033,6 +1034,109 @@ fn sheet_place() {
 }
 fn say(words) { this.says = words; this.says_for = 3.4; }
 fn rise_from(y, words) { let s = this.b.st[y]; let p = this.seen_at(s.c + 0.5, 1.4, s.r - 0.2); if p[0] > 0.0 && p[0] < 1.0 && p[1] > 0.1 && p[1] < 1.4 { rise(words, p[0], p[1], 0.055, "gold"); } }
+
+/* ---- A demo ---- */
+
+// A line where the first train has reached the first goal, and new stations wait for track
+fn watch_start() {
+    this.begin(1 + random(9000) / 7 % maps().len()); this.hush();
+    this.demo_lay(0, 1); let l = this.lay; if l != () { this.price_lay(); this.end_lay(); }
+    this.b.coins = max(this.b.coins, 60) + 200; this.second_track(0); this.second_track(1); this.new_train([0, 1]);
+    for i in 0..1200 { this.pass(0.1); if this.b.goal > 0 { break; } }
+    this.hush(); this.b.coins = max(this.b.coins, 300);
+    this.says_for = 0.0; this.demo_do = []; this.demo_had = [[0, 1]]; this.demo_idle = 0; this.demo_since = 0;
+}
+// `demo_do` has what's still to be pressed: a spot's id, ["at", x, z] on the land, or ["lay", squares]
+fn next_press() {
+    if this.phase == "won" { if this.demo_since < 0 { return "next"; } this.demo_since = -1; return ["wait", 3.5]; }
+    if this.phase != "play" || this.demo_to != () { return (); }
+    if this.demo_do.len() == 0 {
+        if this.sheet != () { return ["spot", "shut"]; }
+        if this.demo_since > 90 { return "next"; }
+        this.demo_since += 1; this.demo_plan();
+        if this.demo_do.len() == 0 { return ["wait", 2.0]; }
+        this.demo_idle = 0; if this.near { this.near = false; this.follow = 0; }
+    }
+    let one = this.demo_do[0];
+    if one.type_of() == "string" {
+        this.demo_do.remove(0);
+        for s in this.spots() { if s.id == one { return #{ act: ["spot", one], aim: 0.6, rest: if one == "watch" { 8.0 } else if this.demo_do.len() == 0 { 1.6 } else { 0.5 } }; } }
+        this.demo_do = []; if this.picks != () { return ["spot", "cancel"]; }
+        return ();
+    }
+    let ends = if one[0] == "at" { [[one[1], one[2]]] } else { one[1] };
+    let mid = (ends[0][1] + ends[ends.len() - 1][1]) / 2.0; let way = []; for p in ends { way.push(this.seen_at(p[0], 0.0, p[1])); }
+    if way.some(|p| p[1] < 0.2 || p[1] > 1.2) && this.demo_tried != one { this.demo_tried = one; this.follow = 0; this.demo_to = mid + if one[0] == "at" { 1.5 } else { 0.6 }; return (); }
+    this.demo_do.remove(0); this.demo_tried = ();
+    if one[0] == "at" { return #{ act: ["press", way[0][0], way[0][1]], aim: 0.6 }; }
+    let act = ["pull"]; for p in way { act += p; }
+    #{ act: act, aim: 0.6, rest: 0.7 }
+}
+// What to do next: a jam, then stations without track, room to pass, trains for everything, longer ones, and faster ones
+fn demo_plan() {
+    let b = this.b; let coins = b.coins; let count = b.st.len();
+    if b.jam.len() > 0 { this.demo_do = ["jam", if this.jam_station() >= 0 && coins >= 60 { "second" } else { "lift" }]; return; }
+    for s in 1..count {
+        let alone = true; for o in 0..s { if this.can_reach(s, o) { alone = false; break; } }
+        if !alone { continue; }
+        this.demo_lay(s, -1); let l = this.lay; this.lay = (); if l == () { return; }
+        this.lay = l; this.price_lay(); let cost = this.lay.cost; this.lay = (); if cost > coins { return; }
+        // From the middle of one station to the middle of the other, a part at a time, as a thumb would
+        let all = [[b.st[s].c + 0.5, b.st[s].r + 0.5]]; for q in l.way { all.push([q % b.w + 0.5, q / b.w + 0.5]); } all.push([b.st[l.to].c + 0.5, b.st[l.to].r + 0.5]);
+        let at = 0; while at + 1 < all.len() { let to = if all.len() - at < 14 { all.len() - 1 } else { at + 10 }; this.demo_do.push(["lay", all.extract(at, to - at + 1)]); at = to; }
+        return;
+    }
+    for s in 0..count { if !b.yards[s].two { if coins >= 60 { this.demo_do = [["at", b.st[s].c + 0.5, b.st[s].r - 1.0], "second"]; } return; } }
+    for want in this.demo_trains() {
+        if this.demo_had.contains(want) { continue; }
+        if coins >= 170 && b.trains.len() < 8 { this.demo_had.push(want); this.demo_do = ["trains", "add"]; for s in want { this.demo_do.push(["at", b.st[s].c + 0.5, b.st[s].r - 0.6]); } this.demo_do.push("done"); }
+        return;
+    }
+    for i in 0..b.trains.len() {
+        let t = b.trains[i]; let n = t.wag.len();
+        if n < 3 && coins >= 90 { this.demo_do = ["trains", "t" + i, "w" + n]; if t.wag.contains("truck") && t.wag.filter(|w| w == "truck").len() < 2 && t.wag.contains("seat") { this.demo_do.push("w" + n); } return; }
+        if t.fast < 2 && coins >= [130, 220][t.fast] { this.demo_do = ["trains", "t" + i, "speed"]; return; }
+    }
+    // Nothing to do: time goes faster, and then a ride along
+    this.demo_idle += 1;
+    if this.demo_idle == 1 && this.fast == 1 { this.demo_do = ["fast"]; } else if this.demo_idle == 4 && this.follow == 0 { this.demo_do = ["trains", "t" + random(b.trains.len()), "watch"]; }
+}
+// Which stops the trains should have: each made good goes from its source to a town
+fn demo_trains() {
+    let st = this.b.st; let g = this.goal_now(); let towns = []; for i in 0..st.len() { if is_town(st[i].k) { towns.push(i); } }
+    let all = [[towns[0], towns[1]]];
+    for i in 0..st.len() {
+        for m in 0..st.len() {
+            if is_town(st[i].k) || !sorts(st[m].k).wants.contains(sorts(st[i].k).gives) || is_town(st[m].k) { continue; }
+            let to = if g != () && towns.contains(g.to) { g.to } else { let best = towns[0]; for q in towns { if this.far_between(m, q) < this.far_between(m, best) { best = q; } } best };
+            all.push([i, m, to]);
+        }
+    }
+    for k in 2..towns.len() { let best = towns[0]; for q in towns { if q != towns[k] && this.far_between(towns[k], q) < this.far_between(towns[k], best) { best = q; } } all.push([towns[k], best]); }
+    all
+}
+// The cheapest new track from a station to `to`, or for -1 to any of those before it, as `lay` has it
+fn demo_lay(s, to) {
+    this.lay = (); let w = this.b.w; let many = w * this.b.h; let came = []; came.pad(many, -2); let least = []; least.pad(many, 9999); let line = []; line.pad(700, []);
+    for e in 0..2 { let q = this.outside(s, e); if q >= 0 && this.free_to_build(q) { least[q] = 1; came[q] = -1 - e * 4; line[1].push(q); } }
+    let goals = #{}; for o in if to >= 0 { [to] } else { let all = []; for o in 0..s { all.push(o); } all } { for e in 0..2 { let q = this.outside(o, e); if q >= 0 { goals["" + q] = [o, e]; } } }
+    for far in 1..660 {
+        for q in line[far] {
+            if least[q] != far { continue; }
+            let there = goals["" + q];
+            if there != () {
+                let way = [q]; while came[way[way.len() - 1]] >= 0 { way.push(came[way[way.len() - 1]]); } let end = if came[way[way.len() - 1]] == -1 { 0 } else { 1 }; way.reverse();
+                this.lay = #{ from: s, end: end, way: way, to: there[0], to_end: there[1], had: 0, last: q, cost: 0 };
+                return;
+            }
+            for d in [1, w, -1, -w] {
+                let n = q + d; if n < 0 || n >= many || abs(n % w - q % w) > 1 || !this.free_to_build(n) { continue; }
+                let on = far + 1 + if this.b.rail[n] == 0 { this.cost_of(n) } else { 0 };
+                if on < least[n] { least[n] = on; came[n] = q; line[on].push(n); }
+            }
+        }
+    }
+}
 
 /* ---- Pressing ---- */
 
@@ -1748,7 +1852,7 @@ fn draw_train(i, view) {
 /* ---- Drawing: over the land ---- */
 
 fn draw_night(d, view) {
-    plain_rect(-1.0, -1.0, 3.0, view_height() + 2.0, fade("night", d * 0.46));
+    plain_rect(-2.0, -1.0, 5.0, view_height() + 2.0, fade("night", d * 0.46));
     let k = 12.6 / this.zoom;
     for s in this.b.st {
         if s.r < view[1] || s.r > view[3] + 2.0 { continue; }
@@ -1797,7 +1901,7 @@ fn draw_marks() {
     let k = 12.6 / this.zoom;
     if this.picks != () {
         let look = if this.picks.id == 0 { this.b.trains.len() % 8 } else { this.b.trains[this.train_at(this.picks.id)].look };
-        for i in 0..this.b.st.len() { if !this.picks.stops.contains(i) { let s = this.b.st[i]; let p = this.seen_at(s.c + 0.5, 0.4, s.r - 0.5); let g = (0.23 + wave(3, i) * 0.012) * k; ring(p[0] - g / 2.0, p[1] - g / 2.0, g, g, 0.009 * k, "light"); } }
+        for i in 0..this.b.st.len() { if !this.picks.stops.contains(i) { let s = this.b.st[i]; let p = this.seen_at(s.c + 0.5, 0.4, s.r - 0.5); let g = (0.23 + wave(3, i) * 0.012) * k; ring(p[0] - g / 2.0 - 0.006 * k, p[1] - g / 2.0 - 0.006 * k, g + 0.012 * k, g + 0.012 * k, 0.021 * k, "#1b1236c0"); ring(p[0] - g / 2.0, p[1] - g / 2.0, g, g, 0.009 * k, "light"); } }
         this.draw_stops(this.picks.stops, look);
     } else if this.sheet != () && this.sheet.k == "train" { let i = this.train_at(this.sheet.id); if i >= 0 { this.draw_stops(this.b.trains[i].stops, this.b.trains[i].look); } }
     if this.sheet != () && this.sheet.k == "track" { let l = this.line_of(this.sheet.q); if l != () { for q in l.tiles { let p = this.seen_at(q % this.b.w + 0.5, 0.1, q / this.b.w + 0.5); let g = 0.05 * k; oval(p[0] - g / 2.0, p[1] - g / 2.0, g, g, fade("gold", 0.8)); } } }
@@ -1905,7 +2009,7 @@ fn draw_hud() {
                 let part = min((wave(0.8, 0) + 1.0) * 0.62, 1.0);
                 let p = this.seen_at(a.c + 0.5 + (b.c - a.c) * part, 0.2, a.r + 0.5 + (b.r - a.r) * part);
                 oval(p[0] - 0.035, p[1] - 0.035, 0.07, 0.07, fade("light", 0.85)); ring(p[0] - 0.055, p[1] - 0.055, 0.11, 0.11, 0.008, fade("light", 0.6));
-            } else { hint("Tap a station, then New Train", 1.3); let s = this.b.st[linked]; let p = this.seen_at(s.c + 0.5, 0.4, s.r - 0.5); let g = 0.25 + wave(3, 0) * 0.015; ring(p[0] - g / 2.0, p[1] - g / 2.0, g, g, 0.011, "light"); }
+            } else { hint("Tap a station, then New Train", 1.3); let s = this.b.st[linked]; let p = this.seen_at(s.c + 0.5, 0.4, s.r - 0.5); let g = 0.25 + wave(3, 0) * 0.015; ring(p[0] - g / 2.0 - 0.006, p[1] - g / 2.0 - 0.006, g + 0.012, g + 0.012, 0.023, "#1b1236c0"); ring(p[0] - g / 2.0, p[1] - g / 2.0, g, g, 0.011, "light"); }
         }
     }
     if this.says_for > 0.0 && this.says != "" { if this.says.len() > 34 { lines_in_pill(this.says, 0.3); } else { hint(this.says, 0.3); } }
@@ -1939,7 +2043,7 @@ fn draw_goal() {
     text(words, 0.47, 1.41, fits(words, 0.68, 0.043), "light");
     text(have + "/" + g.n, 0.89, 1.41, fits(have + "/" + g.n, 0.14, 0.044), "light");
 }
-fn panel(top) { rect(-0.6, top, 2.2, 1.4, 0.06, "panel"); }
+fn panel(top) { rect(-1.6, top, 4.2, 1.4, 0.06, "panel"); }
 fn draw_picks() {
     panel(1.3);
     let p = this.picks;
@@ -1985,7 +2089,7 @@ fn draw_sheet() {
             draw_offer(b, switch b.id { "stops" => "Stops", "watch" => "Ride along", _ => "Give back" }, (), switch b.id { "stops" => "button", "watch" => "good", _ => "off" }, true);
         }
     } else if s.k == "trains" {
-        title = if this.b.trains.len() == 0 { "No trains yet" } else { "Your trains" };
+        title = if this.b.trains.len() == 0 { "No trains yet" } else if demo() { "Trains" } else { "Your trains" };
         for b in this.sheet_spots() {
             if b.id == "shut" { continue; }
             rect(b.x, b.y, b.w, b.h, 0.035, "faint");

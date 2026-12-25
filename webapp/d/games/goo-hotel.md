@@ -69,6 +69,8 @@ With a controller, on a phone or a computer: go between guests and rooms with th
 - Look at it the other way around too: which room can only one guest take?
 - A wish about somebody else helps most once that guest has a room.
 - The number in each room's corner is what the hints call it.
+- Next door is always on the same floor. A room above or below doesn't count.
+- When the keys are mixed up, drop a guest on another one and the two trade rooms. That's one move.
 
 </webui-content>
 </webui-tabs>

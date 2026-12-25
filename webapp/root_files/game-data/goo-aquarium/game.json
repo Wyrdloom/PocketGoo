@@ -17,7 +17,7 @@
   "Tap a bubble before it reaches the top for an extra coin.",
   "A goo's card gives a hint about its favorite thing.",
   "Press the moon for night. Some goos glow in the dark.",
-  "In the book, each goo has three stars: one for growing up, one for its favorite thing, and one for a friend."
+  "In the book, each goo has three stars: one for growing up, one for its favorite thing, and one for a friend.", "Now and then somebody dives in from the sea. Tap to say hello before they swim on. There are eight to meet."
  ],
  "keys": "Move between things with the arrow keys and press Enter. F drops food, G opens the goos, D decorates, and N turns the light on or off. While decorating, W, A, S, and Z move what you picked, and T turns it. Escape goes back.",
  "pad_how": "Move with the stick or D-pad and press A to choose. X drops food, Y decorates, LT turns what you picked, RT changes the light, and B goes back.",
@@ -35,6 +35,7 @@
  "timer": false,
  "keep": true,
  "start_over": "Start with an empty tank? You'll lose all of your goos.",
+ "demo": true,
  "settings": {
   "away_hours_a_day": 1.0
  },
@@ -161,6 +162,7 @@
   }
  },
  "content": {
+  "demo": [{"talk":[],"told":["start"],"goal":13,"coins":128,"goos":[{"kind":0,"name":"Bubb","grow":1.0,"egg":0.0,"full":0.6,"habit":false,"x":-2.4,"y":4.6,"z":0.2,"to":null,"does":"look","left":30.0,"time":2.0,"turn":30.0,"pal":-1,"coin":30.0,"glad":0.0,"told":true},{"kind":1,"name":"Tilly","grow":1.0,"egg":0.0,"full":0.6,"habit":false,"x":1.9,"y":5.0,"z":0,"to":null,"does":"look","left":30.0,"time":2.0,"turn":-40.0,"pal":-1,"coin":30.0,"glad":0.0,"told":true},{"kind":2,"name":"Nox","grow":0.5,"egg":0.0,"full":0.6,"habit":false,"x":-0.6,"y":3.0,"z":0.7,"to":null,"does":"look","left":30.0,"time":2.0,"turn":20.0,"pal":-1,"coin":30.0,"glad":0.0,"told":false},{"kind":3,"name":"Fern","grow":1.0,"egg":0.0,"full":0.6,"habit":false,"x":2.6,"y":3.3,"z":0.3,"to":null,"does":"look","left":30.0,"time":2.0,"turn":-20.0,"pal":-1,"coin":30.0,"glad":0.0,"told":true},{"kind":4,"name":"Coco","grow":1.0,"egg":0.0,"full":0.6,"habit":false,"x":0.4,"y":5.5,"z":-0.4,"to":null,"does":"look","left":30.0,"time":2.0,"turn":0.0,"pal":-1,"coin":30.0,"glad":30.0,"told":true},{"kind":5,"name":"Dot","grow":0.6,"egg":0.0,"full":0.6,"habit":false,"x":-2.9,"y":2.5,"z":0.9,"to":null,"does":"look","left":30.0,"time":2.0,"turn":30.0,"pal":-1,"coin":30.0,"glad":0.0,"told":false},{"kind":7,"name":"Momo","grow":1.0,"egg":0.0,"full":0.6,"habit":false,"x":1.0,"y":2.4,"z":1.0,"to":null,"does":"look","left":30.0,"time":2.0,"turn":-15.0,"pal":-1,"coin":30.0,"glad":0.0,"told":true},{"kind":11,"name":"Luma","grow":1.0,"egg":0.0,"full":0.6,"habit":false,"x":-1.2,"y":5.7,"z":-0.2,"to":null,"does":"look","left":30.0,"time":2.0,"turn":30.0,"pal":-1,"coin":30.0,"glad":0.0,"told":true}],"decor":[["castle",1.9,-0.7,0],["chest",-1.1,0.5,15],["kelp",-3.0,-0.9,0],["weed",3.1,0.6,0],["coral",0.1,-0.8,0],["fan",-2.0,-0.9,0],["stars",0.8,1.0,0],["lantern",3.2,-0.8,0],["shell",-2.7,0.9,20]],"own":{"castle":1,"chest":1,"kelp":1,"weed":1,"coral":1,"fan":1,"stars":1,"lantern":1,"shell":1}}],
   "kinds": [
    {
     "name": "Bubb",
@@ -618,6 +620,16 @@
     "#e08fb8",
     "#8a4a90"
    ]
+  ],
+  "visitors": [
+    {"name": "Shelly", "color": "#7ccf6a", "wears": ["shell"], "does": "does a slow somersault"},
+    {"name": "Puff", "color": "#ffd257", "wears": ["spikes"], "does": "puffs up, just for you"},
+    {"name": "Twinkle", "color": "#8f7cf0", "wears": ["antennae"], "does": "blinks twice, for hello"},
+    {"name": "Flutter", "color": "#ff8fc4", "wears": ["butterfly_wings"], "does": "flaps like a sea bird"},
+    {"name": "Horace", "color": "#7fc4f5", "wears": ["unicorn_horn"], "does": "bows, horn and all"},
+    {"name": "Dozer", "color": "#f59a4a", "wears": ["helmet", "backpack"], "does": "is looking for treasure"},
+    {"name": "Duchess", "color": "#58d0c0", "wears": ["crown"], "does": "waves, very politely"},
+    {"name": "Barnaby", "color": "#c98a6a", "wears": ["beanie", "moustache"], "does": "hums an old sea song"}
   ],
   "people": {
    "you": {

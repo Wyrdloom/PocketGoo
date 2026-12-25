@@ -154,6 +154,42 @@ fn goo_mines_is_won_by_uncovering_and_lost_by_stepping_in_goo() {
     }
 }
 
+/// Doing just what the hints say wakes every friendly goo, whatever flags stand in the wrong place.
+#[test]
+fn goo_mines_hints_are_right() {
+    for (level, seed) in [(0, 1), (0, 2), (1, 3), (2, 4)] {
+        let mut game = open("goo-mines", level, seed).unwrap();
+        let mines = game.puzzle()["mines"].clone();
+        let friendly = |game: &Player| {
+            let seen = game.state()["seen"].clone();
+            (0..mines.as_array().unwrap().len()).flat_map(|r| (0..mines.as_array().unwrap().len()).map(move |c| (r, c))).find(|&(r, c)| seen[r][c] == 0 && mines[r][c] == false)
+        };
+        let (row, col) = friendly(&game).unwrap();
+        game.act(&json!(["hold", row, col])).unwrap();
+        let mut turns = 0;
+        while !game.is_finished() {
+            turns += 1;
+            assert!(turns < 200);
+            press_spot(&mut game, "hint");
+            if game.state()["tip"]["more"] == false {
+                press_spot(&mut game, "hint");
+            }
+            let to: Vec<(usize, usize)> = serde_json::from_value(game.state()["tip"]["to"].clone()).unwrap();
+            assert!(!to.is_empty());
+            for (r, c) in to {
+                // A flag comes off, a grumpy one gets a flag, and a friendly one is woken unless another's waking did it
+                match game.state()["seen"][r][c].as_i64() {
+                    Some(2) => game.act(&json!(["hold", r, c])).unwrap(),
+                    Some(0) if mines[r][c] == true => game.act(&json!(["hold", r, c])).unwrap(),
+                    Some(0) => press_cell(&mut game, r, c),
+                    _ => (),
+                }
+            }
+        }
+        assert!(game.has_won(), "level {level}");
+    }
+}
+
 #[test]
 fn every_picture_grid_drawing_can_be_solved() {
     let data = open("picture-grid", 0, 1).unwrap().data().content.clone();
@@ -275,6 +311,35 @@ fn every_tiny_crossword_reads_as_words_and_is_won_by_typing_them() {
     assert!(game.has_won());
 }
 
+/// The clue's circle always has the city in it, and it takes half the points.
+#[test]
+fn a_clue_shows_about_where_a_city_is_for_half_the_points() {
+    for seed in 1..12 {
+        let mut game = open("where-is-it", 0, seed).unwrap();
+        press_spot(&mut game, "clue");
+        let place = game.state()["places"][0].clone();
+        let (x, y) = ((place["lon"].as_f64().unwrap() + 180.0) / 360.0, 0.2 + (84.0 - place["lat"].as_f64().unwrap()) / 360.0);
+        let clue = game.state()["clue"].clone();
+        assert!((clue["x"].as_f64().unwrap() - x).hypot(clue["y"].as_f64().unwrap() - y) < 0.074, "{place}: {clue}");
+        press(&mut game, x as f32, y as f32);
+        press_spot(&mut game, "check");
+        assert_eq!(game.state()["points"], 500, "{place}");
+    }
+}
+
+#[test]
+fn hints_alone_fill_a_tiny_crossword() {
+    let mut game = open("tiny-crossword", 0, 3).unwrap();
+    for _ in 0..25 {
+        if !game.is_finished() {
+            press_spot(&mut game, "hint");
+        }
+    }
+    assert!(game.has_won());
+    // What it says about itself still works once it's done
+    assert_eq!(game.status().unwrap().status, "");
+}
+
 #[test]
 fn unscramble_counts_only_new_words_from_its_letters() {
     let mut game = open("unscramble", 0, 5).unwrap();
@@ -307,32 +372,52 @@ fn codebreaker_is_won_by_the_right_letters() {
 }
 
 #[test]
-fn timeline_scores_events_put_in_order() {
-    let mut game = open("timeline", 0, 5).unwrap();
-    while !game.is_finished() {
-        let state = game.state();
-        let year = state["next"].as_array().unwrap().last().unwrap()["year"].as_i64();
-        let place = state["placed"].as_array().unwrap().iter().filter(|card| card["year"].as_i64() < year).count();
-        press_spot(&mut game, &place.to_string());
+fn timeline_scores_events_put_in_order_and_a_nudge_leaves_the_right_place() {
+    for seed in 1..12 {
+        let mut game = open("timeline", 0, seed).unwrap();
+        while !game.is_finished() {
+            let state = game.state();
+            let year = state["next"].as_array().unwrap().last().unwrap()["year"].as_i64();
+            let place = state["placed"].as_array().unwrap().iter().filter(|card| card["year"].as_i64() < year).count();
+            if game.spots().iter().any(|s| s.id == "help") {
+                let before = game.spots().len();
+                press_spot(&mut game, "help");
+                assert!(game.spots().len() < before - 1);
+            }
+            press_spot(&mut game, &place.to_string());
+        }
+        assert_eq!((&game.state()["right"], &game.state()["wrong"], &game.state()["helps"]), (&json!(7), &json!(0), &json!(0)));
     }
-    assert_eq!((&game.state()["right"], &game.state()["wrong"]), (&json!(7), &json!(0)));
 }
 
 #[test]
 fn quizzes_score_right_answers_and_show_wrong_ones() {
-    let mut game = open("higher-or-lower", 0, 5).unwrap();
-    for round in 0..10 {
-        let pair = game.state()["pair"].clone();
-        let higher = usize::from(pair[1]["value"].as_f64() > pair[0]["value"].as_f64());
-        // One wrong answer, on purpose.
-        press_spot(&mut game, &(if round == 4 { 1 - higher } else { higher }).to_string());
-        if round < 9 {
-            assert!(!game.is_finished());
-            press_spot(&mut game, "next");
+    for seed in 1..6 {
+        let mut game = open("higher-or-lower", 0, seed).unwrap();
+        let mut names = std::collections::HashSet::new();
+        for round in 0..10 {
+            let pair = game.state()["pair"].clone();
+            let higher = usize::from(pair[1]["value"].as_f64() > pair[0]["value"].as_f64());
+            names.extend([0, 1].map(|i| pair[i]["name"].to_string()));
+            if round > 7 {
+                press_spot(&mut game, "double");
+            }
+            // One wrong answer, on purpose.
+            press_spot(&mut game, &(if round == 4 { 1 - higher } else { higher }).to_string());
+            if round == 5 {
+                // The next question comes by itself after a right answer.
+                wait_for(&mut game, |g| g.state()["round"] == 7);
+            } else if round < 9 {
+                assert!(!game.is_finished());
+                press_spot(&mut game, "next");
+            }
         }
+        assert!(game.is_finished());
+        assert_eq!((&game.state()["right"], &game.state()["stars"]), (&json!(9), &json!(1)));
+        // Four at 1, two at 2 with one missed, one at 3, and two at 3 doubled
+        assert_eq!(game.status().unwrap().score, Some(4 + 4 + 3 + 12));
+        assert!(names.len() > 18, "hardly anything is asked about twice");
     }
-    assert!(game.is_finished());
-    assert_eq!(game.state()["right"], 9);
 
     let mut game = open("five-a-day", 0, 5).unwrap();
     for round in 0..5 {
@@ -425,6 +510,11 @@ fn klondike_deals_moves_and_finishes() {
         state["down"] = json!([[], [12], [], [], [], [], []]);
         state["up"] = json!([[25], [11], [], [], [], [], []]);
     });
+    // A hint first shows the card, and then where it goes
+    press_spot(&mut game, "hint");
+    assert_eq!((&game.state()["tip"]["from"], &game.state()["tip"]["to"], &game.state()["tip"]["more"]), (&json!("c0-0"), &json!("h1"), &json!(false)));
+    press_spot(&mut game, "hint");
+    assert_eq!((&game.state()["tip"]["more"], &game.state()["hints"]), (&json!(true), &json!(1)));
     // A black queen goes on a red king and not on an empty column, and the card under it turns over.
     drop_on(&mut game, "c1-0", "c3");
     assert_eq!(game.state()["up"][1], json!([11]));
@@ -457,6 +547,36 @@ fn freecell_moves_only_as_many_cards_as_the_free_cells_allow() {
     assert_eq!(game.state()["cells"][0], 42);
 }
 
+/// Every hint is a move that can be made, and each brings the end closer, so following them never goes around in circles.
+#[test]
+fn solitaire_hints_can_be_followed() {
+    for (name, id, deals, least) in [("klondike", "from", 8, 100), ("freecell", "look", 3, 50)] {
+        let mut home = 0;
+        for seed in 1..=deals {
+            let mut game = open(name, 0, seed).unwrap();
+            for step in 0..=300 {
+                assert!(step < 300, "{name} {seed} goes around in circles");
+                if game.is_finished() || game.spots().iter().all(|s| s.id != "hint") { break; }
+                press_spot(&mut game, "hint");
+                while game.state()["think"].is_object() { game.frame(0.02).unwrap(); }
+                let tip = game.state()["tip"].clone();
+                assert!(!tip["says"].as_str().unwrap().is_empty());
+                let (from, to) = (tip["from"].as_str().unwrap().to_owned(), tip["to"].as_str().unwrap().to_owned());
+                if from.is_empty() { break; }
+                assert!(game.spots().iter().any(|s| tip[id] == s.id.as_str()), "{name} {seed}: {tip}");
+                let before = [&game.state()["home"], &game.state()["up"], &game.state()["columns"], &game.state()["waste"]].map(Value::clone);
+                if from == "s" { press_spot(&mut game, "s"); } else {
+                    let on = game.spots().iter().rev().find(|s| s.id == to || s.id.starts_with(&format!("{to}-"))).unwrap().id.clone();
+                    drop_on(&mut game, &from, &on);
+                }
+                assert_ne!(before, [&game.state()["home"], &game.state()["up"], &game.state()["columns"], &game.state()["waste"]].map(Value::clone), "{name} {seed}: {tip}");
+            }
+            home += game.state()["home"].as_array().unwrap().iter().map(|n| n.as_i64().unwrap()).sum::<i64>();
+        }
+        assert!(home > least, "{name} hints get {home} cards home in {deals} deals");
+    }
+}
+
 #[test]
 fn pyramid_takes_pairs_that_make_thirteen() {
     let mut game = open("pyramid", 0, 5).unwrap();
@@ -476,9 +596,145 @@ fn pyramid_takes_pairs_that_make_thirteen() {
 }
 
 #[test]
+fn every_pyramid_can_be_cleared_before_the_pile_runs_out() {
+    for seed in 0..60 {
+        let mut game = open("pyramid", 0, seed).unwrap();
+        let state = game.state();
+        let mut cards: Vec<i64> = ["pyramid", "stock"].iter().flat_map(|part| serde_json::from_value::<Vec<i64>>(state[part].clone()).unwrap()).collect();
+        cards.sort_unstable();
+        assert_eq!(cards, (0..52).collect::<Vec<_>>(), "seed {seed}");
+        for step in state["way"].as_array().unwrap() {
+            assert!(!game.is_finished());
+            let now = game.state();
+            press_spot(&mut game, "hint");
+            for id in game.state()["hint"].as_array().unwrap() {
+                assert!(game.spots().iter().any(|s| id == s.id.as_str()));
+            }
+            assert_eq!(game.state()["pyramid"], now["pyramid"], "a hint only points");
+            for id in step.as_array().unwrap() {
+                press_spot(&mut game, id.as_str().unwrap());
+            }
+        }
+        assert!(game.has_won(), "seed {seed}");
+        assert!(game.status().unwrap().status.contains("3 stars") || game.state()["passes"] == 3);
+    }
+}
+
+/// Asks for a hint, and again for the rest of it.
+fn ask_twice(game: &mut Player) -> Value {
+    press_spot(game, "hint");
+    wait_for(game, |g| g.state()["looking"] != true);
+    press_spot(game, "hint");
+    game.state()["tip"].clone()
+}
+
+#[test]
+fn hints_alone_lead_through_a_puzzle() {
+    for level in 0..3 {
+        let mut game = open("gloop", level, 11).unwrap();
+        while !game.is_finished() {
+            let tip = ask_twice(&mut game);
+            let [from, to] = ["from", "to"].map(|end| serde_json::from_value::<Vec<usize>>(tip[end].clone()).unwrap());
+            drag(&mut game, &[(from[0], from[1]), (to[0], to[1])]);
+        }
+        assert!(game.has_won());
+
+        let mut game = open("sinking-stones", level, 6).unwrap();
+        while !game.is_finished() {
+            let to = ask_twice(&mut game)["to"].clone();
+            press_spot(&mut game, &format!("{},{}", to[0], to[1]));
+        }
+        assert!(game.has_won());
+
+        let mut game = open("slime-trail", level, 4).unwrap();
+        // A wrong turn, which the second hint takes back
+        let way: Vec<_> = game.puzzle()["solution"].as_array().unwrap().iter().map(cell).collect();
+        let ((row, col), size) = (way[0], [6, 5, 7][level]);
+        for (r, c) in [(row.wrapping_sub(1), col), (row + 1, col), (row, col.wrapping_sub(1)), (row, col + 1)] {
+            if r < size && c < size && (r, c) != way[1] {
+                press_cell(&mut game, r, c);
+            }
+        }
+        ask_twice(&mut game);
+        assert_eq!(game.state()["trail"], json!([[row, col]]));
+        while !game.is_finished() {
+            let (mut at, to) = (game.state()["trail"].as_array().unwrap().len(), cell(&ask_twice(&mut game)["cells"][0]));
+            while way[at - 1] != to {
+                press_cell(&mut game, way[at].0, way[at].1);
+                at += 1;
+            }
+        }
+        assert!(game.has_won());
+
+        let mut game = open("puddles", level, 4).unwrap();
+        let answer = game.puzzle()["solution"].clone();
+        while !game.is_finished() {
+            let (row, col) = cell(&ask_twice(&mut game)["at"]);
+            let size = |block: &Value| (block["h"].as_u64().unwrap() as usize, block["w"].as_u64().unwrap() as usize);
+            let block = answer.as_array().unwrap().iter().find(|b| (cell(b).0..cell(b).0 + size(b).0).contains(&row) && (cell(b).1..cell(b).1 + size(b).1).contains(&col)).unwrap();
+            let (first, last) = (cell(block), (cell(block).0 + size(block).0 - 1, cell(block).1 + size(block).1 - 1));
+            press_cell(&mut game, first.0, first.1);
+            if last != first {
+                press_cell(&mut game, last.0, last.1);
+            }
+        }
+        assert!(game.has_won());
+
+        let mut game = open("picture-grid", level, 8).unwrap();
+        let answer = game.puzzle()["solution"].clone();
+        let wrong = (0..5).find(|c| answer[0][*c] == false).unwrap();
+        press_cell(&mut game, 0, wrong);
+        let tip = ask_twice(&mut game);
+        assert_eq!((&tip["bad"], &tip["cells"]), (&json!(true), &json!([[0, wrong]])));
+        press_cell(&mut game, 0, wrong);
+        while !game.is_finished() {
+            for at in ask_twice(&mut game)["cells"].as_array().unwrap() {
+                let (row, col) = cell(at);
+                assert_eq!(answer[row][col], true);
+                press_cell(&mut game, row, col);
+            }
+        }
+        assert!(game.has_won());
+
+        for id in ["pipe-goo", "codebreaker"] {
+            let mut game = open(id, level, 8).unwrap();
+            for _ in 0..400 {
+                if !game.is_finished() {
+                    press_spot(&mut game, "hint");
+                }
+            }
+            assert!(game.has_won(), "{id}");
+        }
+
+        let mut game = open("word-ladder", level, 5).unwrap();
+        let from = game.state()["steps"][0].as_str().unwrap().to_lowercase();
+        while !game.is_finished() {
+            let next = ask_twice(&mut game)["next"].as_str().unwrap().to_string();
+            type_keys(&mut game, &next);
+        }
+        assert_eq!(game.state()["steps"].as_array().unwrap().len() as u64 - 1, game.puzzle()["steps"].as_u64().unwrap(), "from {from}");
+
+        let mut game = open("unscramble", level, 5).unwrap();
+        while !game.is_finished() {
+            press_spot(&mut game, "hint");
+            let word = game.state()["tip"]["word"].as_str().unwrap().to_string();
+            type_keys(&mut game, &word);
+            press_spot(&mut game, "enter");
+        }
+        assert!(game.has_won());
+    }
+    // From a dead end, a hint says so.
+    let mut game = open("gloop", 1, 11).unwrap();
+    set_up(&mut game, |state| (state["blobs"], state["moves"]) = (json!([[2, 2, 4], [0, 0, 0], [0, 0, 2]]), json!([[1, 1, 0, 1]])));
+    press_spot(&mut game, "hint");
+    wait_for(&mut game, |g| g.state()["looking"] != true);
+    assert_eq!(game.state()["tip"]["from"], Value::Null);
+}
+
+#[test]
 fn every_stack_of_tile_pairs_can_be_cleared() {
     for seed in 1..6 {
-        let mut game = open("tile-pairs", 0, seed).unwrap();
+        let mut game = open("tile-pairs", seed as usize % 4, seed).unwrap();
         let mut mixes = 0;
         while !game.is_finished() {
             press_spot(&mut game, "hint");
@@ -503,7 +759,7 @@ fn four_in_a_line_is_won_by_four_and_the_computer_answers() {
         press_cell(&mut game, 0, col);
         wait_for(&mut game, |g| g.state()["fall"].is_null());
     }
-    assert!(game.has_won() && game.status().unwrap().result.contains("Red"));
+    assert!(game.has_won() && game.status().unwrap().result.contains("Blue"));
     // The computer blocks three in a line at the hardest level.
     let mut game = open("four-in-a-line", 2, 5).unwrap();
     set_up(&mut game, |state| state["board"][5] = json!([1, 1, 0, 0, 0, 2, 2]));
@@ -570,13 +826,48 @@ fn tap_at(game: &mut Player, x: f32, y: f32) {
 fn goo_hopper_falls_unless_it_hops() {
     let mut game = open("goo-hopper", 0, 5).unwrap();
     wait_for(&mut game, Player::is_finished);
-    let fell = game.status().unwrap().score.unwrap();
+    assert_eq!(game.state()["saves"], 0, "the bubble was used up first");
     let mut game = open("goo-hopper", 0, 5).unwrap();
     set_up(&mut game, |state| state["ledges"] = json!([{ "x": -0.3, "w": 1.0, "y": 0.8 }, { "x": 0.95, "w": 9.0, "y": 0.8 }]));
     run_for(&mut game, 0.7);
     tap_at(&mut game, 0.5, 0.5);
     run_for(&mut game, 3.0);
-    assert!(!game.is_finished() && game.status().unwrap().score.unwrap() > fell, "a hop clears the gap");
+    assert!(!game.is_finished() && game.state()["saves"] == 1, "a hop clears the gap");
+}
+
+/// How far a bot gets that hops where a ledge ends, and again when it's falling short.
+fn hop_along(seed: u64, meters: i64) -> Player {
+    let mut game = open("goo-hopper", 0, seed).unwrap();
+    while !game.is_finished() && game.status().unwrap().score.unwrap() < meters {
+        let state = game.state();
+        let number = |v: &Value| v.as_f64().unwrap_or(0.0);
+        let (at, y, up, hops) = (number(&state["far"]) + 0.25, number(&state["y"]), number(&state["up"]), number(&state["hops"]));
+        let ledges = state["ledges"].as_array().unwrap();
+        let here = ledges.iter().find(|l| at >= number(&l["x"]) - 0.03 && at <= number(&l["x"]) + number(&l["w"]) + 0.03);
+        let hop = match here {
+            Some(l) if hops == 0.0 && l["kind"] != "spring" => number(&l["x"]) + number(&l["w"]) - at < 0.05,
+            _ if hops == 1.0 && up > 0.0 && here.is_none() => {
+                // (Only when this one won't reach the next ledge, and as late as it can)
+                let speed = (0.5 + (at - 0.25) * 0.012).min(1.0);
+                ledges.iter().find(|l| number(&l["x"]) > at).is_some_and(|l| {
+                    let down = number(&l["y"]) - y;
+                    let lands = if down < 0.0 { 0.0 } else { (-up + (up * up + 7.2 * down).sqrt()) / 3.6 };
+                    at + lands * speed < number(&l["x"]) && down < 0.12
+                })
+            }
+            _ => false,
+        };
+        if hop { tap_at(&mut game, 0.5, 0.5); }
+        game.frame(0.025).unwrap();
+    }
+    game
+}
+
+/// All five lands can be hopped across, each with what's new in it.
+#[test]
+fn goo_hoppers_lands_can_all_be_crossed() {
+    let far: Vec<i64> = (1..9).map(|seed| hop_along(seed, 420).status().unwrap().score.unwrap()).collect();
+    assert!(far.iter().filter(|m| **m >= 400).count() > 4, "{far:?}");
 }
 
 #[test]
@@ -593,13 +884,22 @@ fn stack_up_cuts_what_hangs_over() {
     assert!(near(&top["w"], 0.4) && near(&top["x"], 0.35) && near(&top["d"], 0.5), "{top}");
     place(&mut game, 0.252);
     assert_eq!(game.state()["blocks"][2], top, "close enough loses nothing");
-    place(&mut game, 0.9);
+    // From the third perfect one in a row, the tower gets wider
+    place(&mut game, 0.35);
+    place(&mut game, 0.252);
+    assert!(near(&game.state()["blocks"][4]["d"], 0.5) && near(&game.state()["blocks"][4]["w"], 0.4));
+    place(&mut game, 0.35);
+    assert!(game.state()["blocks"][5]["w"].as_f64().unwrap() > 0.42, "{}", game.state()["blocks"]);
+    // A helper catches the first miss, and the next one ends it
+    place(&mut game, 0.99);
+    assert_eq!((game.is_finished(), &game.state()["helps"]), (false, &json!(0)));
+    place(&mut game, 0.99);
     assert!(game.is_finished() && !game.has_won());
-    assert_eq!(game.status().unwrap().score, Some(2));
+    assert_eq!(game.status().unwrap().score, Some(5));
 }
 
 #[test]
-fn slime_snake_eats_grows_and_hits_walls() {
+fn slime_snake_eats_bumps_and_finds_the_burrow() {
     let mut game = open("slime-snake", 0, 5).unwrap();
     set_up(&mut game, |state| state["food"] = json!([8, 7]));
     wait_for(&mut game, |g| g.state()["grown"] == 1);
@@ -607,9 +907,58 @@ fn slime_snake_eats_grows_and_hits_walls() {
     game.key("ArrowLeft").unwrap();
     game.key("ArrowUp").unwrap();
     run_for(&mut game, 0.5);
-    assert!(!game.is_finished(), "turning straight back does nothing");
+    assert_eq!(game.state()["hearts"], 3, "turning straight back does nothing");
+    // The fence costs a heart, and then it waits for a turn
+    set_up(&mut game, |state| state["food"] = json!([15, 0]));
+    wait_for(&mut game, |g| g.state()["stuck"] == true);
+    run_for(&mut game, 2.0);
+    assert_eq!((&game.state()["hearts"], &game.state()["body"][0][0]), (&json!(2), &json!(0)));
+    game.key("ArrowRight").unwrap();
+    wait_for(&mut game, |g| g.state()["body"][0][1].as_i64() > g.state()["body"][2][1].as_i64());
+    // Biting its tail leaves it shorter, and going
+    set_up(&mut game, |state| {
+        state["body"] = json!([[5, 5], [5, 6], [6, 6], [6, 5], [6, 4], [6, 3], [6, 2]]);
+        state["way"] = json!([0, -1]);
+        state["turns"] = json!([[1, 0]]);
+    });
+    wait_for(&mut game, |g| g.state()["hearts"] == 1);
+    assert_eq!(game.state()["body"], json!([[6, 5], [5, 5], [5, 6], [6, 6]]));
+    // Down the burrow: a new field, short again, and a heart back
+    set_up(&mut game, |state| state["hole"] = json!([7, 5]));
+    wait_for(&mut game, |g| g.state()["field"] == 2);
+    assert_eq!((&game.state()["hearts"], game.state()["body"].as_array().unwrap().len()), (&json!(2), 3));
+    set_up(&mut game, |state| state["hearts"] = json!(1));
     wait_for(&mut game, Player::is_finished);
-    assert_eq!(game.state()["body"][0][0], 0);
+}
+
+/// Every field of Slime Snake, and those that come after them: room to start, all of it in reach, and no dead ends.
+#[test]
+fn slime_snakes_fields_can_all_be_crossed() {
+    let mut game = open("slime-snake", 0, 5).unwrap();
+    for field in 2..36 {
+        set_up(&mut game, |state| {
+            state["hole"] = json!([8, 6]);
+            state["wait"] = json!(0.0);
+            state["way"] = json!([0, 1]);
+            state["body"] = json!([[8, 5], [8, 4], [8, 3]]);
+        });
+        wait_for(&mut game, |g| g.state()["field"] == field);
+        let state = game.state();
+        let hedges: Vec<[i32; 4]> = serde_json::from_value(state["hedges"].clone()).unwrap();
+        let free = |r: i32, c: i32| !hedges.iter().any(|h| r >= h[0] && r < h[0] + h[2] && c >= h[1] && c < h[1] + h[3]);
+        let next = |r: i32, c: i32| {
+            let round = state["round"] == true;
+            [(r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)].into_iter().filter_map(move |(r, c)| if round { Some(((r + 16) % 16, (c + 16) % 16)) } else { ((0..16).contains(&r) && (0..16).contains(&c)).then_some((r, c)) })
+        };
+        assert!((0..11).all(|c| free(8, c)), "field {field} begins against a hedge");
+        let (mut seen, mut todo) = (std::collections::HashSet::from([(8, 5)]), vec![(8, 5)]);
+        while let Some((r, c)) = todo.pop() {
+            let ways: Vec<_> = next(r, c).filter(|at| free(at.0, at.1)).collect();
+            assert!(ways.len() > 1, "field {field} has a dead end at {r}, {c}");
+            for at in ways { if seen.insert(at) { todo.push(at); } }
+        }
+        assert_eq!(seen.len(), (0..256).filter(|n| free(n / 16, n % 16)).count(), "field {field} has a part shut off");
+    }
 }
 
 #[test]
@@ -617,7 +966,7 @@ fn goo_popper_pops_three_and_what_hangs_from_them() {
     let mut game = open("goo-popper", 0, 5).unwrap();
     set_up(&mut game, |state| {
         let mut top = vec![-1; 11];
-        (top[4], top[5], top[6]) = (0, 0, 1);
+        (top[4], top[5], top[6], top[10]) = (0, 0, 1, 6);
         let mut below = vec![-1; 11];
         // Hangs from the pair, and from nothing else.
         below[3] = 1;
@@ -629,134 +978,334 @@ fn goo_popper_pops_three_and_what_hangs_from_them() {
     tap_at(&mut game, 0.5, 0.5);
     wait_for(&mut game, |g| g.state()["shot"].is_null());
     let state = game.state();
-    assert_eq!(state["popped"], 4, "{state}");
-    assert_eq!(state["rows"].as_array().unwrap().len(), 1);
-    assert_eq!(state["rows"][0][6], 1);
-    // The rings where they popped go away, and then nothing moves.
-    assert_eq!(state["pops"].as_array().unwrap().len(), 4);
-    run_for(&mut game, 0.5);
-    assert_eq!(game.state()["pops"], json!([]));
+    assert_eq!(state["rows"], json!([[-1, -1, -1, -1, -1, -1, 1, -1, -1, -1, 6]]));
+    // The rings where they popped go away, and what fell is gone, and then nothing moves.
+    assert_eq!((state["pops"].as_array().unwrap().len(), state["falls"].as_array().unwrap().len()), (3, 1));
+    run_for(&mut game, 3.0);
+    assert_eq!((&game.state()["pops"], &game.state()["falls"]), (&json!([]), &json!([])));
     assert!(!game.status().unwrap().moving);
+    // A sunny one pops all it touches, and the friend that hung there is free, which wins
+    set_up(&mut game, |state| {
+        state["rows"] = json!([[-1, -1, -1, -1, 0, 1, -1, -1, -1, -1, -1], [-1, -1, -1, -1, -1, 6, -1, -1, -1, -1, -1]]);
+        state["now"] = json!(8);
+        state["angle"] = json!(0);
+    });
+    tap_at(&mut game, 0.47, 0.5);
+    wait_for(&mut game, |g| g.state()["phase"] == "won");
     // Five misses bring another row down.
-    let mut game = open("goo-popper", 2, 5).unwrap();
+    let mut game = open("goo-popper", 0, 5).unwrap();
     set_up(&mut game, |state| {
         state["misses"] = json!(4);
-        state["rows"] = json!([[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]);
+        state["rows"] = json!([[6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]);
         state["now"] = json!(0);
     });
     tap_at(&mut game, 0.5, 0.5);
     wait_for(&mut game, |g| g.state()["shot"].is_null());
     assert_eq!(game.state()["rows"].as_array().unwrap().len(), 3);
+    // Too low, it can still be gone on with, and every friend stays or gets free
+    set_up(&mut game, |state| {
+        let mut rows = vec![vec![2; 11]; 14];
+        rows[3][3] = json!(6).as_i64().unwrap() as i32;
+        state["rows"] = json!(rows);
+        state["now"] = json!(0);
+    });
+    tap_at(&mut game, 0.5, 0.5);
+    wait_for(&mut game, |g| g.state()["trek"]["screen"] == "out");
+    press_spot(&mut game, "more");
+    assert_eq!((&game.state()["phase"], game.state()["rows"].as_array().unwrap().len(), &game.state()["rows"][3][3]), (&json!("play"), 7, &json!(6)));
+}
+
+/// Plays a board of Goo Popper by trying each shot first and keeping the one that brings most down, and gives the shots it
+/// took, or `most` when that wasn't enough.
+fn pop_board(board: i64, most: i64) -> (Player, i64) { pop_board_by(board, most, board as u64, 1.0) }
+
+/// `care` is how well it plays: at 1 it tries both blobs every way first, and with less it takes the best of fewer ways with
+/// the one it has, and aims a little off.
+fn pop_board_by(board: i64, most: i64, seed: u64, care: f32) -> (Player, i64) {
+    let mut game = open("goo-popper", 0, seed).unwrap();
+    game.act(&json!(["set", { "trek": { "screen": "map", "page": 0, "level": 1, "reached": board, "stars": [], "day": 0 } }])).unwrap();
+    press_spot(&mut game, "play");
+    let shoot = |game: &mut Player, (swap, angle): (bool, f32)| {
+        if swap { game.key("s").unwrap(); }
+        tap_at(game, 0.5 + angle.sin() * 0.4, 1.385 - angle.cos() * 0.4);
+        moment(game);
+        for _ in 0..80 {
+            if game.state()["shot"].is_null() { break; }
+            game.frame(0.05).unwrap();
+            moment(game);
+        }
+    };
+    let friends = |state: &Value| state["rows"].as_array().unwrap().iter().flat_map(|row| row.as_array().unwrap()).filter(|cell| **cell == 6).count() as i64;
+    let mut shots = 0;
+    while shots < most && game.state()["phase"] == "play" && game.state()["trek"]["screen"] == "play" {
+        let saved = game.save();
+        let mut best = (i64::MIN, (false, 0.0));
+        let mut trial = open("goo-popper", 0, seed).unwrap();
+        for swap in [false, true] {
+            if swap && care < 1.0 { continue; }
+            for n in -6..7 {
+                if n % 2 != 0 && (care < 1.0 || swap) { continue; }
+                let shot = (swap, n as f32 * 0.19);
+                trial.restore(&saved).unwrap();
+                shoot(&mut trial, shot);
+                let state = trial.state();
+                let left: i64 = state["rows"].as_array().unwrap().iter().flat_map(|row| row.as_array().unwrap()).filter(|cell| **cell != -1).count() as i64;
+                let worth = if state["phase"] == "won" { 10_000 } else { -friends(&state) * 25 - left - state["misses"].as_i64().unwrap() * 2 };
+                if worth > best.0 { best = (worth, shot); }
+            }
+        }
+        let off = (1.0 - care) * if shots % 2 == 0 { 0.1 } else { -0.1 };
+        shoot(&mut game, (best.1.0, best.1.1 + off));
+        shots += 1;
+    }
+    (game, shots)
+}
+
+/// Every board can be won, with all three stars, and so can the made ones after them.
+#[test]
+fn goo_poppers_boards_can_all_be_won() {
+    let next = std::sync::atomic::AtomicI64::new(1);
+    std::thread::scope(|all| {
+        for _ in 0..8 {
+            all.spawn(|| loop {
+                let board = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                if board > 30 { break; }
+                let (game, _) = pop_board(board, 60);
+                assert_eq!(game.state()["phase"], "won", "board {board}: {}", game.state());
+            });
+        }
+    });
 }
 
 #[test]
-fn brick_splat_breaks_bricks_and_loses_balls() {
-    let mut game = open("brick-splat", 0, 5).unwrap();
-    tap_at(&mut game, 0.5, 0.9);
-    // The paddle follows the ball, so it's never lost.
-    for step in 0..12_000 {
-        if game.is_finished() {
-            break;
+fn a_good_player_gets_three_stars_on_goo_poppers_first_boards() {
+    std::thread::scope(|all| {
+        for board in 1..7 {
+            all.spawn(move || {
+                let shots: Vec<_> = (1..4).map(|seed| pop_board_by(board, 24, seed, 0.5)).collect();
+                let three = shots.iter().filter(|(game, shots)| *shots <= game.state()["par"].as_i64().unwrap()).count();
+                assert!(three >= 2, "board {board}: three stars {three} times of 3, with {:?} shots", shots.iter().map(|s| s.1).collect::<Vec<_>>());
+            });
         }
-        let x = game.state()["ball"]["x"].as_f64().unwrap() as f32;
+    });
+}
+
+#[test]
+fn goo_popper_keeps_its_wins() {
+    common::keeps_its_wins_from("goo-popper", |state| state["phase"] == "won", || { let (mut game, _) = pop_board(1, 60); run_for(&mut game, 3.0); });
+}
+
+/// Plays a wall of Brick Splat with the paddle always under the lowest ball, for so many seconds.
+fn splat(wall: i64, seconds: f32) -> Player {
+    let mut game = open("brick-splat", 0, wall as u64).unwrap();
+    game.act(&json!(["set", { "trek": { "screen": "map", "page": 0, "level": 1, "reached": wall, "stars": [], "day": 0 } }])).unwrap();
+    press_spot(&mut game, "play");
+    let number = |v: &Value| v.as_f64().unwrap_or(0.0) as f32;
+    let mut time = 0.0;
+    while time < seconds && game.state()["trek"]["screen"] == "play" {
+        let state = game.state();
+        moment(&game);
+        let low = state["balls"].as_array().unwrap().iter().max_by(|a, b| number(&a["y"]).total_cmp(&number(&b["y"]))).map_or(0.5, |ball| number(&ball["x"]));
         // (Off its middle by a changing amount, so the ball doesn't go round the same way for ever)
-        let lean = (step / 40 % 5 - 2) as f32 * 0.045;
-        tap_at(&mut game, x + lean, 1.1);
-        game.frame(0.03).unwrap();
+        let lean = ((time * 0.7) as i32 % 5 - 2) as f32 * 0.035;
+        tap_at(&mut game, low + lean, 1.1);
+        game.frame(0.04).unwrap();
+        time += 0.04;
     }
-    assert!(game.has_won(), "{}", game.state());
+    game
+}
+
+/// Every wall can be cleared, and so can the made ones after them.
+#[test]
+fn brick_splats_walls_can_all_be_cleared() {
+    let next = std::sync::atomic::AtomicI64::new(1);
+    std::thread::scope(|all| {
+        for _ in 0..8 {
+            all.spawn(|| loop {
+                let wall = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                if wall > 44 { break; }
+                let game = splat(wall, 400.0);
+                assert_eq!(game.state()["trek"]["screen"], "end", "wall {wall}: {}", game.state());
+            });
+        }
+    });
+}
+
+#[test]
+fn brick_splat_keeps_its_wins_and_its_walls() {
+    common::keeps_its_wins_from("brick-splat", |state| state["phase"] == "won", || { splat(1, 200.0); });
+    // Out of balls, the wall can be gone on with as it is, for one star
     let mut game = open("brick-splat", 0, 5).unwrap();
     for _ in 0..3 {
         set_up(&mut game, |state| {
             state["held"] = json!(false);
-            state["ball"] = json!({ "x": 0.1, "y": 1.3, "dx": 0.0, "dy": 0.9 });
+            state["cells"] = json!([[0, 1, 0, 0, 0, 0, 0, 0]]);
+            state["balls"] = json!([{ "x": 0.1, "y": 1.5, "dx": 0.0, "dy": 0.9, "who": 0, "n": 1 }]);
         });
         run_for(&mut game, 0.2);
     }
-    assert!(game.is_finished() && !game.has_won());
+    assert_eq!(game.state()["trek"]["screen"], "out");
+    press_spot(&mut game, "more");
+    assert_eq!((&game.state()["cells"], &game.state()["lives"]), (&json!([[0, 1, 0, 0, 0, 0, 0, 0]]), &json!(3)));
+    set_up(&mut game, |state| state["cells"] = json!([[0, 0, 0, 0, 0, 0, 0, 0]]));
+    tap_at(&mut game, 0.5, 1.0);
+    run_for(&mut game, 0.2);
+    assert_eq!(game.state()["trek"]["stars"], json!([1]));
+}
+
+/// A stone takes two hits, a sun takes its neighbors along, and a friend asleep joins in.
+#[test]
+fn brick_splats_bricks_do_what_they_say() {
+    let hit = |cells: Value| {
+        let mut game = open("brick-splat", 0, 5).unwrap();
+        set_up(&mut game, |state| {
+            state["held"] = json!(false);
+            state["cells"] = cells.clone();
+            state["balls"] = json!([{ "x": 0.44, "y": 0.4, "dx": 0.0, "dy": -0.8, "who": 0, "n": 1 }]);
+        });
+        run_for(&mut game, 0.35);
+        game.state()
+    };
+    let none = json!([0, 0, 0, 0, 0, 0, 0, 0]);
+    assert_eq!(hit(json!([none, [0, 0, 0, 2, 2, 0, 0, 0]]))["cells"][1], json!([0, 0, 0, 1, 2, 0, 0, 0]));
+    assert_eq!(hit(json!([[1, 1, 1, 2, 3, 1, 1, 1], [1, 1, 1, 5, 5, 1, 1, 1]]))["cells"], json!([[1, 1, 0, 0, 3, 0, 1, 1], [1, 1, 0, 0, 0, 0, 1, 1]]));
+    let state = hit(json!([[1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 6, 0, 0, 0, 0]]));
+    assert_eq!(state["balls"].as_array().unwrap().len(), 2, "{state}");
 }
 
 #[test]
 fn pairs_match_or_turn_back() {
-    for level in 0..4 {
+    for level in 0..6 {
         let mut game = open("pairs", level, 5).unwrap();
-        let cards: Vec<String> = serde_json::from_value(game.state()["cards"].clone()).unwrap();
-        let cols = [4, 3, 4, 5][level];
-        let other = (1..cards.len()).find(|i| cards[*i] != cards[0]).unwrap();
+        let cols = [4, 3, 4, 5, 4, 4][level];
+        let alike = if level == 5 { 3 } else { 2 };
+        let cards = |game: &Player| -> Vec<String> { serde_json::from_value(game.state()["cards"].clone()).unwrap() };
+        let before = cards(&game);
+        let other = (1..before.len()).find(|i| before[*i] != before[0]).unwrap();
         press_cell(&mut game, 0, 0);
         press_cell(&mut game, other / cols, other % cols);
         wait_for(&mut game, |g| g.state()["open"] == json!([]));
-        assert_eq!(game.state()["matched"], json!([]));
-        for i in 0..cards.len() {
-            for j in i + 1..cards.len() {
-                if cards[i] == cards[j] {
-                    press_cell(&mut game, i / cols, i % cols);
-                    press_cell(&mut game, j / cols, j % cols);
-                }
+        assert_eq!((&game.state()["matched"], &game.state()["turns"]), (&json!([]), &json!(1)));
+        assert_eq!(cards(&game) != before || game.state()["ids"][0] != 0 || game.state()["ids"][other] != other, level == 4, "only restless cards move");
+        let now = cards(&game);
+        for face in now.iter().collect::<std::collections::BTreeSet<_>>() {
+            for i in (0..now.len()).filter(|i| now[*i] == *face) {
+                press_cell(&mut game, i / cols, i % cols);
             }
         }
         assert!(game.has_won());
+        assert_eq!(game.state()["turns"], 1 + now.len() / alike);
     }
 }
 
 #[test]
-fn echo_grows_until_a_wrong_pad() {
+fn echo_grows_and_a_wrong_one_costs_a_heart() {
     let mut game = open("echo", 0, 5).unwrap();
-    for round in 1..5 {
+    let mut twists = std::collections::HashSet::new();
+    let ready = |game: &mut Player| wait_for(game, |g| g.state()["showing"] == false && g.state()["moving"].as_f64() <= Some(0.0));
+    let song = |game: &Player| -> Vec<i64> {
+        let mut song: Vec<i64> = serde_json::from_value(game.state()["pattern"].clone()).unwrap();
+        if game.state()["twist"] == "back" {
+            song.reverse();
+        }
+        song
+    };
+    let slip = |game: &mut Player| press_spot(game, &((song(game)[0] + 1) % 4).to_string());
+    for round in 1..12 {
+        // Nobody can sing along while the song shows.
+        let hearts = game.state()["hearts"].clone();
         press_spot(&mut game, "0");
-        assert!(!game.is_finished(), "pads do nothing while the pattern shows");
-        wait_for(&mut game, |g| g.state()["showing"] == false);
-        let pattern: Vec<i64> = serde_json::from_value(game.state()["pattern"].clone()).unwrap();
-        assert_eq!(pattern.len(), round);
-        for pad in pattern {
+        assert_eq!((&game.state()["hearts"], &game.state()["showing"]), (&hearts, &json!(true)));
+        ready(&mut game);
+        assert_eq!(song(&game).len(), round);
+        twists.insert(game.state()["twist"].to_string());
+        if round == 2 {
+            // The song is sung again, no shorter.
+            slip(&mut game);
+            assert_eq!((&game.state()["hearts"], &game.state()["showing"]), (&json!(2), &json!(true)));
+            ready(&mut game);
+            assert_eq!(song(&game).len(), round);
+        }
+        for pad in song(&game) {
             press_spot(&mut game, &pad.to_string());
         }
     }
-    wait_for(&mut game, |g| g.state()["showing"] == false);
-    let wrong = (game.state()["pattern"][0].as_i64().unwrap() + 1) % 4;
-    press_spot(&mut game, &wrong.to_string());
+    assert_eq!(twists.len(), 4, "{twists:?}");
+    assert_eq!(game.state()["hearts"], 3, "five clean rounds bring a heart back");
+    for _ in 0..3 {
+        assert!(!game.is_finished());
+        ready(&mut game);
+        slip(&mut game);
+    }
     assert!(game.is_finished());
-    assert_eq!(game.status().unwrap().score, Some(4));
+    assert_eq!(game.status().unwrap().score, Some(11));
 }
 
 #[test]
-fn odd_one_out_scores_the_odd_ones_and_runs_out_of_time() {
+fn odd_one_out_counts_twice_on_a_run_and_runs_out_of_time() {
     let mut game = open("odd-one-out", 0, 5).unwrap();
-    for _ in 0..20 {
-        let odd = game.state()["odd"].to_string();
-        press_spot(&mut game, &odd);
+    let mut parties = 0;
+    for _ in 0..30 {
+        let state = game.state();
+        parties += usize::from(state["odds"].as_array().unwrap().len() == 3);
+        press_spot(&mut game, &state["odd"].to_string());
+        // One that was found already is no mistake.
+        if game.state()["round"] == state["round"] {
+            press_spot(&mut game, &state["odd"].to_string());
+        }
     }
-    assert_eq!(game.status().unwrap().score, Some(20));
-    let left = game.state()["left"].as_f64().unwrap();
-    let wrong = (game.state()["odd"].as_i64().unwrap() + 1) % 4;
+    assert!(parties > 1);
+    assert_eq!(game.status().unwrap().score, Some(5 + 25 * 2));
+    let state = game.state();
+    let wrong = (0..4).find(|i| !state["odds"].as_array().unwrap().contains(&json!(i))).unwrap();
     press_spot(&mut game, &wrong.to_string());
-    assert!(game.state()["left"].as_f64().unwrap() < left);
+    assert!(game.state()["left"].as_f64() < state["left"].as_f64());
+    let odd = game.state()["odd"].to_string();
+    press_spot(&mut game, &odd);
+    assert_eq!(game.status().unwrap().score, Some(56), "the run begins again");
     wait_for(&mut game, Player::is_finished);
 }
 
 #[test]
 fn quick_tap_wants_the_numbers_in_order() {
-    let mut game = open("quick-tap", 0, 5).unwrap();
-    let numbers: Vec<usize> = serde_json::from_value(game.state()["numbers"].clone()).unwrap();
-    let find = |n: usize| numbers.iter().position(|m| *m == n).unwrap();
-    press_cell(&mut game, find(9) / 5, find(9) % 5);
-    assert_eq!((game.state()["next"].clone(), game.state()["wrong"].clone()), (json!(1), json!(1)));
-    for n in 1..26 {
-        press_cell(&mut game, find(n) / 5, find(n) % 5);
+    for level in 0..6 {
+        let mut game = open("quick-tap", level, 5).unwrap();
+        let find = |game: &Player, n: usize| {
+            let numbers: Vec<usize> = serde_json::from_value(game.state()["numbers"].clone()).unwrap();
+            let cols = (numbers.len() as f64).sqrt() as usize;
+            let at = numbers.iter().position(|m| *m == n).unwrap();
+            (at / cols, at % cols, numbers.len())
+        };
+        let (row, col, many) = find(&game, 9);
+        press_cell(&mut game, row, col);
+        assert_eq!((game.state()["next"].clone(), game.state()["wrong"].clone()), (json!(1), json!(1)));
+        for n in 1..=many {
+            assert!(!game.is_finished());
+            let (row, col, _) = find(&game, n);
+            press_cell(&mut game, row, col);
+        }
+        assert!(game.has_won(), "level {level}");
+        assert_eq!(game.state()["best"], many, "every tap was quick");
     }
-    assert!(game.has_won());
 }
 
 #[test]
 fn color_sort_can_always_be_sorted() {
-    for level in 0..4 {
+    for level in 0..6 {
         for seed in 1..6 {
             let mut game = open("color-sort", level, seed).unwrap();
             let steps: Vec<[usize; 2]> = serde_json::from_value(game.puzzle()["solution"].clone()).unwrap();
             for [from, to] in steps {
                 assert!(!game.is_finished());
-                press_spot(&mut game, &from.to_string());
-                press_spot(&mut game, &to.to_string());
+                let jars: Vec<Vec<i64>> = serde_json::from_value(game.state()["jars"].clone()).unwrap();
+                let color = jars[from].last().unwrap();
+                let run = jars[from].iter().rev().take_while(|goo| *goo == color).count().min(4 - jars[to].len());
+                // (Goo that's asleep only comes along once it's awake)
+                while game.state()["jars"][to].as_array().unwrap().len() < jars[to].len() + run {
+                    press_spot(&mut game, &from.to_string());
+                    press_spot(&mut game, &to.to_string());
+                    assert!(level > 3 || game.state()["jars"][to].as_array().unwrap().len() == jars[to].len() + run);
+                }
             }
             assert!(game.has_won());
         }
@@ -795,28 +1344,67 @@ fn color_by_number_takes_only_the_chosen_color() {
             }
             press_spot(&mut game, &color.to_string());
             for i in (0..256).filter(|i| numbers[i / 16][i % 16] == color) {
-                press_cell(&mut game, i / 16, i % 16);
+                // (A star's splash fills others too, all of this color)
+                if game.state()["filled"][i / 16][i % 16] == false {
+                    press_cell(&mut game, i / 16, i % 16);
+                }
             }
+            let filled = |i: usize| game.state()["filled"][i / 16][i % 16] == true;
+            assert!((0..256).all(|i| filled(i) == (numbers[i / 16][i % 16] <= color)), "level {level}, color {color}");
         }
         assert!(game.has_won());
     }
 }
 
 #[test]
-fn goo_garden_grows_every_plant_and_opens_colors() {
+fn goo_garden_grows_every_plant_by_day_and_by_moonlight() {
     let mut game = open("goo-garden", 0, 5).unwrap();
+    // A garden from before visitors and the moon keeps its plants, and goes on
+    set_up(&mut game, |state| {
+        for new in ["moon", "hearts", "guest", "wish", "tries", "thanks", "given"] { state.as_object_mut().unwrap().remove(new); }
+    });
     let mut open_colors = 3;
-    for round in 0..6 {
-        for a in 0..=round {
-            press_spot(&mut game, &format!("c{round}"));
-            press_spot(&mut game, &format!("c{a}"));
-            wait_for(&mut game, |g| g.state()["grown"].as_f64() == Some(1.0) || g.is_finished());
+    for moon in [false, true] {
+        if moon { press_spot(&mut game, "moon"); }
+        for round in 0..6 {
+            for a in 0..=round {
+                press_spot(&mut game, &format!("c{round}"));
+                press_spot(&mut game, &format!("c{a}"));
+                wait_for(&mut game, |g| g.state()["grown"].as_f64() == Some(1.0) || g.is_finished());
+            }
+            let now = game.spots().iter().filter(|s| s.id.starts_with('c')).count();
+            assert!(now >= open_colors);
+            open_colors = now;
         }
-        let now = game.spots().iter().filter(|s| s.id.starts_with('c')).count();
-        assert!(now >= open_colors);
-        open_colors = now;
     }
     assert!(game.has_won());
+}
+
+#[test]
+fn goo_gardens_wishes_can_all_be_granted_and_bring_every_present() {
+    let mut game = open("goo-garden", 0, 9).unwrap();
+    let grow = |game: &mut Player, plant: i64| {
+        let mut high = 0;
+        while (high + 1) * (high + 2) / 2 <= plant % 21 { high += 1; }
+        if (plant >= 21) != (game.state()["moon"] == true) { press_spot(game, "moon"); }
+        press_spot(game, &format!("c{}", plant % 21 - high * (high + 1) / 2));
+        press_spot(game, &format!("c{high}"));
+        wait_for(game, |g| g.state()["grown"].as_f64() == Some(1.0));
+    };
+    for plant in [0, 1, 2] { grow(&mut game, plant); }
+    let mut hearts = 0;
+    for turn in 0..60 {
+        wait_for(&mut game, |g| !g.state()["wish"].is_null());
+        let mut all: Vec<i64> = serde_json::from_value(game.state()["wish"]["all"].clone()).unwrap();
+        if game.state()["found"].as_array().unwrap().len() < 8 { all.retain(|&plant| plant < 21); }
+        // (Each can be grown with what's open so far, or the spots wouldn't be there)
+        grow(&mut game, all[turn % all.len()]);
+        let now = game.state()["hearts"].as_i64().unwrap();
+        assert!(now > hearts, "a wish wasn't granted: {}", game.state());
+        hearts = now;
+        game.items(false).unwrap();
+    }
+    assert!(hearts >= 43, "only {hearts} hearts in an hour of visitors");
 }
 
 #[test]
@@ -825,7 +1413,7 @@ fn only_what_is_dragged_takes_a_touch_from_the_page() {
     assert!(grabs("sudoku").is_empty());
     assert!(grabs("checkers").is_empty());
     assert_eq!(grabs("loners").len(), 1);
-    assert_eq!(grabs("brick-splat"), [[0.0, 0.0, 1.0, 1.3]]);
+    assert_eq!(grabs("brick-splat"), [[0.0, 0.0, 1.0, 1.5]]);
     // Klondike's seven columns, with a card to pick up in each.
     assert_eq!(grabs("klondike").len(), 7);
 }
@@ -881,7 +1469,7 @@ fn goo_riders_always_leaves_a_way_past() {
                 assert_eq!(state["size"], 3, "level {level}, seed {seed} was hit at {far}");
                 let blocks: Vec<(f64, &str, i64)> = state["things"].as_array().unwrap().iter()
                     .map(|t| (number(&t["at"]), t["kind"].as_str().unwrap(), t["lane"].as_i64().unwrap()))
-                    .filter(|(at, kind, _)| *at > far - 0.3 && ["crate", "rock", "beam"].contains(kind)).collect();
+                    .filter(|(at, kind, _)| *at > far - 0.3 && ["crate", "rock", "roller", "beam"].contains(kind)).collect();
                 let gap = state["gaps"].as_array().unwrap().iter().map(|g| number(&g["from"])).find(|from| *from > far);
                 let row = blocks.first().map_or(f64::MAX, |b| b.0);
                 let soon = |at: f64| (at - far) / speed < 0.2;
@@ -890,7 +1478,9 @@ fn goo_riders_always_leaves_a_way_past() {
                 } else if soon(row) && blocks[0].1 == "beam" {
                     game.key("ArrowDown").unwrap();
                 } else if row < f64::MAX && blocks[0].1 != "beam" {
-                    let taken: Vec<i64> = blocks.iter().filter(|b| b.0 == row).map(|b| b.2).collect();
+                    let mut taken: Vec<i64> = blocks.iter().filter(|b| b.0 == row).map(|b| b.2).collect();
+                    // (A barrel rolls over two lanes)
+                    taken.extend(state["things"].as_array().unwrap().iter().filter(|t| t["at"].as_f64() == Some(row)).filter_map(|t| t["other"].as_i64()));
                     let lane = state["lane"].as_i64().unwrap();
                     match (-1..=1).filter(|l| !taken.contains(l)).min_by_key(|l| (l - lane).abs()) {
                         Some(free) if free < lane => drop(game.key("ArrowLeft").unwrap()),
@@ -906,6 +1496,34 @@ fn goo_riders_always_leaves_a_way_past() {
 }
 
 #[test]
+fn goo_riders_jumps_when_pressed_just_before_landing_and_notices_a_close_one() {
+    let mut game = ride(json!([]));
+    game.key("ArrowUp").unwrap();
+    run_for(&mut game, 0.68);
+    assert!(game.state()["y"].as_f64().unwrap() > 0.05, "still in the air");
+    game.key_up("ArrowUp");
+    game.key("ArrowUp").unwrap();
+    run_for(&mut game, 0.3);
+    assert!(game.state()["y"].as_f64().unwrap() > 0.5, "it jumps again once it's down: {}", game.state());
+    for (at, stars) in [(2.3, 2), (9.0, 0)] {
+        let mut game = ride(json!([{ "kind": "rock", "at": at, "lane": 0 }]));
+        game.key("ArrowLeft").unwrap();
+        run_for(&mut game, 1.5);
+        assert_eq!((&game.state()["stars"], &game.state()["size"]), (&json!(stars), &json!(3)), "a rock {at} away");
+    }
+}
+
+/// A stage lost in Goo Multiplier is tried again on the same road, with more goos to start with.
+#[test]
+fn goo_multiplier_tries_the_same_road_again_with_more() {
+    let mut game = open("goo-multiplier", 0, 3).unwrap();
+    let road = game.state()["things"].clone();
+    set_up(&mut game, |state| { state["phase"] = json!("lost"); state["things"] = json!([]); state["far"] = json!(90.0); });
+    game.key(" ").unwrap();
+    assert_eq!((&game.state()["things"], &game.state()["army"], &game.state()["stage"]), (&road, &json!(15), &json!(1)));
+}
+
+#[test]
 fn goo_riders_shrinks_with_each_hit_until_the_ride_ends() {
     let row = |at: f64| (-1..=1).map(move |lane| json!({ "kind": "rock", "at": at, "lane": lane }));
     let mut game = ride((0..4).flat_map(|i| row(5.0 + i as f64 * 20.0)).collect());
@@ -913,9 +1531,35 @@ fn goo_riders_shrinks_with_each_hit_until_the_ride_ends() {
     wait_for(&mut game, |g| g.state()["bubble"] == false);
     assert_eq!(game.state()["size"], 3, "the bubble took it");
     wait_for(&mut game, |g| g.state()["size"] == 2);
-    assert!(!game.is_finished());
-    wait_for(&mut game, Player::is_finished);
-    assert!(!game.has_won() && game.state()["size"] == 0);
+    wait_for(&mut game, |g| g.state()["size"] == 0);
+    run_for(&mut game, 1.2);
+    assert!(!game.is_finished(), "it can ride on");
+    game.act(&json!(["spot", "done"])).unwrap();
+    assert!(game.is_finished() && !game.has_won());
+}
+
+/// After a splat, the ride goes on from the start of the land it was in, and the best of the ride still counts.
+#[test]
+fn goo_riders_rides_on_from_the_last_land() {
+    let mut game = ride(json!([]));
+    set_up(&mut game, |state| { state["far"] = json!(700.0); state["next"] = json!(900.0); state["stars"] = json!(30); state["had"] = json!(12); state["over"] = json!(true); state["size"] = json!(0); });
+    run_for(&mut game, 1.2);
+    let score = game.status().unwrap().score;
+    game.act(&json!(["spot", "on"])).unwrap();
+    let state = game.state();
+    assert_eq!((&state["far"], &state["stars"], &state["size"], &state["over"]), (&json!(480.0), &json!(12), &json!(3), &json!(false)));
+    assert_eq!(game.status().unwrap().score, score);
+    run_for(&mut game, 0.5);
+    assert!(game.state()["far"].as_f64().unwrap() > 480.0, "it rides again");
+}
+
+/// A land's goal gives ten stars once.
+#[test]
+fn goo_riders_gives_stars_for_a_goal() {
+    let mut game = ride(json!([4.0, 5.3, 6.6].map(|at| json!({ "kind": "star", "at": at, "lane": 0 }))));
+    set_up(&mut game, |state| state["goal"]["many"] = json!(2));
+    run_for(&mut game, 1.5);
+    assert_eq!((&game.state()["stars"], &game.state()["goals"]), (&json!(13), &json!(1)));
 }
 
 #[test]
@@ -1084,6 +1728,30 @@ fn goo_racing_gives_a_boost_for_three_stars() {
     game.key(" ").unwrap();
     run_for(&mut game, 0.6);
     assert!(game.state()["boosts"] == 0 && game.state()["speed"].as_f64().unwrap() > before + 3.0);
+}
+
+#[test]
+fn goo_racing_rewards_a_good_start_and_a_slipstream() {
+    for (press, flying) in [(0.9, true), (2.0, false), (0.0, false)] {
+        let mut game = open("goo-racing", 0, 5).unwrap();
+        wait_for(&mut game, |g| g.state()["wait"].as_f64().unwrap() <= press);
+        if press > 0.0 { game.key(" ").unwrap(); }
+        wait_for(&mut game, |g| g.state()["wait"] == 0.0);
+        run_for(&mut game, 0.3);
+        assert_eq!(game.state()["boost"].as_f64().unwrap() > 0.5, flying, "boost pressed with {press} to go");
+    }
+    for (beside, pulled) in [(0.0, true), (2.4, false)] {
+        let mut game = open("goo-racing", 0, 5).unwrap();
+        set_up(&mut game, |state| {
+            let mut rival = state["rivals"][0].clone();
+            for (name, value) in [("d", 8.0), ("x", beside), ("to", beside), ("speed", 25.0), ("think", 9.0)] { rival[name] = json!(value); }
+            for (name, value) in [("wait", 0.0), ("speed", 25.0), ("d", 2.0), ("x", 0.0)] { state[name] = json!(value); }
+            state["rivals"] = json!([rival]);
+        });
+        let mut most = 0.0_f64;
+        for _ in 0..40 { game.frame(1.0 / 30.0).unwrap(); most = most.max(game.state()["boost"].as_f64().unwrap()); }
+        assert_eq!(most > 0.3, pulled, "a kart {beside} to the side");
+    }
 }
 
 /// Plays levels of Goo Match by the swap that clears the most of what's wanted. Gives how many of `tries` boards it wins.
@@ -1341,6 +2009,50 @@ fn goo_defense_has_lamps_shields_and_goos_that_split() {
     assert_ne!(foes[0]["id"], foes[1]["id"]);
 }
 
+/// The third level of a tower goes one of two ways, and the goo rain comes once, when it's full.
+#[test]
+fn goo_defense_has_two_ways_for_a_tower_and_rain_when_its_cloud_is_full() {
+    let tower = |kind: &str, level: i64, other: bool| json!([{ "kind": kind, "x": 2, "z": 3, "level": level, "wait": 0.0, "turn": 0.0, "kick": 0.0, "other": other }]);
+    let foe = |id: i64, far: f64, hp: f64| json!({ "id": id, "kind": "gloom", "hp": hp, "most": hp, "far": far, "slow": 0.0, "way": 0 });
+    let hurt = |kind: &str, other: bool| {
+        let mut game = defense_at(5);
+        set_up(&mut game, |state| {
+            state["towers"] = tower(kind, 3, other);
+            state["foes"] = json!([foe(90, 12.0, 9000.0), foe(91, 11.4, 9000.0), foe(92, 11.0, 9000.0)]);
+        });
+        for _ in 0..24 { game.frame(0.05).unwrap(); }
+        game.state()["foes"].as_array().unwrap().iter().filter(|f| f["hp"].as_f64() < Some(9000.0)).count()
+    };
+    assert_eq!([hurt("cannon", false), hurt("cannon", true), hurt("wizard", false), hurt("wizard", true)], [1, 2, 1, 3]);
+
+    let mut game = defense_at(5);
+    set_up(&mut game, |state| {
+        state["towers"] = tower("cannon", 2, false);
+        state["crystals"] = json!(900);
+    });
+    press_spot(&mut game, "at 2 3");
+    press_spot(&mut game, "other");
+    assert_eq!((&game.state()["towers"][0]["level"], &game.state()["towers"][0]["other"]), (&json!(3), &json!(true)));
+
+    // A save from before the rain starts with an empty cloud
+    set_up(&mut game, |state| {
+        for key in ["rain", "drops"] { state.as_object_mut().unwrap().remove(key); }
+        state["chosen"] = json!(-1);
+        state["towers"] = json!([]);
+        state["foes"] = json!([foe(90, 12.0, 100.0), foe(91, 2.0, 100.0)]);
+    });
+    game.frame(0.05).unwrap();
+    game.items(false).unwrap();
+    press_spot(&mut game, "rain");
+    assert_eq!(game.state()["foes"][0]["hp"].as_f64(), Some(100.0));
+    set_up(&mut game, |state| state["rain"] = json!(1.0));
+    press_spot(&mut game, "rain");
+    for _ in 0..20 { game.frame(0.05).unwrap(); }
+    let left = |game: &Player, i: usize| game.state()["foes"][i]["hp"].as_f64().unwrap();
+    assert!(left(&game, 0) < 90.0 && left(&game, 1) == 100.0);
+    assert!(game.state()["rain"].as_f64() < Some(1.0));
+}
+
 /// Nothing moves while somebody talks, each new tower joins on its map, and a win opens the next one and keeps its stars.
 #[test]
 fn goo_defense_tells_its_story_and_keeps_its_stars() {
@@ -1507,6 +2219,35 @@ fn everything_in_goo_studio_can_be_worn() {
     for _ in 0..60 {
         press_spot(&mut game, "dice");
         game.items(false).unwrap();
+    }
+}
+
+#[test]
+fn every_wish_in_goo_studio_can_be_granted_by_its_clues() {
+    let mut game = open("goo-studio", 0, 1).unwrap();
+    let content = game.data().content.clone();
+    let wishes = content["wishes"].as_array().unwrap().len();
+    for turn in 0..wishes {
+        press_spot(&mut game, "dice");
+        let asked = content["wishes"][turn].to_string();
+        let color = content["colors"].as_array().unwrap().iter().find(|c| !asked.contains(&format!("color {}", c.as_str().unwrap()))).unwrap();
+        game.act(&json!(["set", { "look": { "color": color, "mood": "worried", "eyes": "slits", "room": 0, "size": 1, "wears": {} } }])).unwrap();
+        for part in content["wishes"][turn]["parts"].as_array().unwrap() {
+            press_spot(&mut game, "show");
+            assert_eq!(content["wishes"][turn]["parts"][game.state()["clue"].as_u64().unwrap() as usize], *part, "the clue is for what's missing");
+            let what = part["any"][0].as_str().unwrap();
+            let (group, spot) = match what.split_once(' ') {
+                Some(("room", _)) => ("room", what.to_string()),
+                Some(_) => ("body", what.to_string()),
+                None => (content["groups"].as_array().unwrap().iter().find(|g| g["things"].as_array().is_some_and(|all| all.contains(&part["any"][0]))).unwrap()["id"].as_str().unwrap(), format!("wear {what}")),
+            };
+            press_spot(&mut game, &format!("group {group}"));
+            press_spot(&mut game, &spot);
+        }
+        press_spot(&mut game, "show");
+        assert!(game.state()["glad"].as_f64() > Some(0.0), "wish {turn}");
+        run_for(&mut game, 3.0);
+        assert_eq!(game.state()["wish"], json!(turn + 1));
     }
 }
 
@@ -1758,7 +2499,8 @@ fn goo_valley_grows_from_a_few_fields_to_a_village() {
         }
     }
     let s = game.state();
-    println!("valley: level {} with {} coins, {} orders filled, minutes to each level {levels:?}", s["level"], s["coins"], s["filled"]);
+    assert!(s["goal"].as_i64().unwrap() >= 12, "the goals lead the way: {}", s["goal"]);
+    println!("valley: goal {}, level {} with {} coins, {} orders filled, minutes to each level {levels:?}", s["goal"], s["level"], s["coins"], s["filled"]);
     assert!(s["level"].as_i64().unwrap() >= 7, "level {}", s["level"]);
 }
 
@@ -1787,6 +2529,39 @@ fn goo_valley_goes_on_while_its_closed() {
         game.frame(0.05).unwrap();
     }
     assert!(game.status().unwrap().status.contains("3 ripe"));
+}
+
+#[test]
+fn goo_valleys_water_helps_once_and_an_older_valley_gets_its_goals_and_callers() {
+    let mut game = open("goo-valley", 0, 6).unwrap();
+    let new = ["goal", "did", "caller", "next_call"];
+    set_up(&mut game, |state| { for key in new { state.as_object_mut().unwrap().remove(key); } state["level"] = json!(6); });
+    game.set_clock(1_700_000_000);
+    game.frame(0.05).unwrap();
+    assert!(game.state()["goal"].as_i64() > Some(5), "it skips what it's long past");
+    press_spot(&mut game, "at 2 4");
+    let planted = |game: &Player| game.state()["things"].as_array().unwrap().iter().find(|t| t["c"] == 2 && t["r"] == 4).unwrap()["at"].as_i64().unwrap();
+    assert_eq!(planted(&game), 1_700_000_000);
+    for _ in 0..2 { press_spot(&mut game, "at 2 4"); assert_eq!(planted(&game), 1_700_000_000 - 6); }
+    // Picking a crop often earns its stars, and with all three it's ripe in half the time, in a valley from before there were any too
+    set_up(&mut game, |state| { state.as_object_mut().unwrap().remove("skill"); });
+    let mut now = 1_700_000_100;
+    for _ in 0..30 {
+        game.set_clock(now);
+        game.frame(0.05).unwrap();
+        for _ in 0..2 { press_spot(&mut game, "at 2 4"); }
+        now += 21;
+    }
+    game.set_clock(now);
+    press_spot(&mut game, "at 2 4");
+    press_spot(&mut game, "at 2 4");
+    game.set_clock(now + 9);
+    assert!(!game.status().unwrap().status.contains("3 ripe"));
+    game.set_clock(now + 10);
+    assert!(game.status().unwrap().status.contains("3 ripe"), "{} {}", game.state()["skill"], game.status().unwrap().status);
+    // Whoever passes by brings something, once
+    set_up(&mut game, |state| { state["caller"] = json!({ "who": 1, "x": 0.0, "gave": 0.0 }); state["coins"] = json!(0); state["goal"] = json!(99); });
+    for _ in 0..2 { press_spot(&mut game, "caller"); assert_eq!(game.state()["coins"], 30); run_for(&mut game, 0.2); }
 }
 
 /// With a controller, the chosen cell stays chosen while its digit is picked from the buttons.
@@ -1982,6 +2757,27 @@ fn goo_survivor_gives_time_at_the_start_and_waits_while_choosing() {
     assert_eq!((&state["hearts"], &state["most"], &state["powers"]["heart"], &state["choice"]), (&json!(4), &json!(6), &json!(1), &json!([])));
 }
 
+/// Out of hearts, you get up where you are with every upgrade, for a star less, and nobody is close. And a bomb beats who is.
+#[test]
+fn goo_survivor_gets_up_again_with_everything() {
+    let mut game = open("goo-survivor", 0, 1).unwrap();
+    let foe = |id: i64, x: f64| json!({ "id": id, "kind": "walker", "x": x, "z": 0.0, "hp": 5, "most": 5, "hurt": 0.0, "star": 0.0, "think": 4.0, "dx": 0.0, "dz": 0.0 });
+    game.act(&json!(["set", { "x": 0.0, "z": 0.0, "time": 90.0, "hearts": 1, "level": 6, "next_gift": 500.0, "gap": 50.0, "calm": 0.0, "safe": 0.0, "fire": 9.0, "foes": [foe(1, 0.3), foe(2, 3.0)] }])).unwrap();
+    run_for(&mut game, 1.5);
+    assert_eq!(game.state()["phase"], "lost");
+    game.act(&json!(["spot", "up"])).unwrap();
+    let state = game.state();
+    assert_eq!((&state["phase"], &state["hearts"], &state["level"]), (&json!("play"), &state["most"], &json!(6)));
+    assert!(state["time"].as_f64().unwrap() > 90.0 && state["foes"].as_array().unwrap().iter().all(|f| f["x"].as_f64().unwrap().hypot(f["z"].as_f64().unwrap()) > 7.0), "{state}");
+    game.act(&json!(["set", { "gifts": [{ "kind": "bomb", "x": 0.0, "z": 0.0, "left": 9.0 }], "foes": [foe(3, 4.0), foe(4, 8.5)] }])).unwrap();
+    run_for(&mut game, 0.1);
+    assert_eq!(game.state()["foes"].as_array().unwrap().len(), 1, "only those close by");
+    let king = json!([{ "id": 9, "kind": "K", "x": 6.0, "z": 0.0, "hp": 0, "most": 9, "hurt": 0.0, "star": 0.0, "think": 4.0, "dx": 0.0, "dz": 0.0 }]);
+    game.act(&json!(["set", { "foes": king }])).unwrap();
+    run_for(&mut game, 0.1);
+    assert_eq!((&game.state()["phase"], &game.state()["stars"]), (&json!("won"), &json!(2)));
+}
+
 /// What a room makes of a number once `cleared` others are done, or none when it can't be won.
 fn after_room(count: i64, room: &Value, cleared: usize) -> Option<i64> {
     let n = room["n"].as_i64().unwrap();
@@ -2169,4 +2965,113 @@ fn goo_knight_adds_doubles_halves_and_takes_back_a_loss() {
     assert_eq!((&game.state()["now"], &game.state()["phase"]), (&json!(1), &json!("play")));
     game.act(&json!(["spot", "room0"])).unwrap();
     assert_eq!(game.state()["phase"], "lost");
+}
+
+#[test]
+fn goo_popper_demo_plays_by_itself() {
+    let mut game = open("goo-popper", 0, 4).unwrap();
+    // The player would open board 8 next
+    game.act(&json!(["set", { "trek": common::map_of(8, 1) }])).unwrap();
+    game.set_demo(true);
+    let (mut boards, mut won, mut frames) = (Vec::new(), Vec::new(), 0);
+    let (mut swapped, mut banked, mut mapped, mut shortest, mut aimed) = (false, false, false, f64::MAX, 0.0_f64);
+    let mut was = game.state();
+    while won.len() < 8 {
+        game.frame(0.05).unwrap();
+        moment(&game);
+        frames += 1;
+        assert!(frames < 40_000, "the demo is stuck after {won:?}: {}", game.state());
+        let state = game.state();
+        let screen = state["trek"]["screen"].clone();
+        if screen == "play" && state["phase"] == "play" && state["shot"].is_null() { aimed += 0.05; }
+        if was["shot"].is_null() && !state["shot"].is_null() {
+            shortest = shortest.min(aimed);
+            aimed = 0.0;
+            banked |= state["angle"].as_f64().unwrap().abs() > 0.5;
+        }
+        swapped |= was["demo_plan"]["swapped"] != true && state["demo_plan"]["swapped"] == true;
+        mapped |= screen == "map";
+        if screen != "map" {
+            let level = state["trek"]["level"].as_i64().unwrap();
+            assert!(level != 0 && level != 8, "it showed today's board, or the player's next: {level}");
+        }
+        assert_ne!(screen, "out", "it let the goo come too low");
+        if screen == "play" && !boards.contains(&state["trek"]["level"].as_i64().unwrap()) { boards.push(state["trek"]["level"].as_i64().unwrap()); }
+        if screen == "end" && was["trek"]["screen"] == "play" {
+            won.push((state["trek"]["level"].as_i64().unwrap(), state["won"].as_i64().unwrap(), state["shots"].as_i64().unwrap()));
+        }
+        // (Nothing pressed reaches it)
+        assert!(!game.pointer(PointerPhase::Down, 0.5, 0.7).unwrap() && !game.key(" ").unwrap());
+        was = state;
+    }
+    println!("(board, stars, shots) {won:?}, aimed at least {shortest:.2}s");
+    assert_eq!(&boards[..8], [3, 9, 13, 16, 18, 23, 25, 26]);
+    assert!(mapped && swapped && banked, "map {mapped}, swap {swapped}, off the sides {banked}");
+    assert!(shortest > 1.0, "it shot after only {shortest}s");
+}
+
+#[test]
+fn pyramid_demo_plays_by_itself() {
+    // (Today's puzzle, as the page numbers it, with the demo pressed in the middle of it)
+    let mut game = open("pyramid", 0, 20261224).unwrap();
+    let today = game.state()["way"].clone();
+    press_spot(&mut game, "s");
+    game.set_demo(true);
+    let (mut frames, mut cleared, mut was, mut hinted) = (0, 0, false, false);
+    while cleared < 2 {
+        frames += 1;
+        assert!(frames < 10_000, "it stopped going on: {}", game.state());
+        game.frame(0.05).unwrap();
+        if frames % 10 == 0 {
+            game.items(false).unwrap();
+        }
+        let state = game.state();
+        hinted |= state["hints"].as_i64().unwrap() > 0;
+        if !state["auto"].is_null() {
+            assert_ne!(state["way"], today, "a demo never shows how today's goes");
+        }
+        let done = state["taken"] == 28;
+        if done && !was {
+            cleared += 1;
+            assert_eq!(state["passes"], 3, "three stars");
+        }
+        was = done;
+        assert!(!game.is_finished());
+        assert!(!game.key("h").unwrap());
+    }
+    assert!(hinted);
+}
+
+#[test]
+fn tile_pairs_demo_plays_by_itself() {
+    // Today's puzzle of each stack, as faces, which the demo must never lay
+    let faces = |state: &Value| state["tiles"].as_array().unwrap().iter().map(|t| t["face"].clone()).collect::<Vec<_>>();
+    let today: Vec<_> = (0..4).map(|level| faces(&open("tile-pairs", level, 20261224).unwrap().state())).collect();
+    let mut game = open("tile-pairs", 0, 20261224).unwrap();
+    game.set_demo(true);
+    let (mut frames, mut cleared, mut was, mut chain) = (0, 0, false, 0);
+    let (mut hinted, mut mixed) = (false, false);
+    while cleared < 2 {
+        frames += 1;
+        assert!(frames < 10_000, "it stopped going on: {}", game.state());
+        game.frame(0.05).unwrap();
+        if frames % 10 == 0 {
+            game.items(false).unwrap();
+        }
+        let state = game.state();
+        chain = chain.max(state["longest"].as_i64().unwrap());
+        if !state["auto"].is_null() && state["auto"]["at"] == 0 {
+            assert!(!today.contains(&faces(&state)), "a demo never shows how today's goes");
+        }
+        hinted |= state["hints"].as_i64().unwrap() > 0;
+        mixed |= state["mixes"].as_i64().unwrap() > 0;
+        let done = state["tiles"].as_array().unwrap().iter().all(|t| t["face"] == -1);
+        if done && !was {
+            cleared += 1;
+        }
+        was = done;
+        assert!(!game.is_finished());
+    }
+    println!("longest chain {chain}, {frames} frames");
+    assert!(hinted && mixed && chain > 2, "hint {hinted}, mix {mixed}, chain {chain}");
 }

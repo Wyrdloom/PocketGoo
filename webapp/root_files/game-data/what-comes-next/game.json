@@ -1,18 +1,20 @@
 {
     "name": "What Comes Next",
     "order": 23,
+    "demo": true,
     "icon": "list-ol",
     "description": "Six goos stand in line, each with a number. Find the rule, and choose the number that comes next.",
     "keywords": "number series, sequence, sequences, pattern, logic, math, reasoning, iq, brain teaser",
     "how": [
         "Read the numbers from left to right, and then the second row.",
         "Find the rule that takes each number to the next one. It could add, take away, multiply, or do two things in turn.",
-        "Tap the number that comes after the last one. After a wrong answer you can see the rule."
+        "Tap the number that comes after the last one. The first wrong one is crossed out and gives you another look. Then every step shows."
     ],
     "tips": [
         "Write down, or keep in mind, the difference between each number and the next.",
         "If the differences grow evenly, that's the rule.",
-        "When the numbers go up and down, look at every second one."
+        "When the numbers go up and down, look at every second one.",
+        "Stuck? Rule one out, up to three times in a round. It crosses out a wrong answer and tells you where to look."
     ],
     "keys": "Move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.",
     "pad_how": "Move with the stick or D-pad and press A to answer. Y goes on after a wrong answer.",

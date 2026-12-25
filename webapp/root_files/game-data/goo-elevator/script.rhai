@@ -22,7 +22,7 @@ fn start(puzzle) {
 fn set_day(day, seed) {
     this.house = day.house; this.look = day.look; this.plan = day.plan; this.luck = seed * 6151 + 29; this.time = 0.0;
     this.lifts = []; for i in 0..day.house.lifts { this.lifts.push(#{ y: 0.0, to: [], open: 0.0, at: 0 }); }
-    this.goos = []; this.sent = 0; this.home = 0; this.stairs = 0; this.wished = 0; this.granted = 0; this.after = 0.5; this.mine = 0; this.won = 0; this.wait = 0.0; this.line = ""; this.line_left = 0.0; this.touched = false; this.tapped = [-1, -1, 0.0];
+    this.goos = []; this.sent = 0; this.home = 0; this.stairs = 0; this.wished = 0; this.granted = 0; this.after = 0.5; this.mine = 0; this.won = 0; this.party = false; this.wait = 0.0; this.line = ""; this.line_left = 0.0; this.touched = false; this.tapped = [-1, -1, 0.0];
 }
 fn begin(n) {
     let last = trek_last();
@@ -40,7 +40,16 @@ fn shaft(i) { if this.lifts.len() == 1 { 0.0 } else { -1.2 + i * 2.4 } }
 
 /* ---- Goos ---- */
 
+// Halfway through a busy day, three goos come at once for the same floor, which fills a lift nicely
+fn party_comes() {
+    this.party = true; let n = this.floors(); let from = this.dice(n);
+    for k in 0..n { let there = 0; for g in this.goos { if g.at == "wait" && g.from == from { there += 1; } } if there < 2 { break; } from = (from + 1) % n; }
+    let to = (from + 1 + this.dice(n - 1)) % n;
+    for k in 0..3 { this.join(from, to, ""); }
+    this.tells("A party for floor " + (to + 1) + " waits on floor " + (from + 1) + "!"); sound("come");
+}
 fn arrive() {
+    if this.party != true && this.plan[1] >= 15 && this.sent >= this.plan[1] / 2 && this.plan[1] - this.sent > 3 { this.party_comes(); return; }
     let n = this.floors(); let shares = this.plan[4]; let roll = this.dice(10); let left = this.plan[1] - this.sent;
     let wish = if this.sent < 2 { "" } else if roll < shares[0] && left >= 2 { "pal" } else if roll >= shares[0] && roll < shares[0] + shares[1] { "quiet" } else if roll >= 10 - shares[2] { "garden" } else { "" };
     // The front door is on the ground floor, so many come from there or go there
@@ -66,6 +75,7 @@ fn mark_wish(i) { if !this.goos[i].had { this.goos[i].had = true; this.granted +
 /* ---- Riding ---- */
 
 fn on_frame(seconds) {
+    if demo() { if this.demo_trek(seconds, 9, this.trek.screen == "end") { this.time += seconds; return true; } if this.trek.screen == "play" { this.demo_ride(seconds); } }
     if this.trek.screen != "play" { this.time += seconds; return true; }
     if this.talk_frame(seconds) { this.time += seconds; return true; }
     let step = min(seconds, 0.05); this.time += step; this.line_left = max(this.line_left - step, 0.0); this.tapped[2] = max(this.tapped[2] - step, 0.0);
@@ -90,19 +100,21 @@ fn lift_on(i, step) {
 }
 fn riders(i) { let n = 0; for g in this.goos { if g.at == "ride" && g.lift == i { n += 1; } } n }
 fn stop_at(i, f) {
-    this.lifts[i].open = 0.75; sound("ding");
+    this.lifts[i].open = 0.75; sound("ding"); let was = this.home;
     for k in 0..this.goos.len() {
         let g = this.goos[k]; if g.at != "ride" || g.lift != i { continue; }
         if g.wish == "garden" && f == this.house.garden { this.mark_wish(k); }
         if g.to == f { if g.wish == "quiet" && g.stops == 0 { this.mark_wish(k); } this.goos[k].at = "out"; this.goos[k].t = max(this.goos[k].t, 1.0); this.home += 1; this.lifts[i].open += 0.12; sound("home"); }
         else { this.goos[k].stops += 1; }
     }
+    if this.home - was > 2 { let at = this.view(this.shaft(i), f * this.step_up() + 1.0); rise(if this.home - was == 3 { "Three at once!" } else { "All four at once!" }, limit(at[0], 0.3, 0.7), at[1], 0.06, "#4a2a90"); burst(at[0], at[1], "gold", 14); sound("wish"); }
 }
 fn board(i) {
     let f = this.lifts[i].at; let taken = []; for g in this.goos { if g.at == "ride" && g.lift == i { taken.push(g.seat); } }
     for k in 0..this.goos.len() {
         let g = this.goos[k]; if g.at != "wait" || g.from != f || taken.len() >= seats() { continue; }
         let seat = 0; while taken.contains(seat) { seat += 1; } taken.push(seat);
+        if g.left < 5.0 { let at = this.view(g.x, f * this.step_up() + 1.0); rise("Just in time!", limit(at[0], 0.25, 0.75), at[1], 0.055, "#4a2a90"); }
         this.goos[k].at = "ride"; this.goos[k].lift = i; this.goos[k].seat = seat; this.lifts[i].open = max(this.lifts[i].open, 0.4); sound("hop");
         if g.pal >= 0 { for m in 0..this.goos.len() { if this.goos[m].id == g.pal && this.goos[m].at == "ride" && this.goos[m].lift == i { this.mark_wish(k); this.mark_wish(m); } } }
     }
@@ -127,6 +139,12 @@ fn walk(step) {
 fn stars_now() { let bad = this.stairs * 2 + this.lost_wishes(); if bad <= 1 { 3 } else if bad <= 5 { 2 } else { 1 } }
 // Wishes that can't come true any more
 fn lost_wishes() { let open = 0; for g in this.goos { if (g.at == "wait" || g.at == "ride") && g.wish != "" && !g.had { open += 1; } } this.wished - this.granted - open }
+// What the next star takes
+fn how_done() {
+    if this.won == 3 { return if this.wished == 0 { "Nobody had to take the stairs" } else { "" + this.granted + " of " + this.wished + " wishes came true" }; }
+    let missed = this.wished - this.granted;
+    if this.stairs > 0 { "" + this.stairs + (if this.stairs == 1 { " goo" } else { " goos" }) + " took the stairs. None, for 3 stars" } else { "" + missed + " wishes missed. Miss 1 at most, for 3 stars" }
+}
 fn finish() {
     if this.home + this.stairs < this.plan[1] { return; }
     this.won = this.stars_now(); this.trek_won(this.won); this.wait = 1.7; sound("win"); fireworks(["gold", "hero", "good", "pink"], 0.4);
@@ -177,6 +195,44 @@ fn on_spot(id) { if this.talk_spot(id) { return "keep"; } if this.trek.screen ==
 fn status() { "" }
 fn finished() { false }
 fn share() { if this.trek.screen != "end" { return ""; } let line = ""; for i in 0..3 { line += if i < this.won { "⭐" } else { "▫️" }; } "Goo Elevator, " + this.trek_name() + "\n" + line + " " + this.home + " rides, " + this.granted + " of " + this.wished + " wishes" }
+
+/* ---- A demo ---- */
+
+// Each lift that stands still goes where it's worth the most: a wish first, then whoever has waited longest
+fn demo_ride(seconds) {
+    if this.won > 0 { return; }
+    if this.auto.rest == () { this.auto.rest = [0.0, 0.0]; }
+    for i in 0..this.lifts.len() {
+        let l = this.lifts[i];
+        if l.to.len() > 0 || l.open > 0.0 { this.auto.rest[i] = 0.0; continue; }
+        this.auto.rest[i] += seconds;
+        if this.auto.rest[i] < 0.3 { continue; }
+        this.auto.rest[i] = 0.0;
+        let to = this.demo_next(i); if to >= 0 { this.send(i, to); }
+    }
+}
+fn demo_next(i) {
+    let at = this.lifts[i].at; let aboard = []; let taken = []; let best = -99.0; let to = -1; let by_id = #{};
+    for g in this.goos { by_id["" + g.id] = g; if g.at == "ride" && g.lift == i { aboard.push(g); } }
+    for k in 0..this.lifts.len() { if k != i { taken += this.lifts[k].to; } }
+    for g in aboard { if g.wish == "quiet" && !g.had && g.stops == 0 { return g.to; } }
+    let ways = [];
+    for g in aboard {
+        let friend = by_id["" + g.pal];
+        if g.wish == "garden" && !g.had { ways.push([this.house.garden, 1.6]); }
+        else if g.wish == "pal" && !g.had && aboard.len() < 4 && friend != () && friend.at == "wait" { ways.push([friend.from, 3.0]); }
+        else { let same = 0; for o in aboard { if o.to == g.to { same += 1; } } ways.push([g.to, 1.5 + same * 0.3]); }
+    }
+    if aboard.len() < 4 { for g in this.goos {
+        if g.at != "wait" || taken.contains(g.from) { continue; }
+        let tired = 1.0 - g.left / this.plan[3]; let friend = by_id["" + g.pal];
+        // (A heart whose friend is in the other lift can wait for that one)
+        if !g.had && friend != () && friend.at == "ride" && friend.lift != i && tired < 0.7 { continue; }
+        ways.push([g.from, 1.0 + tired * 3.0 - if g.wish == "quiet" && aboard.len() > 0 { 1.0 } else { 0.0 }]);
+    } }
+    for w in ways { let worth = w[1] - abs(w[0] - at) * 0.32; if w[0] != at && worth > best { best = worth; to = w[0]; } }
+    to
+}
 
 /* ---- Drawing ---- */
 
@@ -266,9 +322,9 @@ fn draw_top() {
 fn draw() {
     set_view(); this.draw_house();
     for i in 0..this.lifts.len() { this.draw_lift(i); }
-    if this.on_map() { plain_rect(-0.6, -0.6, 2.2, 2.8, "#12204a90"); if this.talking() { this.draw_talk(); return; } this.draw_trek(); return; }
+    if this.on_map() { plain_rect(-1.6, -0.6, 4.2, 2.8, "#12204a90"); if this.talking() { this.draw_talk(); return; } this.draw_trek(); return; }
     for g in this.goos { this.draw_goo(g); }
-    if this.trek.screen == "end" { this.draw_trek_end(#{ title: ["Everybody's Home!", "A Good Day!", "Top Floor Service!"][this.won - 1], good: true, stars: this.won, goo: "hero", wears: ["bow_tie"], says: if this.stairs > 0 { "" + this.stairs + (if this.stairs == 1 { " goo" } else { " goos" }) + " took the stairs" } else if this.wished == 0 { "Nobody had to take the stairs" } else { "" + this.granted + " of " + this.wished + " wishes came true" } }); this.draw_talk(); return; }
+    if this.trek.screen == "end" { this.draw_trek_end(#{ title: ["Everybody's Home!", "A Good Day!", "Top Floor Service!"][this.won - 1], good: true, stars: this.won, goo: "hero", wears: ["bow_tie"], says: this.how_done() }); this.draw_talk(); return; }
     if this.talking() { this.draw_talk(); return; }
     for g in this.goos { this.draw_bubble(g); }
     this.draw_plates(); this.draw_top();

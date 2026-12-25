@@ -4,7 +4,9 @@
         {"show": [["spot", "c0"], ["spot", "c1"]]},
         {"do": [["wait", 2]]},
         {"do": [["set", {"found": [0, 1, 2, 3, 4, 5, 6, 7, 8]}], ["spot", "c1"], ["spot", "c1"], ["wait", 2]]},
-        {"show": [["spot", "p2"]]}
+        {"show": [["spot", "p2"]]},
+        {"fresh": true, "do": [["set", {"found": [0, 1, 2, 3, 4, 5], "hearts": 2, "guest": 0, "wish": {"says": "Something with blue in it, please.", "all": [3, 4, 5], "more": "Maybe red and blue?"}}], ["spot", "c1"], ["wait", 0.5]], "show": [["spot", "c2"]]},
+        {"fresh": true, "do": [["set", {"found": [0, 1, 2, 3, 4, 5, 6, 7, 8, 21, 22, 23, 25], "hearts": 14, "moon": true}], ["spot", "c1"], ["spot", "c2"], ["wait", 2]], "show": [["spot", "moon"]]}
     ],
-    "preview": [["set", {"found": [0, 1, 2, 3, 4, 5, 6, 7, 8]}], ["spot", "c1"], ["spot", "c2"], ["wait", 2]]
+    "preview": [["set", {"found": [0, 1, 2, 3, 4, 5, 6, 7, 8], "hearts": 14, "guest": 4, "wish": {"says": "Something with green in it, please.", "all": [6, 7, 8, 9], "more": "Maybe red and green?"}}], ["spot", "c1"], ["spot", "c2"], ["wait", 2]]
 }

@@ -7,6 +7,7 @@ fn spots() { this.quiz_spots() }
 fn on_key(key) { this.quiz_key(key) }
 fn on_spot(id) { this.quiz_spot(id) }
 fn on_frame(seconds) { this.quiz_frame(seconds) }
+fn next_press() { this.quiz_demo() }
 fn finished() { this.quiz_end() }
 fn status() { this.quiz_status() }
 
@@ -22,17 +23,17 @@ fn host(x, y, s, mood) {
 
 /* ---- The patterns. A figure is #{ shape, shade, n, size }, each from 0 to 2 or, for n, from 1 to 5 ---- */
 
-fn rules(hard) {
+fn rules(hard, at) {
     // Each part changes along the rows, down the columns, or has one of each in every row and column
     let parts = shuffled(["shape", "shade", "n", "size"]);
-    let many = 1 + hard + (if hard < 2 { random(2) } else { 0 });
+    let many = 1 + hard + (if at > [4, 4, 7][hard] { 1 } else { 0 });
     let all = [];
     for i in 0..many { all.push(#{ part: parts[i], kind: if parts[i] == "n" && hard > 0 && random(2) == 0 { "add" } else if hard == 0 { pick(["row", "row", "column"]) } else { pick(["row", "column", "each"]) }, up: random(2) == 0, turn: 1 + random(2), first: random(3) }); }
     all
 }
 
 fn ask(hard, at) {
-    let rules = rules(hard);
+    let rules = rules(hard, at);
     let shapes = shuffled(["drop", "star", "heart", "moon", "leaf", "gem", "bolt", "flower"]);
     let same = #{ shape: 0, shade: random(3), n: 1 + random(2), size: 2 };
     let cells = [];
@@ -73,7 +74,7 @@ fn ask(hard, at) {
     for rule in rules { why += (if why == "" { "" } else { " " }) + told(rule); }
     let key = "";
     for c in cells { key += key_of(c); }
-    #{ cells: cells, shapes: shapes, options: options, answer: answer, why: why, key: key, rules: rules }
+    #{ cells: cells, shapes: shapes, options: options, answer: answer, why: why, nudge: if rules.len() > 1 { "One rule of " + rules.len() + ": " + told(rules[0]) } else if rules[0].kind == "column" { "Look down the columns." } else { "Look along the rows." }, show: 0.9 + 0.9 * rules.len(), key: key, rules: rules }
 }
 
 fn key_of(f) { "" + f.shape + f.shade + f.n + f.size + " " }
@@ -109,8 +110,17 @@ fn draw() {
         else if this.picked >= 0 { figure(q.options[q.answer], q.shapes, x + 0.11, y + 0.11, 0.2); }
         else { text("?", x + 0.11, y + 0.118, 0.15, "edge"); }
     }
+    // Once it's answered, each rule is followed along the rows or down the columns
+    if this.picked >= 0 {
+        let step = (this.quiz_shown() / 0.3).to_int();
+        if step < q.rules.len() * 3 {
+            let k = step % 3; let down = q.rules[step / 3].kind == "column";
+            if down { frame(0.153 + k * 0.2295, 0.128, 0.235, 0.694, 0.03, 0.014, "star"); } else { frame(0.153, 0.128 + k * 0.2295, 0.694, 0.235, 0.03, 0.014, "star"); }
+        }
+    }
     this.quiz_cards();
     this.quiz_host("Which one belongs in the last square?");
     let b = quiz_boxes();
     for i in 0..q.options.len() { figure(q.options[i], q.shapes, b[i][0] + b[i][2] / 2, b[i][1] + b[i][3] / 2, 0.158); }
+    this.quiz_outs();
 }

@@ -1,10 +1,11 @@
 // Where Is It?: put a pin where you think a city is. The map runs from 84 degrees north to 60 south.
-// `pin` is where the pin is, as #{ x, y } in the view.
+// `pin` is where the pin is, as #{ x, y } in the view, `clue` the middle of a circle that has the city in it, and `tried`
+// every pin so far beside where it should have been.
 
 fn start(puzzle) {
-    let list = shuffled(content("places"));
+    let list = shuffled(content(if demo() { "demo" } else { "places" }));
     list.truncate(setting("rounds"));
-    #{ places: list, round: 0, pin: (), checked: false, points: 0, says: "" }
+    #{ places: list, round: 0, pin: (), checked: false, points: 0, says: "", clue: (), tried: [] }
 }
 
 fn top() { 0.2 }
@@ -42,31 +43,100 @@ fn how_far() {
 }
 
 fn on_button(id) {
+    if id == "clue" {
+        // The city is somewhere in it, but not in the middle
+        let at = spot_of(this.place()); let a = random() * 6.28; let off = 0.015 + random() * 0.05;
+        this.clue = #{ x: at.x + cos(a) * off, y: limit(at.y + sin(a) * off, top() + 0.05, top() + 0.35) };
+        sound("clue");
+        return "keep";
+    }
     if id == "check" {
         let far = this.how_far();
         // Full marks within 250 km, and none past 5,000.
         let points = limit(((5000 - far) / 4.75).to_int(), 0, 1000);
+        // (A clue halves them)
+        if this.clue != () { points /= 2; }
         this.points += points;
         this.checked = true;
-        this.says = "" + far + " km away. " + points + " points.";
+        this.says = (if far <= 250 { "Right on it! " } else if far <= 1000 { "So close! " } else if far <= 2500 { "The right part of the world. " } else { "" }) + far + " km away. " + points + " points.";
         let at = spot_of(this.place());
+        if this.tried == () { this.tried = []; }
+        this.tried.push([this.pin.x, this.pin.y, at.x, at.y]);
         rise("+" + points, at.x, at.y, 0.09, "ink");
-        if points > 500 { burst(at.x, at.y, "good", 24); }
+        if points > 500 { burst(at.x, at.y, "good", if far <= 250 { 40 } else { 24 }); }
         sound(if points > 500 { "right" } else { "wrong" });
     } else {
         this.round += 1;
-        this.pin = ();
+        this.pin = (); this.clue = ();
         this.checked = false;
         this.says = "";
     }
     true
 }
 
-fn shows(id) { if id == "check" { this.pin != () && !this.checked } else { this.checked && this.round + 1 < this.places.len() } }
+// The demo: it drags the pin to the city, checks it, and takes one clue a game
+fn on_frame(seconds) {
+    if !demo() { return false; }
+    if !(this.demoing ?? false) { this.demo_new(); return true; }
+    if this.demo_aim == "drag" {
+        // Slowing as it gets there
+        this.demo_t = min(this.demo_t + seconds / 1.3, 1.0);
+        let k = 1.0 - (1.0 - this.demo_t) ** 2.0;
+        let a = this.demo_from; let b = this.demo_to;
+        this.on_press(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k);
+        if this.demo_t >= 1.0 { this.demo_aim = "check"; this.demo_wait = 0.9; }
+        return true;
+    }
+    this.demo_wait -= seconds;
+    if this.demo_wait > 0.0 { return true; }
+    let last = this.round + 1 >= this.places.len();
+    if this.demo_aim == "check" { this.demo_aim = ""; this.on_button("check"); this.demo_wait = 3.0; }
+    else if this.demo_aim == "clue" { this.demo_aim = ""; this.on_button("clue"); this.demo_wait = 1.2; }
+    else if this.demo_aim == "next" { this.demo_aim = ""; this.on_button("next"); this.demo_wait = 1.0; }
+    else if this.demo_aim == "end" { this.demo_new(); }
+    else if this.checked {
+        if last {
+            this.demo_aim = "end"; this.demo_wait = 4.5;
+            fireworks(["good", "pin", "land", "host"], 0.3); sound("right");
+        } else { this.demo_aim = "next"; this.demo_wait = 0.5; }
+    } else if this.round == 2 && this.clue == () { this.demo_aim = "clue"; this.demo_wait = 0.8; }
+    else {
+        // Close, as somebody who knows the map would be: well within what scores full marks
+        let at = spot_of(this.place());
+        this.demo_to = #{ x: limit(at.x + random() * 0.005 - 0.0025, 0.0, 1.0), y: limit(at.y + random() * 0.005 - 0.0025, top(), top() + 0.4) };
+        this.demo_from = if this.clue != () { this.clue } else { #{ x: 0.5, y: top() + 0.2 } };
+        this.demo_t = 0.0; this.demo_aim = "drag";
+    }
+    true
+}
+
+// A new game for the demo, from the start, wherever the last one had got to
+fn demo_new() {
+    let fresh = start(());
+    for k in fresh.keys() { this[k] = fresh[k]; }
+    this.demoing = true; this.demo_aim = ""; this.demo_wait = 1.0;
+}
+
+// The button the demo is about to press, ringed, and how the game went
+fn demo_marks() {
+    if !demo() { return; }
+    switch this.demo_aim ?? "" {
+        "check" | "next" => frame(0.29, 0.63, 0.42, 0.14, 0.05, 0.01, "ink"),
+        "clue" => frame(0.02, 0.63, 0.26, 0.14, 0.05, 0.01, "ink"),
+        "end" => {
+            rect(0.17, 0.65, 0.66, 0.1, 0.045, "shade");
+            text("" + this.points + " of " + this.places.len() * 1000 + " points", 0.5, 0.702, 0.044, "#ffffff");
+        }
+        _ => (),
+    }
+}
+
+fn shows(id) { if id == "clue" { this.clue == () && !this.checked } else if id == "check" { this.pin != () && !this.checked } else { this.checked && this.round + 1 < this.places.len() } }
 
 fn score() { this.points }
 
 fn finished() {
+    if demo() { return false; }
     if !this.checked || this.round + 1 < this.places.len() { return false; }
     #{ won: true, text: this.says + " You scored " + this.points + " of " + this.places.len() * 1000 + "." }
 }
@@ -116,6 +186,11 @@ fn draw() {
     // Clouds that drift over, thin enough to see the land through
     for c in [[0.2, 0.225, 0.11], [0.62, 0.41, 0.09], [0.8, 0.235, 0.12]] { plain_sign("cloud", c[0] + 0.05 * wave(0.12, c[0] * 9.0), c[1], c[2], c[2] * 0.42, "#ffffff48"); }
 
+    // Every pin of the game at the end, each on its way to its city
+    if (this.finished() != false || (demo() && this.demo_aim == "end")) && this.tried != () {
+        for t in this.tried { line(t[0], t[1], t[2], t[3], 0.003, "ink"); plain_oval(t[0] - 0.007, t[1] - 0.007, 0.014, 0.014, "pin"); sign("star", t[2] - 0.015, t[3] - 0.016, 0.03, 0.03, "good"); }
+    }
+    if this.clue != () && !this.checked { let r = 0.075 + 0.002 * wave(1.6, 0.0); plain_oval(this.clue.x - r, this.clue.y - r, r * 2.0, r * 2.0, "#ffd97a50"); ring(this.clue.x - r, this.clue.y - r, r * 2.0, r * 2.0, 0.005, "host"); }
     if this.checked {
         let at = spot_of(this.place());
         // A dotted way from the pin to the city
@@ -136,5 +211,6 @@ fn draw() {
     if this.pin != () {
         plain_oval(this.pin.x - 0.013, this.pin.y - 0.005, 0.026, 0.01, "#00000050");
         picture("pin", this.pin.x - 0.03, this.pin.y - 0.078 - 0.05 * changed("pin", "" + this.pin.x + this.pin.y), 0.06, 0.08, "pin");
-    } else { rect(0.25, 0.655, 0.5, 0.075, 0.037, "shade"); text("Tap the map to drop your pin", 0.5, 0.695, 0.031, "#ffffff"); }
+    } else { rect(0.3, 0.655, 0.55, 0.09, 0.04, "shade"); text(if demo() { "Dropping the pin" } else { "Tap the map to drop your pin" }, 0.575, 0.702, 0.034, "#ffffff"); }
+    this.demo_marks();
 }

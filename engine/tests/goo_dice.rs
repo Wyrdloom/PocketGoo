@@ -242,3 +242,45 @@ fn two_players_take_turns_and_a_game_goes_on_after_closing() {
     let status = done.status().unwrap();
     assert!(status.finished && status.won && (status.result.contains("wins") || status.result.contains("draw")), "{}", status.result);
 }
+
+#[test]
+fn a_demo_plays_game_after_game_by_itself() {
+    // (From the level for one: a demo plays two computers at their hardest)
+    let mut player = open(GAME, ALONE, 4).unwrap();
+    player.set_demo(true);
+    let (mut frames, mut games, mut was_over) = (0, 0, false);
+    let (mut kept, mut rolls, mut shown, mut shortest) = ([false; 2], [false; 3], 0.0_f64, f64::MAX);
+    while games < 1 || player.state()["over"] == true {
+        player.frame(0.05).unwrap();
+        frames += 1;
+        // (What it shows is drawn without a fault)
+        player.items(false).unwrap();
+        assert!(frames < 60_000, "the demo is stuck: {}", player.state());
+        let state = player.state();
+        let turn = state["turn"].as_u64().unwrap() as usize - 1;
+        kept[turn] |= state["dice"].as_array().unwrap().iter().any(|d| d["kept"] == true);
+        if let Some(n) = state["rolls"].as_u64().filter(|n| *n > 0 && state["toss"].as_f64() > Some(0.0)) {
+            rolls[n as usize - 1] = true;
+        }
+        if state["plan"]["line"].is_i64() && state["plan"]["shown"] == true {
+            shown += 0.05;
+        } else if shown > 0.0 {
+            shortest = shortest.min(shown);
+            shown = 0.0;
+        }
+        let over = state["over"] == true;
+        if over && !was_over {
+            games += 1;
+            println!("{} to {}", total(&sheet(&state, 0)), total(&sheet(&state, 1)));
+            assert!(sheet(&state, 0).iter().chain(sheet(&state, 1).iter()).all(|p| *p >= 0), "a line was left");
+        }
+        was_over = over;
+        // (Nothing pressed reaches it, and it never ends for the page)
+        assert!(!player.pointer(fabric_engine_web::PointerPhase::Down, 0.7, 0.83).unwrap() && !player.key("r").unwrap());
+        assert!(!player.is_finished() && player.spots().is_empty());
+    }
+    assert_eq!(kept, [true; 2], "a side never kept a die");
+    assert_eq!(rolls, [true; 3], "a roll was never used");
+    assert!(shortest > 0.9, "it took a line after only {shortest}s");
+    assert_eq!(sheet(&player.state(), 0), vec![-1; 13], "no new game began");
+}

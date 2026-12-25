@@ -2,6 +2,7 @@
  "name": "Fence Me In",
  "category": "Puzzle",
  "order": 0,
+ "demo": true,
  "icon": "spool",
  "description": "Draw one loop of fence, with only a few numbers as clues. 40 fields, one a day, and more without end. No guessing.",
  "keywords": "slitherlink, loop, one line, fence, logic puzzle, deduction, numbers, dots, grid, brain teaser, daily, one answer",

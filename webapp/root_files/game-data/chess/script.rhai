@@ -33,6 +33,8 @@ fn open_table() {
     this.screen = "play";
     this.from = ""; this.asks = ""; this.slide = 0.0; this.wait = 0.7; this.thought = 0.0; this.hinting = false; this.hinted = ();
     this.says = ""; this.back_in = 0.0; this.judged = (); this.judging = false; this.point = -1;
+    // (A puzzle that was solved would otherwise end the next game before it began)
+    this.solved = false;
     this.refresh();
     this.over = this.now.end != "";
 }
@@ -127,7 +129,7 @@ fn finish() {
 fn end_title() {
     if this.now.end != "mate" { return "A draw"; }
     let won = 3 - this.now.turn;
-    if this.mode == "two" { side_word(won) + " wins!" } else if won == this.mine { "You win!" } else { this.foe_now().who + " wins" }
+    if this.mode == "two" || demo() && won == this.mine { side_word(won) + " wins!" } else if won == this.mine { "You win!" } else { this.foe_now().who + " wins" }
 }
 fn end_why() {
     let side = side_word(this.now.turn);
@@ -180,7 +182,7 @@ fn ask_hint() {
 
 /* ---- Choosing ---- */
 
-fn can_choose() { this.screen == "play" && !this.over && !this.solved && this.asks == "" && this.slide <= 0.0 && this.back_in <= 0.0 && !this.foes_turn() }
+fn can_choose() { this.screen == "play" && !this.over && !this.solved && this.asks == "" && this.slide <= 0.0 && this.back_in <= 0.0 && (demo() || !this.foes_turn()) }
 fn goes_from(square) { this.now.moves.filter(|m| m.sub_string(0, 2) == square) }
 
 fn pick_square(square) {
@@ -313,13 +315,13 @@ fn view_words() {
     if this.view >= list.len() { return if this.point < 0 { ["The end of the game", "It was close all the way, with no single turning point."] } else { ["The end of the game", ""] }; }
     let side = this.view % 2 + 1;
     let step = list[this.view];
-    let who = if this.mode == "two" { side_word(side) } else if side == this.mine { "You" } else { this.foe_now().who };
+    let who = if this.mode == "two" || demo() && side == this.mine { side_word(side) } else if side == this.mine { "You" } else { this.foe_now().who };
     let words = step_words(this.now, step);
     let did = "Move " + (this.view / 2 + 1) + ". " + who + ": " + words;
     let j = this.judged[this.view];
     let better = if j[1] != () && j[1] != step { step_words(this.now, j[1]) } else { "" };
     if this.view == this.point {
-        let kind = if this.mode != "two" && side == this.mine { "You were doing well until here. Next time: " + better + "." } else if this.mode != "two" { "A slip, and you made the most of it. Better was " + better + "." } else { "The game turned here. Better was " + better + "." };
+        let kind = if this.mode != "two" && side == this.mine { if demo() { side_word(side) + " was doing well until here. Better was " + better + "." } else { "You were doing well until here. Next time: " + better + "." } } else if this.mode != "two" { "A slip, and " + (if demo() { side_word(this.mine) } else { "you" }) + " made the most of it. Better was " + better + "." } else { "The game turned here. Better was " + better + "." };
         return ["Turning point! " + did, if better == "" { "The game turned here." } else { kind }];
     }
     [did, if better == "" { "The best move there." } else if j[0] < 40 { "A good move." } else { "Better was " + better + "." }]
@@ -338,6 +340,11 @@ fn mind_now() {
 }
 
 fn on_frame(seconds) {
+    if demo() { this.demo_frame(seconds); return true; }
+    this.play_frame(seconds)
+}
+
+fn play_frame(seconds) {
     if this.talk_frame(seconds) { return true; }
     this.time += seconds;
     if this.screen == "home" { if !this.told.contains("start") && this.time > 0.3 { this.tell("start"); } return true; }
@@ -631,7 +638,7 @@ fn finished() { false }
 fn status() {
     if this.screen != "play" { return ""; }
     if this.ended() { return if this.solved { "Solved!" } else { this.end_title() + ". " + this.end_why() }; }
-    let words = if this.foes_turn() { if this.is_puzzle() { "Plum's turn" } else { this.foe_now().who + " is thinking" } } else if this.mode == "foe" { "Your turn" } else { side_word(this.now.turn) + "'s turn" };
+    let words = if this.foes_turn() { if this.is_puzzle() { "Plum's turn" } else { this.foe_now().who + " is thinking" } } else if this.mode == "foe" && !demo() { "Your turn" } else { side_word(this.now.turn) + "'s turn" };
     words + if this.now.check { ". Check!" } else { "" }
 }
 
@@ -828,7 +835,7 @@ fn draw_play() {
     draw_back_button();
     if this.mode == "two" { badge(side_word(this.now.turn) + "'s turn", 0.52, 0.03, 0.44); if this.says != "" { hint(this.says, 1.295); } }
     else {
-        let says = if this.hinting { "Let me think for you..." } else if this.says == "" && this.foes_turn() && this.slide <= 0.0 { "Hmm..." } else { this.says };
+        let says = if this.hinting { "Let me think for " + (if demo() { side_word(this.now.turn) } else { "you" }) + "..." } else if this.says == "" && this.foes_turn() && this.slide <= 0.0 { "Hmm..." } else { this.says };
         this.draw_says(says, 0.44, 0.54);
     }
     if this.ended() {
@@ -836,7 +843,7 @@ fn draw_play() {
         let title = if this.solved { "Solved!" } else { this.end_title() };
         let good = this.solved || this.mode == "two" || this.now.end != "mate" || this.now.turn != this.mine;
         text(title, 0.5, 1.232, 0.068, if good { "good" } else { "ink" });
-        let why = if !this.solved { this.end_why() } else if this.mode == "today" { "Your streak is " + this.streak_words() + "." } else { "You've solved " + this.solved_list.len() + " of " + puzzles_in("more") + "." };
+        let why = if !this.solved { this.end_why() } else if this.mode == "today" { "Your streak is " + this.streak_words() + "." } else { (if demo() { side_word(this.mine) + " has" } else { "You've" }) + " solved " + this.solved_list.len() + " of " + puzzles_in("more") + "." };
         text(why, 0.5, 1.31, fits(why, 0.88, 0.042), "ink");
     } else {
         let words = this.status();
@@ -844,9 +851,9 @@ fn draw_play() {
     }
     draw_row(this.play_buttons(), this.button_y(), 0.105);
     if this.asks != "" {
-        rect(0.0, 0.0, 1.0, 1.5, 0.0, "veil");
+        rect(-1.6, -0.5, 4.2, 2.6, 0.0, "veil");
         rect(0.04, 0.48, 0.92, 0.54, 0.06, "panel");
-        text("What should your pawn become?", 0.5, 0.55, 0.048, "ink");
+        text("What should " + (if demo() { side_word(this.now.turn) + "'s" } else { "your" }) + " pawn become?", 0.5, 0.55, 0.048, "ink");
         let spots = ask_spots();
         for i in 0..4 { let b = spots[i]; rect(b.x, b.y, b.w, b.h, 0.04, "calm"); this.draw_flat([["Q", "R", "B", "N"][i] + this.now.turn, b.x + 0.015, b.y + 0.01, b.w - 0.03]); text(man_name(["q", "r", "b", "n"][i]).sub_string(0, 1).to_upper() + man_name(["q", "r", "b", "n"][i]).sub_string(1), b.x + b.w / 2.0, b.y + b.h * 0.87, 0.036, "light"); }
         draw_button(spots[4], "Not this move", "off", true);
@@ -921,4 +928,119 @@ fn draw_meet() {
 fn draw() {
     if this.screen == "home" { this.draw_home(); } else if this.screen == "meet" { this.draw_meet(); } else if this.screen == "look" { this.draw_look(); } else { this.draw_play(); }
     this.draw_talk();
+}
+
+/* ---- A demo ---- */
+// A puzzle, a game with the King of Gloom on both sides and a look back over it, another puzzle with hints, and two
+// friends with flat pieces, round and round for ever. Never today's puzzle, nor the one the player would open next. Every piece is picked up, with where it can go lit, before it moves
+
+fn demo_frame(seconds) {
+    if this.demo_run != true {
+        this.demo_run = true; this.demo_act = 0; this.demo_games = 0;
+        // (Nobody is there to read the story)
+        for part in ["start", "champion"] { if !this.told.contains(part) { this.told.push(part); } }
+        this.flat = false; this.placed = "";
+        // (From half way round the list, so the player's own next puzzle isn't given away)
+        this.demo_skip = this.next_puzzle % puzzles_in("more");
+        this.next_puzzle = this.demo_skip + puzzles_in("more") / 2;
+        this.demo_home();
+    }
+    this.talk = [];
+    // A piece on its way, a puzzle's board going back, a look back, and a hint go on as ever
+    if this.screen == "play" && (this.slide > 0.0 || this.back_in > 0.0 || this.hinting) { this.play_frame(seconds); return; }
+    if this.screen == "look" && this.judging { this.play_frame(seconds); this.demo_wait = 2.0; return; }
+    this.time += seconds;
+    this.demo_wait -= seconds;
+    if this.screen == "play" {
+        if this.ended() { this.demo_over(); } else { this.demo_moves(seconds); }
+        return;
+    }
+    if this.demo_wait > 0.0 { return; }
+    switch this.screen {
+        "home" => this.demo_choose(),
+        "meet" => { this.on_spot(if this.mode == "two" { "turns" } else if this.demo_games % 2 == 0 { "gold" } else { "plum" }); this.demo_table(); }
+        "look" => this.demo_look(),
+        _ => {}
+    }
+}
+fn demo_home() {
+    this.screen = "home"; this.squares = (); this.asks = ""; this.from = ""; this.hinting = false;
+    this.demo_wait = 2.0; this.demo_move = ""; this.demo_ready = false;
+}
+// The next thing to show: this one is over
+fn demo_next() {
+    this.go_home();
+    if this.demo_act % 4 == 3 { this.flat = false; this.placed = ""; }
+    this.demo_act += 1;
+    this.demo_home();
+}
+fn demo_table() { this.demo_move = ""; this.demo_t = 0.0; this.demo_wait = 1.2; this.demo_ended = false; this.demo_hinted = false; this.demo_took = false; this.demo_turned = 0; }
+fn demo_choose() {
+    this.foe = 6;
+    if this.next_puzzle % puzzles_in("more") == this.demo_skip { this.next_puzzle += 1; }
+    switch this.demo_act % 4 {
+        0 => { this.on_spot("more"); this.demo_table(); this.demo_wait = 2.0; }
+        1 => { this.on_spot("foe6"); this.demo_wait = 2.2; }
+        2 => { this.on_spot("more"); this.demo_table(); this.demo_wait = 2.0; }
+        _ => {
+            // Flat pieces first, so the switch is seen
+            if !this.is_flat() { this.on_spot("flat"); this.demo_wait = 1.2; } else { this.on_spot("two"); this.demo_wait = 1.8; }
+        }
+    }
+}
+fn demo_over() {
+    if this.demo_ended != true { this.demo_ended = true; this.demo_wait = 3.5; return; }
+    if this.demo_wait > 0.0 { return; }
+    if this.mode == "foe" { this.demo_games += 1; this.on_spot("back_over"); this.demo_wait = 2.0; this.demo_views = 0; }
+    else { this.demo_next(); }
+}
+// Back over the game: to the turning point, on a move or two, and back one
+fn demo_look() {
+    let views = this.demo_views ?? 0;
+    this.demo_views = views + 1;
+    this.demo_wait = 1.8;
+    switch views {
+        0 => { if this.point >= 0 { this.on_spot("point"); this.demo_wait = 3.0; } }
+        1 => { this.on_spot("next_move"); }
+        2 => { this.on_spot("next_move"); }
+        3 => { this.on_spot("prev"); this.demo_wait = 2.5; }
+        _ => this.demo_next()
+    }
+}
+fn demo_moves(seconds) {
+    if this.asks != "" {
+        if this.demo_wait <= 0.0 { this.on_spot("become_" + this.demo_move.sub_string(4, 1)); this.demo_move = ""; }
+        return;
+    }
+    // The other side of a puzzle answers by itself
+    if this.is_puzzle() && this.foes_turn() { this.wait -= seconds; if this.wait <= 0.0 { this.play(this.puzzle_answer()); } return; }
+    if this.demo_move == "" { this.demo_think(seconds); return; }
+    if this.demo_wait > 0.0 { return; }
+    this.demo_t += seconds;
+    let from = this.demo_move.sub_string(0, 2);
+    if this.from != from { if this.demo_t >= 0.2 { this.from = ""; this.pick_square(from); } return; }
+    if this.demo_t < 1.4 { return; }
+    this.pick_square(this.demo_move.sub_string(2, 2));
+    if this.asks != "" { this.demo_wait = 1.5; } else { this.demo_move = ""; }
+}
+fn demo_think(seconds) {
+    if this.demo_wait > 0.0 { return; }
+    let made = this.all_moves().len();
+    // (A game that goes on and on is left for the next thing)
+    if (this.mode == "foe" && made >= 140) || (this.mode == "two" && made >= 20) { if this.mode == "foe" { this.demo_games += 1; } this.demo_next(); return; }
+    if this.mode == "two" && (made == 6 && this.demo_turned == 0 || made == 12 && this.demo_turned == 1) { this.demo_turned += 1; this.on_spot("turn"); this.demo_wait = 1.5; return; }
+    if this.is_puzzle() {
+        // The second puzzle asks for both hints first
+        if this.demo_act % 4 == 2 && this.helped < 2 && made == 0 { this.ask_hint(); this.demo_wait = 1.8; return; }
+        this.demo_move = this.puzzle_step(); this.demo_t = 0.0;
+        return;
+    }
+    let own = this.mode == "foe" && this.now.turn == this.mine;
+    if own && !this.demo_took && made >= 12 { this.demo_took = true; if this.undo_move() { this.demo_wait = 2.0; return; } }
+    if own && made >= 6 && !this.demo_hinted { this.demo_hinted = true; this.ask_hint(); return; }
+    if this.hinted != () { this.demo_move = this.hinted; this.demo_t = 0.0; this.demo_wait = 1.5; return; }
+    this.thought += seconds;
+    let found = chess_think("foe", this.first, this.moves, this.mind_now(), if this.thought > 2.5 { 0 } else { this.slice });
+    this.pace(seconds);
+    if found != () { this.demo_move = found["move"]; this.demo_t = 0.0; }
 }

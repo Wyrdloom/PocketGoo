@@ -276,3 +276,43 @@ fn two_players_pass_the_phone_between_turns() {
     assert!(again.restore(&player.save()).unwrap());
     assert_eq!((boats(&again, 1), boats(&again, 2), table(&again, 1)), (boats(&player, 1), boats(&player, 2), table(&player, 1)));
 }
+
+#[test]
+fn a_demo_plays_whole_games_by_itself() {
+    // (On the two players' level, where it's still Captain Murk, both sides)
+    let mut player = open(GAME, FRIEND, 4).unwrap();
+    player.set_demo(true);
+    player.items(false).unwrap();
+    let (mut shuffled, mut turned, mut carried, mut threw, mut sunk, mut won) = (false, false, false, [0; 3], false, Vec::new());
+    let (mut frames, mut was_over, mut was_flying, mut marked, mut shortest) = (0, false, false, 0.0_f64, f64::MAX);
+    let mut before = player.state()["fleets"][0].clone();
+    while won.len() < 2 || player.state()["over"] == true {
+        player.frame(0.05).unwrap();
+        frames += 1;
+        assert!(frames < 40_000, "the demo is stuck: {}", player.state());
+        if frames % 20 == 0 { player.items(false).unwrap(); }
+        let state = player.state();
+        assert!(!player.pointer(PointerPhase::Down, 0.5, 0.95).unwrap() && !player.key("r").unwrap(), "something pressed reached it");
+        assert!(!player.is_finished() && state["phase"] != "pass");
+        if state["phase"] == "hide" {
+            let now = &state["fleets"][0];
+            if *now != before {
+                match state["auto"]["step"].as_i64().unwrap() { 1 => shuffled = true, 2 => turned = true, 3 => carried = true, _ => {} }
+            }
+            check_hidden(&player, 1);
+        }
+        before = state["fleets"][0].clone();
+        if state["auto"]["at"].is_array() { marked += 0.05; }
+        let flying = state["ball"].is_object();
+        if flying && !was_flying { threw[state["turn"].as_u64().unwrap() as usize] += 1; shortest = shortest.min(marked); marked = 0.0; }
+        was_flying = flying;
+        sunk |= state["says"] == "That's a whole boat!";
+        let over = state["over"] == true;
+        if over && !was_over { won.push((state["won"].as_i64().unwrap(), threw)); threw = [0; 3]; }
+        was_over = over;
+    }
+    println!("won, with throws: {won:?}");
+    assert!(shuffled && turned && carried && sunk, "shuffled {shuffled}, turned {turned}, carried {carried}, sunk {sunk}");
+    assert!(shortest > 0.9, "it threw after showing where for only {shortest}s");
+    for (_, threw) in &won { assert!(threw[1] > 10 && threw[2] > 10 && threw[1] < 56 && threw[2] < 56, "{threw:?}"); }
+}

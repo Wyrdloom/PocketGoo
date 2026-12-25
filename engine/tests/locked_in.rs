@@ -284,6 +284,31 @@ fn a_finished_room_stays_finished() {
     assert_eq!(player.state()["best"]["2"], 1);
 }
 
+/// A demo gives nothing away: only rooms that were finished are shown, and with none yet, how the first begins, again and again.
+#[test]
+fn a_demo_shows_only_rooms_that_were_finished() {
+    let watch = |best: Value, seconds: usize| {
+        let mut player = open(GAME, 0, 7).unwrap();
+        player.act(&json!(["set", { "best": best, "talk": [] }])).unwrap();
+        player.set_demo(true);
+        let (mut rooms, mut far) = (std::collections::BTreeSet::new(), 0);
+        for _ in 0..seconds * 20 {
+            player.frame(0.05).unwrap();
+            let state = player.state();
+            if player.watched().0 == 0 { continue; }
+            rooms.insert(state["n"].as_i64().unwrap());
+            far = far.max(state["todo"][0].as_i64().unwrap_or(0));
+            assert!(state["n"] != 1 || state["v"]["crank"].is_null(), "too much of the first room: {state}");
+        }
+        (rooms.into_iter().collect::<Vec<_>>(), player.watched().0, far)
+    };
+    let (rooms, games, far) = watch(json!({}), 120);
+    assert_eq!((rooms, far), (vec![1], 3));
+    assert!(games > 2, "only {games} goes at the first room");
+    let (rooms, ..) = watch(json!({ "2": 3, "5": 1 }), 900);
+    assert_eq!(rooms, [2, 5]);
+}
+
 /// Whatever is pressed between the last move and the end card, the win stays.
 #[test]
 fn no_press_after_the_last_move_loses_the_win() {

@@ -1,7 +1,8 @@
 [package]
 name = "fabric_engine_web"
-version = "0.1.60"
+version = "0.1.61"
 edition = "2024"
+autotests = false
 
 # No spaces around a dependency's version=, or PowerShell/IncrementVersion.ps1 replaces it with the site's version.
 [dependencies]
@@ -12,3 +13,617 @@ serde_json = { version="1", features = ["float_roundtrip"] }
 # Rhai's random numbers and clock, in a browser.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 rhai = { version="1.27.0", default-features = false, features = ["wasm-bindgen"] }
+
+# Every test file joined into one program, which is what `cargo test` runs. The others are only built when they're asked for
+# by name, as in `cargo test --test goo_zoo`.
+[[test]]
+name = "all"
+
+# Written by tools/tests.mjs
+[[test]]
+name = "ahead"
+test = false
+
+[[test]]
+name = "aim"
+test = false
+
+[[test]]
+name = "backgammon"
+test = false
+
+[[test]]
+name = "belts"
+test = false
+
+[[test]]
+name = "bridges"
+test = false
+
+[[test]]
+name = "cage_sums"
+test = false
+
+[[test]]
+name = "callers"
+test = false
+
+[[test]]
+name = "checkers"
+test = false
+
+[[test]]
+name = "chess"
+test = false
+
+[[test]]
+name = "close_enough"
+test = false
+
+[[test]]
+name = "concepts"
+test = false
+
+[[test]]
+name = "copy_the_goo"
+test = false
+
+[[test]]
+name = "crates"
+test = false
+
+[[test]]
+name = "crowd"
+test = false
+
+[[test]]
+name = "cubes"
+test = false
+
+[[test]]
+name = "daily_path"
+test = false
+
+[[test]]
+name = "dark"
+test = false
+
+[[test]]
+name = "deck_of_goos"
+test = false
+
+[[test]]
+name = "demos"
+test = false
+
+[[test]]
+name = "domino_day"
+test = false
+
+[[test]]
+name = "dominoes"
+test = false
+
+[[test]]
+name = "doodle"
+test = false
+
+[[test]]
+name = "dots_and_fences"
+test = false
+
+[[test]]
+name = "fence_me_in"
+test = false
+
+[[test]]
+name = "finish_the_picture"
+test = false
+
+[[test]]
+name = "five_a_day"
+test = false
+
+[[test]]
+name = "five_in_a_row"
+test = false
+
+[[test]]
+name = "five_letters"
+test = false
+
+[[test]]
+name = "flip"
+test = false
+
+[[test]]
+name = "flip_world"
+test = false
+
+[[test]]
+name = "four_groups"
+test = false
+
+[[test]]
+name = "four_in_a_line"
+test = false
+
+[[test]]
+name = "games"
+test = false
+
+[[test]]
+name = "goo_ages"
+test = false
+
+[[test]]
+name = "goo_airport"
+test = false
+
+[[test]]
+name = "goo_aquarium"
+test = false
+
+[[test]]
+name = "goo_band"
+test = false
+
+[[test]]
+name = "goo_beat"
+test = false
+
+[[test]]
+name = "goo_bounce"
+test = false
+
+[[test]]
+name = "goo_bowling"
+test = false
+
+[[test]]
+name = "goo_cafe"
+test = false
+
+[[test]]
+name = "goo_carve"
+test = false
+
+[[test]]
+name = "goo_castaway"
+test = false
+
+[[test]]
+name = "goo_city"
+test = false
+
+[[test]]
+name = "goo_colony"
+test = false
+
+[[test]]
+name = "goo_curling"
+test = false
+
+[[test]]
+name = "goo_detective"
+test = false
+
+[[test]]
+name = "goo_dice"
+test = false
+
+[[test]]
+name = "goo_doodle"
+test = false
+
+[[test]]
+name = "goo_duel"
+test = false
+
+[[test]]
+name = "goo_dungeon"
+test = false
+
+[[test]]
+name = "goo_elevator"
+test = false
+
+[[test]]
+name = "goo_explorers"
+test = false
+
+[[test]]
+name = "goo_fishing"
+test = false
+
+[[test]]
+name = "goo_fleet"
+test = false
+
+[[test]]
+name = "goo_golf"
+test = false
+
+[[test]]
+name = "goo_grapple"
+test = false
+
+[[test]]
+name = "goo_heights"
+test = false
+
+[[test]]
+name = "goo_helpers"
+test = false
+
+[[test]]
+name = "goo_hockey"
+test = false
+
+[[test]]
+name = "goo_hoops"
+test = false
+
+[[test]]
+name = "goo_hotel"
+test = false
+
+[[test]]
+name = "goo_islands"
+test = false
+
+[[test]]
+name = "goo_keep"
+test = false
+
+[[test]]
+name = "goo_kingdom"
+test = false
+
+[[test]]
+name = "goo_lab"
+test = false
+
+[[test]]
+name = "goo_league"
+test = false
+
+[[test]]
+name = "goo_lords"
+test = false
+
+[[test]]
+name = "goo_marble"
+test = false
+
+[[test]]
+name = "goo_mold"
+test = false
+
+[[test]]
+name = "goo_mystery_manor"
+test = false
+
+[[test]]
+name = "goo_of_the_day"
+test = false
+
+[[test]]
+name = "goo_park"
+test = false
+
+[[test]]
+name = "goo_pinball"
+test = false
+
+[[test]]
+name = "goo_post"
+test = false
+
+[[test]]
+name = "goo_pusher"
+test = false
+
+[[test]]
+name = "goo_quest"
+test = false
+
+[[test]]
+name = "goo_racing"
+test = false
+
+[[test]]
+name = "goo_railways"
+test = false
+
+[[test]]
+name = "goo_reef"
+test = false
+
+[[test]]
+name = "goo_shuffle"
+test = false
+
+[[test]]
+name = "goo_siege"
+test = false
+
+[[test]]
+name = "goo_speller"
+test = false
+
+[[test]]
+name = "goo_split"
+test = false
+
+[[test]]
+name = "goo_spread"
+test = false
+
+[[test]]
+name = "goo_station"
+test = false
+
+[[test]]
+name = "goo_submarine"
+test = false
+
+[[test]]
+name = "goo_tactics"
+test = false
+
+[[test]]
+name = "goo_theater"
+test = false
+
+[[test]]
+name = "goo_trader"
+test = false
+
+[[test]]
+name = "goo_train"
+test = false
+
+[[test]]
+name = "goo_tug"
+test = false
+
+[[test]]
+name = "goo_typist"
+test = false
+
+[[test]]
+name = "goo_workshop"
+test = false
+
+[[test]]
+name = "goo_zoo"
+test = false
+
+[[test]]
+name = "guides"
+test = false
+
+[[test]]
+name = "hexes"
+test = false
+
+[[test]]
+name = "higher_or_lower"
+test = false
+
+[[test]]
+name = "holds"
+test = false
+
+[[test]]
+name = "kept_wins"
+test = false
+
+[[test]]
+name = "king_for_a_day"
+test = false
+
+[[test]]
+name = "kit"
+test = false
+
+[[test]]
+name = "land"
+test = false
+
+[[test]]
+name = "last_card"
+test = false
+
+[[test]]
+name = "letters"
+test = false
+
+[[test]]
+name = "levels"
+test = false
+
+[[test]]
+name = "lighthouses"
+test = false
+
+[[test]]
+name = "locked_in"
+test = false
+
+[[test]]
+name = "lost_in_the_goo_lands"
+test = false
+
+[[test]]
+name = "mancala"
+test = false
+
+[[test]]
+name = "marble_run"
+test = false
+
+[[test]]
+name = "mirror_light"
+test = false
+
+[[test]]
+name = "mirror_paint"
+test = false
+
+[[test]]
+name = "mud_goo_racing"
+test = false
+
+[[test]]
+name = "night_watch"
+test = false
+
+[[test]]
+name = "notes"
+test = false
+
+[[test]]
+name = "one_button_maze"
+test = false
+
+[[test]]
+name = "paint_fight"
+test = false
+
+[[test]]
+name = "peaks"
+test = false
+
+[[test]]
+name = "physics"
+test = false
+
+[[test]]
+name = "recipe"
+test = false
+
+[[test]]
+name = "rhyme_time"
+test = false
+
+[[test]]
+name = "rivals"
+test = false
+
+[[test]]
+name = "roll"
+test = false
+
+[[test]]
+name = "rule_breaker"
+test = false
+
+[[test]]
+name = "rules"
+test = false
+
+[[test]]
+name = "sea"
+test = false
+
+[[test]]
+name = "search"
+test = false
+
+[[test]]
+name = "shade"
+test = false
+
+[[test]]
+name = "shadow_goo"
+test = false
+
+[[test]]
+name = "shared"
+test = false
+
+[[test]]
+name = "show"
+test = false
+
+[[test]]
+name = "sneaky_goo"
+test = false
+
+[[test]]
+name = "soft"
+test = false
+
+[[test]]
+name = "spider"
+test = false
+
+[[test]]
+name = "squares"
+test = false
+
+[[test]]
+name = "sticky_climb"
+test = false
+
+[[test]]
+name = "sum_squares"
+test = false
+
+[[test]]
+name = "tidy_up"
+test = false
+
+[[test]]
+name = "time_twin"
+test = false
+
+[[test]]
+name = "timeline"
+test = false
+
+[[test]]
+name = "tiny_quest"
+test = false
+
+[[test]]
+name = "toys"
+test = false
+
+[[test]]
+name = "track"
+test = false
+
+[[test]]
+name = "true_or_goo"
+test = false
+
+[[test]]
+name = "tumble"
+test = false
+
+[[test]]
+name = "two_goos"
+test = false
+
+[[test]]
+name = "vessel"
+test = false
+
+[[test]]
+name = "watched"
+test = false
+
+[[test]]
+name = "what_changed"
+test = false
+
+[[test]]
+name = "where_is_it"
+test = false
+
+[[test]]
+name = "word_search"
+test = false

@@ -217,6 +217,8 @@ fn on_spot(id) {
 fn on_frame(seconds) {
     this.wait = max(this.wait - seconds, 0.0);
     this.time += seconds;
+    if demo() && this.demo_level(seconds) { return true; }
+    if demo() && this.phase == "draw" { this.demo_draw(seconds); return true; }
     if this.phase == "draw" {
         let dx = 0.0;
         let dy = 0.0;
@@ -300,6 +302,32 @@ fn earned() { if this.used <= this.best { 3 } else if this.used <= this.best * 1
 fn finished() { false }
 fn status() { "Level " + (this.level + 1) + ". " + switch this.phase { "draw" => "Draw a line", "watch" => "Hold on for " + max(setting("seconds") - this.went, 0.0).ceiling().to_int() + " seconds", "won" => "Everyone is safe", _ => "A goo was caught" } }
 
+/* ---- A demo ---- */
+
+// Levels far on, that nobody is about to play: true while there's nothing to do but look at a card or a new level
+fn demo_level(seconds) {
+    if this.auto == () { this.auto = #{ t: 0.0, on: "" }; this.level = 40 + random(400); this.build(); }
+    if this.auto.on != this.phase + this.level { this.auto.on = this.phase + this.level; this.auto.t = 0.0; this.auto.at = 0; this.auto.way = (); }
+    this.auto.t += seconds;
+    if this.phase == "won" || this.phase == "lost" { if this.auto.t > 3.5 { this.level += 1; this.build(); sound("tap"); } return true; }
+    false
+}
+// Draws the line that helps, as fast as a hand would
+fn demo_draw(seconds) {
+    if this.auto.way == () { this.auto.way = make_level(this.level + 1).line; this.pen = this.auto.way[0]; }
+    this.keys = true;
+    if this.auto.t < 1.6 { return; }
+    if !this.drawing { this.line = []; this.used = 0.0; this.drawing = true; this.auto.at = 1; this.go_on(this.pen[0], this.pen[1]); sound("tap"); }
+    let left = 7.0 * min(seconds, 0.05);
+    while left > 0.0 && this.auto.at < this.auto.way.len() {
+        let to = this.auto.way[this.auto.at]; let far = distance(this.pen[0], this.pen[1], to[0], to[1]);
+        if far <= left { this.go_on(to[0], to[1]); left -= max(far, 0.01); this.auto.at += 1; }
+        else { this.go_on(this.pen[0] + (to[0] - this.pen[0]) / far * left, this.pen[1] + (to[1] - this.pen[1]) / far * left); left = 0.0; }
+    }
+    // (And looks at it for a moment before letting go)
+    if this.auto.at < this.auto.way.len() { this.auto.rest = 0.0; } else { this.auto.rest += seconds; if this.auto.rest > 0.4 { this.let_go(); } }
+}
+
 /* ---- Pictures ---- */
 
 // Draws stretches `more` squares larger all round than they are, with round ends
@@ -311,7 +339,14 @@ fn draw() {
     let high = this.look.len();
     // The cave behind everything, with lighter patches
     plain_rect(-0.05, t, 1.1, 1.4, "cave");
-    for i in 1..26 { let s = 0.09 + (i % 4) * 0.05; plain_oval((i * 37 % 100) / 100.0 - s / 2, t + (i * 53 % 120) / 100.0, s * 1.4, s, "cave2"); }
+// (Farther rock in layers, darker the deeper it is, with light that falls in from the opening)
+    for k in 0..5 {
+        let y = t + 0.2 + k * 0.24; let ink = fade("ink", 0.13);
+        plain_rect(-0.05, y + 0.05, 1.1, 1.4, ink);
+        for i in 0..7 { let s = 0.2 + luck(k * 11 + i) * 0.1; plain_oval(-0.08 + i * 0.165 + luck(k * 7 + i) * 0.05 - s * 0.1, y + 0.05 - s * 0.16, s, s * 0.32, ink); }
+    }
+    for i in 0..14 { let s = 0.03 + luck(i) * 0.05; let x = luck(i + 40); let y = t + 0.12 + luck(i + 80) * 1.0; plain_oval(x - s / 2, y, s * 1.3, s * 0.8, fade("cave2", 0.7)); }
+    for i in 0..3 { let x = 0.3 + i * 0.2 + 0.012 * wave(0.25, i * 2.0); line(x, t - 0.1, x + 0.2, t + 0.95, 0.07 + i * 0.03, fade("#ffe9b8", 0.055)); }
     for y in 0..high {
         let x = 0;
         for c in this.look[y] {

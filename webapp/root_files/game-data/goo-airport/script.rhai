@@ -64,6 +64,7 @@ fn takes(strip, kind) { strip[4] == if kind == 3 { 0 } else { kind } }
 /* ---- Flying ---- */
 
 fn on_frame(seconds) {
+    if demo() { if this.demo_trek(seconds, 6, this.trek.screen == "end") { this.time += seconds; return true; } if this.trek.screen == "play" { this.demo_fly(seconds); } }
     if this.trek.screen != "play" { this.time += seconds; return true; }
     if this.talk_frame(seconds) { this.time += seconds; return true; }
     let step = min(seconds, 0.05); this.time += step; this.line_left = max(this.line_left - step, 0.0);
@@ -224,6 +225,73 @@ fn status() { "" }
 fn finished() { false }
 fn share() { if this.trek.screen != "end" { return ""; } let line = ""; for i in 0..3 { line += if i < this.won { "⭐" } else { "▫️" }; } "Goo Airport, " + this.trek_name() + "\n" + line + " " + this.landed + " landed, " + (if this.misses == 0 { "not one close call" } else { this.misses + " close calls" }) }
 
+/* ---- A demo ---- */
+
+// Draws the way down that keeps farthest from everybody, and draws one again when two would meet
+fn demo_fly(seconds) {
+    if this.won > 0 { return; }
+    if this.auto.rest == () { this.auto.rest = 0.0; this.auto.way = []; }
+    this.auto.rest += seconds;
+    if this.auto.way.len() > 0 {
+        // A finger that slides along the way
+        if this.held < 0 { this.auto.way = []; this.auto.rest = 0.0; return; }
+        let left = 9.0 * min(seconds, 0.05);
+        while left > 0.0 && this.auto.way.len() > 0 {
+            let to = this.auto.way[0]; let at = this.auto.at; let d = distance(at[0], at[1], to[0], to[1]);
+            if d <= left { this.auto.at = to; this.auto.way.remove(0); left -= d; } else { this.auto.at = [at[0] + (to[0] - at[0]) / d * left, at[1] + (to[1] - at[1]) / d * left]; left = 0.0; }
+            this.draw_to(this.auto.at[0], this.auto.at[1]);
+        }
+        if this.auto.way.len() == 0 { this.held = -1; this.auto.rest = 0.0; }
+        return;
+    }
+    if this.auto.rest < 0.35 { return; }
+    this.auto.rest = 0.0;
+    // Where everybody will be, five times a second
+    let flights = []; for p in this.planes { flights.push(if p.phase == "land" { [] } else { this.demo_flight(p) }); }
+    let who = -1; let near = 9.0;
+    for i in 0..this.planes.len() { let p = this.planes[i]; if p.phase == "fly" && p.goal < 0 && abs(p.x) < 5.2 && abs(p.z) < 7.4 { who = i; break; } }
+    if who < 0 {
+        for i in 0..this.planes.len() { let p = this.planes[i]; if p.phase != "fly" || abs(p.x) > 5.2 || abs(p.z) > 7.4 { continue; } let d = this.demo_room(flights, i, flights[i]); if d < 1.1 { who = i; near = d; break; } }
+        if who < 0 { return; }
+    }
+    let p = this.planes[who]; let best = -99.0; let to = [];
+    for s in this.port.strips { if takes(s, p.kind) { for m in this.mouths(s) {
+        let d = max(distance(p.x, p.z, m[0], m[1]), 0.1); let sx = (m[1] - p.z) / d; let sz = (p.x - m[0]) / d;
+        for off in [0.0, 1.4, -1.4, 2.8, -2.8, 4.4, -4.4] {
+            let way = if off == 0.0 { [[m[0], m[1]]] } else { [[limit((p.x + m[0]) / 2.0 + sx * off, -4.8, 4.8), limit((p.z + m[1]) / 2.0 + sz * off, -6.6, 7.0)], [m[0], m[1]]] };
+            let flight = go_along(p.x, p.z, way, paces()[p.kind] * 0.2); let worth = min(this.demo_room(flights, who, flight), 1.9) * 3.0 - flight.len() * paces()[p.kind] * 0.024;
+            for h in this.port.hills { for f in flight { if distance(h[0], h[1], f[0], f[1]) < h[2] + 0.3 { worth -= 20.0; break; } } }
+            if worth > best { best = worth; to = way; }
+        }
+    } } }
+    if to.len() == 0 || p.goal >= 0 && best < near * 3.0 { return; }
+    this.held = who; this.planes[who].path = []; this.planes[who].goal = -1; this.drawn += 1; sound("tap");
+    this.auto.way = to; this.auto.at = [p.x, p.z];
+}
+// The places somebody comes by, going along a way
+fn go_along(x, z, way, step) {
+    let all = [[x, z]]; let left = step;
+    for to in way {
+        let d = distance(x, z, to[0], to[1]);
+        while d >= left && all.len() < 60 { x += (to[0] - x) / d * left; z += (to[1] - z) / d * left; d -= left; left = step; all.push([x, z]); }
+        left -= d; x = to[0]; z = to[1];
+        if all.len() >= 60 { break; }
+    }
+    all
+}
+fn demo_flight(p) {
+    let way = p.path;
+    if way.len() == 0 || p.goal < 0 { let last = if way.len() == 0 { [p.x, p.z] } else { way[way.len() - 1] }; let w = way_of(p.a); way.push([last[0] + w[0] * 5.0, last[1] + w[1] * 5.0]); }
+    go_along(p.x, p.z, way, paces()[p.kind] * 0.2)
+}
+// The closest anybody else comes to a flight, geese too
+fn demo_room(flights, who, mine) {
+    let least = 9.0; let f = this.flock;
+    for i in 0..flights.len() { if i == who { continue; } let other = flights[i]; for k in 0..min(mine.len(), other.len()) { least = min(least, distance(mine[k][0], mine[k][1], other[k][0], other[k][1])); } }
+    if f != () { for k in 0..mine.len() { least = min(least, distance(mine[k][0], mine[k][1], f.x + f.way * 0.22 * k, f.z) - 0.3); } }
+    least
+}
+
 /* ---- Drawing ---- */
 
 fn set_view() { camera_flat(0.0, 18.0, 8.5, 0.0, 0.0, 0.05, 10.9); }
@@ -272,7 +340,9 @@ fn draw_field() {
     if model("field " + this.look + side) {
         if isle { solid_block(#{ x: 0, y: -0.22, z: 0.1, w: 10.7, h: 0.4, d: 16.6, round: 0.2, color: "#f3dfa8", look: "sand" }); }
         let wide = if isle { 9.7 } else { 11.4 }; let n = if isle { 12 } else { 26 }; let deep = 1.28;
-        for i in 0..n { put_box(0, -0.05, (i - (n - 1) / 2.0) * deep, wide, 0.12, deep, if i % 2 == 0 { l.grass } else { mix(l.grass, "#ffffff", 0.13) }); }
+        for i in 0..n { solid_block(#{ x: 0, y: -0.05, z: (i - (n - 1) / 2.0) * deep, w: wide, h: 0.12, d: deep, color: mix(l.grass, l.tree, if i % 2 == 0 { 0.34 } else { 0.12 }), look: "road" }); }
+        // Clover in patches, and longer tufts at their edges
+        for i in 0..16 { let x = (luck(i * 7 + 1) - 0.5) * (wide - 2.4); let z = (luck(i * 3 + 9) - 0.5) * 14.0; for k in 0..3 { solid_can(#{ x: x + (luck(i * 3 + k) - 0.5) * 0.9, y: 0.004 + k * 0.002, z: z + (luck(i * 5 + k + 40) - 0.5) * 0.7, w: 0.6 + luck(i + k * 9) * 0.7, h: 0.03, color: mix(l.grass, l.tree, 0.42), look: "road" }); } }
         for i in 0..46 { let x = (luck(i * 3 + 1) - 0.5) * (wide - 0.6); let z = (luck(i * 5 + 2) - 0.5) * 15.0; put_can(x, 0.03, z, 0.1, 0.05, ["#fff6d0", "#ffd0e0", "#ffe27a"][i % 3]); }
         let t = port.hall; let s = port.strips[0];
         solid_block(#{ x: t[0], y: 0.02, z: t[1] + 0.35, w: 2.9, h: 0.07, d: 2.2, round: 0.03, color: mix(l.road, "#ffffff", 0.28) });
@@ -353,7 +423,7 @@ fn draw_top() {
 }
 fn draw() {
     set_view(); this.draw_field();
-    if this.on_map() { plain_rect(-0.6, -0.6, 2.2, 2.8, "#12306a80"); if this.talking() { this.draw_talk(); return; } this.draw_trek(); return; }
+    if this.on_map() { plain_rect(-1.6, -0.6, 4.2, 2.8, "#12306a80"); if this.talking() { this.draw_talk(); return; } this.draw_trek(); return; }
     for p in this.planes { this.draw_plane(p); }
     if this.trek.screen == "end" { this.draw_trek_end(#{ title: ["Everybody's Down!", "Good Landing!", "Smooth as Goo!"][this.won - 1], good: true, stars: this.won, goo: "hero", wears: ["headphones"], says: if this.misses == 0 { "Not one close call" } else if this.misses == 1 { "One close call" } else { "" + this.misses + " close calls. One still gives two stars" } }); this.draw_talk(); return; }
     if this.talking() { this.draw_talk(); return; }

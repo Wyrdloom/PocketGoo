@@ -18,7 +18,8 @@
         "A high, slow shot drops behind a wall.",
         "A bouncy goo goes under a low roof if you send it along the ground.",
         "A goo with a helmet takes two hits. A burst of fizz is a good first one.",
-        "Lost twice? You can get a spike ball and a boulder more, for one star."
+        "Out of goos? Take two more and go on from there, for one star.",
+        "Lost twice? You can also start with a spike ball and a boulder more, for one star."
     ],
     "keys": "Aim with the up and down arrow keys, set the strength with left and right, and press Space to launch. 1 to 5 or E choose what to launch. Look around with W, A, S, and D, press Z to come closer or see the whole stage, and C to go back to the sling.",
     "pad_how": "Aim up and down with the stick or D-pad, and set the strength with left and right. A launches, and X chooses what to launch. Hold LB to look around with the stick. Y comes closer or shows the whole stage, and B goes back to the sling. RB goes to the buttons and back.",
@@ -29,6 +30,7 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Go back to the first stage? You'll lose your stars.",
     "settings": {},
     "recipe": {

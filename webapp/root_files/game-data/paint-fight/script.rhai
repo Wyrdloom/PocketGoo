@@ -98,7 +98,14 @@ fn arena_rows() { if this.rows == () || this.rows[0] != this.vs.arena { this.row
 /* ---- Moments ---- */
 
 fn on_frame(seconds) {
-    if this.demo {
+    // A demo starts at the menu, whatever was being played, and the shared match against the cup's last goo takes it on.
+    // (`this.demo` is another thing: the two goos behind the menu)
+    if demo() && this.demo_on != true {
+        this.demo_on = true; this.talk = []; this.vs.screen = "menu"; this.vs.arena = 0;
+        this.vs_frame(seconds);
+        return true;
+    }
+    if this.demo && !demo() {
         // Two goos paint by themselves behind the menu
         this.play_on(seconds);
         if this.left < 25.0 { this.lay_floor(); }
@@ -125,7 +132,7 @@ fn on_frame(seconds) {
             if this.told_part >= 1.0 && this.goos[0].joy == 0.0 {
                 let side = this.ahead();
                 if side > 0 { this.goos[side - 1].joy = 1.0; this.goos[2 - side].joy = -1.0; } else { this.goos[0].joy = 0.5; this.goos[1].joy = 0.5; }
-                sound(if side == 1 || (side == 2 && this.vs_two()) { "win" } else { "lose" });
+                sound(if side == 1 || (side == 2 && this.vs_two()) { "win" } else { "lose" }); if side == 1 || this.vs_two() { sound("cheer"); }
             }
             if this.told_part >= 1.7 { this.phase = "done"; this.finish(); }
         }
@@ -145,6 +152,17 @@ fn read_hands(seconds) {
     let two = this.vs_two(); let touches = fingers(); let half = view_height() / 2.0; let ways = [];
     for s in 0..2 {
         let goo = this.goos[s]; let way = [0.0, 0.0]; let jump = false;
+        if demo() && !this.demo {
+            let way = this.think(s, seconds);
+            // (Blue's thumb shows, sliding the way it runs)
+            if s == 0 {
+                let was = this.goos[0].at ?? [0.0, 0.0, 0.0, 0.0];
+                let part = min(seconds * 12.0, 1.0);
+                this.goos[0].at = [0.34, view_height() - 0.14, was[2] + (way[0] * 0.11 - was[2]) * part, was[3] + (way[1] * 0.11 - was[3]) * part];
+            }
+            ways.push(way);
+            continue;
+        }
         if this.demo || (s == 1 && !two) { ways.push(this.think(s, seconds)); continue; }
         let mine = ();
         for f in touches { if two && (f.from_y < half) != (s == 1) { continue; } if mine == () || f.id == goo.finger { mine = f; } }
@@ -183,6 +201,7 @@ fn play_on(seconds) {
     let ways = this.read_hands(seconds);
     let rows = this.arena_rows(); let open = this.open; let goos = this.goos; let places = [];
     let fast = [1.0, 1.0]; if !(this.vs_two() || this.demo) { fast[1] = this.vs_foe().pace; }
+    if demo() && !this.demo { fast[0] = fast[1]; }
     let quiet = this.demo;
     for s in 0..2 {
         let g = goos[s]; let way = ways[s];
@@ -298,6 +317,8 @@ fn crumble(quiet) {
 
 /* ---- The computer ---- */
 
+fn between(low, high) { (low + random() * (high - low)).to_int() }
+
 // It looks at a few places, some better goos at more, and runs to the one with the most to win on the way there
 fn think(s, seconds) {
     let foe = if this.demo { content("foes")[1] } else { this.vs_foe() };
@@ -306,20 +327,27 @@ fn think(s, seconds) {
     if g.think <= 0.0 || g.way.len() == 0 {
         g.think = foe.think * (0.8 + random() * 0.4);
         let best = -99.0; let to = ();
+        // Bare floor comes before theirs, or two computers only paint over each other in one corner and leave the rest
+        let bare = foe.steals + 0.8;
         let floor = this.floor; let open = this.open; let gold = this.kinds(); let edge = if this.vs_arena().crumbles != () { this.fallen + 1 } else { 0 };
-        for i in 0..foe.looks {
-            // (Mostly close by)
-            let wide = if i % 3 == 0 { 11.0 } else { 5.5 };
-            let x = limit((g.x + (random() - 0.5) * 2.0 * wide).to_int(), 1, 18); let z = limit((g.z + (random() - 0.5) * 2.0 * wide).to_int(), 1, 24);
+        // (It also looks again at where it was going, and rather keeps on, or it turns around every time it thinks)
+        let kept = if g.way.len() > 0 { g.way[g.way.len() - 1] } else { () };
+        for i in 0..foe.looks + 1 {
+            // (Mostly close by, and the rest anywhere. Picked between the walls, since places moved back inside would crowd the edges)
+            let wide = if i % 3 == 0 { 26.0 } else { 5.5 };
+            let x = between(max(g.x - wide, 1.0), min(g.x + wide, 19.0)); let z = between(max(g.z - wide, 1.0), min(g.z + wide, 25.0));
+            let again = i == foe.looks;
+            if again { if kept == () { continue; } x = kept[1]; z = kept[0]; }
             if shut(open, x, z) || min(min(z, 25 - z), min(x, 19 - x)) < edge { continue; }
             let far = distance(g.x, g.z, x, z); if far < 2.0 { continue; }
             let good = 0.0;
             // What there is to win around it, and halfway
             for p in [[x, z, 1.0], [(g.x + x) / 2.0, (g.z + z) / 2.0, 1.0]] {
                 let px = p[0].to_int(); let pz = p[1].to_int();
-                for r in max(pz - 1, 0)..=min(pz + 1, 25) { for c in max(px - 1, 0)..=min(px + 1, 19) { let was = floor[r][c]; if was == s + 1 || was == 9 { continue; } good += (if was == 0 { 1.0 } else { foe.steals }) * if gold.contains(r * 20 + c) { 3.0 } else { 1.0 }; } }
+                for r in max(pz - 1, 0)..=min(pz + 1, 25) { for c in max(px - 1, 0)..=min(px + 1, 19) { let was = floor[r][c]; if was == s + 1 || was == 9 { continue; } good += (if was == 0 { bare } else { foe.steals }) * if gold.contains(r * 20 + c) { 3.0 } else { 1.0 }; } }
             }
             good -= far * 0.35;
+            if again { good += 8.0; }
             for f in this.owners { if f[2] != s + 1 && distance(x, z, f[0], f[1]) < 2.4 { good += 6.0 * (foe.steals - 0.7); } }
             if good > best { best = good; to = [z, x]; }
         }
@@ -398,6 +426,8 @@ fn make_arena(n) {
     for i in 0..24 {
         let turn = if i % 2 == 0 { 1.0 } else { -1.0 }; let k = i / 2; let s = 0.75 + luck(k * 7 + n) * 0.6;
         let x = turn * (if k % 3 == 0 { -4.6 + k * 0.85 } else { 6.4 + luck(k * 3 + n * 5) * 1.6 }); let z = turn * (if k % 3 == 0 { 8.1 + luck(k + n) * 1.6 } else { -6.4 + k * 1.15 });
+        // (The benches stand there)
+        if turn < 0.0 && k % 3 == 0 { continue; }
         switch n {
             0 | 5 => if k % 3 == 1 { put_bush(x, -1.0, z, 1.3 * s, 0.9 * s, "leaves"); } else { solid_tree(#{ x: x, y: -1.0, z: z, w: 1.6 * s, h: 1.9 * s, color: "leaves", trunk: "wood", seed: i + n * 30 }); },
             1 => grow_cactus(x, -1.0, z, 0.8 * s, 1.5 * s, "leaves", i),
@@ -412,10 +442,18 @@ fn make_arena(n) {
     end_model();
 }
 
+// Those who watch, on benches behind the far edge. They cheer whoever covered more, and for the rival's tumbles on the way
+fn draw_crowd(a) {
+    let two = this.vs_two() && !this.demo; let joy = this.goos[0].joy;
+    let glad = if joy > 0.0 || two && joy < 0.0 { 1.0 } else if this.goos[1].dizzy > 0.0 || two && this.goos[0].dizzy > 0.0 { 0.6 } else { 0.0 };
+    draw_stand(#{ x: 0, y: -1.0, z: -8.0, seats: 9, rows: 2, size: 0.95, color: mix(a.block, "#ffffff", 0.35), glad: glad, sad: joy < 0.0 && !two, key: this.vs.arena });
+}
+
 fn draw_floor() {
     let a = this.vs_arena(); let n = this.vs.arena;
     make_arena(n);
     solid_model("arena" + n, #{});
+    this.draw_crowd(a);
     if a.crumbles != () {
         // What's left of it, whose next edge shakes before it falls
         let f = this.fallen; let soon = f < 3 && this.time > falls_at(f) - 3.0;

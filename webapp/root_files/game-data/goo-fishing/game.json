@@ -1,6 +1,7 @@
 {
  "name": "Goo Fishing",
  "order": 0,
+ "demo": true,
  "icon": "droplet",
  "category": "Relax",
  "description": "Cast near a shadow, wait for the float, and bring a goo in for its picture. Forty to meet, all year round.",

@@ -107,6 +107,10 @@ fn eyes_of(kind) { switch kind { "stand" => [4.6, 24.0, 0.95], "owl" => [5.6, 15
 /* ---- Time goes by ---- */
 
 fn on_frame(seconds) {
+    if demo() {
+        if this.demo_trek(seconds, 8, this.trek.screen == "end") { this.time += seconds; return true; }
+        if this.trek.screen == "play" { this.demo_sneak(seconds); let p = this.auto.pull; this.demo_steer(p[0], p[1]); }
+    }
     this.time += seconds;
     if this.talk_frame(seconds) || this.trek.screen != "play" { return true; }
     let step = min(seconds, 0.05);
@@ -310,6 +314,89 @@ fn go_home() {
     sound("safe"); this.pop_at(p[0], p[1], "leaf", 12);
 }
 
+/* ---- A demo ---- */
+
+// It watches from its pot, works out a way to a pillow and into a pot again that nobody will see, and goes. Time goes in
+// beats of a third of a second, and `at` has every square it can be on at each beat, as square + 1000 for each thing it took by then (1, 2, 4 …), times 1000,
+// and where in the last beat's list it came from. Onto a creaky board the way ends, and it looks again at who heard. First it looks ten seconds ahead for each `mode`, and only then further, so it never waits long when there is a way. `now` has the guards of this beat and the three after it. `mode` 0 wants a pillow, 1 only gets on, and 2 and 3 are the same, but take a little risk.
+fn demo_beat() { 0.33 }
+fn demo_sneak(seconds) {
+    if this.phase != "play" { this.auto.plan = (); this.auto.way = (); this.auto.mode = 0; this.auto.trod = []; this.auto.tries = 0; this.auto.pull = [0.0, 0.0]; return; }
+    if this.auto.way != () { this.demo_follow(); return; }
+    this.auto.pull = [0.0, 0.0];
+    if this.auto.plan == () {
+        let from = (this.z.to_int() * 11 + this.x.to_int()); let mode = this.auto.mode ?? 0;
+        let bits = #{}; let all = 0; for i in 0..this.cells.len() { if (this.cells[i] == 2 || this.cells[i] == 5) && all < 15 { bits["" + i] = all + 1; all = all * 2 + 1; } }
+        let left = all > 0;
+        this.auto.plan = #{ from: from, began: this.time, at: [[from * 1000]], now: [this.demo_now()], mode: if !left && mode % 2 == 0 { mode + 1 } else { mode }, bits: bits, all: all, wait: if this.pot >= 0 { 5 } else { 1 } };
+    }
+    for i in 0..if this.pot >= 0 { 2 } else { 6 } { if i > 0 && this.auto.plan != () && this.auto.plan.at[-1].len() > 90 { break; } if this.auto.plan != () && this.auto.way == () { this.demo_plan(); } }
+}
+fn demo_now() { #{ goos: this.goos, carts: this.carts } }
+fn demo_later(now) { let goos = now.goos; let carts = now.carts; for k in 0..4 { for i in 0..goos.len() { goos[i] = moved_on(goos[i], 0.0825); } for i in 0..carts.len() { carts[i] = moved_on(carts[i], 0.0825); } } #{ goos: goos, carts: carts } }
+// Whether somebody would see a square then: 2 for one who isn't fooled by a puddle, or stands there
+fn demo_seen(now, x, z) {
+    let worst = 0;
+    for g in now.goos {
+        if abs(g.z - z) > 6.8 { continue; }
+        let far = distance(g.x, g.z, x, z); let eyes = eyes_of(g.k);
+        if far < eyes[2] * 0.55 + 0.42 { return 2; }
+        if far > eyes[0] + 0.35 || off_by(g.a, way_to([g.x, g.z], [x, z])) > eyes[1] + 12.0 { continue; }
+        let open = true; let n = (far / 0.3).to_int();
+        for i in 1..n { let t = i * 1.0 / n; let px = g.x + (x - g.x) * t; let pz = g.z + (z - g.z) * t; if this.cell_at(px, pz) > 5 && (px.floor() != g.x.floor() || pz.floor() != g.z.floor()) { open = false; break; } for c in now.carts { if in_cart(c, px, pz, 0.0) { open = false; } } }
+        if open { if g.k == "mop" { return 2; } worst = 1; }
+    }
+    worst
+}
+// One more beat
+fn demo_plan() {
+    let plan = this.auto.plan; let t = plan.at.len() - 1; let risky = plan.mode > 1; let goal = plan.mode % 2;
+    while plan.now.len() < 4 { plan.now.push(this.demo_later(plan.now[plan.now.len() - 1])); }
+    let last = plan.at[t];
+    if t > (if (this.auto.tries ?? 0) < 4 { 30 } else { 75 }) || last.len() == 0 { this.auto.tries = (this.auto.tries ?? 0) + 1; if this.auto.tries % 8 == 0 { this.auto.trod = []; } this.auto.plan = (); this.auto.mode = (plan.mode + 1) % 4; return; }
+    let trod = this.auto.trod ?? []; let heard = false; for g in this.goos { if g.ear > 0.0 { heard = true; } } let next = []; let known = #{}; let had = #{};
+    for from in 0..min(last.len(), 400) {
+        let s = last[from] / 1000; let cell = s % 1000; let got = s / 1000;
+        for step in [0, -11, 1, -1, 11] {
+            if step != 0 && t < plan.wait { break; }
+            let to = cell + step; if to < 0 || to >= this.cells.len() { continue; }
+            let what = this.cells[to];
+            if what > 8 || what == 7 || what == 8 && this.keys == 0 || what == 4 && step != 0 && (!risky || heard || trod.contains(to)) { continue; }
+            let has = got; if what == 2 || what == 5 { let bit = plan.bits["" + to] ?? 0; if bit > 0 && got / bit % 2 == 0 { has += bit; } } let name = "" + (to + has * 1000);
+            if name in had { continue; }
+            let x = to % 11 + 0.5; let z = to / 11 + 0.5;
+            if what != 1 {
+                let seen = known["" + to];
+                if seen == () { seen = 0; if what == 4 { for g in plan.now[1].goos { if distance(g.x, g.z, x, z) < eyes_of(g.k)[0] + 1.0 { seen = 3; } } } for k in [1, 3] { if seen < 2 { seen = max(seen, this.demo_seen(plan.now[k], x, z)); } } for c in plan.now[1].carts { if abs(x - c.x) < 1.0 && abs(z - c.z) < 0.9 { seen = 3; } } known["" + to] = seen; }
+                if seen > 1 || seen == 1 && !(risky && what != 4 && (step == 0 || what == 3)) { continue; }
+            }
+            had[name] = true; next.push((to + has * 1000) * 1000 + from);
+            let there = if what == 4 { true } else if goal == 0 { has > 0 && what == 1 || has == plan.all && to < 11 } else { to < 11 || what == 1 && to / 11 < plan.from / 11 };
+            if there && (step != 0) {
+                let way = [to]; let k = t; let i = from;
+                while k >= 0 { let now = plan.at[k][i]; way.push(now / 1000 % 1000); i = now % 1000; k -= 1; }
+                way.reverse();
+                // (While they look at one noise it goes on, rather than to make another, or it could go to and fro between two)
+                if what == 4 { trod.push(to); this.auto.trod = trod; }
+                this.auto.plan = (); this.auto.mode = 0; this.auto.tries = 0; this.auto.way = way; this.auto.began = plan.began;
+                return;
+            }
+        }
+    }
+    plan.at.push(next); plan.now.remove(0);
+    this.auto.plan = plan;
+}
+fn demo_follow() {
+    let way = this.auto.way; let beat = ((this.time - this.auto.began) / demo_beat()).to_int() + 1; let to = way[min(beat, way.len() - 1)];
+    let x = to % 11 + 0.5 - this.x; let z = to / 11 + 0.5 - this.z; let far = distance(0, 0, x, z);
+    // (They have heard it: on, before they look back)
+    if way.len() > 1 && this.creaked == way[-1] && this.pot < 0 && this.creaked == this.z.floor().to_int() * 11 + this.x.floor().to_int() { this.auto.way = (); return; }
+    // (Into the hall behind the curtain it just goes on)
+    if to < 11 && far < 0.4 { z = -1.0; far = 1.0; }
+    if beat > way.len() + 2 || far > 2.6 { this.auto.way = (); return; }
+    this.auto.pull = if far < 0.16 || this.pot >= 0 && beat < way.len() && way[beat] == way[0] { [0.0, 0.0] } else { let k = min(far * 3.0, 1.0) / far; [x * k, z * k] };
+}
+
 /* ---- Touch and keys ---- */
 
 fn playing() { this.trek.screen == "play" && !this.talking() && this.phase == "play" }
@@ -363,7 +450,7 @@ fn draw() {
         // (What they say comes first, and then the card)
         if this.talking() { this.draw_talk(); return; }
         let n = this.trek.level;
-        let says = "" + this.pillows + " of " + this.of + if this.of == 1 { " pillow, " } else { " pillows, " } + if this.spotted == 0 { "and nobody saw you" } else { "spotted " + this.times(this.spotted) };
+        let says = "" + this.pillows + " of " + this.of + if this.of == 1 { " pillow, " } else { " pillows, " } + if this.spotted == 0 { if demo() { "and never seen" } else { "and nobody saw you" } } else { "spotted " + this.times(this.spotted) };
         this.draw_trek_end(#{ title: if n == 0 { "Back before dawn!" } else { ["You're through!", "Nicely done!", "Not a sound!"][this.won - 1] }, good: true, stars: this.won, goo: "hero", says: says });
         return;
     }
@@ -559,7 +646,7 @@ fn draw_goos(zone) {
             solid_block(#{ x: g.x + sin(r) * far / 2.0, y: 0.125, z: g.z + cos(r) * far / 2.0, w: far, h: 0.012, d: far * half, fan: each, turn: a + 90.0, color: fade(color, if sees { 0.8 } else { 0.66 }), look: "glow" });
         }
         this.draw_one(g, i, eyes[2], sees);
-        if g.ear > 0.0 && this.phase == "play" { let at = on_screen(g.x, eyes[2] + 0.55, g.z); text("?", at.x, at.y, 0.085, "light"); }
+        if g.ear > 0.0 && this.phase == "play" { let at = on_screen(g.x, eyes[2] + 0.55, g.z); text_on_scene("?", at.x, at.y, 0.085, "light"); }
         if sees { let at = on_screen(g.x, eyes[2] + 0.62, g.z); let pop = 1.0 + changed("sees" + i, sees) * 0.5; rect(at.x - 0.028 * pop, at.y - 0.045 * pop, 0.056 * pop, 0.09 * pop, 0.024, "#ff5a4a"); text("!", at.x, at.y + 0.003, 0.075 * pop, "light"); }
     }
 }

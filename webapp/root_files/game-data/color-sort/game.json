@@ -2,14 +2,16 @@
     "name": "Color Sort",
     "order": 1,
     "icon": "potion",
-    "description": "Pour goo from jar to jar until every jar holds one color.",
+    "description": "Pour goo from jar to jar until every jar holds one color, or wake up sleepy goo that hides its color.",
     "keywords": "colour, water sort, tubes, jars, pour",
     "how": [
         "Tap a jar, then tap the one to pour it into. You can drag a jar too.",
         "Goo only goes on its own color, or into an empty jar, and a jar holds four.",
+        "With sleepy goo, you only see what's on top. What's under it wakes up once you pour the rest away.",
         "Sort every color into its own jar. There's no clock, and you can undo as much as you like."
     ],
     "tips": [
+        "With sleepy goo, dig down in the jars early, while there's still room to look around.",
         "Empty jars are your room to work. Try not to fill the last one until you have to.",
         "Look for a pour that uncovers a color you can already match somewhere else.",
         "A jar that's nearly one color is worth finishing first, because it's then out of the way."
@@ -25,15 +27,17 @@
         { "name": "6 colors", "colors": 6, "empty": 2 },
         { "name": "4 colors", "colors": 4, "empty": 2 },
         { "name": "8 colors", "colors": 8, "empty": 2 },
-        { "name": "10 colors", "colors": 10, "empty": 2 }
+        { "name": "10 colors", "colors": 10, "empty": 2 },
+        { "name": "Sleepy goo", "colors": 5, "empty": 2, "asleep": true },
+        { "name": "Sleepy goo, 8 colors", "colors": 8, "empty": 2, "asleep": true }
     ],
     "colors": {
         "backdrop": "#a8dcff", "paper": "#fdf6e6",
         "ink": "#3a2d3f",
-        "shelf": "#4f9fd8b0", "bracket": "#4f9fd8b0", "cork": "#d3a066", "glass": "#d3ecf8",
+        "shelf": "#4a8fd0", "bracket": "#3f7fc0", "alcove": "#6db3e08c", "cork": "#d3a066", "glass": "#d3ecf8",
         "good": "#3f8a2e",
         "pickd": "#1546c0",
-        "goo1": "#e2574c",
+        "asleep": "#7d7596", "goo1": "#e2574c",
         "goo2": "#5a9be0",
         "goo3": "#f0d04a",
         "goo4": "#6cc05a",
@@ -53,5 +57,6 @@
     "category": "Relax",
     "daily": false,
     "timer": false,
-    "keep": true
+    "keep": true,
+    "demo": true
 }

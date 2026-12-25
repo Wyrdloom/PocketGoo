@@ -429,7 +429,7 @@ fn draw() {
     this.draw_top();
     if this.trek.screen == "end" {
         let n = this.stars;
-        this.draw_trek_end(#{ title: ["", "All put away!", "Neat as a pin!", "Perfect!"][n], good: true, stars: n, goo: "hero", mood: "joy", says: if n == 3 { "Both wishes, and all by yourself" } else if this.helped > 0 { "Without Help, there can be three" } else { "A wish is another star" } });
+        this.draw_trek_end(#{ title: ["", "All put away!", "Neat as a pin!", "Perfect!"][n], good: true, stars: n, goo: "hero", mood: "joy", says: if n == 3 && demo() { "Both wishes came true" } else if n == 3 { "Both wishes, and all by yourself" } else if this.helped > 0 { "Without Help, there can be three" } else { "A wish is another star" } });
     } else {
         draw_button(row_spots()[0], "Turn", if this.picked >= 0 { "button" } else { "off" }, this.picked >= 0);
         draw_button(row_spots()[1], "Help", "off", true);
@@ -449,4 +449,20 @@ fn draw_top() {
         sign(if ok { "check" } else { "star" }, b[0] + 0.014, b[1] + 0.009, 0.034, 0.034, if ok { "light" } else { "gold" });
         text_left(words, b[0] + 0.06, b[1] + 0.028, min(0.034, 1.62 / words.len()), if ok { "light" } else { "ink" });
     }
+}
+
+/* ---- A demo: everything goes where it was when the room was made, the largest first ---- */
+
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    let next = this.trek_demo(); if next != () { return next; }
+    let best = -1; let most = 0;
+    for i in 0..this.things.len() { let n = shape_of(this.things[i]).len(); if this.things[i].at == () && n > most { most = n; best = i; } }
+    if best < 0 { return #{ act: ["spot", "done"], aim: 1.2 }; }
+    let t = this.things[best]; let to = this.plan.things[best]; let cells = cells_of(thing(t.id).cells, to[1]);
+    let same = true; for c in shape_of(t) { if !cells.contains(c) { same = false; } }
+    if !same { return #{ act: ["spot", if this.picked == best { "turn" } else { "t" + best }], aim: 0.45, rest: 0.3 }; }
+    // (What's carried is a little above the finger)
+    let from = this.place_of(best); let s = size_of(cells); let q = this.square();
+    #{ act: ["pull", from[0], from[1], this.left_edge() + (to[2] + s[0] / 2.0) * q, this.top_edge() + (to[3] + s[1] / 2.0) * q + 0.045], aim: 0.55, rest: 0.4 }
 }

@@ -314,7 +314,7 @@ fn on_frame(seconds) {
     this.guard = max(this.guard - seconds, 0.0);
     this.note_time = max(this.note_time - seconds, 0.0);
     this.magic = min(this.magic + seconds / 5.0, 3.0);
-    this.block = pressing("shield") || held("f");
+    this.block = pressing("shield") || held("f") || demo() && this.guarding == true;
 
     let push = this.steer();
     let dx = push[0];
@@ -341,7 +341,7 @@ fn touch_things() {
     let c = this.at(this.x, this.z);
     let row = (this.z * 1.0).floor().to_int();
     let col = (this.x * 1.0).floor().to_int();
-    if c == "K" { this.map[row][col] = "."; this.has_key = true; this.say("You found the key!"); sound("find"); }
+    if c == "K" { this.map[row][col] = "."; this.has_key = true; this.say(if demo() { "Blue found the key!" } else { "You found the key!" }); sound("find"); }
     if c == "P" {
         if this.freed { this.area += 1; sound("find"); this.enter_area(); this.tell("start" + this.area); return; }
         if this.note_time <= 0.0 { this.say("Not without our friend!"); }
@@ -571,6 +571,90 @@ fn move_balls(seconds) {
         this.balls[i] = b;
         i += 1;
     }
+}
+
+/* ---- A demo ---- */
+
+// Any of the realms, as a hero who has been at it for a while
+fn watch_start() {
+    this.level = 4; this.most = 8; this.hearts = 8; this.blade = 3; this.potions = 4; this.magic = 3.0;
+    this.area = random(4);
+    this.enter_area();
+    this.talk = []; this.told = [];
+    this.tell("start" + this.area);
+    this.from = this.area;
+    this.guarding = false; this.pause = 0.0;
+}
+
+// Where to head for, as the squares to try in turn: chests and the key, the door, lanterns, the friend, the way on, the
+// guard, and the lever
+fn goals() {
+    let lists = [[], [], [], [], [], [], [], []];
+    let guarded = false;
+    for f in this.foes { if f.kind == "M" { guarded = true; } }
+    for r in 0..this.map.len() {
+        for c in 0..this.map[r].len() {
+            let k = switch this.map[r][c] { "C" => 0, "K" => 1, "D" => if this.has_key { 2 } else { -1 }, "T" => 3, "F" => if guarded { -1 } else { 4 }, "P" => if this.freed { 5 } else { -1 }, "L" => 7, _ => -1 };
+            if k >= 0 { lists[k].push([r, c]); }
+        }
+    }
+    for f in this.foes { if boss(f) { lists[6].push([f.z.to_int(), f.x.to_int()]); } }
+    lists
+}
+
+// The next square on the way, or () when there's none
+fn demo_way() {
+    let rows = [];
+    for line in this.map {
+        let row = "";
+        for c in line { row += if "#~rCTtLFfX".contains(c) || c == "D" && !this.has_key { "#" } else { "." }; }
+        rows.push(row);
+    }
+    let from = [this.z.to_int(), this.x.to_int()];
+    for list in this.goals() {
+        let best = [];
+        for to in list {
+            let way = route(rows, from, to);
+            if way.len() > 0 && (best.len() == 0 || way.len() < best.len()) { best = way; }
+        }
+        // (The way has where it starts)
+        if best.len() > 0 { return if best.len() > 1 && best[0] == from { best[1] } else { best[0] }; }
+    }
+    ()
+}
+
+// It's asked at every frame, and plays as a thumb and three fingers would
+fn next_press() {
+    if this.talking() { this.demo_steer(0.0, 0.0); this.go_on(); return ["wait", 0.1]; }
+    if this.won { return (); }
+    // (A realm is done: the next one is seen for a moment, and then another game begins)
+    if this.area != this.from { this.demo_steer(0.0, 0.0); this.pause += 0.1; return if this.pause < 2.0 { ["wait", 0.1] } else { "next" }; }
+    if this.down { this.pause += 1.0; if this.pause < 4.0 { return ["wait", 1.0]; } this.pause = 0.0; this.try_again(); return ["wait", 0.5]; }
+    if this.hearts <= 3 && this.potions > 0 { this.drink(); }
+    let near = (); let far = 99.0;
+    for f in this.foes { let d = distance(f.x, f.z, this.x, this.z); if d < far { far = d; near = f; } }
+    let shot = false;
+    for r in this.rings { if abs(distance(r.x, r.z, this.x, this.z) - r.far) < 0.8 { shot = true; } }
+    for b in this.balls { if !b.mine && distance(b.x, b.z, this.x, this.z) < 1.2 { shot = true; } }
+    this.guarding = shot;
+    let to = this.demo_way();
+    let dx = 0.0; let dz = 0.0; let cut = false;
+    if to != () {
+        dx = to[1] + 0.5 - this.x; dz = to[0] + 0.5 - this.z;
+        let c = this.map[to[0]][to[1]];
+        cut = c == "o" || c == "L";
+        if c == "T" && this.magic >= 1.0 && abs(dx) + abs(dz) < 2.0 { let long = max(distance(0, 0, dx, dz), 0.01); this.way = [dx / long, dz / long]; this.shoot_magic(); }
+    }
+    if near != () {
+        let guard = boss(near);
+        if far < (if guard { 2.3 } else { 1.4 }) { this.swing_it(); }
+        if far < 0.95 { dx = this.x - near.x; dz = this.z - near.z; }
+        if guard && far > 2.0 && far < 5.0 && this.magic >= 1.0 { let d = max(far, 0.01); this.way = [(near.x - this.x) / d, (near.z - this.z) / d]; this.shoot_magic(); }
+    }
+    if cut { this.swing_it(); }
+    let long = max(distance(0, 0, dx, dz), 0.01);
+    if long > 0.12 { this.demo_steer(dx / long, dz / long); } else { this.demo_steer(0.0, 0.0); }
+    ["wait", 0.06]
 }
 
 fn finished() { if this.won { #{ won: true, text: "The color is back in the Goo Lands, and everybody is going home." } } else { false } }

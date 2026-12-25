@@ -1,8 +1,9 @@
 // Goo Studio. `look` is how the goo looks now: its color, mood, eyes, room, and what it wears in each place,
-// as #{ head: ["crown", "yellow"] }. Saved looks are the same.
+// as #{ head: ["crown", "yellow"] }. Saved looks are the same. `wish` is the place in the content's wishes of what somebody would
+// like to look like, with the clue it's at in `clue`, or -1 before they've been shown anything. Nobody has to be dressed for one.
 
 fn start(puzzle) {
-    #{ look: plain_look(), saved: [(), (), (), (), (), ()], group: "head", turn: 0.0, slide: 0.0, spin: 0.0, time: 0.0, cheer: 0.0 }
+    #{ look: plain_look(), saved: [(), (), (), (), (), ()], group: "head", turn: 0.0, slide: 0.0, spin: 0.0, time: 0.0, cheer: 0.0, wish: 0, clue: -1, glad: 0.0 }
 }
 
 fn plain_look() { #{ color: "pink", mood: "happy", eyes: "round", room: 0, size: 1, wears: #{ head: ["sprout", ""] } } }
@@ -11,6 +12,37 @@ fn group_of(id) { for g in content("groups") { if g.id == id { return g; } } () 
 
 // (What it can wear is drawn and named by the shared functions)
 fn title(name) { worn_name(name) }
+
+/* ---- Somebody with a wish ---- */
+
+fn wishes() { content("wishes") }
+fn wish() { wishes()[(this.wish ?? 0) % wishes().len()] }
+// Whether something is on: a thing by its name, or "room 1", "mood sleepy", "color blue", "eyes one", or "size 2"
+fn is_on(id) {
+    let at = id.split(" ");
+    if at.len() > 1 { return switch at[0] { "room" => this.look.room == parse_int(at[1]), "size" => this.look.size == parse_int(at[1]), "mood" => this.look.mood == at[1], "eyes" => this.look.eyes == at[1], _ => this.look.color == at[1] }; }
+    for w in this.look.wears.values() { if w[0] == id { return true; } }
+    false
+}
+// The first part of the wish that isn't there yet, or -1
+fn missing() {
+    let parts = this.wish().parts;
+    for i in 0..parts.len() { let ok = false; for id in parts[i].any { if this.is_on(id) { ok = true; break; } } if !ok { return i; } }
+    -1
+}
+fn wish_words() {
+    if (this.glad ?? 0.0) > 0.0 { return "That's it! That's me!"; }
+    let clue = this.clue ?? -1;
+    if clue >= 0 { this.wish().parts[clue].clue } else { this.wish().says }
+}
+fn show_them() {
+    if (this.glad ?? 0.0) > 0.0 { return; }
+    this.clue = this.missing();
+    if this.clue >= 0 { sound("hm"); return; }
+    this.glad = 2.4; this.cheer = 2.0; this.spin = 1.0;
+    sound("love");
+    for i in 0..4 { burst(0.2 + i * 0.2, 0.55, ["pink", "yellow", "mint", "violet"][i], 20); }
+}
 
 fn color_shown() {
     if this.group == "body" || this.group == "room" { return this.look.color; }
@@ -59,6 +91,7 @@ fn spots() {
         all.push(#{ id: "look " + i, x: x, y: 0.03, w: 0.145, h: 0.17, label: if this.saved[i] == () { "Save this look" } else { "Wear look " + (i + 1) } });
         if this.saved[i] != () { all.push(#{ id: "clear " + i, x: x + 0.095, y: 0.025, w: 0.05, h: 0.05, label: "Clear look " + (i + 1) }); }
     }
+    all.push(#{ id: "show", x: 0.03, y: 0.23, w: 0.79, h: 0.13, label: "Show them. " + this.wish_words() });
     all.push(#{ id: "dice", x: 0.84, y: 0.23, w: 0.13, h: 0.13, label: "Surprise look" });
     let i = 0;
     for g in content("groups") {
@@ -84,6 +117,7 @@ fn on_spot(id) {
     switch what {
         "goo" => { this.cheer = 1.2; sound("on"); return "keep"; }
         "group" => { this.group = at[1]; return "keep"; }
+        "show" => { this.show_them(); return "keep"; }
         "dice" => { this.surprise(); }
         "color" => {
             if this.group == "body" { this.look.color = at[1]; }
@@ -169,6 +203,10 @@ fn on_key(key) {
 fn on_frame(seconds) {
     this.time += seconds;
     this.cheer = max(this.cheer - seconds, 0.0);
+    if (this.glad ?? 0.0) > 0.0 {
+        this.glad -= seconds;
+        if this.glad <= 0.0 { this.glad = 0.0; this.wish = (this.wish ?? 0) + 1; this.clue = -1; }
+    }
     if this.spin > 0.0 {
         // Once around
         let step = min(seconds * 0.8, this.spin);
@@ -176,7 +214,7 @@ fn on_frame(seconds) {
         this.spin -= step;
         if this.spin <= 0.001 { this.spin = 0.0; this.turn = this.turn % 360.0; }
     }
-    this.spin > 0.0 || this.cheer > 0.0
+    this.spin > 0.0 || this.cheer > 0.0 || (this.glad ?? 0.0) > 0.0
 }
 
 fn finished() { false }
@@ -284,6 +322,14 @@ fn draw() {
     let turn = this.turn + this.slide;
     solid_goo(#{ name: "star", x: 0, y: 0.23 + hop, z: 0, w: s[0], h: s[1], turn: turn, color: l.color, mood: if this.cheer > 0.1 && l.mood == "happy" { "joy" } else { l.mood }, eyes: l.eyes, wears: worn_by(l) });
 
+    // Everybody who got their wish comes to watch, the last ten of them
+    let come = this.wish ?? 0;
+    for i in max(come - 10, 0)..come {
+        let k = i % 10; let w = wishes()[i % wishes().len()];
+        let side = if k % 2 == 0 { -1 } else { 1 };
+        solid_goo(#{ name: "fan" + i, x: side * (1.12 + (k / 2) * 0.27), y: abs(wave(if (this.glad ?? 0.0) > 0.0 { 8.0 } else { 1.0 }, k)) * 0.06, z: 0.55 - (k / 2) * 0.72, w: 0.4, h: 0.42, turn: -side * 40, color: w.color, mood: if this.cheer > 0.1 { "joy" } else { "happy" }, wears: w.wears });
+    }
+
     /* Saved looks */
     for i in 0..6 {
         let x = 0.03 + i * 0.158;
@@ -302,6 +348,14 @@ fn draw() {
             picture("cross", x + 0.108, 0.038, 0.024, 0.024, "light", 0);
         }
     }
+    // Who's asking, what for, and a button to show them
+    let w = this.wish(); let glad = (this.glad ?? 0.0) > 0.0;
+    rect(0.03, 0.23, 0.79, 0.13, 0.04, "panel");
+    goo_wearing(#{ name: "asks" + (this.wish ?? 0), x: 0.045, y: 0.252 - (if glad { abs(wave(6.0, 0)) * 0.015 } else { 0.0 }), size: 0.098, color: w.color, mood: if glad { "joy" } else if (this.clue ?? -1) >= 0 { "worried" } else { "happy" } }, w.wears);
+    let words = this.wish_words(); let cut = 0;
+    for i in 0..words.len() { if words.sub_string(i, 1) == " " && abs(i - words.len() / 2) < abs(cut - words.len() / 2) { cut = i; } }
+    if words.len() < 26 { text(words, 0.405, 0.297, 0.039, "ink"); } else { let a = words.sub_string(0, cut); let b = words.sub_string(cut + 1); let size = min(fits(a, 0.5, 0.039), fits(b, 0.5, 0.039)); text(a, 0.405, 0.272, size, "ink"); text(b, 0.405, 0.32, size, "ink"); }
+    rect(0.672, 0.247, 0.135, 0.096, 0.032, "good"); text("Show", 0.7395, 0.297, 0.042, "light");
     rect(0.84, 0.23, 0.13, 0.13, 0.035, "button");
     picture("dice", 0.863, 0.253, 0.084, 0.084, "light", 0);
 
@@ -310,7 +364,7 @@ fn draw() {
     let i = 0;
     for g in content("groups") {
         rect(0.02 + i * 0.1072, 1.045, 0.1, 0.085, 0.025, if this.group == g.id { "button" } else { "panel" });
-        text(g.name, 0.07 + i * 0.1072, 1.089, 0.034, "ink");
+        text(g.name, 0.07 + i * 0.1072, 1.089, fits(g.name, 0.088, 0.034), "ink");
         i += 1;
     }
     if this.group != "room" {
@@ -334,4 +388,22 @@ fn draw() {
         this.show_choice(list[i][0], b[0] + (b[2] - s) / 2.0, b[1] + 0.01, s);
         if named { text(list[i][1], b[0] + b[2] / 2.0, b[1] + b[3] - 0.031, min(0.036, b[2] * 1.45 / max(list[i][1].len(), 5)), "ink"); }
     }
+}
+
+/* ---- A demo ---- */
+// A goo is dressed for a few wishes: something for each part of the wish, and then it's shown
+
+fn watch_start() { this.wish = random(wishes().len()); this.clue = -1; this.look = plain_look(); this.look.color = content("colors")[random(8)]; this.saved = [(), (), (), (), (), ()]; this.acts = 0; }
+fn next_press() {
+    if (this.glad ?? 0.0) > 0.0 { return (); }
+    if this.acts >= 3 { return "next"; }
+    let k = this.missing();
+    if k < 0 {
+        this.acts += 1;
+        return #{ act: ["spot", "show"], aim: 1.6, rest: 1.5 };
+    }
+    let any = this.wish().parts[k].any; let id = any[(k + this.wish) % any.len()];
+    let group = if id.starts_with("room ") { "room" } else if id.contains(" ") { "body" } else { let g = ""; for one in content("groups") { if one.things != () && one.things.contains(id) { g = one.id; } } g };
+    if this.group != group { return #{ act: ["spot", "group " + group], aim: if k == 0 { 2.0 } else { 0.9 } }; }
+    #{ act: ["spot", if id.contains(" ") { id } else { "wear " + id }], aim: 0.9, rest: 1.1 }
 }

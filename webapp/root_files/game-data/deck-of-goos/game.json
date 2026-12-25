@@ -1,5 +1,6 @@
 {
  "name": "Deck of Goos",
+ "demo": true,
  "order": 7,
  "category": "Cards",
  "icon": "castle",

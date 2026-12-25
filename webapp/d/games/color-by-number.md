@@ -1,8 +1,8 @@
-<webui-data data-page-title="Color by Number" data-page-subtitle="" data-page-description="Play Color by Number free in your browser. Fill in a picture one numbered color at a time." data-page-image="/img/games/color-by-number/share.jpg" data-page-image-alt="Color by Number, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Color by Number" data-page-subtitle="" data-page-description="Play Color by Number free in your browser. Fill in a picture one numbered color at a time, with stars that splash paint all around." data-page-image="/img/games/color-by-number/share.jpg" data-page-image-alt="Color by Number, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/color-by-number"></app-game>
 
-Fill in a picture one numbered color at a time.
+Fill in a picture one numbered color at a time, with stars that splash paint all around.
 
 *Relax game: colour, painting, pixel art, coloring*
 
@@ -54,6 +54,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 
 ## Tips
 
+- A cell with a star holds extra paint. Fill it, and the same color splashes onto everything around it.
 - Do the largest areas first by dragging, and the picture starts to show early.
 - Finish one color before the next, so no single cells are left behind to hunt for.
 

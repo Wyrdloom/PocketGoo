@@ -2,6 +2,7 @@
  "name": "Cage Sums",
  "category": "Puzzle",
  "order": 0,
+ "demo": true,
  "icon": "calculator",
  "description": "Sudoku meets arithmetic: fill the grid so every cage adds up. 40 boards in three sizes, one a day, and no guessing.",
  "keywords": "killer sudoku, sumdoku, sudoku, sums, cages, arithmetic, math, numbers, logic puzzle, deduction, daily, one answer",

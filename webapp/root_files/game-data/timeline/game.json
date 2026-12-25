@@ -1,6 +1,7 @@
 {
     "name": "Timeline",
     "order": 1,
+    "demo": true,
     "category": "Trivia",
     "icon": "calendar",
     "description": "Put moments from history in order, one card at a time.",
@@ -8,13 +9,13 @@
     "how": [
         "Read the event at the top, then tap **Here** where it belongs among the ones already placed.",
         "Its year is shown once it's placed. A wrong guess goes where it should have gone.",
-        "Place all seven to finish."
+        "Place all seven to finish. They start far apart and end up close together, and two nudges can close off half the places."
     ],
     "tips": [
         "Place an event by what must have come first. A phone needs electricity, for example.",
         "The more cards are down, the smaller the gaps, so use the years already shown."
     ],
-    "keys": "Move with the arrow keys and press Enter to place the event.",
+    "keys": "Move with the arrow keys and press Enter to place the event. Press H for a nudge.",
     "background": "backdrop",
     "backdrop": "goo",
     "height": 1.5,
@@ -26,10 +27,30 @@
     "colors": { "backdrop": "#a5dba0", "paper": "#fdf6e6", "ink": "#3a2d3f", "next": "#ffd97a", "keeper": "#7cc142", "card": "#ffffffd9", "wrong": "#d9304c", "missed": "#f7d2cc", "year": "#1551b5", "gap": "#1d4f8c", "slot": "#ffffff8c" },
     "sounds": {
         "right": { "wave": "triangle", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 },
-        "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 }
+        "wrong": { "wave": "square", "from": 180, "to": 130, "time": 0.2, "volume": 0.15 },
+        "nudge": { "wave": "sine", "from": 520, "to": 760, "time": 0.14, "volume": 0.3 }
     },
     "pieces": [],
     "content": {
+        "demo": [
+            { "name": "The Western Roman Empire falls", "year": 476 },
+            { "name": "Charlemagne is crowned emperor", "year": 800 },
+            { "name": "The Black Death reaches Europe", "year": 1347 },
+            { "name": "Gutenberg prints his Bible", "year": 1455 },
+            { "name": "Michelangelo finishes David", "year": 1504 },
+            { "name": "Galileo first studies Jupiter", "year": 1610 },
+            { "name": "The first hot air balloon flies", "year": 1783 },
+            { "name": "The first photograph is taken", "year": 1826 },
+            { "name": "The first postage stamp is sold", "year": 1840 },
+            { "name": "Edison shows his light bulb", "year": 1879 },
+            { "name": "The first Nobel Prizes", "year": 1901 },
+            { "name": "The Panama Canal opens", "year": 1914 },
+            { "name": "The first television broadcast by the BBC", "year": 1936 },
+            { "name": "The first heart transplant", "year": 1967 },
+            { "name": "The first email with an @ sign", "year": 1971 },
+            { "name": "The Sydney Opera House opens", "year": 1973 },
+            { "name": "The Human Genome Project is finished", "year": 2003 }
+        ],
         "events": [
             { "name": "Vesuvius buries Pompeii", "year": 79 },
             { "name": "The Battle of Hastings", "year": 1066 },

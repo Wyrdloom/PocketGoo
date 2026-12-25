@@ -1,6 +1,14 @@
 // Color Sort: pour goo between jars until each holds one color. Each of `jars` is its goo from the bottom, four at most.
+// Where the goo is asleep, `hidden` is how much at the bottom of each jar hasn't been seen yet. It wakes up once it's on top.
 
-fn start(puzzle) { #{ jars: puzzle.jars, picked: -1, pours: 0 } }
+fn start(puzzle) {
+    let hidden = [];
+    if level().asleep == true { for jar in puzzle.jars { hidden.push(max(jar.len() - 1, 0)); } }
+    #{ jars: puzzle.jars, picked: -1, pours: 0, hidden: hidden }
+}
+
+// How much of a jar is still asleep
+fn asleep(i) { let all = this.hidden ?? []; if i < all.len() { all[i] } else { 0 } }
 
 fn box(i) {
     let count = this.jars.len();
@@ -20,7 +28,7 @@ fn spots() {
 fn says(i) {
     if this.jars[i].len() == 0 { return "empty"; }
     let says = "";
-    for n in 0..this.jars[i].len() { says += (if n == 0 { "" } else { ", " }) + color_name(this.jars[i][this.jars[i].len() - 1 - n]); }
+    for n in 0..this.jars[i].len() { let at = this.jars[i].len() - 1 - n; says += (if n == 0 { "" } else { ", " }) + (if at < this.asleep(i) { "asleep" } else { color_name(this.jars[i][at]) }); }
     says + (if this.picked == i { ", chosen" } else { "" })
 }
 
@@ -33,18 +41,24 @@ fn pour(from, to) {
     let color = a[a.len() - 1];
     if b.len() > 0 && b[b.len() - 1] != color { return false; }
     let moved = 0;
-    while a.len() > 0 && a[a.len() - 1] == color && b.len() < 4 { b.push(a.pop()); moved += 1; }
+    while a.len() > this.asleep(from) && a[a.len() - 1] == color && b.len() < 4 { b.push(a.pop()); moved += 1; }
     if moved == 0 { return false; }
     this.jars[from] = a;
     this.jars[to] = b;
     this.pours += 1;
     this.picked = -1;
+    if a.len() > 0 && a.len() <= this.asleep(from) {
+        this.hidden[from] = a.len() - 1;
+        let box = this.box(from); burst(box.x + box.w / 2, box.y + box.h * (1.0 - a.len() * 0.25), "goo" + (a[a.len() - 1] + 1), 12);
+    }
+    // (Four alike wake up even if some of them never saw the top)
+    if this.asleep(to) > 0 && b.len() == 4 && b.filter(|goo| goo == color).len() == 4 { this.hidden[to] = 0; }
     if this.is_done(to) { let box = this.box(to); burst(box.x + box.w / 2, box.y + 0.04, "goo" + (color + 1), 18); }
     sound(if this.is_done(to) { "done" } else { "pour" });
     true
 }
 
-fn is_done(i) { let jar = this.jars[i]; jar.len() == 4 && jar[0] == jar[1] && jar[1] == jar[2] && jar[2] == jar[3] }
+fn is_done(i) { let jar = this.jars[i]; jar.len() == 4 && this.asleep(i) == 0 && jar[0] == jar[1] && jar[1] == jar[2] && jar[2] == jar[3] }
 
 fn on_spot(id) {
     let i = parse_int(id);
@@ -56,7 +70,11 @@ fn on_spot(id) {
 
 fn on_drop(id, over) { over != "" && this.pour(parse_int(id), parse_int(over)) }
 
-fn finished() {
+fn on_frame(seconds) { if !demo() { return false; } this.demo_frame(seconds); true }
+
+fn finished() { !demo() && this.sorted() }
+
+fn sorted() {
     for i in 0..this.jars.len() { if this.jars[i].len() > 0 && !this.is_done(i) { return false; } }
     true
 }
@@ -100,6 +118,8 @@ fn draw() {
         let b = this.box(i);
         if i > 0 && this.box(i - 1).y == b.y { continue; }
         let y = b.y + b.h + 0.004;
+        // The wall behind them is set back, so the glass stands out from it
+        dent(0.03, b.y - 0.05, 0.94, b.h + 0.06, 0.05, "alcove");
         for x in [0.13, 0.82] { rect(x, y + 0.02, 0.05, 0.075, 0.015, "bracket"); }
         rect(0.015, y, 0.97, 0.042, 0.014, "shelf");
         plain_rect(0.03, y + 0.007, 0.94, 0.006, 0.003, "#ffffff40");
@@ -120,8 +140,9 @@ fn draw() {
         let runs = [];
         let up = 0.0;
         for n in 0..filled {
-            let color = this.jars[i][n];
-            let g = min(grow("" + i + "-" + n + "-" + color), 1.0) * h;
+            // (Goo that's asleep is all one gray)
+            let color = if n < this.asleep(i) { -1 } else { this.jars[i][n] };
+            let g = (if color < 0 { 1.0 } else { min(grow("" + i + "-" + n + "-" + color), 1.0) }) * h;
             if runs.len() > 0 && runs[runs.len() - 1].color == color { runs[runs.len() - 1].high += g; } else { runs.push(#{ color: color, from: up, high: g }); }
             up += g;
         }
@@ -130,7 +151,7 @@ fn draw() {
         for n in 0..runs.len() {
             let run = runs[n];
             let under = if n == 0 { 0.0 } else { h * 0.16 };
-            if run.high > 0.01 { pool(x + 0.004, y + b.h - 0.004 - run.from - run.high, b.w - 0.008, run.high + under, b.w * (if n == 0 { 0.26 } else { 0.12 }), "goo" + (run.color + 1)); }
+            if run.high > 0.01 { pool(x + 0.004, y + b.h - 0.004 - run.from - run.high, b.w - 0.008, run.high + under, b.w * (if n == 0 { 0.26 } else { 0.12 }), if run.color < 0 { "asleep" } else { "goo" + (run.color + 1) }); }
         }
         // A bubble or two wandering up and down in it
         for n in 0..runs.len() {
@@ -150,6 +171,7 @@ fn draw() {
         for n in 0..filled {
             let color = this.jars[i][n];
             let g = min(grow("" + i + "-" + n + "-" + color), 1.0);
+            if n < this.asleep(i) { text("?", x + b.w / 2, y + b.h - (n + 0.5) * h, min(h * 0.5, b.w * 0.6), "#ffffffd0"); continue; }
             // (A sorted jar's goo has a face, so it wears one letter)
             if done && n > 1 { continue; }
             // A letter, for telling colors apart without seeing them
@@ -175,4 +197,21 @@ fn draw() {
         // Light on the glass
         rect_light(x, y, b.w, b.h);
     }
+    this.demo_banner(0.57);
+}
+
+/* ---- A demo: it pours by the way out that came with the jars ---- */
+fn demo_tour() { [0, 4, 2, 5, 3] }
+fn demo_frame(seconds) {
+    if this.demo_waits(seconds) { return; }
+    if this.sorted() { this.demo_ends("All sorted in " + this.pours + " pours!"); return; }
+    let way = puzzle().solution;
+    let step = way[this.auto.step ?? 0];
+    if this.picked < 0 { this.on_spot("" + step[0]); this.auto.wait = 0.6; return; }
+    let color = this.jars[step[0]][this.jars[step[0]].len() - 1];
+    this.on_spot("" + step[1]);
+    // (Goo of the same color that only now woke up goes along)
+    let left = this.jars[step[0]];
+    if left.len() == 0 || left[left.len() - 1] != color || this.jars[step[1]].len() == 4 { this.auto.step = (this.auto.step ?? 0) + 1; }
+    this.auto.wait = 0.5;
 }

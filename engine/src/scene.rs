@@ -183,6 +183,18 @@ impl Camera {
             [r[0] * sx, u[0] * sy, f[0] * a, 0.0, r[1] * sx, u[1] * sy, f[1] * a, 0.0, r[2] * sx, u[2] * sy, f[2] * a, 0.0, rx * sx, uy * sy, fz * a, 1.0]
         }
     }
+
+    /// What turns depth back into distance: the two numbers `matrix` works it out with, or how far it sees and 0 when there's
+    /// no perspective. Then how far away what it looks at is, and how wide the view is there.
+    pub fn lens(&self, reach: f32) -> [f32; 4] {
+        let ahead = dot(sub(self.to, self.from), self.axes()[2]);
+        let (near, far) = (ahead * 0.02, (ahead * 6.0).max(reach));
+        if self.angle > 0.0 {
+            [(far + near) / (far - near), -2.0 * far * near / (far - near), ahead, self.spread() * ahead]
+        } else {
+            [far, 0.0, ahead, self.wide]
+        }
+    }
 }
 
 /// What's around a scene.

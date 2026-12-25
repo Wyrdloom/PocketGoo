@@ -1,6 +1,7 @@
 {
     "name": "Letter Trail",
     "order": 1,
+    "demo": true,
     "category": "Word",
     "icon": "letter-case",
     "description": "Find the theme's words as they wind through the letters. Every letter is part of one.",
@@ -28,12 +29,12 @@
     "maker": "trail",
     "levels": [{"name": "6 by 6", "rows": 6, "cols": 6}, {"name": "5 by 5", "rows": 5, "cols": 5}, {"name": "7 by 7", "rows": 7, "cols": 7}],
     "colors": {
-        "backdrop": "#5fbf8a", "ink": "#3a2d3f",
+        "backdrop": "#5fbf8a", "tray": "#3f9f74", "rim": "#2f8a62", "hollow": "#358c66", "ink": "#3a2d3f",
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
         "tooltext": "#ffffff",
-        "bead": "#ffffffb8", "on": "#dcebff", "lead": "#8fc0f5", "trail": "#b9d3f2",
+        "bead": "#f1fff8d0", "on": "#dcebff", "lead": "#8fc0f5", "trail": "#b9d3f2",
         "hint": "#c4202c",
         "goo1": "#a8dba0",
         "goo2": "#ffd97a",

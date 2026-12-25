@@ -1,9 +1,10 @@
-// Goo Miner. A mine is `rows` of 7 blocks, each #{ hp, most, kind, gem, bomb }, where kind is "dirt", "stone", "hard",
+// Goo Miner. A mine is `rows` of 7 blocks, each #{ hp, most, kind, gem, bomb, has }, where kind is "dirt", "stone", "hard",
 // "deep", or "black", and hp is the swings it still takes, or 0 for open. The goo starts above the middle, and wins by
-// digging out the block with the great crystal, at `goal`.
+// digging out the block with the great crystal, at `goal`. A block may hide something it `has`: a "drink" that gives swings, or a
+// "friend" who was stuck in the rock. Gems broken one after another, with nothing else between, are worth more each time (`streak`).
 
 fn start(puzzle) {
-    let game = #{ mine: 1, gems: 0, pick: 0, arm: 0, lamp: 0 };
+    let game = #{ mine: 1, gems: 0, pick: 0, arm: 0, lamp: 0, friends: 0, stuck: 0 };
     game.build();
     game
 }
@@ -36,7 +37,35 @@ fn build() {
         this.best = this.cheapest();
         if this.best < 90 { break; }
     }
-    this.swings = this.best + setting("spare") + this.arm * 2;
+    this.hide_things();
+    // Friends help, and so does having run out just before
+    this.swings = this.best + setting("spare") + this.arm * 2 + this.helpers() + min(this.stuck ?? 0, 3);
+    this.streak = 0; this.short = 0;
+}
+
+fn helpers() { min((this.friends ?? 0) / 3, 5) }
+
+/* ---- Where a mine is, and what's hidden in it ---- */
+
+fn land_of(mine) { let all = content("lands"); all[(mine - 1) / 4 % all.len()] }
+
+// By dice of their own, so what's hidden never changes how the rock lies
+fn hide_things() {
+    this.luck = this.mine * 7919 + this.gems * 31 + 1;
+    let land = land_of(this.mine);
+    let free = [];
+    for r in 1..this.rows.len() { for c in 0..7 { let b = this.rows[r][c]; if [r, c] != this.goal && b.kind != "black" && b.gem == 0 && !b.bomb { free.push([r, c]); } } }
+    // The first mine has a friend in it, and so does every other one or so
+    let hidden = [];
+    if this.mine == 1 || this.dice(2) == 0 { hidden.push("friend"); }
+    if this.mine > 1 { hidden.push("drink"); if land.twist == "drinks" { hidden.push("drink"); } }
+    if land.twist == "bombs" { hidden += ["bomb", "bomb", "bomb"]; }
+    if land.twist == "gems" { hidden += ["gem", "gem", "gem", "gem"]; }
+    for what in hidden {
+        if free.is_empty() { break; }
+        let at = free.remove(this.dice(free.len()));
+        switch what { "bomb" => this.rows[at[0]][at[1]].bomb = true, "gem" => this.rows[at[0]][at[1]].gem = 2 + this.dice(2), _ => this.rows[at[0]][at[1]].has = what }
+    }
 }
 
 // The fewest swings there are to the crystal, without bombs. Looks at the cheapest places first.
@@ -84,12 +113,13 @@ fn spots() {
             if this.rows[r][c].hp <= 0 || this.beside(r, c) == () { continue; }
             let at = on_screen(c - 3.0, -r, 0.5);
             let b = this.rows[r][c];
-            all.push(#{ id: r + "," + c, x: at.x - wide / 2, y: at.y - wide / 2, w: wide, h: wide, label: if [r, c] == this.goal { "The great crystal" } else if b.kind == "black" { "Black rock" } else { "Block, " + b.hp + (if b.hp == 1 { " swing" } else { " swings" }) + (if b.gem > 0 { ", with a gem" } else if b.bomb { ", with a bomb" } else { "" }) } });
+            all.push(#{ id: r + "," + c, x: at.x - wide / 2, y: at.y - wide / 2, w: wide, h: wide, label: if [r, c] == this.goal { "The great crystal" } else if b.kind == "black" { "Black rock" } else { "Block, " + b.hp + (if b.hp == 1 { " swing" } else { " swings" }) + (if b.gem > 0 { ", with a gem" } else if b.bomb { ", with a bomb" } else if b.has == "drink" { ", with a drink" } else if b.has == "friend" { ", with somebody in it" } else { "" }) } });
         }
     }
     all
 }
 
+fn friend(n) { let all = content("friends"); all[n % all.len()] }
 fn worth(gem) { [0, 5, 10, 25][gem] }
 
 fn on_spot(id) {
@@ -117,6 +147,8 @@ fn on_spot(id) {
     if this.rows[r][c].hp > 0 { sound("hit"); burst(p[0], p[1], this.rows[r][c].kind, 5); } else { this.broke(r, c); this.row = r; this.col = c; }
     if this.phase == "dig" && this.swings <= 0 {
         this.phase = "lost"; this.wait = 0.8;
+        this.short = this.cheapest();
+        this.stuck = (this.stuck ?? 0) + 1;
         this.found /= 2;
         this.gems += this.found;
         sound("lose");
@@ -132,10 +164,23 @@ fn broke(r, c) {
     let p = this.seen(r, c);
     burst(p[0], p[1], if b.kind == "black" { "stone" } else { b.kind }, 14);
     sound("break");
-    if b.gem > 0 { this.found += worth(b.gem); sound("gem"); rise("+" + worth(b.gem), p[0], p[1] - 0.03, 0.065, "gem" + b.gem); }
+    if b.gem > 0 {
+        this.streak = min((this.streak ?? 0) + 1, 3);
+        let pay = worth(b.gem) * this.streak;
+        this.found += pay; sound(if this.streak > 1 { "streak" } else { "gem" });
+        rise(if this.streak > 1 { "x" + this.streak + "  +" + pay } else { "+" + pay }, limit(p[0], 0.14, 0.86), p[1] - 0.03, 0.06 + this.streak * 0.007, "gem" + b.gem);
+    } else if !b.bomb && this.blowing != true { this.streak = 0; }
+    if b.has == "drink" { this.swings += 3; sound("drink"); rise("+3 swings", limit(p[0], 0.2, 0.8), p[1] - 0.03, 0.06, "good"); burst(p[0], p[1], "crystal", 16); }
+    if b.has == "friend" {
+        this.friends = (this.friends ?? 0) + 1;
+        this.swings += 2; sound("friend");
+        let who = friend(this.friends - 1);
+        rise(who[0] + " is free! +2 swings", 0.5, limit(p[1] - 0.05, 0.2, 1.3), 0.055, "light");
+        burst(p[0], p[1], who[1], 30);
+    }
     if [r, c] == this.goal {
         // Swings that are left are worth a gem each
-        this.phase = "won"; this.wait = 1.0; this.found += this.swings + 10 + this.mine * 2; this.gems += this.found; this.mine += 1;
+        this.phase = "won"; this.wait = 1.0; this.found += this.swings + 10 + this.mine * 2; this.gems += this.found; this.mine += 1; this.stuck = 0;
         sound("win");
         fireworks(["crystal", "gem1", "gem2", "gem3"], 0.6);
         return;
@@ -144,7 +189,10 @@ fn broke(r, c) {
         this.rows[r][c].bomb = false;
         sound("boom"); shake(0.6);
         burst(p[0], p[1], "fuse", 30);
+        let first = this.blowing != true;
+        this.blowing = true;
         for y in max(r - 1, 0)..min(r + 2, this.rows.len()) { for x in max(c - 1, 0)..min(c + 2, 7) { if this.rows[y][x].hp > 0 && this.phase == "dig" { this.broke(y, x); } } }
+        if first { this.blowing = false; }
     }
 }
 
@@ -162,7 +210,7 @@ fn on_frame(seconds) {
 }
 
 fn finished() { false }
-fn status() { "Mine " + this.mine + ". " + (if this.phase == "dig" { this.swings + " swings left, " } else { "" }) + (this.gems + (if this.phase == "dig" { this.found } else { 0 })) + " gems" }
+fn status() { "Mine " + this.mine + ". " + (if this.phase == "dig" { counted(this.swings, "swing") + " left, " } else { "" }) + counted(this.gems + (if this.phase == "dig" { this.found } else { 0 }), "gem") }
 
 /* ---- Drawing. The rock faces the player: X goes right, Y up, and Z out of it ---- */
 
@@ -172,7 +220,7 @@ fn draw() {
     look();
     sky("sky", "low");
     let high = this.rows.len();
-    solid_block(#{ x: 0, y: -high / 2.0, z: -0.95, w: 9.4, h: high + 6.0, d: 0.6, color: "back", look: "stone" });
+    solid_block(#{ x: 0, y: -high / 2.0, z: -0.95, w: 9.4, h: high + 6.0, d: 0.6, color: land_of(this.at_mine()).color, look: "stone" });
     // The sides of the mine, and the ground above it with a lamp on each side
     for s in [-1, 1] { solid_block(#{ x: s * 4.35, y: -high / 2.0 + 0.5, z: 0.0, w: 1.6, h: high + 0.4, d: 1.5, color: "black", look: "stone" }); }
     for s in [-1, 1] {
@@ -182,6 +230,8 @@ fn draw() {
     }
     solid_block(#{ x: 0, y: -high + 0.2, z: 0.0, w: 8.0, h: 0.6, d: 1.4, color: "black", look: "stone" });
     for r in 0..high { for c in 0..7 { if this.rows[r][c].hp > 0 { this.block(r, c); } } }
+    // Everybody who was freed watches from the top
+    for i in 0..min(this.friends ?? 0, 6) { let who = friend(i); solid_goo(#{ name: "friend" + i, x: [1.05, -1.05, 2.9, -2.9, 1.65, -1.65][i], y: 0.74, z: 0.25, w: 0.5, h: 0.5, color: who[1], turn: [-15, 15, -25, 25, -20, 20][i], mood: switch this.phase { "won" => "joy", "lost" => "sad", _ => if this.swings < 4 { "worried" } else { "happy" } } }); }
     let row = glide("row", this.row);
     let col = glide("col", this.col);
     let swing = changed("swing", this.swung);
@@ -209,6 +259,8 @@ fn block(r, c) {
     if worn > 0.0 { for k in 0..(1 + worn * 5.0).to_int() { let a = k * 2.3 + r; solid_block(#{ x: x + sin(a) * 0.2, y: y + cos(a) * 0.2, z: 0.485 - bump, w: 0.05, h: 0.36, d: 0.02, roll: a * 57.0, color: "ink" }); } }
     if b.gem > 0 { for k in 0..3 { let a = k * 2.1 + c; solid_can(#{ x: x + sin(a) * 0.2, y: y + 0.06 + cos(a) * 0.17, z: 0.56 - bump, w: 0.24, h: 0.3, top: 0.1, tilt: 25, roll: a * 50.0, color: "gem" + b.gem, look: "jelly" }); } }
     if b.bomb { solid_ball(#{ x: x, y: y + 0.04, z: 0.5 - bump, size: 0.5, color: "bomb" }); solid_can(#{ x: x + 0.15, y: y + 0.3, z: 0.6 - bump, w: 0.07, h: 0.2, roll: 25, color: "dust" }); solid_ball(#{ x: x + 0.19, y: y + 0.42, z: 0.62 - bump, size: 0.12, color: "fuse", look: "glow" }); }
+    if b.has == "friend" { solid_goo(#{ name: "stuck" + r + "-" + c, x: x, y: y - 0.2, z: 0.36 - bump, w: 0.52, h: 0.52, color: friend(this.friends ?? 0)[1], mood: if abs(this.row - r) + abs(this.col - c) < 3 { "joy" } else { "worried" } }); }
+    if b.has == "drink" { solid_can(#{ x: x, y: y + 0.05, z: 0.56 - bump, w: 0.34, h: 0.36, top: 0.7, color: fade("crystal", 0.75), look: "jelly" }); solid_can(#{ x: x, y: y + 0.28, z: 0.56 - bump, w: 0.17, h: 0.12, color: "gold" }); }
     if b.kind == "black" { return; }
     // A pip for each swing it takes
     let wide = min(b.hp * 0.18, 0.84);
@@ -216,9 +268,11 @@ fn block(r, c) {
     for k in 0..b.hp { solid_ball(#{ x: x + (k - (b.hp - 1) / 2.0) * (wide / b.hp), y: y - 0.33, z: 0.5 - bump, w: 0.13, h: 0.13, d: 0.06, color: "pip" }); }
 }
 
+fn at_mine() { if this.phase == "won" || this.phase == "shop" { max(this.mine - (if this.phase == "won" { 1 } else { 0 }), 1) } else { this.mine } }
+
 fn over() {
     rect(0.03, 0.03, 0.27, 0.085, 0.042, "shade");
-    text("Mine " + (if this.phase == "won" || this.phase == "shop" { max(this.mine - (if this.phase == "won" { 1 } else { 0 }), 1) } else { this.mine }), 0.165, 0.073, 0.05, "light");
+    text("Mine " + this.at_mine(), 0.165, 0.073, 0.05, "light");
     let shown = this.gems + (if this.phase == "dig" { this.found } else { 0 });
     rect(0.7, 0.03, 0.27, 0.085, 0.042, "shade");
     sign("gem", 0.72, 0.045, 0.058, 0.055, "gem1");
@@ -230,7 +284,9 @@ fn over() {
     if this.phase == "shop" {
         rect(0.03, 0.27, 0.94, 1.06, 0.06, "shade");
         rect(0.05, 0.29, 0.9, 1.02, 0.05, "panel");
-        text("Get ready for mine " + this.mine, 0.5, 0.355, 0.06, "ink");
+        let land = land_of(this.mine);
+        text("Mine " + this.mine + ": " + land.name, 0.5, 0.338, 0.055, "ink");
+        text(land.says, 0.5, 0.391, 0.036, "soft");
         for i in 0..3 {
             let id = ["pick", "arm", "lamp"][i];
             let y = 0.42 + i * 0.235;
@@ -249,6 +305,36 @@ fn over() {
         text("Dig!", 0.5, 1.212, 0.06, "light");
     } else if this.phase != "dig" && this.wait <= 0.0 {
         let won = this.phase == "won";
-        draw_card(#{ title: if won { "You found it!" } else { "Out of swings" }, good: won, goo: "hero", says: "+" + this.found + " gems" }, [["shop", "Go on"]]);
+        draw_card(#{ title: if won { if demo() { "Found it!" } else { "You found it!" } } else { "Out of swings" }, good: won, goo: "hero", says: if !won && (this.short ?? 0) > 0 && this.short < 5 { "Only " + this.short + (if this.short == 1 { " swing" } else { " swings" }) + " short! +" + this.found + " gems" } else { "+" + this.found + " gems" } }, [["shop", "Go on"]]);
     }
+}
+
+/* ---- A demo ---- */
+// A few mines are dug: along the way that takes the fewest swings to the great crystal, with the gems beside it picked up
+
+fn watch_start() { this.mine = 3 + random(8); this.pick = 2 + random(3); this.arm = 5; this.lamp = 3; this.friends = random(4); this.gems = 40; this.acts = 0; this.build(); }
+fn next_press() {
+    if this.phase == "shop" {
+        for id in ["pick", "arm", "lamp"] { if this[id] < most(id) && this.gems >= this.price(id) { return #{ act: ["spot", id], aim: 1.0 }; } }
+        this.acts += 1;
+        return if this.acts > 1 { "next" } else { ["spot", "on"] };
+    }
+    if this.phase != "dig" { return if this.wait > 0.0 { () } else { #{ act: ["spot", "shop"], aim: 2.5 } }; }
+    // Every way from what's open, by its swings. The one to the crystal is followed back to its first block
+    let high = this.rows.len(); let far = []; far.pad(high * 7, 9999); let from = []; from.pad(high * 7, -1); let line = [];
+    for r in 0..high { for c in 0..7 { let b = this.rows[r][c]; if b.hp > 0 && b.kind != "black" && this.beside(r, c) != () {
+        let i = r * 7 + c; far[i] = b.hp; line.push(i);
+        if b.gem > 0 && b.hp == 1 && this.swings > this.best { return #{ act: ["spot", r + "," + c], aim: 0.35, rest: 0.3 }; }
+    } } }
+    while line.len() > 0 {
+        let k = 0; for i in 1..line.len() { if far[line[i]] < far[line[k]] { k = i; } }
+        let at = line.remove(k); let r = at / 7; let c = at % 7;
+        if [r, c] == this.goal { while from[at] >= 0 { at = from[at]; } return #{ act: ["spot", at / 7 + "," + at % 7], aim: 0.35, rest: 0.25 }; }
+        for to in [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]] {
+            if to[0] < 0 || to[0] >= high || to[1] < 0 || to[1] > 6 || this.rows[to[0]][to[1]].hp <= 0 { continue; }
+            let i = to[0] * 7 + to[1]; let n = far[at] + this.rows[to[0]][to[1]].hp;
+            if n < far[i] { far[i] = n; from[i] = at; if !line.contains(i) { line.push(i); } }
+        }
+    }
+    "next"
 }

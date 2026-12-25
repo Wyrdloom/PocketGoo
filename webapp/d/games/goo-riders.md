@@ -31,10 +31,15 @@ Swipe down to squash flat and slide under beams.
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/goo-riders/4.webp" ratio="0.667">
 
-Every hit makes your goo smaller, and a hit at its smallest ends the ride. Goo drops make it grow back.
+There's another land every 240 meters, each with a goal worth 10 stars. From the second on, barrels roll between two lanes, and the third is clear.
 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-riders/5.webp" ratio="0.667">
+
+Every hit makes your goo smaller, and a hit at its smallest is a splat. Ride on from the start of that land, or finish there. Goo drops make it grow back.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-riders/6.webp" ratio="0.667">
 
 A magnet pulls stars to you, and a bubble takes one hit for you.
 
@@ -62,6 +67,8 @@ With a controller, on a phone or a computer: change lanes with the stick or D-pa
 - Look at the far end of the bridge and not at your goo. It gives you the most time.
 - Go back to the middle lane when nothing is coming, so either side is one swipe away.
 - Swipe down in the air to land sooner, such as when a beam follows a gap.
+- Change lanes at the last moment and you get 2 more stars for a close one.
+- Every new land starts with a clear stretch full of stars, and a spring up to the high ones.
 
 </webui-content>
 </webui-tabs>

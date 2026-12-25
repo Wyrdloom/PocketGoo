@@ -31,6 +31,7 @@
     "timer": false,
     "keep": true,
     "solved": "You win the match!",
+    "demo": true,
     "levels": [{"name": "One goo", "goos": 1}, {"name": "Two goos", "goos": 2}, {"name": "Three goos", "goos": 3}],
     "settings": {},
     "pieces": [],

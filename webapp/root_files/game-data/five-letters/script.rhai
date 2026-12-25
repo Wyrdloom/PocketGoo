@@ -167,7 +167,7 @@ fn status() {
     if this.says != "" { return this.says; }
     let g = this[this.mode];
     if this.turning() { return ""; }
-    if over(g) { return if solved(g) { "You found it: " + g.word } else { "The word was " + g.word }; }
+    if over(g) { return if solved(g) { (if demo() { "Found: " } else { "You found it: " }) + g.word } else { "The word was " + g.word }; }
     let words = "Try " + (g.tries.len() + 1) + " of 6";
     if g.tries.len() == 0 { return words; }
     let last = g.tries[g.tries.len() - 1];
@@ -186,6 +186,34 @@ fn share() {
     if this.mode == "today" && this.streak_now() > 1 { words += ", " + this.streak_words() + " in a row"; }
     for guess in g.tries { words += "\n"; for m in marks(guess, g.word) { words += ["·", "◆", "★"][m]; } }
     words
+}
+
+/* ---- The demo ---- */
+
+// The practice word that's open, or else the next one
+fn watch_key() { if this.more.word == "" || over(this.more) { this.next_word(); } this.more.word }
+fn watch_start() { this.mode = "more"; this.screen = "play"; this.typed = ""; this.plan = ""; }
+// The word that fits everything known so far and has the letters most such words have
+fn best_guess() {
+    let g = this.more; let can = []; let many = #{};
+    if g.tries.len() == 0 { let first = ["CRANE", "SLATE", "ROAST", "STARE", "TRAIL"].filter(|w| w != g.word); return first[random(first.len())]; }
+    let seen = []; for t in g.tries { seen.push(marks(t, g.word)); }
+    for row in content("pool") { for w in row.split(" ") {
+        w = w.to_upper(); let fits = true;
+        for i in 0..g.tries.len() { if marks(g.tries[i], w) != seen[i] { fits = false; break; } }
+        if fits { can.push(w); for c in w { many["" + c] = (many["" + c] ?? 0) + 1; } }
+    } }
+    let best = g.word; let most = -1;
+    for w in can { let n = 0; let had = ""; for c in w { if !had.contains(c) { n += many["" + c]; had += c; } } if n > most { most = n; best = w; } }
+    best
+}
+fn next_press() {
+    if this.turning() { return (); }
+    if over(this.more) { if this.end_seen != true { this.end_seen = true; return ["wait", 3.5]; } return "next"; }
+    if this.plan == "" { this.plan = this.best_guess(); return ["wait", 1.3]; }
+    if this.typed.len() < 5 { return #{ act: ["spot", this.plan.sub_string(this.typed.len(), 1)], aim: 0.3, rest: 0.1 }; }
+    this.plan = "";
+    #{ act: ["spot", "enter"], aim: 0.4, rest: 0.4 }
 }
 
 /* ---- Drawing ---- */
@@ -294,7 +322,8 @@ fn draw_end(g) {
     let won = solved(g);
     rect(0.04, 0.94, 0.92, 0.455, 0.06, "deep");
     rect(0.055, 0.955, 0.89, 0.425, 0.048, "milk");
-    text(if won { ["In one? Wow!", "Two tries! Amazing!", "You found it!", "You found it!", "You found it!", "Just in time!"][g.tries.len() - 1] } else { "The word was" }, 0.5, 1.01, 0.058, if won { "good" } else { "ink" });
+    let found = if demo() { "Found it!" } else { "You found it!" };
+    text(if won { ["In one? Wow!", "Two tries! Amazing!", found, found, found, "Just in time!"][g.tries.len() - 1] } else { "The word was" }, 0.5, 1.01, 0.058, if won { "good" } else { "ink" });
     if won { text(if this.mode == "today" { "Your streak: " + this.streak_words() } else { "In " + g.tries.len() + if g.tries.len() == 1 { " try" } else { " tries" } }, 0.5, 1.115, 0.056, "ink"); }
     else { for i in 0..5 { letter_goo("was" + i, g.word.sub_string(i, 1), 0.245 + i * 0.102, 1.05, 0.1, 4); } }
     text(if this.mode == "today" { if won { "A new word comes at midnight" } else { "Playing counts too. Your streak: " + this.streak_words() } } else if won { "There's always another" } else { "A tricky one. The next is yours." }, 0.5, 1.187, 0.038, "ink");

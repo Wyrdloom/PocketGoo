@@ -105,6 +105,7 @@ fn share() { if this.screen == "show" { "Look at this pattern from Mirror Paint,
 /* ---- Time ---- */
 
 fn on_frame(seconds) {
+    if demo() { this.demo_frame(seconds); }
     if this.talk_frame(seconds) { return true; }
     this.time += seconds;
     this.note_frame(seconds);
@@ -233,7 +234,7 @@ fn gallery_show(one, x, y, size) { show_picture(one, x, y, size, #{ most: 540 })
 fn gallery_empty(x, y, size) { plain_oval(x, y, size, size, "#1a123c38"); ring(x + 0.01, y + 0.01, size - 0.02, size - 0.02, 0.004, "#ffffff30"); }
 fn draw_walls() {
     rect(0.03, 0.03, 0.13, 0.095, 0.045, "shade"); sign("arrow", 0.064, 0.047, 0.062, 0.062, "light", 180);
-    text("Your gallery", 0.52, 0.08, 0.07, "light");
+    text(if demo() { "The gallery" } else { "Your gallery" }, 0.52, 0.08, 0.07, "light");
     let tried = 0; for w in content("ways") { for one in this.pictures { if one.way == w[0] { tried += 1; break; } } }
     this.draw_gallery();
     let words = if this.pictures.len() == 0 { "Paintings you keep hang here" } else if tried == 8 { "Every mirror hangs here. How lovely!" } else { "Painted with " + tried + " of the 8 mirrors" };
@@ -244,7 +245,7 @@ fn draw_show() {
     // (It turns back to how it was painted when it stops)
     show_picture(this.shown, 0.045, 0.2, 0.91, #{ part: this.play, turn: glide("spin", this.turned), most: 7000, bright: 1.0 + wave(1.6, 0.0) * 0.25 });
     text(content("ways")[way_place(this.shown.way)][1], 0.5, 0.1, 0.08, "light");
-    let words = if this.code == "" { "Too full for a link, but it's all yours" } else { "The Share button sends this painting" };
+    let words = if demo() { "" } else if this.code == "" { "Too full for a link, but it's all yours" } else { "The Share button sends this painting" };
     text(words, 0.5, 1.21, 0.038, "light");
     draw_button(spot("", 0.03, 1.26, 0.46, 0.115, ""), "Watch again", "calm", true);
     draw_button(spot("", 0.51, 1.26, 0.46, 0.115, ""), if this.spin { "Hold still" } else { "Spin" }, "calm", true);
@@ -255,5 +256,31 @@ fn draw_show() {
 }
 fn draw() {
     if this.screen == "gallery" { this.draw_walls(); } else if this.screen == "show" { this.draw_show(); } else { this.draw_paint(); }
+    this.draw_demo_plan(content("inks")[this.art.color]);
     this.draw_talk();
+}
+
+/* ---- A demo: four paintings, each with another mirror, kept and hung in its gallery ---- */
+fn demo_frame(seconds) {
+    if this.auto != () && !this.demo_plays(seconds) { return; }
+    let n = if this.auto == () { 0 } else { this.auto.n + 1 };
+    if n % 4 == 0 { this.demo_open(n); this.told.push("start"); }
+    this.auto.n = n; this.auto.plan = demo_painting(n % 4);
+}
+// Points as [how far from the middle, degrees from straight up], on the paper
+fn rays(list) { let all = []; for p in list { let a = p[1] / 57.29578; all.push([0.5 + p[0] * sin(a), 0.5 - p[0] * cos(a)]); } all }
+fn demo_painting(n) {
+    let round = |from, r| { let all = []; for i in 0..13 { all.push([r, from + i * 30.0]); } all };
+    let twist = []; for i in 0..15 { twist.push([0.012 + i * 0.0085, i * 40.0]); }
+    // Each mirror, then its strokes as [brush, color, width, points], and the mirrors to try the same lines in
+    let one = [
+        [5, [["fill", 5, 1, [[0.1, 0], [0.2, 10], [0.34, 13], [0.46, 0], [0.34, -13], [0.2, -10], [0.1, 0]]], ["goo", 6, 2, [[0.14, 22.5], [0.26, 22.5], [0.36, 19], [0.45, 22.5]]], ["beads", 2, 1, [[0.17, 0], [0.28, 0], [0.4, 0]]], ["glow", 7, 1, [[0.48, 3], [0.43, 13], [0.48, 22.5]]], ["drip", 1, 2, [[0.03, 0], [0.07, 22]]]], [3, 6]],
+        [2, [["fill", 0, 1, [[0.05, 0], [0.24, -12], [0.46, 8], [0.38, 32], [0.18, 30], [0.05, 0]]], ["goo", 1, 2, [[0.12, 42], [0.28, 46], [0.45, 60]]], ["beads", 2, 1, [[0.17, 8], [0.3, 12], [0.4, 18]]], ["drip", 4, 1, [[0.43, -8], [0.38, -20]]], ["glow", 5, 1, [[0.2, 52], [0.33, 58], [0.42, 68]]]], [5, 1]],
+        [4, [["glow", 9, 1, [[0.03, 0], [0.25, 0], [0.47, 0]]], ["glow", 7, 1, [[0.28, 0], [0.42, 15]]], ["glow", 7, 1, [[0.16, 0], [0.29, 23]]], ["beads", 9, 1, [[0.32, 30], [0.46, 30]]], ["goo", 4, 1, [[0.13, 0], [0.15, 15], [0.13, 30]]]], [6, 0]],
+        [7, [["fill", 6, 1, round.call(0.0, 0.15)], ["goo", 1, 2, twist], ["beads", 7, 2, round.call(0.0, 0.155)]], [5]]
+    ][n];
+    let plan = [["spot", "way" + one[0]]];
+    for s in one[1] { plan += [["spot", "brush_" + s[0]], ["spot", "ink" + s[1]], ["spot", "wide" + s[2]], ["line", demo_curve(rays(s[3]))]]; }
+    for way in one[2] { plan += [["spot", "way" + way], ["wait", 1.4]]; }
+    plan + [["spot", "way" + one[0]], ["wait", 0.8], ["spot", "keep"], ["wait", 6.0], ["spot", "spin"], ["wait", 4.0], ["spot", "gallery"], ["wait", 2.0], ["spot", "back"], ["spot", "clean"], ["spot", "paper"]]
 }

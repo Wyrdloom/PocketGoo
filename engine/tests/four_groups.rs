@@ -158,8 +158,10 @@ fn one_away_is_told_and_the_same_four_cost_nothing_twice() {
     four[2] = groups[2].1[0].clone();
     choose(&mut player, &four);
     assert_eq!(player.state()["says"], "Not those four. Try others");
-    // A hint is told again for nothing until its group is found
-    for _ in 0..3 {
+    // A hint names two words, then what they share, and that again for nothing until the group is found
+    press_spot(&mut player, "hint");
+    assert_eq!(player.state()["says"], format!("{} and {} belong together", groups[0].1[0], groups[0].1[1]));
+    for _ in 0..2 {
         press_spot(&mut player, "hint");
         assert_eq!(player.state()["says"], format!("Look for: {}", groups[0].0));
     }
@@ -168,7 +170,13 @@ fn one_away_is_told_and_the_same_four_cost_nothing_twice() {
     press_spot(&mut player, "hint");
     assert_eq!(now(&player)["hints"], json!([0, 1]));
     assert_eq!(player.status().unwrap().share, "");
-    sort(&mut player);
+    choose(&mut player, &groups[1].1);
+    assert_eq!(player.state()["chosen"], json!([]));
+    choose(&mut player, &groups[2].1);
+    // The last four only need checking
+    assert_eq!(player.state()["chosen"].as_array().unwrap().iter().collect::<HashSet<_>>().len(), 4);
+    press_spot(&mut player, "check");
+    assert!(is_over(&player));
     let share = player.status().unwrap().share;
     assert_eq!(share.lines().next(), Some("Four Groups, December 24: 1 star"));
     assert_eq!(share.lines().count(), 7);

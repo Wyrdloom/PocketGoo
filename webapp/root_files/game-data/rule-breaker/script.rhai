@@ -352,6 +352,21 @@ fn status() { if this.on_map() { "" } else { this.trek_name() + ", " + this.name
 fn finished() { false }
 fn share() { let stars = this.trek_total(); if this.trek.screen == "end" && this.won > 0 { "I broke the rules of " + this.name + " in " + this.past.len() + " turns in Rule Breaker!" } else { stars + " stars in Rule Breaker!" } }
 
+/* ---- The demo ---- */
+
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    let next = this.trek_demo();
+    if next != () { return next; }
+    if this.won > 0 || this.book { return (); }
+    let first = this.past.len() == 0 && this.tip < 0;
+    this.tip = "urdlw".index_of(this.way.sub_string(this.past.len(), 1));
+    if first { return ["wait", 2.4]; }
+    if this.tip == 4 { return #{ act: ["spot", "wait"], aim: 0.4, rest: 0.2 }; }
+    let p = this.middle(this.all[this.those("1")[0]][1]); let s = this.size();
+    #{ act: ["press", p[0] + [0.0, s, 0.0, -s][this.tip], p[1] + [-s, 0.0, s, 0.0][this.tip]], aim: 0.35, rest: 0.2 }
+}
+
 /* ---- Drawing ---- */
 
 fn size() { min(0.94 / this.wide, 1.1 / this.deep) }

@@ -2,6 +2,7 @@
  "name": "Goo Split",
  "category": "Puzzle",
  "order": 31,
+ "demo": true,
  "icon": "scissors",
  "description": "Cut your goo in two to fit through cracks and hold doors open, then join up again. 40 rooms by hand, and more after them.",
  "keywords": "split, cut, join, size, weight, wind, scales, rooms, physics puzzle, switches, colors, story, levels, 2.5d",

@@ -91,11 +91,12 @@ fn minding_everybody_does_far_better() {
 
 #[test]
 fn a_day_ends_even_when_nobody_runs_the_lift() {
-    let mut game = at_day(7);
+    let mut game = at_day(8);
     for _ in 0..4000 { game.frame(0.05).unwrap(); }
     // Those who stepped in are still there, and all the others took the stairs
     let state = game.state();
     assert_eq!(state["sent"], state["plan"][1]);
+    assert_eq!(state["party"], true, "three came at once, and count toward the day's");
     assert!(state["goos"].as_array().unwrap().iter().all(|g| g["at"] == "ride"));
     let (stars, stairs) = work(&mut game, true);
     assert_eq!(stars, 1);

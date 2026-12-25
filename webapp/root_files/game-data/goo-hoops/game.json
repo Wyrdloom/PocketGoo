@@ -32,6 +32,7 @@
     "keep": true,
     "two_pads": true,
     "two_players": true,
+    "demo": true,
     "start_over": "Go back to the first show? You'll lose your stars.",
     "settings": {},
     "levels": [],
@@ -66,6 +67,7 @@
         "big": "#a06ae8"
     },
     "sounds": {
+  "cheer": {"wave": "noise", "from": 700, "to": 1500, "time": 1.4, "volume": 0.3, "rise": 0.25, "hold": 0.3, "muffle": 2600},
         "toss": {"wave": "sine", "from": 260, "to": 720, "time": 0.18, "volume": 0.28},
         "rim": {"wave": "triangle", "from": 900, "to": 640, "time": 0.1, "volume": 0.2},
         "thud": {"wave": "sine", "from": 170, "to": 80, "time": 0.12, "volume": 0.22},

@@ -8,11 +8,14 @@
         "Dark goos follow the path to your crystal. Each one that gets there costs you hearts.",
         "Choose a tower at the bottom, then tap a free square to place it. Towers cost crystals.",
         "Cannons hit one goo at a time, slimers slow down a whole group, and wizards hit hard from far away. New towers join you as you go.",
-        "Tap a tower to upgrade or sell it. Its circle shows how far it reaches.",
+        "Tap a tower to upgrade or sell it. Its circle shows how far it reaches. For its best level, you choose one of two ways.",
         "Every goo you stop gives you crystals. Call the next wave early for a few more. Stop the last wave to win, with more stars for more hearts.",
-        "Lamps join in the swamp. They don't shoot, but every tower right beside one shoots faster."
+        "Lamps join in the swamp. They don't shoot, but every tower right beside one shoots faster.",
+        "Popping goos fills the cloud at the top. When it's full, tap it, and goo rains on the ones closest to your crystal."
     ],
     "tips": [
+        "Beside the countdown, you can see who comes in the next wave.",
+        "A golden goo tries to slip past now and then. It takes no hearts, and it drops a lot of crystals if you catch it.",
         "Towers inside a bend can reach the path twice.",
         "Put a slimer in front of your cannons, so goos spend longer in their reach.",
         "Two upgraded towers in a good place beat four in poor ones.",
@@ -21,7 +24,7 @@
         "The map button takes you back to any of the eight maps, to win more stars.",
         "After the eighth map, there's always another. They get harder as you go."
     ],
-    "keys": "Move between squares with the arrow keys and press Enter to place or choose. 1 to 4 pick a tower, N calls the next wave, F goes faster, M opens the map, and R skips the story.",
+    "keys": "Move between squares with the arrow keys and press Enter to place or choose. 1 to 4 pick a tower, N calls the next wave, F goes faster, M opens the map, and R lets the goo rain fall, or skips the story.",
     "pad_how": "Move between squares with the stick or D-pad and press A to place or choose. RB goes to the buttons and back, Y calls the next wave, and X goes faster.",
     "pad": {
         "x": "f",
@@ -33,6 +36,7 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "solved": "The crystals are safe!",
     "settings": {
         "hearts": 20
@@ -206,6 +210,8 @@
         ]
     },
     "sounds": {
+        "rain": { "wave": "noise", "from": 1800, "to": 500, "time": 0.9, "volume": 0.35 },
+        "full": { "wave": "triangle", "from": 520, "to": 1040, "time": 0.25, "volume": 0.3 },
         "place": {
             "wave": "sine",
             "from": 300,

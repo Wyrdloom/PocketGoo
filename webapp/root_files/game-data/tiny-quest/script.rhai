@@ -76,7 +76,11 @@ fn on_frame(seconds) {
 fn finished() { false }
 fn status() {
     let n = this.found.len();
-    #{ text: "" + n + " of " + this.ends_all() + " endings", share: if n > 0 { "I've found " + n + " of " + this.ends_all() + " endings in Tiny Quest, and every one's a good one." } else { "" } }
+    "" + n + " of " + this.ends_all() + " endings"
+}
+fn share() {
+    let n = this.found.len();
+    if n > 0 { "I've found " + n + " of " + this.ends_all() + " endings in Tiny Quest, and every one's a good one." } else { "" }
 }
 
 /* ---- Buttons ---- */
@@ -463,4 +467,22 @@ fn draw_cover() {
         if on { sign(e[2], b.x + b.w / 2.0 - 0.04, b.y + 0.014, 0.08, 0.08, mix(c, "#2b2340", 0.25)); text_box(e[1], b.x + 0.015, b.y + 0.1, b.w - 0.03, 0.076, 0.034, "ink"); } else { text("?", b.x + b.w / 2.0, b.y + b.h / 2.0, 0.09, "#6a45e870"); }
     }
     for s in this.spots() { if s.id == "read" { draw_button(s, "Read the tale", paint("button"), true); } else if s.id == "shelf" { rect(s.x, s.y, s.w, s.h, 0.04, paint("button")); sign("arrow", s.x + 0.028, s.y + 0.028, 0.064, 0.064, "light", 180); } }
+}
+
+/* ---- A demo ---- */
+// A tale is taken from the shelf and read to one of its endings, and each page stays for as long as it takes to read
+
+fn watch_start() { this.told = content("tale").keys(); this.talk = []; this.tale = random(content("tales").len()); this.acts = -1; }
+fn next_press() {
+    if this.screen == "shelf" { return #{ act: ["spot", "book" + this.tale], aim: 1.4 }; }
+    if this.screen == "cover" { return #{ act: ["spot", "read"], aim: 2.4 }; }
+    let p = this.now();
+    if this.acts != this.way.len() { this.acts = this.way.len(); return ["wait", 1.0 + p.text.len() * 0.032]; }
+    // (Then the next book on the shelf, so none is told again before the others)
+    if p.end != () && this.found.len() >= content("tales").len() { return "next"; }
+    if p.end != () { this.tale = (this.tale + 1) % content("tales").len(); this.screen = "shelf"; this.way = []; this.acts = -1; sound("turn"); return ["wait", 0.6]; }
+    // (Never back to a page that's been read)
+    let all = []; for i in 0..p.picks.len() { let k = p.picks[i]; if (k.needs == () || this.has.contains(k.needs)) && !this.way.some(|w| w[0] == k.to) { all.push(i); } }
+    if all.is_empty() { return "next"; }
+    #{ act: ["spot", "pick" + all[random(all.len())]], aim: 1.4 }
 }

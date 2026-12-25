@@ -1,4 +1,5 @@
-// Turned Around. Figures are lists of blocks. `q.top` is the one to look for among `q.options`.
+// Turned Around. Figures are lists of blocks. `q.top` is the one to look for among `q.options`, or its mirror image when
+// `q.flips` says so. `q.spin` is how it turns to be the answer: around which way, and how far.
 
 /* ---- Ten questions, as every quiz has them. ask() makes `q`, with its `options`, the `answer` among them, and `why` ---- */
 
@@ -7,6 +8,7 @@ fn spots() { this.quiz_spots() }
 fn on_key(key) { this.quiz_key(key) }
 fn on_spot(id) { this.quiz_spot(id) }
 fn on_frame(seconds) { this.quiz_frame(seconds) }
+fn next_press() { this.quiz_demo() }
 fn finished() { this.quiz_end() }
 fn status() { this.quiz_status() }
 
@@ -68,16 +70,9 @@ fn settled(list) {
     out
 }
 
-// The same for every way it's turned
-fn form_of(list) {
-    let best = ();
-    for way in 0..24 {
-        let s = settled(turned(list, way));
-        if best == () { best = s; continue; }
-        for i in 0..s.len() { if s[i] != best[i] { if s[i] < best[i] { best = s; } break; } }
-    }
-    best
-}
+// Every way it can lie. Two figures are the same when one is among the other's
+fn forms_of(list) { let all = #{}; for way in 0..24 { all["" + settled(turned(list, way))] = true; } all }
+fn is_one_of(list, forms) { forms.contains("" + settled(list)) }
 
 fn mirrored(list) { let out = []; for p in list { out.push([-p[0], p[1], p[2]]); } out }
 
@@ -104,7 +99,7 @@ fn shown(list, not) {
         let t = turned(list, w);
         if not != () && settled(t) == not { continue; }
         let c = clear(t);
-        if c > most { most = c; best = t; if c >= list.len() * 2 - 1 { break; } }
+        if c > most { most = c; best = [t, w]; if c >= list.len() * 2 - 1 { break; } }
     }
     best
 }
@@ -113,17 +108,17 @@ fn ask(hard, at) {
     let many = [4, 5, 6][hard] + (if at > [1, 4, 5][hard] { 1 } else { 0 });
     for tries in 0..60 {
         let first = grown(many);
-        let form = form_of(first);
+        let form = forms_of(first);
         let other = mirrored(first);
         // (A figure that is its own mirror image would have two right answers)
-        if form_of(other) == form { continue; }
+        if is_one_of(other, form) { continue; }
         let top = shown(first, ());
         if top == () { continue; }
-        let same = shown(first, settled(top));
+        let same = shown(first, settled(top[0]));
         let flip = shown(other, ());
         if same == () || flip == () { continue; }
-        let options = [same, flip];
-        let forms = [form, form_of(flip)];
+        let options = [same[0], flip[0]];
+        let forms = [form, forms_of(other)];
         // Two more with a block somewhere else, or on medium and hard, another mirror image
         for more in 0..40 {
             if options.len() == 4 { break; }
@@ -135,20 +130,63 @@ fn ask(hard, at) {
             if l.contains(to) { continue; }
             l.push(to);
             if !joined(l) { continue; }
-            let f = form_of(l);
-            if forms.contains(f) { continue; }
+            let known = false;
+            for f in forms { if is_one_of(l, f) { known = true; break; } }
+            if known { continue; }
             let s = shown(l, ());
             if s == () { continue; }
-            forms.push(f); options.push(s);
+            forms.push(forms_of(l)); options.push(s[0]);
         }
         if options.len() < 4 { continue; }
         let order = shuffled([0, 1, 2, 3]);
         let list = [];
         for i in order { list.push(options[i]); }
-        let mirror = order.index_of(1);
-        return #{ top: top, options: list, answer: order.index_of(0), mirror: mirror, why: "Picture " + (mirror + 1) + " is its mirror image. The other two have a block out of place.", key: "" + settled(top) };
+        // Every third one on medium and hard asks for the mirror image instead
+        let flips = hard > 0 && at % 3 == 1;
+        let one = order.index_of(0); let two = order.index_of(1);
+        let from = turned([[1, 0, 0], [0, 1, 0], [0, 0, 1]], top[1]);
+        let to = turned([[1, 0, 0], [0, 1, 0], [0, 0, 1]], if flips { flip[1] } else { same[1] });
+        return #{
+            top: top[0], options: list, answer: if flips { two } else { one }, flips: flips, spin: spin(from, to), over: from[0], show: if flips { 3.0 } else { 2.4 },
+            why: if flips { "Picture " + (one + 1) + " is the same one, only turned." } else { "Picture " + (two + 1) + " is its mirror image." } + " The other two have a block out of place.",
+            nudge: "Follow it from one end. At which bend do they part?", key: "" + flips + settled(top[0])
+        };
     }
     throw "No figure could be made";
+}
+
+// The one turn that takes three directions to three others: [x, y, z] to turn around, and how far
+fn spin(from, to) {
+    let same = 0; let way = [0.0, 0.0, 0.0];
+    for i in 0..3 {
+        let a = from[i]; let b = to[i];
+        same += a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        way[0] += a[1] * b[2] - a[2] * b[1]; way[1] += a[2] * b[0] - a[0] * b[2]; way[2] += a[0] * b[1] - a[1] * b[0];
+    }
+    if same == 3 { return [0.0, 1.0, 0.0, 0.0]; }
+    // (Half a turn has no side it goes to, so it's between any of them and where it ends)
+    if same == -1 { for i in 0..3 { let sum = [0.0, 0.0, 0.0]; let any = false; for k in 0..3 { sum[k] += from[i][k] + to[i][k]; if sum[k] != 0.0 { any = true; } } if any { way = sum; break; } } }
+    let long = sqrt(way[0] * way[0] + way[1] * way[1] + way[2] * way[2]);
+    [way[0] / long, way[1] / long, way[2] / long, acos((same - 1) / 2.0)]
+}
+
+// The figure at the top on its way to being the answer, from 0 to 1. A mirror image goes through itself first
+fn moving(q, part) {
+    let s = q.spin; let out = [];
+    let over = if q.flips { quiz_ease(min(part * 2.0, 1.0)) } else { 0.0 };
+    let a = s[3] * quiz_ease(if q.flips { max(part * 2.0 - 1.0, 0.0) } else { part });
+    for p in q.top {
+        let v = [p[0] * 1.0, p[1] * 1.0, p[2] * 1.0];
+        let m = q.over; let d = (v[0] * m[0] + v[1] * m[1] + v[2] * m[2]) * 2.0 * over;
+        for k in 0..3 { v[k] -= d * m[k]; }
+        let d = (v[0] * s[0] + v[1] * s[1] + v[2] * s[2]) * (1.0 - cos(a));
+        out.push([
+            v[0] * cos(a) + (s[1] * v[2] - s[2] * v[1]) * sin(a) + s[0] * d,
+            v[1] * cos(a) + (s[2] * v[0] - s[0] * v[2]) * sin(a) + s[1] * d,
+            v[2] * cos(a) + (s[0] * v[1] - s[1] * v[0]) * sin(a) + s[2] * d
+        ]);
+    }
+    out
 }
 
 fn joined(list) {
@@ -159,33 +197,37 @@ fn joined(list) {
 }
 
 fn quiz_name(list, i) { "Figure " + (i + 1) }
-fn quiz_says(q) { "Which figure is the same as the one at the top, only turned?" }
+fn quiz_says(q) { if q.flips == true { "Which figure is the mirror image of the one at the top?" } else { "Which figure is the same as the one at the top, only turned?" } }
 
 // Draws a figure with its middle at a place on the board
-fn figure(list, x, y, size, color) {
+fn figure(list, x, y, size, color) { figure(list, x, y, size, color, 0.07); }
+fn figure(list, x, y, size, color, round) {
     let mid = [0.0, 0.0, 0.0];
     for p in list { for k in 0..3 { mid[k] += p[k] * 1.0 / list.len(); } }
     // (Its middle on the screen, rather than in space)
     let at = place((x - 0.5) * 10.0, (0.75 - y) * 10.0);
-    for p in list { solid_block(#{ x: at[0] + (p[0] - mid[0]) * size, y: at[1] + (p[1] - mid[1]) * size, z: at[2] + (p[2] - mid[2]) * size, w: size * 0.97, h: size * 0.97, d: size * 0.97, round: size * 0.07, color: color }); }
+    for p in list { solid_block(#{ x: at[0] + (p[0] - mid[0]) * size, y: at[1] + (p[1] - mid[1]) * size, z: at[2] + (p[2] - mid[2]) * size, w: size * 0.97, h: size * 0.97, d: size * 0.97, round: size * round, color: color }); }
 }
 
 fn draw() {
     if this.quiz_top() { return; }
     look();
     let q = this.q;
-    figure(q.top, 0.5, 0.355, 0.86, "block");
+    // Once it's answered, it turns until it looks like the answer. (Its blocks are round on the way, since they can't lean)
+    let part = if this.picked < 0 || q.spin == () { 0.0 } else { limit((this.quiz_shown() - 0.2) / (q.show - 1.0), 0.0, 1.0) };
+    if part > 0.0 { figure(moving(q, part), 0.5, 0.355, 0.86, "block", if part < 1.0 { 0.07 + min(min(part, 1.0 - part) * 4.0, 1.0) * 0.36 } else { 0.07 }); } else { figure(q.top, 0.5, 0.355, 0.86, "block"); }
     let b = quiz_boxes();
     this.outlines();
-    this.quiz_host("Which one is the same, only turned?");
-    for i in 0..4 { figure(q.options[i], b[i][0] + b[i][2] / 2, b[i][1] + b[i][3] / 2, 0.6, if this.picked < 0 { "block2" } else if i == q.answer { "right" } else if i == this.picked { "wrong" } else { "block2" }); }
+    this.quiz_host(if q.flips == true { "Which one is its mirror image?" } else { "Which one is the same, only turned?" });
+    for i in 0..4 { figure(q.options[i], b[i][0] + b[i][2] / 2, b[i][1] + b[i][3] / 2, 0.6, if this.picked < 0 { "block2" } else if i == q.answer { "right" } else if i == this.picked { "wrong" } else if this.quiz_is_out(i) { "soft" } else { "block2" }); }
 }
 
 // The boxes are only outlines here, since flat things are drawn over the blocks
 fn outlines() {
     let b = quiz_boxes();
     rect(0.2, 0.125, 0.6, 0.46, 0.05, "glassy");
-    for i in 0..4 { let c = b[i]; ring_box(c, this.quiz_mark(i)); text("" + (i + 1), c[0] + 0.04, c[1] + 0.045, 0.045, "light"); }
+    if this.q.flips == true { badge("Mirror image", 0.3, 0.12, 0.4); }
+    for i in 0..4 { let c = b[i]; ring_box(c, this.quiz_mark(i)); if this.quiz_is_out(i) && i != this.picked { sign("cross", c[0] + c[2] - 0.085, c[1] + 0.02, 0.065, 0.065, "wrong"); } text("" + (i + 1), c[0] + 0.04, c[1] + 0.045, 0.045, "light"); }
 }
 
 fn ring_box(c, color) { line(c[0] + 0.03, c[1], c[0] + c[2] - 0.03, c[1], 0.01, color); line(c[0] + 0.03, c[1] + c[3], c[0] + c[2] - 0.03, c[1] + c[3], 0.01, color); line(c[0], c[1] + 0.03, c[0], c[1] + c[3] - 0.03, 0.01, color); line(c[0] + c[2], c[1] + 0.03, c[0] + c[2], c[1] + c[3] - 0.03, 0.01, color); line(c[0], c[1] + 0.03, c[0] + 0.03, c[1], 0.01, color); line(c[0] + c[2] - 0.03, c[1], c[0] + c[2], c[1] + 0.03, 0.01, color); line(c[0], c[1] + c[3] - 0.03, c[0] + 0.03, c[1] + c[3], 0.01, color); line(c[0] + c[2] - 0.03, c[1] + c[3], c[0] + c[2], c[1] + c[3] - 0.03, 0.01, color); }

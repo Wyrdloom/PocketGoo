@@ -10,22 +10,27 @@
         "Splats take a moment to arrive, so tap a little ahead of where a blob is going.",
         "Each slingshot has only so many splats for a wave, shown under it.",
         "Purple blobs split into three on the way down, and dark ones need two bursts. Catch a falling star for a little help.",
-        "You get points for every house and splat you have left after a wave. When the last house is gone, the village has fallen."
+        "Let friends on parachutes land. They rebuild a house, or give you 100 points.",
+        "You get points for every house and splat you have left after a wave. If the last house falls, you try the same wave again."
     ],
     "tips": [
+        "The map takes you back to any wave for the stars you missed.",
         "Wait until two or three blobs are close together, and catch them with one burst.",
         "Pop the purple ones high up, before they split.",
         "A blob that's going to land on an empty lot does no harm. Let it.",
-        "The outer slingshots are faster at reaching the corners."
+        "The outer slingshots are faster at reaching the corners.",
+        "One splat that pops five blobs gives a splat back to every slingshot.",
+        "Every fifth wave brings a giant. Its lights show how many more bursts it needs."
     ],
-    "keys": "Move the sight with the arrow keys and press Space to launch.",
-    "pad_how": "Move the sight with the stick or D-pad. A launches.",
+    "keys": "Move the sight with the arrow keys and press Space to launch. M opens the map.",
+    "pad_how": "Move the sight with the stick or D-pad. A launches. Y opens the map.",
     "pad": {
         "a": " ",
-        "rb": ""
+        "rb": "", "y": "m"
     },
     "background": "night",
     "height": 1.5,
+    "demo": true,
     "undo": false,
     "daily": false,
     "timer": false,
@@ -72,7 +77,10 @@
         "shade": "#120f33c8",
         "button": "#2f6fb3",
         "bad": "#b3303a",
-        "sight": "#ffffff"
+        "boss": "#d63fa8", "sight": "#ffffff",
+        "night_1": "#0f2f4f", "night2_1": "#1f5f7f", "dusk_1": "#58b09a", "hill_1": "#1c4a5f", "hill2_1": "#153a4c",
+        "night_2": "#331748", "night2_2": "#7a2f62", "dusk_2": "#ee8455", "hill_2": "#4a2450", "hill2_2": "#391b40",
+        "night_3": "#101436", "night2_3": "#26407f", "dusk_3": "#7fa2e2", "hill_3": "#2f4a80", "hill2_3": "#233a68"
     },
     "sounds": {
         "go": {

@@ -26,7 +26,7 @@ Tap the rings to send out a ping. For a moment you see the rock, and everything 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/goo-submarine/3.webp" ratio="0.625">
 
-Pink arrows after a ping point to the closest lost friend. Swim up to one, and it holds on to your line.
+Arrows with a heart after a ping point to the closest lost friend. Swim up to one, and it holds on to your line.
 
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/goo-submarine/4.webp" ratio="0.625">
@@ -68,7 +68,7 @@ With a controller, on a phone or a computer: steer with the stick or D-pad, and 
 - Light the corals on your way down. They show you the way back.
 - Wait until an eel has gone home before you ping again.
 - Everything you hear can be seen as well, so you can play with the sound off.
-- With all friends in tow, golden arrows point home.
+- With all friends in tow, arrows with a house point home.
 
 </webui-content>
 </webui-tabs>

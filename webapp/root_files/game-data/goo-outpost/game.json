@@ -11,7 +11,8 @@
         "When the day runs out, red goos land and come for the lighthouse. Towers fire at them, and so does your goo when it's close.",
         "Every night has a name and something new, such as fog, thieves, or shields. In fog, a tower sees far only while you stand near it.",
         "The more of the lighthouse is left in the morning, the more stars you get. If its light goes out, you try that day again.",
-        "The map takes you back to any night you've reached, to try for more stars. Hold out for ten nights, and the ship comes."
+        "The map takes you back to any night you've reached, to try for more stars. Hold out for ten nights, and the ship comes.",
+        "Every day a crate washes up, and from the second day on, somebody is lost out there. Follow the star and the heart. Whoever you find carries, throws, and stays."
     ],
     "tips": [
         "Build a lumber hut early, since it works all day and all night.",
@@ -35,6 +36,7 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Go back to the first night? You'll lose your stars and everything you've built.",
     "settings": {
         "day": 32
@@ -188,6 +190,16 @@
     "pieces": [],
     "category": "Strategy",
     "content": {
+        "strays": [
+            {"color": "shot", "wears": ["sprout"], "says": "I was so lost! Thank you!"},
+            {"color": "gold", "wears": ["scarf"], "says": "A light! And a friend!"},
+            {"color": "petal", "wears": ["bow"], "says": "I'll carry the wood!"},
+            {"color": "wick", "wears": ["glasses"], "says": "I read about lighthouses!"},
+            {"color": "leaves2", "wears": ["beanie"], "says": "It's cold out there. Brr!"},
+            {"color": "shot", "wears": ["straw_hat"], "says": "I came by raft. It sank."},
+            {"color": "quick", "wears": ["bow_tie"], "says": "I throw quite well, you know."},
+            {"color": "tansy", "wears": ["flowers"], "says": "Where you go, I go!"}
+        ],
         "nights": [
             {
                 "name": "First Light",

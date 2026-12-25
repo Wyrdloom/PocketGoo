@@ -586,6 +586,17 @@ fn next_why() {
     if is_solved(step.d) { this.why.done = true; }
 }
 
+/* ---- What a demo does: made cases, worked out a step at a time as hints explain them ---- */
+fn watch_start() { this.hush(); this.open_made(if random(2) == 0 { "medium" } else { "large" }, true); }
+fn next_press() {
+    if this.screen != "play" { return (); }
+    let g = this.g();
+    if g.over { if this.tone == "seen" { return "next"; } this.tone = "seen"; return ["wait", 3.5]; }
+    if g.did >= 0 && !g.marks.contains(0) { this.quiet_now(); return #{ act: ["spot", "check"], aim: 0.9 }; }
+    this.hint_now(); this.games[this.mode].helps = 0;
+    ["wait", limit(this.says.len() * 0.035, 2.0, 4.0)]
+}
+
 /* ---- What can be pressed ---- */
 
 fn high() { 1.6 }

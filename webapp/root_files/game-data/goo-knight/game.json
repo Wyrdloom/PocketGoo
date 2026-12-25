@@ -26,6 +26,7 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Go back to the first stage? You'll lose your stars and friends.",
     "settings": {
         "begin": 10

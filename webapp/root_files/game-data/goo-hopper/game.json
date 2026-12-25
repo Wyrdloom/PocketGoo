@@ -2,16 +2,20 @@
     "name": "Goo Hopper",
     "order": 1,
     "icon": "arrow",
-    "description": "Hop from ledge to ledge as the ground speeds up. How far can you get?",
+    "description": "Hop from ledge to ledge through five lands, over springs, cracks, and lifts, as the ground speeds up. How far can you get?",
     "keywords": "runner, jumping, platforms, endless",
     "how": [
         "Tap anywhere to hop.",
         "Tap again while you're in the air for a second hop.",
-        "Land on the ledges. A fall ends the run, and it gets faster as you go."
+        "Land on the ledges, and gather berries on the way. Golden ones take both hops, and count as three.",
+        "A bubble brings you back up after a fall. Ten berries make another. A fall with no bubble left ends the run.",
+        "Toadstools throw you far, cracked ledges soon give way, and ledges with lamps go up and down."
     ],
     "tips": [
         "Save the second hop. It's your rescue when the first one falls short.",
-        "Look ahead to the next ledge and not at your goo, more so as it speeds up."
+        "Look ahead to the next ledge and not at your goo, more so as it speeds up.",
+        "Run right over a toadstool instead of hopping past it. The gap after one is wide.",
+        "In a bubble, tap to pop it early when there's a good ledge below."
     ],
     "keys": "Press Space or the up arrow to hop.",
     "pad_how": "Press A to hop.",
@@ -21,15 +25,31 @@
     "height": 1.3,
     "settings": { "speed": 0.5, "fastest": 1.0, "hop": 1.15, "gravity": 3.6 },
     "levels": [],
-    "colors": { "backdrop": "#bfe4ff", "sky": "#cfeaf7", "sea": "#3fa5e6", "grass": "#6fbf3f", "dirt": "#b48a6a", "trunk": "#85532f", "leaves": "#4f9a3f", "goo": "#e2574c", "ink": "#3a2d3f" },
+    "content": {
+        "lands": [
+            { "name": "The Meadow", "kinds": [], "grass": "#6fbf3f", "leaves": "#4f9a3f", "dirt": "#b48a6a" },
+            { "name": "Toadstool Wood", "kinds": ["spring"], "grass": "#3fa56a", "leaves": "#2f8f7a", "dirt": "#8a7a9a" },
+            { "name": "Crumbling Cliffs", "kinds": ["crumb"], "grass": "#e0a63c", "leaves": "#e2743c", "dirt": "#a8664a" },
+            { "name": "The Lifts", "kinds": ["lift"], "grass": "#d3ecf5", "leaves": "#8fc4dc", "dirt": "#8fa0c0" },
+            { "name": "Candy Hills", "kinds": ["spring", "crumb", "lift"], "grass": "#f29ac8", "leaves": "#c77be8", "dirt": "#b46a94" }
+        ]
+    },
+    "colors": { "backdrop": "#bfe4ff", "sky": "#cfeaf7", "sea": "#3fa5e6", "grass": "#6fbf3f", "dirt": "#b48a6a", "trunk": "#85532f", "leaves": "#4f9a3f", "berry": "#e0305a", "gold": "#ffc83d", "goo": "#e2574c", "ink": "#3a2d3f" },
     "pictures": {},
     "sounds": {
         "hop": { "wave": "sine", "from": 300, "to": 560, "time": 0.14, "volume": 0.35 },
         "again": { "wave": "sine", "from": 420, "to": 760, "time": 0.14, "volume": 0.35 },
+        "eat": { "wave": "sine", "from": 520, "to": 880, "time": 0.09, "volume": 0.3 },
+        "gold": { "wave": "sine", "from": 660, "to": 1320, "time": 0.2, "volume": 0.4 },
+        "bubble": { "wave": "triangle", "from": 392, "to": 988, "time": 0.35, "volume": 0.35 },
+        "pop": { "wave": "sine", "from": 900, "to": 400, "time": 0.1, "volume": 0.35 },
+        "spring": { "wave": "triangle", "from": 180, "to": 720, "time": 0.28, "volume": 0.4 },
+        "crack": { "wave": "square", "from": 130, "to": 70, "time": 0.14, "volume": 0.14 },
         "splat": { "wave": "sawtooth", "from": 220, "to": 60, "time": 0.35, "volume": 0.3 }
     },
     "pieces": [],
     "category": "Arcade",
+    "demo": true,
     "undo": false,
     "daily": false,
     "timer": false

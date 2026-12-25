@@ -4,8 +4,9 @@ use crate::{
     solids::{SHELLS, Solids, noise},
 };
 use fabric_engine_web::{Align, Earth, Item, Kind, Scene, Shape, Text};
+use std::{cell::RefCell, collections::HashMap, ops::Deref};
 use wasm_bindgen::{JsCast, JsValue};
-use web_sys::{OffscreenCanvas, WebGl2RenderingContext as Gl, WebGlBuffer, WebGlContextAttributes, WebGlFramebuffer, WebGlProgram, WebGlTexture, WebGlVertexArrayObject};
+use web_sys::{OffscreenCanvas, WebGl2RenderingContext as Gl, WebGlBuffer, WebGlContextAttributes, WebGlFramebuffer, WebGlProgram, WebGlTexture, WebGlUniformLocation, WebGlVertexArrayObject};
 
 /// Numbers sent for each shape or letter: its box, its color, how it's drawn, and more on that.
 const EACH: usize = 16;
@@ -34,7 +35,31 @@ pub struct Look {
     pub time: f32,
 }
 
-pub fn program(gl: &Gl, vertex: &str, fragment: &str) -> Result<WebGlProgram, JsValue> {
+/// A program that remembers where its numbers go, since asking WebGL by name every frame is slow.
+pub struct Program {
+    made: WebGlProgram,
+    places: RefCell<HashMap<String, Option<WebGlUniformLocation>>>,
+}
+
+impl Program {
+    pub fn at(&self, gl: &Gl, name: &str) -> Option<WebGlUniformLocation> {
+        if let Some(place) = self.places.borrow().get(name) {
+            return place.clone();
+        }
+        let place = gl.get_uniform_location(&self.made, name);
+        self.places.borrow_mut().insert(name.into(), place.clone());
+        place
+    }
+}
+
+impl Deref for Program {
+    type Target = WebGlProgram;
+    fn deref(&self) -> &WebGlProgram {
+        &self.made
+    }
+}
+
+pub fn program(gl: &Gl, vertex: &str, fragment: &str) -> Result<Program, JsValue> {
     let program = gl.create_program().ok_or("WebGL2 has no program to give")?;
     for (kind, source) in [(Gl::VERTEX_SHADER, vertex), (Gl::FRAGMENT_SHADER, fragment)] {
         let shader = gl.create_shader(kind).ok_or("WebGL2 has no shader to give")?;
@@ -49,14 +74,14 @@ pub fn program(gl: &Gl, vertex: &str, fragment: &str) -> Result<WebGlProgram, Js
     if !gl.get_program_parameter(&program, Gl::LINK_STATUS).is_truthy() {
         return Err(gl.get_program_info_log(&program).unwrap_or_default().into());
     }
-    Ok(program)
+    Ok(Program { made: program, places: RefCell::default() })
 }
 
 /// Draws a game on a canvas with WebGL2: everything flat in one draw call, over any solid things.
 pub struct Renderer {
     canvas: OffscreenCanvas,
     gl: Gl,
-    program: WebGlProgram,
+    program: Program,
     layout: WebGlVertexArrayObject,
     buffer: WebGlBuffer,
     letters: Letters,
@@ -147,8 +172,8 @@ impl Renderer {
         }
         // Tells one plank's grain from another's. (Never by its place in the list, which changes when something before it goes. A
         // pool's lumps go by where it is)
-        let seed = if s.kind == Kind::Pool { 0.0 } else { ((s.w * 7.3 + s.h * 13.1) * 31.0) % 97.0 };
-        self.data.extend([round, kind, if s.sunk { 2.0 } else { f32::from(u8::from(s.plain)) }, seed]);
+        let seed = if let Some(top) = s.earthy { top } else if s.kind == Kind::Pool { 0.0 } else { ((s.w * 7.3 + s.h * 13.1) * 31.0) % 97.0 };
+        self.data.extend([round, kind, if s.earthy.is_some() { 3.0 } else if s.sunk { 2.0 } else { f32::from(u8::from(s.plain)) }, seed]);
         let more = if s.soft > 0.0 { [s.soft, 0.0] } else { s.third };
         self.data.extend([s.angle, s.line, more[0], more[1]]);
     }
@@ -264,7 +289,7 @@ impl Renderer {
         // (from(slice) copies the numbers, so nothing holds a view of memory that may move)
         gl.buffer_data_with_array_buffer_view(Gl::ARRAY_BUFFER, &numbers, Gl::DYNAMIC_DRAW);
         gl.use_program(Some(&self.program));
-        let at = |name: &str| gl.get_uniform_location(&self.program, name);
+        let at = |name: &str| self.program.at(gl, name);
         gl.active_texture(Gl::TEXTURE1);
         gl.bind_texture(Gl::TEXTURE_2D, Some(&self.noise));
         gl.active_texture(Gl::TEXTURE0);

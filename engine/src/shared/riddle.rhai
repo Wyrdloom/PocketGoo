@@ -69,3 +69,15 @@ fn draw_way(x, y, z, way, color) {
         for n in -2..=2 { let back = abs(n) * 0.09; solid_ball(#{ x: mx - d[0] * back + d[1] * n * 0.1, y: y, z: mz - d[1] * back + d[0] * n * 0.1, size: 0.16, color: color, look: "glow" }); }
     }
 }
+
+// For a puzzle on a grid with a Hint button at the bottom left: a few words beside the button, cells ringed in a color that
+// breathes, and how many hints it took, for the end
+fn draw_nudge(words) {
+    let y = view_height() - 0.122;
+    rect(0.25, y, 0.735, 0.11, 0.035, paint("panel"));
+    text_box(words, 0.27, y + 0.004, 0.695, 0.1, 0.042, paint("ink"));
+}
+fn ring_cells(cells, color) {
+    for at in cells { let c = cell(at[0], at[1]); let by = c.w * (0.03 + 0.03 * wave(1.6, 0)); frame(c.x - by, c.y - by, c.w + by * 2.0, c.h + by * 2.0, c.w * 0.22, 0.014, color); }
+}
+fn with_hints(n) { if n == () || n == 0 { "" } else if n == 1 { " With 1 hint." } else { " With " + n + " hints." } }

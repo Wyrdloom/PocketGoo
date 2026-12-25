@@ -69,7 +69,8 @@ With a controller, on a phone or a computer: aim up and down with the stick or D
 - A high, slow shot drops behind a wall.
 - A bouncy goo goes under a low roof if you send it along the ground.
 - A goo with a helmet takes two hits. A burst of fizz is a good first one.
-- Lost twice? You can get a spike ball and a boulder more, for one star.
+- Out of goos? Take two more and go on from there, for one star.
+- Lost twice? You can also start with a spike ball and a boulder more, for one star.
 
 </webui-content>
 </webui-tabs>

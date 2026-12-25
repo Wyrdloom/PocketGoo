@@ -36,6 +36,11 @@ Drive over the yellow arrows for a free burst of speed, and go around puddles of
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-racing/5.webp" ratio="0.667">
 
+Stay close behind a kart and its slipstream soon throws you past it. A gift box helps you catch up, or gives you a boost.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-racing/6.webp" ratio="0.667">
+
 Come first after three laps to win.
 
 </app-guide-step>
@@ -59,6 +64,7 @@ With a controller, on a phone or a computer: steer with the stick or D-pad, and 
 
 ## Tips
 
+- Press Boost just before Go, and not sooner, for a flying start.
 - Save a boost for a straight. In a bend it only pushes you wide.
 - Bumping a rival slows whoever hits from behind.
 - The inside of a bend is shorter, but the stars are often on the outside.

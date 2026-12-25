@@ -1,6 +1,7 @@
 {
     "name": "Spider",
     "order": 4,
+    "demo": true,
     "category": "Cards",
     "icon": "cards",
     "description": "Spider solitaire with one, two, or four suits. Every deal can be won, with hints and undo all the way.",
@@ -11,7 +12,7 @@
         "A whole run of one suit, from king to ace, goes home by itself. Bring all eight home to win.",
         "Out of moves? Press the cards at the bottom right to deal one more onto every column.",
         "Drag cards, or tap one to send it where it fits best.",
-        "Every deal can be won. **Hint** shows the next step of a way that wins. Once you go your own way, it shows what looks best, and how many steps to undo to get back to the sure one."
+        "Every deal can be won. **Hint** shows which cards to move next on a way that wins, and pressed again, where to. Once you go your own way, it shows what looks best, and how many steps to undo to get back to the sure one."
     ],
     "tips": [
         "Put cards on their own suit when you can. Mixed runs block each other.",

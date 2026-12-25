@@ -21,11 +21,11 @@ opt-level = 'z'
 # link time optimization using using whole-program analysis
 lto = true
 
-# The tests play whole games, so what they run is fast, and it's linked without the optimization over all code that dev and
-# release have, which took over a minute for each test program.
+# The tests play whole games, so what they run is fast, with a lighter optimization over all code than dev and release have,
+# since it's linked only once: engine/tests/all.rs joins every test file into one program.
 [profile.test]
 opt-level = 3
-lto = "off"
+lto = "thin"
 codegen-units = 16
 incremental = false
 debug = "line-tables-only"

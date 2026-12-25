@@ -7,6 +7,7 @@ fn spots() { this.quiz_spots() }
 fn on_key(key) { this.quiz_key(key) }
 fn on_spot(id) { this.quiz_spot(id) }
 fn on_frame(seconds) { this.quiz_frame(seconds) }
+fn next_press() { this.quiz_demo() }
 fn finished() { this.quiz_end() }
 fn status() { this.quiz_status() }
 
@@ -21,7 +22,8 @@ fn host(x, y, s, mood) {
 
 fn ask(hard, at) {
     let kinds = [["add", "less", "add", "double"], ["add", "less", "double", "growing", "turns", "sum", "squares"], ["growing", "turns", "sum", "squares", "pairs", "twice", "triple", "shrinking", "cubes"]][hard];
-    let kind = pick(kinds);
+    // (The harder ones come in as a round goes on)
+    let kind = kinds[random(min(2 + at * kinds.len() / 8, kinds.len()))];
     let list = [];
     let why = "";
     let a = 1 + random(9);
@@ -48,7 +50,25 @@ fn ask(hard, at) {
     options = shuffled(options);
     let key = "";
     for n in list { key += n + " "; }
-    #{ list: list, options: options, answer: options.index_of(right), why: why, key: key, kind: kind }
+    #{ list: list, options: options, answer: options.index_of(right), why: why, nudge: nudge(kind), show: 2.0, key: key, kind: kind }
+}
+
+fn nudge(kind) {
+    switch kind {
+        "add" | "less" => "Compare each number with the next.",
+        "double" | "triple" | "twice" => "Adding won't do it. Try times.",
+        "growing" | "shrinking" => "The steps change, but evenly.",
+        "turns" | "pairs" => "Look at every second number.",
+        "sum" => "Each one needs the two before it.",
+        _ => "Think of numbers times themselves."
+    }
+}
+
+// How a number goes to the next one, for a tag between them
+fn step(q, i) {
+    let all = q.list; all.push(q.options[q.answer]);
+    let by = all[i + 1] - all[i];
+    switch q.kind { "double" => "×2", "triple" => "×3", "twice" => "×2+" + (all[i + 1] - all[i] * 2), _ => if by < 0 { "−" + -by } else { "+" + by } }
 }
 
 fn quiz_name(n, i) { "" + n }
@@ -73,10 +93,20 @@ fn draw() {
             text("" + q.list[i], x + s / 2, y + s * 0.72, size_for("" + q.list[i], s), "light");
         }
     }
+    // Once it's answered, the steps show one by one
+    let shown = this.quiz_shown();
+    if this.picked >= 0 { for i in 0..6 {
+        if shown < 0.1 + i * 0.16 { break; }
+        let x = if i < 3 { 0.045 + i * 0.234 + 0.221 } else if i == 3 { 0.5 } else { 0.115 + (i - 4) * 0.265 + 0.245 };
+        let y = if i < 3 { 0.375 } else if i == 3 { 0.452 } else { 0.72 };
+        let words = step(q, i); let w = 0.05 + words.len() * 0.024;
+        rect(x - w / 2, y - 0.03, w, 0.06, 0.03, "star"); text(words, x, y + 0.002, 0.044 * grow("step" + this.at + "-" + i), "ink");
+    } }
     this.quiz_cards();
     this.quiz_host("Which number comes next?");
     let b = quiz_boxes();
     for i in 0..q.options.len() { text("" + q.options[i], b[i][0] + b[i][2] / 2, b[i][1] + b[i][3] / 2 + 0.004, 0.095, "ink"); }
+    this.quiz_outs();
 }
 
 fn size_for(words, s) { s * (if words.len() < 3 { 0.36 } else if words.len() == 3 { 0.31 } else { 0.25 }) }

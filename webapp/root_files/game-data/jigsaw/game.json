@@ -32,7 +32,7 @@
             {"name": "balloon", "after": 0, "chance": 0.3}
         ]
     },
-    "colors": { "backdrop": "#c3b0f5", "paper": "#fdf6e6", "ink": "#3a2d3f", "wood": "#7a58c8a6", "board": "#ffffff59", "line": "#ffffffa6", "chosen": "#1546c0" },
+    "colors": { "backdrop": "#c3b0f5", "paper": "#fdf6e6", "ink": "#3a2d3f", "wood": "#7a58c8a6", "board": "#ffffff59", "loose": "#7a58c84d", "line": "#ffffffa6", "chosen": "#1546c0" },
     "sounds": {
         "pick": { "wave": "sine", "from": 420, "to": 480, "time": 0.05, "volume": 0.2 },
         "place": { "wave": "triangle", "from": 340, "to": 520, "time": 0.1, "volume": 0.4 },
@@ -213,5 +213,6 @@
     "daily": false,
     "timer": false,
     "keep": true,
-    "settings": {}
+    "settings": {},
+    "demo": true
 }

@@ -1,6 +1,7 @@
 {
     "name": "Goo Screw",
     "order": 19,
+    "demo": true,
     "icon": "wrench",
     "description": "A goo sits on every screw. Take the screws out in the right order, sort them into boxes, and let every plate fall.",
     "keywords": "screws, bolts, plates, unscrew, sort, colors, layers, 3d",

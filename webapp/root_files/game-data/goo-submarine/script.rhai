@@ -66,13 +66,17 @@ fn solid(rows, x, y) { let c = x.floor().to_int(); let r = y.floor().to_int(); i
 /* ---- Moving ---- */
 
 fn on_frame(seconds) {
+    if demo() {
+        if this.demo_trek(seconds, 6, this.trek.screen == "end") { this.time += seconds; return true; }
+        if this.trek.screen == "play" { this.demo_swim(min(seconds, 0.05)); let p = this.auto.pull ?? [0.0, 0.0]; if this.won == 0 { this.demo_steer(p[0], p[1]); } }
+    }
     if this.trek.screen != "play" { this.time += seconds; return true; }
     if this.talk_frame(seconds) { this.time += seconds; return true; }
     let step = min(seconds, 0.05); this.time += step;
     if this.won > 0 { this.wait -= step; if this.wait <= 0.0 { this.trek.screen = "end"; if this.trek.level == trek_last() { this.tell("end"); } } return true; }
     this.wait = max(this.wait - step, 0.0); this.dizzy = max(this.dizzy - step, 0.0); this.safe = max(this.safe - step, 0.0); this.line_left = max(this.line_left - step, 0.0);
     // (A dive that was saved with a thumb down is opened again without one)
-    if this.stick != () && fingers().len() == 0 { this.stick_up(); }
+    if this.stick != () && fingers().len() == 0 && !demo() { this.stick_up(); }
     let s = this.steer(); if s[0] != 0.0 || s[1] != 0.0 { this.moved = true; }
     if this.dizzy > 0.0 { s = [0.0, 0.0]; }
     this.vx += s[0] * 17.0 * step; this.vy += s[1] * 17.0 * step;
@@ -166,12 +170,19 @@ fn tells(words) { this.line = words; this.line_left = 2.6; }
 fn behind(k) { let i = 4 + k * 5; if i < this.trail.len() { this.trail[i] } else if this.trail.len() > 0 { this.trail[this.trail.len() - 1] } else { [this.x, this.y] } }
 fn looks() { [#{ who: "Pip", color: "#ff7fb8", wears: ["bow"], says: "You found me! I've been humming for hours!" }, #{ who: "Moss", color: "#5fc04a", wears: ["glasses"], says: "I wasn't lost. I was reading." }, #{ who: "Biscuit", color: "#ffb347", wears: ["beanie"], says: "Is it lunch yet? Down here it's always night." }, #{ who: "Plum", color: "#a06ae8", wears: ["headphones"], says: "Shh, listen! The whole sea is singing." }, #{ who: "Dot", color: "#ff6a5a", wears: ["party_hat"], says: "Surprise! Oh. I thought you were the others." }] }
 fn look_of(i) { looks()[(i + this.trek.level) % 5] }
+// With every friend found, it says what's still down there before anybody goes home without it
+fn hidden() {
+    let left = this.dive.pearls.len() - this.pearls.len();
+    let all = if left == 0 { "" } else if left == 1 { "a pearl" } else { "" + left + " pearls" };
+    if this.treasure { all } else if all == "" { "a chest" } else { all + " and a chest" }
+}
+fn told_left() { this.chain.len() + this.saved == this.friends.len() && this.hidden() != "" }
 fn finds() {
     for i in 0..this.friends.len() { let f = this.friends[i];
-        if f.at == "lost" && (f.wait ?? 0.0) < this.time && distance(f.x, f.y, this.x, this.y) < 1.9 { this.friends[i].at = "tow"; this.chain.push(i); this.tells(this.look_of(i).who + ": " + this.look_of(i).says); sound("friend"); let s = this.on_view(f.x, f.y); burst(s[0], s[1], this.look_of(i).color, 16); }
+        if f.at == "lost" && (f.wait ?? 0.0) < this.time && distance(f.x, f.y, this.x, this.y) < 1.9 { this.friends[i].at = "tow"; this.chain.push(i); this.tells(if this.told_left() { "All here! Still hidden: " + this.hidden() } else { this.look_of(i).who + ": " + this.look_of(i).says }); sound("friend"); let s = this.on_view(f.x, f.y); burst(s[0], s[1], this.look_of(i).color, 16); }
     }
     for i in 0..this.dive.pearls.len() { let p = this.dive.pearls[i]; if !this.pearls.contains(i) && distance(p[0], p[1], this.x, this.y) < 1.6 { this.pearls.push(i); sound("pearl"); let s = this.on_view(p[0], p[1]); burst(s[0], s[1], "light", 12); rise(if this.pearls.len() == this.dive.pearls.len() { "All the pearls!" } else { this.pearls.len() + " of " + this.dive.pearls.len() }, s[0], s[1] - 0.05, 0.05, "light"); } }
-    if !this.treasure { let t = this.dive.treasure; if distance(t[0], t[1], this.x, this.y) < 1.8 { this.treasure = true; sound("treasure"); let s = this.on_view(t[0], t[1]); burst(s[0], s[1], "gold", 24); this.tells("You found " + this.dive.what + "!"); } }
+    if !this.treasure { let t = this.dive.treasure; if distance(t[0], t[1], this.x, this.y) < 1.8 { this.treasure = true; sound("treasure"); let s = this.on_view(t[0], t[1]); burst(s[0], s[1], "gold", 24); this.tells((if demo() { "Found " } else { "You found " }) + this.dive.what + "!"); } }
     if this.chain.len() > 0 && distance(this.x, this.y, home()[0], home()[1]) < 3.6 {
         for i in this.chain { this.friends[i].at = "home"; } this.saved += this.chain.len(); this.chain = []; sound("home"); let s = this.on_view(home()[0], home()[1]); burst(s[0], s[1], "gold", 20);
         if this.saved == this.friends.len() {
@@ -179,6 +190,64 @@ fn finds() {
             this.trek_won(this.won); this.wait = 1.5; this.stick_up(); sound("win"); fireworks(["gold", "hero", "coral", "good"], 0.4);
         } else { this.tells("Home! " + (this.friends.len() - this.saved) + " more to find"); }
     }
+}
+
+/* ---- A demo ---- */
+
+// Swims to whatever is nearest and not found yet, then home, around the jellies, with a ping now and then and for doors
+fn demo_swim(seconds) {
+    if this.won > 0 { this.auto.pull = [0.0, 0.0]; return; }
+    if this.auto.dive != this.trek.level {
+        // Where there's room for the submarine: in a corner where no rock is in any of the four squares
+        let rows = this.rows; let deep = rows.len(); let shut = [];
+        for r in 0..deep { let row = []; let up = rows[max(r - 1, 0)]; let low = rows[r]; for c in 0..cols() { let b = max(c - 1, 0); row.push(r < 2 || up[b] == 1 || up[c] == 1 || low[b] == 1 || low[c] == 1); } shut.push(row); }
+        this.auto.dive = this.trek.level; this.auto.shut = shut; this.auto.to = (); this.auto.rest = 0.0; this.auto.last = 0.0; this.auto.long = 0.0; this.auto.way = [];
+    }
+    this.auto.rest -= seconds; this.auto.last += seconds; this.auto.long += seconds;
+    if this.auto.rest > 0.0 { return; }
+    this.auto.rest = 0.12;
+    let left = []; for i in 0..this.dive.pearls.len() { if !this.pearls.contains(i) { left.push(this.dive.pearls[i]); } }
+    if !this.treasure { left.push(this.dive.treasure); }
+    for f in this.friends { if f.at == "lost" { left.push([f.x, f.y]); } }
+    let goal = this.auto.to;
+    if goal == () || (if goal == home() { left.len() > 0 } else { !left.contains(goal) }) || this.auto.long > 25.0 {
+        let near = 999; goal = home(); this.auto.way = []; this.auto.long = 0.0;
+        for t in left { let way = this.demo_route(t[0], t[1]); if way.len() > 0 && way.len() < near { near = way.len(); goal = t; this.auto.way = way; } }
+        this.auto.to = goal;
+        if this.auto.way.len() == 0 { this.auto.way = this.demo_route(goal[0], goal[1]); }
+    }
+    // As far along the way as it can see
+    let way = this.auto.way; let at = 0; let near = 99.0;
+    for i in 0..way.len() { let d = distance(way[i][1], way[i][0], this.x, this.y); if d < near { near = d; at = i; } }
+    if near > 4.0 { this.auto.to = (); return; }
+    let end = way.len() - 1;
+    for i in at + 1..min(at + 14, end) { let x = way[i][1] * 1.0; let y = way[i][0] * 1.0; if i > at + 1 && !this.demo_open(x, y) { break; } goal = [x, y]; }
+    let d = max(distance(this.x, this.y, goal[0], goal[1]), 0.1); let x = (goal[0] - this.x) / d; let y = (goal[1] - this.y) / d;
+    // Away from whoever stings, or a dash past when it has waited long enough
+    let fear = if this.safe > 0.3 { 0.0 } else if this.auto.long % 10.0 < 6.0 { 3.8 } else { 2.3 }; let foes = [];
+    for j in this.dive.jellies { foes.push(jelly_at(j, this.time + 0.35)); }
+    for e in this.eels { foes.push([e.x, e.y]); }
+    for f in foes { let far = distance(this.x, this.y, f[0], f[1]); if far < fear { let push = (fear - far) * 0.9 / max(far, 0.1); x += (this.x - f[0]) * push; y += (this.y - f[1]) * push; } }
+    let door = false; for i in 0..this.dive.doors.len() { let c = this.dive.doors[i]; if this.open[i] < 2.5 && distance(this.x, this.y, c[0] + c[2] / 2.0, c[1] + c[3] / 2.0) < 6.0 { door = true; } }
+    // (A ping calls the eels, so there's none for show with one about)
+    if (door || this.auto.last > 5.0 && !this.demo_eel()) && this.ping_now() { this.auto.last = 0.0; }
+    this.auto.pull = [x, y];
+}
+fn demo_eel() { for e in this.eels { if distance(e.x, e.y, this.x, this.y) < 13.0 { return true; } } false }
+fn demo_route(x, y) {
+    let from = this.demo_near(this.x, this.y); let to = this.demo_near(x * 1.0, y * 1.0);
+    if from == () || to == () { [] } else { route(this.auto.shut, from, to) }
+}
+// The corner with room that's nearest to a place
+fn demo_near(x, y) {
+    let best = (); let near = 9.0; let shut = this.auto.shut; let c = x.floor().to_int(); let r = y.floor().to_int();
+    for a in max(r - 3, 0)..min(r + 4, shut.len()) { for b in max(c - 3, 0)..min(c + 4, cols()) { if !shut[a][b] { let d = distance(b, a, x, y); if d < near { near = d; best = [a, b]; } } } }
+    best
+}
+fn demo_open(x, y) {
+    let n = (distance(this.x, this.y, x, y) / 0.4).ceiling().to_int(); let shut = this.auto.shut;
+    for i in 1..n { let k = i * 1.0 / n; if shut[(this.y + (y - this.y) * k).round().to_int()][(this.x + (x - this.x) * k).round().to_int()] { return false; } }
+    true
 }
 
 /* ---- Made dives ---- */
@@ -264,14 +333,14 @@ fn draw_sea(e) {
     let tops = ["#4cc4ec", "#2f7fc0", "#234f96"]; let page = if this.trek.level > trek_last() || this.trek.level == 0 { 1 } else { trek_page(this.trek.level) };
     let y = -e[1] * sq();
     if y > -0.3 {
-        plain_rect(-0.6, -0.6, 2.2, y + 0.62, ["#ffe0b0", "#ffc0b8", "#c8c4f0"][page]); plain_oval(0.68, y - 0.2, 0.13, 0.13, "#fff6d8");
+        plain_rect(-1.6, -0.6, 4.2, y + 0.62, ["#ffe0b0", "#ffc0b8", "#c8c4f0"][page]); plain_oval(0.68, y - 0.2, 0.13, 0.13, "#fff6d8");
         for i in 0..3 { let x = ((i * 0.43 + this.time * 0.008) % 1.6) - 0.3; plain_oval(x, y - 0.21 + i * 0.03, 0.26, 0.05, "#ffffff90"); plain_oval(x + 0.06, y - 0.235 + i * 0.03, 0.13, 0.06, "#ffffff90"); }
     }
-    for i in 0..32 { let t = y + i * 0.45 * sq(); if t < 1.7 && t > -0.7 { plain_rect(-0.6, t, 2.2, 0.47 * sq() + if i == 31 { 2.6 } else { 0.0 }, mix(tops[page], "#060c22", min(i / 26.0, 1.0))); } }
-    if y + 31 * 0.45 * sq() < -0.7 { plain_rect(-0.6, -0.6, 2.2, 2.8, "#060c22"); }
+    for i in 0..32 { let t = y + i * 0.45 * sq(); if t < 1.7 && t > -0.7 { plain_rect(-1.6, t, 4.2, 0.47 * sq() + if i == 31 { 2.6 } else { 0.0 }, mix(tops[page], "#060c22", min(i / 26.0, 1.0))); } }
+    if y + 31 * 0.45 * sq() < -0.7 { plain_rect(-1.6, -0.6, 4.2, 2.8, "#060c22"); }
     if y > -0.5 {
         for i in 0..5 { let x = 0.1 + i * 0.22 + wave(0.5, i) * 0.03; triangle_ray(x, y, 0.5); }
-        for i in -2..14 { plain_oval(i * 0.1 + wave(1.2, i) * 0.012 - 0.03, y - 0.022, 0.14, 0.04, "#ffffff66"); }
+        for i in -17..27 { plain_oval(i * 0.1 + wave(1.2, i) * 0.012 - 0.03, y - 0.022, 0.14, 0.04, "#ffffff66"); }
     }
 }
 fn triangle_ray(x, y, h) { line(x, y, x - 0.12, y + h, 0.05, "#ffffff12"); line(x + 0.04, y, x - 0.04, y + h * 0.8, 0.03, "#ffffff14"); }
@@ -303,6 +372,9 @@ fn draw_ping(e) {
     if p.far != () && p.t > 0.35 && p.t < 3.4 {
         let f = limit((3.4 - p.t) / 0.8, 0.0, 1.0); let me = this.on_view(this.x, this.y); let far = 0.2 + wave(5.0, 0) * 0.008;
         for i in 0..3 { let q = far + i * 0.045; let s = 0.05 - i * 0.008; sign("arrow", me[0] + p.far[0] * q - s / 2.0, me[1] + p.far[1] * q - s / 2.0, s, s, fade(if p.far[2] == 1 { "gold" } else { "hum" }, f), 90.0 - atan(p.far[0], p.far[1]) * 57.3); }
+        // (With a heart or a house of its own at the end, so nobody needs to see the color)
+        let q = far + 0.15; let x = me[0] + p.far[0] * q; let y = me[1] + p.far[1] * q; let c = fade(if p.far[2] == 1 { "gold" } else { "hum" }, f);
+        if p.far[2] == 1 { triangle(x - 0.035, y - 0.034, 0.07, 0.036, c); rect(x - 0.022, y, 0.044, 0.03, 0.004, c); } else { sign("heart", x - 0.028, y - 0.028, 0.056, 0.056, c); }
     }
 }
 fn draw_things() {
@@ -392,7 +464,7 @@ fn draw_top() {
 fn draw() {
     let e = this.eye();
     this.draw_sea(e); this.draw_ground(e);
-    if this.on_map() { plain_rect(-0.6, -0.6, 2.2, 2.8, "#0c1c4a99"); if this.talking() { this.draw_talk(); return; } this.draw_trek(); return; }
+    if this.on_map() { plain_rect(-1.6, -0.6, 4.2, 2.8, "#0c1c4a99"); if this.talking() { this.draw_talk(); return; } this.draw_trek(); return; }
     this.draw_home(); this.draw_things(); this.draw_foes(); this.draw_ping(e); this.draw_sub();
     if this.trek.screen == "end" { let n = this.dive.pearls.len(); this.draw_trek_end(#{ title: ["All Home!", "Well Explored!", "Every Last Pearl!"][this.won - 1], good: true, stars: this.won, goo: "hero", says: if this.treasure { "Found: " + this.dive.what } else if this.pearls.len() < n { "" + (n - this.pearls.len()) + " pearls and a chest are still down there" } else { "There's still a chest down there" } }); this.draw_talk(); return; }
     if this.talking() { this.draw_talk(); return; }

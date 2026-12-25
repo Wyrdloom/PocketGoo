@@ -46,6 +46,8 @@ fn make(plan) {
             holds.push("g");
             while holds.len() < columns.len() { holds.push(if plan.decoy || holds.len() == 1 { "l" } else { "g" }); }
             holds = shuffled(holds);
+            // (As much water as lava at least, so none is left for the gems to fall on: the middle column is wider)
+            if spike && holds.contains("w") && holds[1] == "l" { let i = holds.index_of("w"); holds[i] = "l"; holds[1] = "w"; }
         }
         let y = deep + 1;
         for i in 0..columns.len() {
@@ -164,6 +166,7 @@ fn on_spot(id) {
 
 fn on_frame(seconds) {
     this.time += seconds;
+    if demo() { if this.demo_level(seconds) { return true; } this.demo_pull(seconds); }
     if this.phase == "won" || this.phase == "lost" { return true; }
     // Always in the same small steps, so a room goes the same way on every device
     this.left = min(this.left + seconds, 0.1);
@@ -238,6 +241,26 @@ fn step() {
     if gems == 0 || (pins == 0 && (this.calm > 1.0 || this.quiet > 5.0)) || (this.saved * 4 >= this.gems * 3 && this.quiet > 2.5) { this.ending += 0.02; } else { this.ending = 0.0; }
     if this.ending > 0.6 { if this.saved * 4 >= this.gems { this.end_well(); } else { this.end_badly("gems"); } }
 }
+
+/* ---- A demo ---- */
+
+// Levels far on, that nobody is about to play: true while there's nothing to do but look at a card or a new level
+fn demo_level(seconds) {
+    if this.auto == () { this.auto = #{ t: 0.0, on: "" }; this.room = 40 + random(400); this.build(); }
+    if this.auto.on != this.phase + this.room { this.auto.on = this.phase + this.room; this.auto.t = 0.0; this.auto.at = 0; this.auto.way = (); }
+    this.auto.t += seconds;
+    if this.phase == "won" || this.phase == "lost" { if this.auto.t > 3.5 { this.room += 1; this.build(); sound("tap"); } return true; }
+    false
+}
+// Pulls the pins in the order that helps, each once everything lies still
+fn demo_pull(seconds) {
+    if this.auto.way == () { this.auto.way = make_level(this.room + 1).order; this.auto.rest = -1.0; }
+    if this.auto.way.len() == 0 { return; }
+    if this.calm > 0.7 || this.quiet > 4.0 { this.auto.rest += seconds; }
+    if this.auto.rest > 1.2 { this.on_spot("pin" + this.auto.way.remove(0)); this.auto.rest = -0.4; }
+}
+// The pin it's about to pull
+fn demo_pin() { if demo() && this.auto != () && this.phase == "play" && this.auto.way != () && this.auto.way.len() > 0 && this.auto.rest > 0.1 { this.auto.way[0] } else { -1 } }
 
 fn earned() { if this.saved * 6 >= this.gems * 5 { 3 } else if this.saved * 2 >= this.gems { 2 } else { 1 } }
 
@@ -326,6 +349,6 @@ fn pin(t) {
     let end = [p[2] * 1.0, p[3] * 1.0];
     let long = distance(k[0], k[1], end[0], end[1]);
     solid_can(#{ x: (k[0] + end[0]) / 2, y: up((k[1] + end[1]) / 2), z: 0.75, w: 0.24, h: long, round: 0.08, roll: if flat { 90 } else { 0 }, color: "pin" });
-    solid_ball(#{ x: k[0], y: up(k[1]), z: 0.95, size: 0.62, color: "knob" });
+    solid_ball(#{ x: k[0], y: up(k[1]), z: 0.95, size: if this.demo_pin() == t.pin { 0.76 + 0.08 * sin(this.time * 9.0) } else { 0.62 }, color: if this.demo_pin() == t.pin { "light" } else { "knob" } });
     solid_ball(#{ x: k[0], y: up(k[1]), z: 1.2, size: 0.3, color: "bad" });
 }

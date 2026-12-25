@@ -49,6 +49,11 @@ The more of the lighthouse is left in the morning, the more stars you get. If it
 The map takes you back to any night you've reached, to try for more stars. Hold out for ten nights, and the ship comes.
 
 </app-guide-step>
+<app-guide-step number="8" image="/img/games/goo-outpost/8.webp" ratio="0.645">
+
+Every day a crate washes up, and from the second day on, somebody is lost out there. Follow the star and the heart. Whoever you find carries, throws, and stays.
+
+</app-guide-step>
 </app-guide>
 
 Press **New Game** whenever you'd like a fresh start.

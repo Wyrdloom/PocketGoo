@@ -53,32 +53,31 @@ fn through(g, place, way) {
 // How many steps it takes from everywhere, at every beat, with every set of stars: a list by (stars * beats + beat) * 4 * places + place * 4 + way,
 // with -1 where it can't be done
 fn far_from_home(g) {
-    let cells = g.w * g.d; let many = cells * 4; let beats = if g.gates.len() + g.clocks.len() > 0 { 6 } else { 1 }; let full = (1 << g.stars.len()) - 1;
-    let to = []; let outs = [];
+    let cells = g.w * g.d; let from = []; let to = []; let into = []; into.pad(cells, []); let at = #{};
     for p in 0..cells { for w in 0..4 {
         let on = ways_on(g, p, w);
-        for k in 0..2 { if k < on.len() { let n = beside(g, p, on[k]); let real = through(g, n, on[k]); to.push(real[0] * 4 + real[1]); outs.push(on[k]); } else { to.push(-1); outs.push(0); } }
-    } }
-    let star = []; star.pad(cells, 0); for i in 0..g.stars.len() { star[g.stars[i]] = 1 << i; }
-    // What's shut and who rings at each beat
-    let shut = []; let ring = [];
-    for b in 0..beats { for i in 0..many * 2 { if to[i] < 0 { shut.push(false); ring.push(false); } else { shut.push(is_shut(g, i / 8, outs[i], b)); ring.push(rings(g, i / 8, beside(g, i / 8, outs[i]), b)); } } }
-    let far = []; far.pad((full + 1) * beats * many, -1); let before = []; before.pad(far.len(), ()); let line = [];
-    for stars in 0..full + 1 { for b in 0..beats {
-        let base = (stars * beats + b) * many; let next = (b + 1) % beats;
-        for i in 0..many * 2 {
-            let n = to[i]; if n < 0 { continue; }
-            let s = base + i / 2; let j = b * many * 2 + i;
-            if shut[j] { let to = (stars * beats + next) * many + i / 2; if before[to] == () { before[to] = [s]; } else { before[to].push(s); } continue; }
-            if ring[j] { continue; }
-            let cell = n / 4; let has = stars | star[cell];
-            if cell == g.goal && has == full { if far[s] < 0 { far[s] = 1; line.push(s); } continue; }
-            let to = (has * beats + next) * many + n; if before[to] == () { before[to] = [s]; } else { before[to].push(s); }
+        for k in 0..min(on.len(), 2) {
+            let next = beside(g, p, on[k]); let real = through(g, next, on[k]); let i = from.len();
+            from.push(p * 4 + w); to.push(real[0] * 4 + real[1]); into[next].push(i);
+            let way = "" + (p * 4 + on[k]); if at[way] == () { at[way] = [i]; } else { at[way].push(i); }
         }
     } }
-    let i = 0;
-    while i < line.len() { let s = line[i]; let d = far[s] + 1; if before[s] != () { for p in before[s] { if far[p] < 0 { far[p] = d; line.push(p); } } } i += 1; }
-    far
+    // At each beat, but for what rings, and with a wait where it's shut
+    let all = [];
+    for b in 0..if g.gates.len() + g.clocks.len() > 0 { 6 } else { 1 } {
+        let now = to;
+        for clock in g.clocks {
+            let here = clock_at(clock, b); let next = clock_at(clock, b + 1);
+            for i in into[next] { now[i] = -1; } for i in into[here] { if from[i] / 4 == next { now[i] = -1; } }
+        }
+        for gate in g.gates {
+            if (b + gate[2]) % 6 >= 3 { continue; }
+            for way in [gate[0] * 4 + gate[1], beside(g, gate[0], gate[1]) * 4 + (gate[1] + 2) % 4] { for i in at["" + way] ?? [] { now[i] = from[i]; } }
+        }
+        all.push(now);
+    }
+    let gets = []; gets.pad(cells * 4, 0); for i in 0..g.stars.len() { for w in 0..4 { gets[g.stars[i] * 4 + w] = 1 << i; } }
+    steps_home(from, all, gets, [0, 1, 2, 3].map(|w| g.goal * 4 + w))
 }
 fn place_in(g, stars, t, place, way) { let beats = if g.gates.len() + g.clocks.len() > 0 { 6 } else { 1 }; (stars * beats + t % beats) * 4 * g.w * g.d + place * 4 + way }
 
@@ -272,6 +271,7 @@ fn wake_up() {
 
 fn on_frame(seconds) {
     this.time += seconds;
+    if demo() { if this.demo_trek(seconds, 18, this.trek.screen == "end") { return true; } if this.trek.screen == "play" { this.demo_press(seconds); } }
     // One button held down stops for a rest
     let pressed = held(" ") || held("Enter");
     if !pressed { this.down = false; this.down_for = 0.0; } else if this.down && this.trek.screen == "play" && !this.paused && this.won == 0 && !this.talking() { this.down_for += seconds; if this.down_for > 0.9 { this.down_for = -1000.0; this.pause(); } }
@@ -293,6 +293,32 @@ fn on_frame(seconds) {
     let want = face_of(if this.waits { ways_on(this.plan, this.at, this.way)[0] } else { this.way }); let by = (want - this.face + 540.0) % 360.0 - 180.0; this.face = (this.face + by * min(1.0, seconds / time * 5.0) + 360.0) % 360.0;
     if this.part >= 1.0 { let over = this.part - 1.0; this.arrive(); if this.won == 0 { this.part = min(over, 0.4); } }
     true
+}
+
+/* ---- A demo ---- */
+
+// Presses before a crossing where the best way isn't the first one
+fn demo_press(seconds) {
+    let g = this.plan;
+    if this.auto.setup != this.setup { this.auto.setup = this.setup; this.auto.rest = 0.0; this.speed = 1; this.home_ways = (); return; }
+    if this.home_ways == () { this.home_ways = far_from_home(g); }
+    this.auto.rest += seconds;
+    if !this.going { if this.auto.rest > 1.5 { this.push_it(); } return; }
+    if this.part < 0.4 || this.slip > 0.0 || this.won > 0 { return; }
+    let t = this.t + 1; let real = if this.waits { [this.at, this.way] } else { through(g, this.to, this.way) }; let place = real[0]; let way = real[1];
+    let got = this.got; let i = g.stars.index_of(place); if i >= 0 { got |= 1 << i; }
+    if place == g.goal && got == this.all_stars() { return; }
+    let on = ways_on(g, place, way); if on.len() < 2 { return; }
+    let least = 9999; let want = 0;
+    for k in 0..2 {
+        let to = beside(g, place, on[k]);
+        let far = if is_shut(g, place, on[k], t) { this.home_ways[place_in(g, got, t + 1, place, way)] } else if rings(g, place, to, t) { -1 } else {
+            let next = through(g, to, on[k]); let has = got; let j = g.stars.index_of(next[0]); if j >= 0 { has |= 1 << j; }
+            if next[0] == g.goal && has == this.all_stars() { 0 } else { this.home_ways[place_in(g, has, t + 1, next[0], next[1])] }
+        };
+        if far >= 0 && far < least { least = far; want = k; }
+    }
+    if this.turning != (want == 1) { this.push_it(); }
 }
 
 /* ---- One button for everything ---- */

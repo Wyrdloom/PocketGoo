@@ -1,0 +1,931 @@
+{
+ "name": "Goo Theater",
+ "order": 7,
+ "icon": "microphone",
+ "category": "Relax",
+ "description": "Put goos on a stage, choose their moves and lines, and play your show to a house that laughs, gasps, and throws roses.",
+ "keywords": "theater, stage, puppet show, make a show, story maker, drama, actors, costumes, animation, creative, kids, share",
+ "how": [
+  "Pick an empty poster to begin a show, or watch one of ours first.",
+  "A show is a row of steps. In each, somebody does something, says something, and feels something. Tap a step to change it.",
+  "Dress your actors, up to four, and give each a part to play.",
+  "The stage can act too: thunder, snow, lights out, or off to another place.",
+  "Press Play. The house laughs, gasps, sighs, and claps, and there are always roses.",
+  "Goals are what somebody in the house would like to see. Every one you manage gets a star."
+ ],
+ "tips": [
+  "Ask something, and have somebody else answer.",
+  "Doing the same thing twice in a row gets nothing. Saying the same line a third time is the funniest thing there is.",
+  "Somebody whose first step is Come in waits behind the curtain.",
+  "Your show is a link: whoever opens it sees it played, and can make it their own."
+ ],
+ "keys": "Arrow keys and Enter choose. P plays the show, N adds a step, U undoes, and M goes back.",
+ "pad_how": "Choose with the D-pad and A. Y plays the show, X adds a step, LB undoes, and B goes back.",
+ "pad": {
+  "b": "m",
+  "y": "p",
+  "x": "n"
+ },
+ "background": "low",
+ "height": 1.6,
+ "undo": true,
+ "daily": false,
+ "timer": false,
+ "keep": true,
+    "demo": true,
+ "start_over": "Start over? You'll lose every show you've made, and your stars.",
+ "settings": {},
+ "levels": [],
+ "pieces": [],
+ "pictures": {},
+ "colors": {
+  "low": "#2a0f3a",
+  "ink": "#2b2340",
+  "soft": "#5b5278",
+  "light": "#ffffff",
+  "panel": "#fbf8ff",
+  "star": "#ffc83d",
+  "good": "#1f8f5a",
+  "bad": "#d23a5a",
+  "button": "#c22a68",
+  "teal": "#12857d",
+  "quiet": "#ecdff5",
+  "hero": "#2f8bff"
+ },
+ "sounds": {
+  "tap": {
+   "wave": "sine",
+   "from": 420,
+   "to": 580,
+   "time": 0.07,
+   "volume": 0.2
+  },
+  "pick": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 780,
+   "time": 0.1,
+   "volume": 0.22
+  },
+  "no": {
+   "wave": "triangle",
+   "from": 250,
+   "to": 190,
+   "time": 0.12,
+   "volume": 0.18
+  },
+  "step": {
+   "wave": "sine",
+   "from": 300,
+   "to": 360,
+   "time": 0.08,
+   "volume": 0.12
+  },
+  "win": {
+   "wave": "triangle",
+   "from": 523,
+   "to": 1046,
+   "time": 0.5,
+   "volume": 0.28
+  },
+  "say0": {
+   "wave": "triangle",
+   "from": 300,
+   "to": 340,
+   "time": 0.07,
+   "volume": 0.16
+  },
+  "say1": {
+   "wave": "triangle",
+   "from": 430,
+   "to": 480,
+   "time": 0.07,
+   "volume": 0.15
+  },
+  "say2": {
+   "wave": "triangle",
+   "from": 210,
+   "to": 240,
+   "time": 0.08,
+   "volume": 0.18
+  },
+  "say3": {
+   "wave": "triangle",
+   "from": 560,
+   "to": 620,
+   "time": 0.06,
+   "volume": 0.14
+  },
+  "laugh": {
+   "wave": "triangle",
+   "from": 520,
+   "to": 390,
+   "time": 0.3,
+   "volume": 0.22
+  },
+  "gasp": {
+   "wave": "sine",
+   "from": 300,
+   "to": 900,
+   "time": 0.35,
+   "volume": 0.22
+  },
+  "sigh": {
+   "wave": "sine",
+   "from": 620,
+   "to": 420,
+   "time": 0.55,
+   "volume": 0.2
+  },
+  "clap": {
+   "wave": "noise",
+   "from": 1800,
+   "to": 1200,
+   "time": 0.25,
+   "volume": 0.14
+  },
+  "thunder": {
+   "wave": "noise",
+   "from": 300,
+   "to": 60,
+   "time": 0.9,
+   "volume": 0.3
+  },
+  "dark": {
+   "wave": "sine",
+   "from": 300,
+   "to": 120,
+   "time": 0.4,
+   "volume": 0.2
+  },
+  "fanfare": {
+   "wave": "square",
+   "from": 523,
+   "to": 1046,
+   "time": 0.5,
+   "volume": 0.12
+  },
+  "twinkle": {
+   "wave": "sine",
+   "from": 1200,
+   "to": 1800,
+   "time": 0.4,
+   "volume": 0.16
+  },
+  "curtain": {
+   "wave": "noise",
+   "from": 500,
+   "to": 900,
+   "time": 0.6,
+   "volume": 0.08
+  },
+  "sneeze": {
+   "wave": "noise",
+   "from": 900,
+   "to": 2200,
+   "time": 0.16,
+   "volume": 0.18
+  }
+ },
+ "content": {
+  "moves": [
+   "Stand",
+   "Come in",
+   "Leave",
+   "Go left",
+   "Go right",
+   "Jump",
+   "Spin",
+   "Dance",
+   "Bow",
+   "Wave",
+   "Hide",
+   "Grow",
+   "Faint",
+   "Float",
+   "Shiver",
+   "Sneeze"
+  ],
+  "effects": [
+   "Thunder",
+   "Lights out",
+   "Lights up",
+   "Snow",
+   "Confetti",
+   "Trumpets",
+   "Shake",
+   "Bubbles",
+   "Moonrise"
+  ],
+  "places": [
+   "Meadow",
+   "Castle",
+   "Seaside",
+   "Space",
+   "Kitchen",
+   "Forest",
+   "City",
+   "Volcano"
+  ],
+  "moods": [
+   "happy",
+   "joy",
+   "sad",
+   "worried",
+   "surprised",
+   "angry",
+   "sleepy",
+   "dizzy"
+  ],
+  "colors": [
+   "#2f8bff",
+   "#ff5f8f",
+   "#ffb52e",
+   "#4fc46a",
+   "#a06bf5",
+   "#ff7a3d",
+   "#22b8b0",
+   "#f4f1fa",
+   "#e0486a",
+   "#5b5f8f"
+  ],
+  "marks": [
+   "none",
+   "spots",
+   "stripes",
+   "belly",
+   "freckles",
+   "dipped",
+   "swirl",
+   "patches"
+  ],
+  "eyes": [
+   "round",
+   "one",
+   "slits"
+  ],
+  "hats": [
+   "",
+   "top_hat",
+   "crown",
+   "wizard_hat",
+   "party_hat",
+   "straw_hat",
+   "chef_hat",
+   "beanie",
+   "helmet",
+   "bow",
+   "flowers",
+   "halo",
+   "horns",
+   "bunny_ears",
+   "cat_ears",
+   "antennae"
+  ],
+  "extras": [
+   "",
+   "glasses",
+   "sunglasses",
+   "monocle",
+   "moustache",
+   "scarf",
+   "bow_tie",
+   "cape",
+   "wings",
+   "butterfly_wings",
+   "shell",
+   "sword",
+   "wand",
+   "shield",
+   "balloon",
+   "fish_tail"
+  ],
+  "names": [
+   "Captain Boing",
+   "Lady Plop",
+   "Sir Wobble",
+   "Count Jelly",
+   "Madame Squish",
+   "Professor Blob",
+   "The Moon",
+   "A Tree",
+   "A Dragon",
+   "The Doctor",
+   "Grandma",
+   "The Cook",
+   "A Spy",
+   "The Baby",
+   "A Pirate",
+   "The Narrator"
+  ],
+  "groups": [
+   "Hello",
+   "Ask",
+   "Answer",
+   "Drama",
+   "Silly",
+   "Kind",
+   "Goodbye"
+  ],
+  "shows": [
+   {
+    "name": "The Hat Mystery",
+    "code": "TBCFAAADFBBABABABARDBOAaEAEAVAEBAAABKApEECAAAAFAbFBMAcCAABDABHA-BEEAAAAIBMB"
+   },
+   {
+    "name": "A Dragon for Tea",
+    "code": "TADDDCMIICAAKAKAAAILCBBATAEGAAAABACACBAmDBGAFBCOAYEAPAAHBAA5ACMAlHAEA_ACFAZBEFAAABIBQB"
+   },
+   {
+    "name": "Teapots in Space",
+    "code": "TDCGGBPAAEEAAGDANAOEBNAdDANAyABGAyBEIAAAAHAyBELAAABFBIBEHAAAAIBUB"
+   },
+   {
+    "name": "The Dark Forest",
+    "code": "TFCJAAAHMHFALONEBAAAABAPDEAAAAAOAEEBBA8AAMAqHECAAABDBCAAFA9BBLAzBAJBJA"
+   }
+  ],
+  "goals": [
+   {
+    "name": "First Night",
+    "sign": "star",
+    "says": "Any little show will do. Six steps, and somebody takes a bow.",
+    "needs": [
+     [
+      "beats",
+      6
+     ],
+     [
+      "move",
+      "Bow",
+      1
+     ]
+    ]
+   },
+   {
+    "name": "Make Them Laugh",
+    "sign": "sun",
+    "says": "I've had a long week. I'd like to laugh, please. A lot.",
+    "needs": [
+     [
+      "react",
+      "laugh",
+      4
+     ]
+    ]
+   },
+   {
+    "name": "Boo!",
+    "sign": "bolt",
+    "says": "Give us a fright! A nice one.",
+    "needs": [
+     [
+      "react",
+      "gasp",
+      4
+     ],
+     [
+      "fx",
+      "Thunder",
+      1
+     ]
+    ]
+   },
+   {
+    "name": "Is It You?",
+    "sign": "check",
+    "says": "Ask me something. I do like it when somebody answers.",
+    "needs": [
+     [
+      "pair",
+      3
+     ]
+    ]
+   },
+   {
+    "name": "A Soft Heart",
+    "sign": "heart",
+    "says": "My handkerchief is ready. Make it a kind one.",
+    "needs": [
+     [
+      "react",
+      "sigh",
+      4
+     ],
+     [
+      "mood",
+      "sad",
+      1
+     ]
+    ]
+   },
+   {
+    "name": "Lights Out",
+    "sign": "moon",
+    "says": "I've seen every show there is. Never one in the dark.",
+    "needs": [
+     [
+      "dark",
+      4
+     ]
+    ]
+   },
+   {
+    "name": "Round the World",
+    "sign": "sun",
+    "says": "I've never been anywhere. Take me to four places!",
+    "needs": [
+     [
+      "places",
+      4
+     ]
+    ]
+   },
+   {
+    "name": "The Big Dance",
+    "sign": "flower",
+    "says": "Everybody has to dance. EVERYBODY.",
+    "needs": [
+     [
+      "cast",
+      4
+     ],
+     [
+      "each",
+      "Dance"
+     ]
+    ]
+   },
+   {
+    "name": "Say It Three Times",
+    "sign": "club",
+    "says": "The third time is always the funniest. Nobody knows why.",
+    "needs": [
+     [
+      "three",
+      1
+     ],
+     [
+      "react",
+      "laugh",
+      3
+     ]
+    ]
+   },
+   {
+    "name": "Not a Word",
+    "sign": "cross",
+    "says": "Shh. A show with no talking at all. Can it be done?",
+    "needs": [
+     [
+      "beats",
+      8
+     ],
+     [
+      "quiet",
+      1
+     ],
+     [
+      "react",
+      "clap",
+      2
+     ]
+    ]
+   },
+   {
+    "name": "Up in the Air",
+    "sign": "cloud",
+    "says": "Keep your feet off the stage. All of them.",
+    "needs": [
+     [
+      "each",
+      "Float"
+     ],
+     [
+      "fx",
+      "Bubbles",
+      1
+     ],
+     [
+      "cast",
+      2
+     ]
+    ]
+   },
+   {
+    "name": "The Grand Finale",
+    "sign": "crown",
+    "says": "The whole town is coming. Laughs, gasps, sighs, and trumpets at the end!",
+    "needs": [
+     [
+      "react",
+      "laugh",
+      3
+     ],
+     [
+      "react",
+      "gasp",
+      3
+     ],
+     [
+      "react",
+      "sigh",
+      3
+     ],
+     [
+      "ends",
+      "Trumpets",
+      1
+     ]
+    ]
+   }
+  ],
+  "people": {
+   "you": {
+    "who": "You",
+    "color": "hero"
+   },
+   "cue": {
+    "who": "Cue",
+    "color": "#ffb52e",
+    "eyes": "round",
+    "wears": [
+     "headphones"
+    ]
+   }
+  },
+  "tale": {
+   "start": [
+    [
+     "cue",
+     "You must be the new director! I'm Cue. I pull the ropes."
+    ],
+    [
+     "you",
+     "What do I do?"
+    ],
+    [
+     "cue",
+     "Tell the goos what to do and say. Then we open the curtain!"
+    ]
+   ],
+   "edit": [
+    [
+     "cue",
+     "Each step has a who, a move, a line, and a mood."
+    ],
+    [
+     "cue",
+     "Tap one of those below, and choose. I'll show you right away."
+    ]
+   ],
+   "all": [
+    [
+     "cue",
+     "Every seat's happy! I've never run out of roses before."
+    ]
+   ]
+  },
+  "line 0": [
+   "",
+   ""
+  ],
+  "line 1": [
+   "Good evening, everybody!",
+   "clap"
+  ],
+  "line 2": [
+   "Hello! Is anybody home?",
+   "ask"
+  ],
+  "line 3": [
+   "At last! You came!",
+   "sigh"
+  ],
+  "line 4": [
+   "Who's there?",
+   "ask"
+  ],
+  "line 5": [
+   "It's only me.",
+   "answer"
+  ],
+  "line 6": [
+   "I'm new here.",
+   ""
+  ],
+  "line 7": [
+   "Welcome to my castle!",
+   ""
+  ],
+  "line 8": [
+   "Ta-da!",
+   "clap"
+  ],
+  "line 9": [
+   "Once upon a time...",
+   ""
+  ],
+  "line 10": [
+   "Long, long ago...",
+   ""
+  ],
+  "line 11": [
+   "I've come a very long way.",
+   ""
+  ],
+  "line 12": [
+   "Oh, it's you again.",
+   "laugh"
+  ],
+  "line 13": [
+   "What's in the box?",
+   "ask"
+  ],
+  "line 14": [
+   "Where are we?",
+   "ask"
+  ],
+  "line 15": [
+   "Did you hear that?",
+   "ask"
+  ],
+  "line 16": [
+   "Will you be my friend?",
+   "ask"
+  ],
+  "line 17": [
+   "Have you seen my hat?",
+   "ask"
+  ],
+  "line 18": [
+   "Why is it so dark?",
+   "ask"
+  ],
+  "line 19": [
+   "Is it teatime yet?",
+   "ask"
+  ],
+  "line 20": [
+   "What do we do now?",
+   "ask"
+  ],
+  "line 21": [
+   "Can you keep a secret?",
+   "ask"
+  ],
+  "line 22": [
+   "Who ate my cake?",
+   "ask"
+  ],
+  "line 23": [
+   "Shall we dance?",
+   "ask"
+  ],
+  "line 24": [
+   "Is that a dragon?",
+   "ask"
+  ],
+  "line 25": [
+   "Yes! Yes! A thousand times yes!",
+   "answer"
+  ],
+  "line 26": [
+   "Certainly not.",
+   "answer"
+  ],
+  "line 27": [
+   "It was you all along!",
+   "gasp"
+  ],
+  "line 28": [
+   "It was me. I'm sorry.",
+   "answer"
+  ],
+  "line 29": [
+   "Nobody knows.",
+   "answer"
+  ],
+  "line 30": [
+   "You're wearing it.",
+   "laugh"
+  ],
+  "line 31": [
+   "Only on Tuesdays.",
+   "laugh"
+  ],
+  "line 32": [
+   "Follow me!",
+   "answer"
+  ],
+  "line 33": [
+   "I thought you knew!",
+   "answer"
+  ],
+  "line 34": [
+   "Ask the potato.",
+   "laugh"
+  ],
+  "line 35": [
+   "It's a long story.",
+   "answer"
+  ],
+  "line 36": [
+   "I'd rather not say.",
+   "answer"
+  ],
+  "line 37": [
+   "We're doomed!",
+   "gasp"
+  ],
+  "line 38": [
+   "Behind you!",
+   "gasp"
+  ],
+  "line 39": [
+   "The treasure is gone!",
+   "gasp"
+  ],
+  "line 40": [
+   "I am your long-lost twin!",
+   "gasp"
+  ],
+  "line 41": [
+   "Nobody move!",
+   "gasp"
+  ],
+  "line 42": [
+   "It's alive!",
+   "gasp"
+  ],
+  "line 43": [
+   "The king is asleep!",
+   "gasp"
+  ],
+  "line 44": [
+   "A storm is coming.",
+   "gasp"
+  ],
+  "line 45": [
+   "I have only one wish.",
+   "sigh"
+  ],
+  "line 46": [
+   "So this is the end.",
+   "sigh"
+  ],
+  "line 47": [
+   "Never!",
+   "gasp"
+  ],
+  "line 48": [
+   "I'll save you!",
+   "clap"
+  ],
+  "line 49": [
+   "My soup is singing.",
+   "laugh"
+  ],
+  "line 50": [
+   "I'm a teapot.",
+   "laugh"
+  ],
+  "line 51": [
+   "Boing!",
+   "laugh"
+  ],
+  "line 52": [
+   "That's not my foot.",
+   "laugh"
+  ],
+  "line 53": [
+   "Quack.",
+   "laugh"
+  ],
+  "line 54": [
+   "I forgot my line.",
+   "laugh"
+  ],
+  "line 55": [
+   "This hat is full of bees.",
+   "laugh"
+  ],
+  "line 56": [
+   "I sat on the cheese.",
+   "laugh"
+  ],
+  "line 57": [
+   "Bless you.",
+   "laugh"
+  ],
+  "line 58": [
+   "My knees! I have knees!",
+   "laugh"
+  ],
+  "line 59": [
+   "Is this the way to the bathroom?",
+   "laugh"
+  ],
+  "line 60": [
+   "Moo?",
+   "laugh"
+  ],
+  "line 61": [
+   "I missed you.",
+   "sigh"
+  ],
+  "line 62": [
+   "You're my best friend.",
+   "sigh"
+  ],
+  "line 63": [
+   "I made this for you.",
+   "sigh"
+  ],
+  "line 64": [
+   "Let's share it.",
+   "sigh"
+  ],
+  "line 65": [
+   "I'm proud of you.",
+   "sigh"
+  ],
+  "line 66": [
+   "Don't be scared. I'm here.",
+   "sigh"
+  ],
+  "line 67": [
+   "You can have my hat.",
+   "sigh"
+  ],
+  "line 68": [
+   "You were wonderful!",
+   "clap"
+  ],
+  "line 69": [
+   "Take my hand.",
+   "sigh"
+  ],
+  "line 70": [
+   "Sing it again!",
+   "clap"
+  ],
+  "line 71": [
+   "I forgive you.",
+   "sigh"
+  ],
+  "line 72": [
+   "Home at last.",
+   "sigh"
+  ],
+  "line 73": [
+   "Good night, everybody!",
+   "clap"
+  ],
+  "line 74": [
+   "Farewell!",
+   "sigh"
+  ],
+  "line 75": [
+   "And that's how it happened.",
+   "clap"
+  ],
+  "line 76": [
+   "The end.",
+   "clap"
+  ],
+  "line 77": [
+   "The end... or is it?",
+   "gasp"
+  ],
+  "line 78": [
+   "I must go now.",
+   "sigh"
+  ],
+  "line 79": [
+   "See you tomorrow!",
+   ""
+  ],
+  "line 80": [
+   "They lived happily ever after.",
+   "clap"
+  ],
+  "line 81": [
+   "Tea, anyone?",
+   "ask"
+  ],
+  "line 82": [
+   "Off to bed!",
+   ""
+  ],
+  "line 83": [
+   "Until we meet again.",
+   "sigh"
+  ],
+  "line 84": [
+   "Thank you! Thank you!",
+   "clap"
+  ],
+  "line_count": 85
+ }
+}

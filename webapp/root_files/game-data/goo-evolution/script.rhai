@@ -38,10 +38,13 @@ fn guard() { if this.by_hand() { this.land().guard } else { "The guard" } }
 
 fn build() {
     this.phase = "run"; this.time = 0.0; this.wait = 0.0; this.x = 0.0; this.z = 0.0; this.aim = 0.0; this.grab = (); this.choice = []; this.blown = 0.0;
-    this.power = 10 + this.traits.start * 8; this.shell = this.traits.shell; this.form = form_of(this.power); this.hurt = 0.0; this.next = 0;
+    this.power = 10 + this.traits.start * 8 + this.help(); this.shell = this.traits.shell; this.form = form_of(this.power); this.hurt = 0.0; this.next = 0;
     this.rows = [];
     if this.by_hand() { this.lay_out(); } else { this.make_up(); }
 }
+
+// Every try at a road after a loss begins with more
+fn help() { min(this.tries ?? 0, 5) * 6 }
 
 // `best` follows a goo that takes every drop, the better gate, and every goo it can, with nothing taken along
 fn lay_out() {
@@ -174,7 +177,7 @@ fn spots() {
     all
 }
 
-fn go_to(n) { this.road = n; this.build(); this.tell("road" + n); }
+fn go_to(n) { if n != this.road { this.tries = 0; } this.road = n; this.build(); this.tell("road" + n); }
 
 fn on_spot(id) {
     if this.talk_spot(id) { return "keep"; }
@@ -215,6 +218,7 @@ fn swapped(r, time) { if r.swap == true { limit(cos(time * 1.35) * 5.0, -1.0, 1.
 
 fn on_frame(seconds) {
     this.catch_up();
+    if demo() { this.demo_on(min(seconds, 0.05)); }
     if this.talking() { this.quiet += seconds; this.wait = max(this.wait - seconds, 0.0); return true; }
     if this.phase == "map" { return true; }
     this.wait = max(this.wait - seconds, 0.0);
@@ -307,8 +311,8 @@ fn say(words, color) { rise(words, 0.5, 0.72, 0.075, color); }
 
 fn settle() {
     this.wait = 0.9;
-    if this.power < this.king { this.phase = "lost"; sound("lose"); return; }
-    this.phase = "won"; sound("win"); this.pop(0.0, this.end, "king"); this.pop(0.0, this.end, "star"); shake(0.8);
+    if this.power < this.king { this.phase = "lost"; this.tries = (this.tries ?? 0) + 1; sound("lose"); return; }
+    this.phase = "won"; this.tries = 0; sound("win"); this.pop(0.0, this.end, "king"); this.pop(0.0, this.end, "star"); shake(0.8);
     this.won = if this.power >= this.goal(3) { 3 } else if this.power >= this.goal(2) { 2 } else { 1 };
     if this.by_hand() {
         while this.stars.len() < this.road { this.stars.push(0); }
@@ -326,6 +330,48 @@ fn goal(stars) { this.king + ((this.best - this.king) * (if stars == 3 { 0.75 } 
 
 fn finished() { false }
 fn status() { if this.phase == "map" { return "Map of the roads"; } "Road " + this.road + (if this.by_hand() { ", " + this.land().name } else { "" }) + ". Power " + this.power + ", the guard has " + this.king }
+
+/* ---- A demo ---- */
+
+// It begins at the third road with a few things already taken along, and again after the tenth. Every other road, it has a look at the map
+fn demo_on(seconds) {
+    if this.auto == () || this.road > 10 {
+        this.demo_fresh(); this.auto = #{ on: "", t: 0.0, roads: 0 };
+        this.stars = [3, 3]; this.reached = 3; this.traits.start = 1; this.traits.magnet = 1; this.talk = []; this.go_to(3);
+    }
+    let on = if this.talking() { "talk" + this.said } else { this.phase };
+    if this.auto.on != on { this.auto.on = on; this.auto.t = 0.0; if on == "won" { this.auto.roads += 1; } }
+    this.auto.t += seconds;
+    if this.talking() { if this.auto.t > 2.4 { this.go_on(); } return; }
+    switch this.phase {
+        "run" => this.demo_run(seconds),
+        "map" => if this.auto.t > 2.5 { this.on_spot("close"); this.auto.t = 1.0; },
+        "won" => if this.wait <= 0.0 && this.auto.t > 3.4 { this.on_spot("t0"); if this.auto.roads % 2 == 1 { this.auto.look = true; } },
+        "lost" => if this.auto.t > 3.0 { this.on_spot("again"); },
+        _ => {}
+    }
+}
+// To the better gate, to drops and goos it can eat, and around the rest
+fn demo_run(seconds) {
+    if this.auto.look == true && this.time < 0.5 { this.auto.look = false; this.on_spot("map"); return; }
+    let z = this.z; let x = this.x; let power = this.power; let to = 0.0;
+    let ahead = this.rows.filter(|r| !r.done && r.z < z + 0.2 && r.z > z - 16.0);
+    for r in ahead {
+        if r.kind == "hole" || r.kind == "wind" { continue; }
+        let then = this.time + (z - r.z) / setting("pace"); let there = r.z;
+        let beside = ahead.filter(|o| o.kind == r.kind && abs(o.z - there) < 0.5);
+        to = switch r.kind {
+            "drop" => r.x,
+            "gates" => { let left = through(r.gates[0], power) > through(r.gates[1], power); if left == (swapped(r, then) >= 0.0) { -1.3 } else { 1.3 } }
+            "spikes" => { let best = 9.0; let free = 0.0; for at in [0.0, -1.9, 1.9, -1.3, 1.3] { if abs(at - x) < best && !beside.some(|o| abs(o.x - at) < 1.1) { best = abs(at - x); free = at; } } free }
+            "ball" => if ball_at(r, then) > 0.0 { -1.9 } else { 1.9 },
+            _ => { let most = 0; let prey = if beside.len() > 1 { 0.0 } else { -r.x }; for o in beside { if power >= o.n && o.n > most { most = o.n; prey = o.x; } } prey }
+        };
+        break;
+    }
+    for r in this.rows { if r.kind == "hole" && r.z > z - 3.0 && r.z - r.long < z && to * r.side > -0.4 { to = -0.9 * r.side; } }
+    this.aim += limit(limit(to - this.blown, -2.2 - this.blown, 2.2 - this.blown) - this.aim, -6.0 * seconds, 6.0 * seconds);
+}
 
 /* ---- Drawing ---- */
 
@@ -571,7 +617,7 @@ fn over() {
     if this.phase == "run" && this.time < 3.0 && this.by_hand() { rect(0.14, 0.2, 0.68, 0.09, 0.045, "shade"); text(this.land().name, 0.48, 0.246, 0.055, "light"); }
     if this.time < 5.0 && this.phase == "run" && this.road == 1 { hint("Slide left and right", 1.445); }
     if this.phase == "lost" && this.wait <= 0.0 {
-        draw_card(#{ title: this.guard() + " was stronger", good: false, goo: "hero", says: this.power + " against " + this.king }, [["again", "Try again"]]);
+        draw_card(#{ title: this.guard() + " was stronger", good: false, goo: "hero", says: this.power + " against " + this.king + ". Next time, begin with " + (10 + this.traits.start * 8 + this.help()) }, [["again", "Try again"]]);
     } else if this.phase == "won" && this.wait <= 0.0 {
         let new_one = this.choice.len() > 0;
         rect(0.05, 0.33, 0.9, if new_one { 1.0 } else { 0.86 }, 0.06, "#1d1538f2");
@@ -590,6 +636,7 @@ fn over() {
             let a = about(id);
             let y = 0.6 + i * 0.235;
             rect(0.09, y, 0.82, 0.215, 0.045, "panel");
+            if demo() && i == 0 && this.auto.t > 1.2 { frame(0.085, y - 0.005, 0.83, 0.225, 0.05, 0.014, "star"); }
             oval(0.125, y + 0.033, 0.15, 0.15, a.color);
             switch id {
                 "start" => sign("arrow", 0.16, y + 0.068, 0.08, 0.08, "light"),

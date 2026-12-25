@@ -35,12 +35,14 @@ impl Hotel {
             "noend" => !end,
             "has" => self.feats[room] == clue.x as i64,
             "hasnt" => self.feats[room] != clue.x as i64,
+            "by" => (col > 0 && self.feats[room - 1] == clue.x as i64) || (col + 1 < self.cols && self.feats[room + 1] == clue.x as i64),
             what => {
                 let other = at[clue.x]?;
                 let (up, over) = (other / self.cols, other % self.cols);
                 let beside = up == floor && over.abs_diff(col) == 1;
                 match what {
                     "next" => beside,
+                    "gap" => up == floor && over.abs_diff(col) == 2,
                     "apart" => !beside,
                     "over" => over == col && floor == up + 1,
                     "higher" => floor > up,
@@ -128,7 +130,7 @@ fn frosty_never_sleeps_beside_fiery_and_each_hotel_brings_new_wishes() {
         most[land] = most[land].max(hotel.guests.len());
         seen[land].extend(hotel.clues.iter().map(|c| c.what.clone()));
     }
-    let news = [vec!["has", "hasnt", "apart", "end", "floor"], vec!["next", "nofloor"], vec!["over", "higher"], vec!["same", "other"]];
+    let news = [vec!["has", "hasnt", "apart", "end", "floor"], vec!["next", "nofloor", "by"], vec!["over", "higher", "gap"], vec!["same", "other"]];
     for (land, news) in news.iter().enumerate() {
         for what in news {
             assert!(seen[land].contains(*what), "hotel {land} never has {what}");
@@ -171,7 +173,7 @@ fn thinking_earns_three_stars_and_random_keys_earn_few() {
     for night in 1..=40 {
         let mut game = at_night(night);
         let answer = hotel(&game).answer;
-        for (guest, &room) in answer.iter().enumerate() { put(&mut game, guest, room); }
+        for (guest, &room) in answer.iter().enumerate() { if at(&game)[guest] != Some(room) { put(&mut game, guest, room); } }
         assert_eq!(stars(&game), 3, "night {night}");
         careful += 3;
         frames(&mut game, 60);
@@ -193,6 +195,22 @@ fn thinking_earns_three_stars_and_random_keys_earn_few() {
     }
     println!("careful {careful}, careless {careless}");
     assert!(careless * 5 < careful, "careless play gets {careless} stars, careful {careful}");
+}
+
+/// On mixed-up nights everybody is in bed already, some of them in the right room, and trading rooms sorts it out in the
+/// fewest moves the stars count from.
+#[test]
+fn mixed_up_keys_are_sorted_out_by_trading_rooms() {
+    for night in [15, 25, 35, 41, 45] {
+        let mut game = at_night(night);
+        let answer = hotel(&game).answer;
+        let begun: Vec<_> = at(&game).into_iter().map(|r| r.expect("everybody has a room")).collect();
+        let wrong = (0..answer.len()).filter(|&g| begun[g] != answer[g]).count();
+        assert!(wrong >= 6 && wrong <= answer.len() && begun.iter().collect::<BTreeSet<_>>().len() == answer.len(), "night {night}: {begun:?}");
+        for (guest, &room) in answer.iter().enumerate() { if at(&game)[guest] != Some(room) { put(&mut game, guest, room); } }
+        assert_eq!((stars(&game), &game.state()["moves"], &game.state()["least"]), (3, &json!(wrong / 3 * 2), &json!(wrong / 3 * 2)), "night {night}");
+    }
+    assert!(at(&at_night(16)).iter().all(|r| r.is_none()));
 }
 
 /// What's drawn where agrees with the wishes: higher floors are higher up, and rooms beside each other are side by side.

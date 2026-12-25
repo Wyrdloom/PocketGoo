@@ -420,8 +420,8 @@ fn left_over() { this.ammo.reduce(|sum, n| sum + n, 0) }
 
 fn buttons() {
     if this.phase == "won" { return [["on", if this.stage == 24 { "Beyond the castle" } else { "Next stage" }], ["again", "Again", "Play this stage again"], ["map", "Map", "Map of stages"]]; }
-    let all = [["again", "Try again"], ["map", "Map", "Map of stages"]];
-    if this.losses >= 2 { all[1] = ["help", "Get help", "Try again with a boulder and a spike ball more"]; }
+    let all = [["more", "Two Goos More", "Two goos more, with the stage as it is, for one star"], ["again", "Again", "Start this stage again"], ["map", "Map", "Map of stages"]];
+    if this.losses >= 2 { all[2] = ["help", "Help", "Try again with a boulder and a spike ball more"]; }
     all
 }
 fn small(id, x, y, label) { #{ id: id, x: x, y: y, w: 0.11, h: 0.11, label: label } }
@@ -468,6 +468,7 @@ fn on_spot(id) {
         "in" => this.zoom(0.7),
         "sling" => this.to_sling(),
         "on" => this.play_stage(this.stage + 1),
+        "more" => { this.ammo[0] += 2; this.chosen = 0; this.helped = true; this.phase = "aim"; this.since = 0.0; this.rest = 0.0; this.to_sling(); }
         "help" => { this.build(); this.ammo[1] += 1; this.ammo[2] += 1; this.helped = true; }
         _ => this.build()
     }
@@ -488,7 +489,7 @@ fn page_spots() {
 fn on_frame(seconds) {
     if this.v != 2 { return true; }
     // (A finger that went without letting go, as in a game that was saved, holds nothing)
-    if (this.tug != () || this.looks != ()) && fingers().len() == 0 {
+    if (this.tug != () || this.looks != ()) && fingers().len() == 0 && !demo() {
         if this.tug != () { this.tug = (); this.held = 0.0; this.power = this.kept ?? 0.75; }
         this.looks = ();
     }
@@ -661,12 +662,98 @@ fn shot_color(ammo) { ["hero", "spike", "boulder", "trio", "bouncy"][ammo] }
 fn beat(t) { sound("pop"); this.puff(t.x, t.y, if t.who == "king" { "king" } else { "foe" }, 22); this.look(); let at = on_screen(t.x, -t.y, 0.0); if at != () { rise("Pop!", limit(at.x, 0.1, 0.9), at.y - 0.05, 0.06, "light"); } }
 
 fn earned() { if this.helped { 1 } else { limit(this.left_over() + 1, 1, 3) } }
+/* ---- A demo ---- */
+
+// Shots that take some of the hand-made stages well, as [which ammo, angle, power]. A shot always goes the same way, so
+// these go on working until their stage is changed, and then the demo aims for itself
+fn demo_shots(stage) {
+    switch stage {
+        2 => [[0, 77.3, 1.0], [0, -11.0, 0.9], [0, 6.2, 1.0]],
+        3 => [[0, 34.4, 0.6], [1, 18.5, 1.0]],
+        4 => [[0, -1.3, 1.0], [0, 6.7, 1.0]],
+        6 => [[0, 12.9, 0.6], [0, 28.2, 1.0], [1, 18.8, 0.9]],
+        7 => [[2, 7.9, 0.9]],
+        8 => [[0, 4.3, 0.6], [0, -2.7, 0.9], [1, 79.3, 1.0]],
+        10 => [[0, 1.9, 1.0], [3, 78.4, 1.0], [3, 71.6, 1.0]],
+        11 => [[2, -1.6, 1.0]],
+        13 => [[0, 32.1, 0.9], [0, -10.9, 0.9], [0, 5.3, 0.9]],
+        14 => [[4, 26.8, 0.75], [4, -1.1, 0.75], [4, 7.1, 0.75]],
+        16 => [[3, 44.1, 0.75], [2, 72.0, 1.0], [1, 15.2, 0.9]],
+        17 => [[0, 30.1, 0.9], [0, 68.2, 0.9]],
+        18 => [[0, -9.1, 0.75], [0, -6.0, 1.0], [2, 45.1, 1.0]],
+        _ => []
+    }
+}
+// Stages whose shots and those of the next one are above, and have something to see
+fn demo_starts() { [2, 3, 6, 7, 10, 13, 16, 17] }
+
+fn watch_start() {
+    this.hush();
+    this.first = demo_starts()[random(demo_starts().len())];
+    this.stars = [];
+    for i in 1..this.first { this.stars.push(3); }
+    this.reached = this.first; this.told = []; this.seen = false;
+    this.play_stage(this.first);
+}
+
+// The next shot to take: one that's known, or else an arc to a red goo
+fn demo_shot() {
+    let known = demo_shots(this.stage);
+    if this.shots < known.len() && this.ammo[known[this.shots][0]] > 0 { return known[this.shots]; }
+    let ammo = 0; for i in 0..5 { if this.ammo[i] > 0 { ammo = i; break; } }
+    let foes = [];
+    for t in this.things { if t.kind == "foe" { foes.push(t); } }
+    for g in this.still { for t in g.things { if t.kind == "foe" { foes.push(t); } } }
+    if foes.len() == 0 { return [ammo, 40.0, 0.8]; }
+    let foe = foes[this.shots % foes.len()];
+    let power = [0.9, 1.0, 0.75][this.shots % 3];
+    let v = 8.0 + power * 16.0; let x = foe.x; let up = -foe.y - sling_y();
+    let inside = v * v * v * v - 14.0 * (14.0 * x * x + 2.0 * up * v * v);
+    let angle = if inside < 0.0 || x <= 0.0 { 42.0 } else { atan((v * v + (if this.shots % 2 == 0 { -1.0 } else { 1.0 }) * inside.sqrt()) / (14.0 * x)).to_degrees() };
+    [ammo, limit(angle, -35.0, 80.0), power]
+}
+
+fn next_press() {
+    if this.talking() { return (); }
+    if this.phase == "map" {
+        let id = if this.page < land_of(min(this.reached, 24)) { "forth" } else { "stop" + this.reached };
+        return #{ act: ["spot", id], aim: 1.2, rest: 0.8 };
+    }
+    if this.phase == "won" || this.phase == "lost" {
+        if this.wait > 0.0 { return (); }
+        // (Two stages taken, and then another game begins. The map is looked at after the first)
+        if this.phase == "won" && this.stage > this.first {
+            if !this.seen { this.seen = true; return ["wait", 4.0]; }
+            return "next";
+        }
+        if this.phase == "won" { return #{ act: ["spot", "map"], aim: 1.8, rest: 1.0 }; }
+        return if this.losses > 2 { "next" } else { #{ act: ["spot", "more"], aim: 1.2, rest: 0.6 } };
+    }
+    if this.phase != "aim" { return (); }
+    let shot = this.demo_shot();
+    if this.chosen != shot[0] { return ["spot", "a" + shot[0]]; }
+    if !this.can_pull() { return ["spot", "sling"]; }
+    // The sling is drawn back little by little, and the dots show the way, before it's let go
+    if this.tug == () { this.tug = [0.0, 0.0]; this.drawn = 0; this.held = 0.15; this.power = 0.15; this.angle = 20.0; }
+    this.drawn += 1;
+    if this.drawn <= 16 {
+        let part = this.drawn / 16.0; part = part * part * (3.0 - 2.0 * part);
+        this.angle = 20.0 + (shot[1] - 20.0) * part;
+        this.power = 0.15 + (shot[2] - 0.15) * part; this.held = this.power;
+        return ["wait", 0.08];
+    }
+    if this.drawn == 17 { this.angle = shot[1] * 1.0; this.power = shot[2] * 1.0; this.held = this.power; return ["wait", 0.7]; }
+    this.tug = ();
+    this.launch();
+    ["wait", 0.5]
+}
+
 fn finished() { false }
 fn count() { let n = 0; for i in 0..this.things.len() { if this.things[i].kind == "foe" { n += 1; } } for g in this.still { for t in g.things { if t.kind == "foe" { n += 1; } } } n }
 fn status() {
     if this.v != 2 { return ""; }
     if this.phase == "map" { return "Map of " + content("lands")[this.page].name; }
-    "Stage " + this.stage + if this.name == "" { "" } else { ", " + this.name } + ". " + this.foes + " red goos left, " + this.left_over() + " shots left"
+    "Stage " + this.stage + if this.name == "" { "" } else { ", " + this.name } + ". " + counted(this.foes, "red goo") + " left, " + counted(this.left_over(), "shot") + " left"
 }
 
 /* ---- Drawing ---- */
@@ -857,8 +944,8 @@ fn over() {
     if this.phase == "won" || this.phase == "lost" {
         if this.wait > 0.0 || this.talking() { return; }
         let won = this.phase == "won";
-        let card = #{ title: if won { "The castle is yours!" } else { "Out of shots" }, good: won, goo: "hero" };
-        if won { card.stars = this.earned(); } else { card.says = if this.losses >= 2 { "Take a spike ball and a boulder more?" } else if this.foes == 1 { "Only one red goo left!" } else { "Only " + this.foes + " red goos left" }; }
+        let card = #{ title: if won { if demo() { "The castle is taken!" } else { "The castle is yours!" } } else { "Out of shots" }, good: won, goo: "hero" };
+        if won { card.stars = this.earned(); } else { card.says = if this.losses >= 2 { "Go on from here, or start with more" } else if this.foes == 1 { "Only one red goo left!" } else { "Only " + this.foes + " red goos left" }; }
         draw_card(card, this.buttons());
         return;
     }

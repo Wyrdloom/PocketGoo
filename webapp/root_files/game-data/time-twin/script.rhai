@@ -425,6 +425,23 @@ fn status() {
 fn finished() { false }
 fn share() { let n = this.trek.reached - 1; if n < 1 { "" } else { "Time Twin: " + n + " rooms with a little help from myself, " + this.trek_total() + " stars" } }
 
+/* ---- The demo ---- */
+
+fn watch_start() { this.trek_away(); }
+fn next_press() {
+    let next = this.trek_demo();
+    if next != () { return next; }
+    if this.won > 0 || this.back != () || this.queue.len() > 0 { return (); }
+    let step = this.next_step();
+    // Before a run begins, and before it's rewound, there's something to think about
+    if (step == "rewind" || this.steps() == 0) && this.tip != step { this.tip = step; return ["wait", 1.6]; }
+    if step == "rewind" { return #{ act: ["spot", "rewind"], aim: 0.9, rest: 0.8 }; }
+    if step == "." { return #{ act: ["spot", "wait"], aim: 0.35, rest: 0.2 }; }
+    this.look_at_it();
+    let to = this.hall.at[this.hall.nb[this.me()]["urdl".index_of(step)]]; let p = on_screen(to[1], 0.1, to[0]);
+    #{ act: ["press", p.x, p.y], aim: 0.35, rest: 0.2 }
+}
+
 /* ---- Drawing ---- */
 
 fn wide() { this.plan.rows[0].len() }

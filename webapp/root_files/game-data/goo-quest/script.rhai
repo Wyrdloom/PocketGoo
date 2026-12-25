@@ -33,6 +33,9 @@ fn might() { let n = this.healed_count(); 1 + (if n >= 2 { 1 } else { 0 }) + if 
 fn charm_of(k) { let c = this.wear[k] ?? ""; if c == "" { #{} } else { content("charm " + c) } }
 fn hearts_of(k) { content("goo " + k).hp + this.jelly + this.healed_count() * 2 + (this.charm_of(k).hp ?? 0) }
 
+// (In a demo nobody watching is "You")
+fn goo_name(k) { if k == "you" && demo() { "Blue" } else { content("goo " + k).name } }
+
 /* ---- The tale: each land's lines are a list of their own ---- */
 
 fn tell(part) {
@@ -195,6 +198,7 @@ fn walk_frame(seconds) {
     this.swap = max(this.swap - seconds, 0.0);
     this.still = max(this.still - seconds, 0.0);
     this.moving = false;
+    if demo() { this.demo_walk(); }
     if this.slide != () { this.slide_on(seconds); }
     else {
         // Something came up beside you, such as a hedge: back to the middle of your own square, so nobody is caught in it
@@ -380,7 +384,7 @@ fn gain(gift) {
     switch p[0] {
         "jelly" => { this.jelly += 1; this.say_so("Heart jelly! One more heart for everybody."); }
         "coins" => { let n = parse_int(p[1]); this.coins += n; this.say_so(n + " buttons!"); }
-        "page" => { this.learn(p[1], p[2]); this.say_so("New skill for " + content("goo " + p[1]).name + ": " + content("skill " + p[2]).name); }
+        "page" => { this.learn(p[1], p[2]); this.say_so("New skill for " + goo_name(p[1]) + ": " + content("skill " + p[2]).name); }
         _ => { this.charms.push(p[1]); this.say_so(content("charm " + p[1]).name + ": " + content("charm " + p[1]).about); }
     }
 }
@@ -473,7 +477,7 @@ fn rest_at(r) {
     if r < this.trick_top() {
         if this.step[this.land] == 2 { this.step[this.land] = 3; this.find_goal(); }
         let t = content("talks")[this.land];
-        if !this.told.contains("fire" + this.land) { this.tell("fire"); this.learn(t[0], t[1]); this.say_so("New skill for " + content("goo " + t[0]).name + ": " + content("skill " + t[1]).name); return; }
+        if !this.told.contains("fire" + this.land) { this.tell("fire"); this.learn(t[0], t[1]); this.say_so("New skill for " + goo_name(t[0]) + ": " + content("skill " + t[1]).name); return; }
     }
     this.open_menu();
 }
@@ -1118,6 +1122,125 @@ fn climb() {
 }
 fn twist_says(t) { switch t { "painted" => "Everybody is wearing paint already.", "cozy" => "Your goos begin in bubbles.", "dry" => "You begin with no drops.", "grumpy" => "They're sadder than usual.", "shells" => "They begin in shells.", _ => "Nothing up its sleeve." } }
 
+/* ---- A demo ---- */
+
+// A land with the friends who'd be along by then: the road north of the town, with a battle, and then the keeper of its color
+fn watch_start() {
+    let n = random(9000) / 7 % 6;
+    for i in 0..n { this.healed[i] = true; this.step[i] = 4; }
+    this.reached = n; this.step[n] = 2; this.jelly = n + 1; this.coins = 20 * n;
+    for i in 0..n + 1 { this.join(content("folk")[i][3]); }
+    this.crew = ["you"]; for k in shuffled(this.friends.filter(|k| k != "you")) { if this.crew.len() < 4 { this.crew.push(k); } }
+    let charms = ["scarf", "spoon", "bunny", "wand"]; for i in 0..min(this.crew.len(), n) { this.charms.push(charms[i]); this.wear[this.crew[i]] = charms[i]; }
+    // (Foes who go easier, for shorter battles)
+    let all = content("groups"); for l in n..all.len() { for id in all[l].keys() { this.ease[l + " " + id] = 2; } }
+    this.told = ["trick"]; this.hush(); this.enter_land(n); this.told.push("trick" + n);
+    this.demo_to = (); this.demo_do = []; this.demo_try = 0; this.demo_wins = 0;
+}
+fn next_press() {
+    switch this.mode {
+        "walk" => {
+            if this.demo_wins == 1 {
+                // (Up to the campfire past the trick)
+                this.demo_wins = 2; this.demo_to = (); this.step[this.land] = 3;
+                for z in 0..this.trick_top() { if this.rows[z].contains("F") { this.last_fire = this.here(z); this.lit.push(this.last_fire); this.wake_at(this.land, "" + z); } }
+                return ["wait", 0.6];
+            }
+            if this.near != () && this.demo_to != () && this.demo_to[2] == "B" && this.near.l == "B" { this.demo_steer(0.0, 0.0); return ["spot", "use"]; }
+            return ();
+        }
+        "down" => { this.demo_to = (); return ["spot", "again"]; }
+        "card" => { if this.demo_wins == 9 { return "next"; } this.demo_wins = 9; return ["wait", 3.5]; }
+        "battle" => {}
+        _ => return ()
+    }
+    this.demo_to = ();
+    if this.b.phase == "won" || this.b.phase == "lost" { if this.b.wait < 2.0 { return (); } if this.b.phase == "won" { this.demo_wins += 1; } this.demo_do = []; this.demo_try = 0; return ["spot", "on"]; }
+    // (A tap just as a hit lands, now and then)
+    if this.b.now != () && !this.b.hit && this.b.nice == 0 && this.b.now.what != "end" && this.time_of(this.b.now)[0] - this.b.t < 0.13 && random(2) == 0 { return #{ act: ["press", 0.5, 0.75], aim: 0.0, rest: 0.0 }; }
+    if !this.battle_ready() { return (); }
+    if this.demo_do.len() == 0 { this.demo_think(); return if this.demo_do.len() == 0 { () } else { ["wait", 0.15] }; }
+    let id = this.demo_do.remove(0);
+    if this.demo_do.len() == 0 { this.demo_try = 0; }
+    #{ act: ["spot", id], aim: if this.demo_do.len() == 0 { 0.55 } else { 0.4 }, rest: 0.15 }
+}
+// Tries a skill of the goo whose turn it is on everybody, on a copy, and keeps the best. One skill at a time, so it's never slow
+fn demo_think() {
+    let i = this.b.pick; let s = this.demo_try; let keep = this.b; let all = this.skills_now(i);
+    if s == 0 { this.demo_best = [-9999.0, ["end"]]; }
+    if s < all.len() {
+        let sk = all[s]; this.demo_try += 1;
+        if !this.can_do(i, s, sk) { return; }
+        let ats = []; for j in this.up_foes() { ats.push("f" + j); } for g in 0..keep.crew.len() { ats.push("g" + g); }
+        for at in ats {
+            if !this.can_aim(i, sk, at) || sk.to == "self" && at != "g" + i { continue; }
+            this.mute = true; this.b.drops -= sk.cost; this.b.crew[i].done = true; this.goo_does(i, sk, at, 0); this.foresee();
+            let worth = this.demo_worth(); this.b = keep; this.mute = false;
+            if worth > this.demo_best[0] { this.demo_best = [worth, if needs_aim(sk) { if s == 0 && keep.skill == 0 { [at] } else { ["s" + s, at] } } else if keep.skill == s { ["s" + s] } else { ["s" + s, "s" + s] }]; }
+            if !needs_aim(sk) { break; }
+        }
+        return;
+    }
+    if this.can_join() {
+        for how in ["splat", "hug"] {
+            this.mute = true; this.b.drops = 0; this.big_does(how, 0); this.foresee(); let worth = this.demo_worth() + 6.0; this.b = keep; this.mute = false;
+            if worth > this.demo_best[0] { this.demo_best = [worth, ["together", how]]; }
+        }
+    }
+    this.demo_do = this.demo_best[1];
+}
+// How good things are for the goos
+fn demo_worth() {
+    let b = this.b; let worth = if this.up_foes().len() == 0 { 500.0 } else { 0.0 };
+    for i in 0..b.crew.len() {
+        let c = b.crew[i]; let left = c.hp - if worth > 400.0 { 0 } else { min(b.losses[i] ?? 0, c.hp) };
+        worth += left * 1.0 + if left <= 0 { -14.0 } else { c.charge * 0.7 + (if c.done { 0.0 } else { c.warm * 1.0 }) + 6.0 * min(left * 1.0 / c.most, 0.5) };
+    }
+    worth += b.drops * 0.7;
+    for f in b.foes {
+        if f.gone != "" { continue; }
+        let hp = f.hp + f.shell * 0.4; let glum = f.glum * 1.0;
+        worth -= 9.0 + min(hp, glum) * 1.25 + max(hp, glum) * 0.25 + if f.k == "king" { 120.0 } else { 0.0 };
+        worth += f.late * 0.9 + if f.paint == "" { 0.0 } else { 0.8 };
+    }
+    worth
+}
+// Walks to the nearest thing on the road, around foes unless it's them it's after
+fn demo_walk() {
+    if this.slide != () || this.demo_wins == 1 || this.demo_wins > 2 { this.demo_steer(0.0, 0.0); return; }
+    let c = this.x.floor().to_int(); let r = this.z.floor().to_int(); let top = if r < this.trick_top() { 0 } else { this.trick_top() + 14 };
+    if this.demo_to != () { let to = this.demo_to; if to[2] == "*" || to[2] == "C" { if this.rows[to[1]][to[0]] != to[2] { this.demo_to = (); } } }
+    if this.demo_to == () {
+        let all = []; let rows = this.demo_rows(false);
+        for z in top..if top == 0 { 7 } else { this.rows.len() } { for x in 0..21 { let c = this.rows[z][x]; if c == "*" || c == "C" { all.push([x, z, c]); } } }
+        for f in this.folk { if f.l == "B" && top == 0 { all.push([f.x.floor().to_int(), f.z.floor().to_int(), "B"]); } }
+        for p in this.posts { if p.hz > top { all.push([p.hx.floor().to_int(), p.hz.floor().to_int(), "post"]); } }
+        let least = 999;
+        for a in all { let n = route(if a[2] == "post" { this.demo_rows(true) } else { rows }, [r, c], [a[1], a[0]]).len(); if n > 0 && n < least { least = n; this.demo_to = a; } }
+        if this.demo_to == () { return; }
+        this.demo_way = [];
+    }
+    let to = this.demo_to;
+    if this.demo_way.len() < 2 || this.demo_way[0] != [r, c] {
+        if this.demo_way.len() > 2 && this.demo_way[1] == [r, c] { this.demo_way.remove(0); } else { this.demo_way = route(this.demo_rows(to[2] == "post"), [r, c], [to[1], to[0]]); }
+    }
+    let next = if this.demo_way.len() > 1 { this.demo_way[1] } else { [to[1], to[0]] };
+    let dx = next[1] + 0.5 - this.x; let dz = next[0] + 0.5 - this.z;
+    // (Onto the line between the two squares first, so no corner is caught on)
+    if next[1] != c && abs(dz) > 0.2 { dx = 0.0; } else if next[1] == c && abs(dx) > 0.2 { dz = 0.0; }
+    let far = max(distance(0, 0, dx, dz), 0.01); this.demo_steer(dx / far, dz / far);
+}
+fn demo_rows(close) {
+    let rows = [];
+    for z in 0..this.rows.len() {
+        let near = []; if !close { for p in this.posts { if abs(p.hz - z - 0.5) < 3.0 { near.push(p); } } }
+        let row = "";
+        for x in 0..21 { let c = this.rows[z][x]; let shut = stops(c, this.flip) || c == "'" || c == "D" || c == "p"; for p in near { if distance(p.hx, p.hz, x + 0.5, z + 0.5) < 3.0 { shut = true; } } row += if shut { "#" } else { "." }; }
+        rows.push(row);
+    }
+    rows
+}
+
 /* ---- What can be pressed ---- */
 
 fn battle_ready() { this.b.phase == "you" && this.b.now == () && this.b.line.len() == 0 }
@@ -1730,7 +1853,7 @@ fn draw_walk() {
     // The signs on the doors
     if this.land == 4 { let doors = content("map4").doors; let signs = ["star", "moon", "heart", "leaf", "drop", "sun", "bolt", "gem", "flower"]; for i in 0..doors.len() { let d = doors[i]; for q in [[d[0], d[1]], [d[2], d[3]]] { if abs(q[1] - this.z) < 8.0 { let s = on_screen(q[0] + 0.5, 0.95, q[1] + 0.45); if s != () && s.y > 0.2 && s.y < 1.55 && s.x > 0.0 && s.x < 1.0 { plain_sign(signs[i % 9], s.x - 0.033, s.y - 0.033, 0.066, 0.066, "light"); } } } } }
     if this.mode == "heal" { if this.heal > 1.6 { let words = content("lands")[this.land].color + " is home again!"; text(words, 0.503, 0.224, 0.085, "#1d153890"); text(words, 0.5, 0.22, 0.085, "light"); } return; }
-    if this.swap > 0.0 { plain_rect(-0.2, -0.2, 1.4, 2.0, fade("ink", min(this.swap * 2.6, 0.85))); }
+    if this.swap > 0.0 { plain_rect(-1.6, -0.6, 4.2, 2.8, fade("ink", min(this.swap * 2.6, 0.85))); }
     if this.talking() { return; }
     let l = content("lands")[this.land];
     badge(if this.in_trick() { l.place } else if this.z > 41.0 { l.town } else { l.name }, 0.03, 0.03, 0.5);
@@ -1952,14 +2075,14 @@ fn time_of_kind(what) { switch what { "goo" => [0.26, 0.55], "foe" => [0.42, 0.7
 
 fn draw_panel(sk, ready) {
     let b = this.b;
-    rect(-0.5, 1.09, 2.0, 0.9, 0.05, "ink");
+    rect(-1.6, 1.09, 4.2, 0.9, 0.05, "ink");
     // The drops everybody shares
     for i in 0..6 { plain_sign("drop", 0.645 + i * 0.056, 1.105, 0.05, 0.05, if i < b.drops { "blue" } else { "slot" }); }
     if !ready {
         if b.phase == "foes" { text_left("Their turn", 0.05, 1.135, 0.046, "light"); }
         let e = b.now;
         if e != () && (e.what == "foe" || e.what == "goo") {
-            let words = if e.what == "goo" { content("goo " + b.crew[e.i].k).name + ": " + e.sk.name } else { content("foe " + b.foes[e.j].k).name + " " + plan_says(b.foes[e.j]) };
+            let words = if e.what == "goo" { goo_name(b.crew[e.i].k) + ": " + e.sk.name } else { content("foe " + b.foes[e.j].k).name + " " + plan_says(b.foes[e.j]) };
             text(words, 0.5, 1.265, fits(words, 0.9, 0.055), "light");
         }
         if b.turn < 3 && !b.tower && this.healed_count() < 1 { text("Tap as the ring closes for a little more", 0.5, 1.38, 0.042, "soft_light"); }
@@ -1971,7 +2094,7 @@ fn draw_panel(sk, ready) {
     rect(0.85, 0.03, 0.12, 0.1, 0.035, "button"); text("?", 0.91, 0.082, 0.07, "light");
     let c = b.crew[b.pick];
     let g = content("goo " + c.k);
-    plain_oval(0.035, 1.108, 0.044, 0.044, g.color); text_left(g.name + ": " + sk.name, 0.09, 1.131, fits(g.name + ": " + sk.name, 0.53, 0.044), "light");
+    plain_oval(0.035, 1.108, 0.044, 0.044, g.color); text_left(goo_name(c.k) + ": " + sk.name, 0.09, 1.131, fits(goo_name(c.k) + ": " + sk.name, 0.53, 0.044), "light");
     text_box(if b.together == true { "Everybody sticks together! Splat hurts every foe, and Hug cheers them all up." } else { this.about_now(c, sk) }, 0.03, 1.165, 0.94, 0.12, 0.04, "soft_light");
     if b.together == true {
         for s in all_spots { if s.id == "splat" { draw_button(s, "Big Splat", "bad", true); } if s.id == "hug" { draw_button(s, "Big Hug", "purple", true); } }
@@ -1997,7 +2120,7 @@ fn draw_panel(sk, ready) {
 }
 
 fn draw_looking() {
-    rect(-0.5, -0.5, 2.0, 2.6, 0.0, fade("ink", 0.92));
+    rect(-1.6, -0.5, 4.2, 2.6, 0.0, fade("ink", 0.92));
     text("Who's here?", 0.5, 0.075, 0.07, "light");
     let y = 0.14;
     for j in this.up_foes() {
@@ -2017,7 +2140,7 @@ fn draw_looking() {
 /* ---- Drawing the other screens ---- */
 
 fn draw_menu() {
-    rect(-0.5, -0.5, 2.0, 2.6, 0.0, "backpack");
+    rect(-1.6, -0.5, 4.2, 2.6, 0.0, "backpack");
     let all = this.spots();
     for s in all { if s.id.starts_with("tab ") { let on = s.id == "tab " + this.tab; rect(s.x, s.y, s.w, s.h, 0.04, if on { "button" } else { "chip" }); text(s.label, s.x + s.w / 2.0, s.y + s.h / 2.0 + 0.002, 0.044, if on { "light" } else { "soft_light" }); } }
     let s = spot_named(all, "shut");

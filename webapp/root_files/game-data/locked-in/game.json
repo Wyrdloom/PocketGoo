@@ -1,6 +1,7 @@
 {
  "name": "Locked In",
  "order": 1,
+ "demo": true,
  "category": "Puzzle",
  "icon": "key",
  "description": "Search a small 3D room, find the clues, and work its contraptions until the door opens. Twelve rooms, and one runaway duck.",

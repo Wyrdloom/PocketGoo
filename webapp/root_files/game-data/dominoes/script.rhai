@@ -4,34 +4,41 @@
 
 fn start(puzzle) {
     let state = #{ scores: [], round: 0, starter: 0, over: false, won: 0, quip: "", quip_left: 0.0, quip_by: 2, met: false, plan: () };
-    for i in 0..seats() { state.scores.push(0); }
+    for i in 0..if two() { 2 } else { level().rivals.len() + 1 } { state.scores.push(0); }
     deal(state)
 }
 
 /* ---- Who plays ---- */
 
-fn two() { level().rivals.is_empty() }
-fn seats() { if two() { 2 } else { level().rivals.len() + 1 } }
+fn two() { !demo() && level().rivals.is_empty() }
+// How many sit at this table, which each has a score
+fn seats() { this.scores.len() }
 fn is_rival(side) { side > 1 && !two() }
-fn look_of(side) { if two() || side == 1 { side_look(side) } else { content("rivals")[level().rivals[side - 2]] } }
-fn after(side) { side % seats() + 1 }
+fn look_of(side) {
+    // (A demo has a goo of its own on side 1, against the King, or all three)
+    if demo() { return if side == 1 { #{ who: "Blue", color: "blue", eyes: "round" } } else { content("rivals")[if this.seats() == 2 { 2 } else { side - 2 }] }; }
+    if two() || side == 1 { side_look(side) } else { content("rivals")[level().rivals[side - 2]] }
+}
+fn goal() { if demo() { if this.seats() == 2 { 50 } else { 60 } } else { level().goal } }
+fn after(side) { side % this.seats() + 1 }
 fn say(side, part) {
     if !is_rival(side) { return; }
-    let all = look_of(side).lines[part];
+    let all = this.look_of(side).lines[part];
     if all != () { this.quip = pick(all); this.quip_by = side; this.quip_left = 1.4 + this.quip.len() * 0.045; }
 }
 
 /* ---- Rounds ---- */
 
 fn deal(state) {
+    let seats = state.scores.len();
     let tiles = content("tiles");
     let all = []; for i in 0..28 { all.push(i); }
     all = shuffled(all);
     state.hands = [];
     state.lacks = [];
-    for side in 0..seats() {
+    for side in 0..seats {
         let hand = [];
-        for i in 0..if seats() == 2 { 7 } else { 5 } { hand.push(all.pop()); }
+        for i in 0..if seats == 2 { 7 } else { 5 } { hand.push(all.pop()); }
         state.hands.push(hand);
         state.lacks.push([]);
     }
@@ -49,7 +56,7 @@ fn deal(state) {
     if state.starter == 0 {
         // The highest double goes down first, or else the heaviest tile
         let best = -1;
-        for side in 0..seats() { for id in state.hands[side] {
+        for side in 0..seats { for id in state.hands[side] {
             let t = tiles[id];
             let worth = t[0] + t[1] + if t[0] == t[1] { 100 } else { 0 };
             if worth > best { best = worth; state.first = id; state.turn = side + 1; }
@@ -82,7 +89,7 @@ fn put(id, end) {
     if hand.is_empty() { this.finish(side, "out"); } else { this.next(); }
 }
 fn next() {
-    this.turn = after(this.turn);
+    this.turn = this.after(this.turn);
     this.plan = ();
     this.wait = if is_rival(this.turn) { 0.35 } else { 0.0 };
     if two() { this.phase = "pass"; this.wait = 0.5; }
@@ -107,7 +114,7 @@ fn pass_by() {
     this.passes += 1;
     this.say(this.turn, "pass");
     sound("no");
-    if this.passes >= seats() { this.finish(0, "stuck"); } else { this.next(); }
+    if this.passes >= this.seats() { this.finish(0, "stuck"); } else { this.next(); }
 }
 fn finish(side, how) {
     let weights = []; let sum = 0;
@@ -127,14 +134,76 @@ fn finish(side, how) {
     this.starter = side;
     if side == 0 { sound("no"); return; }
     this.scores[side - 1] += this.gained;
-    if this.scores[side - 1] < level().goal { sound("round"); this.say(side, "round"); return; }
+    if this.scores[side - 1] < this.goal() { sound("round"); this.say(side, "round"); return; }
     this.over = true;
     this.won = side;
-    if is_rival(side) { this.say(side, "win"); } else if !two() { this.say(2 + random(seats() - 1), "lose"); }
+    if is_rival(side) { this.say(side, "win"); } else if !two() { this.say(2 + random(this.seats() - 1), "lose"); }
     sound(if is_rival(side) { "lose" } else { "win" });
 }
 
+/* ---- A demo: it plays by itself, every side as well as the King ---- */
+// A tile is raised for a second before it's played, and every other time that both ends would do, it's carried to the one
+// chosen. A game against the King, then a table of four, and so on for ever.
+
+fn demo_begin() {
+    let games = if this.auto == () { 0 } else { this.auto.games + 1 };
+    let next = #{ scores: if games % 2 == 0 { [0, 0] } else { [0, 0, 0, 0] }, round: this.round, starter: 0, over: false, won: 0, quip: "", quip_left: 0.0, quip_by: 2, met: false, plan: () };
+    next = deal(next);
+    for key in next.keys() { this[key] = next[key]; }
+    this.auto = #{ games: games, t: 0.0, on: "", move: (), press: false, part: 0.0, carry: false, carries: 0, dropped: -1 };
+}
+fn demo_turn(seconds) {
+    let side = this.turn;
+    if this.auto.move == () {
+        let moves = this.moves_of(side);
+        if moves.is_empty() {
+            // (The Draw button is marked for a moment first, and then it draws or passes)
+            if side == 1 { this.auto.press = true; if this.auto.t < 0.8 { return; } }
+            this.auto.press = false; this.auto.t = 0.0;
+            if this.pile.is_empty() { this.pass_by(); } else { this.take(); this.wait = 0.3; }
+            return;
+        }
+        if this.auto.t < 0.5 { return; }
+        this.plan = #{ left: 0.0, moves: moves };
+        this.auto.move = this.think();
+        this.auto.t = 0.0;
+        this.auto.carry = false;
+        if side == 1 {
+            this.picked = this.auto.move[0];
+            if fits_on(content("tiles")[this.picked], this.ends).len() == 2 && this.ends[0] != this.ends[1] { this.auto.carry = this.auto.carries % 2 == 0; this.auto.carries += 1; }
+        }
+        sound("pick");
+        return;
+    }
+    if this.auto.carry { let p = limit((this.auto.t - 0.5) / 0.7, 0.0, 1.0); this.auto.part = p * p * (3.0 - 2.0 * p); }
+    if this.auto.t < if this.auto.carry { 1.4 } else { 1.0 } { return; }
+    let move = this.auto.move;
+    this.auto.move = (); this.auto.t = 0.0; this.auto.part = 0.0;
+    this.auto.dropped = if this.auto.carry { move[0] } else { -1 };
+    this.auto.carry = false;
+    if side == 1 { this.picked = move[0]; }
+    this.put(move[0], move[1]);
+}
+fn demo_frame(seconds) {
+    if this.auto == () { this.demo_begin(); }
+    this.auto.t += seconds;
+    this.rival_frame(seconds);
+    if !this.met { this.met = true; this.say(2, "start"); return true; }
+    let now = this.phase + this.turn + "." + this.line.len();
+    if this.auto.on != now { this.auto.on = now; this.auto.t = 0.0; }
+    if this.wait > 0.0 { this.wait -= seconds; return true; }
+    if this.first >= 0 { this.put(this.first, 1); return true; }
+    if this.phase == "end" {
+        if this.over { if this.auto.t > 6.0 { this.demo_begin(); } }
+        else if this.auto.t > 4.0 { this.on_spot("ready"); }
+        return true;
+    }
+    this.demo_turn(seconds);
+    true
+}
+
 fn on_frame(seconds) {
+    if demo() { return this.demo_frame(seconds); }
     let more = this.rival_frame(seconds);
     if !this.met { this.met = true; this.say(2, "start"); return true; }
     if this.wait > 0.0 { this.wait -= seconds; return true; }
@@ -167,7 +236,7 @@ fn moves_of(side) {
 }
 fn think() {
     let moves = this.plan.moves;
-    let skill = level().skills[this.turn - 2];
+    let skill = if demo() { 3 } else { level().skills[this.turn - 2] };
     if moves.len() == 1 { return moves[0]; }
     if skill == 1 { return if this.plan.left > 0.0 { () } else { pick(moves) }; }
     let tiles = content("tiles");
@@ -190,7 +259,7 @@ fn worth(tiles, move, counts) {
     worth += min(stay, 3) * 3.0 + kinds.len() * 2.0;
     if !counts { return worth; }
     // What nobody has shown: each tile is as likely as another, but for what the next one lacks
-    let next = after(this.turn);
+    let next = this.after(this.turn);
     let lacks = this.lacks[next - 1];
     let gone = this.line.map(|p| p.id);
     let could = 0; let fit = 0;
@@ -276,7 +345,7 @@ fn button_box() { #{ id: "draw", x: 0.56, y: 1.18, w: 0.4, h: 0.085, label: if t
 fn my_turn() { this.phase == "play" && this.first < 0 && this.wait <= 0.0 && !is_rival(this.turn) }
 fn spots() {
     if this.over { return []; }
-    if this.phase == "pass" { return if this.wait > 0.0 || this.first >= 0 { [] } else { [#{ id: "ready", x: 0.2, y: 1.38, w: 0.6, h: 0.13, label: look_of(this.turn).who + " is ready" }] }; }
+    if this.phase == "pass" { return if this.wait > 0.0 || this.first >= 0 { [] } else { [#{ id: "ready", x: 0.2, y: 1.38, w: 0.6, h: 0.13, label: this.look_of(this.turn).who + " is ready" }] }; }
     if this.phase == "end" { return if this.wait > 0.0 || this.first >= 0 { [] } else { [#{ id: "ready", x: 0.52, y: 1.176, w: 0.44, h: 0.092, label: "Next round" }] }; }
     if !this.my_turn() { return []; }
     let tiles = content("tiles");
@@ -308,7 +377,7 @@ fn on_spot(id) {
         if this.wait > 0.0 || this.over || this.first >= 0 { return false; }
         sound("pick");
         if this.phase == "pass" { this.phase = "play"; return done(); }
-        if this.phase == "end" { this.starter = if this.starter == 0 { after(this.turn) } else { this.starter }; this.next_deal(); return "fresh"; }
+        if this.phase == "end" { this.starter = if this.starter == 0 { this.after(this.turn) } else { this.starter }; this.next_deal(); return "fresh"; }
         return false;
     }
     if !this.my_turn() { return false; }
@@ -341,22 +410,24 @@ fn on_key(key) { if key == "d" && this.my_turn() && !this.can_play(this.turn) { 
 
 /* ---- Telling ---- */
 
-fn does(side, you, they) { let who = look_of(side).who; who + " " + if who == "You" { you } else { they } }
-fn finished() { if !this.over || this.wait > 0.0 { false } else { #{ won: !is_rival(this.won), text: does(this.won, "win", "wins") + " with " + this.scores[this.won - 1] + " points!" } } }
+fn does(side, you, they) { let who = this.look_of(side).who; who + " " + if who == "You" { you } else { they } }
+fn finished() { if demo() || !this.over || this.wait > 0.0 { false } else { #{ won: !is_rival(this.won), text: this.does(this.won, "win", "wins") + " with " + this.scores[this.won - 1] + " points!" } } }
 fn told() {
-    let who = look_of(this.turn).who;
-    if this.over { return "The game is over"; }
+    let who = this.look_of(this.turn).who;
+    if this.over { return if demo() { who_wins(this.look_of(this.won).who) } else { "The game is over" }; }
     if this.phase == "end" {
         if this.starter == 0 { return "Stuck, and nobody is lightest"; }
-        return (if this.ended == "stuck" { "Stuck! " } else { "" }) + does(this.starter, "get", "gets") + " " + this.gained + (if this.gained == 1 { " point" } else { " points" });
+        return (if this.ended == "stuck" { "Stuck! " } else { "" }) + this.does(this.starter, "get", "gets") + " " + this.gained + (if this.gained == 1 { " point" } else { " points" });
     }
-    if this.first >= 0 { return does(this.turn, "have the highest double", "has the highest double"); }
+    if this.first >= 0 { return this.does(this.turn, "have the highest double", "has the highest double"); }
     if this.phase == "pass" { return "Pass the phone to " + who; }
     if is_rival(this.turn) { return who + (if this.plan == () { " is looking…" } else { " is thinking…" }); }
+    if demo() { return who + " is thinking…"; }
     if this.picked >= 0 { return "Which end?"; }
     if !this.can_play(this.turn) { return if this.pile.is_empty() { "Nothing fits, and the pile is empty" } else { "Nothing fits. Draw a tile" }; }
     if two() { who + "'s turn" } else { "Your turn" }
 }
+fn who_wins(who) { who + " wins the game!" }
 fn status() { if this.over { "" } else { this.told() } }
 
 /* ---- Drawing ---- */
@@ -401,7 +472,7 @@ fn draw_place() {
 
 // A plate with who it is and how many points
 fn plate(side, x, y, w) {
-    let look = look_of(side);
+    let look = this.look_of(side);
     let on = this.turn == side && !this.over && this.phase != "end" || this.over && this.won == side;
     rect(x, y, w, 0.078, 0.038, if on { look.color } else { "shade" });
     if on { frame(x, y, w, 0.078, 0.038, 0.006, fade("#ffffff", 0.75)); }
@@ -411,8 +482,8 @@ fn plate(side, x, y, w) {
 }
 
 fn draw_rival(side) {
-    let others = seats() - 1;
-    let look = look_of(side);
+    let others = this.seats() - 1;
+    let look = this.look_of(side);
     let wide = across() / others;
     let x = if two() { 0.0 } else { -across() / 2.0 + wide * (side - 1.5) };
     let on = this.turn == side && this.phase == "play";
@@ -429,7 +500,11 @@ fn draw_rival(side) {
         let hx = x + (i - (many - 1) / 2.0) * step;
         // (They only turn round when the round is over)
         if this.phase == "end" { make_tile(hand[i]); let s = min(0.78, step * 1.1); solid_model("tile" + hand[i], #{ x: hx, y: 0.75, z: -5.75, turn: 90, roll: -37, size: s }); }
-        else { solid_model("back", #{ x: hx, y: 0.05, z: -5.95 + i * 0.004, turn: (i * 7 % 5) - 2 }); }
+        // (A demo raises the one it's about to play)
+        else {
+            let picked = on && this.auto != () && this.auto.move != () && this.auto.move[0] == hand[i];
+            solid_model("back", #{ x: hx, y: glide("back" + side + "." + hand[i], if picked { 0.55 } else { 0.05 }), z: -5.95 + i * 0.004, turn: (i * 7 % 5) - 2 });
+        }
     }
 }
 
@@ -437,7 +512,7 @@ fn draw() {
     look();
     draw_place();
     let me = this.viewer();
-    for side in 1..=seats() { if side != me { this.draw_rival(side); } }
+    for side in 1..=this.seats() { if side != me { this.draw_rival(side); } }
     // The line
     let laid = lay(this.line);
     for i in 0..this.line.len() {
@@ -446,8 +521,8 @@ fn draw() {
         make_tile(p.id);
         let to = fitted(laid, i);
         let g = grow(key);
-        let others = seats() - 1;
-        let from = if p.by == me { [0.0, 8.5] } else { [if two() { 0.0 } else { -across() / 2.0 + across() / others * (p.by - 1.5) }, -6.0] };
+        let others = this.seats() - 1;
+        let from = if this.auto != () && this.auto.dropped == p.id { to } else if p.by == me { [0.0, 8.5] } else { [if two() { 0.0 } else { -across() / 2.0 + across() / others * (p.by - 1.5) }, -6.0] };
         let x = glide("x" + key, to[0]); let z = glide("z" + key, to[1]);
         if i == this.line.len() - 1 && this.phase != "end" { solid_block(#{ x: x, y: 0.02, z: z, w: (if laid.all[i].turn % 180 == 0 { 2.1 } else { 1.12 }) * to[2], h: 0.03, d: (if laid.all[i].turn % 180 == 0 { 1.12 } else { 2.1 }) * to[2], round: 0.01, color: fade("gold", g) }); }
         solid_model("tile" + p.id, #{ x: from[0] + (x - from[0]) * g, y: 0.03 + sin(limit(g, 0.0, 1.0) * 3.14159) * 1.5, z: from[1] + (z - from[1]) * g, turn: laid.all[i].turn, size: glide("s" + key, to[2]) });
@@ -468,6 +543,10 @@ fn draw() {
         let up = glide("u" + key, if can { if this.picked == id { 0.34 } else { 0.16 } } else { 0.0 });
         let x = glide("x" + key, p[0]); let z = glide("z" + key, p[1]) - up;
         if held != () && held.id == "t" + id { x = p[0] + held.dx * across(); z = p[1] + held.dy * across() / slant(); up += 1.0; }
+        if this.auto != () && this.auto.carry && this.auto.move != () && this.auto.move[0] == id {
+            let to = this.end_place(id, this.auto.move[1]);
+            x += (to[0] - x) * this.auto.part; z += (to[1] - z) * this.auto.part; up += this.auto.part;
+        }
         if can { solid_block(#{ x: x, y: -0.3 + up, z: z + 0.1, w: p[2] * 1.06, h: 0.06, d: p[2] * 2.06, tilt: 37, round: 0.03, color: "gold" }); }
         solid_model("tile" + id, #{ x: x, y: -0.28 + up, z: z, turn: 90, roll: -37, size: glide("s" + key, p[2]) });
     }
@@ -484,9 +563,9 @@ fn draw() {
     let w = if bubble { 0.94 } else { min(words.len() * size * 0.55 + 0.09, 0.94) };
     rect(0.5 - w / 2.0, 0.02, w, 0.074, 0.036, if bubble { "panel" } else { "shade" });
     text(words, 0.5, 0.058, size, if bubble { "ink" } else { "light" });
-    let others = seats() - 1;
+    let others = this.seats() - 1;
     let k = 0;
-    for side in 1..=seats() { if side != me {
+    for side in 1..=this.seats() { if side != me {
         let wide = 0.94 / others;
         let w = min(wide - 0.015, 0.44);
         let x = 0.03 + wide * (k + 0.5) - w / 2.0;
@@ -498,8 +577,9 @@ fn draw() {
     if this.phase == "play" {
         let b = this.button_box();
         if mine && !this.can_play(me) { draw_button(b, if this.pile.is_empty() { "Pass" } else { "Draw (" + this.pile.len() + ")" }, "button", true); }
-        else { rect(b.x, b.y + 0.003, b.w, 0.078, 0.038, "shade"); text(if this.pile.is_empty() { "Pile is empty" } else { "Pile: " + this.pile.len() }, b.x + b.w / 2.0, b.y + 0.044, 0.04, "light"); }
+        if this.auto != () && this.auto.press { frame(b.x - 0.012, b.y - 0.012, b.w + 0.024, b.h + 0.024, 0.05, 0.012, "gold"); }
+        if !(mine && !this.can_play(me)) { rect(b.x, b.y + 0.003, b.w, 0.078, 0.038, "shade"); text(if this.pile.is_empty() { "Pile is empty" } else { "Pile: " + this.pile.len() }, b.x + b.w / 2.0, b.y + 0.044, 0.04, "light"); }
     }
-    text("First to " + level().goal, 0.5, 1.153, 0.034, "light");
-    for b in this.spots() { if b.id == "ready" { draw_button(b, if this.phase == "pass" { "I'm " + look_of(this.turn).who } else { "Next round" }, if this.phase == "pass" { look_of(this.turn).color } else { "button" }, true); } }
+    text("First to " + this.goal(), 0.5, 1.153, 0.034, "light");
+    for b in this.spots() { if b.id == "ready" { draw_button(b, if this.phase == "pass" { "I'm " + this.look_of(this.turn).who } else { "Next round" }, if this.phase == "pass" { this.look_of(this.turn).color } else { "button" }, true); } }
 }

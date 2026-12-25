@@ -1,5 +1,6 @@
 {
     "name": "Goo Dice",
+    "demo": true,
     "order": 5,
     "category": "Cards",
     "icon": "dice",

@@ -127,7 +127,8 @@ fn start(puzzle) {
         coins: setting("coins"), earned: 0, avg: 0.0, day: 0.0, time: 0.0, lands: 1, rows: rows_of(1), ids: 2, homes: homes, goos: [], meadow: [], nests: [], book: #{}, looks: [], rares: [], news: 0,
         folk: [], next_goo: 3.0, seen: 0, crew: [0, 0, 0, 0], goal: 0, hatched: 0, guests: 0, treats: 0, coaxed: 0, guest: (), guest_t: 0.0, out: 0, coax: (), show: (), mind: 0, rare_t: 0.0, near_rare: (),
         land: 0, cx: 5.0, home: -1, zoom: 0.0, tool: "", pick: 0, sheet: "", page: 0, two: [], moving: 0, spot: -1, keys: false, from: (), note: "", note_time: 0.0, last_seen: (), away: (), goal_t: 0.0, bo: 0.0,
-        talk: [], said: 0, quiet: 0.0, told: [], stick: (), pull: [0.0, 0.0]
+        talk: [], said: 0, quiet: 0.0, told: [], stick: (), pull: [0.0, 0.0],
+        caller: (), met: [], owed: [], call_in: 40.0, last_call: -1, invited: 0
     };
     // The first egg is about to hatch: a bunny that likes the grass it finds
     let g = some_goo(1);
@@ -428,6 +429,20 @@ fn treat(i) {
     true
 }
 
+/* ---- Callers (see callers.rhai) ---- */
+
+fn can_call() { this.sheet == "" && this.home < 0 && this.moving == 0 && this.coax == () && this.show == () }
+fn caller_fits(caller) { switch caller.has { "egg" => { for e in this.nests { if e.t > 20.0 { return true; } } false } "gate" => this.guest == (), "goo" => this.goos.len() > 0, _ => true } }
+fn caller_words(what, n) { switch what { "treat" => ["heart", "Treats for all"], "eggs" => ["sun", "Warm eggs"], "visitors" => ["flower", n + " visitors"], _ => ["star", "A new goo"] } }
+fn caller_gives(what, n) {
+    switch what {
+        "treat" => { for i in 0..this.goos.len() { this.goos[i].treat = 0.0; this.treat(i); } sound("eat"); }
+        "eggs" => { for i in 0..this.nests.len() { this.nests[i].t = min(this.nests[i].t, 4.0); } }
+        "visitors" => { this.invited = (this.invited ?? 0) + n; }
+        _ => { if this.guest == () { this.come_by(); } }
+    }
+}
+
 /* ---- Coaxing somebody back ---- */
 // Hold to wave the food while it isn't looking up, and it creeps closer. Wave while it's startled, and it hops back.
 
@@ -529,6 +544,7 @@ fn on_frame(seconds) {
     if this.talk_frame(seconds) || this.away != () { return true; }
     if this.show != () { this.show.t += seconds; this.time += seconds; return true; }
     if this.coax != () { this.on_coax(seconds); this.time += seconds; return true; }
+    if this.can_call() && this.callers_frame(seconds) { return true; }
     if this.sheet != "" && this.sheet != "gate" { return this.note_time > 0.0 || this.sheet == "crew"; }
     this.time += seconds; this.day += seconds;
     this.goal_t = max(this.goal_t - seconds, 0.0);
@@ -543,7 +559,7 @@ fn on_frame(seconds) {
     let i = this.folk.len() - 1;
     while i >= 0 { this.mind_visitor(i, seconds); i -= 1; }
     this.next_goo -= seconds;
-    if this.next_goo <= 0.0 { this.next_goo = 1.2 + random() * 1.4; if this.folk.len() < this.visitors_wanted() { let one = this.visitor(); this.folk.push(one); } }
+    if this.next_goo <= 0.0 { this.next_goo = 1.2 + random() * 1.4; if (this.invited ?? 0) > 0 && this.folk.len() < setting("crowd") { this.invited -= 1; this.next_goo = 0.4; let one = this.visitor(); this.folk.push(one); } else if this.folk.len() < this.visitors_wanted() { let one = this.visitor(); this.folk.push(one); } }
     if this.guest == () { this.guest_t += seconds; if this.guest_t > setting("guest_seconds") && this.told.contains("start") { this.come_by(); } }
     this.rare_t += seconds;
     if this.rare_t > 2.0 { this.rare_t = 0.0; this.look_for_rares(); this.check_goal(); }
@@ -556,7 +572,6 @@ fn on_frame(seconds) {
 fn finished() { false }
 fn status() { let l = content("lands")[this.land]; l.name + ", " + counted(this.kinds(), "kind") + " met, " + counted(this.goos.len(), "goo") + " at home" }
 
-fn counted(n, word) { n + " " + word + if n == 1 { "" } else { "s" } }
 
 /* ---- What can be pressed ---- */
 
@@ -577,6 +592,7 @@ fn pages(n) { max((n + 11) / 12, 1) }
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.away != () { return card_spots([["take", "Collect"]]); }
+    if this.asking() { return this.caller_spots(); }
     if this.show != () { return if this.show.kind == "egg" { [#{ id: "crack", x: 0.1, y: 0.35, w: 0.8, h: 0.95, label: "Tap the egg" }] } else { [#{ id: "welcome", x: 0.2, y: 1.42, w: 0.6, h: 0.13, label: "Welcome!" }] }; }
     if this.coax != () {
         if this.coax.done > 0.0 { return []; }
@@ -625,6 +641,7 @@ fn spots() {
         return all;
     }
     // The zoo itself
+    if this.can_call() { let caller = this.caller_button(0.864, 0.25); if caller != () { all.push(caller); } }
     if this.moving > 0 { all.push(#{ id: "stay", x: 0.3, y: 1.452, w: 0.4, h: 0.115, label: "Stay there after all" }); }
     else {
         let names = [["eggs", "Eggs"], ["meadow", "Meadow"], ["crew", "Helpers"], ["book", "Book"]];
@@ -661,6 +678,7 @@ fn book_spots() {
 
 fn on_spot(id) {
     if this.talk_spot(id) { return "keep"; }
+    if this.caller_spot(id) { return "keep"; }
     let at = id.split(" ");
     let n = if at.len() > 1 { let all = at[1].to_chars(); if all.len() > 0 && all[0] >= '0' && all[0] <= '9' { parse_int(at[1]) } else { 0 } } else { 0 };
     switch at[0] {
@@ -765,7 +783,7 @@ fn look() {
     camera(x, far * 0.76, z + far * 0.65, x, 0.0, z, 38);
 }
 fn on_press(x, y) {
-    if this.talking() || this.away != () || this.show != () { return false; }
+    if this.talking() || this.away != () || this.asking() || this.show != () { return false; }
     if this.coax != () { if this.coax.food >= 0 { this.coax.hold = true; return "keep"; } return false; }
     this.keys = false;
     if this.sheet != "" { return false; }
@@ -829,6 +847,8 @@ fn on_key(key) {
     let yes = key == "Enter" || key == " ";
     let back = key == "Backspace" || key == "Escape";
     if this.away != () { if yes { this.take_away(); return true; } return false; }
+    if this.can_call() && this.caller_key(key) { return true; }
+    if this.asking() { return false; }
     if this.show != () { if yes { if this.show.kind == "egg" { this.crack(); } else { this.welcome(); } return true; } return false; }
     if this.coax != () { if back { this.coax = (); return true; } return this.coax.food >= 0 && yes; }
     if back {
@@ -1257,7 +1277,7 @@ fn draw_book(spots) {
             let met = ("k" + k) in this.book; let words = if met { kind_says(k) } else { "Look for " + kind_says(k).to_lower() };
             text_left(if met { kind_name(k) } else { "Not met yet" }, 0.05, 1.29, 0.058, "light"); text_left(words, 0.05, 1.36, min(0.038, 1.6 / words.len()), "light");
             let b = spot_named(spots, "call"); if b != () { draw_button(b, "Call back", "good", true); }
-        } else { text("You've met " + this.kinds() + " of 216 kinds", 0.5, 1.33, 0.05, "light"); text("Each row has another back, each column another tail", 0.5, 1.395, 0.032, "light"); }
+        } else { text(if demo() { this.kinds() + " of 216 kinds met" } else { "You've met " + this.kinds() + " of 216 kinds" }, 0.5, 1.33, 0.05, "light"); text("Each row has another back, each column another tail", 0.5, 1.395, 0.032, "light"); }
     } else if tab == 1 {
         let all = content("rares");
         for i in 0..12 {
@@ -1416,7 +1436,7 @@ fn draw_coax(spots) {
 fn draw() {
     if this.show != () { this.draw_show(); if this.away != () { this.draw_welcome("c0"); } return; }
     if this.coax != () && this.at_goo(this.out) >= 0 { this.draw_coax(this.spots()); this.draw_note(0.24); return; }
-    let spots = if this.talking() || this.away != () { [] } else { this.spots() };
+    let spots = if this.talking() || this.away != () || this.asking() { [] } else { this.spots() };
     if this.sheet == "book" && spots.len() > 0 { this.draw_book(spots); this.draw_note(1.2); return; }
     if (this.sheet == "eggs" || this.sheet == "meadow") && spots.len() > 0 { this.draw_list(spots); this.draw_note(1.35); return; }
     if this.sheet == "gate" && this.guest != () && spots.len() > 0 { this.draw_gate(spots); return; }
@@ -1427,7 +1447,58 @@ fn draw() {
         if this.sheet == "crew" { this.draw_crew_sheet(spots); }
         else { this.draw_bar(spots); }
     }
+    if this.can_call() && !this.talking() && this.away == () { this.draw_caller_button(0.864, 0.25); }
     this.draw_note(0.24);
+    if this.asking() { this.draw_caller(); return; }
     if this.away != () { this.draw_welcome("c0"); return; }
     this.draw_talk();
+}
+
+/* ---- A demo ---- */
+
+// A zoo with all its lands is shown round: homes get what their goos dream of, a guest moves in, and two goos have a baby
+
+fn watch_start() { this.watch_set(0); this.told = content("tale").keys(); this.coins = 4000; this.land = random(4); this.cx = this.land * 11.0 + 5.0; }
+fn next_press() {
+    if this.asking() { return this.watch_answer(); }
+    if this.show != () { return #{ act: ["spot", if this.show.kind == "egg" { "crack" } else { "welcome" }], aim: if this.show.kind == "egg" { 0.5 } else { 2.0 } }; }
+    if this.coax != () { return ["spot", "later"]; }
+    // (With homes and goos to press by name, as on the keys)
+    this.keys = true;
+    let next = this.from_plan();
+    if next != () { return next; }
+    if this.sheet != "" || this.home >= 0 { return ["spot", "close"]; }
+    if this.land == 0 { for i in 0..this.nests.len() { if this.nests[i].t <= 0.0 { return ["spot", "egg " + i]; } } }
+    if this.caller != () { return ["spot", "caller"]; }
+    this.acts += 1;
+    switch this.acts % 4 {
+        1 => {
+            // Whoever is missing something gets it, and somebody else a treat
+            let h = this.land * 3 + random(3); let of = this.goos_in(h);
+            for k in this.land * 3..this.land * 3 + 3 { for i in this.goos_in(k) { if this.goos[i].why == "thing" || this.goos[i].why == "ground" { h = k; of = [i]; } } }
+            this.plan = ["home " + h, ["wait", 0.8]];
+            if of.len() > 0 {
+                let a = this.goos[of[0]];
+                let thing = gene_list(11)[a.g[11]]; let ground = gene_list(10)[a.g[10]];
+                this.plan += ["goo " + a.id, "treat", "close"];
+                let bare = []; for i in 0..16 { if this.homes[h].has[i] == "" { bare.push(i); } }
+                if !this.homes[h].has.contains(thing) && bare.len() > 0 && this.tool_open(thing) { this.plan += ["tool " + thing, "square " + bare[bare.len() / 2]]; }
+                if this.tool_open(ground) { this.plan.push("tool " + ground); let n = 0; for i in 0..16 { if n < 2 && this.homes[h].land[i] != a.g[10] { this.plan.push("square " + i); n += 1; } } }
+            }
+            this.plan += [["wait", 1.0], "close", "close"];
+        }
+        2 => {
+            let two = []; for a in this.goos { if this.can_parent(a) && two.len() < 12 { two.push(a.id); } }
+            if this.nests.len() < 2 && two.len() > 1 { this.plan = ["eggs", "pick " + two[0], "pick " + two[1 + this.acts / 4 % (two.len() - 1)], "lay", "close"]; }
+            else { this.plan = ["gate", ["wait", 1.5], "invite " + random(3)]; }
+        }
+        3 => { this.plan = if this.acts % 8 == 3 { ["book", ["wait", 1.5], "after", ["wait", 1.0], "close"] } else { ["gate", ["wait", 1.5], "invite 1"] }; }
+        _ => {
+            if this.acts >= 12 { return "next"; }
+            // (Eggs hatch in the first land)
+            this.plan = [if this.land < 3 && this.acts % 8 == 4 { "right" } else { "left" }, ["wait", 1.2]];
+        }
+    }
+    let next = this.from_plan();
+    if next == () { ["wait", 0.5] } else { next }
 }

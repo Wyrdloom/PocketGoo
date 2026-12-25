@@ -372,3 +372,34 @@ fn how_long_the_king_thinks() {
         println!("{dice:?}: {frames} frames, {longest:.1?} at most");
     }
 }
+
+#[test]
+fn a_demo_plays_by_itself() {
+    let mut player = open(GAME, 0, 5).unwrap();
+    player.set_demo(true);
+    let (mut frames, mut games, mut hit, mut off, mut double, mut steps) = (0, 0, false, [false; 2], false, [0, 0]);
+    let mut was = player.state();
+    let (mut shown, mut shortest) = (0.0_f64, f64::MAX);
+    while games < 2 {
+        player.frame(0.05).unwrap();
+        if frames % 10 == 0 { common::calls_nobody_you(&mut player); }
+        frames += 1;
+        assert!(frames < 100_000 && !player.is_finished(), "the demo is stuck: {}", player.state());
+        let state = player.state();
+        if state["picked"].as_i64().unwrap() >= 0 { shown += 0.05; }
+        if was["picked"].as_i64().unwrap() >= 0 && state["picked"] == -1 && was["places"] != state["places"] {
+            shortest = shortest.min(shown);
+            shown = 0.0;
+            steps[state["turn"].as_u64().unwrap() as usize - 1] += 1;
+        }
+        hit |= !state["places"][0].as_array().unwrap().is_empty() || !state["places"][25].as_array().unwrap().is_empty();
+        for side in 0..2 { off[side] |= !state["off"][side].as_array().unwrap().is_empty(); }
+        double |= state["dice"].as_array().unwrap().len() == 4;
+        if was["over"] == true && state["over"] == false { games += 1; }
+        assert!(!player.key("Enter").unwrap());
+        was = state;
+    }
+    println!("steps {steps:?}, a goo was shown picked at least {shortest:.2}s");
+    assert!(steps[0] > 20 && steps[1] > 20 && hit && double && (off[0] || off[1]));
+    assert!(shortest > 0.8);
+}

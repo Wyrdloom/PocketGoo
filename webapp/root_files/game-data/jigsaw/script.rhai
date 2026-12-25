@@ -168,7 +168,9 @@ fn on_spot(id) {
 
 fn on_drop(id, over) { if over.starts_with("b") { this.put(parse_int(id.sub_string(1)), parse_int(over.sub_string(1))) } else { false } }
 
-fn finished() { if this.placed.len() < this.pieces.len() { false } else { #{ won: true, text: "There it is: " + this.name + "!" } } }
+fn on_frame(seconds) { if !demo() { return false; } this.demo_frame(seconds); true }
+
+fn finished() { if this.placed.len() < this.pieces.len() || demo() { false } else { #{ won: true, text: "There it is: " + this.name + "!" } } }
 
 fn status() { if this.says != "" { this.says } else { "Pieces placed: " + this.placed.len() + " of " + this.pieces.len() } }
 
@@ -267,8 +269,11 @@ fn draw() {
     let n = level().across;
     let w = 0.9 / n;
     for i in 1..n { plain_rect(0.05 + i * w - 0.001, 0.02, 0.002, 0.9, "line"); plain_rect(0.05, 0.02 + i * w - 0.001, 0.9, 0.002, "line"); }
-    if this.finished() != false { art_piece(0.05, 0.02, 0.9, 0.9, [0, 0, 1, 1], [0, 0, 0, 0]); } else { for i in this.placed { let b = board_box(i); this.piece(i, b.x, b.y, b.w); } }
-    let held = drag();
+    let whole = this.placed.len() == this.pieces.len();
+    if whole { art_piece(0.05, 0.02, 0.9, 0.9, [0, 0, 1, 1], [0, 0, 0, 0]); } else { for i in this.placed { let b = board_box(i); this.piece(i, b.x, b.y, b.w); } }
+    // A shallower tray for the pieces still to place
+    if !whole { dent(0.006, 0.962, 0.988, 0.65, 0.04, "loose"); }
+    let held = this.carried();
     let moving = if held == () { "" } else { held.id };
     for slot in 0..this.tray.len() {
         let i = this.tray[slot];
@@ -290,4 +295,31 @@ fn draw() {
         this.piece(i, b.x + b.w / 2 + held.dx - w / 2, b.y + b.h / 2 + held.dy - w / 2, w);
         lift(0);
     }
+    this.demo_banner(1.2);
+}
+
+/* ---- A demo: from a corner around the sides, then the middle, as most people do it ---- */
+fn demo_tour() { [0, 1, 2] }
+fn demo_frame(seconds) {
+    if this.demo_waits(seconds) { return; }
+    let i = this.auto.aim;
+    if this.auto.held != () { this.auto.held = (); this.put(i, i); this.demo_aims((), 0.2); return; }
+    if i != () {
+        let from = tray_box(this.tray.index_of(i)); let to = board_box(i);
+        this.picked = -1;
+        this.demo_carries("p" + i, to.x + to.w / 2 - from.x - from.w / 2, to.y + to.h / 2 - from.y - from.h / 2, if level().across > 5 { 0.6 } else { 0.8 });
+        return;
+    }
+    let n = level().across; let best = ();
+    for i in this.tray {
+        if i < 0 { continue; }
+        // (Each next to the last one, so the picture grows)
+        let sides = (if i % n == 0 || i % n == n - 1 { 1 } else { 0 }) + (if i / n == 0 || i / n == n - 1 { 1 } else { 0 });
+        let last = if this.placed.is_empty() { 0 } else { this.placed[this.placed.len() - 1] };
+        let far = abs(i % n - last % n) + abs(i / n - last / n) - (if sides == 0 { 0 } else { 100 });
+        if best == () || far < best[0] { best = [far, i]; }
+    }
+    if best == () { this.demo_ends(this.name + "!"); return; }
+    this.on_spot("p" + best[1]);
+    this.demo_aims(best[1], if n > 5 { 0.35 } else { 0.55 });
 }

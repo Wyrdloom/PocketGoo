@@ -1,5 +1,6 @@
 {
     "name": "Five in a Row",
+    "demo": true,
     "category": "Strategy",
     "order": 30,
     "icon": "hashtag",
@@ -33,7 +34,7 @@
     ],
     "colors": {
         "back": "#2f3f86",
-        "frame": "#8fa4ffa6",
+        "frame": "#8fa4ffa6", "weave": "#5a66c81c",
         "floor": "#eef2ffd0",
         "line": "#5a66a83a",
         "blue": "#2f8bff",

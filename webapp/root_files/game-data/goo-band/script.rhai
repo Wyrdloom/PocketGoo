@@ -585,3 +585,44 @@ fn draw() {
     this.draw_note(0.31);
     this.draw_talk();
 }
+
+/* ---- A demo ---- */
+// A few wishes are met, one after another: whoever they need comes on stage, and whoever doesn't fit goes off
+
+fn watch_start() {
+    this.told = content("tale").keys(); this.talk = [];
+    this.have = content("members").map(|m| m.id); this.moods = content("moods").map(|m| m.id);
+    this.met = content("wishes").len() + random(30); this.wish = this.new_wish(); this.acts = 0; this.plan = [];
+}
+fn next_press() {
+    let next = this.from_plan();
+    if next != () { return next; }
+    if this.party > 0.0 { return (); }
+    if this.acts >= 14 && this.is_met() { return ["wait", 0.5]; }
+    if this.acts >= 14 { return "next"; }
+    if this.picked >= 0 { return ["spot", "done"]; }
+    let free = 8 - this.filled(this.part);
+    for need in this.wish.needs {
+        if this.is_need(need) { continue; }
+        this.acts += 1;
+        let what = need[0]; let n = need[1];
+        if what == "mood" { this.plan = ["tab3", "mood " + n]; }
+        else if what == "parts" { let p = 0; while p < 3 && this.filled(p) > 0 { p += 1; } this.plan = ["part" + p, "tab4", "copy"]; }
+        else if (what == "all" && this.filled(this.part) > n) || n == 0 || free == 0 {
+            // Somebody the wish has no use for makes room
+            for i in 0..8 { let who = this.parts[this.part][i].id; if who != "" && (n != 0 || member(who).kind == what) { this.plan = ["on" + i, ["wait", 0.6], "off"]; break; } }
+        } else {
+            let here = this.parts[this.part].map(|who| who.id);
+            for tab in 0..3 { let some = page_of(tab).filter(|m| !here.contains(m.id) && (what == "all" || m.id == n || m.kind == what)); if some.len() > 0 {
+                this.plan = ["tab" + tab, "add " + some[random(some.len())].id];
+                // Now and then with another of their loops
+                if this.acts % 3 == 1 { let i = 0; while i < 7 && this.parts[this.part][i].id != "" { i += 1; } this.plan += ["on" + i, "riff" + (1 + random(2)), "done"]; }
+                break;
+            } }
+        }
+        if this.plan.is_empty() { return "next"; }
+        return this.from_plan();
+    }
+    // (It's heard for a bar before anybody is glad)
+    ["wait", 0.5]
+}

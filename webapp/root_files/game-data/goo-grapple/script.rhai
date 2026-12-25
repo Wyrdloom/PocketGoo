@@ -170,6 +170,7 @@ fn let_go() {
 }
 
 fn on_frame(seconds) {
+    if demo() { if this.demo_trek(seconds, 7, this.trek.screen == "end") { this.time += seconds; return true; } if this.trek.screen == "play" { this.lay_out(); this.demo_swing(seconds); } }
     if this.trek.screen != "play" { this.time += seconds; return true; }
     this.lay_out();
     if this.talk_frame(seconds) { this.time += seconds; return true; }
@@ -264,6 +265,46 @@ fn through() {
 fn ended() { sound("win"); this.trek.screen = "end"; if this.trek.level == trek_last() { this.tell("end"); } }
 fn meters() { max((this.far + this.ball.x - this.parts[this.first].x).to_int(), 0) }
 
+/* ---- A demo ---- */
+
+// Takes hold of the bud with the ring, and lets go on the way up, unless a ball of thorns is in the way
+fn demo_swing(seconds) {
+    if this.phase != "play" { return; }
+    if this.auto.rest == () { this.auto.rest = 0.0; this.auto.turn = 45.0; }
+    let b = this.ball;
+    if this.arm != () {
+        let at = this.bud_at(this.arm.bud); let up = atan(b.x - at[0], at[1] - b.y) * 57.2958;
+        this.auto.turn -= seconds * 2.5;
+        if up > this.auto.turn && b.vx > 0.0 && b.vy > 0.0 && (this.arm.time > 5.0 || !this.demo_meets()) { this.let_go(); this.auto.rest = 0.12; }
+        return;
+    }
+    // (Back to the one it came from only when it's going to miss the ledge)
+    if this.aim == () && this.lost < 0.8 || this.last == "" + this.aim && this.demo_lands() { this.auto.rest = 0.12; return; }
+    this.auto.rest -= seconds;
+    if this.auto.rest <= 0.0 { this.grab(); this.auto.turn = 44.0; }
+}
+// Whether it comes down on a ledge, going on as it does
+fn demo_lands() {
+    let b = this.ball; let x = b.x; let y = b.y; let vy = b.vy;
+    for i in 0..80 {
+        x += b.vx * 0.03; y += vy * 0.03; vy -= 0.6;
+        if y < 0.4 { return false; }
+        if y > 12.0 { continue; }
+        if x > this.parts[this.parts.len() - 1].x { return y > 4.0; }
+        let l = this.letter_at(x, y - 0.4); if l == "=" || l == "b" { return true; } if l == "#" || l == "t" { return false; }
+    }
+    false
+}
+// Whether a ball of thorns would be in the way, going on as it does for a moment
+fn demo_meets() {
+    let b = this.ball;
+    for w in this.balls { if abs(w[0] - b.x) > 14.0 { continue; } for n in 1..25 {
+        let t = n * 0.03; let a = w[3] * 0.0174533 * sin((this.time + t) / w[4] * 6.28318);
+        if distance(w[0] + sin(a) * w[2], w[1] - cos(a) * w[2], b.x + b.vx * t, b.y + b.vy * t - 10.0 * t * t) < 1.25 { return true; }
+    } }
+    false
+}
+
 /* ---- Touch and keys ---- */
 
 fn press_down() { this.holding = true; this.grab(); }
@@ -317,7 +358,7 @@ fn draw() {
         if this.talking() { this.draw_talk(); return; }
         let n = this.trek.level;
         let says = "" + this.notes + " of " + this.of + if this.of == 1 { " note, " } else { " notes, " } + switch this.falls { 0 => "and not one fall", 1 => "one fall", _ => "" + this.falls + " falls" };
-        this.draw_trek_end(#{ title: if n == 0 { "Heard you today!" } else { ["You made it!", "Well swung!", "Hello, hello!"][this.won - 1] }, good: true, stars: this.won, goo: "hero", says: says });
+        this.draw_trek_end(#{ title: if n == 0 { "Heard you today!" } else { [if demo() { "Made it!" } else { "You made it!" }, "Well swung!", "Hello, hello!"][this.won - 1] }, good: true, stars: this.won, goo: "hero", says: says });
         return;
     }
     this.draw_top();
@@ -363,7 +404,8 @@ fn draw_goo() {
 
 fn draw_cave(zone) {
     let x = this.cam[0]; let from = x - 17.0; let to = x + 17.0;
-    sky(zone.deep, zone.air); haze(mix(zone.deep, zone.air, 0.5), 31, 56); sunlight(-0.35, 0.75, 0.75, 0.95);
+    // (What's behind fades toward the air, so the rock we swing from stands out)
+    sky(zone.deep, zone.air); haze(mix(zone.deep, zone.air, 0.72), 31, 47); sunlight(-0.35, 0.75, 0.75, 1.0);
     this.draw_behind(zone, x);
     for i in 0..this.parts.len() {
         let p = this.parts[i];
@@ -579,7 +621,7 @@ fn draw_map_scene() {
     let land = this.trek.page; let zone = content("zones")[land]; this.zone = land;
     camera(-0.6, 7.4, 30.0, 0.0, 6.3, 0.0, 21.2);
     let x = this.time * 0.25; let was = this.cam; this.cam = [x, 6.3]; this.set_camera();
-    sky(zone.deep, zone.air); haze(mix(zone.deep, zone.air, 0.5), 31, 56); sunlight(-0.35, 0.75, 0.75, 0.9);
+    sky(zone.deep, zone.air); haze(mix(zone.deep, zone.air, 0.72), 31, 47); sunlight(-0.35, 0.75, 0.75, 1.0);
     this.draw_behind(zone, x);
     solid_block(#{ x: x, y: -1.05, z: 3.0, w: 40.0, h: 3.0, d: 24.0, color: zone.lake, look: if land == 3 { "jelly" } else { "water" }, flow: this.time });
     this.draw_front(zone, x);

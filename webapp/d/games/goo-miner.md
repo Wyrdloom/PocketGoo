@@ -36,6 +36,11 @@ A bomb in a block goes off when you dig it out, and breaks everything around it 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-miner/5.webp" ratio="0.625">
 
+Look for goos stuck in the rock, who give you 2 swings when you free them, and for bottles, which give you 3.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-miner/6.webp" ratio="0.625">
+
 Between mines, spend your gems on a sharper pick, more swings, or a brighter lamp.
 
 </app-guide-step>
@@ -62,6 +67,8 @@ With a controller, on a phone or a computer: choose a block with the stick or D-
 - There's always a way down with a few swings to spare.
 - Black rock can't be broken, except by a bomb.
 - A sharper pick takes one swing off the hardest blocks.
+- Break gems one after another, with no plain block in between, and they're worth two and then three times as much.
+- Every three friends you free give you one more swing in each mine.
 - If you run out of swings, you keep half the gems you found.
 
 </webui-content>

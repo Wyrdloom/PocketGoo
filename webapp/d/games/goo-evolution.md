@@ -69,6 +69,7 @@ With a controller, on a phone or a computer: steer with the stick or D-pad. Choo
 
 ## Tips
 
+- Every try at a road you lost begins with more power.
 - While you're small, adding beats multiplying. Later it's the other way around.
 - The bar at the top shows how close you are to the guard's power.
 - Going a little out of your way for a row of drops is usually worth it.

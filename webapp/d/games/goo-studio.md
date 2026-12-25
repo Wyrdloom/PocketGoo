@@ -39,6 +39,11 @@ Press the dice for a surprise look.
 Tap a frame at the top to save a look there. Tap a saved look to wear it again.
 
 </app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-studio/6.webp" ratio="0.625">
+
+Somebody always has a wish. Dress your goo the way they'd like and press Show, or pay no mind and dress as you please.
+
+</app-guide-step>
 </app-guide>
 
 Press **New Game** whenever you'd like a fresh start.
@@ -60,6 +65,8 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 ## Tips
 
 - A goo can wear one thing in each place, so a hat, glasses, a scarf, wings, and a wand all go together.
+- Not quite what they wanted? They tell you what's missing.
+- Everybody whose wish you grant comes to watch.
 - Every mood has its own face. Try a crown with the sleepy one.
 - To replace a saved look, clear it with the cross on its corner first.
 

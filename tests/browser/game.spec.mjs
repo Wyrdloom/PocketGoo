@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect, openPage } from '../support/site.mjs';
+import { test, expect, expectSignedIn, openPage, signIn } from '../support/site.mjs';
 
 // app-game, mostly on the Loners page. It runs the engine's WebAssembly and WebGL2 in a worker, so webapp/pkg must exist (run
 // PowerShell/RunLocal.ps1 or `wasm-pack build --target web --out-dir pkg` in webapp first). The rules themselves are
@@ -304,19 +304,19 @@ test('a piece keeps its shape when something drawn before it goes', async ({ pag
     await openPage(page, '/about');
     const read = name => readFile(new URL(`../../webapp/root_files/game-data/brick-splat/${name}`, import.meta.url), 'utf8');
     const script = await read('script.rhai');
-    const more = script.replace('fn draw() {', 'fn draw() { oval(0.1, 1.0, 0.1, 0.1, "ball");');
+    const more = script.replace('fn draw() {', 'fn draw() { oval(0.1, 0.9, 0.1, 0.1, "ball");');
     expect(more).not.toBe(script);
     // (The bricks' part of the board, with and without a ball far below them)
     const [one, other] = await page.evaluate(async ([data, ...scripts]) => {
         const { default: init, Stage } = await import('/webapp.js');
         await init();
         return scripts.map(script => {
-            const canvas = new OffscreenCanvas(400, 540);
+            const canvas = new OffscreenCanvas(400, 600);
             const stage = new Stage(canvas);
             stage.open(data, script, 0, 7, '', '');
             stage.enter(true);
             stage.draw(false);
-            const paper = new OffscreenCanvas(400, 540).getContext('2d');
+            const paper = new OffscreenCanvas(400, 600).getContext('2d');
             paper.drawImage(canvas, 0, 0);
             return [...new Uint32Array(paper.getImageData(20, 40, 360, 140).data.buffer)].join();
         });
@@ -378,6 +378,66 @@ test('starting a kept game over asks first, and only then lets go of what was bu
     await page.getByRole('button', { name: 'Confirm' }).click();
     await begin(page);
     await expect(told(page)).toHaveText('Pink goo wearing sprout');
+});
+
+/* What the browser keeps of the player's: boards, times, and best results. (Coins are part of a kept board.) */
+const keptOf = (page, id) => page.evaluate(id => Object.fromEntries([`session-daily-${id}`, `session-keep-${id}`, `session-best-${id}`].map(key => [key, JSON.stringify(webui.getData(key) ?? null)])), id);
+async function watchDemo(page) {
+    const before = await told(page).innerText();
+    const own = JSON.stringify(await page.locator('app-game').evaluate(el => el.puzzle()));
+    await button(page, 'Demo').click();
+    await expect(page.locator('app-game .which span')).toHaveText('Demo');
+    // (Until it has opened a game of its own. That a demo then never tells the page of an end is in engine/tests/watched.rs)
+    await expect.poll(async () => await told(page).innerText() !== before || JSON.stringify(await page.locator('app-game').evaluate(el => el.puzzle())) !== own).toBe(true);
+    // What saves the player's board as they go, and when the page closes
+    await page.locator('app-game').evaluate(el => el.keep());
+    await button(page, 'Stop Demo').click();
+    await expect(button(page, 'Demo')).toBeEnabled();
+}
+
+test('a demo leaves the kept board, its coins, the best result, and the favorites as they were', async ({ page }) => {
+    // (Favorites and saves are kept by the API, so what a demo mustn't change there is anything it would send)
+    const sent = [];
+    await signIn(page, 1);
+    await page.route('**/pocketgoo/**', route => {
+        const request = route.request();
+        if (request.method() !== 'GET') sent.push(`${request.method()} ${request.url()}`);
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify(request.method() === 'GET' ? { counts: { 'goo-merge': 12 }, mine: ['goo-merge'] } : {}) });
+    });
+    await openPage(page, '/games/goo-merge');
+    await expectSignedIn(page, 1);
+    await begin(page);
+    const { width, height } = await board(page).boundingBox();
+    await board(page).click({ position: { x: width * 0.3, y: height * 0.3 } });
+    const heart = page.locator('app-favorite[game="goo-merge"][ready]');
+    await expect(heart.getByRole('button')).toHaveAttribute('aria-label', 'Remove from favorites');
+    await button(page, 'Pause').click();
+    await page.evaluate(() => webui.setData('session-best-goo-merge', 7));
+    await expect.poll(async () => JSON.parse((await keptOf(page, 'goo-merge'))['session-keep-goo-merge'])?.board?.length ?? 0).toBeGreaterThan(20);
+    const [kept, says] = [await keptOf(page, 'goo-merge'), await told(page).innerText()];
+    sent.length = 0;
+    await watchDemo(page);
+    expect(sent).toEqual([]);
+    await expect(heart.locator('.said')).toHaveText('12 favorites');
+    await expect(heart.getByRole('button')).toHaveAttribute('aria-label', 'Remove from favorites');
+    expect(await keptOf(page, 'goo-merge')).toEqual(kept);
+    // The player's own board is there to go on with
+    await expect(button(page, 'Continue')).toBeEnabled();
+    await expect(told(page)).toHaveText(says);
+});
+
+test('a demo leaves the solved puzzle of the day and its time as they were', async ({ page }) => {
+    await openGame(page);
+    const { width } = await board(page).boundingBox();
+    for (const [row, col] of (await solutionToday(page)).entries()) await board(page).click({ clickCount: 2, delay: 20, position: { x: (col + 0.5) * width / 7, y: (row + 0.5) * width / 7 } });
+    await expect(status(page)).toHaveText(/^Solved!/);
+    const kept = await keptOf(page, 'loners');
+    expect(JSON.parse(kept['session-daily-loners']).solved).toBe(true);
+    // (Once it's solved, a demo is offered the next time the page is opened)
+    await page.reload();
+    await expect(button(page, 'Demo')).toBeEnabled();
+    await watchDemo(page);
+    expect(await keptOf(page, 'loners')).toEqual(kept);
 });
 
 test('full screen shows only the game and one bar of its buttons, and Escape leaves it', async ({ page }) => {
@@ -619,6 +679,23 @@ test('a game that goes on can share how it went, in words of its own that never 
     await expect(share).toHaveAttribute('text', await result.getAttribute('text'));
 });
 
+test('on a phone, Start and Demo scroll the page just enough for a tall board to be seen to its last button', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 860 });
+    // (How much of the board is below what the page's scroller shows)
+    const hidden = () => board(page).evaluate(canvas => {
+        let box = canvas;
+        while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.assignedSlot ?? box.parentElement ?? box.getRootNode().host;
+        return Math.round(canvas.getBoundingClientRect().bottom - (box?.getBoundingClientRect().bottom ?? innerHeight));
+    });
+    for (const name of ['Start', 'Demo']) {
+        await openPage(page, '/games/tiny-quest');
+        await expect(button(page, name)).toBeEnabled();
+        // (With evaluate, as Playwright's own click could scroll the page itself)
+        await button(page, name).evaluate(el => el.click());
+        await expect(page.locator('app-game')).toHaveAttribute('started', '');
+        await expect.poll(hidden).toBeLessThanOrEqual(0);
+    }
+});
 for (const [where, width, height] of [['a phone', 390, 780], ['a computer', 1280, 900]]) test(`on ${where}, the Help bubble covers neither the game nor the header's buttons, and shows its help in tabs`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openPage(page, '/games/goo-mines');

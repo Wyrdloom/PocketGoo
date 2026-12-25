@@ -1,10 +1,10 @@
-<webui-data data-page-title="Brick Splat" data-page-subtitle="" data-page-description="Play Brick Splat free in your browser. Bounce a ball of goo off your paddle to break every brick." data-page-image="/img/games/brick-splat/share.jpg" data-page-image-alt="Brick Splat, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Brick Splat" data-page-subtitle="" data-page-description="Play Brick Splat free in your browser. Bounce a goo off your paddle through 24 walls, with gifts to catch, friends to wake, and grumpy ones to send packing." data-page-image="/img/games/brick-splat/share.jpg" data-page-image-alt="Brick Splat, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/brick-splat"></app-game>
 
-Bounce a ball of goo off your paddle to break every brick.
+Bounce a goo off your paddle through 24 walls, with gifts to catch, friends to wake, and grumpy ones to send packing.
 
-*Arcade game: brick breaker, paddle, ball*
+*Arcade game: brick breaker, breakout, paddle, ball, levels, power-ups, daily, endless*
 
 <webui-page-help heading="How to Play Brick Splat" storage-key="pocketgoo-game-help" place="title-bar" beside=".help-place">
 <webui-tabs theme="info">
@@ -14,24 +14,29 @@ Bounce a ball of goo off your paddle to break every brick.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/brick-splat/1.webp" ratio="0.769">
+<app-guide-step number="1" image="/img/games/brick-splat/1.webp" ratio="0.667">
 
-Drag to move the paddle, and let go to serve the ball.
-
-</app-guide-step>
-<app-guide-step number="2" image="/img/games/brick-splat/2.webp" ratio="0.769">
-
-The nearer the paddle's edge it lands, the more the ball turns.
+Slide to move the paddle, and let go to serve. The nearer the paddle's edge the ball lands, the more it turns.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/brick-splat/3.webp" ratio="0.769">
+<app-guide-step number="2" image="/img/games/brick-splat/2.webp" ratio="0.667">
 
-Gray bricks take two hits.
+Break every brick to win. Gray stone takes two hits, bricks with a sun burst and take their neighbors along, and dark rock never breaks.
 
 </app-guide-step>
-<app-guide-step number="4" image="/img/games/brick-splat/4.webp" ratio="0.769">
+<app-guide-step number="3" image="/img/games/brick-splat/3.webp" ratio="0.667">
 
-Break every brick before you run out of balls.
+Catch the gifts that fall: more balls, a wide paddle, a big ball that goes right through, slow time, or a net.
+
+</app-guide-step>
+<app-guide-step number="4" image="/img/games/brick-splat/4.webp" ratio="0.667">
+
+Hit a friend asleep in a bubble, and it wakes up and joins in as another ball.
+
+</app-guide-step>
+<app-guide-step number="5" image="/img/games/brick-splat/5.webp" ratio="0.667">
+
+Grumpy ones take several hits. Dodge the drops they throw, which squash your paddle for a while.
 
 </app-guide-step>
 </app-guide>
@@ -44,9 +49,9 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: move with the left and right arrow keys, and press Space to serve.
+On a keyboard: move with the left and right arrow keys, press Space to serve, and M for the map.
 
-With a controller, on a phone or a computer: move with the stick or D-pad and press A to serve. Start pauses.
+With a controller, on a phone or a computer: move with the stick or D-pad, press A to serve, and B for the map. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -54,9 +59,11 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 
 ## Tips
 
-- Serve from the middle and stay near it, so you can reach either side in time.
-- Catch the ball near the edge of the paddle when you need a sharper angle to reach the last few bricks.
+- Lose no ball for three stars. One lost ball still gives two.
 - Open a gap at one side early. A ball that gets above the bricks breaks several before it comes back down.
+- Twelve bricks in one go drop another gift.
+- Out of balls? Keep going, and the wall stays as it is.
+- Can't hit the last brick? After a few bounces the ball goes for it by itself.
 
 </webui-content>
 </webui-tabs>

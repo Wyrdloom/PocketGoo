@@ -117,7 +117,7 @@ fn step(from, to, die) {
     }
     this.dice.remove(this.dice.index_of(die));
     this.picked = -1;
-    this.wait = if this.rivals_turn() { 0.45 } else { 0.0 };
+    this.wait = if this.rivals_turn() || demo() { 0.45 } else { 0.0 };
     if this.off[side - 1].len() == 15 {
         this.over = true; this.won = side; this.quip = ""; this.wait = 1.0;
         this.rival_says(if side == 2 { "win" } else { "lose" });
@@ -128,11 +128,13 @@ fn step(from, to, die) {
 }
 
 fn on_frame(seconds) {
+    if demo() && this.over && this.wait <= 0.0 { return this.demo_again(seconds); }
     let more = this.rival_frame(seconds);
     if !this.met { this.met = true; this.rival_says("start"); return true; }
     if this.wait > 0.0 { this.wait -= seconds; return true; }
     if this.over { return more; }
     if this.turn == 0 || this.dice.is_empty() || this.stuck { this.stuck = false; this.dice = []; this.roll(); return true; }
+    if demo() { this.demo_moves(seconds); return true; }
     if !this.rivals_turn() { return more; }
     let to = this.think();
     if to != () { this.step(to[0], to[1], to[2]); }
@@ -147,11 +149,12 @@ fn on_frame(seconds) {
 fn think() {
     let me = this.counts(this.turn); let foe = this.counts(3 - this.turn);
     let steps = steps_of(me, foe, this.dice);
-    if level().skill == 1 {
+    let skill = if demo() { 3 } else { level().skill };
+    if skill == 1 {
         let hits = steps.filter(|s| s[1] > 0 && foe[25 - s[1]] == 1);
         return pick(if hits.is_empty() || random(3) == 0 { steps } else { hits });
     }
-    let found = this.look_ahead("walk", "steps_from", [me, foe, this.dice, level().skill], #{ ahead: 1, now: 1, most: 400 });
+    let found = this.look_ahead("walk", "steps_from", [me, foe, this.dice, skill], #{ ahead: 1, now: 1, most: 400 });
     if !found.done { return (); }
     let best = found.steps[0][0];
     // (Only what the rules allow, whatever it found)
@@ -284,7 +287,7 @@ fn walk(from, to) {
 
 fn left(side) { let c = this.counts(side); let n = 0; for p in 1..26 { n += p * c[p]; } n }
 fn finished() {
-    if !this.over || this.wait > 0.0 { return false; }
+    if demo() || !this.over || this.wait > 0.0 { return false; }
     let kept = 15 - this.off[2 - this.won].len();
     #{ won: this.won == 1 || !this.rivals_play(), text: side_does(this.won, "win", "wins") + ", with " + kept + (if kept == 1 { " goo" } else { " goos" }) + " still out there." }
 }
@@ -298,7 +301,7 @@ fn told() {
     if this.picked >= 0 { return "Where to?"; }
     if this.rolls == 1 && this.wait > 0.0 { return side_does(this.turn, "start", "starts"); }
     if this.counts(this.turn)[25] > 0 { return "Back in from the clouds first"; }
-    if rival() == () { who + "'s turn" } else { "Your turn" }
+    if demo() || rival() == () { who + "'s turn" } else { "Your turn" }
 }
 fn status() { if this.over { "" } else { this.told() } }
 
@@ -382,7 +385,7 @@ fn draw() {
     look();
     draw_place();
     let looks = [side_look(1), side_look(2)];
-    let mine = !this.over && this.wait <= 0.0 && this.turn > 0 && !this.dice.is_empty() && !this.rivals_turn();
+    let mine = !this.over && this.wait <= 0.0 && this.turn > 0 && !this.dice.is_empty() && (demo() || !this.rivals_turn());
     let steps = if mine { this.steps_now() } else { [] };
     let held = drag();
     let from = if held != () && held.id.starts_with("p") { parse_int(held.id.sub_string(1)) } else { this.picked };
@@ -407,4 +410,42 @@ fn draw() {
     }
     this.draw_dice();
     this.draw_rivals(0.012, this.told(), ["" + this.left(1) + " to go", "" + this.left(2) + " to go"]);
+}
+
+/* ---- A demo ---- */
+// Both sides play as the King of Gloom does. Each goo is picked, with where it can go lit up, before it walks, and one
+// game follows another for ever
+
+fn rival() { let n = if demo() { 2 } else { level().rival }; if n == () { () } else { content("rivals")[n] } }
+fn rivals_turn() { this.turn == 2 && (demo() || level().rival != ()) }
+fn side_look(side) {
+    let foe = rival();
+    if side == 1 { #{ who: if foe == () || demo() { "Blue" } else { "You" }, color: "blue", eyes: "round" } } else { foe ?? #{ who: "Red", color: "red", eyes: "slits", hat: "flower", hat_color: "#ffd23f" } }
+}
+
+fn demo_moves(seconds) {
+    if this.demo_move == () {
+        let to = this.think();
+        if to != () { this.demo_move = to; this.demo_t = 0.0; }
+        return;
+    }
+    this.demo_t += seconds;
+    let to = this.demo_move;
+    if this.demo_t >= 0.2 && this.picked != to[0] { this.picked = to[0]; sound("pick"); }
+    if this.demo_t < 1.2 { return; }
+    this.demo_move = ();
+    // (Only what the rules still allow)
+    for s in this.steps_now() { if s == to { this.step(s[0], s[1], s[2]); return; } }
+    this.picked = -1;
+}
+// The winners stay to be looked at for a while, and then everybody walks back to where they start
+fn demo_again(seconds) {
+    this.rival_frame(seconds);
+    if this.demo_rest == () { this.demo_rest = 0.0; fireworks(["gold", "light", "blue"], 0.5); }
+    this.demo_rest += seconds;
+    if this.demo_rest < 4.0 { return true; }
+    let fresh = start(0);
+    for key in fresh.keys() { this[key] = fresh[key]; }
+    this.demo_rest = (); this.demo_move = ();
+    true
 }

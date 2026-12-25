@@ -36,6 +36,11 @@ A goo that touches you takes a heart. You blink for a moment, and nothing can hu
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/goo-survivor/5.webp" ratio="0.625">
 
+A gift lands close by now and then, and soon goes away. A bomb beats everyone around you, a magnet brings every crystal, and a heart heals you.
+
+</app-guide-step>
+<app-guide-step number="6" image="/img/games/goo-survivor/6.webp" ratio="0.625">
+
 After two and a half minutes the King of Dusk comes. He stops and shakes before he charges, so step aside. Beat him to win the night.
 
 </app-guide-step>
@@ -49,9 +54,9 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: walk with the arrow keys or W, A, S, D. Choose an upgrade with 1, 2, or 3.
+On a keyboard: walk with the arrow keys or W, A, S, D. Choose an upgrade with 1, 2, or 3. M opens the map.
 
-With a controller, on a phone or a computer: walk with the stick or D-pad. Choose an upgrade with X, A, or B, from the top down. Start pauses.
+With a controller, on a phone or a computer: walk with the stick or D-pad. Choose an upgrade with X, A, or B, from the top down. Y opens the map. Start pauses.
 
 </webui-content>
 <webui-button slot="tabs" start-icon="lightbulb">Tips</webui-button>
@@ -59,9 +64,12 @@ With a controller, on a phone or a computer: walk with the stick or D-pad. Choos
 
 ## Tips
 
+- The map takes you back to any night for the stars you missed.
 - Walk in wide circles, so they gather behind you.
 - Crystals stay where they are, so come back for them when it's calmer.
 - Upgrades you take again get stronger.
+- Out of hearts? Get up again with everything you have. You only lose a star.
+- On later nights, green goos break in two and those with a hat spit. Spit is slow, so walk around it.
 - Extra hearts can wait until you've lost some, since that upgrade heals you too.
 
 </webui-content>

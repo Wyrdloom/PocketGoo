@@ -103,7 +103,7 @@ fn neither_side_has_an_advantage() {
 #[test]
 fn each_goo_is_clearly_harder_than_the_one_before() {
     // (The points tell more than who won, with so few matches)
-    let went = [0, 1, 2].map(|foe| {
+    let went = [0, 1, 2, 3].map(|foe| {
         let (mine, points) = sums(&many(RINKS * 2, |i| play(&mut begin(i % RINKS, Some(foe), i as u64 * 7 + 3), [Some(STEADY), None], i as u64 + 77)));
         println!("a steady hand won {mine} of 16 against goo {foe}, points {points:?}");
         (mine, points[0] as f64 / (points[0] + points[1]) as f64)
@@ -131,6 +131,31 @@ fn sweeping_takes_a_goo_further_and_to_the_side() {
     assert!((none.1 - 12.0).abs() < 0.2, "it went {none:?}");
     assert!(straight.1 > none.1 + 0.8 && straight.1 < none.1 + 4.0 && straight.0.abs() < 0.05, "{none:?} {straight:?}");
     assert!(left.0 < -0.4 && right.0 > 0.4 && (left.0 + right.0).abs() < 0.05, "{left:?} {right:?}");
+}
+
+/// Every goo has sweepers, who are seen at work in nearly all of its slides.
+#[test]
+fn every_goo_sweeps_its_slides() {
+    let all = many(16, |i| {
+        let mut game = begin(i % RINKS, Some(i % 4), i as u64 + 40);
+        let (mut slides, mut swept, mut long, mut last) = (0, 0, 0, 0.0);
+        for _ in 0..6_000 {
+            let state = game.state();
+            if state["phase"] == "aim" && state["turn"] == 1 { pull(&mut game, 0.12, 4.0); }
+            let (was, state) = (state["phase"] == "slide", game.state());
+            if state["turn"] == 2 && state["phase"] == "slide" {
+                if !was || last == 0.0 { slides += 1; last = 0.0; }
+                last += 0.05;
+                if state["sweeping"] == true { long += 1; }
+            } else if last > 0.0 { swept += usize::from(long >= 6); (long, last) = (0, 0.0); if slides == 3 { break; } }
+            game.frame(0.05).unwrap();
+        }
+        (slides, swept)
+    });
+    for foe in 0..4 {
+        let (slides, swept) = all.iter().skip(foe).step_by(4).fold((0, 0), |sum, one| (sum.0 + one.0, sum.1 + one.1));
+        assert!(slides == 12 && swept * 6 >= slides * 5, "goo {foe} swept in {swept} of {slides} slides");
+    }
 }
 
 #[test]
@@ -222,4 +247,36 @@ fn no_press_after_the_last_move_loses_the_win() {
         });
         assert!(won);
     });
+}
+
+#[test]
+fn a_demo_plays_a_whole_match_by_itself() {
+    let mut game = open("goo-curling", 0, 3).unwrap();
+    game.set_demo(true);
+    let (mut thrown, mut swept, mut frames) = ([false; 2], false, 0);
+    while game.state()["vs"]["screen"] != "over" {
+        game.frame(0.05).unwrap();
+        let state = game.state();
+        if state["phase"] == "slide" { thrown[state["turn"].as_u64().unwrap() as usize - 1] = true; }
+        swept |= state["sweeping"] == true;
+        frames += 1;
+        assert!(frames < 40_000, "the match never ended: {state}");
+        // (Nothing pressed reaches it)
+        assert!(!game.pointer(PointerPhase::Down, 0.5, 0.95).unwrap());
+    }
+    assert_eq!(game.state()["vs"]["foe"], 3, "it isn't the hardest goo");
+    assert_eq!(thrown, [true; 2], "a side never slid");
+    assert!(swept, "the brooms were never used");
+    for _ in 0..200 { game.frame(0.05).unwrap(); }
+    assert_eq!(game.state()["vs"]["screen"], "play", "no next match began");
+    assert_eq!(game.state()["vs"]["arena"], 1);
+}
+
+#[test]
+fn a_demo_pressed_in_a_match_starts_its_own() {
+    let mut game = begin(2, None, 3);
+    game.set_demo(true);
+    game.frame(0.05).unwrap();
+    let vs = game.state()["vs"].clone();
+    assert_eq!((vs["mode"].as_str(), vs["foe"].as_u64(), vs["screen"].as_str()), (Some("solo"), Some(3), Some("play")));
 }

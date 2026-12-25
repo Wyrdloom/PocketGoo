@@ -4,7 +4,7 @@
         {"show": [["spot", "2"]]},
         {"show": [["spot", "1"]]},
         {"show": [["spot", "1"]]},
-        {"do": [["set", {"round": 10, "wrong": -1, "left": 8.0}], ["spot", "8"]], "show": [["spot", "1"]]}
+        {"fresh": true, "do": [["set", {"round": 6, "across": 4, "odds": [2, 9, 15], "odd": 2, "kinds": {"2": 5, "9": 2, "15": 1}, "left": 9.0}]], "show": [["spot", "2"], ["spot", "9"], ["spot", "15"]]}
     ],
     "preview": [["set", {"round": 5}], ["spot", "2"]]
 }

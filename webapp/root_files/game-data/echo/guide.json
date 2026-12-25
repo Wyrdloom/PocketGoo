@@ -3,7 +3,8 @@
     "steps": [
         {"do": [["set", {"pattern": [0, 3, 1], "at": 0, "showing": true, "wait": 0.05, "lit": -1, "light": 0.0}], ["wait", 0.2]]},
         {"do": [["wait", 4]], "show": [["spot", "0"], ["spot", "3"], ["spot", "1"]]},
-        {"do": [["wait", 9], ["spot", "0"]], "show": [["spot", "2"]]}
+        {"do": [["wait", 9], ["spot", "0"]], "show": [["spot", "2"]]},
+        {"fresh": true, "do": [["set", {"pattern": [0, 3, 1, 2, 2], "at": 5, "showing": true, "twist": "swap", "wait": 0.02, "lit": -1, "light": 0.0}], ["wait", 0.4]]}
     ],
     "preview": [["set", {"pattern": [0, 3, 1], "at": 0, "showing": true, "wait": 0.05, "lit": -1, "light": 0.0}], ["wait", 0.2]]
 }

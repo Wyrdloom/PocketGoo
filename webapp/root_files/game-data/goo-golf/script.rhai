@@ -167,6 +167,7 @@ fn lay_out() {
     let gates = []; for t in b.gates { gates.push([t[0] + ox, t[1] + oz, t[2], t[3]]); }
     let extra = []; for t in b.extra { t.x += ox; t.z += oz; extra.push(t); }
     this.now = #{ tee: [way[0][0], land_high("hole", way[0][0], way[0][2] - 1.6), way[0][2] - 1.6], first: 0.0, cup: cup, way: way, long: b.far, wide: wide, deep: deep, land: plan.land, trick: plan.trick, par: plan.par, name: plan.name, moves: moves, pipes: pipes, tall: tall, gates: gates, winds: b.winds };
+    this.now.stands = this.stands_by();
     // (What never moves is drawn from this once, as one model)
     this.still = #{ solids: b.solids, trees: trees, extra: extra };
     this.laid = n;
@@ -366,6 +367,24 @@ fn stand_trees(b, n, ox, oz) {
     all
 }
 
+// Small islands around the cup with a bench each, for those who watch: [x, z, turn], first behind it, where the water has room.
+// (Beside the way they'd be rolled into, and a goo that comes this far is wet already)
+fn stands_by() {
+    let now = this.now; let cup = now.cup; let way = now.way; let a = way[way.len() - 1]; let c = way[max(way.len() - 4, 0)]; let all = [];
+    let from = atan(a[0] - c[0], a[2] - c[2]);
+    for off in [0.0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4] {
+        for k in 0..12 {
+            let far = 5.0 + k * 0.5; let h = from + off; let x = cup[0] + sin(h) * far; let z = cup[1] + cos(h) * far; let free = land_high("hole", x, z) < 0.0;
+            for i in 0..10 { if free && land_high("hole", x + sin(i * 0.628) * 2.7, z + cos(i * 0.628) * 2.7) > -0.05 { free = false; } }
+            for q in way { if free && distance(q[0], q[2], x, z) < q[4] / 2.0 + 3.0 { free = false; } }
+            for q in all { if distance(q[0], q[1], x, z) < 5.4 { free = false; } }
+            if free { all.push([x, z, h * 57.29578 + 180.0]); break; }
+        }
+        if all.len() > 1 { break; }
+    }
+    all
+}
+
 /* ---- Where the ball is along the way ---- */
 
 // The closest part of the way to a place, as [how far along, x, y, z, how far off, whether there's ground]
@@ -414,7 +433,8 @@ fn best_yaw(x, z) {
 fn me() { this.goos[this.turn] }
 fn on_frame(seconds) {
     // (A finger that went without letting go, as in a game that was saved, holds nothing)
-    if this.sling != () && fingers().len() == 0 { this.sling = (); }
+    if this.sling != () && !demo() && fingers().len() == 0 { this.sling = (); }
+    if demo() && this.demo_frame(min(seconds, 0.05)) { return true; }
     if this.trek.screen != "play" { this.time += seconds; return true; }
     this.lay_out();
     if this.talk_frame(seconds) { this.time += seconds; this.move_view(seconds); return true; }
@@ -589,7 +609,7 @@ fn fall_in(i) {
     if at != () { burst(at.x, at.y, "gold", 26); burst(at.x, at.y, ["hero", "second"][this.turn], 20); }
     let n = this.me().strokes;
     rise(if n == 1 { "Hole in one!" } else { "In, with " + n + "!" }, 0.5, 0.5, 0.1, "light");
-    sound("cup");
+    sound("cup"); sound("cheer");
 }
 fn stars_for(n) { let par = this.now.par; if n <= par { 3 } else if n <= par + 2 { 2 } else { 1 } }
 
@@ -684,7 +704,7 @@ fn tries() {
 fn try_shot(yaw, power) {
     let b = this.me().ball;
     if this.ducks() { return this.try_trick(yaw, power, 0.0); }
-    let end = roll_ahead(this.sent(b, yaw, power), "hole", this.time, 10.0, 0.08);
+    let end = roll_ahead(this.sent(b, yaw, power), "hole", this.think.at_time ?? this.time, 10.0, 0.08);
     this.worth(end)
 }
 fn worth(end) {
@@ -697,7 +717,7 @@ fn worth(end) {
 fn try_trick(yaw, power, tap) {
     let trick = this.now.trick;
     let first = this.sent(this.me().ball, yaw, power);
-    let time = this.time;
+    let time = this.think.at_time ?? this.time;
     if tap > 0.0 {
         first = roll_ahead(first, "hole", time, tap, 0.04);
         if first.rest || first.hole >= 0 { return 999.0; }
@@ -726,16 +746,21 @@ fn think_on() {
         t.at += 1;
         let left = if shot.len() > 2 { this.try_trick(shot[0], shot[1], shot[2]) } else { this.try_shot(shot[0], shot[1]) };
         if t.best == () || left < t.best[1] { t.best = [shot, left]; }
+        if shot.len() > 2 && (t.trick == () || left < t.trick[1]) { t.trick = [shot, left]; }
         if left < 0.0 && t.step < 2 { t.at = t.list.len(); }
     }
     if t.at >= t.list.len() && t.step < 2 {
         t.step += 1;
-        if t.step == 1 && t.best[1] >= 0.0 && !this.ducks() {
-            // Nothing goes in by itself, so there's the trick
+        if t.step == 1 && (t.best[1] >= 0.0 || t.show == true) && !this.ducks() {
+            // Nothing goes in by itself (or a demo wants to show it), so there's the trick
             let b = this.me().ball;
             let mid = this.best_yaw(b.x, b.z);
             for off in [0.0, t.best[0][0] - mid, 0.12, -0.12, atan(this.now.cup[0] - b.x, b.z - this.now.cup[1]) - mid] { for p in [0.45, 0.65, 0.82, 1.0] { for tap in [0.12, 0.25, 0.5, 0.8, 1.2, 1.7] { t.list.push([mid + off, p, tap]); } } }
+            // (Clinging does most late on, so a demo looks further for a place to)
+            if t.show == true && this.now.trick == "cling" { for off in [0.0, t.best[0][0] - mid] { for p in [0.45, 0.65, 0.82, 1.0] { for tap in [2.2, 2.8, 3.4] { t.list.push([mid + off, p, tap]); } } } }
         } else {
+            // (A demo takes the trick whenever it does about as well)
+            if t.show == true && t.trick != () && t.trick[1] <= t.best[1] + (if this.now.trick == "cling" { 3.0 } else { 1.0 }) { t.best = t.trick; }
             // Then a little to each side of the best
             t.step = 2;
             let b = t.best[0];
@@ -746,8 +771,120 @@ fn think_on() {
     if t.at < t.list.len() { return; }
     let shot = t.best[0];
     this.yaw = shot[0]; this.power = shot[1]; this.tap = if shot.len() > 2 { shot[2] } else { 0.0 };
-    this.think = (); this.phase = "aim"; this.helped = true; this.keys = true;
+    this.think = (); this.phase = "aim";
+    if t.hidden == true { return; }
+    this.helped = true; this.keys = true;
     sound("idea");
+}
+
+/* ---- A demo: it plays by itself, as a skilled player would ---- */
+// Moving things are where they'll be when the ball leaves, so a shot is worked out for that moment (`at_time`) while the pause
+// before it goes by, then pulled back for all to see and let go right then.
+
+fn draw_long() { 1.35 }
+// Every fifth hole is for two, starting with the second
+fn demo_players(n) { if n % 5 == 2 { 2 } else { 1 } }
+
+// True when the frame is all dealt with here
+fn demo_frame(seconds) {
+    if this.auto == () {
+        this.auto = #{ stage: "", t: 0.0, on: "", tricked_on: -1 };
+        // (It starts past the hole the player would open next, so as not to give it away)
+        this.trek.reached += 1; this.trek.screen = "map";
+    }
+    let screen = if this.talking() { "talk" + this.said } else { this.trek.screen };
+    if this.auto.on != screen { this.auto.on = screen; this.auto.t = 0.0; this.auto.step = 0; this.auto.stage = ""; }
+    this.auto.t += seconds;
+    if this.talking() {
+        this.time += seconds; if this.trek.screen == "play" { this.lay_out(); this.move_view(seconds); }
+        if this.auto.t > 2.2 { this.go_on(); }
+        return true;
+    }
+    if this.trek.screen == "map" { this.time += seconds; this.demo_map(); return true; }
+    if this.trek.screen == "end" {
+        this.time += seconds;
+        if this.auto.t > 3.0 { this.on_spot(if this.demo_players(this.trek.level + 1) != this.players { "map" } else { "on" }); }
+        return true;
+    }
+    this.lay_out();
+    if this.phase == "think" { return false; }
+    if this.phase == "aim" { this.demo_aim(seconds); return true; }
+    this.auto.stage = "";
+    if this.phase == "roll" && this.tap > 0.0 && !this.tricked && this.rolled >= this.tap - seconds / 2.0 { if this.do_trick() { this.auto.did = this.now.trick; } }
+    false
+}
+
+// A look at the pages on either side, how many are playing, and on to the next hole
+fn demo_map() {
+    if this.auto.t < 1.0 { return; }
+    this.auto.t = 0.0;
+    let step = this.auto.step;
+    this.auto.step += 1;
+    let last = journey().pages.len() - 1;
+    let want = this.demo_players(this.trek.reached);
+    switch step {
+        0 => { this.on_spot(if this.trek.page < last { "after" } else { "before" }); }
+        1 => { this.trek.page = trek_page(this.trek.reached); sound("tap"); }
+        2 => { if want != this.players { this.on_spot(if want == 2 { "two" } else { "one" }); } }
+        _ => { this.on_spot("play"); }
+    }
+}
+
+fn demo_aim(seconds) {
+    let n = this.trek.level;
+    let first = this.me().strokes == 0 && this.turn == 0;
+    if this.auto.stage == "" {
+        // (A hole that just won't go is left, as a player can)
+        if this.may_go_on() { this.on_spot("leave"); return; }
+        if this.me().strokes >= this.now.par + 8 { this.finish_hole(); return; }
+        this.sling = (); this.think = (); this.keys = false; this.helped = false; this.tap = 0.0;
+        this.auto.t = 0.0;
+        this.auto.stage = if first && n % 2 == 1 { this.high = true; "look" } else { "pause" };
+    }
+    let stage = this.auto.stage;
+    // On what rides or swings along, the scene waits, as it does for Dimple
+    let held_on = this.me().ball.thing;
+    let riding = this.now.moves.some(|m| m.thing == held_on);
+    let stop_at = if stage == "look" || stage == "pause" || this.auto.when == () { this.time + seconds } else if riding { this.time } else if this.think != () { max(this.time, this.auto.when - this.draw_long()) } else { this.auto.when };
+    let step = max(0.0, min(seconds, stop_at - this.time));
+    this.time += step;
+    this.aim_on(step);
+    if this.phase != "aim" { this.auto.stage = ""; this.sling = (); return; }
+    switch stage {
+        "look" => { if this.auto.t > 2.0 { this.high = false; this.auto.stage = "pause"; this.auto.t = 0.0; } }
+        "pause" => {
+            if this.auto.t > 0.5 {
+                let dimple = first && n % 4 == 3;
+                this.high = false;
+                if dimple { this.on_spot("help"); } else { this.begin_think(); this.phase = "aim"; this.think.hidden = true; }
+                this.auto.when = this.time + if dimple { 3.4 } else { 2.6 };
+                this.think.at_time = if riding { this.time } else { this.auto.when };
+                this.think.show = this.auto.tricked_on != n;
+                this.auto.stage = "plan"; this.auto.t = 0.0;
+            }
+        }
+        "plan" => {
+            if this.think != () { this.think_on(); }
+            else if riding || this.time >= this.auto.when - this.draw_long() - 0.001 {
+                this.auto.yaw = this.yaw; this.auto.power = this.power; this.auto.stage = "draw"; this.auto.t = 0.0; this.keys = false;
+                if this.tap > 0.0 { this.auto.tricked_on = n; }
+            }
+        }
+        "draw" => {
+            let part = limit(this.auto.t / (this.draw_long() - 0.3), 0.0, 1.0);
+            part = part * part * (3.0 - 2.0 * part);
+            let x = 0.5; let y = view_height() * 0.55;
+            let power = max(0.03, this.auto.power * part);
+            let far = 0.03 + power * 0.33;
+            this.power = power; this.yaw = this.auto.yaw;
+            this.sling = [x, y, this.auto.yaw, 0.0, far, x, y + far];
+            if this.auto.t >= this.draw_long() && (riding || this.time >= this.auto.when - 0.001) {
+                this.power = this.auto.power; this.sling = (); this.auto.stage = "";
+                this.shoot();
+            }
+        }
+        _ => {}
+    }
 }
 
 /* ---- The view ---- */
@@ -934,6 +1071,7 @@ fn draw() {
     if this.high { haze(look.sky[1], 120, 260); } else { haze(look.sky[1], 26, 62); }
     sunlight(look.sun[0], look.sun[1], look.sun[2], look.sun[3]);
     this.draw_course(look);
+    this.draw_crowd(look);
     this.draw_goos();
     this.draw_aim(look);
     this.draw_words();
@@ -954,11 +1092,24 @@ fn draw_course(look) {
     if this.high { near = 0.0; }
     let up = cup[3] + near * 2.0;
     solid_can(#{ x: cup[0], y: up + 1.25, z: cup[1], w: 0.09, h: 2.5, round: 0.03, color: "#f7f7ff" });
-    for i in 0..4 { solid_block(#{ x: cup[0] + 0.2 + i * 0.26, y: up + 2.15 + wave(3.0, i * 0.9) * 0.05 * i, z: cup[1] + wave(3.0, i * 0.9 + 1.0) * 0.04 * i, w: 0.28, h: 0.62 - i * 0.1, d: 0.06, round: 0.02, color: look.flag }); }
+    for i in 0..12 { let k = i / 3.0; solid_block(#{ x: cup[0] + 0.11 + i * 0.086, y: up + 2.15 + wave(3.0, k * 0.9) * 0.05 * k, z: cup[1] + wave(3.0, k * 0.9 + 1.0) * 0.04 * k, w: 0.1, h: 0.64 - i * 0.045, d: 0.06, round: 0.0, color: look.flag }); }
     let time = this.time;
     for m in course_now("hole", time) {
         let i = m.thing;
         for k in now.moves { if k.thing != i { continue; } this.draw_moving(k, m, look); }
+    }
+}
+
+// They're up when a goo falls in, stir as one comes near, and sigh for one that has to go back
+fn draw_crowd(look) {
+    let stands = this.now.stands ?? []; if stands.is_empty() { return; }
+    let cup = this.now.cup; let glad = 0.0;
+    if this.phase == "sink" || this.phase == "done" { glad = 1.0; }
+    else if this.phase == "roll" { for b in this.rolling { if distance(b.x, b.z, cup[0], cup[1]) < 2.2 { glad = 0.4; } } }
+    for i in 0..stands.len() {
+        let s = stands[i];
+        solid_can(#{ x: s[0], y: -0.5, z: s[1], w: 4.5, h: 1.4, top: 0.92, color: look.cliff, look: "stone" }); solid_can(#{ x: s[0], y: 0.24, z: s[1], w: 4.7, h: 0.32, round: 0.14, color: look.rough, look: look.rough_look });
+        draw_stand(#{ x: s[0], y: 0.4, z: s[1], turn: s[2], seats: 4, rows: 1, size: 0.88, full: 1.0, color: look.rail[0], glad: glad, sad: this.phase == "back", key: this.trek.level * 2 + i });
     }
 }
 

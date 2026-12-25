@@ -245,3 +245,45 @@ fn no_press_after_the_last_move_loses_the_win() {
         play(1, Hands::Careful, 1);
     });
 }
+
+#[test]
+fn a_demo_plays_by_itself() {
+    let mut game = open("goo-golf", 0, 5).unwrap();
+    game.set_demo(true);
+    let mut seen = std::collections::BTreeSet::new();
+    let mut tricks = std::collections::BTreeSet::new();
+    let mut stars = Vec::new();
+    let mut ended = false;
+    let mut frames = 0;
+    loop {
+        frames += 1;
+        assert!(frames < 80_000, "it stopped going on: {}", game.state());
+        game.frame(0.02).unwrap();
+        let state = game.state();
+        let screen = state["trek"]["screen"].as_str().unwrap().to_string();
+        if state["talk"].as_array().is_some_and(|t| !t.is_empty()) { seen.insert("story"); }
+        if screen == "map" { seen.insert("map"); }
+        if screen == "end" && !ended { stars.push((state["trek"]["level"].as_i64().unwrap(), state["won"].as_i64().unwrap())); }
+        ended = screen == "end";
+        if screen != "play" { continue; }
+        assert_ne!(state["trek"]["level"], 1, "it showed the hole the player would open next");
+        if state["trek"]["level"] == 11 { break; }
+        if state["players"] == 2 { seen.insert(if state["turn"] == 0 { "blue" } else { "orange" }); } else { seen.insert("one player"); }
+        if state["high"] == true { seen.insert("whole hole"); }
+        if state["phase"] == "think" { seen.insert("Dimple"); }
+        if state["sling"].is_array() && number(&state, "power") > 0.2 { seen.insert("pull back"); }
+        // (Noted by the demo, since clinging can end the roll in the same frame)
+        if let Some(did) = state["auto"]["did"].as_str() { tricks.insert(did.to_string()); }
+        // (Nothing pressed reaches it)
+        assert!(!game.pointer(fabric_engine_web::PointerPhase::Down, 0.5, 0.95).unwrap());
+        assert!(!game.key(" ").unwrap());
+    }
+    println!("{stars:?} {tricks:?} {frames}");
+    for what in ["story", "map", "one player", "blue", "orange", "whole hole", "Dimple", "pull back"] {
+        assert!(seen.contains(what), "{what} was never shown: {seen:?}");
+    }
+    assert_eq!(tricks.len(), 5, "not every trick: {tricks:?}");
+    assert_eq!(stars.len(), 9, "{stars:?}");
+    let three = stars.iter().filter(|(_, s)| *s == 3).count();
+    assert!(three >= 7, "it doesn't play very well: {stars:?}");
+}

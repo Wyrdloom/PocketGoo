@@ -1,18 +1,20 @@
 {
     "name": "Block Count",
     "order": 25,
+    "demo": true,
     "icon": "cube",
     "description": "How many blocks are in the pile? Some are out of sight, but every one of them is there for a reason.",
     "keywords": "count, counting, cubes, blocks, 3d, spatial, reasoning, iq, brain teaser",
     "how": [
-        "Count all the blocks in the pile, also those you can't see.",
+        "Count all the blocks in the pile, also those you can't see. When there's a crate around it, find how many more would fill it.",
         "Nothing floats. Under every block that isn't on the ground, there's another one.",
-        "Tap the right number. After a wrong answer, each stack shows how many blocks it has."
+        "Tap the right number. The first wrong one is crossed out and gives you another look. Then the layers come apart to be counted."
     ],
     "tips": [
         "Count stack by stack: how high is each one?",
         "Or count layer by layer, from the top down. Each layer has at least the blocks of the one above it.",
-        "Every stack's top can be seen, at least partly, so nothing is hidden behind the pile."
+        "Every stack's top can be seen, at least partly, so nothing is hidden behind the pile.",
+        "Stuck? Rule one out, up to three times in a round. It crosses out a wrong answer and tells you where to look."
     ],
     "keys": "Move with the arrow keys and press Enter to answer, or press the answer's number. N goes on after a wrong answer.",
     "pad_how": "Move with the stick or D-pad and press A to answer. Y goes on after a wrong answer.",

@@ -1,5 +1,6 @@
 {
     "name": "Tile Pairs",
+    "demo": true,
     "order": 4,
     "category": "Cards",
     "icon": "stacked-squares",
@@ -7,14 +8,16 @@
     "keywords": "mahjong solitaire, matching tiles",
     "how": [
         "Tap two free tiles with the same picture or number to take them away.",
-        "A tile is free when nothing is on top of it and its left or right side is open. The others are shaded.",
+        "A tile is free when nothing is on top of it and its left or right side is open. The others are shaded. Tiles the last pair set free are pale green.",
         "**Hint** lights up a pair. **Mix** gives the tiles left new places when you're stuck.",
-        "Every stack can be cleared."
+        "Every stack can be cleared.",
+        "A pair with a tile that was just set free makes a **chain**. How long can you keep one going?"
     ],
     "tips": [
         "Take tiles from the top and the long rows first, because they hold back the most.",
         "When three matching tiles are free, take the two that open up more.",
-        "Look one step ahead: what will be free once this pair is gone?"
+        "Look one step ahead: what will be free once this pair is gone?",
+        "Mixing costs more stars than a hint does, and undoing is free."
     ],
     "keys": "Move with the arrow keys and press Enter to choose a tile. Press H for a hint and M to mix.",
     "pad_how": "Move with the stick or D-pad and press A to choose a tile. Press Y for a hint and X to mix.",
@@ -24,9 +27,15 @@
     "height": 1.12,
     "solved": "Every tile is matched!",
     "settings": { "pictures": "goo drop star moon heart leaf sun cloud mushroom fish bolt", "faces": "Goo Drop Star Moon Heart Leaf Sun Cloud Mushroom Fish Bolt" },
-    "levels": [],
+    "levels": [
+        { "name": "Pyramid", "stack": "pyramid" },
+        { "name": "Heart", "stack": "heart" },
+        { "name": "Bridge", "stack": "bridge" },
+        { "name": "Towers", "stack": "towers" }
+    ],
     "colors": {
-        "backdrop": "#2c8a5c", "felt": "#2f7a55",
+        "backdrop": "#2c8a5c",
+        "felt": "#2f7a55",
         "slot": "#276847",
         "ink": "#ffffff",
         "glow": "#ffd97a",
@@ -41,8 +50,11 @@
         "red": "#c4202c",
         "green": "#3f8a2e",
         "violet": "#7a45b5",
-        "stalk": "#e8cfa0", "brown": "#8a4a14", "lash": "#2b2433",
-        "gold": "#e09a10"
+        "stalk": "#e8cfa0",
+        "brown": "#8a4a14",
+        "lash": "#2b2433",
+        "gold": "#e09a10",
+        "fresh": "#d9fbd2"
     },
     "pictures": {
         "bulb": [{"kind": "oval", "x": 0.16, "y": 0.0, "w": 0.68, "h": 0.68, "color": "tint"}, {"kind": "rect", "x": 0.33, "y": 0.5, "w": 0.34, "h": 0.24, "color": "tint"}, {"kind": "rect", "x": 0.33, "y": 0.79, "w": 0.34, "h": 0.08, "color": "tint"}, {"kind": "rect", "x": 0.41, "y": 0.91, "w": 0.18, "h": 0.07, "color": "tint"}],
@@ -73,10 +85,37 @@
     },
     "sounds": {
         "pick": { "wave": "triangle", "from": 420, "to": 480, "time": 0.05, "volume": 0.25 },
-        "pair": { "wave": "sine", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 }
+        "pair": { "wave": "sine", "from": 440, "to": 880, "time": 0.2, "volume": 0.4 },
+        "chain1": { "wave": "sine", "from": 494, "to": 988, "time": 0.22, "volume": 0.4 },
+        "chain2": { "wave": "sine", "from": 554, "to": 1108, "time": 0.22, "volume": 0.4 },
+        "chain3": { "wave": "sine", "from": 659, "to": 1318, "time": 0.22, "volume": 0.4 }
     },
     "pieces": [
         { "type": "button", "id": "hint", "picture": "bulb", "text": "Hint", "x": 0.1, "y": 0.99, "w": 0.38, "h": 0.11, "key": "h", "fill": "tool", "color": "tooltext" },
         { "type": "button", "id": "mix", "picture": "mix", "text": "Mix", "x": 0.52, "y": 0.99, "w": 0.38, "h": 0.11, "key": "m", "fill": "tool", "color": "tooltext" }
-    ]
+    ],
+    "content": {
+        "stacks": {
+            "pyramid": [
+                ["########", "########", "########", "########", "########", "########"],
+                ["........", ".######.", ".######.", ".######.", ".######."],
+                ["........", "........", "..####..", "..####.."]
+            ],
+            "bridge": [
+                ["##....##", "########", "########", "########", "########", "##....##"],
+                ["#......#", ".######.", ".##..##.", ".##..##.", ".######.", "#......#"],
+                ["........", "..####..", "..#..#..", "..#..#..", "..####.."]
+            ],
+            "heart": [
+                [".##..##.", "########", "########", ".######.", "..####..", "...##..."],
+                [".##..##.", ".######.", ".######.", "..####..", "...##..."],
+                ["........", "..#..#..", "..####..", "...##..."]
+            ],
+            "towers": [
+                ["###..###", "###..###", "..####..", "..####..", "###..###", "###..###"],
+                ["##....##", "##....##", "...##...", "...##...", "##....##", "##....##"],
+                ["#......#", "#......#", "........", "........", "#......#", "#......#"]
+            ]
+        }
+    }
 }

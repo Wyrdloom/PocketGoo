@@ -26,7 +26,7 @@ Find the rule that takes each number to the next one. It could add, take away, m
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/what-comes-next/3.webp" ratio="0.667">
 
-Tap the number that comes after the last one. After a wrong answer you can see the rule.
+Tap the number that comes after the last one. The first wrong one is crossed out and gives you another look. Then every step shows.
 
 </app-guide-step>
 </app-guide>
@@ -52,6 +52,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - Write down, or keep in mind, the difference between each number and the next.
 - If the differences grow evenly, that's the rule.
 - When the numbers go up and down, look at every second one.
+- Stuck? Rule one out, up to three times in a round. It crosses out a wrong answer and tells you where to look.
 
 </webui-content>
 </webui-tabs>

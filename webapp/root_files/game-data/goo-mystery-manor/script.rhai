@@ -809,6 +809,50 @@ fn on_key(key) {
 fn finished() { false }
 fn status() { "" }
 
+/* ---- The demo ---- */
+
+fn watch_start() { this.hush(); this.begin(7 + (200 + random(4000)) * 3 + random(2)); this.hush(); }
+fn shows(id) { for s in this.spots() { if s.id == id { return true; } } false }
+// What a hint would tell comes next, and here it's done by hand
+fn next_press() {
+    if this.me.hop < 1.0 || this.then != "" || abs(this.px - this.tx) + abs(this.pv - this.tv) + abs(this.far - this.tfar) > 0.02 { return (); }
+    let mode = this.mode;
+    if mode == "end" { if this.end_seen != true { this.end_seen = true; return ["wait", 3.0]; } return #{ act: ["spot", "how"], aim: 0.6, rest: 5.0 }; }
+    if mode == "how" { return "next"; }
+    if mode == "card" { return #{ act: ["spot", "close"], aim: 2.2, rest: 0.4 }; }
+    if mode == "turn" { return if this.facing() > 0.72 { () } else { #{ act: ["pull", 0.3, 0.8, 0.66, 0.8], aim: 0.4, rest: 0.2 } }; }
+    if mode == "dust" { return #{ act: ["pull", 0.2, 0.53, 0.8, 0.53, 0.8, 0.71, 0.2, 0.71, 0.2, 0.89, 0.8, 0.89, 0.8, 1.07, 0.2, 1.07], aim: 0.4, rest: 0.2 }; }
+    if mode == "name" { return #{ act: ["spot", "accuse"], aim: 2.0, rest: 0.6 }; }
+    let h = this.hint_now(); let what = h.what; let id = h.id;
+    if mode == "puzzle" { if this.end_seen != this.lock { this.end_seen = this.lock; return ["wait", 1.6]; } return #{ act: ["spot", id[0]], aim: 0.5, rest: 0.4 }; }
+    if mode == "show" { return #{ act: ["spot", if this.shows("give " + id[1]) { "give " + id[1] } else { "later" }], aim: 1.0, rest: 0.5 }; }
+    if mode == "ask" { return #{ act: ["spot", if what == "why" && id == this.who { "whys" } else if what == "show" && id[0] == this.who { "give" } else { "close" }], aim: 0.8, rest: 0.5 }; }
+    if mode == "board" {
+        if what == "name" { return #{ act: ["spot", "name"], aim: 1.4, rest: 0.6 }; }
+        if what == "uncross" { return ["spot", id[0] + " " + id[1]]; }
+        if what != "use" { return #{ act: ["spot", "close"], aim: 0.8, rest: 0.4 }; }
+        // The clue is read first, and then whatever it rules out is crossed out
+        let at = place_in(this.cards, id);
+        if this.at != at { this.at = at; return ["wait", 0.1]; }
+        if this.end_seen != id + total(this.marks) && this.end_seen != id { this.end_seen = id; sound("tap"); return ["wait", 2.4]; }
+        let left = rule_out(this.m, this.card_now(id), this.marks);
+        for part in ["who", "where", "when", "why"] { for i in 0..left[part].len() {
+            if left[part][i] || !this.marks[part][i] { continue; }
+            // (Rooms that aren't in this mystery were never on the board)
+            if !this.shows(part + " " + i) { this.marks[part][i] = false; continue; }
+            return #{ act: ["spot", part + " " + i], aim: 0.45, rest: 0.15 };
+        } }
+        return ["wait", 0.1];
+    }
+    // In the house: over to where something is, by way of the whole manor when it's far
+    if what == "use" || what == "name" || what == "uncross" { return #{ act: ["spot", "board"], aim: 0.8, rest: 0.6 }; }
+    if what == "why" { id = "goo " + id; } else if what == "show" { id = "goo " + id[0]; }
+    if this.shows(id) { return #{ act: ["spot", id], aim: 0.7, rest: 0.3 }; }
+    let r = if id.starts_with("goo") { this.m.goos[parse_int(id.sub_string(4))].stand } else if id.starts_with("lock") { this.m.locks[parse_int(id.sub_string(5))].to[0] } else { parse_int(id.split(" ")[1]) };
+    if this.tfar > 0.5 { return #{ act: ["spot", "room " + r], aim: 0.6, rest: 0.3 }; }
+    #{ act: ["spot", "map"], aim: 0.5, rest: 0.4 }
+}
+
 /* ---- Movement ---- */
 
 fn nearer(now, to, seconds, pace) { if abs(now - to) < 0.004 { to } else { now + (to - now) * min(seconds * pace, 1.0) } }

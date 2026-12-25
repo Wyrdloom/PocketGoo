@@ -31,7 +31,7 @@ Think of the paper being opened again. Each fold gives every hole through it a t
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/fold-and-punch/4.webp" ratio="0.667">
 
-Tap the sheet that shows all the holes in the right places.
+Tap the sheet that shows all the holes in the right places. The first wrong one is crossed out and gives you another look. Then watch the paper open.
 
 </app-guide-step>
 </app-guide>
@@ -57,6 +57,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - Open the folds in your mind one at a time, the last one first.
 - Count the layers under the punch: that's how many holes there will be.
 - A hole close to the fold has its twin close to the fold too.
+- Stuck? Rule one out, up to three times in a round. It crosses out a wrong answer and tells you where to look.
 
 </webui-content>
 </webui-tabs>

@@ -2,6 +2,7 @@
  "name": "Sum Squares",
  "category": "Puzzle",
  "order": 2,
+ "demo": true,
  "icon": "plus",
  "description": "Fill the squares so every row and column adds up. A new puzzle every day in four sizes, and never a need to guess.",
  "keywords": "sums, adding, addition, numbers, logic, math, arithmetic, grid, daily, deduction, brain",

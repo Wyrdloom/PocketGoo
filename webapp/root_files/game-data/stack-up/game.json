@@ -2,18 +2,18 @@
     "name": "Stack Up",
     "order": 2,
     "icon": "layers",
-    "description": "Drop each sliding block onto the tower. Whatever hangs over is cut off.",
+    "description": "Drop each sliding block onto the tower, past clouds and up to the stars. Whatever hangs over is cut off.",
     "keywords": "tower, blocks, timing",
     "how": [
         "Blocks slide in from two sides in turn. Tap to drop one.",
         "Any part that hangs over the block below is lost, so the tower gets thinner.",
-        "Line one up just right to lose nothing. Three of those in a row make it wider again.",
-        "Miss the tower and the game is over."
+        "Line one up just right to lose nothing. From the third in a row, each one makes the tower wider again.",
+        "A helper in the corner catches a miss. Every ten blocks you reach a friend in a balloon, who helps too. With no helper left, a miss ends it."
     ],
     "tips": [
         "Watch the edge of the tower and not the moving block.",
-        "Tap to a steady beat. The speed only rises a little with each block.",
-        "Three perfect drops in a row widen the tower, so take care when it gets thin."
+        "Watch how each block comes. Some start on the other side, some are sleepy, and some hurry.",
+        "Keep a run of perfect drops going when the tower is thin. Each one after the second gives some width back."
     ],
     "keys": "Press Space or Enter to drop a block.",
     "pad_how": "Press A to drop a block.",
@@ -21,10 +21,11 @@
     "background": "sky",
     "backdrop": "glow",
     "height": 1.36,
-    "settings": { "close": 0.02 },
+    "settings": { "close": 0.026 },
     "levels": [],
     "colors": {
         "sky": "#8cc4ff",
+        "sky_top": "#4f97ea", "sky_low": "#cfe9ff", "night_top": "#1c1b56", "night_low": "#8a5fc0", "light": "#ffffff",
         "ground": "#79bf48",
         "leaf": "#4f9a3f",
         "rock": "#a3897b",
@@ -39,12 +40,19 @@
     },
     "sounds": {
         "drop": { "wave": "triangle", "from": 260, "to": 180, "time": 0.1, "volume": 0.4 },
-        "perfect": { "wave": "sine", "from": 520, "to": 1040, "time": 0.2, "volume": 0.4 },
+        "perfect1": { "wave": "sine", "from": 523, "to": 784, "time": 0.22, "volume": 0.4 },
+        "perfect2": { "wave": "sine", "from": 587, "to": 880, "time": 0.22, "volume": 0.4 },
+        "perfect3": { "wave": "sine", "from": 659, "to": 1318, "time": 0.22, "volume": 0.4 },
+        "perfect4": { "wave": "sine", "from": 784, "to": 1568, "time": 0.22, "volume": 0.4 },
+        "perfect5": { "wave": "sine", "from": 880, "to": 1760, "time": 0.22, "volume": 0.4 },
+        "perfect6": { "wave": "sine", "from": 1047, "to": 2094, "time": 0.22, "volume": 0.4 },
+        "friend": { "wave": "triangle", "from": 392, "to": 1175, "time": 0.45, "volume": 0.4 },
         "miss": { "wave": "sawtooth", "from": 220, "to": 60, "time": 0.4, "volume": 0.3 }
     },
     "pieces": [],
     "category": "Arcade",
     "undo": false,
     "daily": false,
-    "timer": false
+    "timer": false,
+    "demo": true
 }

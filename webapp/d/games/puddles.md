@@ -14,24 +14,24 @@ Spread each goo into a puddle of its own size until goo fills the board.
 ## How to Play
 
 <app-guide>
-<app-guide-step number="1" image="/img/games/puddles/1.webp" ratio="1">
+<app-guide-step number="1" image="/img/games/puddles/1.webp" ratio="0.885">
 
 Drag across cells to spread a puddle of goo over them. It has to be a rectangle.
 
 </app-guide-step>
-<app-guide-step number="2" image="/img/games/puddles/2.webp" ratio="1">
+<app-guide-step number="2" image="/img/games/puddles/2.webp" ratio="0.885">
 
 Each puddle covers exactly one goo, and as many cells as the goo's number.
 
 </app-guide-step>
-<app-guide-step number="3" image="/img/games/puddles/3.webp" ratio="1">
+<app-guide-step number="3" image="/img/games/puddles/3.webp" ratio="0.885">
 
 Fill the whole board with no puddles overlapping. A puddle that can't be right has a red edge.
 
 </app-guide-step>
-<app-guide-step number="4" image="/img/games/puddles/4.webp" ratio="1">
+<app-guide-step number="4" image="/img/games/puddles/4.webp" ratio="0.885">
 
-Tap a puddle to mop it up.
+Tap a puddle to mop it up. **Hint** points at a goo to think about.
 
 </app-guide-step>
 </app-guide>
@@ -44,7 +44,7 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 ## Controls
 
-On a keyboard: move with the arrow keys, press Enter at one corner of a puddle, then Enter again at the opposite corner.
+On a keyboard: move with the arrow keys, press Enter at one corner of a puddle, then Enter again at the opposite corner. Press H for a hint.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose. Start pauses, and LB takes back a step.
 

@@ -609,3 +609,19 @@ fn no_press_after_the_last_move_loses_the_win() {
         Trader::new(Way::Thoughtful, 1).finish(40).unwrap();
     });
 }
+
+/// A drawing holds 3000 solid things at most, and a full cart, a rider, and what lies about need some of them.
+#[test]
+fn every_made_land_leaves_room_in_the_scene_for_a_full_cart() {
+    let mut game = open("goo-trader", 0, 3).unwrap();
+    for land in (12..=44).step_by(3) {
+        game.act(&json!(["set", { "land": land - 1, "sheet": "won", "talk": [], "parts": [2, 1, 2, 2, 1] }])).unwrap();
+        press_spot(&mut game, "on");
+        for here in 0..game.state()["towns"].as_array().unwrap().len() {
+            game.act(&json!(["set", { "here": here, "sheet": "goals", "talk": [] }])).unwrap();
+            game.items(false).unwrap();
+            let solids = game.scene().unwrap().solids.len();
+            assert!(solids < 2700, "land {land}, town {here}: {solids} solid things");
+        }
+    }
+}

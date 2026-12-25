@@ -1,6 +1,7 @@
 {
     "name": "Puddles",
     "order": 4,
+    "demo": true,
     "category": "Puzzle",
     "icon": "rain",
     "description": "Spread each goo into a puddle of its own size until goo fills the board.",
@@ -9,14 +10,14 @@
         "Drag across cells to spread a puddle of goo over them. It has to be a rectangle.",
         "Each puddle covers exactly one goo, and as many cells as the goo's number.",
         "Fill the whole board with no puddles overlapping. A puddle that can't be right has a red edge.",
-        "Tap a puddle to mop it up."
+        "Tap a puddle to mop it up. **Hint** points at a goo to think about."
     ],
     "tips": [
         "Start with the largest goos and the ones in corners, which fit the fewest ways.",
         "A goo with a prime number, such as 5 or 7, can only be one long strip.",
         "Find a cell that only one goo can reach. It has to belong to that goo."
     ],
-    "keys": "Move with the arrow keys, press Enter at one corner of a puddle, then Enter again at the opposite corner.",
+    "keys": "Move with the arrow keys, press Enter at one corner of a puddle, then Enter again at the opposite corner. Press H for a hint.",
     "background": "backdrop",
     "backdrop": "meadow",
     "solved": "Solved! Every goo has its puddle.",
@@ -28,7 +29,9 @@
         { "name": "8 by 8", "rows": 8, "cols": 8, "most": 10 }
     ],
     "colors": {
-        "backdrop": "#bfe4ff", "frame": "#2f9f8ca6", "paper": "#ffffff33",
+        "backdrop": "#bfe4ff",
+        "frame": "#2f9f8ca6",
+        "paper": "#ffffff33",
         "ink": "#3a2d3f",
         "cell": "#ffffff66",
         "line": "#ffffff40",
@@ -40,12 +43,43 @@
         "goo3": "#ff9a66",
         "goo4": "#c08bf0",
         "goo5": "#6cc4f5",
-        "goo6": "#f58cc4"
+        "goo6": "#f58cc4",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff",
+        "hint": "#ff7a1a"
     },
     "sounds": {
         "spread": { "wave": "sine", "from": 260, "to": 200, "time": 0.12, "volume": 0.3 },
-        "right": { "wave": "sine", "from": 300, "to": 640, "time": 0.18, "volume": 0.4 }
+        "right": { "wave": "sine", "from": 300, "to": 640, "time": 0.18, "volume": 0.4 },
+        "idea": { "wave": "sine", "from": 520, "to": 760, "time": 0.14, "volume": 0.3 }
     },
-    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.01, "y": 0.01, "w": 0.98, "h": 0.98, "rows": 6, "cols": 6, "fill": "cell", "line": "line"}],
-    "settings": {}
+    "pieces": [
+        {
+            "type": "grid",
+            "frame": "frame",
+            "floor": "paper",
+            "x": 0.01,
+            "y": 0.01,
+            "w": 0.98,
+            "h": 0.98,
+            "rows": 6,
+            "cols": 6,
+            "fill": "cell",
+            "line": "line"
+        },
+        {
+            "type": "button",
+            "id": "hint",
+            "text": "Hint",
+            "x": 0.015,
+            "y": 1.008,
+            "w": 0.22,
+            "h": 0.11,
+            "key": "h",
+            "fill": "tool",
+            "color": "tooltext"
+        }
+    ],
+    "settings": {},
+    "height": 1.13
 }

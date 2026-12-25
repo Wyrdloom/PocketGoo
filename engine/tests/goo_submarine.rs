@@ -209,3 +209,16 @@ fn there_is_always_another() {
     let game = open("goo-submarine", 0, 5).unwrap();
     for n in 16..61 { game.made_level(n).unwrap_or_else(|why| panic!("{n}: {why}")); }
 }
+
+/// Once every friend is found, it says what's still hidden, so nobody goes home without it unaware.
+#[test]
+fn the_last_friend_found_says_what_is_still_hidden() {
+    let mut game = open("goo-submarine", 0, 5).unwrap();
+    game.act(&json!(["set", { "talk": [], "told": ["start"] }])).unwrap();
+    game.act(&json!(["spot", "play"])).unwrap();
+    let many = game.state()["friends"].as_array().unwrap().len();
+    game.act(&json!(["set", { "talk": [], "x": 22.0, "y": 17.5, "saved": many - 1, "friends": (0..many).map(|i| json!({ "at": if i == 0 { "lost" } else { "home" }, "x": 22.0, "y": 17.5 })).collect::<Vec<_>>() }])).unwrap();
+    for _ in 0..4 { game.frame(0.05).unwrap(); }
+    let line = game.state()["line"].as_str().unwrap().to_string();
+    assert!(line.contains("pearls") && line.contains("chest"), "{line}");
+}

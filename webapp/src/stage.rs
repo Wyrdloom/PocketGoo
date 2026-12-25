@@ -14,7 +14,7 @@ pub struct Stage {
     /// The solid things last drawn.
     scene: Option<Scene>,
     /// Whether the game's own painting is there for its pieces to show.
-    painted: bool,
+    painted: Option<i64>,
 }
 
 const NO_GAME: &str = "No game is open";
@@ -23,13 +23,13 @@ const NO_GAME: &str = "No game is open";
 impl Stage {
     #[wasm_bindgen(constructor)]
     pub fn new(canvas: OffscreenCanvas) -> Result<Stage, JsValue> {
-        Ok(Self { renderer: Renderer::new(canvas.clone())?, canvas, player: None, scene: None, painted: false })
+        Ok(Self { renderer: Renderer::new(canvas.clone())?, canvas, player: None, scene: None, painted: None })
     }
 
     /// Opens a game's puzzle, and carries on from `saved` when that was the same puzzle. Gives its status.
     pub fn open(&mut self, data: &str, script: &str, level: usize, seed: f64, words: &str, saved: &str) -> Result<String, JsValue> {
         self.player = None;
-        self.painted = false;
+        self.painted = None;
         let mut player = Player::new(data, script, level, seed as u64, words)?;
         if !saved.is_empty() {
             player.restore(saved)?;
@@ -38,6 +38,12 @@ impl Stage {
         player.set_today(today());
         self.player = Some(player);
         self.status()
+    }
+
+    /// Has the game play itself, for somebody to watch.
+    pub fn demo(&mut self, on: bool) -> Result<(), JsValue> {
+        self.player()?.set_demo(on);
+        Ok(())
     }
 
     /// Shows what somebody else made, from the game's address. False when the game has no use for it.
@@ -82,12 +88,13 @@ impl Stage {
     fn paint(&mut self, focused: bool, shown: bool) -> Result<(), JsValue> {
         let size = self.size();
         let player = self.player.as_mut().ok_or(NO_GAME)?;
-        if !self.painted {
+        // (A demo goes from one game to another, each with a painting of its own)
+        if self.painted != Some(player.round()) {
             let art = player.art()?;
             if !art.is_empty() {
                 self.renderer.paint_art(&art)?;
             }
-            self.painted = true;
+            self.painted = Some(player.round());
         }
         let items = player.items(focused)?;
         self.scene = player.scene();
@@ -134,7 +141,7 @@ impl Stage {
         let step = self.renderer.step();
         self.renderer = Renderer::new(self.canvas.clone())?;
         self.renderer.detail(step);
-        self.painted = false;
+        self.painted = None;
         Ok(())
     }
 
@@ -214,7 +221,7 @@ impl Stage {
     /// Nunito has come, so every letter is drawn in it from now on.
     pub fn letters_in_nunito(&mut self) {
         self.renderer.letters_in_nunito();
-        self.painted = false;
+        self.painted = None;
     }
 
     pub fn undo(&mut self) -> Result<bool, JsValue> {

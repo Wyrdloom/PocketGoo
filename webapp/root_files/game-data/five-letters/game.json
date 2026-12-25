@@ -1,6 +1,7 @@
 {
     "name": "Five Letters",
     "order": 3,
+    "demo": true,
     "category": "Word",
     "one_a_day": true,
     "icon": "font",

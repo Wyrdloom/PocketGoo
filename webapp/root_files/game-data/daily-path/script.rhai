@@ -444,6 +444,22 @@ fn share() {
 }
 fn finished() { false }
 
+/* ---- What a demo does: practice fields far from the ones the player gets next, each by a best way ---- */
+fn watch_start() { this.hush(); this.told = ["start", "ice", "planks", "turtle", "mushroom", "cow"]; let many = content("known").more.len(); this.open_more(many / 2 + random(many / 2)); }
+fn next_press() {
+    if this.screen == "end" { if this.shown { return "next"; } this.shown = true; return ["wait", 3.0]; }
+    if !this.free() || this.walk.len() > 0 { return (); }
+    let found = this.search(this.f.name, "steps_from", this.at, 1500);
+    if found.left < 0 { return if found.done { "next" } else { () }; }
+    let d = found.steps[0][0]; let first = this.steps == 0 && this.hint < 0;
+    this.hint = d;
+    if first { return ["wait", 1.8]; }
+    this.look(); let p = on_screen(x_of(this.at[0]), 0.1, z_of(this.at[0]));
+    // (Clear of the buttons below, where a slide would press them)
+    p.x = limit(p.x, 0.12, 0.88); p.y = min(p.y, view_height() - 0.28);
+    #{ act: ["pull", p.x, p.y, p.x + [0.0, 0.09, 0.0, -0.09][d], p.y + [-0.09, 0.0, 0.09, 0.0][d]], aim: 0.35, rest: 0.1 }
+}
+
 /* ---- Drawing ---- */
 
 fn x_of(q) { (q % 7) - 3.0 }

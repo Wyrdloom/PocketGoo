@@ -1,23 +1,24 @@
 {
     "name": "Word Ladder",
     "order": 2,
+    "demo": true,
     "category": "Word",
     "icon": "level-up",
     "description": "Turn one word into another, changing one letter at a time and making a word at every step.",
     "keywords": "change one letter, word chain, doublets",
     "how": [
         "Type a word that's one letter different from the last one.",
-        "Every step has to be a word. Changed letters are shown in yellow.",
+        "Every step has to be a word. Changed letters are shown in yellow, and letters already in place at the bottom get a check.",
         "Reach the word at the bottom to win, in as few steps as you can.",
-        "**Del** takes back a letter, or the last word when nothing is typed."
+        "**Del** takes back a letter, or the last word when nothing is typed. **Hint** says which letter to change, and pressed again, what to."
     ],
     "tips": [
         "Compare the two words. Letters that already match may not need to change.",
         "Work backward from the last word when you get stuck.",
         "Swapping a vowel opens up the most new words."
     ],
-    "keys": "Type each word, and press Backspace to take one back.",
-    "pad_how": "Move over the letters with the stick or D-pad and press A to type one. B takes one back.",
+    "keys": "Type each word, and press Backspace to take one back. Press ? for a hint.",
+    "pad_how": "Move over the letters with the stick or D-pad and press A to type one. B takes one back, and Y gives a hint.",
     "background": "backdrop",
     "backdrop": "goo",
     "height": 1.36,
@@ -40,7 +41,8 @@
     },
     "sounds": {
         "step": { "wave": "triangle", "from": 440, "to": 660, "time": 0.12, "volume": 0.35 },
-        "no": { "wave": "square", "from": 150, "to": 120, "time": 0.12, "volume": 0.12 }
+        "no": { "wave": "square", "from": 150, "to": 120, "time": 0.12, "volume": 0.12 },
+        "idea": { "wave": "sine", "from": 520, "to": 760, "time": 0.14, "volume": 0.3 }
     },
     "pieces": [
         { "type": "button", "id": "q", "text": "Q", "x": 0.008, "y": 0.955, "w": 0.0885, "h": 0.122, "key": "q", "fill": "key", "color": "keytext" },
@@ -93,6 +95,18 @@
             "fill": "tool",
             "color": "tooltext",
             "label": "Delete"
+        },
+        {
+            "type": "button",
+            "id": "hint",
+            "text": "Hint",
+            "x": 0.815,
+            "y": 0.812,
+            "w": 0.17,
+            "h": 0.1,
+            "key": "?",
+            "fill": "tool",
+            "color": "tooltext"
         }
     ],
     "content": {
@@ -815,5 +829,6 @@
             "zoom"
         ]
     },
-    "settings": {}
+    "settings": {},
+    "pad": { "y": "?" }
 }

@@ -24,9 +24,11 @@ fn topics_count() { let n = 0; for t in content("topics") { n += content(t[0]).l
 // A round of one topic, or of all with -1: up to three that were missed, then those that never came, then the others
 fn topic_pick(topic) {
     let missed = []; let fresh = []; let rest = []; let topics = content("topics");
+    // (A demo never gives away today's round, or the player's)
+    let held = if demo() { topic_daily(today()).map(|q| "" + q) + demo_held() } else { [] };
     for t in 0..topics.len() {
         if topic >= 0 && t != topic { continue; }
-        for i in 0..content(topics[t][0]).len() { let q = [t, i]; switch this.topic_note(q) { "2" => missed.push(q), "0" => fresh.push(q), _ => rest.push(q) } }
+        for i in 0..content(topics[t][0]).len() { let q = [t, i]; if held.contains("" + q) { continue; } switch this.topic_note(q) { "2" => missed.push(q), "0" => fresh.push(q), _ => rest.push(q) } }
     }
     let n = topic_round();
     missed = shuffled(missed);
@@ -89,13 +91,26 @@ fn topic_spot(id) {
     sound("tap");
     true
 }
+// For the game's watch_key(): sets aside the round the player has open, which a demo's first call sees. Every new game
+// passes, since no two give the same
+fn topic_key() {
+    if this.tops.screen == "play" { demo_hold(this.tops.list.map(|q| "" + q)); }
+    "" + random(1000000000)
+}
+// For the game's next_press(), outside a round: looks over the topics and picks one, and lets a round's end be seen
+fn topic_demo() {
+    if this.tops.screen == "play" { return (); }
+    if this.seen != this.tops.screen { this.seen = this.tops.screen; return ["wait", if this.seen == "home" { 1.5 } else { 4.5 }]; }
+    if this.seen == "end" { return "next"; }
+    ["spot", "topic" + random(content("topics").len() + 1)]
+}
 // The game's name at the top of the first screen, with a goo of a color in a hat, and how many questions are known
 fn draw_topics_title(name, color, hat) {
     rect(0.04, 0.035, 0.92, 0.16, 0.055, paint("shade"));
     goo(#{ name: "topics host", x: 0.065, y: 0.048, size: 0.14, color: color, mood: "happy" });
     worn_picture(hat, 0.09, 0.004, 0.09, "");
     text(name, 0.58, 0.09, fits(name, 0.68, 0.084), paint("light"));
-    text("You know " + this.topics_have() + " of " + topics_count(), 0.58, 0.159, 0.04, paint("star"));
+    text(if demo() { "" + topics_count() + " questions" } else { "You know " + this.topics_have() + " of " + topics_count() }, 0.58, 0.159, 0.04, paint("star"));
 }
 // The button back to the topics, for a spot at 0.03, 0.03, 0.11 wide
 fn draw_topics_button() { rect(0.03, 0.03, 0.11, 0.11, 0.032, paint("button")); sign("arrow", 0.052, 0.052, 0.066, 0.066, paint("light"), 180); }

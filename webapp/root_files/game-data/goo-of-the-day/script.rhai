@@ -841,7 +841,7 @@ fn draw_echo() {
         plain_oval(at.x - 0.037, at.y - 0.037, 0.074, 0.074, "light"); plain_sign(look[2], at.x - 0.024, at.y - 0.024, 0.048, 0.048, "ink");
         if on { let a = on_screen(p[0] + 0.75, 1.7, p[1]); text("♪", a.x, a.y - 0.02 + wave(3.0, 0) * 0.01, 0.09, "light"); }
     }
-    badge(if c.show >= 0 { "Listen" } else { "Your turn" }, 0.63, 0.165, 0.34);
+    badge(if c.show >= 0 { "Listen" } else if demo() { "Now again" } else { "Your turn" }, 0.63, 0.165, 0.34);
     // How much of the tune there is, and how far you are
     for i in 0..c.seq.len() { plain_oval(0.5 + (i - c.seq.len() / 2.0) * 0.05 + 0.01, 1.19, 0.03, 0.03, if i < c.at && c.show < 0 { "good" } else if i < c.long { "light" } else { "#1a154080" }); }
 }
@@ -1332,6 +1332,117 @@ fn on_key(key) {
 }
 fn type_key(key) { if key.len() == 1 && this.type_letter(key.to_upper()) { this.moved = true; true } else { false } }
 
+/* ---- The demo ---- */
+
+// Practice of a kind by chance, far from any the player will be given
+fn watch_key() { this.shows = random(14); "" + this.shows }
+fn watch_start() { this.hush(); this.open("more", 0, this.shows, random(2) == 0, 2000000 + random(900000000)); }
+fn at_ground(x, y, z) { let p = on_screen(x, y, z); [p.x, p.y] }
+fn next_press() {
+    if this.screen == "end" { if this.end_seen != true { this.end_seen = true; return ["wait", 2.5]; } return "next"; }
+    if this.won > 0.0 { return (); }
+    if this.end_seen != false { this.end_seen = false; return ["wait", 1.8]; }
+    let c = this.c; this.look();
+    let tap = |i, aim, rest| #{ act: ["spot", "k" + i], aim: aim, rest: rest };
+    switch this.kind {
+        0 => {
+            if this.shadow_fits() { return (); }
+            let t = if c.turn > 180.0 { c.turn - 360.0 } else { c.turn }; let by = limit(-t / 210.0, -0.4, 0.4); let down = -c.tilt / 160.0;
+            #{ act: ["pull", 0.5 - by / 2.0, 1.0 - down / 2.0, 0.5 + by / 2.0, 1.0 + down / 2.0], aim: 0.8, rest: 0.4 }
+        }
+        1 => {
+            if c.walk.len() > 0 { return (); }
+            if c.plan == () { let way = crates_way(c.rows, c.crates, c.you, 20000); if way == "looking" { return (); } if type_of(way) == "string" { return "next"; } this.c.plan = way; }
+            let p = this.c.plan[0]; let d = ways()[p[2]]; let to = [p[0] - d[0], p[1] - d[1]]; let s = c.rows.len();
+            // Behind the crate first, and then against it
+            if c.you == to { to = [p[0], p[1]]; this.c.plan.remove(0); }
+            #{ act: ["press"] + at_ground(grid_x(to[1], s), 0.15, grid_x(to[0], s)), aim: 0.45, rest: 0.2 }
+        }
+        2 => {
+            if c.shown < 1.6 { return (); }
+            if c.plan == () {
+                // A word that all the tries so far allow, and not at once the right one
+                let can = [];
+                for line in content("words") { for w in line.split(" ") {
+                    let fits = true;
+                    for l in w { if !c.letters.contains("" + l) { fits = false; break; } }
+                    for i in 0..c.tries.len() { if !fits || mark(w, c.tries[i]) != c.marks[i] { fits = false; break; } }
+                    if fits && (w != c.word || c.tries.len() > 0) { can.push(w); }
+                } }
+                this.c.plan = if can.len() == 0 { c.word } else { can[random(can.len())] };
+                return ["wait", 1.0];
+            }
+            let n = c.typed.len();
+            if n < 5 { return tap.call(c.letters.index_of(c.plan.sub_string(n, 1)), 0.35, 0.12); }
+            this.c.plan = ();
+            #{ act: ["spot", "try"], aim: 0.4, rest: 0.3 }
+        }
+        3 => {
+            // Piece after piece, from where the goo comes in
+            let wrong = |i| turned(c.mask[i / c.size][i % c.size], c.turns[i / c.size][i % c.size] % 4) != c.mask[i / c.size][i % c.size];
+            if c.plan != () && wrong.call(c.plan) { return tap.call(c.plan, 0.2, 0.15); }
+            let best = -1; let least = 99;
+            for i in 0..c.size * c.size { let far = abs(i / c.size - c.from[0]) + abs(i % c.size - c.from[1]); if far < least && wrong.call(i) { least = far; best = i; } }
+            this.c.plan = best;
+            tap.call(best, 0.6, 0.15)
+        }
+        4 => {
+            // It comes over the one below, and that's when to let go
+            let n = c.slabs.len(); let to = c.slabs[n - 1][n % 2]; let pace = c.pace * (2.6 + n * 0.12);
+            let far = (to - c.at) * c.way; if far < 0.0 { far = (2.8 - c.at * c.way) + (2.8 - to * c.way); }
+            if far / pace < 0.2 { return (); }
+            #{ act: ["press", 0.5, 0.95], aim: far / pace, rest: 0.2 }
+        }
+        5 => { if c.wait > 0.0 { return (); } if c.plan != c.at { this.c.plan = c.at; return ["wait", 1.4]; } tap.call(c.rounds[c.at].odd, 0.9, 0.2) }
+        6 => {
+            // A stretch at a time, over squares that lead to all the others
+            let n = c.line.len(); let act = ["pull"];
+            for q in c.answer.extract(n - 1, 8) { act += at_ground(grid_x(q[1], c.size), 0.15, grid_x(q[0], c.size)); }
+            #{ act: act, aim: 0.9, rest: 0.3 }
+        }
+        7 => {
+            let next = hat_ways(c.goos, c.you, c.hat, c.size)[2][0];
+            if c.show != next { this.c.show = next; return ["wait", 0.9]; }
+            for i in 0..c.goos.len() { if c.goos[i][0] == next[0] && c.goos[i][1] == next[1] { return tap.call(i, 0.6, 0.6); } }
+        }
+        8 => {
+            if c.way == () || c.way.len() == 0 { this.c.way = pour_way(c.jars, c.cap); if this.c.way == () { return "next"; } }
+            let step = this.c.way[0];
+            if c.picked < 0 { tap.call(step[0], 0.6, 0.15) } else { tap.call(step[1], 0.45, 0.5) }
+        }
+        9 => { if c.show >= 0 { return (); } tap.call(c.seq[c.at], 0.25, 0.25) }
+        10 => {
+            if c.phase == "grow" {
+                // (Let go a little before, since it's asked ten times a second)
+                let gap = c.gaps[c.at];
+                return if c.long < gap[0] + gap[1] / 2.0 - 0.12 { () } else { #{ act: ["press", 0.5, 0.95], aim: 0.0, rest: 0.3 } };
+            }
+            if c.phase != "ready" { return (); }
+            if !c.mark { this.c.mark = true; return ["wait", 0.9]; }
+            #{ act: ["keep", 0.5, 0.95], aim: 0.6, rest: 0.0 }
+        }
+        11 => {
+            // The line with the most in it that isn't done
+            let best = (); let most = -1;
+            for side in 0..2 { for i in 0..c.size {
+                let sum = -1; for n in c.clues[side][i] { sum += n + 1; }
+                if sum <= most { continue; }
+                for k in 0..c.size { let r = if side == 0 { i } else { k }; let q = if side == 0 { k } else { i }; if c.answer[r][q] && !c.on[r][q] { best = [r * c.size + q, side * 10 + i]; most = sum; break; } }
+            } }
+            if c.plan != best[1] { this.c.plan = best[1]; return ["wait", 0.7]; }
+            tap.call(best[0], 0.25, 0.1)
+        }
+        12 => { if c.wait > 0.0 { return (); } if c.plan != c.at { this.c.plan = c.at; return ["wait", 2.4]; } tap.call(c.rounds[c.at].options.index_of(c.rounds[c.at].total), 0.9, 0.2) }
+        _ => {
+            if c.way != () { return (); }
+            this.c.help = true;
+            let act = ["pull"];
+            for i in 0..=8 { let a = c.answer * i / 8.0 / 57.29578; act += at_ground(c.from[0] + sin(a) * 2.3, 0.3, c.from[1] - cos(a) * 2.3); }
+            #{ act: act, aim: 0.9, rest: 0.4 }
+        }
+    }
+}
+
 /* ---- Drawing ---- */
 
 fn tiles() { content("yards")[if this.screen == "home" || this.screen == "book" { weekday(today()) } else if this.mode == "more" { this.kind % 6 } else { weekday(this.day) }] }
@@ -1361,7 +1472,13 @@ fn draw_yard() {
     if model(name) {
         solid_block(#{ x: 0, y: -0.62, z: -6, w: 90, h: 1, d: 90, color: t.ground, look: t.ground_look });
         solid_can(#{ x: 0, y: -0.06, z: 0, w: 11.6, h: 0.16, round: 0.06, color: t.edge });
-        solid_can(#{ x: 0, y: -0.02, z: 0, w: 11.0, h: 0.16, round: 0.05, color: t.floor });
+        solid_can(#{ x: 0, y: -0.02, z: 0, w: 11.0, h: 0.16, round: 0.05, color: mix(t.floor, t.edge, 0.45) });
+        // It's paved in rings, each stone a shade of its own
+        solid_can(#{ x: 0, y: 0.05, z: 0, w: 1.2, h: 0.06, round: 0.03, color: mix(t.floor, t.edge, 0.2) });
+        for ring in 0..5 {
+            let r = 1.12 + ring * 0.94; let n = (r * 5.6).round().to_int(); let wide = 6.28318 * r / n - 0.07;
+            for i in 0..n { let a = (i + luck(ring + 3)) * 6.28318 / n; solid_block(#{ x: sin(a) * r, y: 0.05, z: cos(a) * r, w: wide, h: 0.06, d: 0.86, turn: a * 57.29578, round: 0.03, color: mix(t.floor, t.edge, luck(ring * 31 + i) * 0.3) }); }
+        }
         for i in 0..34 {
             let a = i * 2.399; let r = 8.0 + luck(i * 3 + 1) * 9.0; let x = sin(a) * r; let z = cos(a) * r - 2.0;
             if z > 5.0 { continue; }
@@ -1510,7 +1627,7 @@ fn draw_home() {
 }
 
 fn list_box(i) { #{ x: 0.04 + (i % 2) * 0.47, y: 0.2 + (i / 2) * 0.18, w: 0.45, h: 0.165 } }
-fn draw_back() { this.look(); this.draw_yard(); plain_rect(-1.0, -0.6, 3.0, 3.0, "#1a154066"); rect(0.03, 0.03, 0.12, 0.12, 0.04, paint("shade")); plain_sign("arrow", 0.058, 0.058, 0.064, 0.064, "light", 180); }
+fn draw_back() { this.look(); this.draw_yard(); plain_rect(-2.0, -0.6, 5.0, 3.0, "#1a154066"); rect(0.03, 0.03, 0.12, 0.12, 0.04, paint("shade")); plain_sign("arrow", 0.058, 0.058, 0.064, 0.064, "light", 180); }
 fn draw_list() {
     this.draw_back();
     rect(0.17, 0.03, 0.8, 0.12, 0.045, paint("shade")); text("Practice, as much as you like", 0.57, 0.092, 0.048, "light");
@@ -1548,9 +1665,9 @@ fn draw_book() {
 fn end_spots() { let y = if this.mode == "more" { 1.13 } else { 1.05 }; [#{ id: "on", x: 0.48, y: y, w: 0.44, h: 0.125, label: if this.mode == "more" { "Another one" } else { "Practice" } }, #{ id: "home", x: 0.08, y: y, w: 0.37, h: 0.125, label: "Home" }] }
 fn draw_end() {
     let who = this.visitor(); let k = kind(this.kind); let y = if this.mode == "more" { 0.28 } else { 0.2 };
-    this.look(); this.draw_yard(); plain_rect(-1.0, -0.6, 3.0, 3.0, "#1a154040");
+    this.look(); this.draw_yard(); plain_rect(-2.0, -0.6, 5.0, 3.0, "#1a154040");
     rect(0.04, y, 0.92, 1.0, 0.07, paint("shade")); rect(0.06, y + 0.02, 0.88, 0.96, 0.055, paint("panel"));
-    let title = if this.stars == 3 { "Wonderful!" } else if this.stars == 2 { "Nicely done!" } else { "You did it!" };
+    let title = if this.stars == 3 { "Wonderful!" } else if this.stars == 2 { "Nicely done!" } else if demo() { "Done!" } else { "You did it!" };
     text(title, 0.5, y + 0.09, 0.085, "good");
     for i in 0..3 { let g = (if i < this.stars { grow("end star" + this.turn + i) } else { 1.0 }) * [0.13, 0.16, 0.13][i]; sign("star", 0.5 + (i - 1) * 0.16 - g / 2.0, y + 0.215 - g / 2.0 - (if i == 1 { 0.012 } else { 0.0 }), g, g, if i < this.stars { "star" } else { "#8a86a050" }); }
     dressed("end goo", who, 0.1, y + 0.32, 0.27, "joy");

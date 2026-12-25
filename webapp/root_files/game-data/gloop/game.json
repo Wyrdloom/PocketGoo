@@ -1,6 +1,7 @@
 {
     "name": "Gloop",
     "order": 3,
+    "demo": true,
     "category": "Puzzle",
     "icon": "droplet",
     "description": "Merge matching number blobs, two at a time, until only one is left.",
@@ -9,14 +10,15 @@
         "Drag a blob onto a neighbor with the same number. They become one blob worth double.",
         "The cell a blob leaves dries up, so nothing can move there again.",
         "You can also tap a blob, then the neighbor to merge it into.",
-        "Keep going until one blob is left. Every puzzle can be done."
+        "Keep going until one blob is left. Every puzzle can be done, and **Hint** shows a blob to move, or says when to undo."
     ],
     "tips": [
         "Look for the blobs with only one neighbor they can merge with, and plan around them.",
         "Every merge dries up a cell, so work from the edges in and don't cut the board in two.",
-        "The last blob is the sum of them all. Two halves of it have to meet at the end."
+        "The last blob is the sum of them all. Two halves of it have to meet at the end.",
+        "Going on with the same blob makes a chain."
     ],
-    "keys": "Move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into.",
+    "keys": "Move with the arrow keys, press Enter to choose a blob, then Enter again on the neighbor to merge it into. Press H for a hint.",
     "background": "backdrop",
     "backdrop": "meadow",
     "solved": "One big blob. Well done!",
@@ -28,7 +30,9 @@
         { "name": "Huge", "rows": 6, "cols": 6, "blobs": 28 }
     ],
     "colors": {
-        "backdrop": "#bfe4ff", "frame": "#7a58c8a6", "paper": "#ffffff4d",
+        "backdrop": "#bfe4ff",
+        "frame": "#7a58c8a6",
+        "paper": "#ffffff4d",
         "ink": "#3a2d3f",
         "cell": "#ffffff66",
         "dry": "#ffffff40",
@@ -39,13 +43,38 @@
         "goo5": "#d3b0f2",
         "goo6": "#9fc7f5",
         "goo7": "#8fe0d0",
-        "goo8": "#e3e38a"
+        "goo8": "#e3e38a",
+        "tool": "#2f6fb3",
+        "tooltext": "#ffffff",
+        "hint": "#ff7a1a"
     },
     "pictures": {},
     "sounds": {
         "pick": { "wave": "sine", "from": 500, "to": 560, "time": 0.05, "volume": 0.2 },
-        "merge": { "wave": "sine", "from": 220, "to": 520, "time": 0.18, "volume": 0.5 }
+        "idea": { "wave": "sine", "from": 520, "to": 760, "time": 0.14, "volume": 0.3 },
+        "merge1": { "wave": "sine", "from": 220, "to": 520, "time": 0.18, "volume": 0.5 },
+        "merge2": { "wave": "sine", "from": 270, "to": 584, "time": 0.18, "volume": 0.5 },
+        "merge3": { "wave": "sine", "from": 320, "to": 655, "time": 0.18, "volume": 0.5 },
+        "merge4": { "wave": "sine", "from": 370, "to": 735, "time": 0.18, "volume": 0.5 },
+        "merge5": { "wave": "sine", "from": 420, "to": 825, "time": 0.18, "volume": 0.5 },
+        "merge6": { "wave": "sine", "from": 470, "to": 927, "time": 0.18, "volume": 0.5 },
+        "back": { "wave": "sine", "from": 260, "to": 200, "time": 0.12, "volume": 0.25 }
     },
-    "pieces": [{"type": "grid", "frame": "frame", "floor": "paper", "x": 0.02, "y": 0.02, "w": 0.96, "h": 0.96, "rows": 4, "cols": 4}],
-    "settings": {}
+    "pieces": [
+        { "type": "grid", "frame": "frame", "floor": "paper", "x": 0.02, "y": 0.02, "w": 0.96, "h": 0.96, "rows": 4, "cols": 4 },
+        {
+            "type": "button",
+            "id": "hint",
+            "text": "Hint",
+            "x": 0.015,
+            "y": 1.008,
+            "w": 0.22,
+            "h": 0.11,
+            "key": "h",
+            "fill": "tool",
+            "color": "tooltext"
+        }
+    ],
+    "settings": {},
+    "height": 1.13
 }

@@ -1,6 +1,7 @@
 {
  "name": "Goo Dungeon",
  "order": 0,
+ "demo": true,
  "icon": "door-open",
  "description": "A small dungeon a day, one turn at a time. See what every foe does next, dodge it, and bring a lost thing back up.",
  "keywords": "daily dungeon, roguelike, turn based, dungeon crawler, tactics, daily challenge, strategy, 3d, no luck",

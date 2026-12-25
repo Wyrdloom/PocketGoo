@@ -11,9 +11,11 @@ fn start(puzzle) {
     #{ turn: 1, rolls: 0, dice: dice, sheets: [blank(), blank()], toss: 0.0, hops: 0, wait: 0.8, plan: (), five: [], says: "", mood: "happy", mood_time: 0.0, mood_of: 1, over: false }
 }
 fn blank() { let all = []; for i in 0..13 { all.push(-1); } all }
-fn sides() { level().sides }
-fn computers() { this.turn == 2 && level().skill > 0 }
-fn who(side) { if sides() == 1 || level().skill > 0 { if side == 1 { "You" } else { "The computer" } } else if side == 1 { "Red" } else { "Blue" } }
+// A demo is the Hard game, with the computer at both ends
+fn sides() { if demo() { 2 } else { level().sides } }
+fn skill() { if demo() { 3 } else { level().skill } }
+fn computers() { demo() || this.turn == 2 && skill() > 0 }
+fn who(side) { if demo() { if side == 1 { "Red" } else { "Blue" } } else if sides() == 1 || skill() > 0 { if side == 1 { "You" } else { "The computer" } } else if side == 1 { "Red" } else { "Blue" } }
 fn side_color(side) { if side == 1 { "red" } else { "blue" } }
 
 /* ---- Counting ---- */
@@ -91,6 +93,15 @@ fn slide(seconds) {
     hit
 }
 fn on_frame(seconds) {
+    if demo() {
+        if this.demo_on != true { this.demo_new(); }
+        if this.over {
+            this.demo_wait -= seconds;
+            if this.demo_wait <= 0.0 { this.demo_new(); }
+            this.mood_time -= seconds;
+            return true;
+        }
+    }
     if this.mood_time > 0.0 { this.mood_time -= seconds; if this.mood_time <= 0.0 { this.mood = "happy"; } }
     if this.over { return this.mood_time > 0.0; }
     if this.toss > 0.0 {
@@ -108,6 +119,7 @@ fn on_frame(seconds) {
     if this.rolls == 0 { if this.wait <= 0.0 { this.throw_dice(); } return true; }
     if this.plan == () { this.plan = #{ step: 0 }; }
     if !this.plan.contains("line") && !this.plan.contains("keep") { this.think(); return true; }
+    if demo() { this.demo_acts(); return true; }
     if this.wait > 0.0 { return true; }
     if this.plan.contains("line") { this.take(this.plan.line); return true; }
     if this.plan.contains("shown") { this.plan = (); this.throw_dice(); return true; }
@@ -149,7 +161,35 @@ fn take(line) {
     for i in 0..5 { this.dice[i].kept = false; this.dice[i].thrown = false; this.dice[i].x = (i - 2) * 0.76; this.dice[i].y = 0.0; }
     if sides() == 2 { this.turn = 3 - this.turn; }
     this.over = is_full(this.sheets[0]) && (sides() == 1 || is_full(this.sheets[1]));
+    if this.over && demo() { this.demo_wait = 5.0; }
     if this.over { this.says = ""; sound("won"); }
+}
+
+/* ---- The demo ---- */
+// It does what the computer chose as a player would: the line lights up before the points go on it, and dice are kept one
+// at a time before the Roll button lights and they're thrown again. A new game follows each one.
+fn demo_new() {
+    let fresh = start(());
+    for key in fresh.keys() { this[key] = fresh[key]; }
+    this.demo_on = true; this.demo_wait = 0.0; this.wait = 1.2;
+}
+fn demo_acts() {
+    if this.wait > 0.0 { return; }
+    if this.plan.contains("line") {
+        if !this.plan.contains("shown") { this.plan.shown = true; this.wait = 1.1; sound("keep"); return; }
+        this.take(this.plan.line);
+        return;
+    }
+    for i in 0..5 {
+        if this.dice[i].kept != this.plan.keep.contains(i) {
+            this.dice[i].kept = !this.dice[i].kept;
+            this.wait = 0.4; sound(if this.dice[i].kept { "keep" } else { "back" });
+            return;
+        }
+    }
+    if !this.plan.contains("shown") { this.plan.shown = true; this.wait = 0.7; return; }
+    this.plan = ();
+    this.throw_dice();
 }
 
 /* ---- The computer ---- */
@@ -157,8 +197,8 @@ fn take(line) {
 // what a handful is worth is the average of those six, from five dice down to none.
 fn think() {
     let step = this.plan.step;
-    let sheet = this.sheets[1];
-    let skill = level().skill;
+    let sheet = this.sheets[this.turn - 1];
+    let skill = skill();
     // (Easy stops after two rolls)
     let last = this.rolls == 3 || (skill == 1 && this.rolls == 2);
     if skill == 1 || last {
@@ -263,7 +303,7 @@ fn on_key(key) {
 fn lead() { total(this.sheets[0]) - total(this.sheets[1]) }
 fn score() { total(this.sheets[0]) }
 fn finished() {
-    if !this.over { return false; }
+    if demo() || !this.over { return false; }
     let mine = total(this.sheets[0]);
     if sides() == 1 { return #{ won: true, text: mine + " points. " + if mine >= 250 { "Wonderful rolling!" } else if mine >= 200 { "Well rolled!" } else { "A fine game!" } }; }
     let other = total(this.sheets[1]);
@@ -275,6 +315,7 @@ fn told() {
     if this.over { return "The sheet is full"; }
     if this.says != "" { return this.says; }
     if this.toss > 0.0 { return "Rolling…"; }
+    if demo() { return who(this.turn) + if this.rolls == 0 { "'s turn" } else if this.plan != () && this.plan.contains("line") { " takes " + lines()[this.plan.line] } else { " is thinking" }; }
     if this.computers() { return if this.rolls == 0 { "The computer's turn" } else { "The computer is thinking" }; }
     if this.rolls == 0 { return if sides() == 2 && level().skill == 0 { who(this.turn) + "'s turn" } else { "Your turn" }; }
     if this.rolls == 3 { return "Pick a line for your dice"; }
@@ -356,7 +397,7 @@ fn draw_scene() {
         let x = if sides() == 1 { 0.0 } else { (side * 2 - 3) * 0.78 };
         let mood = if this.over { if sides() == 1 || (side == 1) == (this.lead() >= 0) { "joy" } else { "happy" } } else if side == this.mood_of { this.mood } else { "happy" };
         let watch = this.dice[2];
-        solid_goo(#{ name: "side" + side, x: x, y: -0.36 + if on { abs(wave(3.0, side)) * 0.1 } else { 0 }, z: -2.05, size: 1.15, color: side_color(side), mood: mood, eyes: if side == 2 { "slits" } else { "round" }, look_x: if this.toss > 0.0 { limit((watch.x - x) * 0.5, -1.0, 1.0) } else { 0 }, look_y: 0.6, wears: if side == 2 && level().skill > 0 { ["glasses"] } else { [] } });
+        solid_goo(#{ name: "side" + side, x: x, y: -0.36 + if on { abs(wave(3.0, side)) * 0.1 } else { 0 }, z: -2.05, size: 1.15, color: side_color(side), mood: mood, eyes: if side == 2 { "slits" } else { "round" }, look_x: if this.toss > 0.0 { limit((watch.x - x) * 0.5, -1.0, 1.0) } else { 0 }, look_y: 0.6, wears: if side == 2 && skill() > 0 { ["glasses"] } else { [] } });
     }
     die_model("die 1", "red");
     die_model("die 2", "blue");
@@ -396,15 +437,17 @@ fn draw() {
         let x = if side == 1 { 0.03 } else { 0.69 };
         let on = side == this.turn && !this.over && sides() == 2;
         rect(x, 0.03, 0.28, 0.1, 0.05, if on { side_color(side) } else { "deep" });
-        let name = if sides() == 1 { "Points" } else if side == 2 && level().skill > 0 { "Computer" } else { who(side) };
+        let name = if sides() == 1 { "Points" } else if side == 2 && skill() > 0 && !demo() { "Computer" } else { who(side) };
         text(name, x + 0.14, 0.055, 0.032, "light");
         text("" + glide("total" + side, total(this.sheets[side - 1])).round().to_int(), x + 0.14, 0.096, 0.052, "light");
     }
     rect(0.0, 0.765, 1.0, 0.86, 0.05, "panel");
     text_box(this.told(), 0.04, 0.785, 0.43, 0.105, 0.04, "light");
     let b = this.roll_button();
-    let on = this.can_roll() && !this.computers();
+    let on = this.can_roll() && (demo() || !this.computers());
     rect(b.x, b.y, b.w, b.h, 0.05, if on { "go" } else { "off" });
+    // (In a demo, the button lights before it's pressed)
+    if on && demo() && this.toss <= 0.0 && (this.rolls == 0 && this.wait < 0.6 || this.plan != () && this.plan.contains("keep") && this.plan.contains("shown")) { frame(b.x, b.y, b.w, b.h, 0.05, 0.012, "gold"); }
     text(if this.rolls == 0 { "Roll" } else { "Roll again" }, b.x + 0.19, b.y + 0.054, 0.05, "light");
     for i in 0..3 { plain_oval(b.x + b.w - 0.115 + i * 0.03, b.y + 0.042, 0.022, 0.022, if i < 3 - this.rolls { "gold" } else { fade("ink", 0.45) }); }
     this.draw_sheet();
@@ -415,7 +458,7 @@ fn draw_sheet() {
     let names = lines();
     let two = sides() == 2;
     let shown = this.toss <= 0.0 && this.rolls > 0 && !this.over;
-    let mine = shown && !this.computers();
+    let mine = shown && (demo() || !this.computers());
     let first = if two { 0.262 } else { 0.325 };
     let w = if two { 0.092 } else { 0.125 };
     let size = if two { 0.0305 } else { 0.036 };
@@ -426,6 +469,7 @@ fn draw_sheet() {
         let x = if i < 6 { 0.03 } else { 0.51 };
         let open = mine && turns[i] < 0;
         rect(x, y, 0.46, 0.086, 0.03, if open { "open" } else { "row" });
+        if demo() && this.plan != () && this.plan.contains("shown") && this.plan.contains("line") && this.plan.line == i { frame(x, y, 0.46, 0.086, 0.03, 0.012, "gold"); }
         if i < 6 { draw_face(i + 1, x + 0.016, y + 0.013, 0.06, "die"); }
         text_left(names[i], x + if i < 6 { 0.09 } else { 0.018 }, y + 0.045, if i < 6 { 0.034 } else { size }, if open { "ink" } else { "light" });
     }

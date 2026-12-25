@@ -52,7 +52,14 @@ fn afloat(side) { let n = 0; for b in this.fleets[side - 1] { if !this.is_down(s
 
 /* ---- Playing ---- */
 
-fn two() { level().rival == () }
+fn two() { !demo() && level().rival == () }
+// (A demo is against Captain Murk, the hardest, whatever level is picked, and side 1 is a goo too)
+fn rival() { let n = if demo() { 2 } else { level().rival }; if n == () { () } else { content("rivals")[n] } }
+fn rivals_turn() { rival() != () && this.turn == 2 }
+fn side_look(side) {
+    let foe = rival();
+    if side == 1 { #{ who: if foe == () || demo() { "Blue" } else { "You" }, color: "blue", eyes: "round" } } else { foe ?? #{ who: "Red", color: "red", eyes: "slits", hat: "flower", hat_color: "#ffd23f" } }
+}
 fn ready() {
     sound("turn");
     this.picked = -1;
@@ -95,7 +102,78 @@ fn land() {
     sound(if this.won == 2 && !two() { "lose" } else { "win" });
 }
 
+/* ---- A demo: it plays by itself, both sides as well as Captain Murk ---- */
+// Side 1 shuffles, turns a boat, and carries one over before it's ready. Each throw is marked for a second first. A won
+// game stays in sight a while, and then another begins, for ever.
+
+fn demo_begin() {
+    let games = if this.auto == () { 0 } else { this.auto.games + 1 };
+    let next = start(());
+    for key in next.keys() { this[key] = next[key]; }
+    this.auto = #{ games: games, step: 0, t: 0.0, at: (), press: "", carry: (), by: [0, 0], cheered: false };
+}
+fn demo_next() { this.auto.step += 1; this.auto.t = 0.0; this.auto.press = ""; this.auto.carry = (); }
+// Somewhere a few squares off that a boat fits, so it's worth watching it go
+fn demo_place(i) {
+    let fleet = this.fleets[0];
+    let b = fleet[i];
+    let others = fleet; others.remove(i);
+    let all = [];
+    for row in 0..size() { for col in 0..size() {
+        let try_it = b; try_it.row = row; try_it.col = col;
+        let far = abs(row - b.row) + abs(col - b.col);
+        if far >= 2 && far <= 6 && fits_in(try_it, others) { all.push(try_it); }
+    } }
+    if all.len() == 0 { b } else { pick(all) }
+}
+fn demo_hide(seconds) {
+    this.auto.t += seconds;
+    let t = this.auto.t;
+    switch this.auto.step {
+        0 => { if t > 0.8 { this.auto.press = "mix"; } if t > 1.6 { this.on_spot("mix"); this.demo_next(); } }
+        1 => { this.picked = 1; if t > 1.1 { this.on_spot("boat1"); this.demo_next(); } }
+        2 => {
+            if this.auto.carry == () { let to = this.demo_place(3); this.picked = 3; this.auto.carry = 3; this.auto.to = to; this.auto.by = [0, 0]; }
+            let b = this.fleets[0][3];
+            let part = limit((t - 0.6) / 0.9, 0.0, 1.0); part = part * part * (3.0 - 2.0 * part);
+            this.auto.by = [(this.auto.to.col - b.col) * part, (this.auto.to.row - b.row) * part];
+            if t > 1.8 { this.move_boat(3, this.auto.to); this.demo_next(); }
+        }
+        _ => { if t > 0.6 { this.picked = -1; this.auto.press = "ready"; } if t > 1.6 { this.auto.press = ""; this.ready(); } }
+    }
+}
+fn demo_frame(seconds) {
+    if this.auto == () { this.demo_begin(); }
+    this.rival_frame(seconds);
+    if !this.met { this.met = true; this.rival_says("start"); return true; }
+    if this.ball != () { this.ball.t += seconds * 1.7; if this.ball.t >= 1.0 { this.land(); this.auto.t = 0.0; } return true; }
+    if this.over {
+        if !this.auto.cheered { this.auto.cheered = true; fireworks(["gold", "foam", side_look(this.won).color], 0.45); }
+        this.wait = max(this.wait - seconds, 0.0);
+        this.auto.t += seconds;
+        if this.auto.t > 5.0 { this.demo_begin(); }
+        return true;
+    }
+    if this.wait > 0.0 {
+        this.wait -= seconds;
+        if this.wait <= 0.0 { this.turn = 3 - this.turn; this.says = ""; this.wait = 0.0; this.plan = (); }
+        return true;
+    }
+    if this.phase == "hide" { this.demo_hide(seconds); return true; }
+    if this.auto.at != () {
+        this.auto.t += seconds;
+        if this.auto.t >= 1.0 { this.throw_at(this.auto.at[0], this.auto.at[1]); this.auto.at = (); }
+        return true;
+    }
+    if this.plan == () { this.plan = #{ left: 0.35 }; }
+    this.plan.left -= seconds;
+    let to = this.think();
+    if to != () && this.plan.left <= 0.0 { this.auto.at = to; this.auto.t = 0.0; sound("turn"); }
+    true
+}
+
 fn on_frame(seconds) {
+    if demo() { return this.demo_frame(seconds); }
     let more = this.rival_frame(seconds);
     if !two() && !this.met { this.met = true; this.rival_says("start"); return true; }
     if this.ball != () { this.ball.t += seconds * 1.7; if this.ball.t >= 1.0 { this.land(); } return true; }
@@ -119,7 +197,7 @@ fn on_frame(seconds) {
 fn lengths_left() {
     // (Which boats are splashed is told to everybody)
     let all = [];
-    for b in this.fleets[0] { if !this.is_down(1, b) { all.push(b.len); } }
+    for b in this.fleets[2 - this.turn] { if !this.is_down(3 - this.turn, b) { all.push(b.len); } }
     all
 }
 fn beside_hits(t) {
@@ -138,8 +216,8 @@ fn beside_hits(t) {
     if straight.len() > 0 { straight } else { all }
 }
 fn think() {
-    let t = this.tries[1];
-    let skill = level().skill;
+    let t = this.tries[this.turn - 1];
+    let skill = if demo() { 3 } else { level().skill };
     if skill < 3 {
         if this.plan.left > 0.0 { return (); }
         let near = beside_hits(t);
@@ -264,17 +342,18 @@ fn on_key(key) {
 /* ---- Telling ---- */
 
 fn finished() {
-    if !this.over || this.wait > 0.0 { return false; }
+    if demo() || !this.over || this.wait > 0.0 { return false; }
     let left = this.afloat(this.won);
     let kept = left + if left == 1 { " boat" } else { " boats" } + " still dry.";
     #{ won: this.won == 1 || two(), text: side_does(this.won, "win, with ", "wins, with ") + kept }
 }
 fn told() {
-    if this.over { return "The whole fleet is wet!"; }
+    if this.over { return if demo() { side_does(this.won, "win!", "wins!") } else { "The whole fleet is wet!" }; }
     let who = side_look(this.turn).who;
     if this.phase == "pass" { return "Pass the phone to " + who; }
-    if this.phase == "hide" { return if two() { who + ", hide your boats" } else { "Hide your boats" }; }
+    if this.phase == "hide" { return if demo() { who + " hides the boats" } else if two() { who + ", hide your boats" } else { "Hide your boats" }; }
     if this.says != "" { return this.says; }
+    if demo() { return if this.phase == "hide" { who + " hides the boats" } else { who + " is aiming…" }; }
     if this.rivals_turn() { return who + " is aiming…"; }
     if two() { who + ", throw a balloon" } else { "Throw a balloon" }
 }
@@ -381,7 +460,10 @@ fn draw_sea(side, show_all) {
     for i in 0..fleet.len() {
         if !show_all && !this.is_down(side, fleet[i]) { continue; }
         let mine = held != () && held.id == "boat" + i;
-        this.draw_boat(i, side, fleet[i], if mine { held.dx * across() } else { 0.0 }, if mine { held.dy * across() / slant() } else { 0.0 });
+        let dx = if mine { held.dx * across() } else { 0.0 }; let dz = if mine { held.dy * across() / slant() } else { 0.0 };
+        // (A demo carries it there itself)
+        if side == 1 && this.phase == "hide" && this.auto != () && this.auto.carry == i { dx = this.auto.by[0] * 1.0; dz = this.auto.by[1] * 1.0; }
+        this.draw_boat(i, side, fleet[i], dx, dz);
     }
     let look = side_look(side);
     for r in 0..size() { for c in 0..size() {
@@ -389,11 +471,14 @@ fn draw_sea(side, show_all) {
         if v == 1 { solid_model("miss", #{ x: x0 + c - 3.5, y: 0.05, z: r - 3.5, size: 1.0 + 0.06 * wave(0.9, r + c) }); }
         else if v == 2 && !show_all {
             // Somebody looks up from a splash
-            let g = grow("hit" + side + r + c);
+            let g = grow("hit" + side + r + c + if this.auto == () { "" } else { "." + this.auto.games });
             solid_model("splash", #{ x: x0 + c - 3.5, y: 0.0, z: r - 3.5, size: g });
             solid_goo(#{ name: "found" + side + r + "-" + c, x: x0 + c - 3.5, y: -0.05, z: r - 3.5, tilt: -24, size: 0.66 * g, color: look.color, eyes: look.eyes, mood: "surprised" });
         }
     } }
+    if this.auto != () && this.auto.at != () && this.turn != side {
+        solid_model("aim", #{ x: x0 + this.auto.at[1] - 3.5, y: 0.08, z: this.auto.at[0] - 3.5, size: 1.1 + 0.12 * wave(5.0, 0) });
+    }
     if this.ball != () && this.turn != side {
         let p = this.ball.t;
         let tx = x0 + this.ball.col - 3.5; let tz = this.ball.row - 3.5;
@@ -424,7 +509,7 @@ fn draw_chart(side, x, y, wide, show_all) {
 
 // The boats of a side that are still hiding, and those that aren't
 fn draw_list(side, x, y) {
-    text_left(if two() { side_look(side).who + "'s boats" } else if side == 1 { "Your boats" } else { "Boats to find" }, x, y, 0.042, "light");
+    text_left(if two() || demo() { side_look(side).who + "'s boats" } else if side == 1 { "Your boats" } else { "Boats to find" }, x, y, 0.042, "light");
     let look = side_look(side);
     let at = [[0, 0], [0, 1], [1, 1], [0, 2], [1, 2]];
     let s = 0.056;
@@ -457,6 +542,7 @@ fn draw() {
         let b = buttons();
         draw_button(b[0], "Shuffle", "off", true);
         draw_button(b[1], "Ready!", "button", true);
+        if this.auto != () { for p in b { if this.auto.press == p.id { frame(p.x - 0.012, p.y - 0.012, p.w + 0.024, p.h + 0.024, 0.05, 0.012, "gold"); } } }
     } else {
         rect(0.4, 1.2, 0.575, 0.37, 0.05, "shade");
         this.draw_chart(3 - shown, 0.045, 1.22, 0.33, 3 - shown == me || this.over);

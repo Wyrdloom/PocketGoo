@@ -29,7 +29,7 @@ fn steps() { content("steps " + this.ch) }
 fn told_of(id) { content("tell " + this.ch)[id] }
 fn ready(s) { !this.done.contains(s.id) && this.all_done(s.needs) }
 fn things() { let all = []; for t in content("scene " + this.scene).things { if t.shows == () || this.done.contains(t.shows) { all.push(t); } } all }
-fn thing_of(id) { for t in this.things() { if t.id == id { return t; } } if id == "you" { return #{ id: "you", name: "You", the: "yourself", at: [this.x, 0.7, this.z] }; } () }
+fn thing_of(id) { for t in this.things() { if t.id == id { return t; } } if id == "you" { return #{ id: "you", name: if demo() { "Blue" } else { "You" }, the: if demo() { "Blue" } else { "yourself" }, at: [this.x, 0.7, this.z] }; } () }
 fn item_of(id) { content("items")[id] }
 
 fn begin(ch) {
@@ -96,6 +96,8 @@ fn speak() {
 fn hush() {
     this.talk = []; this.said = 0; this.soft = false;
     let then = this.then; this.then = "";
+    // (A demo tells nothing of the next chapter)
+    if then == "end" && demo() { this.node = ""; this.over = true; return; }
     if then == "end" { this.node = ""; this.card = if this.ch < content("chapters").len() { "" } else { "end" }; if this.card == "" { this.begin(this.ch + 1); } else { fireworks(["gold", "hero", "rose", "leaf"], 0.5); sound("won"); } return; }
     if this.node != "" {
         let n = this.node_of(this.node);
@@ -359,6 +361,69 @@ fn on_key(key) {
 
 fn finished() { false }
 fn status() { "" }
+
+/* ---- The demo ---- */
+
+// There's only one story, so it shows a chapter that was finished, or else how the first one begins
+fn watch_own() { let all = []; for i in 1..if this.card == "end" { 7 } else { this.ch } { if i < 6 { all.push(i); } } all }
+fn watch_start(finished) {
+    this.taste = finished.len() == 0;
+    let ch = if this.taste { 1 } else { finished[random(finished.len())] };
+    // What was done and found in the chapters before
+    this.done = []; this.bag = [];
+    for i in 1..ch { for s in content("steps " + i) { this.done.push(s.id); if s.also != () { this.done += s.also; } if s.gives != () { for id in s.gives { if !this.bag.contains(id) { this.bag.push(id); } } } } }
+    this.began = this.done.len();
+    this.begin(ch);
+}
+// The answer that leads from this part of a talk to a step, or the last one, which says goodbye
+fn way_to(step) {
+    let cut = this.node.index_of("/"); let nodes = content("talk " + this.node.sub_string(0, cut)).nodes;
+    let open = [[this.node.sub_string(cut + 1), -1]]; let seen = [open[0][0]]; let i = 0;
+    while i < open.len() {
+        let at = open[i]; let n = nodes[at[0]]; i += 1;
+        let on = [];
+        if n.asks == () { if n.next != () { on.push([n.next, at[1]]); } }
+        else { for k in 0..n.asks.len() {
+            let a = n.asks[k];
+            if !this.all_done(a.needs) || (a.unless != () && this.done.contains(a.unless)) { continue; }
+            let first = if at[1] < 0 { k } else { at[1] };
+            if a.step == step { return first; }
+            if a.step == () && a.next != () { on.push([a.next, first]); }
+        } }
+        for o in on { if !seen.contains(o[0]) { seen.push(o[0]); open.push(o); } }
+    }
+    let all = this.answers(); all[all.len() - 1].i
+}
+fn next_press() {
+    if this.over == true { return "next"; }
+    if this.card != "" { return #{ act: ["spot", "card"], aim: 2.2, rest: 0.6 }; }
+    if this.taste && this.done.len() > this.began + 2 {
+        if this.end_seen == true { return "next"; }
+        this.end_seen = true; this.node = ""; this.say("And then? Come in and find out!", false);
+        return ();
+    }
+    let s = this.next_step();
+    if s == () { return "next"; }
+    switch this.sheet {
+        "" => {}
+        "map" => { return #{ act: ["spot", "go " + s.scene], aim: 0.9, rest: 0.9 }; }
+        "arms" | "dials" => {
+            let right = if this.sheet == "arms" { [0, 1, 2] } else { [1, 2, 0] }; let now = if this.sheet == "arms" { this.arms } else { this.dials };
+            for i in 0..3 { if now[i] != right[i] { return #{ act: ["spot", "turn " + i], aim: 0.9, rest: 0.8 }; } }
+        }
+        "tune" => { if s.panel == "tune" {
+            let tune = [2, 4, 5, 3, 2, 1]; let n = min(this.notes.len(), 5);
+            while n > 0 && this.notes.extract(this.notes.len() - n) != tune.extract(0, n) { n -= 1; }
+            return #{ act: ["spot", "note " + tune[n]], aim: 0.45, rest: 0.35 };
+        } }
+        _ => {}
+    }
+    if this.sheet != "" { return #{ act: ["spot", "close"], aim: 0.6, rest: 0.4 }; }
+    if this.choosing() { return #{ act: ["spot", "say " + this.way_to(s.id)], aim: 1.6, rest: 0.5 }; }
+    if s.kind == "mix" { return #{ act: ["carry", "bag " + s.mix[0], "bag " + s.mix[1]], aim: 1.0, rest: 0.8 }; }
+    if s.scene != () && s.scene != this.scene { return #{ act: ["spot", "map"], aim: 0.8, rest: 0.6 }; }
+    #{ act: if s.item != () { ["carry", "bag " + s.item, "at " + s.at] } else { ["spot", "at " + s.at] }, aim: 1.0, rest: 0.8 }
+}
 
 /* ---- Movement ---- */
 
@@ -923,7 +988,7 @@ fn draw_bag() {
     let high = view_height();
     rect(0.02, high - 0.195, 0.96, 0.18, 0.05, "shade");
     let list = this.bag_spots();
-    if list.is_empty() { text("Your bag is empty. For now.", 0.5, high - 0.105, 0.042, "#ffffffb0"); }
+    if list.is_empty() { text(if demo() { "The bag is empty. For now." } else { "Your bag is empty. For now." }, 0.5, high - 0.105, 0.042, "#ffffffb0"); }
     let d = drag();
     for b in list {
         let id = b.id.sub_string(4);
@@ -954,7 +1019,7 @@ fn draw_line(l, y, h, more) {
     let who = if l[0] == "" { () } else { content("people")[l[0]] };
     let color = if who == () { "#6d6286" } else { who.color };
     rect(0.03, y, 0.94, h, 0.055, color); rect(0.042, y + 0.012, 0.916, h - 0.024, 0.045, "panel");
-    if who != () { let w = min(who.who.len() * 0.028 + 0.09, 0.6); let x = if l[0] == "you" { 0.07 } else { 0.93 - w }; rect(x, y - 0.044, w, 0.078, 0.037, mix(color, "#1d1538", 0.34)); text(who.who, x + w / 2.0, y - 0.004, 0.045, "light"); }
+    if who != () { if demo() && l[0] == "you" { who.who = "Blue"; } let w = min(who.who.len() * 0.028 + 0.09, 0.6); let x = if l[0] == "you" { 0.07 } else { 0.93 - w }; rect(x, y - 0.044, w, 0.078, 0.037, mix(color, "#1d1538", 0.34)); text(who.who, x + w / 2.0, y - 0.004, 0.045, "light"); }
     text_box(l[1], 0.075, y + 0.04, 0.85, h - 0.075, 0.052, if who == () { "#5a4f86" } else { "ink" });
     if more { plain_oval(0.9, y + h - 0.05 + wave(4.0, 0.0) * 0.006, 0.032, 0.032, color); }
 }
@@ -977,7 +1042,7 @@ fn draw_answers() {
     }
 }
 
-fn draw_frame(title, y, h) { let high = view_height(); rect(-0.6, -1.0, 2.2, high + 2.0, 0.0, "#1d153890"); rect(0.04, y, 0.92, h, 0.07, "#8f78c4"); rect(0.055, y + 0.015, 0.89, h - 0.03, 0.058, "panel"); text(title, 0.5, y + 0.09, fits(title, 0.8, 0.066), "ink"); }
+fn draw_frame(title, y, h) { let high = view_height(); rect(-1.6, -1.0, 4.2, high + 2.0, 0.0, "#1d153890"); rect(0.04, y, 0.92, h, 0.07, "#8f78c4"); rect(0.055, y + 0.015, 0.89, h - 0.03, 0.058, "panel"); text(title, 0.5, y + 0.09, fits(title, 0.8, 0.066), "ink"); }
 fn draw_close(words) { for b in this.sheet_spots() { if b.id == "close" { draw_button(b, words); } } }
 fn draw_sheet() {
     let high = view_height();
@@ -1045,7 +1110,7 @@ fn draw_sheet() {
                 rect(p[0] - 0.032, y, 0.064, 0.13, 0.024, "#f0e2cc"); pool(p[0] - w / 2.0, y - 0.09, w, 0.13, 0.062, ["#ff6f6a", "#ff9f3c", "#e8b820", "#4fb0e0", "#a878ec"][i]);
                 for k in 0..n { let q = [[[0, 0]], [[-1, 0], [1, 0]], [[-1, 0.6], [1, 0.6], [0, -0.8]], [[-1, -0.7], [1, -0.7], [-1, 0.8], [1, 0.8]], [[-1.2, -0.8], [1.2, -0.8], [-1.2, 0.8], [1.2, 0.8], [0, 0]]][i][k]; plain_oval(p[0] + q[0] * 0.03 - 0.0125, y - 0.025 + q[1] * 0.026 - 0.0125, 0.025, 0.025, "#ffffff"); }
                 if n == 3 && !this.is_done("dry") { for k in 0..2 { sign("drop", p[0] - 0.03 + k * 0.035, y - 0.15 + k * 0.02, 0.028, 0.034, "#58b8f0"); } } }
-            text("You played", 0.5, 1.045, 0.035, "soft");
+            text(if demo() { "The way it went" } else { "You played" }, 0.5, 1.045, 0.035, "soft");
             for i in 0..6 { oval(0.13 + i * 0.128, 1.075, 0.1, 0.1, if i < this.notes.len() { "button" } else { "#d5d0e2" }); if i < this.notes.len() { text("" + this.notes[i], 0.18 + i * 0.128, 1.126, 0.058, "light"); } }
             if this.says != "" { text_box(this.says, 0.1, 1.185, 0.8, 0.07, 0.04, "ink"); }
             this.draw_close("Close");
@@ -1067,7 +1132,7 @@ fn draw_the_card() {
         draw_frame("The End", 0.34, 0.9);
         goo(#{ name: "card goo", x: 0.36, y: 0.5, size: 0.28, color: "hero", mood: "joy" });
         text("Found, by nearly everybody", 0.5, 0.86, 0.05, "rose");
-        text_box("You poked " + n + " things on the way. They all enjoyed it, except the goose.", 0.12, 0.89, 0.76, 0.14, 0.042, "ink");
+        text_box((if demo() { "Poked " } else { "You poked " }) + n + " things on the way. They all enjoyed it, except the goose.", 0.12, 0.89, 0.76, 0.14, 0.042, "ink");
         draw_button(#{ x: 0.16, y: 1.05, w: 0.68, h: 0.14 }, "Stay a bit"); return;
     }
     let c = content("chapters")[this.ch - 1];

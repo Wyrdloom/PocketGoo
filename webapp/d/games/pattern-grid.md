@@ -31,7 +31,7 @@ There can be more than one rule at once. Work out each by itself.
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/pattern-grid/4.webp" ratio="0.667">
 
-Tap the picture that fits all of them. After a wrong answer you can see the rules.
+Tap the picture that fits all of them. The first wrong one is crossed out and gives you another look.
 
 </app-guide-step>
 </app-guide>
@@ -57,6 +57,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 - Look at one thing at a time: first only the shapes, then only how many, and so on.
 - If nothing seems to change along a row, compare the columns.
 - Rule out answers as you find each rule.
+- Stuck? Rule one out, up to three times in a round. It crosses out a wrong answer and tells you where to look.
 
 </webui-content>
 </webui-tabs>

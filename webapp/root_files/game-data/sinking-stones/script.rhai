@@ -1,8 +1,9 @@
 // Sinking Stones: hop over every stone. Each sinks a step when the goo leaves it, and it can climb one step at a time.
-// `heights` holds how many steps each stone stands above the water, and 0 is water.
+// `heights` holds how many steps each stone stands above the water, and 0 is water. `trod` is the stones
+// it stood on, `way` a way that works, and `tip` what a hint says.
 
 fn start(puzzle) {
-    #{ heights: puzzle.heights, first: puzzle.heights, row: puzzle.start[0], col: puzzle.start[1], hops: 0, face: 0 }
+    #{ heights: puzzle.heights, first: puzzle.heights, row: puzzle.start[0], col: puzzle.start[1], hops: 0, face: 0, way: puzzle.solution, trod: [puzzle.start], tip: (), hints: 0, looking: false }
 }
 
 fn high() { 0.3 }
@@ -35,8 +36,55 @@ fn hop(r, c) {
     this.row = r;
     this.col = c;
     this.hops += 1;
+    this.tip = (); this.looking = false;
+    if this.trod != () { this.trod.push([r, c]); }
     true
 }
+
+// A hint says whether it can still be done, and where not to go. Pressed again, it shows the next stone
+fn on_button(id) {
+    // (A puzzle begun before there were hints has to look its answer up)
+    if this.way == () { this.way = puzzle().solution; }
+    if this.tip != () { if this.tip.more || this.tip.to == () { return false; } this.tip.more = true; this.tip.says = "Hop to the bright stone."; sound("idea"); return "keep"; }
+    this.hints = (this.hints ?? 0) + 1;
+    let n = if this.trod == () { 0 } else { this.trod.len() };
+    if n > 0 && this.way.len() > n && this.way.extract(0, n) == this.trod { this.point(this.way[n]); } else { this.looking = true; }
+    "keep"
+}
+fn point(to) { this.tip = #{ to: to, more: false, says: "You can still make it! Press Hint again for the next stone." }; sound("idea"); }
+
+// Every hop from a position, which is how high the stones are and then the one it's on. Low stones with few ways off come first
+fn steps_from(at) {
+    let cols = level().cols; let many = level().rows * cols; let here = at[many]; let sum = 0;
+    for i in 0..many { sum += at[i]; }
+    if sum == 1 { return true; }
+    let all = []; let next = at; next[here] -= 1;
+    for to in near(here, many, cols) {
+        let h = at[to];
+        if h == 0 || h > at[here] + 1 { continue; }
+        let board = next; board[many] = to;
+        let ways = 0; for by in near(to, many, cols) { if board[by] > 0 { ways += 1; } }
+        all.push([to, board, ways]);
+    }
+    all.sort(|a, b| a[2] - b[2]);
+    all.map(|s| [s[0], s[1]])
+}
+fn near(i, many, cols) { let all = []; if i % cols > 0 { all.push(i - 1); } if i % cols + 1 < cols { all.push(i + 1); } if i >= cols { all.push(i - cols); } if i + cols < many { all.push(i + cols); } all }
+
+fn on_frame(seconds) {
+    if this.looking != true { return false; }
+    let cols = level().cols; let flat = []; for row in this.heights { flat += row; }
+    flat.push(this.row * cols + this.col);
+    let found = this.search_deep("pond", "steps_from", flat, 30);
+    if !found.done && found.known < 15000 { return true; }
+    this.looking = false;
+    if found.steps.len() > 0 && found.left > 0 { let to = found.steps[0][0]; this.point([to / cols, to % cols]); } else {
+        this.tip = #{ to: (), more: true, says: "There's no way over all of them from here. Undo a few hops, and ask again." };
+        sound("no");
+    }
+    true
+}
+fn words() { if this.looking == true { "Let me think..." } else if this.tip != () { this.tip.says } else if this.left() == 1 { "Every stone has sunk but yours!" } else { this.status() } }
 
 fn spots() {
     look();
@@ -63,7 +111,13 @@ fn on_key(key) {
     }
 }
 
-fn finished() { this.left() == 1 }
+// What a demo does: hop after hop, along a way that works
+fn next_press() {
+    let to = this.way[this.trod.len()];
+    if this.hops == 0 && this.tip == () { this.point(to); return ["wait", 1.4]; }
+    #{ act: ["spot", "" + to[0] + "," + to[1]], aim: 0.5, rest: 0.4 }
+}
+fn finished() { if this.left() > 1 { false } else { #{ won: true, text: "Every stone has sunk but yours!" + with_hints(this.hints) } } }
 
 fn status() {
     if this.is_stuck() { return "Stuck! Undo to try another way."; }
@@ -163,7 +217,9 @@ fn draw() {
             if this.can_hop(to[0], to[1]) { solid_can(#{ x: x_of(to[1]), y: this.at(to[0], to[1]) * high() + 0.015, z: z_of(to[0]), w: 0.34 + wave(2.4, 0.0) * 0.05, h: 0.03, round: 0.01, color: fade("mark", 0.85), look: "jelly" }); }
         }
     }
+    if this.tip != () && this.tip.to != () && this.tip.more { let to = this.tip.to; solid_can(#{ x: x_of(to[1]), y: this.at(to[0], to[1]) * high() + 0.03, z: z_of(to[0]), w: 0.6 + wave(1.6, 0.0) * 0.06, h: 0.04, round: 0.015, color: "hint", look: "glow" }); }
     this.draw_goo();
+    draw_nudge(this.words());
 }
 
 fn draw_goo() {

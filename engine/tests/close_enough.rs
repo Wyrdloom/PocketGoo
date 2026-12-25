@@ -118,3 +118,7 @@ fn sliding_keys_and_small_steps_all_move_the_guess() {
     for _ in 0..70 { game.frame(0.05).unwrap(); }
     assert_eq!(game.state()["phase"], "told");
 }
+
+/// The player's open round stays out of a demo, whichever of its questions they're on.
+#[test]
+fn a_demo_leaves_the_players_questions() { demo_leaves_the_players_questions("close-enough", enter(8)); }

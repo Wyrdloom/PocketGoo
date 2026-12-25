@@ -211,3 +211,17 @@ fn a_script_can_ask_who_is_near_and_who_is_in_the_way() {
     assert_eq!(state["way"][0][1], json!(0.25));
     assert_eq!(first(&state["short"]), [2], "nobody past the end of the way");
 }
+
+#[test]
+fn a_script_can_ask_what_a_turned_box_stands_on() {
+    let script = r#"
+        fn start(puzzle) {
+            let floor = [[0, 0, 1], [0, 0, 1], [8, 0, 1]];
+            #{ level: [floor.level_under(1, 1, [0.4, 0.1], [0.1, 0.4]), floor.level_under(1.8, 1, [0.4, 0], [0, 0.2]), floor.level_under(2.5, 1.5, [0.4, 0], [0, 0.2]), floor.level_under(0.2, 0.5, [0.4, 0], [0, 0.2]), floor.level_under(0.5, 2.8, [0.2, 0], [0, 0.4])] }
+        }
+        fn draw() { rect(0, 0, 1, 1, 0, "ink"); }
+        fn finished() { false }
+    "#;
+    let state = Player::new(r##"{ "name": "Level", "background": "ink", "height": 1, "colors": { "ink": "#000000" } }"##, script, 0, 1, "").unwrap().state();
+    assert_eq!(state["level"], json!([0, -1, 1, -1, -1]), "level, on a step, higher up, and over two edges");
+}

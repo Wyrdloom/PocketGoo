@@ -89,7 +89,9 @@ fn whose(c) { let t = this.owner[c]; if t < 0 { -1 } else { this.towns[t].by } }
 fn is_water(c) { this.land[c] == "~" }
 fn by_water(c) { for k in this.around(c, 1) { if this.land[k] == "~" { return true; } } false }
 fn winter() { this.twist == "winter" && this.turn % 12 >= 9 }
-fn name_of(n) { content("folk " + this.folk[n].who).name }
+fn name_of(n) { if n == 0 { me_name() } else { content("folk " + this.folk[n].who).name } }
+// In a demo nobody is playing, so the player's tribe goes by its color
+fn me_name() { if demo() { "Blue" } else { "You" } }
 
 // How far along a tribe is, to see who's ahead
 fn standing(n) {
@@ -1295,6 +1297,126 @@ fn hush() { this.talk = []; this.said = 0; if this.sheet == "" && this.sel == ()
 fn finished() { false }
 fn status() { "" }
 
+/* ---- A demo: a land well under way, played from there ---- */
+
+fn watch_start() {
+    this.level = 2;
+    this.set_out(1 + random(4));
+    this.talk = []; this.said = 0;
+    // The first ages have gone by: everybody has more towns, more land, and some discoveries (playing those turns out
+    // here would be too long at a go)
+    this.turn = 22;
+    for n in 0..this.folk.len() {
+        let home = this.towns[this.mine(n)[0]].c;
+        this.see(n, home, 7);
+        let site = this.best_sites(n, home, 1);
+        if site.len() > 0 { this.settle(n, site[0][0]); }
+        for k in 0..6 { this.draw_cards(n); if this.folk[n].cards.len() > 0 { this.learn(n, this.choose_card(n)); } }
+        for i in this.mine(n) {
+            this.towns[i].size = 3; this.towns[i].spare = 0; this.towns[i].blocks = 14;
+            for k in 0..3 { let c = this.best_tile(i); if c >= 0 { this.towns[i].spare += 1; this.take_tile(i, c); } }
+            this.towns[i].built.push("garden");
+        }
+        // (The player's tribe has a little to choose straight away)
+        if n == 0 { let i = this.mine(n)[0]; this.towns[i].spare = 1; this.towns[i].size = 4; }
+        else { for i in this.mine(n) { this.towns[i].make = this.choose_item(i); } }
+        this.folk[n].shinies = 40; this.folk[n].ideas = if n == 0 { this.learn_cost(n) } else { 10 };
+        this.tell_gains(n);
+        if n == 0 { this.draw_cards(n); }
+    }
+    this.news = [];
+    this.swap = (); this.pops = (); this.note_time = 0.0; this.zoom = 1;
+    this.tip = #{ turn: this.turn, stop: 0, tried: [], make: "" };
+    this.advance();
+}
+// Somewhere on the map that no button covers
+fn clear_at(at) { at != () && at.x > 0.03 && at.x < 0.83 && at.y > 0.22 && at.y < 1.27 }
+fn press_hex(c, aim) {
+    this.aim_camera();
+    let at = this.seen_at(c, 0.12);
+    if this.clear_at(at) { #{ act: ["press", at.x, at.y], aim: aim, rest: 0.9 } } else { () }
+}
+fn next_press() {
+    if this.queue.len() > 0 { return (); }
+    if this.phase == "won" { if this.tip.stop == 9 { return "next"; } this.tip.stop = 9; return ["wait", 4.0]; }
+    let next = ["spot", "next"];
+    switch this.sheet {
+        "news" => { let n = this.news[0]; let no = n.kind == "swap" && this.swap != () && !this.can_pay(0, this.swap.want, this.swap.many); return #{ act: ["spot", if no { "no" } else { "yes" }], aim: 1.8 }; }
+        "learn" => return #{ act: ["spot", "card" + this.folk[0].cards.index_of(this.choose_card(0))], aim: 1.6 },
+        "town" => {
+            let i = this.sel.id;
+            if this.towns[i].make != "" { return ["spot", "close"]; }
+            if this.tip.make == "" { this.tip.make = this.choose_item(i); if this.tip.make == "" { this.tip.make = "fair"; } return ["wait", 0.6]; }
+            let lists = this.offers(i);
+            for k in 0..3 {
+                let at = lists[k].index_of(this.tip.make);
+                if at < 0 { continue; }
+                if this.tab != k { return ["spot", "tab" + k]; }
+                if at / 6 != this.look / 6 { return ["spot", "more"]; }
+                this.tip.make = "";
+                return #{ act: ["spot", "make" + (at % 6)], aim: 1.2 };
+            }
+            this.tip.make = "";
+            return ["spot", "close"];
+        }
+        "people" => {
+            if this.tip.stop == 1 { for m in 1..this.folk.len() { if this.folk[0].met[m] { this.tip.stop = 2; return ["spot", "who" + m]; } } }
+            return ["spot", "close"];
+        }
+        "visit" => {
+            if this.tip.stop == 2 { this.tip.stop = 3; if this.may_visit(0, this.who) { return #{ act: ["spot", "give praise"], aim: 1.2, rest: 2.0 }; } }
+            return #{ act: ["spot", "close"], aim: 0.8 };
+        }
+        "ways" => { if this.tip.stop == 4 { this.tip.stop = 5; return ["wait", 3.0]; } return ["spot", "close"]; }
+        "worlds" => return ["spot", "close"],
+        _ => {}
+    }
+    let need = this.needs();
+    let chosen = this.sel != () && this.sel.kind == need.kind && this.sel.id == need.id;
+    switch need.kind {
+        "tile" => {
+            if !chosen { return next; }
+            let c = this.best_tile(need.id);
+            let press = this.press_hex(c, 1.3);
+            return if press == () { next } else { press };
+        }
+        "unit" => {
+            if !chosen { return next; }
+            if this.aim >= 0 { return #{ act: ["spot", "clash"], aim: 1.6, rest: 1.2 }; }
+            let i = this.unit_no(need.id);
+            let u = this.units[i];
+            let tried = "" + need.id + " " + this.turn;
+            if u.left <= 0 || this.tip.tried.contains(tried) { return next; }
+            this.tip.tried.push(tried);
+            if u.kind == "scout" || u.kind == "boat" { return ["spot", "wander"]; }
+            let to = -1;
+            if u.kind == "wagon" {
+                let s = this.best_sites(0, u.c, 1);
+                if this.can_settle(0, u.c) && (s.len() == 0 || s[0][0] == u.c) { return #{ act: ["spot", "settle"], aim: 1.2, rest: 1.5 }; }
+                if s.len() > 0 { to = s[0][0]; }
+            } else {
+                let most = 0;
+                for c in this.targets(i) { let r = this.clash(i, c); let v = r.they * 2 - r.you; if v > most { most = v; to = c; } }
+                // (Otherwise it goes to stand at a town with nobody at home)
+                if to < 0 { let homes = []; for t in this.towns { if t.by == 0 && this.unit_at(t.c) < 0 { homes.push(t.c); } } if homes.len() > 0 { let way = hex_route(this.costs(0, u.kind), this.wide, u.c, homes); if way.len() > 0 { to = way[way.len() - 1]; } } }
+            }
+            if to >= 0 { let press = this.press_hex(to, 1.0); if press != () { return press; } }
+            return if u.kind == "wagon" { next } else { ["spot", "stay"] };
+        }
+        "end" => {
+            // Between turns it calls on a neighbor, looks at the ways to win, and sees the whole land
+            if this.tip.stop == 0 { this.tip.stop = 1; return ["spot", "people"]; }
+            if this.tip.stop == 3 { this.tip.stop = 4; return ["spot", "ways"]; }
+            if this.tip.stop == 5 { this.tip.stop = 6; return ["spot", "zoom"]; }
+            if this.tip.stop == 6 { this.tip.stop = 7; return #{ act: ["spot", "zoom"], aim: 2.5 }; }
+            if this.turn >= this.tip.turn + 5 { return "next"; }
+            this.tip.tried = [];
+            return next;
+        }
+        _ => return next,
+    }
+}
+
 /* ---- The land, in pieces of 4 by 4 hexagons that are only made again when something in them changes ---- */
 
 fn touch(c) { let k = (c / this.wide / 4) * ((this.wide + 3) / 4) + (c % this.wide) / 4; this.fresh[k] += 1; }
@@ -1691,7 +1813,7 @@ fn draw_labels() {
                 sign(it.sign, at.x - (if words == "" { 0.0185 } else { 0.046 }) * small, y + 0.036 * small, 0.037 * small, 0.037 * small, if it.color == "light" { "sea2" } else { it.color }); text(words, at.x + 0.022 * small, y + 0.056 * small, 0.034 * small, "ink");
             }
         }
-        if t.by != t.home { text(if mine { "Yours for " + t.left } else { "Borrowed, back in " + t.left }, at.x, y + 0.055, 0.032, "light"); }
+        if t.by != t.home { text(if mine { (if demo() { "Blue's for " } else { "Yours for " }) + t.left } else { "Borrowed, back in " + t.left }, at.x, y + 0.055, 0.032, "light"); }
     }
     for o in this.out {
         if o[1] { continue; }
@@ -1812,7 +1934,7 @@ fn draw_forecast() {
     goo(#{ name: "us", x: 0.06, y: 1.085, size: 0.14, color: this.skin(0), mood: if good { "joy" } else { "worried" } });
     goo(#{ name: "them", x: 0.8, y: 1.085, size: 0.14, color: this.skin(foe), mood: if good { "worried" } else { "joy" } });
     dress(this.folk[foe].who, 0.8, 1.085, 0.14);
-    text("You", 0.31, 1.108, 0.036, "ink"); text(them, 0.675, 1.108, fits(them, 0.22, 0.036), "ink");
+    text(me_name(), 0.31, 1.108, 0.036, "ink"); text(them, 0.675, 1.108, fits(them, 0.22, 0.036), "ink");
     for k in 0..4 { let left = u.hp - r.you; sign("heart", 0.215 + k * 0.047, 1.135, 0.042, 0.042, if k < left { "berry" } else if k < u.hp { "#ffb3c0" } else { "#d5d2e2" }); }
     let most = if r.town >= 0 { 8 } else { 4 };
     for k in 0..most { let left = r.had - r.they; let s = if most == 8 { 0.027 } else { 0.047 }; sign("heart", 0.675 - most * s / 2.0 + k * s, 1.135, s - 0.004, s - 0.004, if k < left { "berry" } else if k < r.had { "#ffb3c0" } else { "#d5d2e2" }); }
@@ -1836,7 +1958,7 @@ fn dress(who, x, y, s) {
         3 => { oval(m - s * 0.36, y + s * 0.01, s * 0.72, s * 0.14, "#e8c25a"); oval(m - s * 0.2, y - s * 0.13, s * 0.4, s * 0.24, "#f0cf6e"); rect(m - s * 0.2, y + s * 0.02, s * 0.4, s * 0.05, s * 0.02, "good"); }
     }
 }
-fn dim() { plain_rect(-1.0, -1.0, 3.0, 4.0, "#0c163599"); }
+fn dim() { plain_rect(-2.0, -1.0, 5.0, 4.0, "#0c163599"); }
 
 fn draw_learn() {
     dim();
@@ -2020,13 +2142,13 @@ fn draw_ways() {
         text_left(names[i], 0.25, y + 0.045, 0.046, "ink");
         text_box(says[i], 0.245, y + 0.072, 0.655, 0.095, 0.035, "#5b5478");
         // Everybody's own line, so it's plain who's ahead
-        for n in 0..this.folk.len() { let hy = y + 0.187 + n * 0.039; if n > 0 && !f.met[n] { continue; } text_left(if n == 0 { "You" } else { this.name_of(n) }, 0.1, hy + 0.012, 0.032, "ink"); let part = if this.folk[n].won == ways()[i] { 1.0 } else { this.along(n, ways()[i]) }; bar(part, 0.39, hy, 0.5, 0.024, this.skin(n)); }
+        for n in 0..this.folk.len() { let hy = y + 0.187 + n * 0.039; if n > 0 && !f.met[n] { continue; } text_left(this.name_of(n), 0.1, hy + 0.012, 0.032, "ink"); let part = if this.folk[n].won == ways()[i] { 1.0 } else { this.along(n, ways()[i]) }; bar(part, 0.39, hy, 0.5, 0.024, this.skin(n)); }
     }
     for b in this.spots() { if b.id == "close" { draw_close(b); } }
 }
 
 fn draw_worlds() {
-    plain_rect(-1.0, -1.0, 3.0, 4.0, "#16305ef0");
+    plain_rect(-2.0, -1.0, 5.0, 4.0, "#16305ef0");
     text("Worlds", 0.5, 0.1, 0.09, "light");
     for i in 0..4 {
         let b = world_box(i);
@@ -2075,7 +2197,7 @@ fn draw() {
     this.draw_labels();
     this.draw_pops();
     if this.phase == "won" {
-        let title = switch this.won_by { "stars" => "You reached the stars!", "love" => "Everybody loves you!", _ => "What a museum!" };
+        let title = switch this.won_by { "stars" => me_name() + " reached the stars!", "love" => "Everybody loves " + if demo() { "Blue!" } else { "you!" }, _ => "What a museum!" };
         fireworks(["gold", "hero", "berry", "leafy"], 0.5);
         draw_card(#{ title: title, good: true, stars: this.won, goo: "hero", wears: ["party_hat"], says: if this.won == 3 { "Before anyone else, in " + this.turn + " turns!" } else if this.firsts.len() > 0 { "Be first next time for another star" } else { "In " + this.par + " turns or fewer, that's a star" } }, this.end_buttons());
         return;

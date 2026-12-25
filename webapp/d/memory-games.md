@@ -36,25 +36,25 @@ Look at the room, blink, and find what a cheeky goo has moved, swapped, or taken
 <app-game-tile game="pairs" icon="cards" image="/img/games/pairs/preview.webp" theme="success">
 <a slot="name" href="/games/pairs">Pairs</a>
 
-Turn over cards two at a time and find every pair.
+Turn over cards two at a time and find every pair, or try restless cards that move and sets of three.
 
 </app-game-tile>
 <app-game-tile game="echo" icon="broadcast" image="/img/games/echo/preview.webp" theme="success">
 <a slot="name" href="/games/echo">Echo</a>
 
-Watch and listen, then repeat the pattern. It grows by one every round.
+Four goos sing, and you sing it back. The song grows every round, and some rounds have a twist.
 
 </app-game-tile>
 <app-game-tile game="odd-one-out" icon="magnifying-glass" image="/img/games/odd-one-out/preview.webp" theme="success">
 <a slot="name" href="/games/odd-one-out">Odd One Out</a>
 
-One blob isn't like the others. Find it before the time runs out, again and again.
+One blob isn't like the others. Find it before time runs out, start a run, and look out for the parties.
 
 </app-game-tile>
 <app-game-tile game="quick-tap" icon="stopwatch" image="/img/games/quick-tap/preview.webp" theme="success">
 <a slot="name" href="/games/quick-tap">Quick Tap</a>
 
-Tap the numbers in order as fast as you can.
+Tap the numbers in order as fast as you can, up, down, in two teams, or while they trade places.
 
 </app-game-tile>
 </app-games>

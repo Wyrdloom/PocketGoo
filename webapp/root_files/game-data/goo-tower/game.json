@@ -21,6 +21,7 @@
     "pad": { "x": "ArrowUp", "rb": "ArrowUp" },
     "background": "haze",
     "height": 1.6,
+    "demo": true,
     "undo": false,
     "daily": false,
     "timer": false,

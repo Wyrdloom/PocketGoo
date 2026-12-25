@@ -2,40 +2,59 @@
     "name": "Slime Snake",
     "order": 3,
     "icon": "spool",
-    "description": "Eat berries and grow without running into the walls or yourself.",
+    "description": "Eat berries, grow, and wriggle down the burrow to a new field, past hedges, open edges, and your own tail.",
     "keywords": "snake, eat and grow",
     "how": [
         "Swipe to turn. You can also tap on the side you want to turn toward.",
-        "Eat the berries to grow. Each one makes you a little faster.",
-        "Don't hit a wall, or yourself."
+        "Eat the berries to grow. Seven open a burrow to the next field, or stay a while for berries that count double.",
+        "Golden berries count as three, but don't wait long.",
+        "Bumping into a hedge or the fence, or biting your tail, costs a heart. You have three, and each burrow gives one back."
     ],
     "tips": [
         "Keep to the edges while you're short, and leave the middle open for when you're long.",
         "Turn back and forth in neat rows once you're long, so you never shut yourself in.",
-        "Take a longer way to a berry if the short one leaves no way out."
+        "Take a longer way to a berry if the short one leaves no way out.",
+        "Bit your own tail? You go on shorter, which can be a way out when you're shut in.",
+        "Turn at the very last moment and you still get away. After a bump, take your time: you wait until you turn."
     ],
     "keys": "Turn with the arrow keys, or W, A, S, and D.",
     "pad_how": "Turn with the stick or D-pad.",
     "pad": { "rb": "" },
     "background": "backdrop",
     "backdrop": "meadow",
-    "height": 1.0,
+    "height": 1.15,
     "levels": [{"name": "Easy", "pace": 0.2}, {"name": "Medium", "pace": 0.15}, {"name": "Hard", "pace": 0.11}],
-    "colors": { "backdrop": "#bfe4ff", "rim": "#3f9f3ea6", "grass": "#a9d96a", "check": "#9ccd5c", "tuft": "#7fb545", "daisy": "#f6fbe8", "sun": "#f3c93f", "slime": "#2f8fd6", "slime2": "#7fc6f2", "berry": "#d9304c", "ink": "#3a2d3f" },
+    "colors": { "backdrop": "#bfe4ff", "rim": "#3f9f3ea6", "grass": "#a9d96a", "check": "#9ccd5c", "tuft": "#7fb545", "daisy": "#f6fbe8", "sun": "#f3c93f", "slime": "#2f8fd6", "slime2": "#7fc6f2", "berry": "#d9304c", "soil": "#8a5a3c", "burrow": "#2c1a14", "hedge": "#2f7a35", "hedge2": "#4a9a42", "hedge3": "#6fb84e", "ink": "#1f4a2c" },
     "pictures": {
         "berry": [
-            { "kind": "heart", "x": 0.03, "y": 0.2, "w": 0.94, "h": 0.8, "color": "berry" },
+            { "kind": "heart", "x": 0.03, "y": 0.2, "w": 0.94, "h": 0.8, "color": "tint" },
             { "kind": "leaf", "x": 0.44, "y": -0.04, "w": 0.26, "h": 0.42, "color": "slime", "angle": 60 }
         ]
     },
     "sounds": {
         "eat": { "wave": "sine", "from": 440, "to": 880, "time": 0.12, "volume": 0.4 },
+        "gold": { "wave": "sine", "from": 660, "to": 1320, "time": 0.2, "volume": 0.4 },
+        "open": { "wave": "triangle", "from": 330, "to": 660, "time": 0.35, "volume": 0.35 },
+        "on": { "wave": "sine", "from": 880, "to": 220, "time": 0.4, "volume": 0.35 },
         "splat": { "wave": "sawtooth", "from": 200, "to": 60, "time": 0.35, "volume": 0.3 }
     },
     "pieces": [],
     "category": "Arcade",
+    "demo": true,
     "undo": false,
     "daily": false,
     "timer": false,
-    "settings": {}
+    "settings": {},
+    "content": {
+        "fields": [
+            { "name": "Open Field", "hedges": [] },
+            { "name": "Four Bushes", "hedges": [[3, 3, 2, 2], [3, 11, 2, 2], [11, 3, 2, 2], [11, 11, 2, 2]] },
+            { "name": "No Fences", "round": true, "hedges": [[4, 7, 2, 2], [10, 7, 2, 2]] },
+            { "name": "Two Hedges", "hedges": [[4, 3, 1, 10], [11, 3, 1, 10]] },
+            { "name": "The Posts", "hedges": [[3, 3, 1, 1], [3, 7, 1, 1], [3, 12, 1, 1], [6, 5, 1, 1], [6, 10, 1, 1], [10, 5, 1, 1], [10, 10, 1, 1], [12, 3, 1, 1], [12, 7, 1, 1], [12, 12, 1, 1]] },
+            { "name": "Four Corners", "hedges": [[3, 3, 1, 4], [4, 3, 2, 1], [3, 9, 1, 4], [4, 12, 2, 1], [12, 3, 1, 4], [10, 3, 2, 1], [12, 9, 1, 4], [10, 12, 2, 1]] },
+            { "name": "The Long Way", "round": true, "hedges": [[3, 0, 1, 7], [3, 9, 1, 7], [12, 0, 1, 7], [12, 9, 1, 7]] },
+            { "name": "Zigzag", "hedges": [[3, 0, 1, 11], [6, 5, 1, 11], [10, 0, 1, 11], [13, 5, 1, 11]] }
+        ]
+    }
 }

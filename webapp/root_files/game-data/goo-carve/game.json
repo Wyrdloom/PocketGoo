@@ -1,6 +1,7 @@
 {
  "name": "Goo Carve",
  "order": 0,
+ "demo": true,
  "icon": "cube",
  "category": "Puzzle",
  "description": "Chip a stone block away by its numbers until the goo statue inside wakes up. 40 statues to carve, then more without end.",

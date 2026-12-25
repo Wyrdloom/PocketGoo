@@ -417,9 +417,61 @@ fn go_on() {
     sound("make");
 }
 
+/* ---- The demo ---- */
+
+fn watch_start() { this.stage = 30 + random(60); this.set_stage(); this.tools = #{ hammer: 1, swirl: 1, brush: 1 }; }
+// How much good a swap does, by the lines it makes, what they set off, and what's still wanted
+fn worth(a, b) {
+    let p = this.cells[a[0]][a[1]]; let q = this.cells[b[0]][b[1]];
+    if p.s == "rain" || q.s == "rain" { let k = if p.s == "rain" { q } else { p }; return 34.0 + this.wants(k.k) * 3.0 + if k.s != "" { 30.0 } else { 0.0 }; }
+    let sum = 0.0;
+    if p.s != "" && q.s != "" { sum = 40.0; }
+    this.trade(a, b);
+    for at in [a, b] {
+        let r = at[0]; let c = at[1];
+        let left = this.run(r, c, 0, -1); let up = this.run(r, c, -1, 0); let across = left + this.run(r, c, 0, 1) + 1; let down = up + this.run(r, c, 1, 0) + 1;
+        let line = []; if across > 2 { for i in 0..across { line.push([r, c - left + i]); } } if down > 2 { for i in 0..down { line.push([r - up + i, c]); } }
+        if line.len() == 0 { continue; }
+        sum += if across > 4 || down > 4 { 40.0 } else if across > 2 && down > 2 { 24.0 } else if across > 3 || down > 3 { 16.0 } else { 0.0 };
+        for l in line { let o = this.cells[l[0]][l[1]]; sum += 1.0 + this.wants(o.k) + (if this.slime[l[0]][l[1]] > 0 { 5.0 } else { 0.0 }) + if o.s == "" { 0.0 } else { 12.0 }; }
+    }
+    this.trade(a, b);
+    // (What falls from higher up makes lines by itself)
+    sum + a[0] * 0.15
+}
+fn wants(k) { for g in this.goals { if g.k == k && g.left > 0 { return 2.0; } } 0.0 }
+fn best_swap() {
+    let best = (); let most = -1.0;
+    for r in 0..rows() { for c in 0..cols() { for to in [[r, c + 1], [r + 1, c]] {
+        if to[0] >= rows() || to[1] >= cols() || !this.would_match([r, c], to) { continue; }
+        let n = this.worth([r, c], to); if n > most { most = n; best = [r, c, to[0], to[1], n]; }
+    } } }
+    best
+}
+fn next_press() {
+    if this.phase == "won" || this.phase == "lost" { if this.end_seen != true { this.end_seen = true; return ["wait", 3.0]; } return "next"; }
+    if this.phase != "rest" { return (); }
+    if this.end_seen != false { this.end_seen = false; return ["wait", 1.2]; }
+    if this.using == "brush" {
+        // A rainbow beside a piece that's wanted, for the next swap
+        for r in 1..rows() { for c in 1..cols() { let p = this.cells[r][c]; if p.s == "" && this.wants(p.k) == 0.0 && this.cells[r][c - 1].s != "rain" && this.wants(this.cells[r][c - 1].k) > 0.0 { return #{ act: ["cell", r, c], aim: 1.0, rest: 0.8 }; } } }
+        return ["cell", 4, 3];
+    }
+    if this.using == "hammer" {
+        let at = [rows() - 1, 3]; let most = -1;
+        for r in 0..rows() { for c in 0..cols() { let p = this.cells[r][c]; let n = switch p.s { "bomb" => 5, "row" | "col" => 4, "" => 0, _ => -1 } + if this.slime[r][c] > 0 { 2 } else { this.wants(p.k).to_int() }; if n > most { most = n; at = [r, c]; } } }
+        return #{ act: ["cell", at[0], at[1]], aim: 1.0, rest: 0.6 };
+    }
+    let move = this.best_swap();
+    if move == () { return "next"; }
+    // Tools come out when no swap does much
+    if move[4] < 13.0 && this.moves < 24 { for id in ["brush", "hammer", "swirl"] { if this.tools[id] > 0 { return #{ act: ["spot", id], aim: 0.9, rest: 0.6 }; } } }
+    #{ act: ["drag", move[0], move[1], move[2], move[3]], aim: 0.65, rest: 0.25 }
+}
+
 fn finished() { false }
 
-fn status() { "Level " + this.stage + ". " + this.moves + " moves left" }
+fn status() { "Level " + this.stage + ". " + counted(this.moves, "move") + " left" }
 
 fn describe(row, col) {
     let p = this.cells[row][col];

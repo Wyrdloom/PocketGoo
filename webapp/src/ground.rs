@@ -1,7 +1,7 @@
-use crate::renderer::program;
+use crate::renderer::{Program, program};
 use fabric_engine_web::land::{KINDS, Land};
 use wasm_bindgen::JsValue;
-use web_sys::{WebGl2RenderingContext as Gl, WebGlBuffer, WebGlProgram, WebGlTexture, WebGlVertexArrayObject};
+use web_sys::{WebGl2RenderingContext as Gl, WebGlBuffer, WebGlTexture, WebGlVertexArrayObject};
 
 /// How many squares of a land are drawn together, each way.
 const TOGETHER: usize = 16;
@@ -112,8 +112,8 @@ struct Made {
 
 /// Draws a land.
 pub struct Ground {
-    pub program: WebGlProgram,
-    dark: WebGlProgram,
+    pub program: Program,
+    dark: Program,
     made: Option<Made>,
 }
 
@@ -231,16 +231,16 @@ impl Ground {
     pub fn shade(&self, gl: &Gl, lit: &[f32; 16], wanted: &dyn Fn([f32; 3], f32) -> bool) {
         gl.use_program(Some(&self.dark));
         for name in ["u_seen", "u_lit"] {
-            gl.uniform_matrix4fv_with_f32_array(gl.get_uniform_location(&self.dark, name).as_ref(), false, lit);
+            gl.uniform_matrix4fv_with_f32_array(self.dark.at(gl, name).as_ref(), false, lit);
         }
-        gl.uniform1f(gl.get_uniform_location(&self.dark, "u_small").as_ref(), 1.0);
+        gl.uniform1f(self.dark.at(gl, "u_small").as_ref(), 1.0);
         self.patches(gl, wanted, false);
     }
 
     /// Draws it. The uniforms it shares with every solid thing are set already.
     pub fn draw(&self, gl: &Gl, shells: u32, wanted: &dyn Fn([f32; 3], f32) -> bool, near: &dyn Fn([f32; 3], f32) -> bool) {
         let Some(made) = &self.made else { return };
-        let at = |name: &str| gl.get_uniform_location(&self.program, name);
+        let at = |name: &str| self.program.at(gl, name);
         gl.use_program(Some(&self.program));
         gl.active_texture(Gl::TEXTURE12);
         gl.bind_texture(Gl::TEXTURE_2D, Some(&made.picture));

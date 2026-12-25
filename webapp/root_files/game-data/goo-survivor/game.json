@@ -9,24 +9,29 @@
         "Beaten goos leave blue crystals. Walk over them to fill the bar at the top.",
         "Each time the bar fills, everything stops while you choose one of three upgrades.",
         "A goo that touches you takes a heart. You blink for a moment, and nothing can hurt you until you stop.",
+        "A gift lands close by now and then, and soon goes away. A bomb beats everyone around you, a magnet brings every crystal, and a heart heals you.",
         "After two and a half minutes the King of Dusk comes. He stops and shakes before he charges, so step aside. Beat him to win the night."
     ],
     "tips": [
+        "The map takes you back to any night for the stars you missed.",
         "Walk in wide circles, so they gather behind you.",
         "Crystals stay where they are, so come back for them when it's calmer.",
         "Upgrades you take again get stronger.",
+        "Out of hearts? Get up again with everything you have. You only lose a star.",
+        "On later nights, green goos break in two and those with a hat spit. Spit is slow, so walk around it.",
         "Extra hearts can wait until you've lost some, since that upgrade heals you too."
     ],
-    "keys": "Walk with the arrow keys or W, A, S, D. Choose an upgrade with 1, 2, or 3.",
-    "pad_how": "Walk with the stick or D-pad. Choose an upgrade with X, A, or B, from the top down.",
+    "keys": "Walk with the arrow keys or W, A, S, D. Choose an upgrade with 1, 2, or 3. M opens the map.",
+    "pad_how": "Walk with the stick or D-pad. Choose an upgrade with X, A, or B, from the top down. Y opens the map.",
     "pad": {
         "x": "1",
         "a": "2",
         "b": "3",
-        "rb": ""
+        "rb": "", "y": "m"
     },
     "background": "low",
     "height": 1.6,
+    "demo": true,
     "undo": false,
     "daily": false,
     "timer": false,
@@ -68,7 +73,11 @@
         "card": "#e9e4f7",
         "stick": "#ffffff50",
         "warn": "#ff5a5a",
-        "good": "#4fc25a"
+        "good": "#4fc25a",
+        "split": "#2fc4a8", "spitter": "#d9478f",
+        "sky1": "#7a2f3f", "low1": "#f09a62", "grass1": "#a87f3f", "leaves1": "#c9702f", "leaves21": "#a84f3a", "rock1": "#8a5f56",
+        "sky2": "#2f5f9f", "low2": "#cfe6fa", "grass2": "#dfeaf6", "leaves22": "#7fb8b0", "rock2": "#8fa6c2",
+        "sky3": "#1c1448", "low3": "#7a4fa8", "grass3": "#3f5f8f", "leaves3": "#b0509a", "leaves23": "#5f6fd0", "rock3": "#7a6fb0"
     },
     "pictures": {
         "heart": [

@@ -1,8 +1,10 @@
 // Goo Harvest. A farm has four fields around a yard with the barn. Each of `fields` is #{ x, z, crop, open, cost, paid, ripe },
 // where `ripe` has, for each plant in 6 rows of 7, when it's ripe again. `sold` counts each crop toward the farm's `order`.
+// `asks` is a visitor in the yard with a wish, #{ who, crop, n, pay }, `golden` a plant that shines, [field, plant], and `helped` how
+// many visitors have had theirs. Every farm and every three visitors bring a chick, who follows along and pecks up a few coins.
 
 fn start(puzzle) {
-    let game = #{ farm: 1, coins: 0, cut: 0, basket: 0, feet: 0 };
+    let game = #{ farm: 1, coins: 0, cut: 0, basket: 0, feet: 0, helped: 0 };
     game.build();
     game
 }
@@ -18,6 +20,7 @@ fn pace() { 3.3 + this.feet * 0.4 }
 
 fn build() {
     this.phase = "play"; this.time = 0.0; this.wait = 0.0; this.x = 0.0; this.z = 1.6; this.way = 0.0; this.held = [0, 0, 0, 0]; this.stick_up(); this.swing = 0.0; this.told = 0.0; this.sold = [0, 0, 0, 0]; this.spent = 0.0;
+    this.asks = (); this.next_ask = 14.0; this.golden = (); this.next_gold = 22.0; this.glad = 0.0;
     this.fields = [];
     // The first field is always open. The others cost more on later farms
     let kinds = [0, 1, 2, 3];
@@ -31,6 +34,47 @@ fn build() {
     }
     let more = min(this.farm, 8);
     this.order = [120 + more * 50, 90 + more * 45, 60 + more * 40, 40 + more * 30];
+}
+
+/* ---- Surprises: visitors, golden plants, and chicks ---- */
+
+fn chicks() { min(this.farm - 1 + (this.helped ?? 0) / 3, 6) }
+fn yard() { [3.3, 0.35] }
+
+fn surprises(seconds) {
+    // (A farm from before there were any)
+    if this.next_ask == () { this.next_ask = this.time + 6.0; this.next_gold = this.time + 15.0; this.glad = 0.0; this.helped = this.helped ?? 0; }
+    this.glad = max(this.glad - seconds, 0.0);
+    if this.glad > 0.0 { return; }
+    if this.asks == () && this.time >= this.next_ask {
+        let open = this.fields.filter(|f| f.open);
+        let crop = pick(open).crop;
+        let n = 6 + random(5) + min(this.farm, 5) * 2;
+        // (Three times what the barn pays)
+        this.asks = #{ who: random(content("visitors").len()), crop: crop, n: n, pay: n * worth(crop) * 3 };
+        sound("hello");
+    }
+    if this.golden == () && this.time >= this.next_gold {
+        let i = random(4);
+        let k = random(across() * down());
+        if this.fields[i].open && this.fields[i].ripe[k] <= this.time { this.golden = [i, k]; sound("shine"); }
+    }
+    if this.asks != () {
+        let y = yard();
+        if distance(this.x, this.z, y[0], y[1]) < 1.5 {
+            let a = this.asks;
+            if this.held[a.crop] >= a.n {
+                this.held[a.crop] -= a.n; this.sold[a.crop] += a.n;
+                this.coins += a.pay; this.helped += 1; this.glad = 2.2;
+                this.asks_last = a; this.asks = (); this.next_ask = this.time + 24.0 + random() * 14.0;
+                sound("win"); this.say("+" + a.pay, "gold"); this.look();
+                let at = on_screen(y[0], 1.0, y[1]);
+                if at != () { burst(at.x, at.y, "gold", 30); burst(at.x, at.y, crops()[a.crop], 20); }
+                if this.farm < 7 && this.helped % 3 == 0 && this.chicks() <= 6 { this.say("A chick joins you!", "light"); sound("cheep"); }
+                this.check();
+            } else if this.told <= 0.0 && this.held[a.crop] > 0 { this.told = 2.0; this.say((a.n - this.held[a.crop]) + " more, please", "light"); }
+        }
+    }
 }
 
 /* ---- Steering ---- */
@@ -93,6 +137,7 @@ fn on_frame(seconds) {
         if !in_barn(x, z) { this.x = x; this.z = z; } else if !in_barn(x, this.z) { this.x = x; } else if !in_barn(this.x, z) { this.z = z; }
         this.spent = 0.0;
     }
+    this.surprises(seconds);
     this.harvest();
     this.sell();
     this.pay(seconds, far > 0.15);
@@ -122,6 +167,13 @@ fn harvest() {
             this.look();
             let at = on_screen(p[0], 0.4, p[1]);
             if at != () { burst(at.x, at.y, crops()[f.crop], 4); }
+            if this.golden == [i, k] {
+                // Worth more the more there is to buy
+                let pay = 30 + this.farm * 20 + this.chicks() * 10;
+                this.golden = (); this.next_gold = this.time + 26.0 + random() * 20.0;
+                this.coins += pay; sound("golden"); this.say("Golden! +" + pay, "gold");
+                if at != () { burst(at.x, at.y, "gold", 40); }
+            }
         }
     }
 }
@@ -203,6 +255,7 @@ fn draw() {
             solid_block(#{ x: s[0], y: 1.15, z: s[1], w: 1.25, h: 0.75, d: 0.12, round: 0.05, color: "fence", look: "wood" });
         }
     }
+    this.draw_surprises();
     let busy = this.swing > 0.0;
     solid_goo(#{ name: "hero", x: this.x, y: 0, z: this.z, w: 0.95, h: 0.95, color: "hero", turn: this.way, mood: if this.phase == "won" { "joy" } else if this.carried() >= this.room() { "worried" } else { "happy" }, wears: ["sprout"] });
     if busy {
@@ -211,6 +264,33 @@ fn draw() {
     }
     this.basket_on();
     this.over();
+}
+
+fn draw_surprises() {
+    if this.golden != () {
+        let p = plant_at(this.fields[this.golden[0]], this.golden[1]);
+        let up = 1.35 + 0.12 * wave(1.6, 0.0);
+        solid_star(#{ x: p[0], y: up, z: p[1], size: 0.62, d: 0.16, turn: (this.time * 70.0) % 360.0, color: "gold", look: "glow" });
+        solid_can(#{ x: p[0], y: 0.13, z: p[1], w: 1.0 + 0.1 * wave(1.6, 1.0), h: 0.04, color: "gold", look: "glow" });
+    }
+    let y = yard();
+    let a = this.asks ?? if (this.glad ?? 0.0) > 0.0 { this.asks_last } else { () };
+    if a != () {
+        let who = content("visitors")[a.who];
+        let glad = this.asks == ();
+        // They walk in from the gate
+        let come = 1.0 - grow("ask" + a.who + this.helped);
+        solid_goo(#{ name: "visitor" + a.who, x: y[0] + come * 4.0, y: if glad { abs(sin(this.time * 9.0)) * 0.3 } else { 0.0 }, z: y[1], w: 0.95, h: 0.95, turn: atan(this.x - y[0], this.z - y[1]).to_degrees(), color: who.color, mood: if glad { "joy" } else { "happy" }, wears: who.wears });
+        solid_can(#{ x: y[0], y: 0.03, z: y[1], w: 1.7, h: 0.06, color: mix("petal", "grass", 0.4) });
+    }
+    // Chicks in a row behind, each a little slower to turn
+    let far = this.way * 0.0174533;
+    for i in 0..this.chicks() {
+        let by = 1.05 + i * 0.55;
+        let x = glide("chick x" + i, this.x - sin(far) * by); let z = glide("chick z" + i, this.z - cos(far) * by);
+        solid_goo(#{ name: "chick" + i, x: x, y: abs(sin(this.time * 7.0 + i)) * 0.07, z: z, w: 0.42, h: 0.42, turn: this.way, color: if i % 2 == 0 { "gold" } else { "wheat" }, mood: "happy" });
+        solid_can(#{ x: x + sin(far) * 0.23, y: 0.2, z: z + cos(far) * 0.23, w: 0.1, h: 0.12, top: 0.1, turn: this.way, tilt: 90, color: "pumpkin" });
+    }
 }
 
 fn plant(crop, x, z, left, k) {
@@ -323,6 +403,16 @@ fn over() {
             this.crop_icon(f.crop, at.x - 0.038 * k, at.y, 0.038 * k);
             text("" + (f.cost - f.paid), at.x + 0.022 * k, at.y + 0.003, 0.035 * k, "ink");
         }
+        if this.asks != () {
+            // What the visitor would like, over their head, or at the edge when they're out of sight
+            let y = yard();
+            let at = on_screen(y[0], 1.5, y[1]);
+            let x = if at == () { 0.86 } else { limit(at.x, 0.14, 0.86) }; let up = if at == () { 1.18 } else { limit(at.y, 0.3, 1.18) };
+            let have = this.held[this.asks.crop] >= this.asks.n;
+            rect(x - 0.12, up - 0.055, 0.24, 0.1, 0.045, if have { "good" } else { "panel" });
+            this.crop_icon(this.asks.crop, x - 0.055, up - 0.005, 0.056);
+            text("" + this.asks.n, x + 0.045, up - 0.003, 0.055, if have { "light" } else { "ink" });
+        }
         for i in 0..3 {
             let id = upgrades()[i];
             let x = 0.05 + i * 0.31;
@@ -341,3 +431,52 @@ fn over() {
         draw_card(#{ title: "The order is ready!", good: true, goo: "hero", wears: ["sprout"], says: "+" + 200 * this.farm + " coins" }, this.buttons());
     }
 }
+
+/* ---- A demo ---- */
+// The end of a farm's order is cut, carried, and sold. A visitor's wish and a new field come first
+
+fn watch_start() {
+    this.farm = 3 + random(5); this.cut = 3 + random(3); this.basket = 1 + random(2); this.feet = 3; this.helped = random(9); this.build();
+    for i in 1..3 { this.fields[i].open = true; }
+    for c in 0..4 { this.sold[c] = this.order[c] - 30 - random(20); }
+    this.fields[3].paid = this.fields[3].cost - 300; this.coins = 500; this.next_ask = 3.0; this.next_gold = 9.0; this.acts = 0;
+}
+fn next_press() {
+    if this.phase == "won" { this.acts += 1; return if this.acts > 1 { "next" } else { ["wait", 3.5] }; }
+    let whole = true; for f in this.fields { if !f.open { whole = false; } }
+    if whole { for id in upgrades() { if this[id] < 8 && this.coins >= this.price(id) { return ["spot", id]; } } }
+    if this.stick == () { return #{ act: ["keep", 0.5, 1.12], aim: 0.0, rest: 0.0 }; }
+    let to = this.watch_way(); let dx = to[0] - this.x; let dz = to[1] - this.z; let far = distance(0, 0, dx, dz);
+    // (Slower on arriving, so nobody runs past, and still beside a sign, which only takes coins from who stands there)
+    let near = false; for f in this.fields { if !f.open { let s = sign_at(f); if s[0] == to[0] && s[1] == to[1] { near = far < 0.8; } } }
+    if near || far < 0.2 { dx = 0.0; dz = 0.0; } else { let most = max(far, 1.0); dx /= most; dz /= most; }
+    #{ act: ["keep", this.stick[0] + dx * 0.1, this.stick[1] + dz * 0.1], aim: 0.0, rest: 0.12 }
+}
+// Where to walk: to whoever asks, to the barn with a full basket, to a field that can be bought, or to the nearest that's ripe
+fn watch_way() {
+    let to = ();
+    if this.asks != () && this.held[this.asks.crop] >= this.asks.n { to = yard(); }
+    else if this.carried() >= this.room() * 9 / 10 { to = [0.0, 1.5]; }
+    else { for f in this.fields { if !f.open && this.coins >= f.cost - f.paid { to = sign_at(f); } } }
+    if to == () {
+        let least = 99.0;
+        for f in this.fields {
+            if !f.open { continue; }
+            // (What the order lacks is worth a longer walk)
+            let more = if this.asks != () && this.asks.crop == f.crop { -9.0 } else if this.sold[f.crop] + this.held[f.crop] >= this.order[f.crop] { 9.0 } else { 0.0 };
+            for k in 0..across() * down() { if f.ripe[k] <= this.time { let p = plant_at(f, k); let d = distance(p[0], p[1], this.x, this.z) + more; if d < least { least = d; to = p; } } }
+        }
+        if to == () { to = [0.0, 1.5]; }
+    }
+    if is_clear(this.x, this.z, to[0], to[1]) { return to; }
+    // Around the barn, by whichever of its corners is the shortest way
+    let best = to; let least = 99.0;
+    for c in [[-3.2, 1.1], [2.3, 1.1], [-3.2, -2.4], [2.3, -2.4]] {
+        let far = distance(c[0], c[1], this.x, this.z);
+        if far < 0.35 || !is_clear(this.x, this.z, c[0], c[1]) { continue; }
+        let all = far + distance(c[0], c[1], to[0], to[1]) + if is_clear(c[0], c[1], to[0], to[1]) { 0.0 } else { 5.0 };
+        if all < least { least = all; best = c; }
+    }
+    best
+}
+fn is_clear(x, z, to_x, to_z) { for i in 1..20 { let k = i / 20.0; if in_barn(x + (to_x - x) * k, z + (to_z - z) * k) { return false; } } true }

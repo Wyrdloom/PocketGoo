@@ -17,7 +17,7 @@ fn half() -> f64 {
 }
 
 /// What a plan always has, so nothing in a recipe can be called that.
-const OWN: [&str; 3] = ["number", "hard", "seed"];
+const OWN: [&str; 4] = ["number", "hard", "seed", "known"];
 
 /// How a game's levels are made, as set in Fabric Creator Web.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -43,6 +43,39 @@ pub struct Recipe {
     pub choices: Vec<Choice>,
     #[serde(default)]
     pub extras: Vec<Extra>,
+    /// Which of its tries gives each level, so that nobody waits for those that don't.
+    #[serde(default, skip_serializing_if = "Known::is_empty")]
+    pub known: Known,
+}
+
+/// The try at which `make` gave a level, counted from 0, as the ignored test `prints_the_tries_that_give_a_level` finds them.
+/// They only save time: a level is the same without them, and one that isn't given there any more is looked for as ever.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Known {
+    /// Of the made levels, from the first.
+    #[serde(default)]
+    pub levels: Vec<u32>,
+    /// The first day of `days`, counted from the start of 1970.
+    #[serde(default)]
+    pub from: u64,
+    /// Of the level of each day, for a game whose seed for it is `today()`.
+    #[serde(default)]
+    pub days: Vec<u32>,
+}
+
+impl Known {
+    fn is_empty(&self) -> bool {
+        self.levels.is_empty() && self.days.is_empty()
+    }
+
+    /// The try to begin with, for the made level `made`, counted from 1, or for one of many, by its seed.
+    pub fn first(&self, made: u64, seed: Option<u64>) -> Option<u64> {
+        let known = match seed {
+            None => made.checked_sub(1).and_then(|at| self.levels.get(at as usize)),
+            Some(seed) => seed.checked_sub(self.from).and_then(|at| self.days.get(at as usize)),
+        };
+        known.copied().map(u64::from)
+    }
 }
 
 /// A number that goes from one value to another as levels get harder.

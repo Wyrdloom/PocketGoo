@@ -1,6 +1,7 @@
 {
  "name": "Goo Explorers",
  "order": 1,
+ "demo": true,
  "category": "Strategy",
  "icon": "tent",
  "description": "Run a cozy camp of goo explorers. Pick a team, pack what the place asks for, send them off, and unpack what they bring home.",

@@ -1,6 +1,7 @@
 {
     "name": "FreeCell",
     "order": 2,
+    "demo": true,
     "category": "Cards",
     "icon": "layers",
     "description": "A solitaire with nothing hidden. Almost every deal can be won with a good plan.",
@@ -9,19 +10,19 @@
         "Build the four suits at the top right, each from ace to king.",
         "In the columns, cards go down in alternating colors. Any card can fill an empty column.",
         "Each free cell at the top left holds one card.",
-        "Drag cards, or tap one to send it wherever it fits. The more free cells and empty columns, the more cards can move together."
+        "Drag cards, or tap one to send it wherever it fits. The more free cells and empty columns, the more cards can move together. **Hint** shows a card worth looking at, and pressed again, a move."
     ],
     "tips": [
         "Free the aces and twos first. Look for how deep they are before your first move.",
         "Keep free cells empty for as long as you can. Each one you fill lets fewer cards move together.",
         "An empty column is worth more than a free cell, so don't fill it with just any card."
     ],
-    "keys": "Move with the arrow keys and press Enter to send a card where it fits.",
-    "pad_how": "Move with the stick or D-pad and press A to send a card where it fits.",
-    "pad": { "y": "e" },
+    "keys": "Move with the arrow keys and press Enter to send a card where it fits. Press H for a hint.",
+    "pad_how": "Move with the stick or D-pad and press A to send a card where it fits. X shows a hint.",
+    "pad": { "y": "e", "x": "h" },
     "background": "backdrop",
     "backdrop": "felt",
-    "height": 1.32,
+    "height": 1.45,
     "solved": "All home! Well played.",
     "levels": [],
     "colors": {
@@ -33,14 +34,30 @@
         "key": "#5b4f63",
         "keytext": "#ffffff",
         "tool": "#2f6fb3",
-        "tooltext": "#ffffff"
+        "tooltext": "#ffffff",
+        "hint": "#ffd23c",
+        "hint2": "#59d0ff",
+        "panel": "#1f5c41"
     },
     "sounds": {
         "move": { "wave": "triangle", "from": 300, "to": 360, "time": 0.06, "volume": 0.3 },
         "home": { "wave": "sine", "from": 520, "to": 780, "time": 0.14, "volume": 0.35 },
-        "deal": { "wave": "sine", "from": 260, "to": 220, "time": 0.05, "volume": 0.25 }
+        "deal": { "wave": "sine", "from": 260, "to": 220, "time": 0.05, "volume": 0.25 },
+        "idea": { "wave": "sine", "from": 520, "to": 780, "time": 0.16, "volume": 0.3 }
     },
     "pieces": [
+        {
+            "type": "button",
+            "id": "hint",
+            "text": "Hint",
+            "x": 0.015,
+            "y": 1.328,
+            "w": 0.22,
+            "h": 0.11,
+            "key": "h",
+            "fill": "tool",
+            "color": "tooltext"
+        },
         {
             "type": "button",
             "id": "finish",

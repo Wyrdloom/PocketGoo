@@ -1,6 +1,7 @@
 {
     "name": "Lost in the Goo Lands",
     "order": 1,
+    "demo": true,
     "category": "Puzzle",
     "icon": "map",
     "description": "A point-and-click adventure: wake up in Lost Property, poke everything, and talk your way to a king who can't sleep.",

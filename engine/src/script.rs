@@ -5,6 +5,7 @@ use crate::{
     data::GameData,
     earth::{self, Earth, Part},
     effects::Effects,
+    fans::{self, Fan, Fans},
     goo::{self, Eyes, Face, MARKS, MOODS, Pose},
     kit::boards,
     physics,
@@ -15,7 +16,7 @@ use crate::{
     wear::{self, WEARS},
 };
 use rhai::{AST, Array, CallFnOptions, Dynamic, Engine, EvalAltResult, FLOAT, INT, ImmutableString, Map, NativeCallContext, Scope};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::{
     cell::{Cell, RefCell},
     collections::{BTreeMap, HashSet, VecDeque},
@@ -31,6 +32,7 @@ const MOST_ITEMS: usize = 8000;
 const MOST_SOLIDS: usize = 3000;
 /// The most models a game keeps. The rest are made again when they're needed.
 const MOST_MODELS: usize = 160;
+const MOST_CROWDS: usize = 40;
 
 /// What scripts can read and add to while they run.
 #[derive(Default)]
@@ -39,6 +41,10 @@ pub struct World {
     pub sounds: RefCell<Vec<String>>,
     pub music: RefCell<Option<crate::notes::Music>>,
     pub held: RefCell<HashSet<String>>,
+    /// The game is showing how it's played, so its script plays every side.
+    pub demo: Cell<bool>,
+    /// What a demo never shows, since the player has it open (`demo_hold`).
+    pub held_back: RefCell<rhai::Array>,
     /// The buttons and spots under a finger.
     pub pressing: RefCell<Vec<String>>,
     /// The cell or spot a finger aims at.
@@ -56,10 +62,15 @@ pub struct World {
     /// The grid's box, then its rows and columns.
     pub grid: Cell<([f32; 4], usize, usize)>,
     pub random: RefCell<Option<Random>>,
+    /// What start() was given, for a script whose save is from before it kept a part of it.
+    pub puzzle: RefCell<Dynamic>,
+    /// The level that was chosen, which only a demo changes.
+    pub level: RefCell<Dynamic>,
     pub effects: RefCell<Effects>,
     pub solids: RefCell<Vec<Solid>>,
     /// Things made of several solids, by name, to set down as one.
     models: RefCell<BTreeMap<String, (INT, Vec<Solid>)>>,
+    fans: RefCell<BTreeMap<String, Fans>>,
     /// What was made by name before the game was started over, which is made again when it's asked for: its version may be the
     /// same number as before, but for something else.
     outdated: RefCell<HashSet<(&'static str, String)>>,
@@ -107,6 +118,10 @@ pub struct World {
     by_hand: Array,
     /// The level made last, by its number and seed, since a script can ask for it again and again.
     made: RefCell<Option<((u64, Option<u64>), Dynamic)>>,
+    /// The seed of that level, and at which try it was made.
+    tried: Cell<Option<(Option<u64>, u64)>>,
+    /// A level that's being made ahead: how many turns it had so far, and the level once one was good.
+    ahead: RefCell<Option<((u64, Option<u64>), u64, Option<Dynamic>)>>,
     colors: BTreeMap<String, [f32; 4]>,
     pictures: BTreeMap<String, Vec<Drawn>>,
     pub(crate) words: Rc<HashSet<String>>,
@@ -131,6 +146,11 @@ pub struct Script {
     pub world: Rc<World>,
     /// Whether it begins one stage after another, with `"fresh"`.
     pub stages: bool,
+}
+
+/// The word list of the game opened last, for a puzzle maker that needs it again.
+pub(crate) fn last_words() -> String {
+    LAST_WORDS.with_borrow(|(text, _)| text.clone())
 }
 
 /// Whole numbers and ones with a point are the same to every function here.
@@ -239,6 +259,32 @@ impl World {
         if made.is_err() && !self.by_hand.is_empty() { Ok(self.by_hand[index % self.by_hand.len()].clone()) } else { made }
     }
 
+    /// Today as the page gives it for the seed of today's puzzles, such as 20261224.
+    pub(crate) fn day(&self) -> u64 {
+        let days = if self.today.get() == 0 { self.clock.get().div_euclid(86400) } else { self.today.get() };
+        let date = date_of(days);
+        let part = |name: &str| date.get(name).and_then(|v| v.as_int().ok()).unwrap_or(0) as u64;
+        part("year") * 10_000 + part("month") * 100 + part("day")
+    }
+
+    /// Goes to another level for a demo, and gives the puzzle to start it with. Its seed is far above any day's or player's, so
+    /// a demo never gives away a puzzle somebody is about to play.
+    fn demo_level(&self, data: &GameData, words: &str, level: INT) -> Made<Dynamic> {
+        if !self.demo.get() {
+            return Err("demo_level is only for a demo".into());
+        }
+        let level = data.levels.get(level.max(0) as usize % data.levels.len().max(1)).cloned().map_or_else(|| json!({}), Value::Object);
+        let seed = self.random.borrow_mut().as_mut().map_or(0, |r| r.below(1 << 30) as u64) | 1 << 46;
+        let puzzle = crate::Player::make_puzzle(data, &level, words, seed)?;
+        if let Some(b) = crate::Player::board_of(data, &puzzle, &level) {
+            self.grid.set(([b.x, b.y, b.w, b.h], b.rows, b.cols));
+        }
+        self.start_over();
+        *self.level.borrow_mut() = from_json(&level);
+        *self.puzzle.borrow_mut() = from_json(&puzzle);
+        Ok(self.puzzle.borrow().clone())
+    }
+
     /// What the level maker asks of level `number`, unless it's made by hand.
     pub fn level_plan(&self, number: u64) -> Option<serde_json::Map<String, Value>> {
         let by_hand = self.by_hand.len() as u64;
@@ -250,28 +296,73 @@ impl World {
         self.by_hand.len() as u64
     }
 
-    /// A made level. `call` runs the script's `make`, with random numbers that are the same each time.
+    /// The seed of the level made last, if it had one, and at which try it was made, counted from 0.
+    pub fn tried(&self) -> Option<(Option<u64>, u64)> {
+        self.tried.get()
+    }
+
+    /// Which try a turn at making a level is, and whether it's known to give one, or nothing when every try had its turn. The
+    /// one that a recipe knows of comes first, and then all of them, should it not give the level any more.
+    fn turn(&self, recipe: &Recipe, (number, seed): (u64, Option<u64>), turn: u64) -> Option<(u64, bool)> {
+        let known = recipe.known.first(number.saturating_sub(self.by_hand.len() as u64), seed);
+        match (known, turn) {
+            (Some(known), 0) => Some((known, true)),
+            (known, turn) => Some(turn - u64::from(known.is_some())).filter(|again| *again < u64::from(recipe.tries)).map(|again| (again, false)),
+        }
+    }
+
+    /// One try at a level, with random numbers that are the same each time. `call` runs the script's `make`, whose plan has
+    /// `known` when the try is known to give one: it can leave out checking whether the level can be played.
+    fn one_try(&self, recipe: &Recipe, (number, seed): (u64, Option<u64>), (again, known): (u64, bool), call: &mut impl FnMut(Map) -> Made<Dynamic>) -> Made<Option<Dynamic>> {
+        let mut plan = recipe.plan(number, if seed.is_none() { self.by_hand.len() as u64 } else { 0 }, seed.unwrap_or(0));
+        plan.insert("known".into(), known.into());
+        let own = recipe::stream(&[seed.unwrap_or(0), number, u64::from(recipe.seed), again]);
+        let game = self.random.replace(Some(own));
+        let answer = call(from_json(&Value::Object(plan)).cast::<Map>());
+        self.random.replace(game);
+        Ok(Some(answer?).filter(|level| !level.is_unit()))
+    }
+
+    /// A made level, which goes on from what was tried ahead.
     pub fn make(&self, number: u64, seed: Option<u64>, mut call: impl FnMut(Map) -> Made<Dynamic>) -> Made<Dynamic> {
         let recipe = self.recipe.as_ref().ok_or_else(|| Failure::from("This game's level maker isn't set up"))?;
-        if let Some((of, level)) = &*self.made.borrow() {
-            if *of == (number, seed) {
-                return Ok(level.clone());
-            }
+        let key = (number, seed);
+        if let Some((of, level)) = &*self.made.borrow() && *of == key {
+            return Ok(level.clone());
         }
-        let plan = recipe.plan(number, if seed.is_none() { self.by_hand.len() as u64 } else { 0 }, seed.unwrap_or(0));
-        let plan = from_json(&Value::Object(plan)).cast::<Map>();
-        for again in 0..u64::from(recipe.tries) {
-            let own = recipe::stream(&[seed.unwrap_or(0), number, u64::from(recipe.seed), again]);
-            let game = self.random.replace(Some(own));
-            let answer = call(plan.clone());
-            self.random.replace(game);
-            let level = answer?;
-            if !level.is_unit() {
-                *self.made.borrow_mut() = Some(((number, seed), level.clone()));
-                return Ok(level);
-            }
+        let (mut turns, mut level) = self.ahead.borrow().as_ref().filter(|(of, ..)| *of == key).map_or((0, None), |(_, turns, level)| (*turns, level.clone()));
+        while level.is_none() {
+            let Some(one) = self.turn(recipe, key, turns) else {
+                // (Nobody waits for them all again)
+                *self.ahead.borrow_mut() = Some((key, turns, None));
+                return Err(format!("make gave no level {number} in {} tries", recipe.tries).into());
+            };
+            level = self.one_try(recipe, key, one, &mut call)?;
+            turns += 1;
         }
-        Err(format!("make gave no level {number} in {} tries", recipe.tries).into())
+        let level = level.unwrap_or_default();
+        self.tried.set(self.turn(recipe, key, turns - 1).map(|(again, _)| (seed, again)));
+        *self.made.borrow_mut() = Some((key, level.clone()));
+        Ok(level)
+    }
+
+    /// One more try at a level that's needed soon, so no single frame has to do them all. True once there's nothing left to do.
+    fn try_level(&self, number: INT, mut call: impl FnMut(Map) -> Made<Dynamic>) -> Made<bool> {
+        let Some(recipe) = self.recipe.as_ref().filter(|_| number > self.by_hand.len() as INT) else { return Ok(true) };
+        let key = (number as u64, None);
+        if self.made.borrow().as_ref().is_some_and(|(of, _)| *of == key) {
+            return Ok(true);
+        }
+        let turns = match &*self.ahead.borrow() {
+            Some((of, _, Some(_))) if *of == key => return Ok(true),
+            Some((of, turns, None)) if *of == key => *turns,
+            _ => 0,
+        };
+        let Some(one) = self.turn(recipe, key, turns) else { return Ok(true) };
+        let level = self.one_try(recipe, key, one, &mut call)?;
+        let done = level.is_some();
+        *self.ahead.borrow_mut() = Some((key, turns + 1, level));
+        Ok(done)
     }
 
     pub fn color(&self, name: &str) -> Made<[f32; 4]> {
@@ -283,6 +374,10 @@ impl World {
             if !shape.plain && !shape.sunk {
                 shape.lift = shape.lift.max(self.lift.get());
             }
+        }
+        // (One with no size yet, as when it begins to grow, would be drawn as a black square)
+        if matches!(&item, Item::Shape(shape) if shape.w.abs() < 0.0001 || shape.h.abs() < 0.0001) {
+            return Ok(());
         }
         let mut items = self.items.borrow_mut();
         if items.len() >= MOST_ITEMS {
@@ -377,7 +472,7 @@ impl World {
         let lift = self.lift.get().max((wide * 0.085).min(0.01));
         if from[3] > 0.95 {
             for piece in &pieces {
-                self.add(Item::Shape(Shape { y: piece.y + lift * 0.9, soft: lift * 1.2 + 0.0025, plain: true, color: [0.09, 0.05, 0.14, 0.34], ..*piece }))?;
+                self.add(Item::Shape(Shape { y: piece.y + lift * 1.15, soft: lift * 1.9 + 0.003, plain: true, color: [0.09, 0.05, 0.16, 0.38], ..*piece }))?;
             }
         }
         pieces.into_iter().try_for_each(|piece| self.add(Item::Shape(piece)))
@@ -486,9 +581,9 @@ impl World {
 
     /// What a map says something is made of.
     pub(crate) fn look_named(&self, map: &Map) -> Made<Look> {
-        match map.get("look").map(Dynamic::to_string) {
+        match map.get("look") {
             None => Ok(Look::default()),
-            Some(name) => LOOKS.iter().find(|(known, _)| *known == name).map(|(_, look)| *look).ok_or_else(|| format!("There is no look named {name}. The looks are {}", LOOKS.map(|(known, _)| known).join(", ")).into()),
+            Some(name) => name.read_lock::<ImmutableString>().and_then(|name| LOOKS.iter().find(|(known, _)| *known == name.as_str())).map(|(_, look)| *look).ok_or_else(|| format!("There is no look named {name}. The looks are {}", LOOKS.map(|(known, _)| known).join(", ")).into()),
         }
     }
 
@@ -502,26 +597,69 @@ impl World {
         Ok(())
     }
 
+    /// The color a map says, by name or by number.
+    fn color_in(&self, map: &Map, name: &str, or: &str) -> Made<[f32; 4]> {
+        match map.get(name) {
+            None => self.color(or),
+            Some(value) => match value.read_lock::<ImmutableString>() {
+                Some(text) => self.color(&text),
+                None => self.color(&value.to_string()),
+            },
+        }
+    }
+
+    /// Reads a solid thing from its map. Games draw hundreds of these a frame, so it goes through the map once for what most
+    /// of them have, rather than looking for each name in it.
     fn solid(&self, form: Form, map: &Map) -> Made<()> {
         let one = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
-        let size = one("size", 1.0)?;
-        let look = if form == Form::Fish && !map.contains_key("look") { Look::Jelly } else { self.look_named(map)? };
-        let mut solids = self.solids.borrow_mut();
-        if solids.len() >= MOST_SOLIDS {
-            return Err(format!("A game can draw {MOST_SOLIDS} solid things at most").into());
+        let (mut size, mut at, mut sides) = (1.0, [0.0; 3], [None; 3]);
+        let (mut round, mut top, mut turns, mut sway) = (0.0, None, [0.0_f32; 3], 0.0);
+        let (mut looks, mut marked, mut flows, mut seed) = (false, false, None, None);
+        for (name, value) in map {
+            match name.as_str() {
+                "x" => at[0] = num(value)?,
+                "y" => at[1] = num(value)?,
+                "z" => at[2] = num(value)?,
+                "w" => sides[0] = Some(num(value)?),
+                "h" => sides[1] = Some(num(value)?),
+                "d" => sides[2] = Some(num(value)?),
+                "size" => size = num(value)?,
+                "round" => round = num(value)?,
+                "turn" => turns[0] = num(value)?,
+                "tilt" => turns[1] = num(value)?,
+                "roll" => turns[2] = num(value)?,
+                "sway" => sway = num(value)?,
+                "top" => top = Some(value),
+                "flow" => flows = Some(value),
+                "seed" => seed = Some(value),
+                "look" => looks = true,
+                "numbers" | "groups" | "faint" | "cracked" => marked = true,
+                _ => {}
+            }
         }
-        solids.push(Solid {
+        let look = match form {
+            Form::Fish if !looks => Look::Jelly,
+            _ if looks => self.look_named(map)?,
+            _ => Look::default(),
+        };
+        let color = self.color_in(map, "color", "#cccccc")?;
+        // (Ground as white as snow has no green blades in it: it lies in soft drifts)
+        let look = if look == Look::Grass && matches!(form, Form::Block | Form::Can | Form::Ball) && color[0].min(color[1]).min(color[2]) > 0.75 { Look::Sand } else { look };
+        // (A fish is long, thin, and not quite so high)
+        let [w, h, d] = if form == Form::Fish { [size * 0.3, size * 0.46, size] } else { [size, size, sides[0].unwrap_or(size)] };
+        let middle = if matches!(form, Form::Stalk | Form::Fish) { 0.0 } else { sides[1].unwrap_or(size) / 2.0 };
+        let numbers = if marked && form == Form::Block { crate::cubes::numbered(map)? } else { None };
+        let made = Solid {
             form,
-            at: [one("x", 0.0)?, one("y", 0.0)?, one("z", 0.0)?],
-            // (A fish is long, thin, and not quite so high)
-            size: if form == Form::Fish { [one("w", size * 0.3)?, one("h", size * 0.46)?, one("d", size)?] } else { [one("w", size)?, one("h", size)?, one("d", one("w", size)?)?] }.map(|v| v.max(0.0)),
-            round: one("round", 0.0)?.max(0.0),
+            at,
+            size: [sides[0].unwrap_or(w), sides[1].unwrap_or(h), sides[2].unwrap_or(d)].map(|v| v.max(0.0)),
+            round: round.max(0.0),
             // (A block has no top of its own, so the numbers on its sides go there)
-            top: if form == Form::Fish { sea::pattern(map)? } else if let Some(numbers) = if form == Form::Block { crate::cubes::numbered(map)? } else { None } { numbers } else { one("top", if form == Form::Stalk { 0.4 } else { 1.0 })?.clamp(0.0, 4.0) },
-            turn: one("turn", 0.0)?.to_radians(),
-            tilt: one("tilt", 0.0)?.to_radians(),
-            roll: one("roll", 0.0)?.to_radians(),
-            color: self.color(&map.get("color").map_or_else(|| "#cccccc".to_string(), Dynamic::to_string))?,
+            top: if form == Form::Fish { sea::pattern(map)? } else if let Some(numbers) = numbers { numbers } else { top.map_or(Ok(if form == Form::Stalk { 0.4 } else { 1.0 }), num)?.clamp(0.0, 4.0) },
+            turn: turns[0].to_radians(),
+            tilt: turns[1].to_radians(),
+            roll: turns[2].to_radians(),
+            color,
             // (A road piece: how far it turns along the way, and how much it climbs)
             lean: match form {
                 Form::Block => [(one("fan", 0.0)?.to_radians() / 2.0).tan(), one("rise", 0.0)?],
@@ -533,17 +671,26 @@ impl World {
                     6.0 => [6.0, 0.0],
                     _ => return Err("A can is round, or has 6 sides".into()),
                 },
-                Form::Fish => [sea::one_number(self.color(&map.get("mark").map_or_else(|| "#ffffff".to_string(), Dynamic::to_string))?), one("swim", 0.0)?],
+                Form::Fish => [sea::one_number(self.color_in(map, "mark", "#ffffff")?), one("swim", 0.0)?],
                 _ => [0.0; 2],
             },
             face: None,
             look,
-            flow: match map.get("seed") {
+            flow: match seed {
                 Some(seed) if matches!(look, Look::Wood | Look::Stone | Look::Rock) => own_pattern(num(seed)?),
-                _ => one("flow", 0.0)?,
+                _ => flows.map_or(Ok(0.0), num)?,
             },
-            sway: [one("sway", 0.0)?, one("y", 0.0)? - if matches!(form, Form::Stalk | Form::Fish) { 0.0 } else { one("h", size)? / 2.0 }],
-        });
+            sway: [sway, at[1] - middle],
+        };
+        self.add_solid(made)
+    }
+
+    fn add_solid(&self, made: Solid) -> Made<()> {
+        let mut solids = self.solids.borrow_mut();
+        if solids.len() >= MOST_SOLIDS {
+            return Err(format!("A game can draw {MOST_SOLIDS} solid things at most").into());
+        }
+        solids.push(made);
         Ok(())
     }
 
@@ -650,21 +797,18 @@ impl World {
         let word = |name: &str, or: &str| map.get(name).map_or_else(|| or.to_string(), Dynamic::to_string);
         let size = one("size", 1.0)?;
         let (x, y, z, w, h) = (one("x", 0.0)?, one("y", 0.0)?, one("z", 0.0)?, one("w", size)?, one("h", one("w", size)? * 1.6)?);
-        let (leaves, trunk, seed, sway) = (word("color", "#5aa844"), word("trunk", "#85583a"), one("seed", 0.0)?, one("roll", 0.0)?);
+        let (leaves, trunk, seed, sway) = (self.color_in(map, "color", "#5aa844")?, self.color_in(map, "trunk", "#85583a")?, one("seed", 0.0)?, one("roll", 0.0)?);
         let luck = |n: f32| ((seed * 12.99 + n * 78.23).sin() * 43758.547).rem_euclid(1.0);
         // Each piece is put where it is on the tree, whose foot everything leans from
         let (sin, cos) = sway.to_radians().sin_cos();
         let piece = |form: Form, at: [f32; 3], size: [f32; 3], more: &[(&str, f32)]| {
-            let mut map = Map::new();
-            let set = [("x", x + at[0] * cos + at[1] * sin), ("y", y + at[1] * cos - at[0] * sin), ("z", z + at[2]), ("w", size[0]), ("h", size[1]), ("d", size[2])];
-            for &(name, value) in set.iter().chain(more) {
-                map.insert(name.into(), Dynamic::from_float(value.into()));
-            }
-            map.insert("roll".into(), Dynamic::from_float((sway + more.iter().find(|(name, _)| *name == "roll").map_or(0.0, |(_, v)| *v)).into()));
-            let (color, look) = if form == Form::Crown { (&leaves, "grass") } else { (&trunk, "wood") };
-            map.insert("color".into(), color.clone().into());
-            map.insert("look".into(), look.into());
-            self.solid(form, &map)
+            let of = |name: &str, or: f32| more.iter().find(|(known, _)| *known == name).map_or(or, |(_, v)| *v);
+            let (color, look) = if form == Form::Crown { (leaves, Look::Grass) } else { (trunk, Look::Wood) };
+            let high = y + at[1] * cos - at[0] * sin;
+            self.add_solid(Solid {
+                form, at: [x + at[0] * cos + at[1] * sin, high, z + at[2]], size: size.map(|v| v.max(0.0)), round: 0.0, top: of("top", 1.0).clamp(0.0, 4.0),
+                turn: of("turn", 0.0).to_radians(), tilt: 0.0, roll: (sway + of("roll", 0.0)).to_radians(), color, lean: [0.0; 2], face: None, look, flow: 0.0, sway: [0.0, high - size[1] / 2.0],
+            })
         };
         let wood = |at: [f32; 3], wide: f32, tall: f32, more: &[(&str, f32)]| piece(Form::Can, at, [wide, tall, wide], more);
         let thick = w.min(h) * 0.17;
@@ -913,6 +1057,7 @@ impl World {
         self.round.set(self.round.get() + 1);
         let mut old = self.outdated.borrow_mut();
         old.extend(self.models.borrow().keys().map(|name| ("model", name.clone())));
+        old.extend(self.fans.borrow().keys().map(|name| ("fans", name.clone())));
         old.extend(self.lands.borrow().keys().map(|name| ("land", name.clone())));
         old.extend(self.courses.borrow().keys().map(|name| ("course", name.clone())));
         old.extend(self.shapes.borrow().keys().map(|name| ("shape", name.clone())));
@@ -983,6 +1128,48 @@ impl World {
             let piece = Solid { flow, ..wear::set_down(piece, at, angles, size) };
             sway.map_or(piece, |sway| Solid { sway: [sway, at[1]], ..piece })
         }));
+        Ok(())
+    }
+
+    /// Begins a crowd (see `fans.rs`) again, with nobody in it.
+    fn make_fans(&self, name: &str) {
+        let mut fans = self.fans.borrow_mut();
+        if fans.len() >= MOST_CROWDS && !fans.contains_key(name) {
+            fans.clear();
+        }
+        self.is_made("fans", name);
+        fans.insert(name.to_string(), Fans::default());
+    }
+
+    /// Adds one to a crowd, as a map says: `x`, `y`, `z`, `turn`, `size`, `own` and `keen` from 0 to 1, and the names of the
+    /// models it looks like when `quiet`, `glad`, and `sad`, which it keeps as they are now.
+    fn add_fan(&self, name: &str, map: &Map) -> Made<()> {
+        let mut fans = self.fans.borrow_mut();
+        let crowd = fans.get_mut(name).ok_or_else(|| format!("There is no crowd named {name}. Begin it with make_fans first"))?;
+        let models = self.models.borrow();
+        let of = |name: &str, or: f32| map.get(name).map_or(Ok(or), num);
+        let pose = |name: &str| {
+            let model = map.get(name).map(Dynamic::to_string).unwrap_or_default();
+            models.get(&model).map(|(_, pieces)| pieces.clone()).ok_or_else(|| Failure::from(format!("There is no model named {model}")))
+        };
+        let fan = Fan { poses: [pose("quiet")?, pose("glad")?, pose("sad")?], at: [of("x", 0.0)?, of("y", 0.0)?, of("z", 0.0)?], turn: of("turn", 0.0)?.to_radians(), size: of("size", 1.0)?.max(0.0), own: of("own", 0.5)?, keen: of("keen", 0.5)? };
+        if !crowd.add(fan) {
+            return Err(format!("A crowd has {} at most", fans::MOST).into());
+        }
+        Ok(())
+    }
+
+    /// Draws a crowd at `x`, `y`, and `z`, turned by `turn`, and as `glad` as it is, from 0 to 1, or `sad`.
+    fn solid_fans(&self, name: &str, map: &Map) -> Made<()> {
+        let one = |name: &str| map.get(name).map_or(Ok(0.0), num);
+        let mut fans = self.fans.borrow_mut();
+        let crowd = fans.get_mut(name).ok_or_else(|| format!("There is no crowd named {name}. Begin it with make_fans first"))?;
+        let mut solids = self.solids.borrow_mut();
+        if solids.len() + crowd.pieces() > MOST_SOLIDS {
+            return Err(format!("A game can draw {MOST_SOLIDS} solid things at most").into());
+        }
+        let time = self.effects.borrow_mut().moving();
+        crowd.draw(time, [one("x")?, one("y")?, one("z")?], one("turn")?.to_radians(), one("glad")?.clamp(0.0, 1.0), map.get("sad").is_some_and(|v| v.as_bool() == Ok(true)), &mut solids);
         Ok(())
     }
 
@@ -1083,14 +1270,18 @@ const SHARED: &str = concat!(
     include_str!("shared/digits.rhai"),
     include_str!("shared/cards.rhai"),
     include_str!("shared/money.rhai"),
+    include_str!("shared/callers.rhai"),
     include_str!("shared/days.rhai"),
     include_str!("shared/trek.rhai"),
     include_str!("shared/topics.rhai"),
     include_str!("shared/shapes.rhai"),
     include_str!("shared/goals.rhai"),
     include_str!("shared/wear.rhai"),
+    include_str!("shared/fans.rhai"),
     include_str!("shared/riddle.rhai"),
+    include_str!("shared/logic.rhai"),
     include_str!("shared/sketch.rhai"),
+    include_str!("shared/demo.rhai"),
 );
 thread_local! {
     /// Read once, since it's the same for every game.
@@ -1125,8 +1316,10 @@ impl Script {
         crate::squares::register(&mut engine);
         crate::vessel::register(&mut engine);
         crate::search::register(&mut engine, &world);
+        crate::sets::register(&mut engine);
         crate::ahead::register(&mut engine, &world);
         crate::hexes::register(&mut engine);
+        crate::ways::register(&mut engine);
         crate::belts::register(&mut engine, &world);
         sea::register(&mut engine, &world);
         crate::dark::register(&mut engine, &world);
@@ -1141,8 +1334,15 @@ impl Script {
         crate::crates::register(&mut engine, &world);
         crate::letters::register(&mut engine, &world);
         crate::kit::sums::register(&mut engine);
-        let level = from_json(level);
-        engine.register_fn("level", move || level.clone());
+        crate::kit::parking::register(&mut engine);
+        *world.level.borrow_mut() = from_json(level);
+        let known = Rc::clone(&world);
+        engine.register_fn("level", move || known.level.borrow().clone());
+        // (The word list is only for a puzzle maker)
+        let (known, of, list) = (Rc::clone(&world), data.clone(), if data.maker.is_empty() { String::new() } else { words.to_string() });
+        engine.register_fn("demo_level", move |level: INT| known.demo_level(&of, &list, level));
+        let known = Rc::clone(&world);
+        engine.register_fn("puzzle", move || known.puzzle.borrow().clone());
         let settings = from_json(&Value::Object(data.settings.clone())).cast::<Map>();
         engine.register_fn("setting", move |name: &str| {
             settings.get(name).cloned().ok_or_else(|| Failure::from(format!("There is no setting named {name}")))
@@ -1376,6 +1576,14 @@ impl Script {
         let w1 = world.clone();
         engine.register_fn("solid_model", move |name: &str, map: Map| w1.solid_model(name, &map));
         let w1 = world.clone();
+        engine.register_fn("has_fans", move |name: &str| w1.fans.borrow().contains_key(name) && !w1.is_outdated("fans", name));
+        let w1 = world.clone();
+        engine.register_fn("make_fans", move |name: &str| w1.make_fans(name));
+        let w1 = world.clone();
+        engine.register_fn("add_fan", move |name: &str, map: Map| w1.add_fan(name, &map));
+        let w1 = world.clone();
+        engine.register_fn("solid_fans", move |name: &str, map: Map| w1.solid_fans(name, &map));
+        let w1 = world.clone();
         engine.register_fn("solid_tree", move |map: Map| w1.solid_tree(&map));
         for (name, flat) in [("camera", false), ("camera_flat", true)] {
             let w1 = world.clone();
@@ -1452,6 +1660,13 @@ impl Script {
         let w1 = world.clone();
         engine.register_fn("play_notes", move |now: D, list: Array| w1.music.borrow_mut().get_or_insert_default().add(&now, &list));
         let w1 = world.clone();
+        let w = world.clone();
+        engine.register_fn("demo", move || w.demo.get());
+        // (What the player has open, noted from their own state before a demo opens games of its own)
+        let w = world.clone();
+        engine.register_fn("demo_hold", move |what: Array| *w.held_back.borrow_mut() = what);
+        let w = world.clone();
+        engine.register_fn("demo_held", move || w.held_back.borrow().clone());
         engine.register_fn("held", move |key: &str| w1.held.borrow().contains(key));
         let w1 = world.clone();
         engine.register_fn("pressing", move |id: &str| w1.pressing.borrow().iter().any(|p| p == id));
@@ -1495,6 +1710,8 @@ impl Script {
         let w1 = world.clone();
         engine.register_fn("cell", move |row: D, col: D| Made::Ok(place_map(w1.cell(num(&row)?, num(&col)?))));
         let w1 = world.clone();
+        engine.register_fn("try_level", move |context: NativeCallContext, number: INT| w1.try_level(number, |plan| context.call_fn("make", (plan,))));
+        let w1 = world.clone();
         engine.register_fn("make_level", move |context: NativeCallContext, number: INT| w1.level(number, None, |plan| context.call_fn("make", (plan,))));
         let w1 = world.clone();
         engine.register_fn("make_level", move |context: NativeCallContext, number: INT, seed: INT| w1.level(number, Some(seed), |plan| context.call_fn("make", (plan,))));
@@ -1516,7 +1733,7 @@ impl Script {
             for strip in list {
                 let strip = strip.into_array().ok().and_then(|s| <[D; 4]>::try_from(s).ok()).ok_or_else(|| Failure::from("draw_stretches needs what stretches gave"))?;
                 let [col, row, wide, high] = nums(strip)?;
-                w1.add(Item::Shape(Shape { kind: Kind::Rect, plain: true, x: x + (col - grow) * size, y: y + (row - grow) * size, w: (wide + grow * 2.0) * size, h: (high + grow * 2.0) * size, round: round * size, color, ..Shape::default() }))?;
+                w1.add(Item::Shape(Shape { kind: Kind::Rect, plain: true, earthy: Some(y), x: x + (col - grow) * size, y: y + (row - grow) * size, w: (wide + grow * 2.0) * size, h: (high + grow * 2.0) * size, round: round * size, color, ..Shape::default() }))?;
             }
             Made::Ok(())
         });

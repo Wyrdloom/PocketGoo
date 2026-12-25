@@ -54,7 +54,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: drag to turn the station, and click to choose. With the keyboard, go between docks and pieces with the arrow keys, press Enter to choose, and turn with Q and E. F makes time go faster, and Backspace goes back. Out on a line, float with the arrow keys.
+On a keyboard: drag to turn the station, and click to choose. With the keyboard, go between docks and pieces with the arrow keys, press Enter to choose, and turn with Q and E. C talks to whoever has a question, F makes time go faster, and Backspace goes back. Out on a line, float with the arrow keys.
 
 With a controller, on a phone or a computer: go between docks and pieces with the stick or D-pad, and press A to choose. X and Y turn the station, RB goes to the buttons and back, and B goes back. Out on a line, float with the stick. Start pauses.
 
@@ -68,6 +68,7 @@ With a controller, on a phone or a computer: go between docks and pieces with th
 - Put sun wings and gardens on top, and what likes shade under them.
 - Noise goes two pieces far, but not past a beam, a garden, a battery, or a brace.
 - While you move a piece, a check mark shows every place that would suit it.
+- Somebody with a question waits as long as you like, and may come back because of what you said.
 
 </webui-content>
 </webui-tabs>

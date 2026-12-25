@@ -37,7 +37,7 @@ fn start(puzzle) {
         rooms: [], floors: 1, coins: setting("coins"), lifts: [a_lift(), a_lift()], goos: [], due: [], ids: 0,
         t: 7.5, day: 1, hour: 7, star: 0, goal: 0, dome: false, earned: 0, avg: 0.0, last_day: 0, visits: 0, last_visits: 0,
         look: 6.6, speed: 0.0, aim: (), from: (), sheet: "", pick: -1, cur: [0, 1], keys: false, fast: false, tick: 0.0, time: 0.0,
-        note: "", note_time: 0.0, away: (), given: false,
+        note: "", note_time: 0.0, away: (), given: false, deal: 1.0, caller: (), met: [], owed: [], call_in: 40.0, last_call: -1,
         talk: [], said: 0, quiet: 0.0, told: [], stick: (), pull: [0.0, 0.0], last_seen: ()
     };
     for s in 0..3 { game.rooms.push(a_room("lobby", s)); }
@@ -60,7 +60,8 @@ fn cost_of(k) {
     let cost = content(k).cost * (1.0 + n * 0.12);
     (cost / 5.0).round().to_int() * 5
 }
-fn floor_cost() { let n = this.floors; ((35.0 + n * 14.0 + n * n * 11.0) / 5.0).round().to_int() * 5 }
+// (`deal` is 0.5 when somebody brought bricks for the next one)
+fn floor_cost() { let n = this.floors; ((35.0 + n * 14.0 + n * n * 11.0) * (this.deal ?? 1.0) / 5.0).round().to_int() * 5 }
 fn most_floors() { let all = content("heights"); all[min(this.star, all.len() - 1)] }
 fn dome_cost() { 15000 }
 
@@ -467,6 +468,25 @@ fn event() {
 }
 fn homes() { let all = []; for i in 3..this.rooms.len() { if this.rooms[i].k == "home" && this.rooms[i].shut == 0 { all.push(i); } } all }
 
+/* ---- Callers (see callers.rhai) ---- */
+
+fn caller_fits(caller) { switch caller.has { () => true, "lift" => this.lifts[0].own || this.lifts[1].own, _ => this.count_of(caller.has) > 0 } }
+fn caller_words(what, n) { switch what { "cheer" => ["heart", "+" + n + " cheer"], "guests" => ["flower", n + " guests"], "rush" => ["arrow", "Fast lifts"], _ => ["leaf", "Half-price floor"] } }
+fn caller_gives(what, n) {
+    switch what {
+        "cheer" => { for i in 3..this.rooms.len() { this.cheer_up(i, n * 1.0, ""); if this.rooms[i].k != "" { let y = this.screen_y((i / 3) * tall() + 1.3); if y > 0.3 && y < 1.4 { burst(screen_x(slot_x(i % 3)), y, "rose", 6); } } } }
+        "rush" => { for l in 0..2 { this.lifts[l].rush = max(this.lifts[l].rush, n * 1.0); } }
+        "deal" => { this.deal = 0.5; }
+        _ => {
+            // To wherever there's something to pay for, or else to see somebody at home
+            let to = [];
+            for i in 3..this.rooms.len() { let k = this.rooms[i].k; if k != "" && this.rooms[i].shut == 0 && content(k).sort == "fun" { to.push(i); } }
+            if to.len() == 0 { to = this.homes(); }
+            if to.len() > 0 { for j in 0..n { this.due.push([this.t + 0.1 + j * 0.12, -1, random(1000), -1, to[j % to.len()], "party_hat"]); } }
+        }
+    }
+}
+
 /* ---- Lifts ---- */
 
 fn lift_speed(lift) { [1.5, 2.2, 3.0, 4.0][lift.fast] * if lift.rush > 0.0 { 1.9 } else { 1.0 } }
@@ -623,6 +643,7 @@ fn add_floor() {
         return;
     }
     if !this.spend(this.floor_cost()) { return; }
+    this.deal = 1.0;
     this.floors += 1;
     for s in 0..3 { this.rooms.push(a_room("", s)); }
     sound("floor");
@@ -680,7 +701,8 @@ fn sheet_top() {
 fn spots() {
     if this.talking() { return talk_spots(); }
     if this.away != () { return card_spots([["take", "Collect"]]); }
-    if this.sheet == "" { return this.bar(); }
+    if this.asking() { return this.caller_spots(); }
+    if this.sheet == "" { let all = this.bar(); let caller = this.caller_button(0.884, 0.25); if caller != () { all.push(caller); } return all; }
     let top = this.sheet_top();
     let all = [];
     if this.sheet == "build" {
@@ -706,6 +728,7 @@ fn spots() {
 fn on_spot(id) {
     this.keys = false;
     if this.talk_spot(id) { return "keep"; }
+    if this.caller_spot(id) { return "keep"; }
     let at = id.split(" ");
     switch at[0] {
         "take" => { this.take_away(); }
@@ -741,7 +764,7 @@ fn choose(c, f) {
 }
 
 fn on_press(x, y) {
-    if this.away != () || y < 0.21 || y > this.sheet_top() { this.from = (); return false; }
+    if this.away != () || this.asking() || y < 0.21 || y > this.sheet_top() { this.from = (); return false; }
     this.from = [x, y, this.look, false, y];
     this.speed = 0.0;
     "keep"
@@ -777,6 +800,8 @@ fn on_key(key) {
     if this.talk_key(key) { return true; }
     if this.talking() { return false; }
     if this.away != () { if key == "Enter" || key == " " { this.take_away(); return true; } return false; }
+    if this.sheet == "" && this.caller_key(key) { return true; }
+    if this.asking() { return false; }
     if key == "Backspace" || key == "Escape" { if this.sheet == "" { return false; } this.sheet = ""; this.aim = this.near_look(this.look); sound("tap"); return true; }
     if this.sheet != "" { return false; }
     switch key {
@@ -812,7 +837,7 @@ fn on_frame(seconds) {
         if abs(this.speed) < 0.05 { this.speed = 0.0; }
     }
     this.welcome_back();
-    if this.talk_frame(seconds) || this.away != () { return true; }
+    if this.talk_frame(seconds) || this.away != () || (this.sheet == "" && this.callers_frame(seconds)) { return true; }
     for n in 0..if this.fast { 3 } else { 1 } { this.go_on_by(seconds); }
     true
 }
@@ -1356,5 +1381,45 @@ fn draw() {
         this.draw_welcome("moss");
         return;
     }
-    if this.sheet == "" { this.draw_bar(); } else { this.draw_sheet(); }
+    if this.sheet == "" { this.draw_bar(); this.draw_caller_button(0.884, 0.25); this.draw_caller(); } else { this.draw_sheet(); }
+}
+
+/* ---- A demo ---- */
+
+// A tower with some floors already gets higher, room by room, each where it's happiest
+
+fn watch_start() { this.watch_set(0); this.told = content("tale").keys(); this.coins = 9000 + random(6000); this.fast = true; }
+fn next_press() {
+    if this.asking() { return this.watch_answer(); }
+    if this.sheet == "build" {
+        let best = "close"; let most = 0.0;
+        for k in this.cards() {
+            let about = content(k);
+            if about.star > this.star || (about.one == true && this.count_of(k) > 0) || this.cost_of(k) > this.coins { continue; }
+            let n = this.fit(this.pick, k).n - this.count_of(k) * 9.0;
+            if n > most { most = n; best = "make " + k; }
+        }
+        return #{ act: ["spot", best], aim: 1.1 };
+    }
+    if this.sheet == "room" { return #{ act: ["spot", "close"], aim: 1.4 }; }
+    let next = this.from_plan();
+    if next != () { return next; }
+    if this.sheet != "" { return ["spot", "close"]; }
+    if this.caller != () { return ["spot", "caller"]; }
+    for i in 3..this.rooms.len() { if this.rooms[i].k == "" { return this.watch_room(i); } }
+    this.acts += 1;
+    if this.acts > 9 { return "next"; }
+    if this.acts % 3 == 0 {
+        let l = this.acts / 3 % 2;
+        this.plan = if this.lifts[l].hi < this.floors { ["lifts", "reach " + l, "close"] } else { ["lifts", "faster " + l, "close"] };
+        return this.from_plan();
+    }
+    if this.acts % 3 == 2 { return this.watch_room(3 + random(6)); }
+    if this.can_grow() { ["spot", "floor"] } else { "next" }
+}
+// A tap on a room, or a drag that brings its floor into view first
+fn watch_room(i) {
+    let y = this.screen_y(i / 3 * tall() + 1.0);
+    if y > 0.3 && y < 1.35 { return ["press", screen_x(slot_x(i % 3)), y]; }
+    ["pull", 0.93, 0.8, 0.93, limit(0.8 + (0.75 - y), 0.3, 1.3)]
 }

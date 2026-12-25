@@ -1,11 +1,12 @@
 /* ---- Two sides: you and the computer, or two people at one screen ---- */
 // Player 1 is you. The level's `ahead` is how many moves the computer looks ahead, and 0 for two people. The state has
 // `board`, `turn`, `over`, and `wait`, the seconds the computer still thinks. The game's own play(step) makes a move.
+// A game whose levels have a `rival` (rivals.rhai) gives side_name a function of its own: side_look(player).who
 
 // Whether the computer plays the side whose turn it is
 fn computers() { level().ahead > 0 && this.turn == 2 }
 fn side_name(player) { if level().ahead > 0 { if player == 1 { "You" } else { "The computer" } } else if player == 1 { "Red" } else { "Blue" } }
-fn whose_turn() { if this.computers() { "The computer is thinking" } else if level().ahead > 0 { "Your turn" } else { side_name(this.turn) + "'s turn" } }
+fn whose_turn() { if this.computers() { side_name(2) + " is thinking" } else if level().ahead > 0 { "Your turn" } else { side_name(this.turn) + "'s turn" } }
 
 // For on_tap where a piece is chosen first and then where it goes: `from` is the chosen one, and `rules` as in moves()
 fn choose_move(rules, row, col) {
@@ -36,4 +37,4 @@ fn sides_end() {
     if a == b { return "A draw, " + a + " all."; }
     #{ won: a > b || level().ahead == 0, text: side_name(if a > b { 1 } else { 2 }) + (if a > b && level().ahead > 0 { " win, " } else { " wins, " }) + max(a, b) + " to " + min(a, b) + "." }
 }
-fn sides_told() { this.says + (if this.over { "" } else { this.whose_turn() }) + ". " + side_name(1) + " " + this.side_count(1) + ", " + side_name(2).to_lower() + " " + this.side_count(2) }
+fn sides_told() { let turn = this.says + (if this.over { "" } else { this.whose_turn() }); (if turn == "" { "" } else { turn + ". " }) + side_name(1) + " " + this.side_count(1) + ", " + (if level().ahead > 0 && side_name(2) == "The computer" { "the computer" } else { side_name(2) }) + " " + this.side_count(2) }

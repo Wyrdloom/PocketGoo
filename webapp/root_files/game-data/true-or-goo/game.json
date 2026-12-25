@@ -2,6 +2,7 @@
  "name": "True or Goo",
  "category": "Trivia",
  "order": 3,
+ "demo": true,
  "icon": "scale-balanced",
  "one_a_day": true,
  "description": "Seven goos tell tall tales, and some are pure goo. Swipe right for true and left for goo. 370 facts and a daily ten.",
@@ -48,6 +49,7 @@
   "wrong": "#d23c4e"
  },
  "sounds": {
+  "cheer": {"wave": "noise", "from": 700, "to": 1500, "time": 1.1, "volume": 0.18, "rise": 0.2, "hold": 0.2, "muffle": 2600},
   "tap": {
    "wave": "sine",
    "from": 400,

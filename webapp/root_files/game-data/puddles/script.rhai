@@ -1,8 +1,9 @@
 // Puddles: every goo spreads into a rectangle that covers as many cells as its number.
-// `puddles` is a list of #{ row, col, h, w }. `from` is where a new one starts, and `to` where it reaches so far.
+// `puddles` is a list of #{ row, col, h, w }. `from` is where a new one starts, and `to` where it reaches so far. `answer`
+// is the puddles there have to be, and `tip` what a hint shows.
 
 fn start(puzzle) {
-    #{ rows: puzzle.rows, cols: puzzle.cols, clues: puzzle.clues, puddles: [], from: (), to: () }
+    #{ rows: puzzle.rows, cols: puzzle.cols, clues: puzzle.clues, puddles: [], from: (), to: (), answer: puzzle.solution, tip: (), hints: 0 }
 }
 
 fn box(a, b) {
@@ -40,7 +41,65 @@ fn hues() {
     hues
 }
 
+// The one puddle that's right for a goo
+fn answer_for(clue) { for p in this.answer { if inside(p, clue.row, clue.col) { return p; } } }
+fn same(a, b) { a.row == b.row && a.col == b.col && a.h == b.h && a.w == b.w }
+// How many ways a goo can still spread, with the puddles that are down
+fn ways(clue) {
+    let count = 0;
+    for h in 1..clue.size + 1 {
+        if clue.size % h != 0 { continue; }
+        let w = clue.size / h;
+        for row in max(clue.row - h + 1, 0)..clue.row + 1 {
+            for col in max(clue.col - w + 1, 0)..clue.col + 1 {
+                if row + h > this.rows || col + w > this.cols { continue; }
+                let p = #{ row: row, col: col, h: h, w: w };
+                if this.goos(p).len() != 1 { continue; }
+                let free = true;
+                for other in this.puddles { if meets(p, other) { free = false; break; } }
+                if free { count += 1; }
+            }
+        }
+    }
+    count
+}
+
+// A hint points at a puddle that's wrong, or at the goo with the fewest ways to go. Pressed again, it shows how that one lies
+fn on_button(id) {
+    // (A puzzle begun before there were hints has to look its answer up)
+    if this.answer == () { this.answer = puzzle().solution; }
+    this.from = (); this.to = ();
+    if this.tip != () { if this.tip.more { return false; } this.tip.more = true; this.tip.says = "Its puddle goes here."; sound("idea"); return "keep"; }
+    this.hints = (this.hints ?? 0) + 1;
+    sound("idea");
+    for p in this.puddles {
+        let clue = this.clues[this.which(p)];
+        if this.goos(p).len() != 1 || !same(p, this.answer_for(clue)) { this.tip = #{ at: [clue.row, clue.col], more: false, says: "This puddle can't stay as it is. Press Hint again to see how it lies." }; return "keep"; }
+    }
+    let best = (); let least = 999;
+    for clue in this.clues {
+        let done = false; for p in this.puddles { if inside(p, clue.row, clue.col) { done = true; } }
+        if done { continue; }
+        let n = this.ways(clue);
+        if n < least { least = n; best = clue; }
+    }
+    this.tip = #{ at: [best.row, best.col], more: false, says: if least == 1 { "This goo can spread only one way now." } else { "Try this goo. It has only " + least + " ways to spread." } };
+    "keep"
+}
+// What a demo does: the goo with the fewest ways to go, as a hint finds it, and then its puddle
+fn next_press() {
+    if this.tip == () { this.on_button("hint"); this.hints = 0; return ["wait", 1.1]; }
+    let at = this.tip.at; let clue = this.clues.find(|c| c.row == at[0] && c.col == at[1]); let p = this.answer_for(clue);
+    #{ act: if p.h * p.w == 1 { ["cell", p.row, p.col] } else { ["drag", p.row, p.col, p.row + p.h - 1, p.col + p.w - 1] }, aim: 0.6, rest: 0.3 }
+}
+fn words() {
+    if this.tip != () { return this.tip.says; }
+    let left = this.rows * this.cols; for p in this.puddles { left -= p.h * p.w; }
+    if left == 0 { if this.finished() == false { "It's full, but a red puddle isn't right yet." } else { "Goo from edge to edge!" } } else { "" + left + (if left == 1 { " cell" } else { " cells" }) + " still dry" }
+}
+
 fn add(p) {
+    this.tip = ();
     this.puddles.retain(|other| !meets(p, other));
     this.puddles.push(p);
     this.from = ();
@@ -57,7 +116,7 @@ fn on_tap(row, col) {
     }
     let count = this.puddles.len();
     this.puddles.retain(|p| !inside(p, row, col));
-    if this.puddles.len() < count { return true; }
+    if this.puddles.len() < count { this.tip = (); return true; }
     // A goo of 1 is a puddle by itself.
     for clue in this.clues {
         if clue.row == row && clue.col == col && clue.size == 1 {
@@ -88,7 +147,8 @@ fn finished() {
         if !this.is_right(p) { return false; }
         covered += p.h * p.w;
     }
-    covered == this.rows * this.cols
+    if covered < this.rows * this.cols { return false; }
+    #{ won: true, text: "Solved!" + with_hints(this.hints) }
 }
 
 fn describe(row, col) {
@@ -132,4 +192,8 @@ fn draw() {
         text(p.h * p.w, x, y - 0.012, 0.055, "#ffffff");
         lift(0);
     }
+    if this.tip != () {
+        if this.tip.more { let p = this.answer_for(#{ row: this.tip.at[0], col: this.tip.at[1] }); let a = cell(p.row, p.col); frame(a.x, a.y, a.w * p.w, a.h * p.h, a.w * 0.3, 0.016 + 0.004 * wave(1.6, 0), "hint"); } else { ring_cells([this.tip.at], "hint"); }
+    }
+    draw_nudge(this.words());
 }

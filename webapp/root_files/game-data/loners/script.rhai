@@ -46,6 +46,42 @@ fn is_wrong(found, row, col) {
     false
 }
 
+/* ---- What a demo does: it works the board out. A place that would leave no room in a row, a column, or an area is crossed
+   out, and one that's the last of its row, column, or area gets its loner ---- */
+fn next_press() {
+    let n = this.size;
+    if this.sets == () {
+        this.sets = []; for i in 0..n * 3 { this.sets.push([]); }
+        for r in 0..n { for c in 0..n { for i in [r, n + c, n * 2 + this.areas[r][c]] { this.sets[i].push([r, c]); } } }
+        return ["wait", 1.0];
+    }
+    // (The first tap crosses it out, and the second puts the loner there. Then all that it sees is crossed out)
+    if this.last != () {
+        let at = this.last;
+        if this.marks[at[0]][at[1]] == 1 { return #{ act: ["cell"] + at, aim: 0.1, rest: 0.4 }; }
+        this.last = (); let me = #{ row: at[0], col: at[1], area: this.areas[at[0]][at[1]] };
+        for r in 0..n { for c in 0..n { if this.marks[r][c] == 0 && clash(me, #{ row: r, col: c, area: this.areas[r][c] }) { this.marks[r][c] = 1; } } }
+        sound("cross");
+        return ["wait", 0.5];
+    }
+    let marks = this.marks; let open = this.sets.map(|set| set.filter(|at| marks[at[0]][at[1]] != 1));
+    for set in open { if set.len() == 1 && this.marks[set[0][0]][set[0][1]] == 0 { this.last = set[0]; return #{ act: ["cell"] + set[0], aim: 0.6, rest: 0.05 }; } }
+    let small = open.filter(|set| set.len() > 1); small.sort(|a, b| a.len() - b.len());
+    for set in small { let all = this.all_see(set); if all != () { return #{ act: ["cell"] + all, aim: 0.35, rest: 0.15 }; } }
+    let right = puzzle().solution;
+    for r in 0..n { for c in 0..n { if this.marks[r][c] == 0 && right[r] != c { return #{ act: ["cell", r, c], aim: 0.35, rest: 0.15 }; } } }
+}
+// An empty place that every place in a set shuts out
+fn all_see(set) {
+    for r in 0..this.size { for c in 0..this.size {
+        if this.marks[r][c] != 0 || set.contains([r, c]) { continue; }
+        let me = #{ row: r, col: c, area: this.areas[r][c] }; let all = true;
+        for at in set { if !clash(me, #{ row: at[0], col: at[1], area: this.areas[at[0]][at[1]] }) { all = false; break; } }
+        if all { return [r, c]; }
+    } }
+    ()
+}
+
 fn finished() {
     let found = this.loners();
     if found.len() != this.size { return false; }

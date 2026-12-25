@@ -641,8 +641,45 @@ fn on_frame(seconds) {
     // (Everybody slows down while a finger looks for somebody)
     let speed = if this.still { 0.0 } else if this.aim != () { 0.2 } else if this.fast { 3.0 } else { 1.0 };
     this.part += seconds * setting("pace") * speed;
-    while this.part >= 1.0 && this.phase == "play" { this.part -= 1.0; this.tick(); }
+    while this.part >= 1.0 && this.phase == "play" { this.part -= 1.0; this.tick(); if demo() && this.look_out() { break; } }
     true
+}
+
+/* ---- The demo ---- */
+
+fn watch_start() { this.hush(); this.go_to(by_hand() + 30 + random(400)); this.hush(); this.step = 0; this.turn = (); }
+// Whether somebody just came to where the level's next job belongs. Everybody waits then, as with Pause
+fn look_out() {
+    if this.turn != () || this.step >= this.plan.answer.len() { return false; }
+    let a = this.plan.answer[this.step];
+    if a[0] == "home" { if this.home >= a[1] { this.step += 1; } return false; }
+    if a[0] == "free" { this.turn = a; this.still = true; return true; }
+    for g in this.goos {
+        if g.x != a[1] || abs(g.y - a[2]) > 1 || (a.len() > 3 && a[3] != g.d) || g.want != "" || (g.s != "walk" && g.s != "dig") || g.s == a[0] { continue; }
+        this.turn = [a[0], g.id]; this.still = true;
+        return true;
+    }
+    false
+}
+fn next_press() {
+    if this.phase == "ready" { if this.turn == () { this.turn = false; return ["wait", 2.0]; } this.turn = (); return #{ act: ["spot", "begin"], aim: 0.8, rest: 0.4 }; }
+    if this.phase != "play" { if this.wait < 0.7 { return (); } if this.end_seen != true { this.end_seen = true; return ["wait", 3.0]; } return "next"; }
+    let to = this.turn;
+    if to == () {
+        if this.still { return #{ act: ["spot", "still"], aim: 0.35, rest: 0.2 }; }
+        if !this.fast && this.t > 40 { return #{ act: ["spot", "fast"], aim: 0.5, rest: 0.2 }; }
+        return ();
+    }
+    let was = this.tried == to; this.tried = to;
+    if to[0] == "free" { let at = seen(to[1], to[2]); this.turn = (); this.step += 1; return #{ act: ["press", at[0], at[1]], aim: 0.7, rest: 0.4 }; }
+    let i = -1; for k in 0..this.goos.len() { if this.goos[k].id == to[1] { i = k; } }
+    let g = this.goos[i];
+    if i < 0 || g.want == to[0] || g.s == to[0] || (to[0] == "leaf" && g.leaf) { this.turn = (); this.step += 1; return ["wait", 0.3]; }
+    if this.job != to[0] { this.tried = (); return #{ act: ["spot", "job " + to[0]], aim: 0.7, rest: 0.3 }; }
+    // (In a crowd a finger may get somebody else)
+    let at = this.place(g);
+    if was || this.chosen([at[0], at[1] - 0.025]) != i { this.give(i, to[0]); return ["wait", 0.4]; }
+    #{ act: ["press", at[0], at[1] - 0.025], aim: 0.8, rest: 0.3 }
 }
 
 fn finished() { false }

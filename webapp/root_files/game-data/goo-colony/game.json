@@ -33,6 +33,7 @@
  "daily": false,
  "timer": false,
  "keep": true,
+ "demo": true,
  "start_over": "Start a new colony? You'll lose this one, with everyone in it.",
  "settings": {
   "pebbles": 30,

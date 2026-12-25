@@ -7,6 +7,7 @@ fn on_tap(row, col) { this.digits_tap(row, col) }
 fn on_focus(row, col) { this.digits_tap(row, col) }
 fn on_button(id) { this.digits_button(id) }
 fn lit(id) { id == "notes" && this.noting }
+fn next_press() { this.digits_demo() }
 fn finished() { this.digits == this.solution }
 fn status() { this.digits_status() }
 fn describe(row, col) { this.digits_describe(row, col) }

@@ -140,7 +140,7 @@ fn door_says(d) {
         let words = ""; for i in 0..names.len() { let n = 0; for f in d.foes { if content("foe " + f).name == names[i] { n += 1; } } words += (if i > 0 { " and " } else { "" }) + (if n > 1 { n + " " + names[i] + "s" } else { names[i] }); }
         return words;
     }
-    switch d.kind { "shop" => "Spend your buttons", "rest" => "Mend, or improve a card", _ => "Who could it be?" }
+    switch d.kind { "shop" => if demo() { "Spend buttons" } else { "Spend your buttons" }, "rest" => "Mend, or improve a card", _ => "Who could it be?" }
 }
 fn door_gift(d) { switch d.kind { "hard" => "+ a charm", "keeper" => if this.run.floor < 15 { "+ a charm" } else { "" }, "fight" => switch d.gift { "coins" => "+ 15 buttons", "heart" => "+ 8 hearts", _ => "" }, _ => "" } }
 fn go_in(i) {
@@ -425,6 +425,14 @@ fn odd_can(o) { for f in o[2] { if f[0] == "coins" && f[1] < 0 && this.run.coins
 
 /* ---- Time ---- */
 fn on_frame(seconds) {
+    if !demo() { return this.play_frame(seconds); }
+    // (From a fresh start, whatever was on when Demo was pressed)
+    if this.auto == () { this.demo_begin(); return true; }
+    this.play_frame(seconds);
+    this.demo_turn(seconds);
+    true
+}
+fn play_frame(seconds) {
     if this.talk_frame(seconds) { return true; }
     if this.mode != "battle" { return false; }
     let busy = false;
@@ -592,7 +600,7 @@ fn status() {
     if this.mode == "home" { return "Best climb: floor " + this.known.best + " of 15"; }
     let words = "Floor " + this.run.floor + ". ";
     if this.mode == "battle" { return words + this.run.hp + " hearts, " + this.b.you.bubble + " bubble, " + this.b.drops + " drops. " + this.b.foes.filter(|f| f.hp > 0).map(|f| content("foe " + f.k).name + " " + f.hp).reduce(|a, f| if a == () { f } else { a + ", " + f }, ()); }
-    words + switch this.mode { "doors" => "Choose a door", "prize" => "Choose a prize", "shop" => "A stall", "rest" => "A warm fire", "odd" => "Somebody is here", "pick" => this.pick_verb() + " a card", "landing" => "A landing. Everything is mended", "fallen" => "You slid down to the landing", _ => "The castle is awake!" }
+    words + switch this.mode { "doors" => "Choose a door", "prize" => "Choose a prize", "shop" => "A stall", "rest" => "A warm fire", "odd" => "Somebody is here", "pick" => this.pick_verb() + " a card", "landing" => "A landing. Everything is mended", "fallen" => (if demo() { "Blue" } else { "You" }) + " slid down to the landing", _ => "The castle is awake!" }
 }
 
 /* ---- The castle ---- */
@@ -869,7 +877,7 @@ fn draw_prize() {
     draw_title("Take a card?", "+" + this.prize.coins + " buttons", 0.2);
     if c.len() == 1 { let d = content("charm " + c[0]); rect(0.05, 0.395, 0.9, 0.12, 0.045, "panel"); draw_charm(c[0], 0.065, 0.405, 0.1); text_box(d.name + ": " + d.says, 0.18, 0.405, 0.75, 0.1, 0.04, "ink"); }
     for i in 0..3 { let p = this.three(i, 3); this.draw_one(this.prize.cards[i], 1, -1, p.x, 0.55, p.w, true); }
-    rect(0.1, 1.09, 0.8, 0.075, 0.037, "shade"); text("Your deck has " + this.run.deck.len() + " cards", 0.5, 1.129, 0.041, "light");
+    rect(0.1, 1.09, 0.8, 0.075, 0.037, "shade"); text((if demo() { "Blue's" } else { "Your" }) + " deck has " + this.run.deck.len() + " cards", 0.5, 1.129, 0.041, "light");
     draw_button(#{ x: 0.27, y: 1.3, w: 0.46, h: 0.12 }, "No, Thank You", "off", true);
 }
 fn stall_place(i) { if i < 3 { let p = this.three(i, 3); #{ x: p.x, y: 0.3, w: p.w, h: 0.59 } } else { #{ x: 0.05, y: 0.92 + (i - 3) * 0.172, w: 0.9, h: 0.155 } } }
@@ -895,7 +903,7 @@ fn draw_rest() {
     for k in 0..5 { let a = k * 1.257; solid_can(#{ x: sin(a) * 0.3, y: 0.12, z: -0.6 + cos(a) * 0.3, w: 0.16, h: 0.75, tilt: 78, turn: k * 72, color: "#8a5530", look: "wood" }); }
     for k in 0..3 { solid_ball(#{ x: (k - 1) * 0.2, y: 0.45 + abs(wave(5.0, k)) * 0.08, z: -0.6, w: 0.36, h: 0.75 - abs(k - 1) * 0.25 + wave(7.0, k) * 0.08, color: ["#ff8a3d", "#ffd35e", "#ff6b3d"][k], look: "glow" }); }
     this.draw_you(-1.15, 0.2, 1.1, 50.0, "sleepy", 0.0); solid_goo(#{ name: "tuck", x: 1.15, y: 0, z: 0.0, size: 1.05, turn: -50, color: "#4aa89a", mood: "happy", wears: ["monocle", "moustache"] });
-    this.draw_top(); draw_title("A Warm Fire", "Tuck saved you a seat", 0.11);
+    this.draw_top(); draw_title("A Warm Fire", "Tuck saved " + (if demo() { "Blue" } else { "you" }) + " a seat", 0.11);
     for i in 0..2 { let x = [0.05, 0.52][i]; rect(x, 1.05, 0.43, 0.4, 0.05, "panel"); sign(["heart", "star"][i], x + 0.135, 1.07, 0.16, 0.16, ["heart", "gold"][i]); text(["Rest", "Improve"][i], x + 0.215, 1.275, 0.058, "ink"); text_box(["Mend " + this.rest_much() + " hearts", "Make a card better for good"][i], x + 0.03, 1.31, 0.37, 0.12, 0.041, "ink"); }
 }
 fn draw_odd() {
@@ -915,7 +923,7 @@ fn draw_grid(names, counts, marked) {
     }
 }
 fn draw_pick() {
-    this.look_room(); this.draw_room(this.wing()); plain_rect(0.0, 0.0, 1.0, 1.6, 0.0, "shade");
+    this.look_room(); this.draw_room(this.wing()); plain_rect(-1.6, -0.5, 4.2, 2.6, 0.0, "shade");
     let k = this.deck_kinds();
     text(this.pick_verb() + " a card" + if this.pick.what == "tidy" && this.pick.price == 0 { "" } else { "" }, 0.5, 0.08, 0.07, "light");
     this.draw_grid(k.names, k.counts, this.chosen);
@@ -930,12 +938,12 @@ fn draw_words(c, better) {
     let e = card_of(better); text_box(d.name + " (" + d.cost + "): " + this.words_of(d, 1, -1), 0.05, 1.28, 0.42, 0.15, 0.036, "ink"); sign("arrow", 0.473, 1.33, 0.05, 0.05, "good"); text_box(e.name + " (" + e.cost + "): " + this.words_of(e, 1, -1), 0.535, 1.28, 0.42, 0.15, 0.036, "good");
 }
 fn draw_over() {
-    plain_rect(0.0, 0.0, 1.0, 1.6, 0.0, "#17103af2");
+    plain_rect(-1.6, -0.5, 4.2, 2.6, 0.0, "#17103af2");
     let deck = this.over_it == "deck"; let known = content("cards") + this.opened("card");
-    if deck { let k = this.deck_kinds(); text("Your Deck", 0.5, 0.075, 0.07, "light"); this.draw_grid(k.names, k.counts, this.look_at); }
+    if deck { let k = this.deck_kinds(); text(if demo() { "Blue's Deck" } else { "Your Deck" }, 0.5, 0.075, 0.07, "light"); this.draw_grid(k.names, k.counts, this.look_at); }
     else {
         let all = this.book_kinds(); text("Book of Cards", 0.5, 0.055, 0.062, "light");
-        let next = this.next_open(); let words = if next == () { "You've opened everything" } else { "Next: " + (switch next[1] { "card" => "a card", "charm" => "a charm", _ => content("bags")[next[2]].name }) + ", in " + (next[0] - this.known.sparks) + (if next[0] - this.known.sparks == 1 { " battle" } else { " battles" }) };
+        let next = this.next_open(); let words = if next == () { if demo() { "Everything is open" } else { "You've opened everything" } } else { "Next: " + (switch next[1] { "card" => "a card", "charm" => "a charm", _ => content("bags")[next[2]].name }) + ", in " + (next[0] - this.known.sparks) + (if next[0] - this.known.sparks == 1 { " battle" } else { " battles" }) };
         text(words, 0.5, 0.115, 0.04, "gold");
         for i in 0..all.len() { let p = grid_place(i, all.len()); if known.contains(all[i]) { if all[i] == this.look_at { rect(p.x - 0.007, p.y - 0.007, p.w + 0.014, p.w * 1.42 + 0.014, 0.02, "gold"); } this.draw_one(all[i], 1, -1, p.x, p.y, p.w, true); } else { rect(p.x, p.y, p.w, p.w * 1.42, 0.014, "#3b3263"); sign("star", p.x + p.w * 0.25, p.y + p.w * 0.45, p.w * 0.5, p.w * 0.5, "off"); } }
     }
@@ -970,7 +978,7 @@ fn draw_home() {
     draw_title("Deck of Goos", if this.known.wins > 0 { "The King played " + this.known.wins + (if this.known.wins == 1 { " time" } else { " times" }) } else if this.known.best > 0 { "Best climb: floor " + this.known.best + " of 15" } else { "Fifteen floors, and a King who won't come down" }, 0.03);
     if this.known.wins > 0 { draw_button(#{ x: 0.25, y: 0.815, w: 0.5, h: 0.095 }, "Hard: " + this.crown_name(), "king", true); }
     let bags = this.bags();
-    if bags.len() > 1 { for i in 0..bags.len() { let p = this.three(i, bags.len()); let b = content("bags")[bags[i]]; let on = bags[i] == this.known.bag; rect(p.x, 0.93, p.w, 0.25, 0.045, if on { "gold" } else { "panel" }); goo(#{ name: "bag" + i, x: p.x + p.w / 2.0 - 0.055, y: 0.945, size: 0.11, color: b.goo }); text(b.name, p.x + p.w / 2.0, 1.085, 0.04, "ink"); text_box(b.says, p.x + 0.015, 1.105, p.w - 0.03, 0.07, 0.033, "ink"); } }
+    if bags.len() > 1 { for i in 0..bags.len() { let p = this.three(i, bags.len()); let b = content("bags")[bags[i]]; let on = bags[i] == this.known.bag; rect(p.x, 0.93, p.w, 0.25, 0.045, if on { "gold" } else { "panel" }); goo(#{ name: "bag" + i, x: p.x + p.w / 2.0 - 0.055, y: 0.945, size: 0.11, color: b.goo }); text(if demo() && b.name == "Your Bag" { "Blue's Bag" } else { b.name }, p.x + p.w / 2.0, 1.085, 0.04, "ink"); text_box(b.says, p.x + 0.015, 1.105, p.w - 0.03, 0.07, 0.033, "ink"); } }
     let waits = this.run != ();
     draw_button(#{ x: 0.2, y: 1.215, w: 0.6, h: 0.15 }, if waits { "On to Floor " + this.run.floor } else { "Climb" }, "good", true);
     if waits { draw_button(#{ x: 0.04, y: 1.4, w: 0.45, h: 0.11 }, "New Climb", "off", true); }
@@ -991,13 +999,185 @@ fn draw_between() {
         draw_button(#{ x: 0.25, y: 1.36, w: 0.5, h: 0.14 }, "Go Home", "good", true); return;
     }
     this.draw_top();
-    if this.mode == "landing" { draw_title("A Landing!", "All your hearts are mended", 0.14); rect(0.08, 1.06, 0.84, 0.17, 0.05, "panel"); text_box("If you fall, you only slide back to here.", 0.12, 1.075, 0.76, 0.14, 0.048, "ink"); draw_button(#{ x: 0.25, y: 1.3, w: 0.5, h: 0.14 }, "Climb On", "good", true); return; }
+    if this.mode == "landing" { draw_title("A Landing!", "All " + (if demo() { "Blue's" } else { "your" }) + " hearts are mended", 0.14); rect(0.08, 1.06, 0.84, 0.17, 0.05, "panel"); text_box(if demo() { "A fall only slides back to here." } else { "If you fall, you only slide back to here." }, 0.12, 1.075, 0.76, 0.14, 0.048, "ink"); draw_button(#{ x: 0.25, y: 1.3, w: 0.5, h: 0.14 }, "Climb On", "good", true); return; }
     draw_title("Whoops, a Slide!", "Down to " + if this.wing() == 0 { "the front door" } else { "the last landing" }, 0.14);
-    rect(0.05, 0.995, 0.9, 0.2, 0.05, "panel"); text("You keep your deck and your charms.", 0.5, 1.045, 0.041, "ink"); text("+6 hearts, from getting up again", 0.5, 1.095, 0.041, "good"); text("-" + (this.lost) + " buttons, lost on the way down", 0.5, 1.145, 0.041, "bad");
+    rect(0.05, 0.995, 0.9, 0.2, 0.05, "panel"); text(if demo() { "Blue keeps the deck and the charms." } else { "You keep your deck and your charms." }, 0.5, 1.045, 0.041, "ink"); text("+6 hearts, from getting up again", 0.5, 1.095, 0.041, "good"); text("-" + (this.lost) + " buttons, lost on the way down", 0.5, 1.145, 0.041, "bad");
     draw_button(#{ x: 0.2, y: 1.24, w: 0.6, h: 0.14 }, "Climb Again", "good", true); draw_button(#{ x: 0.29, y: 1.41, w: 0.42, h: 0.1 }, "End This Climb", "off", true);
 }
 fn draw() {
     switch this.mode { "home" => this.draw_home(), "doors" => this.draw_doors(), "battle" => this.draw_battle(), "prize" => this.draw_prize(), "shop" => this.draw_shop_room(), "rest" => this.draw_rest(), "odd" => this.draw_odd(), "pick" => this.draw_pick(), _ => this.draw_between() }
     if this.over_it != "" { this.draw_over(); }
+    if demo() { this.draw_aim(); }
     this.draw_talk();
+}
+
+/* ---- A demo: it climbs the castle at the highest crown, a bag after another, and points at each choice before it makes it ---- */
+fn demo_begin() {
+    let game = start(());
+    // (Everything is open, and it plays the hardest there is)
+    game.known.sparks = 90; game.known.crown = 5; game.known.crown_at = 5;
+    game.auto = #{ t: 0.0, aim: "", climbs: 0, home: 0, looked: false, peek: 0 };
+    this = game;
+}
+
+fn demo_turn(seconds) {
+    this.auto.t += seconds;
+    if this.talking() {
+        this.auto.aim = "";
+        if this.auto.t > 2.0 { this.auto.t = 0.0; this.go_on(); }
+        return;
+    }
+    if this.mode == "battle" && this.over_it == "" && (this.b.phase != "you" || this.wait > 0.0 || this.b.act != ()) { this.auto.t = 0.0; this.auto.aim = ""; return; }
+    if this.auto.aim == "" {
+        let rest = switch this.mode { "battle" => 0.3, "won" | "landing" | "fallen" => 3.0, _ => 0.7 };
+        if this.auto.t < rest { return; }
+        this.auto.aim = this.demo_choose(); this.auto.t = 0.0;
+        return;
+    }
+    if this.auto.t < (if this.mode == "battle" { 0.65 } else { 1.0 }) { return; }
+    let id = this.auto.aim;
+    this.auto.aim = ""; this.auto.t = 0.0;
+    this.on_spot(id);
+}
+
+// A gold frame around what it's about to press
+fn draw_aim() {
+    if this.auto == () || this.auto.aim == "" || this.talking() { return; }
+    for s in this.spots() {
+        if s.id == this.auto.aim { frame(s.x - 0.006, s.y - 0.006, s.w + 0.012, s.h + 0.012, 0.035, 0.009 + abs(wave(3.0, 0)) * 0.004, "gold"); return; }
+    }
+}
+
+// How good a card is to have
+fn demo_rank(c) {
+    let all = ["grumble", "poke", "bubble", "breath", "tea", "coat", "bump", "quick", "hop", "shoo", "jump", "bop", "glue", "tickle", "dew", "slide", "scarf", "sprout", "roll", "spit", "splat", "bigbubble", "sneeze", "wrap", "laugh", "stew", "twin", "elbow", "party", "rush", "snowball", "pep", "flop", "mist", "spring", "mirror", "nest", "swamp", "fountain", "brave", "rain"];
+    let at = all.index_of(plain_name(c));
+    (if at < 0 { 9 } else { at }) * 2 + if is_better(c) { 6 } else { 0 }
+}
+// What a card in hand is worth now, against a foe, with so much coming at you
+fn demo_worth(card, foe, need) {
+    let d = card_of(card[0]); let size = card[1]; let b = this.b; let you = b.you;
+    let many = this.up_foes().len(); let hp = foe.hp + foe.bubble; let early = min(hp / 25.0, 3.0);
+    let sum = 0.0;
+    for f in d.fx {
+        let n = much(f, size); let kind = f[0]; let hit = -1;
+        switch kind {
+            "hit" => { hit = (n + you.pep + this.grown(card[2])) * if f.len() > 2 { f[2] } else { 1 }; }
+            "all" => { hit = n + you.pep; }
+            "bump" => { hit = you.bubble * n + you.pep; }
+            "rush" => { hit = (b.played + 1) * n + you.pep; }
+            "party" => { hit = b.squishes * n + you.pep; }
+            _ => {}
+        }
+        if hit >= 0 {
+            if foe.tickle > 0 { hit = hit * 3 / 2; }
+            sum += (min(hit, hp) + if hit >= hp { 8 } else { 0 }) * if kind == "all" { many } else { 1 } * 1.0;
+            continue;
+        }
+        sum += switch kind {
+            "bubble" => min(n, max(need, 0)) * 1.15,
+            "goop" => min(n * 2, hp) * 1.0,
+            "goopall" => min(n * 2, hp) * many * 1.0,
+            "tickle" | "tickleall" => 3.0,
+            "sleepy" | "sleepyall" => if need > 0 { 4.0 } else { 1.0 },
+            "pep" => n * 4.0 * early,
+            "thorns" => n * 2.0 * early,
+            "nest" => n * 1.8 * early,
+            "mist" => n * 3.5 * early * many,
+            "spring" => 5.0 * early,
+            "draw" => 3.0 * n,
+            "drops" => 12.0,
+            "mend" => n * 1.0,
+            "extra" | "twin" => 3.0,
+            "sweep" => 0.5,
+            _ => 0.0
+        };
+    }
+    sum
+}
+fn demo_fight() {
+    let b = this.b; let hand = b.hand;
+    // Two alike squish, the best pair first
+    if b.squish_left > 0 {
+        let best = -1; let one = -1; let two = -1;
+        for i in 0..hand.len() { for j in 0..i { if this.alike(i, j) { let worth = demo_rank(hand[i][0]) + hand[i][1] * 20; if worth > best { best = worth; one = i; two = j; } } } }
+        if one >= 0 { return if b.pick == one { "h" + two } else if b.pick == two { "h" + one } else { "h" + one }; }
+    }
+    // The foe with the least hearts goes first
+    let at = -1; let coming = 0;
+    for i in this.up_foes() {
+        if at < 0 || b.foes[i].hp < b.foes[at].hp { at = i; }
+        for p in b.foes[i].plan { if p[0] == "hit" { coming += this.after_tickle(b.foes[i], p[1]) * if p.len() > 2 { p[2] } else { 1 }; } }
+    }
+    let need = coming - b.you.bubble;
+    let best = 0.2; let card = -1;
+    for i in 0..hand.len() {
+        if !this.can_afford(i) { continue; }
+        let worth = this.demo_worth(hand[i], b.foes[at], need) / max(card_of(hand[i][0]).cost * 1.0, 0.3);
+        if worth > best { best = worth; card = i; }
+    }
+    if card < 0 { "end" } else if b.pick == card { "e" + at } else { "h" + card }
+}
+fn demo_choose() {
+    let auto = this.auto;
+    // A look at the deck or the book: a card of it, and back
+    if this.over_it != "" {
+        this.auto.peek += 1;
+        return if this.auto.peek == 1 { "d3" } else { "shut" };
+    }
+    let run = this.run;
+    let share = if run == () { 1.0 } else { run.hp * 1.0 / run.most };
+    switch this.mode {
+        "home" => {
+            this.auto.home += 1;
+            let bags = this.bags(); let bag = bags[auto.climbs % bags.len()];
+            if this.auto.home == 1 { this.auto.peek = 0; return "book"; }
+            if this.auto.home == 2 { return "bag" + bag; }
+            "climb"
+        }
+        "doors" => {
+            if !this.auto.looked && run.floor >= 2 { this.auto.looked = true; this.auto.peek = 0; return "deck"; }
+            let best = -1; let at = 0;
+            for i in 0..this.doors.len() {
+                let want = switch this.doors[i].kind {
+                    "rest" => if share < 0.8 { 9 } else { 6 },
+                    "hard" => if share > 0.75 { 8 } else { 0 },
+                    "shop" => if run.coins > 75 { 7 } else { 1 },
+                    "odd" => 5,
+                    _ => if share < 0.4 { 2 } else { 6 }
+                };
+                if want >= best { best = want; at = i; }
+            }
+            "in" + at
+        }
+        "battle" => this.demo_fight(),
+        "prize" => {
+            if this.prize.charms.len() == 3 { return "charm0"; }
+            let best = -1; let at = 0;
+            for i in 0..3 { let c = this.prize.cards[i]; let worth = demo_rank(c) + if run.deck.contains(c) { 12 } else { 0 }; if worth > best { best = worth; at = i; } }
+            if demo_rank(this.prize.cards[at]) > 20 && run.deck.len() < 22 { "take" + at } else { "pass" }
+        }
+        "shop" => {
+            for i in 0..this.stall.len() {
+                let s = this.stall[i];
+                if s.sold || s.price > run.coins { continue; }
+                if (s.kind == "charm" || s.kind == "tidy") || (s.kind == "card" && demo_rank(s.id) > 50) || (s.kind == "soup" && share < 0.6) { return "buy" + i; }
+            }
+            "on"
+        }
+        "rest" => if share < 0.6 { "mend" } else { "better" },
+        "odd" => { let o = content("odds")[this.odd]; for i in 0..o.choices.len() { if this.odd_can(o.choices[i]) { return "odd" + i; } } "odd0" }
+        "pick" => {
+            if this.chosen != "" { return "do"; }
+            let names = this.deck_kinds().names; let best = -1000; let at = -1;
+            for i in 0..names.len() {
+                if !this.may_pick(names[i]) { continue; }
+                let worth = if this.pick.what == "tidy" { -demo_rank(names[i]) } else { demo_rank(names[i]) };
+                if worth > best { best = worth; at = i; }
+            }
+            if at < 0 { "back" } else { "d" + at }
+        }
+        "won" => { this.auto.climbs += 1; this.auto.home = 0; this.auto.looked = false; "leave" }
+        _ => "up"
+    }
 }

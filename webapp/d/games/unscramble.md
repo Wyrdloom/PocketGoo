@@ -26,12 +26,12 @@ Each letter tile can be used once in a word.
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/unscramble/3.webp" ratio="0.833">
 
-Find the number of words shown to win. One word uses every letter.
+Fill all the places to win. One word uses every letter, and it counts as three.
 
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/unscramble/4.webp" ratio="0.833">
 
-**Mix** moves the letters around, which often helps.
+**Mix** moves the letters around, which often helps. **Hint** gives the start of a word that's still to find.
 
 </app-guide-step>
 </app-guide>
@@ -44,7 +44,7 @@ Everyone gets the same daily puzzle, and a new one starts at midnight. Press **N
 
 ## Controls
 
-On a keyboard: type a word and press Enter. Press Backspace to take back a letter.
+On a keyboard: type a word and press Enter. Press Backspace to take back a letter, and ? for a hint.
 
 With a controller, on a phone or a computer: move with the stick or D-pad and press A to choose a letter. Press Y to enter the word, and B to take back a letter. Start pauses.
 

@@ -10,12 +10,15 @@
         "Walk to the barn to sell everything you carry.",
         "Spend your coins on a wider cut, a larger basket, or faster feet, with the buttons at the bottom.",
         "Stand by a signpost to pay for a new field. Crops there are worth more.",
+        "Visitors stop in the yard and show what they'd like. Walk up to them with enough in your basket, and they pay three times what the barn does.",
         "What you cut grows back. Open all the fields and fill the order on the barn to finish the farm."
     ],
     "tips": [
         "Buy a larger basket first, and you'll walk to the barn less.",
         "Go up and down a field, as if you were mowing a lawn.",
         "Crops grow back while you're selling, so there's always something ripe.",
+        "Look for a star over the fields. The plant under it is golden, and worth a pocketful of coins.",
+        "Every three visitors you help, and every farm you finish, bring a chick who follows you around.",
         "The order asks for each kind of crop, so don't only cut the best one."
     ],
     "keys": "Walk with the arrow keys or W, A, S, D. 1, 2, and 3 buy upgrades.",
@@ -32,7 +35,14 @@
     "daily": false,
     "timer": false,
     "keep": true,
+    "demo": true,
     "start_over": "Go back to the first farm? You'll lose your coins and upgrades.",
+    "content": {
+        "visitors": [
+            { "color": "warn", "wears": ["chef_hat"] }, { "color": "bush", "wears": ["straw_hat"] }, { "color": "berry", "wears": ["glasses"] },
+            { "color": "roof", "wears": ["top_hat", "moustache"] }, { "color": "petal", "wears": ["bow"] }, { "color": "sprout", "wears": ["bunny_ears"] }
+        ]
+    },
     "settings": {},
     "colors": {
         "sky": "#55aef0",
@@ -74,6 +84,10 @@
         "swish": "#ffffff70"
     },
     "sounds": {
+        "hello": { "wave": "sine", "from": 520, "to": 700, "time": 0.14, "volume": 0.25 },
+        "shine": { "wave": "triangle", "from": 1200, "to": 1700, "time": 0.25, "volume": 0.18 },
+        "golden": { "wave": "triangle", "from": 700, "to": 1500, "time": 0.4, "volume": 0.4 },
+        "cheep": { "wave": "sine", "from": 1500, "to": 2100, "time": 0.1, "volume": 0.25 },
         "cut": {
             "wave": "sawtooth",
             "from": 700,

@@ -1,6 +1,7 @@
 {
  "name": "Shadow Goo",
  "order": 0,
+ "demo": true,
  "icon": "lightbulb",
  "category": "Puzzle",
  "description": "Turn a pile of odd things in the lamplight until its shadow makes a picture, and watch the picture wake up. 40 shadows, then more.",

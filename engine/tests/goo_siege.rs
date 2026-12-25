@@ -362,6 +362,23 @@ fn a_sling_held_when_the_game_was_saved_is_let_go() {
     assert!(num(&later.state(), "angle") > was, "the keys don't aim");
 }
 
+/// Out of goos, two more go on with what's still standing, for one star.
+#[test]
+fn two_goos_more_go_on_with_the_stage_as_it_is() {
+    let mut game = stage(3);
+    shoot(&mut game, 0, 5.0, 0.6);
+    let before = foes(&game.state()).len();
+    assert!(before > 0);
+    game.act(&json!(["set", { "ammo": [0, 0, 0, 0, 0], "phase": "lost", "wait": 0.0, "losses": 1 }])).unwrap();
+    let things = all_things(&game.state()).len();
+    game.act(&json!(["spot", "more"])).unwrap();
+    let state = game.state();
+    assert_eq!((&state["phase"], ammo(&state)[0], &state["helped"]), (&json!("aim"), 2, &json!(true)));
+    assert_eq!((foes(&state).len(), all_things(&state).len()), (before, things));
+    shoot(&mut game, 0, 60.0, 0.1);
+    assert_eq!(ammo(&game.state())[0], 1);
+}
+
 #[test]
 fn a_game_saved_before_the_lands_keeps_its_stars() {
     let mut game = open("goo-siege", 0, 1).unwrap();

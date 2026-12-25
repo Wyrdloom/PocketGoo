@@ -1,6 +1,7 @@
 {
  "name": "Goo of the Day",
  "order": 0,
+ "demo": true,
  "icon": "sun",
  "description": "One tiny challenge a day, the same for everybody: a shadow, a word, a bridge, and more. Build a streak and meet a new goo daily.",
  "keywords": "daily puzzle, daily challenge, puzzle of the day, streak, quick game, one minute game, brain teaser, mini games, 3d",

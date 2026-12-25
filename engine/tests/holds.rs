@@ -2,7 +2,7 @@
 //! it plays on just as if the finger had been lifted.
 
 mod common;
-use common::{games, open, read, spot_at};
+use common::{games, many, open, read, spot_at};
 use fabric_engine_web::{Player, PointerPhase, Random};
 use serde_json::{Value, json};
 
@@ -55,7 +55,8 @@ fn changed(a: &Value, b: &Value) -> Vec<String> {
 }
 
 /// What goes on by itself after a press from one place to another was saved halfway, if anything does.
-fn goes_on(id: &str, (level, seed, saved): &(usize, u64, String), from: (f32, f32), to: (f32, f32)) -> Result<Option<String>, String> {
+/// `idle` is how the game stands a moment later with no finger there.
+fn goes_on(id: &str, (level, seed, saved): &(usize, u64, String), idle: &Value, from: (f32, f32), to: (f32, f32)) -> Result<Option<String>, String> {
     let reopen = |saved: &str| -> Result<Player, String> {
         let mut player = open(id, *level, *seed)?;
         player.set_today(20_800);
@@ -78,11 +79,7 @@ fn goes_on(id: &str, (level, seed, saved): &(usize, u64, String), from: (f32, f3
     // What holds: it's there while the finger is down, and as it was before once it's lifted
     let lifted = changed(&before, &after);
     // (What changes with no finger there at all only happened to come back)
-    let mut idle = reopen(saved)?;
-    for _ in 0..4 {
-        idle.frame(0.02)?;
-    }
-    let moves = changed(&before, &idle.state());
+    let moves = changed(&before, idle);
     let holds: Vec<String> = changed(&before, &held).into_iter().filter(|key| !lifted.contains(key) && !moves.contains(key)).collect();
     if holds.is_empty() {
         return Ok(None);
@@ -99,53 +96,51 @@ fn goes_on(id: &str, (level, seed, saved): &(usize, u64, String), from: (f32, f3
         Ok(player.state())
     };
     let (kept, free) = (on(&half)?, on(&let_go.to_string())?);
-    // (A game may also let go for the finger, just as if it had been lifted there)
-    if changed(&kept, &on(&up)?).is_empty() {
+    let other: Vec<String> = changed(&kept, &free).into_iter().filter(|key| !holds.contains(key)).collect();
+    // (A game may also let go for the finger, just as if it had been lifted there. Few get this far, and playing on takes time)
+    if other.is_empty() || changed(&kept, &on(&up)?).is_empty() {
         return Ok(None);
     }
-    let other: Vec<String> = changed(&kept, &free).into_iter().filter(|key| !holds.contains(key)).collect();
-    Ok((!other.is_empty()).then(|| format!("{} held on, and changed {}", holds.join(", "), other.join(", "))))
+    Ok(Some(format!("{} held on, and changed {}", holds.join(", "), other.join(", "))))
 }
 
 #[test]
 fn nothing_held_when_a_game_was_saved_goes_on_by_itself() {
-    let wrong = std::sync::Mutex::new(Vec::new());
-    let all = std::sync::Mutex::new(games());
-    std::thread::scope(|scope| {
-        for _ in 0..4 {
-            scope.spawn(|| {
-                loop {
-                    let Some((id, _)) = all.lock().unwrap().pop() else { break };
-                    if !read(&id, "script.rhai").contains("fn on_frame") {
-                        continue;
-                    }
-                    let mut random = Random::new(7);
-                    let mut seen = std::collections::BTreeMap::new();
-                    for (n, moment) in moments(&id).iter().enumerate() {
-                        let mut player = open(&id, moment.0, moment.1).unwrap();
-                        player.restore(&moment.2).unwrap();
-                        let high = player.height();
-                        for press in 0..14 {
-                            let from = if press % 3 == 0 && !player.spots().is_empty() { spot_at(&player, random.below(player.spots().len())) } else { (random.part() as f32, random.part() as f32 * high) };
-                            // (Some to the edge, where a drag takes the view along)
-                            let to = if press % 5 == 4 { (0.97, from.1) } else if press % 2 == 0 { (from.0 + 0.3 * (random.part() as f32 - 0.5), from.1 + 0.3 * (random.part() as f32 - 0.5)) } else { from };
-                            match goes_on(&id, moment, from, to) {
-                                Ok(None) => {}
-                                Ok(Some(what)) => *seen.entry(what).or_insert((n, from, to, 0)) = (n, from, to, press),
-                                Err(error) => {
-                                    seen.insert(error, (n, from, to, press));
-                                }
-                            }
-                        }
-                    }
-                    for (what, (n, from, to, _)) in seen {
-                        wrong.lock().unwrap().push(format!("{id}, moment {n}, {from:.2?} to {to:.2?}: {what}"));
+    let all = games();
+    let wrong = many(all.len(), |i| {
+        let id = &all[i].0;
+        if !read(id, "script.rhai").contains("fn on_frame") {
+            return Vec::new();
+        }
+        let mut random = Random::new(7);
+        let mut seen = std::collections::BTreeMap::new();
+        for (n, moment) in moments(id).iter().enumerate() {
+            let mut player = open(id, moment.0, moment.1).unwrap();
+            player.restore(&moment.2).unwrap();
+            let high = player.height();
+            let idle = {
+                let mut player = open(id, moment.0, moment.1).unwrap();
+                player.set_today(20_800);
+                player.restore(&moment.2).unwrap();
+                for _ in 0..4 {
+                    player.frame(0.02).unwrap();
+                }
+                player.state()
+            };
+            for press in 0..14 {
+                let from = if press % 3 == 0 && !player.spots().is_empty() { spot_at(&player, random.below(player.spots().len())) } else { (random.part() as f32, random.part() as f32 * high) };
+                // (Some to the edge, where a drag takes the view along)
+                let to = if press % 5 == 4 { (0.97, from.1) } else if press % 2 == 0 { (from.0 + 0.3 * (random.part() as f32 - 0.5), from.1 + 0.3 * (random.part() as f32 - 0.5)) } else { from };
+                match goes_on(id, moment, &idle, from, to) {
+                    Ok(None) => {}
+                    Ok(Some(what)) | Err(what) => {
+                        seen.insert(what, (n, from, to));
                     }
                 }
-            });
+            }
         }
+        seen.into_iter().map(|(what, (n, from, to))| format!("{id}, moment {n}, {from:.2?} to {to:.2?}: {what}")).collect()
     });
-    let mut wrong = wrong.into_inner().unwrap();
-    wrong.sort();
+    let wrong: Vec<String> = wrong.into_iter().flatten().collect();
     assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
 }

@@ -1,7 +1,7 @@
 // Five a Day: five questions, four answers each. The first answer in the content is the right one.
 
 fn start(puzzle) {
-    let list = shuffled(content("questions"));
+    let list = shuffled(content(if demo() { "demo" } else { "questions" }));
     list.truncate(setting("rounds"));
     let asked = [];
     for item in list { asked.push(#{ question: item.name, right: item.answers[0], answers: shuffled(item.answers) }); }
@@ -35,7 +35,44 @@ fn on_button(id) { this.round += 1; this.picked = ""; true }
 
 fn score() { this.right }
 
+// The demo: it reads the question, settles on an answer, and taps it
+fn on_frame(seconds) {
+    if !demo() { return false; }
+    if !(this.demoing ?? false) { this.demo_new(); return true; }
+    this.demo_wait -= seconds;
+    if this.demo_wait > 0.0 { return true; }
+    let last = this.round + 1 >= this.asked.len();
+    if this.picked == "" {
+        if this.demo_aim == "" { this.demo_aim = this.now().right; this.demo_wait = 1.0; }
+        else { this.demo_aim = ""; this.on_spot(this.now().right); this.demo_wait = 1.7; }
+    } else if !last {
+        if this.demo_aim == "" { this.demo_aim = "next"; this.demo_wait = 0.5; }
+        else { this.demo_aim = ""; this.on_button("next"); this.demo_wait = 0.9 + random() * 0.5; }
+    } else if this.demo_aim == "" {
+        this.demo_aim = "end"; this.demo_wait = 4.0;
+        fireworks(["goo1", "goo2", "goo3", "goo4"], 0.2); sound("right");
+    } else { this.demo_new(); }
+    true
+}
+
+// A new game for the demo, from the start, wherever the last one had got to
+fn demo_new() {
+    let fresh = start(());
+    for k in fresh.keys() { this[k] = fresh[k]; }
+    this.demoing = true; this.demo_aim = ""; this.demo_wait = 1.0;
+}
+
+// What the demo is about to tap, ringed, and its end card
+fn demo_marks() {
+    if !demo() || (this.demo_aim ?? "") == "" { return; }
+    if this.demo_aim == "end" { draw_card(#{ title: "All done!", good: true, goo: "host", says: "" + this.right + " of " + this.asked.len() + " right." }, []); return; }
+    if this.demo_aim == "next" { frame(0.285, 0.985, 0.43, 0.16, 0.05, 0.012, "ink"); return; }
+    let i = this.now().answers.index_of(this.demo_aim);
+    frame(0.04, 0.31 + i * 0.165, 0.92, 0.165, 0.04, 0.012, "tool");
+}
+
 fn finished() {
+    if demo() { return false; }
     if this.picked == "" || this.round + 1 < this.asked.len() { return false; }
     #{ won: true, text: "You got " + this.right + " of " + this.asked.len() + "." }
 }
@@ -60,4 +97,5 @@ fn draw() {
         if said && answer == now.right { sign("check", 0.088 + x, y + 0.042, 0.058, 0.058, "#ffffff"); } else if said && answer == this.picked { sign("cross", 0.09 + x, y + 0.044, 0.054, 0.054, "#ffffff"); } else { text(["A", "B", "C", "D"][i], 0.117 + x, y + 0.073, 0.06, "#ffffff"); }
         text_box(answer, 0.185, y + 0.01, 0.73, 0.125, 0.065, "ink");
     }
+    this.demo_marks();
 }

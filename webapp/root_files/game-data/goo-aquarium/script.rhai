@@ -6,7 +6,8 @@
 
 fn start(puzzle) {
     #{ screen: "tank", goos: [new_goo(0, 0.3, 0.6)], pals: #{}, decor: [], own: #{ weed: 1, chest: 1 }, coins: 20, goal: 0, fed: 0, flakes: [], bubbles: [], picked: -1, moving: -1, dragging: false, page: 0,
-       sand: 0, water: 0, night: false, time: 0.0, note: "", note_time: 0.0, avg: 0.0, last_seen: (), away: (), talk: [], said: 0, told: [] }
+       sand: 0, water: 0, night: false, time: 0.0, note: "", note_time: 0.0, avg: 0.0, last_seen: (), away: (), talk: [], said: 0, told: [],
+       visitor: (), visit_in: 30.0, met: [] }
 }
 fn new_goo(kind, x, z) { #{ kind: kind, name: content("kinds")[kind].name, grow: 0.0, egg: 9.0, full: 0.0, habit: false, x: x, y: 0.55, z: z, to: (), does: "look", left: 1.0, time: 0.0, turn: 0.0, pal: -1, coin: 8.0, glad: 0.0, told: false } }
 
@@ -106,7 +107,10 @@ fn choose(i) {
     this.goos[i] = g;
 }
 
+// The first goos grow up sooner, so there's something new to see from early on
+fn grow_seconds() { [200.0, 300.0, 400.0, 500.0, 600.0][min(this.count_of("grown"), 4)] }
 fn live_on(seconds) {
+    let slow = this.grow_seconds();
     for i in 0..this.goos.len() {
         let g = this.goos[i];
         if g.egg > 0.0 {
@@ -119,7 +123,7 @@ fn live_on(seconds) {
         g.time += seconds; g.left -= seconds;
         g.full = max(g.full - seconds / 150.0, 0.0);
         g.glad = max(g.glad - seconds, 0.0);
-        g.grow = min(g.grow + seconds / 600.0, 1.0);
+        g.grow = min(g.grow + seconds / slow, 1.0);
         g.coin -= seconds * (0.7 + g.full * 0.6);
         if g.coin <= 0.0 {
             g.coin = 22.0 + random() * 12.0;
@@ -193,6 +197,47 @@ fn played(a, b) {
     this.pals[key] = n;
     if n == 3 { let one = this.goos[this.who_is(a)].name; let two = this.goos[this.who_is(b)].name; this.say_so(one + " and " + two + " are friends now!"); sound("love"); this.coins += 5; }
 }
+/* ---- Visitors ---- */
+// Now and then somebody from the sea dives in, swims across, and leaves again. `visitor` is #{ k: who, t: how long they've been
+// here, way: 1 or -1, got: whether they were tapped }, and `met` has everyone who was. Nothing is lost when one swims by
+
+fn visit_long() { 17.0 }
+fn visit_on(seconds) {
+    if this.met == () { this.met = []; this.visit_in = 30.0; }
+    if this.visitor != () { this.visitor.t += seconds; if this.visitor.t >= visit_long() { this.visitor = (); this.visit_in = 35.0 + random() * 25.0; } return; }
+    if this.count_of("hatch") == 0 { return; }
+    this.visit_in -= seconds;
+    if this.visit_in > 0.0 { return; }
+    let all = content("visitors"); let fresh = [];
+    for i in 0..all.len() { if !this.met.contains(i) { fresh.push(i); } }
+    this.visitor = #{ k: if fresh.len() > 0 { fresh[random(fresh.len())] } else { random(all.len()) }, t: 0.0, way: if random(2) == 0 { 1.0 } else { -1.0 }, got: false };
+    sound("splash");
+}
+fn visitor_at() { let p = this.visitor.t / visit_long(); #{ x: this.visitor.way * (p * 5.8 - 2.9), y: 7.7 - sin(p * 3.14159265) * 4.2 + sin(this.visitor.t * 1.7) * 0.12, z: 0.75 } }
+fn greet() {
+    if this.visitor == () || this.visitor.got { return; }
+    this.visitor.got = true;
+    let all = content("visitors"); let who = all[this.visitor.k]; let gift = 5;
+    let words = who.name + " " + who.does;
+    if !this.met.contains(this.visitor.k) {
+        this.met.push(this.visitor.k); gift = 10;
+        words = (if demo() { "This is " } else { "You met " }) + who.name + "! " + this.met.len() + " of " + all.len();
+        if this.met.len() == all.len() { gift = 60; words = (if demo() { "Met all " } else { "You've met all " }) + all.len() + " visitors!"; }
+    }
+    this.coins += gift;
+    this.aim(); let p = this.visitor_at(); let at = on_screen(p.x, p.y, p.z);
+    if at != () { burst(at.x, at.y, "#ff8fb8", 14); rise("+" + gift, at.x, at.y - 0.06, 0.055, "gold"); }
+    this.say_so(words); sound(if gift > 5 { "love" } else { "giggle" });
+}
+fn draw_visitor() {
+    if this.visitor == () { return; }
+    let who = content("visitors")[this.visitor.k]; let p = this.visitor_at(); let t = this.visitor.t;
+    let spin = if this.visitor.got { limit((t * 2.0) % 6.2831853, 0.0, 6.2831853) } else { 0.0 };
+    solid_goo(#{ name: "visitor" + this.visitor.k, x: p.x, y: p.y, z: p.z, w: 0.98, h: 0.88, turn: this.visitor.way * 38.0 + sin(spin) * 14.0, roll: sin(t * 2.2) * 6.0, foot: 0, color: who.color, mood: if this.visitor.got { "joy" } else { "happy" }, wears: who.wears });
+    // (Something in the water behind them, so they're seen to have come from far away)
+    for k in 1..5 { let b = p.x - this.visitor.way * (0.45 + k * 0.27); solid_ball(#{ x: b, y: p.y + sin(t * 3.0 + k) * 0.13, z: p.z, size: 0.15 - k * 0.022, color: fade("#eafcff", 0.45), look: "jelly" }); }
+}
+
 fn hatch(i) {
     let g = this.goos[i];
     g.egg = 0.0; g.glad = 2.5; g.does = "look"; g.left = 2.5; g.y = 0.9; g.turn = 0.0;
@@ -233,6 +278,7 @@ fn on_frame(seconds) {
     if !this.told.contains("start") && this.time > 0.5 { this.tell("start"); }
     if this.screen == "goos" { return true; }
     this.live_on(seconds);
+    this.visit_on(seconds);
     let i = this.flakes.len();
     while i > 0 { i -= 1; let f = this.flakes[i]; f.left -= seconds; f.y = max(f.y - seconds * 0.75, 0.35); if f.left <= 0.0 { this.flakes.remove(i); } else { this.flakes[i] = f; } }
     let i = this.bubbles.len();
@@ -342,6 +388,7 @@ fn spots() {
         all.push(spot(if g.egg > 0.0 { "egg" + i } else { "goo" + i }, limit(at.x - w / 2.0, 0.0, 1.0 - w), at.y - w / 2.0, w, w, if g.egg > 0.0 { "An egg. Tap it to help" } else { g.name }));
     }
     for b in this.bubbles { let at = on_screen(b.x, b.y, b.z); if at != () { all.push(spot("bubble" + b.id, limit(at.x - 0.045, 0.0, 0.91), at.y - 0.045, 0.09, 0.09, "A bubble with a coin")); } }
+    if this.visitor != () && !this.visitor.got { let p = this.visitor_at(); let at = on_screen(p.x, p.y + 0.4, p.z); if at != () { all.push(spot("visitor", limit(at.x - 0.075, 0.0, 0.85), at.y - 0.075, 0.15, 0.15, content("visitors")[this.visitor.k].name + ", a visitor. Say hello")); } }
     if this.picked >= 0 { all.push(spot("name", 0.72, 1.175, 0.22, 0.085, "Another name")); all.push(spot("close", 0.72, 1.375, 0.22, 0.085, "Close")); }
     else {
         all.push(spot("feed", 0.03, 1.36, 0.3, 0.115, "Drop some food"));
@@ -354,6 +401,7 @@ fn spots() {
 fn on_spot(id) {
     if this.talk_spot(id) { return "keep"; }
     if id == "take" { this.take_away(); return "keep"; }
+    if id == "visitor" { this.greet(); return "keep"; }
     if id.starts_with("bubble") { this.pop_bubble(parse_int(id.sub_string(6))); return "keep"; }
     if id.starts_with("egg") {
         let i = parse_int(id.sub_string(3)); let g = this.goos[i];
@@ -536,6 +584,7 @@ fn draw_tank() {
         if d[0] == "chest" { for k in 0..5 { let p = (this.time * 0.22 + k * 0.2) % 1.0; solid_ball(#{ x: d[1] + sin(p * 11.0 + k) * 0.16, y: 0.8 + p * 6.3, z: d[2], size: 0.09 + p * 0.14, color: fade("#eafcff", 0.42), look: "jelly" }); } }
     }
     for i in 0..this.goos.len() { this.draw_goo(i, this.goos[i]); }
+    this.draw_visitor();
     for f in this.flakes { solid_ball(#{ x: f.x + sin(f.y * 3.0) * 0.08, y: f.y, z: f.z, w: 0.2, h: 0.09, d: 0.16, turn: f.y * 90.0, color: "food", look: "glow" }); }
     for b in this.bubbles { solid_ball(#{ x: b.x + sin(b.y * 2.0) * 0.1, y: b.y, z: b.z, size: 0.52, color: fade("#dff8ff", 0.35), look: "jelly" }); solid_can(#{ x: b.x + sin(b.y * 2.0) * 0.1, y: b.y, z: b.z, w: 0.27, h: 0.07, tilt: 90, turn: sin(b.y * 2.0) * 40.0, color: "gold", look: "glow" }); }
     // The water's top, and light along the glass
@@ -573,7 +622,7 @@ fn decor_picture(id, x, y, s) {
 /* ---- The screens ---- */
 
 fn draw_book() {
-    rect(-0.3, -0.3, 1.6, 2.1, 0.0, fade("#143058", 0.55));
+    rect(-1.6, -0.5, 4.2, 2.6, 0.0, fade("#143058", 0.55));
     let b = this.spots()[0];
     rect(b.x, b.y, b.w, b.h, 0.045, "shade"); sign("arrow", b.x + 0.034, b.y + 0.017, 0.062, 0.062, "light", 180);
     rect(0.18, 0.03, 0.5, 0.095, 0.045, "shade"); sign("star", 0.2, 0.046, 0.062, 0.062, "star"); text(this.count_of("found") + " of 36", 0.45, 0.08, 0.055, "light");
@@ -666,4 +715,37 @@ fn draw() {
     }
     if this.away != () { this.draw_welcome("hero"); }
     this.draw_talk();
+}
+
+/* ---- A demo ---- */
+
+// A tank with a few goos is looked after: food, bubbles, visitors, something new for the floor, and an egg to hatch
+
+fn watch_start() {
+    this.watch_set(0); this.told = content("tale").keys(); this.coins = 900; this.visit_in = 6.0;
+    this.water = random(4); this.sand = random(4); this.night = random(3) == 0;
+}
+fn next_press() {
+    if this.screen == "tank" && this.picked < 0 {
+        if this.visitor != () && !this.visitor.got && this.visitor.t > 3.0 && this.visitor.t < 14.0 { return #{ act: ["spot", "visitor"], aim: 0.5 }; }
+        for i in 0..this.goos.len() { if this.goos[i].egg > 0.0 { return #{ act: ["spot", "egg" + i], aim: 0.5 }; } }
+        for b in this.bubbles { if b.y > 1.5 && b.y < 6.0 { return #{ act: ["spot", "bubble" + b.id], aim: 0.4 }; } }
+    }
+    let next = this.from_plan();
+    if next != () { return next; }
+    this.acts += 1;
+    switch this.acts {
+        1 | 5 | 9 | 13 => { this.plan = ["feed", ["wait", 1.5]]; }
+        2 | 8 | 12 => { this.plan = ["goo" + random(this.goos.len()), ["wait", 1.5], "close"]; }
+        3 | 10 => { for i in 0..12 { if this.who_is(i) < 0 { this.plan = ["goos", ["wait", 1.0], "kind" + i]; break; } } }
+        4 | 7 | 11 => {
+            this.plan = ["decorate"];
+            for d in content("decor") { if this.placed(d.id) == 0 && (this.own[d.id] ?? 0) == 0 { this.plan.push("buy_" + d.id); break; } }
+            this.plan.push("turn"); this.plan.push(if this.acts == 7 { "sand" } else { "water" }); this.plan.push("done");
+        }
+        6 | 14 => { this.plan = ["light", ["wait", 2.5]]; }
+        15 => return "next",
+        _ => {}
+    }
+    this.from_plan()
 }

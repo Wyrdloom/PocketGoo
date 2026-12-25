@@ -54,7 +54,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: drag or use the mouse to look up and down. With the keyboard, move around the tower with the arrow keys and press Enter to choose. N adds a floor, L opens the lifts, F makes time go faster, and Backspace closes.
+On a keyboard: drag or use the mouse to look up and down. With the keyboard, move around the tower with the arrow keys and press Enter to choose. N adds a floor, L opens the lifts, C talks to whoever has a question, F makes time go faster, and Backspace closes.
 
 With a controller, on a phone or a computer: move around the tower with the stick or D-pad, and press A to choose. RB goes to the buttons and back, X adds a floor, Y opens the lifts, and B closes. Start pauses.
 
@@ -68,6 +68,7 @@ With a controller, on a phone or a computer: move around the tower with the stic
 - A garden cheers up the rooms on both sides of it, and the ones above and below.
 - Watch the lifts at eight in the morning and at five. That's when lines get long.
 - Unhappy goos move out for a day at worst, and nothing you built is ever lost.
+- Somebody with a question waits as long as you like, and may come back because of what you said.
 
 </webui-content>
 </webui-tabs>

@@ -16,6 +16,13 @@ fn paint(name) {
 
 /* ---- Buttons, counters, and cards ---- */
 
+// Words straight on a scene, with a dark edge, so they can be read on snow and clouds too
+fn text_on_scene(words, x, y, size, color) {
+    let far = size * 0.045;
+    for d in [[-1.0, -1.0], [1.0, -1.0], [-1.0, 1.0], [1.0, 1.6]] { text(words, x + d[0] * far, y + d[1] * far, size, "#1b1236a0"); }
+    text(words, x, y, size, color);
+}
+
 // The largest letters, up to `most`, that fit words in a width
 fn fits(words, wide, most) { min(most, wide * 1.75 / max(("" + words).len(), 1)) }
 
@@ -82,25 +89,46 @@ fn card_spots(buttons) {
     all
 }
 // `card` has a title, whether it went well (good), and may have stars (0 to 3), says, and a goo to show with its color, mood, and wears
-fn draw_card(card, buttons) {
-    let y = card_top();
+fn draw_card(card, buttons) { draw_card_at(card, buttons, card_spots(buttons), card_top()); }
+fn draw_card_at(card, buttons, spots, y) {
+    // The game steps back into the dusk, so the card is what's looked at
+    plain_rect(-2.0, -0.6, 5.0, view_height() + 1.2, fade("#141030", 0.4 * limit(grow("card dusk"), 0.0, 1.0)));
     rect(0.06, y, 0.88, 0.72, 0.07, paint("shade"));
     rect(0.08, y + 0.02, 0.84, 0.68, 0.055, paint("panel"));
-    text(card.title, 0.5, y + 0.1, fits(card.title, 0.74, 0.075), if card.good { paint("good") } else { paint("bad") });
+    // Its title is on a ribbon that folds back behind it at both ends, in a soft plum when it isn't won yet
+    let band = if card.good { mix(paint("good"), "#1d1538", 0.16) } else { mix(paint("bad"), "#4a3aa0", 0.5) }; let fold = mix(band, "#1d1538", 0.45);
+    for side in [-1, 1] { rect(0.5 + side * 0.435 - 0.05, y + 0.022, 0.1, 0.1, 0.014, fold); }
+    rect(0.07, y - 0.012, 0.86, 0.118, 0.026, band);
+    text(card.title, 0.5, y + 0.049, fits(card.title, 0.76, 0.072), "#ffffff");
     // (With nothing said below them, the goo and the stars take that room too)
     let size = if card.says != () { 0.22 } else if card.stars == () { 0.29 } else { 0.25 };
     let mid = y + if card.says == () { 0.34 } else { 0.285 };
+    let star = paint("star");
+    if card.goo != () && card.good {
+        let x = if card.stars == () { 0.5 } else { 0.255 };
+        glow(x - 0.05, mid - 0.05, 0.1, 0.1, 0.1, fade(star, 0.5));
+        for i in 0..10 { let a = i * 0.62832 + wave(0.12, 0) * 0.5; let far = size * (0.66 + 0.05 * wave(1.6, i * 2.1)); line(x + sin(a) * size * 0.55, mid - cos(a) * size * 0.55, x + sin(a) * far, mid - cos(a) * far, 0.012, fade(star, 0.55)); }
+    }
     if card.stars != () {
+        // In an arc, with the middle one a little higher and larger
         let left = if card.goo == () { 0.32 } else { 0.485 };
         let w = if card.goo == () { 0.18 } else { 0.145 };
-        for i in 0..3 { let g = (if i < card.stars { grow("card star" + i) } else { 1.0 }) * w * 0.94; sign("star", left + i * w - g / 2.0, mid - g / 2.0, g, g, if i < card.stars { paint("star") } else { fade(paint("off"), 0.4) }); }
+        for i in 0..3 {
+            let up = if i == 1 { w * 0.14 } else { 0.0 }; let g = (if i < card.stars { grow("card star" + i) } else { 1.0 }) * w * if i == 1 { 1.06 } else { 0.94 }; let lean = (i - 1) * 9.0;
+            sign("star", left + i * w - g / 2.0, mid - up - g / 2.0, g, g, if i < card.stars { star } else { fade(paint("off"), 0.4) }, lean);
+        }
     }
     // (With something on, it stands a little lower, so a hat stays clear of the title)
     let wears = card.wears ?? [];
     if card.goo != () { goo_wearing(#{ name: "card goo", x: if card.stars == () { 0.5 - size / 2.0 } else { 0.255 - size / 2.0 }, y: mid - size * 0.52 + if wears.len() > 0 { 0.02 } else { 0.0 }, size: size, color: card.goo, mood: card.mood ?? if card.good { "joy" } else { "sad" } }, wears); }
-    if card.says != () { text(card.says, 0.5, y + 0.455, fits(card.says, 0.76, 0.046), paint("ink")); }
-    let spots = card_spots(buttons);
-    for i in 0..spots.len() { draw_button(spots[i], buttons[i][1], if i == 0 { paint("button") } else { paint("off") }, true); }
+    // (Long words go on two lines about as wide as each other, before they get small)
+    if card.says != () { let one = fits(card.says, 0.76, 0.046); if one < 0.04 { let w = limit(0.0196 / one, 0.5, 0.76); text_box(card.says, 0.5 - w / 2.0, y + 0.413, w, 0.115, 0.043, paint("ink")); } else { text(card.says, 0.5, y + 0.455, one, paint("ink")); } }
+    // The main button, and quieter ones beside it with words all of one size
+    if spots.len() == 0 { return; }
+    draw_button(spots[0], buttons[0][1], paint("button"), true);
+    let small = 0.05;
+    for i in 1..spots.len() { small = min(small, fits(buttons[i][1], spots[i].w - 0.034, small)); }
+    for i in 1..spots.len() { let b = spots[i]; rect(b.x, b.y, b.w, b.h, 0.055, paint("off")); text(buttons[i][1], b.x + b.w / 2.0, b.y + b.h / 2.0 + 0.002, small, paint("light")); }
 }
 
 // Four bursts across the view when something is won, each in a color
@@ -173,3 +201,15 @@ fn time_away(cap) {
     if last == () || now <= last { return 0.0; }
     min((now - last) * 1.0, cap * 1.0)
 }
+
+// Words that never belong in a game are kept in `content` ("hushed") with every letter moved on by one, so nobody reads
+// them there. Anything that isn't a letter becomes a dot, so words on two sides of one never join up.
+fn hidden_word(word) {
+    let abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZA"; let out = "";
+    for letter in word.to_upper() { let i = abc.index_of(letter); out += if i >= 0 { abc.sub_string(i + 1, 1) } else { "." }; }
+    out
+}
+fn has_hushed(words) { let h = hidden_word(words); for w in content("hushed") { if h.contains(w) { return true; } } false }
+
+/// "1 move" or "3 moves": a number and its word, for a word that takes an s.
+fn counted(n, word) { "" + n + " " + word + if n == 1 { "" } else { "s" } }

@@ -72,7 +72,7 @@ Clear a pyramid of cards by pairing up ones that add to 13.
 <app-game-tile game="quick-tap" icon="stopwatch" image="/img/games/quick-tap/preview.webp" theme="success">
 <a slot="name" href="/games/quick-tap">Quick Tap</a>
 
-Tap the numbers in order as fast as you can.
+Tap the numbers in order as fast as you can, up, down, in two teams, or while they trade places.
 
 </app-game-tile>
 </app-games>

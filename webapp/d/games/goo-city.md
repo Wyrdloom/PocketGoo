@@ -54,7 +54,7 @@ Press **New Game** whenever you'd like a fresh start.
 
 ## Controls
 
-On a keyboard: drag to look around, or to mark things out with a tool in hand. With the keyboard, move with the arrow keys, and press Enter to begin a part and again to end it. 1 to 6 pick a tool, P builds it or follows the advice, Backspace undoes, X zooms, V changes the view, and F makes time go faster.
+On a keyboard: drag to look around, or to mark things out with a tool in hand. With the keyboard, move with the arrow keys, and press Enter to begin a part and again to end it. 1 to 6 pick a tool, P builds it or follows the advice, Backspace undoes, X zooms, V changes the view, C talks to whoever has a question, and F makes time go faster.
 
 With a controller, on a phone or a computer: move with the stick or D-pad, and press A to begin a part and again to end it. X builds it or follows the advice, Y zooms, B undoes, and RB goes to the buttons and back. Start pauses.
 
@@ -69,6 +69,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad, and p
 - When a road is jammed, a second way around helps more than anything.
 - Goos who move out come back to the same house once it's put right.
 - Hills are lovely to live on, and slime never climbs them.
+- Somebody with a question waits as long as you like, and may come back because of what you said.
 
 </webui-content>
 </webui-tabs>

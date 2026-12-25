@@ -31,6 +31,7 @@
     },
     "background": "sky",
     "height": 1.55,
+    "demo": true,
     "undo": false,
     "daily": false,
     "timer": false,

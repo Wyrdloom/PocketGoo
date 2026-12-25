@@ -30,6 +30,7 @@
   "timer": false,
   "keep": true,
   "two_pads": true,
+  "demo": true,
   "start_over": "Go back to the first hole? You'll lose your stars.",
   "settings": {},
   "category": "Arcade",
@@ -53,6 +54,7 @@
     "splash": "#bfe8ff"
   },
   "sounds": {
+    "cheer": {"wave": "noise", "from": 700, "to": 1500, "time": 1.4, "volume": 0.3, "rise": 0.25, "hold": 0.3, "muffle": 2600},
     "putt": {"wave": "sine", "from": 300, "to": 520, "time": 0.09, "volume": 0.25},
     "hit": {"wave": "triangle", "from": 220, "to": 640, "time": 0.16, "volume": 0.3},
     "bonk": {"wave": "triangle", "from": 420, "to": 240, "time": 0.08, "volume": 0.22},

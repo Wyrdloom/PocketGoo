@@ -190,3 +190,39 @@ fn decorating_by_finger_and_by_key() {
     tap(&mut player, "buy_castle");
     assert_eq!((decor(&player).as_array().unwrap().len(), player.state()["coins"].as_i64()), (1, Some(20)));
 }
+
+/// Visitors dive in once somebody has hatched, new ones first, and nothing is lost when one swims by.
+#[test]
+fn eight_visitors_can_be_met_and_none_are_missed_for_good() {
+    let mut player = begin();
+    player.act(&json!(["set", { "talk": [], "told": ["start"] }])).unwrap();
+    let visitor = |player: &Player| player.state()["visitor"].clone();
+    let next = |player: &mut Player| {
+        for _ in 0..80 {
+            pass(player, 1.0);
+            if !visitor(player).is_null() { return; }
+        }
+        panic!("nobody came");
+    };
+    next(&mut player);
+    // One who isn't tapped swims on, and comes another time
+    let coins = player.state()["coins"].as_i64().unwrap();
+    pass(&mut player, 18.0);
+    assert!(player.state()["met"].as_array().unwrap().is_empty() && player.state()["coins"].as_i64().unwrap() >= coins);
+    for n in 1..=8 {
+        next(&mut player);
+        pass(&mut player, 4.0);
+        tap(&mut player, "visitor");
+        assert_eq!(player.state()["met"].as_array().unwrap().len(), n);
+        assert!(!player.spots().iter().any(|s| s.id == "visitor"), "gives a gift only once a visit");
+        pass(&mut player, 14.0);
+    }
+    // A tank kept from before there were visitors opens, and they come
+    let mut saved: Value = serde_json::from_str(&player.save()).unwrap();
+    for new in ["visitor", "visit_in", "met"] {
+        saved["state"].as_object_mut().unwrap().remove(new);
+    }
+    let mut older = open("goo-aquarium", 0, 5).unwrap();
+    assert!(older.restore(&saved.to_string()).unwrap());
+    next(&mut older);
+}

@@ -475,6 +475,73 @@ fn on_key(key) {
     "keep"
 }
 
+/* ---- The demo ---- */
+
+// An order for a toy in a workshop with four floors, with a line for it that was worked out before
+fn watch_start() {
+    this.hush(); this.told = ["1", "2", "3"]; this.n = 30 + random(40);
+    for p in [7, 5, 8] { this.add_plot(p); }
+    this.new_order(); this.hush(); this.coins = 520 + random(200); this.up.belts = 1 + random(2); this.up.gives = 1; this.served = this.n; this.note = "";
+    let all = shown_lines(); this.line = all[random(all.len())];
+    let made = this.line[0]; this.order.goods = [[made, 8, 0]]; this.order.bonus = good(made).worth * 5; this.order.quick = 110.0; this.order.t = 0.0;
+    let low = [99, 99]; let high = [0, 0];
+    for b in this.line[2] { for k in 0..b.len() { low[k % 2] = min(low[k % 2], b[k]); high[k % 2] = max(high[k % 2], b[k]); } }
+    this.far = high[0] - low[0] > 7 || high[1] - low[1] > 5;
+    this.cx = (low[1] + high[1] + 1) / 2.0; this.cz = (low[0] + high[0] + 1) / 2.0 + if this.far { 1.1 } else { 0.7 }; this.keep_near();
+    this.steps = [["sheet"]];
+    for m in this.line[1] { this.steps.push(["machine", m]); }
+    let belts = this.line[2]; belts.reverse(); for b in belts { this.steps.push(["belt", b]); }
+    this.steps += [["see"], ["faster"], ["wait"]]; this.part = 0;
+}
+fn spot_on(r, c) { look_at(this.cx, this.cz, this.wide()); let p = on_screen(c + 0.5, 0.1, r + 0.5); [p.x, p.y] }
+fn next_part(act, aim, rest) { this.part += 1; #{ act: act, aim: aim, rest: rest } }
+fn next_press() {
+    if this.joy > 0.0 { if this.over == true { return "next"; } this.over = true; return ["wait", 1.9]; }
+    if this.steps.len() == 0 { return "next"; }
+    let now = this.steps[0]; let p = this.part; let act = ();
+    switch now[0] {
+        "sheet" => { act = switch p { 0 => this.next_part(["spot", "how " + this.line[0]], 1.2, 0.4), 1 => this.next_part(["spot", "close"], 2.8, 0.4), _ => () }; }
+        "machine" => {
+            // Out of the shelf, onto the floor, and set to what the line needs there
+            let m = now[1]; let kind = good(m[2]).by;
+            switch p {
+                0 => { act = this.next_part(["spot", "tool " + kind], 0.6, 0.2); }
+                1 => { let at = this.spot_on(m[0], m[1]); act = this.next_part(["press", at[0], at[1]], 0.7, 0.4); }
+                2 => { let i = this.at(m[0], m[1]); if i < 0 { return "next"; } act = if this.floor[i].good != m[2] { this.next_part(["spot", "make " + m[2]], 0.8, 0.3) } else { this.next_part(["wait", 0.2], 0.0, 0.0) }; }
+                3 => { act = this.next_part(["spot", "done"], 0.4, 0.2); }
+                _ => {}
+            }
+        }
+        "belt" => {
+            if p == 0 { let way = ["pull"]; let b = now[1]; for k in 0..b.len() / 2 { let at = this.spot_on(b[k * 2], b[k * 2 + 1]); way.push(at[0]); way.push(at[1]); } act = this.next_part(way, 0.5, 0.35); }
+        }
+        "see" => { if p == 0 { act = this.next_part(["wait", 3.0], 0.0, 0.0); } }
+        "faster" => {
+            act = switch p { 0 => this.next_part(["spot", "up"], 0.8, 0.4), 1 => this.next_part(["spot", if this.spare_for("makes") { "up makes" } else { "close" }], 1.4, 0.7), 2 => if this.sheet == "" { () } else { this.next_part(["spot", "close"], 0.8, 0.4) }, _ => () };
+        }
+        // (An order that never comes in would only be a mistake in a line, and another begins then)
+        _ => { if this.order.t > 260.0 { return "next"; } return (); }
+    }
+    if act == () { this.steps.remove(0); this.part = 0; return ["wait", 0.1]; }
+    act
+}
+fn spare_for(id) { for u in this.upgrades() { if u.id == "up " + id { return u.price != () && u.price <= this.coins; } } false }
+// Lines that work on the first four floors: the toy, its machines, and the corners of each belt from what gives to what takes
+fn shown_lines() {
+    [
+        ["ball", [[12, 11, "ball"], [11, 10, "drop"]], [[12, 11, 14, 11], [11, 10, 11, 11, 12, 11], [10, 9, 10, 10, 11, 10], [10, 18, 12, 18, 12, 11]]],
+        ["boat", [[10, 13, "boat"], [9, 9, "drop"], [10, 15, "heart"]], [[10, 13, 14, 13, 14, 11], [9, 9, 9, 12, 10, 12, 10, 13], [10, 9, 9, 9], [10, 15, 10, 13], [10, 18, 10, 15]]],
+        ["planet", [[18, 11, "planet"], [22, 11, "moon"], [21, 13, "purple"]], [[18, 11, 14, 11], [22, 11, 18, 11], [21, 13, 22, 13, 22, 11], [18, 19, 21, 19, 21, 13], [20, 14, 20, 13, 21, 13], [18, 10, 18, 11]]],
+        ["bug", [[11, 13, "bug"], [10, 14, "heart"], [10, 11, "green"]], [[11, 13, 14, 13, 14, 11], [10, 14, 11, 14, 11, 13], [10, 18, 10, 14], [10, 11, 10, 13, 11, 13], [10, 9, 10, 11], [9, 13, 9, 11, 10, 11]]],
+        ["fish", [[13, 10, "fish"], [12, 11, "leaf"], [9, 12, "green"], [15, 11, "orange"]], [[13, 10, 13, 11, 14, 11], [12, 11, 12, 10, 13, 10], [9, 12, 12, 12, 12, 11], [10, 9, 9, 9, 9, 12], [9, 13, 9, 12], [15, 11, 15, 10, 13, 10], [20, 14, 15, 14, 15, 11], [18, 10, 16, 10, 16, 11, 15, 11]]],
+        ["flower", [[14, 9, "flower"], [17, 9, "sun"], [19, 12, "orange"], [12, 11, "leaf"], [9, 11, "green"]], [[14, 9, 14, 11], [17, 9, 14, 9], [19, 12, 17, 12, 17, 9], [20, 14, 19, 14, 19, 12], [18, 10, 18, 11, 19, 11, 19, 12], [12, 11, 13, 11, 13, 9, 14, 9], [9, 11, 12, 11], [10, 9, 9, 9, 9, 11], [9, 13, 9, 11]]],
+        ["ball", [[11, 11, "ball"], [11, 9, "drop"]], [[11, 11, 14, 11], [11, 9, 11, 11], [10, 9, 11, 9], [10, 18, 11, 18, 11, 11]]],
+        ["boat", [[13, 12, "boat"], [12, 9, "drop"], [11, 14, "heart"]], [[13, 12, 14, 12, 14, 11], [12, 9, 12, 12, 13, 12], [10, 9, 12, 9], [11, 14, 13, 14, 13, 12], [10, 18, 11, 18, 11, 14]]],
+        ["planet", [[18, 11, "planet"], [16, 14, "moon"], [18, 16, "purple"]], [[18, 11, 14, 11], [16, 14, 18, 14, 18, 11], [18, 16, 16, 16, 16, 14], [18, 19, 18, 16], [20, 14, 19, 14, 19, 15, 18, 15, 18, 16], [18, 10, 18, 11]]],
+        ["bug", [[12, 11, "bug"], [13, 13, "heart"], [10, 11, "green"]], [[12, 11, 14, 11], [13, 13, 12, 13, 12, 11], [10, 18, 13, 18, 13, 13], [10, 11, 12, 11], [10, 9, 10, 11], [9, 13, 10, 13, 10, 11]]]
+    ]
+}
+
 /* ---- Buttons ---- */
 
 fn high() { view_height() }

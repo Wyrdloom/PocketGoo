@@ -1,6 +1,7 @@
 {
     "name": "Tiny Crossword",
     "order": 3,
+    "demo": true,
     "category": "Word",
     "icon": "table",
     "description": "A five by five crossword to finish over a cup of tea. Every row and column is a word.",
@@ -8,7 +9,7 @@
     "how": [
         "Tap a cell to see its clue, then type the word.",
         "Tap the same cell again to switch between across and down.",
-        "**Next** jumps to the next word with a gap, and **Check** marks any wrong letters."
+        "**Next** jumps to the next word with a gap, **Check** marks any wrong letters, and **Hint** fills in the letter you're at."
     ],
     "tips": [
         "Answer the clues you're sure of first. Every letter helps a word going the other way.",
@@ -36,7 +37,10 @@
         "chosen": "#ffd97a", "here": "#ffc93c",
         "wrong": "#c4202c"
     },
-    "sounds": { "type": {"wave": "sine", "from": 420, "to": 460, "time": 0.04, "volume": 0.2} },
+    "sounds": {
+        "type": { "wave": "sine", "from": 420, "to": 460, "time": 0.04, "volume": 0.2 },
+        "idea": { "wave": "sine", "from": 520, "to": 780, "time": 0.16, "volume": 0.3 }
+    },
     "pieces": [
         { "type": "grid", "frame": "frame", "floor": "paper", "x": 0.15, "y": 0.01, "w": 0.7, "h": 0.7, "rows": 5, "cols": 5, "line": "line" },
         {
@@ -44,22 +48,23 @@
             "id": "check",
             "picture": "check",
             "text": "Check",
-            "x": 0.057,
+            "x": 0.03,
             "y": 1.29,
-            "w": 0.435,
+            "w": 0.3,
             "h": 0.115,
             "key": "",
             "fill": "tool",
             "color": "tooltext"
         },
+        { "type": "button", "id": "hint", "text": "Hint", "x": 0.35, "y": 1.29, "w": 0.3, "h": 0.115, "key": "", "fill": "tool", "color": "tooltext" },
         {
             "type": "button",
             "id": "next",
             "picture": "arrow",
             "text": "Next",
-            "x": 0.51,
+            "x": 0.67,
             "y": 1.29,
-            "w": 0.435,
+            "w": 0.3,
             "h": 0.115,
             "key": "Tab",
             "fill": "tool",

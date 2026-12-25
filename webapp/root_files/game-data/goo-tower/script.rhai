@@ -143,6 +143,7 @@ fn drop_it() {
 
 fn on_frame(seconds) {
     seconds = min(seconds, 0.05);
+    if demo() { this.demo_build(seconds); }
     if this.phase != "play" { return false; }
     if this.wait > 0.0 {
         this.wait -= seconds;
@@ -206,6 +207,74 @@ fn finished() { false }
 fn status() {
     let left = this.queue.len() + (if this.held >= 0 { 1 } else { 0 });
     "Level " + this.stage + ". " + left + " blocks left. Hearts: " + this.hearts
+}
+
+/* ---- A demo ---- */
+
+// Each block is moved over the lowest place that carries it well, turned when it lies better that way, and dropped. It begins at the fifth
+// level, and again after ten
+fn demo_build(seconds) {
+    if this.auto == () || this.stage > 13 { this.demo_fresh(); this.stage = 5; this.set_stage(); this.auto = #{ t: 0.0 }; }
+    if this.demo_wait(seconds, this.phase != "play", 3.5) { this.go_on(); }
+    if !this.ready() || (this.queue.len() + 1 < 99 && this.still < 0.35 && this.things.len() > this.stands) { return; }
+    if this.auto.to == () {
+        // (One of the places is tried out each moment, so none takes long: the dozen that look best, and the rest while nothing holds)
+        if this.auto.ways == () { this.auto.ways = this.demo_places(); this.auto.best = 99.0; this.auto.tried = 0; this.auto.like = [0.0, false]; this.aim = true; return; }
+        if this.auto.ways.len() > 0 && (this.auto.tried < 12 || this.auto.best > 0.4) {
+            this.auto.tried += 1;
+            let way = this.auto.ways.remove(0); let bad = this.demo_try(way) - way[2] * 0.15;
+            // (Not where one like it has just fallen)
+            let last = this.auto.last; if last != () && this.hearts < this.auto.had && last[1] == way[1] && abs(last[0] - way[0]) < 0.6 { bad += 2.0; }
+            if bad < this.auto.best { this.auto.best = bad; this.auto.like = way; }
+            return;
+        }
+        this.auto.to = this.auto.like; this.auto.ways = (); this.auto.rest = 0.0;
+    }
+    let to = this.auto.to;
+    if to[1] != this.turned { this.auto.rest += seconds; if this.auto.rest > 0.4 { this.turn_it(); this.auto.rest = 0.0; } return; }
+    let by = to[0] - this.x;
+    if abs(by) > 0.01 { this.x += limit(by, -4.5 * seconds, 4.5 * seconds); return; }
+    this.auto.rest += seconds;
+    if this.auto.rest > 0.45 { this.aim = false; this.auto.last = to; this.auto.had = this.hearts; this.drop_it(); this.auto.to = (); }
+}
+// The best places for the block that's held, as [x, turned, how good it looks, how high]
+fn demo_places() {
+    let s = shape(this.held); let all = [];
+    for turned in if this.held == 3 || s[0] == s[1] { [false] } else { [false, true] } {
+        let w = if turned { s[1] } else { s[0] }; let h = if turned { s[0] } else { s[1] };
+        for i in 0..29 {
+            let x = -3.08 + i * 0.22;
+            if abs(x) + w / 2.0 > 3.5 { continue; }
+            // How high it would lie, and how much of it on either side lies on something that high.
+            // (Measured a little wider than it is, as it would tip over on the edge of the next one)
+            let tops = [];
+            for k in 0..7 {
+                let px = x + (k - 3) * (w + 0.06) * 0.167; let top = 9.0;
+                for t in this.things { let half = if t.k == () { t.w / 2.0 } else { let a = t.angle * 0.01745; (abs(cos(a)) * t.w + abs(sin(a)) * t.h) / 2.0 }; if abs(t.x - px) < half { let tall = if t.k == () { t.h / 2.0 } else { let a = t.angle * 0.01745; (abs(cos(a)) * t.h + abs(sin(a)) * t.w) / 2.0 }; top = min(top, t.y - tall); } }
+                tops.push(top);
+            }
+            let high = 9.0; for t in tops { high = min(high, t); }
+            if high > 8.0 { continue; }
+            let left = 0; let right = 0; for k in 0..7 { if tops[k] - high < 0.09 { if k < 3 { left += 1; } else if k > 3 { right += 1; } } }
+            let good = high * 1.2 + min(left, right) * 1.3 + (left + right) * 0.25 - h * 0.35 - abs(x) * 0.05;
+            all.push([x, turned, good, high]);
+        }
+    }
+    all.sort(|a, b| if a[2] > b[2] { -1 } else if a[2] < b[2] { 1 } else { 0 });
+    all
+}
+// How much would move, were it dropped there
+fn demo_try(way) {
+    let s = shape(this.held); let w = if way[1] { s[1] } else { s[0] }; let h = if way[1] { s[0] } else { s[1] };
+    let all = this.things; let ball = this.held == 3;
+    all.push(#{ k: this.held, x: way[0], y: way[3] - h / 2.0 - 0.2, w: w, h: h, ball: ball, angle: 0.0, vx: 0.0, vy: sqrt(max(way[3] - h / 2.0 - 0.2 - this.held_y(), 0.3) * 26.0), spin: 0.0, bounce: 0.12, grip: if ball { 1.0 } else { 0.85 }, side: way[1], landed: false });
+    for i in 0..45 { all = physics(all, 13.0, 0.04); if ball { let n = all.len() - 1; all[n].vx *= 0.84; all[n].spin *= 0.84; } }
+    let bad = 0.0;
+    for i in this.stands..all.len() {
+        let t = all[i]; let was = if i < this.things.len() { this.things[i] } else { #{ x: way[0], angle: 0.0, y: t.y } };
+        bad += abs(t.x - was.x) + abs(t.y - was.y) + distance(0, 0, t.vx, t.vy); if !ball || i < this.things.len() { bad += abs(t.angle - was.angle) / 40.0; }
+    }
+    bad
 }
 
 /* ---- Drawing. The scene is flat on: its x is the view's x - 0.5, and its y is 0.8 - the view's y. ---- */

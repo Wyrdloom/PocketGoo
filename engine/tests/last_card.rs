@@ -182,3 +182,43 @@ fn every_match_ends_and_careful_play_wins_more() {
         assert!(good >= bad + 6, "level {level}: {good} {bad}");
     }
 }
+
+#[test]
+fn a_demo_plays_whole_matches_by_itself() {
+    use fabric_engine_web::PointerPhase;
+    // (Picked with one goo, and a demo still fills the table)
+    let mut game = open("last-card", 0, 3).unwrap();
+    game.set_demo(true);
+    game.items(false).unwrap();
+    let mut seen = std::collections::BTreeSet::new();
+    let (mut frames, mut matches, mut was_over) = (0, 0, false);
+    let all = ["yours", "goos", "pile", "family", "gift", "drawn", "kept", "called", "caught", "next round", "second match"];
+    while !all.iter().all(|what| seen.contains(what)) {
+        game.frame(0.05).unwrap();
+        frames += 1;
+        assert!(frames < 200_000, "not everything was shown: {seen:?} {}", game.state());
+        if frames % 25 == 0 { game.items(false).unwrap(); }
+        assert!(!game.pointer(PointerPhase::Down, 0.5, 0.95).unwrap() && !game.key("d").unwrap());
+        assert!(!game.is_finished());
+        let state = game.state();
+        assert_eq!(state["hands"].as_array().unwrap().len(), 4);
+        let pick = state["auto"]["pick"].as_str().unwrap_or("");
+        if pick == "pile" { seen.insert("pile"); }
+        if pick == "keep" { seen.insert("kept"); }
+        if pick.starts_with('f') { seen.insert("family"); }
+        match state["phase"].as_str().unwrap() {
+            "play" => { seen.insert(if state["turn"] == 0 { "yours" } else { "goos" }); }
+            "gift" => { seen.insert("gift"); }
+            "drawn" if state["turn"] == 0 => { seen.insert("drawn"); }
+            "call" if state["card"] == 0 && state["called"] == false => { seen.insert("called"); }
+            "call" if state["card"] != 0 && state["called"] == false => { seen.insert("caught"); }
+            "round" => { if state["over"] != true { seen.insert("next round"); } }
+            _ => {}
+        }
+        let over = state["over"] == true;
+        if over && !was_over { matches += 1; }
+        if matches > 0 && !over { seen.insert("second match"); }
+        was_over = over;
+    }
+    println!("{matches} matches in {frames} frames");
+}
