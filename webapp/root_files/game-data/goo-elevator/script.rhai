@@ -261,21 +261,50 @@ fn draw_house() {
         let fx = this.out_by(if this.lifts.len() > 1 { 3.08 } else { 2.7 }, k); let door = half - 0.8; let glass = this.out_by(-3.6, k); let lamps = if k > 1.3 { [this.out_by(-1.95, k), this.out_by(3.7, k), this.out_by(-4.7, k)] } else { [-1.95] };
         for f in 0..n {
             let y = f * h; let c = this.floor_color(f); let wall = mix(c, "#ffffff", 0.3); let low = mix(c, "#1d2a50", 0.22);
-            put_box(0, y + h / 2.0, -1.15, half * 2.0, h, 0.3, wall); put_box(0, y - 0.03, 0.1, half * 2.0, 0.16, 2.6, edge); put_box(0, y - 0.03, 1.4, half * 2.0, 0.07, 0.04, "#ffc83d");
+            // (The wall stops at both sides of the door, and goes on over it)
+            let l = -half; let r = door - 0.52; let e = door + 0.52; let top = h * 0.72;
+            put_box((l + r) / 2.0, y + h / 2.0, -1.15, r - l, h, 0.3, wall); put_box((e + half) / 2.0, y + h / 2.0, -1.15, half - e, h, 0.3, wall); put_box(door, y + (top + h) / 2.0, -1.15, 1.06, h - top, 0.3, wall);
+            put_box(0, y - 0.03, 0.1, half * 2.0, 0.16, 2.6, edge); put_box(0, y - 0.03, 1.4, half * 2.0, 0.07, 0.04, "#ffc83d");
             // (Striped paper over a paneled foot, and a carpet along the hall)
-            for k in 0..((half * 2.0 - 0.7) / 0.6).to_int() + 1 { put_box(-half + 0.35 + k * 0.6, y + h * 0.66, -0.995, 0.26, h * 0.64, 0.02, mix(wall, "#ffffff", 0.22)); }
-            put_box(0, y + h * 0.18, -0.97, half * 2.0 - 0.3, h * 0.32, 0.06, low); for k in 0..((half * 2.0 - 0.7) / 0.96).to_int() + 1 { put_box(-half + 0.35 + k * 0.96, y + h * 0.18, -0.93, 0.8, h * 0.2, 0.05, mix(c, "#1d2a50", 0.1), 0.02); } put_box(0, y + h * 0.35, -0.94, half * 2.0 - 0.3, 0.07, 0.12, edge, 0.02);
+            for k in 0..((half * 2.0 - 0.7) / 0.6).to_int() + 1 { let x = -half + 0.35 + k * 0.6; if abs(x - door) > 0.7 { put_box(x, y + h * 0.66, -0.995, 0.26, h * 0.64, 0.02, mix(wall, "#ffffff", 0.22)); } }
+            put_box((l + r) / 2.0, y + h * 0.18, -0.97, r - l, h * 0.32, 0.06, low); for k in 0..((half * 2.0 - 0.7) / 0.96).to_int() + 1 { let x = -half + 0.35 + k * 0.96; if x < r - 0.35 { put_box(x, y + h * 0.18, -0.93, 0.8, h * 0.2, 0.05, mix(c, "#1d2a50", 0.1), 0.02); } } put_box((l + r) / 2.0, y + h * 0.35, -0.94, r - l, 0.07, 0.12, edge, 0.02);
             put_box(0, y + 0.055, 0.35, half * 2.0 - 0.1, 0.03, 1.5, mix(trim, c, 0.35)); for z in [-0.33, 1.03] { put_box(0, y + 0.06, z, half * 2.0 - 0.1, 0.035, 0.09, "#ffd98a"); }
             // A picture, and a lamp that hangs over the hall
-            let px = if this.lifts.len() > 1 { 0.0 } else { this.out_by(1.78, min(k, 1.5)) }; put_box(px, y + h * 0.58, -0.95, 0.56, h * 0.32, 0.08, "#ffc83d", 0.03); put_box(px, y + h * 0.58, -0.91, 0.42, h * 0.32 - 0.14, 0.06, ["#5fc8ff", "#ffe0a0", "#c8b4ff", "#a8ecc0"][f % 4]); put_ball(px + 0.05 * (f % 3 - 1), y + h * 0.54, -0.89, 0.2, ["#ff7ab0", "#4fb84a", "#ff8a5a"][f % 3]);
+            let px = if this.lifts.len() > 1 { 0.0 } else { this.out_by(1.78, min(k, 1.5)) }; put_box(px, y + h * 0.58, -0.95, 0.56, h * 0.32, 0.08, "#ffc83d", 0.03); put_box(px, y + h * 0.58, -0.91, 0.42, h * 0.32 - 0.14, 0.06, ["#5fc8ff", "#ffe0a0", "#c8b4ff", "#a8ecc0"][f % 4]); // (A sun over hills, a sailing boat, or a goo's portrait)
+            let my = y + h * 0.58; let ph = h * 0.32 - 0.14; switch f % 3 {
+                0 => { put_egg(px + 0.1, my + ph * 0.22, -0.885, 0.12, 0.12, 0.03, "#ffd84a"); put_egg(px - 0.09, my - ph * 0.32, -0.885, 0.24, ph * 0.4, 0.03, "#4fb84a"); put_egg(px + 0.09, my - ph * 0.36, -0.88, 0.22, ph * 0.3, 0.03, "#8fe08a"); }
+                1 => { put_box(px, my - ph * 0.34, -0.885, 0.42, ph * 0.3, 0.03, "#3a7fd8"); solid_can(#{ x: px + 0.02, y: my + ph * 0.06, z: -0.885, w: 0.2, h: ph * 0.5, d: 0.03, top: 0, color: "#ffffff" }); put_egg(px, my - ph * 0.22, -0.875, 0.25, 0.08, 0.03, "#ff6f6f"); }
+                _ => { put_egg(px, my - ph * 0.08, -0.885, 0.25, ph * 0.72, 0.04, "#ff8a5a"); for s in [-1, 1] { put_egg(px + s * 0.05, my, -0.865, 0.05, 0.07, 0.02, "#2b2340"); } }
+            }
             for lx in lamps { put_rod(lx, y + h - 0.25, 0.0, 0.03, 0.46, "#5a6088", 0, 0); solid_can(#{ x: lx, y: y + h - 0.48, z: 0.0, w: 0.46, h: 0.16, top: 0.4, round: 0.03, color: trim }); put_lamp(lx, y + h - 0.57, 0.0, 0.2, "#fff0b0"); }
             // A door to step out at, a window, and what makes each floor its own
-            put_box(door, y + h * 0.36, -0.95, 0.95, h * 0.68, 0.12, edge, 0.05); put_box(door, y + h * 0.35, -0.9, 0.76, h * 0.62, 0.12, mix(c, "#1d2a50", 0.38), 0.05); put_ball(door - 0.25, y + h * 0.33, -0.8, 0.09, "#ffd84a");
-            if f == garden { for k in 0..5 { let x = fx - 0.7 + k * 0.36; stand_can(x, y + 0.05, -0.55, 0.34, 0.26, 1.15, "#d86a4a"); put_ball(x, y + 0.5, -0.55, 0.36, "#4fb84a"); put_ball(x + 0.03, y + 0.72, -0.45, 0.22, ["#ff7ab0", "#ffd84a", "#ffffff"][k % 3]); } }
-            else if f == 0 { put_box(fx, y + 0.35, -0.55, 1.5, 0.6, 0.5, trim, 0.08); put_box(fx, y + 0.68, -0.52, 1.65, 0.1, 0.62, edge, 0.04); put_ball(fx + 0.4, y + 0.8, -0.45, 0.2, "#ffd84a"); }
-            else if f % 3 == 1 { put_box(fx, y + 0.42, -0.6, 1.5, 0.42, 0.7, trim, 0.14); put_box(fx, y + 0.72, -0.85, 1.5, 0.6, 0.28, trim, 0.14); for s in [-1, 1] { put_box(fx + s * 0.76, y + 0.5, -0.55, 0.24, 0.5, 0.75, mix(trim, "#ffffff", 0.2), 0.1); } }
-            else if f % 3 == 2 { put_box(fx, y + 0.62, -0.8, 1.4, 1.1, 0.4, mix(trim, "#ffffff", 0.35), 0.04); for r in 0..2 { for k in 0..6 { put_box(fx - 0.5 + k * 0.2, y + 0.42 + r * 0.46, -0.55, 0.13, 0.34, 0.1, ["#ff6f6f", "#ffd84a", "#5fc8ff", "#8fe08a"][(k + r + f) % 4]); } } }
-            else { stand_can(fx, y + 0.05, -0.6, 0.5, 0.4, 1.2, edge); put_ball(fx, y + 0.75, -0.6, 0.75, "#4fb84a"); put_ball(fx - 0.25, y + 0.95, -0.5, 0.45, "#6fd06a"); }
+            for s in [-1, 1] { put_box(door + s * 0.52, y + top / 2.0, -1.06, 0.1, top, 0.42, edge, 0.03); } put_box(door, y + top, -1.06, 1.14, 0.1, 0.42, edge, 0.03);
+            // (The room behind the door: its floor, its walls, and a shelf under a lit lamp)
+            put_box(door, y + 0.02, -1.75, 1.3, 0.06, 0.95, mix(trim, "#ffffff", 0.35)); put_box(door, y + h * 0.42, -2.2, 1.4, h * 0.84, 0.08, mix(c, "#ffe9b0", 0.55)); for s in [-1, 1] { put_box(door + s * 0.64, y + h * 0.42, -1.75, 0.08, h * 0.84, 0.95, mix(c, "#1d2a50", 0.16)); }
+            put_box(door + 0.05, y + h * 0.3, -2.06, 0.7, 0.07, 0.22, edge, 0.02); put_lamp(door + 0.24, y + h * 0.42, -2.04, 0.2, "#fff0b0"); put_box(door - 0.14, y + h * 0.36, -2.06, 0.16, 0.2, 0.14, trim, 0.03);
+            if f == garden { for k in 0..5 {
+                // Pots with a rim, a bush of leaves, and a flower with petals
+                let x = fx - 0.7 + k * 0.36; let c = ["#ff7ab0", "#ffd84a", "#ffffff"][k % 3]; stand_can(x, y + 0.05, -0.55, 0.28, 0.22, 1.2, "#d86a4a"); put_can(x, y + 0.27, -0.55, 0.36, 0.07, "#ee8a66"); for q in 0..5 { let a = (q - 2) * 0.62; solid_ball(#{ x: x + sin(a) * 0.14, y: y + 0.36 + cos(a) * 0.13, z: -0.52, w: 0.11, h: 0.34, d: 0.08, roll: a.to_degrees(), color: if q % 2 == 0 { "#4fb84a" } else { "#6fd06a" } }); }
+                for q in 0..5 { let a = q * 1.2566; put_egg(x + sin(a) * 0.08, y + 0.72 + cos(a) * 0.08, -0.45, 0.12, 0.12, 0.06, c); } put_ball(x, y + 0.72, -0.42, 0.09, "#ff9a3a"); } }
+            else if f == 0 {
+                // The front desk: panels, a wide top, a bell, a lamp, and keys on hooks behind it
+                put_box(fx, y + 0.35, -0.55, 1.5, 0.6, 0.5, trim, 0.05); put_box(fx, y + 0.09, -0.53, 1.58, 0.1, 0.56, edge, 0.03); for q in -1..2 { put_box(fx + q * 0.48, y + 0.38, -0.29, 0.4, 0.36, 0.05, mix(trim, "#ffffff", 0.25), 0.03); } put_box(fx, y + 0.68, -0.52, 1.65, 0.1, 0.62, edge, 0.04);
+                put_can(fx + 0.4, y + 0.75, -0.42, 0.26, 0.05, "#5a6088"); solid_ball(#{ x: fx + 0.4, y: y + 0.77, z: -0.42, w: 0.23, h: 0.2, color: "#ffd84a" }); put_ball(fx + 0.4, y + 0.89, -0.42, 0.06, "#ffffff"); put_can(fx - 0.5, y + 0.76, -0.5, 0.2, 0.05, "#ffc83d"); put_can(fx - 0.5, y + 0.9, -0.5, 0.05, 0.26, "#ffc83d"); solid_can(#{ x: fx - 0.5, y: y + 1.07, z: -0.5, w: 0.36, h: 0.2, top: 0.55, color: "#3fae8a" });
+                put_box(fx - 0.02, y + 0.75, -0.4, 0.34, 0.05, 0.24, "#fff7e6", 0.015); }
+            else if f % 3 == 1 {
+                // A sofa: two plump cushions to sit on, two to lean on, rolled arms, feet, and pillows
+                let soft = mix(trim, "#ffffff", 0.2); put_box(fx, y + 0.27, -0.6, 1.5, 0.24, 0.66, trim, 0.06); put_box(fx, y + 0.68, -0.88, 1.52, 0.66, 0.24, trim, 0.11);
+                for s in [-1, 1] { put_box(fx + s * 0.33, y + 0.45, -0.5, 0.65, 0.2, 0.62, soft, 0.08); put_box(fx + s * 0.33, y + 0.76, -0.74, 0.62, 0.44, 0.18, soft, 0.08); put_ball(fx + s * 0.33, y + 0.78, -0.64, 0.06, "#ffd98a"); put_box(fx + s * 0.76, y + 0.42, -0.52, 0.2, 0.46, 0.72, trim, 0.06); solid_can(#{ x: fx + s * 0.77, y: y + 0.66, z: -0.5, w: 0.27, h: 0.76, tilt: 90, round: 0.05, color: soft }); solid_can(#{ x: fx + s * 0.77, y: y + 0.66, z: -0.12, w: 0.14, h: 0.03, tilt: 90, color: "#ffd98a" }); put_can(fx + s * 0.66, y + 0.1, -0.32, 0.09, 0.12, "#ffc83d");
+                    solid_block(#{ x: fx + s * 0.46, y: y + 0.68, z: -0.44, w: 0.32, h: 0.32, d: 0.14, round: 0.07, roll: s * 38, color: if s > 0 { "#ffd84a" } else { "#ff8ab0" } }); } }
+            else if f % 3 == 2 {
+                // A bookcase: open shelves, books of many heights with bands, one that leans, a globe, and a small plant on top
+                let wood = mix(trim, "#ffffff", 0.35); put_box(fx, y + 0.64, -0.92, 1.4, 1.14, 0.12, mix(wood, "#1d2a50", 0.45)); for s in [-1, 1] { put_box(fx + s * 0.69, y + 0.64, -0.76, 0.09, 1.18, 0.44, wood, 0.02); } for r in 0..3 { put_box(fx, y + 0.1 + r * 0.55, -0.75, 1.46, 0.09, 0.46, wood, 0.02); }
+                for r in 0..2 { for k in 0..7 { if r == 1 && k > 4 { continue; } let tall = 0.3 + luck(k * 3 + r * 5 + f) * 0.12; let c = ["#ff6f6f", "#ffd84a", "#5fc8ff", "#8fe08a", "#c8a0ff"][(k + r * 2 + f) % 5]; let x = fx - 0.56 + k * 0.155; let lean = if k == 6 || r == 1 && k == 4 { 12 } else { 0 }; solid_block(#{ x: x + lean * 0.002, y: y + 0.15 + r * 0.55 + tall / 2.0, z: -0.72, w: 0.135, h: tall, d: 0.32, round: 0.015, roll: -lean, color: c }); put_box(x, y + 0.24 + r * 0.55, -0.555, 0.12, 0.04, 0.02, "#fff7e6"); } }
+                put_can(fx + 0.42, y + 0.72, -0.7, 0.2, 0.05, "#ffc83d"); put_ball(fx + 0.42, y + 0.89, -0.7, 0.27, "#4fa8e8"); put_egg(fx + 0.38, y + 0.92, -0.58, 0.13, 0.12, 0.06, "#6fd06a"); }
+            else {
+                // A tall plant: long leaves that hang over the rim of a striped pot
+                stand_can(fx, y + 0.05, -0.6, 0.44, 0.38, 1.25, edge); put_can(fx, y + 0.43, -0.6, 0.62, 0.09, mix(edge, "#ffffff", 0.35)); put_can(fx, y + 0.24, -0.6, 0.53, 0.06, "#ffd98a");
+                for q in 0..9 { let a = (q - 4) * 0.33; let far = 0.36 + (q % 2) * 0.12; solid_ball(#{ x: fx + sin(a) * far * 1.1, y: y + 0.5 + cos(a) * far, z: -0.6 + (if q % 2 == 0 { 0.1 } else { -0.05 }), w: 0.2, h: 0.72, d: 0.09, roll: a.to_degrees() * 1.15, color: if q % 2 == 0 { "#4fb84a" } else { "#6fd06a" } }); solid_ball(#{ x: fx + sin(a) * far * 1.1, y: y + 0.5 + cos(a) * far, z: -0.57 + (if q % 2 == 0 { 0.1 } else { -0.05 }), w: 0.03, h: 0.62, d: 0.06, roll: a.to_degrees() * 1.15, color: "#c4f2a4" }); } }
             for gx in if k > 1.6 { [glass - 1.9, glass + 1.5, fx + 2.6] } else { [glass] } {
             put_box(gx, y + h * 0.5, -0.94, 1.3, h * 0.5, 0.1, edge, 0.04); put_box(gx, y + h * 0.5, -0.9, 1.1, h * 0.5 - 0.2, 0.08, if night { "#2f438f" } else { "#8fd8ff" }, 0.02); put_box(gx, y + h * 0.5, -0.86, 0.06, h * 0.5 - 0.2, 0.05, edge); put_box(gx, y + h * 0.5, -0.86, 1.1, 0.05, 0.05, edge);
             for s in [-1, 1] { put_box(gx + s * 0.68, y + h * 0.49, -0.82, 0.3, h * 0.5, 0.14, trim, 0.06); put_box(gx + s * 0.7, y + h * 0.42, -0.76, 0.34, 0.06, 0.12, "#ffd98a", 0.02); } put_rod(gx, y + h * 0.77, -0.78, 0.07, 1.9, "#ffc83d", 0, 90);
@@ -295,6 +324,15 @@ fn draw_house() {
     }
     solid_block(#{ x: 0, y: -3.1, z: 0, w: 64, h: 6.0, d: 8, color: if night { "#3f6a7a" } else { "#79c653" }, look: "grass" });
 }
+// Each floor's door, which swings open while somebody goes in
+fn draw_floor_doors() {
+    let h = this.step_up(); let x = this.out_by(5.15, long()) - 0.8; let goes = []; goes.pad(this.floors(), 0.0); for g in this.goos { if g.at == "out" && g.x > 2.6 { goes[g.to] = 1.0; } }
+    for f in 0..this.floors() {
+        let c = this.floor_color(f); let name = "floor door " + f + " " + this.look + " " + c + " " + h;
+        if model(name) { let wood = mix(c, "#1d2a50", 0.38); let tall = h * 0.72 - 0.08; put_box(0.46, tall / 2.0, 0, 0.92, tall, 0.09, wood, 0.03); for q in 0..2 { put_box(0.46, tall * (0.27 + q * 0.46), 0.045, 0.66, tall * 0.34, 0.04, mix(wood, "#ffffff", 0.16), 0.02); } put_ball(0.8, tall * 0.48, 0.09, 0.1, "#ffd84a"); end_model(); }
+        solid_model(name, #{ x: x - 0.46, y: f * h + 0.05, z: -0.93, turn: glide("floor door" + f, goes[f] * -104.0) });
+    }
+}
 fn draw_lift(i) {
     let l = this.lifts[i]; let h = this.step_up(); let x = this.shaft(i); let y = l.y * h; let c = if this.lifts.len() > 1 && this.mine == i { "#ffd84a" } else { "#ffe9a0" };
     solid_block(#{ x: x, y: y + 0.07, z: 0.0, w: 1.94, h: 0.14, d: 1.5, round: 0.04, color: c }); solid_block(#{ x: x, y: y + h * 0.8, z: 0.0, w: 1.94, h: 0.14, d: 1.5, round: 0.04, color: c });
@@ -312,7 +350,7 @@ fn draw_goo(g) {
     let h = this.step_up(); let size = this.goo_size(); let looks = [["bow"], ["top_hat", "monocle"], ["sprout"], ["glasses"], ["fox_ears", "fox_tail"], ["beanie"], ["party_hat"], ["bunny_ears"], ["scarf"], ["straw_hat"], ["moustache"], ["headphones"]];
     let mood = if g.at == "out" { "joy" } else if g.at == "stairs" { "angry" } else if g.wish == "quiet" { "sleepy" } else if g.at == "wait" && g.left < 9.0 { "worried" } else if g.t > 0.0 { "joy" } else { "happy" };
     let turn = if g.at == "out" { if g.x > 4.1 { 180 } else { 60 } } else if g.at == "stairs" { -70 } else if g.at == "wait" { 25 } else { 0 };
-    solid_goo(#{ name: "rider" + g.id, x: if g.at == "ride" { this.shaft(g.lift) + (g.x - this.shaft(g.lift)) * size } else { this.out(g.x) }, y: g.y * h + if g.at == "ride" { 0.14 } else { 0.05 } + if g.at == "wait" && g.left < 9.0 { max(wave(9.0, g.id), 0.0) * 0.1 } else { 0.0 }, z: if g.at == "ride" { [-0.2, 0.3][g.seat % 2] } else { 0.55 + (g.id % 2) * 0.25 }, size: size, color: goo_colors()[g.kind], mood: mood, wears: looks[g.kind], turn: turn });
+    solid_goo(#{ name: "rider" + g.id, x: if g.at == "ride" { this.shaft(g.lift) + (g.x - this.shaft(g.lift)) * size } else { this.out(g.x) }, y: g.y * h + if g.at == "ride" { 0.14 } else { 0.05 } + if g.at == "wait" && g.left < 9.0 { max(wave(9.0, g.id), 0.0) * 0.1 } else { 0.0 }, z: if g.at == "ride" { [-0.2, 0.3][g.seat % 2] } else { 0.55 + (g.id % 2) * 0.25 - if g.at == "out" { glide("in" + g.id, if g.x > 3.7 { 2.3 } else { 0.0 }) } else { 0.0 } }, size: size, color: goo_colors()[g.kind], mood: mood, wears: looks[g.kind], turn: turn });
 }
 fn wish_sign(w) { switch w { "pal" => "heart", "quiet" => "moon", _ => "flower" } }
 fn wish_color(w) { switch w { "pal" => "#ff6f9f", "quiet" => "#8fa8ff", _ => "#ff9f3a" } }
@@ -351,7 +389,7 @@ fn draw_top() {
 }
 fn draw() {
     set_view(); this.draw_house();
-    for i in 0..this.lifts.len() { this.draw_lift(i); }
+    this.draw_floor_doors(); for i in 0..this.lifts.len() { this.draw_lift(i); }
     if this.on_map() { plain_rect(-1.6, -0.6, 4.2, 2.8, "#12204a90"); if this.talking() { this.draw_talk(); return; } this.draw_trek(); return; }
     for g in this.goos { this.draw_goo(g); }
     if this.trek.screen == "end" { this.draw_trek_end(#{ title: ["Everybody's Home!", "A Good Day!", "Top Floor Service!"][this.won - 1], good: true, stars: this.won, goo: "hero", wears: ["bow_tie"], says: this.how_done() }); this.draw_talk(); return; }

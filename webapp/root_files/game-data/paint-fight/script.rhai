@@ -407,6 +407,29 @@ fn look_at(game) {
     else { camera(0, 17.5, 9.6, 0, 0, 0.75, 31.0); }
 }
 
+// A low wall with a foot, panels at its front, a rim around its top, and on long ones a pail of paint that ran over
+fn build_wall(x, z, w, d, color, edge, k) {
+    let dark = mix(color, "#1d1a40", 0.35); let pale = mix(edge, "#ffffff", 0.4);
+    put_box(x, 0.06, z, w, 0.14, d, dark, 0.04); put_box(x, 0.28, z, w - 0.1, 0.56, d - 0.1, color, 0.05);
+    let n = max((w / 0.95).round().to_int(), 1); let each = (w - 0.12) / n; for i in 0..n { put_box(x + (i - (n - 1) / 2.0) * each, 0.31, z + d / 2.0 - 0.05, each - 0.1, 0.3, 0.06, edge, 0.03); }
+    put_box(x, 0.55, z, w - 0.12, 0.06, d - 0.12, mix(color, "#ffffff", 0.12)); for s in [-1, 1] { put_box(x, 0.57, z + s * (d / 2.0 - 0.07), w, 0.11, 0.14, pale, 0.045); put_box(x + s * (w / 2.0 - 0.07), 0.57, z, 0.14, 0.11, d, pale, 0.045); }
+    if max(w, d) > 1.8 {
+        // (Its paint is of neither side's color)
+        let c = ["#ffd23e", "#5fd88a", "#c98bff"][k % 3]; let px = x + if w > d { w * 0.3 } else { 0.0 }; let pz = z + if w > d { 0.0 } else { d * 0.3 };
+        solid_can(#{ x: px, y: 0.73, z: pz, w: 0.28, h: 0.3, top: 1.18, color: "#d5dcea" }); put_can(px, 0.87, pz, 0.36, 0.05, "#ffffff"); put_can(px, 0.885, pz, 0.29, 0.05, c); put_can(px, 0.73, pz, 0.315, 0.12, c);
+        for q in 0..3 { let tall = [0.14, 0.24, 0.1][q]; solid_block(#{ x: px + (q - 1) * 0.09, y: 0.88 - tall / 2.0, z: pz + 0.165, w: 0.08, h: tall, d: 0.05, round: 0.024, color: c }); } solid_ball(#{ x: px + 0.02, y: 0.595, z: pz + 0.24, w: 0.4, h: 0.05, d: 0.24, color: c });
+    }
+}
+// A sprinkler: a foot with bolts, a neck with a tap, and a head with three arms, in its owner's color. Marks tell the sides apart
+fn build_sprinkler(color, block, owner) {
+    put_can(0, 0.05, 0, 0.9, 0.12, mix(block, "#1d1a40", 0.35)); solid_can(#{ y: 0.14, w: 0.76, h: 0.12, top: 0.86, color: block }); put_can(0, 0.205, 0, 0.6, 0.05, color); for i in 0..4 { let a = i * 1.5708 + 0.785; put_ball(sin(a) * 0.37, 0.13, cos(a) * 0.37, 0.09, "#ffffff"); }
+    put_can(0, 0.38, 0, 0.17, 0.38, "#aeb9d0"); put_can(0, 0.3, 0, 0.25, 0.06, "#ffffff"); put_can(0, 0.52, 0, 0.25, 0.06, "#ffffff"); put_rod(0.15, 0.4, 0, 0.07, 0.2, "#aeb9d0", 0, 90); solid_can(#{ x: 0.27, y: 0.4, w: 0.2, h: 0.05, roll: 90, round: 0.02, color: color });
+    if owner == 2 { for k in 0..3 { put_ball(sin(k * 2.1) * 0.13, 0.76, cos(k * 2.1) * 0.13, 0.08, "#ffffff"); } }
+}
+fn build_nozzles(color) {
+    put_egg(0, 0.66, 0, 0.34, 0.22, color);
+    for i in 0..3 { let a = i * 2.0944; let t = a.to_degrees(); solid_can(#{ x: sin(a) * 0.2, y: 0.68, z: cos(a) * 0.2, w: 0.1, h: 0.26, tilt: 74, turn: t, color: "#d5dcea" }); solid_can(#{ x: sin(a) * 0.33, y: 0.72, z: cos(a) * 0.33, w: 0.13, h: 0.09, top: 1.35, tilt: 74, turn: t, color: color }); }
+}
 fn make_arena(n) {
     if !model("arena" + n) { return; }
     let a = content("arenas")[n]; let rows = rows_of(n);
@@ -419,7 +442,7 @@ fn make_arena(n) {
     for b in big_boxes(rows, "o") { for r in 0..b[3] { for c in 0..b[2] { put_box(sx(b[0] + c + 0.5), 0.0, sz(b[1] + r + 0.5), 0.46, 0.035, 0.46, "gold", 0.02); } } }
     for b in big_boxes(rows, "#") {
         let x = sx(b[0] + b[2] / 2.0); let z = sz(b[1] + b[3] / 2.0);
-        put_box(x, 0.28, z, b[2] * 0.5 - 0.02, 0.62, b[3] * 0.5 - 0.02, a.block, 0.1); put_box(x, 0.585, z, b[2] * 0.5 - 0.14, 0.05, b[3] * 0.5 - 0.14, edge, 0.05);
+        build_wall(x, z, b[2] * 0.5 - 0.02, b[3] * 0.5 - 0.02, a.block, edge, b[0] + b[1]);
     }
     if a.crumbles != () { for b in big_boxes(rows, "#") { put_can(sx(b[0] + b[2] / 2.0), 0.9, sz(b[1] + 0.5), 0.3, 0.7, a.block); put_lamp(sx(b[0] + b[2] / 2.0), 1.3, sz(b[1] + 0.5), 0.26, "#ffb8f0"); } }
     // What stands around, the same from both ends
@@ -438,7 +461,9 @@ fn make_arena(n) {
         }
     }
     // Buckets of paint that somebody left at the corners
-    for k in 0..4 { let x = [-5.15, 5.15, -5.15, 5.15][k]; let z = [-6.65, -6.65, 6.65, 6.65][k]; stand_can(x, 0.0, z, 0.46, 0.46, 1.15, "#e8ecf4"); put_can(x, 0.45, z, 0.46, 0.05, ["red", "star", "star", "blue"][k]); }
+    for k in 0..4 { let x = [-5.15, 5.15, -5.15, 5.15][k]; let z = [-6.65, -6.65, 6.65, 6.65][k]; let c = ["red", "star", "star", "blue"][k];
+        // (Large pails, with a band, a handle, and paint that ran over)
+        stand_can(x, 0.0, z, 0.46, 0.46, 1.15, "#e8ecf4"); put_can(x, 0.44, z, 0.57, 0.06, "#ffffff"); put_can(x, 0.46, z, 0.48, 0.06, c); put_can(x, 0.22, z, 0.525, 0.14, c); for i in 0..5 { let a = i * 1.25; let long = 0.14 + luck(i + k) * 0.14; solid_block(#{ x: x + sin(a) * 0.27, y: 0.46 - long / 2.0, z: z + cos(a) * 0.27, w: 0.1, h: long, d: 0.06, turn: a.to_degrees(), round: 0.025, color: c }); } for i in 0..7 { let a = i * 0.35 - 1.05; put_ball(x + sin(a) * 0.29, 0.42 + cos(a) * 0.24, z - 0.1, 0.05, "#8f9ab8"); } }
     end_model();
 }
 
@@ -501,8 +526,8 @@ fn draw_floor() {
         },
         5 => for f in this.owners {
             let x = sx(f[0]); let z = sz(f[1]); let c = if f[2] == 0 { "#e8eef4" } else { looks[f[2] - 1] };
-            put_can(x, 0.1, z, 0.84, 0.26, a.block); put_can(x, 0.22, z, 0.68, 0.06, c); put_can(x, 0.4, z, 0.16, 0.5, a.block); put_egg(x, 0.68, z, 0.34, 0.2, c);
-            if f[2] == 2 { for k in 0..3 { put_ball(x + sin(k * 2.1) * 0.13, 0.76, z + cos(k * 2.1) * 0.13, 0.07, "#ffffff"); } }
+            let id = "sprinkler " + f[2]; if model(id) { build_sprinkler(c, a.block, f[2]); end_model(); } if model("nozzles " + f[2]) { build_nozzles(c); end_model(); }
+            solid_model(id, #{ x: x, z: z }); solid_model("nozzles " + f[2], #{ x: x, z: z, turn: if f[2] > 0 { this.time * 150.0 % 360.0 } else { 0.0 } });
             if f[2] > 0 { for k in 0..5 { let t = (this.time * 1.4 + k * 0.2) % 1.0; let an = k * 1.2566; put_ball(x + sin(an) * t * 0.36, 0.74 + t * (1.0 - t) * 1.4 - t * 0.5, z + cos(an) * t * 0.36, 0.09, c); } }
         },
         6 => { let t = this.time % 14.0; let up = if t > 7.0 { min((t - 7.0) * 3.0, 1.0) } else { max(1.0 - t * 3.0, 0.0) }; if this.time < 1.0 { up = 0.0; } let soon = t > 5.4 && t < 7.0;

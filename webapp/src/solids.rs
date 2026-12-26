@@ -278,6 +278,12 @@ uniform vec4 u_eye; // the camera, or the way to it when w is 0
 uniform vec4 u_pools[4]; // clear water: its middle, and half its width and depth
 uniform vec4 u_deeps[4]; // its color, and how high its top is
 uniform int u_pooled; // how many there are
+uniform vec3 u_pits[8]; // round holes in the ground, open also where water would cover them: where, and how wide from the middle
+uniform int u_pitted;
+bool in_pit() {
+    for (int i = 0; i < u_pitted; i++) if (distance(v_place.xz, u_pits[i].xy) < u_pits[i].z) return true;
+    return false;
+}
 uniform vec4 u_sea; // the color of the water all of it is under, and 1 when it is
 uniform vec4 u_tank; // the middle of the only water there is, X and Z, and half its width and depth, or 0 when it's everywhere
 uniform vec3 u_seas; // how high its top is, how much light is lost on the way down, and how strong the net of light is
@@ -612,6 +618,7 @@ void main() {
     if (v_color.a < 0.99 && dot(way, eye) < 0.0) discard;
     if (v_look.x > 10.5) { o_color = fallen(way); return; }
     if (v_look.x > 9.5) { o_color = planet(way, eye); return; }
+    if (v_look.x > 3.5 && v_look.x < 4.5 && in_pit()) discard;
     float solid = v_color.a;
     vec3 color = v_color.rgb;
     place = v_place;
@@ -1681,6 +1688,11 @@ impl Solids {
             if !places.is_empty() {
                 gl.uniform4fv_with_f32_array(at("u_pools").as_ref(), &places);
                 gl.uniform4fv_with_f32_array(at("u_deeps").as_ref(), &deeps);
+            }
+            let pits: Vec<f32> = scene.land.iter().flat_map(|land| land.pits.iter().flatten().copied()).collect();
+            gl.uniform1i(at("u_pitted").as_ref(), pits.len() as i32 / 3);
+            if !pits.is_empty() {
+                gl.uniform3fv_with_f32_array(at("u_pits").as_ref(), &pits);
             }
             for (name, place) in [("u_water", 3), ("u_stones", 4), ("u_rock", 5), ("u_boards", 6)] {
                 gl.uniform1i(at(name).as_ref(), place);

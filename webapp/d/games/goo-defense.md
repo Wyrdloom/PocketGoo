@@ -76,6 +76,9 @@ With a controller, on a phone or a computer: move between squares with the stick
 - Two upgraded towers in a good place beat four in poor ones.
 - Goos with shields shrug off small hits. Use wizards, or upgraded cannons.
 - A goo with a bow falls into two when it pops, so keep a slimer near.
+- A captain stops and swells before throwing goo at a tower. Tap the tower to wipe it clean, or let goo rain on the captain first to stop the throw.
+- From the seventh map on, a captain who reaches the crystal takes all of it, so keep your towers clean.
+- Lost the crystal? Go on from the wave that took it. It only costs stars.
 - The map button takes you back to any of the eight maps, to win more stars.
 - After the eighth map, there's always another, a little harder. You choose something to take along to each.
 - After the eighth map, goos who get through make the next waves a little weaker.

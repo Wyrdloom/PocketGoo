@@ -531,12 +531,14 @@ fn z_of(q) { (q / 7) - 3.5 }
 fn look() { camera(0, 12.6, 8.4, 0, 0, 0.42, 34); }
 fn small_models() {
     if model("coin") { solid_can(#{ y: 0.24, w: 0.4, h: 0.1, tilt: 90, round: 0.04, color: "star" }); solid_can(#{ y: 0.24, z: 0.03, w: 0.27, h: 0.1, tilt: 90, round: 0.03, color: "#ffe08a" }); end_model(); }
-    if model("chest") {
-        solid_block(#{ y: 0.2, w: 0.66, h: 0.36, d: 0.48, round: 0.06, color: "#c2477f" }); solid_can(#{ y: 0.38, w: 0.48, h: 0.66, roll: 90, round: 0.05, color: "#e0609a" });
-        for x in [-0.25, 0.25] { solid_can(#{ x: x, y: 0.38, w: 0.52, h: 0.09, roll: 90, round: 0.03, color: "star" }); solid_block(#{ x: x, y: 0.19, w: 0.09, h: 0.36, d: 0.52, round: 0.02, color: "star" }); }
-        solid_ball(#{ y: 0.36, z: 0.26, size: 0.15, color: "star" }); end_model();
+    // (A chest left ajar, so what's in it shows from above)
+    if model("chest") { draw_chest(0, 0, 0, 0.74, 0.55, "#d14d8c", "star"); draw_hoard(0, 0.24, 0.02, 0.5); draw_lock(0, 0.26, 0.28, 0.2); end_model(); }
+    if model("boing") {
+        // A steel coil that winds up between a bolted plate and a pad
+        put_can(0, 0.04, 0, 0.5, 0.08, "#5a6aa8"); for i in 0..4 { let a = i * 1.571 + 0.785; put_ball(sin(a) * 0.2, 0.085, cos(a) * 0.2, 0.06, "#ffffff"); }
+        for i in 0..30 { let a = i * 0.6283; solid_block(#{ x: sin(a) * 0.15, y: 0.1 + i * 0.0105, z: cos(a) * 0.15, w: 0.115, h: 0.055, d: 0.055, round: 0.025, turn: a.to_degrees(), roll: -7, color: if i % 10 < 5 { "#dff6ff" } else { "#7fe0ff" } }); }
+        put_can(0, 0.45, 0, 0.42, 0.07, "#1f86c0"); solid_can(#{ y: 0.5, w: 0.46, h: 0.08, round: 0.035, color: "#2fb4e8" }); for r in [-1, 1] { solid_block(#{ x: r * 0.05, y: 0.545, z: 0.02, w: 0.16, h: 0.02, d: 0.06, turn: r * 45, round: 0.008, color: "#ffffff" }); } end_model();
     }
-    if model("boing") { for i in 0..4 { solid_can(#{ y: 0.06 + i * 0.11, w: 0.42 - (i % 2) * 0.08, h: 0.06, round: 0.03, color: if i % 2 == 0 { "#7fe0ff" } else { "#ffffff" } }); } solid_ball(#{ y: 0.5, w: 0.44, h: 0.16, d: 0.44, color: "#2fb4e8" }); end_model(); }
     if model("whoosh") { for i in 0..3 { let a = i * 2.094; solid_ball(#{ x: sin(a) * 0.14, y: 0.26, z: cos(a) * 0.14, size: 0.3, color: "#e8f6ff" }); solid_ball(#{ x: sin(a + 0.8) * 0.26, y: 0.24, z: cos(a + 0.8) * 0.26, size: 0.17, color: "#a8d8ff" }); } end_model(); }
     if model("berry") { solid_ball(#{ y: 0.24, w: 0.4, h: 0.42, d: 0.4, color: "bad" }); for i in 0..5 { let a = i * 1.257; solid_ball(#{ x: sin(a) * 0.11, y: 0.45, z: cos(a) * 0.11, w: 0.2, h: 0.06, d: 0.1, turn: a * 57.3 - 90, color: "#58c06a" }); } end_model(); }
 }

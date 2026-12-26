@@ -18,7 +18,8 @@
         "If you lose, you still get coins. Add a goo or two and try again.",
         "From stage 3, two of your squares shine, and they move every stage. A goo who starts on one hits 40% harder, and a shield goo stands 40% longer.",
         "Shield goos join from stage 4. They barely hit, but they stand a long time, so put them right in front.",
-        "Every fifth stage has a boss, who leaves a gift. Choose what suits your team, since you keep it for good."
+        "Every fifth stage has a boss. When he swells up and a red circle fills around him, tip the bucket: it stops his slam and leaves him dizzy, and it soon fills again. Tipped too soon, it does nothing to him.",
+        "Beat a boss and he leaves a gift. Choose what suits your team, since you keep it for good."
     ],
     "keys": "Choose with the arrow keys and press Enter. To move or merge, press Enter on a goo, and then on another square. F starts the fight.",
     "pad_how": "Choose with the stick or D-pad and press A. To move or merge, press A on a goo, and then on another square. X starts the fight.",
@@ -97,7 +98,7 @@
         "chosen": "#ffe27a"
     },
     "sounds": {
-        "splat": { "wave": "sine", "from": 420, "to": 70, "time": 0.4, "volume": 0.5 },
+        "warn": {"wave": "triangle", "from": 300, "to": 620, "time": 0.22, "volume": 0.22}, "splat": { "wave": "sine", "from": 420, "to": 70, "time": 0.4, "volume": 0.5 },
         "full": { "wave": "triangle", "from": 500, "to": 800, "time": 0.18, "volume": 0.35 },
         "gift": { "wave": "triangle", "from": 600, "to": 1200, "time": 0.4, "volume": 0.35 },
         "tap": {

@@ -1,5 +1,8 @@
 // Goo Survivor. Places are x across and z down the field, with the middle at 0. `powers` counts how often each upgrade was
 // taken, and while `choice` has the names of three, everything waits.
+// `marks` are places on the ground where something lands once `left` runs out, by the foe `by`: #{ x, z, r, left, long, by, kind }.
+// A foe's `act` is what it's in the middle of, and `left` for how long. A king goes through `moves_of`, and is dizzy after each.
+// `owed` upgrades are chosen before a later night begins.
 // `gifts` lie about for whoever goes to get them: #{ kind, x, z, left }. `spits` are what some goos throw: #{ x, z, dx, dz, left }.
 
 fn start(puzzle) {
@@ -20,8 +23,11 @@ fn begin() {
     this.hearts = setting("hearts"); this.most = setting("hearts"); this.safe = 0.0; this.calm = 1.5;
     this.foes = []; this.shots = []; this.drops = []; this.next_id = 1; this.beaten = 0; this.gap = 0.0; this.fire = 0.0; this.turn = 0; this.wait = 0.0;
     this.level = 1; this.points = 0; this.choice = []; this.king = false;
-    this.gifts = []; this.spits = []; this.next_gift = 22.0; this.fell = 0; this.stars = 0;
+    this.gifts = []; this.spits = []; this.marks = []; this.vx = 0.0; this.vz = 0.0; this.next_gift = 22.0; this.fell = 0; this.stars = 0;
     this.powers = #{ rate: 0, many: 0, power: 0, pierce: 0, orbit: 0, swift: 0, reach: 0, heart: 0 };
+    // (Whoever comes this far has learned a thing or two)
+    this.owed = min(this.night - 1, 6);
+    if this.owed > 0 { this.offer(); }
     this.stick_up();
 }
 
@@ -77,11 +83,11 @@ fn on_spot(id) {
         // Everything stays as it was, but nobody is close
         sound("level");
         this.fell = (this.fell ?? 0) + 1;
-        this.phase = "play"; this.hearts = this.most; this.safe = 3.0; this.spits = [];
+        this.phase = "play"; this.hearts = this.most; this.safe = 3.0; this.spits = []; this.marks = [];
         for i in 0..this.foes.len() {
             let f = this.foes[i];
             let a = random() * 6.2832;
-            if distance(f.x, f.z, this.x, this.z) < 7.5 { this.foes[i].x = this.x + sin(a) * 9.0; this.foes[i].z = this.z + cos(a) * 9.0; this.foes[i].think = 4.0; }
+            if distance(f.x, f.z, this.x, this.z) < 7.5 { this.foes[i].x = this.x + sin(a) * 9.0; this.foes[i].z = this.z + cos(a) * 9.0; this.foes[i].think = 4.0; this.foes[i].act = ""; }
         }
         return true;
     }
@@ -99,6 +105,7 @@ fn take(i) {
     this.choice = [];
     this.safe = max(this.safe, 0.8);
     sound("tap");
+    if (this.owed ?? 0) > 0 { this.owed -= 1; if this.owed > 0 { this.offer(); } }
     true
 }
 
@@ -120,6 +127,7 @@ fn on_frame(seconds) {
     this.walk(seconds);
     this.come(seconds);
     this.move_foes(seconds);
+    this.land(seconds);
     this.shoot(seconds);
     this.gather(seconds);
     if this.gifts == () { this.gifts = []; this.spits = []; this.next_gift = this.time + 5.0; }
@@ -133,13 +141,16 @@ fn walk(seconds) {
     let dx = push[0];
     let dz = push[1];
     let much = distance(0, 0, dx, dz);
+    this.vx = 0.0; this.vz = 0.0;
     if much < 0.05 { return; }
+    let was = [this.x, this.z];
     this.way = [dx / much, dz / much];
     let pace = setting("pace") * (1.0 + this.powers.swift * 0.12) * min(much, 1.0) * seconds;
     this.x += this.way[0] * pace;
     this.z += this.way[1] * pace;
     let out = distance(0, 0, this.x, this.z);
     if out > edge() { this.x *= edge() / out; this.z *= edge() / out; }
+    this.vx = (this.x - was[0]) / seconds; this.vz = (this.z - was[1]) / seconds;
 }
 
 // Now and then a gift lands a little way off, and doesn't stay long
@@ -201,7 +212,7 @@ fn come(seconds) {
     let night = setting("night");
     if this.time > night && !this.king {
         this.king = true;
-        let hp = 150 + this.night * 130;
+        let hp = 350 + min(this.night, 20) * 200;
         this.add("K", hp);
         sound("boom");
         shake(0.6);
@@ -209,12 +220,13 @@ fn come(seconds) {
     this.gap -= seconds;
     if this.gap > 0.0 || this.foes.len() >= 45 { return; }
     let late = min(this.time / night, 1.0);
-    this.gap = (if this.king { 0.75 } else { 0.85 - late * 0.63 }) / (0.85 + (this.night - 1) * 0.17);
+    this.gap = (if this.king { 0.75 } else { 0.85 - late * 0.63 }) / (0.85 + min(this.night - 1, 12) * 0.12);
     let kind = random();
-    let tough = 1.0 + late * 1.6 + (this.night - 1) * 0.5;
-    // Other nights have other goos: from the second some break in two, and from the third some spit
+    let tough = 1.0 + late * (1.6 + min(this.night - 1, 10) * 1.4) + min(this.night - 1, 15) * 0.15;
+    // Other nights have other goos: from the second some break in two, and from the third some spit, and from the fourth some blow up
     let odd = random();
     if this.night > 2 && odd < 0.1 && late > 0.2 { this.add("spitter", (3 * tough).to_int()); }
+    else if this.night > 3 && odd > 0.92 && late > 0.15 { this.add("fizz", (2 * tough).to_int()); }
     else if this.night > 1 && odd < 0.24 && late > 0.1 { this.add("split", (2 * tough).to_int()); }
     else if kind < 0.12 && late > 0.35 { this.add("big", (7 * tough).to_int()); }
     else if kind < 0.4 && late > 0.15 { this.add("quick", max((1 * tough).to_int(), 1)); }
@@ -223,11 +235,11 @@ fn come(seconds) {
 
 fn add(kind, hp) {
     let a = random() * 6.2832;
-    this.foes.push(#{ id: this.next_id, kind: kind, x: this.x + sin(a) * 9.5, z: this.z + cos(a) * 9.5, hp: hp, most: hp, hurt: 0.0, star: 0.0, think: 4.0, dx: 0.0, dz: 0.0 });
+    this.foes.push(#{ id: this.next_id, kind: kind, x: this.x + sin(a) * 9.5, z: this.z + cos(a) * 9.5, hp: hp, most: hp, hurt: 0.0, star: 0.0, think: 4.0, dx: 0.0, dz: 0.0, act: "", left: if kind == "K" { 1.6 } else { 0.0 }, step: 0 });
     this.next_id += 1;
 }
 
-fn wide(kind) { switch kind { "quick" => 0.55, "bit" => 0.45, "split" => 1.0, "spitter" => 0.9, "big" => 1.25, "K" => 2.3, _ => 0.8 } }
+fn wide(kind) { switch kind { "quick" => 0.55, "bit" => 0.45, "split" => 1.0, "spitter" | "fizz" => 0.9, "big" => 1.25, "K" => 2.3, _ => 0.8 } }
 
 fn move_foes(seconds) {
     let n = this.foes.len();
@@ -242,24 +254,45 @@ fn move_foes(seconds) {
         let half = wide(f.kind) / 2.0;
         f.hurt = max(f.hurt - seconds, 0.0);
         f.star = max(f.star - seconds, 0.0);
-        let pace = switch f.kind { "quick" => 2.5, "bit" => 2.1, "spitter" => if far > 5.2 { 1.7 } else if far < 4.2 { -1.0 } else { 0.0 }, "big" => 1.25, "K" => 1.3, _ => 1.7 };
+        let pace = switch f.kind { "quick" => 2.5, "bit" => 2.1, "spitter" => if far > 5.2 { 1.7 } else if far < 4.2 { -1.0 } else { 0.0 }, "big" => 1.25, "K" => 1.5, "fizz" => 2.0, _ => 1.7 };
         if f.hurt > 0.0 && f.kind != "K" { pace *= 0.3; }
-        if f.kind == "K" {
-            // He walks, stops and shakes, then charges straight on
-            f.think -= seconds;
-            if f.think <= 0.0 {
-                f.think = 4.5;
-                // What he does after a charge depends on who he is
-                let who = (this.night - 1) % 4;
-                if who == 1 || who == 3 { for k in 0..3 { this.add("bit", 2 + this.night); let last = this.foes.len() - 1; this.foes[last].x = f.x + sin(k * 2.1) * 1.4; this.foes[last].z = f.z + cos(k * 2.1) * 1.4; } }
-                if who > 1 { for k in 0..8 { this.throw_at(f.x, f.z, k * 0.7854, 2.6); } sound("shot"); }
+        if f.act == () { f.act = ""; f.left = 1.0; f.step = 0; }
+        f.left = max(f.left - seconds, 0.0);
+        let tx = dx / far; let tz = dz / far;
+        switch f.kind {
+            "K" => { f = this.king_turn(f, dx, dz, far, seconds); if f.act != "" { pace = 0.0; } }
+            // A quick one runs to where you're going, and so cuts you off
+            "quick" => if far > 2.0 { let ax = dx + this.vx * 0.7; let az = dz + this.vz * 0.7; let long = max(sqrt(ax * ax + az * az), 0.1); tx = ax / long; tz = az / long; },
+            // A big one stops, lifts a foot, and stomps. Two at once at most
+            "big" => {
+                if f.act == "" && f.left <= 0.0 && far < 1.9 && this.marked("stomp") < 2 { f.act = "lift"; f.left = 0.8; this.mark(f.x, f.z, 1.7, 0.8, f.id, "stomp"); }
+                else if f.act == "lift" && f.left <= 0.0 { f.act = "dizzy"; f.left = 1.2; }
+                else if f.act == "dizzy" && f.left <= 0.0 { f.act = ""; f.left = 1.6; }
+                if f.act != "" { pace = 0.0; }
             }
-            if f.think < 0.7 { f.x += f.dx * 8.0 * seconds; f.z += f.dz * 8.0 * seconds; pace = 0.0; }
-            else if f.think < 1.7 { f.dx = dx / far; f.dz = dz / far; pace = 0.0; }
+            // One with a fuse lights it beside you
+            "fizz" => {
+                if f.act == "" && far < 1.5 { f.act = "lit"; f.left = 0.9; this.mark(f.x, f.z, 1.9, 0.9, f.id, "fizz"); }
+                if f.act == "lit" { pace = 0.0; if f.left <= 0.0 { f.hp = 0; } }
+            }
+            // It stops, puffs up, and spits to where you'll be if you keep going
+            "spitter" => {
+                f.think -= seconds;
+                if f.act == "puff" {
+                    pace = 0.0;
+                    if f.left <= 0.0 { f.act = ""; f.think = 2.8; this.throw_at(f.x, f.z, atan(f.dx, f.dz), 3.4); sound("shot"); }
+                } else if f.think <= 0.0 && far < 7.0 && this.puffing() < 3 {
+                    let t = far / 3.4 * 0.7; let ax = dx + this.vx * t; let az = dz + this.vz * t; let long = max(sqrt(ax * ax + az * az), 0.1);
+                    f.act = "puff"; f.left = 0.7; f.dx = ax / long; f.dz = az / long;
+                    this.foes[i].act = "puff";
+                }
+            }
+            _ => {}
         }
-        if f.kind == "spitter" { f.think -= seconds; if f.think <= 0.0 { f.think = 3.4; if far < 7.0 { this.throw_at(f.x, f.z, atan(dx, dz), 3.0); sound("shot"); } } }
-        f.x += dx / far * pace * seconds;
-        f.z += dz / far * pace * seconds;
+        // (Later nights' goos are quicker)
+        pace *= 1.0 + min(max(this.night - 2, 0), 8) * 0.05;
+        f.x += tx * pace * seconds;
+        f.z += tz * pace * seconds;
         // Pushed apart from a few others each moment, which is enough and stays quick
         for k in 1..4 {
             let j = (i + k * (1 + this.turn % 7)) % n;
@@ -273,11 +306,79 @@ fn move_foes(seconds) {
                 if gap < room { f.x += ox / gap * min(room - gap, 0.08); f.z += oz / gap * min(room - gap, 0.08); }
             }
         }
-        if f.star <= 0.0 { for s in around { if distance(f.x, f.z, s[0], s[1]) < half + 0.3 { f.star = 0.5; f.hurt = 0.18; f.hp -= 1 + orbit + this.powers.power; } } }
+        if f.star <= 0.0 { for s in around { if distance(f.x, f.z, s[0], s[1]) < half + 0.3 { f.star = 0.5; f.hurt = 0.18; f.hp -= (1 + orbit + this.powers.power) * if f.kind == "K" && f.act == "dizzy" { 2 } else { 1 }; } } }
         this.foes[i] = f;
-        if far < half + 0.3 && this.safe <= 0.0 { this.hit(); if this.phase != "play" { return; } }
+        // (Nobody dizzy, or up in the air, hurts by a touch)
+        if far < half + 0.3 && this.safe <= 0.0 && f.act != "dizzy" && f.act != "air" { this.hit(); if this.phase != "play" { return; } }
     }
     this.clear();
+}
+
+/* ---- What foes do, and the marks that show it first ---- */
+
+fn mark(x, z, r, long, by, kind) { this.marks.push(#{ x: x, z: z, r: r, left: long, long: long, by: by, kind: kind }); sound("warn"); }
+fn marked(kind) { let n = 0; for m in this.marks { if m.kind == kind { n += 1; } } n }
+fn puffing() { let n = 0; for f in this.foes { if f.act == "puff" { n += 1; } } n }
+
+// Things come down on their marks. Whoever made one takes it along when it's beaten
+fn land(seconds) {
+    if this.marks == () { this.marks = []; }
+    if this.phase != "play" { return; }
+    let i = 0;
+    while i < this.marks.len() {
+        let m = this.marks[i];
+        if !this.foes.some(|f| f.id == m.by) && m.kind != "fizz" { this.marks.remove(i); continue; }
+        this.marks[i].left -= seconds;
+        if m.left - seconds > 0.0 { i += 1; continue; }
+        this.marks.remove(i);
+        let at = on_screen_at(m.x, m.z, this); burst(at.x, at.y, if m.kind == "fizz" { "gold" } else { "rock" }, 16);
+        sound("boom"); shake(0.3);
+        // (A fuse is no friend of theirs, either)
+        if m.kind == "fizz" { for k in 0..this.foes.len() { let f = this.foes[k]; if f.kind != "K" && distance(f.x, f.z, m.x, m.z) < m.r { this.foes[k].hp -= 6 + this.night; this.foes[k].hurt = 0.3; } } }
+        if this.safe <= 0.0 && distance(m.x, m.z, this.x, this.z) < m.r + 0.15 { this.hit(); if this.phase != "play" { return; } }
+    }
+    this.clear();
+}
+
+// Each king has moves of his own, one after another, and one more once half his hearts are gone
+fn moves_of(f) {
+    let all = [["charge", "leap"], ["charge", "call", "leap"], ["charge", "ring", "leap"], ["ring", "charge", "call", "leap"]][(this.night - 1) % 4];
+    if f.hp * 2 < f.most { all.push(["ring", "ring", "charge", "ring"][(this.night - 1) % 4]); }
+    all
+}
+fn king_turn(f, dx, dz, far, seconds) {
+    if f.cross != true && f.hp * 2 < f.most { f.cross = true; sound("boom"); shake(0.5); rise("Now he's cross!", 0.5, 0.36, 0.08, "light"); }
+    switch f.act {
+        // Straight on, the way the marks pointed
+        "dash" => { f.x += f.dx * 8.0 * seconds; f.z += f.dz * 8.0 * seconds; }
+        // Up, and down on the mark
+        "air" => { let part = min(seconds / max(f.left + seconds, 0.01), 1.0); f.x += (f.dx - f.x) * part; f.z += (f.dz - f.z) * part; }
+        _ => {}
+    }
+    if f.left > 0.0 { return f; }
+    let next = ["", 1.0];
+    switch f.act {
+        "" => {
+            let all = this.moves_of(f); let what = all[f.step % all.len()]; f.step += 1;
+            switch what {
+                "charge" => { f.dx = dx / far; f.dz = dz / far; next = ["aim", 0.8]; sound("warn"); }
+                "leap" => { f.dx = this.x; f.dz = this.z; next = ["air", 1.1]; this.mark(f.dx, f.dz, 2.0, 1.1, f.id, "leap"); }
+                "call" => { next = ["call", 0.7]; sound("warn"); }
+                _ => { next = ["swell", 0.9]; f.spin = random() * 0.7; sound("warn"); }
+            }
+        }
+        "aim" => { next = ["dash", 0.7]; }
+        "call" => {
+            for k in 0..3 { this.add("bit", 2 + this.night / 2); let last = this.foes.len() - 1; this.foes[last].x = f.x + sin(k * 2.1) * 1.9; this.foes[last].z = f.z + cos(k * 2.1) * 1.9; }
+            next = ["dizzy", 0.8];
+        }
+        "swell" => { for k in 0..8 { this.throw_at(f.x, f.z, k * 0.7854 + (f.spin ?? 0.0), 2.8); } sound("shot"); next = ["dizzy", 1.2]; }
+        // (Worn out for a moment, which is the time to stay close)
+        "dash" | "air" => { next = ["dizzy", 1.5]; }
+        _ => { next = ["", if f.cross == true { 1.1 } else { 1.9 }]; }
+    }
+    f.act = next[0]; f.left = next[1];
+    f
 }
 
 fn hit() {
@@ -305,18 +406,20 @@ fn clear() {
         }
         this.foes.remove(i);
         this.beaten += 1;
+        // (Popped before its fuse was out, it only hurts its own)
+        if f.kind == "fizz" && f.act != "lit" { for k in 0..this.foes.len() { let o = this.foes[k]; if o.kind != "K" && distance(o.x, o.z, f.x, f.z) < 1.7 { this.foes[k].hp -= 4 + this.night / 2; this.foes[k].hurt = 0.3; } } sound("boom"); i = 0; }
         if f.kind == "split" { for k in [-1, 1] { this.add("bit", 1 + this.night / 2); let last = this.foes.len() - 1; this.foes[last].x = f.x + k * 0.4; this.foes[last].z = f.z; } }
         let at = on_screen_at(f.x, f.z, this);
         if at.x > -0.1 && at.x < 1.1 { burst(at.x, at.y, color_of(f.kind), if f.kind == "K" { 60 } else { 9 }); }
         sound("pop");
         if f.kind == "K" {
-            this.stars = max(3 - (this.fell ?? 0), 1); this.catch_up(); this.trek.level = this.night; this.trek_won(this.stars); this.spits = [];
+            this.stars = max(3 - (this.fell ?? 0), 1); this.catch_up(); this.trek.level = this.night; this.trek_won(this.stars); this.spits = []; this.marks = [];
             this.phase = "won"; this.wait = 0.9; this.stick_up();
             sound("win"); shake(0.8);
             return;
         }
         // (Only so many lie around. More make the last one worth more)
-        let worth = if f.kind == "big" { 4 } else if f.kind == "spitter" { 3 } else { 1 };
+        let worth = if f.kind == "big" { 4 } else if f.kind == "spitter" || f.kind == "fizz" { 3 } else { 1 };
         if this.drops.len() < 40 { this.drops.push(#{ x: f.x, z: f.z, n: worth }); } else { this.drops[39].n += worth; }
     }
 }
@@ -336,7 +439,8 @@ fn shoot(seconds) {
             let f = this.foes[j];
             let near = wide(f.kind) / 2.0 + 0.2;
             if abs(f.x - s.x) > near || abs(f.z - s.z) > near || f.hp <= 0 || s.hit.contains(f.id) { continue; }
-            this.foes[j].hp -= hurts;
+            if f.act == "air" { continue; }
+            this.foes[j].hp -= hurts * if f.kind == "K" && f.act == "dizzy" { 2 } else { 1 };
             this.foes[j].hurt = 0.14;
             sound("hit");
             s.hit.push(f.id);
@@ -377,13 +481,18 @@ fn gather(seconds) {
     if this.points < this.needed() { return; }
     this.points -= this.needed();
     this.level += 1;
+    this.offer();
+    this.stick_up();
+    sound("level");
+}
+
+// Three upgrades to choose from
+fn offer() {
     let open = [];
     for p in content("powers") { if this.powers[p.id] < 5 { open.push(p.id); } }
     open = shuffled(open);
     this.choice = [];
     for i in 0..min(3, open.len()) { this.choice.push(open[i]); }
-    this.stick_up();
-    sound("level");
 }
 
 fn finished() { false }
@@ -415,6 +524,9 @@ fn demo_walk(seconds) {
         let far = max(sqrt(fx * fx + fz * fz), 0.1);
         if far < near { let push = (near - far) / far / far; dx += (fx - fz * 0.5) * push; dz += (fz + fx * 0.5) * push; }
     }
+    for m in this.marks ?? [] { let fx = this.x - m.x; let fz = this.z - m.z; let far = max(distance(0, 0, fx, fz), 0.1); if far < m.r + 0.7 { dx += fx / far * 2.4 + 0.05; dz += fz / far * 2.4; } }
+    // (Out of the way of a charge, to the side it's on already)
+    for f in this.foes { if f.kind == "K" && (f.act == "aim" || f.act == "dash") { let fx = this.x - f.x; let fz = this.z - f.z; let side = fz * f.dx - fx * f.dz; let on = fx * f.dx + fz * f.dz; if on > -1.0 && abs(side) < 2.2 { let s = if side < 0.0 { -2.0 } else { 2.0 }; dx += -f.dz * s; dz += f.dx * s; } } }
     for s in this.spits { let fx = this.x - s.x; let fz = this.z - s.z; let far = max(distance(0, 0, fx, fz), 0.1); if far < 1.8 { dx += (fx - s.dz * 0.4) / far * 0.6; dz += (fz + s.dx * 0.4) / far * 0.6; } }
     let to = (); let best = 99.0;
     for d in this.drops { let far = distance(d.x, d.z, this.x, this.z); if far < best { best = far; to = d; } }
@@ -456,15 +568,39 @@ fn draw() {
         if abs(f.x - this.x) > 8.0 { continue; }
         let size = wide(f.kind) * 1.05;
         let turn = atan(this.x - f.x, this.z - f.z) * 57.29578;
-        let shiver = 0.0;
-        if f.kind == "K" && f.think < 1.7 && f.think >= 0.7 {
-            shiver = sin(t * 60.0) * 0.07;
-            // Where he's about to charge
-            for k in 1..8 { solid_can(#{ x: f.x + f.dx * k * 0.85, y: 0.03, z: f.z + f.dz * k * 0.85, w: 0.4, h: 0.04, color: "warn", look: "glow" }); }
+        let shiver = 0.0; let up = 0.0; let act = f.act ?? ""; let tall = 0.94;
+        switch act {
+            "aim" => {
+                shiver = sin(t * 60.0) * 0.07; turn = atan(f.dx, f.dz) * 57.29578;
+                // Where he's about to charge
+                for k in 1..8 { solid_can(#{ x: f.x + f.dx * k * 0.85, y: 0.03, z: f.z + f.dz * k * 0.85, w: 0.4, h: 0.04, color: "warn", look: "glow" }); }
+            }
+            "air" => { up = sin(limit((1.1 - f.left) / 1.1, 0.0, 1.0) * 3.14159) * 3.2; }
+            "swell" => {
+                size *= 1.0 + (0.9 - f.left) * 0.22; shiver = sin(t * 50.0) * 0.05;
+                for k in 0..8 { let a = k * 0.7854 + (f.spin ?? 0.0); for j in 2..5 { solid_can(#{ x: f.x + sin(a) * j * 0.8, y: 0.03, z: f.z + cos(a) * j * 0.8, w: 0.3, h: 0.04, color: "warn", look: "glow" }); } }
+            }
+            "call" => { up = abs(sin(t * 14.0)) * 0.3; }
+            "lift" => { up = (0.8 - f.left) * 0.7; tall = 1.1; }
+            "lit" => { size *= 1.0 + (0.9 - f.left) * 0.35; shiver = sin(t * 70.0) * 0.05; }
+            "puff" => {
+                size *= 1.0 + (0.7 - f.left) * 0.5; turn = atan(f.dx, f.dz) * 57.29578;
+                for k in 1..6 { solid_can(#{ x: f.x + f.dx * k * 0.75, y: 0.03, z: f.z + f.dz * k * 0.75, w: 0.2, h: 0.03, color: "warn", look: "glow" }); }
+            }
+            "dizzy" => { tall = 0.78; for k in 0..3 { let a = t * 5.0 + k * 2.094; solid_star(#{ x: f.x + sin(a) * size * 0.45, y: size * 0.98, z: f.z + cos(a) * size * 0.45, w: 0.26, h: 0.26, d: 0.08, turn: t * 200.0, color: "star", look: "glow" }); } }
+            _ => {}
         }
-        solid_goo(#{ name: "f" + f.id, x: f.x + shiver, y: 0, z: f.z, w: size, h: size * 0.94, turn: turn, color: if f.hurt > 0.0 { mix(color_of(f.kind), "light", 0.6) } else { color_of(f.kind) },
-            mood: if f.hurt > 0.0 { "surprised" } else { "angry" }, eyes: switch f.kind { "quick" | "bit" => "one", "K" | "spitter" => "slits", _ => "round" },
+        solid_goo(#{ name: "f" + f.id, x: f.x + shiver, y: up, z: f.z, w: size, h: size * tall, turn: turn, color: if f.hurt > 0.0 { mix(color_of(f.kind), "light", 0.6) } else if act == "lit" && (t * 12.0).to_int() % 2 == 0 { "warn" } else { color_of(f.kind) },
+            mood: if act == "dizzy" { "dizzy" } else if f.hurt > 0.0 || act == "lit" { "surprised" } else { "angry" }, eyes: switch f.kind { "quick" | "bit" => "one", "K" | "spitter" => "slits", _ => "round" },
             wears: switch f.kind { "big" => ["horns"], "K" => ["crown", "cape"], "quick" => ["sprout"], "spitter" => ["wizard_hat"], _ => [] } });
+        if f.kind == "fizz" { solid_can(#{ x: f.x + shiver, y: up + size * 1.02, z: f.z, w: 0.09, h: 0.3, roll: -18, color: "trunk" }); solid_ball(#{ x: f.x + shiver + 0.06, y: up + size * 1.02 + 0.2, z: f.z, size: if act == "lit" { 0.3 + sin(t * 40.0) * 0.08 } else { 0.13 }, color: "gold", look: "glow" }); }
+    }
+    // Where something is about to land: a rim, and a plate that grows to meet it
+    for m in this.marks ?? [] {
+        let full = limit(1.0 - m.left / m.long, 0.05, 1.0);
+        solid_can(#{ x: m.x, y: 0.02, z: m.z, w: m.r * 2.0, h: 0.03, color: "#ff5a5a55" });
+        solid_can(#{ x: m.x, y: 0.05, z: m.z, w: m.r * 2.0 * full, h: 0.03, color: "#ff5a5a99" });
+        for k in 0..12 { let a = k * 0.5236 + 0.2; solid_ball(#{ x: m.x + sin(a) * m.r, y: 0.08, z: m.z + cos(a) * m.r, w: 0.2, h: 0.12, color: "light", look: "glow" }); }
     }
     for g in this.gifts ?? [] {
         // (It blinks before it goes)
@@ -564,7 +700,7 @@ fn over() {
     }
     if this.choice.len() > 0 {
         rect(0.04, 0.33, 0.92, 0.92, 0.06, "shade");
-        text("Choose an upgrade", 0.5, 0.405, 0.068, "light");
+        text(if (this.owed ?? 0) > 1 { "Choose, and " + (this.owed - 1) + " more" } else { "Choose an upgrade" }, 0.5, 0.405, 0.068, "light");
         for i in 0..this.choice.len() {
             let p = about(this.choice[i]);
             let y = 0.48 + i * 0.25;

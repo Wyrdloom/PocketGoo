@@ -573,7 +573,8 @@ fn draw() {
     if this.over > 0.0 { text_on_scene(if this.won { if demo() { "Blue wins!" } else { "You won!" } } else { nth(this.place) + " place" }, 0.5, 0.5, 0.17, "light"); }
 }
 
-/* ---- A demo: it races by itself against the fastest rivals, on one track after another ---- */
+/* ---- A demo: it races by itself, on one track after another, and drives as an ordinary player would: slow to see what's
+   coming, not quite straight, and now and then missing a star or running through a puddle ---- */
 
 // The three levels' looks, the hardest first
 fn demo_track(race) {
@@ -585,32 +586,46 @@ fn demo_track(race) {
 // A race from the start, whatever was on before
 fn demo_new(race) {
     let fresh = start(#{ seed: random(1000000) });
-    for i in 0..fresh.rivals.len() { fresh.rivals[i].skill = 0.99 + i * 0.012; }
+    for i in 0..fresh.rivals.len() { fresh.rivals[i].skill = 1.045 + i * 0.015; }
     for key in fresh.keys() { this[key] = fresh[key]; }
     this.demo_race = race;
+    this.demo_luck = random(10); this.demo_eyes = 0.0; this.demo_want = 0.0; this.demo_thought = ();
 }
 
 // Takes the inside of bends, goes for stars, gifts, and arrows, and around puddles and karts
 fn demo_steer(bend) {
-    let want = limit(bend * 35.0, -1.4, 1.4);
+    // It only looks up now and then, so what it's steering for is a moment old
+    if this.time >= this.demo_eyes {
+        this.demo_want = this.demo_line(bend);
+        this.demo_eyes = this.time + this.demo_ponder(0.25);
+    }
+    let want = this.demo_want;
+    let grip = setting("steer") * limit(this.speed / 12.0, 0.2, 1.0);
+    limit(((want - this.x) * 2.2 + bend * this.speed * this.speed * 0.21) / grip, -1.0, 1.0)
+}
+// Whether it happens not to see the thing at a place: the same for as long as the race lasts
+fn demo_misses(i) { (i * 7 + this.demo_luck) % 10 < 3 }
+// Where across the road to be
+fn demo_line(bend) {
+    let want = limit(bend * 25.0, -1.2, 1.2) + this.demo_off(0.7);
     let here = (this.d / long()).to_int();
     for i in here..here + 8 {
         let thing = this.thing_on(i);
-        if thing != () && thing.kind != "puddle" && thing.kind != "snail" && !this.got.contains(i) && (i + 0.5) * long() > this.d { want = thing.x; break; }
+        if thing != () && thing.kind != "puddle" && thing.kind != "snail" && !this.got.contains(i) && !this.demo_misses(i) && (i + 0.5) * long() > this.d { want = thing.x; break; }
     }
     for i in here..here + 7 {
         let thing = this.thing_on(i);
-        if thing != () && (thing.kind == "puddle" || thing.kind == "snail") && this.boost <= 0.0 && (i + 0.5) * long() > this.d && abs(want - thing.x) < 1.6 { want = thing.x + if thing.x > 0.0 { -2.2 } else { 2.2 }; }
+        if thing != () && (thing.kind == "puddle" || thing.kind == "snail") && !this.demo_misses(i) && this.boost <= 0.0 && (i + 0.5) * long() > this.d && abs(want - thing.x) < 1.6 { want = thing.x + if thing.x > 0.0 { -2.2 } else { 2.2 }; }
     }
     for o in this.rivals { let gap = o.d - this.d; if gap > -0.5 && gap < 3.0 && abs(o.x - want) < 1.5 { want = o.x + if o.x > 0.0 { -1.9 } else { 1.9 }; } }
-    want = limit(want, -2.9, 2.9);
-    let grip = setting("steer") * limit(this.speed / 12.0, 0.2, 1.0);
-    limit(((want - this.x) * 3.0 + bend * this.speed * this.speed * 0.21) / grip, -1.0, 1.0)
+    limit(want, -2.9, 2.9)
 }
 
 // A boost is for a straight
 fn demo_boost() {
     if this.boosts < 1 || this.boost > 0.0 || this.time < 2.0 || this.over > 0.0 { return; }
-    for k in 0..9 { if abs(this.bend_at(this.d + k * long())) > 0.012 { return; } }
-    this.use_boost();
+    for k in 0..9 { if abs(this.bend_at(this.d + k * long())) > 0.012 { this.demo_thought = (); return; } }
+    // (It's a moment before it thinks of it)
+    if this.demo_thought == () { this.demo_thought = this.time + this.demo_ponder(0.6); }
+    if this.time >= this.demo_thought { this.demo_thought = (); this.use_boost(); }
 }

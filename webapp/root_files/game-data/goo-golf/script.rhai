@@ -124,7 +124,7 @@ fn lay_out() {
     let n = this.trek.level;
     if this.laid == n && !new_course("hole", n) { return; }
     let plan = hole_plan(n);
-    let b = #{ x: 0.0, z: 0.0, y: 0.7, h: 0.0, w: 4.4, kind: "fair", rail: 3, run: [], rough: [], fair: [], more: [], way: [], solids: [], winds: [], bowls: [], pipes: [], outs: [], cup: [0.0, 0.0], tall: [], gates: [], extra: [], trees: [], fork: 0, mown: 0, stripes: [], land: plan.land, edge: [0.0, 0.0, 0.0, 0.0], far: 0.0 };
+    let b = #{ x: 0.0, z: 0.0, y: 0.7, h: 0.0, w: 4.4, kind: "fair", rail: 3, run: [], rough: [], fair: [], more: [], way: [], solids: [], winds: [], bowls: [], pipes: [], outs: [], cup: [0.0, 0.0], tall: [], gates: [], extra: [], trees: [], fork: 0, mown: 0, stripes: [], wet: n > 18, land: plan.land, edge: [0.0, 0.0, 0.0, 0.0], far: 0.0 };
     b.begin_run();
     b.way.push([0.0, 0.7, 0.0, 0.0, 4.4, true]);
     b.wall(-b.w / 2.0 - 0.12, 0.0, b.w / 2.0 + 0.12, 0.0);
@@ -141,7 +141,11 @@ fn lay_out() {
     } }
     let look = content("lands")[plan.land];
     let step = max(0.25, max(wide, deep) / 250.0);
-    land("hole", n, #{ wide: wide, deep: deep, step: step, base: -1.6, seed: n * 7, ragged: 0.0, parts: parts, shore: #{ kind: "sand", over: "rough", to: 0.16 }, kinds: [
+    let holes = [[b.cup[0] + ox, b.cup[1] + oz, 0.62, pit_deep()]];
+    for p in b.pipes { holes.push([p[0] + ox, p[1] + oz, 0.62, pit_deep()]); }
+    // (Cut to behind the lining, so nothing shows between them)
+    let pits = []; for h in holes { pits.push([h[0], h[1], h[2] + 0.035]); }
+    land("hole", n, #{ pits: pits, wide: wide, deep: deep, step: step, base: -1.6, seed: n * 7, ragged: 0.0, parts: parts, shore: #{ kind: "sand", over: "rough", to: 0.16 }, kinds: [
         #{ name: "rough", color: look.rough, cliff: look.cliff, look: look.rough_look }, #{ name: "fair", color: look.fair, cliff: look.cliff, look: look.fair_look }, #{ name: "mown", color: mix(look.fair, "#ffffff", 0.2), cliff: look.cliff, look: look.fair_look }, #{ name: "sand", color: look.sand, cliff: look.cliff, look: "sand" },
         #{ name: "ice", color: "#a9e2ff", cliff: "#7fb6e0", look: "plain" }, #{ name: "trap", color: look.trap, cliff: look.trap, look: "sand" }, #{ name: "boost", color: look.boost, cliff: look.boost, look: "plain" } ] });
     let moves = [];
@@ -154,8 +158,6 @@ fn lay_out() {
     let trees = stand_trees(b, n, ox, oz);
     for t in trees { b.solids.push(#{ form: "can", x: t[0], y: land_high("hole", t[0], t[1]) + 0.6, z: t[1], w: 0.5, h: 1.6, kind: "hard", show: "" }); }
     for w in 0..b.winds.len() { b.winds[w].x += ox; b.winds[w].z += oz; }
-    let holes = [[b.cup[0] + ox, b.cup[1] + oz, 0.62, 0.95]];
-    for p in b.pipes { holes.push([p[0] + ox, p[1] + oz, 0.62, 1.2]); }
     course("hole", n, #{ land: "hole", pull: 20, water: 0.0, skip: 6.5, holes: holes, winds: b.winds, solids: b.solids,
         kinds: #{ fair: #{ slow: 2.7, bounce: 0.42 }, mown: #{ slow: 2.7, bounce: 0.42 }, gate: #{ slow: 2.7, bounce: 0.95 }, rough: #{ slow: 6.0, bounce: 0.3 }, sand: #{ slow: 9.0, bounce: 0.15 }, trap: #{ slow: 13.0, bounce: 0.1 }, ice: #{ slow: 0.45, bounce: 0.4 }, boost: #{ slow: 0.5, bounce: 0.4 }, rail: #{ slow: 2.7, bounce: 0.62 }, plank: #{ slow: 2.4, bounce: 0.4 }, spring: #{ bounce: 1.25, slow: 2.0 }, sticky: #{ sticky: true }, hard: #{ bounce: 0.7 } } });
     let way = [];
@@ -176,6 +178,12 @@ fn lay_out() {
 /* ---- One step (each of these is called on what's laid so far) ---- */
 
 fn spot(ahead, side) { [this.x + sin(this.h) * ahead + cos(this.h) * side, this.z - cos(this.h) * ahead + sin(this.h) * side] }
+// (A patch of land turns the other way than a solid thing)
+// Water from here to `long` ahead, for a bridge or a raft to cross, since the grass around the ways would meet under it
+fn channel(long) {
+    let at = this.spot(long / 2.0, 0.0);
+    this.more.push(#{ x: at[0], z: at[1], w: this.w + 9.0, d: long - 0.6, h: -1.2, soft: 0.5, ragged: 0.12, square: true, turn: -this.degrees() });
+}
 fn degrees() { -this.h * 57.29578 }
 fn begin_run() { this.run = [[this.x, this.z, this.y]]; }
 fn end_run() {
@@ -248,7 +256,7 @@ fn step(s) {
         }
         "kind" => { this.end_run(); this.kind = a; this.begin_run(); }
         "rail" => { this.rail = a; }
-        "gap" => { this.end_run(); this.go_on(a * 1.0, b * 1.0, 0.0, false); this.begin_run(); }
+        "gap" => { if this.wet { this.channel(a); } this.end_run(); this.go_on(a * 1.0, b * 1.0, 0.0, false); this.begin_run(); }
         "high" => { this.y += a; this.way[0][1] = this.y; this.begin_run(); this.solids = []; this.wall(-this.w / 2.0 - 0.12, 0.0, this.w / 2.0 + 0.12, 0.0); }
         "side" => { this.end_run(); this.x += cos(this.h) * a; this.z += sin(this.h) * a; this.begin_run(); }
         "drop" => { this.end_run(); this.y -= a; this.begin_run(); }
@@ -256,6 +264,7 @@ fn step(s) {
             let y = this.y; let x = this.x; let z = this.z;
             let w = if s.len() > 3 { c * 1.0 } else { 1.8 };
             let tilt = atan(b * 1.0, a * 1.0) * 57.29578;
+            this.channel(a);
             this.solid(a / 2.0, 0.0, b / 2.0 - 0.15, #{ w: w, h: 0.3, d: a + 0.5, tilt: tilt, round: 0.08, kind: "plank", show: "bridge" });
             this.end_run(); this.go_on(a * 1.0, b * 1.0, 0.0, false); this.begin_run();
             // (Whoever is on a bridge can be put back on it)
@@ -315,6 +324,7 @@ fn step(s) {
         "slider" => { let much = s[4]; this.solid(a, b, 0.4, #{ w: c, h: 1.1, d: 0.6, slide: [cos(this.h) * much, 0.0, sin(this.h) * much], every: s[5], start: if s.len() > 6 { s[6] } else { 0.0 }, round: 0.18, kind: "rail", show: "slider" }); }
         "raft" => {
             let long = 2.6; let much = a - long - 0.1;
+            this.channel(a);
             this.solid(long / 2.0 + 0.05, 0.0, -0.2, #{ w: if s.len() > 3 { c } else { 3.0 }, h: 0.36, d: long, slide: [sin(this.h) * much, 0.0, -cos(this.h) * much], every: b, round: 0.1, kind: "plank", show: "raft" });
             this.end_run(); this.go_on(a * 1.0, 0.0, 0.0, false); this.begin_run();
         }
@@ -328,8 +338,8 @@ fn step(s) {
         }
         "mound" => { let at = this.spot(a, b); this.more.push(#{ x: at[0], z: at[1], w: c, d: c, h: this.y + s[4], soft: 1.0, ragged: 0.0 }); }
         "bowl" => { let at = this.spot(a, b); this.more.push(#{ x: at[0], z: at[1], w: c, d: c, h: this.y - s[4], soft: 0.85, ragged: 0.0 }); }
-        "sea" => { let at = this.spot(a, b); this.more.push(#{ x: at[0], z: at[1], w: c, d: s[4], h: -1.2, soft: 0.25, ragged: 0.2, square: true, turn: this.degrees() }); }
-        "trap" => { let at = this.spot(a, b); this.more.push(#{ x: at[0], z: at[1], w: c, d: if s.len() > 4 { s[4] } else { c }, h: this.y - 0.1, soft: 0.4, ragged: 0.25, kind: "trap", turn: this.degrees() }); }
+        "sea" => { let at = this.spot(a, b); this.more.push(#{ x: at[0], z: at[1], w: c, d: s[4], h: -1.2, soft: 0.25, ragged: 0.2, square: true, turn: -this.degrees() }); }
+        "trap" => { let at = this.spot(a, b); this.more.push(#{ x: at[0], z: at[1], w: c, d: if s.len() > 4 { s[4] } else { c }, h: this.y - 0.1, soft: 0.4, ragged: 0.25, kind: "trap", turn: -this.degrees() }); }
         "pipe" => { this.pipes.push(this.spot(a, b)); }
         "out" => { let at = this.spot(a, b); this.outs.push([at[0], this.y, at[1], this.h + c * 0.0174533]); }
         "fan" => {
@@ -434,6 +444,8 @@ fn me() { this.goos[this.turn] }
 fn on_frame(seconds) {
     // (A finger that went without letting go, as in a game that was saved, holds nothing)
     if this.sling != () && !demo() && fingers().len() == 0 { this.sling = (); }
+    // (First of all, since a demo and a moment of thought return early)
+    this.turn_coins(min(seconds, 0.05));
     if demo() && this.demo_frame(min(seconds, 0.05)) { return true; }
     if this.trek.screen != "play" { this.time += seconds; return true; }
     this.lay_out();
@@ -446,12 +458,22 @@ fn on_frame(seconds) {
         "aim" => this.aim_on(step),
         "roll" => this.roll_on(step),
         "back" => { this.wait -= step; if this.wait <= 0.0 { this.come_back(); } }
-        "sink" => { this.wait -= step; if this.wait <= 0.0 { this.sunk(); } }
+        "sink" => { this.rolling = roll(this.rolling, "hole", this.time, step); this.wait -= step; if this.wait <= 0.0 { this.sunk(); } }
         _ => {}
     }
     this.move_view(step);
     true
 }
+
+// Whoever waits lies flat on the ground as a coin, out of the way, and springs up again for their turn. 1 is a coin, 0 a goo
+fn coin_of(p) { this.goos[p].coin ?? if p == this.turn { 0.0 } else { 1.0 } }
+fn turn_coins(seconds) {
+    for p in 0..this.goos.len() {
+        let coin = this.coin_of(p);
+        this.goos[p].coin = if p == this.turn { max(coin - seconds * 2.2, 0.0) } else { min(coin + seconds * 2.2, 1.0) };
+    }
+}
+
 fn fly_long() { min(1.2 + this.now.long * 0.045, 4.0) }
 
 fn begin_turn() {
@@ -534,7 +556,7 @@ fn roll_on(seconds) {
         }
         if b.held != () && was[i].held == () { if b.hit <= 1.6 { sound("stick"); } this.at_ball(b, "burst"); }
         if b.hole == 0 { this.fall_in(i); return; }
-        if b.hole > 0 && b.y < this.now.pipes[b.hole - 1][1] - 0.4 { this.through_pipe(i, b.hole - 1); still = false; continue; }
+        if b.hole > 0 && b.y < this.now.pipes[b.hole - 1][1] - 1.3 { this.through_pipe(i, b.hole - 1); still = false; continue; }
         if b.wet {
             if !was[i].wet { this.splash(b); }
             continue;
@@ -777,11 +799,12 @@ fn think_on() {
     sound("idea");
 }
 
-/* ---- A demo: it plays by itself, as a skilled player would ---- */
+/* ---- A demo: it plays by itself, as an ordinary player would ---- */
 // Moving things are where they'll be when the ball leaves, so a shot is worked out for that moment (`at_time`) while the pause
 // before it goes by, then pulled back for all to see and let go right then.
 
-fn draw_long() { 1.35 }
+// How long a demo takes to line a shot up: the view swings to it, and the pull builds
+fn draw_long() { 2.8 }
 // Every fifth hole is for two, starting with the second
 fn demo_players(n) { if n % 5 == 2 { 2 } else { 1 } }
 
@@ -808,7 +831,8 @@ fn demo_frame(seconds) {
     }
     this.lay_out();
     if this.phase == "think" { return false; }
-    if this.phase == "aim" { this.demo_aim(seconds); return true; }
+    // (The view follows the aim as it's lined up)
+    if this.phase == "aim" { this.demo_aim(seconds); if this.phase == "aim" { this.move_view(seconds); } return true; }
     this.auto.stage = "";
     if this.phase == "roll" && this.tap > 0.0 && !this.tricked && this.rolled >= this.tap - seconds / 2.0 { if this.do_trick() { this.auto.did = this.now.trick; } }
     false
@@ -838,7 +862,7 @@ fn demo_aim(seconds) {
         if this.may_go_on() { this.on_spot("leave"); return; }
         if this.me().strokes >= this.now.par + 8 { this.finish_hole(); return; }
         this.sling = (); this.think = (); this.keys = false; this.helped = false; this.tap = 0.0;
-        this.auto.t = 0.0;
+        this.auto.t = 0.0; this.auto.ponder = this.demo_ponder(0.6);
         this.auto.stage = if first && n % 2 == 1 { this.high = true; "look" } else { "pause" };
     }
     let stage = this.auto.stage;
@@ -853,33 +877,46 @@ fn demo_aim(seconds) {
     switch stage {
         "look" => { if this.auto.t > 2.0 { this.high = false; this.auto.stage = "pause"; this.auto.t = 0.0; } }
         "pause" => {
-            if this.auto.t > 0.5 {
+            if this.auto.t > this.auto.ponder {
                 let dimple = first && n % 4 == 3;
                 this.high = false;
+                this.auto.facing = this.yaw; this.auto.to = (); this.auto.dimple = dimple;
                 if dimple { this.on_spot("help"); } else { this.begin_think(); this.phase = "aim"; this.think.hidden = true; }
-                this.auto.when = this.time + if dimple { 3.4 } else { 2.6 };
+                this.auto.when = this.time + this.draw_long() + if dimple { 2.0 } else { 1.2 };
                 this.think.at_time = if riding { this.time } else { this.auto.when };
                 this.think.show = this.auto.tricked_on != n;
                 this.auto.stage = "plan"; this.auto.t = 0.0;
             }
         }
         "plan" => {
-            if this.think != () { this.think_on(); }
+            if this.think != () {
+                this.think_on();
+                // (The view stays where it was until the shot is lined up, so it's seen to be)
+                if this.think == () && !this.auto.dimple { this.auto.to = [this.yaw, this.power]; this.yaw = this.auto.facing; }
+            }
             else if riding || this.time >= this.auto.when - this.draw_long() - 0.001 {
-                this.auto.yaw = this.yaw; this.auto.power = this.power; this.auto.stage = "draw"; this.auto.t = 0.0; this.keys = false;
+                // The hand isn't quite what was worked out, and now and then it's well off
+                let wide = if this.demo_slips(0.3) { 2.2 } else { 1.0 };
+                let to = this.auto.to ?? [this.yaw, this.power];
+                this.auto.yaw = to[0] + this.demo_off(0.16 * wide); this.auto.power = limit(to[1] + this.demo_off(0.27 * wide), 0.05, 1.0);
+                this.auto.facing = this.yaw;
+                if this.tap > 0.0 { this.tap = max(this.tap + this.demo_off(0.1), 0.12); }
+                this.auto.stage = "draw"; this.auto.t = 0.0; this.keys = false;
                 if this.tap > 0.0 { this.auto.tricked_on = n; }
             }
         }
         "draw" => {
-            let part = limit(this.auto.t / (this.draw_long() - 0.3), 0.0, 1.0);
-            part = part * part * (3.0 - 2.0 * part);
+            // A light pull shows the way while the view swings to it, and past, and back. Then the strength builds
             let x = 0.5; let y = view_height() * 0.55;
-            let power = max(0.03, this.auto.power * part);
+            let power = if this.auto.t < 1.5 { 0.03 + 0.22 * limit(this.auto.t / 0.3, 0.0, 1.0) } else { built_up(0.25, this.auto.power, (this.auto.t - 1.5) / 1.0) };
+            let off = this.auto.yaw - this.auto.facing;
+            let side = if (this.trek.level + this.me().strokes) % 2 == 0 { 0.32 } else { -0.32 };
+            let yaw = lined_up(this.auto.facing, this.auto.facing + atan(sin(off), cos(off)), side, this.auto.t / 2.0);
             let far = 0.03 + power * 0.33;
-            this.power = power; this.yaw = this.auto.yaw;
-            this.sling = [x, y, this.auto.yaw, 0.0, far, x, y + far];
+            this.power = power; this.yaw = yaw;
+            this.sling = [x, y, yaw, 0.0, far, x, y + far];
             if this.auto.t >= this.draw_long() && (riding || this.time >= this.auto.when - 0.001) {
-                this.power = this.auto.power; this.sling = (); this.auto.stage = "";
+                this.power = this.auto.power; this.yaw = this.auto.yaw; this.sling = (); this.auto.stage = "";
                 this.shoot();
             }
         }
@@ -1085,14 +1122,21 @@ fn draw_course(look) {
     solid_block(#{ x: now.wide / 2.0, y: -3.0, z: now.deep / 2.0, w: 320, h: 6, d: 320, color: look.sea, look: "water", flow: this.time * 0.5 });
     if model("still", n) { this.draw_still(look, n); end_model(); }
     solid_model("still", #{ x: 0, y: 0, z: 0 });
+    this.draw_posts(look);
     // The cup, with its flag, which goes up for a ball that's near
     let cup = now.cup;
     let b = if this.phase == "roll" || this.phase == "sink" { this.rolling[0] } else { this.me().ball };
     let near = limit((3.4 - distance(b.x, b.z, cup[0], cup[1])) / 1.6, 0.0, 1.0);
     if this.high { near = 0.0; }
     let up = cup[3] + near * 2.0;
-    solid_can(#{ x: cup[0], y: up + 1.25, z: cup[1], w: 0.09, h: 2.5, round: 0.03, color: "#f7f7ff" });
-    for i in 0..12 { let k = i / 3.0; solid_block(#{ x: cup[0] + 0.11 + i * 0.086, y: up + 2.15 + wave(3.0, k * 0.9) * 0.05 * k, z: cup[1] + wave(3.0, k * 0.9 + 1.0) * 0.04 * k, w: 0.1, h: 0.64 - i * 0.045, d: 0.06, round: 0.0, color: look.flag }); }
+    // (Down to the bottom of the cup)
+    let deep = pit_deep();
+    solid_can(#{ x: cup[0], y: up + 1.25 - deep / 2.0, z: cup[1], w: 0.09, h: 2.5 + deep, round: 0.03, color: "#f7f7ff" });
+    for i in 0..8 {
+        // Eight tapered pieces, each as high where it begins as the one before it ends, so its edges are straight
+        let k = i / 2.0; let high = 0.66 * (1.0 - i / 8.4);
+        solid_can(#{ x: cup[0] + 0.12 + i * 0.128, y: up + 2.15 + wave(3.0, k * 0.9) * 0.03 * k, z: cup[1] + wave(3.0, k * 0.9 + 1.0) * 0.04 * k, w: high, h: 0.136, d: 0.06, top: (1.0 - (i + 1) / 8.4) / (1.0 - i / 8.4), roll: 90, color: look.flag });
+    }
     let time = this.time;
     for m in course_now("hole", time) {
         let i = m.thing;
@@ -1138,6 +1182,20 @@ fn draw_moving(k, m, look) {
     }
 }
 
+// Posts, see-through while one stands between the camera and whose turn it is
+fn draw_posts(look) {
+    let sx = -sin(this.cam); let sz = cos(this.cam);
+    for s in this.still.solids {
+        if s.show != "post" { continue; }
+        let dx = s.x - this.look[0]; let dz = s.z - this.look[2];
+        let near = dx * sx + dz * sz; let aside = abs(dx * sz - dz * sx);
+        let clear = if this.high || this.phase == "fly" { 1.0 } else { limit(max((aside - s.w * 0.56 - 0.2) / 0.5, max((0.2 - near) / 0.5, (near - 3.8) / 0.6)), 0.26, 1.0) };
+        s.color = look.post; s.look = "stone"; s.round = 0.12; let top = look.rail[0];
+        if clear < 0.98 { s.color = fade(look.post, clear); s.look = "plain"; top = fade(top, clear); }
+        solid_can(s); solid_ball(#{ x: s.x, y: s.y + 1.2, z: s.z, size: s.w * 1.12, color: top });
+    }
+}
+
 fn draw_still(look, n) {
     let k = 0;
     for s in this.still.solids {
@@ -1146,13 +1204,15 @@ fn draw_still(look, n) {
         switch s.show {
             "rail" => { s.color = look.rail[k % 2]; s.look = "plain"; solid_block(s); }
             "bridge" => {
+                // (Drawn a little over the ground it lies on at both ends, or the two would show through each other)
+                s.y += 0.045; s.d += 0.3;
                 s.color = look.raft; solid_block(s);
                 // Pale edges, so its sides are easy to see
                 let t = s.turn * 0.0174533;
                 for side in [-1, 1] { solid_block(#{ x: s.x + cos(t) * side * (s.w / 2.0 - 0.09), y: s.y + 0.02, z: s.z - sin(t) * side * (s.w / 2.0 - 0.09), w: 0.16, h: 0.31, d: s.d, turn: s.turn, tilt: s.tilt, round: 0.05, color: "#ffffff" }); }
             }
             "roof" => { s.color = fade(look.glass, 0.42); solid_block(s); }
-            "post" => { s.color = look.post; s.look = "stone"; s.round = 0.12; solid_can(s); solid_ball(#{ x: s.x, y: s.y + 1.2, z: s.z, size: s.w * 1.12, color: look.rail[0] }); }
+            "post" => {} // (Drawn each time, since it may need to be seen through)
             "hub" => { s.color = "#ffffff"; s.round = 0.15; solid_can(s); solid_ball(#{ x: s.x, y: s.y + 0.6, z: s.z, size: 0.5, color: look.rail[0] }); }
             "bumper" => { s.color = "#ff6fae"; s.round = 0.3; s.look = "jelly"; solid_can(s); solid_can(#{ x: s.x, y: s.y + 0.1, z: s.z, w: s.w + 0.14, h: 0.24, round: 0.12, color: "#ffffff" }); }
             "block" => { s.color = look.post; s.look = "stone"; solid_block(s); }
@@ -1176,7 +1236,13 @@ fn draw_still(look, n) {
         let t = e.turn * 0.0174533;
         switch e.what {
             "arrow" => for s in [-1, 1] { solid_block(#{ x: e.x + cos(t) * s * 0.34, y: land_high("hole", e.x, e.z) + 0.02, z: e.z - sin(t) * s * 0.34, w: 0.94, h: 0.04, d: 0.24, turn: e.turn + s * -38.0, round: 0.02, color: "#ffffff" }); },
-            "roof" => { solid_can(#{ x: e.x, y: e.y + 0.95, z: e.z, w: e.w * 0.95, h: 1.9, top: 0.0, sides: 6, turn: e.turn + 30.0, color: look.rail[0] }); solid_ball(#{ x: e.x + sin(t) * 1.02, y: e.y - 0.4, z: e.z + cos(t) * 1.02, size: 0.5, color: look.rail[1] }); }
+            "roof" => {
+                // Pitched, and no deeper than the wall under it, so the sails turn in front of it
+                let half = e.w / 2.0; let high = 1.75; let long = distance(0, 0, half, high);
+                for s in [-1, 1] { let off = s * half / 2.0; solid_block(#{ x: e.x + cos(t) * off, y: e.y + high / 2.0, z: e.z - sin(t) * off, w: long + 0.16, h: 0.26, d: 1.94, turn: e.turn, roll: s * atan(high, half) * 57.29578, round: 0.08, color: look.rail[0] }); }
+                for i in 0..16 { let k = (i + 0.5) / 16.0; solid_block(#{ x: e.x, y: e.y + high * k, z: e.z, w: e.w * (1.0 - k), h: high / 16.0 + 0.005, d: 1.7, turn: e.turn, round: 0.0, color: look.mill }); }
+                solid_can(#{ x: e.x + sin(t) * 1.14, y: e.y - 0.4, z: e.z + cos(t) * 1.14, w: 0.5, h: 0.5, tilt: 90, turn: e.turn, round: 0.14, color: look.rail[1] });
+            }
             "frame" => {
                 for s in [-1, 1] { let off = s * (e.w / 2.0 + 0.45); solid_can(#{ x: e.x + cos(t) * off, y: e.y + 2.1, z: e.z - sin(t) * off, w: 0.34, h: 5.2, round: 0.08, color: look.post, look: "stone" }); }
                 solid_block(#{ x: e.x, y: e.y + 4.65, z: e.z, w: e.w + 1.5, h: 0.36, d: 0.4, turn: e.turn, round: 0.12, color: look.rail[0] });
@@ -1189,11 +1255,9 @@ fn draw_still(look, n) {
         }
     }
     let cup = this.now.cup;
-    solid_can(#{ x: cup[0], y: cup[3] + 0.005, z: cup[1], w: 1.52, h: 0.05, round: 0.02, color: "#ffffff" });
-    solid_can(#{ x: cup[0], y: cup[3] + 0.012, z: cup[1], w: 1.24, h: 0.05, color: "#1a1230" });
+    draw_pit(cup[0], cup[3], cup[1], "#ffffff", "#cfd4ea", "#150e28");
     for p in this.now.pipes {
-        solid_can(#{ x: p[0], y: p[1] + 0.005, z: p[2], w: 1.7, h: 0.07, round: 0.03, color: look.rail[1] });
-        solid_can(#{ x: p[0], y: p[1] + 0.018, z: p[2], w: 1.26, h: 0.07, color: "#241a40" });
+        draw_pit(p[0], p[1], p[2], look.rail[1], mix(look.rail[1], "#241a40", 0.45), "#150e28");
         // Where it comes out: a bent pipe that looks the way it goes
         let sx = sin(p[6]); let sz = -cos(p[6]);
         solid_ball(#{ x: p[3] - sx * 0.6, y: p[4] + 0.7, z: p[5] - sz * 0.6, size: 1.35, color: look.rail[1] });
@@ -1201,6 +1265,20 @@ fn draw_still(look, n) {
         solid_can(#{ x: p[3] + sx * 0.24, y: p[4] + 0.75, z: p[5] + sz * 0.24, w: 0.96, h: 0.06, tilt: 90, turn: -p[6] * 57.29578, color: "#241a40" });
     }
     for t in this.still.trees { let y = land_high("hole", t[0], t[1]); stand(this.now.land, t[0], y - 0.05, t[1], t[2], t[3] * 5 + n, look); }
+}
+
+// How deep the cup and the pipes go: a goo that's in is out of sight
+fn pit_deep() { 2.4 }
+
+// A hole in the ground, open from above: a lip around it, a lining of staves that get darker on the way down, and its floor
+fn draw_pit(x, y, z, lip, inside, floor) {
+    let deep = pit_deep(); let part = deep / 4.0;
+    for k in 0..24 {
+        let a = k * 15.0; let q = a.to_radians();
+        for i in 0..4 { solid_block(#{ x: x + sin(q) * 0.66, y: y - (i + 0.5) * part, z: z + cos(q) * 0.66, w: 0.2, h: part, d: 0.06, round: 0.0, turn: a, color: mix(inside, floor, i / 3.2) }); }
+        solid_block(#{ x: x + sin(q) * 0.68, y: y + 0.0, z: z + cos(q) * 0.68, w: 0.215, h: 0.08, d: 0.13, round: 0.015, turn: a, color: lip });
+    }
+    solid_can(#{ x: x, y: y - deep - 0.02, z: z, w: 1.32, h: 0.04, color: floor });
 }
 
 // A tree or whatever grows in a land
@@ -1212,6 +1290,24 @@ fn stand(land, x, y, z, size, k, look) {
         2 => if k % 4 == 0 { grow_crystals(x, y, z, 1.5, "#a8dcff", "jelly"); } else { solid_tree(#{ x: x, y: y, z: z, w: 1.6 * size, h: (2.4 + l) * size, color: look.leaf, trunk: "#7a5a4c", seed: k, kind: "pine" }); solid_ball(#{ x: x + 0.5, y: y, z: z + 0.4, w: 0.9, h: 0.4, d: 0.8, color: "#ffffff" }); },
         _ => if k % 2 == 0 { grow_crystals(x, y, z, 1.8, ["#c05ae8", "#5fd0ff", "#ff6fb0"][k % 3], "glow"); } else { grow_glowcap(x, y, z, 1.5 * size, (1.6 + l * 0.7) * size, (l - 0.5) * 0.7, "#6a4f8f", look.leaf, "jelly"); }
     }
+}
+
+// A waiting player's coin: all of their color, with their eyes, so it's clear whose it is
+fn draw_coin_of(p, b, size) {
+    let name = "coin of " + p; let color = ["hero", "second"][p];
+    if model(name) {
+        solid_can(#{ y: 0.0, w: 0.9, h: 0.14, round: 0.06, color: color });
+        for x in if p == 0 { [-0.16, 0.16] } else { [0.0] } {
+            let w = if p == 0 { 0.22 } else { 0.34 };
+            solid_can(#{ x: x, y: 0.03, w: w, h: 0.12, round: 0.02, color: "#ffffff" });
+            solid_can(#{ x: x, y: 0.045, w: w * 0.5, h: 0.12, round: 0.02, color: "#1b1236" });
+        }
+        end_model();
+    }
+    let face = -this.cam * 57.29578;
+    // (Stuck to a wall, it lies against that)
+    if b.held != () && b.ny < 0.6 { let half = b.size / 2.0; solid_model(name, #{ x: b.x - b.nx * half, y: b.y, z: b.z - b.nz * half, size: size, turn: atan(b.nx, b.nz) * 57.29578, tilt: 90 }); return; }
+    solid_model(name, #{ x: b.x, y: b.y - b.size / 2.0 + 0.02, z: b.z, size: size, turn: face });
 }
 
 fn draw_goos() {
@@ -1242,6 +1338,14 @@ fn draw_goos() {
                 map.mood = "worried"; w *= 1.0 - s * 0.1;
                 let bx = -sin(this.yaw); let bz = cos(this.yaw);
                 for k in 0..5 { let t = (k + 1) / 5.0; let r = size * (0.92 - t * 0.5); solid_ball(#{ x: b.x + bx * t * s * 1.9, y: b.y - size * 0.1, z: b.z + bz * t * s * 1.9, size: r, color: color, look: "jelly" }); }
+            }
+            let coin = this.coin_of(p);
+            if coin > 0.0 {
+                // It melts down to a coin, or springs up out of one
+                this.draw_coin_of(p, b, 0.86 * coin);
+                if coin > 0.85 { continue; }
+                w *= 1.0 + coin * 0.35; h *= 1.0 - coin * 0.95 + sin(coin * 3.1416) * 0.12; map.y = y; map.mood = "joy";
+                map.w = w; map.h = h; solid_goo(map); continue;
             }
             map.w = w; map.h = h; map.y = y - (h - size) * 0.3;
             solid_goo(map);

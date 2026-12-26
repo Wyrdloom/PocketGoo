@@ -12,7 +12,7 @@ fn start(puzzle) {
     #{ columns: columns, cells: [-1, -1, -1, -1], home: [0, 0, 0, 0], finishing: false, wait: 0.0, tip: (), hints: 0, way: [], way_home: 0, way_worth: 0, think: (), deal: deal }
 }
 
-/* ---- A demo: it thinks as a hint does, shows the move, and makes it ---- */
+/* ---- A demo: it thinks as a hint does, shows the move, and makes it. Now and then it tries another, and takes it back ---- */
 fn watch_deals() { [64, 28, 32, 31, 35, 73, 74, 40] }
 fn watch_key() { "" + this.deal }
 fn next_press() {
@@ -20,14 +20,46 @@ fn next_press() {
     this.turns = (this.turns ?? 0) + 1;
     if this.turns > 600 { return "next"; }
     if this.finishing || this.think != () { return (); }
+    // A move that wasn't a good idea, after a look at it, goes back
+    if this.wrong != () {
+        let was = this.wrong;
+        this.wrong = ();
+        this.columns = was.columns; this.cells = was.cells; this.home = was.home;
+        this.tip = ();
+        sound("undo");
+        return ["wait", this.demo_ponder(0.8)];
+    }
     if this.in_order() { return ["spot", "finish"]; }
     if this.tip == () { this.begin_thinking(); return (); }
     let from = this.tip.from; let to = this.tip.to;
     if from == "" { return "next"; }
     this.tip.more = true;
-    if to.starts_with("h") { return #{ act: ["spot", from], aim: 0.6, rest: 0.25 }; }
+    if this.turns > 4 && this.demo_slips(0.1) {
+        let other = this.other_move(from, to);
+        if other != () {
+            this.wrong = this.board();
+            return #{ act: ["carry", other[0], other[1]], aim: this.demo_ponder(0.7), rest: this.demo_ponder(1.2) };
+        }
+    }
+    if to.starts_with("h") { return #{ act: ["spot", from], aim: this.demo_ponder(0.6), rest: 0.25 }; }
     if to.starts_with("c") { let i = column_of(to); let n = this.columns[i].len(); if n > 0 { to += "-" + (n - 1); } }
-    #{ act: ["carry", from, to], aim: 0.6, rest: 0.25 }
+    #{ act: ["carry", from, to], aim: this.demo_ponder(0.6), rest: 0.25 }
+}
+// Another move that a person might well try: cards onto another column, or a card put aside, but not the hint's
+fn other_move(from, to) {
+    let onto = []; let aside = [];
+    for m in this.every_move() {
+        if m[0] == 3 {
+            let id = "c" + m[1] + "-" + m[2]; let n = this.columns[m[3]].len();
+            // (A whole column to an empty one would change nothing)
+            if (id != from || "c" + m[3] != to) && (n > 0 || m[2] > 0) { onto.push([id, "c" + m[3] + if n > 0 { "-" + (n - 1) } else { "" }]); }
+        } else if m[0] == 4 {
+            let id = "c" + m[1] + "-" + m[2];
+            if id != from || !to.starts_with("f") { aside.push([id, "f" + m[3]]); }
+        }
+    }
+    let some = if onto.len() > 0 && (aside.len() == 0 || random() < 0.7) { onto } else { aside };
+    if some.len() == 0 { () } else { some[random(some.len())] }
 }
 
 /* ---- Hints: first the card to look at, then the move ---- */

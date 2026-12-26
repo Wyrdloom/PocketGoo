@@ -1488,6 +1488,23 @@ fn stand(n, x, z, low) {
 }
 
 // A wall of the place with a trick
+// A way through Backstage: a deep frame, a door that stands open, and a short hall with a carpet and a light at its end
+fn build_way(color) {
+    for s in [-1, 1] { solid_block(#{ x: s * 0.44, y: 0.6, z: 0.0, w: 0.14, h: 1.24, d: 1.02, round: 0.03, color: "wall5" }); }
+    solid_block(#{ x: 0, y: 1.4, z: 0.08, w: 1.02, h: 0.42, d: 0.86, round: 0.05, color: color });
+    solid_block(#{ x: 0, y: 0.6, z: -0.46, w: 0.8, h: 1.24, d: 0.08, color: mix(color, "ink", 0.6) });
+    solid_block(#{ x: 0, y: 0.03, z: 0.0, w: 0.76, h: 0.05, d: 0.96, color: "path5" }); solid_block(#{ x: 0, y: 0.05, z: 0.04, w: 0.44, h: 0.04, d: 0.96, color: color });
+    solid_block(#{ x: 0, y: 0.5, z: -0.4, w: 0.46, h: 0.86, d: 0.04, round: 0.02, color: "glow", look: "glow" }); solid_can(#{ x: 0, y: 0.93, z: -0.4, w: 0.46, h: 0.04, tilt: 90, color: "glow", look: "glow" });
+    solid_block(#{ x: -0.43, y: 0.6, z: 0.86, w: 0.07, h: 1.14, d: 0.72, round: 0.03, color: color }); solid_ball(#{ x: -0.37, y: 0.56, z: 1.1, size: 0.1, color: "gold" });
+}
+fn draw_gate(n, c, x, z, open) {
+    let color = if c == "g" { "gold" } else { "roof" + (n + 1) }; let mx = x + 0.5; let mz = z + 0.5;
+    if model("gate posts" + n + c) { for q in [-0.62, 0.62] { solid_can(#{ x: q, y: 0.75, z: 0, w: 0.36, h: 1.6, round: 0.08, color: "wall" + (n + 1), look: "stone" }); solid_ball(#{ x: q, y: 1.62, z: 0, size: 0.4, color: color }); } end_model(); }
+    solid_model("gate posts" + n + c, #{ x: mx, y: 0, z: mz });
+    if model("gate half" + n + c) { for i in 0..2 { solid_can(#{ x: 0.12 + i * 0.24, y: 0.62, z: 0, w: 0.1, h: 1.2, color: color }); } for y in [0.3, 1.0] { solid_block(#{ x: 0.24, y: y, z: 0, w: 0.48, h: 0.1, d: 0.12, color: color }); } end_model(); }
+    let turn = glide("gate" + n + " " + z, if open { 72.0 } else { 0.0 });
+    solid_model("gate half" + n + c, #{ x: mx - 0.48, y: 0, z: mz, turn: turn }); solid_model("gate half" + n + c, #{ x: mx + 0.48, y: 0, z: mz, turn: 180.0 - turn });
+}
 fn trick_wall(n, x, z, tall, long) {
     let k = x * 31 + z * 17;
     let b = luck(k);
@@ -1699,11 +1716,14 @@ fn draw_colors(mid) {
 fn draw_things(from, to) {
     let n = this.land;
     let pulse = wave(2.5, 0.0);
+    let first = content("map" + n).rows;
     for z in from..to {
         let line = this.rows[z];
+        // A gate between its posts: two halves that swing open, and stay so
+        for c in ["G", "g"] { let x = first[z].index_of(c); if x >= 0 { draw_gate(n, c, x, z, line[x] != c); } }
         for x in 0..21 {
             let c = line[x];
-            if c == "." || c == "#" || c == "," || c == "~" || c == "P" || c == "'" || c == "H" { continue; }
+            if c == "." || c == "#" || c == "," || c == "~" || c == "P" || c == "'" || c == "H" || c == "G" || c == "g" { continue; }
             let mx = x + 0.5; let mz = z + 0.5;
             switch c {
                 "F" => {
@@ -1731,12 +1751,6 @@ fn draw_things(from, to) {
                         _ => { solid_ball(#{ x: mx, y: y - 0.1, z: mz, w: 0.6, h: 0.46, d: 0.5, turn: t, color: "light", look: "grass" }); solid_ball(#{ x: mx + sin(t * 0.01745) * 0.28, y: y + 0.05, z: mz + cos(t * 0.01745) * 0.28, size: 0.24, color: "ink" }); }
                     }
                 }
-                "G" | "g" => {
-                    let color = if c == "g" { "gold" } else { "roof" + (n + 1) };
-                    for q in [-0.62, 0.62] { solid_can(#{ x: mx + q, y: 0.75, z: mz, w: 0.36, h: 1.6, round: 0.08, color: "wall" + (n + 1), look: "stone" }); solid_ball(#{ x: mx + q, y: 1.62, z: mz, size: 0.4, color: color }); }
-                    for i in 0..4 { solid_can(#{ x: mx - 0.36 + i * 0.24, y: 0.62, z: mz, w: 0.1, h: 1.2, color: color }); }
-                    solid_block(#{ x: mx, y: 1.0, z: mz, w: 0.95, h: 0.1, d: 0.14, color: color });
-                }
                 "p" => { solid_can(#{ x: mx, y: 0.04, z: mz, w: 0.82, h: 0.12, round: 0.04, color: "rock", look: "stone" }); solid_star(#{ x: mx, y: 0.12, z: mz, size: 0.5, d: 0.05, tilt: -90, color: "gold", look: "glow" }); }
                 "A" | "V" => {
                     // A hedge that hums up and down, with flowers on one kind and berries on the other
@@ -1762,9 +1776,8 @@ fn draw_things(from, to) {
                     let k = 0;
                     let doors = content("map4").doors;
                     for i in 0..doors.len() { let d = doors[i]; if (d[0] == x && d[1] == z) || (d[2] == x && d[3] == z) { k = i; } }
-                    solid_block(#{ x: mx, y: 0.7, z: mz - 0.3, w: 1.0, h: 1.5, d: 0.3, round: 0.06, color: "wall5" });
-                    solid_block(#{ x: mx, y: 0.62, z: mz - 0.12, w: 0.78, h: 1.24, d: 0.12, round: 0.12, color: ["heart", "hero", "gold", "good", "king", "fall", "reeds", "ink", "rock"][k] });
-                    solid_ball(#{ x: mx + 0.25, y: 0.55, z: mz - 0.04, size: 0.1, color: "gold" });
+                    if model("way " + k) { build_way(["heart", "hero", "gold", "good", "king", "fall", "reeds", "ink", "rock"][k]); end_model(); }
+                    solid_model("way " + k, #{ x: mx, y: 0, z: mz });
                 }
                 "l" | "L" => {
                     solid_can(#{ x: mx, y: 0.4, z: mz, w: 0.2, h: 0.8, color: "roof6" }); solid_can(#{ x: mx, y: 0.08, z: mz, w: 0.6, h: 0.16, round: 0.04, color: "roof6" });
@@ -1864,7 +1877,7 @@ fn draw_walk() {
     this.draw_land();
     this.look();
     // The signs on the doors
-    if this.land == 4 { let doors = content("map4").doors; let signs = ["star", "moon", "heart", "leaf", "drop", "sun", "bolt", "gem", "flower"]; for i in 0..doors.len() { let d = doors[i]; for q in [[d[0], d[1]], [d[2], d[3]]] { if abs(q[1] - this.z) < 8.0 { let s = on_screen(q[0] + 0.5, 0.95, q[1] + 0.45); if s != () && s.y > 0.2 && s.y < 1.55 && s.x > 0.0 && s.x < 1.0 { plain_sign(signs[i % 9], s.x - 0.033, s.y - 0.033, 0.066, 0.066, "light"); } } } } }
+    if this.land == 4 { let doors = content("map4").doors; let signs = ["star", "moon", "heart", "leaf", "drop", "sun", "bolt", "gem", "flower"]; for i in 0..doors.len() { let d = doors[i]; for q in [[d[0], d[1]], [d[2], d[3]]] { if abs(q[1] - this.z) < 8.0 { let s = on_screen(q[0] + 0.5, 1.4, q[1] + 0.52); if s != () && s.y > 0.2 && s.y < 1.55 && s.x > 0.0 && s.x < 1.0 { plain_sign(signs[i % 9], s.x - 0.033, s.y - 0.033, 0.066, 0.066, "light"); } } } } }
     if this.mode == "heal" { if this.heal > 1.6 { let words = content("lands")[this.land].color + " is home again!"; text(words, 0.503, 0.224, 0.085, "#1d153890"); text(words, 0.5, 0.22, 0.085, "light"); } return; }
     if this.swap > 0.0 { plain_rect(-1.6, -0.6, 4.2, 2.8, fade("ink", min(this.swap * 2.6, 0.85))); }
     if this.talking() { return; }

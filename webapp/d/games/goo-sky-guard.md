@@ -76,6 +76,7 @@ With a controller, on a phone or a computer: move the sight with the stick or D-
 - The outer slingshots are faster at reaching the corners.
 - One splat that pops five blobs gives a splat back to every slingshot.
 - Every fifth wave brings a giant. Its lights show how many more bursts it needs.
+- A giant swells up before it does something, and dots show where its small ones will go. Burst it right then, and it loses two lights and forgets the whole thing.
 
 </webui-content>
 </webui-tabs>

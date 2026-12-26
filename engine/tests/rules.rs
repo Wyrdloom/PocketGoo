@@ -1106,7 +1106,8 @@ fn splat(wall: i64, seconds: f32) -> Player {
     press_spot(&mut game, "play");
     let number = |v: &Value| v.as_f64().unwrap_or(0.0) as f32;
     let mut time = 0.0;
-    while time < seconds && game.state()["trek"]["screen"] == "play" {
+    while time < seconds && game.state()["trek"]["screen"] != "end" {
+        if game.state()["trek"]["screen"] == "out" { press_spot(&mut game, "more"); }
         let state = game.state();
         moment(&game);
         let low = state["balls"].as_array().unwrap().iter().max_by(|a, b| number(&a["y"]).total_cmp(&number(&b["y"]))).map_or(0.5, |ball| number(&ball["x"]));
@@ -1119,20 +1120,27 @@ fn splat(wall: i64, seconds: f32) -> Player {
     game
 }
 
-/// Every wall can be cleared, and so can the made ones after them.
+/// Every wall can be cleared, and so can the made ones after them. This bot never dodges, so now and then it runs out of balls
+/// on a later wall and goes on from there. On the first twelve it never does.
 #[test]
 fn brick_splats_walls_can_all_be_cleared() {
     let next = std::sync::atomic::AtomicI64::new(1);
+    let again = std::sync::atomic::AtomicI64::new(0);
     std::thread::scope(|all| {
         for _ in 0..8 {
             all.spawn(|| loop {
                 let wall = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 if wall > 44 { break; }
                 let game = splat(wall, 400.0);
+                if game.state()["went_on"] == true {
+                    assert!(wall > 12, "wall {wall} is too hard");
+                    again.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                }
                 assert_eq!(game.state()["trek"]["screen"], "end", "wall {wall}: {}", game.state());
             });
         }
     });
+    assert!(again.into_inner() < 11, "too many walls run out of balls");
 }
 
 #[test]
@@ -1155,6 +1163,58 @@ fn brick_splat_keeps_its_wins_and_its_walls() {
     tap_at(&mut game, 0.5, 1.0);
     run_for(&mut game, 0.2);
     assert_eq!(game.state()["trek"]["stars"], json!([1]));
+}
+
+/// Each grumpy one throws at where the paddle is, and shows it first. Who stays there is hit, and who moves off isn't. Hit while it
+/// winds up, it takes two and lets the thing go, and its lid stops a ball from below.
+#[test]
+fn brick_splats_grumpy_ones_hit_who_stays_put_and_show_it_first() {
+    let fight = |wall: i64, set: Value| {
+        let mut game = open("brick-splat", 0, 1).unwrap();
+        game.act(&json!(["set", { "trek": { "screen": "map", "page": 0, "level": wall, "reached": wall, "stars": [], "day": 0 } }])).unwrap();
+        press_spot(&mut game, "play");
+        // (A ball that keeps out of the way)
+        game.act(&json!(["set", { "held": false, "balls": [{ "x": 0.05, "y": 1.1, "dx": 0.0, "dy": -0.0001, "who": 0, "n": 1 }] }])).unwrap();
+        game.act(&json!(["set", set])).unwrap();
+        game
+    };
+    let still = |game: &mut Player| {
+        game.act(&json!(["set", { "balls": [{ "x": 0.05, "y": 1.1, "dx": 0.0, "dy": -0.0001, "who": 0, "n": 1 }] }])).unwrap();
+        game.frame(0.02).unwrap();
+    };
+    for wall in [6, 12, 18, 24] {
+        let mut game = fight(wall, json!({ "paddle": 0.6 }));
+        let (from, mut hit, mut shown, mut long) = (game.state()["boss"]["x"].as_f64().unwrap(), false, 0, 0);
+        let mut moved = 0.0_f64;
+        for _ in 0..700 {
+            still(&mut game);
+            let state = game.state();
+            hit |= state["small"].as_f64().unwrap() > 0.0;
+            moved = moved.max((state["boss"]["x"].as_f64().unwrap() - from).abs());
+            shown = if state["boss"]["act"] == "aim" || state["boss"]["act"] == "fan" { shown + 1 } else { 0 };
+            long = long.max(shown);
+        }
+        assert!(hit && moved > 0.1 && long > 20, "wall {wall}: hit {hit}, moved {moved}, shown for {long}");
+    }
+    // From the thirteenth wall on a small one looks in, and its drop holds the paddle still for a moment
+    let mut game = fight(14, json!({ "paddle": 0.6 }));
+    for _ in 0..600 { still(&mut game); if game.state()["stuck"].as_f64().unwrap() > 0.0 { break; } }
+    assert!(game.state()["boss"]["imp"] == true && game.state()["stuck"].as_f64().unwrap() > 0.0);
+    let there = game.state()["paddle"].clone();
+    let _ = game.pointer(fabric_engine_web::PointerPhase::Down, 0.1, 1.1);
+    assert_eq!(game.state()["paddle"], there);
+    let boss = |act: &str| json!({ "x": 0.5, "y": 0.4, "hits": 5, "most": 5, "hurt": 0.0, "throws": 5.0, "at": 0.0, "act": act, "left": 0.8, "step": 1, "mended": 0, "to": 0.6 });
+    // Moving off as it winds up
+    let mut game = fight(6, json!({ "boss": boss("aim"), "paddle": 0.6, "blobs": [] }));
+    tap_at(&mut game, 0.15, 1.1);
+    for _ in 0..140 { still(&mut game); assert_eq!(game.state()["small"].as_f64(), Some(0.0)); }
+    // A ball from below
+    let left = |act: &str| {
+        let mut game = fight(6, json!({ "boss": boss(act), "cells": [[1, 0, 0, 0, 0, 0, 0, 1]], "balls": [{ "x": 0.5, "y": 0.62, "dx": 0.0, "dy": -0.8, "who": 0, "n": 1 }] }));
+        run_for(&mut game, 0.4);
+        game.state()["boss"]["hits"].as_i64().unwrap()
+    };
+    assert_eq!((left(""), left("aim"), left("lid")), (4, 3, 5));
 }
 
 /// A stone takes two hits, a sun takes its neighbors along, and a friend asleep joins in.
@@ -1948,7 +2008,11 @@ fn defense_at(stage: usize) -> Player {
 fn defend(stage: usize, towers: &[usize], upgrades: bool) -> Player {
     defend_from(defense_at(stage), towers, upgrades)
 }
-fn defend_from(mut game: Player, towers: &[usize], upgrades: bool) -> Player {
+fn defend_from(game: Player, towers: &[usize], upgrades: bool) -> Player {
+    defend_with(game, towers, upgrades, true)
+}
+/// (With `cleans`, a tower with goo on it is tapped, a quarter of a second after the last press as a person would)
+fn defend_with(mut game: Player, towers: &[usize], upgrades: bool, cleans: bool) -> Player {
     let state = game.state().clone();
     let square = |p: &Value| (p[0].as_f64().unwrap(), p[1].as_f64().unwrap());
     let path: Vec<(f64, f64)> = state["paths"].as_array().unwrap().iter().flat_map(|path| path.as_array().unwrap().iter().map(square)).collect();
@@ -1958,10 +2022,14 @@ fn defend_from(mut game: Player, towers: &[usize], upgrades: bool) -> Player {
     squares.sort_by(|a, b| b.cmp(a));
     game.key("f").unwrap();
     let mut built = 0;
-    for _ in 0..60 * 60 * 20 {
+    for frame in 0..60 * 60 * 20 {
         game.frame(0.05).unwrap();
         if game.state()["phase"] != "play" { return game; }
         if towers.is_empty() { continue; }
+        if cleans && frame % 5 == 0 {
+            let dirty = game.state()["towers"].as_array().unwrap().iter().find(|t| t["goo"].as_f64().unwrap_or(0.0) > 0.0).map(|t| format!("at {} {}", t["x"], t["z"]));
+            if let Some(at) = dirty { press_spot(&mut game, &at); }
+        }
         let crystals = game.state()["crystals"].as_i64().unwrap();
         let kind = towers[built % towers.len()];
         if built < 8 && crystals >= [100, 150, 200, 120][kind] {
@@ -1979,6 +2047,57 @@ fn defend_from(mut game: Player, towers: &[usize], upgrades: bool) -> Player {
         }
     }
     panic!("never ends");
+}
+
+/// On the later maps, the bot that never wipes a tower clean loses to the captain, and the one that does wins. Losing goes back
+/// to the wave that did it, with half the hearts, and leaves one star.
+#[test]
+fn goo_defenses_later_captains_have_to_be_answered() {
+    let mut dirty = defend_with(defense_at(8), &[0, 1, 0, 2], true, false);
+    let clean = defend(8, &[0, 1, 0, 2], true);
+    assert_eq!((&clean.state()["phase"], &dirty.state()["phase"]), (&json!("won"), &json!("lost")));
+    let (wave, towers) = (dirty.state()["wave"].as_i64().unwrap(), dirty.state()["towers"].as_array().unwrap().len());
+    press_spot(&mut dirty, "go");
+    let state = dirty.state();
+    assert_eq!((&state["phase"], state["wave"].as_i64().unwrap(), state["towers"].as_array().unwrap().len()), (&json!("play"), wave - 1, towers));
+    assert!(state["hearts"].as_i64().unwrap() >= 10);
+    set_up(&mut dirty, |state| { state["wave"] = json!(12); state["coming"] = json!([]); state["foes"] = json!([]); });
+    dirty.frame(0.05).unwrap();
+    assert_eq!((&dirty.state()["phase"], &dirty.state()["won"]), (&json!("won"), &json!(1)));
+}
+
+/// A captain shows a throw at the closest tower, which can't shoot until it's tapped. Rain on the captain stops the throw.
+#[test]
+fn goo_defenses_captain_throws_goo_at_a_tower() {
+    let stage = 8;
+    let start = || {
+        let mut game = defense_at(stage);
+        let at = game.spots().iter().find_map(|spot| spot.id.strip_prefix("at ").map(|at| at.split_once(' ').unwrap()).map(|(x, z)| (x.parse::<i64>().unwrap(), z.parse::<i64>().unwrap()))).unwrap();
+        // The captain stands at the square of the path that's closest to the tower
+        let path = game.state()["paths"][0].as_array().unwrap().clone();
+        let far = (0..path.len() - 2).min_by_key(|i| (path[*i][0].as_f64().unwrap() as i64 - at.0).pow(2) + (path[*i][1].as_f64().unwrap() as i64 - at.1).pow(2)).unwrap();
+        set_up(&mut game, |state| {
+            state["wave"] = json!(1);
+            state["coming"] = json!([]);
+            state["rest"] = json!(999.0);
+            state["towers"] = json!([{ "kind": "cannon", "x": at.0, "z": at.1, "level": 1, "wait": 0.2, "turn": 0.0, "kick": 0.0 }]);
+            state["foes"] = json!([{ "id": 900, "kind": "boss", "hp": 99999.0, "most": 99999.0, "far": far as f64, "slow": 0.0, "next": 0.1, "way": 0 }]);
+        });
+        (game, at)
+    };
+    let goo = |game: &Player| game.state()["towers"][0]["goo"].as_f64().unwrap_or(0.0);
+    let (mut game, at) = start();
+    let mut shown = 0;
+    while goo(&game) <= 0.0 { game.frame(0.05).unwrap(); shown += i32::from(game.state()["foes"][0]["aim"].as_f64().unwrap_or(0.0) > 0.0); assert!(shown < 100); }
+    assert!(shown > 15, "{shown}");
+    press_spot(&mut game, &format!("at {} {}", at.0, at.1));
+    assert_eq!((goo(&game), game.state()["chosen"].as_i64()), (0.0, Some(-1)));
+    let (mut game, _) = start();
+    run_for(&mut game, 0.3);
+    set_up(&mut game, |state| state["rain"] = json!(1.0));
+    press_spot(&mut game, "rain");
+    run_for(&mut game, 2.0);
+    assert_eq!(goo(&game), 0.0);
 }
 
 /// Every map can be won with the towers that have joined by then, and is lost without any. On the last two, eight towers that
@@ -2487,237 +2606,6 @@ fn a_drag_turns_the_goo_in_goo_studio() {
     assert!((turned - 65.0).abs() < 5.0, "{turned}");
 }
 
-/// Plays the whole of Goo Realms: chests and the key first, then the door and the way on, fighting what comes near.
-/// The shield stops goo balls and bumps for as long as it's held, whichever finger went down first and while walking at them.
-#[test]
-fn goo_realms_shield_stops_everything_while_its_held() {
-    let start = |ball: bool| {
-        let mut game = open("goo-realms", 0, 3).unwrap();
-        set_up(&mut game, |state| {
-            state["x"] = json!(4.5);
-            state["z"] = json!(5.5);
-            state["calm"] = json!(0.0);
-            state["talk"] = json!([]);
-            let foe = |kind: &str| json!([{ "id": 1, "kind": kind, "x": 8.5, "z": 5.5, "hp": 50, "most": 50, "think": 0.3, "hurt": 0.0, "dx": 0.0, "dz": 0.0, "hop": 0.0, "plan": 0, "seen": true }]);
-            state["foes"] = if ball { foe("s") } else { foe("G") };
-        });
-        game
-    };
-    let shield = (0.64, 1.485);
-    for ball in [true, false] {
-        let mut open_to_it = start(ball);
-        run_for(&mut open_to_it, 5.0);
-        assert!(open_to_it.state()["hearts"].as_i64().unwrap() < 5, "without the shield it hurts");
-        for shield_first in [true, false] {
-            let mut game = start(ball);
-            let stick = |game: &mut Player, finger: u32| {
-                game.touch(finger, PointerPhase::Down, 0.24, 1.3).unwrap();
-                game.touch(finger, PointerPhase::Move, 0.34, 1.3).unwrap();
-            };
-            if !shield_first { stick(&mut game, 0); }
-            game.touch(u32::from(!shield_first), PointerPhase::Down, shield.0, shield.1).unwrap();
-            if shield_first { stick(&mut game, 1); }
-            for _ in 0..100 {
-                run_for(&mut game, 0.05);
-                assert_eq!((&game.state()["block"], &game.state()["hearts"]), (&json!(true), &json!(5)), "ball {ball}, shield first {shield_first}: {:?}", game.state()["balls"]);
-            }
-        }
-    }
-}
-
-/// Players get time to look around in a new realm: no foe is close, and none comes until they set off.
-#[test]
-fn goo_realms_lets_players_settle_in_before_any_foe_comes() {
-    let mut game = open("goo-realms", 0, 3).unwrap();
-    for area in 0..4 {
-        set_up(&mut game, |state| {
-            state["talk"] = json!([]);
-            state["reached"] = json!(3);
-        });
-        press_spot(&mut game, "map");
-        press_spot(&mut game, &format!("stop{}", area + 1));
-        game.key("Escape").unwrap();
-        let state = game.state();
-        assert_eq!((&state["area"], &state["down"]), (&json!(area), &json!(false)));
-        let far = |foe: &Value| (foe["x"].as_f64().unwrap() - state["x"].as_f64().unwrap()).hypot(foe["z"].as_f64().unwrap() - state["z"].as_f64().unwrap());
-        let nearest = state["foes"].as_array().unwrap().iter().map(far).fold(99.0, f64::min);
-        assert!(nearest > 5.5, "a foe starts {nearest} squares away in realm {area}");
-        run_for(&mut game, 20.0);
-        assert!(game.state()["foes"].as_array().unwrap().iter().all(|f| f["seen"] == false), "realm {area}'s foes come before the player moves");
-        assert_eq!(game.state()["hearts"], game.state()["most"]);
-    }
-}
-
-/// Nothing moves while somebody talks, a line can't be tapped away at once, and the rest can be skipped by touch or by key.
-#[test]
-fn goo_realms_waits_for_its_story() {
-    let mut game = open("goo-realms", 0, 3).unwrap();
-    let first = game.state().clone();
-    assert!(first["talk"].as_array().unwrap().len() > 1);
-    game.key(" ").unwrap();
-    assert_eq!(game.state()["said"], 0, "too soon after it showed");
-    game.key_up(" ");
-    game.key("w").unwrap();
-    run_for(&mut game, 1.0);
-    assert_eq!((&game.state()["x"], &game.state()["z"]), (&first["x"], &first["z"]));
-    game.key_up("w");
-    game.key(" ").unwrap();
-    assert_eq!(game.state()["said"], 1);
-    game.key("r").unwrap();
-    assert_eq!((&game.state()["talk"], &game.state()["potions"]), (&json!([]), &json!(1)), "skipping drinks nothing");
-    let mut touched = open("goo-realms", 0, 3).unwrap();
-    touched.pointer(PointerPhase::Down, 0.85, 1.49).unwrap();
-    touched.pointer(PointerPhase::Up, 0.85, 1.49).unwrap();
-    assert_eq!(touched.state()["talk"], json!([]));
-}
-
-/// An adventure saved before the story goes on in the same realm, with everything earned.
-#[test]
-fn goo_realms_opens_a_save_from_before_its_story() {
-    let mut game = open("goo-realms", 0, 3).unwrap();
-    set_up(&mut game, |state| {
-        for new in ["talk", "told", "said", "quiet", "color", "ending", "pools", "beds", "freed", "met", "half", "lever", "king", "stars", "moons", "loot", "reached", "night"] { state.as_object_mut().unwrap().remove(new); }
-        state["area"] = json!(2);
-        state["level"] = json!(4);
-    });
-    game.items(false).unwrap();
-    run_for(&mut game, 0.2);
-    assert_eq!((&game.state()["area"], &game.state()["level"], &game.state()["freed"]), (&json!(2), &json!(4), &json!(false)));
-    // The realms behind it are on the map, with a star each, and their chests don't give the same again
-    let state = game.state();
-    let chests = |area: usize| game.data().content["areas"][area]["gifts"].as_array().unwrap().len();
-    assert_eq!((&state["reached"], &state["stars"], &state["loot"]), (&json!(2), &json!([1, 1, 0, 0]), &json!([chests(0), chests(1), 0, 0])));
-    assert!(!game.state()["talk"].as_array().unwrap().is_empty());
-}
-
-#[test]
-fn goo_realms_can_be_finished() {
-    let mut game = open("goo-realms", 0, 4).unwrap();
-    let (mut deaths, mut reached, mut fell) = (0, 0, 0);
-    // What its song is told, whenever that changes
-    let mut moments = Vec::new();
-    for _ in 0..30 * 60 * 25 {
-        moments.extend(game.status().unwrap().moment.map(|m| ["intensity", "boss", "quiet"].map(|name| m.get(name).copied().unwrap_or(0.0))));
-        let s = game.state().clone();
-        if s["won"] == true { break; }
-        let number = |v: &Value| v.as_f64().unwrap();
-        if !s["talk"].as_array().unwrap().is_empty() {
-            for key in ["a", "d", "w", "s", "f"] { game.key_up(key); }
-            game.key(" ").unwrap();
-            game.key_up(" ");
-            game.frame(1.0 / 30.0).unwrap();
-            continue;
-        }
-        if s["down"] == true {
-            deaths += 1;
-            assert!(deaths < 12, "stuck in realm {}", s["area"]);
-            if deaths == 1 { fell = s["foes"].as_array().unwrap().len(); }
-            game.key(" ").unwrap();
-            game.key_up(" ");
-            continue;
-        }
-        if s["card"] == true {
-            game.key(" ").unwrap();
-            game.key_up(" ");
-            continue;
-        }
-        if deaths == 1 && fell > 0 {
-            assert_eq!((s["foes"].as_array().unwrap().len(), &s["hearts"]), (fell, &s["most"]), "whoever was beaten stays so after a fall");
-            fell = 0;
-        }
-        reached = reached.max(s["area"].as_i64().unwrap());
-        let (x, z) = (number(&s["x"]), number(&s["z"]));
-        let near = s["foes"].as_array().unwrap().iter().map(|f| ((number(&f["x"]) - x).hypot(number(&f["z"]) - z), f)).min_by(|a, b| a.0.total_cmp(&b.0));
-        if number(&s["hearts"]) < 3.0 && number(&s["potions"]) > 0.0 { game.key("r").unwrap(); }
-        let ring = s["rings"].as_array().unwrap().iter().any(|r| ((number(&r["x"]) - x).hypot(number(&r["z"]) - z) - number(&r["far"])).abs() < 0.8);
-        let ball = s["balls"].as_array().unwrap().iter().any(|b| b["mine"] == false && (number(&b["x"]) - x).hypot(number(&b["z"]) - z) < 1.2);
-        if ring || ball { let _ = game.key("f").unwrap(); } else { game.key_up("f") }
-        // Where to go: by steps from square to square
-        let map: Vec<Vec<char>> = s["map"].as_array().unwrap().iter().map(|r| r.as_array().unwrap().iter().map(|c| c.as_str().unwrap().chars().next().unwrap()).collect()).collect();
-        let start = (x as usize, z as usize);
-        let mut from = std::collections::HashMap::from([(start, start)]);
-        let mut next = std::collections::VecDeque::from([start]);
-        let king = s["foes"].as_array().unwrap().iter().find(|f| f["kind"] == "B" || f["kind"] == "M").map(|f| (number(&f["x"]) as usize, number(&f["z"]) as usize));
-        let mut found: Vec<(i32, (usize, usize))> = Vec::new();
-        while let Some(at) = next.pop_front() {
-            let c = map[at.1][at.0];
-            let guarded = s["foes"].as_array().unwrap().iter().any(|f| f["kind"] == "M");
-            let rank = match c { 'C' => 0, 'K' => 1, 'D' if s["has_key"] == true => 2, 'T' => 3, 'F' if !guarded => 4, 'P' if s["freed"] == true => 5, _ if Some(at) == king => 6, 'L' => 7, _ => 9 };
-            if rank < 9 { found.push((rank, at)); }
-            if "CTtLFfX".contains(c) || (c == 'D' && s["has_key"] != true) { continue; }
-            for to in [(at.0 + 1, at.1), (at.0 - 1, at.1), (at.0, at.1 + 1), (at.0, at.1 - 1)] {
-                if !"#~r".contains(map[to.1][to.0]) && !from.contains_key(&to) {
-                    from.insert(to, at);
-                    next.push_back(to);
-                }
-            }
-        }
-        let (_, mut to) = *found.iter().min_by_key(|f| f.0).unwrap_or_else(|| panic!("nowhere to go in realm {}", s["area"]));
-        while from[&to] != start && to != start { to = from[&to]; }
-        let (mut dx, mut dz) = (to.0 as f64 + 0.5 - x, to.1 as f64 + 0.5 - z);
-        let bush = "oL".contains(map[to.1][to.0]);
-        if map[to.1][to.0] == 'T' && number(&s["magic"]) >= 1.0 { game.key("e").unwrap(); game.key_up("e"); }
-        if let Some((far, foe)) = near {
-            let guard = foe["kind"] == "B" || foe["kind"] == "M";
-            let reach = if guard { 2.3 } else { 1.4 };
-            if far < reach || bush { game.key(" ").unwrap(); game.key_up(" "); }
-            if far < 0.95 { (dx, dz) = (x - number(&foe["x"]), z - number(&foe["z"])); }
-            if far < 5.0 && far > 2.0 && number(&s["magic"]) >= 1.0 && guard { game.key("e").unwrap(); game.key_up("e"); }
-        } else if bush { game.key(" ").unwrap(); game.key_up(" "); }
-        for (key, on) in [("a", dx < -0.12), ("d", dx > 0.12), ("w", dz < -0.12), ("s", dz > 0.12)] {
-            if on { let _ = game.key(key).unwrap(); } else { game.key_up(key) }
-        }
-        game.frame(1.0 / 30.0).unwrap();
-    }
-    let s = game.state();
-    println!("realms: reached {reached}, {deaths} deaths, map row {}, level {}, {} seconds, {}, stars {}", s["z"], s["level"], s["time"], s["hearts"], s["stars"]);
-    assert!(s["won"] == true, "reached realm {reached}: at {} {}", s["x"], s["z"]);
-    assert!(s["stars"].as_array().unwrap().iter().all(|n| n.as_i64() > Some(0)), "{}", s["stars"]);
-    // Its song has a fight, a guard, talking, and calm between them, and it's calm at the end
-    for (what, there) in [("a goo", moments.iter().any(|m| m[0] > 0.0 && m[0] < 1.0)), ("a guard", moments.contains(&[1.0, 1.0, 0.0])), ("talking", moments.contains(&[0.0, 0.0, 1.0])), ("the end", moments.last() == Some(&[0.0; 3]))] {
-        assert!(there, "the song isn't told of {what}: {moments:?}");
-    }
-    // The first realm again, by night: more goos there, and what its chests held isn't found twice
-    let (loot, blade, most) = (s["loot"].clone(), s["blade"].clone(), s["most"].clone());
-    for spot in ["map", "night", "stop1"] { press_spot(&mut game, spot); }
-    let s = game.state();
-    let goos = game.data().content["areas"][0]["rows"].as_array().unwrap().iter().flat_map(|r| r.as_str().unwrap().chars()).filter(|c| "Gs".contains(*c)).count();
-    assert_eq!((&s["area"], &s["night"], s["foes"].as_array().unwrap().len()), (&json!(0), &json!(true), goos * 2 + 1));
-    let chest = s["map"].as_array().unwrap().iter().enumerate().find_map(|(z, row)| row.as_array().unwrap().iter().position(|c| c == "C").map(|x| (x, z))).unwrap();
-    set_up(&mut game, |state| {
-        state["foes"] = json!([]);
-        state["talk"] = json!([]);
-        state["x"] = json!(chest.0 as f64 + 0.5);
-        state["z"] = json!(chest.1 as f64 + 1.45);
-        state["note_time"] = json!(0.0);
-    });
-    run_for(&mut game, 0.2);
-    let s = game.state();
-    assert_eq!((&s["loot"], &s["blade"], &s["most"], &s["note"]), (&loot, &blade, &most, &json!("A potion!")));
-}
-
-/// A shield raised just before a ball comes sends it back at whoever spat it.
-#[test]
-fn a_goo_realms_shield_raised_in_time_sends_a_ball_back() {
-    for early in [false, true] {
-        let mut game = open("goo-realms", 0, 3).unwrap();
-        set_up(&mut game, |state| {
-            state["x"] = json!(4.5);
-            state["z"] = json!(5.5);
-            state["talk"] = json!([]);
-            state["foes"] = json!([]);
-            state["magic"] = json!(0.0);
-            state["balls"] = json!([{ "mine": false, "x": 7.5, "z": 5.5, "dx": -4.0, "dz": 0.0, "left": 2.0, "hit": [] }]);
-        });
-        run_for(&mut game, if early { 0.05 } else { 0.45 });
-        game.key("f").unwrap();
-        run_for(&mut game, 0.45);
-        let s = game.state();
-        let back = s["balls"].as_array().unwrap().iter().any(|b| b["mine"] == true && b["dx"].as_f64() > Some(5.0));
-        assert_eq!((back, &s["hearts"]), (!early, &json!(5)), "raised early {early}: {}", s["balls"]);
-    }
-}
-
 fn hear_out(game: &mut Player) {
     if game.state()["talk"].as_array().is_some_and(|talk| !talk.is_empty()) { press_spot(game, "skip"); }
 }
@@ -3027,6 +2915,17 @@ fn survive(seed: u64, night: i64, careful: bool) -> (bool, f64, i64, i64, usize)
                 dz += (fz * 1.0 + fx * 0.5) * push / far;
             }
         }
+        // Off the marks, and out of the way of a charge
+        for m in state["marks"].as_array().unwrap() {
+            let (fx, fz) = (x - at(m, "x"), z - at(m, "z"));
+            let far = fx.hypot(fz).max(0.1);
+            if far < at(m, "r") + 0.7 { dx += fx / far * 2.4 + 0.05; dz += fz / far * 2.4; }
+        }
+        for f in state["foes"].as_array().unwrap().iter().filter(|f| f["act"] == "aim" || f["act"] == "dash") {
+            let (fx, fz, wx, wz) = (x - at(f, "x"), z - at(f, "z"), at(f, "dx"), at(f, "dz"));
+            let side = fz * wx - fx * wz;
+            if fx * wx + fz * wz > -1.0 && side.abs() < 2.2 { dx -= wz * side.signum() * 2.0; dz += wx * side.signum() * 2.0; }
+        }
         if let Some((far, d)) = state["drops"].as_array().unwrap().iter().map(|d| ((at(d, "x") - x).hypot(at(d, "z") - z), d)).min_by(|a, b| a.0.total_cmp(&b.0)) {
             dx += (at(d, "x") - x) / far.max(0.1) * 0.5;
             dz += (at(d, "z") - z) / far.max(0.1) * 0.5;
@@ -3082,6 +2981,41 @@ fn goo_survivor_gives_time_at_the_start_and_waits_while_choosing() {
     game.key("2").unwrap();
     let state = game.state();
     assert_eq!((&state["hearts"], &state["most"], &state["powers"]["heart"], &state["choice"]), (&json!(4), &json!(6), &json!(1), &json!([])));
+}
+
+/// Whoever comes at somebody who only stands there takes hearts, each kind and each king. A stomp, a fuse, a leap, a charge, and spit
+/// are shown for 0.4 seconds or more first. (The foes are as an older save has them, with nothing about what they're up to.)
+#[test]
+fn goo_survivors_foes_all_hurt_who_stands_still_and_show_it_first() {
+    let beside = |night: i64, kind: &str, x: f64| {
+        let mut game = open("goo-survivor", 0, 1).unwrap();
+        let foe = json!({ "id": 900, "kind": kind, "x": x, "z": 0.0, "hp": 999, "most": 999, "hurt": 0.0, "star": 0.0, "think": 1.0, "dx": 0.0, "dz": 0.0 });
+        game.act(&json!(["set", { "night": night, "time": 200.0, "king": true, "calm": 0.0, "gap": 99.0, "fire": 99.0, "next_gift": 999.0, "marks": null, "foes": [foe] }])).unwrap();
+        game
+    };
+    for (night, kind) in [(1, "walker"), (1, "quick"), (1, "big"), (2, "split"), (2, "bit"), (3, "spitter"), (4, "fizz"), (1, "K"), (2, "K"), (3, "K"), (4, "K")] {
+        let mut game = beside(night, kind, 4.0);
+        run_for(&mut game, 10.0);
+        let hearts = game.state()["hearts"].as_i64().unwrap();
+        assert!(hearts < 5, "night {night}: {kind} never hurt somebody who stood beside it");
+        assert!(kind != "K" || hearts < 4, "night {night}: the king only took {} in 10 seconds", 5 - hearts);
+    }
+    for (night, kind, shown) in [(1, "big", "lift"), (3, "spitter", "puff"), (4, "fizz", "lit"), (1, "K", "aim"), (1, "K", "air"), (3, "K", "swell")] {
+        let mut game = beside(night, kind, if kind == "spitter" { 4.8 } else { 1.8 });
+        let (mut long, mut most) = (0.0_f64, 0.0_f64);
+        for _ in 0..(12 * 50) {
+            game.act(&json!(["set", { "safe": 9.0 }])).unwrap();
+            game.frame(0.02).unwrap();
+            long = if game.state()["foes"][0]["act"] == shown { long + 0.02 } else { 0.0 };
+            most = most.max(long);
+        }
+        assert!(most > 0.4, "{kind} shows {shown} for {most} seconds");
+    }
+    // Out from under a leap, it does nothing, and he's worn out after it
+    let mut game = beside(1, "K", 6.0);
+    game.act(&json!(["set", { "marks": [{ "x": 0.0, "z": 0.0, "r": 2.0, "left": 0.5, "long": 1.1, "by": 900, "kind": "leap" }], "x": 2.6, "z": 0.0 }])).unwrap();
+    run_for(&mut game, 0.6);
+    assert_eq!(game.state()["hearts"], 5);
 }
 
 /// Out of hearts, you get up where you are with every upgrade, for a star less, and nobody is close. And a bomb beats who is.

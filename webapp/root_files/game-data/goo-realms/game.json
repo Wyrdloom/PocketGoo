@@ -6,9 +6,10 @@
     "keywords": "adventure, action, rpg, sword, boss, dungeon, quest, 3d, story, friends, puzzles",
     "how": [
         "Put your finger on the ground and slide it to walk. Keep it there to keep going.",
-        "Press the sword to hit what's in front of you. Every third quick swing goes all the way around and hits harder.",
-        "Hold the shield to block goo balls and bumps from every side. Raise it just in time, and a ball flies back.",
+        "Press the sword to hit what's in front of you. Every third quick swing goes all the way around, hits harder, and gets past shields. A swing cuts goo balls, too.",
+        "Hold the shield to block goo balls and bumps from every side. It takes five hits, then needs a rest. Raise it just in time, and a ball flies back.",
         "The star shoots magic and fills up again by itself. The potion gives back three hearts.",
+        "Red marks on the ground show where a blow is about to land. Step out of them, then strike back while the one who missed is dizzy.",
         "Find the way through: a key, a lever that moves water, or lanterns to light with your magic. Then beat the guard, and walk up to the cage to free your friend."
     ],
     "tips": [
@@ -16,8 +17,11 @@
         "Open every chest. They hold potions, more hearts, and better swords.",
         "Bushes can hide hearts.",
         "The map takes you back to any realm for its stars. Once the King is beaten, you can visit them by night, too.",
+        "Swinging is slower after a whirl, so hit two or three times, then step away. Nobody can stand beside a guard for long.",
+        "Thorn can't stop once he's running. Step aside, and he'll be dizzy when he hits something. Until then, your sword hardly scratches him.",
+        "The big Bogs and the King take only half of each hit, except in the moment after they land.",
+        "Goos with shields are open from behind. Orange ones burst, so knock them into the others. Pale ones vanish, but a swing can cut the lights they send.",
         "Beating goos raises your level, which makes your sword stronger.",
-        "Thorn can't stop once he's running. Step aside, and he'll be dizzy when he hits something.",
         "Pull the lever in the ruins again after you have the key.",
         "Raise your shield when the King lands. His splash runs along the ground in a ring."
     ],
@@ -28,14 +32,37 @@
         "b": "f",
         "x": "e",
         "y": "r",
-        "rb": "f", "lb": "m"
+        "rb": "f",
+        "lb": "m"
     },
     "background": "haze",
     "height": 1.6,
     "undo": false,
     "daily": false,
     "timer": false,
-    "whole": {"level": 5, "most": 7, "hearts": 7, "blade": 3, "potions": 5, "stars": [1, 1, 1, 1], "loot": [2, 2, 2, 2], "reached": 3, "atlas": true, "was_night": false, "talk": []},
+    "whole": {
+        "level": 5,
+        "most": 7,
+        "hearts": 7,
+        "blade": 3,
+        "potions": 5,
+        "stars": [
+            1,
+            1,
+            1,
+            1
+        ],
+        "loot": [
+            2,
+            2,
+            2,
+            2
+        ],
+        "reached": 3,
+        "atlas": true,
+        "was_night": false,
+        "talk": []
+    },
     "keep": true,
     "demo": true,
     "music": "goo-realms",
@@ -69,14 +96,14 @@
                     "#.............#",
                     "#######.#######",
                     "#.....#.#.....#",
-                    "#.C.G.#D#..G..#",
+                    "#.C.G.#D#..s..#",
                     "#.....#.#.....#",
                     "###.###.###.###",
-                    "#.......G.....#",
+                    "#..s....G.....#",
                     "#.oo...o...oo.#",
                     "#.o..#####..o.#",
                     "#....#~~~#....#",
-                    "#.G..#~~~#..G.#",
+                    "#.G..#~~~#..z.#",
                     "#....#####....#",
                     "##.#########.##",
                     "#....o.o....G.#",
@@ -91,7 +118,11 @@
                 ],
                 "boss": "Thorn",
                 "friend": "sprig",
-                "thanks": "heart"
+                "thanks": "heart",
+                "gate": [
+                    9,
+                    7
+                ]
             },
             {
                 "name": "Sunken Ruins",
@@ -115,15 +146,15 @@
                     "#######.#######",
                     "#C..#.....#..C#",
                     "#...#.....#...#",
-                    "#.s.#.....#.s.#",
+                    "#.s.#..H..#.s.#",
                     "#...###D###...#",
                     "#.....vvv.....#",
                     "##.####.####.##",
-                    "#..#..G.G..#..#",
+                    "#..#..G.z..#..#",
                     "#L.#.......#..#",
                     "#..#.s...s.#..#",
                     "#..####.####..#",
-                    "#......G......#",
+                    "#......H......#",
                     "#.oo.....G.oo.#",
                     "####.#####.####",
                     "#....#www#....#",
@@ -154,6 +185,10 @@
                         7.5,
                         6.2
                     ]
+                ],
+                "gate": [
+                    8,
+                    7
                 ]
             },
             {
@@ -178,15 +213,15 @@
                     "#.............#",
                     "###.###########",
                     "#.....#.....C.#",
-                    "#.....#..G...T#",
-                    "##X####....s..#",
+                    "#.....#..H...T#",
+                    "##X####....i..#",
                     "#.....#~~.~~~~#",
-                    "#.G.s.#~~.~~~~#",
-                    "#.......G.....#",
+                    "#.G.i.#~~.~~~~#",
+                    "#.......z.....#",
                     "#~~~.~~~~~.~~~#",
                     "#~~~.~~T~~.~~~#",
                     "#.....G.......#",
-                    "#.s...oo...G..#",
+                    "#.i...oo...H..#",
                     "#.....oo......#",
                     "#~~.~~~~~~~.~~#",
                     "#~~.~~~~~~~.~~#",
@@ -200,7 +235,11 @@
                 ],
                 "boss": "Bog",
                 "friend": "glim",
-                "thanks": "sword"
+                "thanks": "sword",
+                "gate": [
+                    9,
+                    3
+                ]
             },
             {
                 "name": "Castle of Gloom",
@@ -231,7 +270,11 @@
                 ],
                 "boss": "King of Gloom",
                 "friend": "",
-                "thanks": ""
+                "thanks": "",
+                "gate": [
+                    10,
+                    7
+                ]
             }
         ],
         "people": {
@@ -524,7 +567,11 @@
         "spout": "#1fa7b8",
         "bog": "#5a8f7a",
         "gray": "#a9a6b4",
-        "bed": "#b79c72"
+        "bed": "#b79c72",
+        "danger": "#ff3352",
+        "fizz": "#ff8a2b",
+        "guard": "#5f6fc4",
+        "wisp": "#8ff0dc"
     },
     "pictures": {
         "heart": [
@@ -707,8 +754,20 @@
         ]
     },
     "sounds": {
-        "whirl": { "wave": "sawtooth", "from": 260, "to": 720, "time": 0.2, "volume": 0.16 },
-        "perfect": { "wave": "triangle", "from": 620, "to": 1240, "time": 0.22, "volume": 0.3 },
+        "whirl": {
+            "wave": "sawtooth",
+            "from": 260,
+            "to": 720,
+            "time": 0.2,
+            "volume": 0.16
+        },
+        "perfect": {
+            "wave": "triangle",
+            "from": 620,
+            "to": 1240,
+            "time": 0.22,
+            "volume": 0.3
+        },
         "swing": {
             "wave": "sawtooth",
             "from": 500,
@@ -778,6 +837,55 @@
             "to": 640,
             "time": 0.05,
             "volume": 0.12
+        },
+        "notice": {
+            "wave": "triangle",
+            "from": 660,
+            "to": 990,
+            "time": 0.12,
+            "volume": 0.18
+        },
+        "spit": {
+            "wave": "sine",
+            "from": 620,
+            "to": 240,
+            "time": 0.13,
+            "volume": 0.22
+        },
+        "windup": {
+            "wave": "sine",
+            "from": 170,
+            "to": 330,
+            "time": 0.4,
+            "volume": 0.28
+        },
+        "roar": {
+            "wave": "sawtooth",
+            "from": 150,
+            "to": 70,
+            "time": 0.6,
+            "volume": 0.26
+        },
+        "fuse": {
+            "wave": "triangle",
+            "from": 880,
+            "to": 1500,
+            "time": 0.7,
+            "volume": 0.14
+        },
+        "vanish": {
+            "wave": "sine",
+            "from": 900,
+            "to": 300,
+            "time": 0.25,
+            "volume": 0.14
+        },
+        "crack": {
+            "wave": "sawtooth",
+            "from": 420,
+            "to": 90,
+            "time": 0.25,
+            "volume": 0.24
         }
     },
     "pieces": [
@@ -842,6 +950,14 @@
             "text": "{n_magic}",
             "x": 0.945,
             "y": 1.28,
+            "size": 0.05,
+            "color": "ink"
+        },
+        {
+            "type": "text",
+            "text": "{n_shield}",
+            "x": 0.695,
+            "y": 1.53,
             "size": 0.05,
             "color": "ink"
         }

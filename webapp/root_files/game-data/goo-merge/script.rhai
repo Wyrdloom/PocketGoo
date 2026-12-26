@@ -3,6 +3,8 @@
 // A goo of level 1 is worth 1, and each level is worth twice the one before. A stage's other side is worth `worth(stage)`.
 // Each boss that's beaten leaves a gift to choose, counted in `gifts` by its id in the content. In a fight, `splash` is how full
 // the one bucket of goo is that can be tipped over the other side.
+// A boss gathers itself (`gather`) for a slam on everybody near it, and is `dizzy` after. The bucket on a boss who's gathering stops
+// the slam, and against a boss it fills again.
 
 // `bright` has two of your squares, others each stage, where a goo hits harder.
 
@@ -185,7 +187,7 @@ fn buy(kind) {
 /* ---- Fighting ---- */
 
 fn begin_fight() {
-    this.phase = "fight"; this.splash = 0.0; this.chosen = -1; this.time = 0.0; this.shots = []; this.fighters = [];
+    this.phase = "fight"; this.splash = 0.0; this.waste = false; this.chosen = -1; this.time = 0.0; this.shots = []; this.fighters = [];
     for side in [true, false] {
         for t in if side { this.team } else { this.foes } {
             let p = place(t.at, side);
@@ -201,11 +203,13 @@ fn begin_fight() {
 // The bucket tips over wherever most of the other side stand close together
 fn tip() {
     this.splash = -1.0;
-    let best = (); let most = -1.0;
+    let best = (); let most = -1.0; let stopped = false;
     for f in this.fighters {
         if f.mine { continue; }
         let sum = 0.0;
         for o in this.fighters { if !o.mine && distance(o.x, o.z, f.x, f.z) < 1.6 { sum += 1.0; } }
+        // (A boss about to slam comes before anybody)
+        if (f.gather ?? 0.0) > 0.0 { sum += 50.0; }
         if sum > most { most = sum; best = [f.x, f.z]; }
     }
     if best == () { return; }
@@ -213,13 +217,58 @@ fn tip() {
     for i in 0..this.fighters.len() {
         let f = this.fighters[i];
         if f.mine || distance(f.x, f.z, best[0], best[1]) >= 1.6 { continue; }
-        this.fighters[i].hp -= much; this.fighters[i].hurt = 0.4; this.fighters[i].next += 0.8;
+        // A boss who isn't gathering himself doesn't mind at all
+        let calm = f.boss == true && (f.gather ?? 0.0) <= 0.0;
+        this.fighters[i].hp -= much * if calm { 0.0 } else { 1.0 }; this.fighters[i].hurt = 0.4; this.fighters[i].next += if calm { 0.0 } else { 0.8 };
+        if calm { look(); rise_at("Too soon!", f.x, 2.0, f.z, 0.06, "light"); }
+        if (f.gather ?? 0.0) > 0.0 {
+            stopped = true;
+            this.fighters[i].gather = 0.0; this.fighters[i].dizzy = 3.0; this.fighters[i].rest = 3.4;
+            look(); rise_at("Stopped him!", f.x, 2.0, f.z, 0.075, "gold");
+        }
     }
+    // (Well timed, a good part of it is left. Too soon, it's all gone, and takes long to fill)
+    if this.has_boss() { this.splash = if stopped { 0.4 } else { 0.0 }; this.waste = !stopped; }
     look();
     let at = on_screen(best[0], 0.4, best[1]);
     burst(at.x, at.y, "l2", 60); burst(at.x, at.y, "l1", 40);
     rise("Splat!", limit(at.x, 0.2, 0.8), at.y - 0.05, 0.1, "light");
     shake(0.6); sound("splat");
+}
+
+/* ---- Bosses ---- */
+
+fn gather_long() { 1.6 }
+fn slam_reach() { 1.9 }
+fn has_boss() { this.fighters.some(|f| f.boss == true && !f.mine) }
+// What a boss is up to, as its new self. It fights like anybody else in between, and calls two helpers at half its hearts
+fn boss_turn(f, seconds) {
+    f.dizzy = max((f.dizzy ?? 0.0) - seconds, 0.0);
+    if f.dizzy > 0.0 { return f; }
+    if f.called != true && f.hp < f.most / 2.0 {
+        f.called = true; sound("go"); look(); rise_at("Help me!", f.x, 1.9, f.z, 0.07, "light");
+        for s in [-1.4, 1.4] {
+            let hp = 10.0 * strong(max(f.level - 3, 1));
+            this.fighters.push(#{ id: 9000 + this.fighters.len(), mine: false, kind: "sword", level: max(f.level - 3, 1), boss: false, x: limit(f.x + s, -2.5, 2.5), z: f.z - 0.5, hp: hp, most: hp, hits: 1.0, next: 0.8, hurt: 0.0, lunge: 0.0, look: 0.0, to: -1, dx: 0.0, dz: 1.0 });
+        }
+    }
+    if (f.gather ?? 0.0) > 0.0 {
+        f.gather -= seconds;
+        if f.gather > 0.0 { return f; }
+        f.gather = 0.0; f.dizzy = 1.3; f.rest = 3.4;
+        let much = 9.0 * strong(f.level);
+        for k in 0..this.fighters.len() {
+            let o = this.fighters[k];
+            if !o.mine || distance(o.x, o.z, f.x, f.z) > slam_reach() { continue; }
+            this.fighters[k].hp -= much; this.fighters[k].hurt = 0.4;
+        }
+        look(); let at = on_screen(f.x, 0.2, f.z); burst(at.x, at.y, "stone", 40); shake(0.6); sound("splat");
+        return f;
+    }
+    // (Only with somebody near enough to slam)
+    f.rest = (f.rest ?? 3.0) - seconds;
+    if f.rest <= 0.0 && this.fighters.some(|o| o.mine && distance(o.x, o.z, f.x, f.z) < 1.7) { f.gather = gather_long(); sound("warn"); }
+    f
 }
 
 fn wide(f) { if f.boss == true { 1.5 } else { 0.78 + min(f.level, 10) * 0.025 } }
@@ -229,10 +278,12 @@ fn on_frame(seconds) {
     if this.phase != "fight" { return this.wait > 0.0; }
     seconds = min(seconds, 0.05);
     this.time += seconds;
-    if (this.splash ?? 0.0) >= 0.0 && this.splash < 1.0 { this.splash = min((this.splash ?? 0.0) + seconds / 2.5, 1.0); if this.splash >= 1.0 { sound("full"); } }
+    if (this.splash ?? 0.0) >= 0.0 && this.splash < 1.0 { this.splash = min((this.splash ?? 0.0) + seconds / if this.waste == true { 9.0 } else if this.time > 5.0 { 5.0 } else { 2.5 }, 1.0); if this.splash >= 1.0 { sound("full"); } }
     let n = this.fighters.len();
     for i in 0..n {
         let f = this.fighters[i];
+        if f.boss == true && f.hp > 0.0 { f = this.boss_turn(f, seconds); this.fighters[i] = f; }
+        let busy = (f.gather ?? 0.0) > 0.0 || (f.dizzy ?? 0.0) > 0.0;
         f.hurt = max(f.hurt - seconds, 0.0);
         f.lunge = max(f.lunge - seconds, 0.0);
         f.next -= seconds;
@@ -256,9 +307,10 @@ fn on_frame(seconds) {
         f.dx = (o.x - f.x) / near;
         f.dz = (o.z - f.z) / near;
         let reach = if f.kind == "wand" { 4.6 } else { (wide(f) + wide(o)) / 2.0 + 0.2 };
-        if near > reach { f.x += f.dx * 2.3 * seconds; f.z += f.dz * 2.3 * seconds; }
+        if busy {}
+        else if near > reach { f.x += f.dx * 2.3 * seconds; f.z += f.dz * 2.3 * seconds; }
         else if f.next <= 0.0 {
-            let much = 2.0 * strong(f.level) * (f.hits ?? 1.0);
+            let much = 2.0 * strong(f.level) * (f.hits ?? 1.0) * if (o.dizzy ?? 0.0) > 0.0 { 2.0 } else { 1.0 };
             f.lunge = 0.2;
             if f.kind == "wand" {
                 f.next = 0.95;
@@ -332,7 +384,7 @@ fn fall() {
     } else if mine == 0 {
         this.phase = "lost"; this.wait = 0.9;
         // The more of them you beat, the more it pays, and always enough to do better next time
-        let share = 1.0 - theirs * 1.0 / this.foes.len();
+        let share = max(1.0 - theirs * 1.0 / this.foes.len(), 0.0);
         this.paid = max((prize(this.stage) * (0.25 + share * 0.5) / 10.0).round().to_int() * 10, setting("price") / 2);
         this.coins += this.paid;
         sound("lose");
@@ -408,8 +460,17 @@ fn draw() {
 
     if this.phase == "fight" {
         for f in this.fighters {
+            let gather = f.gather ?? 0.0;
+            if gather > 0.0 {
+                // Where the slam will land: a rim, and a plate that grows to meet it
+                let full = 1.0 - gather / gather_long(); let r = slam_reach();
+                solid_can(#{ x: f.x, y: 0.09, z: f.z, w: r * 2.0, h: 0.03, color: "#ff5a5a55" });
+                solid_can(#{ x: f.x, y: 0.12, z: f.z, w: max(r * 2.0 * full, 0.1), h: 0.03, color: "#ff5a5aa0" });
+                for k in 0..12 { let a = k * 0.5236; solid_ball(#{ x: f.x + sin(a) * r, y: 0.13, z: f.z + cos(a) * r, w: 0.16, h: 0.1, color: "light", look: "glow" }); }
+            }
+            if (f.dizzy ?? 0.0) > 0.0 { for k in 0..3 { let a = this.time * 5.0 + k * 2.094; solid_star(#{ x: f.x + sin(a) * 0.7, y: 1.75, z: f.z + cos(a) * 0.7, w: 0.3, h: 0.3, d: 0.08, turn: this.time * 200.0, color: "star", look: "glow" }); } }
             let push = sin(f.lunge / 0.2 * 3.1416) * 0.28 * (if f.kind != "wand" { 1.0 } else { -0.4 });
-            one(f, f.x + f.dx * push, f.z + f.dz * push, f.mine, atan(f.dx, f.dz) * 57.29578, wide(f), if f.hurt > 0.0 { "surprised" } else { "angry" });
+            one(f, f.x + f.dx * push, f.z + f.dz * push, f.mine, atan(f.dx, f.dz) * 57.29578, wide(f) * (1.0 + if gather > 0.0 { (gather_long() - gather) * 0.14 } else { 0.0 }), if (f.dizzy ?? 0.0) > 0.0 { "dizzy" } else if f.hurt > 0.0 { "surprised" } else { "angry" });
         }
         for s in this.shots { solid_ball(#{ x: s.x, y: 0.5, z: s.z, size: 0.26, color: if s.mine { "shot" } else { "badshot" }, look: "glow" }); }
         for f in this.fighters {
@@ -480,7 +541,7 @@ fn over() {
             if !on { bar(full, 0.38, 1.465, 0.38, 0.03, "l2"); }
             let x = 0.225; let y = 1.392;
             rect(x + 0.012, y + 0.02, 0.086, 0.085, 0.02, "stone"); oval(x + 0.004, y + 0.004, 0.102, 0.04, "tile"); oval(x + 0.014, y + 0.01, 0.082, 0.028 + 0.012 * full, "l2");
-            text(if on { "Tip it!" } else { "Goo bucket" }, if on { 0.56 } else { 0.57 }, if on { 1.443 } else { 1.42 }, if on { 0.075 } else { 0.046 }, "light");
+            text(if on { if this.fighters.some(|f| (f.gather ?? 0.0) > 0.0) { "Now!" } else { "Tip it!" } } else { "Goo bucket" }, if on { 0.56 } else { 0.57 }, if on { 1.443 } else { 1.42 }, if on { 0.075 } else { 0.046 }, "light");
         }
     }
     if this.phase == "gift" {
@@ -511,7 +572,7 @@ fn watch_start() {
     this.coins = this.price() * 7; this.acts = 0;
 }
 fn next_press() {
-    if this.phase == "fight" { return if (this.splash ?? 0.0) >= 1.0 { #{ act: ["spot", "splash"], aim: 0.6 } } else { () }; }
+    if this.phase == "fight" { return if (this.splash ?? 0.0) >= 1.0 && (!this.has_boss() || this.fighters.some(|f| (f.gather ?? 0.0) > 0.0 && f.gather < 1.3)) { #{ act: ["spot", "splash"], aim: 0.4 } } else { () }; }
     if this.phase == "gift" { return #{ act: ["spot", "gift" + random(3)], aim: 2.0 }; }
     if this.phase != "plan" {
         if this.wait > 0.0 { return (); }

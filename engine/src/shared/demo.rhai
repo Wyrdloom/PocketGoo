@@ -39,6 +39,52 @@ fn carried() { if demo() { if this.auto == () { () } else { this.auto.held } } e
 // A game is over: its last words, with a cheer
 fn demo_ends(words) { this.auto.aim = (); this.auto.held = (); this.auto.say = words; this.auto.wait = 4.5; fireworks(["#ffd23f", "#ff77ae", "#4fc3f0", "#7ed957"], 0.35); }
 
+/* ---- Playing like an ordinary person ---- */
+// A demo is competent, and the average person watching should still be able to do better. It thinks for a while, not the same
+// each time, and now and then makes a choice that's reasonable but weaker than it could be, never one that looks broken. All of
+// it is by random(), so a seed gives the same demo again, and none of it happens outside a demo, so rivals and hints are as
+// good as ever. A game gives its own `chance` of a slip and picks the weaker choice. These are called as this.fn()
+
+// Whether this choice is to be a weaker one. Two never come right after one, so it doesn't look lost
+fn demo_slips(chance) {
+    if !demo() { return false; }
+    if (this.slip_rest ?? 0) > 0 { this.slip_rest -= 1; return false; }
+    if random() >= chance { return false; }
+    this.slip_rest = 2;
+    true
+}
+// A moment to think, about `seconds` or longer, and now and then a good deal longer
+fn demo_ponder(seconds) {
+    if !demo() { return seconds; }
+    let long = seconds * (0.9 + random() * 0.8);
+    if random() < 0.15 { long += seconds * (0.8 + random()); }
+    long
+}
+// How far off an aim or a touch is: most often a little, at most `much` to either side
+fn demo_off(much) { if demo() { (random() + random() - 1.0) * much } else { 0.0 } }
+
+/* ---- Lining up a shot, for demos and computer players ---- */
+// How an aim gets from `from` to `to` as a person lines one up: it swings past by `swing`, comes back a little short, and
+// settles. `t` goes from 0 to 1, and at 1 it's exactly `to`, so what's shot is what was planned
+fn lined_up(from, to, swing, t) {
+    let ease = |k| { let k = limit(k, 0.0, 1.0); k * k * (3.0 - 2.0 * k) };
+    let over = to + swing; let short = to - swing * 0.35;
+    if t >= 1.0 { to }
+    else if t < 0.45 { from + (over - from) * ease.call(t / 0.45) }
+    else if t < 0.58 { over }
+    else if t < 0.8 { over + (short - over) * ease.call((t - 0.58) / 0.22) }
+    else if t < 0.86 { short }
+    else { short + (to - short) * ease.call((t - 0.86) / 0.14) }
+}
+// How a shot's strength builds: up past what's wanted by a little, and then back to it. From 0 to 1, as `t` does
+fn built_up(from, to, t) {
+    let ease = |k| { let k = limit(k, 0.0, 1.0); k * k * (3.0 - 2.0 * k) };
+    let over = min(to + 0.08, 1.0);
+    if t >= 1.0 { to }
+    else if t < 0.7 { from + (over - from) * ease.call(t / 0.7) }
+    else { over + (to - over) * ease.call((t - 0.7) / 0.3) }
+}
+
 // A ring that closes in on what's about to be pressed, seen on any color (as in game/watch.rs)
 fn demo_ring(x, y, w, h, round) {
     let part = if this.auto.time > 0.0 { 1.0 - this.auto.wait / this.auto.time } else { 1.0 };

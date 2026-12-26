@@ -941,8 +941,8 @@ fn draw() {
 }
 
 /* ---- A demo ---- */
-// A puzzle, a game with the King of Gloom on both sides and a look back over it, another puzzle with hints, and two
-// friends with flat pieces, round and round for ever. Never today's puzzle, nor the one the player would open next. Every piece is picked up, with where it can go lit, before it moves
+// A puzzle, a game with Boing on both sides and a look back over it, another puzzle with hints, and two
+// friends with flat pieces, round and round for ever. It plays like somebody who's still learning: now and then a weaker move, and a puzzle's first move tried wrong. Never today's puzzle, nor the one the player would open next. Every piece is picked up, with where it can go lit, before it moves
 
 fn demo_frame(seconds) {
     if this.demo_run != true {
@@ -985,12 +985,31 @@ fn demo_next() {
     this.demo_home();
 }
 fn demo_table() { this.demo_move = ""; this.demo_t = 0.0; this.demo_wait = 1.2; this.demo_ended = false; this.demo_hinted = false; this.demo_took = false; this.demo_turned = 0; }
+// The goo a demo plays, on both sides: one in the middle of them
+fn demo_foe() { 3 }
+// How it chooses a move: a little worse than that goo does, on its own side
+fn demo_mind() {
+    let m = this.mind_now();
+    if this.mode == "foe" && this.now.turn == this.mine { m.loose += 30; m.slips += 6; }
+    m
+}
+// A first move for a puzzle that looks likely, and isn't the right one: one that takes something or gives check, if there's one
+fn demo_wrong_move() {
+    let key = this.puzzle_key();
+    let likely = []; let others = [];
+    for m in this.now.moves {
+        if m == key || m.len() > 4 { continue; }
+        if man_at(this.now, m.sub_string(2, 2)) != () { likely.push(m); } else { others.push(m); }
+    }
+    let some = if likely.len() > 0 { likely } else { others };
+    if some.len() == 0 { key } else { some[random(some.len())] }
+}
 fn demo_choose() {
-    this.foe = 6;
+    this.foe = this.demo_foe();
     if this.next_puzzle % puzzles_in("more") == this.demo_skip { this.next_puzzle += 1; }
     switch this.demo_act % 4 {
         0 => { this.on_spot("more"); this.demo_table(); this.demo_wait = 2.0; }
-        1 => { this.on_spot("foe6"); this.demo_wait = 2.2; }
+        1 => { this.on_spot("foe" + this.demo_foe()); this.demo_wait = 2.2; }
         2 => { this.on_spot("more"); this.demo_table(); this.demo_wait = 2.0; }
         _ => {
             // Flat pieces first, so the switch is seen
@@ -1028,8 +1047,8 @@ fn demo_moves(seconds) {
     if this.demo_wait > 0.0 { return; }
     this.demo_t += seconds;
     let from = this.demo_move.sub_string(0, 2);
-    if this.from != from { if this.demo_t >= 0.2 { this.from = ""; this.pick_square(from); } return; }
-    if this.demo_t < 1.4 { return; }
+    if this.from != from { if this.demo_t >= 0.2 { this.from = ""; this.demo_looks = this.demo_ponder(1.3); this.pick_square(from); } return; }
+    if this.demo_t < this.demo_looks { return; }
     this.pick_square(this.demo_move.sub_string(2, 2));
     if this.asks != "" { this.demo_wait = 1.5; } else { this.demo_move = ""; }
 }
@@ -1042,7 +1061,10 @@ fn demo_think(seconds) {
     if this.is_puzzle() {
         // The second puzzle asks for both hints first
         if this.demo_act % 4 == 2 && this.helped < 2 && made == 0 { this.ask_hint(); this.demo_wait = 1.8; return; }
-        this.demo_move = this.puzzle_step(); this.demo_t = 0.0;
+        // Now and then a first move is tried that doesn't work, which shows what the puzzle says then
+        let wrong = made == 0 && this.helped == 0 && this.tries == 0 && this.demo_slips(0.6);
+        this.demo_move = if wrong { this.demo_wrong_move() } else { this.puzzle_step() };
+        this.demo_t = 0.0; this.demo_wait = this.demo_ponder(1.2);
         return;
     }
     let own = this.mode == "foe" && this.now.turn == this.mine;
@@ -1050,7 +1072,7 @@ fn demo_think(seconds) {
     if own && made >= 6 && !this.demo_hinted { this.demo_hinted = true; this.ask_hint(); return; }
     if this.hinted != () { this.demo_move = this.hinted; this.demo_t = 0.0; this.demo_wait = 1.5; return; }
     this.thought += seconds;
-    let found = chess_think("foe", this.first, this.moves, this.mind_now(), if this.thought > 2.5 { 0 } else { this.slice });
+    let found = chess_think("foe", this.first, this.moves, this.demo_mind(), if this.thought > 2.5 { 0 } else { this.slice });
     this.pace(seconds);
-    if found != () { this.demo_move = found["move"]; this.demo_t = 0.0; }
+    if found != () { this.demo_move = found["move"]; this.demo_t = 0.0; this.demo_wait = this.demo_ponder(0.5); }
 }

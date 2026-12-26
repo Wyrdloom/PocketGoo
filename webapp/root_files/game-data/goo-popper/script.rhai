@@ -478,11 +478,9 @@ fn demo_aims(seconds) {
     plan.t += seconds;
     if plan.swap && !plan.swapped && plan.t > 0.3 { this.on_button("swap"); plan.swapped = true; }
     // The aim goes there as a finger would, and keeps still to be looked at
-    let part = limit((plan.t - 0.5) / 0.7, 0.0, 1.0);
-    part = part * part * (3.0 - 2.0 * part);
-    this.angle = plan.from + (plan.angle - plan.from) * part;
+    this.angle = lined_up(plan.from, plan.angle, if this.demo_shots % 2 == 0 { 0.14 } else { -0.14 }, (plan.t - 0.4) / 1.2);
     this.demo_plan = plan;
-    if plan.t >= 1.7 { this.angle = plan.angle; this.demo_plan = (); this.demo_shots += 1; this.shoot(); }
+    if plan.t >= 1.95 { this.angle = plan.angle; this.demo_plan = (); this.demo_shots += 1; this.shoot(); }
 }
 
 // Where a shot at an angle would stick, as [place, whether it came off a side]

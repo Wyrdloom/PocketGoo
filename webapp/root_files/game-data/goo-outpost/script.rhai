@@ -6,6 +6,8 @@
 // for whoever gets there without one of their own. After those, nights are put together from `later` and never end.
 // Every day a `crate` has washed up somewhere, and from the second on a `lost` goo waits to be found, who then follows with a
 // lantern, gathers, and throws. `saved` are the days whose lost goo has been found: they stay by the lighthouse.
+// `marks` are places where a stomp or a lump of goo comes down once `left` runs out: #{ x, z, r, left, long, by, site }, with -1 for
+// `site` when it's a stomp. A tower hit by a lump is `stuck` for that long, or until you've stood beside it and wiped it.
 // `dawns` keeps the best outpost you've had on each morning, to go back to when the light goes out or from the map.
 
 fn start(puzzle) {
@@ -52,11 +54,11 @@ fn catch_up() {
 fn new_day(n) {
     this.day = n; this.relit = false; this.phase = "day"; this.wait = 0.0; this.night = 0.0; this.pan = 0.0;
     this.stick_up(); this.dizzy = 0.0; this.work = 0.0; this.fire = 0.0; this.stood = 0.0; this.way = 0.0;
-    this.foes = []; this.shots = []; this.coming = [];
+    this.foes = []; this.shots = []; this.coming = []; this.marks = [];
     this.x = 0.0; this.z = 5.4;
     // The outpost as it was that morning. Whatever was cut has come back.
     let d = this.dawn_of(n);
-    for i in 0..this.sites.len() { this.sites[i].level = d.levels[i]; this.sites[i].paid = [0, 0]; this.sites[i].load = 0.0; }
+    for i in 0..this.sites.len() { this.sites[i].level = d.levels[i]; this.sites[i].paid = [0, 0]; this.sites[i].load = 0.0; this.sites[i].stuck = 0.0; }
     for i in 0..this.nodes.len() { this.nodes[i].left = 8; this.nodes[i].back = 0.0; }
     this.wood = d.wood; this.stone = d.stone;
     this.tonight = a_night(n);
@@ -166,7 +168,7 @@ fn buttons() { if this.phase == "won" { [["on", "Day " + (this.day + 1)]] } else
 fn light_again() {
     this.relit = true;
     this.hp = max(this.full() / 2, 1);
-    this.phase = "night"; this.wait = 0.0; this.shots = []; this.dizzy = 0.0;
+    this.phase = "night"; this.wait = 0.0; this.shots = []; this.marks = []; this.dizzy = 0.0;
     for i in 0..this.foes.len() {
         let f = this.foes[i]; let out = max(distance(f.x, f.z, 0.0, 0.0), 0.1);
         if out < 9.0 { this.foes[i].x = f.x / out * 9.0; this.foes[i].z = f.z / out * 9.0; this.foes[i].hurt = 0.4; }
@@ -281,6 +283,7 @@ fn on_frame(seconds) {
         this.night += seconds;
         while this.coming.len() > 0 && this.coming[0].at <= this.night && this.foes.len() < 40 { this.arrive(this.coming[0]); this.coming.remove(0); }
         this.march(seconds);
+        if this.phase == "night" { this.land(seconds); }
         this.guard(seconds);
         let long = this.tonight.lasts;
         if this.phase == "night" && if long > 0.0 { this.night >= long } else { this.coming.len() == 0 && this.foes.len() == 0 } { this.held(); }
@@ -292,7 +295,7 @@ fn on_frame(seconds) {
 fn held() {
     this.look();
     for f in this.foes { let at = on_screen(f.x, 0.5, f.z); if at != () { burst(at.x, at.y, f.kind, 10); } }
-    this.foes = []; this.shots = []; this.coming = [];
+    this.foes = []; this.shots = []; this.coming = []; this.marks = [];
     this.phase = "won"; this.wait = 0.8; this.stick_up();
     let part = this.hp * 1.0 / this.full();
     this.won = if this.relit == true { 1 } else if part >= 0.8 { 3 } else if part >= 0.4 { 2 } else { 1 };
@@ -385,7 +388,9 @@ fn huts(seconds) {
 fn arrive(c) {
     let a = (c.side + random() * 24.0 - 12.0) * 0.0174533;
     let hp = (2.0 + min(this.day, 10) * 0.75 + max(this.day - 10, 0) * 0.35) * (switch c.kind { "quick" => 0.7, "thief" => 1.3, "big" => 3.0, "snuff" => 11.0, _ => 1.0 });
-    this.foes.push(#{ id: this.next_id, kind: c.kind, x: sin(a) * 13.0, z: cos(a) * 13.0, hp: hp, most: hp, hurt: 0.0, hit: 0.6, shield: if c.kind == "shell" { 2 } else { 0 }, called: false });
+    // (A night that was lost comes back a little weaker each time)
+    if this.eased_day == this.day { hp *= 1.0 - (this.eased ?? 0) * 0.08; }
+    this.foes.push(#{ id: this.next_id, kind: c.kind, x: sin(a) * 13.0, z: cos(a) * 13.0, hp: hp, most: hp, hurt: 0.0, hit: 0.6, shield: if c.kind == "shell" { 2 } else { 0 }, called: false, act: 3.0, still: 0.0, hunt: 0.0, threw: false });
     this.next_id += 1;
 }
 
@@ -414,6 +419,74 @@ fn steal(i, seconds) {
 
 fn say_at(f, words, color) { this.look(); rise_at(words, f.x, 1.0, f.z, 0.06, color); }
 
+/* ---- What foes do besides walking, always shown on the ground first ---- */
+
+fn mark(x, z, r, long, by, site) { if this.marks == () { this.marks = []; } this.marks.push(#{ x: x, z: z, r: r, left: long, long: long, by: by, site: site }); sound("warn"); }
+// The nearest tower that works, for a lump of goo, or -1
+fn tower_near(f, reach) {
+    let best = reach; let found = -1;
+    for i in 1..7 { let s = this.sites[i]; if s.level == 0 || (s.stuck ?? 0.0) > 0.0 { continue; } let far = distance(s.x, s.z, f.x, f.z); if far < best { best = far; found = i; } }
+    found
+}
+// What the captain and the big ones are up to. Gives whether that keeps them where they are
+fn busy(i, seconds) {
+    let f = this.foes[i];
+    if (f.still ?? 0.0) > 0.0 { this.foes[i].still = f.still - seconds; return true; }
+    if f.kind == "big" {
+        // From the ninth night on, a big one brings a lump of goo to throw
+        // (They take turns, so there's never more than one tower to wipe)
+        if this.day < 9 || f.threw != false || (this.marks ?? []).len() > 0 || this.sites.some(|s| (s.stuck ?? 0.0) > 0.0) { return false; }
+        let to = this.tower_near(f, 5.0); if to < 0 { return false; }
+        let s = this.sites[to]; this.foes[i].threw = true; this.foes[i].still = 1.4; this.mark(s.x, s.z, 1.1, 1.4, f.id, to);
+        return true;
+    }
+    if f.kind != "snuff" { return false; }
+    this.foes[i].act = max((f.act ?? 3.0) - seconds, 0.0);
+    if this.foes[i].act > 0.0 { return false; }
+    // Stand close, and he stomps. Else a tower gets a lump of goo
+    let cross = f.hp < f.most / 2.0;
+    if distance(f.x, f.z, this.x, this.z) < 3.0 { this.foes[i].still = 2.2; this.foes[i].act = if cross { 1.6 } else { 2.6 }; this.mark(f.x, f.z, 2.3, 1.0, f.id, -1); return true; }
+    let to = this.tower_near(f, 7.0); if to < 0 { return false; }
+    let s = this.sites[to]; this.foes[i].still = 1.5; this.foes[i].act = if cross { 3.0 } else { 4.5 }; this.mark(s.x, s.z, 1.1, 1.5, f.id, to);
+    true
+}
+fn bumped(x, z, much) { if this.dizzy > 0.0 { return; } this.dizzy = 1.3; sound("hurt"); let d = max(distance(this.x, this.z, x, z), 0.1); this.x += (this.x - x) / d * much; this.z += (this.z - z) / d * much; }
+fn land(seconds) {
+    if this.marks == () { this.marks = []; }
+    let i = 0;
+    while i < this.marks.len() {
+        let m = this.marks[i];
+        // (Popped before it was thrown, nothing comes)
+        if !this.foes.some(|f| f.id == m.by) { this.marks.remove(i); continue; }
+        this.marks[i].left -= seconds;
+        if m.left - seconds > 0.0 { i += 1; continue; }
+        this.marks.remove(i);
+        this.look(); let at = on_screen(m.x, 0.4, m.z); if at != () { burst(at.x, at.y, if m.site < 0 { "rock2" } else { "snuff" }, 18); }
+        shake(0.35); sound("hurt");
+        if m.site < 0 { if distance(m.x, m.z, this.x, this.z) < m.r + 0.15 { this.bumped(m.x, m.z, 1.4); } }
+        else { this.sites[m.site].stuck = 9.0; this.say_at(m, "Stuck!", "bad"); }
+    }
+    for i in 1..7 {
+        let s = this.sites[i]; let left = s.stuck ?? 0.0; if left <= 0.0 { continue; }
+        let here = this.dizzy <= 0.0 && distance(s.x, s.z, this.x, this.z) < 1.7;
+        this.sites[i].stuck = max(left - seconds * if here { 7.0 } else { 1.0 }, 0.0);
+        if this.sites[i].stuck <= 0.0 { sound("build"); this.say_at(s, if here { "Wiped clean!" } else { "It works again" }, "gold"); }
+    }
+}
+// A quick one goes after you when you're close, though never for long, and has to catch its breath after
+fn hunts(i, out, seconds) {
+    let f = this.foes[i]; let time = f.hunt ?? 0.0;
+    if time < 0.0 { this.foes[i].hunt = min(time + seconds, 0.0); return false; }
+    let far = distance(f.x, f.z, this.x, this.z);
+    if this.dizzy > 0.0 || far > (if time > 0.0 { 3.6 } else { 2.6 }) || time > 2.5 || out < 2.2 { this.foes[i].hunt = if time > 0.0 { -4.0 } else { 0.0 }; return false; }
+    if time == 0.0 { this.say_at(f, "!", "bad"); }
+    this.foes[i].hunt = time + seconds;
+    // (It crouches for a moment before it's off)
+    if time < 0.45 { return true; }
+    let by = 2.5 * seconds / max(far, 0.1); this.foes[i].x += (this.x - f.x) * by; this.foes[i].z += (this.z - f.z) * by;
+    true
+}
+
 fn march(seconds) {
     let i = 0;
     while i < this.foes.len() {
@@ -423,8 +496,9 @@ fn march(seconds) {
         let stop = 1.45 + wide(f.kind) * 0.4;
         if f.kind == "thief" {
             if this.steal(i, seconds) { this.foes.remove(i); continue; }
+        } else if this.busy(i, seconds) || (f.kind == "quick" && this.hunts(i, out, seconds)) {
         } else if out > stop {
-            let by = pace(f.kind) * seconds / out;
+            let by = pace(f.kind) * (if f.kind == "snuff" && f.hp < f.most / 2.0 { 1.35 } else { 1.0 }) * seconds / out;
             // They spread out around the keep as they get close
             let turn = if out < 4.0 { (if f.id % 2 == 0 { 0.35 } else { -0.35 }) * seconds } else { 0.0 };
             this.foes[i].x += -f.x * by + f.z * turn;
@@ -435,10 +509,10 @@ fn march(seconds) {
                 this.foes[i].hit = 1.1;
                 this.hp -= switch f.kind { "big" => 3, "snuff" => 6, _ => 1 };
                 sound("hurt"); shake(0.35);
-                if this.hp <= 0 { this.hp = 0; this.phase = "lost"; this.wait = 1.0; this.stick_up(); sound("lose"); return; }
+                if this.hp <= 0 { this.hp = 0; this.phase = "lost"; this.eased = min((if this.eased_day == this.day { this.eased ?? 0 } else { 0 }) + 1, 5); this.eased_day = this.day; this.wait = 1.0; this.stick_up(); sound("lose"); return; }
             }
         }
-        if this.dizzy <= 0.0 && distance(f.x, f.z, this.x, this.z) < 0.4 + wide(f.kind) * 0.45 { this.dizzy = 1.3; sound("hurt"); let d = max(distance(this.x, this.z, f.x, f.z), 0.1); this.x += (this.x - f.x) / d * 1.1; this.z += (this.z - f.z) / d * 1.1; }
+        if distance(f.x, f.z, this.x, this.z) < 0.4 + wide(f.kind) * 0.45 { this.bumped(f.x, f.z, 1.1); }
         i += 1;
     }
 }
@@ -465,6 +539,7 @@ fn guard(seconds) {
     for i in 1..7 {
         let s = this.sites[i];
         if s.level == 0 { continue; }
+        if (s.stuck ?? 0.0) > 0.0 { continue; }
         this.sites[i].load = max(s.load - seconds, 0.0);
         if this.sites[i].load > 0.0 { continue; }
         let f = this.closest(s.x, s.z, if this.sees(s) { 4.6 + s.level * 0.5 } else { 2.4 });
@@ -492,6 +567,8 @@ fn fly(seconds) {
             }
             this.foes[k].hp -= power;
             this.foes[k].hurt = 0.14;
+            // Your own shots knock a small one off its swing
+            if s.mine && f.hit < 0.45 && f.kind != "big" && f.kind != "snuff" { this.foes[k].hit = 0.8; }
             // The captain calls for help once he's half beaten
             if f.kind == "snuff" && !f.called && this.foes[k].hp < f.most / 2.0 {
                 this.foes[k].called = true;
@@ -559,6 +636,9 @@ fn demo_build() {
 
 // By night, a step back from whoever's too close, and else between the lighthouse and the nearest
 fn demo_guard() {
+    for m in this.marks ?? [] { if m.site < 0 && distance(m.x, m.z, this.x, this.z) < m.r + 0.6 { return [this.x * 2.0 - m.x, this.z * 2.0 - m.z]; } }
+    // (A tower full of goo is wiped, when nobody's in the way)
+    for s in this.sites { if (s.stuck ?? 0.0) > 0.0 && !this.foes.some(|f| distance(f.x, f.z, s.x, s.z) < 2.4) { return [s.x * 0.76, s.z * 0.76]; } }
     let f = this.closest(this.x, this.z, 99.0);
     let near = (); let least = 999.0;
     for o in this.foes { let out = distance(o.x, o.z, 0.0, 0.0); if out < least { least = out; near = o; } }
@@ -634,12 +714,26 @@ fn draw() {
     for f in this.foes {
         let s = wide(f.kind);
         let away = f.loot != ();
-        solid_goo(#{ name: "f" + f.id, x: f.x, y: 0, z: f.z, w: s, h: s * 0.95, color: if f.hurt > 0.0 { mix(f.kind, "light", 0.6) } else { f.kind }, turn: atan(-f.x, -f.z).to_degrees() + (if away { 180 } else { 0 }), mood: if away || this.phase == "lost" { "joy" } else { "angry" }, eyes: if f.kind == "quick" { "one" } else { "slits" }, wears: switch f.kind { "big" => ["horns"], "snuff" => ["horns", "moustache", "cape"], "thief" => ["beanie", "sunglasses"], "shell" => if f.shield > 0 { ["shield"] } else { [] }, _ => [] } });
+        // Up on its toes before it hits the light, throws, or stomps, and low before it runs at you
+        let lift = 0.0; let tall = 0.95;
+        if (f.still ?? 0.0) > 0.0 { let m = (this.marks ?? []).filter(|m| m.by == f.id); if m.len() > 0 { lift = min(m[0].long - m[0].left, 0.7) * 0.8; tall = 1.12; } else { tall = 0.75; } }
+        else if (f.hunt ?? 0.0) > 0.0 && f.hunt < 0.45 { tall = 0.65; }
+        else if f.kind != "thief" && f.hit < 0.45 { lift = (0.45 - f.hit) * 0.9; tall = 1.1; }
+        solid_goo(#{ name: "f" + f.id, x: f.x, y: lift, z: f.z, w: s, h: s * tall, color: if f.hurt > 0.0 { mix(f.kind, "light", 0.6) } else { f.kind }, turn: (if (f.hunt ?? 0.0) > 0.0 { atan(this.x - f.x, this.z - f.z) } else { atan(-f.x, -f.z) }).to_degrees() + (if away { 180 } else { 0 }), mood: if away || this.phase == "lost" { "joy" } else { "angry" }, eyes: if f.kind == "quick" { "one" } else { "slits" }, wears: switch f.kind { "big" => ["horns"], "snuff" => ["horns", "moustache", "cape"], "thief" => ["beanie", "sunglasses"], "shell" => if f.shield > 0 { ["shield"] } else { [] }, _ => [] } });
         if away && f.loot[0] + f.loot[1] > 0 { solid_ball(#{ x: f.x, y: s + 0.2, z: f.z, w: 0.62, h: 0.56, color: "sack" }); solid_can(#{ x: f.x, y: s + 0.52, z: f.z, w: 0.2, h: 0.16, top: 1.5, color: "sack" }); }
         if f.shield > 0 { let a = atan(-f.x, -f.z); solid_block(#{ x: f.x + sin(a) * 0.55, y: 0.5, z: f.z + cos(a) * 0.55, w: 0.8, h: 0.8, d: 0.1, round: 0.1, turn: a.to_degrees(), color: "wall2", look: "stone", seed: 1 }); solid_ball(#{ x: f.x + sin(a) * 0.6, y: 0.5, z: f.z + cos(a) * 0.6, size: 0.26, color: "gold" }); }
         if f.hp < f.most && f.kind != "foe" { solid_block(#{ x: f.x, y: s + 0.35 + (if away { 0.5 } else { 0.0 }), z: f.z, w: 0.9 * f.hp / f.most, h: 0.1, d: 0.06, color: "bad", look: "glow" }); }
     }
     for s in this.shots { solid_ball(#{ x: s.x, y: s.y, z: s.z, size: 0.26, color: if s.mine { "gold" } else { "shot" }, look: "glow" }); }
+    // Where something is about to come down: a rim, and a plate that grows to meet it. A lump of goo flies there meanwhile
+    for m in this.marks ?? [] {
+        let full = limit(1.0 - m.left / m.long, 0.05, 1.0); let y = 0.1;
+        solid_can(#{ x: m.x, y: y, z: m.z, w: m.r * 2.0, h: 0.03, color: "#e8434b55" });
+        solid_can(#{ x: m.x, y: y + 0.03, z: m.z, w: m.r * 2.0 * full, h: 0.03, color: "#e8434ba0" });
+        for k in 0..10 { let a = k * 0.6283; solid_ball(#{ x: m.x + sin(a) * m.r, y: y + 0.05, z: m.z + cos(a) * m.r, w: 0.2, h: 0.12, color: "light", look: "glow" }); }
+        if m.site >= 0 { for f in this.foes { if f.id == m.by { solid_ball(#{ x: f.x + (m.x - f.x) * full, y: 1.2 + sin(full * 3.14159) * 2.4 + full * 0.5, z: f.z + (m.z - f.z) * full, size: 0.6, color: "snuff" }); } } }
+    }
+    for s in this.sites { if (s.stuck ?? 0.0) > 0.0 { let part = min(s.stuck / 3.0, 1.0); for k in 0..4 { let a = k * 1.571 + 0.4; solid_ball(#{ x: s.x + sin(a) * 0.42, y: 1.5 - k % 2 * 0.5, z: s.z + cos(a) * 0.42, w: 0.75 * part, h: 0.62 * part, color: "snuff" }); } } }
     if this.pan < 0.5 { solid_goo(#{ name: "hero", x: this.x, y: 0, z: this.z, w: 0.9, h: 0.9, color: "hero", turn: this.way, mood: if this.dizzy > 0.0 { "dizzy" } else if this.phase == "won" { "joy" } else if this.phase == "lost" { "sad" } else if dark { "angry" } else { "happy" }, wears: ["helmet"] + (if this.phase == "day" { ["pickaxe"] } else { [] }) }); }
     if twist == "fog" && dark { solid_ball(#{ x: this.x + 0.62, y: 0.5 + wave(2.0, 0.0) * 0.04, z: this.z + 0.1, size: 0.3, color: "lamp", look: "glow" }); solid_can(#{ x: this.x, y: 0.06, z: this.z, w: 6.8, h: 0.03, color: fade("lamp", 0.16) }); }
     // The ship: nearer all night, and then at the beach for good
@@ -763,6 +857,28 @@ fn draw_node(n) {
     }
 }
 
+// A log cabin around 0, 0, 0: a chimney comes with its second level, a saw with its third, and its pile grows each time
+fn build_hut(level) {
+    let bark = mix("wood", "dark", 0.45);
+    stand_box(0, 0, 0, 1.46, 0.1, 1.2, "wall2", "stone"); put_box(0, 0.42, 0, 1.16, 0.7, 0.92, "dark");
+    for r in 0..5 {
+        let y = 0.18 + r * 0.15; let c = if r % 2 == 0 { "wood" } else { mix("wood", "light", 0.16) };
+        put_rod(0, y, 0.5, 0.17, 1.52, c, 0, 90); for q in [-1, 1] { put_rod(q * 0.62, y + 0.03, 0, 0.17, 1.28, c, 90, 0); put_rod(q * 0.62, y + 0.03, 0.645, 0.11, 0.015, "ring", 90, 0); }
+    }
+    for i in 0..4 { put_box(0, 0.98 + i * 0.12, 0, 1.18 - i * 0.32, 0.13, 0.98, bark); }
+    // Boards that lie over each other, and a beam along the top
+    for q in [-1, 1] { for i in 0..3 { let o = 0.16 + i * 0.28; for k in 0..2 { solid_block(#{ x: q * o, y: 1.47 - o * 0.7, z: (k - 0.5) * 0.69, w: 0.38, h: 0.07, d: 0.68, roll: q * 32, round: 0.02, color: mix("good", if (i + k) % 2 == 0 { "light" } else { "ink" }, 0.12) }); } } }
+    put_rod(0, 1.5, 0, 0.15, 1.5, "dark", 90, 0);
+    // A door with a handle, a window with a cross, and a saw over the door
+    put_box(-0.2, 0.42, 0.6, 0.44, 0.68, 0.07, bark, 0.02); for k in 0..3 { put_box(-0.2 + (k - 1) * 0.12, 0.41, 0.63, 0.11, 0.62, 0.05, "dark", 0.015); } put_ball(-0.08, 0.4, 0.67, 0.06, "gold");
+    put_box(0.32, 0.5, 0.6, 0.34, 0.32, 0.06, "light", 0.02); solid_block(#{ x: 0.32, y: 0.5, z: 0.62, w: 0.26, h: 0.24, d: 0.05, color: "lamp", look: "glow" }); put_box(0.32, 0.5, 0.65, 0.03, 0.26, 0.02, "light"); put_box(0.32, 0.5, 0.65, 0.28, 0.03, 0.02, "light");
+    // Cut logs in a pile, with pale ends and rings, and a block with an axe in it
+    for k in 0..level + 2 { let y = 0.14 + (k / 2) * 0.23; let z = 0.2 - (k % 2) * 0.28; put_rod(-1.05, y, z + (k / 2) * 0.05, 0.26, 0.66, "trunk", 0, 90); for q in [-1, 1] { put_rod(-1.05 + q * 0.335, y, z + (k / 2) * 0.05, 0.2, 0.015, "ring", 0, 90); } }
+    solid_can(#{ x: 0.98, y: 0.15, z: 0.62, w: 0.4, h: 0.3, color: "trunk", look: "wood" }); put_can(0.98, 0.31, 0.62, 0.34, 0.03, "ring"); solid_can(#{ x: 1.1, y: 0.52, z: 0.62, w: 0.07, h: 0.52, roll: 26, color: "dark" }); solid_block(#{ x: 0.99, y: 0.37, z: 0.62, w: 0.24, h: 0.17, d: 0.08, roll: 26, round: 0.03, color: "stripe" }); solid_block(#{ x: 0.94, y: 0.34, z: 0.62, w: 0.09, h: 0.23, d: 0.05, roll: 26, round: 0.015, color: "rock2" });
+    if level > 1 { solid_block(#{ x: 0.42, y: 1.4, z: -0.24, w: 0.27, h: 0.56, d: 0.27, round: 0.03, color: "wall2", look: "stone" }); put_box(0.42, 1.7, -0.24, 0.36, 0.09, 0.36, "wall", 0.03); put_can(0.42, 1.76, -0.24, 0.16, 0.06, "ink"); }
+    if level > 2 { put_box(0.95, 0.26, -0.15, 0.22, 0.1, 0.8, bark, 0.02); for z in [-0.45, 0.15] { put_box(0.95, 0.12, z, 0.2, 0.22, 0.07, bark); } solid_can(#{ x: 0.95, y: 0.42, z: -0.15, w: 0.62, h: 0.035, roll: 90, color: "rock2" }); for i in 0..6 { let a = i * 1.047; solid_block(#{ x: 0.95, y: 0.42 + cos(a) * 0.3, z: -0.15 + sin(a) * 0.3, w: 0.035, h: 0.1, d: 0.1, tilt: i * 60 + 45, color: "rock2" }); } solid_can(#{ x: 0.95, y: 0.42, z: -0.15, w: 0.14, h: 0.08, roll: 90, color: "gold" }); }
+}
+
 fn draw_site(i) {
     let s = this.sites[i];
     let x = s.x;
@@ -778,10 +894,8 @@ fn draw_site(i) {
             solid_goo(#{ name: "guard" + i, x: x, y: h + 0.14, z: z, w: 0.72, h: 0.72, color: "hero", turn: atan(x, z).to_degrees(), mood: if this.phase == "night" { "angry" } else { "happy" }, wears: [["helmet"], ["helmet"], ["helmet", "scarf"], ["crown", "scarf"]][s.level - 1] });
         },
         "hut" => if s.level > 0 {
-            solid_block(#{ x: x, y: 0.4, z: z, w: 1.35, h: 0.8, d: 1.1, color: "wood", look: "wood" });
-            for q in [-1, 1] { solid_block(#{ x: x + q * 0.4, y: 1.02, z: z, w: 1.02, h: 0.12, d: 1.35, roll: q * 36, color: "good", look: "wood" }); }
-            solid_block(#{ x: x, y: 0.35, z: z + 0.56, w: 0.4, h: 0.62, d: 0.06, color: "dark", look: "wood" });
-            for k in 0..s.level + 1 { solid_can(#{ x: x - 0.95, y: 0.14 + (k / 2) * 0.24, z: z + 0.2 - (k % 2) * 0.27, w: 0.26, h: 0.9, tilt: 90, color: "trunk", look: "wood" }); }
+            if model("lumber hut", s.level) { build_hut(s.level); end_model(); }
+            solid_model("lumber hut", #{ x: x, z: z });
         },
         _ => if s.level > 0 {
             if this.tonight.twist == "flood" { solid_can(#{ x: x, y: 0.1, z: z + 0.35, w: 2.3, h: 0.16, color: "sea", look: "water", flow: this.time * 0.3 }); }

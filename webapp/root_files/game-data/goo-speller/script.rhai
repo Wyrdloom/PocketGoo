@@ -100,6 +100,15 @@ fn mark_hops() {
     }
 }
 
+/* ---- A big splat ---- */
+
+// From the eighth goo on, every second splat is a big one, and from the twelfth on, all of them are: it costs two hearts, unless a word that hits hard enough gets in first
+fn is_big() {
+    let n = this.plan.does.len();
+    (this.trek.level == 0 || this.trek.level > 7) && this.plan.does[this.turn % n] == "splat" && ((this.turn / n) % 2 == 1 || this.trek.level > 11)
+}
+fn stopping() { 8 }
+
 /* ---- Words ---- */
 
 fn word() { let word = ""; for at in this.way { word += this.letters[at[0]][at[1]]; } word }
@@ -154,6 +163,10 @@ fn send() {
     this.fall();
     this.refill();
     if gold { this.add_gold(); }
+    if hit >= stopping() && this.is_big() {
+        this.say("Its big splat went pop!"); shake(0.3);
+        this.turn += 1; this.left = this.plan.pace + 1;
+    }
     this.pass();
 }
 // Letters over an empty place come down, and what each one is comes along
@@ -187,7 +200,7 @@ fn pass() {
             "hop" => this.hop_all(),
             "ice" => { for i in 0..3 { let at = this.plain_place(); if at != () && this.count_of("ice") < 7 { this.kinds[at[0]][at[1]] = "ice"; } } }
             "gloom" => { for i in 0..if this.trek.level > 28 { 2 } else { 1 } { let at = this.plain_place(); if at != () { this.kinds[at[0]][at[1]] = "gloom"; this.counts[at[0]][at[1]] = 4; } } }
-            _ => this.hurt(1)
+            _ => this.hurt(if this.is_big() { 2 } else { 1 })
         }
         this.turn += 1; this.left = this.plan.pace;
         // (What the goo did may have left too few words)
@@ -421,6 +434,8 @@ fn draw_goos() {
     let up = if does != () { sin(limit((does.t + 0.2) / 0.8, 0.0, 1.0) * 3.14159) * 0.6 } else if glad { abs(sin(this.time * 7.0 + 1.0)) * 0.25 } else { 0.0 };
     let size = foe.size * if hit { 0.94 } else { 1.0 };
     solid_goo(#{ name: "foe" + this.plan.foe, x: f[0] + lean, y: f[1] + up, z: f[2], w: size * 1.04, h: size, turn: -20, color: foe.color, eyes: foe.eyes, wears: foe.wears, mood: if glad { "joy" } else if hit { "surprised" } else { "angry" } });
+    // What it's gathering for a big splat, larger the sooner it comes
+    if this.phase == "play" && splat == () && this.is_big() { let g = 0.5 + 0.35 * (this.plan.pace - this.left + 1) / this.plan.pace + 0.03 * wave(4.0, 0.0); solid_ball(#{ x: (f[0] + h[0]) / 2.0 + 0.15, y: g * 0.5, z: 0.7, size: g, color: foe.color }); }
     // Steam over a grumpy one
     if !glad { for i in 0..2 { let t = (this.time * 0.6 + i * 0.5) % 1.0; solid_ball(#{ x: f[0] + (i * 2 - 1) * size * 0.42, y: size * 0.95 + t * 0.7, z: f[2] - 0.3, size: 0.14 + t * 0.16, color: fade("#ffffff", 0.5 * (1.0 - t)) }); } }
     // What's in the air
@@ -462,7 +477,7 @@ fn draw_top() {
     if part > 0.02 { rect(0.474, 0.156, max(0.472 * part, 0.034), 0.032, 0.016, mix("#ff5a6a", "#ffb03c", 1.0 - part)); }
     text("" + this.grump, 0.71, 0.1735, 0.036, "light");
     let does = this.plan.does[this.turn % this.plan.does.len()];
-    let look = switch does { "splat" => ["drop", "#ff8f9f", "Splat"], "hop" => ["arrow", "hop", "Hop"], "ice" => ["diamond", "ice", "Freeze"], _ => ["moon", "#c8a4ff", "Gloom"] };
+    let look = switch does { "splat" => if this.is_big() { ["drop", "#ff5a6e", "BIG splat"] } else { ["drop", "#ff8f9f", "Splat"] }, "hop" => ["arrow", "hop", "Hop"], "ice" => ["diamond", "ice", "Freeze"], _ => ["moon", "#c8a4ff", "Gloom"] };
     sign(look[0], 0.478, 0.205, 0.045, 0.045, look[1], if does == "hop" { -90 } else { 0 });
     text_left(look[2] + " in", 0.535, 0.229, 0.038, "light");
     for i in 0..this.plan.pace { let g = if this.left == 1 && i == 0 { 0.034 + 0.004 * wave(5.0, 0.0) } else { 0.032 }; let x = 0.935 - i * 0.044; plain_oval(x - g / 2.0, 0.229 - g / 2.0, g, g, if i < this.left { look[1] } else { fade("light", 0.18) }); }
@@ -499,6 +514,7 @@ fn draw_strip() {
         text(word, if good { 0.45 } else { 0.5 }, 0.66, fits(word, if good { 0.4 } else { 0.5 }, 0.066), "light");
         if good { rect(0.665, 0.625, 0.11, 0.065, 0.03, if hit > 11 { "gold" } else { "#ffffff38" }); text("" + hit, 0.72, 0.659, 0.05, if hit > 11 { "ink" } else { "light" }); }
     } else if this.says_time > 0.0 { text(this.says, 0.5, 0.659, fits(this.says, 0.54, 0.05), "#ffd9a0"); }
+    else if this.is_big() { text("8 or more pops its splat", 0.5, 0.659, fits("8 or more pops its splat", 0.54, 0.045), "light"); }
     else if this.words < 2 { text(if this.trek.level == 1 { "Drag across letters" } else { "Link a word" }, 0.5, 0.659, 0.045, fade("light", 0.85)); }
     else { text("Longest: " + this.best, 0.5, 0.659, 0.042, fade("light", 0.75)); }
 }

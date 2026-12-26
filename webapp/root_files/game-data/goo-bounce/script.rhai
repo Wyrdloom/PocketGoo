@@ -736,9 +736,13 @@ fn draw_pillow(x, y, w, h, page, n) {
     switch page {
         0 | 3 => {
             let color = ["#b7a6ff", "#ff9ec4", "#8fd0ff", "#ffc98f"][n % 4];
-            solid_block(#{ x: x, y: y, z: 0.0, w: w, h: h, d: 1.9, round: min(min(w, h) * 0.45, 0.42), color: color });
-            for a in [-1, 1] { for b in [-1, 1] { solid_ball(#{ x: x + a * (w / 2.0 - 0.1), y: y + b * (h / 2.0 - 0.1), z: 0.7, size: 0.22, color: "#ffffff" }); } }
-            if w > h { for k in 0..(w / 0.9).to_int() { solid_ball(#{ x: x - w / 2.0 + 0.5 + k * 0.9, y: y, z: 0.93, w: 0.2, h: 0.2, d: 0.1, color: mix(color, "#ffffff", 0.6) }); } } else { for k in 0..(h / 0.9).to_int() { solid_ball(#{ x: x, y: y - h / 2.0 + 0.5 + k * 0.9, z: 0.93, w: 0.2, h: 0.2, d: 0.1, color: mix(color, "#ffffff", 0.6) }); } }
+            // Stuffed fat, with a cord around its edge, a tassel at each corner, and buttons sewn in deep
+            let deep = mix(color, "ink", 0.25); let edge = min(min(w, h) * 0.45, 0.42); let across = w > h; let many = max((max(w, h) / 1.1).to_int(), 1); let step = max(w, h) / many;
+            solid_block(#{ x: x, y: y, z: 0.0, w: w * 0.97, h: h * 0.97, d: 1.9, round: edge, color: color }); solid_block(#{ x: x, y: y, z: 0.55, w: w + 0.04, h: h + 0.04, d: 0.14, round: 0.07, color: "#fff4fa" });
+            for k in 0..many { let o = (k + 0.5) * step - max(w, h) / 2.0; let bx = if across { x + o } else { x }; let by = if across { y } else { y + o }; let s = min(w, h) * 0.5;
+                solid_ball(#{ x: bx, y: by, z: 0.72, w: if across { step * 1.02 } else { w * 0.9 }, h: if across { h * 0.9 } else { step * 1.02 }, d: 0.72, color: mix(color, "light", 0.12) });
+                solid_can(#{ x: bx, y: by, z: 1.07, w: s * 0.62, h: 0.05, tilt: 90, color: deep }); solid_ball(#{ x: bx, y: by, z: 1.09, w: s * 0.42, h: s * 0.42, d: 0.12, color: "star" }); }
+            for a in [-1, 1] { for b in [-1, 1] { let r = 45 * a * b; let tx = x + a * w / 2.0; let ty = y + b * h / 2.0; solid_ball(#{ x: tx, y: ty, z: 0.6, size: 0.17, color: "star" }); solid_can(#{ x: tx + a * 0.11, y: ty + b * 0.11, z: 0.6, w: 0.2, h: 0.24, top: 0.4, roll: if b > 0 { r + 180 } else { r }, color: "#fff4fa" }); } }
         }
         1 => {
             // Toy blocks, side by side or in a stack
@@ -749,9 +753,18 @@ fn draw_pillow(x, y, w, h, page, n) {
             }
         }
         _ => {
-            solid_block(#{ x: x, y: y, z: 0.0, w: w * 0.94, h: h * 0.94, d: 1.6, round: min(w, h) * 0.4, color: "#e8ecff" });
-            let k = 0; let around = ((w + h) * 1.5).to_int();
-            for k in 0..around { let a = k * 6.2832 / around; let q = max(abs(sin(a)), abs(cos(a))); solid_ball(#{ x: x + sin(a) / q * (w / 2.0 - 0.22), y: y + cos(a) / q * (h / 2.0 - 0.22), z: 0.35 + luck(k + n) * 0.3, size: 0.55 + luck(k * 3 + n) * 0.2, color: "#f6f8ff" }); }
+            // One soft cloud: puffs of many sizes around its edge that melt together
+            let name = "cloud " + w + " " + h + " " + n % 3;
+            if new_shape(name, 1) {
+                let thin = min(w, h); let parts = [#{ form: "block", y: h * 0.5, w: w * 0.8, h: h * 0.8, d: 1.3, round: thin * 0.38, color: "#eef1ff" }];
+                let long = max(w, h); let many = limit((long / (thin * 0.36)).to_int(), 4, 13);
+                for k in 0..many {
+                    let s = thin * (0.62 + luck(k * 3 + n) * 0.26); let o = ((k + 0.5) / many - 0.5) * (long - s * 0.5); let off = (if k % 2 == 0 { 0.5 } else { -0.5 }) * (thin - s) * 1.15; let across = w >= h;
+                    parts.push(#{ x: if across { o } else { off }, y: h * 0.5 + if across { off } else { o }, z: 0.2 + luck(k + n) * 0.3, w: s, h: s, d: s * 1.2, soft: thin * 0.07, color: if k % 3 == 0 { "#e3e8ff" } else { "#fbfcff" } });
+                }
+                shape(name, 1, #{ parts: parts });
+            }
+            solid_shape(name, #{ x: x, y: y - h / 2.0, z: 0.0 });
         }
     }
 }

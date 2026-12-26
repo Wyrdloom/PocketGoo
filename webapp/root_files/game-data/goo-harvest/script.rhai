@@ -388,25 +388,54 @@ fn plant(crop, x, z, left, k) {
     }
     let sway = wave(1.6, x * 0.7 + z) * 5.0;
     let turn = k * 67 % 360;
+    let name = ["wheat", "corn", "pumpkin", "berry"][crop] + " plant " + k % 3;
+    if model(name) { grow_crop(crop, k % 3); end_model(); }
+    solid_model(name, #{ x: x, y: 0.05, z: z, turn: turn, roll: if crop < 2 { sway } else { sway * 0.2 } });
+}
+
+// One plant at 0, 0, 0, a little different for each n. (Four fields of 42 can show at once, and a scene has room for 3,000
+// pieces, so none takes more than ten)
+fn grow_crop(crop, n) {
     switch crop {
-        0 => {
-            solid_can(#{ x: x, y: 0.32, z: z, w: 0.3, h: 0.6, top: 1.3, roll: sway, color: "stalk", look: "grass" });
-            for i in 0..3 { let a = turn + i * 2.1; solid_ball(#{ x: x + sin(a) * 0.17 - sway * 0.008, y: 0.75 + (i % 2) * 0.1, z: z + cos(a) * 0.17, w: 0.2, h: 0.42, roll: sway - sin(a) * 14.0, color: "wheat", look: "grass" }); }
-        }
+        0 => for i in 0..3 {
+            // An ear on each stalk, fat below and thin at its tip, bent over by its weight
+            let a = i * 2.0944 + n; let x = sin(a) * 0.12; let z = cos(a) * 0.12; let high = 0.54 + luck(n * 7 + i) * 0.16;
+            solid_stalk(#{ x: x, y: 0, z: z, w: 0.055, h: high, top: 0.7, lean_x: x * 0.7, lean_z: z * 0.7, color: "stalk" });
+            for j in 0..2 { solid_ball(#{ x: x * (1.75 + j * 0.24), y: high + 0.08 + j * 0.15, z: z * (1.75 + j * 0.24), w: 0.2 - j * 0.05, h: 0.27, turn: i * 72 + j * 45, color: if j == 0 { "wheat" } else { mix("wheat", "corn", 0.5) } }); }
+        },
         1 => {
-            solid_can(#{ x: x, y: 0.5, z: z, w: 0.13, h: 1.0, roll: sway * 0.5, color: "husk" });
-            for i in 0..2 { let s = if i == 0 { 1 } else { -1 }; solid_ball(#{ x: x + s * 0.17, y: 0.48, z: z, w: 0.42, h: 0.13, d: 0.18, roll: s * -35, color: "husk", look: "grass" }); }
-            solid_ball(#{ x: x + 0.1, y: 0.8, z: z + 0.1, w: 0.24, h: 0.5, roll: -12, color: "corn" });
-        }
+            solid_stalk(#{ x: 0, y: 0, z: 0, w: 0.12, h: 1.0, top: 0.6, color: "husk" });
+            for i in 0..4 { let a = i * 144.0 + n * 40; let q = a.to_radians(); solid_ball(#{ x: sin(q) * 0.2, y: 0.24 + i * 0.13, z: cos(q) * 0.2, w: 0.13, h: 0.04, d: 0.48, turn: a, tilt: -26, color: if i % 2 == 0 { "husk" } else { mix("husk", "sprout", 0.4) } }); }
+            // A cob in its husk, and a tassel at the top
+            solid_ball(#{ x: 0.12, y: 0.78, z: 0.07, w: 0.2, h: 0.44, roll: 14, color: "corn" }); for t in [-1, 1] { solid_ball(#{ x: 0.11 + t * 0.06, y: 0.66, z: 0.08, w: 0.13, h: 0.32, roll: 14 + t * 14, color: mix("husk", "sprout", 0.6) }); }
+            solid_can(#{ y: 1.06, w: 0.05, h: 0.2, top: 3.0, color: "wheat" });
+        },
         2 => {
-            solid_ball(#{ x: x, y: 0.28, z: z, w: 0.62, h: 0.48, turn: turn, color: "pumpkin" });
-            for s in [-1, 1] { solid_ball(#{ x: x + s * 0.13, y: 0.28, z: z + 0.05, w: 0.34, h: 0.46, d: 0.52, color: mix("pumpkin", "warn", 0.15) }); }
-            solid_can(#{ x: x, y: 0.55, z: z, w: 0.1, h: 0.16, roll: 12, color: "bush" });
-        }
+            draw_pumpkin(0.0, 0.24, 0.0, 0.62);
+            solid_ball(#{ x: 0.3, y: 0.1, z: 0.24, w: 0.34, h: 0.06, d: 0.28, turn: 30, roll: 14, color: "husk" });
+        },
         _ => {
-            solid_ball(#{ x: x, y: 0.34, z: z, w: 0.68, h: 0.62, color: "bush", look: "grass" });
-            for i in 0..4 { let a = turn + i * 1.6; solid_ball(#{ x: x + sin(a) * 0.26, y: 0.4 + (i % 2) * 0.16, z: z + abs(cos(a)) * 0.26 + 0.05, size: 0.19, color: "berry" }); }
+            solid_ball(#{ x: 0, y: 0.32, z: 0, w: 0.68, h: 0.62, color: "bush", look: "grass" });
+            // Berries in bunches of three
+            for i in 0..3 { let a = i * 2.0944 + n * 0.5; let up = 0.3 + (i % 2) * 0.16; for j in 0..3 { let q = a + [0.0, -0.24, 0.24][j]; put_ball(sin(q) * 0.31, up + [-0.05, 0.06, 0.06][j], cos(q) * 0.31, 0.16, if j == 1 { mix("berry", "light", 0.25) } else { "berry" }); } }
         }
+    }
+}
+
+// A ribbed pumpkin with a bent stem, whose middle is at y
+fn draw_pumpkin(x, y, z, size) {
+    solid_ball(#{ x: x, y: y, z: z, w: size * 0.7, h: size * 0.66, color: mix("pumpkin", "warn", 0.35) });
+    for i in 0..6 { let a = i * 60.0; let q = a.to_radians(); solid_ball(#{ x: x + sin(q) * size * 0.25, y: y, z: z + cos(q) * size * 0.25, w: size * 0.46, h: size * 0.74, d: size * 0.46, turn: a, color: if i % 2 == 0 { "pumpkin" } else { mix("pumpkin", "warn", 0.1) } }); }
+    solid_stalk(#{ x: x, y: y + size * 0.27, z: z, w: size * 0.17, h: size * 0.27, top: 0.6, lean_x: size * 0.12, color: "bush" });
+}
+
+// Something picked, for the basket
+fn draw_picked(crop) {
+    switch crop {
+        0 => { for i in 0..3 { for j in 0..3 { solid_ball(#{ x: (i - 1) * 0.09 * (1 + j * 0.4), y: 0.02 + j * 0.09, z: 0, w: 0.12 - j * 0.02, h: 0.14, color: if j == 1 { "corn" } else { "wheat" } }); } } put_box(0, -0.06, 0, 0.13, 0.05, 0.13, "warn", 0.02); }
+        1 => { solid_ball(#{ y: 0.05, w: 0.17, h: 0.36, color: "corn" }); for s in [-1, 1] { solid_ball(#{ x: s * 0.06, y: -0.04, w: 0.12, h: 0.28, roll: s * 16, color: "husk" }); } }
+        2 => draw_pumpkin(0.0, 0.0, 0.0, 0.3),
+        _ => { for j in 0..6 { put_ball([0.0, -0.07, 0.07, -0.04, 0.04, 0.0][j], [0.12, 0.09, 0.09, 0.01, 0.01, -0.07][j], [0.03, 0.0, 0.0, 0.04, 0.04, 0.02][j], 0.13, if j == 0 { mix("berry", "light", 0.25) } else { "berry" }); } solid_ball(#{ y: 0.19, w: 0.18, h: 0.05, color: "husk" }); }
     }
 }
 
@@ -415,29 +444,78 @@ fn basket_on() {
     let a = this.way * 0.0174533;
     let x = this.x - sin(a) * 0.58;
     let z = this.z - cos(a) * 0.58;
-    solid_can(#{ x: x, y: 0.42, z: z, w: 0.52, h: 0.42, top: 1.25, color: "basket", look: "wood", seed: 1 });
+    if model("basket") {
+        draw_basket(0, 0, 0, 0.58, 0.42, "basket");
+        for i in 0..13 { let q = i * 0.2618 - 1.5708; put_ball(sin(q) * 0.29, 0.43 + cos(q) * 0.34, 0, 0.065, "basket"); }
+        end_model();
+    }
+    solid_model("basket", #{ x: x, y: 0.2, z: z, turn: this.way });
+    for c in 0..4 { let name = "picked " + c; if this.held[c] > 0 && model(name) { draw_picked(c); end_model(); } }
     let part = this.carried() * 1.0 / this.room();
     let shown = (part * 12.0).ceiling().to_int();
     let k = 0;
     for c in 0..4 {
         let n = if this.carried() > 0 { (this.held[c] * 1.0 / this.carried() * shown).round().to_int() } else { 0 };
-        for j in 0..n { let t = k * 2.4; solid_ball(#{ x: x + sin(t) * 0.17, y: 0.66 + k * 0.035, z: z + cos(t) * 0.17, size: 0.24, color: crops()[c] }); k += 1; }
+        for j in 0..n { let t = k * 2.4; solid_model("picked " + c, #{ x: x + sin(t) * 0.16, y: 0.66 + k * 0.03, z: z + cos(t) * 0.16, turn: k * 77, tilt: 24 }); k += 1; }
     }
 }
 
 fn barn() {
-    let z = -0.9;
-    solid_block(#{ x: 0, y: 0.85, z: z, w: 2.7, h: 1.7, d: 1.9, color: "barn", look: "wood" });
-    for s in [-1, 1] { solid_block(#{ x: s * 0.78, y: 2.02, z: z, w: 1.95, h: 0.2, d: 2.3, round: 0.04, roll: s * 38, color: "roof", look: "wood" }); }
-    solid_block(#{ x: 0, y: 1.85, z: z, w: 1.5, h: 0.7, d: 1.7, color: "barn", look: "wood" });
-    solid_block(#{ x: 0, y: 0.62, z: z + 0.96, w: 1.15, h: 1.24, d: 0.08, color: "trim" });
-    solid_block(#{ x: 0, y: 0.58, z: z + 1.0, w: 0.98, h: 1.14, d: 0.08, color: "door", look: "wood" });
-    for s in [-1, 1] { solid_block(#{ x: 0, y: 0.6, z: z + 1.05, w: 0.1, h: 1.4, d: 0.05, roll: s * 40, color: "trim" }); }
-    solid_can(#{ x: -1.95, y: 1.4, z: z - 0.4, w: 1.0, h: 2.8, color: "silo", look: "stone" });
-    solid_ball(#{ x: -1.95, y: 2.8, z: z - 0.4, size: 1.0, color: "roof" });
+    if model("barn") { build_barn(); end_model(); }
+    if model("silo") { build_silo(); end_model(); }
+    solid_model("barn", #{ x: 0, y: 0, z: -0.9 }); solid_model("silo", #{ x: -1.98, y: 0, z: -1.2 });
     // Where everything is sold
     solid_can(#{ x: 0, y: 0.03, z: 1.5, w: 2.2, h: 0.08, color: mix("gold", this.hue("grass"), 0.25) });
     solid_can(#{ x: 0, y: 0.05, z: 1.5, w: 1.8, h: 0.08, color: mix(this.hue("grass"), "light", 0.2), look: "grass" });
+}
+
+// A barn with a bent roof in rows of shingles, white trim, double doors, a loft for hay, and a turret with a weather vane
+fn build_barn() {
+    let dark = mix("barn", "ink", 0.35);
+    put_box(0, 0.08, 0, 2.74, 0.16, 1.98, "silo", 0.04);
+    put_box(0, 0.75, 0, 2.6, 1.3, 1.84, dark);
+    for f in [-1, 1] { for i in 0..13 { solid_block(#{ x: (i - 6) * 0.2, y: 0.76, z: f * 0.92, w: 0.185, h: 1.26, d: 0.05, round: 0.015, color: if i % 2 == 0 { "barn" } else { mix("barn", "ink", 0.08) } }); } for i in 0..9 { solid_block(#{ x: f * 1.3, y: 0.76, z: (i - 4) * 0.2, w: 0.05, h: 1.26, d: 0.185, round: 0.015, color: if i % 2 == 0 { "barn" } else { mix("barn", "ink", 0.08) } }); } }
+    // The front's upper part, in boards as wide as the roof is there
+    for i in 0..9 { let y = 1.42 + i * 0.13; let half = if y < 2.1 { 1.3 - (y - 1.35) * 0.5 } else { 0.92 - (y - 2.1) * 1.9 }; if half > 0.05 { put_box(0, y, 0, half * 2.0, 0.125, 1.88, if i % 2 == 0 { "barn" } else { mix("barn", "ink", 0.08) }, 0.012); } }
+    for s in [-1, 1] {
+        // Each side of the roof is steep below and flatter above: [across, up, long, slope] for its two parts
+        for part in [[1.2, 1.72, 0.98, 60.0, 4], [0.51, 2.35, 1.14, 26.0, 4]] {
+            let a = part[3].to_radians(); let step = part[2] / part[4];
+            for i in 0..part[4] { let o = (i - (part[4] - 1) / 2.0) * step; solid_block(#{ x: s * (part[0] + o * cos(a)), y: part[1] - o * sin(a), z: 0, w: step * 1.24, h: 0.08, d: 2.24, round: 0.025, roll: s * (part[3] - 5.0), color: if i % 2 == 0 { "roof" } else { mix("roof", "light", 0.13) } }); }
+            for f in [-1, 1] { solid_block(#{ x: s * part[0], y: part[1] - 0.02, z: f * 1.12, w: part[2] + 0.05, h: 0.13, d: 0.06, round: 0.02, roll: s * part[3], color: "trim" }); }
+        }
+        put_box(s * 1.3, 0.76, 0.95, 0.12, 1.3, 0.08, "trim", 0.02);
+        // A door on each side with a cross on it, and a lit window beside it
+        put_box(s * 0.3, 0.62, 0.97, 0.56, 1.08, 0.06, "door", 0.02);
+        for t in [-1, 1] { put_box(s * 0.3 + t * 0.25, 0.62, 1.0, 0.07, 1.08, 0.06, "trim", 0.015); put_box(s * 0.3, 0.62 + t * 0.5, 1.0, 0.56, 0.08, 0.06, "trim", 0.015); solid_block(#{ x: s * 0.3, y: 0.62, z: 1.0, w: 0.06, h: 1.06, d: 0.045, roll: t * 25, color: "trim" }); }
+        put_ball(s * 0.06, 0.62, 1.06, 0.08, "gold");
+        put_box(s * 0.92, 0.86, 0.95, 0.42, 0.44, 0.05, "trim", 0.02); solid_block(#{ x: s * 0.92, y: 0.86, z: 0.98, w: 0.32, h: 0.34, d: 0.04, color: "#ffe39a", look: "glow" }); put_box(s * 0.92, 0.86, 1.0, 0.04, 0.36, 0.04, "trim"); put_box(s * 0.92, 0.86, 1.0, 0.34, 0.04, 0.04, "trim");
+    }
+    put_box(0, 1.26, 0.97, 1.5, 0.1, 0.1, "trim", 0.02); put_box(0, 2.62, 0, 0.22, 0.1, 2.3, "trim", 0.04);
+    // Hay in the loft, under its beam and hook
+    put_box(0, 1.82, 0.95, 0.66, 0.62, 0.05, "trim", 0.02); put_box(0, 1.82, 0.97, 0.52, 0.48, 0.05, mix("door", "ink", 0.6));
+    for i in 0..7 { solid_ball(#{ x: (i - 3) * 0.075, y: 1.66 + (i % 3) * 0.05, z: 1.0, w: 0.16, h: 0.22, roll: (i - 3) * 14, color: if i % 2 == 0 { "wheat" } else { "stalk" } }); }
+    put_box(0, 2.34, 1.12, 0.1, 0.1, 0.5, "fence", 0.02); put_can(0, 2.2, 1.3, 0.03, 0.24, "ink"); put_ball(0, 2.07, 1.3, 0.08, "ink");
+    // The turret
+    put_box(0, 2.78, -0.1, 0.42, 0.36, 0.42, "trim", 0.03); for s in [-1, 1] { for i in 0..3 { put_box(0, 2.68 + i * 0.09, -0.1 + s * 0.21, 0.28, 0.05, 0.03, "roof"); put_box(s * 0.21, 2.68 + i * 0.09, -0.1, 0.03, 0.05, 0.28, "roof"); } }
+    solid_can(#{ y: 3.1, z: -0.1, w: 0.72, h: 0.32, top: 0.06, sides: 6, color: "roof" }); put_can(0, 3.38, -0.1, 0.04, 0.34, "ink");
+    put_box(0, 3.44, -0.1, 0.46, 0.04, 0.04, "gold", 0.01); solid_star(#{ x: 0.02, y: 3.6, z: -0.1, w: 0.26, h: 0.26, d: 0.08, color: "gold" }); solid_can(#{ x: 0.27, y: 3.44, z: -0.1, w: 0.14, h: 0.14, top: 0, roll: 90, color: "gold" });
+}
+
+// A silo of ribbed metal: a dome with seams and a cap, a ladder up its front, and a hatch below
+fn build_silo() {
+    let dark = mix("silo", "ink", 0.3);
+    put_can(0, 0.09, 0, 1.16, 0.18, dark);
+    solid_can(#{ y: 1.3, w: 0.96, h: 2.4, color: "silo" });
+    for i in 0..12 { solid_can(#{ y: 0.24 + i * 0.2, w: 1.0, h: 0.13, round: 0.06, color: if i % 4 == 3 { "barn" } else { mix("silo", "light", 0.25) } }); }
+    solid_can(#{ y: 2.55, w: 1.12, h: 0.12, round: 0.04, color: "trim" });
+    solid_ball(#{ y: 2.6, w: 1.02, h: 0.98, color: "roof" });
+    for i in 0..4 { solid_ball(#{ y: 2.6, w: 1.08, h: 1.04, d: 0.09, turn: i * 45, color: mix("roof", "light", 0.22) }); }
+    put_can(0, 3.12, 0, 0.26, 0.14, "trim"); solid_can(#{ y: 3.24, w: 0.38, h: 0.14, top: 0.1, color: "barn" });
+    for s in [-1, 1] { put_can(0.14 * s + 0.12, 1.42, 0.56, 0.045, 2.3, dark); } for i in 0..10 { put_rod(0.12, 0.42 + i * 0.22, 0.56, 0.04, 0.28, "trim", 0, 90); }
+    put_box(-0.24, 0.42, 0.45, 0.3, 0.36, 0.1, "door", 0.03); put_ball(-0.15, 0.42, 0.52, 0.06, "gold");
+    // The pipe that fills it from the barn
+    put_rod(0.82, 2.56, 0.1, 0.14, 1.06, "silo", 0, 120);
 }
 
 fn around() {

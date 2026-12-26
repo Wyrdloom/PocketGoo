@@ -2017,7 +2017,7 @@ fn draw() {
 fn watch_start() {
     this.watch_set(0); this.told = content("tale").keys(); this.coins = 3000 + random(2000); this.lot = random(2); this.cx = [17.0, 24.0, 31.0][random(3)];
     // (All of it has stood here for a while, so nothing is still being put up)
-    for p in this.places { p.made = -9.0; }
+    for i in 0..this.places.len() { this.places[i].made = -9.0; }
     this.find_doors();
     // (The whole park first, and a ride)
     this.plan = ["zoom", ["wait", 3.0], "zoom", "rides", ["wait", 1.2], "ride"];

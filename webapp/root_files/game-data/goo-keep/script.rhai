@@ -1110,7 +1110,11 @@ fn draw_ground() {
         solid_model(name, #{ x: 0, y: 0, z: 0 });
     } }
     // Rock past the edge of the map
-    if this.cz < 9.0 { solid_block(#{ x: cols / 2.0, y: 0.36, z: -3.5, w: cols + 14, h: 0.9, d: 7, color: look.hard, look: "rock" }); }
+    if this.cz < 9.0 {
+        // (It leaves room for the stairs behind each front door)
+        let from = -7.0; let ends = this.b.doors.map(|d| d[1] + 0.5); ends.push(cols + 7.7);
+        for x in ends { let to = x - 0.7; solid_block(#{ x: (from + to) / 2.0, y: 0.36, z: -3.5, w: to - from, h: 0.9, d: 7, color: look.hard, look: "rock" }); if x < cols { solid_block(#{ x: x, y: 0.36, z: -5.3, w: 1.4, h: 0.9, d: 3.4, color: look.hard, look: "rock" }); } from = x + 0.7; }
+    }
     if this.cz > rows - 9.0 { solid_block(#{ x: cols / 2.0, y: 0.36, z: rows + 3.5, w: cols + 14, h: 0.9, d: 7, color: look.hard, look: "rock" }); }
     if this.cx < 6.0 { solid_block(#{ x: -3.5, y: 0.36, z: rows / 2.0, w: 7, h: 0.9, d: rows, color: look.hard, look: "rock" }); }
     if this.cx > cols - 6.0 { solid_block(#{ x: cols + 3.5, y: 0.36, z: rows / 2.0, w: 7, h: 0.9, d: rows, color: look.hard, look: "rock" }); }
@@ -1180,7 +1184,12 @@ fn has_torch(r, c) { for t in this.b.torches { if t[0] == r && t[1] == c { retur
 fn make_door(x, z, look) {
     solid_block(#{ x: x, y: 0.02, z: z, w: 1.0, h: 0.1, d: 1.1, color: "step", look: "stone" });
     for s in [-0.62, 0.62] { solid_can(#{ x: x + s, y: 0.8, z: z + 0.35, w: 0.36, h: 1.7, color: look.hard, look: "stone" }); solid_can(#{ x: x + s, y: 1.72, z: z + 0.35, w: 0.44, h: 0.16, color: "iron" }); solid_ball(#{ x: x + s, y: 1.9, z: z + 0.35, size: 0.26, color: "daylight", look: "glow" }); }
-    solid_block(#{ x: x, y: 0.75, z: z - 0.42, w: 0.95, h: 1.5, d: 0.08, round: 0.04, color: "daylight", look: "glow" });
+    // Stairs through the rock, up to the grass and the day outside
+    for k in 0..5 { solid_block(#{ x: x, y: 0.06 + k * 0.08, z: z - 0.72 - k * 0.36, w: 1.38, h: 0.16 + k * 0.16, d: 0.38, round: 0.03, color: mix("step", "daylight", k * 0.17), look: "stone" }); }
+    solid_block(#{ x: x, y: 0.42, z: z - 3.1, w: 1.44, h: 0.92, d: 1.5, round: 0.05, color: "#4a8c36", look: "glow" });
+    for k in 0..3 { solid_can(#{ x: x + [0.0, 0.1, -0.06][k], y: 0.89, z: z - 2.55 - k * 0.42, w: 0.42, h: 0.05, d: 0.32, color: "#d8cfa0", look: "glow" }); }
+    for k in 0..6 { let s = if k % 2 == 0 { 1 } else { -1 }; solid_ball(#{ x: x + s * (0.42 + (k % 3) * 0.08), y: 0.95, z: z - 2.6 - k * 0.2, size: 0.15, color: ["#ff8fb8", "#ffffff", "#ffd84a"][k % 3], look: "glow" }); }
+    for s in [-1, 1] { solid_ball(#{ x: x + s * 0.62, y: 1.0, z: z - 3.6, w: 0.7, h: 0.6, d: 0.6, color: "#2f6b2c", look: "glow" }); }
 }
 fn make_chair(x, z) {
     solid_block(#{ x: x, y: 0.07, z: z + 0.1, w: 1.25, h: 0.16, d: 1.25, round: 0.05, color: "rug" });

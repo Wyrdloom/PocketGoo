@@ -81,6 +81,8 @@ With a controller, on a phone or a computer: walk with the stick or D-pad. Press
 - Thieves only want your wood and stone. Pop one with a full sack, and you get it all back.
 - Tower shots hardly scratch a shield. Yours break it, so stay close.
 - Don't let them touch you, or you'll be dizzy for a moment.
+- Red circles show where a stomp or a lump of goo is about to land. A tower full of goo can't shoot until you've stood beside it for a moment.
+- Your own shots knock small ones off their swing at the light, so shoot whoever is up on their toes.
 
 </webui-content>
 </webui-tabs>

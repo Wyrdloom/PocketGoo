@@ -581,3 +581,31 @@ fn a_finished_story_goes_on_to_new_missions() {
     assert_eq!((&game.state()["mission"], &game.state()["phase"]), (&json!(7), &json!("play")));
     assert_eq!(game.state()["stars"], json!([3, 2, 3, 1, 3, 2]));
 }
+
+/// Somebody who only waits is attacked in every mission, never in the first two minutes of one with a Hearth to build up unless
+/// that's what it's about, and the first who come are few. In the first mission, the guard who's there stops them.
+#[test]
+fn whoever_only_waits_is_attacked_in_every_mission() {
+    std::thread::scope(|s| {
+        for mission in 1..=9 {
+            s.spawn(move || {
+                let mut game = started(mission);
+                let mine = |game: &Player| game.state()["b"]["all"].as_array().unwrap().iter().filter(|t| t["side"] == "you").count();
+                let (mut struck, mut seconds) = (false, 0);
+                while !struck && seconds < 400 {
+                    run(&mut game, 1.0);
+                    seconds += 1;
+                    if game.state()["talk"] != json!([]) { press_spot(&mut game, "skip"); }
+                    // (Strays beside a cage may start sooner, and that's not a raid)
+                    struck = num(&game.state()["b"]["struck_at"]) > 30.0;
+                }
+                assert!(struck, "mission {mission}: nobody ever comes");
+                assert!(seconds > if mission == 4 || mission == 7 { 50 } else { 120 }, "mission {mission}: they come after {seconds} s");
+                if mission == 1 {
+                    run(&mut game, 60.0);
+                    assert!(game.state()["phase"] == "play" && mine(&game) >= 4, "the first raid is too hard: {} left", mine(&game));
+                }
+            });
+        }
+    });
+}

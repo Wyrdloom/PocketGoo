@@ -21,7 +21,9 @@
         "Press Defend when you're ready early, and you get a little extra.",
         "Thieves only want your wood and stone. Pop one with a full sack, and you get it all back.",
         "Tower shots hardly scratch a shield. Yours break it, so stay close.",
-        "Don't let them touch you, or you'll be dizzy for a moment."
+        "Don't let them touch you, or you'll be dizzy for a moment.",
+        "Red circles show where a stomp or a lump of goo is about to land. A tower full of goo can't shoot until you've stood beside it for a moment.",
+        "Your own shots knock small ones off their swing at the light, so shoot whoever is up on their toes."
     ],
     "keys": "Walk with the arrow keys or W, A, S, D. Press Space to defend early or go on, M for the map, and R to skip the story.",
     "pad_how": "Walk with the stick or D-pad. Press A to defend early or go on, X for the map, and Y to skip the story.",
@@ -171,7 +173,7 @@
             "time": 0.6,
             "volume": 0.3
         },
-        "tap": {
+        "warn": {"wave": "triangle", "from": 300, "to": 620, "time": 0.22, "volume": 0.22}, "tap": {
             "wave": "sine",
             "from": 400,
             "to": 560,

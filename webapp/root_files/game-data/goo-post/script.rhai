@@ -348,7 +348,11 @@ fn draw_ground(v) {
         let t = tile(v.rows, at); let x = tile_x(at); let z = tile_z(at);
         if is_road(t) {
             let slide = slide_way(t);
-            if t == "=" { solid_block(#{ x: x, y: 0.02, z: z, w: 0.72, h: 0.1, d: 1.06, round: 0.04, color: v.bridge }); for s in [-1, 1] { solid_block(#{ x: x + s * 0.36, y: 0.14, z: z, w: 0.08, h: 0.2, d: 1.06, round: 0.03, color: "#ffffff" }); } }
+            if t == "=" {
+                // Planks over two beams, and a rail on round posts at each side
+                for i in 0..6 { solid_block(#{ x: x, y: 0.045 - 0.008 * (i % 2), z: z + (i - 2.5) * 0.178, w: 0.74, h: 0.06, d: 0.165, round: 0.02, color: if i % 2 == 0 { v.bridge } else { mix(v.bridge, "#ffffff", 0.14) } }); }
+                for s in [-1, 1] { put_box(x + s * 0.26, 0.0, z, 0.08, 0.07, 1.06, mix(v.bridge, "#22204a", 0.45)); put_rod(x + s * 0.37, 0.27, z, 0.055, 1.06, "#ffffff", 90, 0); put_rod(x + s * 0.37, 0.16, z, 0.035, 1.06, "#e8ecff", 90, 0); for i in [-1, 0, 1] { put_can(x + s * 0.37, 0.16, z + i * 0.42, 0.08, 0.3, "#ffffff"); put_ball(x + s * 0.37, 0.33, z + i * 0.42, 0.1, "#ffd84a"); } }
+            }
             else {
                 // A middle, and an arm to each road beside it
                 let color = if slide >= 0 { v.slide } else { v.road };
@@ -363,15 +367,45 @@ fn draw_ground(v) {
         if t == "." { for k in 0..2 { let a = luck(at * 3 + k); put_ball(x + (a - 0.5) * 0.7, 0.0, z + (luck(at * 5 + k) - 0.5) * 0.7, 0.1, v.flowers[(at + k) % v.flowers.len()]); } }
     }
 }
-// A house around 0, 0, 0, whose door looks toward the player. `gifts` is what it has put out for the post
+// A house around 0, 0, 0, whose door looks toward the player. `gifts` is what it has put out for the post, and `kind` its shape:
+// a cottage, one with a window in its roof, or a tall one under a pointed roof
 fn draw_house(color, wall, gifts, lit, kind) {
-    stand_box(0.0, 0.0, 0.0, 0.72, 0.46, 0.62, wall);
-    for s in [-1, 1] { solid_block(#{ x: s * 0.2, y: 0.61, z: 0, w: 0.56, h: 0.09, d: 0.78, roll: s * 38, round: 0.03, color: color }); }
-    solid_block(#{ x: 0, y: 0.52, z: 0, w: 0.4, h: 0.2, d: 0.6, color: wall });
-    solid_block(#{ x: 0, y: 0.18, z: 0.32, w: 0.2, h: 0.34, d: 0.05, round: 0.03, color: mix(color, "#1b1a48", 0.35) }); solid_ball(#{ x: 0.06, y: 0.18, z: 0.35, size: 0.04, color: "#ffd84a" });
-    for s in [-1, 1] { solid_block(#{ x: s * 0.24, y: 0.27, z: 0.32, w: 0.14, h: 0.15, d: 0.04, round: 0.02, color: if lit { "#ffe27a" } else { "#bfe6ff" }, look: if lit { "glow" } else { "plain" } }); }
-    if kind % 3 == 0 { solid_block(#{ x: 0.2, y: 0.8, z: -0.12, w: 0.12, h: 0.3, d: 0.12, color: wall }); } else if kind % 3 == 1 { solid_ball(#{ x: 0, y: 0.8, z: 0.36, size: 0.13, color: "#ffffff" }); }
-    solid_block(#{ x: 0, y: 0.0, z: 0.44, w: 0.24, h: 0.05, d: 0.24, round: 0.02, color: "#f4ead8" });
+    let dark = mix(color, "#1b1a48", 0.35); let trim = mix(wall, "#ffffff", 0.6); let glass = if lit { "#ffe27a" } else { "#bfe6ff" };
+    put_box(0, 0.03, 0, 0.8, 0.1, 0.7, mix(wall, "#4a4668", 0.45), 0.03);
+    stand_box(0.0, 0.05, 0.0, 0.72, 0.42, 0.62, wall);
+    for a in [-1, 1] { for b in [-1, 1] { put_box(a * 0.355, 0.26, b * 0.305, 0.06, 0.42, 0.06, trim, 0.015); } }
+    if kind % 3 == 2 {
+        // A roof with six sides that comes to a point, and a ball on top
+        solid_can(#{ y: 0.52, w: 1.12, h: 0.12, top: 0.86, sides: 6, turn: 30, color: dark }); solid_can(#{ y: 0.65, w: 0.98, h: 0.2, top: 0.62, sides: 6, turn: 30, color: color }); solid_can(#{ y: 0.86, w: 0.66, h: 0.28, top: 0.2, sides: 6, turn: 30, color: mix(color, "#ffffff", 0.16) }); solid_can(#{ y: 1.05, w: 0.16, h: 0.16, top: 0.05, sides: 6, turn: 30, color: color }); put_ball(0, 1.14, 0, 0.09, "#ffd84a");
+    } else {
+        for i in 0..4 { put_box(0, 0.49 + i * 0.075, 0, 0.66 - i * 0.18, 0.08, 0.6, wall); }
+        // Rows of shingles that lie over each other, a cap along the top, and white boards at the ends
+        for s in [-1, 1] {
+            for i in 0..4 { let o = 0.07 + i * 0.128; solid_block(#{ x: s * (o + 0.02), y: 0.86 - o * 0.78, z: 0, w: 0.19, h: 0.055, d: 0.8, roll: s * 33, round: 0.018, color: [mix(color, "#ffffff", 0.18), color, mix(color, "#ffffff", 0.1), dark][i] }); }
+            for e in [-1, 1] { solid_block(#{ x: s * 0.27, y: 0.625, z: e * 0.4, w: 0.66, h: 0.06, d: 0.04, roll: s * 38, round: 0.015, color: trim }); }
+        }
+        solid_can(#{ y: 0.87, w: 0.09, h: 0.84, tilt: 90, round: 0.02, color: dark });
+        if kind % 3 == 0 {
+            // A brick chimney with a collar and a pot
+            put_box(0.24, 0.84, -0.14, 0.15, 0.34, 0.15, "#c9705a", 0.015); for i in 0..3 { put_box(0.24, 0.78 + i * 0.07, -0.14, 0.158, 0.012, 0.158, "#f0c4a8"); } put_box(0.24, 1.02, -0.14, 0.19, 0.05, 0.19, trim, 0.015); put_can(0.24, 1.08, -0.14, 0.09, 0.09, "#8f4a3f");
+        } else {
+            // A small window that looks out of the roof, with a roof of its own
+            for e in [-1, 1] { put_box(e * 0.32, 0.72, 0, 0.2, 0.18, 0.24, wall, 0.015); solid_block(#{ x: e * 0.425, y: 0.72, z: 0, w: 0.02, h: 0.11, d: 0.14, color: glass, look: if lit { "glow" } else { "plain" } }); for q in [-1, 1] { solid_block(#{ x: e * 0.31, y: 0.835, z: q * 0.075, w: 0.27, h: 0.035, d: 0.19, tilt: q * 33, round: 0.012, color: dark }); } }
+        }
+        solid_can(#{ y: 0.66, z: 0.31, w: 0.13, h: 0.03, tilt: 90, color: trim }); solid_can(#{ y: 0.66, z: 0.32, w: 0.09, h: 0.03, tilt: 90, color: glass, look: if lit { "glow" } else { "plain" } });
+    }
+    // A door in a frame with a round top, and windows with a cross, shutters, and a box of flowers
+    solid_block(#{ x: 0, y: 0.2, z: 0.31, w: 0.25, h: 0.32, d: 0.05, round: 0.02, color: trim }); solid_can(#{ y: 0.35, z: 0.31, w: 0.25, h: 0.05, tilt: 90, color: trim });
+    solid_block(#{ x: 0, y: 0.2, z: 0.33, w: 0.19, h: 0.3, d: 0.05, round: 0.02, color: dark }); solid_can(#{ y: 0.35, z: 0.33, w: 0.19, h: 0.05, tilt: 90, color: dark }); solid_can(#{ y: 0.35, z: 0.345, w: 0.11, h: 0.04, tilt: 90, color: glass, look: if lit { "glow" } else { "plain" } }); solid_ball(#{ x: 0.06, y: 0.2, z: 0.37, size: 0.04, color: "#ffd84a" });
+    for s in [-1, 1] {
+        let x = s * 0.245; put_box(x, 0.3, 0.31, 0.17, 0.18, 0.04, trim, 0.012); solid_block(#{ x: x, y: 0.3, z: 0.325, w: 0.13, h: 0.14, d: 0.03, color: glass, look: if lit { "glow" } else { "plain" } }); put_box(x, 0.3, 0.342, 0.018, 0.15, 0.015, trim); put_box(x, 0.3, 0.342, 0.14, 0.018, 0.015, trim);
+        put_box(x, 0.19, 0.36, 0.18, 0.05, 0.07, dark, 0.012); for k in 0..3 { put_ball(x + (k - 1) * 0.055, 0.225, 0.365, 0.055, ["#ff8fb8", "#ffffff", "#ffd84a"][(k + kind) % 3]); }
+        // (A window at each side of the house too)
+        put_box(s * 0.36, 0.28, 0, 0.03, 0.18, 0.2, trim, 0.01); solid_block(#{ x: s * 0.37, y: 0.28, z: 0, w: 0.025, h: 0.14, d: 0.16, color: glass, look: if lit { "glow" } else { "plain" } });
+    }
+    solid_block(#{ x: 0, y: 0.0, z: 0.44, w: 0.28, h: 0.05, d: 0.24, round: 0.02, color: "#f4ead8" });
+    // Its mailbox: a round-topped box on a post, with a red flag
+    put_can(-0.36, 0.12, 0.45, 0.035, 0.26, "#f4ead8"); solid_block(#{ x: -0.36, y: 0.27, z: 0.45, w: 0.1, h: 0.07, d: 0.17, round: 0.01, color: "#4f7be0" }); solid_can(#{ x: -0.36, y: 0.305, z: 0.45, w: 0.1, h: 0.17, tilt: 90, color: "#4f7be0" }); put_box(-0.302, 0.35, 0.42, 0.015, 0.11, 0.02, "#e8402f"); put_box(-0.302, 0.385, 0.445, 0.015, 0.04, 0.06, "#e8402f");
     if gifts > 2 { for s in [-1, 1] { for k in 0..2 { put_ball(s * (0.2 + k * 0.13), 0.06, 0.42, 0.13, ["#ff6fa8", "#ffd84a"][k]); } } }
     if gifts > 5 { solid_can(#{ x: 0.34, y: 0.3, z: 0.42, w: 0.04, h: 0.6, color: "#3a3a6a" }); put_lamp(0.34, 0.64, 0.42, 0.17, "#ffe28a"); }
     if gifts > 9 { solid_can(#{ x: -0.3, y: 0.95, z: 0, w: 0.035, h: 0.6, color: "#ffffff" }); solid_block(#{ x: -0.15, y: 1.13, z: 0, w: 0.3, h: 0.2, d: 0.03, color: "#e8553f" }); }
@@ -385,11 +419,23 @@ fn draw_houses(page, v, lit) {
         solid_model(name, #{ x: tile_x(places[h]), y: 0.0, z: tile_z(places[h]), turn: [180, 90, 0, 270][door_way(v.rows, places[h])] });
     }
     if model("office", if lit { 1 } else { 0 }) {
-        stand_box(0.0, 0.0, 0.0, 0.86, 0.6, 0.74, "#fff4e0"); solid_block(#{ x: 0, y: 0.66, z: 0, w: 0.98, h: 0.16, d: 0.88, round: 0.06, color: "#e8553f" }); solid_block(#{ x: 0, y: 0.2, z: 0.38, w: 0.26, h: 0.4, d: 0.05, round: 0.03, color: "#2f4fae" });
-        solid_block(#{ x: 0, y: 0.9, z: 0.1, w: 0.54, h: 0.34, d: 0.1, round: 0.04, color: "#ffffff" }); for s in [-1, 1] { solid_block(#{ x: s * 0.12, y: 0.95, z: 0.16, w: 0.3, h: 0.035, d: 0.02, roll: s * 32, color: "#e8553f" }); solid_block(#{ x: s * 0.29, y: 0.34, z: 0.38, w: 0.16, h: 0.18, d: 0.04, color: if lit { "#ffe27a" } else { "#bfe6ff" }, look: if lit { "glow" } else { "plain" } }); }
-        solid_block(#{ x: 0, y: 0.0, z: 0.5, w: 0.3, h: 0.05, d: 0.24, round: 0.02, color: "#f4ead8" }); end_model();
+// The post office: pillars and an awning at its front, a red roof in steps, and a large letter on top
+        let glass = if lit { "#ffe27a" } else { "#bfe6ff" }; let look = if lit { "glow" } else { "plain" };
+        put_box(0, 0.03, 0, 0.94, 0.09, 0.82, "#a9a4c4", 0.03); stand_box(0.0, 0.05, 0.0, 0.84, 0.55, 0.7, "#fff4e0");
+        for q in [-1, 1] { put_can(q * 0.41, 0.32, 0.35, 0.09, 0.52, "light"); put_box(q * 0.41, 0.09, 0.35, 0.13, 0.05, 0.13, "#ffd84a", 0.015); put_box(q * 0.41, 0.57, 0.35, 0.13, 0.05, 0.13, "#ffd84a", 0.015); }
+        put_box(0, 0.64, 0, 1.0, 0.08, 0.88, "light", 0.03); put_box(0, 0.7, 0, 0.94, 0.09, 0.82, "#e8553f", 0.03); put_box(0, 0.77, 0, 0.76, 0.09, 0.64, "#c8402f", 0.03);
+        put_box(0, 0.21, 0.36, 0.28, 0.36, 0.04, "#ffd84a", 0.02); for q in [-1, 1] { put_box(q * 0.062, 0.21, 0.375, 0.115, 0.32, 0.04, "#2f4fae", 0.015); solid_block(#{ x: q * 0.062, y: 0.27, z: 0.39, w: 0.075, h: 0.13, d: 0.025, color: glass, look: look }); put_ball(q * 0.02, 0.18, 0.4, 0.03, "#ffd84a"); }
+        for q in [-1, 1] { put_box(q * 0.27, 0.33, 0.355, 0.19, 0.22, 0.03, "#2f4fae", 0.015); solid_block(#{ x: q * 0.27, y: 0.33, z: 0.365, w: 0.15, h: 0.18, d: 0.03, color: glass, look: look }); put_box(q * 0.27, 0.33, 0.38, 0.018, 0.18, 0.015, "light"); }
+        for q in 0..7 { solid_block(#{ x: (q - 3) * 0.12, y: 0.49, z: 0.45, w: 0.12, h: 0.035, d: 0.24, tilt: 28, round: 0.012, color: if q % 2 == 0 { "#e8553f" } else { "light" } }); }
+        put_box(0, 0.0, 0.5, 0.36, 0.05, 0.26, "#f4ead8", 0.02); end_model();
     }
     solid_model("office", #{ x: tile_x(places[12]), y: 0.0, z: tile_z(places[12]), turn: [180, 90, 0, 270][door_way(v.rows, places[12])] });
+    // (Its letter faces the player, whichever way the door does)
+    if model("letter") {
+        put_box(0, 0.0, 0.1, 0.56, 0.37, 0.1, "#ffffff", 0.04); put_box(0, 0.0, 0.09, 0.62, 0.43, 0.07, "#ffd84a", 0.04); for q in [-1, 1] { solid_block(#{ x: q * 0.13, y: 0.05, z: 0.16, w: 0.31, h: 0.04, d: 0.03, roll: q * 32, round: 0.01, color: "#e8553f" }); solid_block(#{ x: q * 0.16, y: -0.09, z: 0.155, w: 0.2, h: 0.022, d: 0.02, roll: -q * 32, color: "#c9c4e0" }); } put_ball(0, -0.02, 0.17, 0.1, "#e8553f");
+        end_model();
+    }
+    solid_model("letter", #{ x: tile_x(places[12]), y: 0.98, z: tile_z(places[12]), tilt: -20 });
 }
 
 fn draw_round(v) {

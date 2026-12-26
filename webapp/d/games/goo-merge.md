@@ -69,7 +69,8 @@ With a controller, on a phone or a computer: choose with the stick or D-pad and 
 - If you lose, you still get coins. Add a goo or two and try again.
 - From stage 3, two of your squares shine, and they move every stage. A goo who starts on one hits 40% harder, and a shield goo stands 40% longer.
 - Shield goos join from stage 4. They barely hit, but they stand a long time, so put them right in front.
-- Every fifth stage has a boss, who leaves a gift. Choose what suits your team, since you keep it for good.
+- Every fifth stage has a boss. When he swells up and a red circle fills around him, tip the bucket: it stops his slam and leaves him dizzy, and it soon fills again. Tipped too soon, it does nothing to him.
+- Beat a boss and he leaves a gift. Choose what suits your team, since you keep it for good.
 
 </webui-content>
 </webui-tabs>

@@ -182,6 +182,8 @@ mod goo_quest;
 mod goo_racing;
 #[path = "goo_railways.rs"]
 mod goo_railways;
+#[path = "goo_realms.rs"]
+mod goo_realms;
 #[path = "goo_reef.rs"]
 mod goo_reef;
 #[path = "goo_shuffle.rs"]

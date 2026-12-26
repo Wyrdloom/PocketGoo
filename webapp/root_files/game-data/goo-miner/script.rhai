@@ -242,36 +242,66 @@ fn draw() {
     this.over();
 }
 
+// The rock of each kind, with a front of its own, so nobody has to go by color: earth with pebbles, cut stone, a plate of ore with
+// studs, one with small crystals, and black glass
+fn build_block(kind, shade, side) {
+    let color = mix(kind, "ink", shade); let pale = mix(color, "light", 0.28); let dark = mix(color, "ink", 0.35); let s = if side == 0 { 1 } else { -1 };
+    solid_block(#{ y: 0, w: 0.96, h: 0.96, d: 0.96, round: 0.1, color: color, look: if kind == "dirt" { "road" } else { "stone" } });
+    switch kind {
+        "dirt" => { for p in [[-0.32, 0.31, 0.19, 0.13], [0.35, 0.24, 0.13, 0.11], [0.3, 0.37, 0.16, 0.1], [-0.37, -0.06, 0.12, 0.14], [0.38, -0.1, 0.13, 0.1]] { solid_ball(#{ x: p[0] * s, y: p[1], z: 0.47, w: p[2], h: p[3], d: 0.09, color: if p[2] > 0.15 { mix("stone", color, 0.3) } else { pale } }); } }
+        "stone" => { for p in [[-0.25, 0.3, 0.4, 0.27], [0.24, 0.32, 0.38, 0.24], [-0.33, -0.02, 0.23, 0.26], [0.33, -0.02, 0.23, 0.28]] { put_box(p[0] * s, p[1], 0.47, p[2], p[3], 0.07, if p[2] > 0.3 { pale } else { mix(color, "light", 0.12) }, 0.03); } }
+        "hard" => { for q in [-1, 1] { put_box(q * 0.37, 0, 0.47, 0.15, 0.88, 0.08, pale, 0.03); put_box(0, q * 0.38, 0.47, 0.88, 0.14, 0.08, pale, 0.03); for r in [-1, 1] { put_ball(q * 0.37, r * 0.37, 0.52, 0.1, "light"); } } }
+        "deep" => { for p in [[-0.34, 0.3, 24], [0.36, 0.32, -24], [-0.38, -0.06, 60], [0.38, -0.04, -58]] { solid_can(#{ x: p[0] * s, y: p[1], z: 0.48, w: 0.13, h: 0.25, top: 0.25, sides: 6, roll: -p[2] * s, tilt: 30, color: mix("gem3", "light", 0.2) }); } }
+        _ => { for p in [[-0.2, 0.18, 0.5, 38], [0.22, 0.05, 0.42, -30], [-0.05, -0.25, 0.46, 12]] { solid_block(#{ x: p[0] * s, y: p[1], z: 0.44, w: p[2], h: p[2] * 0.62, d: 0.12, roll: p[3] * s, tilt: -8, round: 0.02, color: mix(mix("black", "deep", 0.35), "light", 0.14) }); } for q in [-1, 1] { put_box(q * 0.43, 0, 0.44, 0.07, 0.9, 0.08, mix("black", "light", 0.22), 0.02); put_box(0, q * 0.43, 0.44, 0.9, 0.07, 0.08, mix("black", "light", 0.22), 0.02); } }
+    }
+}
+// The great crystal: tall ones with six sides that come to a point, small ones at their feet, and the rock they grew from
+fn build_crystal() {
+    for p in [[0.0, 0.0, 0.36, 0.72, 0.18], [-25.0, -0.15, 0.27, 0.54, 0.05], [25.0, 0.15, 0.27, 0.54, 0.22], [-48.0, -0.24, 0.2, 0.34, 0.26], [48.0, 0.24, 0.2, 0.34, 0.08], [-12.0, -0.14, 0.16, 0.24, 0.42], [16.0, 0.16, 0.15, 0.2, 0.44]] {
+        let a = p[0].to_radians(); let tall = p[3]; let tip = p[2] * 0.8; let color = mix("crystal", if p[2] > 0.3 { "light" } else { "gem1" }, 0.3);
+        solid_can(#{ x: p[1] + sin(a) * tall / 2.0, y: 0.06 + cos(a) * tall / 2.0, z: p[4], w: p[2] * 0.86, h: tall, top: 1.16, sides: 6, roll: p[0], color: color });
+        solid_can(#{ x: p[1] + sin(a) * (tall + tip / 2.0), y: 0.06 + cos(a) * (tall + tip / 2.0), z: p[4], w: p[2], h: tip, top: 0, sides: 6, roll: p[0], color: mix(color, "light", 0.4) });
+    }
+    for i in 0..5 { solid_ball(#{ x: (i - 2) * 0.19, y: 0.05, z: 0.24 + (i % 2) * 0.14, w: 0.32, h: 0.22, d: 0.3, color: mix("deep", "ink", (i % 2) * 0.25), look: "rock" }); }
+}
+// A round bomb with a band, a cap, and a rope to light
+fn build_bomb() {
+    put_ball(0, 0, 0, 0.5, "bomb"); solid_can(#{ y: 0, w: 0.512, h: 0.09, roll: -30, color: "fuse" }); solid_can(#{ x: 0.13, y: 0.22, z: 0.04, w: 0.2, h: 0.11, roll: 30, round: 0.02, color: "stone" }); put_egg(-0.12, 0.13, 0.19, 0.12, 0.08, 0.05, "light");
+    for i in 0..5 { put_ball(0.17 + i * 0.024, 0.28 + i * 0.024 - (i - 2) * (i - 2) * 0.004, 0.05 + i * 0.006, 0.065, if i % 2 == 0 { "dust" } else { "lamp" }); }
+}
+
 fn block(r, c) {
     let b = this.rows[r][c];
     let x = c - 3.0;
     let y = -r;
     if [r, c] == this.goal {
         // The great crystal
-        let t = this.time;
-        for k in 0..5 { let a = (k - 2) * 24.0; let tall = 1.05 - abs(k - 2) * 0.22; solid_can(#{ x: x + sin(a.to_radians()) * 0.32, y: y - 0.45 + tall / 2 * cos(a.to_radians()), z: 0.1 + (k % 2) * 0.18, w: 0.34, h: tall, top: 0.12, roll: a, color: mix("crystal", "gem1", (k % 2) * 0.5), look: "jelly" }); }
-        solid_ball(#{ x: x, y: y - 0.1, z: 0.1, size: 0.3, color: "crystal", look: "glow" });
+        if model("great crystal") { build_crystal(); end_model(); }
+        solid_model("great crystal", #{ x: x, y: y - 0.45 });
+        solid_ball(#{ x: x, y: y - 0.12, z: 0.42, size: 0.24 + wave(0.7, 0) * 0.03, color: "crystal", look: "glow" });
         return;
     }
     let bump = if this.at == [r, c] { changed("bump", this.swung) * 0.07 } else { 0.0 };
     let shade = ((r * 5 + c * 3) % 4) * 0.05;
-    solid_block(#{ x: x, y: y, z: -bump, w: 0.96, h: 0.96, d: 0.96, round: 0.1, color: mix(b.kind, "ink", shade), look: if b.kind == "dirt" { "road" } else { "stone" } });
+    let name = "block " + b.kind + " " + shade + " " + (c % 2);
+    if model(name) { build_block(b.kind, shade, c % 2); end_model(); }
+    solid_model(name, #{ x: x, y: y, z: -bump });
     // Cracks grow as it's struck
     let worn = if b.kind == "black" { 0.0 } else { 1.0 - b.hp * 1.0 / b.most };
     if worn > 0.0 { for k in 0..(1 + worn * 5.0).to_int() { let a = k * 2.3 + r; solid_block(#{ x: x + sin(a) * 0.2, y: y + cos(a) * 0.2, z: 0.485 - bump, w: 0.05, h: 0.36, d: 0.02, roll: a * 57.0, color: "ink" }); } }
     if b.gem > 0 {
         // (Cut stones, one more for each step up in worth, so nobody has to go by color)
         let n = b.gem; let wide = [0.0, 0.52, 0.42, 0.38][n];
-        for k in 0..n { let a = (k * 360.0 / n + c * 40.0).to_radians(); let far = if n == 1 { 0.0 } else { 0.21 }; let tip = luck(r * 7 + c + k) * 30.0 - 15.0; for s in 0..2 { solid_can(#{ x: x + sin(a) * far, y: y + 0.05 + cos(a) * far, z: 0.5 + s * wide * 0.16 - bump, w: wide * (1.0 - s * 0.2), h: wide * (0.3 + s * 0.1), sides: 6, top: 0.62, tilt: 82, roll: tip, color: if s == 0 { mix("gem" + n, "ink", 0.25) } else { "gem" + n }, look: "jelly" }); } }
+        for k in 0..n { let a = (k * 360.0 / n + c * 40.0).to_radians(); let far = if n == 1 { 0.0 } else { 0.21 }; let tip = luck(r * 7 + c + k) * 30.0 - 15.0; if model("gem" + n) { draw_gem("gem" + n); end_model(); } solid_model("gem" + n, #{ x: x + sin(a) * far, y: y + 0.06 + cos(a) * far, z: 0.56 - bump, size: wide * 1.12, roll: tip }); }
     }
-    if b.bomb { solid_ball(#{ x: x, y: y + 0.04, z: 0.5 - bump, size: 0.5, color: "bomb" }); solid_can(#{ x: x + 0.15, y: y + 0.3, z: 0.6 - bump, w: 0.07, h: 0.2, roll: 25, color: "dust" }); solid_ball(#{ x: x + 0.19, y: y + 0.42, z: 0.62 - bump, size: 0.12, color: "fuse", look: "glow" }); }
+    if b.bomb { if model("bomb") { build_bomb(); end_model(); } solid_model("bomb", #{ x: x, y: y + 0.03, z: 0.52 - bump }); solid_ball(#{ x: x + 0.27, y: y + 0.4, z: 0.6 - bump, size: 0.13 + wave(3.0, c) * 0.025, color: "fuse", look: "glow" }); }
     if b.has == "friend" { solid_goo(#{ name: "stuck" + r + "-" + c, x: x, y: y - 0.2, z: 0.36 - bump, w: 0.52, h: 0.52, color: friend(this.friends ?? 0)[1], mood: if abs(this.row - r) + abs(this.col - c) < 3 { "joy" } else { "worried" } }); }
-    if b.has == "drink" { solid_can(#{ x: x, y: y + 0.05, z: 0.56 - bump, w: 0.34, h: 0.36, top: 0.7, color: fade("crystal", 0.75), look: "jelly" }); solid_can(#{ x: x, y: y + 0.28, z: 0.56 - bump, w: 0.17, h: 0.12, color: "gold" }); }
+    if b.has == "drink" { if model("drink") { draw_potion("crystal"); end_model(); } solid_model("drink", #{ x: x, y: y + 0.1, z: 0.58 - bump, size: 0.62, roll: wave(0.6, c) * 6.0 }); }
     if b.kind == "black" { return; }
     // A pip for each swing it takes
     let wide = min(b.hp * 0.18, 0.84);
-    solid_block(#{ x: x, y: y - 0.33, z: 0.475 - bump, w: wide + 0.06, h: 0.2, d: 0.03, round: 0.01, color: "ink" });
-    for k in 0..b.hp { solid_ball(#{ x: x + (k - (b.hp - 1) / 2.0) * (wide / b.hp), y: y - 0.33, z: 0.5 - bump, w: 0.13, h: 0.13, d: 0.06, color: "pip" }); }
+    solid_block(#{ x: x, y: y - 0.33, z: 0.52 - bump, w: wide + 0.06, h: 0.2, d: 0.03, round: 0.01, color: "ink" });
+    for k in 0..b.hp { solid_ball(#{ x: x + (k - (b.hp - 1) / 2.0) * (wide / b.hp), y: y - 0.33, z: 0.545 - bump, w: 0.13, h: 0.13, d: 0.06, color: "pip" }); }
 }
 
 fn at_mine() { if this.phase == "won" || this.phase == "shop" { max(this.mine - (if this.phase == "won" { 1 } else { 0 }), 1) } else { this.mine } }

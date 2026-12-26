@@ -346,11 +346,20 @@ fn follow(seconds) {
 
 fn foe_aims(seconds) {
     let f = content("foes")[this.players[this.turn].foe];
-    if this.plan == () { this.plan = this.good_roll(f.off); let some = this.players[this.turn].tricks; this.trick = ""; if some.len() > 0 && this.standing() < 10 && this.standing() > 1 && random() < f.trick { this.trick = pick(some); } }
+    if this.plan == () { this.was_at = [this.x, this.aim, this.power]; this.think = 0.0; this.plan = this.good_roll(f.off); let some = this.players[this.turn].tricks; this.trick = ""; if some.len() > 0 && this.standing() < 10 && this.standing() > 1 && random() < f.trick { this.trick = pick(some); } }
     this.think += seconds;
-    let part = min(seconds * 4.0, 1.0);
-    this.x += (this.plan[0] - this.x) * part; this.aim += (this.plan[1] - this.aim) * part; this.power += (this.plan[2] - this.power) * part;
-    if this.think > 1.5 { this.x = this.plan[0]; this.aim = this.plan[1]; this.power = this.plan[2]; this.throw_goo(); }
+    this.line_up(this.think);
+    if this.think > 2.8 { this.x = this.plan[0]; this.aim = this.plan[1]; this.power = this.plan[2]; this.throw_goo(); }
+}
+// A goo lines up as a person does: it steps across, swings its aim past and back, and then builds up its strength
+fn line_up(t) {
+    // (A game kept from before has no note of where it began)
+    if this.was_at == () { this.was_at = [this.x, this.aim, this.power]; }
+    let plan = this.plan; let was = this.was_at;
+    let part = limit(t / 0.8, 0.0, 1.0); part = part * part * (3.0 - 2.0 * part);
+    this.x = was[0] + (plan[0] - was[0]) * part;
+    this.aim = limit(lined_up(was[1], plan[1], if plan[0] > 0.0 { -0.09 } else { 0.09 }, (t - 0.4) / 1.5), -0.3, 0.3);
+    this.power = if t < 1.8 { 0.0 } else { built_up(0.0, plan[2], (t - 1.8) / 0.8) };
 }
 // Some of them lean too, back toward where they meant to go
 fn foe_leans() { this.leans_by(content("foes")[this.players[this.turn].foe].leans) }
@@ -379,13 +388,14 @@ fn good_roll(off) {
 }
 
 /* ---- A demo ---- */
-// Both sides of ten pins play as the best of the computer's goos does, and then some trick lanes, and so on for ever. Each
-// roll shows where it's aimed for a second first, starts a little wide, and is leaned back in, so that it curves
+// Both sides of ten pins roll a little worse than Rolla does, with a poor one now and then, and then some trick lanes, and so
+// on for ever. Each roll shows where it's aimed for a second first, starts a little wide, and is leaned back in, so that it curves
 
-fn best_foe() { content("foes").len() - 1 }
+// The goo in the middle, whose aim a demo's is near
+fn demo_foe() { 1 }
 fn demo_match() {
     this.trick = ""; this.charging = false; this.keys = false; this.note_time = 0.0; this.lanes_left = 0;
-    this.begin_ten(1, best_foe() + 1);
+    this.begin_ten(1, this.demo_foe() + 1);
     this.players[0].name = "Blue";
 }
 // The lanes made by hand, the liveliest first, and then those without end
@@ -416,17 +426,14 @@ fn demo_frame(seconds) {
     true
 }
 fn demo_aims(seconds) {
-    if this.plan == () { this.was_at = [this.x, this.aim, this.power]; this.trick = ""; this.plan = this.demo_plan(); this.think = 0.0; }
+    if this.plan == () { this.was_at = [this.x, this.aim, this.power]; this.trick = ""; this.plan = this.demo_plan(); this.think = 0.0; this.demo_hold = 2.4 + this.demo_ponder(0.4); }
     this.think += seconds;
     let plan = this.plan;
     if this.think > 0.3 && this.trick != plan[5] { this.trick = plan[5]; if this.trick != "" { sound(this.trick); } }
-    // It goes there the way a hand would, and then keeps still to be looked at
-    let part = limit((this.think - 0.3) / 0.8, 0.0, 1.0); part = part * part * (3.0 - 2.0 * part);
-    this.x = this.was_at[0] + (plan[0] - this.was_at[0]) * part;
-    this.aim = this.was_at[1] + (plan[1] - this.was_at[1]) * part;
-    this.power = this.was_at[2] + (plan[2] - this.was_at[2]) * part;
+    // It lines up, and then keeps still to be looked at
+    this.line_up(this.think);
     // (A door that slides is waited for)
-    if this.think > 2.1 && (this.think > 9.0 || this.doors_open(plan)) { this.throw_goo(); }
+    if this.think > this.demo_hold && (this.think > 9.0 || this.doors_open(plan)) { this.throw_goo(); }
 }
 // Whether every door will be out of the way once the goo gets to it
 fn doors_open(plan) {
@@ -440,8 +447,9 @@ fn doors_open(plan) {
 }
 // [where to stand, which way, how hard, where it should get to, how far down, the trick, where leaning may begin]
 fn demo_plan() {
-    let off = content("foes")[best_foe()].off;
-    let wrong = || (random() + random() - 1.0) * off * 0.5;
+    // (A poor roll is one that's further off, as anybody's is now and then)
+    let off = content("foes")[this.demo_foe()].off * if this.demo_slips(0.2) { 1.6 } else { 0.8 };
+    let wrong = || (random() + random() - 1.0) * off;
     let left = this.things.filter(|t| t.show == "pin" && !fallen(t));
     if left.len() == 0 { return [0.0, 0.0, 0.7, 0.0, front_pin(), "", 7.6]; }
     let mid = 0.0; for t in left { mid += t.x / left.len(); }
@@ -484,7 +492,8 @@ fn demo_plan() {
 }
 fn demo_leans() {
     if this.goos.len() != 1 || this.goos[0].z >= this.plan[6] || this.goos[0].z <= this.plan[4] { return 0.0; }
-    this.leans_by(content("foes")[best_foe()].leans)
+    // (It leans back in less than the best do, so a curve doesn't always come all the way)
+    this.leans_by(0.6)
 }
 
 /* ---- Pressing things ---- */
@@ -843,8 +852,7 @@ fn draw_words(t) {
     }
     if this.note_time > 0.0 { let g = grow("note" + this.thrown + this.note); let big = this.note == "Strike!" || this.note == "Spare!"; let size = if big { 0.15 } else { 0.07 }; let wide = min(this.note.len() * size * 0.56 + 0.1, 0.94); rect(0.5 - wide / 2.0 * g, 0.5 - size * 0.8 * g, wide * g, size * 1.6 * g, 0.05, if big { "#ff4f8f" } else { "shade" }); text(this.note, 0.5, 0.5, fits(this.note, 0.86, size) * g, "light"); }
     if this.phase != "aim" { return; }
-    if demo() { if this.think > 0.3 { rect(0.9, 0.55, 0.06, 0.5, 0.03, "shade"); let p = 0.48 * this.power; rect(0.91, 1.04 - p, 0.04, p, 0.02, if this.power > 0.8 { "#ff5f4f" } else { "#7fe08a" }); } if this.mode == "ten" { hint(this.players[this.turn].name + " rolls", h - 0.3); } return; }
-    if this.is_foe() { hint(this.players[this.turn].name + " rolls", h - 0.3); return; }
+    if demo() || this.is_foe() { if this.think > 0.3 { rect(0.9, 0.55, 0.06, 0.5, 0.03, "shade"); let p = 0.48 * this.power; rect(0.91, 1.04 - p, 0.04, p, 0.02, if this.power > 0.8 { "#ff5f4f" } else { "#7fe08a" }); } if this.mode == "ten" { hint(this.players[this.turn].name + " rolls", h - 0.3); } return; }
     let sling = this.sling != () && this.sling.way == "up";
     if sling || this.charging { rect(0.9, 0.55, 0.06, 0.5, 0.03, "shade"); let p = 0.48 * this.power; rect(0.91, 1.04 - p, 0.04, p, 0.02, if this.power > 0.8 { "#ff5f4f" } else { "#7fe08a" }); }
     let who = if this.players.len() > 1 { this.players[this.turn].name + if this.players[this.turn].name == "You" { "r turn" } else { "'s turn" } } else { "" };

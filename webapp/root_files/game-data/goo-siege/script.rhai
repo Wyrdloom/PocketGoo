@@ -736,13 +736,14 @@ fn next_press() {
     // The sling is drawn back little by little, and the dots show the way, before it's let go
     if this.tug == () { this.tug = [0.0, 0.0]; this.drawn = 0; this.held = 0.15; this.power = 0.15; this.angle = 20.0; }
     this.drawn += 1;
-    if this.drawn <= 16 {
-        let part = this.drawn / 16.0; part = part * part * (3.0 - 2.0 * part);
-        this.angle = 20.0 + (shot[1] - 20.0) * part;
-        this.power = 0.15 + (shot[2] - 0.15) * part; this.held = this.power;
+    // (The arc swings past where it'll go and back, and the pull builds past and back too)
+    if this.drawn <= 22 {
+        let part = this.drawn / 22.0;
+        this.angle = lined_up(20.0, shot[1] * 1.0, if this.shots % 2 == 0 { 9.0 } else { -9.0 }, part);
+        this.power = built_up(0.15, shot[2] * 1.0, part); this.held = this.power;
         return ["wait", 0.08];
     }
-    if this.drawn == 17 { this.angle = shot[1] * 1.0; this.power = shot[2] * 1.0; this.held = this.power; return ["wait", 0.7]; }
+    if this.drawn == 23 { this.angle = shot[1] * 1.0; this.power = shot[2] * 1.0; this.held = this.power; return ["wait", 0.7]; }
     this.tug = ();
     this.launch();
     ["wait", 0.5]

@@ -62,6 +62,9 @@ With a controller, on a phone or a computer: move with the stick or D-pad, press
 - Lose no ball for three stars. One lost ball still gives two.
 - Open a gap at one side early. A ball that gets above the bricks breaks several before it comes back down.
 - Twelve bricks in one go drop another gift.
+- Grumpy ones show where they'll throw with a line of dots. Hit one while it winds up, and it counts twice and stops the throw.
+- From the thirteenth wall on, a small grumpy one looks in, and its drops stick your paddle for a moment. One hit sends it off for a while.
+- When a grumpy one holds up its lid, go around it: hit it from the side or from above.
 - Out of balls? Keep going, and the wall stays as it is.
 - Can't hit the last brick? After a few bounces the ball goes for it by itself.
 

@@ -41,7 +41,7 @@ A gift lands close by now and then, and soon goes away. A bomb beats everyone ar
 </app-guide-step>
 <app-guide-step number="6" image="/img/games/goo-survivor/6.webp" ratio="0.625">
 
-After two and a half minutes the King of Dusk comes. He stops and shakes before he charges, so step aside. Beat him to win the night.
+After two and a half minutes the King of Dusk comes. He shows every move before he makes it, so step off the marks. While he is dizzy, your drops hit twice as hard.
 
 </app-guide-step>
 </app-guide>
@@ -69,7 +69,7 @@ With a controller, on a phone or a computer: walk with the stick or D-pad. Choos
 - Crystals stay where they are, so come back for them when it's calmer.
 - Upgrades you take again get stronger.
 - Out of hearts? Get up again with everything you have. You only lose a star.
-- On later nights, green goos break in two and those with a hat spit. Spit is slow, so walk around it.
+- On later nights, green goos break in two, those with a hat spit where you're heading, and white ones carry a fuse. Turn back and their aim is off.
 - Extra hearts can wait until you've lost some, since that upgrade heals you too.
 
 </webui-content>

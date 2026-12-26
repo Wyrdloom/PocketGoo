@@ -703,7 +703,7 @@
      4,
      5
     ],
-    "raids": [],
+    "raids": [[230, 8, 17, ["slinger"], "Somebody's coming down the path from the camp!"], [420, 8, 17, ["guard", "slinger"], "Two more from the camp!"]],
     "goals": [
      {
       "kind": "have",
@@ -1176,7 +1176,7 @@
      36,
      36
     ],
-    "raids": [],
+    "raids": [[150, 20, 14, ["guard", "guard"], "A search party! They're looking for you."], [330, 20, 14, ["guard", "guard", "slinger"], "Another search party!"]],
     "goals": [
      {
       "kind": "free",

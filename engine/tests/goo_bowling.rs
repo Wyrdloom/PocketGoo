@@ -500,7 +500,8 @@ fn a_demo_plays_by_itself() {
         score(&rolls)
     }).collect();
     println!("the demo scored {scores:?}, rolled {rolled:?}, aimed at least {shortest:.2}s");
-    assert_eq!(state["foe"], 3, "it isn't the hardest goo");
+    assert_eq!(state["foe"], 2, "it isn't the goo in the middle");
+    assert!(scores.iter().all(|s| (50..200).contains(s)), "it doesn't roll like an ordinary player: {scores:?}");
     for turn in 0..2 {
         for trick in ["", "big", "split", "sticky"] { assert!(rolled.contains(&(turn, trick.to_string())), "side {turn} never rolled {trick:?}: {rolled:?}"); }
     }

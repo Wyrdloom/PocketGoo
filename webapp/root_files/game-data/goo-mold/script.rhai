@@ -200,10 +200,23 @@ fn draw_room(page) {
         solid_block(#{ y: -2.6, z: 0.2, w: 40, h: 3.9, d: 5.8, round: 0.08, color: mix(c, "#4a3a86", 0.3) });
         solid_block(#{ y: 4.35, z: -2.6, w: 9, h: 0.14, d: 0.9, round: 0.05, color: mix(c, "#ffffff", 0.7) });
         let jars = ["dew", "zip", "puff", "mel", "vee", "hero"];
-        for i in 0..6 { let x = (i - 2.5) * 0.86 + if i < 3 { -0.75 } else { 0.75 }; put_can(x, 4.8, -2.6, 0.62, 0.76, jars[i]); put_can(x, 5.24, -2.6, 0.5, 0.14, "light"); }
+        for i in 0..6 { let x = (i - 2.5) * 0.86 + if i < 3 { -0.75 } else { 0.75 }; draw_goo_jar(x, 4.42, -2.6, jars[i], i); }
         end_model();
     }
     solid_model("room" + page, #{});
+}
+
+// A jar of goo on the shelf: goo inside glass with a shine, a label with its drop, and a lid of cloth tied with string, a
+// corked flask, or a tall bottle
+fn draw_goo_jar(x, y, z, color, i) {
+    let pale = mix(color, "light", 0.45); let deep = mix(color, "#2a1c50", 0.25);
+    switch i % 3 {
+        0 => { put_can(x, y + 0.36, z, 0.64, 0.7, pale); solid_can(#{ x: x, y: y + 0.29, z: z, w: 0.67, h: 0.54, round: 0.12, color: color }); put_can(x, y + 0.73, z, 0.52, 0.08, "light"); solid_ball(#{ x: x, y: y + 0.78, z: z, w: 0.62, h: 0.24, color: deep }); for k in 0..9 { let a = k * 0.698; put_ball(x + sin(a) * 0.31, y + 0.7, z + cos(a) * 0.31, 0.14, deep); } put_can(x, y + 0.75, z, 0.575, 0.045, "#ffd34d"); }
+        1 => { put_ball(x, y + 0.31, z, 0.68, color); put_can(x, y + 0.03, z, 0.44, 0.07, deep); put_can(x, y + 0.66, z, 0.26, 0.24, pale); put_can(x, y + 0.77, z, 0.34, 0.06, "light"); put_can(x, y + 0.85, z, 0.2, 0.16, "#d08a5c", 1.15); }
+        _ => { solid_can(#{ x: x, y: y + 0.3, z: z, w: 0.56, h: 0.6, sides: 6, turn: 30, color: color }); solid_can(#{ x: x, y: y + 0.68, z: z, w: 0.55, h: 0.18, top: 0.5, sides: 6, turn: 30, color: pale }); put_can(x, y + 0.82, z, 0.25, 0.16, pale); put_can(x, y + 0.91, z, 0.34, 0.07, "#ffd34d"); put_ball(x, y + 0.99, z, 0.16, deep); }
+    }
+    // Its label, and light on the glass
+    put_box(x, y + 0.28, z + 0.31, 0.34, 0.28, 0.06, "light", 0.03); put_ball(x, y + 0.25, z + 0.35, 0.13, color); solid_can(#{ x: x, y: y + 0.335, z: z + 0.35, w: 0.1, h: 0.1, top: 0, color: color }); put_egg(x - 0.2, y + 0.47, z + 0.24, 0.08, 0.2, 0.08, "light");
 }
 
 fn strip_color(at) {

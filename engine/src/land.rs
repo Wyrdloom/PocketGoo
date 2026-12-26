@@ -47,6 +47,8 @@ pub struct Land {
     /// Which of `kinds` each point is.
     pub made: Vec<u8>,
     pub kinds: Vec<Kind>,
+    /// Round holes that neither the ground nor water is drawn over, such as the cup of a golf hole: where, and how wide from the middle.
+    pub pits: Vec<[f32; 3]>,
     /// Round things nobody can walk through: where, and how wide from the middle.
     solid: Vec<[f32; 3]>,
     /// The places in `solid` near each square of 4 by 4.
@@ -598,7 +600,7 @@ impl World {
             solid.push(numbers::<3>(one, "Each solid thing on a land is [x, z, how wide from its middle]")?);
         }
         let id = NEXT.with(|n| n.replace(n.get() + 1));
-        let mut land = Land { id, version, cols, rows, step, high, made, kinds, solid: Vec::new(), near: Vec::new() };
+        let mut land = Land { id, version, cols, rows, step, high, made, kinds, pits: pits(map)?, solid: Vec::new(), near: Vec::new() };
         land.block(solid);
         Ok(land)
     }
@@ -636,6 +638,15 @@ fn walker(map: &Map) -> Made<(Walker, Vec<[f32; 3]>)> {
         more.push(numbers::<3>(s, "Each thing to avoid is [x, z, how wide from its middle]")?);
     }
     Ok((Walker { size: one("size", 0.4)?.clamp(0.0, 1.0), climb: one("climb", 1.0)?, least: one("least", f32::MIN)?, floats: one("floats", f32::MIN)? }, more))
+}
+
+/// The most round holes a land can have.
+pub const MOST_PITS: usize = 8;
+
+fn pits(map: &Map) -> Made<Vec<[f32; 3]>> {
+    let pits = list(map, "pits")?.into_iter().map(|one| numbers::<3>(one, "Each pit of a land is [x, z, how wide from its middle]")).collect::<Made<Vec<_>>>()?;
+    if pits.len() > MOST_PITS { return Err(format!("A land has {MOST_PITS} pits at most").into()); }
+    Ok(pits)
 }
 
 pub fn register(engine: &mut Engine, world: &Rc<World>) {

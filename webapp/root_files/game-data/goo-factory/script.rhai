@@ -336,7 +336,7 @@ fn draw() {
     let ox = (this.cols - 1) / 2.0;
     let oz = (this.rows - 1) / 2.0;
     for r in 0..this.rows { for c in 0..this.cols { solid_block(#{ x: c - ox, y: -0.06, z: r - oz, w: 0.95, h: 0.12, d: 0.95, round: 0.05, color: if (r + c) % 2 == 0 { "floor" } else { "floor2" } }); } }
-    for w in this.walls { let x = w[1] - ox; let z = w[0] - oz; solid_block(#{ x: x, y: 0.27, z: z, w: 0.68, h: 0.54, d: 0.68, turn: (w[0] * 31 + w[1] * 17) % 24 - 12, round: 0.03, color: "junk", look: "wood" }); if (w[0] + w[1]) % 2 == 0 { solid_block(#{ x: x + 0.05, y: 0.68, z: z, w: 0.42, h: 0.3, d: 0.42, turn: 30, round: 0.03, color: "junk", look: "wood" }); } }
+    for w in this.walls { draw_junk(w[1] - ox, w[0] - oz, w[0] * 31 + w[1] * 17); }
     for i in 0..this.belts.len() { if this.belts[i].len() > 1 { this.draw_belt(this.belts[i], i); } }
     if this.draft != () { this.draw_belt(this.draft.cells, -1); }
     // Where a hint would lay a belt: footprints that go along it
@@ -377,6 +377,8 @@ fn draw_belt(cells, link) {
         solid_block(#{ x: x, y: 0.09, z: z, w: if flat { 1.62 } else { 0.62 }, h: 0.16, d: if flat { 0.62 } else { 1.62 }, round: 0.04, color: "belt" });
         // Its rails, in the color of what it carries
         for s in [-1, 1] { solid_block(#{ x: x + (if flat { 0.0 } else { s * 0.33 }), y: 0.17, z: z + (if flat { s * 0.33 } else { 0.0 }), w: if flat { 0.62 } else { 0.07 }, h: 0.12, d: if flat { 0.07 } else { 0.62 }, color: mix(color, "steel2", 0.25) }); }
+        // (They go on through a square that's crossed straight)
+        if k > 0 && (cells[k - 1][0] == b[0] || cells[k - 1][1] == b[1]) { for s in [-1, 1] { solid_block(#{ x: a[1] - ox + (if flat { 0.0 } else { s * 0.33 }), y: 0.17, z: a[0] - oz + (if flat { s * 0.33 } else { 0.0 }), w: if flat { 0.4 } else { 0.07 }, h: 0.12, d: if flat { 0.07 } else { 0.4 }, color: mix(color, "steel2", 0.25) }); } }
         // An arrow that goes along with it
         let at = turn;
         let way = if flat { if b[1] > a[1] { 90 } else { -90 } } else if b[0] > a[0] { 180 } else { 0 };
@@ -415,9 +417,65 @@ fn mark(color, x, y, z) {
     sign(switch color { "blue" => "drop", "yellow" => "star", "pink" => "heart", "green" => "leaf", "purple" => "moon", _ => "sun" }, at.x - s / 2, at.y - s / 2, s, s, "light");
 }
 
+// A cut gem: a flat top, a wide middle, and a point below
 fn crystal_at(x, y, z, s, color) {
-    solid_can(#{ x: x, y: y + s * 0.38, z: z, w: s, h: s * 0.8, top: 0, turn: 20, color: color, look: "jelly" });
-    solid_can(#{ x: x, y: y - s * 0.2, z: z, w: s, h: s * 0.36, top: 0, tilt: 180, turn: 20, color: color, look: "jelly" });
+    if model("gem " + color) {
+        solid_can(#{ y: 0.17, w: 0.9, h: 0.26, top: 0.52, sides: 6, turn: 20, color: mix(color, "light", 0.2) });
+        solid_can(#{ y: 0.01, w: 0.9, h: 0.06, sides: 6, turn: 20, color: color });
+        solid_can(#{ y: -0.2, w: 0.9, h: 0.38, top: 0.1, sides: 6, tilt: 180, turn: 20, color: mix(color, "ink", 0.12) });
+        end_model();
+    }
+    solid_model("gem " + color, #{ x: x, y: y, z: z, size: s * 1.12, tilt: 14, turn: x * 90.0 + z * 90.0 });
+}
+
+// What stands in the way: a crate, one with a smaller one on it, or barrels, by the number of its square
+fn draw_junk(x, z, n) {
+    if model("junk crate") { draw_crate(0, 0, 0, 0.7, "junk"); end_model(); }
+    if model("junk barrel") { draw_barrel(0, 0, 0, 0.5, 0.62, "#b5603f", "edge"); end_model(); }
+    switch n % 3 {
+        0 => { solid_model("junk crate", #{ x: x, y: 0, z: z, turn: n % 24 - 12 }); solid_model("junk crate", #{ x: x + 0.05, y: 0.7, z: z, turn: 32, size: 0.56 }); }
+        1 => { solid_model("junk barrel", #{ x: x - 0.17, y: 0, z: z - 0.12, turn: n * 7 }); solid_model("junk barrel", #{ x: x + 0.2, y: 0, z: z + 0.16, turn: n * 5, size: 0.86 }); }
+        _ => solid_model("junk crate", #{ x: x, y: 0, z: z, turn: n % 24 - 12 }),
+    }
+}
+
+// A hopper on legs, whose funnel holds the crystals
+fn build_hopper(color) {
+    put_box(0, 0.05, 0, 0.88, 0.1, 0.88, "edge", 0.03);
+    solid_can(#{ y: 0.2, w: 0.42, h: 0.24, top: 1.0, color: "steel" });
+    for a in [-1, 1] { solid_block(#{ y: 0.33, z: a * 0.32, w: 0.8, h: 0.36, d: 0.05, tilt: a * 35, color: "steel" }); solid_block(#{ x: a * 0.32, y: 0.33, w: 0.05, h: 0.36, d: 0.8, roll: a * 35, color: "steel" }); }
+    for a in [-1, 1] { for b in [-1, 1] { put_can(a * 0.36, 0.25, b * 0.36, 0.09, 0.42, "steel2"); put_can(a * 0.36, 0.11, b * 0.36, 0.15, 0.05, "steel2"); } }
+    for a in [-1, 1] {
+        put_box(0, 0.5, a * 0.42, 0.94, 0.13, 0.1, color, 0.04); put_box(a * 0.42, 0.5, 0, 0.1, 0.13, 0.94, color, 0.04);
+        for k in 0..4 { put_ball((k - 1.5) * 0.25, 0.57, a * 0.42, 0.055, "light"); put_ball(a * 0.42, 0.57, (k - 1.5) * 0.25, 0.055, "light"); }
+    }
+    put_box(0, 0.48, 0, 0.76, 0.04, 0.76, mix(color, "ink", 0.55));
+}
+
+// A mixer: a round tub with a ring of bolts, a pipe up each side, and a dial on its front
+fn build_mixer(color) {
+    put_box(0, 0.06, 0, 0.94, 0.12, 0.94, "edge", 0.05);
+    solid_can(#{ y: 0.27, w: 0.86, h: 0.34, top: 0.94, round: 0.04, color: "steel" });
+    solid_can(#{ y: 0.2, w: 0.885, h: 0.07, round: 0.02, color: color });
+    solid_can(#{ y: 0.47, w: 0.9, h: 0.1, round: 0.03, color: "steel2" });
+    for k in 0..10 { let a = k * 0.6283; put_can(sin(a) * 0.4, 0.53, cos(a) * 0.4, 0.07, 0.04, "edge"); }
+    solid_can(#{ y: 0.53, w: 0.7, h: 0.03, color: mix(color, "ink", 0.5) });
+    for s in [-1, 1] {
+        put_can(s * 0.42, 0.34, -0.36, 0.13, 0.56, "#d98a4a"); put_ball(s * 0.42, 0.62, -0.36, 0.15, "#d98a4a");
+        put_rod(s * 0.28, 0.62, -0.36, 0.12, 0.28, "#d98a4a", 0, 90); put_can(s * 0.42, 0.42, -0.36, 0.17, 0.06, "steel2");
+    }
+    solid_can(#{ y: 0.62, z: -0.38, w: 0.2, h: 0.16, round: 0.03, color: "steel2" });
+}
+
+// A box for goo: boards all around, a rim of its color with rounded corners, and a metal foot at each corner
+fn build_box(color) {
+    put_box(0, 0.05, 0, 0.86, 0.1, 0.86, mix("junk", "ink", 0.4), 0.02);
+    for s in [-1, 1] {
+        for k in 0..2 { let y = 0.16 + k * 0.19; let c = if k == 0 { "junk" } else { mix("junk", "light", 0.14) };
+            solid_block(#{ y: y, z: s * 0.41, w: 0.86, h: 0.18, d: 0.08, round: 0.02, color: c, look: "wood" }); solid_block(#{ x: s * 0.41, y: y, w: 0.08, h: 0.18, d: 0.86, round: 0.02, color: c, look: "wood" }); }
+        put_box(0, 0.5, s * 0.41, 0.8, 0.1, 0.15, color, 0.04); put_box(s * 0.41, 0.5, 0, 0.15, 0.1, 0.8, color, 0.04);
+        for t in [-1, 1] { let x = s * 0.41; let z = t * 0.41; put_can(x, 0.28, z, 0.15, 0.54, "steel2"); solid_can(#{ x: x, y: 0.5, z: z, w: 0.22, h: 0.13, round: 0.04, color: mix(color, "light", 0.25) }); put_ball(x, 0.57, z, 0.09, "light"); }
+    }
 }
 
 fn draw_node(i, x, z) {
@@ -425,31 +483,32 @@ fn draw_node(i, x, z) {
     switch n.kind {
         "in" => {
             mark(n.color, x, 0.17, z + 0.45);
-            // A chute with a heap of crystals in it
-            solid_block(#{ x: x, y: 0.2, z: z, w: 0.86, h: 0.4, d: 0.86, round: 0.08, color: "steel" });
-            solid_block(#{ x: x, y: 0.42, z: z, w: 0.92, h: 0.12, d: 0.92, round: 0.05, color: n.color });
-            for k in 0..5 { let a = k * 1.2566; let far = if k == 4 { 0.0 } else { 0.22 }; crystal_at(x + sin(a) * far, 0.55 + (if k == 4 { 0.16 } else { 0.0 }), z + cos(a) * far, 0.34, n.color); }
+            // A hopper with a heap of crystals in it
+            if model("hopper " + n.color) { build_hopper(n.color); end_model(); }
+            solid_model("hopper " + n.color, #{ x: x, y: 0, z: z });
+            for k in 0..5 { let a = k * 1.2566; let far = if k == 4 { 0.0 } else { 0.2 }; crystal_at(x + sin(a) * far, 0.58 + (if k == 4 { 0.15 } else { 0.0 }), z + cos(a) * far, 0.31, n.color); }
         }
         "make" => {
             let ready = true;
             for k in 0..this.links.len() { if this.links[k][1] == i && this.belts[k].len() == 0 { ready = false; } }
-            solid_block(#{ x: x, y: 0.22, z: z, w: 0.92, h: 0.44, d: 0.92, round: 0.1, color: "steel" });
-            solid_can(#{ x: x, y: 0.5, z: z, w: 0.86, h: 0.14, color: "steel2" });
-            let full = if ready { 0.36 + wave(4.0, x) * 0.03 } else { 0.14 };
-            solid_can(#{ x: x, y: 0.56 + full / 2, z: z, w: 0.62, h: full, color: n.color, look: "jelly" });
-            solid_can(#{ x: x, y: 0.85, z: z, w: 0.7, h: 0.6, color: fade("glass", 0.28), look: "jelly" });
-            solid_ball(#{ x: x, y: 1.15, z: z, w: 0.72, h: 0.34, color: "steel2" });
-            solid_ball(#{ x: x, y: 1.36, z: z, size: 0.16, color: if ready { "green" } else { "mark" }, look: "glow" });
+            if model("mixer " + n.color) { build_mixer(n.color); end_model(); }
+            solid_model("mixer " + n.color, #{ x: x, y: 0, z: z });
+            // Its goo bulges under the glass and is stirred once everything it takes comes in
+            let full = if ready { 0.56 + wave(4.0, x) * 0.03 } else { 0.14 }; let spin = if ready { this.time * 150.0 } else { 0.0 };
+            solid_ball(#{ x: x, y: 0.54, z: z, w: 0.64, h: full, color: mix(n.color, "ink", 0.08) });
+            for k in 0..2 { solid_block(#{ x: x, y: 0.55 + full * 0.5, z: z, w: 0.46, h: 0.05, d: 0.08, round: 0.02, turn: spin + k * 90, color: "light" }); }
+            solid_ball(#{ x: x, y: 0.55, z: z, w: 0.74, h: 0.84, color: fade("glass", 0.12), look: "jelly" });
+            solid_can(#{ x: x, y: 0.99, z: z, w: 0.17, h: 0.08, round: 0.02, color: "steel2" });
+            solid_ball(#{ x: x, y: 1.06, z: z, size: 0.15, color: if ready { "green" } else { "mark" }, look: "glow" });
             // The colors it takes, on its front
             let t = n.takes;
             for k in 0..t.len() { mark(t[k], x + (k - (t.len() - 1) / 2.0) * 0.38, 0.23, z + 0.47); }
         }
         _ => {
             mark(n.color, x, 0.27, z + 0.48);
-            // An open crate that fills with goo
-            solid_block(#{ x: x, y: 0.05, z: z, w: 0.9, h: 0.1, d: 0.9, color: "junk", look: "wood" });
-            for s in [[-1, 0], [1, 0], [0, -1], [0, 1]] { solid_block(#{ x: x + s[0] * 0.42, y: 0.28, z: z + s[1] * 0.42, w: if s[0] == 0 { 0.92 } else { 0.1 }, h: 0.46, d: if s[0] == 0 { 0.1 } else { 0.92 }, color: "junk", look: "wood" }); }
-            for s in [[-1, 0], [1, 0], [0, -1], [0, 1]] { solid_block(#{ x: x + s[0] * 0.42, y: 0.54, z: z + s[1] * 0.42, w: if s[0] == 0 { 0.98 } else { 0.14 }, h: 0.08, d: if s[0] == 0 { 0.14 } else { 0.98 }, color: n.color }); }
+            // An open box that fills with goo
+            if model("box " + n.color) { build_box(n.color); end_model(); }
+            solid_model("box " + n.color, #{ x: x, y: 0, z: z });
             let some = if this.phase == "play" { 0 } else { this.packed };
             if some > 0 { solid_goo(#{ name: "crate" + i, x: x, y: 0.1 + min(some, 6) * 0.045, z: z, w: 0.74, h: 0.72, color: n.color, mood: "joy" }); }
             else { solid_ball(#{ x: x, y: 0.12, z: z, w: 0.62, h: 0.22, color: mix(n.color, "junk", 0.25), look: "jelly" }); }

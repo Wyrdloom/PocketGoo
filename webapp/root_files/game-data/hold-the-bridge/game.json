@@ -3,24 +3,34 @@
  "order": 4,
  "icon": "shield",
  "category": "Arcade",
- "description": "Hold back a huge red crowd, and break gates for help. Four bridges, a story, and long nights without end.",
+ "description": "Every goo throws, and every goo counts. Hold back a huge red crowd and swing the gates. Four bridges, a story, and endless nights.",
  "keywords": "bridge, gates, crowd, army, numbers, swipe, shooter, defense, defend, story, levels, endless, 3d",
  "how": [
-  "Slide your finger to move left and right. Your goos throw by themselves, and the more of you there are, the more they throw.",
-  "Stand in the middle to hold back the red crowd. One throw pops a goo, but a hat has to be knocked off first. They run when they're far away, and three times in every stand they all rush at once.",
-  "Stand on the left for signs. A few throws open the little gate. A blue sign brings goos, and more when there are more of you. A red one takes them, unless you hit it until it turns good.",
-  "Stand on the right to break gates. The number is how much a gate can still take, and what's behind it is yours: more goos, bigger throws, or twice as many of you.",
-  "Captains and kings show what they can still take. When a king's shadow falls on you, get out before he lands, and hit back while he's dizzy.",
-  "You have three walls. When one falls, you go back to the next. Keep all three for three stars."
+  "Slide your finger to move left and right. Every goo you see throws its own berries, straight ahead from where it stands.",
+  "Stand in the middle to hold back the red crowd. Whoever gets to you takes one of your goos along, one for one. A hat has to be knocked off before its goo can pop.",
+  "On each side is a gate with a number. Hit it until it swings round: its signs come to you, and the gate holds back half of the crowd until they push it shut again.",
+  "Touch a sign to take what it says. Berries make its number better. A red one takes goos away, unless you hit it until it turns blue.",
+  "Captains and kings have a number too. Each goo they pop takes one off it, like each berry. When a king's shadow falls on you, get out before he lands, and hit back while he's dizzy.",
+  "On one stand of each bridge a big ladle throws goos, and they run by themselves. Slide it to the sign that makes the most of them. A rope takes many pushes, and then all of them come through at once.",
+  "On another stand the squad runs by itself. Steer it through the better of two signs, round the rocks and the red crowds. Push a rope away and you get what's behind it, but each moment there costs goos. At the end you meet the last crowd, one for one.",
+  "Only when your last goo is popped is it over, and even then you can go on from there. The fewer you lose, the more stars you get."
  ],
  "tips": [
-  "Every sixth sign in a row turns gold and brings three times as many.",
-  "A gate marked x2 doubles your goos, so break it when you have many.",
-  "Break a gate while there's a gap in the crowd. There's always another behind it, but each takes more than the last.",
-  "Throws bend a little to whoever is closest, but only so far, so follow the crowd from side to side.",
-  "The finer the hat, the more throws it takes: a beanie two, a helmet three, a top hat four. Shields take five, so go around them first.",
-  "Boom clears the nine closest rows. Save that gate for when they're near.",
-  "If the last wall falls, you can go on from right there for one star."
+  "A barrel in the crowd bursts when its number is gone and takes everybody around it along. Leave it, and it bursts among your goos.",
+  "Friends in a cage join you when you break it in time. A pink arch doubles every row that walks through, so pop it first.",
+  "Some signs bring a friend who stays: one throws melons over the front rows, one blows cold, and one rolls balls. Drop folds the bridge down behind the gates, so wait until it's crowded there.",
+  "With the ladle, go for a rope while the crowd is far away. Nobody comes through until it snaps, and other signs come up every ten seconds.",
+  "The quick ones with horns leap over the rest and nobody turns to meet them. Aim the ladle at their lane, or your goos have to pop them up close.",
+  "On a run, a sign with x is worth more the more goos you have. A rope gives way sooner to many, so take +12 first and the rope later.",
+  "Every few seconds some run ahead of the crowd. Be back in the middle in time to pop them, or turn the gate on their side. The longer nobody throws at the crowd, the more of them run.",
+  "A turned gate holds back only its own half of the crowd. Turn both, and nobody gets through for a while.",
+  "A gate asks for a few seconds of your throws. It gets stiff while you stand before it, and loosens while you're away, so go from one to the other.",
+  "The left gate is quick, with small numbers. The right one takes longer and hides more.",
+  "The finer the hat, the more berries it takes: a beanie two, a helmet three, a top hat four. Shields take five, so pop those beside them first.",
+  "With more than forty goos they stand on each other's heads, and throw bigger berries that go through as many.",
+  "Boom pops the closest of the crowd, so take it when they're near. x2 is worth most when you have many.",
+  "Whoever gets past you turns round at the wall and comes from behind, so dodging only helps for a moment.",
+  "If your last goo pops, you can go on from right there for one star."
  ],
  "keys": "Move with the left and right arrow keys, or A and D. M opens the map.",
  "pad_how": "Move with the stick or the D-pad. B opens the map.",
@@ -100,7 +110,12 @@
   "mended": "#22b8c9",
   "double": "#d934c8",
   "hot": "#ff9a3a",
-  "popped": "#ff7a70"
+  "popped": "#ff7a70",
+  "berry": "#ffd23a",
+  "deep_gold": "#c98500",
+  "fizz": "#ff9d2e",
+  "melon": "#4fbf5a",
+  "arch": "#ff4d6d"
  },
  "sounds": {
   "lift": {
@@ -193,6 +208,41 @@
    "to": 360,
    "time": 0.08,
    "volume": 0.16
+  },
+  "swing": {
+   "wave": "triangle",
+   "from": 160,
+   "to": 420,
+   "time": 0.35,
+   "volume": 0.3
+  },
+  "creak": {
+   "wave": "triangle",
+   "from": 380,
+   "to": 130,
+   "time": 0.35,
+   "volume": 0.25
+  },
+  "tick": {
+   "wave": "sine",
+   "from": 760,
+   "to": 900,
+   "time": 0.04,
+   "volume": 0.1
+  },
+  "splat": {
+   "wave": "triangle",
+   "from": 320,
+   "to": 90,
+   "time": 0.1,
+   "volume": 0.28
+  },
+  "boom": {
+   "wave": "triangle",
+   "from": 210,
+   "to": 45,
+   "time": 0.4,
+   "volume": 0.4
   }
  },
  "recipe": {
@@ -249,461 +299,329 @@
   "stands": [
    {
     "name": "First Feet",
-    "crowd": "r8 .5 r11 .5 r13 .4 r14 .4 b6 .4 r18",
-    "gates": [
-     "60:5",
-     "110:10",
-     "210:12",
-     "380:15"
-    ],
-    "tough": 2.66,
-    "signs": 1,
-    "goos": 3,
-    "grow": 10,
-    "latch": 3,
-    "pace": 0.721
+    "crowd": "r8 .5 r11 .5 r13 .4 r14 .4 b8 .4 r14 .3 b11 .3 r14",
+    "goos": 7,
+    "pace": 0.79,
+    "left": "7/19 1 1 1 1 2",
+    "right": "",
+    "captain": 25,
+    "old": 1
    },
    {
     "name": "The Gate",
-    "crowd": "r8 .5 r11l .4 r11g .5 r14 .5 b7 .4 r14 b7",
-    "gates": [
-     "30:10",
-     "60:12",
-     "100:big",
-     "190:15",
-     "350:20"
-    ],
-    "tough": 6.23,
-    "signs": 1,
-    "goos": 3,
-    "grow": 24,
-    "latch": 3,
-    "pace": 0.993
+    "crowd": "r10 .5 r14l .4 r14g .5 r18 .5 b9 .4 r18 b9",
+    "goos": 8,
+    "pace": 0.924,
+    "left": "8/20 1 1 1 1 2",
+    "right": "24/26 3 4 boom:8 5 big:8 6",
+    "captain": 30,
+    "old": 2
    },
    {
     "name": "Both Sides",
-    "crowd": "r11 .4 r11e .4 r14 .4 r8m r8e .4 C b8 .4 r14 .3 b8e b8m",
-    "gates": [
-     "40:10",
-     "70:12",
-     "140:sticky",
-     "250:18",
-     "470:25"
-    ],
-    "tough": 4.07,
-    "signs": 1,
-    "goos": 4,
-    "grow": 21,
-    "latch": 6,
-    "pace": 0.928
+    "crowd": "r14 .4 r14e .4 r18 .4 r10m r10e .4 C b10 .4 r18 .3 b10e b10m",
+    "goos": 8,
+    "pace": 1.1,
+    "left": "9/21 1 1 1 1 2",
+    "right": "28/27 3 4 big:8 5 slow:6 6",
+    "captain": 35,
+    "old": 3
+   },
+   {
+    "name": "The Big Ladle",
+    "goos": 40,
+    "tip": "Slide to a sign. Ropes snap when enough push",
+    "launch": {
+     "every": 0.75,
+     "reds": "3x10 5x10 q3x2 8x10 11x10 q4x3 7x8 14x10 q4x3 9x6 17x10 q5x4 60",
+     "hands": "2 4 2 | 4 r25:6 2 | 2 2 4 | r25:6 2 2 | 4 2 2 | 2 r30:8 2 | 2 2 4"
+    },
+    "pace": 1.55
    },
    {
     "name": "Quick Feet",
-    "crowd": "r11 .8 q4 .5 r14 .8 q6 .4 b8 .7 q7 .3 r14 .8 q8 b11",
-    "gates": [
-     "40:10",
-     "70:boom",
-     "140:15",
-     "250:big",
-     "470:20",
-     "870:25"
-    ],
-    "tough": 2.9,
-    "signs": 1,
-    "goos": 4,
-    "grow": 24,
-    "latch": 6,
-    "pace": 0.969
+    "crowd": "r14 .8 q4 B .5 r18 .8 q8 B .4 b10 .7 q9 .3 r18 B .8 q10 b14",
+    "goos": 8,
+    "pace": 0.88,
+    "left": "10/22 1 1 1 1 2",
+    "right": "32/28 3 4 big:8 5 big:8 6",
+    "captain": 40,
+    "old": 4,
+    "tip": "Burst a barrel, and all around it pop"
    },
    {
     "name": "Left, Right",
-    "crowd": "r11l .2 r11g .3 b8l .3 b8g .4 r14o r11e .4 C b11 .3 b11l .2 b11g .4 b14",
-    "gates": [
-     "50:12",
-     "90:wall",
-     "170:15",
-     "320:boom",
-     "590:20",
-     "1080:30"
-    ],
-    "tough": 3.01,
-    "signs": 1,
-    "goos": 5,
-    "grow": 14,
-    "latch": 6,
-    "pace": 0.837
+    "crowd": "r12l .2 r12g B .3 b9l .3 b9g .4 r15o B r12e .4 C b12 .3 b12l .2 b12g .4 b15",
+    "goos": 8,
+    "pace": 0.963,
+    "left": "11/23 1 1 1 1 2",
+    "right": "36/29 3 4 slow:6 5 slow:6 6",
+    "captain": 45,
+    "old": 5
+   },
+   {
+    "name": "Run For It",
+    "goos": 8,
+    "charge": "+6/-3 -4/+8 o-1.4 +6/r24:2 l8 x2/+20 -9/+12 o1.2 g14 r70:2/+15 +10/-12 o0 r99:2/+25 l20 -20/+18 K215",
+    "tip": "Run through the better sign",
+    "pace": 1.05
    },
    {
     "name": "Captain Thud",
-    "crowd": "r14 .4 b11 .4 q6 .4 b14 .6 K .5 b14 .3 r14",
-    "gates": [
-     "50:12",
-     "90:big",
-     "170:15",
-     "320:20",
-     "590:big",
-     "1080:30"
-    ],
-    "tough": 5.91,
-    "signs": 1,
-    "goos": 5,
-    "king": 29900,
-    "grow": 22,
-    "latch": 9,
-    "pace": 1.106
+    "crowd": "r15 .4 b12 .4 q7 .4 b15 .6 K .5 b15 .3 r15",
+    "goos": 11,
+    "king": 350,
+    "pace": 0.651,
+    "left": "12/24 1 1 1 1 2",
+    "right": "40/30 3 4 boom:8 5 big:8 6",
+    "captain": 50,
+    "old": 6
    },
    {
     "name": "Hard Hats",
-    "crowd": "r14 .5 b7 .4 a3 .5 b14 .4 a4 .5 b14 .4 a6 .4 b14 a4",
-    "gates": [
-     "60:15",
-     "110:big",
-     "210:18",
-     "380:boom",
-     "700:25",
-     "1300:30"
-    ],
-    "tough": 3.0,
-    "signs": 1,
-    "goos": 6,
-    "grow": 25,
-    "latch": 12,
-    "pace": 0.969
+    "crowd": "r15 .5 b8 F .4 a3 .5 b15 .4 a4 F .5 b15 .4 a7 .4 b15 a4",
+    "goos": 10,
+    "pace": 0.942,
+    "left": "13/25 1 1 1 1 2",
+    "right": "44/31 3 4 big:8 5 slow:6 6",
+    "captain": 55,
+    "old": 7,
+    "tip": "Hit a cage to free the friends inside"
    },
    {
     "name": "Hats and Heels",
-    "crowd": "r11 .6 q6 .4 b11 a3 .7 q7 .3 b14l a4 C .6 q8 .3 b14g a6 .4 b14",
-    "gates": [
-     "60:15",
-     "110:sticky",
-     "210:20",
-     "380:big",
-     "700:25",
-     "1300:35"
-    ],
-    "tough": 3.26,
-    "signs": 1,
-    "goos": 6,
-    "grow": 27,
-    "latch": 12,
-    "reds": 6,
-    "pace": 0.891
+    "crowd": "r14 .6 q8 F .4 b14 a3 B .7 q9 .3 b18l a4 F C .6 q10 .3 b18g a8 .4 b18",
+    "goos": 10,
+    "pace": 0.946,
+    "left": "14/26 1 1 1 -5 1 2",
+    "right": "48/32 4 5 big:8 6 big:8 7",
+    "captain": 60,
+    "old": 8
    },
    {
     "name": "Checkers",
-    "crowd": "r14o .3 b11e .3 a4m .4 b14o a4e .4 q7 .3 b14 C .3 a7o .3 b18 a6e",
-    "gates": [
-     "70:18",
-     "130:boom",
-     "240:22",
-     "440:big",
-     "820:30",
-     "1520:40"
-    ],
-    "tough": 3.65,
-    "signs": 1,
-    "goos": 6,
-    "grow": 24,
-    "latch": 12,
-    "reds": 6,
-    "pace": 0.909
+    "crowd": "r18o .3 b14e .3 a4m B .4 b18o a4e F .4 q9 .3 b18 B C .3 a9o .3 b22 a8e",
+    "goos": 11,
+    "pace": 1.28,
+    "left": "15/27 1 1 1 -6 1 2",
+    "right": "52/33 4 5 slow:6 6 slow:6 7",
+    "captain": 65,
+    "old": 9
+   },
+   {
+    "name": "Rope Trick",
+    "tip": "A red sign pops your goos. Slide away",
+    "goos": 50,
+    "launch": {
+     "every": 0.72,
+     "slide": 2,
+     "reds": "6x10 q4x3 10x12 q5x3 15x10 8x6 q6x4 19x10 60 q6x4 10x6 22x10 80 q7x4 25x8",
+     "hands": "4 2 2 | - r30:8 2 | 2 - 4 | r30:9 2 - | - 2 5 | 5 2 - | 2 5 2"
+    },
+    "pace": 1.05
    },
    {
     "name": "The Long Walk",
-    "crowd": "r22 .3 b18 .3 b22 .3 a6 C .3 b22 .2 a7 C .3 b22 a6",
-    "gates": [
-     "70:18",
-     "130:big",
-     "240:22",
-     "440:sticky",
-     "820:30",
-     "1520:40",
-     "2810:boom",
-     "3090:double"
-    ],
-    "tough": 3.58,
-    "signs": 1,
-    "goos": 6,
-    "grow": 33,
-    "latch": 12,
-    "reds": 6,
-    "pace": 0.929
+    "crowd": "r11 .3 b9 .3 b11 .3 a3 C .3 b11 .2 a4 C .3 b11 a3",
+    "goos": 12,
+    "pace": 0.77,
+    "left": "16/28 1 1 1 -6 1 2",
+    "right": "56/34 4 5 boom:8 6 big:8 7 double",
+    "captain": 70,
+    "old": 10,
+    "arch": 1.0,
+    "tip": "Break the arch, or it doubles them"
    },
    {
     "name": "Squeeze",
-    "crowd": "b11l .2 b11g .3 a6l .2 a6g .3 b14 .3 a7e .4 q8 C .3 b18 a6 .3 a7l .2 a7g",
-    "gates": [
-     "80:20",
-     "150:wall",
-     "270:25",
-     "510:big",
-     "940:35",
-     "1730:45"
-    ],
-    "tough": 3.69,
-    "signs": 1,
-    "goos": 7,
-    "grow": 25,
-    "latch": 12,
-    "reds": 6,
-    "pace": 0.863
+    "crowd": "b7l .2 b7g .3 a4l .2 a4g B .3 b9 .3 a5e .4 q5 C .3 b12 F a4 .3 a5l .2 a5g",
+    "goos": 13,
+    "pace": 0.734,
+    "left": "17/29 1 1 1 -6 1 2",
+    "right": "60/35 4 5 big:8 6 slow:6 7 double",
+    "captain": 75,
+    "old": 11,
+    "arch": 1.0
+   },
+   {
+    "name": "Rolling Along",
+    "goos": 10,
+    "charge": "-4/+8 m +6/+12 g10 r40:3/+14 o-1.6,0.4 -12/+20 l16 +15/r90:2 m +25/-20 o1.4 -15/x2 g30 -40/+20 m K263",
+    "pace": 1.1
    },
    {
     "name": "Duchess Ember",
-    "crowd": "r14 .3 b14 .4 a6 .4 b14 .6 K .5 q8 .4 a8 .3 b14",
-    "gates": [
-     "80:20",
-     "150:big",
-     "270:25",
-     "510:30",
-     "940:big",
-     "1730:45"
-    ],
-    "tough": 4.22,
-    "signs": 1,
-    "goos": 7,
-    "king": 36900,
-    "grow": 28,
-    "latch": 12,
-    "reds": 6,
-    "pace": 1.013
+    "crowd": "r18 .3 b18 .4 a8 .4 b18 .6 K .5 q10 .4 a10 .3 b18",
+    "goos": 14,
+    "king": 600,
+    "pace": 1.005,
+    "left": "18/30 1 1 1 -7 1 2",
+    "right": "64/36 4 5 big:8 6 big:8 7 double",
+    "captain": 80,
+    "old": 12
    },
    {
     "name": "Shields",
-    "crowd": "r11 .4 s1 b11 .5 a4 .4 s2 .4 b14 C .4 a6 .3 s2 b14 .4 a7",
-    "gates": [
-     "80:20",
-     "150:big",
-     "270:25",
-     "510:boom",
-     "940:35",
-     "1730:50"
-    ],
-    "tough": 2.96,
-    "signs": 2,
-    "goos": 8,
-    "grow": 28,
-    "latch": 15,
-    "reds": 6,
-    "pace": 1.176
+    "crowd": "r14 .4 s1 b14 .5 a4 .4 s2 .4 b18 C .4 a8 .3 s2 b18 .4 a9",
+    "goos": 15,
+    "pace": 1.064,
+    "left": "19/31 1 1 1 -7 1 2",
+    "right": "68/37 arc 5 slow:6 6 slow:6 7 double",
+    "captain": 85,
+    "old": 13,
+    "tip": "Melons: a friend who throws over them"
    },
    {
     "name": "Behind the Shields",
-    "crowd": "s2 .3 b14 .5 s2 a4 .5 b14 .3 q8 .4 s3 .3 C a7 .3 b14 .3 s2 a6",
-    "gates": [
-     "90:20",
-     "170:sticky",
-     "310:28",
-     "570:big",
-     "1050:38",
-     "1950:50"
-    ],
-    "tough": 2.77,
-    "signs": 2,
-    "goos": 8,
-    "grow": 28,
-    "latch": 15,
-    "reds": 6,
-    "pace": 0.896
+    "crowd": "s2 .3 b18 .5 s2 F a4 .5 b18 .3 q10 B .4 s3 .3 C a9 .3 b18 .3 s2 a8",
+    "goos": 16,
+    "pace": 1.056,
+    "left": "20/32 1 1 1 -7 1 2",
+    "right": "72/38 arc 5 boom:8 6 big:8 7 double",
+    "captain": 90,
+    "old": 14
    },
    {
     "name": "Cold Feet",
-    "crowd": "b14 .5 q8 .4 s2 .4 a7 .7 q11 .3 C b14 a4 .7 q11 .3 s3 .3 a8",
-    "gates": [
-     "90:22",
-     "170:boom",
-     "310:30",
-     "570:big",
-     "1050:40",
-     "1950:55",
-     "2140:double"
-    ],
-    "tough": 2.69,
-    "signs": 2,
-    "goos": 8,
-    "grow": 42,
-    "latch": 15,
-    "reds": 6,
-    "pace": 0.87
+    "crowd": "b15 .5 q9 .4 s2 .4 a8 F .7 q12 .3 C b15 a4 .7 q12 .3 s3 .3 a9",
+    "goos": 17,
+    "pace": 0.96,
+    "left": "21/33 1 1 1 -8 1 2",
+    "right": "76/39 4 5 big:8 6 slow:6 7 double",
+    "captain": 95,
+    "old": 15,
+    "arch": 0.9
+   },
+   {
+    "name": "Thin Ice",
+    "goos": 60,
+    "launch": {
+     "every": 0.7,
+     "slide": 2,
+     "reds": "7x10 q5x3 12x12 q6x4 18x10 9x6 22x10 80 q7x4 10x6 26x10 q8x4 12x6 30x8 99",
+     "hands": "2 4 - | - 2 r35:9 | 5 - 2 | - 5 2 | 2 - 5 | r35:10 2 - | - 2 5"
+    },
+    "pace": 0.92
    },
    {
     "name": "Slippery",
-    "crowd": "a7o .3 s2 .4 b18 .3 q7e q7m .3 a7 .3 C s3 b14 .3 a8o a7e .3 b18",
-    "gates": [
-     "100:22",
-     "180:big",
-     "340:32",
-     "630:wall",
-     "1170:42",
-     "2170:60"
-    ],
-    "tough": 3.74,
-    "signs": 2,
-    "goos": 9,
-    "grow": 28,
-    "latch": 15,
-    "reds": 6,
-    "pace": 1.144
+    "crowd": "a9o .3 s2 .4 b22 .3 q9e q9m .3 a9 .3 C s3 b18 .3 a10o a9e .3 b22",
+    "goos": 18,
+    "pace": 1.251,
+    "left": "22/34 1 1 1 -8 1 2",
+    "right": "80/40 5 drop:4 big:8 drop:4 big:8 8 double",
+    "captain": 100,
+    "old": 16,
+    "tip": "Drop: the bridge folds down for a bit"
    },
    {
     "name": "The White Wall",
-    "crowd": "s2 .3 s2 b11 .3 a7 .3 s3 .3 b18 C a6 .3 s4 .3 a8 C .3 s3 b14",
-    "gates": [
-     "100:25",
-     "180:boom",
-     "340:34",
-     "630:big",
-     "1170:46",
-     "2170:65",
-     "4010:sticky"
-    ],
-    "tough": 2.97,
-    "signs": 2,
-    "goos": 9,
-    "grow": 27,
-    "latch": 15,
-    "reds": 6,
-    "pace": 1.002
+    "crowd": "s2 .3 s2 b14 B .3 a9 .3 s3 .3 b22 C a8 B .3 s4 .3 a10 C .3 s3 b18",
+    "goos": 19,
+    "pace": 0.958,
+    "left": "23/35 1 1 1 -8 1 2",
+    "right": "84/41 5 drop:4 slow:6 7 arc 8 double",
+    "captain": 105,
+    "old": 17
+   },
+   {
+    "name": "Mind the Post",
+    "goos": 12,
+    "charge": "~+8/-5 o0.6 r40:3/+12 m -10/+16 l18 ~x2/+30 o-1.6,1.6 +30/r140:2 g24 -20/+25 m ~+40/-30 l30 r250:2/+60 K314",
+    "pace": 0.87
    },
    {
     "name": "Old Rime",
-    "crowd": "b14 .3 s2 .4 a7 .4 b14 .6 K .5 s3 .3 a8 .3 b14",
-    "gates": [
-     "110:25",
-     "200:big",
-     "380:36",
-     "700:45",
-     "1290:big",
-     "2380:65"
-    ],
-    "tough": 6.09,
-    "signs": 2,
-    "goos": 9,
-    "king": 76200,
-    "grow": 27,
-    "latch": 15,
-    "reds": 6,
-    "pace": 1.167
+    "crowd": "b18 .3 s2 .4 a9 F .4 b18 .6 K .5 s3 .3 a10 .3 b18",
+    "goos": 20,
+    "king": 850,
+    "pace": 1.191,
+    "left": "24/36 1 1 1 -9 1 2",
+    "right": "88/42 5 6 boom:8 7 big:8 8 double",
+    "captain": 110,
+    "old": 18
    },
    {
     "name": "Lights Out",
-    "crowd": "b18 .3 a7 .4 t1 .4 s2 b14 C .4 q11 .3 t2 .3 a8 C .3 b18 t2",
-    "gates": [
-     "110:25",
-     "200:big",
-     "380:38",
-     "700:boom",
-     "1290:52",
-     "2380:70"
-    ],
-    "tough": 2.76,
-    "signs": 2,
-    "goos": 10,
-    "grow": 25,
-    "latch": 18,
-    "reds": 5,
-    "pace": 1.136
+    "crowd": "b22 .3 a9 .4 t1 .4 s2 b18 C .4 q14 .3 t2 .3 a10 C .3 b22 t2",
+    "goos": 21,
+    "pace": 1.107,
+    "left": "25/37 1 flip:6 1 flip:8 1 2",
+    "right": "92/43 5 6 big:8 7 slow:6 8 double",
+    "captain": 115,
+    "old": 19,
+    "tip": "Some signs turn. Take them when blue"
    },
    {
     "name": "Everybody",
-    "crowd": "r11 .9 q6 .3 b11 a6 s2 .4 t2 .3 b14o C b14e .3 a8 .3 q11 .3 t3 C .3 s3 a7",
-    "gates": [
-     "120:28",
-     "220:sticky",
-     "410:40",
-     "760:big",
-     "1410:55",
-     "2600:75",
-     "2860:double"
-    ],
-    "tough": 4.4,
-    "signs": 2,
-    "goos": 10,
-    "grow": 40,
-    "latch": 18,
-    "reds": 5,
-    "pace": 1.021
+    "crowd": "r14 .9 q8 .3 b14 a8 s2 B .4 t2 .3 b18o C b18e .3 a10 .3 q14 .3 t3 C .3 s3 a9",
+    "goos": 22,
+    "pace": 1.469,
+    "left": "26/38 1 flip:7 1 -9 1 2",
+    "right": "96/44 ice 6 big:8 7 big:8 8 double",
+    "captain": 120,
+    "old": 20
    },
    {
     "name": "No Room",
-    "crowd": "b22 .2 a8 .2 b22 .2 s3 C .2 a8 .2 t3 .2 C b22 .2 a8 t3",
-    "gates": [
-     "130:28",
-     "240:boom",
-     "440:42",
-     "820:big",
-     "1520:58",
-     "2820:80",
-     "5210:boom",
-     "5730:double"
-    ],
-    "tough": 1.68,
-    "signs": 2,
-    "goos": 10,
-    "grow": 33,
-    "latch": 18,
-    "reds": 5,
-    "pace": 0.907
+    "crowd": "b16 .2 a6 .2 b16 .2 s3 C .2 a6 F .2 t3 .2 C b16 .2 a6 t3",
+    "goos": 24,
+    "pace": 0.91,
+    "left": "27/39 1 1 1 -10 1 2",
+    "right": "100/45 arc 6 slow:6 7 slow:6 8 double",
+    "captain": 125,
+    "old": 21,
+    "arch": 0.9
+   },
+   {
+    "name": "The Last Ladle",
+    "goos": 70,
+    "launch": {
+     "every": 0.68,
+     "slide": 3,
+     "reds": "9x10 q6x4 15x12 q7x4 22x10 11x6 28x10 100 q8x5 12x6 33x10 q9x5 15x6 38x8 130",
+     "hands": "5 - 2 | - r40:10 2 | 2 - 5 | 5 2 - | - 5 2 | 2 - r40:10 | r35:9 2 - | - 5 2"
+    },
+    "pace": 0.83
    },
    {
     "name": "Stampede",
-    "crowd": "b8 .9 q8 .4 b14 .5 q11 .4 a7 .5 q11 .3 s2 t2 .4 C q14 .4 a8 .4 q14 .3 t3 a7",
-    "gates": [
-     "130:30",
-     "240:sticky",
-     "440:44",
-     "820:big",
-     "1520:60",
-     "2820:85",
-     "3100:double"
-    ],
-    "tough": 3.96,
-    "signs": 2,
-    "goos": 11,
-    "grow": 40,
-    "latch": 18,
-    "reds": 5,
-    "pace": 1.11
+    "crowd": "b10 .9 q10 .4 b18 .5 q14 B .4 a9 .5 q14 .3 s2 t2 B .4 C q18 .4 a10 .4 q18 .3 t3 a9",
+    "goos": 26,
+    "pace": 1.503,
+    "left": "28/40 1 1 1 roll 1 2",
+    "right": "104/46 ice 6 boom:8 7 big:8 8 double",
+    "captain": 130,
+    "old": 22,
+    "tip": "More friends wait on the right"
    },
    {
-    "name": "One Last Wall",
-    "crowd": "a7 .2 s3 .3 b22 .2 a8 .2 t3 .3 C s3 .3 q11 .2 a8 .2 t4 .3 C s4 .2 t3",
-    "gates": [
-     "140:30",
-     "260:wall",
-     "480:46",
-     "890:big",
-     "1640:64",
-     "3030:90",
-     "3330:double"
-    ],
-    "tough": 1.61,
-    "signs": 2,
-    "goos": 11,
-    "grow": 33,
-    "latch": 18,
-    "reds": 5,
-    "pace": 0.82
+    "name": "One Last Push",
+    "crowd": "a8 .2 s3 .3 b24 .2 a9 B .2 t3 .3 C s3 .3 q12 .2 a9 B .2 t4 .3 C s4 .2 t3",
+    "goos": 28,
+    "pace": 1.024,
+    "left": "29/41 1 flip:9 1 -10 1 2",
+    "right": "108/47 roll arc big:8 7 slow:6 8 double",
+    "captain": 135,
+    "old": 23,
+    "arch": 0.8
+   },
+   {
+    "name": "All Together",
+    "goos": 14,
+    "charge": "~-6/+10 m r50:3/+14 o-1.2 ~-15/+20 g24 +30/r130:2 m -25/+30 o-1.8,0.2 l30 ~x2/-40 m +60/r300:2 g40 K366",
+    "pace": 1.04
    },
    {
     "name": "General Gloam",
-    "crowd": "b18 .3 a7 .3 t2 .3 s2 b14 .6 K .5 q11 .3 a8 .3 t4 .3 b18",
-    "gates": [
-     "150:32",
-     "280:big",
-     "510:48",
-     "950:60",
-     "1760:big",
-     "3250:100"
-    ],
-    "tough": 5.87,
-    "signs": 2,
-    "goos": 12,
-    "king": 101300,
-    "grow": 26,
-    "latch": 18,
-    "reds": 5,
-    "pace": 1.248
+    "crowd": "b22 .3 a9 F .3 t2 .3 s2 b18 B .6 K .5 q14 .3 a10 F .3 t4 .3 b22",
+    "goos": 30,
+    "king": 1100,
+    "pace": 1.304,
+    "left": "30/42 1 1 1 -11 1 2",
+    "right": "112/48 arc drop:4 big:8 8 roll 9 double",
+    "captain": 140,
+    "old": 24
    }
   ],
   "tale": {
@@ -739,13 +657,13 @@
      "Hit one and see. The number says how much more it can take."
     ]
    ],
-   "s4": [
+   "s5": [
     [
      "truss",
      "Horns on the bridge! Those are quick. When you see a gap in the crowd, look behind it."
     ]
    ],
-   "s6": [
+   "s8": [
     [
      "thud",
      "I'm Captain Thud! I was told to walk to the end of this bridge, so I'm walking."
@@ -755,7 +673,7 @@
      "When his shadow falls on you, go somewhere else. If he misses, he's dizzy, and then every throw counts twice."
     ]
    ],
-   "w6": [
+   "w8": [
     [
      "thud",
      "Ow. Nobody told me about ow."
@@ -765,7 +683,7 @@
      "One bridge safe, three to go. The next is a long walk. Bring a hat."
     ]
    ],
-   "s7": [
+   "s9": [
     [
      "truss",
      "Sunset Bridge. They found helmets somewhere."
@@ -783,7 +701,7 @@
      "Nobody! I'm just walking."
     ]
    ],
-   "s12": [
+   "s16": [
     [
      "ember",
      "So you're the one my crowd keeps bouncing off. I'm Duchess Ember, and I never strike once."
@@ -793,7 +711,7 @@
      "She means twice. Keep moving!"
     ]
    ],
-   "w12": [
+   "w16": [
     [
      "ember",
      "My cape is singed. My own cape!"
@@ -811,7 +729,7 @@
      "Oh. We were told it was nothing."
     ]
    ],
-   "s13": [
+   "s17": [
     [
      "truss",
      "Frost Bridge. Those in front have shields now. Stand to the side that has none."
@@ -821,7 +739,7 @@
      "I drew the soup on mine. Now everybody wants one."
     ]
    ],
-   "s18": [
+   "s24": [
     [
      "rime",
      "I am Old Rime. I have stood on this bridge for a hundred winters."
@@ -835,7 +753,7 @@
      "That's rather the point. You will be too."
     ]
    ],
-   "w18": [
+   "w24": [
     [
      "rime",
      "A hundred winters... and nobody ever asked if I was cold."
@@ -845,7 +763,7 @@
      "I told the others about the soup. Some of them are walking slower."
     ]
    ],
-   "s19": [
+   "s25": [
     [
      "truss",
      "The last one, Gloom Bridge. The General is over there, and he only knows one word."
@@ -859,7 +777,7 @@
      "Forward."
     ]
    ],
-   "s24": [
+   "s32": [
     [
      "gloam",
      "Forward."
@@ -909,7 +827,7 @@
      "See the big one with a number? That's a captain. He takes a lot of hitting, so don't leave him for last."
     ]
    ],
-   "s8": [
+   "s10": [
     [
      "truss",
      "The King painted some of my signs red. Those send goos away!"
@@ -921,6 +839,44 @@
     [
      "truss",
      "Hit one enough and it comes right again."
+    ]
+   ],
+   "s4": [
+    [
+     "truss",
+     "The crew took the town's biggest soup ladle and put wheels on it."
+    ],
+    [
+     "you",
+     "What does it throw?"
+    ],
+    [
+     "truss",
+     "Volunteers. Send them through my signs, and more come out. A rope only holds until enough of them push."
+    ]
+   ],
+   "s7": [
+    [
+     "truss",
+     "Enough standing about. Their camp is up ahead, so let's run at it!"
+    ],
+    [
+     "you",
+     "How many are there?"
+    ],
+    [
+     "truss",
+     "Fewer than us, if you pick the right signs."
+    ]
+   ],
+   "s20": [
+    [
+     "dibs",
+     "I put my own signs up, to help. The red ones may be the wrong way round."
+    ],
+    [
+     "truss",
+     "They are. Keep the ladle away from those!"
     ]
    ]
   },
@@ -982,6 +938,592 @@
      "cape"
     ]
    }
-  }
+  },
+  "nights": [
+   {
+    "name": "",
+    "crowd": "s2 .3 s2 .5 b18 F a4 .5 q10 .3 b18 B .4 s3 .3 C b18 .3 s2 .3 a9 a8",
+    "goos": 16,
+    "pace": 0.993,
+    "left": "20/32 1 1 1 -7 1 2",
+    "right": "72/38 arc 5 boom:8 6 big:8 7 double",
+    "captain": 90,
+    "old": 14
+   },
+   {
+    "name": "",
+    "crowd": "b22 .3 a9 F .3 s2 .3 t2 b18 B .6 K .5 a10 .3 q14 F .3 t4 .3 b22",
+    "goos": 30,
+    "king": 1100,
+    "pace": 1.226,
+    "left": "30/42 1 1 1 -11 1 2",
+    "right": "112/48 arc drop:4 big:8 8 roll 9 double",
+    "captain": 140,
+    "old": 24
+   },
+   {
+    "name": "",
+    "crowd": "q10 .9 b18 .4 q14 .5 b10 B .4 q14 .5 s2 .3 a9 t2 B .4 C a10 .4 q18 .4 t3 .3 q18 a9",
+    "goos": 26,
+    "pace": 1.413,
+    "left": "28/40 1 1 1 roll 1 2",
+    "right": "104/46 ice 6 boom:8 7 big:8 8 double",
+    "captain": 130,
+    "old": 22
+   },
+   {
+    "name": "",
+    "goos": 50,
+    "launch": {
+     "every": 0.72,
+     "slide": 2,
+     "reds": "6x10 q4x3 10x12 q5x3 15x10 8x6 q6x4 19x10 60 q6x4 10x6 22x10 80 q7x4 25x8",
+     "hands": "2 2 4 | 2 r30:8 - | 4 - 2 | - 2 r30:9 | 5 2 - | - 2 5 | 2 5 2"
+    },
+    "pace": 1.05
+   },
+   {
+    "name": "",
+    "crowd": "a6 .2 b16 .2 b16 .2 s3 C .2 a6 F .2 t3 .2 C a6 .2 b16 t3",
+    "goos": 24,
+    "pace": 0.91,
+    "left": "27/39 1 1 1 -10 1 2",
+    "right": "100/45 arc 6 slow:6 7 slow:6 8 double",
+    "captain": 125,
+    "old": 21,
+    "arch": 0.9
+   },
+   {
+    "name": "",
+    "crowd": "a6 .2 b16 .2 b16 .2 s3 C .2 a6 F .2 t3 .2 C b16 .2 a6 t3",
+    "goos": 24,
+    "pace": 0.91,
+    "left": "27/39 1 1 1 -10 1 2",
+    "right": "100/45 arc 6 slow:6 7 slow:6 8 double",
+    "captain": 125,
+    "old": 21,
+    "arch": 0.9
+   },
+   {
+    "name": "",
+    "crowd": "a9 .3 t1 .4 b22 .4 s2 b18 C .4 t2 .3 a10 .3 q14 C .3 b22 t2",
+    "goos": 21,
+    "pace": 1.067,
+    "left": "25/37 1 flip:6 1 flip:8 1 2",
+    "right": "92/43 5 6 big:8 7 slow:6 8 double",
+    "captain": 115,
+    "old": 19
+   },
+   {
+    "name": "",
+    "crowd": "q9 .5 s2 .4 a8 .4 b15 F .7 q12 .3 C b15 q12 .7 a4 .3 a9 .3 s3",
+    "goos": 17,
+    "pace": 0.902,
+    "left": "21/33 1 1 1 -8 1 2",
+    "right": "76/39 4 5 big:8 6 slow:6 7 double",
+    "captain": 95,
+    "old": 15,
+    "arch": 0.9
+   },
+   {
+    "name": "",
+    "crowd": "s2 .3 b18 .5 s2 F a4 .5 b18 .3 q10 B .4 s3 .3 C a9 .3 b18 .3 s2 a8",
+    "goos": 16,
+    "pace": 1.056,
+    "left": "20/32 1 1 1 -7 1 2",
+    "right": "72/38 arc 5 boom:8 6 big:8 7 double",
+    "captain": 90,
+    "old": 14
+   },
+   {
+    "name": "",
+    "crowd": "b10 .9 q10 .4 q14 .5 b18 B .4 q14 .5 a9 .3 s2 t2 B .4 C q18 .4 q18 .4 t3 .3 a10 a9",
+    "goos": 26,
+    "pace": 1.593,
+    "left": "28/40 1 1 1 roll 1 2",
+    "right": "104/46 ice 6 boom:8 7 big:8 8 double",
+    "captain": 130,
+    "old": 22
+   },
+   {
+    "name": "",
+    "crowd": "a9 .3 b22 .4 t1 .4 s2 b18 C .4 t2 .3 a10 .3 q14 C .3 b22 t2",
+    "goos": 21,
+    "pace": 1.067,
+    "left": "25/37 1 flip:6 1 flip:8 1 2",
+    "right": "92/43 5 6 big:8 7 slow:6 8 double",
+    "captain": 115,
+    "old": 19
+   },
+   {
+    "name": "",
+    "crowd": "r14 .4 s1 a4 .5 b14 .4 s2 .4 b18 C .4 a8 .3 s2 a9 .4 b18",
+    "goos": 15,
+    "pace": 1.0,
+    "left": "19/31 1 1 1 -7 1 2",
+    "right": "68/37 arc 5 slow:6 6 slow:6 7 double",
+    "captain": 85,
+    "old": 13
+   },
+   {
+    "name": "",
+    "goos": 10,
+    "charge": "+8/-4 m +12/+6 l10 +14/r40:3 o1.6,-0.4 +20/-12 g16 r90:2/+15 m -20/+25 o-1.4 x2/-15 l30 +20/-40 m K263",
+    "pace": 1.034
+   },
+   {
+    "name": "",
+    "crowd": "b18 .3 s2 .4 a9 F .4 b18 .6 K .5 a10 .3 s3 .3 b18",
+    "goos": 20,
+    "king": 850,
+    "pace": 1.191,
+    "left": "24/36 1 1 1 -9 1 2",
+    "right": "88/42 5 6 boom:8 7 big:8 8 double",
+    "captain": 110,
+    "old": 18
+   },
+   {
+    "name": "",
+    "crowd": "a8 .2 s3 .3 a9 .2 b24 B .2 t3 .3 C s3 .3 a9 .2 q12 B .2 t4 .3 C s4 .2 t3",
+    "goos": 28,
+    "pace": 0.963,
+    "left": "29/41 1 flip:9 1 -10 1 2",
+    "right": "108/47 roll arc big:8 7 slow:6 8 double",
+    "captain": 135,
+    "old": 23,
+    "arch": 0.8
+   },
+   {
+    "name": "",
+    "crowd": "b10 .9 b18 .4 q14 .5 q10 B .4 q14 .5 s2 .3 a9 t2 B .4 C a10 .4 q18 .4 t3 .3 q18 a9",
+    "goos": 26,
+    "pace": 1.413,
+    "left": "28/40 1 1 1 roll 1 2",
+    "right": "104/46 ice 6 boom:8 7 big:8 8 double",
+    "captain": 130,
+    "old": 22
+   },
+   {
+    "name": "",
+    "crowd": "s1 .4 r14 b14 .5 s2 .4 b18 .4 a4 C .4 a8 .3 s2 a9 .4 b18",
+    "goos": 15,
+    "pace": 1.0,
+    "left": "19/31 1 1 1 -7 1 2",
+    "right": "68/37 arc 5 slow:6 6 slow:6 7 double",
+    "captain": 85,
+    "old": 13
+   },
+   {
+    "name": "",
+    "crowd": "a9o .3 s2 .4 b22 .3 q9e q9m .3 a9 .3 C s3 b18 .3 a10o a9e .3 b22",
+    "goos": 18,
+    "pace": 1.251,
+    "left": "22/34 1 1 1 -8 1 2",
+    "right": "80/40 5 drop:4 big:8 drop:4 big:8 8 double",
+    "captain": 100,
+    "old": 16
+   },
+   {
+    "name": "",
+    "crowd": "r14 .4 s1 b14 .5 s2 .4 b18 .4 a4 C .4 s2 .3 a8 b18 .4 a9",
+    "goos": 15,
+    "pace": 1.064,
+    "left": "19/31 1 1 1 -7 1 2",
+    "right": "68/37 arc 5 slow:6 6 slow:6 7 double",
+    "captain": 85,
+    "old": 13
+   },
+   {
+    "name": "",
+    "crowd": "a9 .3 b22 F .3 t2 .3 s2 b18 B .6 K .5 a10 .3 q14 F .3 b22 .3 t4",
+    "goos": 30,
+    "king": 1100,
+    "pace": 1.226,
+    "left": "30/42 1 1 1 -11 1 2",
+    "right": "112/48 arc drop:4 big:8 8 roll 9 double",
+    "captain": 140,
+    "old": 24
+   },
+   {
+    "name": "",
+    "crowd": "b18 .3 s2 .4 a9 F .4 b18 .6 K .5 s3 .3 a10 .3 b18",
+    "goos": 20,
+    "king": 850,
+    "pace": 1.12,
+    "left": "24/36 1 1 1 -9 1 2",
+    "right": "88/42 5 6 boom:8 7 big:8 8 double",
+    "captain": 110,
+    "old": 18
+   },
+   {
+    "name": "",
+    "goos": 70,
+    "launch": {
+     "every": 0.68,
+     "slide": 3,
+     "reds": "9x10 q6x4 15x12 q7x4 22x10 11x6 28x10 100 q8x5 12x6 33x10 q9x5 15x6 38x8 130",
+     "hands": "2 - 5 | 2 r40:10 - | 5 - 2 | - 2 5 | 2 5 - | r40:10 - 2 | - 2 r35:9 | 2 5 -"
+    },
+    "pace": 0.83
+   },
+   {
+    "name": "",
+    "crowd": "q9 .5 b15 .4 a8 .4 s2 F .7 q12 .3 C b15 q12 .7 s3 .3 a9 .3 a4",
+    "goos": 17,
+    "pace": 0.902,
+    "left": "21/33 1 1 1 -8 1 2",
+    "right": "76/39 4 5 big:8 6 slow:6 7 double",
+    "captain": 95,
+    "old": 15,
+    "arch": 0.9
+   },
+   {
+    "name": "",
+    "crowd": "s2 .3 b18 .4 a9 F .4 b18 .6 K .5 s3 .3 a10 .3 b18",
+    "goos": 20,
+    "king": 850,
+    "pace": 1.12,
+    "left": "24/36 1 1 1 -9 1 2",
+    "right": "88/42 5 6 boom:8 7 big:8 8 double",
+    "captain": 110,
+    "old": 18
+   },
+   {
+    "name": "",
+    "crowd": "a8 .2 b24 .3 a9 .2 s3 B .2 t3 .3 C q12 .3 s3 .2 a9 B .2 t4 .3 C t3 .2 s4",
+    "goos": 28,
+    "pace": 1.024,
+    "left": "29/41 1 flip:9 1 -10 1 2",
+    "right": "108/47 roll arc big:8 7 slow:6 8 double",
+    "captain": 135,
+    "old": 23,
+    "arch": 0.8
+   },
+   {
+    "name": "",
+    "crowd": "a9 .3 t1 .4 b22 .4 s2 b18 C .4 t2 .3 a10 .3 q14 C .3 b22 t2",
+    "goos": 21,
+    "pace": 1.067,
+    "left": "25/37 1 flip:6 1 flip:8 1 2",
+    "right": "92/43 5 6 big:8 7 slow:6 8 double",
+    "captain": 115,
+    "old": 19
+   },
+   {
+    "name": "",
+    "crowd": "b16 .2 b16 .2 s3 .2 a6 C .2 a6 F .2 t3 .2 C b16 .2 a6 t3",
+    "goos": 24,
+    "pace": 0.91,
+    "left": "27/39 1 1 1 -10 1 2",
+    "right": "100/45 arc 6 slow:6 7 slow:6 8 double",
+    "captain": 125,
+    "old": 21,
+    "arch": 0.9
+   },
+   {
+    "name": "",
+    "crowd": "r14 .4 s1 b14 .5 a4 .4 s2 .4 b18 C .4 s2 .3 a8 a9 .4 b18",
+    "goos": 15,
+    "pace": 1.064,
+    "left": "19/31 1 1 1 -7 1 2",
+    "right": "68/37 arc 5 slow:6 6 slow:6 7 double",
+    "captain": 85,
+    "old": 13
+   },
+   {
+    "name": "",
+    "crowd": "a8 .2 b24 .3 a9 .2 s3 B .2 t3 .3 C q12 .3 s3 .2 a9 B .2 t4 .3 C s4 .2 t3",
+    "goos": 28,
+    "pace": 1.024,
+    "left": "29/41 1 flip:9 1 -10 1 2",
+    "right": "108/47 roll arc big:8 7 slow:6 8 double",
+    "captain": 135,
+    "old": 23,
+    "arch": 0.8
+   },
+   {
+    "name": "",
+    "crowd": "s1 .4 r14 a4 .5 s2 .4 b14 .4 b18 C .4 a8 .3 s2 b18 .4 a9",
+    "goos": 15,
+    "pace": 1.064,
+    "left": "19/31 1 1 1 -7 1 2",
+    "right": "68/37 arc 5 slow:6 6 slow:6 7 double",
+    "captain": 85,
+    "old": 13
+   },
+   {
+    "name": "",
+    "goos": 12,
+    "charge": "~-5/+8 o-0.6 +12/r40:3 m +16/-10 g18 ~+30/x2 o1.6,-1.6 r140:2/+30 l24 +25/-20 m ~-30/+40 g30 +60/r250:2 K314",
+    "pace": 0.818
+   },
+   {
+    "name": "",
+    "crowd": "s3 .2 a8 .3 a9 .2 b24 B .2 t3 .3 C s3 .3 a9 .2 q12 B .2 t4 .3 C s4 .2 t3",
+    "goos": 28,
+    "pace": 1.002,
+    "left": "29/41 1 flip:9 1 -10 1 2",
+    "right": "108/47 roll arc big:8 7 slow:6 8 double",
+    "captain": 135,
+    "old": 23,
+    "arch": 0.8
+   },
+   {
+    "name": "",
+    "crowd": "s2 .3 s2 b14 B .3 s3 .3 a9 .3 b22 C a8 B .3 a10 .3 s4 C .3 s3 b18",
+    "goos": 19,
+    "pace": 0.958,
+    "left": "23/35 1 1 1 -8 1 2",
+    "right": "84/41 5 drop:4 slow:6 7 arc 8 double",
+    "captain": 105,
+    "old": 17
+   },
+   {
+    "name": "",
+    "crowd": "r14 .9 q8 .3 b14 a8 s2 B .4 t2 .3 b18o C a10 .3 b18e .3 t3 .3 q14 C .3 s3 a9",
+    "goos": 22,
+    "pace": 1.381,
+    "left": "26/38 1 flip:7 1 -9 1 2",
+    "right": "96/44 ice 6 big:8 7 big:8 8 double",
+    "captain": 120,
+    "old": 20
+   },
+   {
+    "name": "",
+    "crowd": "s2 .3 s2 b14 B .3 a9 .3 b22 .3 s3 C a8 B .3 a10 .3 s4 C .3 s3 b18",
+    "goos": 19,
+    "pace": 0.958,
+    "left": "23/35 1 1 1 -8 1 2",
+    "right": "84/41 5 drop:4 slow:6 7 arc 8 double",
+    "captain": 105,
+    "old": 17
+   },
+   {
+    "name": "",
+    "crowd": "a6 .2 b16 .2 b16 .2 s3 C .2 a6 F .2 t3 .2 C b16 .2 a6 t3",
+    "goos": 24,
+    "pace": 0.91,
+    "left": "27/39 1 1 1 -10 1 2",
+    "right": "100/45 arc 6 slow:6 7 slow:6 8 double",
+    "captain": 125,
+    "old": 21,
+    "arch": 0.9
+   },
+   {
+    "name": "",
+    "crowd": "s2 .3 a9o .4 q9e .3 b22 a9 .3 q9m .3 C s3 b18 .3 a10o a9e .3 b22",
+    "goos": 18,
+    "pace": 1.251,
+    "left": "22/34 1 1 1 -8 1 2",
+    "right": "80/40 5 drop:4 big:8 drop:4 big:8 8 double",
+    "captain": 100,
+    "old": 16
+   },
+   {
+    "name": "",
+    "crowd": "q8 .9 r14 .3 b14 a8 s2 B .4 b18o .3 t2 C a10 .3 b18e .3 q14 .3 t3 C .3 s3 a9",
+    "goos": 22,
+    "pace": 1.381,
+    "left": "26/38 1 flip:7 1 -9 1 2",
+    "right": "96/44 ice 6 big:8 7 big:8 8 double",
+    "captain": 120,
+    "old": 20
+   },
+   {
+    "name": "",
+    "crowd": "q10 .9 b10 .4 q14 .5 b18 B .4 a9 .5 q14 .3 s2 t2 B .4 C q18 .4 a10 .4 t3 .3 q18 a9",
+    "goos": 26,
+    "pace": 1.593,
+    "left": "28/40 1 1 1 roll 1 2",
+    "right": "104/46 ice 6 boom:8 7 big:8 8 double",
+    "captain": 130,
+    "old": 22
+   },
+   {
+    "name": "",
+    "goos": 60,
+    "launch": {
+     "every": 0.7,
+     "slide": 2,
+     "reds": "7x10 q5x3 12x12 q6x4 18x10 9x6 22x10 80 q7x4 10x6 26x10 q8x4 12x6 30x8 99",
+     "hands": "- 4 2 | r35:9 2 - | 2 - 5 | 2 5 - | 5 - 2 | - 2 r35:10 | 5 2 -"
+    },
+    "pace": 0.92
+   },
+   {
+    "name": "",
+    "crowd": "r14 .4 s1 b14 .5 s2 .4 a4 .4 b18 C .4 a8 .3 s2 b18 .4 a9",
+    "goos": 15,
+    "pace": 1.0,
+    "left": "19/31 1 1 1 -7 1 2",
+    "right": "68/37 arc 5 slow:6 6 slow:6 7 double",
+    "captain": 85,
+    "old": 13
+   },
+   {
+    "name": "",
+    "crowd": "a6 .2 b16 .2 s3 .2 b16 C .2 a6 F .2 t3 .2 C a6 .2 b16 t3",
+    "goos": 24,
+    "pace": 0.91,
+    "left": "27/39 1 1 1 -10 1 2",
+    "right": "100/45 arc 6 slow:6 7 slow:6 8 double",
+    "captain": 125,
+    "old": 21,
+    "arch": 0.9
+   },
+   {
+    "name": "",
+    "crowd": "s2 .3 s2 b14 B .3 s3 .3 b22 .3 a9 C a8 B .3 a10 .3 s4 C .3 s3 b18",
+    "goos": 19,
+    "pace": 0.901,
+    "left": "23/35 1 1 1 -8 1 2",
+    "right": "84/41 5 drop:4 slow:6 7 arc 8 double",
+    "captain": 105,
+    "old": 17
+   },
+   {
+    "name": "",
+    "crowd": "b18 .3 s2 .4 a9 F .4 b18 .6 K .5 s3 .3 a10 .3 b18",
+    "goos": 20,
+    "king": 850,
+    "pace": 1.12,
+    "left": "24/36 1 1 1 -9 1 2",
+    "right": "88/42 5 6 boom:8 7 big:8 8 double",
+    "captain": 110,
+    "old": 18
+   },
+   {
+    "name": "",
+    "crowd": "b22 .3 a9 F .3 t2 .3 s2 b18 B .6 K .5 q14 .3 a10 F .3 b22 .3 t4",
+    "goos": 30,
+    "king": 1100,
+    "pace": 1.226,
+    "left": "30/42 1 1 1 -11 1 2",
+    "right": "112/48 arc drop:4 big:8 8 roll 9 double",
+    "captain": 140,
+    "old": 24
+   },
+   {
+    "name": "",
+    "crowd": "s2 .3 s2 b14 B .3 a9 .3 b22 .3 s3 C a8 B .3 s4 .3 a10 C .3 s3 b18",
+    "goos": 19,
+    "pace": 0.958,
+    "left": "23/35 1 1 1 -8 1 2",
+    "right": "84/41 5 drop:4 slow:6 7 arc 8 double",
+    "captain": 105,
+    "old": 17
+   },
+   {
+    "name": "",
+    "crowd": "b10 .9 q10 .4 q14 .5 b18 B .4 a9 .5 q14 .3 s2 t2 B .4 C a10 .4 q18 .4 t3 .3 q18 a9",
+    "goos": 26,
+    "pace": 1.413,
+    "left": "28/40 1 1 1 roll 1 2",
+    "right": "104/46 ice 6 boom:8 7 big:8 8 double",
+    "captain": 130,
+    "old": 22
+   },
+   {
+    "name": "",
+    "crowd": "q9 .5 b15 .4 s2 .4 a8 F .7 q12 .3 C b15 q12 .7 s3 .3 a9 .3 a4",
+    "goos": 17,
+    "pace": 0.96,
+    "left": "21/33 1 1 1 -8 1 2",
+    "right": "76/39 4 5 big:8 6 slow:6 7 double",
+    "captain": 95,
+    "old": 15,
+    "arch": 0.9
+   },
+   {
+    "name": "",
+    "goos": 14,
+    "charge": "~+10/-6 m +14/r50:3 o1.2 ~+20/-15 l24 r130:2/+30 m +30/-25 o1.8,-0.2 g30 ~-40/x2 m r300:2/+60 l40 K366",
+    "pace": 1.034
+   },
+   {
+    "name": "",
+    "crowd": "q8 .9 r14 .3 b14 a8 s2 B .4 t2 .3 b18o C b18e .3 a10 .3 t3 .3 q14 C .3 s3 a9",
+    "goos": 22,
+    "pace": 1.381,
+    "left": "26/38 1 flip:7 1 -9 1 2",
+    "right": "96/44 ice 6 big:8 7 big:8 8 double",
+    "captain": 120,
+    "old": 20
+   },
+   {
+    "name": "",
+    "crowd": "b22 .3 a9 F .3 s2 .3 t2 b18 B .6 K .5 a10 .3 q14 F .3 b22 .3 t4",
+    "goos": 30,
+    "king": 1100,
+    "pace": 1.226,
+    "left": "30/42 1 1 1 -11 1 2",
+    "right": "112/48 arc drop:4 big:8 8 roll 9 double",
+    "captain": 140,
+    "old": 24
+   },
+   {
+    "name": "",
+    "crowd": "b18 .3 a9 .4 s2 F .4 b18 .6 K .5 a10 .3 s3 .3 b18",
+    "goos": 20,
+    "king": 850,
+    "pace": 1.12,
+    "left": "24/36 1 1 1 -9 1 2",
+    "right": "88/42 5 6 boom:8 7 big:8 8 double",
+    "captain": 110,
+    "old": 18
+   },
+   {
+    "name": "",
+    "crowd": "q8 .9 r14 .3 b14 a8 s2 B .4 t2 .3 b18o C b18e .3 a10 .3 q14 .3 t3 C .3 s3 a9",
+    "goos": 22,
+    "pace": 1.381,
+    "left": "26/38 1 flip:7 1 -9 1 2",
+    "right": "96/44 ice 6 big:8 7 big:8 8 double",
+    "captain": 120,
+    "old": 20
+   },
+   {
+    "name": "",
+    "crowd": "b22 .3 a9 .4 t1 .4 s2 b18 C .4 q14 .3 a10 .3 t2 C .3 b22 t2",
+    "goos": 21,
+    "pace": 1.135,
+    "left": "25/37 1 flip:6 1 flip:8 1 2",
+    "right": "92/43 5 6 big:8 7 slow:6 8 double",
+    "captain": 115,
+    "old": 19
+   },
+   {
+    "name": "",
+    "crowd": "b18 .3 a9 .4 s2 F .4 b18 .6 K .5 s3 .3 b18 .3 a10",
+    "goos": 20,
+    "king": 850,
+    "pace": 1.191,
+    "left": "24/36 1 1 1 -9 1 2",
+    "right": "88/42 5 6 boom:8 7 big:8 8 double",
+    "captain": 110,
+    "old": 18
+   },
+   {
+    "name": "",
+    "crowd": "s3 .2 b24 .3 a9 .2 a8 B .2 t3 .3 C q12 .3 a9 .2 s3 B .2 t4 .3 C s4 .2 t3",
+    "goos": 28,
+    "pace": 1.024,
+    "left": "29/41 1 flip:9 1 -10 1 2",
+    "right": "108/47 roll arc big:8 7 slow:6 8 double",
+    "captain": 135,
+    "old": 23,
+    "arch": 0.8
+   },
+   {
+    "name": "",
+    "crowd": "b22 .3 a9 .4 t1 .4 s2 b18 C .4 t2 .3 a10 .3 q14 C .3 b22 t2",
+    "goos": 21,
+    "pace": 1.067,
+    "left": "25/37 1 flip:6 1 flip:8 1 2",
+    "right": "92/43 5 6 big:8 7 slow:6 8 double",
+    "captain": 115,
+    "old": 19
+   }
+  ]
  }
 }

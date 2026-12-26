@@ -15,6 +15,9 @@
         "Lose no ball for three stars. One lost ball still gives two.",
         "Open a gap at one side early. A ball that gets above the bricks breaks several before it comes back down.",
         "Twelve bricks in one go drop another gift.",
+        "Grumpy ones show where they'll throw with a line of dots. Hit one while it winds up, and it counts twice and stops the throw.",
+        "From the thirteenth wall on, a small grumpy one looks in, and its drops stick your paddle for a moment. One hit sends it off for a while.",
+        "When a grumpy one holds up its lid, go around it: hit it from the side or from above.",
         "Out of balls? Keep going, and the wall stays as it is.",
         "Can't hit the last brick? After a few bounces the ball goes for it by itself."
     ],
@@ -38,7 +41,7 @@
     "colors": {"backdrop": "#3d3a94", "paper": "#fdf6e6", "ink": "#3a2d3f", "tough": "#9a93a3", "paddle": "#ffb02e", "ball": "#7cc142", "goo1": "#e2574c", "goo2": "#f0a63c", "goo3": "#e8cf4a", "goo4": "#7cc142", "goo5": "#4a90d9", "goo6": "#a06cd5", "button": "#2f7de0", "rock": "#5b566e", "bomb": "#c23a6a", "gold": "#ffc83d", "gloom": "#5a4a8c", "pool": "#b06cf0", "friend1": "#58b8f0", "friend2": "#ff8ac0", "friend3": "#ffb84a"},
     "pictures": {},
     "sounds": {
-        "wall": {"wave": "sine", "from": 300, "to": 320, "time": 0.04, "volume": 0.2},
+        "warn": {"wave": "triangle", "from": 300, "to": 620, "time": 0.22, "volume": 0.22}, "wall": {"wave": "sine", "from": 300, "to": 320, "time": 0.04, "volume": 0.2},
         "paddle": {"wave": "triangle", "from": 240, "to": 360, "time": 0.08, "volume": 0.35},
         "miss": {"wave": "sawtooth", "from": 200, "to": 60, "time": 0.35, "volume": 0.3},
         "brick1": {"wave": "sine", "from": 520, "to": 754, "time": 0.08, "volume": 0.35},

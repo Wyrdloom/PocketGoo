@@ -25,11 +25,14 @@ fn house_x(i) { [0.17, 0.28, 0.39, 0.61, 0.72, 0.83][i] }
 fn sling_x(i) { [0.06, 0.5, 0.94][i] }
 fn big() { 0.105 }
 
+// How far along the later waves are, from 0 on the twelfth to 1 on the twenty-fourth and after it
+fn late() { limit((this.wave - 12) / 12.0, 0.0, 1.0) }
+
 fn build() {
     this.phase = "play"; this.time = 0.0; this.wait = 0.0; this.slings = [10, 10, 10]; this.falls = []; this.shots = []; this.bursts = []; this.sight = [0.5, 0.6]; this.keys = false; this.popped = 0; this.slow = 0.0; this.sum = 0; this.back = -1; this.last = 1;
     this.from = this.score; this.chains = #{}; this.fired = 0; this.held = false; this.hit = false; this.fallen = 0; this.stars = 0; this.why = "";
     // Who falls, and when
-    let n = min(7 + this.wave * 2, 27);
+    let n = min(7 + this.wave * 2, 27) + (this.late() * 4.0).to_int();
     this.coming = [];
     for i in 0..n {
         let kind = "spike";
@@ -135,7 +138,7 @@ fn drop(kind) {
     let to = [];
     for i in 0..6 { to.push(house_x(i)); if this.houses[i] { to.push(house_x(i)); } }
     let tx = if kind == "boss" { house_x(2 + random(2)) } else if kind == "gift" { 0.2 + random() * 0.6 } else { to[random(to.len())] };
-    let speed = (0.088 + min(this.wave, 20) * 0.0055) * (switch kind { "quick" => 1.6, "tough" => 0.8, "gift" => 1.25, "boss" => 0.4, "friend" => 0.75, _ => 1.0 }) * (0.9 + random() * 0.2);
+    let speed = (0.088 + min(this.wave, 20) * 0.0055 + this.late() * 0.02) * (switch kind { "quick" => 1.6, "tough" => 0.8, "gift" => 1.25, "boss" => 0.4, "friend" => 0.75, _ => 1.0 }) * (0.9 + random() * 0.2);
     let fx = limit(tx + (random() - 0.5) * 0.9, 0.05, 0.95);
     this.falls.push(#{ kind: kind, fx: fx, fy: -0.04, tx: tx, part: 0.0, speed: speed / 1.31, hp: if kind == "boss" { min(4 + this.wave / 5, 8) } else if kind == "tough" { 2 } else { 1 }, safe: 0.0, turn: random(360) });
 }
@@ -156,13 +159,15 @@ fn fall(seconds) {
         let id = -1;
         let wide = if f.kind == "boss" { 0.055 } else { 0.018 };
         if f.kind == "boss" {
-            // It drops a small one now and then
-            f.next = (f.next ?? 2.5) - seconds;
-            if f.next <= 0.0 && f.part < 0.7 { f.next = 3.2; let to = house_x(random(6)); this.falls.push(#{ kind: "spike", fx: p[0], fy: p[1], tx: to, part: 0.0, speed: 0.1 / (floor_y() - p[1]), hp: 1, safe: 0.4, turn: 0 }); }
-            this.falls[i].next = f.next;
+            f = this.giant(f, p, seconds); this.falls[i] = f; p = at(f);
         }
         if f.safe <= 0.0 { for b in this.bursts { let r = b.most * size_of(b.age / b.long) + wide; if abs(p[0] - b.x) < r && distance(p[0], p[1], b.x, b.y) < r { caught = true; id = b.id ?? -1; break; } } }
         if caught {
+            // A giant caught as it winds up loses two, forgets what it was up to, and bobs back up
+            if f.kind == "boss" && (f.act ?? "") != "" && f.hp > 2 {
+                this.falls[i].hp -= 2; this.falls[i].safe = 0.9; this.falls[i].act = ""; this.falls[i].next = 2.6; this.falls[i].part = max(f.part - 0.07, 0.05);
+                sound("tough"); shake(0.4); burst(p[0], p[1], "star", 24); rise("Caught it out!", limit(p[0], 0.25, 0.75), p[1] - 0.12, 0.06, "star"); i += 1; continue;
+            }
             if f.hp > 1 { this.falls[i].hp -= 1; this.falls[i].safe = if f.kind == "boss" { 0.9 } else { 1.2 }; sound("tough"); burst(p[0], p[1], f.kind, if f.kind == "boss" { 18 } else { 8 }); if f.kind == "boss" { shake(0.25); } i += 1; continue; }
             this.falls.remove(i);
             if f.kind == "gift" { this.gift(p); continue; }
@@ -201,6 +206,33 @@ fn fall(seconds) {
         }
         i += 1;
     }
+}
+
+// A giant winds up for a moment, and shows where: a handful of small ones for the houses with dots under them, or, once it's lost
+// half its hearts, a rush at the ground
+fn giant(f, p, seconds) {
+    f.act = f.act ?? ""; f.most = f.most ?? f.hp;
+    if f.act == "rush" {
+        f.left -= seconds; f.part += f.speed * seconds * 5.0;
+        if f.left <= 0.0 { f.act = ""; f.next = 2.2; }
+        return f;
+    }
+    if f.act != "" {
+        // (It hangs still meanwhile)
+        f.left -= seconds; f.part -= f.speed * seconds;
+        if f.left > 0.0 { return f; }
+        if f.act == "low" { f.act = "rush"; f.left = 0.7; sound("go"); return f; }
+        for to in f.aims { this.falls.push(#{ kind: "spike", fx: p[0], fy: p[1], tx: house_x(to), part: 0.0, speed: (0.13 + min(this.wave, 20) * 0.003) / max(floor_y() - p[1], 0.2), hp: 1, safe: 0.4, turn: to * 40 }); }
+        f.act = ""; f.next = if f.hp * 2 <= f.most { 2.0 } else { 3.0 }; sound("split"); burst(p[0], p[1], "boss", 12);
+        return f;
+    }
+    f.next = (f.next ?? 2.0) - seconds;
+    if f.next > 0.0 || f.part > 0.72 { return f; }
+    f.turns = (f.turns ?? 0) + 1; f.left = 1.0; sound("warn");
+    if f.hp * 2 <= f.most && f.turns % 2 == 0 && f.part < 0.55 { f.act = "low"; return f; }
+    let up = [0, 1, 2, 3, 4, 5]; up = shuffled(up); let homes = this.houses; up.sort(|a, b| if homes[a] == homes[b] { 0 } else if homes[a] { -1 } else { 1 });
+    f.act = "drop"; f.aims = up.extract(0, if this.wave < 10 { 2 } else { 3 });
+    f
 }
 
 // One splat that pops several is worth more, and five give a splat back to every slingshot
@@ -257,10 +289,10 @@ fn count_up() {
     this.score += this.sum;
     this.catch_up(); let main = this.is_main();
     if main { this.best = max(this.best, this.score); }
-    // A house is built again after every third wave, and after any in which nothing was hit
+    // A house is built again after every third wave (every second one from the fifteenth on), and after any in which nothing was hit
     this.back = -1;
     let gone = this.gone();
-    if gone >= 0 && (this.wave % 3 == 0 || this.hit == false) { this.houses[gone] = true; this.back = gone; burst(house_x(gone), floor_y() - 0.05, "star", 20); }
+    if gone >= 0 && (this.wave % (if this.wave > 14 { 2 } else { 3 }) == 0 || this.hit == false) { this.houses[gone] = true; this.back = gone; burst(house_x(gone), floor_y() - 0.05, "star", 20); }
     this.why = if this.hit == false { "Not one house hit!" + (if this.back >= 0 { " One is built again" } else { "" }) } else if this.back >= 0 { "A house was built again" } else { "" };
     this.stars = if this.hit == false { 3 } else if (this.fallen ?? 1) < 3 { 2 } else { 1 };
     this.trek.level = this.wave; this.trek_won(this.stars);
@@ -369,9 +401,12 @@ fn draw() {
             goo(#{ x: x - 0.025, y: p[1] - 0.018, size: 0.05, color: "ground2", mood: "joy" });
             continue;
         }
-        let s = switch f.kind { "boss" => 0.15, "tough" => 0.062, "split" => 0.058, "quick" => 0.04, _ => 0.046 };
+        let act = f.act ?? ""; let wind = if act == "low" || act == "drop" { 1.0 - f.left } else { 0.0 };
+        if act == "drop" { for to in f.aims { let x = house_x(to); let y = floor_y() - 0.12; for k in 1..11 { let u = k / 11.0; plain_oval(p[0] + (x - p[0]) * u - 0.006, p[1] + (y - p[1]) * u - 0.006, 0.012, 0.012, fade("light", 0.8)); } sign("cross", x - 0.022, y - 0.022, 0.044, 0.044, "light"); } }
+        if act == "low" { for k in 0..3 { let y = p[1] + 0.12 + k * 0.045 + wind * 0.02; line(p[0] - 0.035, y, p[0], y + 0.03, 0.01, "light"); line(p[0] + 0.035, y, p[0], y + 0.03, 0.01, "light"); } }
+        let s = switch f.kind { "boss" => 0.15 * (1.0 + wind * 0.25), "tough" => 0.062, "split" => 0.058, "quick" => 0.04, _ => 0.046 };
         for k in 0..8 { let a = (k * 45 + f.turn + this.time * 90.0) * 0.0174533; line(p[0], p[1], p[0] + sin(a) * s * 0.78, p[1] + cos(a) * s * 0.78, s * 0.2, mix(f.kind, "ink", 0.35)); }
-        goo(#{ x: p[0] - s / 2, y: p[1] - s / 2, size: s, color: f.kind, mood: if f.safe > 0.0 { "surprised" } else { "angry" }, eyes: if f.kind == "quick" { "one" } else { "slits" } });
+        goo(#{ x: p[0] - s / 2, y: p[1] - s / 2, size: s, color: f.kind, mood: if f.safe > 0.0 || wind > 0.0 { "surprised" } else { "angry" }, eyes: if f.kind == "quick" { "one" } else { "slits" } });
         if f.kind == "boss" { for k in 0..f.hp { oval(p[0] + (k - f.hp / 2.0) * 0.026 + 0.004, p[1] - 0.115, 0.018, 0.018, "star"); } continue; }
         if f.hp > 1 { ring(p[0] - s * 0.62, p[1] - s * 0.62, s * 1.24, s * 1.24, 0.005, fade("light", 0.6)); }
     }

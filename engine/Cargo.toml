@@ -357,6 +357,10 @@ name = "goo_railways"
 test = false
 
 [[test]]
+name = "goo_realms"
+test = false
+
+[[test]]
 name = "goo_reef"
 test = false
 

@@ -144,7 +144,7 @@ fn lay_out() {
     this.towers = []; this.foes = []; this.shots = []; this.coming = []; this.squares = [];
     this.hearts = setting("hearts"); this.crystals = m.crystals + if this.took("rich") { 150 } else { 0 };
     this.wave = 0; this.gap = 0.0; this.rest = 20.0; this.chosen = -1; this.next_id = 1; this.time = 0.0;
-    this.lost = false; this.sway = 1.0; this.more = content("stronger")["" + this.stage] ?? 1.0; this.had = this.hearts; this.phase = "play"; this.rain = 0.4; this.drops = [];
+    this.lost = false; this.sway = 1.0; this.more = content("stronger")["" + this.stage] ?? 1.0; this.had = this.hearts; this.phase = "play"; this.rain = 0.4; this.drops = []; this.kept = (); this.eased = 0;
     if !this.kinds().contains(this.picked) { this.picked = "cannon"; }
 }
 
@@ -235,6 +235,7 @@ fn map_button() { #{ id: "map", x: 0.855, y: 0.145, w: 0.115, h: 0.115, label: "
 fn map() { let names = []; for m in content("maps") { names.push(m.name); } #{ each: "Map", places: map_stops(), names: names, stars: this.stars, reached: this.reached, now: this.stage, size: 0.12, far: "Map " + this.reached, far_color: "king", far_says: "Map " + this.reached + ", further on", back_says: "Back to " + this.spot_on().name } }
 fn buttons() {
     if this.phase == "won" && (this.offer ?? []).len() == 2 { return [["go", gift_of(this.offer[0]).name], ["other", gift_of(this.offer[1]).name]]; }
+    if this.phase == "lost" && this.can_go_back() { return [["go", "Try wave " + (this.kept.wave + 1) + " again"], ["other", "Begin the map again"]]; }
     [["go", if this.phase == "lost" { "Try this map again" } else { "Next map" }]]
 }
 fn spots() {
@@ -290,10 +291,10 @@ fn on_spot(id) {
         return true;
     }
     if this.phase != "play" {
-        if id == "other" && this.phase != "won" { return false; }
+        if id == "other" && this.phase != "won" && !this.can_go_back() { return false; }
         if id != "go" && id != "other" { return false; }
         sound("tap");
-        if this.phase == "lost" { this.lay_out(); } else {
+        if this.phase == "lost" { if id == "go" && this.can_go_back() { this.go_back(); } else { this.lay_out(); } } else {
             if (this.offer ?? []).len() == 2 { this.gift = this.offer[if id == "go" { 0 } else { 1 }]; } else { this.gift = ""; }
             this.play_map(this.stage + 1);
             if this.gift != "" { rise(gift_of(this.gift).says, 0.5, 0.6, 0.07, "light"); sound("full"); }
@@ -324,6 +325,7 @@ fn on_spot(id) {
             let x = parse_int(at[1]);
             let z = parse_int(at[2]);
             for i in 0..this.towers.len() {
+                if this.towers[i].x == x && this.towers[i].z == z && (this.towers[i].goo ?? 0.0) > 0.0 { this.towers[i].goo = 0.0; sound("up"); look(); let q = on_screen(x - 4.0, 1.0, z - 5.5); burst(q.x, q.y, "light", 14); return true; }
                 if this.towers[i].x == x && this.towers[i].z == z { this.chosen = if this.chosen == i { -1 } else { i }; return true; }
             }
             // (A press beside a chosen tower only lets go of it)
@@ -361,7 +363,20 @@ fn on_key(key) {
 
 /* ---- Waves ---- */
 
+// What a wave begins with is kept, so a lost map goes on from there, with half its hearts at least and goos a little weaker each time
+fn keep_wave() { this.kept = #{ stage: this.stage, wave: this.wave, towers: this.towers, hearts: this.hearts, crystals: this.crystals, rain: this.rain, sway: this.sway }; }
+fn can_go_back() { this.kept != () && this.kept.stage == this.stage && this.kept.wave > 0 }
+fn go_back() {
+    let k = this.kept;
+    this.towers = k.towers; this.crystals = k.crystals; this.rain = max(k.rain ?? 0.0, 0.5); this.sway = k.sway; this.wave = k.wave;
+    for i in 0..this.towers.len() { this.towers[i].goo = 0.0; }
+    this.hearts = max(k.hearts, setting("hearts") / 2); this.had = this.hearts;
+    this.foes = []; this.shots = []; this.coming = []; this.drops = []; this.gap = 0.0; this.rest = 12.0; this.lost = false; this.chosen = -1; this.phase = "play";
+    this.eased = min((this.eased ?? 0) + 1, 5);
+}
+
 fn call_wave() {
+    this.keep_wave();
     if this.wave > 0 && this.rest > 1.0 && this.rest < 19.0 { let more = this.rest.to_int() * 2; this.crystals += more; rise("+" + more, 0.9, 1.36, 0.06, "crystal"); }
     // On the maps without end, goos who got through make the next waves weaker, until a few waves are held again. (Stronger than
     // planned they never are: a bot with good towers lost maps 22 and 60 that way. The maps it held without losing a heart have
@@ -419,6 +434,7 @@ fn raining(seconds) {
         let p = this.on_path(f);
         if distance(p[0], p[1], d.x, d.z) < 1.9 {
             this.foes[i].slow = 2.6;
+            if (f.aim ?? 0.0) > 0.0 { this.foes[i].aim = 0.0; this.foes[i].next = 6.0; rise("Rained off!", 0.5, 0.9, 0.08, "light"); }
             this.foes[i].hp -= f.most * (if f.kind == "boss" { 0.012 } else { 0.05 });
             if this.foes[i].hp <= 0.0 { this.land(#{ kind: "rain", to: f.id, tx: p[0], tz: p[1], hit: 1.0 }); continue; }
         }
@@ -427,7 +443,7 @@ fn raining(seconds) {
 }
 
 fn send(kind) {
-    let hp = 24.0 * this.spot_on().hard * (this.sway ?? 1.0) * (this.more ?? 1.0);
+    let hp = 24.0 * this.spot_on().hard * (this.sway ?? 1.0) * (this.more ?? 1.0) * (1.0 - (this.eased ?? 0) * 0.1);
     for i in 1..this.wave { hp *= 1.19; }
     hp *= switch kind { "quick" => 0.6, "tank" => 2.6, "split" => 1.3, "shell" => 1.2, "golden" => 0.9, "boss" => this.spot_on().tough, _ => 1.0 };
     this.foes.push(#{ id: this.next_id, kind: kind, hp: hp, most: hp, far: 0.0, slow: 0.0, way: this.next_id % this.paths.len() });
@@ -458,7 +474,8 @@ fn on_frame(seconds) {
 
 fn win() {
     this.phase = "won"; this.offers();
-    this.won = if this.hearts >= setting("hearts") * 9 / 10 { 3 } else if this.hearts >= setting("hearts") / 2 { 2 } else { 1 };
+    // (A wave that was tried again leaves one star)
+    this.won = if (this.eased ?? 0) > 0 { 1 } else if this.hearts >= setting("hearts") * 9 / 10 { 3 } else if this.hearts >= setting("hearts") / 2 { 2 } else { 1 };
     // (Only the eight on the map keep their stars)
     if this.stage < 9 {
         while this.stars.len() < this.stage { this.stars.push(0); }
@@ -471,6 +488,31 @@ fn win() {
 }
 
 fn is_won() { this.wave >= this.waves() && this.coming.len() == 0 && this.foes.len() == 0 && !this.lost }
+
+// A boss stops now and then, swells, and throws goo at the closest tower, which can't shoot until it dries or you tap it. Rain on a
+// boss who's swelling stops that
+fn throw_long() { 1.2 }
+fn boss_turn(f, seconds) {
+    if (f.aim ?? 0.0) > 0.0 {
+        f.aim -= seconds;
+        if f.aim > 0.0 { return f; }
+        for i in 0..this.towers.len() {
+            let t = this.towers[i];
+            if t.x == f.at[0] && t.z == f.at[1] {
+                this.towers[i].goo = if this.stage < 5 { 6.0 } else { 25.0 }; sound("ouch"); shake(0.3); look();
+                let q = on_screen(t.x - 4.0, 1.2, t.z - 5.5); burst(q.x, q.y, "bad", 20); rise("Tap it clean!", limit(q.x, 0.25, 0.75), q.y - 0.06, 0.06, "light");
+            }
+        }
+        f.next = if this.stage < 5 { 5.0 } else { 2.6 };
+        return f;
+    }
+    f.next = (f.next ?? 3.0) - seconds;
+    if f.next > 0.0 { return f; }
+    let p = this.on_path(f); let near = 3.6;
+    for t in this.towers { let far = distance(p[0], p[1], t.x - 4.0, t.z - 5.5); if far < near && (t.goo ?? 0.0) <= 0.0 { near = far; f.at = [t.x, t.z]; f.aim = throw_long(); } }
+    if (f.aim ?? 0.0) > 0.0 { sound("warn"); } else { f.next = 0.5; }
+    f
+}
 
 fn move_on(seconds) {
     this.time += seconds;
@@ -488,12 +530,13 @@ fn move_on(seconds) {
         let f = this.foes[i];
         f.slow = max(f.slow - seconds, 0.0);
         if f.slow <= 0.0 && f.stuck == true { f.stuck = false; }
+        if f.kind == "boss" { f = this.boss_turn(f, seconds); if (f.aim ?? 0.0) > 0.0 { this.foes[i] = f; i += 1; continue; } }
         f.far += pace(f.kind) * (if f.stuck == true { 0.3 } else if f.slow > 0.0 { 0.5 } else { 1.0 }) * seconds;
         if f.far >= this.paths[f.way ?? 0].len() - 1.0 {
             this.foes.remove(i);
             // (The golden one only gets away with its sack)
             if f.kind == "golden" { rise("It got away!", 0.5, 1.2, 0.07, "gold"); sound("no"); continue; }
-            this.hearts -= switch f.kind { "boss" => 10, "tank" => 2, _ => 1 };
+            this.hearts -= switch f.kind { "boss" => if this.stage < 7 { 10 } else { 20 }, "tank" => 2, _ => 1 };
             shake(0.5);
             sound("ouch");
             if this.hearts <= 0 { this.hearts = 0; this.lost = true; this.phase = "lost"; this.chosen = -1; sound("lose"); }
@@ -506,6 +549,7 @@ fn move_on(seconds) {
     let lamps = this.towers.filter(|t| t.kind == "lamp");
     for i in 0..this.towers.len() {
         let t = this.towers[i];
+        if (t.goo ?? 0.0) > 0.0 { this.towers[i].goo = t.goo - seconds; continue; }
         if t.kind == "lamp" { continue; }
         t.wait -= seconds * bright(t, lamps);
         t.kick = max(t.kick - seconds * 4.0, 0.0);
@@ -727,6 +771,7 @@ fn draw() {
     for i in 0..this.towers.len() {
         let t = this.towers[i];
         draw_tower(t, t.x - 4.0, t.z - 5.5, "tower " + t.x + " " + t.z);
+        if (t.goo ?? 0.0) > 0.0 { let part = min(t.goo / 1.5, 1.0); for k in 0..4 { let a = k * 1.571 + 0.4; solid_ball(#{ x: t.x - 4.0 + sin(a) * 0.28, y: 0.95 - k % 2 * 0.3, z: t.z - 5.5 + cos(a) * 0.28, w: 0.5 * part, h: 0.42 * part, color: content("people")[this.spot_on().boss ?? "murk"].color }); } }
         if i == this.chosen { solid_can(#{ x: t.x - 4.0, y: 0.07, z: t.z - 5.5, w: this.reach_of(t) * 2.0, h: 0.04, color: "reach" }); }
     }
     // Under a finger: the square it's on, and how far a tower there would reach
@@ -742,6 +787,13 @@ fn draw() {
         let p = this.on_path(f);
         let size = switch f.kind { "quick" => 0.58, "drip" => 0.46, "split" => 0.86, "tank" => 0.92, "boss" => 1.35, _ => 0.72 };
         let hop = abs(sin(f.far * 5.0)) * 0.12;
+        if (f.aim ?? 0.0) > 0.0 {
+            // It swells, and its goo flies over to the tower, which has a ring of lights around it
+            let part = limit(1.0 - f.aim / throw_long(), 0.0, 1.0); size *= 1.0 + part * 0.25;
+            let tx = f.at[0] - 4.0; let tz = f.at[1] - 5.5;
+            for k in 0..10 { let a = k * 0.6283 + this.time * 2.0; solid_ball(#{ x: tx + sin(a) * 0.62, y: 0.25, z: tz + cos(a) * 0.62, size: 0.13, color: "light", look: "glow" }); }
+            solid_ball(#{ x: p[0] + (tx - p[0]) * part, y: 1.5 + sin(part * 3.14159) * 1.4, z: p[1] + (tz - p[1]) * part, size: 0.45, color: boss.color });
+        }
         solid_goo(#{ name: "foe" + f.id, x: p[0], y: 0.04 + hop, z: p[1], w: size * (1.12 - hop), h: size * (0.9 + hop), turn: atan(p[2], p[3]) * 57.29578, color: if f.kind == "boss" { boss.color } else if f.kind == "drip" { "split" } else if f.kind == "golden" { "gold" } else { f.kind }, mood: if this.lost { "joy" } else if f.slow > 0.0 { "worried" } else { "angry" }, eyes: if f.kind == "quick" { "slits" } else if f.kind == "tank" { "one" } else { "round" }, wears: switch f.kind { "boss" => boss.wears, "tank" => ["horns"], "shell" => ["shield"], "split" => ["bow"], _ => [] } });
         if f.kind == "golden" { solid_ball(#{ x: p[0], y: 0.95 + hop, z: p[1], w: 0.42, h: 0.36, color: "crystal", look: "jelly" }); for q in 0..2 { let a = this.time * 5.0 + q * 3.14; solid_star(#{ x: p[0] + sin(a) * 0.5, y: 0.7, z: p[1] + cos(a) * 0.5, size: 0.18, d: 0.06, tilt: -50, color: "lampglow", look: "glow" }); } }
         if f.slow > 0.0 { solid_ball(#{ x: p[0], y: 0.06, z: p[1], w: size * 1.7, h: 0.08, color: "slime", look: "jelly" }); }
@@ -873,6 +925,7 @@ fn watch_start() {
 fn next_press() {
     if this.phase != "play" { this.acts = (this.acts ?? 0) + 1; return if this.acts == 1 { ["wait", 4.0] } else { "next" }; }
     if (this.rain ?? 0.0) >= 1.0 && this.foes.len() > 3 { return ["spot", "rain"]; }
+    for t in this.towers { if (t.goo ?? 0.0) > 0.0 { return #{ act: ["spot", "at " + t.x + " " + t.z], aim: 0.5 }; } }
     if this.chosen >= 0 {
         let t = this.towers[this.chosen];
         if t.level < 3 && this.crystals >= up_cost(t) { return #{ act: ["spot", if t.level == 2 && t.x % 2 == 0 { "other" } else { "upgrade" }], aim: 1.2 }; }

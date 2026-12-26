@@ -204,9 +204,21 @@ fn put_house(x, z, w, h, wall, roof) {
     stand_box(x, 0, z, w, h, w * 0.8, wall); solid_can(#{ x: x, y: h + w * 0.34, z: z, w: w * 1.32, h: w * 0.7, top: 0.06, sides: 6, turn: 30, color: roof });
     solid_block(#{ x: x, y: 0.5, z: z + w * 0.4, w: w * 0.3, h: 1.0, d: 0.1, round: 0.04, color: roof }); for s in [-1, 1] { solid_block(#{ x: x + s * w * 0.27, y: h * 0.68, z: z + w * 0.4, w: w * 0.24, h: w * 0.26, d: 0.08, round: 0.04, color: "#ffe79a", look: "glow" }); }
 }
+// A teapot, `s` wide, standing at y: a round pot on a foot, a spout that bends, a handle, a lid with a knob, and painted flowers
+fn build_teapot(x, y, z, s, color, dark) {
+    let pale = mix(color, "#ffffff", 0.45); let far = s / 2.0;
+    put_can(x, y + s * 0.03, z, s * 0.52, s * 0.07, dark); solid_ball(#{ x: x, y: y + s * 0.43, z: z, w: s, h: s * 0.8, color: color }); put_can(x, y + s * 0.79, z, s * 0.5, s * 0.06, dark); solid_ball(#{ x: x, y: y + s * 0.82, z: z, w: s * 0.44, h: s * 0.17, color: pale }); put_ball(x, y + s * 0.94, z, s * 0.13, "#ffc83d");
+    // The spout, bent up in five parts, and a lip
+    for i in 0..5 { put_ball(x + far * [0.86, 1.02, 1.14, 1.23, 1.33][i], y + s * [0.34, 0.41, 0.5, 0.6, 0.69][i], z, s * [0.3, 0.25, 0.21, 0.18, 0.16][i], color); } solid_can(#{ x: x + far * 1.38, y: y + s * 0.73, z: z, w: s * 0.19, h: s * 0.05, roll: 35, color: "#ffc83d" });
+    for i in 0..9 { let a = i * 0.39; put_ball(x - far * 0.9 - sin(a) * s * 0.2, y + s * 0.43 + cos(a) * s * 0.21, z, s * 0.1, dark); }
+    for k in 0..3 { let a = (k - 1) * 0.72; let px = x + sin(a) * far * 0.93; let pz = z + cos(a) * far * 0.93; let py = y + s * (0.44 + (k % 2) * 0.05); for i in 0..5 { let q = i * 1.2566; put_ball(px + sin(q) * s * 0.055 * cos(a), py + cos(q) * s * 0.055, pz - sin(q) * s * 0.055 * sin(a), s * 0.075, "#ffffff"); } put_ball(px + sin(a) * s * 0.02, py, pz + cos(a) * s * 0.02, s * 0.065, "#ffc83d"); }
+}
 fn put_shelf(x, y, z, w) {
     put_box(x, y, z, w, 0.12, 0.7, "#e0b4ff", 0.04);
-    for i in 0..(w / 0.42).to_int() { let k = x - w / 2.0 + 0.26 + i * 0.42; let c = ["#ff7f8f", "#5fc8e8", "#ffc84a", "#7fd88a", "#a98bf5"][i % 5]; if i % 3 == 2 { put_ball(k, y + 0.24, z, 0.34, c); } else { stand_can(k, y + 0.06, z, 0.3, 0.42 + i % 2 * 0.14, 1.0, c); put_can(k, y + 0.54 + i % 2 * 0.14, z, 0.22, 0.09, "#ffffff"); } }
+    for i in 0..(w / 0.42).to_int() { let k = x - w / 2.0 + 0.26 + i * 0.42; let c = ["#ff7f8f", "#5fc8e8", "#ffc84a", "#7fd88a", "#a98bf5"][i % 5]; if i % 3 == 2 { put_ball(k, y + 0.21, z, 0.33, c); put_can(k, y + 0.4, z, 0.13, 0.16, mix(c, "#ffffff", 0.4)); put_can(k, y + 0.5, z, 0.15, 0.09, "#c98a5a"); } else {
+            // (A jar with a neck, a cloth lid tied with string, and a label)
+            let h = 0.36 + i % 2 * 0.14; solid_can(#{ x: k, y: y + 0.06 + h / 2.0, z: z, w: 0.32, h: h, round: 0.07, color: c }); put_can(k, y + 0.08 + h, z, 0.25, 0.09, "#ffffff"); put_can(k, y + 0.14 + h, z, 0.33, 0.06, mix(c, "#2b2340", 0.3), 0.8); put_ball(k, y + 0.19 + h, z, 0.1, "#ffc83d"); put_box(k, y + 0.05 + h * 0.5, z + 0.16, 0.19, 0.16, 0.03, "#ffffff", 0.015);
+        } }
 }
 fn set_pieces(set, snowy) {
     let grass = if snowy { "#eef6ff" } else { "#62c65a" };
@@ -219,9 +231,13 @@ fn set_pieces(set, snowy) {
             for s in [[1.5, 3.94, 2.6, 0.16], [1.5, 1.96, 2.7, 0.18], [0.34, 2.95, 0.16, 2.0], [2.66, 2.95, 0.16, 2.0], [1.5, 2.95, 0.1, 1.9]] { put_box(s[0], s[1], -2.66, s[2], s[3], 0.22, "#ffffff", 0.05); }
             put_shelf(-2.2, 2.6, -2.6, 2.2);
             // The kettle, the jar, and a pile of cups
-            solid_ball(#{ x: -2.7, y: 0.72, z: -1.5, w: 1.6, h: 1.42, d: 1.6, color: "#5a8cf5" }); put_can(-2.7, 1.44, -1.5, 0.7, 0.12, "#3f6fe0"); put_ball(-2.7, 1.58, -1.5, 0.24, "#ffc83d"); put_rod(-1.85, 0.95, -1.4, 0.24, 0.9, "#5a8cf5", 0, -52);
-            solid_can(#{ x: 2.75, y: 0.8, z: -1.6, w: 1.25, h: 1.6, round: 0.16, color: "#bfeaff90", look: "jelly" }); put_can(2.75, 1.68, -1.6, 1.12, 0.2, "#ff7f8f"); for i in 0..5 { put_ball(2.55 + (i % 2) * 0.36, 0.25 + i * 0.2, -1.5, 0.3, ["#ff9d8a", "#ffc83d", "#a98bf5"][i % 3]); }
-            for i in 0..3 { solid_can(#{ x: 0.1, y: 0.2 + i * 0.3, z: -2.1, w: 0.62, h: 0.34, top: 1.25, round: 0.05, color: ["#ffc83d", "#7fd88a", "#ff8ab8"][i] }); }
+            build_teapot(-2.7, 0.0, -1.5, 1.62, "#5a8cf5", "#3f6fe0");
+            // A jar of candy with a lid, and a label tied on
+            solid_can(#{ x: 2.75, y: 0.8, z: -1.6, w: 1.25, h: 1.6, round: 0.16, color: "#bfeaff90", look: "jelly" }); put_can(2.75, 1.6, -1.6, 1.16, 0.12, "#ffffff"); put_can(2.75, 1.74, -1.6, 1.24, 0.2, "#ff7f8f"); for i in 0..14 { let a = i * 0.4488; put_box(2.75 + sin(a) * 0.62, 1.74, -1.6 + cos(a) * 0.62, 0.09, 0.2, 0.09, "#ffa0ac", 0.03); } put_ball(2.75, 1.92, -1.6, 0.24, "#ffc83d");
+            for i in 0..12 { let a = i * 2.4; let c = ["#ff9d8a", "#ffc83d", "#a98bf5", "#7fd88a"][i % 4]; let x = 2.75 + sin(a) * 0.36; let y = 0.2 + (i / 3) * 0.27; let z = -1.5 + cos(a) * 0.26; put_ball(x, y, z, 0.28, c); for q in [-1, 1] { solid_can(#{ x: x + q * 0.17, y: y, z: z, w: 0.17, h: 0.13, top: 0.2, roll: q * -90, color: c }); } }
+            put_box(2.75, 0.85, -0.96, 0.6, 0.42, 0.05, "#ffffff", 0.03); put_ball(2.75, 0.85, -0.93, 0.18, "#ff7f8f");
+            // Three cups in a pile, each with its handle, a foot, and a stripe
+            for i in 0..3 { let c = ["#ffc83d", "#7fd88a", "#ff8ab8"][i]; let y = 0.05 + i * 0.36; let x = 0.1 + [0.0, 0.05, -0.02][i]; put_can(x, y + 0.02, -2.1, 0.36, 0.06, mix(c, "#2b2340", 0.2)); solid_can(#{ x: x, y: y + 0.2, z: -2.1, w: 0.5, h: 0.32, top: 1.32, round: 0.04, color: c }); put_can(x, y + 0.35, -2.1, 0.7, 0.05, "#ffffff"); put_can(x, y + 0.2, -2.1, 0.6, 0.06, "#ffffff"); let side = if i == 1 { -1 } else { 1 }; for k in 0..5 { let a = k * 0.7 - 1.4; put_ball(x + side * (0.3 + cos(a) * 0.16), y + 0.2 + sin(a) * 0.13, -2.05, 0.1, c); } }
         }
         "garden" => {
             solid_block(#{ x: 0, y: -0.5, z: -5, w: 40, h: 1.0, d: 24, color: grass, look: "grass" }); put_hills("#5fbf6a", "#4aa86a");
@@ -243,7 +259,7 @@ fn set_pieces(set, snowy) {
             for r in 0..4 { for i in -12..20 { solid_block(#{ x: i * 1.1 - 3.9 + r % 2 * 0.5, y: 0.02, z: r * 0.95 - 1.5, w: 1.0, h: 0.12, d: 0.86, round: 0.05, color: if (i + r) % 2 == 0 { "#7a69b2" } else { "#7262a8" } }); } }
             put_shelf(-2.5, 1.5, -2.6, 1.9); put_shelf(2.7, 2.6, -2.6, 1.9);
             for x in [-1.0, 1.5] { put_can(x, 3.7, -2.0, 0.05, 1.2, "#3a2f66"); put_lamp(x, 3.0, -2.0, 0.42, "#ffd76a"); solid_can(#{ x: x, y: 3.24, z: -2.0, w: 0.66, h: 0.22, top: 0.4, color: "#ff8a6a" }); }
-            for p in [[-3.3, 0.55], [-3.9, 0.4], [3.6, 0.6]] { solid_can(#{ x: p[0], y: p[1], z: -1.5, w: p[1] * 1.7, h: p[1] * 2.0, round: 0.16, color: "#c05a8a" }); for k in [0.5, 1.5] { put_can(p[0], p[1] * k, -1.5, p[1] * 1.76, 0.09, "#ffc83d"); } }
+            for p in [[-3.3, 0.55], [-3.9, 0.4], [3.6, 0.6]] { draw_barrel(p[0], 0.0, -1.5, p[1] * 1.76, p[1] * 2.0, "#c05a8a", "#ffc83d"); }
         }
         "beach" => {
             solid_block(#{ x: 0, y: -0.5, z: 0, w: 40, h: 1.0, d: 6.0, round: 0.4, color: "#ffd89a" }); for i in 0..5 { solid_ball(#{ x: i * 2.0 - 4.2, y: 0.0, z: -1.6 + i % 2 * 0.5, w: 2.6, h: 0.42, d: 1.2, color: "#ffe2b0" }); }
@@ -269,8 +285,11 @@ fn set_pieces(set, snowy) {
             for i in 0..12 { solid_block(#{ x: i * 0.62 - 3.4, y: -0.1, z: 0, w: 0.59, h: 0.2, d: 4.4, round: 0.04, color: if i % 2 == 0 { "#ffb37a" } else { "#f8a56c" } }); }
             for s in 0..9 { solid_can(#{ x: s * 0.85 - 3.4, y: 0.42, z: -1.6, w: 0.18, h: 0.86, round: 0.05, color: "#ffffff" }); } put_box(0, 0.88, -1.6, 7.4, 0.18, 0.3, "#e0486a", 0.06); put_box(0, -0.7, -1.8, 7.8, 1.1, 0.3, "#5a45c8", 0.1);
             put_can(0, 2.6, -1.9, 0.26, 5.6, "#8a5cc8"); solid_block(#{ x: 0, y: 3.2, z: -2.05, w: 4.4, h: 2.3, d: 0.1, round: 0.05, color: "#ffffff" }); for i in 0..3 { solid_block(#{ x: i * 1.5 - 1.5, y: 3.2, z: -2.03, w: 0.7, h: 2.3, d: 0.12, round: 0.05, color: "#ff6f8f" }); } put_can(0, 4.36, -2.0, 0.16, 0.16, "#ffc83d");
-            solid_can(#{ x: 2.7, y: 0.9, z: -0.9, w: 1.05, h: 0.12, tilt: 90, round: 0.05, color: "#ffc83d" }); for i in 0..4 { solid_can(#{ x: 2.7, y: 0.9, z: -0.88, w: 0.09, h: 1.35, roll: i * 45, round: 0.03, color: "#c0502a" }); } put_can(2.7, 0.35, -1.0, 0.2, 0.8, "#8a5cc8");
-            for x in [-2.6, -3.3] { solid_can(#{ x: x, y: 0.42, z: -1.0, w: 0.68, h: 0.84, round: 0.13, color: "#c05a8a" }); put_can(x, 0.6, -1.0, 0.71, 0.08, "#ffc83d"); }
+            // Its wheel: a rim with a stripe, eight turned spokes with grips, and a gold hub, on a stand
+            solid_can(#{ x: 2.7, y: 0.9, z: -0.98, w: 0.9, h: 0.04, tilt: 90, color: "#5a3a8a" }); for i in 0..16 { let a = i * 22.5; let q = a.to_radians(); solid_block(#{ x: 2.7 + sin(q) * 0.47, y: 0.9 + cos(q) * 0.47, z: -0.9, w: 0.2, h: 0.13, d: 0.13, roll: a, round: 0.04, color: if i % 2 == 0 { "#c0502a" } else { "#d8683c" } }); }
+            for i in 0..4 { solid_can(#{ x: 2.7, y: 0.9, z: -0.88, w: 0.075, h: 1.3, roll: i * 45, color: "#ffb37a" }); } for i in 0..8 { let q = i * 0.7854; put_egg(2.7 + sin(q) * 0.68, 0.9 + cos(q) * 0.68, -0.88, 0.14, 0.14, 0.14, "#ffc83d"); } solid_can(#{ x: 2.7, y: 0.9, z: -0.84, w: 0.3, h: 0.14, tilt: 90, round: 0.04, color: "#ffc83d" }); put_ball(2.7, 0.9, -0.76, 0.14, "#fff0b0");
+            put_box(2.7, 0.35, -1.12, 0.3, 0.8, 0.22, "#8a5cc8", 0.05); put_box(2.7, 0.05, -1.1, 0.6, 0.14, 0.44, "#6a45a8", 0.04);
+            for x in [-2.6, -3.3] { draw_barrel(x, 0.0, -1.0, 0.7, 0.88, "#c05a8a", "#ffc83d"); }
             put_cloud(-3.6, 3.7, -8.0, 1.7, "#ffffff"); put_cloud(3.8, 4.3, -10.0, 2.0, "#ffffff");
         }
         "island" => {
@@ -329,16 +348,22 @@ fn make_props() {
     if model("p cloud") { put_cloud(0, 0, 0, 0.66, "#ffffff"); for s in [-1, 1] { put_egg(s * 0.13, 0.0, 0.29, 0.075, 0.12, 0.05, "#2b2340"); put_egg(s * 0.26, -0.08, 0.27, 0.1, 0.06, 0.04, "#ff9ac0"); } solid_ball(#{ y: -0.08, z: 0.3, w: 0.1, h: 0.05, d: 0.04, color: "#c05a8a" }); end_model(); }
     if model("p washing") { for x in [-0.62, 0.62] { put_can(x, 0.36, 0, 0.035, 0.76, "#8a5cc8"); } put_box(0, 0.7, 0, 1.26, 0.015, 0.015, "#ffffff"); for i in 0..5 { let x = i * 0.23 - 0.46; solid_block(#{ x: x, y: 0.56 - i % 2 * 0.04, z: 0.01, w: 0.17, h: 0.26 + i % 2 * 0.08, d: 0.03, round: 0.012, color: ["#ff7f8f", "#5fc8e8", "#ffc84a", "#a98bf5", "#7fd88a"][i] }); } end_model(); }
     if model("p map") { solid_block(#{ y: 0.42, w: 1.1, h: 0.78, d: 0.04, round: 0.02, tilt: -14, color: "#ffe2a8" }); for p in [[-0.36, 0.55], [-0.2, 0.46], [-0.06, 0.52], [0.08, 0.42]] { put_ball(p[0], p[1], 0.05 - (p[1] - 0.42) * 0.25, 0.045, "#7a5cf0"); } for r in [-1, 1] { solid_block(#{ x: 0.28, y: 0.38, z: 0.06, w: 0.28, h: 0.06, d: 0.04, round: 0.015, roll: r * 45, tilt: -14, color: "#e0384f" }); } solid_ball(#{ x: 0.24, y: 0.62, z: 0.0, w: 0.3, h: 0.16, d: 0.04, color: "#5fc07a" }); end_model(); }
-    if model("p chest") { solid_block(#{ y: 0.26, w: 1.0, h: 0.5, d: 0.64, round: 0.07, color: "#c0503a" }); solid_can(#{ y: 0.52, w: 0.64, h: 1.0, roll: 90, round: 0.05, color: "#d8624a" }); for x in [-0.32, 0.32] { put_box(x, 0.28, 0, 0.12, 0.54, 0.68, "#ffc83d", 0.03); solid_can(#{ x: x, y: 0.53, w: 0.68, h: 0.12, roll: 90, round: 0.03, color: "#ffc83d" }); } put_box(0, 0.45, 0.34, 0.2, 0.22, 0.08, "#ffe27a", 0.03); end_model(); }
+    if model("p chest") { draw_chest(0, 0, 0, 1.0, 0.0, "#c0503a", "#ffc83d"); draw_lock(0, 0.4, 0.36, 0.3); end_model(); }
     if model("p lantern") { put_can(0, 0.06, 0, 0.5, 0.12, "#7a4fd0"); put_lamp(0, 0.38, 0, 0.36, "#ffe27a"); solid_can(#{ y: 0.38, w: 0.48, h: 0.54, round: 0.1, color: "#fff2b040", look: "jelly" }); solid_can(#{ y: 0.74, w: 0.54, h: 0.2, top: 0.3, color: "#7a4fd0" }); put_ball(0, 0.88, 0, 0.12, "#ffc83d"); end_model(); }
     if model("p flowers") { for i in 0..5 { put_flower((i - 2) * 0.2, 0, abs(i - 2) * -0.08, 0.62 - abs(i - 2) * 0.1, ["#ff6f8f", "#ffc83d", "#ff9a4a", "#a98bf5", "#ff8ac8"][i]); } end_model(); }
-    if model("p chair") { solid_block(#{ y: 0.4, z: 0.0, w: 0.9, h: 0.16, d: 0.7, round: 0.07, color: "#ff7f8f" }); solid_block(#{ y: 0.86, z: -0.3, w: 0.9, h: 0.86, d: 0.16, round: 0.08, color: "#ff7f8f" }); for i in 0..4 { put_can(if i % 2 == 0 { -0.36 } else { 0.36 }, 0.17, if i < 2 { -0.26 } else { 0.26 }, 0.09, 0.34, "#ffc83d"); } end_model(); }
+    if model("p chair") {
+        // An armchair: a round back with buttons, a plump cushion, rolled arms, and turned feet
+        put_box(0, 0.3, 0, 0.92, 0.22, 0.72, "#e0607a", 0.07); solid_ball(#{ y: 0.45, z: 0.06, w: 0.72, h: 0.24, d: 0.66, color: "#ffa3ae" }); put_box(0, 0.42, 0.04, 0.66, 0.16, 0.62, "#ffa3ae", 0.07); put_box(0, 0.72, -0.28, 0.86, 0.72, 0.2, "#ff7f8f", 0.1); solid_can(#{ y: 1.02, z: -0.28, w: 0.78, h: 0.2, tilt: 90, round: 0.08, color: "#ff7f8f" });
+        for r in 0..2 { for i in 0..3 - r { put_ball((i - (2 - r) / 2.0) * 0.24, 0.78 + r * 0.24, -0.17, 0.07, "#ffc83d"); } }
+        for s in [-1, 1] { put_box(s * 0.44, 0.48, 0.0, 0.17, 0.36, 0.7, "#ff7f8f", 0.06); solid_can(#{ x: s * 0.45, y: 0.66, z: 0.02, w: 0.24, h: 0.74, tilt: 90, round: 0.05, color: "#ff8f9e" }); solid_can(#{ x: s * 0.45, y: 0.66, z: 0.385, w: 0.13, h: 0.03, tilt: 90, color: "#ffc83d" }); for z in [-0.26, 0.26] { put_ball(s * 0.36, 0.15, z, 0.14, "#ffc83d"); put_can(s * 0.36, 0.06, z, 0.09, 0.12, "#ffc83d"); } }
+        end_model();
+    }
     if model("p telescope") { for i in 0..3 { let a = i * 2.0944; put_rod(sin(a) * 0.2, 0.28, cos(a) * 0.2, 0.05, 0.66, "#8a5cc8", -cos(a) * 32, sin(a) * 32); } solid_can(#{ x: 0.02, y: 0.74, z: 0, w: 0.24, h: 0.84, top: 0.8, roll: 48, round: 0.04, color: "#5a7cf0" }); solid_can(#{ x: -0.28, y: 1.01, w: 0.24, h: 0.12, roll: 48, round: 0.03, color: "#ffc83d" }); end_model(); }
     if model("p switch") { solid_block(#{ y: 0.55, w: 0.8, h: 0.96, d: 0.14, round: 0.06, color: "#ffffff" }); solid_block(#{ y: 0.48, z: 0.09, w: 0.26, h: 0.44, d: 0.08, round: 0.04, color: "#4a3a8a" }); solid_block(#{ y: 0.4, z: 0.18, w: 0.17, h: 0.17, d: 0.2, round: 0.05, color: "#ff5f6f" }); solid_star(#{ y: 0.86, z: 0.08, w: 0.22, h: 0.22, d: 0.08, color: "#ffc83d" }); end_model(); }
     if model("p star_lamp") { solid_star(#{ w: 0.95, h: 0.95, d: 0.3, color: "#ffd24a", look: "glow" }); for s in [-1, 1] { put_egg(s * 0.11, 0.03, 0.19, 0.08, 0.12, 0.06, "#2b2340"); } solid_ball(#{ y: -0.08, z: 0.19, w: 0.12, h: 0.06, d: 0.05, color: "#b0502a" }); end_model(); }
     if model("p tree_door") { solid_can(#{ y: 1.3, z: -0.5, w: 1.3, h: 2.8, top: 0.78, round: 0.1, color: "#8f5fa0" }); for i in 0..5 { let a = i * 1.2566 + 0.4; put_egg(sin(a) * 0.62, 0.02, -0.5 + cos(a) * 0.6, 0.6, 0.3, 0.5, "#8f5fa0"); } solid_block(#{ y: 0.26, z: 0.14, w: 0.36, h: 0.5, d: 0.08, round: 0.03, color: "#ff5f7f" }); solid_can(#{ y: 0.5, z: 0.14, w: 0.36, h: 0.08, tilt: 90, round: 0.03, color: "#ff5f7f" }); put_ball(0.1, 0.28, 0.2, 0.06, "#ffc83d"); solid_can(#{ y: 0.5, z: 0.19, w: 0.14, h: 0.03, tilt: 90, color: "#ffe79a", look: "glow" }); solid_block(#{ x: 0.36, y: 0.6, z: 0.12, w: 0.26, h: 0.16, d: 0.05, round: 0.02, roll: -6, color: "#ffffff" }); for i in 0..2 { put_box(0.36, 0.63 - i * 0.05, 0.15, 0.17, 0.018, 0.01, "#7a6aa0"); } end_model(); }
     if model("p letter") { solid_block(#{ y: 0.36, w: 0.96, h: 0.62, d: 0.06, round: 0.03, tilt: -10, color: "#ffffff" }); for r in [-1, 1] { solid_block(#{ x: r * 0.21, y: 0.48, z: 0.02, w: 0.52, h: 0.035, d: 0.05, round: 0.01, tilt: -10, roll: r * 30, color: "#c9bdf0" }); } solid_can(#{ y: 0.36, z: 0.05, w: 0.18, h: 0.05, tilt: 80, round: 0.02, color: "#e0384f" }); end_model(); }
-    if model("p teapot") { solid_ball(#{ y: 0.38, w: 0.78, h: 0.7, d: 0.74, color: "#5fc8a8" }); put_can(0, 0.72, 0, 0.34, 0.08, "#3fa88a"); put_ball(0, 0.81, 0, 0.13, "#ffc83d"); put_rod(0.46, 0.48, 0, 0.13, 0.46, "#5fc8a8", 0, -48); for i in 0..6 { let a = i * 0.55 + 0.2; put_ball(-0.38 - sin(a) * 0.18, 0.4 + cos(a) * 0.2, 0, 0.1, "#3fa88a"); } for i in 0..4 { put_ball(i * 0.16 - 0.24, 0.38, 0.37 - abs(i * 0.16 - 0.24) * 0.3, 0.09, "#ffffff"); } end_model(); }
+    if model("p teapot") { build_teapot(0, 0, 0, 0.82, "#5fc8a8", "#3fa88a"); end_model(); }
     if model("p tiny_ship") { solid_can(#{ y: 0.04, z: 0, w: 1.3, h: 0.06, color: "#7fd8ff" }); solid_ball(#{ y: 0.18, w: 0.7, h: 0.26, d: 0.3, color: "#e0604f" }); put_can(0, 0.52, 0, 0.03, 0.66, "#8a5cc8"); solid_block(#{ x: 0.0, y: 0.58, z: 0.02, w: 0.42, h: 0.38, d: 0.03, round: 0.012, color: "#ffffff" }); solid_can(#{ x: 0.06, y: 0.88, w: 0.08, h: 0.12, top: 0.0, roll: -90, color: "#ffc83d" }); end_model(); }
     if model("p walking_tree") { for s in [-1, 1] { solid_can(#{ x: s * 0.2, y: 0.14, w: 0.2, h: 0.36, round: 0.07, roll: s * 10, color: "#7f528f" }); put_egg(s * 0.24, 0.03, 0.08, 0.28, 0.12, 0.36, "#7f528f"); } solid_can(#{ y: 0.72, w: 0.62, h: 1.0, top: 0.8, round: 0.1, color: "#8f5fa0" }); put_bush(0, 1.42, 0, 1.4, 1.0, "#5fc07a"); solid_block(#{ y: 0.54, z: 0.28, w: 0.2, h: 0.28, d: 0.08, round: 0.03, color: "#ff5f7f" }); for s in [-1, 1] { put_ball(s * 0.13, 0.92, 0.27, 0.13, "#ffffff"); put_ball(s * 0.13, 0.92, 0.33, 0.07, "#2b2340"); } put_rod(0.42, 0.6, -0.1, 0.1, 0.44, "#8f5fa0", 0, -50); put_ball(0.62, 0.76, -0.1, 0.2, "#5fc07a"); end_model(); }
     if model("p giant_flower") { put_can(0, 0.6, 0, 0.09, 1.2, "#3fae5a"); solid_ball(#{ x: 0.2, y: 0.4, w: 0.44, h: 0.1, d: 0.2, roll: 24, color: "#5fc87a" }); for i in 0..7 { let a = i * 0.8976; put_egg(sin(a) * 0.27, 1.25 + cos(a) * 0.27, 0, 0.32, 0.32, 0.12, "#ff7fb0"); } put_ball(0, 1.25, 0.05, 0.3, "#ffc83d"); end_model(); }

@@ -367,12 +367,14 @@ fn think(seconds) {
         plan.miss = [bell() * foe.off / 15.0, bell() * foe.pace];
         plan.pace = plan.best.pace;
     }
-    // It turns to where it means to go, and draws back
+    // It lines up as a person does: the aim swings past and back, and then the pull builds
     let to_aim = plan.chosen.aim + plan.miss[0]; let to_power = limit((speed_of(plan.chosen.power) * (1.0 + plan.miss[1]) - plan.sweeps.soft - 3.4) / 5.0, 0.0, 1.0);
-    let part = min(seconds * 6.0, 1.0);
-    this.aim += (to_aim - this.aim) * part; this.power += (to_power - this.power) * part;
+    if plan.shown == () { plan.from = this.aim; plan.shown = 0.0; }
+    plan.shown += seconds;
+    this.aim = limit(lined_up(plan.from, to_aim, if this.thrown % 2 == 0 { 0.065 } else { -0.065 }, plan.shown / 1.6), -0.19, 0.19);
+    this.power = if plan.shown < 1.4 { 0.25 * limit(plan.shown / 0.3, 0.0, 1.0) } else { built_up(0.25, to_power, (plan.shown - 1.4) / 0.9) };
     this.plan = plan;
-    if plan.wait < -0.5 && abs(this.aim - to_aim) < 0.002 && abs(this.power - to_power) < 0.004 {
+    if plan.wait < -0.5 && plan.shown >= 2.6 {
         if this.vs_arena().gate != () { let now = this.clock / gate_time(); let off = (now - plan.chosen.when) - (now - plan.chosen.when).floor(); if off > 0.02 { return; } }
         this.send_goo(to_aim, to_power);
     }

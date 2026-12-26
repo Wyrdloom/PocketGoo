@@ -574,10 +574,12 @@ fn fixtures(rows, high) {
                 for s in [-1, 1] { solid_block(#{ x: mx + s * 0.45, y: my, z: -0.5, w: 0.1, h: 1.0, d: 0.5, round: 0.03, color: "stone", look: "stone" }); }
             }
             "X" => {
-                for s in [-1, 1] { solid_block(#{ x: mx + s * 0.46, y: my, z: -0.4, w: 0.14, h: 1.0, d: 0.36, round: 0.05, color: "star" }); }
-                solid_block(#{ x: mx, y: my + 0.42, z: -0.4, w: 1.06, h: 0.15, d: 0.4, round: 0.05, color: "star" });
-                solid_block(#{ x: mx, y: my - 0.04, z: -0.6, w: 0.84, h: 0.92, d: 0.1, color: "good", look: "jelly" });
-                solid_star(#{ x: mx, y: my, z: -0.45, w: 0.52, h: 0.52, d: 0.14, color: "star" });
+                // An arch of gold stones around a shining way out, a star over it, and a step
+                for s in [-1, 1] { put_box(mx + s * 0.43, my - 0.44, -0.35, 0.22, 0.12, 0.42, "star", 0.03); solid_can(#{ x: mx + s * 0.43, y: my - 0.13, z: -0.38, w: 0.15, h: 0.56, color: "#ffe08a" }); put_box(mx + s * 0.43, my + 0.16, -0.36, 0.21, 0.08, 0.4, "star", 0.03); }
+                for i in 0..7 { let q = (i - 3) * 0.5236; solid_block(#{ x: mx + sin(q) * 0.43, y: my + 0.18 + cos(q) * 0.36, z: -0.4, w: 0.23, h: 0.17, d: 0.36, round: 0.03, roll: (i - 3) * 30, color: if i % 2 == 0 { "star" } else { "#ffe08a" } }); }
+                solid_block(#{ x: mx, y: my - 0.12, z: -0.6, w: 0.76, h: 0.74, d: 0.1, color: "good", look: "jelly" }); solid_can(#{ x: mx, y: my + 0.2, z: -0.6, w: 0.76, h: 0.1, tilt: 90, color: "good", look: "jelly" });
+                solid_can(#{ x: mx, y: my + 0.02, z: -0.58, w: 0.56, h: 0.1, tilt: 90, color: "#c9ffd0", look: "glow" }); solid_star(#{ x: mx, y: my + 0.02, z: -0.45, w: 0.46, h: 0.46, d: 0.16, color: "star" });
+                solid_star(#{ x: mx, y: my + 0.56, z: -0.16, w: 0.3, h: 0.3, d: 0.14, color: "#ffe08a" });
             }
             _ => ()
         }
@@ -608,8 +610,13 @@ fn draw_moving(rows, high) {
                 let c = "door" + ["A", "B", "C"].index_of(k);
                 // A door in a floor slides back, and one in a wall slides up
                 let floor = rows[y].sub_string(x - 1, 1) == "#" && rows[y].sub_string(x + 1, 1) == "#" || (rows[y].sub_string(x - 1, 1) == "#" && rows[y].sub_string(x + 1, 1) == k) || (rows[y].sub_string(x + 1, 1) == "#" && rows[y].sub_string(x - 1, 1) == k);
-                if floor && rows[y - 1].sub_string(x, 1) != "#" { solid_block(#{ x: mx, y: my + 0.32, z: -0.1 - open * 1.1, w: 0.98, h: 0.3, d: 1.15, round: 0.06, color: c }); }
-                else { solid_block(#{ x: mx, y: my + open * 0.86, z: -0.1, w: 0.42, h: 1.0 - open * 0.75, d: 1.05, round: 0.08, color: c }); }
+                if floor && rows[y - 1].sub_string(x, 1) != "#" { hatch(c, #{ x: mx, y: my + 0.32, z: -0.1 - open * 1.1 }); }
+                else { let tall = 1.0 - open * 0.75; let up = my + open * 0.86;
+                    // Slats that slide up into each other, between bands, with a grip near the foot
+                    solid_block(#{ x: mx, y: up, z: -0.12, w: 0.34, h: tall, d: 1.0, round: 0.04, color: mix(c, "ink", 0.35) });
+                    for i in 0..4 { solid_block(#{ x: mx, y: up + (i - 1.5) * tall * 0.25, z: -0.1, w: 0.44, h: tall * 0.22, d: 1.06, round: min(0.05, tall * 0.1), color: if i % 2 == 0 { c } else { mix(c, "light", 0.22) } }); }
+                    for q in [-1, 1] { solid_ball(#{ x: mx + q * 0.12, y: up + tall * 0.375, z: 0.43, size: 0.07, color: "brass" }); }
+                    solid_block(#{ x: mx, y: up - tall * 0.375, z: 0.45, w: 0.26, h: 0.07, d: 0.09, round: 0.03, color: "brass" }); }
                 door += 1;
             }
             "U" | "R" | "Y" | "V" | "G" | "N" => {
@@ -623,25 +630,30 @@ fn draw_moving(rows, high) {
     for p in now.plates {
         let c = "door" + p[4]; let down = p[2] >= p[3];
         let up = glide("plate" + this.trek.level + " " + p[0] + " " + p[1], if down { 0.03 } else { 0.12 });
-        solid_block(#{ x: p[0] + 0.5, y: high - p[1] - 1.0 + up / 2.0 + 0.02, z: -0.05, w: 0.8, h: up + 0.04, d: 0.95, round: 0.03, color: if down { mix(c, "#ffffff", 0.35) } else { c }, look: if down { "glow" } else { "plain" } });
+let px = p[0] + 0.5; let py = high - p[1] - 1.0;
+        // A steel tray with a bolt at each corner, and a cap in the door's color that sinks into it
+        put_box(px, py + 0.03, -0.05, 0.94, 0.07, 1.06, "stone", 0.025); for q in [-1, 1] { put_ball(px + q * 0.42, py + 0.065, 0.43, 0.06, "light"); }
+        solid_block(#{ x: px, y: py + up / 2.0 + 0.04, z: -0.05, w: 0.74, h: up + 0.04, d: 0.88, round: 0.04, color: if down { mix(c, "#ffffff", 0.35) } else { c }, look: if down { "glow" } else { "plain" } }); put_box(px, py + up + 0.06, -0.05, 0.5, 0.03, 0.6, mix(c, "light", if down { 0.7 } else { 0.35 }), 0.012);
     }
     for i in 0..now.stones.len() {
         let s = this.between(i, now.stones[i][0], now.stones[i][1], "stones");
         let big = if now.stones[i][2] == 3 { 0.96 } else { 0.84 };
-        solid_block(#{ x: s[0] + 0.5, y: high - s[1] - 1.0 + big / 2.0, z: -0.05, w: big, h: big, d: 0.95, round: 0.12, color: if big > 0.9 { "#4c5478" } else { "#6d76a0" }, look: "rock", seed: i + 3 });
+let heavy = big > 0.9; if model("weight" + heavy) { build_weight(heavy); end_model(); }
+        solid_model("weight" + heavy, #{ x: s[0] + 0.5, y: high - s[1] - 1.0, z: -0.05, size: big });
     }
     for i in 0..now.pans.len() {
         let p = now.pans[i];
         let a = glide("pan" + this.trek.level + " " + i, high - p[1]); let b = glide("pbn" + this.trek.level + " " + i, high - p[3]);
         let xa = p[0] + 0.5; let xb = p[2] + 0.5;
         for at in [[xa, a], [xb, b]] {
-            solid_block(#{ x: at[0], y: at[1] - 0.12, z: 0.0, w: 0.98, h: 0.24, d: 1.35, round: 0.08, color: "brass" });
-            solid_can(#{ x: at[0], y: at[1] - 0.8, z: 0.68, w: 0.13, h: 1.2, color: "brass" });
+            // A dish with a rim, and a rod down to the beam with a collar at each end
+            put_box(at[0], at[1] - 0.14, 0.0, 0.88, 0.2, 1.25, mix("brass", "ink", 0.3), 0.08); put_box(at[0], at[1] - 0.05, 0.0, 0.99, 0.1, 1.35, "brass", 0.05); put_box(at[0], at[1] - 0.012, 0.0, 0.8, 0.03, 1.1, "#ffdc8a", 0.01);
+            solid_can(#{ x: at[0], y: at[1] - 0.8, z: 0.68, w: 0.1, h: 1.2, color: "#ffdc8a" }); put_can(at[0], at[1] - 0.25, 0.68, 0.18, 0.1, "brass"); solid_can(#{ x: at[0], y: at[1] - 1.35, z: 0.74, w: 0.27, h: 0.16, tilt: 90, round: 0.04, color: "brass" }); solid_ball(#{ x: at[0], y: at[1] - 1.35, z: 0.84, size: 0.12, color: "light" });
         }
         // The beam between them, over the front of the floor
         let ya = a - 1.35; let yb = b - 1.35; let long = distance(xa, ya, xb, yb);
         solid_block(#{ x: (xa + xb) / 2.0, y: (ya + yb) / 2.0, z: 0.72, w: long, h: 0.16, d: 0.14, round: 0.06, roll: atan((yb - ya) / (xb - xa)).to_degrees(), color: "brass" });
-        solid_ball(#{ x: (xa + xb) / 2.0, y: (ya + yb) / 2.0, z: 0.8, size: 0.36, color: "star" });
+gear(0.62, #{ x: (xa + xb) / 2.0, y: (ya + yb) / 2.0, z: 0.8, roll: (a - b) * 60.0 }, "brass"); solid_ball(#{ x: (xa + xb) / 2.0, y: (ya + yb) / 2.0, z: 0.88, size: 0.2, color: "star" });
     }
     for g in now.goos {
         let at = this.between(g.id, g.x, g.y, "goos");
@@ -711,7 +723,9 @@ fn gear(size, at, color) {
     if model(name) {
         solid_can(#{ x: 0, y: 0, z: 0, w: 0.8, h: 0.16, tilt: 90, round: 0.02, color: color });
         for i in 0..8 { let a = i * 0.7854; solid_block(#{ x: cos(a) * 0.42, y: sin(a) * 0.42, z: 0, w: 0.18, h: 0.15, d: 0.15, round: 0.02, roll: a.to_degrees(), color: color }); }
-        solid_can(#{ x: 0, y: 0, z: 0.05, w: 0.3, h: 0.14, tilt: 90, color: "ink" });
+        solid_can(#{ x: 0, y: 0, z: 0.02, w: 0.62, h: 0.15, tilt: 90, round: 0.02, color: mix(color, "ink", 0.35) });
+        for i in 0..3 { solid_block(#{ z: 0.04, w: 0.62, h: 0.1, d: 0.15, round: 0.03, roll: i * 60, color: color }); }
+        solid_can(#{ x: 0, y: 0, z: 0.07, w: 0.26, h: 0.15, tilt: 90, round: 0.02, color: mix(color, "light", 0.4) }); solid_can(#{ x: 0, y: 0, z: 0.1, w: 0.12, h: 0.12, tilt: 90, color: "ink" });
         end_model();
     }
     at.size = size;
@@ -1086,4 +1100,25 @@ fn way_to(p, i, x, y) {
     }
     this.film = keep; this.ids = ();
     best
+}
+
+// A shutter over a hole in the floor: boards in a frame, with a ring to lift it by
+fn hatch(c, at) {
+    if model("hatch" + c) {
+        put_box(0, -0.03, 0, 0.98, 0.22, 1.15, mix(c, "ink", 0.35), 0.04); for i in 0..4 { put_box((i - 1.5) * 0.23, 0.02, 0, 0.215, 0.24, 1.08, if i % 2 == 0 { c } else { mix(c, "light", 0.22) }, 0.03); }
+        for q in [-1, 1] { put_box(0, 0.04, q * 0.42, 0.99, 0.25, 0.12, "brass", 0.03); } solid_can(#{ y: 0, z: 0.57, w: 0.2, h: 0.05, tilt: 90, round: 0.02, color: "brass" }); solid_can(#{ y: 0, z: 0.58, w: 0.11, h: 0.05, tilt: 90, color: "ink" });
+        end_model();
+    }
+    solid_model("hatch" + c, at);
+}
+// A weight, 1 tall, with its foot at 0: the heavy one is iron with rivets, bands, and a handle; the light one is a round-shouldered stone
+fn build_weight(heavy) {
+    if heavy {
+        put_box(0, 0.41, 0, 1.0, 0.82, 0.98, "#4c5478", 0.09); for y in [0.12, 0.7] { put_box(0, y, 0, 1.03, 0.13, 1.01, "#7d88b4", 0.04); for q in 0..4 { put_ball((q - 1.5) * 0.27, y, 0.51, 0.075, "#c3cce8"); } }
+        for s in [-1, 1] { put_box(s * 0.24, 0.87, 0, 0.12, 0.18, 0.2, "#7d88b4", 0.03); } put_rod(0, 0.94, 0, 0.12, 0.56, "#c3cce8", 0, 90);
+        solid_can(#{ y: 0.41, z: 0.49, w: 0.36, h: 0.07, tilt: 90, round: 0.02, color: "#7d88b4" });
+    } else {
+        solid_block(#{ y: 0.3, w: 1.0, h: 0.6, d: 1.0, round: 0.16, color: "#6d76a0", look: "rock", seed: 4 }); solid_block(#{ x: 0.02, y: 0.68, w: 0.84, h: 0.62, d: 0.88, round: 0.2, color: "#7f89b4", look: "rock", seed: 9 });
+        for q in 0..3 { put_egg([-0.3, 0.26, -0.02][q], [0.94, 0.9, 0.97][q], [0.2, 0.26, 0.05][q], 0.34, 0.1, 0.4, "moss"); }
+    }
 }

@@ -1,8 +1,8 @@
-<webui-data data-page-title="Hold the Bridge" data-page-subtitle="" data-page-description="Play Hold the Bridge free in your browser. Hold back a huge red crowd, and break gates for help. Four bridges, a story, and long nights without end." data-page-image="/img/games/hold-the-bridge/share.jpg" data-page-image-alt="Hold the Bridge, a game on Pocket Goo"></webui-data>
+<webui-data data-page-title="Hold the Bridge" data-page-subtitle="" data-page-description="Play Hold the Bridge free. Every goo throws, and every goo counts. Hold back a huge red crowd and swing the gates. Four bridges, a story, and endless nights." data-page-image="/img/games/hold-the-bridge/share.jpg" data-page-image-alt="Hold the Bridge, a game on Pocket Goo"></webui-data>
 
 <app-game src="/game-data/hold-the-bridge"></app-game>
 
-Hold back a huge red crowd, and break gates for help. Four bridges, a story, and long nights without end.
+Every goo throws, and every goo counts. Hold back a huge red crowd and swing the gates. Four bridges, a story, and endless nights.
 
 *Arcade game: bridge, gates, crowd, army, numbers, swipe, shooter, defense, defend, story, levels, endless, 3d*
 
@@ -16,32 +16,42 @@ Hold back a huge red crowd, and break gates for help. Four bridges, a story, and
 <app-guide>
 <app-guide-step number="1" image="/img/games/hold-the-bridge/1.webp" ratio="0.667">
 
-Slide your finger to move left and right. Your goos throw by themselves, and the more of you there are, the more they throw.
+Slide your finger to move left and right. Every goo you see throws its own berries, straight ahead from where it stands.
 
 </app-guide-step>
 <app-guide-step number="2" image="/img/games/hold-the-bridge/2.webp" ratio="0.667">
 
-Stand in the middle to hold back the red crowd. One throw pops a goo, but a hat has to be knocked off first. They run when they're far away, and three times in every stand they all rush at once.
+Stand in the middle to hold back the red crowd. Whoever gets to you takes one of your goos along, one for one. A hat has to be knocked off before its goo can pop.
 
 </app-guide-step>
 <app-guide-step number="3" image="/img/games/hold-the-bridge/3.webp" ratio="0.667">
 
-Stand on the left for signs. A few throws open the little gate. A blue sign brings goos, and more when there are more of you. A red one takes them, unless you hit it until it turns good.
+On each side is a gate with a number. Hit it until it swings round: its signs come to you, and the gate holds back half of the crowd until they push it shut again.
 
 </app-guide-step>
 <app-guide-step number="4" image="/img/games/hold-the-bridge/4.webp" ratio="0.667">
 
-Stand on the right to break gates. The number is how much a gate can still take, and what's behind it is yours: more goos, bigger throws, or twice as many of you.
+Touch a sign to take what it says. Berries make its number better. A red one takes goos away, unless you hit it until it turns blue.
 
 </app-guide-step>
 <app-guide-step number="5" image="/img/games/hold-the-bridge/5.webp" ratio="0.667">
 
-Captains and kings show what they can still take. When a king's shadow falls on you, get out before he lands, and hit back while he's dizzy.
+Captains and kings have a number too. Each goo they pop takes one off it, like each berry. When a king's shadow falls on you, get out before he lands, and hit back while he's dizzy.
 
 </app-guide-step>
 <app-guide-step number="6" image="/img/games/hold-the-bridge/6.webp" ratio="0.667">
 
-You have three walls. When one falls, you go back to the next. Keep all three for three stars.
+On one stand of each bridge a big ladle throws goos, and they run by themselves. Slide it to the sign that makes the most of them. A rope takes many pushes, and then all of them come through at once.
+
+</app-guide-step>
+<app-guide-step number="7" image="/img/games/hold-the-bridge/7.webp" ratio="0.667">
+
+On another stand the squad runs by itself. Steer it through the better of two signs, round the rocks and the red crowds. Push a rope away and you get what's behind it, but each moment there costs goos. At the end you meet the last crowd, one for one.
+
+</app-guide-step>
+<app-guide-step number="8" image="/img/games/hold-the-bridge/8.webp" ratio="0.667">
+
+Only when your last goo is popped is it over, and even then you can go on from there. The fewer you lose, the more stars you get.
 
 </app-guide-step>
 </app-guide>
@@ -64,13 +74,21 @@ With a controller, on a phone or a computer: move with the stick or the D-pad. B
 
 ## Tips
 
-- Every sixth sign in a row turns gold and brings three times as many.
-- A gate marked x2 doubles your goos, so break it when you have many.
-- Break a gate while there's a gap in the crowd. There's always another behind it, but each takes more than the last.
-- Throws bend a little to whoever is closest, but only so far, so follow the crowd from side to side.
-- The finer the hat, the more throws it takes: a beanie two, a helmet three, a top hat four. Shields take five, so go around them first.
-- Boom clears the nine closest rows. Save that gate for when they're near.
-- If the last wall falls, you can go on from right there for one star.
+- A barrel in the crowd bursts when its number is gone and takes everybody around it along. Leave it, and it bursts among your goos.
+- Friends in a cage join you when you break it in time. A pink arch doubles every row that walks through, so pop it first.
+- Some signs bring a friend who stays: one throws melons over the front rows, one blows cold, and one rolls balls. Drop folds the bridge down behind the gates, so wait until it's crowded there.
+- With the ladle, go for a rope while the crowd is far away. Nobody comes through until it snaps, and other signs come up every ten seconds.
+- The quick ones with horns leap over the rest and nobody turns to meet them. Aim the ladle at their lane, or your goos have to pop them up close.
+- On a run, a sign with x is worth more the more goos you have. A rope gives way sooner to many, so take +12 first and the rope later.
+- Every few seconds some run ahead of the crowd. Be back in the middle in time to pop them, or turn the gate on their side. The longer nobody throws at the crowd, the more of them run.
+- A turned gate holds back only its own half of the crowd. Turn both, and nobody gets through for a while.
+- A gate asks for a few seconds of your throws. It gets stiff while you stand before it, and loosens while you're away, so go from one to the other.
+- The left gate is quick, with small numbers. The right one takes longer and hides more.
+- The finer the hat, the more berries it takes: a beanie two, a helmet three, a top hat four. Shields take five, so pop those beside them first.
+- With more than forty goos they stand on each other's heads, and throw bigger berries that go through as many.
+- Boom pops the closest of the crowd, so take it when they're near. x2 is worth most when you have many.
+- Whoever gets past you turns round at the wall and comes from behind, so dodging only helps for a moment.
+- If your last goo pops, you can go on from right there for one star.
 
 </webui-content>
 </webui-tabs>

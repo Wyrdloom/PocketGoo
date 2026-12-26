@@ -186,47 +186,66 @@ fn draw_car(i) {
     ax *= flip; az *= flip;
     let part = |along, across, high, w, h, d, round, color| #{ x: x + ax * along - az * across, y: y + high, z: z + az * along + ax * across, w: w, h: h, d: d, round: round, turn: turn, color: color };
     if held > 0.0 && this.by_key { solid_block(#{ x: x, y: -0.07, z: z, w: long + 0.12, h: 0.05, d: 0.95, round: 0.02, turn: turn, color: "hold", look: "glow" }); }
-    for e in [-1, 1] { for s in [-1, 1] {
-        solid_can(#{ x: x + ax * e * (long / 2 - 0.36) - az * s * 0.38, y: y + 0.02, z: z + az * e * (long / 2 - 0.36) + ax * s * 0.38, w: 0.36, h: 0.12, tilt: 90, turn: turn, round: 0.03, color: "wheel" });
-    } }
-    if car.len == 3 && i % 2 == 0 {
-        // A bus, with windows all along it
-        solid_block(part.call(0.0, 0.0, 0.34, long, 0.62, 0.8, 0.12, color));
-        solid_block(part.call(0.02, 0.0, 0.44, long - 0.2, 0.2, 0.83, 0.02, "glass"));
-        solid_block(part.call(long / 2 - 0.03, 0.0, 0.44, 0.08, 0.26, 0.64, 0.02, "glass"));
+    let kind = if car.len == 3 { if i % 2 == 0 { "bus" } else { "truck" } } else if i == 0 { "goo's" } else { ["striped", "round", "boxy"][i % 3] };
+    let name = kind + " car " + color;
+    if model(name) { build_car(kind, long, color); end_model(); }
+    solid_model(name, #{ x: x, y: y, z: z, turn: turn + if flip < 0.0 { 180 } else { 0 } });
+    if kind == "bus" {
         // (Its riders stand up through the hatches to see what the holdup is)
-        for k in 0..3 {
-            solid_block(part.call(-0.8 + k * 0.7, 0.0, 0.67, 0.46, 0.05, 0.46, 0.02, mix(color, "light", 0.55)));
-            let up = part.call(-0.8 + k * 0.7, 0.0, 0.66, 0.0, 0.0, 0.0, 0, color);
-            solid_goo(#{ name: "rider" + i + "-" + k, x: up.x, y: up.y, z: up.z, w: 0.36, h: 0.3 + 0.05 * wave(0.8, i + k * 2.1), turn: 40, color: ["riderA", "riderB", "riderC"][(i + k) % 3], mood: if held > 0.0 { "surprised" } else { ["happy", "joy", "sleepy"][(i / 2 + k) % 3] } });
-        }
-    } else if car.len == 3 {
-        // A truck: a cab, and a box behind it
-        solid_block(part.call(0.0, 0.0, 0.06, long - 0.06, 0.12, 0.66, 0.03, "wheel"));
-        solid_block(part.call(-0.38, 0.0, 0.46, long - 0.84, 0.78, 0.8, 0.06, mix(color, "light", 0.7)));
-        solid_block(part.call(-0.38, 0.0, 0.46, long - 1.25, 0.8, 0.82, 0.04, color));
-        solid_block(part.call(long / 2 - 0.36, 0.0, 0.32, 0.68, 0.52, 0.76, 0.12, color));
-        solid_block(part.call(long / 2 - 0.22, 0.0, 0.46, 0.42, 0.2, 0.79, 0.04, "glass"));
-        solid_block(part.call(long / 2 - 0.02, 0.0, 0.45, 0.06, 0.2, 0.62, 0.02, "glass"));
-    } else {
-        solid_block(part.call(0.0, 0.0, 0.17, long, 0.3, 0.8, 0.13, color));
-        if i == 0 {
-            // The goo's car has no roof
-            solid_block(part.call(-0.12, 0.0, 0.31, 0.95, 0.06, 0.62, 0.03, "wheel"));
-            solid_block(part.call(0.42, 0.0, 0.42, 0.06, 0.26, 0.64, 0.02, fade("light", 0.55)));
-            solid_goo(#{ name: "hero", x: x - 0.12, y: y + 0.24, z: z, w: 0.66, h: 0.66, turn: 40, color: mix("hero", "light", 0.25), mood: if this.out > 0 { "joy" } else { "happy" }, wears: ["sunglasses"] });
-            solid_block(part.call(0.0, 0.0, 0.165, long + 0.01, 0.05, 0.81, 0.02, "light"));
-        } else {
-            // Somebody at every wheel, who minds being pushed about
-            solid_block(part.call(-0.12, 0.0, 0.31, 0.95, 0.06, 0.62, 0.03, "wheel"));
-            solid_block(part.call(0.42, 0.0, 0.4, 0.06, 0.2, 0.64, 0.02, fade("light", 0.55)));
-            let body = 0.5 + (i * 7 % 3) * 0.05;
-            solid_goo(#{ name: "driver" + i, x: x - ax * 0.12, y: y + 0.24, z: z - az * 0.12, w: body, h: body, turn: 40, color: mix(color, "light", 0.35), mood: if held > 0.0 { "surprised" } else { ["happy", "sleepy", "worried", "happy"][i % 4] } });
-            if i % 3 == 0 { solid_block(part.call(0.0, 0.0, 0.33, long - 0.1, 0.02, 0.16, 0.005, "light")); }
-        }
+        for k in 0..3 { let up = part.call(-0.8 + k * 0.7, 0.0, 0.66, 0.0, 0.0, 0.0, 0, color); solid_goo(#{ name: "rider" + i + "-" + k, x: up.x, y: up.y, z: up.z, w: 0.36, h: 0.3 + 0.05 * wave(0.8, i + k * 2.1), turn: 40, color: ["riderA", "riderB", "riderC"][(i + k) % 3], mood: if held > 0.0 { "surprised" } else { ["happy", "joy", "sleepy"][(i / 2 + k) % 3] } }); }
+    } else if i == 0 {
+        solid_goo(#{ name: "hero", x: x - 0.12, y: y + 0.24, z: z, w: 0.66, h: 0.66, turn: 40, color: mix("hero", "light", 0.25), mood: if this.out > 0 { "joy" } else { "happy" }, wears: ["sunglasses"] });
+    } else if car.len < 3 {
+        // Somebody at every wheel, who minds being pushed about
+        let body = 0.5 + (i * 7 % 3) * 0.05;
+        solid_goo(#{ name: "driver" + i, x: x - ax * 0.12, y: y + 0.24, z: z - az * 0.12, w: body, h: body, turn: 40, color: mix(color, "light", 0.35), mood: if held > 0.0 { "surprised" } else { ["happy", "sleepy", "worried", "happy"][i % 4] } });
     }
+}
+
+// Each kind of car around 0, 0, 0, with its front toward +x
+fn build_car(kind, long, color) {
+    let dark = mix(color, "#1c1836", 0.4); let pale = mix(color, "light", 0.5); let front = long / 2.0;
+    // Tires with a hub of five bolts, and an arch over each
+    for e in [-1, 1] { for s in [-1, 1] {
+        let wx = e * (front - 0.36); let wz = s * 0.36;
+        solid_can(#{ x: wx, y: 0.05, z: wz, w: 0.37, h: 0.13, tilt: 90, round: 0.04, color: "wheel" }); solid_can(#{ x: wx, y: 0.05, z: wz + s * 0.04, w: 0.21, h: 0.09, tilt: 90, round: 0.02, color: "hub" }); solid_ball(#{ x: wx, y: 0.05, z: wz + s * 0.085, size: 0.07, color: dark });
+        solid_can(#{ x: wx, y: 0.1, z: wz, w: 0.46, h: 0.09, tilt: 90, round: 0.03, color: dark });
+    } }
     for s in [-1, 1] {
-        solid_ball(part.call(long / 2 - 0.02, s * 0.25, 0.2, 0.09, 0.13, 0.15, 0, "lamp"));
-        solid_block(part.call(-long / 2 + 0.01, s * 0.25, 0.22, 0.05, 0.08, 0.16, 0.01, "tail"));
+        put_box(s * (front - 0.02), 0.06, 0, 0.1, 0.1, 0.74, "hub", 0.04);
+        solid_can(#{ x: front - 0.01, y: 0.2, z: s * 0.26, w: 0.17, h: 0.06, roll: 90, round: 0.02, color: "hub" }); solid_ball(#{ x: front + 0.01, y: 0.2, z: s * 0.26, w: 0.08, h: 0.13, d: 0.13, color: "lamp" });
+        put_box(-front + 0.01, 0.22, s * 0.27, 0.05, 0.1, 0.14, "tail", 0.02);
+    }
+    if kind == "bus" {
+        put_box(0, 0.14, 0, long, 0.22, 0.8, dark, 0.07); put_box(0, 0.4, 0, long, 0.5, 0.8, color, 0.13); put_box(0, 0.23, 0, long + 0.012, 0.045, 0.815, "light", 0.02);
+        // A window for each seat, with the body's color between them
+        for k in 0..5 { put_box(-front + 0.32 + k * 0.5, 0.43, 0, 0.36, 0.2, 0.83, "glass", 0.03); put_box(-front + 0.27 + k * 0.5, 0.47, 0, 0.07, 0.08, 0.84, "#8fb4e0", 0.02); }
+        put_box(front - 0.02, 0.43, 0, 0.07, 0.25, 0.64, "glass", 0.03); put_box(front + 0.012, 0.6, 0, 0.03, 0.08, 0.42, "yellow", 0.02);
+        for k in 0..3 { put_box(-0.8 + k * 0.7, 0.65, 0, 0.54, 0.05, 0.54, pale, 0.03); put_box(-0.8 + k * 0.7, 0.67, 0, 0.42, 0.04, 0.42, dark, 0.03); }
+        for s in [-1, 1] { put_rod(0.0, 0.67, s * 0.34, 0.035, long - 0.4, "hub", 0, 90); }
+    } else if kind == "truck" {
+        put_box(0, 0.08, 0, long - 0.06, 0.12, 0.6, "wheel", 0.03);
+        // The box: ribs down its sides and over its top, a frame at each end, and doors with bars at the back
+        let mid = -0.38; let wide = long - 0.84; put_box(mid, 0.47, 0, wide, 0.72, 0.76, mix(color, "light", 0.35), 0.03);
+        for k in 0..7 { put_box(mid + (k - 3) * wide * 0.128, 0.47, 0, 0.07, 0.73, 0.79, mix(color, "light", 0.55), 0.02); }
+        for e in [-1, 1] { put_box(mid + e * (wide / 2.0 - 0.03), 0.47, 0, 0.09, 0.78, 0.82, color, 0.03); } for s in [-1, 1] { put_box(mid, 0.82, s * 0.37, wide, 0.08, 0.08, color, 0.03); put_box(mid, 0.12, s * 0.37, wide, 0.07, 0.08, dark, 0.03); }
+        for s in [-1, 1] { put_box(-front + 0.02, 0.47, s * 0.17, 0.05, 0.62, 0.31, pale, 0.02); put_can(-front - 0.01, 0.47, s * 0.08, 0.04, 0.6, "hub"); }
+        // A star on its top
+        solid_star(#{ x: mid, y: 0.85, z: 0, w: 0.46, h: 0.46, d: 0.07, tilt: -90, color: "light" });
+        // The cab: a nose, a windshield that leans, a sun shade, and two pipes
+        put_box(front - 0.36, 0.25, 0, 0.7, 0.34, 0.76, color, 0.1); put_box(front - 0.42, 0.48, 0, 0.5, 0.32, 0.7, color, 0.1); solid_block(#{ x: front - 0.17, y: 0.49, z: 0, w: 0.05, h: 0.24, d: 0.58, round: 0.02, roll: -18, color: "glass" }); solid_block(#{ x: front - 0.15, y: 0.55, z: -0.1, w: 0.04, h: 0.05, d: 0.2, round: 0.01, roll: -18, color: "#8fb4e0" });
+        put_box(front - 0.4, 0.49, 0, 0.26, 0.16, 0.72, "glass", 0.03); put_box(front - 0.2, 0.64, 0, 0.16, 0.04, 0.68, dark, 0.02); for k in 0..3 { put_box(front - 0.005, 0.15 + k * 0.055, 0, 0.03, 0.028, 0.3, "hub", 0.01); }
+        for s in [-1, 1] { put_can(front - 0.68, 0.52, s * 0.36, 0.08, 0.74, "hub"); put_can(front - 0.68, 0.9, s * 0.36, 0.09, 0.06, "wheel"); }
+    } else {
+        // An open car: a tub with its nose lower than its tail, seats, a windshield in a frame, a wheel, and mirrors
+        put_box(0, 0.12, 0, long, 0.18, 0.8, dark, 0.07); put_box(0, 0.2, 0, long - 0.02, 0.2, 0.79, color, 0.09);
+        if kind == "boxy" { put_box(front - 0.27, 0.3, 0, 0.5, 0.14, 0.66, color, 0.04); put_box(-front + 0.2, 0.32, 0, 0.36, 0.16, 0.72, color, 0.04); solid_can(#{ x: -front - 0.02, y: 0.28, z: 0, w: 0.3, h: 0.1, roll: 90, round: 0.03, color: "wheel" }); solid_can(#{ x: -front - 0.05, y: 0.28, z: 0, w: 0.15, h: 0.08, roll: 90, color: "hub" }); }
+        else if kind == "round" { put_egg(front - 0.32, 0.27, 0, 0.7, 0.24, 0.66, color); put_egg(-front + 0.26, 0.29, 0, 0.56, 0.28, 0.72, color); for s in [-1, 1] { put_egg(front - 0.36, 0.2, s * 0.34, 0.5, 0.24, 0.18, pale); } }
+        else { put_egg(front - 0.3, 0.27, 0, 0.72, 0.18, 0.7, color); put_box(-front + 0.2, 0.3, 0, 0.4, 0.12, 0.74, color, 0.05); }
+        put_box(-0.12, 0.31, 0, 0.86, 0.07, 0.62, "wheel", 0.03); put_box(-0.5, 0.38, 0, 0.13, 0.2, 0.58, "#f4e4dc", 0.05);
+        if kind == "striped" || kind == "goo's" { for s in [-1, 1] { let c = if kind == "goo's" { "light" } else { pale }; put_egg(front - 0.31, 0.285, s * 0.09, 0.68, 0.17, 0.09, c); put_box(-front + 0.2, 0.365, s * 0.09, 0.34, 0.012, 0.08, c); } }
+        if kind == "goo's" { for s in [-1, 1] { put_box(-front + 0.13, 0.42, s * 0.27, 0.08, 0.15, 0.05, dark, 0.01); } put_box(-front + 0.1, 0.5, 0, 0.2, 0.045, 0.82, "yellow", 0.02); put_box(0, 0.165, 0, long + 0.01, 0.05, 0.81, "light", 0.02); }
+        solid_block(#{ x: 0.42, y: 0.42, z: 0, w: 0.035, h: 0.22, d: 0.6, round: 0.01, roll: -20, color: fade("light", 0.45) }); solid_block(#{ x: 0.38, y: 0.53, z: 0, w: 0.045, h: 0.035, d: 0.66, round: 0.015, color: "hub" }); for s in [-1, 1] { solid_block(#{ x: 0.42, y: 0.42, z: s * 0.32, w: 0.045, h: 0.25, d: 0.035, round: 0.01, roll: -20, color: "hub" }); put_box(0.4, 0.38, s * 0.42, 0.07, 0.09, 0.1, color, 0.03); }
+        for k in 0..2 { put_box(front - 0.005, 0.15 + k * 0.06, 0, 0.03, 0.03, 0.26, "hub", 0.01); }
     }
 }

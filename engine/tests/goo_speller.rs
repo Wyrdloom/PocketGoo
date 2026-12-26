@@ -188,3 +188,24 @@ fn no_press_after_the_last_move_loses_the_win() {
         cheer(&words, 3, fair);
     });
 }
+
+/// From the eighth goo on, every second splat costs two hearts, unless a word that hits for 8 or more comes first.
+#[test]
+fn a_big_splat_costs_two_hearts_and_a_hard_word_stops_it() {
+    let words = Words::new();
+    let round = |gold: bool| {
+        let mut game = enter(8);
+        let state = game.state();
+        let (pace, turn) = (state["plan"]["pace"].as_i64().unwrap(), state["plan"]["does"].as_array().unwrap().len());
+        let all = words.on(&state);
+        let (word, way) = all.iter().find(|(w, _)| w.len() == 3 && !w.contains(state["plan"]["hates"].as_str().unwrap())).unwrap();
+        let mut kinds = state["kinds"].clone();
+        // (Two golden letters make 12 of the 3 that a short word hits for)
+        if gold { for at in &way[..2] { kinds[at.0][at.1] = json!("gold"); } }
+        game.act(&json!(["set", { "turn": turn, "left": 1, "hearts": 5, "kinds": kinds }])).unwrap();
+        drag(&mut game, way);
+        assert!(game.state()["grump"].as_i64() < state["grump"].as_i64(), "{word}");
+        (game.state()["hearts"].as_i64().unwrap(), game.state()["left"].as_i64().unwrap() == pace)
+    };
+    assert_eq!((round(false), round(true)), ((3, true), (5, true)));
+}

@@ -369,9 +369,11 @@ fn demo_aim(step) {
     this.dm.aimed += step;
     let k = min(this.dm.aimed / 0.75, 1.0); k = k * k * (3.0 - 2.0 * k);
     this.keys = true;
-    this.yaw = from[0] + (p.yaw - from[0]) * k; this.power = from[1] + (p.power - from[1]) * k; this.spin = p.spin * k;
+    // The aim swings past and back, as a person lines one up, and then the strength builds
+    this.yaw = limit(lined_up(from[0], p.yaw, if this.dm.shots % 2 == 0 { 0.13 } else { -0.13 }, this.dm.aimed / 1.5), -0.75, 0.75);
+    this.power = built_up(from[1], p.power, (this.dm.aimed - 0.6) / 1.1); this.spin = p.spin * k;
     // (The aim is held a moment, and then for as long as it takes for what moves to come around)
-    if this.dm.aimed >= 1.15 && (this.demo_still() || this.time + step >= p.at) {
+    if this.dm.aimed >= 1.9 && (this.demo_still() || this.time + step >= p.at) {
         if !this.demo_still() { this.time = p.at; }
         this.yaw = p.yaw; this.power = p.power; this.spin = p.spin;
         this.dm.shots += 1; this.dm.plan = ();
@@ -395,7 +397,7 @@ fn demo_search() {
             only = order[(this.dm.shots / 2 + this.dm.shots % 2) % order.len()];
         }
         let level = this.trek.level;
-        this.dm.find = #{ k: 0, best: (), base: this.time + 2.0, only: only, curve: this.players == 1 && this.tosses == 0 && (level == 10 || level == 14 || level == 8) };
+        this.dm.find = #{ k: 0, best: (), base: this.time + 2.8, only: only, curve: this.players == 1 && this.tosses == 0 && (level == 10 || level == 14 || level == 8) };
     }
     let f = this.dm.find; let waits = waits(); let still = this.demo_still();
     let lit = this.lit;
@@ -406,7 +408,7 @@ fn demo_search() {
             if f.best != () {
                 this.dm.find = ();
                 // (Too late for that moment, so it looks again)
-                if !still && f.best.at < this.time + 1.2 { return; }
+                if !still && f.best.at < this.time + 2.0 { return; }
                 this.dm.plan = f.best; this.dm.from = [this.yaw, this.power]; this.dm.aimed = 0.0; this.dm.fails = 0;
                 return;
             }

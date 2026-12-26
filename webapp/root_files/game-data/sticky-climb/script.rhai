@@ -375,7 +375,7 @@ fn good_end(r, think) { r.rest && r.touch != "thorn" && r.y > think.floor && r.y
 
 // Looks for a way on that takes the spark along, shows it, and flings
 fn demo_climb(seconds) {
-    if this.phase != "stick" { this.auto.asked = 0; this.auto.rest = 0.0; return; }
+    if this.phase != "stick" { this.auto.asked = 0; this.auto.rest = 0.0; this.auto.shot = (); return; }
     if this.think != () { return; }
     if this.auto.asked == () { this.auto.asked = 0; this.auto.rest = 0.0; }
     this.auto.rest += seconds;
@@ -384,7 +384,15 @@ fn demo_climb(seconds) {
         return;
     }
     if this.failed ?? false { this.aim = if this.ball.nx > 0.7 { 35.0 } else if this.ball.nx < -0.7 { -35.0 } else { this.demo_side() }; this.power = 0.9; this.failed = false; return; }
-    if this.auto.rest > if this.things[max(this.ball.thing, 0)][0] == "c" { 0.3 } else { 0.55 } { this.fling(); }
+    // The pull goes back and round to it, a little past and back, with the dots showing the way
+    let quick = this.things[max(this.ball.thing, 0)][0] == "c";
+    let long = if quick { 0.5 } else { 1.2 };
+    if this.auto.shot == () { this.auto.shot = [this.aim, this.power]; this.auto.rest = 0.0; }
+    let to = this.auto.shot; let t = this.auto.rest / long;
+    this.aim = lined_up(to[0] * 0.4, to[0], if this.flings % 2 == 0 { 14.0 } else { -14.0 }, t);
+    this.power = built_up(0.3, to[1], t); this.keys = true;
+    this.way = roll_ahead(flung(this.ball, this.aim, this.power), "tower", this.time, 2.5, 0.07, this.movers()).points;
+    if this.auto.rest > long + 0.15 { this.auto.shot = (); this.fling(); }
 }
 fn demo_side() { if this.ball.x < 5.0 { 25.0 } else { -25.0 } }
 

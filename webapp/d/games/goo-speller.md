@@ -66,6 +66,7 @@ With a controller, on a phone or a computer: move with the stick or D-pad and pr
 
 - Save a golden letter for a long word. A long word with two golden letters is hard to beat.
 - When a goo can't stand a letter, every word with that letter in it hits twice as hard.
+- From the eighth goo on, some splats are big ones that cost two hearts. A word that hits for 8 or more pops it first.
 - A word made beside a frozen letter thaws it.
 - A gloomy letter is an ordinary letter. Use it in a word before its number reaches 0, and the gloom is gone.
 - Look for endings such as ER, ED, and ING, and put them after a word you've already seen.

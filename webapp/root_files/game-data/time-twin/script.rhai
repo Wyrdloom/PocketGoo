@@ -547,26 +547,38 @@ fn draw_parts(at, land) {
         else if k > 0 {
             let up = glide(level + "door" + i, if hall.shut(at, i) { 1.0 } else { 0.0 });
             let color = door_color(k);
-            // It stands across the way that people go
-            let across = hall.nb[i][0] < 0 && hall.nb[i][2] < 0; let w = if across { 0.26 } else { 0.98 }; let d = if across { 0.98 } else { 0.26 };
-            solid_block(#{ x: c, y: 0.0, z: r, w: w + if across { 0.14 } else { 0.0 }, h: 0.05, d: d + if across { 0.0 } else { 0.14 }, round: 0.02, color: mix(color, "ink", 0.3) });
-            let high = 0.06 + up * 0.7;
-            solid_block(#{ x: c, y: high / 2.0, z: r, w: w, h: high, d: d, round: 0.05, color: if k == 4 { "gold" } else { color }, look: if k == 4 { "plain" } else { "jelly" } });
-            if up > 0.1 { solid_block(#{ x: c, y: high, z: r, w: w + 0.05, h: 0.08, d: d + 0.05, round: 0.035, color: mix(color, "light", 0.45) }); }
+            // It stands across the way that people go, between two posts, and sinks into the floor when it opens
+            let across = hall.nb[i][0] < 0 && hall.nb[i][2] < 0; let turn = if across { 90 } else { 0 };
+            if model("posts " + color) { build_posts(color); end_model(); }
+            if model("gate " + color) { build_gate(color); end_model(); }
+            solid_model("posts " + color, #{ x: c, y: (up - 1.0) * 0.52, z: r, turn: turn });
+            solid_block(#{ x: c, y: 0.0, z: r, w: if across { 0.34 } else { 0.98 }, h: 0.05, d: if across { 0.98 } else { 0.34 }, round: 0.02, color: mix(color, "ink", 0.3) });
+            if up > 0.02 { solid_model("gate " + color, #{ x: c, y: (up - 1.0) * 0.76, z: r, turn: turn }); }
         }
         switch what {
             1 | 2 | 3 => {
                 let color = door_color(what); let down = hall.stands(at, i);
                 let up = glide(level + "button" + i, if down { 0.02 } else { 0.11 });
-                solid_can(#{ x: c, y: 0.02, z: r, w: 0.88, h: 0.05, round: 0.02, color: mix(color, "ink", 0.35) });
-                solid_can(#{ x: c, y: 0.02 + up, z: r, w: 0.7, h: 0.1, round: 0.04, color: if down { mix(color, "light", 0.4) } else { color }, look: if down { "glow" } else { "plain" } });
+                if model("button " + color) {
+                    solid_can(#{ y: 0.02, w: 0.9, h: 0.06, round: 0.02, color: mix(color, "ink", 0.5) }); solid_can(#{ y: 0.05, w: 0.8, h: 0.05, round: 0.02, color: "#cfd6ee" });
+                    solid_can(#{ y: 0.075, w: 0.72, h: 0.02, color: mix(color, "ink", 0.65) }); for n in 0..8 { let a = n * 0.7854 + 0.39; put_can(sin(a) * 0.42, 0.055, cos(a) * 0.42, 0.055, 0.03, "#cfd6ee"); }
+                    end_model();
+                }
+                solid_model("button " + color, #{ x: c, y: 0, z: r });
+                solid_can(#{ x: c, y: 0.03 + up, z: r, w: 0.66, h: 0.12, round: 0.05, color: if down { mix(color, "light", 0.4) } else { color }, look: if down { "glow" } else { "plain" } });
+                solid_can(#{ x: c, y: 0.092 + up, z: r, w: 0.5, h: 0.015, round: 0.006, color: mix(color, "light", 0.22) });
             }
             4 => if (at[1] & 1) == 0 { solid_model_key(c, 0.42 + wave(1.1, 0) * 0.06, r, spin); },
             5 => {
                 let on = glide(level + "lever" + i, if (at[1] & 2) != 0 { 1.0 } else { -1.0 });
-                solid_can(#{ x: c, y: 0.05, z: r, w: 0.66, h: 0.12, round: 0.05, color: "#4a3a78" });
-                solid_can(#{ x: c + on * 0.13, y: 0.27, z: r, w: 0.1, h: 0.46, round: 0.04, roll: -on * 32, color: "light" });
-                solid_ball(#{ x: c + on * 0.27, y: 0.5, z: r, size: 0.2, color: "lever", look: "glow" });
+                if model("lever stand") {
+                    // A plate with bolts, and two cheeks with a slot between them that the arm moves in
+                    put_box(0, 0.04, 0, 0.8, 0.08, 0.5, "#4a3a78", 0.03); for a in [-1, 1] { for b in [-1, 1] { put_can(a * 0.33, 0.09, b * 0.18, 0.08, 0.03, "gold"); } }
+                    for s in [-1, 1] { solid_can(#{ y: 0.1, z: s * 0.11, w: 0.46, h: 0.09, tilt: 90, round: 0.02, color: "#6a55a8" }); solid_can(#{ y: 0.12, z: s * 0.16, w: 0.14, h: 0.04, tilt: 90, color: "gold" }); }
+                    end_model();
+                }
+                if model("lever arm") { put_can(0, 0.24, 0, 0.09, 0.4, "#e8ecff"); solid_can(#{ y: 0.4, w: 0.14, h: 0.06, round: 0.02, color: "gold" }); solid_ball(#{ y: 0.5, w: 0.21, h: 0.24, color: "lever", look: "glow" }); end_model(); }
+                solid_model("lever stand", #{ x: c, y: 0, z: r }); solid_model("lever arm", #{ x: c, y: 0.08, z: r, roll: on * 34 });
             }
             6 => this.draw_exit(c, r),
             _ => ()
@@ -574,6 +586,27 @@ fn draw_parts(at, land) {
     }
     // The twins' ways: where each still goes, and where it stops
     if this.back == () && this.won == 0 { this.draw_ways(at); }
+}
+// Two posts with a groove for the gate. They sink halfway with it, so they don't hide who walks through
+fn build_posts(color) {
+    let dark = mix(color, "ink", 0.45);
+    for s in [-1, 1] {
+        put_box(s * 0.43, 0.06, 0, 0.17, 0.12, 0.36, dark, 0.03); solid_can(#{ x: s * 0.43, y: 0.44, z: 0, w: 0.15, h: 0.8, round: 0.02, color: mix(color, "ink", 0.12) });
+        for y in [0.2, 0.72] { solid_can(#{ x: s * 0.43, y: y, z: 0, w: 0.19, h: 0.06, round: 0.02, color: "gold" }); } solid_can(#{ x: s * 0.43, y: 0.86, z: 0, w: 0.2, h: 0.06, round: 0.02, color: "gold" }); put_ball(s * 0.43, 0.95, 0, 0.15, mix(color, "light", 0.3));
+    }
+}
+// Its gate: bars between two rails, with a plate for its sign. The one for a key is a whole door with a lock
+fn build_gate(color) {
+    let pale = mix(color, "light", 0.4);
+    if color == "gold" {
+        for i in 0..4 { put_box((i - 1.5) * 0.18, 0.38, 0, 0.17, 0.72, 0.1, if i % 2 == 0 { "#7a4fd0" } else { "#8a5fe0" }, 0.02); }
+        for y in [0.12, 0.64] { put_box(0, y, 0, 0.74, 0.08, 0.14, "gold", 0.025); for i in 0..4 { put_ball((i - 1.5) * 0.18, y, 0.07, 0.05, "#fff0b0"); } }
+        solid_can(#{ y: 0.58, z: 0.04, w: 0.44, h: 0.14, tilt: 90, round: 0.03, color: "gold" });
+        return;
+    }
+    for y in [0.06, 0.7] { put_box(0, y, 0, 0.74, 0.09, 0.13, if y > 0.5 { pale } else { color }, 0.03); }
+    for i in 0..5 { solid_can(#{ x: (i - 2) * 0.15, y: 0.4, z: 0, w: 0.075, h: 0.68, color: color, look: "jelly" }); solid_can(#{ x: (i - 2) * 0.15, y: 0.8, z: 0, w: 0.09, h: 0.13, top: 0.05, color: pale }); }
+    solid_can(#{ y: 0.56, z: 0.02, w: 0.48, h: 0.12, tilt: 90, round: 0.03, color: pale }); solid_can(#{ y: 0.56, z: 0.05, w: 0.39, h: 0.08, tilt: 90, round: 0.02, color: mix(color, "ink", 0.25) });
 }
 fn solid_model_key(x, y, z, turn) {
     if model("key") { put_key(0, 0, 0, 1.0, "gold"); end_model(); }

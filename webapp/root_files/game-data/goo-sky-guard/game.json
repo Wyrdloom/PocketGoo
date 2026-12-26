@@ -20,7 +20,8 @@
         "A blob that's going to land on an empty lot does no harm. Let it.",
         "The outer slingshots are faster at reaching the corners.",
         "One splat that pops five blobs gives a splat back to every slingshot.",
-        "Every fifth wave brings a giant. Its lights show how many more bursts it needs."
+        "Every fifth wave brings a giant. Its lights show how many more bursts it needs.",
+        "A giant swells up before it does something, and dots show where its small ones will go. Burst it right then, and it loses two lights and forgets the whole thing."
     ],
     "keys": "Move the sight with the arrow keys and press Space to launch. M opens the map.",
     "pad_how": "Move the sight with the stick or D-pad. A launches. Y opens the map.",
@@ -83,7 +84,7 @@
         "night_3": "#101436", "night2_3": "#26407f", "dusk_3": "#7fa2e2", "hill_3": "#2f4a80", "hill2_3": "#233a68"
     },
     "sounds": {
-        "go": {
+        "warn": {"wave": "triangle", "from": 300, "to": 620, "time": 0.22, "volume": 0.22}, "go": {
             "wave": "triangle",
             "from": 260,
             "to": 760,

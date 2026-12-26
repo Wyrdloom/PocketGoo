@@ -61,6 +61,57 @@ fn quiet() -> Player {
 }
 
 #[test]
+fn a_shot_is_lined_up_past_and_back_and_ends_as_planned() {
+    let script = r##"
+        fn start(puzzle) {
+            let aim = []; let power = [];
+            for i in 0..=100 { aim.push(lined_up(0.0, 1.0, 0.2, i / 100.0)); power.push(built_up(0.25, 0.7, i / 100.0)); }
+            #{ aim: aim, power: power }
+        }
+        fn draw() {}
+        fn finished() { false }
+    "##;
+    let state = game_of(script).state();
+    let all = |key: &str| -> Vec<f64> { state[key].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect() };
+    for (values, from, to) in [(all("aim"), 0.0, 1.0), (all("power"), 0.25, 0.7)] {
+        assert_eq!((values[0], values[100]), (from, to));
+        assert!(values.iter().any(|v| *v > to + 0.05), "it never went past");
+        assert!(values.windows(2).all(|pair| (pair[1] - pair[0]).abs() < 0.08), "it jumps: {values:?}");
+    }
+    assert!(all("aim")[70..90].iter().any(|v| *v < 0.95), "it never came back short");
+}
+
+#[test]
+fn only_a_demo_slips_and_never_twice_running() {
+    let script = r##"
+        fn start(puzzle) { #{ slips: [], long: [], off: [] } }
+        fn draw() {}
+        fn finished() { false }
+        fn on_frame(seconds) {
+            if this.slips.len() < 300 { this.slips.push(this.demo_slips(0.5)); this.long.push(this.demo_ponder(1.0)); this.off.push(this.demo_off(0.2)); }
+            true
+        }
+    "##;
+    let run = |demo: bool| {
+        let mut game = game_of(script);
+        game.set_demo(demo);
+        for _ in 0..300 { game.frame(0.05).unwrap(); }
+        game.state()
+    };
+    let own = run(false);
+    assert!(own["slips"].as_array().unwrap().iter().all(|v| v == false), "a player's own game slipped");
+    assert!(own["long"].as_array().unwrap().iter().all(|v| v == 1.0) && own["off"].as_array().unwrap().iter().all(|v| v == 0.0));
+    let shown = run(true);
+    let slips: Vec<bool> = shown["slips"].as_array().unwrap().iter().map(|v| v == true).collect();
+    let many = slips.iter().filter(|slip| **slip).count();
+    assert!((50..130).contains(&many), "{many} slips in 300");
+    assert!(slips.windows(3).all(|three| three.iter().filter(|slip| **slip).count() <= 1), "slips came close together");
+    assert!(shown["long"].as_array().unwrap().iter().all(|v| (0.9..3.5).contains(&v.as_f64().unwrap())));
+    assert!(shown["off"].as_array().unwrap().iter().all(|v| v.as_f64().unwrap().abs() <= 0.2));
+    assert_eq!(shown, run(true), "the same seed gives another demo");
+}
+
+#[test]
 fn a_story_goes_on_line_by_line_and_is_told_once() {
     let mut game = game();
     game.items(true).unwrap();

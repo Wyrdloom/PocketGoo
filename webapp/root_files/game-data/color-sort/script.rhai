@@ -300,18 +300,44 @@ fn draw() {
     this.demo_banner(0.57);
 }
 
-/* ---- A demo: it pours by the way out that came with the jars ---- */
+/* ---- A demo: it pours by the way out that came with the jars, and now and then tries another and takes it back ---- */
 fn demo_tour() { [0, 4, 2, 5, 3] }
 fn demo_frame(seconds) {
     if this.demo_waits(seconds) { return; }
     if this.sorted() { this.demo_ends("All sorted in " + counted(this.pours, "pour") + "!"); return; }
+    // A pour that wasn't a good idea, after a look at it, goes back
+    if this.auto.wrong != () {
+        let hidden = this.auto.wrong;
+        this.auto.wrong = ();
+        this.go_back(1);
+        this.hidden = hidden;
+        this.auto.wait = this.demo_ponder(0.7);
+        return;
+    }
     let way = puzzle().solution;
     let step = way[this.auto.step ?? 0];
-    if this.picked < 0 { this.on_spot("" + step[0]); this.auto.wait = 0.6; return; }
+    if this.picked < 0 {
+        this.auto.other = ();
+        if (this.auto.step ?? 0) > 0 && this.demo_slips(0.2) {
+            // Another pour that looks as if it could help
+            let some = this.pours_from(this.as_numbers());
+            if some != true { some = some.filter(|p| p[0] != step); if some.len() > 0 { this.auto.other = some[random(min(some.len(), 3))][0]; } }
+        }
+        this.on_spot("" + if this.auto.other != () { this.auto.other[0] } else { step[0] });
+        this.auto.wait = this.demo_ponder(0.7);
+        return;
+    }
+    if this.auto.other != () {
+        let hidden = this.hidden; let pours = this.pours;
+        this.on_spot("" + this.auto.other[1]);
+        this.auto.other = ();
+        if this.pours > pours { this.auto.wrong = hidden; this.auto.wait = this.demo_ponder(1.3); } else { this.picked = -1; }
+        return;
+    }
     let color = this.jars[step[0]][this.jars[step[0]].len() - 1];
     this.on_spot("" + step[1]);
     // (Goo of the same color that only now woke up goes along)
     let left = this.jars[step[0]];
     if left.len() == 0 || left[left.len() - 1] != color || this.jars[step[1]].len() == 4 { this.auto.step = (this.auto.step ?? 0) + 1; }
-    this.auto.wait = 0.5;
+    this.auto.wait = this.demo_ponder(0.6);
 }

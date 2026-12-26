@@ -679,10 +679,15 @@ fn make_scene(id) {
         "gate" => {
             stand_box(0, -1.0, 2.5, 60, 1.0, 26, "#6a7a8a", "grass");
             // The castle wall, with towers and lit slits
-            stand_box(0, 0, -5.2, 34, 7.0, 2.4, "#7a78a0", "stone"); for i in 0..17 { stand_box((i - 8) * 1.5, 7.0, -5.0, 0.95, 0.8, 1.6, "#8a88b0", "stone"); }
+            stand_box(-8.95, 0, -5.2, 16.1, 7.0, 2.4, "#7a78a0", "stone"); stand_box(9.45, 0, -5.2, 15.1, 7.0, 2.4, "#7a78a0", "stone"); stand_box(0.4, 3.9, -5.2, 3.2, 3.1, 2.4, "#7a78a0", "stone"); for i in 0..17 { stand_box((i - 8) * 1.5, 7.0, -5.0, 0.95, 0.8, 1.6, "#8a88b0", "stone"); }
             for s in [-1, 1] { stand_can(s * 3.1, 0, -4.4, 2.3, 7.6, 0.94, "#8482ac", "stone"); stand_can(s * 3.1, 7.6, -4.4, 2.7, 2.6, 0.02, "#5a4a88", "plain"); stand_box(s * 3.1, 3.0, -3.28, 0.34, 1.1, 0.12, "#ffd98a", "glow"); stand_can(s * 8, 0, -4.6, 3.0, 10, 0.92, "#74729a", "stone"); stand_can(s * 8, 10, -4.6, 3.4, 3.4, 0.02, "#4f4078", "plain"); }
             // The arch that Hinge fills
-            stand_box(0.4, 0, -3.95, 3.0, 3.9, 0.5, "#a09ac8", "stone"); stand_can(-0.95, 0, -3.6, 0.5, 4.0, 1.0, "#b4aedb", "stone"); stand_can(1.75, 0, -3.6, 0.5, 4.0, 1.0, "#b4aedb", "stone"); stand_box(0.4, 3.9, -3.7, 3.5, 0.6, 0.9, "#b4aedb", "stone");
+            // (Behind it, the castle's hall: a long carpet to a stair, between two fires, and a window with the moon in it)
+            stand_box(0.4, -0.08, -7.6, 5.0, 0.12, 8.0, "#8a88b0", "stone"); stand_box(0.4, 0.04, -7.2, 1.3, 0.04, 7.4, "#e8587a"); for s in [-1, 1] { stand_box(0.4 + s * 2.4, 0, -9.0, 0.3, 5.2, 5.4, "#5f5a8c", "stone"); }
+            for i in 0..4 { stand_box(0.4, 0, -9.6 - i * 0.5, 4.6, 0.26 * (i + 1), 0.52, if i % 2 == 0 { "#a09ac8" } else { "#8f89ba" }); }
+            stand_box(0.4, 0, -11.6, 5.0, 5.4, 0.3, "#6d68a0", "stone"); stand_box(0.4, 1.7, -11.42, 1.5, 2.2, 0.1, "#ffcf5a"); stand_box(0.4, 1.82, -11.36, 1.24, 1.96, 0.08, "#33408c", "glow"); stand_egg(0.62, 2.8, -11.3, 0.5, 0.5, 0.08, "#fff2c0", "glow");
+            for s in [-1, 1] { stand_can(0.4 + s * 1.1, 0, -8.4, 0.16, 1.5, 1.0, "#ffcf5a", "plain"); stand_egg(0.4 + s * 1.1, 1.5, -8.4, 0.36, 0.56, 0.36, "#ffb04a", "glow"); }
+            stand_can(-0.95, 0, -3.6, 0.5, 4.0, 1.0, "#b4aedb", "stone"); stand_can(1.75, 0, -3.6, 0.5, 4.0, 1.0, "#b4aedb", "stone"); stand_box(0.4, 3.9, -3.7, 3.5, 0.6, 0.9, "#b4aedb", "stone");
             // The moat, and the bridge over it
             stand_box(-2.0, -0.12, 2.7, 34, 0.18, 1.7, "#4f8fb8", "water"); for i in 0..6 { stand_box(1.0, 0.05, 1.7 + i * 0.4, 1.9, 0.18, 0.36, "#8a6fa0", "wood"); } for i in 0..15 { stone(-9 + i * 1.3, 0, 1.6 + (i % 2) * 2.1, 0.6, 0.35, 0.5, "#a6a4c4"); }
             for p in [[-6, 0, 1.6, 4.6, 71], [6.4, 0.6, 1.6, 4.8, 72], [-9, 1.5, 2, 5.6, 73], [9.6, 0, 2, 5.6, 74], [-5.4, 4.4, 1.5, 3.6, 75], [5.6, 4.6, 1.5, 3.6, 76]] { pine(p[0], p[1], p[2], p[3], "leaf2", p[4]); }
@@ -919,7 +924,9 @@ fn draw_things() {
             let size = t.size ?? [1.7, 1.7];
             let mood = if speaks && this.quiet < 0.35 { "surprised" } else if t.after != () && this.done.contains(t.after) { "joy" } else { t.mood ?? who.mood ?? "happy" };
             let up = abs(wave(if speaks { 9.0 } else { 1.6 }, t.at[0])) * if speaks { 0.16 } else { 0.03 };
-            solid_goo(#{ name: "p " + t.id, x: t.at[0], y: t.y + up + sin(p * 3.14) * 0.4, z: t.at[2], w: size[0], h: size[1], color: who.color, mood: mood, wears: who.wears ?? [], eyes: who.eyes ?? "round", turn: limit((this.x - t.at[0]) * 7.0, -30, 30), marks: who.marks ?? "", mark: who.mark ?? "#ffffff", clear: 0.45 });
+            // (Hinge is the castle's gate: once open, he swings aside)
+            let aside = if t.id == "hinge" { glide("hinge", if mood == "joy" || t.after != () && this.done.contains(t.after) { 1.0 } else { 0.0 }) } else { 0.0 };
+            solid_goo(#{ name: "p " + t.id, x: t.at[0] - aside * 2.1, y: t.y + up + sin(p * 3.14) * 0.4, z: t.at[2], w: size[0], h: size[1], color: who.color, mood: mood, wears: who.wears ?? [], eyes: who.eyes ?? "round", turn: limit((this.x - t.at[0]) * 7.0, -30, 30) * (1.0 - aside) + aside * 42.0, marks: who.marks ?? "", mark: who.mark ?? "#ffffff", clear: 0.45 });
             continue;
         }
         if t.model == () { continue; }

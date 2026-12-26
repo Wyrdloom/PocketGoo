@@ -1299,6 +1299,12 @@ fn outpost_moment(game: &mut Player, down: &mut Vec<&'static str>, builds: bool,
             let far = f.0.hypot(f.1).max(0.1);
             // A step back from whoever's too close
             to = if away(f).0.hypot(away(f).1) < 1.6 { (-away(f).0, -away(f).1) } else { away((f.0 / far * 2.6, f.1 / far * 2.6)) };
+            // Off the red circle of a stomp, and to a tower full of goo when nobody's by it
+            if let Some(m) = list(&state, "marks").iter().find(|m| m["site"] == -1 && away((num(m, "x"), num(m, "z"))).0.hypot(away((num(m, "x"), num(m, "z"))).1) < num(m, "r") + 0.6) {
+                to = (-away((num(m, "x"), num(m, "z"))).0, -away((num(m, "x"), num(m, "z"))).1);
+            } else if let Some(s) = sites.iter().find(|s| s["stuck"].as_f64().unwrap_or(0.0) > 0.0 && list(&state, "foes").iter().all(|f| (num(f, "x") - num(s, "x")).hypot(num(f, "z") - num(s, "z")) > 2.4)) {
+                to = away((num(s, "x") * 0.76, num(s, "z") * 0.76));
+            }
             if to.0.hypot(to.1) < 0.4 { to = (0.0, 0.0); }
         }
     } else if builds {
@@ -1324,7 +1330,8 @@ fn outpost_moment(game: &mut Player, down: &mut Vec<&'static str>, builds: bool,
     // Around the lighthouse
     if x.hypot(z) < 1.7 && to.0 * x + to.1 * z < 0.0 { to = (-z, x); }
     steer(game, down, to.0, to.1);
-    game.frame(0.05).unwrap();
+    // (It decides about as often as a person does)
+    for _ in 0..4 { game.frame(0.055).unwrap(); }
 }
 
 /// Plays a day and its night to the end. Gives the stars, or 0 when the light went out.
@@ -1412,6 +1419,29 @@ fn goo_outposts_nights_each_have_their_twist() {
     let mut names: Vec<_> = (1..=10).map(|n| outpost_at(1, n).state()["tonight"]["name"].clone()).collect();
     names.dedup();
     assert_eq!(names.len(), 10);
+
+    // Captain Snuff stomps on whoever stands beside him, a red circle first. (As an older save has him)
+    let beside = |x: f64| {
+        let mut game = night(5, json!({ "x": x, "z": 5.0, "fire": 99.0, "foes": [outpost_foe("snuff", 0.0, 6.0, 500.0)] }));
+        let mut shown = 0;
+        for _ in 0..260 {
+            game.frame(0.02).unwrap();
+            let state = game.state();
+            if num(&state, "dizzy") > 0.0 { break; }
+            if !list(&state, "marks").is_empty() { shown += 1; }
+        }
+        (num(&game.state(), "dizzy") > 0.0, shown)
+    };
+    assert!(beside(1.6).0 && beside(1.6).1 > 20, "{:?}", beside(1.6));
+    assert!(!beside(7.0).0);
+    // From further off he throws goo at a tower, which is stuck till somebody stands beside it
+    let mut game = night(5, json!({ "x": 0.0, "z": -6.0, "fire": 99.0, "foes": [outpost_foe("snuff", 2.0, 7.0, 500.0)] }));
+    let stuck = |game: &Player| list(&game.state(), "sites").iter().find(|s| s["stuck"].as_f64().unwrap_or(0.0) > 0.0).cloned();
+    for _ in 0..200 { if stuck(&game).is_some() { break; } run_for(&mut game, 0.05); }
+    let tower = stuck(&game).expect("no tower was ever hit");
+    game.act(&json!(["set", { "x": num(&tower, "x") * 0.76, "z": num(&tower, "z") * 0.76, "foes": [outpost_foe("foe", -2.0, -11.0, 500.0)] }])).unwrap();
+    run_for(&mut game, 1.6);
+    assert!(stuck(&game).is_none());
 
     // The flood: a whole day beside a rock gives nothing, and neither does the quarry
     let mut game = outpost_at(1, 4);
@@ -1583,7 +1613,8 @@ fn sky_guard(seed: u64, ahead: bool, most: i64) -> (i64, i64) {
         }
         game.frame(0.05).unwrap();
         wait -= 0.05;
-        if wait > 0.0 { continue; }
+        // (The wave may have ended just now)
+        if wait > 0.0 || game.state()["phase"] != "play" { continue; }
         let state = game.state();
         let at = |f: &Value, later: f64| { let part = (num(f, "part") + num(f, "speed") * later).min(1.0); (num(f, "fx") + (num(f, "tx") - num(f, "fx")) * part, num(f, "fy") + (1.25 - num(f, "fy")) * part) };
         let mut falls: Vec<&Value> = list(&state, "falls").iter().filter(|f| f["kind"] != "gift" && f["kind"] != "friend" && at(f, 0.0).1 > 0.15).collect();
@@ -1614,6 +1645,28 @@ fn goo_sky_guards_village_lasts_longer_when_you_aim_ahead() {
             });
         }
     });
+}
+
+/// The giant shows what it's about to do for most of a second. Left alone it costs houses, and burst right then, it loses two.
+#[test]
+fn goo_sky_guards_giant_shows_its_throws_and_can_be_caught_out() {
+    let wave = |hp: i64| {
+        let mut game = open("goo-sky-guard", 0, 1).unwrap();
+        game.act(&json!(["set", { "wave": 5, "coming": [], "falls": [{ "kind": "boss", "fx": 0.5, "fy": -0.04, "tx": 0.39, "part": 0.2, "speed": 0.03, "hp": hp, "safe": 0.0, "turn": 0 }] }])).unwrap();
+        game
+    };
+    let giant = |game: &Player| list(&game.state(), "falls").iter().find(|f| f["kind"] == "boss").cloned().unwrap();
+    let mut game = wave(5);
+    let (mut shown, mut most) = (0, 0);
+    for _ in 0..500 { game.frame(0.02).unwrap(); shown = if giant(&game)["act"] == "drop" { shown + 1 } else { 0 }; most = most.max(shown); }
+    let standing = list(&game.state(), "houses").iter().filter(|h| **h == json!(true)).count();
+    assert!(most > 40 && standing < 6, "shown for {most}, {standing} houses left");
+    let mut game = wave(5);
+    while giant(&game)["act"] != "drop" { game.frame(0.02).unwrap(); }
+    let g = giant(&game);
+    game.act(&json!(["set", { "bursts": [{ "x": 0.5 - 0.11 * num(&g, "part"), "y": -0.04 + 1.29 * num(&g, "part"), "age": 0.3, "long": 1.15, "most": 0.1, "id": 1 }] }])).unwrap();
+    game.frame(0.02).unwrap();
+    assert_eq!((giant(&game)["hp"].as_i64(), giant(&game)["act"].as_str()), (Some(3), Some("")));
 }
 
 /// Plays the ten questions of a reasoning game at every level, checking each one with `right`, which works out the answer
@@ -1863,6 +1916,8 @@ fn stages_won_before_there_was_a_map_are_on_it() {
         game.act(&json!(["spot", "stop10"])).unwrap();
         let state = game.state();
         assert_eq!((&state[stage], &state["trek"]["reached"], state["phase"] == "won"), (&json!(10), &json!(13), false), "{id}");
+        // (A later night of Goo Survivor begins with upgrades to choose)
+        for _ in 0..10 { if game.act(&json!(["spot", "pick0"])).is_err() { break; } }
         // (The map in the middle of a stage stops it, and Back goes on with it)
         run_for(&mut game, 0.2);
         game.key("m").unwrap();

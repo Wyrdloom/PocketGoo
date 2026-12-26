@@ -25,9 +25,12 @@ fn begin(n) {
     this.cells = [];
     for row in wall.rows { let cells = []; for letter in row.to_chars() { cells.push(switch letter { '1' => 1, '2' => 2, '#' => 3, 'g' => 4, '*' => 5, 'f' => 6, _ => 0 }); } this.cells.push(cells); }
     this.slide = wall.slide ?? [];
-    this.speed = wall.speed * 1.0;
+    // (The later the wall, the livelier the ball)
+    this.speed = wall.speed * (1.0 + limit((n - 4) / 20.0, 0.0, 1.0) * 0.25);
     let hits = wall.boss ?? 0;
-    this.boss = if hits > 0 { #{ x: 0.5, y: top() + this.cells.len() * 0.06 + 0.135, hits: hits, most: hits, hurt: 0.0, throws: 4.0 } } else { () };
+    this.boss = if hits > 0 { #{ x: 0.5, y: top() + this.cells.len() * 0.06 + 0.135, hits: hits, most: hits, hurt: 0.0, throws: 2.5, at: 0.0, act: "", left: 0.0, step: 0, mended: 0, to: 0.5 } } else { () };
+    // (From the thirteenth wall on, a small grumpy one looks in on the walls that have no big one)
+    this.imp_in = if n > 12 && hits == 0 { 3.5 } else { -1.0 }; this.stuck = 0.0;
     this.paddle = 0.5; this.lives = balls_each(); this.lost = 0; this.went_on = false; this.phase = "play"; this.wait = 0.0; this.time = 0.0;
     this.gifts = []; this.last_gift = ""; this.wide = 0.0; this.big = 0.0; this.slow = 0.0; this.small = 0.0; this.net = false; this.blobs = [];
     this.run = 0; this.best_run = 0; this.dull = 0; this.won = 0;
@@ -82,7 +85,7 @@ fn make(plan) {
 
 /* ---- The paddle ---- */
 
-fn half() { 0.13 * (if this.wide > 0.0 { 1.5 } else { 1.0 }) * (if this.small > 0.0 { 0.62 } else { 1.0 }) * (1.06 - 0.12 * limit(this.speed - 0.7, 0.0, 0.5) * 2.0) }
+fn half() { 0.13 * (if this.wide > 0.0 { 1.5 } else { 1.0 }) * (if this.small > 0.0 { 0.62 - this.late() * 0.12 } else { 1.0 }) * (1.06 - 0.12 * limit(this.speed - 0.7, 0.0, 0.5) * 2.0) }
 
 fn hold_ball() { this.held = true; this.serves += 1; this.balls = [#{ x: this.paddle, y: paddle_y() - size() - 0.022, dx: 0.0, dy: 0.0, who: 0, n: this.serves }]; }
 
@@ -96,7 +99,7 @@ fn launch() {
     sound("paddle");
 }
 
-fn to_x(x) { let half = this.half(); this.paddle = limit(x, half, 1.0 - half); }
+fn to_x(x) { if (this.stuck ?? 0.0) > 0.0 { return; } let half = this.half(); this.paddle = limit(x, half, 1.0 - half); }
 
 fn on_press(x, y) { if this.trek.screen != "play" { return false; } this.to_x(x); true }
 fn on_move(x, y) { if this.trek.screen != "play" { return false; } this.to_x(x); true }
@@ -128,7 +131,7 @@ fn on_spot(id) {
         // The wall stays as it is, for one star
         sound("tap");
         this.trek.screen = "play"; this.phase = "play"; this.lives = balls_each(); this.went_on = true;
-        this.gifts = []; this.blobs = []; this.small = 0.0;
+        this.gifts = []; this.blobs = []; this.small = 0.0; this.stuck = 0.0;
         this.hold_ball();
         return "keep";
     }
@@ -158,6 +161,8 @@ fn on_frame(seconds) {
         if this.wait <= 0.0 { this.trek.screen = "end"; return "fresh"; }
         return true;
     }
+    this.stuck = max((this.stuck ?? 0.0) - seconds, 0.0);
+    this.look_in(seconds);
     this.move_boss(seconds);
     this.fall(seconds);
     if this.held { this.balls[0].x = this.paddle; this.balls[0].y = paddle_y() - size() - 0.022; return true; }
@@ -173,7 +178,7 @@ fn on_frame(seconds) {
         if this.lives == 0 { this.trek.screen = "out"; } else { this.hold_ball(); }
         return true;
     }
-    if this.bricks_left() == 0 && this.boss == () { this.win(); }
+    if this.bricks_left() == 0 && (this.boss == () || this.boss.imp == true) { this.win(); }
     true
 }
 
@@ -226,12 +231,14 @@ fn step(i, seconds) {
     }
     if this.boss != () {
         let dx = ball.x - this.boss.x; let dy = ball.y - this.boss.y; let far = sqrt(dx * dx + dy * dy);
-        if far < 0.095 + r && far > 0.0 && dx * ball.dx + dy * ball.dy < 0.0 {
+        if far < (if this.boss.imp == true { 0.058 } else { 0.095 }) + r && far > 0.0 && dx * ball.dx + dy * ball.dy < 0.0 {
             let nx = dx / far; let ny = dy / far; let into = ball.dx * nx + ball.dy * ny;
             ball.dx -= 2.0 * into * nx; ball.dy -= 2.0 * into * ny;
             ball = this.steady(ball);
             this.dull = 0;
-            this.hit_boss();
+            // (The lid is under it. From above, and from the side, there's a way past)
+            if this.boss.act == "lid" && ny > 0.45 { sound("rock"); shake(0.12); burst(ball.x, ball.y, "gold", 5); if this.boss.told != true { this.boss.told = true; rise("Go around the lid!", 0.5, 0.95, 0.07, "#ffffff"); } }
+            else { this.hit_boss(); }
         }
     }
     let row = ((ball.y - top()) / 0.06).floor().to_int();
@@ -261,7 +268,7 @@ fn step(i, seconds) {
 
 // The nearest thing still to be hit, as [x, y]
 fn nearest(ball) {
-    if this.boss != () && this.bricks_left() == 0 { return [this.boss.x, this.boss.y]; }
+    if this.boss != () && this.boss.imp != true && this.bricks_left() == 0 { return [this.boss.x, this.boss.y]; }
     let best = (); let near = 9.0;
     for y in 0..this.cells.len() { for x in 0..8 { let cell = this.cells[y][x]; if cell != 0 && cell != 3 { let at = [0.08 + x * 0.12 + this.slid(y), top() + 0.03 + y * 0.06]; let far = distance(ball.x, ball.y, at[0], at[1]); if far < near { near = far; best = at; } } } }
     best
@@ -317,7 +324,11 @@ fn next_gift() {
 
 fn fall(seconds) {
     for i in 0..this.gifts.len() { this.gifts[i].y += seconds * 0.36; }
-    for i in 0..this.blobs.len() { this.blobs[i].y += seconds * 0.42; }
+    for i in 0..this.blobs.len() {
+        this.blobs[i].y += seconds * this.drop_speed(); this.blobs[i].x += (this.blobs[i].dx ?? 0.0) * seconds;
+        // A ball pops one on its way
+        for ball in this.balls { if abs(ball.x - this.blobs[i].x) < 0.055 && abs(ball.y - this.blobs[i].y) < 0.06 { burst(this.blobs[i].x, this.blobs[i].y, "gloom", 14); sound("bounce"); this.blobs[i].y = 9.0; break; } }
+    }
     let half = this.half() + 0.03;
     for i in 0..this.gifts.len() {
         let gift = this.gifts[i];
@@ -326,9 +337,9 @@ fn fall(seconds) {
     for i in 0..this.blobs.len() {
         let blob = this.blobs[i];
         if blob.y > paddle_y() - 0.04 && blob.y < paddle_y() + 0.03 && abs(blob.x - this.paddle) < half - 0.02 {
-            this.blobs[i].y = 9.0; this.small = 5.0; this.wide = 0.0;
+            this.blobs[i].y = 9.0; this.small = 5.0 + this.late() * 3.0; this.wide = 0.0; if this.late() > 0.0 { this.stuck = 0.25 + this.late() * 0.5; }
             burst(blob.x, paddle_y(), "gloom", 18); shake(0.3); sound("miss");
-            rise("Squashed!", limit(this.paddle, 0.18, 0.82), 1.22, 0.075, "#ffffff");
+            rise(if (this.stuck ?? 0.0) > 0.0 { "Stuck!" } else { "Squashed!" }, limit(this.paddle, 0.18, 0.82), 1.22, 0.075, "#ffffff");
         }
     }
     this.gifts.retain(|gift| gift.y < low());
@@ -356,24 +367,85 @@ fn catch_gift(kind) {
     rise(says, limit(this.paddle, 0.2, 0.8), 1.2, 0.085, "#ffffff");
 }
 
+// How far along the later walls are, from 0 on the eighth to 1 on the twentieth and after it
+fn late() { if this.trek.level == 0 { 0.0 } else { limit((this.trek.level - 8) / 12.0, 0.0, 1.0) } }
+// The small one comes back a while after it's been sent off
+fn look_in(seconds) {
+    if this.held || (this.imp_in ?? -1.0) < 0.0 || this.boss != () { return; }
+    this.imp_in = max(this.imp_in - seconds, 0.0);
+    if this.imp_in > 0.0 { return; }
+    this.boss = #{ imp: true, x: 0.5, y: top() + this.cells.len() * 0.06 + 0.1, hits: 1, most: 1, hurt: 0.0, throws: 1.2, at: random() * 6.0, act: "", left: 0.0, step: 0, mended: 0, to: 0.5 };
+    this.imp_in = 6.0; sound("warn");
+}
+
 fn move_boss(seconds) {
     if this.boss == () { return; }
-    this.boss.x = 0.5 + 0.33 * sin(this.time * 0.75);
+    // The more it's been hit, the more it hurries
+    let b = this.boss; let cross = 1.0 - b.hits * 1.0 / b.most;
+    b.at = (b.at ?? this.time * 0.75) + seconds * (0.7 + cross * 0.6) * if (b.act ?? "") == "" { 1.0 } else { 0.35 };
+    b.x = 0.5 + 0.33 * sin(b.at);
+    this.boss = b;
     this.boss.hurt = max(this.boss.hurt - seconds, 0.0);
     if this.held { return; }
     this.boss.throws -= seconds;
-    if this.boss.throws <= 0.0 { this.boss.throws = 5.0; this.blobs.push(#{ x: this.boss.x, y: this.boss.y + 0.1 }); sound("throw"); }
+    if (b.act ?? "") == "" {
+        if this.boss.throws > 0.0 { return; }
+        // The next thing it does, always shown for a moment first
+        let all = this.boss_does(); let step = b.step ?? 0; let act = all[step % all.len()];
+        if act == "mend" && (this.bricks_left() == 0 || (b.mended ?? 0) > 2) { act = "aim"; }
+        this.boss.step = step + 1; this.boss.act = act; this.boss.to = this.paddle; this.boss.told = false;
+        this.boss.left = switch act { "lid" => 3.2, "mend" => 1.4, _ => 0.85 };
+        sound("warn");
+        return;
+    }
+    this.boss.left -= seconds;
+    if this.boss.left > 0.0 { return; }
+    switch b.act {
+        "aim" => this.throw_to(b.to),
+        "fan" => for to in fan(b.to) { this.throw_to(to); }
+        "mend" => this.mend_one(),
+        _ => {}
+    }
+    this.boss.act = ""; this.boss.throws = (3.0 - cross * 1.2) * (1.0 - this.late() * 0.65);
+}
+// Each grumpy one has ways of its own, and one more when it's half beaten
+fn boss_does() {
+    if this.boss.imp == true { return if this.late() < 0.6 { ["aim", "aim", "fan"] } else { ["fan", "aim"] }; }
+    let n = this.trek.level;
+    let all = if n == 6 { ["aim"] } else if n == 12 { ["aim", "lid"] } else if n == 18 { ["aim", "mend"] } else { ["fan", "lid", "aim", "mend"] };
+    if this.boss.hits * 2 <= this.boss.most { all.push("fan"); }
+    all
+}
+// Two at once: one at the paddle, and one beside it toward the middle, so the way out is along the wall or far across
+fn fan(to) { [to, to + if to > 0.5 { -0.27 } else { 0.27 }] }
+fn drop_speed() { 0.42 + this.late() * 0.2 }
+fn throw_to(x) {
+    let y = this.boss.y + 0.1;
+    this.blobs.push(#{ x: this.boss.x, y: y, dx: (limit(x, 0.05, 0.95) - this.boss.x) / ((paddle_y() - y) / this.drop_speed()) });
+    sound("throw");
+}
+// Puts one brick back, in a place where one was
+fn mend_one() {
+    let open = []; let wall = if this.trek.level == 0 { () } else { make_level(this.trek.level) }; if wall == () { return; }
+    for y in 0..this.cells.len() { let row = wall.rows[y].to_chars(); for x in 0..8 { if this.cells[y][x] == 0 && row[x] != '.' && !this.balls.some(|b| abs(b.x - 0.08 - x * 0.12) < 0.12 && abs(b.y - top() - 0.03 - y * 0.06) < 0.1) { open.push([y, x]); } } }
+    if open.len() == 0 { return; }
+    let at = open[random(open.len())]; this.cells[at[0]][at[1]] = 1; this.boss.mended = (this.boss.mended ?? 0) + 1;
+    burst(0.08 + at[1] * 0.12, top() + 0.03 + at[0] * 0.06, "gloom", 14); sound("friend");
 }
 
 fn hit_boss() {
     if this.boss.hurt > 0.25 { return; }
     this.boss.hurt = 0.5;
-    this.boss.hits -= 1;
+    // Caught while it winds up, it takes two and lets the thing go
+    let act = this.boss.act ?? ""; let caught = act == "aim" || act == "fan" || act == "mend";
+    this.boss.hits -= if caught { 2 } else { 1 };
+    if caught { this.boss.act = ""; this.boss.throws = 3.0; if this.boss.hits > 0 { rise("Caught it out!", 0.5, this.boss.y + 0.16, 0.08, "gold"); } }
     shake(0.35);
     burst(this.boss.x, this.boss.y, "gloom", 20);
     sound("boom");
     if this.boss.hits <= 0 {
-        fireworks(["gloom", "gold", "goo4", "goo5"], this.boss.y);
+        if this.boss.imp != true { fireworks(["gloom", "gold", "goo4", "goo5"], this.boss.y); }
+        if this.boss.imp == true { rise("Shoo!", limit(this.boss.x, 0.2, 0.8), this.boss.y + 0.1, 0.08, "gold"); this.boss = (); return; }
         rise("Off it goes!", 0.5, this.boss.y + 0.15, 0.1, "gold");
         this.boss = ();
         this.blobs = [];
@@ -473,10 +545,18 @@ fn draw() {
     }
     if this.boss != () {
         let b = this.boss;
-        let s = 0.215 - 0.02 * b.hurt;
-        let mood = if b.hurt > 0.0 { "dizzy" } else if b.throws < 0.7 { "surprised" } else { "angry" };
+        let s = (if b.imp == true { 0.125 } else { 0.215 }) - 0.02 * b.hurt;
+        let act = b.act ?? ""; let wind = if act == "aim" || act == "fan" { 0.85 - b.left } else { 0.0 };
+        s *= 1.0 + wind * 0.22;
+        if wind > 0.0 {
+            // Where it's about to throw, as dots that lead there
+            for to in if act == "aim" { [b.to] } else { fan(b.to) } { let x = limit(to, 0.05, 0.95); for k in 1..9 { let part = k / 9.0; let w = 0.014; plain_oval(b.x + (x - b.x) * part - w / 2.0, b.y + 0.1 + (paddle_y() - b.y - 0.1) * part - w / 2.0, w, w, fade("#ffffff", 0.75)); } sign("cross", x - 0.025, paddle_y() - 0.085, 0.05, 0.05, "#ffffff"); }
+        }
+        if act == "mend" { for k in 0..5 { let a = this.time * 5.0 + k * 1.2566; sign("star", b.x + cos(a) * 0.15 - 0.018, b.y + sin(a) * 0.09 - 0.018, 0.036, 0.036, "gold"); } }
+        let mood = if b.hurt > 0.0 { "dizzy" } else if act != "" { "surprised" } else { "angry" };
         goo_wearing(#{ name: "boss", x: b.x - s / 2.0, y: b.y - s / 2.0, size: s, color: "gloom", mood: mood, foot: 0.4 }, if this.trek.level == trek_last() { ["crown"] } else { ["horns"] });
-        for i in 0..b.most { let w = 0.022; plain_oval(b.x + (i - b.most / 2.0 + 0.5) * w - 0.008, b.y + 0.118, 0.016, 0.016, if i < b.hits { "gold" } else { "#ffffff40" }); }
+        if act == "lid" { let up = min((3.2 - b.left) * 5.0, 1.0); tube([[b.x - 0.115 * up, b.y + 0.05], [b.x - 0.07 * up, b.y + 0.085], [b.x, b.y + 0.098], [b.x + 0.07 * up, b.y + 0.085], [b.x + 0.115 * up, b.y + 0.05]], 0.026, "rock"); plain_oval(b.x - 0.014, b.y + 0.093, 0.028, 0.028, "gold"); }
+        if b.imp != true { for i in 0..b.most { let w = 0.022; plain_oval(b.x + (i - b.most / 2.0 + 0.5) * w - 0.008, b.y + 0.118, 0.016, 0.016, if i < b.hits { "gold" } else { "#ffffff40" }); } }
     }
     for gift in this.gifts { draw_gift(gift.kind, gift.x, gift.y); }
     for blob in this.blobs { oval(blob.x - 0.026, blob.y - 0.034, 0.052, 0.066, "gloom"); sign("cross", blob.x - 0.014, blob.y - 0.012, 0.028, 0.028, "#ffffff"); }

@@ -66,7 +66,7 @@ Lead a goo army through gates that multiply it, and arrive with enough to beat t
 <app-game-tile game="hold-the-bridge" icon="shield" image="/img/games/hold-the-bridge/preview.webp" theme="warning">
 <a slot="name" href="/games/hold-the-bridge">Hold the Bridge</a>
 
-Hold back a huge red crowd, and break gates for help. Four bridges, a story, and long nights without end.
+Every goo throws, and every goo counts. Hold back a huge red crowd and swing the gates. Four bridges, a story, and endless nights.
 
 </app-game-tile>
 <app-game-tile game="pyramid" icon="triangle" image="/img/games/pyramid/preview.webp" theme="danger">

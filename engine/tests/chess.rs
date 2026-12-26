@@ -511,8 +511,9 @@ fn a_demo_plays_by_itself() {
     let mut frames = 0;
     let (mut solved, mut hinted, mut took, mut looked, mut flat, mut turned, mut cut) = (Vec::new(), false, false, false, false, false, false);
     let mut was = player.state();
+    let mut missed = false;
     let (mut lit, mut shortest) = (0.0_f64, f64::MAX);
-    // Round to the start again: a puzzle, a game with the King looked back over, another puzzle, and two friends
+    // Round to the start again: a puzzle, a game with Boing looked back over, another puzzle, and two friends
     while was["demo_act"].as_i64().unwrap_or(0) < 4 || was["screen"] != "play" {
         player.frame(0.05).unwrap();
         if frames % 10 == 0 { common::calls_nobody_you(&mut player); }
@@ -531,9 +532,10 @@ fn a_demo_plays_by_itself() {
         looked |= state["screen"] == "look" && state["judging"] == false;
         flat |= state["mode"] == "two" && state["flat"] == true && state["screen"] == "play";
         turned |= state["plum_up"] == true && state["mode"] == "two";
-        if state["mode"] == "foe" && state["screen"] != "home" { assert_eq!(state["foe"], 6, "it isn't the hardest goo"); }
+        if state["mode"] == "foe" && state["screen"] != "home" { assert_eq!(state["foe"], 3, "it isn't the goo in the middle"); }
+        missed |= state["mode"] == "more" && state["tries"].as_i64() > Some(0);
         assert!(!player.key("u").unwrap());
-        // (A whole game takes a long while, so the one with the King is brought to its end after some moves)
+        // (A whole game takes a long while, so the one with Boing is brought to its end after some moves)
         if !cut && state["mode"] == "foe" && state["screen"] == "play" && state["hinted"].is_null() && state["demo_took"] == true && state["demo_hinted"] == true && state["slide"] == 0.0 && state["moves"].as_str().unwrap().split(' ').count() >= 14 {
             cut = true;
             player.act(&json!(["set", { "over": true, "from": "", "demo_move": "" }])).unwrap();
@@ -541,6 +543,7 @@ fn a_demo_plays_by_itself() {
         }
         was = state;
     }
+    println!("a puzzle was tried wrong first: {missed}");
     println!("solved {solved:?}, a piece was lit at least {shortest:.2}s");
     assert_eq!(solved, ["more", "more"]);
     assert!(hinted && took && looked && flat && turned, "hint {hinted}, take back {took}, look back {looked}, flat {flat}, board turned {turned}");

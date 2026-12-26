@@ -36,6 +36,7 @@ uniform float u_step;
 uniform vec4 u_kinds[12]; // color, and what it looks made of
 uniform vec4 u_cliffs[12];
 void ground() {
+    if (in_pit()) discard;
     vec2 at = v_place.xz / u_step + (vec2(noise(v_place.xz * 0.9), noise(v_place.zx * 0.9 + 13.0)) - 0.5) * 1.5 + (vec2(noise(v_place.xz * 4.1), noise(v_place.zx * 4.1 + 7.0)) - 0.5) * 0.5;
     ivec2 most = textureSize(u_ground, 0) - 1, low = clamp(ivec2(floor(at)), ivec2(0), most);
     vec2 part = fract(at);

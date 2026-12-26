@@ -526,6 +526,7 @@ fn build_hall(name, turned, zone, land) {
         if l == "I" {
             put_can(x, 0.09, z, 0.98, 0.18, zone.cap); solid_can(#{ x: x, y: 0.72, z: z, w: 0.68, h: 1.2, color: mix(zone.wall, zone.cap, 0.5), look: "stone" }); put_can(x, 1.36, z, 0.96, 0.16, zone.cap); put_ball(x, 1.52, z, 0.34, "star");
         } else if l == "B" { build_stuff(x, z, land, k); }
+        else if l == "D" { build_frame(x, z); }
         else if l == "~" {
             for q in 0..3 { solid_block(#{ x: x, y: 0.05, z: z - 0.32 + q * 0.32, w: 0.98, h: 0.09, d: 0.27, round: 0.02, roll: (luck(k * 3 + q) - 0.5) * 2.5, color: mix("#a86f4c", "#7c4a3a", luck(k + q * 5)), look: "wood" }); }
             for s in [-1, 1] { put_ball(x + s * 0.36, 0.1, z, 0.07, "#ffe0a0"); }
@@ -543,7 +544,12 @@ fn build_hall(name, turned, zone, land) {
         let x = c + 0.5; let z = r + 1.04; let k = (r * 5 + c) % 3;
         if k == 0 { put_box(x, 0.62, z, 0.62, 0.68, 0.07, "star", 0.03); put_box(x, 0.62, z + 0.03, 0.5, 0.55, 0.06, zone.night); put_egg(x, 0.55, z + 0.06, 0.3, 0.3, 0.08, "king"); for q in [-1, 1] { put_ball(x + q * 0.07, 0.6, z + 0.12, 0.08, "light"); put_ball(x + q * 0.07, 0.59, z + 0.16, 0.035, "ink"); } put_box(x, 0.72, z + 0.09, 0.2, 0.06, 0.08, "star"); for q in [-1, 0, 1] { put_can(x + q * 0.075, 0.78, z + 0.09, 0.06, 0.09, "star", 0); } }
         else if k == 1 { solid_can(#{ x: x, y: 0.62, z: z, w: 0.6, h: 0.1, tilt: 90, color: zone.rug }); solid_can(#{ x: x, y: 0.62, z: z + 0.03, w: 0.42, h: 0.1, tilt: 90, color: "star" }); solid_can(#{ x: x, y: 0.62, z: z + 0.05, w: 0.2, h: 0.12, tilt: 90, color: zone.rug }); }
-        else { put_box(x, 0.6, z, 0.78, 0.07, 0.2, zone.cap, 0.02); put_can(x - 0.2, 0.74, z + 0.02, 0.16, 0.2, "leaf"); put_can(x + 0.05, 0.71, z + 0.02, 0.15, 0.15, zone.rug); put_can(x + 0.26, 0.76, z + 0.02, 0.12, 0.24, "#7fd4ff"); }
+        else { put_box(x, 0.6, z, 0.78, 0.07, 0.2, zone.cap, 0.02); for q in 0..3 {
+            // A round flask, a square bottle, and a tall one, each with a neck and a cork
+            let o = x + [-0.24, 0.02, 0.26][q]; let color = ["leaf", zone.rug, "#7fd4ff"][q]; let up = [0.22, 0.18, 0.28][q];
+            if q == 0 { put_ball(o, 0.73, z + 0.02, 0.21, color); } else if q == 1 { put_box(o, 0.72, z + 0.02, 0.17, 0.18, 0.14, color, 0.03); } else { put_can(o, 0.75, z + 0.02, 0.13, 0.24, color); put_can(o, 0.89, z + 0.02, 0.13, 0.05, color, 0.5); }
+            put_can(o, 0.63 + up, z + 0.02, 0.07, 0.1, mix(color, "light", 0.35)); put_can(o, 0.7 + up, z + 0.02, 0.08, 0.05, "#c98a5a"); put_box(o, 0.72, z + 0.1, 0.09, 0.07, 0.04, "light", 0.01);
+        } }
     } }
     // Torches along the sides
     for r in [3, deep - 3] { for s in [0, 1] { let x = [1.0, 10.0][s]; let way = [1.0, -1.0][s]; solid_can(#{ x: x + way * 0.02, y: 0.62, z: r + 0.5, w: 0.17, h: 0.44, top: 1.0, roll: way * -14.0, color: "iron" }); put_can(x + way * 0.0, 0.83, r + 0.5, 0.24, 0.1, "star"); } }
@@ -553,24 +559,61 @@ fn build_stuff(x, z, land, k) {
     let a = (luck(k) - 0.5) * 16.0;
     switch land {
         0 => {
-            if k % 2 == 0 { solid_can(#{ x: x, y: 0.5, z: z, w: 0.86, h: 1.0, round: 0.12, color: "#b0644e", look: "wood" }); for y in [0.22, 0.78] { put_can(x, y, z, 0.91, 0.1, "iron"); } put_can(x, 1.0, z, 0.7, 0.06, "#d98c6c"); }
-            else { solid_block(#{ x: x, y: 0.46, z: z, w: 0.9, h: 0.92, d: 0.86, round: 0.05, turn: a * 0.4, color: "#7c93c9" }); solid_block(#{ x: x, y: 0.95, z: z, w: 0.98, h: 0.09, d: 0.94, round: 0.03, turn: a * 0.4, color: "#dbe6ff" }); put_can(x - 0.14, 1.13, z, 0.42, 0.28, "#e0713f"); put_can(x - 0.14, 1.29, z, 0.46, 0.05, "#f09a5c"); put_ball(x + 0.26, 1.08, z + 0.16, 0.2, "#e84a5f"); }
+            if k % 2 == 0 { draw_barrel(x, 0.0, z, 0.92, 1.05, "#b0644e", "iron"); }
+            else {
+                // A stove with a glowing window, knobs, and a pot of soup that steams up its lid
+                put_box(x, 0.06, z, 0.86, 0.12, 0.8, "#3c4468", 0.03); put_box(x, 0.5, z, 0.96, 0.82, 0.88, "#7c93c9", 0.06); put_box(x, 0.95, z, 1.0, 0.09, 0.94, "#dbe6ff", 0.03);
+                put_box(x, 0.4, z + 0.44, 0.74, 0.48, 0.06, "#5c70a8", 0.04); put_box(x, 0.37, z + 0.47, 0.5, 0.26, 0.05, "#3a2038", 0.04); solid_block(#{ x: x, y: 0.35, z: z + 0.485, w: 0.42, h: 0.17, d: 0.05, round: 0.03, color: "#ff9a3c", look: "glow" }); put_rod(x, 0.6, z + 0.51, 0.06, 0.6, "#f0f4ff", 0, 90);
+                for q in 0..4 { solid_can(#{ x: x + (q - 1.5) * 0.21, y: 0.79, z: z + 0.46, w: 0.11, h: 0.07, tilt: 90, round: 0.02, color: if q % 2 == 0 { "star" } else { "#f0f4ff" } }); }
+                put_can(x + 0.24, 1.0, z - 0.2, 0.34, 0.04, "#3c4468"); put_can(x + 0.24, 1.02, z - 0.2, 0.2, 0.04, "#ff7a4a");
+                put_can(x - 0.14, 1.14, z + 0.04, 0.46, 0.28, "#e0713f", 1.06); put_can(x - 0.14, 1.28, z + 0.04, 0.53, 0.05, "#f09a5c"); solid_ball(#{ x: x - 0.14, y: 1.3, z: z + 0.04, w: 0.46, h: 0.18, color: "#f09a5c" }); put_ball(x - 0.14, 1.41, z + 0.04, 0.11, "star"); for s in [-1, 1] { put_box(x - 0.14 + s * 0.29, 1.2, z + 0.04, 0.12, 0.05, 0.15, "#8f3f28", 0.02); }
+            }
         }
         1 => {
             // Old armor on a stand
-            put_box(x, 0.12, z, 0.9, 0.24, 0.9, "#5b4a94", 0.05); put_can(x, 0.6, z, 0.56, 0.76, "#a9b6d8", 1.25); put_egg(x, 1.05, z, 0.72, 0.3, 0.5, "#c5d0ec"); put_ball(x, 1.34, z, 0.44, "#dbe4fa"); put_box(x, 1.33, z + 0.2, 0.3, 0.06, 0.08, "#1d1538"); put_can(x, 1.66, z, 0.12, 0.3, "#e0506a", 2.0);
+            let steel = "#c5d0ec"; let dim = "#8d9cc6";
+            put_box(x, 0.09, z, 0.92, 0.18, 0.9, "#5b4a94", 0.05); put_box(x, 0.2, z, 0.76, 0.06, 0.74, "star", 0.02);
+            // Boots, a belt, a breastplate with a ridge, and round shoulders
+            for s in [-1, 1] { put_can(x + s * 0.13, 0.38, z, 0.19, 0.34, dim, 0.86); put_egg(x + s * 0.13, 0.27, z + 0.08, 0.2, 0.14, 0.32, steel); put_ball(x + s * 0.13, 0.5, z + 0.04, 0.17, steel); }
+            put_can(x, 0.6, z, 0.46, 0.14, dim, 0.8); put_can(x, 0.68, z, 0.4, 0.06, "star"); solid_can(#{ x: x, y: 0.86, z: z, w: 0.42, h: 0.34, top: 1.4, color: steel }); put_egg(x, 0.93, z + 0.11, 0.46, 0.38, 0.32, steel); solid_block(#{ x: x, y: 0.9, z: z + 0.26, w: 0.05, h: 0.34, d: 0.05, color: "star" });
+            for s in [-1, 1] { put_egg(x + s * 0.33, 1.02, z, 0.3, 0.26, 0.34, steel); put_egg(x + s * 0.35, 1.0, z, 0.32, 0.08, 0.36, "star"); put_can(x + s * 0.38, 0.82, z + 0.03, 0.14, 0.3, dim); put_ball(x + s * 0.38, 0.64, z + 0.07, 0.17, steel); }
+            // A helmet with a slit to look out of, a visor with holes, and a red plume
+            put_can(x, 1.13, z, 0.26, 0.08, dim); put_can(x, 1.27, z, 0.38, 0.24, steel); put_ball(x, 1.38, z, 0.385, steel); put_box(x, 1.31, z + 0.17, 0.31, 0.055, 0.08, "#1d1538", 0.02); solid_ball(#{ x: x, y: 1.23, z: z + 0.09, w: 0.36, h: 0.15, d: 0.3, color: dim }); put_box(x, 1.38, z + 0.14, 0.05, 0.22, 0.15, "star", 0.02);
+            for q in 0..5 { put_ball(x, 1.6 + 0.07 * (2 - abs(q - 1)), z + 0.12 - q * 0.1, 0.2 - q * 0.015, "#e0506a"); }
+            // Its long axe
+            put_can(x + 0.42, 0.95, z + 0.16, 0.06, 1.5, "#a8543f"); solid_can(#{ x: x + 0.42, y: 1.78, z: z + 0.16, w: 0.11, h: 0.24, top: 0, color: steel }); solid_can(#{ x: x + 0.34, y: 1.56, z: z + 0.16, w: 0.32, h: 0.05, tilt: 90, sides: 6, color: steel }); put_ball(x + 0.42, 1.56, z + 0.16, 0.12, "star");
         }
         2 => {
             // A basket of washing
-            solid_can(#{ x: x, y: 0.38, z: z, w: 0.78, h: 0.76, top: 1.18, round: 0.05, color: "#d9a35f", look: "wood" }); put_can(x, 0.76, z, 0.98, 0.1, "#f0c284");
-            for q in 0..4 { let r = q * 1.57 + luck(k) * 3.0; put_egg(x + sin(r) * 0.2, 0.9 + luck(k + q) * 0.12, z + cos(r) * 0.2, 0.5, 0.32, ["#ffffff", "#ff9ec4", "#8fd8ff", "#ffe08a"][(k + q) % 4]); }
+            draw_basket(x, 0.0, z, 0.98, 0.74, "#d9a35f");
+            for s in [-1, 1] { for q in 0..5 { let r = (q - 2) * 0.7; put_ball(x + s * (0.5 + cos(r) * 0.1), 0.62 + sin(r) * 0.13, z, 0.07, "#f0c284"); } }
+            // Folded towels with stripes on their ends, and a sock over the edge
+            for q in 0..3 { let color = ["#ffffff", "#ff9ec4", "#8fd8ff", "#ffe08a"][(k + q) % 4]; let o = (q - 1) * 0.24; let up = 0.84 + (q % 2) * 0.05; let turn = (luck(k + q) - 0.5) * 16.0;
+                for y in 0..2 { solid_block(#{ x: x + o, y: up + y * 0.12, z: z - 0.04, w: 0.25, h: 0.115, d: 0.62 - y * 0.05, round: 0.055, turn: turn, color: if y == 0 { color } else { mix(color, "light", 0.35) } }); }
+                solid_block(#{ x: x + o + sin(turn.to_radians()) * 0.2, y: up + 0.12, z: z + 0.16, w: 0.26, h: 0.125, d: 0.07, round: 0.03, turn: turn, color: "#5f86d8" }); }
+            solid_block(#{ x: x + 0.12, y: 0.66, z: z + 0.52, w: 0.16, h: 0.34, d: 0.08, round: 0.04, color: "light" }); solid_ball(#{ x: x + 0.17, y: 0.47, z: z + 0.53, w: 0.27, h: 0.16, d: 0.12, roll: 12, color: "light" }); for y in [0.62, 0.71] { put_box(x + 0.12, y, z + 0.525, 0.17, 0.04, 0.09, "#e0506a", 0.01); }
         }
         _ => {
-            // Shelves full of books
+            // Shelves full of books, with a globe or a pile of them on top
+            if k % 2 == 0 { put_can(x + 0.1, 1.35, z, 0.26, 0.07, "#a8543f"); put_ball(x + 0.1, 1.55, z, 0.34, "#4fa8e8"); for q in 0..4 { put_egg(x + 0.1 + sin(q * 1.9) * 0.1, 1.56 + (q % 2) * 0.09 - 0.04, z + 0.09 + cos(q * 1.9) * 0.04, 0.17, 0.12, "#5fc870"); } solid_can(#{ x: x + 0.1, y: 1.55, z: z, w: 0.42, h: 0.03, roll: 66, color: "star" }); }
+            else { for q in 0..3 { let turn = (luck(k + q) - 0.5) * 40.0; solid_block(#{ x: x, y: 1.38 + q * 0.11, z: z, w: 0.56, h: 0.1, d: 0.4, round: 0.02, turn: turn, color: ["#4fa8e8", "#e0506a", "#58c08a"][q] }); solid_block(#{ x: x, y: 1.38 + q * 0.11, z: z + 0.02, w: 0.52, h: 0.065, d: 0.4, turn: turn, color: "#fff6e4" }); } }
             solid_block(#{ x: x, y: 0.62, z: z, w: 0.98, h: 1.24, d: 0.8, round: 0.04, color: "#5a2f5e" }); put_box(x, 1.27, z, 1.04, 0.09, 0.88, "star", 0.03);
             for row in 0..2 { put_box(x, 0.36 + row * 0.48, z + 0.36, 0.84, 0.38, 0.1, "#2b1538"); for q in 0..6 { let h = 0.24 + luck(k * 3 + q + row * 7) * 0.12; put_box(x - 0.34 + q * 0.136, 0.17 + row * 0.48 + h / 2.0, z + 0.38, 0.11, h, 0.1, ["#e0506a", "#4fa8e8", "#ffc83d", "#58c08a", "#c98be0"][(q + k + row) % 5]); } }
         }
     }
+}
+
+// The frame a locked door hangs in, which stays when it's open: two posts, a beam, and a worn step
+fn build_frame(x, z) {
+    for s in [-1, 1] { put_box(x + s * 0.46, 0.58, z, 0.13, 1.16, 0.96, "#6a7499", 0.03); put_ball(x + s * 0.46, 1.24, z + 0.3, 0.17, "star"); }
+    put_box(x, 1.14, z, 1.04, 0.12, 0.5, "#6a7499", 0.03); put_box(x, 0.03, z, 0.86, 0.06, 0.96, "#8d97b8", 0.02);
+}
+// A locked door: planks, iron straps with studs that taper, and a gold lock
+fn build_door() {
+    put_box(0, 0.55, -0.04, 0.82, 1.04, 0.2, "#4a2433");
+    for q in 0..4 { solid_block(#{ x: (q - 1.5) * 0.21, y: 0.55, z: 0.02, w: 0.2, h: 1.04, d: 0.26, round: 0.03, color: if q % 2 == 0 { "#a8543f" } else { "#96472f" }, look: "wood" }); }
+    for y in [0.24, 0.88] { put_box(0, y, 0.15, 0.8, 0.09, 0.06, "iron", 0.02); for q in 0..5 { put_ball((q - 2) * 0.17, y, 0.19, 0.06, "#c5d0ec"); } }
+    solid_can(#{ y: 0.56, z: 0.17, w: 0.38, h: 0.1, tilt: 90, round: 0.03, color: "star" }); solid_can(#{ y: 0.56, z: 0.2, w: 0.28, h: 0.08, tilt: 90, round: 0.02, color: "#ffe08a" }); solid_can(#{ y: 0.6, z: 0.24, w: 0.11, h: 0.03, tilt: 90, color: "ink" }); put_box(0, 0.52, 0.24, 0.055, 0.15, 0.03, "ink");
 }
 
 // What's there once and gone later, or moves
@@ -579,16 +622,27 @@ fn draw_things(zone) {
     let first = limit((this.cam[1] - 11.0).to_int(), 0, this.deep); let last = limit((this.cam[1] + 8.5).to_int(), 0, this.deep);
     for r in first..last { for c in 1..10 {
         let what = this.cells[r * 11 + c];
-        if what < 2 || what == 3 || what == 4 || what == 7 || what > 8 { continue; }
+        if what < 2 || what == 3 || what == 4 || what > 6 { continue; }
         let x = c + 0.5; let z = r + 0.5;
         switch what {
             2 => { let up = 0.42 + wave(1.8, x + z) * 0.06; solid_shape("pillow", #{ x: x, y: up - 0.2, z: z, size: 0.86, turn: this.time * 40.0 % 360.0, tilt: 18.0 }); glow_at(x, 0.4, z, 0.13, "light"); }
             5 => { put_key(x, 0.62 + wave(2.0, z) * 0.06, z, 1.5, "star"); glow_at(x, 0.6, z, 0.12, "star"); }
             6 => { let near = this.pot < 0 && abs(this.x - x) < 0.8 && abs(this.z - z) < 0.9; this.draw_curtain(x, z, zone, near); }
-            8 => { solid_block(#{ x: x, y: 0.55, z: z, w: 1.0, h: 1.1, d: 0.42, round: 0.04, color: "#a8543f", look: "wood", seed: 5 }); for y in [0.28, 0.84] { put_box(x, y, z, 1.02, 0.1, 0.5, "iron", 0.02); } put_can(x, 1.13, z, 0.2, 0.05, "star"); solid_can(#{ x: x, y: 0.56, z: z + 0.24, w: 0.34, h: 0.1, tilt: 90, color: "star" }); put_ball(x, 0.6, z + 0.29, 0.1, "ink"); put_box(x, 0.51, z + 0.29, 0.05, 0.14, 0.04, "ink"); }
             _ => {}
         }
     } }
+    // Doors, each on its hinge, which swing into the room behind once they're unlocked
+    for h in this.halls {
+        if !this.in_view(h[2] + h[3] / 2.0, h[3] / 2.0) { continue; }
+        let rows = content("halls")[h[0]].rows;
+        for r in 0..rows.len() {
+            let c = rows[r].index_of("D"); if c < 0 { continue; } if h[1] { c = 10 - c; }
+            let z = h[2] + r + 0.5; if !this.in_view(z, 1.0) { continue; }
+            if model("locked door") { build_door(); end_model(); }
+            let turn = glide("door" + (h[2] + r) + " " + c, if this.cells[(h[2] + r) * 11 + c] == 8 { 0.0 } else { 98.0 }); let a = turn / 57.29578;
+            solid_model("locked door", #{ x: c + 0.11 + cos(a) * 0.4, y: 0, z: z - 0.1 - sin(a) * 0.4, turn: turn });
+        }
+    }
     for i in 0..this.pots.len() { let p = this.pots[i]; if this.in_view(p[1], 0.0) { this.draw_pot(i, p); } }
     for c in this.carts { if this.in_view(c.z, 0.0) { this.draw_cart(c); } }
 }
